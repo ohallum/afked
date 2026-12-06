@@ -32,6 +32,8 @@ Not yet tested on hardware: real game launch/exit, other launchers (Battle.net, 
 ## GitHub Actions (windows-latest) — 2026-12-06
 First run (commit `0b9…`, brand amendment): Linux race tests ✅; Windows `go test` ❌ in `internal/detect`: the test fixture wrote unescaped Windows paths into a fake `libraryfolders.vdf` (real Steam escapes backslashes), and with that library unreadable Wallpaper Engine was treated as a game. Fixed the fixture and added a Steam-tool-folder ignore list (`TestSteamToolsIgnoredWithoutLibrary`).
 
+Second run (commit `35c5783`): ✅ all jobs. Self-test on Windows Server 2025 Datacenter 24H2 (build 26100), DPI 96: 14/14 PASS; idle CPU 1,719 µs/poll ≈ 0.086 % of one core (with warm-up); memory 15.0 MB idle, 24.4 MB after rendering; overlay visible without taking focus; live Steam News 20 items. (Runner has no games installed, so launcher discovery is 0 there by design.)
+
 ## Milestone 2.0 (master handoff reconciliation) — 2026-12-06, Linux build machine
 | Area | Result |
 |---|---|
