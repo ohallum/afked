@@ -48,7 +48,7 @@ func DefaultSettings() Settings {
 	}
 	return Settings{
 		Autostart:          true,
-		Overlay:            OverlaySettings{Width: 400, MaxHeightPct: 80, Corner: "top-right", Margin: 16},
+		Overlay:            OverlaySettings{Width: 760, MaxHeightPct: 90, Corner: "top-right", Margin: 16}, // founder: wide sectioned briefing (2026-12-06)
 		Categories:         cats,
 		MutedGames:         map[string]bool{},
 		FirstRunLookbackD:  30,
@@ -60,10 +60,10 @@ func DefaultSettings() Settings {
 
 func (s *Settings) normalise() {
 	d := DefaultSettings()
-	if s.Overlay.Width < 320 || s.Overlay.Width > 480 { // master handoff §04: 320–480
+	if s.Overlay.Width < 320 || s.Overlay.Width > 960 { // compact 320–480 (handoff) or wide sectioned 600–960 (founder)
 		s.Overlay.Width = d.Overlay.Width
 	}
-	if s.Overlay.MaxHeightPct < 30 || s.Overlay.MaxHeightPct > 80 { // ≤80% of the work area
+	if s.Overlay.MaxHeightPct < 30 || s.Overlay.MaxHeightPct > 95 {
 		s.Overlay.MaxHeightPct = d.Overlay.MaxHeightPct
 	}
 	switch s.Overlay.Corner {

@@ -1,0 +1,120 @@
+package sources
+
+import (
+	"regexp"
+	"sort"
+	"strings"
+)
+
+// Deterministic "what actually changed" extraction (no AI; master handoff
+// §06). Patch notes are mostly lists; the useful lines are the concrete ones:
+// numbers, buffs/nerfs, fixes, additions. Marketing lines are dropped.
+// Founder feedback (2026-12-06): summaries read like PR; show real changes.
+
+var (
+	reListSplit  = regexp.MustCompile(`(?i)\[\*\]|<li[^>]*>|\[/?list\]|\[/?olist\]|</li>|<br\s*/?>|\n|\r|\[br\]|•`)
+	reHeading    = regexp.MustCompile(`(?is)\[h[1-6]\](.*?)\[/h[1-6]\]|<h[1-6][^>]*>(.*?)</h[1-6]>|\[b\](.*?)\[/b\]`)
+	reNumber     = regexp.MustCompile(`\d+(\.\d+)?\s*(%|s\b|ms\b|hp\b|x\b|seconds?|sec\b)|\d+\s*(→|->|to)\s*\d+|from\s+\d|\bby\s+\d`)
+	reChange     = regexp.MustCompile(`(?i)\b(increas|decreas|reduc|buff|nerf|fix|resolv|add|remov|now |no longer|adjust|chang|rework|replac|disabl|enabl|lower|raise|improv|updat|new (map|mode|weapon|hero|agent|operator|perk|item|dungeon|raid|zone|season)|cooldown|damage|health|recoil|range|fire rate|duration)`)
+	reMarketing  = regexp.MustCompile(`(?i)(celebrat|holiday chaos|exciting|don't miss|check out|bundle|store|purchase|buy now|pre-?order|available now in|tune in|watch the|stream|sweepstake|giveaway|thank you|stay tuned|see you|follow us|twitter|x\.com|discord\.gg|full intel|read more|learn more|click here)`)
+	rePlayer     = regexp.MustCompile(`(?i)\b(you can|you'll|you will|players? (can|will|now|should)|available (until|from|now|through)|ends? on|starts?|live (now|until)|free|rewards?|unlock|drop rate|best|strongest|top pick|tier|meta|nerf|buff|loadout|build|class|weapon|perk|map|mode|season|ranked|event|patch|fix|bug|exploit|ban|double xp|xp)\b`)
+	reDeadline   = regexp.MustCompile(`(?i)\b(until|through|ends?|starts?|before|by)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}`)
+	reFiller     = regexp.MustCompile(`(?i)^(in this (article|guide|post)|here's|here is|we('ve| have)? (take|took|rounded|put together)|if you('re| are) (looking|wondering)|read on|let's|so,|well,|as always|without further ado|it's (that|time))`)
+	reSentence   = regexp.MustCompile(`([.!?])\s+([A-Z0-9"“(])`)
+	reTooGeneric = regexp.MustCompile(`(?i)^(general|gameplay|weapons?|maps?|modes?|ui|ux|audio|bug fixes|stability|events?|misc(ellaneous)?|known issues|patch notes|overview|highlights)\s*:?\s*$`)
+)
+
+// reHTMLBlockBreak turns paragraph/heading ends into sentence breaks before
+// sentence splitting, then strips remaining markup.
+func reHTMLBlockBreak(s string) string { return CleanText(reBlockEnd.ReplaceAllString(s, ". ")) }
+
+// ExtractHighlights returns up to max concrete change lines from raw post
+// markup (BBCode/HTML), in their original order.
+func ExtractHighlights(raw string, max int) []string {
+	if raw == "" || max <= 0 {
+		return nil
+	}
+	type cand struct {
+		text  string
+		score int
+		pos   int
+	}
+	// Remember headings so lines under "Balance"/"Weapons" get context.
+	var cands []cand
+	seen := map[string]bool{}
+	heading := ""
+	// Lists and line breaks first; then prose paragraphs into sentences, so
+	// articles (not just patch-note lists) can be skimmed too.
+	var parts []string
+	for _, p := range reListSplit.Split(raw, -1) {
+		if len(p) > 120 && !reHeading.MatchString(p) {
+			for _, sent := range strings.Split(reSentence.ReplaceAllString(reHTMLBlockBreak(p), "$1\x00$2"), "\x00") {
+				parts = append(parts, sent)
+			}
+			continue
+		}
+		parts = append(parts, p)
+	}
+	for i, p := range parts {
+		if m := reHeading.FindStringSubmatch(p); m != nil {
+			for _, h := range m[1:] {
+				if h != "" {
+					heading = strings.ToLower(CleanText(h))
+				}
+			}
+		}
+		line := CleanText(reHeading.ReplaceAllString(p, " "))
+		line = strings.Trim(line, " .:-–—")
+		n := len([]rune(line))
+		if n < 18 || n > 220 || reTooGeneric.MatchString(line) {
+			continue
+		}
+		key := strings.ToLower(line)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		s := 0
+		if reNumber.MatchString(line) {
+			s += 4
+		}
+		if reChange.MatchString(line) {
+			s += 3
+		}
+		if rePlayer.MatchString(line) {
+			s += 3
+		}
+		if reDeadline.MatchString(line) {
+			s += 2 // "available until Dec 20": time-sensitive for the player
+		}
+		if reFiller.MatchString(line) {
+			s -= 5
+		}
+		if strings.Contains(heading, "balance") || strings.Contains(heading, "weapon") || strings.Contains(heading, "hero") ||
+			strings.Contains(heading, "class") || strings.Contains(heading, "gameplay") || strings.Contains(heading, "change") {
+			s += 2
+		}
+		if reMarketing.MatchString(line) {
+			s -= 6
+		}
+		if strings.Count(line, " ") < 3 {
+			s -= 2 // headings and labels, not changes
+		}
+		if s >= 3 {
+			cands = append(cands, cand{Truncate(line, 140), s, i})
+		}
+	}
+	sort.SliceStable(cands, func(a, b int) bool { return cands[a].score > cands[b].score })
+	if len(cands) > max {
+		cands = cands[:max]
+	}
+	if len(cands) == 0 {
+		return nil
+	}
+	sort.SliceStable(cands, func(a, b int) bool { return cands[a].pos < cands[b].pos })
+	out := make([]string, len(cands))
+	for i, c := range cands {
+		out[i] = c.text
+	}
+	return out
+}

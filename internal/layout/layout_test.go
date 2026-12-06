@@ -57,8 +57,15 @@ func TestBuildFitsAndScrolls(t *testing.T) {
 		t.Fatalf("close hit = %+v %v", h, ok)
 	}
 	// First card toggles; scrolled content maps correctly.
-	if h, ok := L.HitTest(100, L.ViewY+30, 0); !ok || h.Action != ActToggle || h.Index != 0 {
-		t.Fatalf("card hit = %+v %v", h, ok)
+	// The Big Picture recap sits first (not clickable); the first story card follows.
+	found := false
+	for dy := 5.0; dy < L.ViewH && !found; dy += 5 {
+		if h, ok := L.HitTest(100, L.ViewY+dy, 0); ok && h.Action == ActToggle && h.Index == 0 {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("first story card should be clickable below the recap")
 	}
 	later := false
 	for dy := 5.0; dy < 80 && !later; dy += 5 {
@@ -102,7 +109,7 @@ func TestShowOffCheckbox(t *testing.T) {
 	m := ApproxMeasurer{}
 	on := Build(briefing.Demo(now), UIState{}, m, 400, 820, now).SVG(0)
 	off := Build(briefing.Demo(now), UIState{ShowOff: true}, m, 400, 820, now).SVG(0)
-	if !strings.Contains(on, "<polyline") || strings.Contains(off, "<polyline") {
+	if strings.Count(on, "<polyline") != strings.Count(off, "<polyline")+1 {
 		t.Fatal("checkbox should show a check mark only when enabled")
 	}
 	if !strings.Contains(on, "Show this when I launch") || !strings.Contains(on, "Starfall Arena</text>") {
@@ -146,5 +153,19 @@ func TestParseWordmarkPaths(t *testing.T) {
 	got := ParsePath("M0 0H10V5L0 5Q5 10 10 5C1 2 3 4 5 6Z")
 	if len(got) != 7 || got[1].Pts[0] != [2]float64{10, 0} || got[2].Pts[0] != [2]float64{10, 5} || got[4].Cmd != 'C' {
 		t.Fatalf("parse = %+v", got)
+	}
+}
+
+func TestBigPictureAndHighlights(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	if len(b.BigPicture) < 2 {
+		t.Fatalf("demo should have a recap: %v", b.BigPicture)
+	}
+	svg := Build(b, UIState{}, m, 400, 2000, now).SVG(0)
+	for _, want := range []string{"The Big Picture", "Quick recap of what matters most.", "Ranged weapon recoil reduced by 15%"} {
+		if !strings.Contains(svg, want) {
+			t.Fatalf("missing %q", want)
+		}
 	}
 }

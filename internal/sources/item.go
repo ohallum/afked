@@ -73,6 +73,9 @@ type Item struct {
 	Sponsor   string    `json:"sponsor,omitempty"`  // advertiser name, sponsored items only
 	Official  bool      `json:"official,omitempty"` // from the publisher/developer (vs community/press)
 	Kind      string    `json:"kind,omitempty"`     // official | community | press | video (provenance chip)
+	// Highlights are the concrete changes extracted from the full post
+	// ("Damage reduced from 38 to 34"), shown instead of the intro paragraph.
+	Highlights []string `json:"highlights,omitempty"`
 }
 
 // Fetcher fetches items for one game.

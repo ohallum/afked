@@ -25,7 +25,7 @@ import (
 )
 
 var (
-	version = "0.6.1-dev"
+	version = "0.7.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -201,9 +201,9 @@ func main() {
 				{ID: cmdCornerBL, Text: "Bottom left", Checked: corner == "bottom-left"},
 			}},
 			{Text: "Size", Sub: []winapi.MenuItem{
-				{ID: cmdSize320, Text: "Compact", Checked: width == 320},
-				{ID: cmdSize400, Text: "Standard (default)", Checked: width == 400},
-				{ID: cmdSize480, Text: "Large", Checked: width == 480},
+				{ID: cmdSize320, Text: "Compact (single column)", Checked: width <= 480},
+				{ID: cmdSize400, Text: "Standard (sections, default)", Checked: width == 760},
+				{ID: cmdSize480, Text: "Large (sections)", Checked: width == 900},
 			}},
 			{ID: cmdLargerText, Text: "Larger text", Checked: st.LargerText},
 			{ID: cmdFullscreenNotice, Text: "Notify me at launch if a fullscreen game hides the briefing", Checked: st.FullscreenNotice},
@@ -273,7 +273,7 @@ func main() {
 			st.Overlay.Corner = map[uint32]string{cmdCornerTR: "top-right", cmdCornerTL: "top-left", cmdCornerBR: "bottom-right", cmdCornerBL: "bottom-left"}[id]
 			save()
 		case cmdSize320, cmdSize400, cmdSize480:
-			st.Overlay.Width = map[uint32]int{cmdSize320: 320, cmdSize400: 400, cmdSize480: 480}[id]
+			st.Overlay.Width = map[uint32]int{cmdSize320: 400, cmdSize400: 760, cmdSize480: 900}[id]
 			save()
 		case cmdPrivacy:
 			winapi.MessageBox("AFKed privacy", privacyText)

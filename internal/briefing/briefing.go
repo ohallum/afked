@@ -32,6 +32,49 @@ const (
 	SponsorSlot = 2
 )
 
+// relevantNow keeps the briefing about the present (founder feedback,
+// 2026-12-06: "it's going way back in time, I need relevant info now").
+// Time-limited posts only while current; lasting changes from the time away
+// are kept, but only the top 3 older than three weeks. Input is ranked.
+func relevantNow(in []Story, now time.Time) []Story {
+	const day = 24 * time.Hour
+	out := in[:0]
+	older := 0
+	for _, s := range in {
+		age := now.Sub(s.Published)
+		switch s.Category {
+		case sources.CatMaintenance:
+			if age > 3*day {
+				continue
+			}
+		case sources.CatEvent, sources.CatSale, sources.CatNews, sources.CatVideo:
+			if age > 14*day {
+				continue
+			}
+		case sources.CatGuide:
+			if age > 30*day {
+				continue
+			}
+		case sources.CatPatch, sources.CatUpdate, sources.CatMeta:
+			if age > 21*day {
+				if older >= 3 {
+					continue
+				}
+				older++
+			}
+		default:
+			if age > 14*day {
+				continue
+			}
+		}
+		if s.Kind == "community" && age > 14*day {
+			continue
+		}
+		out = append(out, s)
+	}
+	return out
+}
+
 // NewsCount returns the number of non-sponsored stories.
 func (b Briefing) NewsCount() int {
 	n := 0
@@ -91,6 +134,10 @@ type Briefing struct {
 	Status    string    // one-line freshness status for the header
 	CachedAt  time.Time // when the shown data was fetched (zero = unknown)
 	Complete  bool      // briefing operation succeeded: show "Update Complete." + 100% bar
+	// BigPicture is a 2–5 line recap of the most important concrete changes
+	// across the top stories (approved reference: "The Big Picture").
+	BigPicture []string
+	AwayFrom   time.Time // start of the time away (zero = unknown)
 }
 
 // Input gathers what Build needs.
@@ -137,7 +184,7 @@ func Score(it sources.Item, clicks map[sources.Category]int, now time.Time) floa
 	if it.Category == sources.CatMaintenance && age > 3 {
 		w = 30 // old maintenance notices are no longer actionable
 	}
-	recency := 20 * math.Exp(-age/7)
+	recency := 30 * math.Exp(-age/10) // strongly favour what is current
 	affinity := math.Min(10, float64(clicks[it.Category])*2)
 	trust := 0.0
 	if it.Official {
@@ -166,6 +213,7 @@ func Build(in Input) Briefing {
 		lastPlayed = in.Game.AwaySince
 	}
 	b.Headline = Headline
+	b.AwayFrom = lastPlayed
 	if !lastPlayed.IsZero() {
 		b.Headline = HeadlinePrefix + AwayFor(lastPlayed, in.Now)
 	}
@@ -226,6 +274,7 @@ func Build(in Input) Briefing {
 		}
 		return b.Stories[i].Published.After(b.Stories[j].Published)
 	})
+	b.Stories = relevantNow(b.Stories, in.Now)
 	if len(b.Stories) > MaxStories {
 		b.Stories = b.Stories[:MaxStories]
 	}
@@ -246,6 +295,22 @@ func Build(in Input) Briefing {
 	sort.Strings(b.Sources)
 
 	news := b.NewsCount()
+	if news >= 2 {
+		seen := map[string]bool{}
+		for _, s := range b.Stories {
+			if s.Sponsored || len(b.BigPicture) >= 5 {
+				continue
+			}
+			line := s.Title
+			if len(s.Highlights) > 0 {
+				line = s.Highlights[0]
+			}
+			if k := strings.ToLower(line); !seen[k] {
+				seen[k] = true
+				b.BigPicture = append(b.BigPicture, line)
+			}
+		}
+	}
 	haveData := !in.CachedAt.IsZero()
 	switch {
 	case in.NoSources:

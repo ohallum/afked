@@ -55,6 +55,7 @@ const (
 	ActToggle // expand/collapse a story
 	ActOpen   // open the story's original source in the browser
 	ActMute   // toggle "Show this when I launch <game>"
+	ActTab    // switch tab (Index = tab position; 0 = Overview)
 )
 
 // Hit is a clickable region.
@@ -82,6 +83,7 @@ type UIState struct {
 	Hover    HoverKey
 	Scroll   float64
 	ShowOff  bool // player unticked "Show this when I launch <game>"
+	Tab      int  // wide layout: 0 = Overview, n = section tab
 }
 
 // Layout is the computed overlay.
@@ -103,6 +105,18 @@ type Layout struct {
 // height (logical px). Structure (master handoff §05): fixed header, one
 // scrolling column of story cards, fixed footer with Time to Play.
 func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
+	if width >= GridMinWidth {
+		return buildGrid(b, st, m, width, maxH, now)
+	}
+	return buildColumn(b, st, m, width, maxH, now)
+}
+
+// GridMinWidth is the width from which the sectioned briefing (approved
+// WoW concept: Big Picture + section grid + tabs) is used; narrower panels
+// use the single-column "Compact" layout.
+const GridMinWidth = 600
+
+func buildColumn(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
 	T := Theme
 	L := Layout{W: width}
 	pad := T.Pad
@@ -186,6 +200,15 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	if len(b.Stories) > 0 {
 		L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: headerH - 1, W: width, H: 1, Fill: T.Divider})
 		cy2 = 12
+		if len(b.BigPicture) > 0 {
+			ops, h := bigPicture(m, b.BigPicture, inner)
+			for _, op := range ops {
+				op.X += pad
+				op.Y += cy2
+				L.Content = append(L.Content, op)
+			}
+			cy2 += h + T.Gap
+		}
 		for i, s := range b.Stories {
 			ops, h, hits := card(m, s, i, st, inner, now)
 			for _, op := range ops {
@@ -206,6 +229,95 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	L.ContentH = cy2
 
 	// ---- Footer: per-game checkbox + Time to Play -----------------------
+	foot, dismissHit, muteHit, footerH := buildFooter(b, st, m, width)
+
+	// ---- Fit to max height ----------------------------------------------
+	total := headerH + L.ContentH + footerH
+	if total > maxH {
+		total = maxH
+	}
+	L.H = total
+	L.ViewY = headerH
+	L.ViewH = total - headerH - footerH
+	if L.ViewH < 0 {
+		L.ViewH = 0
+	}
+	L.MaxScroll = L.ContentH - L.ViewH
+	if L.MaxScroll < 0 {
+		L.MaxScroll = 0
+	}
+	footY := total - footerH
+	for _, op := range foot {
+		op.Y += footY
+		L.Footer = append(L.Footer, op)
+	}
+	dismissHit.Y += footY
+	muteHit.Y += footY
+	L.Hits = append(L.Hits, dismissHit, muteHit)
+
+	if L.MaxScroll > 0 && L.ViewH > 0 {
+		frac := L.ViewH / L.ContentH
+		L.BarH = maxf(24, L.ViewH*frac)
+		sc := clamp(st.Scroll, 0, L.MaxScroll)
+		L.ScrollbarY = L.ViewY + (L.ViewH-L.BarH)*(sc/L.MaxScroll)
+		L.ScrollbarX = width - 6
+	}
+
+	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: width, H: total, Radius: T.Radius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
+	return L
+}
+
+// bigPicture lays out the recap card ("The Big Picture — quick recap of
+// what matters most" in the approved reference).
+func bigPicture(m Measurer, lines []string, w float64) ([]Op, float64) {
+	T := Theme
+	ip := float64(TokOverlayCardPadding)
+	tw := w - 2*ip - 22
+	y := ip
+	ops := []Op{
+		{Kind: OpText, X: ip, Y: y, Text: "The Big Picture", Font: FontTitle, Color: T.Text},
+	}
+	y += lineH(FontTitle)
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "Quick recap of what matters most.", Font: FontMeta, Color: T.Text2})
+	y += lineH(FontMeta) + 8
+	for _, l := range lines {
+		wl := Wrap(m, l, FontBody, tw, 2)
+		ops = append(ops,
+			Op{Kind: OpRoundRect, X: ip, Y: y + 2, W: 16, H: 16, Radius: 8, Fill: Mix(T.Success, T.CardHighlight, 0.22)},
+			Op{Kind: OpCheck, X: ip + 4, Y: y + 7, W: 8, H: 6, Color: T.Success},
+		)
+		for _, ln := range wl {
+			ops = append(ops, Op{Kind: OpText, X: ip + 22, Y: y, Text: ln, Font: FontBody, Color: T.Text})
+			y += lineH(FontBody)
+		}
+		y += 4
+	}
+	y += ip - 4
+	bg := Op{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: T.CardHighlight, Border: Mix(TokAccent, T.CardHighlight, 0.35), HasBorder: true}
+	return append([]Op{bg}, ops...), y
+}
+
+// ProvenanceLabel tells official facts from opinion and press (master
+// handoff §06: distinguish official facts, opinions and rumors).
+func ProvenanceLabel(it sources.Item) string {
+	switch {
+	case it.Official || it.Kind == "official":
+		return "OFFICIAL"
+	case it.Kind == "community":
+		return "COMMUNITY"
+	case it.Kind == "video":
+		return "CREATOR"
+	case it.Kind == "press":
+		return "PRESS"
+	}
+	return "NEWS"
+}
+
+// buildFooter lays out the fixed footer at y=0: per-game checkbox and the
+// persistent Time to Play button.
+func buildFooter(b briefing.Briefing, st UIState, m Measurer, width float64) ([]Op, Hit, Hit, float64) {
+	T := Theme
+	pad := T.Pad
 	var foot []Op
 	fy := 0.0
 	foot = append(foot, Op{Kind: OpLine, X: 0, Y: fy, W: width, H: 1, Fill: T.Divider})
@@ -256,56 +368,7 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	fy += bh + pad
 	footerH := fy
 
-	// ---- Fit to max height ----------------------------------------------
-	total := headerH + L.ContentH + footerH
-	if total > maxH {
-		total = maxH
-	}
-	L.H = total
-	L.ViewY = headerH
-	L.ViewH = total - headerH - footerH
-	if L.ViewH < 0 {
-		L.ViewH = 0
-	}
-	L.MaxScroll = L.ContentH - L.ViewH
-	if L.MaxScroll < 0 {
-		L.MaxScroll = 0
-	}
-	footY := total - footerH
-	for _, op := range foot {
-		op.Y += footY
-		L.Footer = append(L.Footer, op)
-	}
-	dismissHit.Y += footY
-	muteHit.Y += footY
-	L.Hits = append(L.Hits, dismissHit, muteHit)
-
-	if L.MaxScroll > 0 && L.ViewH > 0 {
-		frac := L.ViewH / L.ContentH
-		L.BarH = maxf(24, L.ViewH*frac)
-		sc := clamp(st.Scroll, 0, L.MaxScroll)
-		L.ScrollbarY = L.ViewY + (L.ViewH-L.BarH)*(sc/L.MaxScroll)
-		L.ScrollbarX = width - 6
-	}
-
-	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: width, H: total, Radius: T.Radius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
-	return L
-}
-
-// ProvenanceLabel tells official facts from opinion and press (master
-// handoff §06: distinguish official facts, opinions and rumors).
-func ProvenanceLabel(it sources.Item) string {
-	switch {
-	case it.Official || it.Kind == "official":
-		return "OFFICIAL"
-	case it.Kind == "community":
-		return "COMMUNITY"
-	case it.Kind == "video":
-		return "CREATOR"
-	case it.Kind == "press":
-		return "PRESS"
-	}
-	return "NEWS"
+	return foot, dismissHit, muteHit, footerH
 }
 
 // card lays out one story at origin (0,0) with width w: 12 px padding,
@@ -347,7 +410,32 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: ln, Font: FontTitle, Color: T.Text})
 		y += lineH(FontTitle)
 	}
-	if s.Summary != "" {
+	if len(s.Highlights) > 0 {
+		// Concrete changes first (founder: "real changes, not PR").
+		y += 2
+		hl := s.Highlights
+		if !expanded && len(hl) > 3 {
+			hl = hl[:3]
+		}
+		bw := m.Width("• ", FontBody)
+		for _, h := range hl {
+			lines := Wrap(m, h, FontBody, tw-bw, map[bool]int{false: 2, true: 5}[expanded])
+			for j, ln := range lines {
+				if j == 0 {
+					ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: "•", Font: FontBody, Color: T.AccentSoft})
+				}
+				ops = append(ops, Op{Kind: OpText, X: x0 + bw, Y: y, Text: ln, Font: FontBody, Color: T.Text})
+				y += lineH(FontBody)
+			}
+		}
+		if expanded && s.Summary != "" {
+			y += 4
+			for _, ln := range Wrap(m, s.Summary, FontBody, tw, maxB) {
+				ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+				y += lineH(FontBody)
+			}
+		}
+	} else if s.Summary != "" {
 		y += 2
 		for _, ln := range Wrap(m, s.Summary, FontBody, tw, maxB) {
 			ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: ln, Font: FontBody, Color: T.Text2})

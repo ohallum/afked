@@ -28,12 +28,31 @@ func Demo(now time.Time) Briefing {
 		{ID: "d7", Title: "Holiday sale: Deluxe Edition 40% off", Category: sources.CatSale, Published: h(140),
 			Summary: "The Deluxe Edition upgrade is discounted until December 20."},
 	}
+	items[0].Highlights = []string{"Ranged weapon recoil reduced by 15% across all rifles", "Warden's shield now blocks explosive damage", "High-rank matchmaking range widened from ±2 to ±3 tiers"}
+	items[3].Highlights = []string{"Fixed a crash when loading Harbor with Ultra textures", "Fixed main-menu audio cutting out after a match"}
+	extra := []sources.Item{
+		{ID: "d8", Title: "Season 9 tier list: the Warden is the new top pick", Category: sources.CatMeta, Published: h(10), Source: "Dot Esports", Kind: "press",
+			Highlights: []string{"Warden jumps to S-tier after the shield change"}},
+		{ID: "d9", Title: "Best ranked loadouts after Patch 3.2", Category: sources.CatMeta, Published: h(26), Source: "Dexerto", Kind: "press"},
+		{ID: "d10", Title: "Recoil changes: did they go too far?", Category: sources.CatNews, Published: h(8), Source: "r/StarfallArena", Kind: "community"},
+		{ID: "d11", Title: "Players want a solo queue for ranked", Category: sources.CatNews, Published: h(30), Source: "r/StarfallArena", Kind: "community"},
+		{ID: "d12", Title: "Hidden room found under the Harbor docks", Category: sources.CatGuide, Published: h(18), Source: "r/StarfallArena", Kind: "community"},
+		{ID: "d13", Title: "Frost challenge guide: all 12 locations", Category: sources.CatGuide, Published: h(40), Source: "PC Gamer", Kind: "press"},
+		{ID: "d14", Title: "Patch 3.2 dev update: what changed and why", Category: sources.CatVideo, Published: h(28), Source: "YouTube", Kind: "video"},
+	}
+	for i := range extra {
+		extra[i].URL = "https://afked.ai/sample/" + extra[i].ID
+		extra[i].GameKey = "demo"
+	}
 	for i := range items {
 		items[i].Source = "Steam News"
+		items[i].Kind = "official"
+		items[i].Official = true
 		items[i].Publisher = "Official"
 		items[i].GameKey = "demo"
 		items[i].URL = "https://afked.ai/sample/" + items[i].ID // fictional sample stories
 	}
+	items = append(items, extra...)
 	g := &store.GameState{Name: "Starfall Arena", Launches: 3, LastEnd: now.Add(-6 * 24 * time.Hour), Shown: map[string]int64{}}
 	return Build(Input{GameKey: "demo", GameName: "Starfall Arena", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute)})
 }

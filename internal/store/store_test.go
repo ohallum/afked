@@ -15,7 +15,7 @@ func TestSettingsDefaultsAndNormalise(t *testing.T) {
 		t.Fatal(err)
 	}
 	st := s.LoadSettings()
-	if !st.Autostart || st.Overlay.Corner != "top-right" || st.Overlay.Width != 400 || !st.Categories[sources.CatPatch] {
+	if !st.Autostart || st.Overlay.Corner != "top-right" || st.Overlay.Width != 760 || !st.Categories[sources.CatPatch] {
 		t.Fatalf("defaults = %+v", st)
 	}
 	st.Overlay.Width = 5000
@@ -25,7 +25,7 @@ func TestSettingsDefaultsAndNormalise(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := s.LoadSettings()
-	if got.Overlay.Width != 400 || got.Overlay.Corner != "top-right" {
+	if got.Overlay.Width != 760 || got.Overlay.Corner != "top-right" {
 		t.Fatalf("invalid values must fall back: %+v", got.Overlay)
 	}
 	if got.Categories[sources.CatSale] || !got.Categories[sources.CatEvent] {
@@ -38,7 +38,7 @@ func TestCorruptFilesFallBack(t *testing.T) {
 	s, _ := Open(dir)
 	os.WriteFile(filepath.Join(dir, "settings.json"), []byte("{not json"), 0o644)
 	os.WriteFile(filepath.Join(dir, "state.json"), []byte("garbage"), 0o644)
-	if st := s.LoadSettings(); st.Overlay.Width != 400 {
+	if st := s.LoadSettings(); st.Overlay.Width != 760 {
 		t.Fatal("corrupt settings should give defaults")
 	}
 	if st := s.LoadState(); st.Games == nil {

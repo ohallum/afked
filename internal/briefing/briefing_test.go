@@ -263,3 +263,26 @@ func TestFirstBriefingCoversTimeSinceLauncherLastPlayed(t *testing.T) {
 		t.Fatalf("without a last-played time, 75-day-old news is outside the 30-day window")
 	}
 }
+
+func TestRelevantNow(t *testing.T) {
+	// Real CoD briefing (2026-12-06) included a Veterans Day post 25 days old.
+	items := []sources.Item{
+		item("vet", sources.CatNews, 24*25),
+		item("ev-old", sources.CatEvent, 24*20),
+		item("srv-old", sources.CatMaintenance, 24*4),
+		item("p1", sources.CatPatch, 24*30), item("p2", sources.CatPatch, 24*40), item("p3", sources.CatPatch, 24*50), item("p4", sources.CatPatch, 24*60),
+		item("now", sources.CatPatch, 24*2),
+	}
+	g := &store.GameState{Launches: 1, LastEnd: now.AddDate(0, -3, 0), Shown: map[string]int64{}}
+	b := Build(Input{Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	ids := map[string]bool{}
+	for _, s := range b.Stories {
+		ids[s.ID] = true
+	}
+	if ids["vet"] || ids["ev-old"] || ids["srv-old"] {
+		t.Fatalf("stale time-limited posts must drop: %v", ids)
+	}
+	if !ids["now"] || len(ids) != 4 || ids["p4"] {
+		t.Fatalf("current patch + top 3 older lasting changes: %v", ids)
+	}
+}

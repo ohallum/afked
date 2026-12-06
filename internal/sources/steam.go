@@ -124,17 +124,18 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Ite
 			continue
 		}
 		out = append(out, Item{
-			ID:        "steam:" + n.GID,
-			GameKey:   gameKey,
-			Title:     title,
-			Summary:   Truncate(body, 260),
-			URL:       n.URL,
-			Source:    "Steam News",
-			Publisher: n.FeedLabel,
-			Category:  Classify(title, body, n.Tags),
-			Published: time.Unix(n.Date, 0),
-			Official:  true,
-			Kind:      "official",
+			ID:         "steam:" + n.GID,
+			GameKey:    gameKey,
+			Title:      title,
+			Summary:    Truncate(body, 260),
+			URL:        n.URL,
+			Source:     "Steam News",
+			Publisher:  n.FeedLabel,
+			Category:   Classify(title, body, n.Tags),
+			Published:  time.Unix(n.Date, 0),
+			Official:   true,
+			Kind:       "official",
+			Highlights: ExtractHighlights(n.Contents, 4),
 		})
 	}
 	return out, nil

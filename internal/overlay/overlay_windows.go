@@ -140,10 +140,14 @@ func (o *Overlay) relayout() {
 		maxH = 160
 	}
 	o.st.Scroll = layout.Clamp(o.st.Scroll, 0, math.MaxFloat64)
-	o.L = layout.Build(o.b, o.st, o.m, float64(set.Width), maxH, time.Now())
+	width := float64(set.Width)
+	if ww := float64(o.work.Right-o.work.Left) / S * 0.62; width > ww && ww >= 320 {
+		width = ww // never cover more than ~60% of the screen
+	}
+	o.L = layout.Build(o.b, o.st, o.m, width, maxH, time.Now())
 	if o.st.Scroll > o.L.MaxScroll {
 		o.st.Scroll = o.L.MaxScroll
-		o.L = layout.Build(o.b, o.st, o.m, float64(set.Width), maxH, time.Now())
+		o.L = layout.Build(o.b, o.st, o.m, width, maxH, time.Now())
 	}
 	w := int32(math.Ceil(o.L.W * S))
 	h := int32(math.Ceil(o.L.H * S))
@@ -227,6 +231,11 @@ func (o *Overlay) click(x, y float64) {
 		if h.Index < len(o.b.Stories) && o.CB.Open != nil {
 			o.CB.Open(o.b.Stories[h.Index])
 		}
+	case layout.ActTab:
+		o.st.Tab = h.Index
+		o.st.Scroll = 0
+		o.st.Expanded = map[int]bool{}
+		o.relayout()
 	case layout.ActMute:
 		o.st.ShowOff = !o.st.ShowOff
 		if o.CB.SetShow != nil {

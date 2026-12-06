@@ -250,6 +250,21 @@
       ],
       "youtube": [
         "CallofDuty"
+      ],
+      "feeds": [
+        {
+          "id": "charlieintel",
+          "name": "CharlieIntel",
+          "url": "https://www.charlieintel.com/feed/",
+          "kind": "press"
+        }
+      ],
+      "keywords": [
+        "Call of Duty",
+        "Warzone",
+        "Black Ops",
+        "Modern Warfare",
+        "COD"
       ]
     },
     {
@@ -819,6 +834,21 @@
       ],
       "subreddits": [
         "blackops6"
+      ],
+      "feeds": [
+        {
+          "id": "charlieintel",
+          "name": "CharlieIntel",
+          "url": "https://www.charlieintel.com/feed/",
+          "kind": "press"
+        }
+      ],
+      "keywords": [
+        "Call of Duty",
+        "Warzone",
+        "Black Ops",
+        "Modern Warfare",
+        "COD"
       ]
     },
     {

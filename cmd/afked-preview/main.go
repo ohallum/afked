@@ -33,6 +33,9 @@ func main() {
 		fmt.Printf("%s  %.0fx%.0f  content=%.0f maxScroll=%.0f\n", p, L.W, L.H, L.ContentH, L.MaxScroll)
 	}
 	b := briefing.Demo(now)
+	write("overlay-wide-overview.svg", layout.Build(b, layout.UIState{}, m, 760, 1000, now), 0)
+	write("overlay-wide-tab-updates.svg", layout.Build(b, layout.UIState{Tab: 1}, m, 760, 1000, now), 0)
+	write("overlay-wide-caught-up.svg", layout.Build(briefing.DemoCaughtUp(now), layout.UIState{}, m, 760, 1000, now), 0)
 	write("overlay-briefing.svg", layout.Build(b, layout.UIState{}, m, 400, 820, now), 0)
 	st := layout.UIState{Expanded: map[int]bool{1: true}, Hover: layout.HoverKey{Action: layout.ActDismiss}}
 	L := layout.Build(b, st, m, 400, 820, now)

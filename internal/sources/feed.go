@@ -59,6 +59,7 @@ type rssDoc struct {
 			GUID     string   `xml:"guid"`
 			PubDate  string   `xml:"pubDate"`
 			Desc     string   `xml:"description"`
+			Content  string   `xml:"http://purl.org/rss/1.0/modules/content/ encoded"` // full article (WordPress, Wowhead)
 			Category []string `xml:"category"`
 		} `xml:"item"`
 	} `xml:"channel"`
@@ -69,6 +70,7 @@ type rssDoc struct {
 		Updated string `xml:"updated"`
 		Publish string `xml:"published"`
 		Summary string `xml:"summary"`
+		Content string `xml:"content"` // full post (Reddit self-text, Atom sites)
 		Group   struct {
 			Desc string `xml:"description"`
 		} `xml:"group"`
@@ -195,6 +197,13 @@ func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]
 	return items, nil
 }
 
+func firstNonEmpty(a, b string) string {
+	if strings.TrimSpace(a) != "" {
+		return a
+	}
+	return b
+}
+
 // MentionsAny reports whether text mentions any keyword as whole words
 // (case-insensitive): "Overwatch 2 patch" mentions "Overwatch 2"; "Rusty"
 // does not mention "Rust".
@@ -223,7 +232,7 @@ func normWords(s string) string {
 // ParseFeedItems converts a parsed feed to items (exported for tests).
 func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 	var out []Item
-	add := func(id, title, link, desc string, pub time.Time, cats []string) {
+	add := func(id, title, link, desc, full string, pub time.Time, cats []string) {
 		title = CleanText(title)
 		link = strings.TrimSpace(link)
 		if title == "" || !strings.HasPrefix(link, "http") {
@@ -240,12 +249,13 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 		out = append(out, Item{
 			ID: fd.ID + ":" + id, GameKey: gameKey, Title: title, Summary: Truncate(body, 260),
 			URL: link, Source: fd.Name, Publisher: fd.Name, Category: cat, Published: pub,
-			Official: fd.Kind == "official",
-			Kind:     fd.Kind,
+			Official:   fd.Kind == "official",
+			Kind:       fd.Kind,
+			Highlights: ExtractHighlights(firstNonEmpty(full, desc), 3),
 		})
 	}
 	for _, it := range doc.Channel.Items {
-		add(strings.TrimSpace(it.GUID), it.Title, it.Link, it.Desc, parseDate(it.PubDate), it.Category)
+		add(strings.TrimSpace(it.GUID), it.Title, it.Link, it.Desc, it.Content, parseDate(it.PubDate), it.Category)
 	}
 	for _, e := range doc.Entries {
 		link := ""
@@ -263,7 +273,7 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 		if desc == "" {
 			desc = e.Group.Desc
 		}
-		add(e.ID, e.Title, link, desc, pub, nil)
+		add(e.ID, e.Title, link, desc, e.Content, pub, nil)
 	}
 	return out
 }

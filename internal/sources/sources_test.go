@@ -256,3 +256,66 @@ func TestCleanTextKeepsHeadingBreaks(t *testing.T) {
 		t.Fatalf("CleanText = %q\nwant      %q", got, want)
 	}
 }
+
+func TestExtractHighlightsFindsRealChanges(t *testing.T) {
+	// Shape of a real CoD "Season 1 Reloaded Patch Notes" post.
+	raw := `[p]Season 1 Reloaded is bringing holiday chaos with new content, updates, and more![/p]
+[h2]DMZ[/h2][list][*]PVE OPTION: Based on our recent in-game survey, we're adding a dedicated PvE playlist.[/list]
+[h2]WEAPONS[/h2][list]
+[*]MCW 6.8: Damage reduced from 38 to 34 at close range.
+[*]Kastov 762: Recoil increased by 10%.
+[*]Fixed an issue where the Riot Shield could block explosives through walls.
+[/list][h2]STORE[/h2][list][*]Check out the new Holiday Bundle, available now in the Store![/list]
+[h2]GENERAL[/h2][list][*]Stability improvements.[*]New Map: Frostbite Docks joins 6v6 rotation.[/list]`
+	got := ExtractHighlights(raw, 3)
+	if len(got) != 3 {
+		t.Fatalf("want 3 highlights, got %q", got)
+	}
+	joined := strings.Join(got, " | ")
+	for _, must := range []string{"Damage reduced from 38 to 34", "Recoil increased by 10%"} {
+		if !strings.Contains(joined, must) {
+			t.Fatalf("missing %q in %q", must, joined)
+		}
+	}
+	for _, bad := range []string{"holiday chaos", "Holiday Bundle", "Stability improvements"} {
+		if strings.Contains(joined, bad) {
+			t.Fatalf("marketing/generic line kept: %q", joined)
+		}
+	}
+	if ExtractHighlights("Join us for a celebration stream this weekend! Tune in!", 3) != nil {
+		t.Fatal("pure PR has no highlights")
+	}
+}
+
+func TestHighlightsFromArticleProse(t *testing.T) {
+	// A typical press/meta article body (content:encoded): prose, no lists.
+	raw := `<p>If you're looking for the best Warzone loadouts this season, you've come to the right place. In this guide we round up everything you need to know.</p>
+<p>The MCW 6.8 is now the strongest assault rifle after its recoil was reduced by 12% in the latest patch. Pair it with the Kastov 762 for long range, which still deals 38 damage per shot.</p>
+<p>Make sure to follow us on X for more. The Season 1 Reloaded event rewards are available until December 20, so unlock the free camo before it ends.</p>`
+	got := ExtractHighlights(raw, 3)
+	j := strings.Join(got, " | ")
+	if !strings.Contains(j, "MCW 6.8 is now the strongest assault rifle") || !strings.Contains(j, "available until December 20") {
+		t.Fatalf("should keep player-relevant sentences: %q", got)
+	}
+	if strings.Contains(j, "come to the right place") || strings.Contains(j, "follow us") {
+		t.Fatalf("filler kept: %q", got)
+	}
+}
+
+func TestFeedUsesFullContentForHighlights(t *testing.T) {
+	rss := `<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+<item><title>Warzone meta update</title><link>https://x.example/a</link><guid>a</guid><pubDate>Sat, 05 Dec 2026 13:00:00 -0600</pubDate>
+<description>Short teaser.</description>
+<content:encoded><![CDATA[<p>Intro text that sets the scene for readers today.</p><ul><li>The Kar98k one-shot range was reduced from 60m to 45m.</li><li>SMG movement speed increased by 5%.</li></ul>]]></content:encoded></item>
+</channel></rss>`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(rss)) }))
+	defer srv.Close()
+	ff := NewFeedFetcher(func(string) []Feed { return []Feed{{ID: "x", Name: "X", URL: srv.URL, Kind: "press"}} })
+	items, err := ff.Fetch(context.Background(), "k", 0)
+	if err != nil || len(items) != 1 {
+		t.Fatal(err, items)
+	}
+	if len(items[0].Highlights) != 2 || !strings.Contains(items[0].Highlights[0], "Kar98k") {
+		t.Fatalf("highlights from full content: %q", items[0].Highlights)
+	}
+}
