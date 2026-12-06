@@ -209,3 +209,25 @@ func TestDedupeByCanonicalURL(t *testing.T) {
 		t.Fatalf("same original link must dedupe: %d", len(bb.Stories))
 	}
 }
+
+func TestUpdateCompleteOnlyOnSuccess(t *testing.T) {
+	st := store.DefaultSettings()
+	items := []sources.Item{item("a", sources.CatPatch, 1)}
+	ok := Build(Input{Items: items, Settings: st, Now: now, CachedAt: now})
+	cu := Build(Input{Settings: st, Now: now, CachedAt: now})
+	if !ok.Complete || !cu.Complete {
+		t.Fatal("successful check (fresh or caught up) shows Update Complete")
+	}
+	for _, in := range []Input{
+		{Items: items, CachedAt: now.Add(-time.Hour), Offline: true},
+		{Items: items, CachedAt: now.Add(-time.Hour), Fetching: true},
+		{Fetching: true},
+		{Offline: true},
+		{NoSources: true},
+	} {
+		in.Settings, in.Now = st, now
+		if b := Build(in); b.Complete {
+			t.Fatalf("never a false completion state: %+v", in)
+		}
+	}
+}

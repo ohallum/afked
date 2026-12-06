@@ -19,6 +19,15 @@
   --afk-cat-sale: #B9B9CC;
   --afk-cat-sponsored: #E7CF8A;
   --afk-cat-update: #93C5FD;
+  --afk-brand-actionPurple: #6944CC;
+  --afk-brand-afkPurple: #A78BFA;
+  --afk-brand-cloudWhite: #F5F5FA;
+  --afk-brand-electricViolet: #8B5CF6;
+  --afk-brand-graphite: #20202D;
+  --afk-brand-midnight: #101018;
+  --afk-brand-mutedSilver: #B9B9CC;
+  --afk-brand-readyGreen: #34D399;
+  --afk-brand-shadow: #343044;
   --afk-font: Inter, 'Segoe UI', system-ui, sans-serif;
   --afk-type-overlay-title: 700 20px/26px var(--afk-font);
   --afk-type-card-title: 600 15px/21px var(--afk-font);

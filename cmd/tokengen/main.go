@@ -27,6 +27,7 @@ type typeTok struct {
 type tokens struct {
 	Color    map[string]struct{ Value, Usage string } `json:"color"`
 	Category map[string]string                        `json:"category"`
+	Brand    map[string]string                        `json:"brand"`
 	Type     struct {
 		Family                                     struct{ Desktop, Web string } `json:"family"`
 		OverlayTitle, CardTitle, Body, Meta, Label typeTok
@@ -78,6 +79,10 @@ func main() {
 	for _, k := range keys(t.Category) {
 		fmt.Fprintf(&g, "\tTokCat%s Color = %s\n", title(k), hex(t.Category[k]))
 	}
+	g.WriteString(")\n\n// Brand palette (amendment v1.1 §11).\nconst (\n")
+	for _, k := range keys(t.Brand) {
+		fmt.Fprintf(&g, "\tTokBrand%s Color = %s\n", title(k), hex(t.Brand[k]))
+	}
 	g.WriteString(")\n\n// Type scale (CSS px).\nvar (\n")
 	for _, n := range []struct {
 		name string
@@ -100,6 +105,9 @@ func main() {
 	}
 	for _, k := range keys(t.Category) {
 		fmt.Fprintf(&c, "  --afk-cat-%s: %s;\n", k, t.Category[k])
+	}
+	for _, k := range keys(t.Brand) {
+		fmt.Fprintf(&c, "  --afk-brand-%s: %s;\n", k, t.Brand[k])
 	}
 	fmt.Fprintf(&c, "  --afk-font: %s;\n", t.Type.Family.Web)
 	for _, n := range []struct {

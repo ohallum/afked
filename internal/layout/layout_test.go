@@ -89,11 +89,11 @@ func TestExpandGrowsCard(t *testing.T) {
 func TestCaughtUpIsCompact(t *testing.T) {
 	m := ApproxMeasurer{}
 	L := Build(briefing.DemoCaughtUp(now), UIState{}, m, 400, 900, now)
-	if L.H > 260 || L.MaxScroll != 0 || len(L.Content) != 0 {
+	if L.H > 280 || L.MaxScroll != 0 || len(L.Content) != 0 {
 		t.Fatalf("caught-up should be compact: H=%v", L.H)
 	}
 	svg := L.SVG(0)
-	if !strings.Contains(svg, "All caught up. Time to play.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, ">afked<") {
+	if !strings.Contains(svg, "All caught up. Time to play.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, ">afk<") || !strings.Contains(svg, ">ed<") || !strings.Contains(svg, ">Update Complete.<") {
 		t.Fatal("caught-up copy missing from render")
 	}
 }

@@ -17,7 +17,8 @@ import (
 const (
 	Headline         = "While You Were AFK..."
 	HeadlinePrefix   = "While You Were AFK — "
-	SubtitleNews     = "Welcome back. Here's what you missed."
+	SubtitleNews     = "Everything worth knowing since your last session."
+	CompleteLabel    = "Update Complete." // brand amendment v1.1 §10: only after a successful check
 	SubtitleFirst    = "Found your game. We've got you."
 	SubtitleCaughtUp = "All caught up. Time to play."
 	SubtitleLoading  = "Welcome back. Checking what you missed…"
@@ -89,6 +90,7 @@ type Briefing struct {
 	State     State
 	Status    string    // one-line freshness status for the header
 	CachedAt  time.Time // when the shown data was fetched (zero = unknown)
+	Complete  bool      // briefing operation succeeded: show "Update Complete." + 100% bar
 }
 
 // Input gathers what Build needs.
@@ -247,6 +249,7 @@ func Build(in Input) Briefing {
 		b.Subtitle = SubtitleNoSource
 	case StateCaughtUp:
 		b.Subtitle = SubtitleCaughtUp
+		b.Complete = true
 	case StateLoading:
 		b.Subtitle = SubtitleLoading
 		b.Status = "Checking for updates…"
@@ -264,6 +267,7 @@ func Build(in Input) Briefing {
 		switch b.State {
 		case StateFresh:
 			b.Status = plural(news, "new update")
+			b.Complete = true
 		case StateRefreshing:
 			b.Status = "Saved " + Ago(in.CachedAt, in.Now) + " · checking for more"
 		case StateCached:

@@ -29,6 +29,19 @@ const (
 	TokCatUpdate      Color = 0x93C5FD
 )
 
+// Brand palette (amendment v1.1 §11).
+const (
+	TokBrandActionPurple   Color = 0x6944CC
+	TokBrandAfkPurple      Color = 0xA78BFA
+	TokBrandCloudWhite     Color = 0xF5F5FA
+	TokBrandElectricViolet Color = 0x8B5CF6
+	TokBrandGraphite       Color = 0x20202D
+	TokBrandMidnight       Color = 0x101018
+	TokBrandMutedSilver    Color = 0xB9B9CC
+	TokBrandReadyGreen     Color = 0x34D399
+	TokBrandShadow         Color = 0x343044
+)
+
 // Type scale (CSS px).
 var (
 	TokTypeOverlayTitle = Font{Size: 20, Line: 26, Weight: 700, Tracking: 0}

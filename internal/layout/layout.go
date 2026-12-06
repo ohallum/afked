@@ -109,8 +109,10 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	// ---- Header -----------------------------------------------------
 	y := pad - 2
 	L.Header = append(L.Header,
-		Op{Kind: OpText, X: pad, Y: y, Text: "afked", Font: FontWordmark, Color: T.Text},
-		Op{Kind: OpText, X: pad + m.Width("afked", FontWordmark), Y: y, Text: ".", Font: FontWordmark, Color: T.AccentSoft},
+		// Two-tone wordmark (amendment v1.1 §3): afk purple, ed white, period purple.
+		Op{Kind: OpText, X: pad, Y: y, Text: "afk", Font: FontWordmark, Color: TokBrandAfkPurple},
+		Op{Kind: OpText, X: pad + m.Width("afk", FontWordmark), Y: y, Text: "ed", Font: FontWordmark, Color: TokBrandCloudWhite},
+		Op{Kind: OpText, X: pad + m.Width("afked", FontWordmark), Y: y, Text: ".", Font: FontWordmark, Color: TokBrandAfkPurple},
 	)
 	cs := 32.0 // close button
 	cx, cy := width-pad-cs+6, y-4
@@ -139,7 +141,22 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 		L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontSubtitle, Color: T.Text2})
 		y += lineH(FontSubtitle)
 	}
-	if b.Status != "" {
+	if b.Complete {
+		// Signature device: a completed bar + "Update Complete." — shown only
+		// when the briefing check actually succeeded.
+		y += 6
+		L.Header = append(L.Header,
+			Op{Kind: OpRoundRect, X: pad, Y: y + 5, W: 28, H: 6, Radius: 3, Fill: TokBrandAfkPurple},
+			Op{Kind: OpText, X: pad + 36, Y: y, Text: briefing.CompleteLabel, Font: FontSmallB, Color: T.Text},
+		)
+		if b.Status != "" {
+			sx := pad + 36 + m.Width(briefing.CompleteLabel+" ", FontSmallB)
+			for _, ln := range Wrap(m, "· "+b.Status, FontMeta, inner-(sx-pad), 1) {
+				L.Header = append(L.Header, Op{Kind: OpText, X: sx, Y: y, Text: ln, Font: FontMeta, Color: T.Text2})
+			}
+		}
+		y += lineH(FontMeta)
+	} else if b.Status != "" {
 		y += 6
 		dot := T.Text2
 		switch b.State {
