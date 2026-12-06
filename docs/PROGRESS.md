@@ -35,6 +35,12 @@ Known limitations
 - Monetization room: one clearly labelled Sponsored card slot, off until a sponsor source exists (ADR-0006).
 - SSO request recorded as a proposal awaiting founder decisions (`docs/proposals/sso.md`).
 
+## Milestone 1.3 — Validation tooling + AFKed.ai page (2026-12-06)
+- `AFKed.exe --selftest <folder>`: runs the real Windows renderer (PNG screenshots at 100%, 150% and system DPI), real launcher/process detection on that PC, poll CPU cost, memory with and without overlay, overlay window focus check, and a live Steam News fetch. Writes `report.txt`/`report.json`. Installs nothing.
+- `.github/workflows/ci.yml`: race-detector tests on Linux, plus a Windows build and self-test on `windows-latest`, uploading the exe, screenshots and report. Starts working once GitHub is connected.
+- AFKed.ai landing page built from the approved copy (Design canvas; source in `site/`). Placeholders: [DOWNLOAD LINK], [PRIVACY POLICY], [CONTACT].
+- Blocked here: running the build on the founder's PC (folder access was refused in this session).
+
 ## Next milestones (proposed)
 - **M2 — Windows validation & polish:** hands-on run, resource measurements, DPI/multi-monitor checks, fix findings; global hotkey (scroll/dismiss) for mouse-locked games; small settings panel for size/placement/categories.
 - **M3 — Installer & updates:** per-user installer (no admin), Start-menu entry, clean uninstall; signed catalog updates from static hosting; signed binaries.
@@ -48,3 +54,5 @@ Known limitations
 4. Legal review of `docs/SOURCES.md` before public release.
 5. Confirm AFKed.ai domain ownership and run trademark clearance for "AFKed" before public launch.
 6. Optional: rename this Claude project from "gameintel" to "AFKed".
+7. Connect GitHub in claude.ai settings (or share a repo) so CI can run the Windows self-test automatically.
+8. Sign-in: choose what it unlocks and register Discord/Google OAuth apps (`docs/proposals/sso.md`).

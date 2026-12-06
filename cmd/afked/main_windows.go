@@ -24,7 +24,7 @@ import (
 	"afked/internal/winapi"
 )
 
-var version = "0.3.0-dev"
+var version = "0.3.1-dev"
 
 const appName = "AFKed"
 

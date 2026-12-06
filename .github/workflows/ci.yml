@@ -35,7 +35,7 @@ jobs:
       - name: Build AFKed.exe
         shell: pwsh
         run: |
-          $v = "0.3.0-ci.${{ github.run_number }}"
+          $v = "0.3.1-ci.${{ github.run_number }}"
           go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$v" -o dist/AFKed.exe ./cmd/afked
           Get-Item dist/AFKed.exe | Select-Object Name, Length
       - name: Self-test on real Windows (renders overlay, scans processes, measures CPU/RAM, fetches Steam News)
