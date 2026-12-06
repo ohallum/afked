@@ -14,6 +14,14 @@ Reconciliation (handoff wins where it differs):
 - CLAUDE.md, COST-MODEL.md, requirements matrix (implemented / verified / blocked / deferred).
 - Sign-in deferred; sponsored slot kept but off (no ads in MVP).
 
+## Milestone 2.1 — Real-PC fixes and content breadth (2026-12-06)
+- **First end-to-end on real hardware:** MCC and Call of Duty recognised; CoD briefing with 4 live official posts (evidence in `docs/testing/evidence/`).
+- Fixes from real use: reused headlines (CS2) no longer collapse; first briefing covers time since last played; launcher "last played" stamp at launch no longer erases time away; Insider/test builds use the main game's news; Steam text keeps heading breaks; Steam tools never treated as games.
+- Fullscreen: never fights exclusive-fullscreen games for the top; one optional notification at launch only.
+- Content beyond Steam (founder decision): Reddit, YouTube official channels, 10 gaming news sites, Wowhead; META/GUIDE/VIDEO categories; provenance chips.
+- Microsoft Store: MSIX package built in CI; Company account (Hallum Investment Company, LLC, publisher "AFKed") in verification.
+- Next: verify every feed via self-test; publisher-website patch notes (Blizzard first); trending videos snapshot (needs YouTube API key + GitHub Pages approval).
+
 ## Publisher entity (2026-12-06)
 - Publisher: **Hallum Investment Company LLC** (founder gathering certificate of formation). Microsoft Store: **Company** developer account (account type can't be changed later), publisher display name requested: "AFKed".
 - Distribution plan: Microsoft Store as MSIX (Store re-signs → no SmartScreen warnings, free). Direct download later with code signing.

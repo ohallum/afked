@@ -12,6 +12,25 @@ Every source AFKed fetches must be listed here with its terms **before** it ship
 | Publisher RSS/official blogs (Riot, Blizzard, Epic, Mojang) | ⏸ Investigate | — | — | Per-publisher terms; many permit linking with headline, few explicitly permit commercial syndication. | — |
 | Steam store header images (game branding) | ⏸ Investigate | Steam CDN | Game header art in overlay header | Store assets are publisher-owned; check Steamworks/store terms before use. | — |
 
+## Founder decision — 2026-12-06 {#public-feeds}
+The founder decided AFKed will use publicly available sources ("it's public info"), including Reddit, YouTube and gaming sites, contrary to the handoff's default of commercial permission first. Engineering advised that public availability is not a licence; the founder accepted the risk (rate limiting, blocks or takedown requests). Guardrails kept:
+- Feed-reader use only: headline, ≤260-char excerpt, date, link to the original, the site's name on every card. No full articles, no images copied.
+- Publicly offered RSS/Atom feeds only; no scraping around blocks, logins or paywalls.
+- Per-source kill switch (catalog `disabledSources`: `reddit`, `youtube`, each site ID) to honour any takedown request for all installs at once.
+- Provenance chip on every card: OFFICIAL / COMMUNITY / PRESS / CREATOR.
+- X/Twitter: deferred (requires a paid API). Discord: not feasible (bot access per server).
+
+| Source | Status | What | Notes |
+|---|---|---|---|
+| Steam News | ✅ | Official announcements & patch notes | Valve API terms |
+| Wowhead news RSS | ✅ (founder decision) | WoW news, PTR, hotfix and guide coverage | RSS 2.0 with teasers (verified 2026-12-06) |
+| Reddit (per-game subreddit, top of week, public RSS) | ✅ (founder decision) | Community discussions, discoveries, clips | Reddit's terms restrict commercial use without agreement: highest takedown risk |
+| YouTube official channel feeds | ✅ (founder decision) | Latest official videos | Public channel RSS; usernames to be verified by self-test |
+| PC Gamer, GameSpot, Polygon, Eurogamer, Rock Paper Shotgun, VG247, GamesRadar+, Dexerto, Dot Esports, IGN | ✅ (founder decision) | Press coverage, tier lists, guides, filtered per game | Public RSS; URLs to be verified by self-test |
+| YouTube trending per game | ⏸ needs founder credential | Most-watched videos this week | Daily shared static snapshot via GitHub Action + free YouTube API key |
+| Publisher websites (Blizzard patch notes etc.) | ⏳ next | Official patch notes not on Steam | HTML pages, needs per-publisher reader |
+| X/Twitter | ⏸ later (paid API) | | |
+
 ## Machine-readable registry
 Every row marked ✅ has an entry in `internal/sources/registry.go` (terms URL, date checked, allowed fields, attribution, TTL, daily cap). Any source can be switched off for all installs by listing its ID in the catalog's `disabledSources` (kill switch).
 
