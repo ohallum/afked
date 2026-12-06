@@ -2,6 +2,8 @@ package sources
 
 import (
 	"context"
+
+	"afked/internal/catalog"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -171,5 +173,76 @@ func TestSteamConditionalGET(t *testing.T) {
 	}
 	if _, err := s.Fetch(context.Background(), "steam-730", 730); !errors.Is(err, ErrNotModified) || hits != 2 {
 		t.Fatalf("second fetch should be a conditional 304: %v", err)
+	}
+}
+
+func TestFeedsParseFilterAndLabel(t *testing.T) {
+	rss := `<?xml version="1.0"?><rss version="2.0"><channel><title>Site</title>
+<item><title>Overwatch 2 Season 20 tier list: best heroes right now</title><link>https://site.example/ow-tier</link><guid>1</guid><pubDate>Sat, 05 Dec 2026 13:00:00 -0600</pubDate><description>&lt;p&gt;Who to pick after the patch. Continue reading »&lt;/p&gt;</description></item>
+<item><title>Overwatch 2 hidden Easter egg discovered on Busan</title><link>https://site.example/ow-egg</link><guid>2</guid><pubDate>Fri, 04 Dec 2026 10:00:00 -0600</pubDate><description>Players found it.</description></item>
+<item><title>Valorant patch 11.2 notes</title><link>https://site.example/val</link><guid>3</guid><pubDate>Fri, 04 Dec 2026 09:00:00 -0600</pubDate></item>
+</channel></rss>`
+	atom := `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><title>r/Overwatch</title>
+<entry><title>Mercy changes are wild</title><id>t3_abc</id><updated>2026-12-05T10:00:00+00:00</updated><link href="https://www.reddit.com/r/Overwatch/comments/abc/"/><content type="html">post</content></entry></feed>`
+	mux := http.NewServeMux()
+	mux.HandleFunc("/news", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(rss)) })
+	mux.HandleFunc("/reddit", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(atom)) })
+	mux.HandleFunc("/down", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(503) })
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	ff := NewFeedFetcher(func(string) []Feed {
+		return []Feed{
+			{ID: "site", Name: "Site", URL: srv.URL + "/news", Kind: "press", Keywords: []string{"Overwatch 2", "Overwatch"}},
+			{ID: "reddit", Name: "r/Overwatch", URL: srv.URL + "/reddit", Kind: "community"},
+			{ID: "broken", Name: "Broken", URL: srv.URL + "/down", Kind: "press"},
+		}
+	})
+	items, err := ff.Fetch(context.Background(), "bnet-overwatch2", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 3 {
+		t.Fatalf("keyword filter keeps 2 Overwatch stories + 1 reddit post (Valorant dropped, broken feed ignored): %d %+v", len(items), items)
+	}
+	cats := map[string]Category{}
+	for _, it := range items {
+		cats[it.Title] = it.Category
+		if it.Official {
+			t.Fatal("press/community are not official")
+		}
+		if strings.Contains(it.Summary, "Continue reading") || strings.Contains(it.Summary, "<p>") {
+			t.Fatalf("summary not cleaned: %q", it.Summary)
+		}
+	}
+	if cats["Overwatch 2 Season 20 tier list: best heroes right now"] != CatMeta {
+		t.Fatalf("tier list = %s", cats["Overwatch 2 Season 20 tier list: best heroes right now"])
+	}
+	if cats["Overwatch 2 hidden Easter egg discovered on Busan"] != CatGuide {
+		t.Fatalf("discovery = %s", cats["Overwatch 2 hidden Easter egg discovered on Busan"])
+	}
+	if !MentionsAny("Rust update", []string{"Rust"}) || MentionsAny("Rusty tools", []string{"Rust"}) {
+		t.Fatal("whole-word keyword matching")
+	}
+}
+
+func TestCatalogFeedsForGames(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	feeds := CatalogFeeds(cat)
+	wow := feeds("battlenet-world-of-warcraft")
+	have := map[string]bool{}
+	for _, f := range wow {
+		have[f.ID] = true
+	}
+	if !have["wowhead-news"] || !have["reddit"] || !have["youtube"] || !have["pcgamer"] {
+		t.Fatalf("WoW via Battle.net should get Wowhead, r/wow, YouTube and news sites: %+v", wow)
+	}
+	if len(feeds("steam-1938090")) == 0 || len(feeds("epic-Fortnite")) == 0 || len(feeds("steam-976730")) == 0 {
+		t.Fatal("CoD (Steam), Fortnite (Epic) and Halo MCC need sources")
+	}
+	if feeds("local-some-indie-game") != nil {
+		t.Fatal("unknown games get no feeds")
 	}
 }

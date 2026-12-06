@@ -154,7 +154,14 @@ func cloneGame(g *store.GameState) *store.GameState {
 	return &c
 }
 
-func (a *App) hasSource(g detect.Game) bool { return g.SteamAppID != 0 && len(a.Fetchers) > 0 }
+func (a *App) hasSource(g detect.Game) bool {
+	for _, f := range a.Fetchers {
+		if sources.Covers(f, g.Key, g.SteamAppID) {
+			return true
+		}
+	}
+	return false
+}
 
 func (a *App) onStart(ctx context.Context, g detect.Game) {
 	now := a.Now()
@@ -331,6 +338,9 @@ func (a *App) refresh(ctx context.Context, key string, appID int) ([]sources.Ite
 	var lastErr error
 	ok := false
 	for _, f := range a.Fetchers {
+		if !sources.Covers(f, key, appID) {
+			continue
+		}
 		items, err := f.Fetch(ctx, key, appID)
 		if errors.Is(err, sources.ErrNotModified) {
 			ok = true // cache is still current

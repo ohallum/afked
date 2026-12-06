@@ -122,6 +122,9 @@ var weight = map[sources.Category]float64{
 	sources.CatUpdate:      50,
 	sources.CatNews:        40,
 	sources.CatSale:        15,
+	sources.CatMeta:        70,
+	sources.CatGuide:       52,
+	sources.CatVideo:       45,
 }
 
 // Score ranks one item for this player.
@@ -136,7 +139,11 @@ func Score(it sources.Item, clicks map[sources.Category]int, now time.Time) floa
 	}
 	recency := 20 * math.Exp(-age/7)
 	affinity := math.Min(10, float64(clicks[it.Category])*2)
-	return w + recency + affinity
+	trust := 0.0
+	if it.Official {
+		trust = 6 // official facts edge out opinions on the same topic
+	}
+	return w + recency + affinity + trust
 }
 
 // Build assembles a briefing. It never re-surfaces stories already shown to

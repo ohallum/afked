@@ -50,6 +50,7 @@ type selfTestReport struct {
 	WorkingSetShowMB float64             `json:"workingSetWithOverlayMB"`
 	SteamNewsItems   int                 `json:"steamNewsItemsCS2"`
 	NewsByGame       []string            `json:"newsByInstalledGame"`
+	Sources          []string            `json:"sources"`
 	DurationMS       int64               `json:"durationMs"`
 }
 
@@ -226,6 +227,41 @@ func runSelfTest(outDir string) int {
 		}
 	}
 	check("news per installed game", true, "%d Steam games checked", checked)
+
+	// 7. Every content source for up to 4 recognised installed games, plus
+	// Call of Duty and WoW as reference titles.
+	ff := sources.NewFeedFetcher(sources.CatalogFeeds(cat))
+	keys := []string{"steam-1938090", "bnet-wow"}
+	for _, g := range lib {
+		if len(keys) >= 6 {
+			break
+		}
+		if !g.Tool && cat.LookupKey(g.Key) != nil {
+			keys = append(keys, g.Key)
+		}
+	}
+	okFeeds, badFeeds := 0, 0
+	for _, k := range keys {
+		cg := cat.LookupKey(k)
+		for _, fd := range ff.FeedsFor(k) {
+			ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+			items, err := ff.FetchFeed(ctx, k, fd)
+			cancel()
+			line := fmt.Sprintf("%s · %s: ", cg.Name, fd.Name)
+			if err != nil {
+				badFeeds++
+				line += "ERROR " + err.Error()
+			} else {
+				okFeeds++
+				line += fmt.Sprintf("%d items", len(items))
+				if len(items) > 0 {
+					line += fmt.Sprintf(", e.g. [%s] %s", items[0].Category.Label(), items[0].Title)
+				}
+			}
+			r.Sources = append(r.Sources, line)
+		}
+	}
+	check("content sources", okFeeds > 0, "%d feeds OK, %d failed", okFeeds, badFeeds)
 	return writeReport(outDir, r, start)
 }
 
@@ -250,6 +286,12 @@ func writeReport(outDir string, r selfTestReport, start time.Time) int {
 		fmt.Fprintf(&sb, "  %-10s %d: %s\n", l, len(names), strings.Join(names, ", "))
 	}
 	fmt.Fprintf(&sb, "Windows game list entries: %d\nRunning games: %v\n", r.WindowsGameCount, r.RunningGames)
+	if len(r.Sources) > 0 {
+		fmt.Fprintf(&sb, "\nContent sources (per feed):\n")
+		for _, l := range r.Sources {
+			fmt.Fprintf(&sb, "  %s\n", l)
+		}
+	}
 	if len(r.NewsByGame) > 0 {
 		fmt.Fprintf(&sb, "\nNews available per installed Steam game:\n")
 		for _, l := range r.NewsByGame {

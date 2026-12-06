@@ -70,6 +70,10 @@ func BadgeColor(c sources.Category) Color {
 		return TokCatSale
 	case sources.CatSponsored:
 		return TokCatSponsored
+	case sources.CatMeta:
+		return TokCatPatch
+	case sources.CatGuide, sources.CatVideo:
+		return TokCatEvent
 	default:
 		return TokCatNews
 	}

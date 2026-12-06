@@ -11,6 +11,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -24,17 +25,31 @@ type Game struct {
 	SteamAppID int      `json:"steamAppID,omitempty"`
 	Exe        []string `json:"exe,omitempty"`
 	Aliases    []string `json:"aliases,omitempty"`
+	// Content sources beyond Steam News (founder decision 2026-12-06).
+	Subreddits []string     `json:"subreddits,omitempty"`
+	YouTube    []string     `json:"youtube,omitempty"`  // channel usernames (feeds/videos.xml?user=)
+	Feeds      []FeedSource `json:"feeds,omitempty"`    // game-specific sites (e.g. Wowhead)
+	Keywords   []string     `json:"keywords,omitempty"` // for filtering general news sites; default: name + aliases
+}
+
+// FeedSource is a public RSS/Atom feed.
+type FeedSource struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	URL  string `json:"url"`
+	Kind string `json:"kind"` // official | community | press | video
 }
 
 // Catalog is the parsed catalog with lookup indexes.
 type Catalog struct {
-	Version           int      `json:"version"`
-	Updated           string   `json:"updated"`
-	IgnoreSteamAppIDs []int    `json:"ignoreSteamAppIDs"`
-	IgnoreExeNames    []string `json:"ignoreExeNames"`
-	DisabledSources   []string `json:"disabledSources"`        // kill switch, shipped with catalog updates
-	IgnoreSteamDirs   []string `json:"ignoreSteamInstallDirs"` // Steam tool folders (never games)
-	Games             []Game   `json:"games"`
+	Version           int          `json:"version"`
+	Updated           string       `json:"updated"`
+	IgnoreSteamAppIDs []int        `json:"ignoreSteamAppIDs"`
+	IgnoreExeNames    []string     `json:"ignoreExeNames"`
+	DisabledSources   []string     `json:"disabledSources"`        // kill switch, shipped with catalog updates
+	IgnoreSteamDirs   []string     `json:"ignoreSteamInstallDirs"` // Steam tool folders (never games)
+	NewsSites         []FeedSource `json:"newsSites"`              // general gaming news, filtered per game by keywords
+	Games             []Game       `json:"games"`
 
 	byExe      map[string]*Game
 	byName     map[string]*Game
@@ -87,6 +102,28 @@ func (c *Catalog) ByExe(exe string) *Game { return c.byExe[strings.ToLower(exe)]
 
 // BySteamAppID returns the curated entry for a Steam app, if any.
 func (c *Catalog) BySteamAppID(id int) *Game { return c.bySteam[id] }
+
+// LookupKey maps a detected game key to its catalog entry: catalog IDs,
+// "steam-<appid>", or "<launcher>-<name-slug>" (battlenet-world-of-warcraft,
+// epic-Fortnite, local-…).
+func (c *Catalog) LookupKey(key string) *Game {
+	for i := range c.Games {
+		if c.Games[i].ID == key {
+			return &c.Games[i]
+		}
+	}
+	if strings.HasPrefix(key, "steam-") {
+		if id, err := strconv.Atoi(strings.TrimPrefix(key, "steam-")); err == nil {
+			if g := c.BySteamAppID(id); g != nil {
+				return g
+			}
+		}
+	}
+	if i := strings.IndexByte(key, '-'); i > 0 {
+		return c.byName[normName(key[i+1:])]
+	}
+	return nil
+}
 
 // ByName finds a game by display name, ignoring case, spacing, punctuation
 // and trademark symbols.

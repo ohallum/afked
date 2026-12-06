@@ -39,6 +39,9 @@ func NewSteamNews() *SteamNews {
 // Name implements Fetcher.
 func (s *SteamNews) Name() string { return "Steam News" }
 
+// Covers implements the coverage check: Steam games only.
+func (s *SteamNews) Covers(_ string, appID int) bool { return appID != 0 }
+
 type steamResp struct {
 	AppNews struct {
 		AppID     int `json:"appid"`
@@ -127,6 +130,8 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Ite
 			Publisher: n.FeedLabel,
 			Category:  Classify(title, body, n.Tags),
 			Published: time.Unix(n.Date, 0),
+			Official:  true,
+			Kind:      "official",
 		})
 	}
 	return out, nil

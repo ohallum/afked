@@ -1,0 +1,269 @@
+package sources
+
+import (
+	"context"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"net/http"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+	"unicode"
+)
+
+// Feed is one publicly offered RSS/Atom feed mapped to a game in the catalog.
+// Founder decision (2026-12-06): publicly published feeds may be used the way
+// feed readers use them — headline, ≤260-char excerpt, link and visible
+// attribution — honouring takedown requests via the kill switch.
+type Feed struct {
+	ID   string `json:"id"`   // registry/kill-switch ID, e.g. "wowhead-news"
+	Name string `json:"name"` // attribution shown on cards, e.g. "Wowhead"
+	URL  string `json:"url"`
+	Kind string `json:"kind"` // "official" | "community" | "press" | "video"
+	// Keywords, when set, keep only items whose title mentions one of them
+	// (general news sites cover every game).
+	Keywords []string `json:"-"`
+	Max      int      `json:"-"` // newest items kept per feed (default 10)
+}
+
+// FeedFetcher reads the feeds the catalog maps to a game.
+type FeedFetcher struct {
+	Client   *http.Client
+	FeedsFor func(gameKey string) []Feed
+	Disabled func(id string) bool
+
+	mu        sync.Mutex
+	validator map[string][2]string // URL -> {ETag, Last-Modified}
+}
+
+// NewFeedFetcher returns a fetcher with conservative defaults.
+func NewFeedFetcher(feedsFor func(string) []Feed) *FeedFetcher {
+	return &FeedFetcher{Client: &http.Client{Timeout: 10 * time.Second}, FeedsFor: feedsFor}
+}
+
+// Name implements Fetcher.
+func (f *FeedFetcher) Name() string { return "Game feeds" }
+
+// Covers reports whether this fetcher has any feed for the game.
+func (f *FeedFetcher) Covers(gameKey string, _ int) bool {
+	return f.FeedsFor != nil && len(f.FeedsFor(gameKey)) > 0
+}
+
+type rssDoc struct {
+	Channel struct {
+		Items []struct {
+			Title    string   `xml:"title"`
+			Link     string   `xml:"link"`
+			GUID     string   `xml:"guid"`
+			PubDate  string   `xml:"pubDate"`
+			Desc     string   `xml:"description"`
+			Category []string `xml:"category"`
+		} `xml:"item"`
+	} `xml:"channel"`
+	// Atom
+	Entries []struct {
+		Title   string `xml:"title"`
+		ID      string `xml:"id"`
+		Updated string `xml:"updated"`
+		Publish string `xml:"published"`
+		Summary string `xml:"summary"`
+		Group   struct {
+			Desc string `xml:"description"`
+		} `xml:"group"`
+		Links []struct {
+			Href string `xml:"href,attr"`
+			Rel  string `xml:"rel,attr"`
+		} `xml:"link"`
+	} `xml:"entry"`
+}
+
+var dateLayouts = []string{time.RFC1123Z, time.RFC1123, time.RFC3339, "Mon, 2 Jan 2006 15:04:05 -0700", "Mon, 2 Jan 2006 15:04:05 MST", "2006-01-02T15:04:05Z07:00"}
+
+func parseDate(s string) time.Time {
+	s = strings.TrimSpace(s)
+	for _, l := range dateLayouts {
+		if t, err := time.Parse(l, s); err == nil {
+			return t
+		}
+	}
+	return time.Time{}
+}
+
+// Fetch implements Fetcher: every non-disabled feed for the game, merged.
+// One failing feed doesn't fail the others.
+func (f *FeedFetcher) Fetch(ctx context.Context, gameKey string, _ int) ([]Item, error) {
+	feeds := f.FeedsFor(gameKey)
+	if len(feeds) == 0 {
+		return nil, nil
+	}
+	var out []Item
+	var lastErr error
+	ok := 0
+	for _, fd := range feeds {
+		if f.Disabled != nil && f.Disabled(fd.ID) {
+			continue
+		}
+		items, err := f.fetchOne(ctx, gameKey, fd)
+		if err == ErrNotModified {
+			ok++
+			continue
+		}
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		ok++
+		out = append(out, items...)
+	}
+	if ok == 0 && lastErr != nil {
+		return nil, lastErr
+	}
+	if ok > 0 && len(out) == 0 && lastErr == nil {
+		return nil, ErrNotModified
+	}
+	return out, nil
+}
+
+// FetchFeed fetches a single feed (diagnostics / self-test).
+func (f *FeedFetcher) FetchFeed(ctx context.Context, gameKey string, fd Feed) ([]Item, error) {
+	return f.fetchOne(ctx, gameKey, fd)
+}
+
+func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]Item, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fd.URL, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", "AFKed/0.5 (+https://afked.ai; feed reader)")
+	req.Header.Set("Accept", "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.5")
+	f.mu.Lock()
+	if v, ok := f.validator[fd.URL]; ok {
+		if v[0] != "" {
+			req.Header.Set("If-None-Match", v[0])
+		}
+		if v[1] != "" {
+			req.Header.Set("If-Modified-Since", v[1])
+		}
+	}
+	f.mu.Unlock()
+	resp, err := f.Client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotModified {
+		return nil, ErrNotModified
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("%s: HTTP %d", fd.Name, resp.StatusCode)
+	}
+	if et, lm := resp.Header.Get("ETag"), resp.Header.Get("Last-Modified"); et != "" || lm != "" {
+		f.mu.Lock()
+		if f.validator == nil {
+			f.validator = map[string][2]string{}
+		}
+		f.validator[fd.URL] = [2]string{et, lm}
+		f.mu.Unlock()
+	}
+	var doc rssDoc
+	dec := xml.NewDecoder(http.MaxBytesReader(nil, resp.Body, 4<<20))
+	dec.Strict = false
+	dec.CharsetReader = func(_ string, r io.Reader) (io.Reader, error) { return r, nil }
+	if err := dec.Decode(&doc); err != nil {
+		return nil, fmt.Errorf("%s: %w", fd.Name, err)
+	}
+	items := ParseFeedItems(doc, gameKey, fd)
+	if len(fd.Keywords) > 0 {
+		kept := items[:0]
+		for _, it := range items {
+			if MentionsAny(it.Title, fd.Keywords) {
+				kept = append(kept, it)
+			}
+		}
+		items = kept
+	}
+	max := fd.Max
+	if max <= 0 {
+		max = 10
+	}
+	sort.SliceStable(items, func(i, j int) bool { return items[i].Published.After(items[j].Published) })
+	if len(items) > max {
+		items = items[:max]
+	}
+	return items, nil
+}
+
+// MentionsAny reports whether text mentions any keyword as whole words
+// (case-insensitive): "Overwatch 2 patch" mentions "Overwatch 2"; "Rusty"
+// does not mention "Rust".
+func MentionsAny(text string, keywords []string) bool {
+	t := " " + normWords(text) + " "
+	for _, k := range keywords {
+		if k = normWords(k); k != "" && strings.Contains(t, " "+k+" ") {
+			return true
+		}
+	}
+	return false
+}
+
+func normWords(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(s) {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			b.WriteRune(r)
+		} else {
+			b.WriteByte(' ')
+		}
+	}
+	return strings.Join(strings.Fields(b.String()), " ")
+}
+
+// ParseFeedItems converts a parsed feed to items (exported for tests).
+func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
+	var out []Item
+	add := func(id, title, link, desc string, pub time.Time, cats []string) {
+		title = CleanText(title)
+		link = strings.TrimSpace(link)
+		if title == "" || !strings.HasPrefix(link, "http") {
+			return
+		}
+		if id == "" {
+			id = link
+		}
+		body := CleanText(strings.ReplaceAll(desc, "Continue reading »", ""))
+		cat := Classify(title, body, cats)
+		if fd.Kind == "video" {
+			cat = CatVideo
+		}
+		out = append(out, Item{
+			ID: fd.ID + ":" + id, GameKey: gameKey, Title: title, Summary: Truncate(body, 260),
+			URL: link, Source: fd.Name, Publisher: fd.Name, Category: cat, Published: pub,
+			Official: fd.Kind == "official",
+			Kind:     fd.Kind,
+		})
+	}
+	for _, it := range doc.Channel.Items {
+		add(strings.TrimSpace(it.GUID), it.Title, it.Link, it.Desc, parseDate(it.PubDate), it.Category)
+	}
+	for _, e := range doc.Entries {
+		link := ""
+		for _, l := range e.Links {
+			if l.Rel == "" || l.Rel == "alternate" {
+				link = l.Href
+				break
+			}
+		}
+		pub := parseDate(e.Publish)
+		if pub.IsZero() {
+			pub = parseDate(e.Updated)
+		}
+		desc := e.Summary
+		if desc == "" {
+			desc = e.Group.Desc
+		}
+		add(e.ID, e.Title, link, desc, pub, nil)
+	}
+	return out
+}

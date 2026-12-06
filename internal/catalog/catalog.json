@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "updated": "2026-12-06",
   "_comment": "Curated catalog. Games are recognised automatically from launcher libraries (Steam, Epic, GOG, EA, Ubisoft, Rockstar, Battle.net, Riot, Xbox), from Windows' own game list, and from engine files. Entries here add exe names for games whose launchers can't be read, aliases, and the Steam app ID used for official news when a game is also on Steam. Exe names marked in docs/SOURCES.md as needing verification should be confirmed against real installs.",
   "ignoreSteamAppIDs": [
@@ -143,6 +143,9 @@
       "aliases": [
         "Counter-Strike",
         "CS2"
+      ],
+      "subreddits": [
+        "GlobalOffensive"
       ]
     },
     {
@@ -151,6 +154,9 @@
       "steamAppID": 570,
       "exe": [
         "dota2.exe"
+      ],
+      "subreddits": [
+        "DotA2"
       ]
     },
     {
@@ -159,6 +165,9 @@
       "steamAppID": 578080,
       "exe": [
         "tslgame.exe"
+      ],
+      "subreddits": [
+        "PUBATTLEGROUNDS"
       ]
     },
     {
@@ -168,6 +177,9 @@
       "exe": [
         "r5apex.exe",
         "r5apex_dx12.exe"
+      ],
+      "subreddits": [
+        "apexlegends"
       ]
     },
     {
@@ -176,6 +188,13 @@
       "steamAppID": 252490,
       "exe": [
         "rustclient.exe"
+      ],
+      "subreddits": [
+        "playrust"
+      ],
+      "keywords": [
+        "Rust game",
+        "Facepunch"
       ]
     },
     {
@@ -185,6 +204,9 @@
       "exe": [
         "bg3.exe",
         "bg3_dx11.exe"
+      ],
+      "subreddits": [
+        "BaldursGate3"
       ]
     },
     {
@@ -193,6 +215,9 @@
       "steamAppID": 1245620,
       "exe": [
         "eldenring.exe"
+      ],
+      "subreddits": [
+        "Eldenring"
       ]
     },
     {
@@ -202,6 +227,9 @@
       "exe": [
         "gta5.exe",
         "gta5_enhanced.exe"
+      ],
+      "subreddits": [
+        "gtaonline"
       ]
     },
     {
@@ -215,6 +243,13 @@
       "aliases": [
         "Call of Duty HQ",
         "Call of Duty®"
+      ],
+      "subreddits": [
+        "CallOfDuty",
+        "CODWarzone"
+      ],
+      "youtube": [
+        "CallofDuty"
       ]
     },
     {
@@ -223,6 +258,9 @@
       "steamAppID": 230410,
       "exe": [
         "warframe.x64.exe"
+      ],
+      "subreddits": [
+        "Warframe"
       ]
     },
     {
@@ -231,6 +269,9 @@
       "steamAppID": 1623730,
       "exe": [
         "palworld-win64-shipping.exe"
+      ],
+      "subreddits": [
+        "Palworld"
       ]
     },
     {
@@ -239,6 +280,9 @@
       "steamAppID": 553850,
       "exe": [
         "helldivers2.exe"
+      ],
+      "subreddits": [
+        "Helldivers"
       ]
     },
     {
@@ -247,6 +291,9 @@
       "steamAppID": 381210,
       "exe": [
         "deadbydaylight-win64-shipping.exe"
+      ],
+      "subreddits": [
+        "deadbydaylight"
       ]
     },
     {
@@ -255,6 +302,12 @@
       "steamAppID": 1085660,
       "exe": [
         "destiny2.exe"
+      ],
+      "subreddits": [
+        "DestinyTheGame"
+      ],
+      "keywords": [
+        "Destiny 2"
       ]
     },
     {
@@ -263,6 +316,9 @@
       "steamAppID": 2767030,
       "exe": [
         "marvel-win64-shipping.exe"
+      ],
+      "subreddits": [
+        "marvelrivals"
       ]
     },
     {
@@ -271,6 +327,12 @@
       "steamAppID": 1665460,
       "exe": [
         "efootball.exe"
+      ],
+      "subreddits": [
+        "eFootball"
+      ],
+      "keywords": [
+        "eFootball"
       ]
     },
     {
@@ -280,6 +342,9 @@
       "exe": [
         "rainbowsix.exe",
         "rainbowsix_vulkan.exe"
+      ],
+      "subreddits": [
+        "Rainbow6"
       ]
     },
     {
@@ -288,6 +353,9 @@
       "steamAppID": 2246340,
       "exe": [
         "monsterhunterwilds.exe"
+      ],
+      "subreddits": [
+        "MonsterHunterWilds"
       ]
     },
     {
@@ -296,6 +364,9 @@
       "steamAppID": 582010,
       "exe": [
         "monsterhunterworld.exe"
+      ],
+      "subreddits": [
+        "MonsterHunterWorld"
       ]
     },
     {
@@ -303,6 +374,9 @@
       "name": "VALORANT",
       "exe": [
         "valorant-win64-shipping.exe"
+      ],
+      "subreddits": [
+        "VALORANT"
       ]
     },
     {
@@ -313,6 +387,9 @@
       ],
       "aliases": [
         "LoL"
+      ],
+      "subreddits": [
+        "leagueoflegends"
       ]
     },
     {
@@ -320,6 +397,12 @@
       "name": "Fortnite",
       "exe": [
         "fortniteclient-win64-shipping.exe"
+      ],
+      "subreddits": [
+        "FortNiteBR"
+      ],
+      "youtube": [
+        "FortniteGame"
       ]
     },
     {
@@ -327,6 +410,12 @@
       "name": "Minecraft",
       "exe": [
         "minecraft.windows.exe"
+      ],
+      "subreddits": [
+        "Minecraft"
+      ],
+      "youtube": [
+        "TeamMojang"
       ]
     },
     {
@@ -340,6 +429,9 @@
         "Diablo IV",
         "Diablo® IV",
         "Diablo 4"
+      ],
+      "subreddits": [
+        "diablo4"
       ]
     },
     {
@@ -350,6 +442,9 @@
         "pathofexile_x64steam.exe",
         "pathofexile_x64.exe",
         "pathofexile.exe"
+      ],
+      "subreddits": [
+        "PathOfExile2"
       ]
     },
     {
@@ -363,6 +458,12 @@
         "Overwatch",
         "Overwatch®",
         "Overwatch 2"
+      ],
+      "subreddits": [
+        "Overwatch"
+      ],
+      "youtube": [
+        "PlayOverwatch"
       ]
     },
     {
@@ -373,6 +474,20 @@
       ],
       "aliases": [
         "World of Warcraft®"
+      ],
+      "subreddits": [
+        "wow"
+      ],
+      "youtube": [
+        "Warcraft"
+      ],
+      "feeds": [
+        {
+          "id": "wowhead-news",
+          "name": "Wowhead",
+          "url": "https://www.wowhead.com/news/rss/all",
+          "kind": "press"
+        }
       ]
     },
     {
@@ -380,6 +495,9 @@
       "name": "Hearthstone",
       "exe": [
         "hearthstone.exe"
+      ],
+      "subreddits": [
+        "hearthstone"
       ]
     },
     {
@@ -388,6 +506,9 @@
       "exe": [
         "sc2_x64.exe",
         "sc2.exe"
+      ],
+      "subreddits": [
+        "starcraft"
       ]
     },
     {
@@ -395,6 +516,9 @@
       "name": "World of Warcraft Classic",
       "exe": [
         "wowclassic.exe"
+      ],
+      "subreddits": [
+        "classicwow"
       ]
     },
     {
@@ -402,6 +526,9 @@
       "name": "Legends of Runeterra",
       "exe": [
         "lor.exe"
+      ],
+      "subreddits": [
+        "LegendsOfRuneterra"
       ]
     },
     {
@@ -409,6 +536,12 @@
       "name": "Roblox",
       "exe": [
         "robloxplayerbeta.exe"
+      ],
+      "subreddits": [
+        "roblox"
+      ],
+      "keywords": [
+        "Roblox"
       ]
     },
     {
@@ -417,6 +550,9 @@
       "exe": [
         "genshinimpact.exe",
         "yuanshen.exe"
+      ],
+      "subreddits": [
+        "Genshin_Impact"
       ]
     },
     {
@@ -424,6 +560,9 @@
       "name": "Honkai: Star Rail",
       "exe": [
         "starrail.exe"
+      ],
+      "subreddits": [
+        "HonkaiStarRail"
       ]
     },
     {
@@ -432,6 +571,9 @@
       "steamAppID": 1174180,
       "exe": [
         "rdr2.exe"
+      ],
+      "subreddits": [
+        "reddeadredemption"
       ]
     },
     {
@@ -440,6 +582,9 @@
       "steamAppID": 1091500,
       "exe": [
         "cyberpunk2077.exe"
+      ],
+      "subreddits": [
+        "cyberpunkgame"
       ]
     },
     {
@@ -448,6 +593,9 @@
       "steamAppID": 292030,
       "exe": [
         "witcher3.exe"
+      ],
+      "subreddits": [
+        "witcher"
       ]
     },
     {
@@ -456,6 +604,12 @@
       "steamAppID": 252950,
       "exe": [
         "rocketleague.exe"
+      ],
+      "subreddits": [
+        "RocketLeague"
+      ],
+      "youtube": [
+        "RocketLeague"
       ]
     },
     {
@@ -464,6 +618,9 @@
       "steamAppID": 1517290,
       "exe": [
         "bf2042.exe"
+      ],
+      "subreddits": [
+        "Battlefield2042"
       ]
     },
     {
@@ -472,6 +629,9 @@
       "steamAppID": 2807960,
       "exe": [
         "bf6.exe"
+      ],
+      "subreddits": [
+        "Battlefield"
       ]
     },
     {
@@ -480,6 +640,9 @@
       "steamAppID": 1222670,
       "exe": [
         "ts4_x64.exe"
+      ],
+      "subreddits": [
+        "thesims"
       ]
     },
     {
@@ -488,6 +651,15 @@
       "steamAppID": 1240440,
       "exe": [
         "haloinfinite.exe"
+      ],
+      "subreddits": [
+        "halo"
+      ],
+      "youtube": [
+        "Halo"
+      ],
+      "keywords": [
+        "Halo Infinite"
       ]
     },
     {
@@ -496,6 +668,9 @@
       "steamAppID": 1203220,
       "exe": [
         "narakabladepoint.exe"
+      ],
+      "subreddits": [
+        "NarakaBladePoint"
       ]
     },
     {
@@ -504,6 +679,9 @@
       "steamAppID": 1599340,
       "exe": [
         "lostark.exe"
+      ],
+      "subreddits": [
+        "lostarkgame"
       ]
     },
     {
@@ -512,6 +690,9 @@
       "steamAppID": 238960,
       "exe": [
         "pathofexilesteam.exe"
+      ],
+      "subreddits": [
+        "pathofexile"
       ]
     },
     {
@@ -520,6 +701,9 @@
       "steamAppID": 2139460,
       "exe": [
         "oncehuman.exe"
+      ],
+      "subreddits": [
+        "OnceHumanOfficial"
       ]
     },
     {
@@ -528,6 +712,9 @@
       "steamAppID": 2073850,
       "exe": [
         "discovery.exe"
+      ],
+      "subreddits": [
+        "thefinals"
       ]
     },
     {
@@ -536,6 +723,9 @@
       "steamAppID": 1966720,
       "exe": [
         "lethal company.exe"
+      ],
+      "subreddits": [
+        "lethalcompany"
       ]
     },
     {
@@ -544,6 +734,14 @@
       "steamAppID": 1145360,
       "exe": [
         "hades.exe"
+      ],
+      "subreddits": [
+        "HadesTheGame"
+      ],
+      "keywords": [
+        "Hades II",
+        "Hades 2",
+        "Supergiant"
       ]
     },
     {
@@ -552,6 +750,9 @@
       "steamAppID": 105600,
       "exe": [
         "terraria.exe"
+      ],
+      "subreddits": [
+        "Terraria"
       ]
     },
     {
@@ -560,6 +761,9 @@
       "steamAppID": 413150,
       "exe": [
         "stardew valley.exe"
+      ],
+      "subreddits": [
+        "StardewValley"
       ]
     },
     {
@@ -568,6 +772,9 @@
       "steamAppID": 892970,
       "exe": [
         "valheim.exe"
+      ],
+      "subreddits": [
+        "valheim"
       ]
     },
     {
@@ -576,6 +783,9 @@
       "steamAppID": 2001120,
       "exe": [
         "splitfiction.exe"
+      ],
+      "subreddits": [
+        "SplitFiction"
       ]
     },
     {
@@ -584,6 +794,9 @@
       "steamAppID": 2252570,
       "exe": [
         "fm.exe"
+      ],
+      "subreddits": [
+        "footballmanagergames"
       ]
     },
     {
@@ -592,6 +805,9 @@
       "steamAppID": 1063730,
       "exe": [
         "newworld.exe"
+      ],
+      "subreddits": [
+        "newworldgame"
       ]
     },
     {
@@ -600,6 +816,9 @@
       "steamAppID": 2933620,
       "exe": [
         "blackops6.exe"
+      ],
+      "subreddits": [
+        "blackops6"
       ]
     },
     {
@@ -608,6 +827,9 @@
       "steamAppID": 1817070,
       "exe": [
         "spider-man.exe"
+      ],
+      "subreddits": [
+        "SpidermanPS4"
       ]
     },
     {
@@ -616,6 +838,9 @@
       "steamAppID": 1426210,
       "exe": [
         "ittakestwo.exe"
+      ],
+      "subreddits": [
+        "ItTakesTwo"
       ]
     },
     {
@@ -624,6 +849,9 @@
       "steamAppID": 814380,
       "exe": [
         "sekiro.exe"
+      ],
+      "subreddits": [
+        "Sekiro"
       ]
     },
     {
@@ -632,6 +860,9 @@
       "steamAppID": 1716740,
       "exe": [
         "starfield.exe"
+      ],
+      "subreddits": [
+        "Starfield"
       ]
     },
     {
@@ -643,6 +874,9 @@
       ],
       "aliases": [
         "Skyrim"
+      ],
+      "subreddits": [
+        "skyrim"
       ]
     },
     {
@@ -651,6 +885,9 @@
       "steamAppID": 377160,
       "exe": [
         "fallout4.exe"
+      ],
+      "subreddits": [
+        "fo4"
       ]
     },
     {
@@ -659,6 +896,9 @@
       "steamAppID": 306130,
       "exe": [
         "eso64.exe"
+      ],
+      "subreddits": [
+        "elderscrollsonline"
       ]
     },
     {
@@ -667,6 +907,9 @@
       "steamAppID": 39210,
       "exe": [
         "ffxiv_dx11.exe"
+      ],
+      "subreddits": [
+        "ffxiv"
       ]
     },
     {
@@ -675,6 +918,9 @@
       "steamAppID": 2221490,
       "exe": [
         "thedivision2.exe"
+      ],
+      "subreddits": [
+        "thedivision"
       ]
     },
     {
@@ -683,6 +929,9 @@
       "steamAppID": 2208920,
       "exe": [
         "acvalhalla.exe"
+      ],
+      "subreddits": [
+        "assassinscreed"
       ]
     },
     {
@@ -691,6 +940,9 @@
       "steamAppID": 3159330,
       "exe": [
         "acshadows.exe"
+      ],
+      "subreddits": [
+        "assassinscreed"
       ]
     },
     {
@@ -699,6 +951,9 @@
       "steamAppID": 2050650,
       "exe": [
         "re4.exe"
+      ],
+      "subreddits": [
+        "residentevil"
       ]
     },
     {
@@ -707,6 +962,9 @@
       "steamAppID": 2420110,
       "exe": [
         "horizonforbiddenwest.exe"
+      ],
+      "subreddits": [
+        "horizon"
       ]
     },
     {
@@ -715,6 +973,9 @@
       "steamAppID": 1817190,
       "exe": [
         "milesmorales.exe"
+      ],
+      "subreddits": [
+        "SpidermanPS4"
       ]
     },
     {
@@ -723,6 +984,54 @@
       "steamAppID": 2669320,
       "exe": [
         "fc25.exe"
+      ],
+      "subreddits": [
+        "EASportsFC"
+      ]
+    },
+    {
+      "id": "steam-976730",
+      "name": "Halo: The Master Chief Collection",
+      "steamAppID": 976730,
+      "exe": [
+        "mcc-win64-shipping.exe"
+      ],
+      "aliases": [
+        "Master Chief Collection",
+        "Halo MCC"
+      ],
+      "subreddits": [
+        "halo",
+        "HaloMCC"
+      ],
+      "youtube": [
+        "Halo"
+      ],
+      "keywords": [
+        "Master Chief Collection",
+        "Halo MCC",
+        "Halo: MCC"
+      ]
+    },
+    {
+      "id": "steam-2623190",
+      "name": "The Elder Scrolls IV: Oblivion Remastered",
+      "steamAppID": 2623190,
+      "aliases": [
+        "Oblivion Remastered"
+      ],
+      "subreddits": [
+        "oblivion"
+      ]
+    },
+    {
+      "id": "epic-fallguys",
+      "name": "Fall Guys",
+      "exe": [
+        "fallguys_client_game.exe"
+      ],
+      "subreddits": [
+        "FallGuysGame"
       ]
     }
   ],
@@ -740,5 +1049,67 @@
     "steam audio",
     "source sdk base 2013 multiplayer",
     "common redistributables"
+  ],
+  "newsSites": [
+    {
+      "id": "pcgamer",
+      "name": "PC Gamer",
+      "url": "https://www.pcgamer.com/rss/",
+      "kind": "press"
+    },
+    {
+      "id": "gamespot",
+      "name": "GameSpot",
+      "url": "https://www.gamespot.com/feeds/news/",
+      "kind": "press"
+    },
+    {
+      "id": "polygon",
+      "name": "Polygon",
+      "url": "https://www.polygon.com/rss/index.xml",
+      "kind": "press"
+    },
+    {
+      "id": "eurogamer",
+      "name": "Eurogamer",
+      "url": "https://www.eurogamer.net/feed",
+      "kind": "press"
+    },
+    {
+      "id": "rps",
+      "name": "Rock Paper Shotgun",
+      "url": "https://www.rockpapershotgun.com/feed",
+      "kind": "press"
+    },
+    {
+      "id": "vg247",
+      "name": "VG247",
+      "url": "https://www.vg247.com/feed",
+      "kind": "press"
+    },
+    {
+      "id": "gamesradar",
+      "name": "GamesRadar+",
+      "url": "https://www.gamesradar.com/rss/",
+      "kind": "press"
+    },
+    {
+      "id": "dexerto",
+      "name": "Dexerto",
+      "url": "https://www.dexerto.com/feed/",
+      "kind": "press"
+    },
+    {
+      "id": "dotesports",
+      "name": "Dot Esports",
+      "url": "https://dotesports.com/feed",
+      "kind": "press"
+    },
+    {
+      "id": "ign",
+      "name": "IGN",
+      "url": "https://feeds.feedburner.com/ign/news",
+      "kind": "press"
+    }
   ]
 }

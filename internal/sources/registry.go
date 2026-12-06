@@ -34,6 +34,16 @@ var Registry = map[string]SourceInfo{
 		TTL:           20 * time.Minute,
 		MaxPerDay:     300,
 	},
+	"game-feeds": {
+		ID:            "game-feeds",
+		Name:          "Public game feeds (RSS/Atom)",
+		TermsURL:      "docs/SOURCES.md#public-feeds",
+		TermsChecked:  "2026-12-06",
+		AllowedFields: []string{"title", "excerpt (≤260 chars, cleaned)", "date", "link to original", "site name"},
+		Attribution:   "site name on every card",
+		TTL:           30 * time.Minute,
+		MaxPerDay:     400,
+	},
 }
 
 // Errors from Guard.
@@ -62,6 +72,18 @@ type Guard struct {
 // NewGuard wraps f using its registry entry.
 func NewGuard(f Fetcher, id string) *Guard {
 	return &Guard{Fetcher: f, Info: Registry[id], Now: time.Now}
+}
+
+// Covers reports whether the wrapped fetcher has content for this game.
+func (g *Guard) Covers(gameKey string, appID int) bool { return Covers(g.Fetcher, gameKey, appID) }
+
+// Covers asks a fetcher whether it has content for a game. Fetchers that
+// don't say are assumed to cover Steam games only.
+func Covers(f Fetcher, gameKey string, appID int) bool {
+	if c, ok := f.(interface{ Covers(string, int) bool }); ok {
+		return c.Covers(gameKey, appID)
+	}
+	return appID != 0
 }
 
 // Fetch implements Fetcher with limits applied.

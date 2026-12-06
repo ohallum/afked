@@ -25,10 +25,13 @@ const (
 	CatNews        Category = "news"        // everything else official
 	CatSale        Category = "sale"        // discounts
 	CatSponsored   Category = "sponsored"   // paid game discovery; always labelled, never ranked
+	CatMeta        Category = "meta"        // tier lists, buffs/nerfs analysis, builds
+	CatGuide       Category = "guide"       // guides, discoveries, how-tos
+	CatVideo       Category = "video"       // trailers, dev updates, clips
 )
 
 // AllCategories in display priority order.
-var AllCategories = []Category{CatMaintenance, CatPatch, CatEvent, CatUpdate, CatNews, CatSale}
+var AllCategories = []Category{CatMaintenance, CatPatch, CatMeta, CatGuide, CatEvent, CatUpdate, CatVideo, CatNews, CatSale}
 
 // Label is the short badge text.
 func (c Category) Label() string {
@@ -45,6 +48,12 @@ func (c Category) Label() string {
 		return "SALE"
 	case CatSponsored:
 		return "SPONSORED"
+	case CatMeta:
+		return "META"
+	case CatGuide:
+		return "GUIDE"
+	case CatVideo:
+		return "VIDEO"
 	default:
 		return "NEWS"
 	}
@@ -61,7 +70,9 @@ type Item struct {
 	Publisher string    `json:"publisher"` // e.g. "Community Announcements"
 	Category  Category  `json:"category"`
 	Published time.Time `json:"published"`
-	Sponsor   string    `json:"sponsor,omitempty"` // advertiser name, sponsored items only
+	Sponsor   string    `json:"sponsor,omitempty"`  // advertiser name, sponsored items only
+	Official  bool      `json:"official,omitempty"` // from the publisher/developer (vs community/press)
+	Kind      string    `json:"kind,omitempty"`     // official | community | press | video (provenance chip)
 }
 
 // Fetcher fetches items for one game.
@@ -74,6 +85,8 @@ var (
 	reMaint  = regexp.MustCompile(`(?i)\b(maintenance|downtime|outage|servers? (are |will be )?(down|offline|unavailable)|server issues?|known issues?|service interruption|login issues?)\b`)
 	rePatch  = regexp.MustCompile(`(?i)\b(patch|hotfix|hot-fix|patch notes|release notes|changelog|change log|bug ?fixes|balance changes?|v?\d+\.\d+(\.\d+)? (update|notes))\b`)
 	reEvent  = regexp.MustCompile(`(?i)\b(event|season|battle ?pass|tournament|championship|major|festival|free weekend|double (xp|exp)|limited[- ]time|live now|operation|anniversary|playtest|beta (weekend|test))\b`)
+	reMeta   = regexp.MustCompile(`(?i)\b(tier list|meta|buffs?|nerfs?|best (builds?|class|classes|spec|specs|heroes|agents|loadouts?)|builds?|rankings?|dps rankings|loadout)\b`)
+	reGuide  = regexp.MustCompile(`(?i)\b(guide|how to|discover(ed|y)?|hidden|secret|tips|farming|walkthrough|route|location)\b`)
 	reSale   = regexp.MustCompile(`(?i)(\bsale\b|\d+% off|\bdiscount|\bdeal\b|\bdeals\b)`)
 	reUpdate = regexp.MustCompile(`(?i)\b(update|dlc|expansion|roadmap|out now|now available|launch(es|ed)?|release[ds]?|new (map|mode|hero|character|agent|legend|weapon))\b`)
 )
@@ -92,6 +105,10 @@ func Classify(title, body string, tags []string) Category {
 		return CatPatch
 	case reSale.MatchString(title):
 		return CatSale
+	case reMeta.MatchString(title):
+		return CatMeta
+	case reGuide.MatchString(title):
+		return CatGuide
 	case reEvent.MatchString(title):
 		return CatEvent
 	case reUpdate.MatchString(title):

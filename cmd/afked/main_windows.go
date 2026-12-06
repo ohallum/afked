@@ -25,7 +25,7 @@ import (
 )
 
 var (
-	version = "0.5.2-dev"
+	version = "0.6.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -135,7 +135,11 @@ func main() {
 	ov := &overlay.Overlay{}
 	steam := sources.NewGuard(sources.NewSteamNews(), "steam-news")
 	steam.Disabled = cat.SourceDisabled
-	a := app.New(st, watcher, ov, steam)
+	feeds := sources.NewFeedFetcher(sources.CatalogFeeds(cat))
+	feeds.Disabled = cat.SourceDisabled // per-source kill switch (reddit, youtube, site IDs)
+	feedGuard := sources.NewGuard(feeds, "game-feeds")
+	feedGuard.Disabled = cat.SourceDisabled
+	a := app.New(st, watcher, ov, steam, feedGuard)
 	a.Log = logf
 	a.Opener = winapi.OpenURL
 	ov.Settings = func() store.OverlaySettings { return a.Settings().Overlay }

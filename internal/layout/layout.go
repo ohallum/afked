@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/sources"
 )
 
 // Font describes a text style. Tracking is extra letter spacing in px.
@@ -291,6 +292,22 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	return L
 }
 
+// ProvenanceLabel tells official facts from opinion and press (master
+// handoff §06: distinguish official facts, opinions and rumors).
+func ProvenanceLabel(it sources.Item) string {
+	switch {
+	case it.Official || it.Kind == "official":
+		return "OFFICIAL"
+	case it.Kind == "community":
+		return "COMMUNITY"
+	case it.Kind == "video":
+		return "CREATOR"
+	case it.Kind == "press":
+		return "PRESS"
+	}
+	return "NEWS"
+}
+
 // card lays out one story at origin (0,0) with width w: 12 px padding,
 // 8 px radius, category, age, headline, 1–3 line summary, source.
 func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
@@ -351,7 +368,7 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		attr := s.Source
 		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text2})
 		ax := x0 + m.Width(attr, FontSmall) + 6
-		off := "OFFICIAL"
+		off := ProvenanceLabel(s.Item)
 		ow := m.Width(off, FontBadge) + 10
 		ops = append(ops,
 			Op{Kind: OpRoundRect, X: ax, Y: y, W: ow, H: 16, Radius: 4, Fill: Mix(0xFFFFFF, bgCard, 0.08)},
