@@ -122,7 +122,7 @@ func TestLaunchShowsThenRefreshesThenAutoCloses(t *testing.T) {
 		t.Fatalf("refreshed briefing = %+v", got)
 	}
 
-	now.add(time.Hour)
+	now.add(5 * time.Minute) // short session
 	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
 	a.Tick(ctx)
 	if ui.hides != 1 {
@@ -134,12 +134,13 @@ func TestLaunchShowsThenRefreshesThenAutoCloses(t *testing.T) {
 	}
 
 	// Relaunch the same day: cache is fresh, everything already shown -> compact caught-up.
-	now.add(10 * time.Minute)
+	now.add(5 * time.Minute) // relaunch while the cache is still fresh (<20 min)
 	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
 	a.Tick(ctx)
 	if len(ui.shows) != 2 || !ui.shows[1].CaughtUp || ui.shows[1].Subtitle != briefing.SubtitleCaughtUp {
 		t.Fatalf("relaunch should be caught up: %+v", ui.shows[1])
 	}
+	a.Wait()
 	if f.n() != 1 {
 		t.Fatalf("fresh cache must not refetch, calls=%d", f.n())
 	}
