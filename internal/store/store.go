@@ -34,9 +34,10 @@ type Settings struct {
 	MutedGames         map[string]bool           `json:"mutedGames"`
 	FirstRunLookbackD  int                       `json:"firstRunLookbackDays"`
 	RefreshIntervalMin int                       `json:"refreshIntervalMinutes"`
-	DeepDetection      bool                      `json:"deepDetection"` // opt-in: read file names next to unknown exes
-	LargerText         bool                      `json:"largerText"`    // accessibility: scale the overlay 115%
-	ShowSponsored      bool                      `json:"showSponsored"` // one labelled sponsored card per briefing, when available
+	DeepDetection      bool                      `json:"deepDetection"`    // opt-in: read file names next to unknown exes
+	LargerText         bool                      `json:"largerText"`       // accessibility: scale the overlay 115%
+	FullscreenNotice   bool                      `json:"fullscreenNotice"` // one notification at launch when a fullscreen game hides the briefing
+	ShowSponsored      bool                      `json:"showSponsored"`    // one labelled sponsored card per briefing, when available
 }
 
 // DefaultSettings returns the install-and-forget defaults.
@@ -53,6 +54,7 @@ func DefaultSettings() Settings {
 		FirstRunLookbackD:  30,
 		RefreshIntervalMin: 180,
 		ShowSponsored:      true,
+		FullscreenNotice:   true,
 	}
 }
 
@@ -100,6 +102,10 @@ type GameState struct {
 	LastEnd    time.Time        `json:"lastEnd"`
 	Launches   int              `json:"launches"`
 	Shown      map[string]int64 `json:"shown"` // item ID -> unix time first shown in a briefing
+	// AwaySince is the launcher's last-played time from before AFKed first
+	// saw this game. Until the player has been briefed with stories, the
+	// "While You Were AFK" window starts here.
+	AwaySince time.Time `json:"awaySince,omitempty"`
 }
 
 // Metrics are local-only counters for the success metrics in the brand spec

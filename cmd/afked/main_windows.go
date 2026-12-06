@@ -53,6 +53,7 @@ const (
 	cmdSize320
 	cmdSize400
 	cmdSize480
+	cmdFullscreenNotice
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
@@ -201,6 +202,7 @@ func main() {
 				{ID: cmdSize480, Text: "Large", Checked: width == 480},
 			}},
 			{ID: cmdLargerText, Text: "Larger text", Checked: st.LargerText},
+			{ID: cmdFullscreenNotice, Text: "Notify me at launch if a fullscreen game hides the briefing", Checked: st.FullscreenNotice},
 			{ID: cmdAutostart, Text: startLabel, Checked: st.Autostart && !packaged},
 			{},
 			{ID: cmdUnmute, Text: fmt.Sprintf("Show briefings for all games again (%d off)", a.MutedCount()), Grayed: a.MutedCount() == 0},
@@ -254,6 +256,9 @@ func main() {
 			syncAutostart(st.Autostart)
 		case cmdUnmute:
 			a.UnmuteAll()
+		case cmdFullscreenNotice:
+			st.FullscreenNotice = !st.FullscreenNotice
+			save()
 		case cmdLargerText:
 			st.LargerText = !st.LargerText
 			save()
@@ -287,6 +292,8 @@ func main() {
 			winapi.PostQuitMessage(0)
 		}
 	}
+	t.OnNotifyClick = func() { a.ShowLast() }
+	ov.CB.Covered = func() { a.Covered(t.Notify) }
 	if err := t.Start(); err != nil {
 		logf("tray: %v", err)
 	}

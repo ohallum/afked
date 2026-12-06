@@ -152,6 +152,12 @@ func Build(in Input) Briefing {
 	} else if !in.LastPlayedHint.IsZero() {
 		lastPlayed = in.LastPlayedHint
 	}
+	// Never briefed with stories yet: the real time away is the launcher's
+	// last-played time from before AFKed, not AFKed's own recent sessions.
+	if in.Game != nil && !in.Game.AwaySince.IsZero() && len(in.Game.Shown) == 0 &&
+		(lastPlayed.IsZero() || in.Game.AwaySince.Before(lastPlayed)) {
+		lastPlayed = in.Game.AwaySince
+	}
 	b.Headline = Headline
 	if !lastPlayed.IsZero() {
 		b.Headline = HeadlinePrefix + AwayFor(lastPlayed, in.Now)

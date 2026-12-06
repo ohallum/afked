@@ -63,10 +63,12 @@ type App struct {
 }
 
 type session struct {
-	game    detect.Game
-	base    *store.GameState // snapshot before this launch: defines "new"
-	current briefing.Briefing
-	visible bool
+	started  time.Time
+	notified bool
+	game     detect.Game
+	base     *store.GameState // snapshot before this launch: defines "new"
+	current  briefing.Briefing
+	visible  bool
 }
 
 // New creates an App with production defaults.
@@ -163,6 +165,12 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 		gs = &store.GameState{Name: g.Name, SteamAppID: g.SteamAppID, FirstSeen: now, Shown: map[string]int64{}}
 		a.state.Games[g.Key] = gs
 	}
+	if gs.AwaySince.IsZero() && len(gs.Shown) == 0 {
+		gs.AwaySince = a.launcherLastPlayed(g.Key, now)
+		if base != nil {
+			base.AwaySince = gs.AwaySince
+		}
+	}
 	gs.Name, gs.LastStart = g.Name, now
 	if g.SteamAppID != 0 {
 		gs.SteamAppID = g.SteamAppID
@@ -170,7 +178,7 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	gs.Launches++
 	a.state.Metrics.GameLaunches++
 	muted := a.settings.MutedGames[g.Key] || a.paused
-	a.active = &session{game: g, base: base}
+	a.active = &session{game: g, base: base, started: now}
 	a.mu.Unlock()
 	a.Log("game started: %s (%s via %s)", g.Name, g.Key, g.Source)
 
@@ -214,6 +222,20 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	}()
 }
 
+// launcherLastPlayed returns the launcher's last-played time for a game,
+// ignoring values from the last 10 minutes: launchers stamp "last played"
+// when the game starts, which would erase how long the player was away.
+// (Found on the founder's PC: a game unplayed for over a year showed
+// "Since your last session".)
+func (a *App) launcherLastPlayed(key string, now time.Time) time.Time {
+	for _, lg := range a.Watcher.Library(now) {
+		if lg.Key == key && !lg.LastPlayed.IsZero() && now.Sub(lg.LastPlayed) > 10*time.Minute {
+			return lg.LastPlayed
+		}
+	}
+	return time.Time{}
+}
+
 // build ranks items against the snapshot taken at launch, so stories shown
 // at the start of this session stay visible after a background refresh.
 func (a *App) build(g detect.Game, items []sources.Item, cachedAt time.Time, fetching, failed bool) briefing.Briefing {
@@ -225,11 +247,7 @@ func (a *App) build(g detect.Game, items []sources.Item, cachedAt time.Time, fet
 		base = a.active.base
 	}
 	if base == nil {
-		for _, lg := range a.Watcher.Library(a.Now()) {
-			if lg.Key == g.Key {
-				hint = lg.LastPlayed
-			}
-		}
+		hint = a.launcherLastPlayed(g.Key, a.Now())
 	}
 	var sp *sources.Item
 	if a.Sponsors != nil && a.settings.ShowSponsored {
@@ -424,6 +442,34 @@ func (a *App) PrefetchTargets() []Target {
 }
 
 // ---- UI callbacks (called from the UI thread) ---------------------------
+
+// Notifier shows one quiet system notification (the tray balloon on Windows).
+type Notifier func(title, body string)
+
+// LaunchWindow is how long after a game starts the fullscreen fallback may
+// fire. After that, nothing interrupts play (master handoff §02).
+const LaunchWindow = 2 * time.Minute
+
+// Covered is called when an exclusive-fullscreen game hides the briefing.
+// At launch only, once per session, if enabled: send one notification that
+// the briefing is ready. Never mid-game, never repeated.
+func (a *App) Covered(notify Notifier) bool {
+	a.mu.Lock()
+	s := a.active
+	if s == nil || !s.visible || s.notified || !a.settings.FullscreenNotice || a.Now().Sub(s.started) > LaunchWindow {
+		a.mu.Unlock()
+		return false
+	}
+	s.notified = true
+	b := s.current
+	a.mu.Unlock()
+	body := b.Subtitle
+	if b.Status != "" {
+		body = b.Status + ". " + body
+	}
+	notify(briefing.HeadlinePrefix+b.GameName, body+" Your briefing is ready: click here or Alt+Tab.")
+	return true
+}
 
 // Dismiss is the "Time to Play" button or the close button. It only
 // hides our window; it never touches the game.

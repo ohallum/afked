@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -337,5 +338,78 @@ func TestPrefetchSkipsTools(t *testing.T) {
 	got := a.PrefetchTargets()
 	if len(got) != 1 || got[0].Key != "steam-1" {
 		t.Fatalf("tools must not be prefetched: %+v", got)
+	}
+}
+
+func TestFullscreenFallbackOnlyAtLaunchOnce(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 1)}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	if _, err := a.refresh(ctx, cs2.Key, 730); err != nil {
+		t.Fatal(err)
+	}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	_ = ui
+	var sent []string
+	notify := func(title, body string) { sent = append(sent, title+"|"+body) }
+	if !a.Covered(notify) || len(sent) != 1 {
+		t.Fatal("first cover at launch sends one notification")
+	}
+	if a.Covered(notify) || len(sent) != 1 {
+		t.Fatal("never repeated in the same session")
+	}
+	if !strings.Contains(sent[0], "While You Were AFK — Counter-Strike 2") || !strings.Contains(sent[0], "1 new update") {
+		t.Fatalf("notification text = %q", sent[0])
+	}
+	// New session, but covered only after the launch window: silent.
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}, {{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Tick(ctx)
+	now.add(3 * time.Minute)
+	if a.Covered(notify) {
+		t.Fatal("no notifications mid-game")
+	}
+	// Disabled in settings: silent.
+	s := a.Settings()
+	s.FullscreenNotice = false
+	a.SetSettings(s)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}, {{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Tick(ctx)
+	if a.Covered(notify) {
+		t.Fatal("respects the setting")
+	}
+}
+
+func TestAwayTimeSurvivesLauncherStampAndEarlySessions(t *testing.T) {
+	// Founder's PC: Steam stamps "last played" at launch, and an earlier
+	// briefing with no stories recorded a session minutes ago. A game unplayed
+	// for over a year must still get the year's news.
+	old := it("old", sources.CatPatch, 24*200)
+	f := &fakeFetcher{items: []sources.Item{old}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	p.lib = []detect.InstalledGame{{Key: cs2.Key, SteamAppID: 730, LastPlayed: t0.AddDate(-1, -1, 0)}}
+	f.mu.Lock()
+	f.items = nil // first launch: source had nothing (e.g. wrong window / outage)
+	f.mu.Unlock()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	// Steam now says "last played: just now".
+	p.lib[0].LastPlayed = now.now()
+	now.add(30 * time.Minute)
+	f.mu.Lock()
+	f.items = []sources.Item{old}
+	f.mu.Unlock()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui)
+	last := ui.updates[len(ui.updates)-1]
+	if last.NewsCount() != 1 || !strings.Contains(last.Headline, "1 year") {
+		t.Fatalf("expected the 200-day-old patch and a 1-year headline, got %q stories=%d", last.Headline, last.NewsCount())
 	}
 }

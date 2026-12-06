@@ -361,3 +361,15 @@ func IsPackaged() bool {
 	r, _, _ := pGetCurrentPackageFullName.Call(uintptr(unsafe.Pointer(&n)), 0)
 	return r != 15700 // APPMODEL_ERROR_NO_PACKAGE
 }
+
+// ExclusiveFullscreen reports whether a Direct3D exclusive-fullscreen app is
+// running (Windows' QUNS_RUNNING_D3D_FULL_SCREEN). Nothing can be drawn over
+// such a game, so AFKed must not keep forcing itself on top.
+func ExclusiveFullscreen() bool {
+	if pSHQueryUserNotificationState.Find() != nil {
+		return false
+	}
+	var st uint32
+	r, _, _ := pSHQueryUserNotificationState.Call(uintptr(unsafe.Pointer(&st)))
+	return r == 0 && st == 3
+}

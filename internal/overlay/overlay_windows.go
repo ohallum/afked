@@ -31,6 +31,9 @@ type Callbacks struct {
 	Open     func(briefing.Story)
 	// SetShow is the footer checkbox "Show this when I launch <game>".
 	SetShow func(gameKey string, show bool)
+	// Covered is called when an exclusive-fullscreen game hides the
+	// overlay (the app decides whether to send the launch fallback).
+	Covered func()
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -289,6 +292,14 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		if o.visible {
 			// Keep above games that create their window after we appear,
 			// and follow the game to its monitor. Never activates.
+			// An exclusive-fullscreen game owns the display: never fight it
+			// for the top (that can make games flicker or minimise).
+			if gw := o.gameWindow(); gw != 0 && winapi.ExclusiveFullscreen() {
+				if o.CB.Covered != nil {
+					o.CB.Covered()
+				}
+				return 0
+			}
 			wa := winapi.WorkAreaForWindow(o.gameWindow())
 			if wa != o.work {
 				o.relayout()

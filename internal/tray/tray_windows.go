@@ -20,9 +20,11 @@ type Tray struct {
 	Menu    func() []winapi.MenuItem // built fresh each time it opens
 	OnCmd   func(id uint32)
 	QuitMsg uint32 // message that asks this instance to exit (updates/uninstall)
-	hwnd    uintptr
-	icon    uintptr
-	created uint32 // "TaskbarCreated" message: re-add icon if Explorer restarts
+	// OnNotifyClick runs when the user clicks a notification from the tray.
+	OnNotifyClick func()
+	hwnd          uintptr
+	icon          uintptr
+	created       uint32 // "TaskbarCreated" message: re-add icon if Explorer restarts
 }
 
 var the *Tray
@@ -88,6 +90,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		switch {
 		case uint32(msg) == msgTray:
 			switch uint32(l & 0xFFFF) {
+			case 0x0405: // NIN_BALLOONUSERCLICK
+				if t.OnNotifyClick != nil {
+					t.OnNotifyClick()
+				}
 			case winapi.WM_LBUTTONUP, winapi.WM_RBUTTONUP, winapi.WM_CONTEXTMENU:
 				if t.Menu != nil {
 					if id := winapi.PopupMenu(hwnd, t.Menu()); id != 0 && t.OnCmd != nil {
