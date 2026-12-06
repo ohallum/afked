@@ -32,6 +32,7 @@ type Catalog struct {
 	Updated           string   `json:"updated"`
 	IgnoreSteamAppIDs []int    `json:"ignoreSteamAppIDs"`
 	IgnoreExeNames    []string `json:"ignoreExeNames"`
+	DisabledSources   []string `json:"disabledSources"` // kill switch, shipped with catalog updates
 	Games             []Game   `json:"games"`
 
 	byExe      map[string]*Game
@@ -98,6 +99,16 @@ func normName(s string) string {
 		}
 	}
 	return b.String()
+}
+
+// SourceDisabled reports whether a content source is switched off.
+func (c *Catalog) SourceDisabled(id string) bool {
+	for _, s := range c.DisabledSources {
+		if s == id {
+			return true
+		}
+	}
+	return false
 }
 
 // IgnoredExe reports whether an exe is a known launcher/helper, never a game.

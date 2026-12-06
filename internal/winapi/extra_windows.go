@@ -280,3 +280,21 @@ func PumpPending() {
 		pDispatchMessageW.Call(uintptr(unsafe.Pointer(&m)))
 	}
 }
+
+var pGdipDrawLine = gdiplus.NewProc("GdipDrawLine")
+
+// Polyline strokes connected segments with a round-capped pen.
+func (g *Graphics) Polyline(rgb uint32, width float64, pts ...[2]float64) {
+	var pen uintptr
+	pGdipCreatePen1.Call(argb(rgb), F32(width), 2, uintptr(unsafe.Pointer(&pen)))
+	for i := 1; i < len(pts); i++ {
+		pGdipDrawLine.Call(g.g, pen, F32(pts[i-1][0]), F32(pts[i-1][1]), F32(pts[i][0]), F32(pts[i][1]))
+	}
+	pGdipDeletePen.Call(pen)
+}
+
+// Confirm asks a yes/no question; true = Yes.
+func Confirm(title, text string) bool {
+	r, _, _ := pMessageBoxW.Call(0, uintptr(unsafe.Pointer(U16(text))), uintptr(unsafe.Pointer(U16(title))), 0x4|0x20|0x100 /*YESNO|ICONQUESTION|DEFBUTTON2*/)
+	return r == 6 // IDYES
+}

@@ -32,10 +32,10 @@ func Demo(now time.Time) Briefing {
 		items[i].Source = "Steam News"
 		items[i].Publisher = "Official"
 		items[i].GameKey = "demo"
-		items[i].URL = "https://store.steampowered.com/news/"
+		items[i].URL = "https://afked.ai/sample/" + items[i].ID // fictional sample stories
 	}
 	g := &store.GameState{Name: "Starfall Arena", Launches: 3, LastEnd: now.Add(-6 * 24 * time.Hour), Shown: map[string]int64{}}
-	return Build(Input{GameKey: "demo", GameName: "Starfall Arena", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now})
+	return Build(Input{GameKey: "demo", GameName: "Starfall Arena", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute)})
 }
 
 // DemoSponsor is a fictional sponsored card used only for design previews.
@@ -57,5 +57,5 @@ func DemoWithSponsor(now time.Time) Briefing {
 // DemoCaughtUp returns the compact "all caught up" briefing.
 func DemoCaughtUp(now time.Time) Briefing {
 	g := &store.GameState{Name: "Starfall Arena", Launches: 4, LastEnd: now.Add(-2 * time.Hour), Shown: map[string]int64{}}
-	return Build(Input{GameKey: "demo", GameName: "Starfall Arena", Game: g, Settings: store.DefaultSettings(), Now: now})
+	return Build(Input{GameKey: "demo", GameName: "Starfall Arena", Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute)})
 }

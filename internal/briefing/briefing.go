@@ -13,13 +13,15 @@ import (
 	"afked/internal/store"
 )
 
-// Copy approved in docs/spec/brand-afked.md (§5 overlay, §6 microcopy).
+// Copy: docs/spec/master-handoff-v1.0.md (governing) and docs/spec/brand-afked.md.
 const (
 	Headline         = "While You Were AFK..."
 	HeadlinePrefix   = "While You Were AFK — "
 	SubtitleNews     = "Welcome back. Here's what you missed."
 	SubtitleFirst    = "Found your game. We've got you."
-	SubtitleCaughtUp = "All caught up. Game on."
+	SubtitleCaughtUp = "All caught up. Time to play."
+	SubtitleLoading  = "Welcome back. Checking what you missed…"
+	SubtitleFailed   = "Couldn't check for updates right now."
 	SubtitleNoSource = "No briefing sources for this game yet. Game on."
 	OfflineNote      = "Couldn't check for updates right now."
 	DismissLabel     = "Time to Play"
@@ -50,6 +52,20 @@ func (b Briefing) SponsoredItem() *Story {
 	return nil
 }
 
+// State says how fresh the briefing honestly is (master handoff §05: never
+// invent freshness).
+type State int
+
+const (
+	StateFresh       State = iota // stories from a fresh fetch (or fresh cache)
+	StateRefreshing               // stories from cache while a refresh runs
+	StateCached                   // stories from cache; refresh failed
+	StateLoading                  // nothing cached yet; first fetch running
+	StateUnavailable              // nothing cached and the fetch failed
+	StateCaughtUp                 // fresh data, nothing new for this player
+	StateNoSource                 // recognised game without an approved source
+)
+
 // Story is one ranked feed entry.
 type Story struct {
 	sources.Item
@@ -70,6 +86,9 @@ type Briefing struct {
 	Generated time.Time
 	Offline   bool // content came from cache because refresh failed
 	NoSources bool // recognised game with no approved source yet
+	State     State
+	Status    string    // one-line freshness status for the header
+	CachedAt  time.Time // when the shown data was fetched (zero = unknown)
 }
 
 // Input gathers what Build needs.
@@ -82,8 +101,10 @@ type Input struct {
 	Clicks         map[sources.Category]int
 	LastPlayedHint time.Time // from the launcher, if we have no history yet
 	Now            time.Time
-	Offline        bool
+	Offline        bool // the refresh failed (FetchFailed)
 	NoSources      bool
+	Fetching       bool          // a refresh is in progress
+	CachedAt       time.Time     // FetchedAt of the data in Items (zero = none)
 	Sponsored      *sources.Item // optional; shown only alongside real stories
 }
 
@@ -120,7 +141,7 @@ func Score(it sources.Item, clicks map[sources.Category]int, now time.Time) floa
 // this player for this game (docs/spec/brand-afked.md §5: "Do not manufacture content or repeat
 // irrelevant stories").
 func Build(in Input) Briefing {
-	b := Briefing{GameKey: in.GameKey, GameName: in.GameName, Generated: in.Now, Offline: in.Offline, NoSources: in.NoSources}
+	b := Briefing{GameKey: in.GameKey, GameName: in.GameName, Generated: in.Now, Offline: in.Offline, NoSources: in.NoSources, CachedAt: in.CachedAt}
 
 	var lastPlayed time.Time
 	firstTime := in.Game == nil || in.Game.Launches == 0
@@ -159,10 +180,14 @@ func Build(in Input) Briefing {
 			continue
 		}
 		nt := normTitle(it.Title)
-		if seenTitle[nt] {
-			continue // duplicate story
+		cu := canonicalURL(it.URL)
+		if seenTitle[nt] || (cu != "" && seenTitle["url:"+cu]) {
+			continue // duplicate story (same headline or same original link)
 		}
 		seenTitle[nt] = true
+		if cu != "" {
+			seenTitle["url:"+cu] = true
+		}
 		s := Story{Item: it, Score: Score(it, in.Clicks, in.Now)}
 		s.Highlight = it.Category == sources.CatPatch ||
 			(it.Category == sources.CatMaintenance && in.Now.Sub(it.Published) < 72*time.Hour)
@@ -194,16 +219,56 @@ func Build(in Input) Briefing {
 	}
 	sort.Strings(b.Sources)
 
-	b.CaughtUp = len(b.Stories) == 0
+	news := b.NewsCount()
+	haveData := !in.CachedAt.IsZero()
 	switch {
-	case b.CaughtUp && in.NoSources:
-		b.Subtitle = SubtitleNoSource
-	case b.CaughtUp:
-		b.Subtitle = SubtitleCaughtUp
-	case firstTime && lastPlayed.IsZero():
-		b.Subtitle = SubtitleFirst
+	case in.NoSources:
+		b.State = StateNoSource
+	case news > 0 && in.Offline:
+		b.State = StateCached
+	case news > 0 && in.Fetching:
+		b.State = StateRefreshing
+	case news > 0:
+		b.State = StateFresh
+	case in.Fetching:
+		b.State = StateLoading
+	case in.Offline || !haveData:
+		b.State = StateUnavailable
 	default:
-		b.Subtitle = SubtitleNews
+		b.State = StateCaughtUp
+	}
+	if news == 0 {
+		// No ad without real stories (ADR-0006).
+		b.Stories = nil
+	}
+	b.CaughtUp = b.State == StateCaughtUp
+	switch b.State {
+	case StateNoSource:
+		b.Subtitle = SubtitleNoSource
+	case StateCaughtUp:
+		b.Subtitle = SubtitleCaughtUp
+	case StateLoading:
+		b.Subtitle = SubtitleLoading
+		b.Status = "Checking for updates…"
+	case StateUnavailable:
+		b.Subtitle = SubtitleFailed
+		if haveData {
+			b.Status = "Last checked " + Ago(in.CachedAt, in.Now)
+		}
+	default:
+		if firstTime && lastPlayed.IsZero() {
+			b.Subtitle = SubtitleFirst
+		} else {
+			b.Subtitle = SubtitleNews
+		}
+		switch b.State {
+		case StateFresh:
+			b.Status = plural(news, "new update")
+		case StateRefreshing:
+			b.Status = "Saved " + Ago(in.CachedAt, in.Now) + " · checking for more"
+		case StateCached:
+			b.Status = "Saved " + Ago(in.CachedAt, in.Now) + " · " + strings.TrimSuffix(OfflineNote, ".")
+		}
 	}
 	return b
 }
@@ -223,8 +288,29 @@ func MarkShown(g *store.GameState, b Briefing, now time.Time) {
 	}
 }
 
+// canonicalURL drops scheme, "www.", query, fragment and trailing slash so
+// the same article linked two ways dedupes.
+func canonicalURL(u string) string {
+	u = strings.ToLower(strings.TrimSpace(u))
+	for _, p := range []string{"https://", "http://"} {
+		u = strings.TrimPrefix(u, p)
+	}
+	u = strings.TrimPrefix(u, "www.")
+	if i := strings.IndexAny(u, "?#"); i >= 0 {
+		u = u[:i]
+	}
+	return strings.TrimRight(u, "/")
+}
+
 func normTitle(s string) string {
 	return strings.Join(strings.Fields(strings.ToLower(s)), " ")
+}
+
+func plural(n int, unit string) string {
+	if n == 1 {
+		return "1 " + unit
+	}
+	return fmt.Sprintf("%d %ss", n, unit)
 }
 
 // AwayFor describes time since the last session for the overlay headline:

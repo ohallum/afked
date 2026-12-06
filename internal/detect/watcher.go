@@ -74,6 +74,9 @@ type Watcher struct {
 	// Confirm is how many consecutive polls a change must persist before it
 	// is reported. Filters out launcher stubs and crash-and-restart blips.
 	Confirm int
+	// DeepInspection allows reading file names next to an unknown exe and
+	// its version resource. Off by default (no game-file inspection).
+	DeepInspection bool
 
 	mu         sync.Mutex
 	library    []InstalledGame
@@ -194,7 +197,10 @@ func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 	}
 	// 3. Windows' own game list, 4. engine/launcher-folder evidence.
 	generic := func(source string) *Game {
-		name := strings.TrimSpace(w.sys.ExeDisplayName(raw))
+		name := ""
+		if w.DeepInspection {
+			name = strings.TrimSpace(w.sys.ExeDisplayName(raw))
+		}
 		if name == "" || len(name) > 60 {
 			name = GuessName(raw)
 		}
@@ -206,7 +212,7 @@ func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 	if w.winGames[full] {
 		return generic("windows"), nil
 	}
-	pr := ProbeExe(raw)
+	pr := ProbeExe(raw, w.DeepInspection)
 	if pr.IsGame() {
 		return generic("engine"), nil
 	}

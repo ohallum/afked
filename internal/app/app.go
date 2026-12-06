@@ -5,6 +5,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"math/rand"
 	"sort"
 	"strings"
@@ -55,6 +56,7 @@ type App struct {
 
 	bg       sync.WaitGroup // background refreshes; waited on at shutdown
 	mu       sync.Mutex
+	paused   bool // tray "Pause briefings" (until resumed or restart)
 	settings store.Settings
 	state    *store.State
 	active   *session
@@ -167,7 +169,7 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	}
 	gs.Launches++
 	a.state.Metrics.GameLaunches++
-	muted := a.settings.MutedGames[g.Key]
+	muted := a.settings.MutedGames[g.Key] || a.paused
 	a.active = &session{game: g, base: base}
 	a.mu.Unlock()
 	a.Log("game started: %s (%s via %s)", g.Name, g.Key, g.Source)
@@ -180,15 +182,16 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	// 1) Show immediately from cache, so the briefing appears while the game
 	//    is still loading. 2) Refresh in the background and update in place.
 	var cached []sources.Item
+	var cachedAt time.Time
 	fresh := false
 	if c := a.Store.LoadNews(g.Key); c != nil {
-		cached = c.Items
+		cached, cachedAt = c.Items, c.FetchedAt
 		fresh = now.Sub(c.FetchedAt) < a.CacheFresh
 	}
-	b := a.build(g, cached, false)
-	a.present(b, true)
+	needFetch := a.hasSource(g) && !fresh
+	a.present(a.build(g, cached, cachedAt, needFetch, false), true)
 
-	if !a.hasSource(g) || fresh {
+	if !needFetch {
 		return
 	}
 	a.bg.Add(1)
@@ -202,18 +205,18 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 			return
 		}
 		if err != nil {
-			if len(cached) > 0 {
-				a.present(a.build(g, cached, true), false)
-			}
+			// Honest: keep cached stories with their age, or say we
+			// couldn't check. Never claim "caught up" without data.
+			a.present(a.build(g, cached, cachedAt, false, true), false)
 			return
 		}
-		a.present(a.build(g, items, false), false)
+		a.present(a.build(g, items, a.Now(), false, false), false)
 	}()
 }
 
 // build ranks items against the snapshot taken at launch, so stories shown
 // at the start of this session stay visible after a background refresh.
-func (a *App) build(g detect.Game, items []sources.Item, offline bool) briefing.Briefing {
+func (a *App) build(g detect.Game, items []sources.Item, cachedAt time.Time, fetching, failed bool) briefing.Briefing {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	var hint time.Time
@@ -240,7 +243,8 @@ func (a *App) build(g detect.Game, items []sources.Item, offline bool) briefing.
 	return briefing.Build(briefing.Input{
 		GameKey: g.Key, GameName: g.Name, Items: items, Game: base,
 		Settings: a.settings, Clicks: a.state.Clicks, LastPlayedHint: hint,
-		Now: a.Now(), Offline: offline, NoSources: !a.hasSource(g), Sponsored: sp,
+		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
+		Fetching: fetching, CachedAt: cachedAt,
 	})
 }
 
@@ -255,8 +259,12 @@ func (a *App) present(b briefing.Briefing, first bool) {
 		a.mu.Unlock()
 		return
 	}
+	wasCaughtUp := s.current.CaughtUp
 	s.current = b
 	s.visible = true
+	if b.CaughtUp && (first || !wasCaughtUp) {
+		a.state.Metrics.CaughtUpShown++
+	}
 	if gs := a.state.Games[b.GameKey]; gs != nil {
 		briefing.MarkShown(gs, b, a.Now())
 	}
@@ -268,9 +276,6 @@ func (a *App) present(b briefing.Briefing, first bool) {
 	}
 	if first {
 		a.state.Metrics.BriefingsShown++
-		if b.CaughtUp {
-			a.state.Metrics.CaughtUpShown++
-		}
 	}
 	a.mu.Unlock()
 	if first {
@@ -309,6 +314,10 @@ func (a *App) refresh(ctx context.Context, key string, appID int) ([]sources.Ite
 	ok := false
 	for _, f := range a.Fetchers {
 		items, err := f.Fetch(ctx, key, appID)
+		if errors.Is(err, sources.ErrNotModified) {
+			ok = true // cache is still current
+			continue
+		}
 		if err != nil {
 			lastErr = err
 			a.Log("fetch %s for %s: %v", f.Name(), key, err)
@@ -469,6 +478,52 @@ func (a *App) MuteGame(key string) {
 	a.SetSettings(s)
 	a.UI.Hide()
 }
+
+// SetGameShow is the overlay's "Show this when I launch <game>" checkbox.
+// Unticking keeps the current briefing open and stops future ones for this
+// game; ticking again restores them. Reversible from the tray as well.
+func (a *App) SetGameShow(key string, show bool) {
+	a.mu.Lock()
+	if show {
+		delete(a.settings.MutedGames, key)
+	} else {
+		a.settings.MutedGames[key] = true
+	}
+	s := a.settings
+	a.mu.Unlock()
+	a.SetSettings(s)
+}
+
+// SetPaused pauses or resumes briefings (tray). Detection keeps running so
+// sessions are still recorded; nothing is shown while paused.
+func (a *App) SetPaused(p bool) {
+	a.mu.Lock()
+	a.paused = p
+	a.mu.Unlock()
+}
+
+// Paused reports whether briefings are paused.
+func (a *App) Paused() bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.paused
+}
+
+// ClearData deletes learned state and cached stories (tray › Settings ›
+// Clear local data). Settings are kept.
+func (a *App) ClearData() error {
+	a.mu.Lock()
+	a.state = &store.State{Games: map[string]*store.GameState{}, Clicks: map[sources.Category]int{}, SponsorSeen: map[string]int64{}}
+	a.mu.Unlock()
+	if err := a.Store.ClearCache(); err != nil {
+		return err
+	}
+	a.saveState()
+	return nil
+}
+
+// ResetSettings restores defaults (tray › Settings › Reset settings).
+func (a *App) ResetSettings() { a.SetSettings(store.DefaultSettings()) }
 
 // UnmuteAll clears all muted games.
 func (a *App) UnmuteAll() {

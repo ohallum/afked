@@ -45,9 +45,12 @@ func TestBuildFitsAndScrolls(t *testing.T) {
 		t.Fatal("viewport overflows panel")
 	}
 	// Footer button is always visible and clickable.
-	h, ok := L.HitTest(200, L.H-40, 0)
-	if !ok || h.Action != ActDismiss {
-		t.Fatalf("dismiss button hit = %+v %v", h, ok)
+	h, ok := L.HitTest(L.W-40, L.H-40, 0)
+	if !ok || h.Action != ActDismiss || h.H < 44 {
+		t.Fatalf("dismiss button hit (≥44 px) = %+v %v", h, ok)
+	}
+	if h, ok := L.HitTest(30, L.H-40, 0); !ok || h.Action != ActMute {
+		t.Fatalf("per-game 'Show this when I launch' checkbox hit = %+v %v", h, ok)
 	}
 	// Close button top-right.
 	if h, ok := L.HitTest(L.W-25, 18, 0); !ok || h.Action != ActClose {
@@ -57,8 +60,14 @@ func TestBuildFitsAndScrolls(t *testing.T) {
 	if h, ok := L.HitTest(100, L.ViewY+30, 0); !ok || h.Action != ActToggle || h.Index != 0 {
 		t.Fatalf("card hit = %+v %v", h, ok)
 	}
-	if h, ok := L.HitTest(100, L.ViewY+30, L.MaxScroll); !ok || h.Index == 0 {
-		t.Fatalf("scrolled hit should land on a later card: %+v", h)
+	later := false
+	for dy := 5.0; dy < 80 && !later; dy += 5 {
+		if h, ok := L.HitTest(100, L.ViewY+dy, L.MaxScroll); ok && h.InContent && h.Index > 0 {
+			later = true
+		}
+	}
+	if !later {
+		t.Fatal("scrolled hit should land on a later card")
 	}
 	// Clicks in the header never hit scrolled-under content.
 	if h, ok := L.HitTest(100, L.ViewY-5, 200); ok && h.InContent {
@@ -84,7 +93,31 @@ func TestCaughtUpIsCompact(t *testing.T) {
 		t.Fatalf("caught-up should be compact: H=%v", L.H)
 	}
 	svg := L.SVG(0)
-	if !strings.Contains(svg, "All caught up. Game on.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, ">afked<") {
+	if !strings.Contains(svg, "All caught up. Time to play.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, ">afked<") {
 		t.Fatal("caught-up copy missing from render")
+	}
+}
+
+func TestShowOffCheckbox(t *testing.T) {
+	m := ApproxMeasurer{}
+	on := Build(briefing.Demo(now), UIState{}, m, 400, 820, now).SVG(0)
+	off := Build(briefing.Demo(now), UIState{ShowOff: true}, m, 400, 820, now).SVG(0)
+	if !strings.Contains(on, "<polyline") || strings.Contains(off, "<polyline") {
+		t.Fatal("checkbox should show a check mark only when enabled")
+	}
+	if !strings.Contains(on, "Show this when I launch") || !strings.Contains(on, "Starfall Arena</text>") {
+		t.Fatal("checkbox label names the game")
+	}
+}
+
+func TestWidthBoundsRender(t *testing.T) {
+	m := ApproxMeasurer{}
+	for _, w := range []float64{320, 400, 480} {
+		L := Build(briefing.Demo(now), UIState{}, m, w, 820, now)
+		for _, op := range append(append(L.Header, L.Footer...), L.Content...) {
+			if op.Kind == OpText && op.X+m.Width(op.Text, op.Font) > w-TokOverlayInset+12.5 {
+				t.Errorf("width %v: text overflows: %q", w, op.Text)
+			}
+		}
 	}
 }

@@ -56,8 +56,11 @@ type Probe struct {
 // IsGame reports whether the evidence is enough without other signals.
 func (p Probe) IsGame() bool { return p.Strong || p.Score >= 2 }
 
-// ProbeExe inspects the exe's path and its neighbouring files.
-func ProbeExe(exePath string) Probe {
+// ProbeExe scores an exe from its path alone (always) and, only when
+// readDir is true, from the names of files next to it. The master handoff
+// (§02) rules out game-file inspection, so readDir is off unless the player
+// enables "deep detection" in settings.
+func ProbeExe(exePath string, readDir bool) Probe {
 	var p Probe
 	n := NormPath(exePath)
 	if n == "" {
@@ -76,6 +79,9 @@ func ProbeExe(exePath string) Probe {
 			p.Score++
 			break
 		}
+	}
+	if !readDir {
+		return p
 	}
 	dir := filepath.Dir(exePath)
 	base := strings.TrimSuffix(filepath.Base(exePath), filepath.Ext(exePath))

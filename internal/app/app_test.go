@@ -114,6 +114,9 @@ func TestLaunchShowsThenRefreshesThenAutoCloses(t *testing.T) {
 	if len(ui.shows) != 1 {
 		t.Fatalf("overlay must show on every recognised launch, shows=%d", len(ui.shows))
 	}
+	if ui.shows[0].State != briefing.StateLoading || ui.shows[0].CaughtUp {
+		t.Fatalf("with nothing cached the first frame must say it's checking, not 'caught up': %+v", ui.shows[0])
+	}
 	waitUpdate(t, a, ui)
 	ui.mu.Lock()
 	got := ui.updates[0]
@@ -161,7 +164,7 @@ func TestOfflineFallsBackToCache(t *testing.T) {
 		t.Fatalf("cached story should show instantly: %+v", ui.shows)
 	}
 	waitUpdate(t, a, ui)
-	if !ui.updates[0].Offline || len(ui.updates[0].Stories) != 1 {
+	if !ui.updates[0].Offline || len(ui.updates[0].Stories) != 1 || ui.updates[0].State != briefing.StateCached {
 		t.Fatalf("offline update = %+v", ui.updates[0])
 	}
 }
@@ -260,5 +263,67 @@ func TestSponsoredFrequencyCapAndClicks(t *testing.T) {
 	a.Tick(ctx)
 	if ui.shows[1].SponsoredItem() != nil || ui.shows[1].NewsCount() != 1 {
 		t.Fatalf("same ad within 24h must be capped: %+v", ui.shows[1].Stories)
+	}
+}
+
+func TestFirstLaunchOfflineIsUnavailableNotCaughtUp(t *testing.T) {
+	f := &fakeFetcher{err: errors.New("no network")}
+	a, ui, p, _ := newApp(t, f)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(context.Background())
+	waitUpdate(t, a, ui)
+	u := ui.updates[0]
+	if u.State != briefing.StateUnavailable || u.CaughtUp || u.Subtitle != briefing.SubtitleFailed {
+		t.Fatalf("offline first launch = %+v", u)
+	}
+	if a.Metrics().CaughtUpShown != 0 {
+		t.Fatal("must not count a failed check as caught up")
+	}
+}
+
+func TestShowCheckboxIsReversibleAndKeepsBriefingOpen(t *testing.T) {
+	a, ui, p, _ := newApp(t, &fakeFetcher{})
+	val := detect.Game{Key: "riot-valorant", Name: "VALORANT"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: val}}}
+	a.Tick(context.Background())
+	a.SetGameShow("riot-valorant", false)
+	if ui.hides != 0 || a.MutedCount() != 1 {
+		t.Fatal("unticking stops future briefings without closing this one")
+	}
+	a.SetGameShow("riot-valorant", true)
+	if a.MutedCount() != 0 {
+		t.Fatal("ticking again restores briefings")
+	}
+}
+
+func TestPauseClearAndReset(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 1)}}
+	a, ui, p, _ := newApp(t, f)
+	ctx := context.Background()
+	a.SetPaused(true)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	if len(ui.shows) != 0 || a.Metrics().GameLaunches != 1 {
+		t.Fatal("paused: launch recorded, nothing shown")
+	}
+	a.SetPaused(false)
+	if _, err := a.refresh(ctx, cs2.Key, 730); err != nil {
+		t.Fatal(err)
+	}
+	if a.Store.LoadNews(cs2.Key) == nil {
+		t.Fatal("cache expected")
+	}
+	if err := a.ClearData(); err != nil {
+		t.Fatal(err)
+	}
+	if a.Store.LoadNews(cs2.Key) != nil || a.Metrics().GameLaunches != 0 {
+		t.Fatal("clear data removes cache and learned state")
+	}
+	s := a.Settings()
+	s.Overlay.Corner = "bottom-left"
+	a.SetSettings(s)
+	a.ResetSettings()
+	if a.Settings().Overlay.Corner != "top-right" {
+		t.Fatal("reset restores defaults")
 	}
 }

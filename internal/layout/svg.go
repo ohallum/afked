@@ -57,7 +57,7 @@ func hex(c Color) string { return fmt.Sprintf("#%06X", uint32(c)) }
 // visual regression checks). scroll is the content scroll offset.
 func (L Layout) SVG(scroll float64) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%.0f" height="%.0f" viewBox="0 0 %.0f %.0f" font-family="Segoe UI, 'Segoe UI Variable', 'DejaVu Sans', sans-serif">`, L.W, L.H, L.W, L.H)
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%.0f" height="%.0f" viewBox="0 0 %.0f %.0f" font-family="'Segoe UI', Inter, 'DejaVu Sans', sans-serif">`, L.W, L.H, L.W, L.H)
 	fmt.Fprintf(&b, `<defs><clipPath id="view"><rect x="0" y="%.1f" width="%.1f" height="%.1f"/></clipPath></defs>`, L.ViewY, L.W, L.ViewH)
 	emit := func(op Op, dy float64) {
 		switch op.Kind {
@@ -67,6 +67,9 @@ func (L Layout) SVG(scroll float64) string {
 				stroke = fmt.Sprintf(` stroke="%s" stroke-width="1"`, hex(op.Border))
 			}
 			fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="%s"%s/>`, op.X+0.5, op.Y+dy+0.5, op.W-1, op.H-1, op.Radius, hex(op.Fill), stroke)
+		case OpCheck:
+			fmt.Fprintf(&b, `<polyline points="%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+				op.X, op.Y+dy+op.H*0.55, op.X+op.W*0.38, op.Y+dy+op.H, op.X+op.W, op.Y+dy, hex(op.Color))
 		case OpLine:
 			fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="%.1f" height="1" fill="%s"/>`, op.X, op.Y+dy, op.W, hex(op.Fill))
 		case OpText:
@@ -91,7 +94,7 @@ func (L Layout) SVG(scroll float64) string {
 	}
 	b.WriteString(`</g>`)
 	if L.BarH > 0 {
-		fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="3" height="%.1f" rx="1.5" fill="#3A3550"/>`, L.ScrollbarX, L.ScrollbarY, L.BarH)
+		fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="3" height="%.1f" rx="1.5" fill="#4A4A5E"/>`, L.ScrollbarX, L.ScrollbarY, L.BarH)
 	}
 	for _, op := range L.Footer {
 		emit(op, 0)

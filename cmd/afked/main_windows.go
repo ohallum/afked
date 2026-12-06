@@ -24,19 +24,42 @@ import (
 	"afked/internal/winapi"
 )
 
-var version = "0.3.1-dev"
+var (
+	version = "0.4.0-dev"
+	commit  = "unknown" // set by the build: -X main.commit=<sha>
+)
 
 const appName = "AFKed"
 
 // Tray menu command IDs.
 const (
 	cmdShow = iota + 100
+	cmdPause
 	cmdDemo
 	cmdAutostart
 	cmdUnmute
 	cmdData
 	cmdQuit
+	cmdUpdates
+	cmdPrivacy
+	cmdLargerText
+	cmdDeep
+	cmdClearData
+	cmdReset
+	cmdCornerTR
+	cmdCornerTL
+	cmdCornerBR
+	cmdCornerBL
+	cmdSize320
+	cmdSize400
+	cmdSize480
 )
+
+const privacyText = "AFKed runs on this PC only.\n\n" +
+	"• No account, no sign-in, no telemetry.\n" +
+	"• It reads launcher libraries and Windows' game list to recognise games, and the running process list. It never reads game memory, injects, captures your screen or automates anything.\n" +
+	"• News is fetched directly from official sources (Steam News) for the games you play.\n" +
+	"• Your settings, history and cached stories stay in your data folder and can be cleared from Settings."
 
 func main() {
 	demo := flag.Bool("demo", false, "show a sample briefing for a fictional game")
@@ -104,18 +127,27 @@ func main() {
 		return
 	}
 	watcher := detect.NewWatcher(winSystem{}, cat)
+	watcher.DeepInspection = st.LoadSettings().DeepDetection
 	ov := &overlay.Overlay{}
-	a := app.New(st, watcher, ov, sources.NewSteamNews())
+	steam := sources.NewGuard(sources.NewSteamNews(), "steam-news")
+	steam.Disabled = cat.SourceDisabled
+	a := app.New(st, watcher, ov, steam)
 	a.Log = logf
 	a.Opener = winapi.OpenURL
 	ov.Settings = func() store.OverlaySettings { return a.Settings().Overlay }
+	ov.TextScale = func() float64 {
+		if a.Settings().LargerText {
+			return 1.15
+		}
+		return 1
+	}
 	ov.GamePID = func() uint32 {
 		if g := watcher.Active(); g != nil {
 			return g.PID
 		}
 		return 0
 	}
-	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Expanded: a.Expanded, Open: a.OpenStory, Mute: a.MuteGame}
+	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Expanded: a.Expanded, Open: a.OpenStory, SetShow: a.SetGameShow}
 	if err := ov.Start(); err != nil {
 		logf("overlay: %v", err)
 		return
@@ -134,43 +166,107 @@ func main() {
 
 	t := &tray.Tray{Tip: "AFKed — watching for games", QuitMsg: msgTrayQuit}
 	t.Menu = func() []winapi.MenuItem {
+		st := a.Settings()
 		status := "Watching for games"
 		active := watcher.Active()
 		if active != nil {
 			status = "Now playing: " + active.Name
 		}
-		items := []winapi.MenuItem{
+		if a.Paused() {
+			status = "Paused"
+		}
+		corner, width := st.Overlay.Corner, st.Overlay.Width
+		settings := []winapi.MenuItem{
+			{Text: "Position", Sub: []winapi.MenuItem{
+				{ID: cmdCornerTR, Text: "Top right (default)", Checked: corner == "top-right"},
+				{ID: cmdCornerTL, Text: "Top left", Checked: corner == "top-left"},
+				{ID: cmdCornerBR, Text: "Bottom right", Checked: corner == "bottom-right"},
+				{ID: cmdCornerBL, Text: "Bottom left", Checked: corner == "bottom-left"},
+			}},
+			{Text: "Size", Sub: []winapi.MenuItem{
+				{ID: cmdSize320, Text: "Compact", Checked: width == 320},
+				{ID: cmdSize400, Text: "Standard (default)", Checked: width == 400},
+				{ID: cmdSize480, Text: "Large", Checked: width == 480},
+			}},
+			{ID: cmdLargerText, Text: "Larger text", Checked: st.LargerText},
+			{ID: cmdAutostart, Text: "Start with Windows", Checked: st.Autostart},
+			{},
+			{ID: cmdUnmute, Text: fmt.Sprintf("Show briefings for all games again (%d off)", a.MutedCount()), Grayed: a.MutedCount() == 0},
+			{ID: cmdDeep, Text: "Deep detection for unknown games (reads file names next to the game)", Checked: st.DeepDetection},
+			{},
+			{ID: cmdPrivacy, Text: "Privacy…"},
+			{ID: cmdData, Text: "Open data folder"},
+			{ID: cmdClearData, Text: "Clear local data…"},
+			{ID: cmdReset, Text: "Reset settings…"},
+		}
+		pause := "Pause briefings"
+		if a.Paused() {
+			pause = "Resume briefings"
+		}
+		return []winapi.MenuItem{
 			{ID: 1, Text: "AFKed " + version + " — " + status, Grayed: true},
 			{},
-			{ID: cmdShow, Text: "Show briefing", Grayed: active == nil},
+			{ID: cmdShow, Text: "Open latest briefing", Grayed: active == nil},
+			{ID: cmdPause, Text: pause},
+			{Text: "Settings", Sub: settings},
 			{ID: cmdDemo, Text: "Preview a sample briefing"},
+			{ID: cmdUpdates, Text: "Check for updates"},
 			{},
-			{ID: cmdAutostart, Text: "Start with Windows", Checked: a.Settings().Autostart},
+			{ID: cmdQuit, Text: "Quit AFKed"},
 		}
-		if n := a.MutedCount(); n > 0 {
-			items = append(items, winapi.MenuItem{ID: cmdUnmute, Text: fmt.Sprintf("Unmute games (%d muted)", n)})
-		}
-		return append(items,
-			winapi.MenuItem{ID: cmdData, Text: "Open data folder"},
-			winapi.MenuItem{},
-			winapi.MenuItem{ID: cmdQuit, Text: "Quit AFKed"},
-		)
 	}
 	t.OnCmd = func(id uint32) {
+		st := a.Settings()
+		save := func() { a.SetSettings(st); watcher.DeepInspection = st.DeepDetection }
 		switch id {
 		case cmdShow:
 			a.ShowLast()
+		case cmdPause:
+			a.SetPaused(!a.Paused())
+			if a.Paused() {
+				t.SetTip("AFKed — paused")
+			} else {
+				t.SetTip("AFKed — watching for games")
+			}
 		case cmdDemo:
 			ov.Show(briefing.Demo(time.Now()))
+		case cmdUpdates:
+			winapi.MessageBox(appName, "You're running AFKed "+version+".\n\nAutomatic, signed updates arrive with the public release. Until then, get new builds from the same place you got this one.")
 		case cmdAutostart:
-			s := a.Settings()
-			s.Autostart = !s.Autostart
-			a.SetSettings(s)
-			syncAutostart(s.Autostart)
+			st.Autostart = !st.Autostart
+			save()
+			syncAutostart(st.Autostart)
 		case cmdUnmute:
 			a.UnmuteAll()
+		case cmdLargerText:
+			st.LargerText = !st.LargerText
+			save()
+		case cmdDeep:
+			st.DeepDetection = !st.DeepDetection
+			save()
+		case cmdCornerTR, cmdCornerTL, cmdCornerBR, cmdCornerBL:
+			st.Overlay.Corner = map[uint32]string{cmdCornerTR: "top-right", cmdCornerTL: "top-left", cmdCornerBR: "bottom-right", cmdCornerBL: "bottom-left"}[id]
+			save()
+		case cmdSize320, cmdSize400, cmdSize480:
+			st.Overlay.Width = map[uint32]int{cmdSize320: 320, cmdSize400: 400, cmdSize480: 480}[id]
+			save()
+		case cmdPrivacy:
+			winapi.MessageBox("AFKed privacy", privacyText)
 		case cmdData:
 			winapi.OpenURL(dataDir)
+		case cmdClearData:
+			if winapi.Confirm(appName, "Delete AFKed's local history and cached stories on this PC?\n\nYour settings are kept. This can't be undone.") {
+				if err := a.ClearData(); err != nil {
+					logf("clear data: %v", err)
+				}
+			}
+		case cmdReset:
+			if winapi.Confirm(appName, "Reset all AFKed settings to their defaults?") {
+				a.ResetSettings()
+				st = a.Settings()
+				watcher.DeepInspection = st.DeepDetection
+				syncAutostart(st.Autostart)
+			}
 		case cmdQuit:
 			winapi.PostQuitMessage(0)
 		}

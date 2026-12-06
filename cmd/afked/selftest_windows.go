@@ -35,6 +35,7 @@ type checkResult struct {
 
 type selfTestReport struct {
 	Version          string              `json:"version"`
+	Commit           string              `json:"commit"`
 	Windows          string              `json:"windows"`
 	DPI              uint32              `json:"dpi"`
 	Checks           []checkResult       `json:"checks"`
@@ -54,7 +55,7 @@ type selfTestReport struct {
 func runSelfTest(outDir string) int {
 	start := time.Now()
 	_ = os.MkdirAll(outDir, 0o755)
-	r := selfTestReport{Version: version, Windows: winapi.WindowsVersion(), DPI: winapi.DPI(0), LibraryByLaunch: map[string][]string{}}
+	r := selfTestReport{Version: version, Commit: commit, Windows: winapi.WindowsVersion(), DPI: winapi.DPI(0), LibraryByLaunch: map[string][]string{}}
 	check := func(name string, ok bool, format string, a ...any) {
 		r.Checks = append(r.Checks, checkResult{Name: name, OK: ok, Detail: fmt.Sprintf(format, a...)})
 	}
@@ -80,6 +81,7 @@ func runSelfTest(outDir string) int {
 		sort.Strings(r.LibraryByLaunch[k])
 	}
 	r.WindowsGameCount = w.WindowsGameCount()
+	check("deep detection", !w.DeepInspection, "off by default (no game-file inspection)")
 	check("launcher libraries", true, "%d installed games across %d launchers", len(lib), len(r.LibraryByLaunch))
 	games, weak := w.Diagnose(now)
 	for _, g := range games {
@@ -184,7 +186,8 @@ func writeReport(outDir string, r selfTestReport, start time.Time) int {
 	b, _ := json.MarshalIndent(r, "", "  ")
 	_ = os.WriteFile(filepath.Join(outDir, "report.json"), b, 0o644)
 	var sb strings.Builder
-	fmt.Fprintf(&sb, "AFKed %s self-test on %s (DPI %d)\n\n", r.Version, r.Windows, r.DPI)
+	fmt.Fprintf(&sb, "AFKed %s (commit %s) self-test on %s (DPI %d)\n", r.Version, r.Commit, r.Windows, r.DPI)
+	fmt.Fprintf(&sb, "Run at %s. Installs nothing; screenshots show AFKed's own overlay only (sample data), never gameplay.\n\n", start.Format(time.RFC3339))
 	failed := 0
 	for _, c := range r.Checks {
 		mark := "PASS"

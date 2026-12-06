@@ -29,7 +29,8 @@ type Callbacks struct {
 	Dismiss  func()
 	Expanded func()
 	Open     func(briefing.Story)
-	Mute     func(gameKey string)
+	// SetShow is the footer checkbox "Show this when I launch <game>".
+	SetShow func(gameKey string, show bool)
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -37,6 +38,8 @@ type Overlay struct {
 	CB       Callbacks
 	Settings func() store.OverlaySettings
 	GamePID  func() uint32
+	// TextScale is the accessibility multiplier (Settings › Larger text).
+	TextScale func() float64
 
 	mu      sync.Mutex
 	pending briefing.Briefing
@@ -122,6 +125,9 @@ func (o *Overlay) relayout() {
 	o.scale = float64(winapi.DPI(o.hwnd)) / 96
 	if o.scale <= 0 {
 		o.scale = 1
+	}
+	if o.TextScale != nil {
+		o.scale *= o.TextScale()
 	}
 	o.m.scale = o.scale
 	S := o.scale
@@ -219,9 +225,11 @@ func (o *Overlay) click(x, y float64) {
 			o.CB.Open(o.b.Stories[h.Index])
 		}
 	case layout.ActMute:
-		if o.CB.Mute != nil {
-			o.CB.Mute(o.b.GameKey)
+		o.st.ShowOff = !o.st.ShowOff
+		if o.CB.SetShow != nil {
+			o.CB.SetShow(o.b.GameKey, !o.st.ShowOff)
 		}
+		o.relayout()
 	}
 }
 
@@ -295,6 +303,13 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.relayout()
 		}
 		return 0
+	case winapi.WM_KEYDOWN:
+		// Escape dismisses when the overlay has keyboard focus (it never
+		// takes focus by itself; master handoff §02).
+		if w == 0x1B && o.visible && o.CB.Dismiss != nil {
+			o.CB.Dismiss()
+			return 0
+		}
 	case winapi.WM_CLOSE:
 		o.hide()
 		return 0
@@ -404,6 +419,10 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 			g.Flush()
 		case layout.OpLine:
 			g.FillRect(op.X*S, (op.Y+dy)*S, op.W*S, math.Max(1, op.H*S), uint32(op.Fill))
+			g.Flush()
+		case layout.OpCheck:
+			x, y, w, h := op.X*S, (op.Y+dy)*S, op.W*S, op.H*S
+			g.Polyline(uint32(op.Color), 2*S, [2]float64{x, y + h*0.55}, [2]float64{x + w*0.38, y + h}, [2]float64{x + w, y})
 			g.Flush()
 		case layout.OpText:
 			f := o.m.font(op.Font)

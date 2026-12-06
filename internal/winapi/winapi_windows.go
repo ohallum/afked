@@ -121,6 +121,7 @@ const (
 	WM_SETCURSOR     = 0x0020
 	WM_MOUSEACTIVATE = 0x0021
 	WM_TIMER         = 0x0113
+	WM_KEYDOWN       = 0x0100
 	WM_MOUSEMOVE     = 0x0200
 	WM_LBUTTONDOWN   = 0x0201
 	WM_LBUTTONUP     = 0x0202
@@ -433,12 +434,11 @@ type MenuItem struct {
 	Text    string
 	Checked bool
 	Grayed  bool
+	Sub     []MenuItem // non-empty = submenu
 }
 
-// PopupMenu shows a context menu at the cursor and returns the chosen ID.
-func PopupMenu(owner uintptr, items []MenuItem) uint32 {
+func buildMenu(items []MenuItem) uintptr {
 	m, _, _ := pCreatePopupMenu.Call()
-	defer pDestroyMenu.Call(m)
 	for _, it := range items {
 		if it.Text == "" {
 			pAppendMenuW.Call(m, MF_SEPARATOR, 0, 0)
@@ -451,8 +451,20 @@ func PopupMenu(owner uintptr, items []MenuItem) uint32 {
 		if it.Grayed {
 			f |= MF_GRAYED
 		}
-		pAppendMenuW.Call(m, f, uintptr(it.ID), uintptr(unsafe.Pointer(U16(it.Text))))
+		id := uintptr(it.ID)
+		if len(it.Sub) > 0 {
+			f |= 0x0010 // MF_POPUP
+			id = buildMenu(it.Sub)
+		}
+		pAppendMenuW.Call(m, f, id, uintptr(unsafe.Pointer(U16(it.Text))))
 	}
+	return m
+}
+
+// PopupMenu shows a context menu at the cursor and returns the chosen ID.
+func PopupMenu(owner uintptr, items []MenuItem) uint32 {
+	m := buildMenu(items)
+	defer pDestroyMenu.Call(m) // destroys submenus too
 	p := CursorPos()
 	SetForegroundWindow(owner) // required so the menu closes when clicking elsewhere
 	r, _, _ := pTrackPopupMenu.Call(m, TPM_RETURNCMD|TPM_RIGHTBUTTON|TPM_BOTTOMALIGN, uintptr(p.X), uintptr(p.Y), 0, owner, 0)

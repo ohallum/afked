@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"sync"
 	"time"
 )
 
@@ -21,6 +22,9 @@ type SteamNews struct {
 	BaseURL string // default https://api.steampowered.com
 	Client  *http.Client
 	Count   int // items requested per game
+
+	mu        sync.Mutex
+	validator map[int][2]string // appID -> {ETag, Last-Modified} for conditional GET
 }
 
 // NewSteamNews returns a client with conservative defaults.
@@ -69,12 +73,33 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Ite
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "AFKed/0.2 (+https://afked.ai; local desktop app)")
+	req.Header.Set("User-Agent", "AFKed/0.3 (+https://afked.ai; local desktop app)")
+	s.mu.Lock()
+	if v, ok := s.validator[appID]; ok {
+		if v[0] != "" {
+			req.Header.Set("If-None-Match", v[0])
+		}
+		if v[1] != "" {
+			req.Header.Set("If-Modified-Since", v[1])
+		}
+	}
+	s.mu.Unlock()
 	resp, err := s.Client.Do(req)
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotModified {
+		return nil, ErrNotModified
+	}
+	if et, lm := resp.Header.Get("ETag"), resp.Header.Get("Last-Modified"); et != "" || lm != "" {
+		s.mu.Lock()
+		if s.validator == nil {
+			s.validator = map[int][2]string{}
+		}
+		s.validator[appID] = [2]string{et, lm}
+		s.mu.Unlock()
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("steam news: HTTP %d", resp.StatusCode)
 	}

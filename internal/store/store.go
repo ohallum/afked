@@ -34,6 +34,8 @@ type Settings struct {
 	MutedGames         map[string]bool           `json:"mutedGames"`
 	FirstRunLookbackD  int                       `json:"firstRunLookbackDays"`
 	RefreshIntervalMin int                       `json:"refreshIntervalMinutes"`
+	DeepDetection      bool                      `json:"deepDetection"` // opt-in: read file names next to unknown exes
+	LargerText         bool                      `json:"largerText"`    // accessibility: scale the overlay 115%
 	ShowSponsored      bool                      `json:"showSponsored"` // one labelled sponsored card per briefing, when available
 }
 
@@ -45,7 +47,7 @@ func DefaultSettings() Settings {
 	}
 	return Settings{
 		Autostart:          true,
-		Overlay:            OverlaySettings{Width: 400, MaxHeightPct: 78, Corner: "top-right", Margin: 16},
+		Overlay:            OverlaySettings{Width: 400, MaxHeightPct: 80, Corner: "top-right", Margin: 16},
 		Categories:         cats,
 		MutedGames:         map[string]bool{},
 		FirstRunLookbackD:  30,
@@ -56,10 +58,10 @@ func DefaultSettings() Settings {
 
 func (s *Settings) normalise() {
 	d := DefaultSettings()
-	if s.Overlay.Width < 300 || s.Overlay.Width > 900 {
+	if s.Overlay.Width < 320 || s.Overlay.Width > 480 { // master handoff §04: 320–480
 		s.Overlay.Width = d.Overlay.Width
 	}
-	if s.Overlay.MaxHeightPct < 30 || s.Overlay.MaxHeightPct > 100 {
+	if s.Overlay.MaxHeightPct < 30 || s.Overlay.MaxHeightPct > 80 { // ≤80% of the work area
 		s.Overlay.MaxHeightPct = d.Overlay.MaxHeightPct
 	}
 	switch s.Overlay.Corner {
@@ -240,6 +242,19 @@ var unsafeChars = regexp.MustCompile(`[^A-Za-z0-9._-]`)
 
 func cacheName(gameKey string) string {
 	return filepath.Join("cache", "news-"+unsafeChars.ReplaceAllString(gameKey, "_")+".json")
+}
+
+// ClearCache deletes every cached news file.
+func (s *Store) ClearCache() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	files, _ := filepath.Glob(filepath.Join(s.dir, "cache", "news-*.json"))
+	for _, f := range files {
+		if err := os.Remove(f); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // LoadNews returns cached news for a game, or nil.

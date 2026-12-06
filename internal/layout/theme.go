@@ -1,8 +1,8 @@
 // Package layout computes the overlay's display list — every rectangle,
 // badge and line of text with its position — independent of any OS. The
 // Windows painter (internal/overlay) and the SVG preview renderer
-// (cmd/afked-preview) both draw this same list, so the design can be reviewed
-// and tested on any machine.
+// (cmd/afked-preview) both draw this same list, so the design can be
+// reviewed and tested on any machine.
 package layout
 
 import "afked/internal/sources"
@@ -22,68 +22,71 @@ func Mix(c, bg Color, a float64) Color {
 	return Color(m(r1, r2)<<16 | m(g1, g2)<<8 | m(b1, b2))
 }
 
-// Theme: premium dark with restrained electric-purple accents
-// (docs/spec/brand-afked.md §9). Provisional until the approved overlay reference from
-// the master handoff is supplied; all values live here so a re-skin is a
-// one-file change.
+// Theme maps the shared design tokens (design-tokens/tokens.json, master
+// handoff §04) onto overlay roles. Change tokens there, not here.
 var Theme = struct {
 	PanelBg, PanelBorder, CardBg, CardHover, CardHighlight Color
 	Accent, AccentHover, AccentSoft                        Color
 	Text, Text2, Text3, Divider                            Color
-	Radius, CardRadius, Pad, Gap                           float64
+	Success, Warning, Danger                               Color
+	Radius, CardRadius, ButtonRadius, Pad, Gap             float64
 	Font                                                   string
 }{
-	PanelBg:       0x0D0D12,
-	PanelBorder:   0x2A2440,
-	CardBg:        0x16161F,
-	CardHover:     0x1D1C29,
-	CardHighlight: 0x1A1630,
-	Accent:        0x8B5CF6,
-	AccentHover:   0x9D74F8,
-	AccentSoft:    0xB79CFF,
-	Text:          0xF4F4F8,
-	Text2:         0xA6A6B4,
-	Text3:         0x6E6E7E,
-	Divider:       0x222230,
-	Radius:        16,
-	CardRadius:    10,
-	Pad:           16,
-	Gap:           10,
-	Font:          "Segoe UI",
+	PanelBg:       TokCanvas,
+	PanelBorder:   TokBorder,
+	CardBg:        TokSurface,
+	CardHover:     TokRaised,
+	CardHighlight: Mix(TokAccent, TokSurface, 0.07),
+	Accent:        TokAction, // filled CTA
+	AccentHover:   Mix(0xFFFFFF, TokAction, 0.12),
+	AccentSoft:    TokAccent, // links, highlights
+	Text:          TokText,
+	Text2:         TokMuted,
+	Text3:         TokMuted,
+	Divider:       TokBorder,
+	Success:       TokSuccess,
+	Warning:       TokWarning,
+	Danger:        TokDanger,
+	Radius:        TokRadiusPanel,
+	CardRadius:    TokRadiusCard,
+	ButtonRadius:  TokRadiusButton,
+	Pad:           TokOverlayInset,
+	Gap:           2 * TokSpaceBase,
+	Font:          TokFontDesktop,
 }
 
 // BadgeColor is the category's badge text colour.
 func BadgeColor(c sources.Category) Color {
 	switch c {
 	case sources.CatMaintenance:
-		return 0xF5B544
+		return TokCatMaintenance
 	case sources.CatPatch:
-		return 0xB79CFF
+		return TokCatPatch
 	case sources.CatEvent:
-		return 0x3DD6E8
+		return TokCatEvent
 	case sources.CatUpdate:
-		return 0x6EA8FF
+		return TokCatUpdate
 	case sources.CatSale:
-		return 0x45D19A
+		return TokCatSale
 	case sources.CatSponsored:
-		return 0xD2B46A
+		return TokCatSponsored
 	default:
-		return 0xA6A6B4
+		return TokCatNews
 	}
 }
 
-// Font sizes/weights (logical px at 100% scale).
+// Type roles, from the token type scale (master handoff §04).
 var (
-	FontWordmark = Font{Size: 17, Weight: 700}
-	FontGame     = Font{Size: 21, Weight: 700}
-	FontHeadline = Font{Size: 13, Weight: 600}
-	FontSubtitle = Font{Size: 13.5, Weight: 400}
-	FontMeta     = Font{Size: 12, Weight: 400}
-	FontBadge    = Font{Size: 10, Weight: 700, Tracking: 0.6}
-	FontTitle    = Font{Size: 14.5, Weight: 600}
-	FontBody     = Font{Size: 12.5, Weight: 400}
-	FontSmall    = Font{Size: 11.5, Weight: 400}
-	FontSmallB   = Font{Size: 11.5, Weight: 600}
-	FontButton   = Font{Size: 14, Weight: 700}
-	FontClose    = Font{Size: 18, Weight: 400}
+	FontWordmark = Font{Size: 18, Line: 24, Weight: 800}
+	FontGame     = TokTypeOverlayTitle                   // 20/26
+	FontHeadline = Font{Size: 14, Line: 20, Weight: 600} // body, semibold
+	FontSubtitle = TokTypeBody                           // 14/20
+	FontMeta     = TokTypeMeta                           // 12/16
+	FontBadge    = TokTypeLabel                          // 11/16
+	FontTitle    = TokTypeCardTitle                      // 15/21
+	FontBody     = TokTypeBody                           // 14/20
+	FontSmall    = TokTypeMeta                           // 12/16
+	FontSmallB   = Font{Size: 12, Line: 16, Weight: 600}
+	FontButton   = Font{Size: 15, Line: 21, Weight: 700}
+	FontClose    = Font{Size: 20, Line: 26, Weight: 400}
 )

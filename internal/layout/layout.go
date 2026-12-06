@@ -1,7 +1,6 @@
 package layout
 
 import (
-	"strconv"
 	"strings"
 	"time"
 
@@ -11,6 +10,7 @@ import (
 // Font describes a text style. Tracking is extra letter spacing in px.
 type Font struct {
 	Size     float64
+	Line     float64 // line height; 0 = derived from Size
 	Weight   int
 	Tracking float64
 }
@@ -27,6 +27,7 @@ const (
 	OpRoundRect OpKind = iota // filled rounded rectangle, optional border
 	OpText                    // one line of text, top-left anchored
 	OpLine                    // horizontal hairline
+	OpCheck                   // check mark inside W×H, stroked in Color
 )
 
 // Op is one drawing instruction in logical px.
@@ -51,7 +52,7 @@ const (
 	ActDismiss
 	ActToggle // expand/collapse a story
 	ActOpen   // open the story's original source in the browser
-	ActMute   // stop briefing this game
+	ActMute   // toggle "Show this when I launch <game>"
 )
 
 // Hit is a clickable region.
@@ -78,6 +79,7 @@ type UIState struct {
 	Expanded map[int]bool
 	Hover    HoverKey
 	Scroll   float64
+	ShowOff  bool // player unticked "Show this when I launch <game>"
 }
 
 // Layout is the computed overlay.
@@ -96,7 +98,8 @@ type Layout struct {
 }
 
 // Build computes the layout for a briefing at a given width and maximum
-// height (logical px).
+// height (logical px). Structure (master handoff §05): fixed header, one
+// scrolling column of story cards, fixed footer with Time to Play.
 func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
 	T := Theme
 	L := Layout{W: width}
@@ -104,66 +107,62 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	inner := width - 2*pad
 
 	// ---- Header -----------------------------------------------------
-	y := pad
-	// Wordmark: lowercase "afked" with the period in the accent colour
-	// (docs/spec/brand-afked.md §9).
+	y := pad - 2
 	L.Header = append(L.Header,
-		Op{Kind: OpText, X: pad, Y: y - 4, Text: "afked", Font: FontWordmark, Color: T.Text},
-		Op{Kind: OpText, X: pad + m.Width("afked", FontWordmark), Y: y - 4, Text: ".", Font: FontWordmark, Color: T.Accent},
+		Op{Kind: OpText, X: pad, Y: y, Text: "afked", Font: FontWordmark, Color: T.Text},
+		Op{Kind: OpText, X: pad + m.Width("afked", FontWordmark), Y: y, Text: ".", Font: FontWordmark, Color: T.AccentSoft},
 	)
-	// close button (top-right): one-click dismissal
-	cs := 26.0
-	cx, cy := width-pad-cs+4, y-6
+	cs := 32.0 // close button
+	cx, cy := width-pad-cs+6, y-4
 	closeFill := T.PanelBg
 	if st.Hover.Action == ActClose {
 		closeFill = T.CardHover
 	}
 	L.Header = append(L.Header,
-		Op{Kind: OpRoundRect, X: cx, Y: cy, W: cs, H: cs, Radius: cs / 2, Fill: closeFill},
+		Op{Kind: OpRoundRect, X: cx, Y: cy, W: cs, H: cs, Radius: T.ButtonRadius, Fill: closeFill},
 		Op{Kind: OpText, X: cx + (cs-m.Width("×", FontClose))/2, Y: cy + (cs-lineH(FontClose))/2 - 1, Text: "×", Font: FontClose, Color: T.Text2},
 	)
 	L.Hits = append(L.Hits, Hit{X: cx, Y: cy, W: cs, H: cs, Action: ActClose})
-	y += 26
+	y += lineH(FontWordmark) + 10
 
-	// "While You Were AFK — 3 days", then the game, then the one-line status.
 	for _, ln := range Wrap(m, b.Headline, FontHeadline, inner, 2) {
 		L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontHeadline, Color: T.AccentSoft})
 		y += lineH(FontHeadline)
 	}
-	y += 1
+	y += 2
 	for _, ln := range Wrap(m, b.GameName, FontGame, inner, 2) {
 		L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontGame, Color: T.Text})
 		y += lineH(FontGame)
 	}
-	y += 3
+	y += 4
 	for _, ln := range Wrap(m, b.Subtitle, FontSubtitle, inner, 3) {
 		L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontSubtitle, Color: T.Text2})
 		y += lineH(FontSubtitle)
 	}
-	var meta []string
-	if n := b.NewsCount(); n > 0 {
-		s := strconv.Itoa(n) + " stories"
-		if n == 1 {
-			s = "1 story"
+	if b.Status != "" {
+		y += 6
+		dot := T.Text2
+		switch b.State {
+		case briefing.StateFresh:
+			dot = T.Success
+		case briefing.StateCached, briefing.StateUnavailable:
+			dot = T.Warning
 		}
-		meta = append(meta, s)
-	}
-	if b.Offline {
-		meta = append(meta, briefing.OfflineNote)
-	}
-	if len(meta) > 0 {
-		y += 4
-		for _, ln := range Wrap(m, strings.Join(meta, "  ·  "), FontMeta, inner, 2) {
-			L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontMeta, Color: T.Text3})
+		lines := Wrap(m, b.Status, FontMeta, inner-14, 2)
+		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: pad, Y: y + 5, W: 7, H: 7, Radius: 3.5, Fill: dot})
+		for _, ln := range lines {
+			L.Header = append(L.Header, Op{Kind: OpText, X: pad + 14, Y: y, Text: ln, Font: FontMeta, Color: T.Text2})
 			y += lineH(FontMeta)
 		}
 	}
-	y += 12
+	y += 14
 	headerH := y
 
 	// ---- Content (scrollable story cards) ------------------------------
 	cy2 := 0.0
-	if !b.CaughtUp {
+	if len(b.Stories) > 0 {
+		L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: headerH - 1, W: width, H: 1, Fill: T.Divider})
+		cy2 = 12
 		for i, s := range b.Stories {
 			ops, h, hits := card(m, s, i, st, inner, now)
 			for _, op := range ops {
@@ -179,43 +178,59 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 			}
 			cy2 += h + T.Gap
 		}
-		cy2 += 2
+		cy2 += 4
 	}
 	L.ContentH = cy2
 
-	// ---- Footer -----------------------------------------------------
+	// ---- Footer: per-game checkbox + Time to Play -----------------------
 	var foot []Op
 	fy := 0.0
-	if !b.CaughtUp {
-		foot = append(foot, Op{Kind: OpLine, X: 0, Y: fy, W: width, H: 1, Fill: T.Divider})
-	}
+	foot = append(foot, Op{Kind: OpLine, X: 0, Y: fy, W: width, H: 1, Fill: T.Divider})
 	fy += 12
-	bh := 42.0
+	bh := float64(TokOverlayPrimaryActionHeight)
+	lbl := briefing.DismissLabel
+	bw := m.Width(lbl, FontButton) + 40
+	bx := width - pad - bw
 	bfill := T.Accent
 	if st.Hover.Action == ActDismiss {
 		bfill = T.AccentHover
 	}
-	lbl := briefing.DismissLabel
 	foot = append(foot,
-		Op{Kind: OpRoundRect, X: pad, Y: fy, W: inner, H: bh, Radius: 10, Fill: bfill},
-		Op{Kind: OpText, X: pad + (inner-m.Width(lbl, FontButton))/2, Y: fy + (bh-lineH(FontButton))/2, Text: lbl, Font: FontButton, Color: 0xFFFFFF},
+		Op{Kind: OpRoundRect, X: bx, Y: fy, W: bw, H: bh, Radius: T.ButtonRadius, Fill: bfill},
+		Op{Kind: OpText, X: bx + 20, Y: fy + (bh-lineH(FontButton))/2, Text: lbl, Font: FontButton, Color: 0xFFFFFF},
 	)
-	dismissHit := Hit{X: pad, Y: fy, W: inner, H: bh, Action: ActDismiss}
-	fy += bh + 9
-	src := "Official sources"
-	if len(b.Sources) > 0 {
-		src = "Sources: " + strings.Join(b.Sources, ", ")
+	dismissHit := Hit{X: bx, Y: fy, W: bw, H: bh, Action: ActDismiss}
+
+	// "Show this when I launch <game>" — per-game control from the reference.
+	box := 18.0
+	by := fy + (bh-box)/2
+	on := !st.ShowOff
+	boxFill, boxBorder := T.Accent, T.Accent
+	if !on {
+		boxFill, boxBorder = T.PanelBg, T.Text2
 	}
-	foot = append(foot, Op{Kind: OpText, X: pad, Y: fy, Text: src, Font: FontSmall, Color: T.Text3})
-	mute := "Mute this game"
-	mw := m.Width(mute, FontSmall)
-	mc := T.Text3
+	foot = append(foot, Op{Kind: OpRoundRect, X: pad, Y: by, W: box, H: box, Radius: 4, Fill: boxFill, Border: boxBorder, HasBorder: true})
+	if on {
+		foot = append(foot, Op{Kind: OpCheck, X: pad + 4, Y: by + 5, W: box - 8, H: box - 10, Color: 0xFFFFFF})
+	}
+	tx := pad + box + 8
+	avail := bx - 12 - tx
+	game := b.GameName
+	if game == "" {
+		game = "this game"
+	}
+	lines := Wrap(m, "Show this when I launch "+game, FontMeta, avail, 2)
+	ty := fy + (bh-float64(len(lines))*lineH(FontMeta))/2
+	mc := T.Text2
 	if st.Hover.Action == ActMute {
-		mc = T.Text2
+		mc = T.Text
 	}
-	foot = append(foot, Op{Kind: OpText, X: width - pad - mw, Y: fy, Text: mute, Font: FontSmall, Color: mc})
-	muteHit := Hit{X: width - pad - mw - 4, Y: fy - 3, W: mw + 8, H: lineH(FontSmall) + 6, Action: ActMute}
-	fy += lineH(FontSmall) + pad - 2
+	for _, ln := range lines {
+		foot = append(foot, Op{Kind: OpText, X: tx, Y: ty, Text: ln, Font: FontMeta, Color: mc})
+		ty += lineH(FontMeta)
+	}
+	muteHit := Hit{X: pad - 4, Y: fy, W: bx - 8 - (pad - 4), H: bh, Action: ActMute}
+	fy += bh + pad
 	footerH := fy
 
 	// ---- Fit to max height ----------------------------------------------
@@ -254,24 +269,16 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	return L
 }
 
-// card lays out one story at origin (0,0) with width w.
+// card lays out one story at origin (0,0) with width w: 12 px padding,
+// 8 px radius, category, age, headline, 1–3 line summary, source.
 func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
 	T := Theme
-	ip := 12.0
+	ip := float64(TokOverlayCardPadding)
 	x0 := ip
-	if s.Highlight {
-		x0 += 3
-	}
-	tw := w - x0 - ip
+	tw := w - 2*ip
 	expanded := st.Expanded[i]
 	hovered := st.Hover.Index == i && (st.Hover.Action == ActToggle || st.Hover.Action == ActOpen)
 
-	var ops []Op
-	y := ip
-	// badge
-	lbl := s.Category.Label()
-	bc := BadgeColor(s.Category)
-	bw := m.Width(lbl, FontBadge) + 12
 	bgCard := T.CardBg
 	if s.Highlight {
 		bgCard = T.CardHighlight
@@ -279,14 +286,19 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 	if hovered {
 		bgCard = T.CardHover
 	}
+	var ops []Op
+	y := ip
+	lbl := s.Category.Label()
+	bc := BadgeColor(s.Category)
+	bw := m.Width(lbl, FontBadge) + 12
 	ops = append(ops,
-		Op{Kind: OpRoundRect, X: x0, Y: y, W: bw, H: 18, Radius: 5, Fill: Mix(bc, bgCard, 0.16)},
-		Op{Kind: OpText, X: x0 + 6, Y: y + 2.5, Text: lbl, Font: FontBadge, Color: bc},
+		Op{Kind: OpRoundRect, X: x0, Y: y, W: bw, H: 20, Radius: 4, Fill: Mix(bc, bgCard, 0.16)},
+		Op{Kind: OpText, X: x0 + 6, Y: y + 2, Text: lbl, Font: FontBadge, Color: bc},
 	)
 	ago := briefing.Ago(s.Published, now)
 	aw := m.Width(ago, FontSmall)
-	ops = append(ops, Op{Kind: OpText, X: w - ip - aw, Y: y + 2, Text: ago, Font: FontSmall, Color: T.Text3})
-	y += 18 + 8
+	ops = append(ops, Op{Kind: OpText, X: w - ip - aw, Y: y + 2, Text: ago, Font: FontSmall, Color: T.Text2})
+	y += 20 + 8
 
 	maxT, maxB := 2, 3
 	if expanded {
@@ -297,14 +309,13 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		y += lineH(FontTitle)
 	}
 	if s.Summary != "" {
-		y += 3
+		y += 2
 		for _, ln := range Wrap(m, s.Summary, FontBody, tw, maxB) {
 			ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
 			y += lineH(FontBody)
 		}
 	}
-	y += 7
-	// attribution row: source · Official      Read more / Open ↗
+	y += 8
 	open := "Open source →"
 	if s.Sponsored {
 		// Paid placement: say so plainly, name the advertiser, no "Official" chip.
@@ -312,39 +323,43 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		if s.Sponsor != "" {
 			attr += " · " + s.Sponsor
 		}
-		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text3})
+		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text2})
 		open = "Learn more →"
 	} else {
 		attr := s.Source
-		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text3})
+		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text2})
 		ax := x0 + m.Width(attr, FontSmall) + 6
 		off := "OFFICIAL"
 		ow := m.Width(off, FontBadge) + 10
 		ops = append(ops,
-			Op{Kind: OpRoundRect, X: ax, Y: y + 0.5, W: ow, H: 15, Radius: 4, Fill: Mix(0xFFFFFF, bgCard, 0.07)},
-			Op{Kind: OpText, X: ax + 5, Y: y + 1.5, Text: off, Font: FontBadge, Color: T.Text2},
+			Op{Kind: OpRoundRect, X: ax, Y: y, W: ow, H: 16, Radius: 4, Fill: Mix(0xFFFFFF, bgCard, 0.08)},
+			Op{Kind: OpText, X: ax + 5, Y: y, Text: off, Font: FontBadge, Color: T.Text2},
 		)
 	}
 	ow2 := m.Width(open, FontSmallB)
 	oc := T.AccentSoft
 	if st.Hover.Action == ActOpen && st.Hover.Index == i {
-		oc = 0xD8CBFF
+		oc = T.Text
 	}
 	ops = append(ops, Op{Kind: OpText, X: w - ip - ow2, Y: y, Text: open, Font: FontSmallB, Color: oc})
-	openHit := Hit{X: w - ip - ow2 - 6, Y: y - 4, W: ow2 + 12, H: lineH(FontSmallB) + 8, Action: ActOpen, Index: i}
+	openHit := Hit{X: w - ip - ow2 - 6, Y: y - 6, W: ow2 + 12, H: lineH(FontSmallB) + 12, Action: ActOpen, Index: i}
 	y += lineH(FontSmall) + ip
 
 	bg := Op{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: bgCard}
-	all := []Op{bg}
-	if s.Highlight {
-		all = append(all, Op{Kind: OpRoundRect, X: 0, Y: 0, W: 3.5, H: y, Radius: 1.75, Fill: T.Accent})
+	if s.Highlight && !hovered {
+		bg.Border, bg.HasBorder = Mix(TokAccent, bgCard, 0.45), true
 	}
-	all = append(all, ops...)
+	all := append([]Op{bg}, ops...)
 	// Open hit is listed first so it wins over the card-wide toggle.
 	return all, y, []Hit{openHit, {X: 0, Y: 0, W: w, H: y, Action: ActToggle, Index: i}}
 }
 
-func lineH(f Font) float64 { return f.Size*1.36 + 0.5 }
+func lineH(f Font) float64 {
+	if f.Line > 0 {
+		return f.Line
+	}
+	return f.Size*1.36 + 0.5
+}
 
 // LineHeight exposes the line height used for a font.
 func LineHeight(f Font) float64 { return lineH(f) }

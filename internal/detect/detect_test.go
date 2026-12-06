@@ -347,7 +347,21 @@ func TestWindowsGameListAndEngineHeuristics(t *testing.T) {
 	sys.procs = nil
 	w.Poll(now.Add(time.Second))
 
-	// An itch.io Unity game: exe + <name>_Data + UnityPlayer.dll.
+	// An itch.io Unity game: exe + <name>_Data + UnityPlayer.dll. Engine
+	// evidence needs the opt-in deep inspection; off by default.
+	w.DeepInspection = false
+	sys.procs = []Process{{PID: 21, Exe: "TinyRogue.exe"}}
+	sys.paths[21] = filepath.Join(root, "Downloads", "Tiny Rogue", "TinyRogue.exe")
+	write(t, sys.paths[21], "")
+	write(t, filepath.Join(root, "Downloads", "Tiny Rogue", "UnityPlayer.dll"), "")
+	write(t, filepath.Join(root, "Downloads", "Tiny Rogue", "TinyRogue_Data", "globalgamemanagers"), "")
+	if ev := w.Poll(now.Add(1500 * time.Millisecond)); len(ev) != 0 {
+		t.Fatalf("without deep inspection, folder contents must not be read: %+v", ev)
+	}
+	sys.procs = nil
+	w.Poll(now.Add(1600 * time.Millisecond))
+	w.pidCache = map[uint32]pidInfo{}
+	w.DeepInspection = true
 	unity := filepath.Join(root, "Downloads", "Tiny Rogue", "TinyRogue.exe")
 	write(t, unity, "")
 	write(t, filepath.Join(root, "Downloads", "Tiny Rogue", "UnityPlayer.dll"), "")
@@ -379,6 +393,7 @@ func TestWeakEvidenceNeedsFullscreen(t *testing.T) {
 	w.Confirm = 1
 	now := time.Unix(1_765_000_000, 0)
 
+	w.DeepInspection = true
 	// One weak signal (a bundled SDL2.dll): not a game until it goes fullscreen.
 	exe := filepath.Join(root, "Tools", "Emu", "pixel.exe")
 	write(t, exe, "")
@@ -444,6 +459,31 @@ func TestGuessName(t *testing.T) {
 	for in, want := range cases {
 		if got := GuessName(in); got != want {
 			t.Errorf("GuessName(%s) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestPathOnlyDetectionWithoutFileInspection(t *testing.T) {
+	sys, _, _ := fixture(t)
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	now := time.Unix(1_765_000_000, 0)
+	// Exe names in a launcher folder are recognised from the path string alone.
+	sys.procs = []Process{{PID: 70, Exe: "Odyssey.exe"}, {PID: 71, Exe: "Skyfall-Win64-Shipping.exe"}, {PID: 72, Exe: "pixel.exe"}}
+	sys.paths[70] = `D:\GOG Games\Odyssey\Odyssey.exe`
+	sys.paths[71] = `E:\Indie\Skyfall\Skyfall\Binaries\Win64\Skyfall-Win64-Shipping.exe`
+	sys.paths[72] = `D:\Games\Pixel Quest\pixel.exe`
+	ev := w.Poll(now)
+	if len(ev) != 1 {
+		t.Fatalf("one game becomes active: %+v", ev)
+	}
+	games, weak := w.Diagnose(now)
+	if len(games) != 2 || len(weak) != 1 || weak[0].Name != "Pixel Quest" {
+		t.Fatalf("games=%+v weak=%+v", games, weak)
+	}
+	for _, g := range games {
+		if g.Name == "" {
+			t.Fatal("names come from the path, not the exe file")
 		}
 	}
 }

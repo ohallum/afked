@@ -56,7 +56,7 @@ func TestRepeatLaunchShowsOnlyNewThenCaughtUp(t *testing.T) {
 	}
 	MarkShown(g, b1, now)
 
-	b2 := Build(Input{GameKey: "g", Items: items, Game: g, Settings: st, Now: now.Add(time.Hour)})
+	b2 := Build(Input{GameKey: "g", Items: items, Game: g, Settings: st, Now: now.Add(time.Hour), CachedAt: now})
 	if !b2.CaughtUp || b2.Subtitle != SubtitleCaughtUp || len(b2.Stories) != 0 {
 		t.Fatalf("same-day relaunch must be caught up, got %+v", b2)
 	}
@@ -148,7 +148,7 @@ func TestSponsoredSlot(t *testing.T) {
 		t.Fatal("sponsored items are not recorded as seen stories")
 	}
 	// Caught up: no ad.
-	c := Build(Input{Game: g, Settings: st, Now: now, Sponsored: sp})
+	c := Build(Input{Game: g, Settings: st, Now: now, Sponsored: sp, CachedAt: now})
 	if !c.CaughtUp || len(c.Stories) != 0 {
 		t.Fatalf("no sponsored card in the caught-up state: %+v", c.Stories)
 	}
@@ -161,5 +161,51 @@ func TestSponsoredSlot(t *testing.T) {
 	st.ShowSponsored = false
 	if off := Build(Input{Items: items, Settings: st, Now: now, Sponsored: sp}); off.SponsoredItem() != nil {
 		t.Fatal("respect showSponsored=false")
+	}
+}
+
+func TestHonestFreshnessStates(t *testing.T) {
+	st := store.DefaultSettings()
+	g := &store.GameState{Launches: 2, LastEnd: now.Add(-72 * time.Hour), Shown: map[string]int64{}}
+	items := []sources.Item{item("a", sources.CatPatch, 5)}
+	cached := now.Add(-3 * time.Hour)
+
+	cases := []struct {
+		name   string
+		in     Input
+		state  State
+		sub    string
+		status string
+	}{
+		{"first launch, nothing cached, fetching", Input{Game: g, Fetching: true}, StateLoading, SubtitleLoading, "Checking for updates…"},
+		{"nothing cached, fetch failed", Input{Game: g, Offline: true}, StateUnavailable, SubtitleFailed, ""},
+		{"never fetched is never 'caught up'", Input{Game: g}, StateUnavailable, SubtitleFailed, ""},
+		{"stale cache while refreshing", Input{Game: g, Items: items, CachedAt: cached, Fetching: true}, StateRefreshing, SubtitleNews, "Saved 3h ago · checking for more"},
+		{"stale cache, refresh failed", Input{Game: g, Items: items, CachedAt: cached, Offline: true}, StateCached, SubtitleNews, "Saved 3h ago · Couldn't check for updates right now"},
+		{"fresh", Input{Game: g, Items: items, CachedAt: now}, StateFresh, SubtitleNews, "1 new update"},
+		{"fresh, nothing new", Input{Game: g, CachedAt: now}, StateCaughtUp, SubtitleCaughtUp, ""},
+		{"no source", Input{Game: g, NoSources: true}, StateNoSource, SubtitleNoSource, ""},
+	}
+	for _, c := range cases {
+		c.in.Settings, c.in.Now = st, now
+		b := Build(c.in)
+		if b.State != c.state || b.Subtitle != c.sub || b.Status != c.status {
+			t.Errorf("%s: state=%d sub=%q status=%q", c.name, b.State, b.Subtitle, b.Status)
+		}
+		if b.CaughtUp != (c.state == StateCaughtUp) {
+			t.Errorf("%s: CaughtUp must only be claimed with fresh data", c.name)
+		}
+	}
+}
+
+func TestDedupeByCanonicalURL(t *testing.T) {
+	a := item("a", sources.CatPatch, 1)
+	a.URL = "https://store.steampowered.com/news/app/730/view/1?utm=x"
+	b := item("b", sources.CatPatch, 2)
+	b.Title = "Different headline, same article"
+	b.URL = "http://www.store.steampowered.com/news/app/730/view/1/"
+	bb := Build(Input{Items: []sources.Item{a, b}, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	if len(bb.Stories) != 1 {
+		t.Fatalf("same original link must dedupe: %d", len(bb.Stories))
 	}
 }

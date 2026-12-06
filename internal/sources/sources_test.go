@@ -2,11 +2,13 @@ package sources
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestClassify(t *testing.T) {
@@ -99,5 +101,75 @@ func TestSteamNewsFetch(t *testing.T) {
 	s.BaseURL = bad.URL
 	if _, err := s.Fetch(context.Background(), "steam-730", 730); err == nil {
 		t.Fatal("HTTP error should surface")
+	}
+}
+
+type flaky struct {
+	err   error
+	calls int
+}
+
+func (f *flaky) Name() string { return "flaky" }
+func (f *flaky) Fetch(context.Context, string, int) ([]Item, error) {
+	f.calls++
+	return nil, f.err
+}
+
+func TestGuardKillSwitchBackoffAndCap(t *testing.T) {
+	now := time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC)
+	f := &flaky{err: errors.New("503")}
+	g := NewGuard(f, "steam-news")
+	g.Now = func() time.Time { return now }
+	ctx := context.Background()
+
+	if _, err := g.Fetch(ctx, "k", 1); err == nil {
+		t.Fatal("first error passes through")
+	}
+	if _, err := g.Fetch(ctx, "k", 1); !errors.Is(err, ErrBackoff) || f.calls != 1 {
+		t.Fatalf("second call must back off without hitting the source: %v calls=%d", err, f.calls)
+	}
+	now = now.Add(2 * time.Minute)
+	f.err = nil
+	if _, err := g.Fetch(ctx, "k", 1); err != nil {
+		t.Fatalf("after backoff: %v", err)
+	}
+	g.Disabled = func(id string) bool { return id == "steam-news" }
+	if _, err := g.Fetch(ctx, "k", 1); !errors.Is(err, ErrDisabled) {
+		t.Fatal("kill switch")
+	}
+	g.Disabled = nil
+	g.Info.MaxPerDay = 3
+	for i := 0; i < 5; i++ {
+		g.Fetch(ctx, "k", 1)
+	}
+	if _, err := g.Fetch(ctx, "k", 1); !errors.Is(err, ErrDailyLimit) {
+		t.Fatalf("daily cap: %v", err)
+	}
+	now = now.Add(24 * time.Hour)
+	if _, err := g.Fetch(ctx, "k", 1); err != nil {
+		t.Fatal("cap resets next day")
+	}
+}
+
+func TestSteamConditionalGET(t *testing.T) {
+	fixture, _ := os.ReadFile("../../testdata/steam_news_730.json")
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		if r.Header.Get("If-None-Match") == `"v1"` {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
+		w.Header().Set("ETag", `"v1"`)
+		w.Write(fixture)
+	}))
+	defer srv.Close()
+	s := NewSteamNews()
+	s.BaseURL = srv.URL
+	if items, err := s.Fetch(context.Background(), "steam-730", 730); err != nil || len(items) == 0 {
+		t.Fatal(err)
+	}
+	if _, err := s.Fetch(context.Background(), "steam-730", 730); !errors.Is(err, ErrNotModified) || hits != 2 {
+		t.Fatalf("second fetch should be a conditional 304: %v", err)
 	}
 }

@@ -1,0 +1,104 @@
+package sources
+
+import (
+	"context"
+	"errors"
+	"math/rand"
+	"sync"
+	"time"
+)
+
+// SourceInfo is a content adapter's registry entry (master handoff §06):
+// terms, allowed fields, attribution, refresh TTL, request limits and a
+// kill switch. A source not in the registry can't ship (docs/SOURCES.md).
+type SourceInfo struct {
+	ID            string
+	Name          string
+	TermsURL      string
+	TermsChecked  string // date the terms were last read
+	AllowedFields []string
+	Attribution   string
+	TTL           time.Duration // don't refetch a game sooner than this
+	MaxPerDay     int           // per install
+}
+
+// Registry lists every approved adapter.
+var Registry = map[string]SourceInfo{
+	"steam-news": {
+		ID:            "steam-news",
+		Name:          "Steam News",
+		TermsURL:      "https://steamcommunity.com/dev/apiterms",
+		TermsChecked:  "2026-12-06",
+		AllowedFields: []string{"title", "excerpt (≤260 chars, cleaned)", "date", "link to original"},
+		Attribution:   "Steam News · Official",
+		TTL:           20 * time.Minute,
+		MaxPerDay:     300,
+	},
+}
+
+// Errors from Guard.
+var (
+	ErrDisabled    = errors.New("source disabled by kill switch")
+	ErrBackoff     = errors.New("source backing off after errors")
+	ErrDailyLimit  = errors.New("daily request limit reached")
+	ErrNotModified = errors.New("not modified")
+)
+
+// Guard wraps a Fetcher with the registry's limits: kill switch, daily cap
+// and exponential backoff with jitter after failures (max 6 h).
+type Guard struct {
+	Fetcher
+	Info     SourceInfo
+	Disabled func(id string) bool // kill switch (catalog "disabledSources")
+	Now      func() time.Time
+
+	mu       sync.Mutex
+	next     time.Time
+	failures int
+	day      string
+	count    int
+}
+
+// NewGuard wraps f using its registry entry.
+func NewGuard(f Fetcher, id string) *Guard {
+	return &Guard{Fetcher: f, Info: Registry[id], Now: time.Now}
+}
+
+// Fetch implements Fetcher with limits applied.
+func (g *Guard) Fetch(ctx context.Context, gameKey string, appID int) ([]Item, error) {
+	if g.Disabled != nil && g.Disabled(g.Info.ID) {
+		return nil, ErrDisabled
+	}
+	now := g.Now()
+	g.mu.Lock()
+	if now.Before(g.next) {
+		g.mu.Unlock()
+		return nil, ErrBackoff
+	}
+	if d := now.Format("2006-01-02"); d != g.day {
+		g.day, g.count = d, 0
+	}
+	if g.Info.MaxPerDay > 0 && g.count >= g.Info.MaxPerDay {
+		g.mu.Unlock()
+		return nil, ErrDailyLimit
+	}
+	g.count++
+	g.mu.Unlock()
+
+	items, err := g.Fetcher.Fetch(ctx, gameKey, appID)
+
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if err != nil && !errors.Is(err, ErrNotModified) && ctx.Err() == nil {
+		g.failures++
+		d := time.Minute << min(g.failures-1, 9) // 1m, 2m, 4m … capped below
+		if d > 6*time.Hour {
+			d = 6 * time.Hour
+		}
+		d += time.Duration(rand.Int63n(int64(d / 4))) // jitter: installs don't retry in lockstep
+		g.next = now.Add(d)
+	} else if err == nil || errors.Is(err, ErrNotModified) {
+		g.failures, g.next = 0, time.Time{}
+	}
+	return items, err
+}
