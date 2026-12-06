@@ -30,6 +30,12 @@ type Game struct {
 	YouTube    []string     `json:"youtube,omitempty"`  // channel usernames (feeds/videos.xml?user=)
 	Feeds      []FeedSource `json:"feeds,omitempty"`    // game-specific sites (e.g. Wowhead)
 	Keywords   []string     `json:"keywords,omitempty"` // for filtering general news sites; default: name + aliases
+	// Tags describe the game for Game Discovery ("shooter", "battle royale").
+	Tags []string `json:"tags,omitempty"`
+	// Blurb: one factual line used in Game Discovery.
+	Blurb string `json:"blurb,omitempty"`
+	// SkipNewsSites: general news sites are not useful for this game.
+	SkipNewsSites bool `json:"skipNewsSites,omitempty"`
 }
 
 // FeedSource is a public RSS/Atom feed.
@@ -38,6 +44,13 @@ type FeedSource struct {
 	Name string `json:"name"`
 	URL  string `json:"url"`
 	Kind string `json:"kind"` // official | community | press | video
+	// Role in the game's ecosystem, used by the intelligence engine:
+	// official | dev | site (dedicated game site) | meta | guide | press | creator | community
+	Role string `json:"role,omitempty"`
+	// Verified: date the feed was confirmed to return items ("" = unverified;
+	// the self-test reports every feed on a real PC).
+	Verified string `json:"verified,omitempty"`
+	Max      int    `json:"max,omitempty"`
 }
 
 // Catalog is the parsed catalog with lookup indexes.

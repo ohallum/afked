@@ -38,6 +38,7 @@ type Settings struct {
 	LargerText         bool                      `json:"largerText"`       // accessibility: scale the overlay 115%
 	FullscreenNotice   bool                      `json:"fullscreenNotice"` // one notification at launch when a fullscreen game hides the briefing
 	ShowSponsored      bool                      `json:"showSponsored"`    // one labelled sponsored card per briefing, when available
+	LayoutRev          int                       `json:"layoutRev"`        // settings migrations (2 = wide sectioned default)
 }
 
 // DefaultSettings returns the install-and-forget defaults.
@@ -184,11 +185,23 @@ func (s *Store) LoadSettings() Settings {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	st := DefaultSettings()
+	st.LayoutRev = 0
 	if err := s.readJSON("settings.json", &st); err != nil {
 		if !errors.Is(err, os.ErrNotExist) {
 			_ = os.Rename(filepath.Join(s.dir, "settings.json"), filepath.Join(s.dir, "settings.json.bad"))
 			st = DefaultSettings()
 		}
+	}
+	if st.LayoutRev < 2 {
+		// v0.7.0: the old 400 px default becomes the wide sectioned briefing
+		// (founder decision, ADR 0007). A width the player chose is kept.
+		if st.Overlay.Width == 400 {
+			st.Overlay.Width = 760
+		}
+		if st.Overlay.MaxHeightPct == 80 {
+			st.Overlay.MaxHeightPct = 90
+		}
+		st.LayoutRev = 2
 	}
 	st.normalise()
 	return st

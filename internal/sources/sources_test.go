@@ -2,6 +2,7 @@ package sources
 
 import (
 	"context"
+	"encoding/json"
 
 	"afked/internal/catalog"
 	"errors"
@@ -317,5 +318,61 @@ func TestFeedUsesFullContentForHighlights(t *testing.T) {
 	}
 	if len(items[0].Highlights) != 2 || !strings.Contains(items[0].Highlights[0], "Kar98k") {
 		t.Fatalf("highlights from full content: %q", items[0].Highlights)
+	}
+}
+
+func TestSharedSiteServesEveryGame(t *testing.T) {
+	// Regression: one general site, two games. The second game used to get
+	// a 304 and therefore nothing from that site.
+	rss := `<?xml version="1.0"?><rss version="2.0"><channel>
+<item><title>Warzone Season 1 Reloaded patch notes</title><link>https://n.example/1</link><guid>1</guid><pubDate>Sat, 05 Dec 2026 13:00:00 -0600</pubDate></item>
+<item><title>Fortnite live event date confirmed</title><link>https://n.example/2</link><guid>2</guid><pubDate>Sat, 05 Dec 2026 12:00:00 -0600</pubDate></item>
+</channel></rss>`
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		if r.Header.Get("If-None-Match") == `"v1"` {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
+		w.Header().Set("ETag", `"v1"`)
+		w.Write([]byte(rss))
+	}))
+	defer srv.Close()
+	kw := map[string][]string{"cod": {"Call of Duty", "Warzone"}, "fn": {"Fortnite"}}
+	ff := NewFeedFetcher(func(k string) []Feed {
+		return []Feed{{ID: "site", Name: "Site", URL: srv.URL, Kind: "press", Keywords: kw[k]}}
+	})
+	a, err := ff.Fetch(context.Background(), "cod", 0)
+	if err != nil || len(a) != 1 || a[0].GameKey != "cod" {
+		t.Fatalf("cod: %v %+v", err, a)
+	}
+	b, err := ff.Fetch(context.Background(), "fn", 0)
+	if err != nil || len(b) != 1 || b[0].GameKey != "fn" || !strings.Contains(b[0].Title, "Fortnite") {
+		t.Fatalf("fortnite must get its story from the same site: %v %+v", err, b)
+	}
+	if hits != 1 {
+		t.Fatalf("one request serves every game within the shared window, hits=%d", hits)
+	}
+}
+
+func TestRedditListing(t *testing.T) {
+	js := `{"data":{"children":[
+{"data":{"id":"a1","title":"Dev response: ranked changes coming next week","permalink":"/r/x/comments/a1/","created_utc":1765000000,"score":5400,"num_comments":800,"link_flair_text":"Discussion","author_flair_text":"Riot Games","subreddit":"x","selftext":"We are reducing LP loss by 20% for dodges."}},
+{"data":{"id":"a2","title":"When the ult lands perfectly","permalink":"/r/x/comments/a2/","created_utc":1765000000,"score":12000,"num_comments":300,"link_flair_text":"Clip","is_video":true,"domain":"v.redd.it","subreddit":"x"}},
+{"data":{"id":"a3","title":"nsfw","permalink":"/r/x/comments/a3/","created_utc":1765000000,"over_18":true,"subreddit":"x"}}]}}`
+	var l RedditListing
+	if err := json.Unmarshal([]byte(js), &l); err != nil {
+		t.Fatal(err)
+	}
+	items := ParseRedditListing(l, "lol", Feed{Name: "r/x"})
+	if len(items) != 2 {
+		t.Fatalf("nsfw dropped: %+v", items)
+	}
+	if !items[0].DevPost || items[0].Engagement != 5400 || items[0].URL != "https://www.reddit.com/r/x/comments/a1/" || len(items[0].Highlights) == 0 {
+		t.Fatalf("dev post: %+v", items[0])
+	}
+	if !items[1].Media || items[1].Flair != "Clip" {
+		t.Fatalf("clip: %+v", items[1])
 	}
 }

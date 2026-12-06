@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/intel"
 	"afked/internal/sources"
 )
 
@@ -392,12 +393,24 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 	y := ip
 	lbl := s.Category.Label()
 	bc := BadgeColor(s.Category)
+	// Section-aware badge when the category says little ("NEWS").
+	switch {
+	case s.DevPost:
+		lbl, bc = "DEV RESPONSE", BadgeColor(sources.CatUpdate)
+	case s.Category == sources.CatNews || s.Category == "":
+		if l, ok := sectionBadge[s.Section]; ok {
+			lbl = l
+		}
+	}
 	bw := m.Width(lbl, FontBadge) + 12
 	ops = append(ops,
 		Op{Kind: OpRoundRect, X: x0, Y: y, W: bw, H: 20, Radius: 4, Fill: Mix(bc, bgCard, 0.16)},
 		Op{Kind: OpText, X: x0 + 6, Y: y + 2, Text: lbl, Font: FontBadge, Color: bc},
 	)
 	ago := briefing.Ago(s.Published, now)
+	if e := s.EndsIn(now); e != "" {
+		ago = e + " · " + ago
+	}
 	aw := m.Width(ago, FontSmall)
 	ops = append(ops, Op{Kind: OpText, X: w - ip - aw, Y: y + 2, Text: ago, Font: FontSmall, Color: T.Text2})
 	y += 20 + 8
@@ -410,19 +423,31 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: ln, Font: FontTitle, Color: T.Text})
 		y += lineH(FontTitle)
 	}
-	if len(s.Highlights) > 0 {
+	if len(s.Highlights) > 0 || len(s.Facts) > 0 {
 		// Concrete changes first (founder: "real changes, not PR").
 		y += 2
 		hl := s.Highlights
+		marks := map[string]string{}
+		if len(s.Facts) > 0 {
+			hl = nil
+			for _, f := range s.Facts {
+				hl = append(hl, f.Text)
+				marks[f.Text] = f.Kind
+			}
+		}
 		if !expanded && len(hl) > 3 {
 			hl = hl[:3]
 		}
 		bw := m.Width("• ", FontBody)
+		if len(marks) > 0 {
+			bw = m.Width("▲  ", FontBody)
+		}
 		for _, h := range hl {
 			lines := Wrap(m, h, FontBody, tw-bw, map[bool]int{false: 2, true: 5}[expanded])
 			for j, ln := range lines {
 				if j == 0 {
-					ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: "•", Font: FontBody, Color: T.AccentSoft})
+					mk, mc := factMark(marks[h])
+					ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: mk, Font: FontBody, Color: mc})
 				}
 				ops = append(ops, Op{Kind: OpText, X: x0 + bw, Y: y, Text: ln, Font: FontBody, Color: T.Text})
 				y += lineH(FontBody)
@@ -454,9 +479,15 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		open = "Learn more →"
 	} else {
 		attr := s.Source
+		if len(s.Sources) > 1 {
+			attr = s.Sources[0] + " + " + count(len(s.Sources)-1, "more source", "more sources")
+		}
 		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text2})
 		ax := x0 + m.Width(attr, FontSmall) + 6
 		off := ProvenanceLabel(s.Item)
+		if s.Section != "" {
+			off = s.Confidence.Label()
+		}
 		ow := m.Width(off, FontBadge) + 10
 		ops = append(ops,
 			Op{Kind: OpRoundRect, X: ax, Y: y, W: ow, H: 16, Radius: 4, Fill: Mix(0xFFFFFF, bgCard, 0.08)},
@@ -584,3 +615,8 @@ func maxf(a, b float64) float64 {
 
 // Clamp is exported for renderers that manage scroll.
 func Clamp(v, lo, hi float64) float64 { return clamp(v, lo, hi) }
+
+var sectionBadge = map[intel.Section]string{
+	intel.Meta: "META", intel.Community: "COMMUNITY", intel.Viral: "VIRAL",
+	intel.Guides: "GUIDE", intel.Events: "EVENT", intel.Dev: "DEV WATCH",
+}

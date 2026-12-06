@@ -87,3 +87,16 @@ func TestNewsCache(t *testing.T) {
 		t.Fatalf("cache = %+v", got)
 	}
 }
+
+func TestMigratesOldDefaultWidth(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "settings.json"), []byte(`{"overlay":{"width":400,"maxHeightPct":80,"corner":"top-right","margin":16}}`), 0o644)
+	s, _ := Open(dir)
+	if got := s.LoadSettings(); got.Overlay.Width != 760 || got.Overlay.MaxHeightPct != 90 {
+		t.Fatalf("old default should migrate to wide: %+v", got.Overlay)
+	}
+	s.SaveSettings(Settings{Overlay: OverlaySettings{Width: 400, MaxHeightPct: 80}, LayoutRev: 2})
+	if got := s.LoadSettings(); got.Overlay.Width != 400 {
+		t.Fatal("a width chosen after migration is kept")
+	}
+}

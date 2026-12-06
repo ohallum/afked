@@ -25,7 +25,11 @@ type Feed struct {
 	// Keywords, when set, keep only items whose title mentions one of them
 	// (general news sites cover every game).
 	Keywords []string `json:"-"`
-	Max      int      `json:"-"` // newest items kept per feed (default 10)
+	Max      int      `json:"-"`              // newest items kept per feed (default 10)
+	Role     string   `json:"role,omitempty"` // ecosystem role (see catalog.FeedSource)
+	// Reddit: subreddit name; fetched as JSON (score, flair, dev posts,
+	// clips) with the RSS URL as fallback.
+	Subreddit string `json:"-"`
 }
 
 // FeedFetcher reads the feeds the catalog maps to a game.
@@ -36,6 +40,7 @@ type FeedFetcher struct {
 
 	mu        sync.Mutex
 	validator map[string][2]string // URL -> {ETag, Last-Modified}
+	raw       map[string]rawFeed   // URL -> last parsed items (shared by all games)
 }
 
 // NewFeedFetcher returns a fetcher with conservative defaults.
@@ -133,7 +138,74 @@ func (f *FeedFetcher) FetchFeed(ctx context.Context, gameKey string, fd Feed) ([
 	return f.fetchOne(ctx, gameKey, fd)
 }
 
+// sharedTTL: a feed fetched for one game is reused for others within this
+// window (general sites cover every game: one request, filtered per game).
+const sharedTTL = 15 * time.Minute
+
+type rawFeed struct {
+	at    time.Time
+	items []Item // unfiltered, all items in the feed
+}
+
 func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]Item, error) {
+	if fd.Subreddit != "" {
+		if items, err := f.fetchReddit(ctx, gameKey, fd); err == nil {
+			return items, nil
+		}
+		// fall back to the subreddit's RSS feed below
+	}
+	f.mu.Lock()
+	raw, cached := f.raw[fd.URL]
+	f.mu.Unlock()
+	now := time.Now()
+	if cached && now.Sub(raw.at) < sharedTTL {
+		return f.filter(gameKey, fd, raw.items), nil
+	}
+	all, err := f.fetchAll(ctx, fd)
+	if err == ErrNotModified && cached {
+		// Not modified since the last read: the cached items are current
+		// for every game (fixes: only the first game got a shared site's news).
+		f.mu.Lock()
+		f.raw[fd.URL] = rawFeed{at: now, items: raw.items}
+		f.mu.Unlock()
+		return f.filter(gameKey, fd, raw.items), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	f.mu.Lock()
+	if f.raw == nil {
+		f.raw = map[string]rawFeed{}
+	}
+	f.raw[fd.URL] = rawFeed{at: now, items: all}
+	f.mu.Unlock()
+	return f.filter(gameKey, fd, all), nil
+}
+
+// filter keeps a game's items from a feed: keyword match (title, or the
+// game's full name early in the summary) for general sites, newest first.
+func (f *FeedFetcher) filter(gameKey string, fd Feed, all []Item) []Item {
+	var items []Item
+	for _, it := range all {
+		if len(fd.Keywords) > 0 && !MentionsAny(it.Title, fd.Keywords) &&
+			!(len(fd.Keywords[0]) >= 6 && MentionsAny(Truncate(it.Summary, 200), fd.Keywords[:1])) {
+			continue
+		}
+		it.GameKey = gameKey
+		items = append(items, it)
+	}
+	max := fd.Max
+	if max <= 0 {
+		max = 10
+	}
+	sort.SliceStable(items, func(i, j int) bool { return items[i].Published.After(items[j].Published) })
+	if len(items) > max {
+		items = items[:max]
+	}
+	return items
+}
+
+func (f *FeedFetcher) fetchAll(ctx context.Context, fd Feed) ([]Item, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fd.URL, nil)
 	if err != nil {
 		return nil, err
@@ -176,25 +248,7 @@ func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]
 	if err := dec.Decode(&doc); err != nil {
 		return nil, fmt.Errorf("%s: %w", fd.Name, err)
 	}
-	items := ParseFeedItems(doc, gameKey, fd)
-	if len(fd.Keywords) > 0 {
-		kept := items[:0]
-		for _, it := range items {
-			if MentionsAny(it.Title, fd.Keywords) {
-				kept = append(kept, it)
-			}
-		}
-		items = kept
-	}
-	max := fd.Max
-	if max <= 0 {
-		max = 10
-	}
-	sort.SliceStable(items, func(i, j int) bool { return items[i].Published.After(items[j].Published) })
-	if len(items) > max {
-		items = items[:max]
-	}
-	return items, nil
+	return ParseFeedItems(doc, "", fd), nil
 }
 
 func firstNonEmpty(a, b string) string {
@@ -251,6 +305,7 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 			URL: link, Source: fd.Name, Publisher: fd.Name, Category: cat, Published: pub,
 			Official:   fd.Kind == "official",
 			Kind:       fd.Kind,
+			Role:       fd.Role,
 			Highlights: ExtractHighlights(firstNonEmpty(full, desc), 3),
 		})
 	}

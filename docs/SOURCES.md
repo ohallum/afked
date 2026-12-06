@@ -39,3 +39,31 @@ Every row marked ✅ has an entry in `internal/sources/registry.go` (terms URL, 
 2. Display only headline + short excerpt + attribution + link unless the licence allows more.
 3. Respect rate limits; requests must come from the user's PC, cache-first, with jitter.
 4. Label content type clearly: Official, Community, Rumor, Sponsored (brand spec §7).
+
+
+## v0.8.0 source profiles (2026-12-06)
+
+**Verified to return items** on 2026-12-06:
+- Path of Exile news RSS
+- Bungie news RSS
+- FFXIV Lodestone Atom
+- Wowhead news RSS
+- Steam News
+
+**Added but unverified until the self-test runs on a real PC:**
+- Dot Esports and Dexerto per-game category feeds (21 and 14 games)
+- CharlieIntel
+- Warframe update-notes forum feed
+- General sites: Game Rant, TheGamer, PCGamesN, Kotaku, Shacknews, Destructoid and PC Invasion
+
+**Reddit** now uses the public listing JSON (`/top.json?t=week`), with RSS as the fallback.
+- Fields used: title, link, score, comment count, flair, author flair (for developer responses), and a media flag.
+- NSFW posts are dropped.
+- Terms note: Reddit's Data API terms expect registered OAuth clients for commercial use. The founder decided public community info is in scope (2026-12-06). Before public launch, register an app (free) and switch to OAuth. Founder approval is needed for that credential.
+
+**Not readable without new access** (see `docs/AUDIT-2026-12-06.md`):
+- Discord servers
+- X
+- Blizzard, Riot and Epic news pages (HTML)
+- Warcraft Logs (OAuth key)
+- YouTube trending (API key)

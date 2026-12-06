@@ -1,0 +1,154 @@
+package intel
+
+import (
+	"testing"
+	"time"
+
+	"afked/internal/catalog"
+	"afked/internal/sources"
+)
+
+var now = time.Date(2026, 12, 6, 18, 0, 0, 0, time.UTC)
+
+func ago(h int) time.Time { return now.Add(-time.Duration(h) * time.Hour) }
+
+func TestClassifySections(t *testing.T) {
+	cases := []struct {
+		it   sources.Item
+		want Section
+	}{
+		{sources.Item{Title: "Season 1 Reloaded Patch Notes", Category: sources.CatPatch, Official: true}, Updates},
+		{sources.Item{Title: "Best Warzone loadouts after the update", Role: "site", Kind: "press"}, Meta},
+		{sources.Item{Title: "Mythic+ tier list for Season 3", Role: "site", Kind: "press"}, Meta},
+		{sources.Item{Title: "When the sniper glint hits different", Role: "community", Kind: "community", Media: true}, Viral},
+		{sources.Item{Title: "Look at this", Role: "community", Kind: "community", Flair: "Humor"}, Viral},
+		{sources.Item{Title: "Hidden room found under the docks", Role: "community", Kind: "community"}, Guides},
+		{sources.Item{Title: "Easy gold farming method", Role: "community", Kind: "community", Flair: "Guide"}, Guides},
+		{sources.Item{Title: "Free Twitch drops this weekend: how to claim", Role: "press", Kind: "press"}, Events},
+		{sources.Item{Title: "Ranked changes are coming", Role: "community", Kind: "community", DevPost: true}, Dev},
+		{sources.Item{Title: "Season 2 roadmap revealed", Role: "official", Official: true}, Dev},
+		{sources.Item{Title: "Is solo queue ever going to be fixed?", Role: "community", Kind: "community", Flair: "Discussion"}, Community},
+	}
+	for _, c := range cases {
+		if got := Classify(c.it); got != c.want {
+			t.Errorf("%q (flair %q) = %s, want %s", c.it.Title, c.it.Flair, got, c.want)
+		}
+	}
+}
+
+func TestClusterVerifiesAcrossSources(t *testing.T) {
+	items := []sources.Item{
+		{ID: "a", Title: "Kar98k nerfed in Warzone Season 1 Reloaded update", Source: "Dexerto", Publisher: "Dexerto", Role: "site", Kind: "press", Published: ago(5),
+			Highlights: []string{"Kar98k one-shot range reduced from 60m to 45m"}},
+		{ID: "b", Title: "Warzone Kar98k nerfed in Season 1 Reloaded", Source: "CharlieIntel", Publisher: "CharlieIntel", Role: "site", Kind: "press", Published: ago(7)},
+		{ID: "c", Title: "Kar98k nerf in Season 1 Reloaded is too much", Source: "r/CODWarzone", Publisher: "r/CODWarzone", Role: "community", Kind: "community", Published: ago(3), Engagement: 4200},
+		{ID: "d", Title: "Rumour: new map leaked for Season 2", Source: "r/CODWarzone", Publisher: "r/CODWarzone", Role: "community", Kind: "community", Published: ago(2)},
+	}
+	st := Analyze(items, nil, now)
+	if len(st) != 2 {
+		t.Fatalf("want 2 stories (one merged from 3 reports), got %d: %+v", len(st), st)
+	}
+	var nerf, rumour Story
+	for _, s := range st {
+		if len(s.Members) == 3 {
+			nerf = s
+		} else {
+			rumour = s
+		}
+	}
+	if nerf.Confidence != Confirmed || len(nerf.Sources) != 3 {
+		t.Fatalf("3 independent reports = confirmed: %v %v", nerf.Confidence, nerf.Sources)
+	}
+	if len(nerf.Facts) == 0 || nerf.Facts[0].Kind != "nerf" {
+		t.Fatalf("fact extracted as nerf: %+v", nerf.Facts)
+	}
+	if rumour.Confidence != PlayerReport {
+		t.Fatal("a single community post is labelled a player report, never upgraded")
+	}
+	if nerf.Score <= rumour.Score {
+		t.Fatal("corroborated story ranks first")
+	}
+}
+
+func TestOfficialWinsAndShortTitlesNeverMerge(t *testing.T) {
+	items := []sources.Item{
+		{ID: "o", Title: "Patch 11.0.7 notes: Mage and Warrior class changes", Category: sources.CatPatch, Official: true, Source: "Blizzard", Published: ago(10)},
+		{ID: "p", Title: "Patch 11.0.7 Mage and Warrior class changes explained", Source: "Wowhead", Role: "site", Kind: "press", Published: ago(8)},
+		{ID: "x", Title: "Hotfixes", Source: "Blizzard", Official: true, Published: ago(4)},
+		{ID: "y", Title: "Hotfixes", Source: "Wowhead", Role: "site", Kind: "press", Published: ago(3)},
+	}
+	st := Analyze(items, nil, now)
+	for _, s := range st {
+		if s.Lead.ID == "p" || (s.Lead.ID == "o" && len(s.Members) != 2) {
+			t.Fatalf("the official report leads the merged story: %+v", s)
+		}
+		if len(s.Members) > 1 && (s.Lead.ID == "x" || s.Lead.ID == "y") {
+			t.Fatal("one-word titles never merge")
+		}
+	}
+}
+
+func TestEventsEndAndExpire(t *testing.T) {
+	items := []sources.Item{
+		{ID: "e1", Title: "Winter event rewards available until Dec 20", Role: "press", Kind: "press", Published: ago(24)},
+		{ID: "e2", Title: "Halloween event ends Nov 3", Role: "press", Kind: "press", Published: now.AddDate(0, 0, -40)},
+	}
+	st := Analyze(items, nil, now)
+	if len(st) != 1 || st[0].Lead.ID != "e1" || st[0].Section != Events {
+		t.Fatalf("running event kept, finished event dropped: %+v", st)
+	}
+	if got := st[0].EndsIn(now); got != "Ends in 14 days" {
+		t.Fatalf("EndsIn = %q", got)
+	}
+}
+
+func TestEmptySectionsStayEmpty(t *testing.T) {
+	st := Analyze([]sources.Item{{ID: "1", Title: "Patch notes 2.1", Category: sources.CatPatch, Official: true, Published: ago(3)}}, nil, now)
+	for _, s := range st {
+		if s.Section != Updates {
+			t.Fatal("nothing invented for other sections")
+		}
+	}
+}
+
+func TestRecommend(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	owned := map[string]bool{"steam-1938090": true, "steam-1172470": true}
+	got := Recommend(cat, "steam-1938090", owned, 3)
+	if len(got) == 0 {
+		t.Fatal("no suggestions for Call of Duty")
+	}
+	for _, s := range got {
+		if owned[s.GameID] || s.Name == "Call of Duty" || s.Name == "Call of Duty: Black Ops 6" {
+			t.Fatalf("suggested something already owned / the same game: %+v", s)
+		}
+		if s.Reason == "" || s.Blurb == "" {
+			t.Fatalf("every suggestion says why: %+v", s)
+		}
+	}
+	for _, g := range cat.Games {
+		if len(g.Tags) == 0 || g.Blurb == "" {
+			t.Errorf("%s: missing tags/blurb", g.Name)
+		}
+	}
+}
+
+func TestBuffNerfSemantics(t *testing.T) {
+	c := []sources.Item{{Highlights: []string{
+		"Rifle recoil reduced by 15%",
+		"Fireball cooldown increased from 8s to 10s",
+		"Sniper damage reduced from 120 to 100",
+		"Shotgun range increased by 2m",
+		"Fixed a crash when loading Harbor",
+	}}}
+	want := []string{"buff", "nerf", "nerf", "buff", "fix"}
+	got := extractFacts(c)
+	for i, f := range got {
+		if f.Kind != want[i] {
+			t.Errorf("%q = %s, want %s", f.Text, f.Kind, want[i])
+		}
+	}
+}

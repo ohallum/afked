@@ -76,6 +76,13 @@ type Item struct {
 	// Highlights are the concrete changes extracted from the full post
 	// ("Damage reduced from 38 to 34"), shown instead of the intro paragraph.
 	Highlights []string `json:"highlights,omitempty"`
+	// Intelligence signals (source profiles, community data).
+	Role       string `json:"role,omitempty"`       // official | dev | meta | guide | community | creator | press | tracker
+	Engagement int    `json:"engagement,omitempty"` // upvotes/score where the source provides it
+	Comments   int    `json:"comments,omitempty"`
+	Flair      string `json:"flair,omitempty"`   // community post flair ("Humor", "Guide", "Blizzard Response")
+	DevPost    bool   `json:"devPost,omitempty"` // posted or flaired as a developer response
+	Media      bool   `json:"media,omitempty"`   // clip/image/video post
 }
 
 // Fetcher fetches items for one game.

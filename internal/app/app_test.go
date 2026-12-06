@@ -141,8 +141,8 @@ func TestLaunchShowsThenRefreshesThenAutoCloses(t *testing.T) {
 	now.add(5 * time.Minute) // relaunch while the cache is still fresh (<20 min)
 	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
 	a.Tick(ctx)
-	if len(ui.shows) != 2 || !ui.shows[1].CaughtUp || ui.shows[1].Subtitle != briefing.SubtitleCaughtUp {
-		t.Fatalf("relaunch should be caught up: %+v", ui.shows[1])
+	if len(ui.shows) != 2 || !ui.shows[1].Recap || ui.shows[1].Subtitle != briefing.SubtitleRecap || len(ui.shows[1].Stories) != 1 {
+		t.Fatalf("relaunch: nothing new, current state only: %+v", ui.shows[1])
 	}
 	a.Wait()
 	if f.n() != 1 {

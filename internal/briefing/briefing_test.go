@@ -57,8 +57,10 @@ func TestRepeatLaunchShowsOnlyNewThenCaughtUp(t *testing.T) {
 	MarkShown(g, b1, now)
 
 	b2 := Build(Input{GameKey: "g", Items: items, Game: g, Settings: st, Now: now.Add(time.Hour), CachedAt: now})
-	if !b2.CaughtUp || b2.Subtitle != SubtitleCaughtUp || len(b2.Stories) != 0 {
-		t.Fatalf("same-day relaunch must be caught up, got %+v", b2)
+	// Nothing new: no repeat of the feed, only where the game stands now
+	// (latest patch; the old news item is not repeated).
+	if b2.CaughtUp || !b2.Recap || b2.Subtitle != SubtitleRecap || len(b2.Stories) != 1 || b2.Stories[0].ID != "a" {
+		t.Fatalf("same-day relaunch: current-state recap only, got %+v", b2)
 	}
 
 	items = append(items, item("c", sources.CatEvent, 0))
@@ -284,5 +286,21 @@ func TestRelevantNow(t *testing.T) {
 	}
 	if !ids["now"] || len(ids) != 4 || ids["p4"] {
 		t.Fatalf("current patch + top 3 older lasting changes: %v", ids)
+	}
+}
+
+func TestCaughtUpShowsWhatStillMatters(t *testing.T) {
+	now := time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC)
+	it := sources.Item{ID: "p1", Title: "Season 1 Reloaded patch notes", Category: sources.CatPatch, Published: now.Add(-48 * time.Hour), URL: "https://x/p1"}
+	g := &store.GameState{Launches: 5, LastEnd: now.Add(-time.Hour), Shown: map[string]int64{"p1": now.Add(-2 * time.Hour).Unix()}}
+	b := Build(Input{GameKey: "k", GameName: "CoD", Game: g, Items: []sources.Item{it}, Now: now, CachedAt: now, Settings: store.DefaultSettings()})
+	if !b.Recap || b.NewsCount() != 1 || b.CaughtUp || b.Subtitle != SubtitleRecap || !b.Complete {
+		t.Fatalf("want recap of still-relevant items, got recap=%v n=%d caughtUp=%v %q", b.Recap, b.NewsCount(), b.CaughtUp, b.Subtitle)
+	}
+	old := it
+	old.Published = now.AddDate(0, 0, -40)
+	b = Build(Input{GameKey: "k", GameName: "CoD", Game: g, Items: []sources.Item{old}, Now: now, CachedAt: now, Settings: store.DefaultSettings()})
+	if b.Recap || !b.CaughtUp {
+		t.Fatal("nothing recent: honest all caught up")
 	}
 }

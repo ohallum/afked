@@ -34,6 +34,8 @@ func main() {
 	}
 	b := briefing.Demo(now)
 	write("overlay-wide-overview.svg", layout.Build(b, layout.UIState{}, m, 760, 1000, now), 0)
+	write("overlay-wide-overview-full.svg", layout.Build(b, layout.UIState{}, m, 760, 2400, now), 0)
+	write("overlay-wide-tab-dev.svg", layout.Build(b, layout.UIState{Tab: 7}, m, 760, 1000, now), 0)
 	write("overlay-wide-tab-updates.svg", layout.Build(b, layout.UIState{Tab: 1}, m, 760, 1000, now), 0)
 	write("overlay-wide-caught-up.svg", layout.Build(briefing.DemoCaughtUp(now), layout.UIState{}, m, 760, 1000, now), 0)
 	write("overlay-briefing.svg", layout.Build(b, layout.UIState{}, m, 400, 820, now), 0)

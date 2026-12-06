@@ -102,3 +102,19 @@ Known limitations
   - trending videos need a YouTube API key (founder);
   - dedicated Warzone meta-loadout sites (e.g. WZStats) have no feed, so a per-site reader is planned with the Blizzard patch-notes reader;
   - X/Twitter is deferred.
+
+## 2026-12-06 — v0.8.0 intelligence engine
+- Audit written: `docs/AUDIT-2026-12-06.md`.
+- New `internal/intel` (ADR 0008):
+  - per-game source profiles;
+  - classification into the founder's sections (adds Funny & Viral and Developer Watch);
+  - cross-source clustering with OFFICIAL / CONFIRMED / REPORTED / PLAYER REPORT labels;
+  - buff/nerf/fix/deadline facts;
+  - expired-event removal and "Ends in N days";
+  - Big Picture across sections;
+  - Game Discovery from catalog genre tags.
+- Reddit JSON adapter (score, flair, dev responses, clips).
+- Fixed: shared news sites returned nothing for every game after the first (HTTP 304 per URL).
+- "Nothing new since last session" shows the current state (latest update, meta, event) instead of an empty card. Old 400 px settings migrate to the wide layout.
+- Verified: race tests in all packages (new tests: sections, verification, buff/nerf semantics, events expiry, discovery, Reddit parsing, shared-site regression), Windows vet, tokens, previews `docs/design/overlay-wide-*.png`.
+- Not yet verified on Windows: v0.8.0 on the founder's PC; feed coverage per game (self-test sources report).

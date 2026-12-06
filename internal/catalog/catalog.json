@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "updated": "2026-12-06",
   "_comment": "Curated catalog. Games are recognised automatically from launcher libraries (Steam, Epic, GOG, EA, Ubisoft, Rockstar, Battle.net, Riot, Xbox), from Windows' own game list, and from engine files. Entries here add exe names for games whose launchers can't be read, aliases, and the Steam app ID used for official news when a game is also on Steam. Exe names marked in docs/SOURCES.md as needing verification should be confirmed against real installs.",
   "ignoreSteamAppIDs": [
@@ -146,6 +146,31 @@
       ],
       "subreddits": [
         "GlobalOffensive"
+      ],
+      "tags": [
+        "shooter",
+        "tactical",
+        "competitive",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play tactical 5v5 shooter",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/counter-strike/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/counter-strike/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -157,6 +182,23 @@
       ],
       "subreddits": [
         "DotA2"
+      ],
+      "tags": [
+        "moba",
+        "competitive",
+        "strategy",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play 5v5 MOBA",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/dota-2/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -168,7 +210,13 @@
       ],
       "subreddits": [
         "PUBATTLEGROUNDS"
-      ]
+      ],
+      "tags": [
+        "shooter",
+        "battle royale",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play realistic battle royale"
     },
     {
       "id": "steam-1172470",
@@ -180,6 +228,31 @@
       ],
       "subreddits": [
         "apexlegends"
+      ],
+      "tags": [
+        "shooter",
+        "battle royale",
+        "hero",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play hero battle royale",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/apex-legends/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/apex-legends/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -195,7 +268,14 @@
       "keywords": [
         "Rust game",
         "Facepunch"
-      ]
+      ],
+      "tags": [
+        "survival",
+        "multiplayer",
+        "crafting",
+        "pvp"
+      ],
+      "blurb": "Multiplayer survival and base building"
     },
     {
       "id": "steam-1086940",
@@ -207,7 +287,14 @@
       ],
       "subreddits": [
         "BaldursGate3"
-      ]
+      ],
+      "tags": [
+        "rpg",
+        "story",
+        "turn-based",
+        "co-op"
+      ],
+      "blurb": "Story-rich turn-based RPG"
     },
     {
       "id": "steam-1245620",
@@ -218,7 +305,13 @@
       ],
       "subreddits": [
         "Eldenring"
-      ]
+      ],
+      "tags": [
+        "action rpg",
+        "soulslike",
+        "open world"
+      ],
+      "blurb": "Open-world soulslike action RPG"
     },
     {
       "id": "steam-271590",
@@ -230,7 +323,13 @@
       ],
       "subreddits": [
         "gtaonline"
-      ]
+      ],
+      "tags": [
+        "open world",
+        "action",
+        "multiplayer"
+      ],
+      "blurb": "Open-world crime action with GTA Online"
     },
     {
       "id": "steam-1938090",
@@ -256,7 +355,25 @@
           "id": "charlieintel",
           "name": "CharlieIntel",
           "url": "https://www.charlieintel.com/feed/",
-          "kind": "press"
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/call-of-duty/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/call-of-duty/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
         }
       ],
       "keywords": [
@@ -265,7 +382,14 @@
         "Black Ops",
         "Modern Warfare",
         "COD"
-      ]
+      ],
+      "tags": [
+        "shooter",
+        "battle royale",
+        "competitive",
+        "fps"
+      ],
+      "blurb": "Fast-paced FPS with Warzone battle royale"
     },
     {
       "id": "steam-230410",
@@ -276,6 +400,31 @@
       ],
       "subreddits": [
         "Warframe"
+      ],
+      "tags": [
+        "looter",
+        "co-op",
+        "action",
+        "free-to-play",
+        "live service"
+      ],
+      "blurb": "Free-to-play co-op space ninja looter",
+      "feeds": [
+        {
+          "id": "warframe-updates",
+          "name": "Warframe Update Notes",
+          "url": "https://forums.warframe.com/forum/3-pc-update-notes.xml",
+          "kind": "official",
+          "role": "official"
+        },
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/warframe/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -287,7 +436,14 @@
       ],
       "subreddits": [
         "Palworld"
-      ]
+      ],
+      "tags": [
+        "survival",
+        "crafting",
+        "co-op",
+        "creature collector"
+      ],
+      "blurb": "Creature-collecting survival crafting"
     },
     {
       "id": "steam-553850",
@@ -298,7 +454,13 @@
       ],
       "subreddits": [
         "Helldivers"
-      ]
+      ],
+      "tags": [
+        "shooter",
+        "co-op",
+        "live service"
+      ],
+      "blurb": "Co-op squad shooter with a galactic war"
     },
     {
       "id": "steam-381210",
@@ -309,7 +471,13 @@
       ],
       "subreddits": [
         "deadbydaylight"
-      ]
+      ],
+      "tags": [
+        "horror",
+        "multiplayer",
+        "asymmetric"
+      ],
+      "blurb": "Asymmetric 4v1 horror"
     },
     {
       "id": "steam-1085660",
@@ -323,6 +491,40 @@
       ],
       "keywords": [
         "Destiny 2"
+      ],
+      "tags": [
+        "shooter",
+        "looter",
+        "mmo",
+        "live service",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play looter shooter",
+      "feeds": [
+        {
+          "id": "bungie-news",
+          "name": "Bungie",
+          "url": "https://www.bungie.net/en/rss/News",
+          "kind": "official",
+          "role": "official",
+          "verified": "2026-12-06"
+        },
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/destiny/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/destiny/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -334,6 +536,31 @@
       ],
       "subreddits": [
         "marvelrivals"
+      ],
+      "tags": [
+        "shooter",
+        "hero",
+        "competitive",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play 6v6 hero shooter",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/marvel-rivals/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/marvel-rivals/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -348,7 +575,13 @@
       ],
       "keywords": [
         "eFootball"
-      ]
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play football"
     },
     {
       "id": "steam-359550",
@@ -360,6 +593,22 @@
       ],
       "subreddits": [
         "Rainbow6"
+      ],
+      "tags": [
+        "shooter",
+        "tactical",
+        "competitive"
+      ],
+      "blurb": "Tactical 5v5 siege shooter",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/rainbow-6/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -371,7 +620,13 @@
       ],
       "subreddits": [
         "MonsterHunterWilds"
-      ]
+      ],
+      "tags": [
+        "action rpg",
+        "co-op",
+        "monster hunting"
+      ],
+      "blurb": "Co-op monster hunting"
     },
     {
       "id": "steam-582010",
@@ -382,7 +637,13 @@
       ],
       "subreddits": [
         "MonsterHunterWorld"
-      ]
+      ],
+      "tags": [
+        "action rpg",
+        "co-op",
+        "monster hunting"
+      ],
+      "blurb": "Co-op monster hunting"
     },
     {
       "id": "riot-valorant",
@@ -392,6 +653,32 @@
       ],
       "subreddits": [
         "VALORANT"
+      ],
+      "tags": [
+        "shooter",
+        "tactical",
+        "hero",
+        "competitive",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play tactical hero shooter",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/valorant/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/valorant/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -405,6 +692,31 @@
       ],
       "subreddits": [
         "leagueoflegends"
+      ],
+      "tags": [
+        "moba",
+        "competitive",
+        "strategy",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play 5v5 MOBA",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/league-of-legends/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/league-of-legends/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -418,6 +730,31 @@
       ],
       "youtube": [
         "FortniteGame"
+      ],
+      "tags": [
+        "shooter",
+        "battle royale",
+        "building",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play battle royale",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/fortnite/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/fortnite/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -431,6 +768,31 @@
       ],
       "youtube": [
         "TeamMojang"
+      ],
+      "tags": [
+        "sandbox",
+        "survival",
+        "crafting",
+        "co-op"
+      ],
+      "blurb": "Sandbox building and survival",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/minecraft/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/minecraft/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -447,6 +809,22 @@
       ],
       "subreddits": [
         "diablo4"
+      ],
+      "tags": [
+        "action rpg",
+        "looter",
+        "live service"
+      ],
+      "blurb": "Dark action RPG looter",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/diablo/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -460,6 +838,31 @@
       ],
       "subreddits": [
         "PathOfExile2"
+      ],
+      "tags": [
+        "action rpg",
+        "looter",
+        "free-to-play",
+        "live service"
+      ],
+      "blurb": "Free-to-play action RPG",
+      "feeds": [
+        {
+          "id": "poe-news",
+          "name": "Path of Exile",
+          "url": "https://www.pathofexile.com/news/rss",
+          "kind": "official",
+          "role": "official",
+          "verified": "2026-12-06"
+        },
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/path-of-exile/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -479,6 +882,31 @@
       ],
       "youtube": [
         "PlayOverwatch"
+      ],
+      "tags": [
+        "shooter",
+        "hero",
+        "competitive",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play hero shooter",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/overwatch/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/overwatch/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -501,9 +929,35 @@
           "id": "wowhead-news",
           "name": "Wowhead",
           "url": "https://www.wowhead.com/news/rss/all",
-          "kind": "press"
+          "kind": "press",
+          "role": "site",
+          "verified": "2026-12-06",
+          "max": 20
+        },
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/wow/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/world-of-warcraft/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
         }
-      ]
+      ],
+      "tags": [
+        "mmo",
+        "rpg",
+        "raiding",
+        "live service"
+      ],
+      "blurb": "The classic fantasy MMORPG"
     },
     {
       "id": "bnet-hearthstone",
@@ -513,6 +967,22 @@
       ],
       "subreddits": [
         "hearthstone"
+      ],
+      "tags": [
+        "card game",
+        "strategy",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play digital card game",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/hearthstone/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -524,7 +994,14 @@
       ],
       "subreddits": [
         "starcraft"
-      ]
+      ],
+      "tags": [
+        "strategy",
+        "rts",
+        "competitive",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play real-time strategy"
     },
     {
       "id": "bnet-wowclassic",
@@ -534,7 +1011,13 @@
       ],
       "subreddits": [
         "classicwow"
-      ]
+      ],
+      "tags": [
+        "mmo",
+        "rpg",
+        "raiding"
+      ],
+      "blurb": "Classic-era fantasy MMORPG"
     },
     {
       "id": "riot-lor",
@@ -544,7 +1027,13 @@
       ],
       "subreddits": [
         "LegendsOfRuneterra"
-      ]
+      ],
+      "tags": [
+        "card game",
+        "strategy",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play strategy card game"
     },
     {
       "id": "roblox",
@@ -557,6 +1046,22 @@
       ],
       "keywords": [
         "Roblox"
+      ],
+      "tags": [
+        "sandbox",
+        "multiplayer",
+        "free-to-play"
+      ],
+      "blurb": "Platform of player-made games",
+      "feeds": [
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/roblox/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -568,6 +1073,31 @@
       ],
       "subreddits": [
         "Genshin_Impact"
+      ],
+      "tags": [
+        "action rpg",
+        "open world",
+        "gacha",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play open-world action RPG",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/genshin-impact/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/genshin-impact/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -578,6 +1108,23 @@
       ],
       "subreddits": [
         "HonkaiStarRail"
+      ],
+      "tags": [
+        "rpg",
+        "turn-based",
+        "gacha",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play turn-based space RPG",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/honkai-star-rail/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -589,7 +1136,13 @@
       ],
       "subreddits": [
         "reddeadredemption"
-      ]
+      ],
+      "tags": [
+        "open world",
+        "action",
+        "story"
+      ],
+      "blurb": "Open-world western epic"
     },
     {
       "id": "steam-1091500",
@@ -600,7 +1153,14 @@
       ],
       "subreddits": [
         "cyberpunkgame"
-      ]
+      ],
+      "tags": [
+        "rpg",
+        "open world",
+        "action",
+        "story"
+      ],
+      "blurb": "Open-world sci-fi RPG"
     },
     {
       "id": "steam-292030",
@@ -611,7 +1171,13 @@
       ],
       "subreddits": [
         "witcher"
-      ]
+      ],
+      "tags": [
+        "rpg",
+        "open world",
+        "story"
+      ],
+      "blurb": "Open-world fantasy RPG"
     },
     {
       "id": "steam-252950",
@@ -625,6 +1191,22 @@
       ],
       "youtube": [
         "RocketLeague"
+      ],
+      "tags": [
+        "sports",
+        "competitive",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play rocket-car soccer",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/rocket-league/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
       ]
     },
     {
@@ -636,7 +1218,13 @@
       ],
       "subreddits": [
         "Battlefield2042"
-      ]
+      ],
+      "tags": [
+        "shooter",
+        "fps",
+        "large-scale"
+      ],
+      "blurb": "Large-scale military FPS"
     },
     {
       "id": "steam-2807960",
@@ -647,7 +1235,13 @@
       ],
       "subreddits": [
         "Battlefield"
-      ]
+      ],
+      "tags": [
+        "shooter",
+        "fps",
+        "large-scale"
+      ],
+      "blurb": "Large-scale military FPS"
     },
     {
       "id": "steam-1222670",
@@ -658,7 +1252,13 @@
       ],
       "subreddits": [
         "thesims"
-      ]
+      ],
+      "tags": [
+        "simulation",
+        "life sim",
+        "sandbox"
+      ],
+      "blurb": "Life simulation"
     },
     {
       "id": "steam-1240440",
@@ -675,7 +1275,14 @@
       ],
       "keywords": [
         "Halo Infinite"
-      ]
+      ],
+      "tags": [
+        "shooter",
+        "fps",
+        "competitive",
+        "free-to-play"
+      ],
+      "blurb": "Arena FPS with free-to-play multiplayer"
     },
     {
       "id": "steam-1203220",
@@ -686,7 +1293,14 @@
       ],
       "subreddits": [
         "NarakaBladePoint"
-      ]
+      ],
+      "tags": [
+        "battle royale",
+        "action",
+        "melee",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play melee battle royale"
     },
     {
       "id": "steam-1599340",
@@ -697,7 +1311,13 @@
       ],
       "subreddits": [
         "lostarkgame"
-      ]
+      ],
+      "tags": [
+        "mmo",
+        "action rpg",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play action MMORPG"
     },
     {
       "id": "steam-238960",
@@ -708,6 +1328,23 @@
       ],
       "subreddits": [
         "pathofexile"
+      ],
+      "tags": [
+        "action rpg",
+        "looter",
+        "free-to-play",
+        "live service"
+      ],
+      "blurb": "Free-to-play action RPG",
+      "feeds": [
+        {
+          "id": "poe-news",
+          "name": "Path of Exile",
+          "url": "https://www.pathofexile.com/news/rss",
+          "kind": "official",
+          "role": "official",
+          "verified": "2026-12-06"
+        }
       ]
     },
     {
@@ -719,7 +1356,14 @@
       ],
       "subreddits": [
         "OnceHumanOfficial"
-      ]
+      ],
+      "tags": [
+        "survival",
+        "open world",
+        "shooter",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play open-world survival shooter"
     },
     {
       "id": "steam-2073850",
@@ -730,7 +1374,14 @@
       ],
       "subreddits": [
         "thefinals"
-      ]
+      ],
+      "tags": [
+        "shooter",
+        "fps",
+        "competitive",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play destructible arena FPS"
     },
     {
       "id": "steam-1966720",
@@ -741,7 +1392,13 @@
       ],
       "subreddits": [
         "lethalcompany"
-      ]
+      ],
+      "tags": [
+        "horror",
+        "co-op",
+        "indie"
+      ],
+      "blurb": "Co-op horror scavenging"
     },
     {
       "id": "steam-1145360",
@@ -757,7 +1414,13 @@
         "Hades II",
         "Hades 2",
         "Supergiant"
-      ]
+      ],
+      "tags": [
+        "roguelike",
+        "action",
+        "indie"
+      ],
+      "blurb": "Action roguelike"
     },
     {
       "id": "steam-105600",
@@ -768,7 +1431,14 @@
       ],
       "subreddits": [
         "Terraria"
-      ]
+      ],
+      "tags": [
+        "sandbox",
+        "survival",
+        "crafting",
+        "co-op"
+      ],
+      "blurb": "2D sandbox adventure"
     },
     {
       "id": "steam-413150",
@@ -779,7 +1449,14 @@
       ],
       "subreddits": [
         "StardewValley"
-      ]
+      ],
+      "tags": [
+        "farming",
+        "life sim",
+        "co-op",
+        "indie"
+      ],
+      "blurb": "Farming life sim"
     },
     {
       "id": "steam-892970",
@@ -790,7 +1467,13 @@
       ],
       "subreddits": [
         "valheim"
-      ]
+      ],
+      "tags": [
+        "survival",
+        "crafting",
+        "co-op"
+      ],
+      "blurb": "Viking co-op survival"
     },
     {
       "id": "steam-2001120",
@@ -801,7 +1484,13 @@
       ],
       "subreddits": [
         "SplitFiction"
-      ]
+      ],
+      "tags": [
+        "co-op",
+        "adventure",
+        "story"
+      ],
+      "blurb": "Two-player co-op adventure"
     },
     {
       "id": "steam-2252570",
@@ -812,7 +1501,14 @@
       ],
       "subreddits": [
         "footballmanagergames"
-      ]
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "simulation",
+        "management"
+      ],
+      "blurb": "Football management sim"
     },
     {
       "id": "steam-1063730",
@@ -823,7 +1519,13 @@
       ],
       "subreddits": [
         "newworldgame"
-      ]
+      ],
+      "tags": [
+        "mmo",
+        "rpg",
+        "open world"
+      ],
+      "blurb": "Open-world fantasy MMORPG"
     },
     {
       "id": "steam-2933620",
@@ -840,7 +1542,25 @@
           "id": "charlieintel",
           "name": "CharlieIntel",
           "url": "https://www.charlieintel.com/feed/",
-          "kind": "press"
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/call-of-duty/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/call-of-duty/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
         }
       ],
       "keywords": [
@@ -849,7 +1569,14 @@
         "Black Ops",
         "Modern Warfare",
         "COD"
-      ]
+      ],
+      "tags": [
+        "shooter",
+        "fps",
+        "competitive",
+        "battle royale"
+      ],
+      "blurb": "Fast-paced FPS with Warzone battle royale"
     },
     {
       "id": "steam-1817070",
@@ -860,7 +1587,13 @@
       ],
       "subreddits": [
         "SpidermanPS4"
-      ]
+      ],
+      "tags": [
+        "action",
+        "open world",
+        "story"
+      ],
+      "blurb": "Open-world superhero action"
     },
     {
       "id": "steam-1426210",
@@ -871,7 +1604,13 @@
       ],
       "subreddits": [
         "ItTakesTwo"
-      ]
+      ],
+      "tags": [
+        "co-op",
+        "adventure",
+        "story"
+      ],
+      "blurb": "Two-player co-op adventure"
     },
     {
       "id": "steam-814380",
@@ -882,7 +1621,12 @@
       ],
       "subreddits": [
         "Sekiro"
-      ]
+      ],
+      "tags": [
+        "action",
+        "soulslike"
+      ],
+      "blurb": "Shinobi soulslike action"
     },
     {
       "id": "steam-1716740",
@@ -893,7 +1637,13 @@
       ],
       "subreddits": [
         "Starfield"
-      ]
+      ],
+      "tags": [
+        "rpg",
+        "open world",
+        "space"
+      ],
+      "blurb": "Space exploration RPG"
     },
     {
       "id": "steam-489830",
@@ -907,7 +1657,13 @@
       ],
       "subreddits": [
         "skyrim"
-      ]
+      ],
+      "tags": [
+        "rpg",
+        "open world",
+        "modding"
+      ],
+      "blurb": "Open-world fantasy RPG"
     },
     {
       "id": "steam-377160",
@@ -918,7 +1674,13 @@
       ],
       "subreddits": [
         "fo4"
-      ]
+      ],
+      "tags": [
+        "rpg",
+        "open world",
+        "shooter"
+      ],
+      "blurb": "Post-apocalyptic open-world RPG"
     },
     {
       "id": "steam-306130",
@@ -929,7 +1691,13 @@
       ],
       "subreddits": [
         "elderscrollsonline"
-      ]
+      ],
+      "tags": [
+        "mmo",
+        "rpg",
+        "open world"
+      ],
+      "blurb": "Elder Scrolls MMORPG"
     },
     {
       "id": "steam-39210",
@@ -940,6 +1708,23 @@
       ],
       "subreddits": [
         "ffxiv"
+      ],
+      "tags": [
+        "mmo",
+        "rpg",
+        "raiding",
+        "story"
+      ],
+      "blurb": "Story-driven fantasy MMORPG",
+      "feeds": [
+        {
+          "id": "lodestone",
+          "name": "The Lodestone",
+          "url": "https://na.finalfantasyxiv.com/lodestone/news/news.xml",
+          "kind": "official",
+          "role": "official",
+          "verified": "2026-12-06"
+        }
       ]
     },
     {
@@ -951,7 +1736,13 @@
       ],
       "subreddits": [
         "thedivision"
-      ]
+      ],
+      "tags": [
+        "shooter",
+        "looter",
+        "co-op"
+      ],
+      "blurb": "Co-op looter shooter"
     },
     {
       "id": "steam-2208920",
@@ -962,7 +1753,13 @@
       ],
       "subreddits": [
         "assassinscreed"
-      ]
+      ],
+      "tags": [
+        "action",
+        "open world",
+        "rpg"
+      ],
+      "blurb": "Open-world Viking action RPG"
     },
     {
       "id": "steam-3159330",
@@ -973,7 +1770,13 @@
       ],
       "subreddits": [
         "assassinscreed"
-      ]
+      ],
+      "tags": [
+        "action",
+        "open world",
+        "rpg"
+      ],
+      "blurb": "Open-world feudal Japan action RPG"
     },
     {
       "id": "steam-2050650",
@@ -984,7 +1787,13 @@
       ],
       "subreddits": [
         "residentevil"
-      ]
+      ],
+      "tags": [
+        "horror",
+        "action",
+        "story"
+      ],
+      "blurb": "Survival horror action"
     },
     {
       "id": "steam-2420110",
@@ -995,7 +1804,13 @@
       ],
       "subreddits": [
         "horizon"
-      ]
+      ],
+      "tags": [
+        "action",
+        "open world",
+        "story"
+      ],
+      "blurb": "Open-world action adventure"
     },
     {
       "id": "steam-1817190",
@@ -1006,7 +1821,13 @@
       ],
       "subreddits": [
         "SpidermanPS4"
-      ]
+      ],
+      "tags": [
+        "action",
+        "open world",
+        "story"
+      ],
+      "blurb": "Open-world superhero action"
     },
     {
       "id": "steam-2669320",
@@ -1017,7 +1838,13 @@
       ],
       "subreddits": [
         "EASportsFC"
-      ]
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "competitive"
+      ],
+      "blurb": "Football"
     },
     {
       "id": "steam-976730",
@@ -1041,7 +1868,14 @@
         "Master Chief Collection",
         "Halo MCC",
         "Halo: MCC"
-      ]
+      ],
+      "tags": [
+        "shooter",
+        "fps",
+        "story",
+        "competitive"
+      ],
+      "blurb": "The Halo collection"
     },
     {
       "id": "steam-2623190",
@@ -1052,7 +1886,12 @@
       ],
       "subreddits": [
         "oblivion"
-      ]
+      ],
+      "tags": [
+        "rpg",
+        "open world"
+      ],
+      "blurb": "Remastered open-world fantasy RPG"
     },
     {
       "id": "epic-fallguys",
@@ -1062,7 +1901,13 @@
       ],
       "subreddits": [
         "FallGuysGame"
-      ]
+      ],
+      "tags": [
+        "party",
+        "battle royale",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play party battle royale"
     }
   ],
   "ignoreSteamInstallDirs": [
@@ -1085,61 +1930,120 @@
       "id": "pcgamer",
       "name": "PC Gamer",
       "url": "https://www.pcgamer.com/rss/",
-      "kind": "press"
+      "kind": "press",
+      "role": "press"
     },
     {
       "id": "gamespot",
       "name": "GameSpot",
       "url": "https://www.gamespot.com/feeds/news/",
-      "kind": "press"
+      "kind": "press",
+      "role": "press"
     },
     {
       "id": "polygon",
       "name": "Polygon",
       "url": "https://www.polygon.com/rss/index.xml",
-      "kind": "press"
+      "kind": "press",
+      "role": "press"
     },
     {
       "id": "eurogamer",
       "name": "Eurogamer",
       "url": "https://www.eurogamer.net/feed",
-      "kind": "press"
+      "kind": "press",
+      "role": "press"
     },
     {
       "id": "rps",
       "name": "Rock Paper Shotgun",
       "url": "https://www.rockpapershotgun.com/feed",
-      "kind": "press"
+      "kind": "press",
+      "role": "press"
     },
     {
       "id": "vg247",
       "name": "VG247",
       "url": "https://www.vg247.com/feed",
-      "kind": "press"
+      "kind": "press",
+      "role": "press"
     },
     {
       "id": "gamesradar",
       "name": "GamesRadar+",
       "url": "https://www.gamesradar.com/rss/",
-      "kind": "press"
+      "kind": "press",
+      "role": "press"
     },
     {
       "id": "dexerto",
       "name": "Dexerto",
       "url": "https://www.dexerto.com/feed/",
-      "kind": "press"
+      "kind": "press",
+      "role": "press"
     },
     {
       "id": "dotesports",
       "name": "Dot Esports",
       "url": "https://dotesports.com/feed",
-      "kind": "press"
+      "kind": "press",
+      "role": "press"
     },
     {
       "id": "ign",
       "name": "IGN",
       "url": "https://feeds.feedburner.com/ign/news",
-      "kind": "press"
+      "kind": "press",
+      "role": "press"
+    },
+    {
+      "id": "gamerant",
+      "name": "Game Rant",
+      "url": "https://gamerant.com/feed/",
+      "kind": "press",
+      "role": "press"
+    },
+    {
+      "id": "thegamer",
+      "name": "TheGamer",
+      "url": "https://www.thegamer.com/feed/",
+      "kind": "press",
+      "role": "press"
+    },
+    {
+      "id": "pcgamesn",
+      "name": "PCGamesN",
+      "url": "https://www.pcgamesn.com/mainrss.xml",
+      "kind": "press",
+      "role": "press"
+    },
+    {
+      "id": "kotaku",
+      "name": "Kotaku",
+      "url": "https://kotaku.com/rss",
+      "kind": "press",
+      "role": "press"
+    },
+    {
+      "id": "shacknews",
+      "name": "Shacknews",
+      "url": "https://www.shacknews.com/feed/rss",
+      "kind": "press",
+      "role": "press"
+    },
+    {
+      "id": "destructoid",
+      "name": "Destructoid",
+      "url": "https://www.destructoid.com/feed/",
+      "kind": "press",
+      "role": "press"
+    },
+    {
+      "id": "pcinvasion",
+      "name": "PC Invasion",
+      "url": "https://www.pcinvasion.com/feed/",
+      "kind": "press",
+      "role": "press"
     }
   ]
 }

@@ -85,3 +85,21 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Privacy policy, contact, source rights, signing, distribution | Blocked (founder) |
 | Signed installer, checksums, staged updates | Checksums implemented; rest P3 |
 | Sign-in, ads | Deferred (not in MVP) |
+
+## Founder intelligence brief (2026-12-06) — status
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| The Big Picture | Implemented | `briefing.bigPicture`, preview |
+| Game Updates (patches, buffs, nerfs) | Implemented | `intel.Classify`, `extractFacts`, `TestBuffNerfSemantics` |
+| Meta Watch | Implemented (from meta/news sites + Reddit flair) | `TestClassifySections` |
+| Community Buzz (Reddit) | Implemented; Discord/X blocked (access/paid API) | `TestRedditListing` |
+| Funny & Viral | Implemented (Reddit clips/memes, creators) | `TestClassifySections` |
+| Discoveries & Guides | Implemented | `TestClassifySections` |
+| Events & Rewards (with end dates) | Implemented | `TestEventsEndAndExpire` |
+| Developer Watch (announcements, dev responses) | Implemented | `TestRedditListing`, preview |
+| Game Discovery | Implemented (local catalog tags) | `TestRecommend` |
+| Per-game source profiles, expandable without code | Implemented (catalog data) | ADR 0008 |
+| Verify, never fabricate | Implemented (verification labels; source text only; empty sections hidden) | `TestClusterVerifiesAcrossSources`, `TestEmptySectionsStayEmpty` |
+| Remember last played, never repeat | Implemented (all merged IDs marked seen) | briefing tests |
+| Verified on real Windows | **Pending** (v0.8.0 test kit) | — |

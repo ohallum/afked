@@ -4,6 +4,7 @@
 package app
 
 import (
+	"afked/internal/intel"
 	"context"
 	"errors"
 	"math/rand"
@@ -44,6 +45,8 @@ type App struct {
 	Watcher  Poller
 	Fetchers []sources.Fetcher
 	Sponsors SponsorProvider // optional; off until a sponsor source exists
+	// Discover suggests similar games (local catalog; nil = off).
+	Discover func(gameKey string) []intel.Suggestion
 	UI       UI
 	Opener   func(url string) error
 	Now      func() time.Time
@@ -265,8 +268,13 @@ func (a *App) build(g detect.Game, items []sources.Item, cachedAt time.Time, fet
 			}
 		}
 	}
+	var disc []intel.Suggestion
+	if a.Discover != nil {
+		disc = a.Discover(g.Key)
+	}
 	return briefing.Build(briefing.Input{
-		GameKey: g.Key, GameName: g.Name, Items: items, Game: base,
+		Discover: disc,
+		GameKey:  g.Key, GameName: g.Name, Items: items, Game: base,
 		Settings: a.settings, Clicks: a.state.Clicks, LastPlayedHint: hint,
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,

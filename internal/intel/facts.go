@@ -1,0 +1,107 @@
+package intel
+
+import (
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+
+	"afked/internal/sources"
+)
+
+var (
+	reBuff   = regexp.MustCompile(`(?i)\b(buff(ed|s)?|increased?|improved?|raised|boosted|stronger|now deals more|faster|extended)\b`)
+	reNerf   = regexp.MustCompile(`(?i)\b(nerf(ed|s)?|reduced?|decreased?|lowered|weaker|slower|shortened|removed)\b`)
+	reFix    = regexp.MustCompile(`(?i)\b(fix(ed|es)?|resolved|addressed|no longer)\b`)
+	reReward = regexp.MustCompile(`(?i)\b(free|rewards?|drops?|unlock|claim|bonus|double xp|2xp|cosmetic|skin|bundle|camo|mount|pet|transmog)\b`)
+	reUntil  = regexp.MustCompile(`(?i)\b(?:until|through|thru|ends?(?: on)?|ending|before|by)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})`)
+	reNum    = regexp.MustCompile(`\d`)
+	// Stats where less is better: reducing them is a buff.
+	reBadStat = regexp.MustCompile(`(?i)\b(recoil|cooldowns?|spread|bloom|sway|cost|price|cast time|reload( time)?|wind-?up|delay|respawn time|queue times?|downtime|loss|penalty|drop-?off|fall-?off|kick|flinch|debuff|vulnerability|damage taken)\b`)
+	reLess    = regexp.MustCompile(`(?i)\b(reduced?|decreased?|lowered|shortened|nerf(ed|s)?|removed)\b`)
+	reMore    = regexp.MustCompile(`(?i)\b(increased?|raised|extended|buff(ed|s)?|longer|higher)\b`)
+)
+
+var months = map[string]time.Month{"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12}
+
+// extractFacts picks concrete statements from the cluster's highlights
+// (verbatim source text): balance changes first, then fixes and rewards.
+func extractFacts(c []sources.Item) []Fact {
+	var out []Fact
+	seen := map[string]bool{}
+	add := func(kind, text string) {
+		k := strings.ToLower(text)
+		if seen[k] || len(out) >= 5 {
+			return
+		}
+		seen[k] = true
+		out = append(out, Fact{Kind: kind, Text: text})
+	}
+	for _, it := range c {
+		for _, h := range it.Highlights {
+			switch {
+			case reBadStat.MatchString(h) && reLess.MatchString(h) && !reMore.MatchString(h):
+				add("buff", h) // less recoil / shorter cooldown
+			case reBadStat.MatchString(h) && reMore.MatchString(h) && !reLess.MatchString(h):
+				add("nerf", h)
+			case reNerf.MatchString(h) && !reBuff.MatchString(h):
+				add("nerf", h)
+			case reBuff.MatchString(h) && !reNerf.MatchString(h):
+				add("buff", h)
+			case reFix.MatchString(h):
+				add("fix", h)
+			case reUntil.MatchString(h):
+				add("deadline", h)
+			case reReward.MatchString(h):
+				add("reward", h)
+			case reNum.MatchString(h):
+				add("change", h)
+			}
+		}
+	}
+	return out
+}
+
+// endDate finds "until Dec 20" style deadlines in titles and highlights.
+func endDate(c []sources.Item, now time.Time) time.Time {
+	for _, it := range c {
+		texts := append([]string{it.Title, it.Summary}, it.Highlights...)
+		for _, t := range texts {
+			m := reUntil.FindStringSubmatch(t)
+			if m == nil {
+				continue
+			}
+			mon := months[strings.ToLower(m[1])]
+			d, _ := strconv.Atoi(m[2])
+			if mon == 0 || d < 1 || d > 31 {
+				continue
+			}
+			pub := it.Published
+			if pub.IsZero() {
+				pub = now
+			}
+			end := time.Date(pub.Year(), mon, d, 23, 59, 0, 0, now.Location())
+			if end.Before(pub.AddDate(0, 0, -7)) {
+				end = end.AddDate(1, 0, 0) // "until Jan 5" written in December
+			}
+			return end
+		}
+	}
+	return time.Time{}
+}
+
+// EndsIn is "Ends today", "Ends in 3 days" or "".
+func (st Story) EndsIn(now time.Time) string {
+	if st.Ends.IsZero() {
+		return ""
+	}
+	d := int(st.Ends.Sub(now).Hours() / 24)
+	switch {
+	case d <= 0:
+		return "Ends today"
+	case d == 1:
+		return "Ends tomorrow"
+	default:
+		return "Ends in " + strconv.Itoa(d) + " days"
+	}
+}

@@ -3,6 +3,7 @@
 package briefing
 
 import (
+	"afked/internal/intel"
 	"fmt"
 	"math"
 	"sort"
@@ -21,12 +22,14 @@ const (
 	CompleteLabel    = "Update Complete." // brand amendment v1.1 §10: only after a successful check
 	SubtitleFirst    = "Found your game. We've got you."
 	SubtitleCaughtUp = "All caught up. Time to play."
+	SubtitleRecap    = "Nothing new since your last session. Here's where the game stands right now."
+	RecapStatus      = "No new updates · current state"
 	SubtitleLoading  = "Welcome back. Checking what you missed…"
 	SubtitleFailed   = "Couldn't check for updates right now."
 	SubtitleNoSource = "No briefing sources for this game yet. Game on."
 	OfflineNote      = "Couldn't check for updates right now."
 	DismissLabel     = "Time to Play"
-	MaxStories       = 20
+	MaxStories       = 60 // every section tab lists all of its stories
 	// SponsorSlot is where the single sponsored card goes: after the most
 	// important stories, never first (docs/adr/0006-monetization-slot.md).
 	SponsorSlot = 2
@@ -116,6 +119,26 @@ type Story struct {
 	Score     float64
 	Highlight bool // must-know: active server issues and patches
 	Sponsored bool // paid placement; always labelled
+	// From the intelligence engine (internal/intel).
+	Section    intel.Section
+	Confidence intel.Confidence
+	Sources    []string     // every source that reported it, most trusted first
+	Facts      []intel.Fact // concrete changes (buff/nerf/fix/reward/deadline)
+	Ends       time.Time    // event/offer end, when stated
+	MemberIDs  []string     // all merged item IDs (never repeated)
+}
+
+// Line is the most useful one-line takeaway (a fact, else the headline).
+func (s Story) Line() string {
+	for _, f := range s.Facts {
+		if f.Kind != "deadline" {
+			return f.Text
+		}
+	}
+	if len(s.Highlights) > 0 && s.Section != intel.Viral && s.Section != intel.Community {
+		return s.Highlights[0]
+	}
+	return s.Title
 }
 
 // Briefing is everything the overlay renders.
@@ -137,7 +160,9 @@ type Briefing struct {
 	// BigPicture is a 2–5 line recap of the most important concrete changes
 	// across the top stories (approved reference: "The Big Picture").
 	BigPicture []string
-	AwayFrom   time.Time // start of the time away (zero = unknown)
+	Recap      bool               // caught up, but showing what still matters now (already seen)
+	Discover   []intel.Suggestion // Game Discovery: similar games from the local catalog
+	AwayFrom   time.Time          // start of the time away (zero = unknown)
 }
 
 // Input gathers what Build needs.
@@ -155,6 +180,7 @@ type Input struct {
 	Fetching       bool          // a refresh is in progress
 	CachedAt       time.Time     // FetchedAt of the data in Items (zero = none)
 	Sponsored      *sources.Item // optional; shown only alongside real stories
+	Discover       []intel.Suggestion
 }
 
 // Category weights follow the content hierarchy in docs/spec/brand-afked.md
@@ -238,6 +264,7 @@ func Build(in Input) Briefing {
 
 	seenTitle := map[string]bool{}
 	srcSet := map[string]bool{}
+	var fresh []sources.Item
 	for _, it := range in.Items {
 		if it.Published.Before(cutoff) || it.Published.After(in.Now.Add(24*time.Hour)) {
 			continue
@@ -262,22 +289,11 @@ func Build(in Input) Briefing {
 		if cu != "" {
 			seenTitle["url:"+cu] = true
 		}
-		s := Story{Item: it, Score: Score(it, in.Clicks, in.Now)}
-		s.Highlight = it.Category == sources.CatPatch ||
-			(it.Category == sources.CatMaintenance && in.Now.Sub(it.Published) < 72*time.Hour)
-		b.Stories = append(b.Stories, s)
+		fresh = append(fresh, it)
 		srcSet[it.Source] = true
 	}
-	sort.SliceStable(b.Stories, func(i, j int) bool {
-		if b.Stories[i].Score != b.Stories[j].Score {
-			return b.Stories[i].Score > b.Stories[j].Score
-		}
-		return b.Stories[i].Published.After(b.Stories[j].Published)
-	})
-	b.Stories = relevantNow(b.Stories, in.Now)
-	if len(b.Stories) > MaxStories {
-		b.Stories = b.Stories[:MaxStories]
-	}
+	b.Stories = analyze(fresh, in)
+	b.Discover = in.Discover
 	// One sponsored card at most, only in a real briefing (never in the
 	// compact caught-up state, never as the first item).
 	if in.Sponsored != nil && in.Settings.ShowSponsored && len(b.Stories) > 0 {
@@ -295,24 +311,23 @@ func Build(in Input) Briefing {
 	sort.Strings(b.Sources)
 
 	news := b.NewsCount()
-	if news >= 2 {
-		seen := map[string]bool{}
-		for _, s := range b.Stories {
-			if s.Sponsored || len(b.BigPicture) >= 5 {
-				continue
-			}
-			line := s.Title
-			if len(s.Highlights) > 0 {
-				line = s.Highlights[0]
-			}
-			if k := strings.ToLower(line); !seen[k] {
-				seen[k] = true
-				b.BigPicture = append(b.BigPicture, line)
-			}
+	haveData := !in.CachedAt.IsZero()
+	// Founder (2026-12-06): "I need to know relevant info now". When nothing
+	// is new since the last session, show what still matters (recent, still
+	// relevant, even if already seen) instead of an empty "all caught up".
+	if news == 0 && haveData && !in.Offline && !in.Fetching && !in.NoSources {
+		b.Stories = recap(in)
+		if len(b.Stories) > 0 {
+			b.Recap = true
+			news = b.NewsCount()
 		}
 	}
-	haveData := !in.CachedAt.IsZero()
+	if news >= 2 {
+		b.BigPicture = bigPicture(b.Stories)
+	}
 	switch {
+	case b.Recap:
+		b.State = StateCaughtUp
 	case in.NoSources:
 		b.State = StateNoSource
 	case news > 0 && in.Offline:
@@ -328,11 +343,17 @@ func Build(in Input) Briefing {
 	default:
 		b.State = StateCaughtUp
 	}
-	if news == 0 {
+	if news == 0 && !b.Recap {
 		// No ad without real stories (ADR-0006).
 		b.Stories = nil
 	}
-	b.CaughtUp = b.State == StateCaughtUp
+	b.CaughtUp = b.State == StateCaughtUp && !b.Recap
+	if b.Recap {
+		b.Subtitle = SubtitleRecap
+		b.Status = RecapStatus
+		b.Complete = true
+		return b
+	}
 	switch b.State {
 	case StateNoSource:
 		b.Subtitle = SubtitleNoSource
@@ -375,8 +396,14 @@ func MarkShown(g *store.GameState, b Briefing, now time.Time) {
 		if s.Sponsored {
 			continue // ads are frequency-capped separately
 		}
-		if _, ok := g.Shown[s.ID]; !ok {
-			g.Shown[s.ID] = now.Unix()
+		ids := s.MemberIDs
+		if len(ids) == 0 {
+			ids = []string{s.ID}
+		}
+		for _, id := range ids {
+			if _, ok := g.Shown[id]; !ok {
+				g.Shown[id] = now.Unix()
+			}
 		}
 	}
 }
@@ -456,4 +483,102 @@ func Ago(t, now time.Time) string {
 	default:
 		return t.Format("Jan 2, 2006")
 	}
+}
+
+// recap: the last two weeks of still-relevant stories, seen or not.
+func recap(in Input) []Story {
+	cutoff := in.Now.AddDate(0, 0, -14)
+	seen := map[string]bool{}
+	var items []sources.Item
+	for _, it := range in.Items {
+		if it.Published.Before(cutoff) || it.Published.After(in.Now.Add(24*time.Hour)) {
+			continue
+		}
+		if on, ok := in.Settings.Categories[it.Category]; ok && !on {
+			continue
+		}
+		k := normTitle(it.Title) + "|" + it.Published.UTC().Format("2006-01-02")
+		if seen[k] {
+			continue
+		}
+		seen[k] = true
+		items = append(items, it)
+	}
+	// Not a re-run of the feed (founder: "avoid repeating information"):
+	// only the current state of the game — latest update, current meta,
+	// running events — one story each.
+	var out []Story
+	per := map[intel.Section]bool{}
+	for _, s := range analyze(items, in) {
+		switch s.Section {
+		case intel.Updates, intel.Meta, intel.Events:
+			if !per[s.Section] {
+				per[s.Section] = true
+				out = append(out, s)
+			}
+		}
+	}
+	return out
+}
+
+// sectionOf maps the old category click signal onto sections.
+func sectionOf(c sources.Category) intel.Section {
+	switch c {
+	case sources.CatPatch, sources.CatMaintenance:
+		return intel.Updates
+	case sources.CatMeta:
+		return intel.Meta
+	case sources.CatGuide:
+		return intel.Guides
+	case sources.CatEvent, sources.CatSale:
+		return intel.Events
+	case sources.CatVideo:
+		return intel.Viral
+	}
+	return intel.Dev
+}
+
+// analyze runs the intelligence engine and converts its stories.
+func analyze(items []sources.Item, in Input) []Story {
+	clicks := map[intel.Section]int{}
+	for c, n := range in.Clicks {
+		clicks[sectionOf(c)] += n
+	}
+	var out []Story
+	for _, st := range intel.Analyze(items, clicks, in.Now) {
+		s := Story{Item: st.Lead, Score: st.Score, Section: st.Section, Confidence: st.Confidence,
+			Sources: st.Sources, Facts: st.Facts, Ends: st.Ends, MemberIDs: st.IDs()}
+		s.Highlight = st.Section == intel.Updates && (st.Lead.Category == sources.CatPatch ||
+			(st.Lead.Category == sources.CatMaintenance && in.Now.Sub(st.Lead.Published) < 72*time.Hour))
+		out = append(out, s)
+		if len(out) == MaxStories {
+			break
+		}
+	}
+	return out
+}
+
+// bigPicture: the most important takeaways across sections (at most two
+// per section so one busy section can't crowd out the rest).
+func bigPicture(stories []Story) []string {
+	var out []string
+	per := map[intel.Section]int{}
+	seen := map[string]bool{}
+	for _, s := range stories {
+		if s.Sponsored || len(out) >= 5 || per[s.Section] >= 2 {
+			continue
+		}
+		line := s.Line()
+		if k := strings.ToLower(line); !seen[k] {
+			seen[k] = true
+			per[s.Section]++
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
+// EndsIn is "Ends in 3 days" when the source states an end date.
+func (s Story) EndsIn(now time.Time) string {
+	return intel.Story{Ends: s.Ends}.EndsIn(now)
 }

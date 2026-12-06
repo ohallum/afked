@@ -17,27 +17,32 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 			return nil
 		}
 		var out []Feed
+		// The game's source profile first: official sites, dedicated game
+		// sites, meta/guide sites (catalog.json "feeds").
 		for _, f := range g.Feeds {
-			out = append(out, Feed{ID: f.ID, Name: f.Name, URL: f.URL, Kind: f.Kind})
+			out = append(out, Feed{ID: f.ID, Name: f.Name, URL: f.URL, Kind: f.Kind, Role: f.Role, Max: f.Max})
 		}
 		for _, sub := range g.Subreddits {
 			out = append(out, Feed{
-				ID: "reddit", Name: "r/" + sub, Kind: "community", Max: 8,
-				URL: fmt.Sprintf("https://www.reddit.com/r/%s/top/.rss?t=week&limit=15", url.PathEscape(sub)),
+				ID: "reddit", Name: "r/" + sub, Kind: "community", Role: "community", Max: 15, Subreddit: sub,
+				URL: fmt.Sprintf("https://www.reddit.com/r/%s/top/.rss?t=week&limit=25", url.PathEscape(sub)),
 			})
 		}
 		for _, user := range g.YouTube {
 			out = append(out, Feed{
-				ID: "youtube", Name: "YouTube · " + user, Kind: "video", Max: 4,
+				ID: "youtube", Name: "YouTube · " + user, Kind: "video", Role: "official", Max: 4,
 				URL: "https://www.youtube.com/feeds/videos.xml?user=" + url.QueryEscape(user),
 			})
+		}
+		if g.SkipNewsSites {
+			return out
 		}
 		kw := g.Keywords
 		if len(kw) == 0 {
 			kw = append([]string{g.Name}, g.Aliases...)
 		}
 		for _, s := range cat.NewsSites {
-			out = append(out, Feed{ID: s.ID, Name: s.Name, URL: s.URL, Kind: s.Kind, Keywords: kw, Max: 5})
+			out = append(out, Feed{ID: s.ID, Name: s.Name, URL: s.URL, Kind: s.Kind, Role: "press", Keywords: kw, Max: 10})
 		}
 		return out
 	}

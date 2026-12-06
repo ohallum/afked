@@ -3,6 +3,8 @@ package briefing
 import (
 	"time"
 
+	"afked/internal/intel"
+
 	"afked/internal/sources"
 	"afked/internal/store"
 )
@@ -34,11 +36,16 @@ func Demo(now time.Time) Briefing {
 		{ID: "d8", Title: "Season 9 tier list: the Warden is the new top pick", Category: sources.CatMeta, Published: h(10), Source: "Dot Esports", Kind: "press",
 			Highlights: []string{"Warden jumps to S-tier after the shield change"}},
 		{ID: "d9", Title: "Best ranked loadouts after Patch 3.2", Category: sources.CatMeta, Published: h(26), Source: "Dexerto", Kind: "press"},
-		{ID: "d10", Title: "Recoil changes: did they go too far?", Category: sources.CatNews, Published: h(8), Source: "r/StarfallArena", Kind: "community"},
-		{ID: "d11", Title: "Players want a solo queue for ranked", Category: sources.CatNews, Published: h(30), Source: "r/StarfallArena", Kind: "community"},
+		{ID: "d10", Title: "Recoil changes: did they go too far?", Category: sources.CatNews, Published: h(8), Source: "r/StarfallArena", Kind: "community", Role: "community", Flair: "Discussion", Engagement: 2400},
+		{ID: "d11", Title: "Players want a solo queue for ranked", Category: sources.CatNews, Published: h(30), Source: "r/StarfallArena", Kind: "community", Role: "community", Flair: "Discussion", Engagement: 1800},
 		{ID: "d12", Title: "Hidden room found under the Harbor docks", Category: sources.CatGuide, Published: h(18), Source: "r/StarfallArena", Kind: "community"},
 		{ID: "d13", Title: "Frost challenge guide: all 12 locations", Category: sources.CatGuide, Published: h(40), Source: "PC Gamer", Kind: "press"},
-		{ID: "d14", Title: "Patch 3.2 dev update: what changed and why", Category: sources.CatVideo, Published: h(28), Source: "YouTube", Kind: "video"},
+		{ID: "d14", Title: "Patch 3.2 dev update: what changed and why", Category: sources.CatVideo, Published: h(28), Source: "YouTube", Kind: "video", Role: "official"},
+		{ID: "d15", Title: "Warden shield nerf? Devs say explosive block is working as intended", Published: h(12), Source: "r/StarfallArena", Kind: "community", Role: "community", DevPost: true, Engagement: 3100,
+			Highlights: []string{"Shield will stay as is; explosive splash damage reduced by 10% next hotfix"}},
+		{ID: "d16", Title: "When the Warden blocks your whole team's rockets", Published: h(9), Source: "r/StarfallArena", Kind: "community", Role: "community", Media: true, Engagement: 9800},
+		{ID: "d17", Title: "Clip: 1v4 clutch on Harbor with the new recoil", Published: h(22), Source: "r/StarfallArena", Kind: "community", Role: "community", Media: true, Engagement: 6400},
+		{ID: "d18", Title: "Recoil changes reduced rifle recoil by 15%, players report", Category: sources.CatMeta, Published: h(25), Source: "Dexerto", Kind: "press", Role: "site"},
 	}
 	for i := range extra {
 		extra[i].URL = "https://afked.ai/sample/" + extra[i].ID
@@ -54,7 +61,13 @@ func Demo(now time.Time) Briefing {
 	}
 	items = append(items, extra...)
 	g := &store.GameState{Name: "Starfall Arena", Launches: 3, LastEnd: now.Add(-6 * 24 * time.Hour), Shown: map[string]int64{}}
-	return Build(Input{GameKey: "demo", GameName: "Starfall Arena", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute)})
+	return Build(Input{GameKey: "demo", GameName: "Starfall Arena", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute),
+		// Fictional suggestions for the sample (real briefings use the catalog).
+		Discover: []intel.Suggestion{
+			{Name: "Nebula Drift", Blurb: "Co-op roguelite shooter", Reason: "Like Starfall Arena: shooter, co-op"},
+			{Name: "Ironclad Tactics", Blurb: "Tactical 5v5 hero shooter", Reason: "Like Starfall Arena: hero, competitive"},
+			{Name: "Skyline Rush", Blurb: "Free-to-play arena shooter", Reason: "Like Starfall Arena: shooter, free-to-play"},
+		}})
 }
 
 // DemoSponsor is a fictional sponsored card used only for design previews.

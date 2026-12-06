@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/intel"
 	"afked/internal/sources"
 )
 
@@ -37,12 +38,14 @@ func count(n int, one, many string) string {
 	return fmt.Sprintf("%d %s", n, many)
 }
 
-// Sections in display order. A story appears in the first section it matches.
+func sec(id intel.Section) func(briefing.Story) bool {
+	return func(s briefing.Story) bool { return s.Section == id }
+}
+
+// Sections in display order (founder brief, 2026-12-06). Each story is in
+// exactly one section, chosen by the intelligence engine.
 var Sections = []Section{
-	{"updates", "Game Updates", "Updates",
-		func(s briefing.Story) bool {
-			return catIn(s, sources.CatPatch, sources.CatMaintenance, sources.CatUpdate)
-		},
+	{"updates", "Game Updates", "Updates", sec(intel.Updates),
 		func(ss []briefing.Story) string {
 			major := 0
 			for _, s := range ss {
@@ -55,26 +58,41 @@ var Sections = []Section{
 			}
 			return count(len(ss), "update", "updates")
 		}},
-	{"meta", "Meta Watch", "Meta",
-		func(s briefing.Story) bool { return s.Category == sources.CatMeta },
+	{"meta", "Meta Watch", "Meta", sec(intel.Meta),
 		func(ss []briefing.Story) string { return count(len(ss), "shift", "shifts") }},
-	{"community", "Community Buzz", "Community",
-		func(s briefing.Story) bool {
-			return s.Kind == "community" && !catIn(s, sources.CatGuide, sources.CatVideo)
-		},
+	{"community", "Community Buzz", "Community", sec(intel.Community),
 		func([]briefing.Story) string { return "Trending" }},
-	{"media", "Today's Top Media", "Media",
-		func(s briefing.Story) bool { return s.Category == sources.CatVideo },
+	{"viral", "Funny & Viral", "Viral", sec(intel.Viral),
 		func(ss []briefing.Story) string { return count(len(ss), "pick", "picks") }},
-	{"guides", "Discoveries & Guides", "Guides",
-		func(s briefing.Story) bool { return s.Category == sources.CatGuide },
+	{"guides", "Discoveries & Guides", "Guides", sec(intel.Guides),
 		func([]briefing.Story) string { return "New" }},
-	{"events", "Events & Rewards", "Events",
-		func(s briefing.Story) bool { return catIn(s, sources.CatEvent, sources.CatSale) },
-		func([]briefing.Story) string { return "Live now" }},
-	{"news", "In the News", "News",
-		func(s briefing.Story) bool { return true },
-		func(ss []briefing.Story) string { return count(len(ss), "story", "stories") }},
+	{"events", "Events & Rewards", "Events", sec(intel.Events),
+		func(ss []briefing.Story) string {
+			for _, s := range ss {
+				if !s.Ends.IsZero() {
+					return "Limited time"
+				}
+			}
+			return count(len(ss), "event", "events")
+		}},
+	{"dev", "Developer Watch", "Dev", sec(intel.Dev),
+		func(ss []briefing.Story) string { return count(len(ss), "post", "posts") }},
+}
+
+// factMark is the bullet for a fact: ▲ buff, ▼ nerf, ✓ fix, • other.
+func factMark(kind string) (string, Color) {
+	T := Theme
+	switch kind {
+	case "buff":
+		return "▲", T.Success
+	case "nerf":
+		return "▼", T.Danger
+	case "fix":
+		return "✓", T.Success
+	case "deadline", "reward":
+		return "◆", T.Warning
+	}
+	return "•", T.AccentSoft
 }
 
 // GroupStories assigns each non-sponsored story (by index) to a section.
@@ -84,11 +102,16 @@ func GroupStories(b briefing.Briefing) [][]int {
 		if s.Sponsored {
 			continue
 		}
+		placed := false
 		for si, sec := range Sections {
 			if sec.Match(s) {
 				out[si] = append(out[si], i)
+				placed = true
 				break
 			}
+		}
+		if !placed {
+			out[2] = append(out[2], i) // Community Buzz
 		}
 	}
 	return out
@@ -274,7 +297,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			var row []built
 			for k := 0; k < 2 && i+k < len(cells); k++ {
 				si := cells[i+k]
-				ops, h := sectionCard(m, b, Sections[si], groups[si], colW, st.Hover.Action == ActTab && st.Hover.Index == si+1)
+				ops, h := sectionCard(m, b, Sections[si], groups[si], colW, st.Hover.Action == ActTab && st.Hover.Index == si+1, now)
 				row = append(row, built{ops, h, si})
 				if h > rowH {
 					rowH = h
@@ -287,6 +310,11 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 				addHit(Hit{X: 0, Y: 0, W: colW, H: rowH, Action: ActTab, Index: c.si + 1}, x, cyy)
 			}
 			cyy += rowH + 12
+		}
+		if len(b.Discover) > 0 {
+			ops, h := discoveryCard(m, b.Discover, inner)
+			addOps(ops, pad, cyy)
+			cyy += h + 12
 		}
 	default:
 		// A section tab: the full stories, one column.
@@ -336,7 +364,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 
 // sectionCard: title + badge, up to 3 one-line bullets (the concrete change
 // when known, else the headline), and a chevron. Clicking opens the tab.
-func sectionCard(m Measurer, b briefing.Briefing, sec Section, idx []int, w float64, hover bool) ([]Op, float64) {
+func sectionCard(m Measurer, b briefing.Briefing, sec Section, idx []int, w float64, hover bool, now time.Time) ([]Op, float64) {
 	T := Theme
 	ip := float64(TokOverlayCardPadding) + 2
 	bg := T.CardBg
@@ -359,18 +387,24 @@ func sectionCard(m Measurer, b briefing.Briefing, sec Section, idx []int, w floa
 		Op{Kind: OpText, X: w - ip - bw + 7, Y: y + 3, Text: badge, Font: bf, Color: T.AccentSoft},
 	)
 	y += lineH(FontTitle) + 6
-	dot := m.Width("• ", FontBody)
+	dot := m.Width("▲  ", FontBody)
 	for i, s := range stories {
 		if i == 3 {
 			break
 		}
-		line := s.Title
-		if len(s.Highlights) > 0 {
-			line = s.Highlights[0]
+		line := s.Line()
+		mark, mc := "•", T.AccentSoft
+		for _, f := range s.Facts {
+			if f.Text == line {
+				mark, mc = factMark(f.Kind)
+			}
+		}
+		if e := s.EndsIn(now); e != "" && s.Section == intel.Events {
+			line = e + " · " + line
 		}
 		for _, ln := range Wrap(m, line, FontBody, w-2*ip-dot-14, 1) {
 			ops = append(ops,
-				Op{Kind: OpText, X: ip, Y: y, Text: "•", Font: FontBody, Color: T.AccentSoft},
+				Op{Kind: OpText, X: ip, Y: y, Text: mark, Font: FontBody, Color: mc},
 				Op{Kind: OpText, X: ip + dot, Y: y, Text: ln, Font: FontBody, Color: T.Text2},
 			)
 		}
@@ -379,4 +413,50 @@ func sectionCard(m Measurer, b briefing.Briefing, sec Section, idx []int, w floa
 	ops = append(ops, Op{Kind: OpText, X: w - ip - m.Width("›", FontTitle), Y: y - lineH(FontBody) - 2, Text: "›", Font: FontTitle, Color: T.Text2})
 	y += ip - 2
 	return append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: bg, Border: T.Divider, HasBorder: true}}, ops...), y
+}
+
+// discoveryCard: "Game Discovery" — similar games from the local catalog,
+// each with the factual reason it was suggested.
+func discoveryCard(m Measurer, sug []intel.Suggestion, w float64) ([]Op, float64) {
+	T := Theme
+	ip := float64(TokOverlayCardPadding) + 2
+	var ops []Op
+	y := ip
+	ops = append(ops,
+		Op{Kind: OpRoundRect, X: ip, Y: y + 4, W: 4, H: 14, Radius: 2, Fill: T.AccentSoft},
+		Op{Kind: OpText, X: ip + 12, Y: y, Text: "Game Discovery", Font: FontTitle, Color: T.Text},
+	)
+	note := "Based on what you play"
+	ops = append(ops, Op{Kind: OpText, X: w - ip - m.Width(note, FontSmall), Y: y + 3, Text: note, Font: FontSmall, Color: T.Text2})
+	y += lineH(FontTitle) + 8
+	n := len(sug)
+	if n > 3 {
+		n = 3
+	}
+	colW := (w - 2*ip - float64(n-1)*10) / float64(n)
+	maxH := 0.0
+	for i := 0; i < n; i++ {
+		x := ip + float64(i)*(colW+10)
+		cy := y + 10
+		var inner []Op
+		for _, ln := range Wrap(m, sug[i].Name, FontSmallB, colW-20, 1) {
+			inner = append(inner, Op{Kind: OpText, X: x + 10, Y: cy, Text: ln, Font: FontSmallB, Color: T.Text})
+			cy += lineH(FontSmallB)
+		}
+		for _, ln := range Wrap(m, sug[i].Blurb, FontSmall, colW-20, 2) {
+			inner = append(inner, Op{Kind: OpText, X: x + 10, Y: cy, Text: ln, Font: FontSmall, Color: T.Text2})
+			cy += lineH(FontSmall)
+		}
+		cy += 10
+		if cy-y > maxH {
+			maxH = cy - y
+		}
+		ops = append(ops, inner...)
+	}
+	for i := 0; i < n; i++ {
+		x := ip + float64(i)*(colW+10)
+		ops = append([]Op{{Kind: OpRoundRect, X: x, Y: y, W: colW, H: maxH, Radius: 8, Fill: Mix(0xFFFFFF, T.CardBg, 0.04)}}, ops...)
+	}
+	y += maxH + ip
+	return append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: T.CardBg, Border: T.Divider, HasBorder: true}}, ops...), y
 }

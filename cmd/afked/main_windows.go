@@ -3,6 +3,7 @@
 package main
 
 import (
+	"afked/internal/intel"
 	"context"
 	"flag"
 	"fmt"
@@ -25,7 +26,7 @@ import (
 )
 
 var (
-	version = "0.7.0-dev"
+	version = "0.8.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -140,6 +141,16 @@ func main() {
 	feedGuard := sources.NewGuard(feeds, "game-feeds")
 	feedGuard.Disabled = cat.SourceDisabled
 	a := app.New(st, watcher, ov, steam, feedGuard)
+	// Game Discovery: similar catalog games the player doesn't have.
+	a.Discover = func(key string) []intel.Suggestion {
+		owned := map[string]bool{}
+		for _, ig := range watcher.Library(time.Now()) {
+			if g := cat.LookupKey(ig.Key); g != nil {
+				owned[g.ID] = true
+			}
+		}
+		return intel.Recommend(cat, key, owned, 3)
+	}
 	a.Log = logf
 	a.Opener = winapi.OpenURL
 	ov.Settings = func() store.OverlaySettings { return a.Settings().Overlay }
