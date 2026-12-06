@@ -93,7 +93,7 @@ func TestCaughtUpIsCompact(t *testing.T) {
 		t.Fatalf("caught-up should be compact: H=%v", L.H)
 	}
 	svg := L.SVG(0)
-	if !strings.Contains(svg, "All caught up. Time to play.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, ">afk<") || !strings.Contains(svg, ">ed<") || !strings.Contains(svg, ">Update Complete.<") {
+	if !strings.Contains(svg, "All caught up. Time to play.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, WordmarkAfk[:30]) || !strings.Contains(svg, ">Update Complete.<") {
 		t.Fatal("caught-up copy missing from render")
 	}
 }
@@ -119,5 +119,32 @@ func TestWidthBoundsRender(t *testing.T) {
 				t.Errorf("width %v: text overflows: %q", w, op.Text)
 			}
 		}
+	}
+}
+
+func TestParseWordmarkPaths(t *testing.T) {
+	for name, d := range map[string]string{"afk": WordmarkAfk, "ed": WordmarkEd, "dot": WordmarkDot} {
+		segs := ParsePath(d)
+		if len(segs) < 3 || segs[0].Cmd != 'M' {
+			t.Fatalf("%s: parsed %d segments", name, len(segs))
+		}
+		closes := 0
+		for _, s := range segs {
+			if s.Cmd == 'Z' {
+				closes++
+			}
+			for _, p := range s.Pts {
+				if p[0] < -5 || p[0] > WordmarkWidth+5 || p[1] < WordmarkTop-5 || p[1] > WordmarkBottom+5 {
+					t.Fatalf("%s: point out of bounds %v", name, p)
+				}
+			}
+		}
+		if closes == 0 {
+			t.Fatalf("%s: no closed contours", name)
+		}
+	}
+	got := ParsePath("M0 0H10V5L0 5Q5 10 10 5C1 2 3 4 5 6Z")
+	if len(got) != 7 || got[1].Pts[0] != [2]float64{10, 0} || got[2].Pts[0] != [2]float64{10, 5} || got[4].Cmd != 'C' {
+		t.Fatalf("parse = %+v", got)
 	}
 }

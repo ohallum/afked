@@ -139,6 +139,11 @@ func (w *Watcher) ensureLibrary(now time.Time, force bool) {
 	sort.SliceStable(lib, func(i, j int) bool { return len(lib[i].InstallDir) > len(lib[j].InstallDir) })
 	w.library = lib
 	w.byAppID = map[int]InstalledGame{}
+	for i := range lib {
+		if lib[i].SteamAppID != 0 && w.cat.IgnoredSteamApp(lib[i].SteamAppID) {
+			lib[i].Tool = true
+		}
+	}
 	for _, g := range lib {
 		if g.SteamAppID != 0 {
 			w.byAppID[g.SteamAppID] = g
@@ -161,6 +166,13 @@ func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 	if full != "" {
 		if strings.Contains(full, ":/windows/") || strings.HasPrefix(full, "/windows/") {
 			return nil, nil // OS components are never games
+		}
+		// Steam tools stay ignored even when Steam's library can't be read.
+		if i := strings.Index(full, "/steamapps/common/"); i >= 0 {
+			rest := full[i+len("/steamapps/common/"):]
+			if j := strings.IndexByte(rest, '/'); j > 0 && w.cat.IgnoredSteamDir(rest[:j]) {
+				return nil, nil
+			}
 		}
 		// 1. Launcher libraries (Steam, Epic, GOG, EA, Ubisoft, Rockstar,
 		//    Battle.net, Riot, Xbox).

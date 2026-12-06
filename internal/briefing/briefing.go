@@ -181,10 +181,13 @@ func Build(in Input) Briefing {
 		if on, ok := in.Settings.Categories[it.Category]; ok && !on {
 			continue
 		}
-		nt := normTitle(it.Title)
+		// Duplicates: same original link, or the same headline on the same
+		// day. Publishers reuse headlines ("Counter-Strike 2 Update" for
+		// every patch), so a headline alone is not a duplicate.
+		nt := normTitle(it.Title) + "|" + it.Published.UTC().Format("2006-01-02")
 		cu := canonicalURL(it.URL)
 		if seenTitle[nt] || (cu != "" && seenTitle["url:"+cu]) {
-			continue // duplicate story (same headline or same original link)
+			continue
 		}
 		seenTitle[nt] = true
 		if cu != "" {

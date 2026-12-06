@@ -715,5 +715,20 @@
         "fc25.exe"
       ]
     }
+  ],
+  "ignoreSteamInstallDirs": [
+    "wallpaper_engine",
+    "steamvr",
+    "steamworks shared",
+    "steam controller configs",
+    "steamlinuxruntime",
+    "steamlinuxruntime_soldier",
+    "steamlinuxruntime_sniper",
+    "proton experimental",
+    "proton hotfix",
+    "proton - experimental",
+    "steam audio",
+    "source sdk base 2013 multiplayer",
+    "common redistributables"
   ]
 }

@@ -18,6 +18,7 @@ type InstalledGame struct {
 	SteamAppID int       // 0 if not a Steam game
 	InstallDir string    // normalised (see NormPath)
 	LastPlayed time.Time // zero if unknown
+	Tool       bool      // a launcher tool/runtime, not a game (never briefed or prefetched)
 }
 
 // NormPath lower-cases a path and unifies separators so Windows paths can be

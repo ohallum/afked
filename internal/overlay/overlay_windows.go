@@ -420,6 +420,9 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 		case layout.OpLine:
 			g.FillRect(op.X*S, (op.Y+dy)*S, op.W*S, math.Max(1, op.H*S), uint32(op.Fill))
 			g.Flush()
+		case layout.OpPath:
+			g.FillPath(uint32(op.Fill), op.X*S, (op.Y+dy)*S, op.W*S, pathCmds(op.Text))
+			g.Flush()
 		case layout.OpCheck:
 			x, y, w, h := op.X*S, (op.Y+dy)*S, op.W*S, op.H*S
 			g.Polyline(uint32(op.Color), 2*S, [2]float64{x, y + h*0.55}, [2]float64{x + w*0.38, y + h}, [2]float64{x + w, y})
@@ -434,6 +437,22 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 		}
 	}
 	winapi.SetCharExtra(dc, 0)
+}
+
+var pathCache = map[string][]winapi.PathCmd{}
+
+// pathCmds parses (once) the generated wordmark outlines for GDI+.
+func pathCmds(d string) []winapi.PathCmd {
+	if c, ok := pathCache[d]; ok {
+		return c
+	}
+	segs := layout.ParsePath(d)
+	out := make([]winapi.PathCmd, len(segs))
+	for i, s := range segs {
+		out[i] = winapi.PathCmd{Cmd: s.Cmd, Pts: s.Pts}
+	}
+	pathCache[d] = out
+	return out
 }
 
 // measurer measures text with the real Windows font at the current scale

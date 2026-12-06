@@ -1,32 +1,40 @@
 package tray
 
-import "math"
+import (
+	"bytes"
+	"embed"
+	"fmt"
+	"image"
+	"image/draw"
+	"image/png"
+)
 
-// IconPixels draws the AFKed mark as RGBA: an electric-purple rounded
-// square with a white "radar" ring and dot. Pure math, antialiased, no
-// image assets to ship.
-func IconPixels(n int) []byte {
-	out := make([]byte, n*n*4)
-	fn := float64(n)
-	half := fn / 2
-	rad := fn * 0.22
-	ringR, ringW, dotR := fn*0.26, fn*0.085, fn*0.09
-	cov := func(d float64) float64 { return math.Max(0, math.Min(1, 0.5-d)) } // signed distance -> coverage
-	for y := 0; y < n; y++ {
-		for x := 0; x < n; x++ {
-			px, py := float64(x)+0.5, float64(y)+0.5
-			// rounded square SDF
-			qx := math.Abs(px-half) - (half - 0.5 - rad)
-			qy := math.Abs(py-half) - (half - 0.5 - rad)
-			outside := math.Hypot(math.Max(qx, 0), math.Max(qy, 0)) + math.Min(math.Max(qx, qy), 0) - rad
-			a := cov(outside)
-			r, g, b := 139.0, 92.0, 246.0 // #8B5CF6
-			d := math.Hypot(px-half, py-half)
-			white := math.Max(cov(math.Abs(d-ringR)-ringW/2), cov(d-dotR))
-			r, g, b = r+(255-r)*white, g+(255-g)*white, b+(255-b)*white
-			i := (y*n + x) * 4
-			out[i], out[i+1], out[i+2], out[i+3] = byte(r), byte(g), byte(b), byte(a*255)
+// The working app icon (brand/icons/app, a candidate per Brand Identity
+// Amendment v1.1 §7), copied here by scripts/brand/build_brand.py.
+//
+//go:embed icons/*.png
+var iconFS embed.FS
+
+var iconSizes = []int{16, 20, 24, 32, 40, 48}
+
+// IconPixels returns straight-alpha RGBA pixels of the app icon at the
+// closest available size to n (n×n).
+func IconPixels(n int) ([]byte, int) {
+	best := iconSizes[0]
+	for _, s := range iconSizes {
+		if s <= n {
+			best = s
 		}
 	}
-	return out
+	b, err := iconFS.ReadFile(fmt.Sprintf("icons/afked-%d.png", best))
+	if err != nil {
+		return nil, 0
+	}
+	img, err := png.Decode(bytes.NewReader(b))
+	if err != nil {
+		return nil, 0
+	}
+	nrgba := image.NewNRGBA(image.Rect(0, 0, best, best))
+	draw.Draw(nrgba, nrgba.Bounds(), img, img.Bounds().Min, draw.Src)
+	return nrgba.Pix, best
 }

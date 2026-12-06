@@ -74,7 +74,12 @@ func runSelfTest(outDir string) int {
 	w := detect.NewWatcher(winSystem{}, cat)
 	now := time.Now()
 	lib := w.Library(now)
+	games0 := 0
 	for _, g := range lib {
+		if g.Tool {
+			continue // Steam runtimes/tools are not games
+		}
+		games0++
 		r.LibraryByLaunch[g.Launcher] = append(r.LibraryByLaunch[g.Launcher], g.Name)
 	}
 	for k := range r.LibraryByLaunch {
@@ -82,7 +87,7 @@ func runSelfTest(outDir string) int {
 	}
 	r.WindowsGameCount = w.WindowsGameCount()
 	check("deep detection", !w.DeepInspection, "off by default (no game-file inspection)")
-	check("launcher libraries", true, "%d installed games across %d launchers", len(lib), len(r.LibraryByLaunch))
+	check("launcher libraries", true, "%d installed games across %d launchers", games0, len(r.LibraryByLaunch))
 	games, weak := w.Diagnose(now)
 	for _, g := range games {
 		r.RunningGames = append(r.RunningGames, fmt.Sprintf("%s [%s, key %s, steam %d]", g.Name, g.Source, g.Key, g.SteamAppID))
@@ -92,8 +97,12 @@ func runSelfTest(outDir string) int {
 	}
 	check("process scan", true, "%d running game(s), %d game-like waiting for fullscreen", len(games), len(weak))
 
-	// 2. Poll cost (the only thing AFKed does while idle).
-	const n = 50
+	// 2. Steady-state poll cost (the only thing AFKed does while idle).
+	// One warm-up poll first: the very first poll looks up every running
+	// process once, which steady state never repeats. Many polls, because
+	// Windows reports CPU time in ~15.6 ms ticks.
+	w.Poll(time.Now())
+	const n = 400
 	c0 := winapi.CPUTime()
 	for i := 0; i < n; i++ {
 		w.Poll(time.Now())

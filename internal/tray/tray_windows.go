@@ -39,7 +39,9 @@ func (t *Tray) Start() error {
 	}
 	t.hwnd = h
 	t.created = winapi.RegisterWindowMessage("TaskbarCreated")
-	t.icon = winapi.CreateIconRGBA(32, 32, IconPixels(32))
+	// Tray icons are 16 px at 100% scaling; pick the matching size.
+	px, n := IconPixels(int(16 * winapi.DPI(0) / 96))
+	t.icon = winapi.CreateIconRGBA(n, n, px)
 	t.add()
 	return nil
 }

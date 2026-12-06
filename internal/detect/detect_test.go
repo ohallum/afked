@@ -103,10 +103,12 @@ func fixture(t *testing.T) (*fakeSys, string, string) {
 	root := t.TempDir()
 	steam := filepath.Join(root, "Steam")
 	lib2 := filepath.Join(root, "SteamLibrary")
+	// Steam writes Windows paths with escaped backslashes ("D:\\SteamLibrary").
+	esc := func(p string) string { return strings.ReplaceAll(p, `\`, `\\`) }
 	write(t, filepath.Join(steam, "steamapps", "libraryfolders.vdf"), `"libraryfolders"
 {
-	"0" { "path" "`+steam+`" }
-	"1" { "path" "`+lib2+`" }
+	"0" { "path" "`+esc(steam)+`" }
+	"1" { "path" "`+esc(lib2)+`" }
 }`)
 	write(t, filepath.Join(steam, "steamapps", "appmanifest_730.acf"), acf("730", "Counter-Strike 2", "Counter-Strike Global Offensive"))
 	write(t, filepath.Join(lib2, "steamapps", "appmanifest_1086940.acf"), acf("1086940", "Baldur's Gate 3", "Baldurs Gate 3"))
@@ -485,5 +487,17 @@ func TestPathOnlyDetectionWithoutFileInspection(t *testing.T) {
 		if g.Name == "" {
 			t.Fatal("names come from the path, not the exe file")
 		}
+	}
+}
+
+func TestSteamToolsIgnoredWithoutLibrary(t *testing.T) {
+	sys := &fakeSys{paths: map[uint32]string{}, names: map[string]string{}} // no Steam library at all
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	sys.procs = []Process{{PID: 90, Exe: "ui32.exe"}, {PID: 91, Exe: "vrmonitor.exe"}}
+	sys.paths[90] = `D:\SteamLibrary\steamapps\common\wallpaper_engine\ui32.exe`
+	sys.paths[91] = `C:\Program Files (x86)\Steam\steamapps\common\SteamVR\bin\win64\vrmonitor.exe`
+	if ev := w.Poll(time.Unix(1_765_000_000, 0)); len(ev) != 0 {
+		t.Fatalf("Steam tools must never be briefed: %+v", ev)
 	}
 }

@@ -403,7 +403,7 @@ func (a *App) PrefetchTargets() []Target {
 	muted := a.settings.MutedGames
 	a.mu.Unlock()
 	for _, lg := range a.Watcher.Library(now) {
-		if lg.SteamAppID == 0 || lg.LastPlayed.IsZero() || now.Sub(lg.LastPlayed) > 30*24*time.Hour || muted[lg.Key] {
+		if lg.Tool || lg.SteamAppID == 0 || lg.LastPlayed.IsZero() || now.Sub(lg.LastPlayed) > 30*24*time.Hour || muted[lg.Key] {
 			continue
 		}
 		if t, ok := seen[lg.Key]; !ok {

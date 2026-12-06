@@ -67,6 +67,8 @@ func (L Layout) SVG(scroll float64) string {
 				stroke = fmt.Sprintf(` stroke="%s" stroke-width="1"`, hex(op.Border))
 			}
 			fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="%s"%s/>`, op.X+0.5, op.Y+dy+0.5, op.W-1, op.H-1, op.Radius, hex(op.Fill), stroke)
+		case OpPath:
+			fmt.Fprintf(&b, `<path transform="translate(%.2f %.2f) scale(%.4f)" fill="%s" d="%s"/>`, op.X, op.Y+dy, op.W, hex(op.Fill), op.Text)
 		case OpCheck:
 			fmt.Fprintf(&b, `<polyline points="%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
 				op.X, op.Y+dy+op.H*0.55, op.X+op.W*0.38, op.Y+dy+op.H, op.X+op.W, op.Y+dy, hex(op.Color))

@@ -28,6 +28,7 @@ const (
 	OpText                    // one line of text, top-left anchored
 	OpLine                    // horizontal hairline
 	OpCheck                   // check mark inside W×H, stroked in Color
+	OpPath                    // vector path Text (SVG d) at X,Y scaled by W, filled with Fill
 )
 
 // Op is one drawing instruction in logical px.
@@ -108,11 +109,15 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 
 	// ---- Header -----------------------------------------------------
 	y := pad - 2
+	const wmHeight = 20.0 // wordmark cap-to-baseline height in px
+	wmScale := wmHeight / (WordmarkBottom - WordmarkTop)
+	wmBase := -WordmarkTop*wmScale + 2 // baseline offset from row top
 	L.Header = append(L.Header,
-		// Two-tone wordmark (amendment v1.1 §3): afk purple, ed white, period purple.
-		Op{Kind: OpText, X: pad, Y: y, Text: "afk", Font: FontWordmark, Color: TokBrandAfkPurple},
-		Op{Kind: OpText, X: pad + m.Width("afk", FontWordmark), Y: y, Text: "ed", Font: FontWordmark, Color: TokBrandCloudWhite},
-		Op{Kind: OpText, X: pad + m.Width("afked", FontWordmark), Y: y, Text: ".", Font: FontWordmark, Color: TokBrandAfkPurple},
+		// Two-tone wordmark (amendment v1.1 §3) drawn from the approved
+		// outlined artwork, not a system font: afk purple, ed white, period purple.
+		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
+		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
+		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple},
 	)
 	cs := 32.0 // close button
 	cx, cy := width-pad-cs+6, y-4

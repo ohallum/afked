@@ -32,7 +32,8 @@ type Catalog struct {
 	Updated           string   `json:"updated"`
 	IgnoreSteamAppIDs []int    `json:"ignoreSteamAppIDs"`
 	IgnoreExeNames    []string `json:"ignoreExeNames"`
-	DisabledSources   []string `json:"disabledSources"` // kill switch, shipped with catalog updates
+	DisabledSources   []string `json:"disabledSources"`        // kill switch, shipped with catalog updates
+	IgnoreSteamDirs   []string `json:"ignoreSteamInstallDirs"` // Steam tool folders (never games)
 	Games             []Game   `json:"games"`
 
 	byExe      map[string]*Game
@@ -99,6 +100,17 @@ func normName(s string) string {
 		}
 	}
 	return b.String()
+}
+
+// IgnoredSteamDir reports whether a steamapps/common folder name is a known
+// Steam tool (Wallpaper Engine, SteamVR, runtimes, Proton…).
+func (c *Catalog) IgnoredSteamDir(dir string) bool {
+	for _, d := range c.IgnoreSteamDirs {
+		if strings.EqualFold(d, dir) {
+			return true
+		}
+	}
+	return false
 }
 
 // SourceDisabled reports whether a content source is switched off.

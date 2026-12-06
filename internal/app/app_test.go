@@ -327,3 +327,15 @@ func TestPauseClearAndReset(t *testing.T) {
 		t.Fatal("reset restores defaults")
 	}
 }
+
+func TestPrefetchSkipsTools(t *testing.T) {
+	a, _, p, _ := newApp(t, &fakeFetcher{})
+	p.lib = []detect.InstalledGame{
+		{Key: "steam-228980", Name: "Steamworks Common Redistributables", SteamAppID: 228980, LastPlayed: t0, Tool: true},
+		{Key: "steam-1", SteamAppID: 1, LastPlayed: t0},
+	}
+	got := a.PrefetchTargets()
+	if len(got) != 1 || got[0].Key != "steam-1" {
+		t.Fatalf("tools must not be prefetched: %+v", got)
+	}
+}

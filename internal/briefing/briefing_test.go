@@ -81,7 +81,7 @@ func TestFiltersAndDedupe(t *testing.T) {
 	st := store.DefaultSettings()
 	st.Categories[sources.CatSale] = false
 	a := item("a", sources.CatNews, 1)
-	dup := item("dup", sources.CatNews, 2)
+	dup := item("dup", sources.CatNews, 2) // same day, same headline
 	dup.Title = "  STORY   a "
 	b := Build(Input{Items: []sources.Item{a, dup, item("s", sources.CatSale, 1)}, Settings: st, Now: now})
 	if len(b.Stories) != 1 || b.Stories[0].ID != "a" {
@@ -229,5 +229,21 @@ func TestUpdateCompleteOnlyOnSuccess(t *testing.T) {
 		if b := Build(in); b.Complete {
 			t.Fatalf("never a false completion state: %+v", in)
 		}
+	}
+}
+
+func TestReusedHeadlinesAreNotDuplicates(t *testing.T) {
+	// Real data (self-test on Windows, 2026-12-06): Valve titles every CS2
+	// patch "Counter-Strike 2 Update".
+	var items []sources.Item
+	for i, h := range []int{5, 30, 80, 150} {
+		it := item(string(rune('a'+i)), sources.CatPatch, h)
+		it.Title = "Counter-Strike 2 Update"
+		it.URL = "https://store.steampowered.com/news/app/730/view/" + string(rune('a'+i))
+		items = append(items, it)
+	}
+	b := Build(Input{Items: items, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	if len(b.Stories) != 4 {
+		t.Fatalf("distinct patches with the same headline must all show: %d", len(b.Stories))
 	}
 }

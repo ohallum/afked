@@ -12,6 +12,26 @@ GOOS=windows GOARCH=amd64 go vet ./...       # Windows code incl. Win32 struct-s
 go run ./cmd/afked-preview -out docs/design     # overlay design renders (SVG)
 ```
 
+## First real-Windows evidence — 2026-12-06 (founder's PC)
+Build 0.4.0, commit `3084d1c`, `AFKed.exe --selftest` via RUN-SELFTEST.cmd. Windows 11 Pro 26H2 (build 26300), 100% scaling (DPI 96). Hardware details not yet recorded.
+
+| Check | Result (actual) |
+|---|---|
+| Installs nothing | Reported by founder; self-test path has no install code |
+| Launcher discovery | ✅ 10 installed: Steam 6 (incl. one Steam runtime, since filtered), Epic 2, EA 2; Windows game list 21 entries |
+| Idle CPU | ✅ 7,500 µs per poll ≈ 0.375 % of one core (pessimistic: included the first full process scan; measurement fixed to warm up first) |
+| Idle memory | ✅ working set 14.3 MB, private 17.8 MB |
+| Memory with overlay rendered | ✅ 27.6 MB working set |
+| Real GDI/GDI+ rendering at 100 %, 150 %, system DPI; caught-up state | ✅ PNGs produced and non-blank (visual review of the PNGs still pending) |
+| Overlay window shown without taking focus | ✅ visible=true, took focus=false |
+| Live Steam News (CS2) | ✅ 20 official items, classified PATCH |
+| **Bug found from real data** | Valve titles every CS2 patch "Counter-Strike 2 Update"; headline dedupe would have collapsed them to one. Fixed (dedupe by link, or headline + same day); regression test added |
+
+Not yet tested on hardware: real game launch/exit, other launchers (Battle.net, Riot, Ubisoft), multi-monitor, 125–200 % DPI, fullscreen modes, install/uninstall, gameplay impact.
+
+## GitHub Actions (windows-latest) — 2026-12-06
+First run (commit `0b9…`, brand amendment): Linux race tests ✅; Windows `go test` ❌ in `internal/detect`: the test fixture wrote unescaped Windows paths into a fake `libraryfolders.vdf` (real Steam escapes backslashes), and with that library unreadable Wallpaper Engine was treated as a game. Fixed the fixture and added a Steam-tool-folder ignore list (`TestSteamToolsIgnoredWithoutLibrary`).
+
 ## Milestone 2.0 (master handoff reconciliation) — 2026-12-06, Linux build machine
 | Area | Result |
 |---|---|

@@ -298,3 +298,51 @@ func Confirm(title, text string) bool {
 	r, _, _ := pMessageBoxW.Call(0, uintptr(unsafe.Pointer(U16(text))), uintptr(unsafe.Pointer(U16(title))), 0x4|0x20|0x100 /*YESNO|ICONQUESTION|DEFBUTTON2*/)
 	return r == 6 // IDYES
 }
+
+var (
+	pGdipAddPathLine     = gdiplus.NewProc("GdipAddPathLine")
+	pGdipAddPathBezier   = gdiplus.NewProc("GdipAddPathBezier")
+	pGdipStartPathFigure = gdiplus.NewProc("GdipStartPathFigure")
+	pGdipCreatePath2     = gdiplus.NewProc("GdipCreatePath")
+)
+
+// PathCmd is one absolute vector command: 'M', 'L', 'C' (3 points) or 'Z'.
+type PathCmd struct {
+	Cmd byte
+	Pts [][2]float64
+}
+
+// FillPath fills vector outlines (e.g. the brand wordmark), transformed by
+// p' = (tx + x*scale, ty + y*scale), antialiased, non-zero winding.
+func (g *Graphics) FillPath(rgb uint32, tx, ty, scale float64, cmds []PathCmd) {
+	var p uintptr
+	pGdipCreatePath2.Call(1 /*FillModeWinding*/, uintptr(unsafe.Pointer(&p)))
+	X := func(v [2]float64) (uintptr, uintptr) { return F32(tx + v[0]*scale), F32(ty + v[1]*scale) }
+	var cur [2]float64
+	for _, c := range cmds {
+		switch c.Cmd {
+		case 'M':
+			pGdipStartPathFigure.Call(p)
+			cur = c.Pts[0]
+		case 'L':
+			x1, y1 := X(cur)
+			x2, y2 := X(c.Pts[0])
+			pGdipAddPathLine.Call(p, x1, y1, x2, y2)
+			cur = c.Pts[0]
+		case 'C':
+			x1, y1 := X(cur)
+			x2, y2 := X(c.Pts[0])
+			x3, y3 := X(c.Pts[1])
+			x4, y4 := X(c.Pts[2])
+			pGdipAddPathBezier.Call(p, x1, y1, x2, y2, x3, y3, x4, y4)
+			cur = c.Pts[2]
+		case 'Z':
+			pGdipClosePathFigure.Call(p)
+		}
+	}
+	var br uintptr
+	pGdipCreateSolidFill.Call(argb(rgb), uintptr(unsafe.Pointer(&br)))
+	pGdipFillPath.Call(g.g, br, p)
+	pGdipDeleteBrush.Call(br)
+	pGdipDeletePath.Call(p)
+}
