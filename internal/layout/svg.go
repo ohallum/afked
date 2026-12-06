@@ -1,0 +1,101 @@
+package layout
+
+import (
+	"fmt"
+	"html"
+	"strings"
+)
+
+// ApproxMeasurer estimates Segoe UI text widths from per-character advance
+// factors. It is used for previews and tests on machines without Windows
+// fonts; on Windows the real GDI measurer is used.
+type ApproxMeasurer struct{}
+
+func runeFactor(r rune) float64 {
+	switch {
+	case strings.ContainsRune("il.,:;'|!", r):
+		return 0.26
+	case strings.ContainsRune("fjtrI() []{}\"-", r):
+		return 0.36
+	case r == ' ':
+		return 0.27
+	case strings.ContainsRune("mwMW", r):
+		return 0.86
+	case r >= 'A' && r <= 'Z':
+		return 0.64
+	case r >= '0' && r <= '9':
+		return 0.55
+	case r == '×' || r == '→' || r == '…':
+		return 0.8
+	default:
+		return 0.52
+	}
+}
+
+// Width implements Measurer.
+func (ApproxMeasurer) Width(s string, f Font) float64 {
+	w := 0.0
+	n := 0
+	for _, r := range s {
+		w += runeFactor(r)
+		n++
+	}
+	bold := 1.0
+	if f.Weight >= 700 {
+		bold = 1.06
+	} else if f.Weight >= 600 {
+		bold = 1.03
+	}
+	// 1.14 calibrates to DejaVu Sans, the fallback font used when previews
+	// are rasterised on Linux; it errs wide, so wrapping is conservative.
+	return w*f.Size*bold*1.14 + float64(n)*f.Tracking
+}
+
+func hex(c Color) string { return fmt.Sprintf("#%06X", uint32(c)) }
+
+// SVG renders a layout as a standalone SVG document (for previews, docs and
+// visual regression checks). scroll is the content scroll offset.
+func (L Layout) SVG(scroll float64) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%.0f" height="%.0f" viewBox="0 0 %.0f %.0f" font-family="Segoe UI, 'Segoe UI Variable', 'DejaVu Sans', sans-serif">`, L.W, L.H, L.W, L.H)
+	fmt.Fprintf(&b, `<defs><clipPath id="view"><rect x="0" y="%.1f" width="%.1f" height="%.1f"/></clipPath></defs>`, L.ViewY, L.W, L.ViewH)
+	emit := func(op Op, dy float64) {
+		switch op.Kind {
+		case OpRoundRect:
+			stroke := ""
+			if op.HasBorder {
+				stroke = fmt.Sprintf(` stroke="%s" stroke-width="1"`, hex(op.Border))
+			}
+			fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="%s"%s/>`, op.X+0.5, op.Y+dy+0.5, op.W-1, op.H-1, op.Radius, hex(op.Fill), stroke)
+		case OpLine:
+			fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="%.1f" height="1" fill="%s"/>`, op.X, op.Y+dy, op.W, hex(op.Fill))
+		case OpText:
+			ls := ""
+			if op.Font.Tracking > 0 {
+				ls = fmt.Sprintf(` letter-spacing="%.1f"`, op.Font.Tracking)
+			}
+			// SVG text is baseline-anchored; layout is top-anchored.
+			fmt.Fprintf(&b, `<text x="%.1f" y="%.1f" font-size="%.1f" font-weight="%d" fill="%s"%s>%s</text>`,
+				op.X, op.Y+dy+op.Font.Size*1.02, op.Font.Size, op.Font.Weight, hex(op.Color), ls, html.EscapeString(op.Text))
+		}
+	}
+	for _, op := range L.Panel {
+		emit(op, 0)
+	}
+	for _, op := range L.Header {
+		emit(op, 0)
+	}
+	b.WriteString(`<g clip-path="url(#view)">`)
+	for _, op := range L.Content {
+		emit(op, L.ViewY-scroll)
+	}
+	b.WriteString(`</g>`)
+	if L.BarH > 0 {
+		fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="3" height="%.1f" rx="1.5" fill="#3A3550"/>`, L.ScrollbarX, L.ScrollbarY, L.BarH)
+	}
+	for _, op := range L.Footer {
+		emit(op, 0)
+	}
+	b.WriteString(`</svg>`)
+	return b.String()
+}

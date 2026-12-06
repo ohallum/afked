@@ -1,0 +1,41 @@
+// gi-preview renders the overlay layout to SVG on any OS, for design review
+// and visual checks without a Windows machine.
+//
+//	go run ./cmd/gi-preview -out docs/design
+package main
+
+import (
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"gameintel/internal/briefing"
+	"gameintel/internal/layout"
+)
+
+func main() {
+	out := flag.String("out", "preview", "output directory")
+	flag.Parse()
+	if err := os.MkdirAll(*out, 0o755); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	now := time.Date(2026, 12, 6, 20, 0, 0, 0, time.UTC)
+	m := layout.ApproxMeasurer{}
+	write := func(name string, L layout.Layout, scroll float64) {
+		p := filepath.Join(*out, name)
+		if err := os.WriteFile(p, []byte(L.SVG(scroll)), 0o644); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		fmt.Printf("%s  %.0fx%.0f  content=%.0f maxScroll=%.0f\n", p, L.W, L.H, L.ContentH, L.MaxScroll)
+	}
+	b := briefing.Demo(now)
+	write("overlay-briefing.svg", layout.Build(b, layout.UIState{}, m, 400, 820, now), 0)
+	st := layout.UIState{Expanded: map[int]bool{1: true}, Hover: layout.HoverKey{Action: layout.ActDismiss}}
+	L := layout.Build(b, st, m, 400, 820, now)
+	write("overlay-scrolled-expanded.svg", L, L.MaxScroll)
+	write("overlay-caught-up.svg", layout.Build(briefing.DemoCaughtUp(now), layout.UIState{}, m, 400, 820, now), 0)
+}

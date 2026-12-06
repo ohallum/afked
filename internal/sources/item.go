@@ -1,0 +1,146 @@
+// Package sources fetches game news from approved, commercially permitted
+// sources directly from the user's PC. There is no GameIntel server in the
+// path: each install talks to the source's public endpoint for only the
+// games that user plays, so cost does not scale with our user count.
+//
+// Every source implemented here must be recorded in docs/SOURCES.md with its
+// terms and the reason it is permitted.
+package sources
+
+import (
+	"context"
+	"regexp"
+	"strings"
+	"time"
+)
+
+// Category is the kind of thing that happened.
+type Category string
+
+const (
+	CatMaintenance Category = "maintenance" // downtime, outages, server issues
+	CatPatch       Category = "patch"       // patch notes, hotfixes, balance changes
+	CatEvent       Category = "event"       // seasons, limited-time events, tournaments
+	CatUpdate      Category = "update"      // content updates, DLC, roadmaps
+	CatNews        Category = "news"        // everything else official
+	CatSale        Category = "sale"        // discounts
+)
+
+// AllCategories in display priority order.
+var AllCategories = []Category{CatMaintenance, CatPatch, CatEvent, CatUpdate, CatNews, CatSale}
+
+// Label is the short badge text.
+func (c Category) Label() string {
+	switch c {
+	case CatMaintenance:
+		return "SERVERS"
+	case CatPatch:
+		return "PATCH"
+	case CatEvent:
+		return "EVENT"
+	case CatUpdate:
+		return "UPDATE"
+	case CatSale:
+		return "SALE"
+	default:
+		return "NEWS"
+	}
+}
+
+// Item is one piece of news about a game.
+type Item struct {
+	ID        string    `json:"id"`
+	GameKey   string    `json:"gameKey"`
+	Title     string    `json:"title"`
+	Summary   string    `json:"summary"`
+	URL       string    `json:"url"`
+	Source    string    `json:"source"`    // e.g. "Steam News"
+	Publisher string    `json:"publisher"` // e.g. "Community Announcements"
+	Category  Category  `json:"category"`
+	Published time.Time `json:"published"`
+}
+
+// Fetcher fetches items for one game.
+type Fetcher interface {
+	Name() string
+	Fetch(ctx context.Context, gameKey string, steamAppID int) ([]Item, error)
+}
+
+var (
+	reMaint  = regexp.MustCompile(`(?i)\b(maintenance|downtime|outage|servers? (are |will be )?(down|offline|unavailable)|server issues?|known issues?|service interruption|login issues?)\b`)
+	rePatch  = regexp.MustCompile(`(?i)\b(patch|hotfix|hot-fix|patch notes|release notes|changelog|change log|bug ?fixes|balance changes?|v?\d+\.\d+(\.\d+)? (update|notes))\b`)
+	reEvent  = regexp.MustCompile(`(?i)\b(event|season|battle ?pass|tournament|championship|major|festival|free weekend|double (xp|exp)|limited[- ]time|live now|operation|anniversary|playtest|beta (weekend|test))\b`)
+	reSale   = regexp.MustCompile(`(?i)(\bsale\b|\d+% off|\bdiscount|\bdeal\b|\bdeals\b)`)
+	reUpdate = regexp.MustCompile(`(?i)\b(update|dlc|expansion|roadmap|out now|now available|launch(es|ed)?|release[ds]?|new (map|mode|hero|character|agent|legend|weapon))\b`)
+)
+
+// Classify assigns a category from the title, body and source tags.
+func Classify(title, body string, tags []string) Category {
+	for _, t := range tags {
+		if strings.EqualFold(t, "patchnotes") {
+			return CatPatch
+		}
+	}
+	switch {
+	case reMaint.MatchString(title):
+		return CatMaintenance
+	case rePatch.MatchString(title):
+		return CatPatch
+	case reSale.MatchString(title):
+		return CatSale
+	case reEvent.MatchString(title):
+		return CatEvent
+	case reUpdate.MatchString(title):
+		return CatUpdate
+	case reMaint.MatchString(firstN(body, 200)):
+		return CatMaintenance
+	}
+	return CatNews
+}
+
+func firstN(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n]
+}
+
+var (
+	reBBTag   = regexp.MustCompile(`(?is)\[(img|previewyoutube|video)[^\]]*\].*?\[/(img|previewyoutube|video)\]|\[/?[a-z0-9*]+(=[^\]]*)?\]`)
+	reHTMLTag = regexp.MustCompile(`(?s)<[^>]+>`)
+	reClanImg = regexp.MustCompile(`\{STEAM_CLAN_(LOC_)?IMAGE\}\S*`)
+	reURL     = regexp.MustCompile(`https?://\S+`)
+	reSpace   = regexp.MustCompile(`\s+`)
+	reSection = regexp.MustCompile(`\[\s+([A-Za-z0-9 &/'-]+?)\s+\]`) // "[ MAPS ]" headings used in plain-text notes
+)
+
+var htmlEntities = strings.NewReplacer("&amp;", "&", "&lt;", "<", "&gt;", ">", "&quot;", `"`, "&#39;", "'", "&apos;", "'", "&nbsp;", " ")
+
+// CleanText strips BBCode, HTML, image tokens and URLs and collapses
+// whitespace, producing plain text suitable for a short summary.
+func CleanText(s string) string {
+	s = reSection.ReplaceAllString(s, " $1: ")
+	s = reBBTag.ReplaceAllString(s, " ")
+	s = reHTMLTag.ReplaceAllString(s, " ")
+	s = reClanImg.ReplaceAllString(s, " ")
+	s = reURL.ReplaceAllString(s, " ")
+	s = htmlEntities.Replace(s)
+	s = reSpace.ReplaceAllString(s, " ")
+	return strings.TrimSpace(s)
+}
+
+// Truncate shortens s to at most max runes on a word boundary, adding "…".
+func Truncate(s string, max int) string {
+	r := []rune(s)
+	if len(r) <= max {
+		return s
+	}
+	cut := max - 1
+	for i := cut; i > max/2; i-- {
+		if r[i] == ' ' {
+			cut = i
+			break
+		}
+	}
+	return strings.TrimRight(string(r[:cut]), " ,.;:-") + "…"
+}

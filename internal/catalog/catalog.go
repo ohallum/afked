@@ -1,0 +1,86 @@
+// Package catalog holds the curated list of known games, the exe names used
+// to recognise them when no launcher library is readable, and the mapping
+// from a game to its approved content sources.
+//
+// The catalog ships embedded in the binary so the app works offline on first
+// run. A later milestone adds signed updates fetched from a static file host
+// (see docs/adr/0004-catalog-updates.md); there is no server-side component.
+package catalog
+
+import (
+	_ "embed"
+	"encoding/json"
+	"fmt"
+	"strings"
+)
+
+//go:embed catalog.json
+var embedded []byte
+
+// Game is one curated catalog entry.
+type Game struct {
+	ID         string   `json:"id"`
+	Name       string   `json:"name"`
+	SteamAppID int      `json:"steamAppID,omitempty"`
+	Exe        []string `json:"exe,omitempty"`
+}
+
+// Catalog is the parsed catalog with lookup indexes.
+type Catalog struct {
+	Version           int      `json:"version"`
+	Updated           string   `json:"updated"`
+	IgnoreSteamAppIDs []int    `json:"ignoreSteamAppIDs"`
+	IgnoreExeNames    []string `json:"ignoreExeNames"`
+	Games             []Game   `json:"games"`
+
+	byExe      map[string]*Game
+	bySteam    map[int]*Game
+	ignoreExe  map[string]bool
+	ignoreApps map[int]bool
+}
+
+// Load parses the embedded catalog.
+func Load() (*Catalog, error) { return Parse(embedded) }
+
+// Parse parses catalog JSON and builds indexes.
+func Parse(data []byte) (*Catalog, error) {
+	var c Catalog
+	if err := json.Unmarshal(data, &c); err != nil {
+		return nil, fmt.Errorf("catalog: %w", err)
+	}
+	c.byExe = map[string]*Game{}
+	c.bySteam = map[int]*Game{}
+	c.ignoreExe = map[string]bool{}
+	c.ignoreApps = map[int]bool{}
+	for i := range c.Games {
+		g := &c.Games[i]
+		if g.ID == "" || g.Name == "" {
+			return nil, fmt.Errorf("catalog: entry %d missing id or name", i)
+		}
+		for _, e := range g.Exe {
+			c.byExe[strings.ToLower(e)] = g
+		}
+		if g.SteamAppID != 0 {
+			c.bySteam[g.SteamAppID] = g
+		}
+	}
+	for _, e := range c.IgnoreExeNames {
+		c.ignoreExe[strings.ToLower(e)] = true
+	}
+	for _, id := range c.IgnoreSteamAppIDs {
+		c.ignoreApps[id] = true
+	}
+	return &c, nil
+}
+
+// ByExe returns the catalog game for an exe file name (case-insensitive).
+func (c *Catalog) ByExe(exe string) *Game { return c.byExe[strings.ToLower(exe)] }
+
+// BySteamAppID returns the curated entry for a Steam app, if any.
+func (c *Catalog) BySteamAppID(id int) *Game { return c.bySteam[id] }
+
+// IgnoredExe reports whether an exe is a known launcher/helper, never a game.
+func (c *Catalog) IgnoredExe(exe string) bool { return c.ignoreExe[strings.ToLower(exe)] }
+
+// IgnoredSteamApp reports whether a Steam app ID is a tool/runtime, never a game.
+func (c *Catalog) IgnoredSteamApp(id int) bool { return c.ignoreApps[id] }

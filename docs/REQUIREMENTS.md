@@ -1,0 +1,28 @@
+# Product Requirements & Acceptance Criteria
+
+Sources: founder brief (2026-12-06), `docs/spec/brand-positioning.md` (governing for customer-facing positioning). The original Master Project Handoff and its approved overlay image have **not yet been received**.
+
+| # | Requirement | Acceptance criterion | Status |
+|---|---|---|---|
+| R1 | Free, no mandatory account | App runs fully with no sign-in; no account code exists | ✅ |
+| R2 | No required paid AI APIs / cloud DB | No AI calls; all storage local JSON | ✅ |
+| R3 | No game interaction | Only process names/paths read; separate non-activating window (ARCHITECTURE §4) | ✅ by design · ⏳ verify on Windows |
+| R4 | Automatic game detection | Steam/Epic libraries + Steam flag + catalog; debounced | ✅ tested · ⏳ real-game check |
+| R5 | Top-right scrollable overlay | Default corner top-right; wheel scroll; scrollbar | ✅ layout tested · ⏳ Windows paint |
+| R6 | Briefing on every recognised launch | Overlay shown on every `GameStarted` (unless the player muted that game) | ✅ tested |
+| R7 | One-click dismissal | "Caught Up. Let's Play." button and × both dismiss | ✅ |
+| R8 | Auto-close on game exit | Hidden on `GameStopped` | ✅ tested |
+| R9 | Local personalisation & storage | Category toggles, mute per game, click affinity, overlay size/corner in `settings.json` | ✅ |
+| R10 | Lightweight | ~6.7 MB exe, no browser engine, 2 s poll | ✅ build · ⏳ measure RAM/CPU |
+| R11 | Commercially permitted sources only | `docs/SOURCES.md` register; official Steam announcements only | ✅ · ⚖ legal review before launch |
+| B1 | "Welcome back. Here's what happened while you were gone." | Header copy | ✅ |
+| B2 | Dismiss button text "Caught Up. Let's Play." | Footer button | ✅ |
+| B3 | Same-day relaunch: only new info, else compact confirmation | Stories never re-shown; "You're all caught up. Enjoy your game." | ✅ tested |
+| B4 | Priority order (spec §6) | Missed/live issues > patches > events > upcoming > news > sales (meta/community/guides/memes pending sources) | ✅ partial |
+| B5 | Expand stories, visit original sources | Click card to expand; "Open source →" | ✅ |
+| B6 | Distinguish official / community / rumor / sponsored | "OFFICIAL" tag on every Steam story; other labels when such sources exist | ✅ partial |
+| B7 | Premium dark, restrained electric-purple, compact cards | Theme in `internal/layout/theme.go` | ✅ provisional until reference image |
+| B8 | Configurable size & placement | `overlay.width`, `maxHeightPct`, `corner`, `margin` | ✅ settings file · UI pending |
+| B9 | Recognisable game branding, media thumbnails | — | ⏳ needs source-permitted art (SOURCES.md) |
+| B10 | Share stories | — | ⏳ later milestone (not forced, per spec §12) |
+| B11 | Privacy-conscious metrics | Local-only counters in `state.json`; no telemetry | ✅ |

@@ -1,0 +1,262 @@
+package detect
+
+import (
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"gameintel/internal/catalog"
+)
+
+// Process is the minimum we learn about a running process: its id and image
+// file name. The full image path is fetched lazily, once per new process.
+// Nothing else is ever read from another process — no memory, no handles
+// beyond PROCESS_QUERY_LIMITED_INFORMATION, no injection.
+type Process struct {
+	PID uint32
+	Exe string
+}
+
+// System abstracts the OS so detection logic is testable on any platform.
+type System interface {
+	Processes() ([]Process, error)
+	ProcessPath(pid uint32) string // "" if unavailable
+	SteamRunningAppID() int        // Steam's own "game running" flag; 0 if none
+	SteamPath() string
+	EpicManifestDir() string
+}
+
+// Game is a recognised, running game.
+type Game struct {
+	Key        string
+	Name       string
+	SteamAppID int
+	PID        uint32 // 0 when known only via Steam's running flag
+	Source     string // how it was recognised: "steam-flag" | "library" | "catalog"
+}
+
+// EventType distinguishes game start and stop.
+type EventType int
+
+const (
+	GameStarted EventType = iota + 1
+	GameStopped
+)
+
+// Event is emitted by the watcher when the active game changes.
+type Event struct {
+	Type EventType
+	Game Game
+	At   time.Time
+}
+
+// Watcher polls the process list and emits start/stop events. One game is
+// "active" at a time; that is the game the overlay briefs.
+type Watcher struct {
+	sys System
+	cat *catalog.Catalog
+
+	// Confirm is how many consecutive polls a change must persist before it
+	// is reported. Filters out launcher stubs and crash-and-restart blips.
+	Confirm int
+
+	mu         sync.Mutex
+	library    []InstalledGame
+	byAppID    map[int]InstalledGame
+	libLoaded  time.Time
+	libForced  time.Time
+	pidCache   map[uint32]pidInfo
+	active     *Game
+	candKey    string
+	candCount  int
+	missCount  int
+	LibraryTTL time.Duration
+}
+
+type pidInfo struct {
+	exe   string
+	match *Game
+}
+
+// NewWatcher creates a watcher.
+func NewWatcher(sys System, cat *catalog.Catalog) *Watcher {
+	return &Watcher{sys: sys, cat: cat, Confirm: 2, pidCache: map[uint32]pidInfo{}, LibraryTTL: 15 * time.Minute}
+}
+
+// Library returns the current installed-games snapshot (refreshing if stale).
+func (w *Watcher) Library(now time.Time) []InstalledGame {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.ensureLibrary(now, false)
+	return append([]InstalledGame(nil), w.library...)
+}
+
+func (w *Watcher) ensureLibrary(now time.Time, force bool) {
+	if !force && !w.libLoaded.IsZero() && now.Sub(w.libLoaded) < w.LibraryTTL {
+		return
+	}
+	lib := append(ScanSteam(w.sys.SteamPath()), ScanEpic(w.sys.EpicManifestDir())...)
+	// Longest install dir first so nested installs match the most specific.
+	sort.SliceStable(lib, func(i, j int) bool { return len(lib[i].InstallDir) > len(lib[j].InstallDir) })
+	w.library = lib
+	w.byAppID = map[int]InstalledGame{}
+	for _, g := range lib {
+		if g.SteamAppID != 0 {
+			w.byAppID[g.SteamAppID] = g
+		}
+	}
+	w.libLoaded = now
+	w.pidCache = map[uint32]pidInfo{} // re-identify with fresh library
+}
+
+// identify maps one process to a game, or nil.
+func (w *Watcher) identify(p Process, now time.Time) *Game {
+	exe := strings.ToLower(p.Exe)
+	if exe == "" || w.cat.IgnoredExe(exe) {
+		return nil
+	}
+	full := NormPath(w.sys.ProcessPath(p.PID))
+	if full != "" {
+		for _, g := range w.library {
+			if g.InstallDir != "" && strings.HasPrefix(full, g.InstallDir+"/") {
+				if w.cat.IgnoredSteamApp(g.SteamAppID) {
+					return nil
+				}
+				return &Game{Key: g.Key, Name: w.displayName(g), SteamAppID: g.SteamAppID, PID: p.PID, Source: "library"}
+			}
+		}
+		// Unknown install under a Steam library: the library is stale
+		// (game installed since last scan). Rescan at most once a minute.
+		if strings.Contains(full, "/steamapps/common/") && now.Sub(w.libForced) > time.Minute {
+			w.libForced = now
+			w.ensureLibrary(now, true)
+			return w.identify(p, now)
+		}
+	}
+	if cg := w.cat.ByExe(exe); cg != nil {
+		g := &Game{Key: cg.ID, Name: cg.Name, SteamAppID: cg.SteamAppID, PID: p.PID, Source: "catalog"}
+		if cg.SteamAppID != 0 {
+			g.Key = "steam-" + strconv.Itoa(cg.SteamAppID)
+		}
+		return g
+	}
+	return nil
+}
+
+func (w *Watcher) displayName(g InstalledGame) string {
+	if g.SteamAppID != 0 {
+		if cg := w.cat.BySteamAppID(g.SteamAppID); cg != nil {
+			return cg.Name
+		}
+	}
+	return g.Name
+}
+
+// Poll inspects the system once and returns any confirmed events.
+func (w *Watcher) Poll(now time.Time) []Event {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.ensureLibrary(now, false)
+
+	procs, err := w.sys.Processes()
+	if err != nil {
+		return nil
+	}
+	live := make(map[uint32]bool, len(procs))
+	var found []*Game
+	for _, p := range procs {
+		if p.PID == 0 || p.PID == 4 {
+			continue
+		}
+		live[p.PID] = true
+		info, ok := w.pidCache[p.PID]
+		if !ok || info.exe != p.Exe { // new process (or PID reused)
+			info = pidInfo{exe: p.Exe, match: w.identify(p, now)}
+			w.pidCache[p.PID] = info
+		}
+		if info.match != nil {
+			found = append(found, info.match)
+		}
+	}
+	for pid := range w.pidCache {
+		if !live[pid] {
+			delete(w.pidCache, pid)
+		}
+	}
+
+	// Steam's own running-app flag: authoritative for Steam launches and
+	// catches games whose exe lives outside the install dir.
+	if id := w.sys.SteamRunningAppID(); id != 0 && !w.cat.IgnoredSteamApp(id) {
+		key := "steam-" + strconv.Itoa(id)
+		has := false
+		for _, g := range found {
+			if g.Key == key {
+				has = true
+				break
+			}
+		}
+		if !has {
+			name := "Steam app " + strconv.Itoa(id)
+			if lg, ok := w.byAppID[id]; ok {
+				name = w.displayName(lg)
+			} else if cg := w.cat.BySteamAppID(id); cg != nil {
+				name = cg.Name
+			}
+			found = append([]*Game{{Key: key, Name: name, SteamAppID: id, Source: "steam-flag"}}, found...)
+		}
+	}
+
+	var events []Event
+	if w.active != nil {
+		still := false
+		for _, g := range found {
+			if g.Key == w.active.Key {
+				still = true
+				break
+			}
+		}
+		if still {
+			w.missCount = 0
+			return nil
+		}
+		w.missCount++
+		if w.missCount >= w.Confirm {
+			events = append(events, Event{Type: GameStopped, Game: *w.active, At: now})
+			w.active = nil
+			w.missCount = 0
+			w.candKey, w.candCount = "", 0
+		}
+		return events
+	}
+
+	if len(found) == 0 {
+		w.candKey, w.candCount = "", 0
+		return nil
+	}
+	pick := found[0]
+	if pick.Key == w.candKey {
+		w.candCount++
+	} else {
+		w.candKey, w.candCount = pick.Key, 1
+	}
+	if w.candCount >= w.Confirm {
+		g := *pick
+		w.active = &g
+		w.candKey, w.candCount = "", 0
+		events = append(events, Event{Type: GameStarted, Game: g, At: now})
+	}
+	return events
+}
+
+// Active returns the currently active game, if any.
+func (w *Watcher) Active() *Game {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.active == nil {
+		return nil
+	}
+	g := *w.active
+	return &g
+}

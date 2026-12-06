@@ -1,0 +1,108 @@
+package sources
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/url"
+	"strconv"
+	"time"
+)
+
+// SteamNews fetches official announcements via Valve's public
+// ISteamNews/GetNewsForApp endpoint. No API key is needed for this method.
+//
+// Only official developer posts are kept (Steam's "Community Announcements"
+// feed, feed_type 1). Third-party press articles that Steam aggregates are
+// dropped: they are someone else's editorial content, and official posts are
+// what players actually need. See docs/SOURCES.md.
+type SteamNews struct {
+	BaseURL string // default https://api.steampowered.com
+	Client  *http.Client
+	Count   int // items requested per game
+}
+
+// NewSteamNews returns a client with conservative defaults.
+func NewSteamNews() *SteamNews {
+	return &SteamNews{
+		BaseURL: "https://api.steampowered.com",
+		Client:  &http.Client{Timeout: 10 * time.Second},
+		Count:   20,
+	}
+}
+
+// Name implements Fetcher.
+func (s *SteamNews) Name() string { return "Steam News" }
+
+type steamResp struct {
+	AppNews struct {
+		AppID     int `json:"appid"`
+		NewsItems []struct {
+			GID           string   `json:"gid"`
+			Title         string   `json:"title"`
+			URL           string   `json:"url"`
+			IsExternalURL bool     `json:"is_external_url"`
+			Author        string   `json:"author"`
+			Contents      string   `json:"contents"`
+			FeedLabel     string   `json:"feedlabel"`
+			Date          int64    `json:"date"`
+			FeedName      string   `json:"feedname"`
+			FeedType      int      `json:"feed_type"`
+			Tags          []string `json:"tags"`
+		} `json:"newsitems"`
+	} `json:"appnews"`
+}
+
+// Fetch implements Fetcher.
+func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Item, error) {
+	if appID == 0 {
+		return nil, nil
+	}
+	q := url.Values{}
+	q.Set("appid", strconv.Itoa(appID))
+	q.Set("count", strconv.Itoa(s.Count))
+	q.Set("maxlength", "600")
+	q.Set("feeds", "steam_community_announcements")
+	q.Set("format", "json")
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.BaseURL+"/ISteamNews/GetNewsForApp/v2/?"+q.Encode(), nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", "GameIntel/0.1 (+local desktop app)")
+	resp, err := s.Client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("steam news: HTTP %d", resp.StatusCode)
+	}
+	var r steamResp
+	if err := json.NewDecoder(http.MaxBytesReader(nil, resp.Body, 2<<20)).Decode(&r); err != nil {
+		return nil, fmt.Errorf("steam news: %w", err)
+	}
+	var out []Item
+	for _, n := range r.AppNews.NewsItems {
+		if n.FeedType != 1 && n.FeedName != "steam_community_announcements" {
+			continue
+		}
+		body := CleanText(n.Contents)
+		title := CleanText(n.Title)
+		if title == "" {
+			continue
+		}
+		out = append(out, Item{
+			ID:        "steam:" + n.GID,
+			GameKey:   gameKey,
+			Title:     title,
+			Summary:   Truncate(body, 260),
+			URL:       n.URL,
+			Source:    "Steam News",
+			Publisher: n.FeedLabel,
+			Category:  Classify(title, body, n.Tags),
+			Published: time.Unix(n.Date, 0),
+		})
+	}
+	return out, nil
+}

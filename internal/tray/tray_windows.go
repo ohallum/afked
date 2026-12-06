@@ -1,0 +1,102 @@
+// Package tray is GameIntel's notification-area icon: the only persistent
+// UI. It shows what GameIntel is doing and holds the few settings a user
+// might ever want, so there is no settings window to learn.
+package tray
+
+import (
+	"syscall"
+
+	"gameintel/internal/winapi"
+)
+
+const (
+	msgTray = winapi.WM_APP + 50
+	iconID  = 1
+)
+
+// Tray is the notification-area icon.
+type Tray struct {
+	Tip     string
+	Menu    func() []winapi.MenuItem // built fresh each time it opens
+	OnCmd   func(id uint32)
+	hwnd    uintptr
+	icon    uintptr
+	created uint32 // "TaskbarCreated" message: re-add icon if Explorer restarts
+}
+
+var the *Tray
+
+// Start creates the hidden owner window and adds the icon (UI thread).
+func (t *Tray) Start() error {
+	the = t
+	if err := winapi.RegisterClass("GameIntelTray", syscall.NewCallback(wndProc)); err != nil {
+		return err
+	}
+	h, err := winapi.CreateWindow(winapi.WS_EX_TOOLWINDOW, "GameIntelTray", "GameIntel tray", winapi.WS_POPUP, 0, 0, 0, 0)
+	if err != nil {
+		return err
+	}
+	t.hwnd = h
+	t.created = winapi.RegisterWindowMessage("TaskbarCreated")
+	t.icon = winapi.CreateIconRGBA(32, 32, IconPixels(32))
+	t.add()
+	return nil
+}
+
+func (t *Tray) nid() *winapi.NOTIFYICONDATAW {
+	n := &winapi.NOTIFYICONDATAW{HWnd: t.hwnd, UID: iconID}
+	return n
+}
+
+func (t *Tray) add() {
+	n := t.nid()
+	n.UFlags = winapi.NIF_MESSAGE | winapi.NIF_ICON | winapi.NIF_TIP
+	n.UCallbackMessage = msgTray
+	n.HIcon = t.icon
+	winapi.CopyUTF16(n.SzTip[:], t.Tip)
+	winapi.NotifyIcon(winapi.NIM_ADD, n)
+}
+
+// SetTip updates the hover text.
+func (t *Tray) SetTip(s string) {
+	t.Tip = s
+	n := t.nid()
+	n.UFlags = winapi.NIF_TIP
+	winapi.CopyUTF16(n.SzTip[:], s)
+	winapi.NotifyIcon(winapi.NIM_MODIFY, n)
+}
+
+// Notify shows a quiet balloon/toast (used once, on first run).
+func (t *Tray) Notify(title, body string) {
+	n := t.nid()
+	n.UFlags = winapi.NIF_INFO
+	n.DwInfoFlags = winapi.NIIF_NONE | winapi.NIIF_NOSOUND
+	winapi.CopyUTF16(n.SzInfoTitle[:], title)
+	winapi.CopyUTF16(n.SzInfo[:], body)
+	winapi.NotifyIcon(winapi.NIM_MODIFY, n)
+}
+
+// Remove deletes the icon (on quit).
+func (t *Tray) Remove() { winapi.NotifyIcon(winapi.NIM_DELETE, t.nid()) }
+
+func wndProc(hwnd, msg, w, l uintptr) uintptr {
+	t := the
+	if t != nil && hwnd == t.hwnd {
+		switch {
+		case uint32(msg) == msgTray:
+			switch uint32(l & 0xFFFF) {
+			case winapi.WM_LBUTTONUP, winapi.WM_RBUTTONUP, winapi.WM_CONTEXTMENU:
+				if t.Menu != nil {
+					if id := winapi.PopupMenu(hwnd, t.Menu()); id != 0 && t.OnCmd != nil {
+						t.OnCmd(id)
+					}
+				}
+			}
+			return 0
+		case t.created != 0 && uint32(msg) == t.created:
+			t.add()
+			return 0
+		}
+	}
+	return winapi.DefWindowProc(hwnd, uint32(msg), w, l)
+}

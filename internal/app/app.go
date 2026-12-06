@@ -1,0 +1,490 @@
+// Package app is GameIntel's orchestrator: it turns game start/stop events
+// into briefings, keeps the local cache fresh, and records local state. It
+// has no OS dependencies; the Windows shell plugs in through UI and Opener.
+package app
+
+import (
+	"context"
+	"math/rand"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"gameintel/internal/briefing"
+	"gameintel/internal/detect"
+	"gameintel/internal/sources"
+	"gameintel/internal/store"
+)
+
+// UI is the overlay. Implementations must be safe to call from any goroutine.
+type UI interface {
+	Show(b briefing.Briefing)   // display a new briefing (top-right, no focus steal)
+	Update(b briefing.Briefing) // replace content of a visible briefing, keep scroll
+	Hide()                      // close the overlay
+}
+
+// Poller is the game watcher.
+type Poller interface {
+	Poll(now time.Time) []detect.Event
+	Library(now time.Time) []detect.InstalledGame
+}
+
+// App wires everything together.
+type App struct {
+	Store    *store.Store
+	Watcher  Poller
+	Fetchers []sources.Fetcher
+	UI       UI
+	Opener   func(url string) error
+	Now      func() time.Time
+	Log      func(format string, args ...any)
+
+	PollEvery    time.Duration
+	CacheFresh   time.Duration // skip network refresh if cache is newer than this
+	FetchTimeout time.Duration
+	Sleep        func(ctx context.Context, d time.Duration) // for staggered prefetch; overridable in tests
+
+	bg       sync.WaitGroup // background refreshes; waited on at shutdown
+	mu       sync.Mutex
+	settings store.Settings
+	state    *store.State
+	active   *session
+}
+
+type session struct {
+	game    detect.Game
+	base    *store.GameState // snapshot before this launch: defines "new"
+	current briefing.Briefing
+	visible bool
+}
+
+// New creates an App with production defaults.
+func New(st *store.Store, w Poller, ui UI, fetchers ...sources.Fetcher) *App {
+	return &App{
+		Store: st, Watcher: w, UI: ui, Fetchers: fetchers,
+		Now:          time.Now,
+		Log:          func(string, ...any) {},
+		Opener:       func(string) error { return nil },
+		PollEvery:    2 * time.Second,
+		CacheFresh:   20 * time.Minute,
+		FetchTimeout: 8 * time.Second,
+		Sleep: func(ctx context.Context, d time.Duration) {
+			select {
+			case <-ctx.Done():
+			case <-time.After(d):
+			}
+		},
+		settings: st.LoadSettings(),
+		state:    st.LoadState(),
+	}
+}
+
+// Settings returns a copy of the current settings.
+func (a *App) Settings() store.Settings {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.settings
+}
+
+// SetSettings saves new settings.
+func (a *App) SetSettings(s store.Settings) {
+	a.mu.Lock()
+	a.settings = s
+	a.mu.Unlock()
+	if err := a.Store.SaveSettings(s); err != nil {
+		a.Log("save settings: %v", err)
+	}
+}
+
+// Run polls for games until ctx is cancelled. Cost when idle: one process
+// snapshot and one registry read every PollEvery.
+func (a *App) Run(ctx context.Context) {
+	go a.prefetchLoop(ctx)
+	t := time.NewTicker(a.PollEvery)
+	defer t.Stop()
+	for {
+		a.Tick(ctx)
+		select {
+		case <-ctx.Done():
+			a.Wait()
+			a.saveState()
+			return
+		case <-t.C:
+		}
+	}
+}
+
+// Wait blocks until background refreshes finish.
+func (a *App) Wait() { a.bg.Wait() }
+
+// Tick performs one poll and handles resulting events.
+func (a *App) Tick(ctx context.Context) {
+	for _, ev := range a.Watcher.Poll(a.Now()) {
+		switch ev.Type {
+		case detect.GameStarted:
+			a.onStart(ctx, ev.Game)
+		case detect.GameStopped:
+			a.onStop(ev.Game)
+		}
+	}
+}
+
+func cloneGame(g *store.GameState) *store.GameState {
+	if g == nil {
+		return nil
+	}
+	c := *g
+	c.Shown = make(map[string]int64, len(g.Shown))
+	for k, v := range g.Shown {
+		c.Shown[k] = v
+	}
+	return &c
+}
+
+func (a *App) hasSource(g detect.Game) bool { return g.SteamAppID != 0 && len(a.Fetchers) > 0 }
+
+func (a *App) onStart(ctx context.Context, g detect.Game) {
+	now := a.Now()
+	a.mu.Lock()
+	gs := a.state.Games[g.Key]
+	base := cloneGame(gs)
+	if gs == nil {
+		gs = &store.GameState{Name: g.Name, SteamAppID: g.SteamAppID, FirstSeen: now, Shown: map[string]int64{}}
+		a.state.Games[g.Key] = gs
+	}
+	gs.Name, gs.LastStart = g.Name, now
+	if g.SteamAppID != 0 {
+		gs.SteamAppID = g.SteamAppID
+	}
+	gs.Launches++
+	a.state.Metrics.GameLaunches++
+	muted := a.settings.MutedGames[g.Key]
+	a.active = &session{game: g, base: base}
+	a.mu.Unlock()
+	a.Log("game started: %s (%s via %s)", g.Name, g.Key, g.Source)
+
+	if muted {
+		a.saveState()
+		return
+	}
+
+	// 1) Show immediately from cache, so the briefing appears while the game
+	//    is still loading. 2) Refresh in the background and update in place.
+	var cached []sources.Item
+	fresh := false
+	if c := a.Store.LoadNews(g.Key); c != nil {
+		cached = c.Items
+		fresh = now.Sub(c.FetchedAt) < a.CacheFresh
+	}
+	b := a.build(g, cached, false)
+	a.present(b, true)
+
+	if !a.hasSource(g) || fresh {
+		return
+	}
+	a.bg.Add(1)
+	go func() {
+		defer a.bg.Done()
+		items, err := a.refresh(ctx, g.Key, g.SteamAppID)
+		a.mu.Lock()
+		still := a.active != nil && a.active.game.Key == g.Key && a.active.visible
+		a.mu.Unlock()
+		if !still {
+			return
+		}
+		if err != nil {
+			if len(cached) > 0 {
+				a.present(a.build(g, cached, true), false)
+			}
+			return
+		}
+		a.present(a.build(g, items, false), false)
+	}()
+}
+
+// build ranks items against the snapshot taken at launch, so stories shown
+// at the start of this session stay visible after a background refresh.
+func (a *App) build(g detect.Game, items []sources.Item, offline bool) briefing.Briefing {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	var hint time.Time
+	var base *store.GameState
+	if a.active != nil && a.active.game.Key == g.Key {
+		base = a.active.base
+	}
+	if base == nil {
+		for _, lg := range a.Watcher.Library(a.Now()) {
+			if lg.Key == g.Key {
+				hint = lg.LastPlayed
+			}
+		}
+	}
+	return briefing.Build(briefing.Input{
+		GameKey: g.Key, GameName: g.Name, Items: items, Game: base,
+		Settings: a.settings, Clicks: a.state.Clicks, LastPlayedHint: hint,
+		Now: a.Now(), Offline: offline, NoSources: !a.hasSource(g),
+	})
+}
+
+func (a *App) present(b briefing.Briefing, first bool) {
+	a.mu.Lock()
+	s := a.active
+	if s == nil || s.game.Key != b.GameKey {
+		a.mu.Unlock()
+		return
+	}
+	if !first && !s.visible {
+		a.mu.Unlock()
+		return
+	}
+	s.current = b
+	s.visible = true
+	if gs := a.state.Games[b.GameKey]; gs != nil {
+		briefing.MarkShown(gs, b, a.Now())
+	}
+	if first {
+		a.state.Metrics.BriefingsShown++
+		if b.CaughtUp {
+			a.state.Metrics.CaughtUpShown++
+		}
+	}
+	a.mu.Unlock()
+	if first {
+		a.UI.Show(b)
+	} else {
+		a.UI.Update(b)
+	}
+	a.saveState()
+}
+
+func (a *App) onStop(g detect.Game) {
+	now := a.Now()
+	a.mu.Lock()
+	if gs := a.state.Games[g.Key]; gs != nil {
+		gs.LastEnd = now
+	}
+	wasVisible := a.active != nil && a.active.visible
+	if wasVisible {
+		a.state.Metrics.AutoClosed++
+	}
+	a.active = nil
+	a.mu.Unlock()
+	a.Log("game stopped: %s", g.Name)
+	if wasVisible {
+		a.UI.Hide() // automatic closure when the game exits
+	}
+	a.saveState()
+}
+
+// refresh fetches from all sources, merges with cache and saves.
+func (a *App) refresh(ctx context.Context, key string, appID int) ([]sources.Item, error) {
+	ctx, cancel := context.WithTimeout(ctx, a.FetchTimeout)
+	defer cancel()
+	var all []sources.Item
+	var lastErr error
+	ok := false
+	for _, f := range a.Fetchers {
+		items, err := f.Fetch(ctx, key, appID)
+		if err != nil {
+			lastErr = err
+			a.Log("fetch %s for %s: %v", f.Name(), key, err)
+			continue
+		}
+		ok = true
+		all = append(all, items...)
+	}
+	if !ok {
+		a.mu.Lock()
+		a.state.Metrics.FetchErrors++
+		a.mu.Unlock()
+		return nil, lastErr
+	}
+	merged := mergeItems(all, a.Store.LoadNews(key))
+	if err := a.Store.SaveNews(key, store.CachedNews{FetchedAt: a.Now(), Items: merged}); err != nil {
+		a.Log("save cache: %v", err)
+	}
+	return merged, nil
+}
+
+func mergeItems(fresh []sources.Item, cached *store.CachedNews) []sources.Item {
+	byID := map[string]sources.Item{}
+	if cached != nil {
+		for _, it := range cached.Items {
+			byID[it.ID] = it
+		}
+	}
+	for _, it := range fresh {
+		byID[it.ID] = it
+	}
+	out := make([]sources.Item, 0, len(byID))
+	for _, it := range byID {
+		out = append(out, it)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Published.After(out[j].Published) })
+	if len(out) > 60 {
+		out = out[:60]
+	}
+	return out
+}
+
+// prefetchLoop keeps recently played games' caches warm so briefings are
+// instant and complete. Requests are staggered with jitter so 100,000
+// installs never hit a source in lockstep, and only games this player
+// actually plays are fetched.
+func (a *App) prefetchLoop(ctx context.Context) {
+	a.Sleep(ctx, time.Duration(30+rand.Intn(90))*time.Second)
+	for ctx.Err() == nil {
+		for _, t := range a.PrefetchTargets() {
+			if ctx.Err() != nil {
+				return
+			}
+			if c := a.Store.LoadNews(t.Key); c != nil && a.Now().Sub(c.FetchedAt) < a.CacheFresh {
+				continue
+			}
+			a.refresh(ctx, t.Key, t.SteamAppID)
+			a.Sleep(ctx, time.Duration(5+rand.Intn(25))*time.Second)
+		}
+		every := time.Duration(a.Settings().RefreshIntervalMin) * time.Minute
+		jitter := time.Duration(rand.Int63n(int64(every / 5)))
+		a.Sleep(ctx, every+jitter)
+	}
+}
+
+// Target is a game worth keeping fresh.
+type Target struct {
+	Key        string
+	SteamAppID int
+	last       time.Time
+}
+
+// PrefetchTargets returns up to 12 recently played games with a source.
+func (a *App) PrefetchTargets() []Target {
+	now := a.Now()
+	seen := map[string]*Target{}
+	a.mu.Lock()
+	for k, g := range a.state.Games {
+		if g.SteamAppID != 0 && now.Sub(g.LastStart) < 60*24*time.Hour && !a.settings.MutedGames[k] {
+			seen[k] = &Target{Key: k, SteamAppID: g.SteamAppID, last: g.LastStart}
+		}
+	}
+	muted := a.settings.MutedGames
+	a.mu.Unlock()
+	for _, lg := range a.Watcher.Library(now) {
+		if lg.SteamAppID == 0 || lg.LastPlayed.IsZero() || now.Sub(lg.LastPlayed) > 30*24*time.Hour || muted[lg.Key] {
+			continue
+		}
+		if t, ok := seen[lg.Key]; !ok {
+			seen[lg.Key] = &Target{Key: lg.Key, SteamAppID: lg.SteamAppID, last: lg.LastPlayed}
+		} else if lg.LastPlayed.After(t.last) {
+			t.last = lg.LastPlayed
+		}
+	}
+	out := make([]Target, 0, len(seen))
+	for _, t := range seen {
+		out = append(out, *t)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].last.After(out[j].last) })
+	if len(out) > 12 {
+		out = out[:12]
+	}
+	return out
+}
+
+// ---- UI callbacks (called from the UI thread) ---------------------------
+
+// Dismiss is the "Caught Up. Let's Play." button or the close button. It only
+// hides our window; it never touches the game.
+func (a *App) Dismiss() {
+	a.mu.Lock()
+	if a.active != nil {
+		a.active.visible = false
+	}
+	a.state.Metrics.Dismissals++
+	a.mu.Unlock()
+	a.UI.Hide()
+	a.saveState()
+}
+
+// Expanded records that a story was expanded (local metric only).
+func (a *App) Expanded() {
+	a.mu.Lock()
+	a.state.Metrics.StoriesExpanded++
+	a.mu.Unlock()
+}
+
+// OpenStory opens a story's original source in the default browser and
+// counts the click as a local personalisation signal.
+func (a *App) OpenStory(s briefing.Story) {
+	u := s.URL
+	if !strings.HasPrefix(u, "https://") && !strings.HasPrefix(u, "http://") {
+		return
+	}
+	a.mu.Lock()
+	a.state.Clicks[s.Category]++
+	a.state.Metrics.StoriesOpened++
+	a.mu.Unlock()
+	if err := a.Opener(u); err != nil {
+		a.Log("open %s: %v", u, err)
+	}
+	a.saveState()
+}
+
+// MuteGame stops briefings for a game (reversible from the tray menu).
+func (a *App) MuteGame(key string) {
+	a.mu.Lock()
+	a.settings.MutedGames[key] = true
+	s := a.settings
+	if a.active != nil && a.active.game.Key == key {
+		a.active.visible = false
+	}
+	a.mu.Unlock()
+	a.SetSettings(s)
+	a.UI.Hide()
+}
+
+// UnmuteAll clears all muted games.
+func (a *App) UnmuteAll() {
+	a.mu.Lock()
+	a.settings.MutedGames = map[string]bool{}
+	s := a.settings
+	a.mu.Unlock()
+	a.SetSettings(s)
+}
+
+// ShowLast re-opens the current game's briefing (tray "Show briefing").
+func (a *App) ShowLast() bool {
+	a.mu.Lock()
+	s := a.active
+	if s == nil || s.current.GameKey == "" {
+		a.mu.Unlock()
+		return false
+	}
+	s.visible = true
+	b := s.current
+	a.mu.Unlock()
+	a.UI.Show(b)
+	return true
+}
+
+// MutedCount returns how many games are muted.
+func (a *App) MutedCount() int {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return len(a.settings.MutedGames)
+}
+
+// Metrics returns a copy of the local metrics (for tests and diagnostics).
+func (a *App) Metrics() store.Metrics {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.state.Metrics
+}
+
+func (a *App) saveState() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if err := a.Store.SaveState(a.state, a.Now()); err != nil {
+		a.Log("save state: %v", err)
+	}
+}

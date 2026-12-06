@@ -1,0 +1,252 @@
+// Package store persists everything GameIntel knows on the user's own disk
+// (%LOCALAPPDATA%\GameIntel). There is no account and no cloud copy.
+//
+// Files are small JSON documents written atomically (temp file + rename) so
+// a crash or power loss never leaves a half-written file behind.
+package store
+
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sync"
+	"time"
+
+	"gameintel/internal/sources"
+)
+
+// OverlaySettings controls overlay size and placement (spec §11:
+// "configurable overlay size and placement").
+type OverlaySettings struct {
+	Width        int    `json:"width"`        // logical px at 100% scale
+	MaxHeightPct int    `json:"maxHeightPct"` // of the monitor work area
+	Corner       string `json:"corner"`       // top-right | top-left | bottom-right | bottom-left
+	Margin       int    `json:"margin"`       // logical px from the screen edges
+}
+
+// Settings are user preferences. Edited from the tray menu or by hand.
+type Settings struct {
+	Autostart          bool                      `json:"autostart"`
+	Overlay            OverlaySettings           `json:"overlay"`
+	Categories         map[sources.Category]bool `json:"categories"` // false = hide category
+	MutedGames         map[string]bool           `json:"mutedGames"`
+	FirstRunLookbackD  int                       `json:"firstRunLookbackDays"`
+	RefreshIntervalMin int                       `json:"refreshIntervalMinutes"`
+}
+
+// DefaultSettings returns the install-and-forget defaults.
+func DefaultSettings() Settings {
+	cats := map[sources.Category]bool{}
+	for _, c := range sources.AllCategories {
+		cats[c] = true
+	}
+	return Settings{
+		Autostart:          true,
+		Overlay:            OverlaySettings{Width: 400, MaxHeightPct: 78, Corner: "top-right", Margin: 16},
+		Categories:         cats,
+		MutedGames:         map[string]bool{},
+		FirstRunLookbackD:  30,
+		RefreshIntervalMin: 180,
+	}
+}
+
+func (s *Settings) normalise() {
+	d := DefaultSettings()
+	if s.Overlay.Width < 300 || s.Overlay.Width > 900 {
+		s.Overlay.Width = d.Overlay.Width
+	}
+	if s.Overlay.MaxHeightPct < 30 || s.Overlay.MaxHeightPct > 100 {
+		s.Overlay.MaxHeightPct = d.Overlay.MaxHeightPct
+	}
+	switch s.Overlay.Corner {
+	case "top-right", "top-left", "bottom-right", "bottom-left":
+	default:
+		s.Overlay.Corner = d.Overlay.Corner
+	}
+	if s.Overlay.Margin < 0 || s.Overlay.Margin > 200 {
+		s.Overlay.Margin = d.Overlay.Margin
+	}
+	if s.Categories == nil {
+		s.Categories = d.Categories
+	}
+	for _, c := range sources.AllCategories {
+		if _, ok := s.Categories[c]; !ok {
+			s.Categories[c] = true
+		}
+	}
+	if s.MutedGames == nil {
+		s.MutedGames = map[string]bool{}
+	}
+	if s.FirstRunLookbackD <= 0 || s.FirstRunLookbackD > 365 {
+		s.FirstRunLookbackD = d.FirstRunLookbackD
+	}
+	if s.RefreshIntervalMin < 30 {
+		s.RefreshIntervalMin = d.RefreshIntervalMin
+	}
+}
+
+// GameState is what we remember about one game.
+type GameState struct {
+	Name       string           `json:"name"`
+	SteamAppID int              `json:"steamAppID,omitempty"`
+	FirstSeen  time.Time        `json:"firstSeen"`
+	LastStart  time.Time        `json:"lastStart"`
+	LastEnd    time.Time        `json:"lastEnd"`
+	Launches   int              `json:"launches"`
+	Shown      map[string]int64 `json:"shown"` // item ID -> unix time first shown in a briefing
+}
+
+// Metrics are local-only counters for the success metrics in the brand spec
+// §14. They never leave the machine; any future telemetry is opt-in.
+type Metrics struct {
+	GameLaunches     int `json:"gameLaunches"`
+	BriefingsShown   int `json:"briefingsShown"`
+	CaughtUpShown    int `json:"caughtUpShown"`
+	Dismissals       int `json:"dismissals"`
+	AutoClosed       int `json:"autoClosed"`
+	StoriesOpened    int `json:"storiesOpened"`
+	StoriesExpanded  int `json:"storiesExpanded"`
+	FetchErrors      int `json:"fetchErrors"`
+	RepeatSuppressed int `json:"repeatSuppressed"` // stories not re-shown because already seen
+}
+
+// State is learned, mutable data.
+type State struct {
+	Version int                      `json:"version"`
+	Games   map[string]*GameState    `json:"games"`
+	Clicks  map[sources.Category]int `json:"clicks"` // local personalisation signal
+	Metrics Metrics                  `json:"metrics"`
+}
+
+// CachedNews is the last successful fetch for one game.
+type CachedNews struct {
+	FetchedAt time.Time      `json:"fetchedAt"`
+	Items     []sources.Item `json:"items"`
+}
+
+// Store is safe for concurrent use.
+type Store struct {
+	dir string
+	mu  sync.Mutex
+}
+
+// Open creates the data directory if needed.
+func Open(dir string) (*Store, error) {
+	if err := os.MkdirAll(filepath.Join(dir, "cache"), 0o755); err != nil {
+		return nil, err
+	}
+	return &Store{dir: dir}, nil
+}
+
+// Dir returns the data directory.
+func (s *Store) Dir() string { return s.dir }
+
+func (s *Store) readJSON(name string, v any) error {
+	b, err := os.ReadFile(filepath.Join(s.dir, name))
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(b, v)
+}
+
+func (s *Store) writeJSON(name string, v any) error {
+	b, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return err
+	}
+	p := filepath.Join(s.dir, name)
+	tmp := p + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o644); err != nil {
+		return err
+	}
+	return os.Rename(tmp, p)
+}
+
+// LoadSettings returns saved settings merged over defaults. A missing or
+// corrupt file yields defaults (and a corrupt file is preserved as .bad).
+func (s *Store) LoadSettings() Settings {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	st := DefaultSettings()
+	if err := s.readJSON("settings.json", &st); err != nil {
+		if !errors.Is(err, os.ErrNotExist) {
+			_ = os.Rename(filepath.Join(s.dir, "settings.json"), filepath.Join(s.dir, "settings.json.bad"))
+			st = DefaultSettings()
+		}
+	}
+	st.normalise()
+	return st
+}
+
+// SaveSettings persists settings.
+func (s *Store) SaveSettings(st Settings) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	st.normalise()
+	return s.writeJSON("settings.json", st)
+}
+
+// LoadState returns persisted state (empty on first run).
+func (s *Store) LoadState() *State {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	st := &State{}
+	if err := s.readJSON("state.json", st); err != nil && !errors.Is(err, os.ErrNotExist) {
+		_ = os.Rename(filepath.Join(s.dir, "state.json"), filepath.Join(s.dir, "state.json.bad"))
+		st = &State{}
+	}
+	st.Version = 1
+	if st.Games == nil {
+		st.Games = map[string]*GameState{}
+	}
+	if st.Clicks == nil {
+		st.Clicks = map[sources.Category]int{}
+	}
+	for _, g := range st.Games {
+		if g.Shown == nil {
+			g.Shown = map[string]int64{}
+		}
+	}
+	return st
+}
+
+// SaveState persists state, pruning shown-item records older than 180 days.
+func (s *Store) SaveState(st *State, now time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	cutoff := now.AddDate(0, 0, -180).Unix()
+	for _, g := range st.Games {
+		for id, ts := range g.Shown {
+			if ts < cutoff {
+				delete(g.Shown, id)
+			}
+		}
+	}
+	return s.writeJSON("state.json", st)
+}
+
+var unsafeChars = regexp.MustCompile(`[^A-Za-z0-9._-]`)
+
+func cacheName(gameKey string) string {
+	return filepath.Join("cache", "news-"+unsafeChars.ReplaceAllString(gameKey, "_")+".json")
+}
+
+// LoadNews returns cached news for a game, or nil.
+func (s *Store) LoadNews(gameKey string) *CachedNews {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var c CachedNews
+	if s.readJSON(cacheName(gameKey), &c) != nil {
+		return nil
+	}
+	return &c
+}
+
+// SaveNews caches news for a game.
+func (s *Store) SaveNews(gameKey string, c CachedNews) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.writeJSON(cacheName(gameKey), c)
+}

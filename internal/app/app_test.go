@@ -1,0 +1,222 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"sync"
+	"testing"
+	"time"
+
+	"gameintel/internal/briefing"
+	"gameintel/internal/detect"
+	"gameintel/internal/sources"
+	"gameintel/internal/store"
+)
+
+type fakeUI struct {
+	mu      sync.Mutex
+	shows   []briefing.Briefing
+	updates []briefing.Briefing
+	hides   int
+	upd     chan struct{}
+}
+
+func (f *fakeUI) Show(b briefing.Briefing) { f.mu.Lock(); f.shows = append(f.shows, b); f.mu.Unlock() }
+func (f *fakeUI) Update(b briefing.Briefing) {
+	f.mu.Lock()
+	f.updates = append(f.updates, b)
+	f.mu.Unlock()
+	if f.upd != nil {
+		f.upd <- struct{}{}
+	}
+}
+func (f *fakeUI) Hide() { f.mu.Lock(); f.hides++; f.mu.Unlock() }
+
+type fakePoller struct {
+	queue [][]detect.Event
+	lib   []detect.InstalledGame
+}
+
+func (p *fakePoller) Poll(time.Time) []detect.Event {
+	if len(p.queue) == 0 {
+		return nil
+	}
+	ev := p.queue[0]
+	p.queue = p.queue[1:]
+	return ev
+}
+func (p *fakePoller) Library(time.Time) []detect.InstalledGame { return p.lib }
+
+type fakeFetcher struct {
+	items []sources.Item
+	err   error
+	calls int
+	mu    sync.Mutex
+}
+
+func (f *fakeFetcher) Name() string { return "fake" }
+func (f *fakeFetcher) Fetch(_ context.Context, key string, _ int) ([]sources.Item, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls++
+	return f.items, f.err
+}
+
+var t0 = time.Date(2026, 12, 6, 20, 0, 0, 0, time.UTC)
+
+var cs2 = detect.Game{Key: "steam-730", Name: "Counter-Strike 2", SteamAppID: 730, PID: 1, Source: "library"}
+
+type clock struct {
+	mu sync.Mutex
+	t  time.Time
+}
+
+func (c *clock) now() time.Time       { c.mu.Lock(); defer c.mu.Unlock(); return c.t }
+func (c *clock) add(d time.Duration)  { c.mu.Lock(); c.t = c.t.Add(d); c.mu.Unlock() }
+func (f *fakeFetcher) n() int         { f.mu.Lock(); defer f.mu.Unlock(); return f.calls }
+func (f *fakeFetcher) setErr(e error) { f.mu.Lock(); f.err = e; f.mu.Unlock() }
+
+func newApp(t *testing.T, f *fakeFetcher) (*App, *fakeUI, *fakePoller, *clock) {
+	st, err := store.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	ui := &fakeUI{upd: make(chan struct{}, 4)}
+	p := &fakePoller{}
+	a := New(st, p, ui, f)
+	c := &clock{t: t0}
+	a.Now = c.now
+	t.Cleanup(a.Wait)
+	return a, ui, p, c
+}
+
+func it(id string, cat sources.Category, ageH int) sources.Item {
+	return sources.Item{ID: id, Title: "T" + id, URL: "https://example.com/" + id, Source: "Steam News", Category: cat, Published: t0.Add(-time.Duration(ageH) * time.Hour)}
+}
+
+func waitUpdate(t *testing.T, a *App, ui *fakeUI) {
+	t.Helper()
+	select {
+	case <-ui.upd:
+	case <-time.After(2 * time.Second):
+		t.Fatal("expected a background update")
+	}
+	a.Wait()
+}
+
+func TestLaunchShowsThenRefreshesThenAutoCloses(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3), it("n", sources.CatNews, 10)}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	if len(ui.shows) != 1 {
+		t.Fatalf("overlay must show on every recognised launch, shows=%d", len(ui.shows))
+	}
+	waitUpdate(t, a, ui)
+	ui.mu.Lock()
+	got := ui.updates[0]
+	ui.mu.Unlock()
+	if len(got.Stories) != 2 || got.Stories[0].ID != "p" || got.Offline {
+		t.Fatalf("refreshed briefing = %+v", got)
+	}
+
+	now.add(time.Hour)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	if ui.hides != 1 {
+		t.Fatal("overlay must close automatically when the game exits")
+	}
+	m := a.Metrics()
+	if m.GameLaunches != 1 || m.BriefingsShown != 1 || m.AutoClosed != 1 {
+		t.Fatalf("metrics = %+v", m)
+	}
+
+	// Relaunch the same day: cache is fresh, everything already shown -> compact caught-up.
+	now.add(10 * time.Minute)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	if len(ui.shows) != 2 || !ui.shows[1].CaughtUp || ui.shows[1].Greeting != briefing.GreetingBack {
+		t.Fatalf("relaunch should be caught up: %+v", ui.shows[1])
+	}
+	if f.n() != 1 {
+		t.Fatalf("fresh cache must not refetch, calls=%d", f.n())
+	}
+}
+
+func TestOfflineFallsBackToCache(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("a", sources.CatEvent, 2)}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	if _, err := a.refresh(ctx, cs2.Key, 730); err != nil { // warm the cache
+		t.Fatal(err)
+	}
+	now.add(2 * time.Hour) // cache now stale
+	f.setErr(errors.New("offline"))
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	if len(ui.shows) != 1 || len(ui.shows[0].Stories) != 1 {
+		t.Fatalf("cached story should show instantly: %+v", ui.shows)
+	}
+	waitUpdate(t, a, ui)
+	if !ui.updates[0].Offline || len(ui.updates[0].Stories) != 1 {
+		t.Fatalf("offline update = %+v", ui.updates[0])
+	}
+}
+
+func TestDismissMuteAndOpen(t *testing.T) {
+	f := &fakeFetcher{}
+	a, ui, p, _ := newApp(t, f)
+	var opened []string
+	a.Opener = func(u string) error { opened = append(opened, u); return nil }
+	ctx := context.Background()
+
+	val := detect.Game{Key: "riot-valorant", Name: "VALORANT", Source: "catalog"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: val}}}
+	a.Tick(ctx)
+	if len(ui.shows) != 1 || !ui.shows[0].NoSources || ui.shows[0].Subtitle != briefing.SubtitleNoSource {
+		t.Fatalf("game without sources still gets an honest briefing: %+v", ui.shows)
+	}
+	if f.n() != 0 {
+		t.Fatal("no fetch for games without a source")
+	}
+
+	a.Dismiss()
+	if ui.hides != 1 || a.Metrics().Dismissals != 1 {
+		t.Fatal("one-click dismissal")
+	}
+
+	a.OpenStory(briefing.Story{Item: it("x", sources.CatPatch, 1)})
+	a.OpenStory(briefing.Story{Item: sources.Item{URL: "file:///C:/Windows/system32/calc.exe"}})
+	if len(opened) != 1 || opened[0] != "https://example.com/x" {
+		t.Fatalf("only http(s) links may open: %v", opened)
+	}
+
+	a.MuteGame("riot-valorant")
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: val}}, {{Type: detect.GameStarted, Game: val}}}
+	a.Tick(ctx)
+	a.Tick(ctx)
+	if len(ui.shows) != 1 {
+		t.Fatal("muted game must not show a briefing")
+	}
+	a.UnmuteAll()
+	if a.MutedCount() != 0 {
+		t.Fatal("unmute")
+	}
+}
+
+func TestPrefetchTargets(t *testing.T) {
+	a, _, p, _ := newApp(t, &fakeFetcher{})
+	p.lib = []detect.InstalledGame{
+		{Key: "steam-1", SteamAppID: 1, LastPlayed: t0.Add(-24 * time.Hour)},
+		{Key: "steam-2", SteamAppID: 2, LastPlayed: t0.Add(-90 * 24 * time.Hour)}, // too old
+		{Key: "epic-x", LastPlayed: t0},                                           // no source
+		{Key: "steam-3", SteamAppID: 3},                                           // never played
+	}
+	a.state.Games["steam-9"] = &store.GameState{SteamAppID: 9, LastStart: t0.Add(-time.Hour)}
+	got := a.PrefetchTargets()
+	if len(got) != 2 || got[0].Key != "steam-9" || got[1].Key != "steam-1" {
+		t.Fatalf("targets = %+v", got)
+	}
+}

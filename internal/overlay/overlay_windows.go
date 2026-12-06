@@ -1,0 +1,410 @@
+// Package overlay is the Windows briefing overlay: a borderless, topmost,
+// non-activating window in the top-right corner. It never takes keyboard
+// focus from the game and never interacts with the game process; it is an
+// ordinary desktop window drawn above it.
+package overlay
+
+import (
+	"math"
+	"sync"
+	"syscall"
+	"time"
+
+	"gameintel/internal/briefing"
+	"gameintel/internal/layout"
+	"gameintel/internal/store"
+	"gameintel/internal/winapi"
+)
+
+const (
+	msgShow = winapi.WM_APP + 1 + iota
+	msgUpdate
+	msgHide
+	timerID = 1
+)
+
+// Callbacks are invoked on the UI thread.
+type Callbacks struct {
+	Dismiss  func()
+	Expanded func()
+	Open     func(briefing.Story)
+	Mute     func(gameKey string)
+}
+
+// Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
+type Overlay struct {
+	CB       Callbacks
+	Settings func() store.OverlaySettings
+	GamePID  func() uint32
+
+	mu      sync.Mutex
+	pending briefing.Briefing
+
+	// UI-thread state
+	hwnd     uintptr
+	b        briefing.Briefing
+	st       layout.UIState
+	L        layout.Layout
+	visible  bool
+	scale    float64
+	dwmRound bool
+	size     [2]int32
+	work     winapi.RECT
+	m        *measurer
+	tracking bool
+}
+
+var the *Overlay // single instance; the window procedure dispatches to it
+
+// Start creates the (hidden) overlay window. Must be called on the UI
+// thread, which must then run winapi.MessageLoop.
+func (o *Overlay) Start() error {
+	the = o
+	winapi.GdiplusInit()
+	if err := winapi.RegisterClass("GameIntelOverlay", syscall.NewCallback(wndProc)); err != nil {
+		return err
+	}
+	h, err := winapi.CreateWindow(winapi.WS_EX_TOPMOST|winapi.WS_EX_TOOLWINDOW|winapi.WS_EX_NOACTIVATE,
+		"GameIntelOverlay", "GameIntel", winapi.WS_POPUP, 0, 0, 400, 300)
+	if err != nil {
+		return err
+	}
+	o.hwnd = h
+	o.dwmRound = winapi.TryDwmRoundCorners(h, bgr(layout.Theme.PanelBorder))
+	o.m = newMeasurer()
+	o.st = layout.UIState{Expanded: map[int]bool{}}
+	return nil
+}
+
+// HWND returns the window handle.
+func (o *Overlay) HWND() uintptr { return o.hwnd }
+
+// Show implements app.UI.
+func (o *Overlay) Show(b briefing.Briefing) {
+	o.mu.Lock()
+	o.pending = b
+	o.mu.Unlock()
+	winapi.PostMessage(o.hwnd, msgShow, 0, 0)
+}
+
+// Update implements app.UI.
+func (o *Overlay) Update(b briefing.Briefing) {
+	o.mu.Lock()
+	o.pending = b
+	o.mu.Unlock()
+	winapi.PostMessage(o.hwnd, msgUpdate, 0, 0)
+}
+
+// Hide implements app.UI.
+func (o *Overlay) Hide() { winapi.PostMessage(o.hwnd, msgHide, 0, 0) }
+
+func bgr(c layout.Color) uint32 {
+	r, g, b := c.RGB()
+	return uint32(b)<<16 | uint32(g)<<8 | uint32(r)
+}
+
+// gameWindow returns the foreground window if it belongs to the game.
+func (o *Overlay) gameWindow() uintptr {
+	fg := winapi.ForegroundWindow()
+	if fg != 0 && o.GamePID != nil {
+		if pid := o.GamePID(); pid != 0 && winapi.WindowPID(fg) == pid {
+			return fg
+		}
+	}
+	return 0
+}
+
+// relayout recomputes layout and window geometry.
+func (o *Overlay) relayout() {
+	set := o.Settings()
+	o.work = winapi.WorkAreaForWindow(o.gameWindow())
+	o.scale = float64(winapi.DPI(o.hwnd)) / 96
+	if o.scale <= 0 {
+		o.scale = 1
+	}
+	o.m.scale = o.scale
+	S := o.scale
+	wh := float64(o.work.Bottom-o.work.Top) / S
+	maxH := wh*float64(set.MaxHeightPct)/100 - 2*float64(set.Margin)
+	if maxH < 160 {
+		maxH = 160
+	}
+	o.st.Scroll = layout.Clamp(o.st.Scroll, 0, math.MaxFloat64)
+	o.L = layout.Build(o.b, o.st, o.m, float64(set.Width), maxH, time.Now())
+	if o.st.Scroll > o.L.MaxScroll {
+		o.st.Scroll = o.L.MaxScroll
+		o.L = layout.Build(o.b, o.st, o.m, float64(set.Width), maxH, time.Now())
+	}
+	w := int32(math.Ceil(o.L.W * S))
+	h := int32(math.Ceil(o.L.H * S))
+	mg := int32(float64(set.Margin) * S)
+	x, y := o.work.Right-w-mg, o.work.Top+mg
+	switch set.Corner {
+	case "top-left":
+		x = o.work.Left + mg
+	case "bottom-right":
+		y = o.work.Bottom - h - mg
+	case "bottom-left":
+		x, y = o.work.Left+mg, o.work.Bottom-h-mg
+	}
+	flags := uint32(winapi.SWP_NOACTIVATE)
+	if o.visible {
+		flags |= winapi.SWP_SHOWWINDOW
+	}
+	winapi.SetWindowPos(o.hwnd, winapi.HWND_TOPMOST, x, y, w, h, flags)
+	if (w != o.size[0] || h != o.size[1]) && !o.dwmRound {
+		winapi.SetRoundRegion(o.hwnd, w, h, int32(layout.Theme.Radius*S))
+	}
+	o.size = [2]int32{w, h}
+	winapi.InvalidateRect(o.hwnd)
+}
+
+func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
+	o.b = b
+	if !keepScroll {
+		o.st = layout.UIState{Expanded: map[int]bool{}}
+	} else {
+		o.st.Expanded = map[int]bool{} // story order may have changed
+	}
+	o.visible = true
+	o.relayout()
+	winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
+	winapi.SetTimer(o.hwnd, timerID, 1000)
+}
+
+func (o *Overlay) hide() {
+	o.visible = false
+	winapi.KillTimer(o.hwnd, timerID)
+	winapi.ShowWindow(o.hwnd, winapi.SW_HIDE)
+	o.st = layout.UIState{Expanded: map[int]bool{}}
+}
+
+func (o *Overlay) point(l uintptr) (float64, float64) {
+	x := float64(int16(l & 0xFFFF))
+	y := float64(int16((l >> 16) & 0xFFFF))
+	return x / o.scale, y / o.scale
+}
+
+func (o *Overlay) hover(x, y float64) {
+	h, ok := o.L.HitTest(x, y, o.st.Scroll)
+	k := layout.HoverKey{Index: -1}
+	if ok {
+		k = layout.HoverKey{Action: h.Action, Index: h.Index}
+	}
+	if k != o.st.Hover {
+		o.st.Hover = k
+		o.relayout()
+	}
+}
+
+func (o *Overlay) click(x, y float64) {
+	h, ok := o.L.HitTest(x, y, o.st.Scroll)
+	if !ok {
+		return
+	}
+	switch h.Action {
+	case layout.ActClose, layout.ActDismiss:
+		if o.CB.Dismiss != nil {
+			o.CB.Dismiss()
+		}
+	case layout.ActToggle:
+		o.st.Expanded[h.Index] = !o.st.Expanded[h.Index]
+		if o.st.Expanded[h.Index] && o.CB.Expanded != nil {
+			o.CB.Expanded()
+		}
+		o.relayout()
+	case layout.ActOpen:
+		if h.Index < len(o.b.Stories) && o.CB.Open != nil {
+			o.CB.Open(o.b.Stories[h.Index])
+		}
+	case layout.ActMute:
+		if o.CB.Mute != nil {
+			o.CB.Mute(o.b.GameKey)
+		}
+	}
+}
+
+func wndProc(hwnd, msg, w, l uintptr) uintptr {
+	o := the
+	if o == nil || hwnd != o.hwnd {
+		return winapi.DefWindowProc(hwnd, uint32(msg), w, l)
+	}
+	switch uint32(msg) {
+	case msgShow, msgUpdate:
+		o.mu.Lock()
+		b := o.pending
+		o.mu.Unlock()
+		if uint32(msg) == msgUpdate && !o.visible {
+			return 0
+		}
+		o.show(b, uint32(msg) == msgUpdate)
+		return 0
+	case msgHide:
+		o.hide()
+		return 0
+	case winapi.WM_MOUSEACTIVATE:
+		return winapi.MA_NOACTIVATE // clicks never steal focus from the game
+	case winapi.WM_ERASEBKGND:
+		return 1
+	case winapi.WM_PAINT:
+		o.paint()
+		return 0
+	case winapi.WM_MOUSEMOVE:
+		if !o.tracking {
+			winapi.TrackMouseLeave(hwnd)
+			o.tracking = true
+		}
+		o.hover(o.point(l))
+		return 0
+	case winapi.WM_MOUSELEAVE:
+		o.tracking = false
+		if o.st.Hover != (layout.HoverKey{Index: -1}) {
+			o.st.Hover = layout.HoverKey{Index: -1}
+			o.relayout()
+		}
+		return 0
+	case winapi.WM_SETCURSOR:
+		if uint32(l&0xFFFF) == winapi.HTCLIENT && o.st.Hover.Action != layout.ActNone {
+			winapi.SetCursor(winapi.LoadCursor(winapi.IDC_HAND))
+			return 1
+		}
+	case winapi.WM_LBUTTONUP:
+		o.click(o.point(l))
+		return 0
+	case winapi.WM_MOUSEWHEEL:
+		delta := float64(int16((w >> 16) & 0xFFFF))
+		o.st.Scroll = layout.Clamp(o.st.Scroll-delta/120*60, 0, o.L.MaxScroll)
+		o.relayout()
+		return 0
+	case winapi.WM_TIMER:
+		if o.visible {
+			// Keep above games that create their window after we appear,
+			// and follow the game to its monitor. Never activates.
+			wa := winapi.WorkAreaForWindow(o.gameWindow())
+			if wa != o.work {
+				o.relayout()
+			} else {
+				winapi.SetWindowPos(o.hwnd, winapi.HWND_TOPMOST, 0, 0, 0, 0,
+					winapi.SWP_NOMOVE|winapi.SWP_NOSIZE|winapi.SWP_NOACTIVATE)
+			}
+		}
+		return 0
+	case winapi.WM_DPICHANGED:
+		if o.visible {
+			o.relayout()
+		}
+		return 0
+	case winapi.WM_CLOSE:
+		o.hide()
+		return 0
+	}
+	return winapi.DefWindowProc(hwnd, uint32(msg), w, l)
+}
+
+// paint draws the layout into an off-screen bitmap and blits it.
+func (o *Overlay) paint() {
+	var ps winapi.PAINTSTRUCT
+	dc := winapi.BeginPaint(o.hwnd, &ps)
+	defer winapi.EndPaint(o.hwnd, &ps)
+	w, h := o.size[0], o.size[1]
+	if w <= 0 || h <= 0 {
+		return
+	}
+	mem := winapi.CreateCompatibleDC(dc)
+	bmp := winapi.CreateCompatibleBitmap(dc, w, h)
+	old := winapi.SelectObject(mem, bmp)
+	defer func() {
+		winapi.SelectObject(mem, old)
+		winapi.DeleteObject(bmp)
+		winapi.DeleteDC(mem)
+	}()
+	winapi.SetBkTransparent(mem)
+	g := winapi.NewGraphics(mem)
+	if g == nil {
+		return
+	}
+	defer g.Close()
+	S := o.scale
+	T := layout.Theme
+
+	for _, op := range o.L.Panel {
+		if o.dwmRound {
+			g.FillRect(0, 0, float64(w), float64(h), uint32(T.PanelBg)) // DWM draws corners + border
+		} else {
+			g.FillRect(0, 0, float64(w), float64(h), uint32(T.PanelBg))
+			g.FillRoundRect(0.5, 0.5, op.W*S-1, op.H*S-1, op.Radius*S, uint32(op.Fill), uint32(op.Border), true)
+		}
+	}
+	o.drawOps(mem, g, o.L.Header, 0)
+
+	vy, vh := int32(o.L.ViewY*S), int32(math.Ceil(o.L.ViewH*S))
+	saved := winapi.SaveDC(mem)
+	winapi.IntersectClipRect(mem, 0, vy, w, vy+vh)
+	g.Clip(0, vy, w, vh)
+	o.drawOps(mem, g, o.L.Content, o.L.ViewY-o.st.Scroll)
+	g.ResetClip()
+	winapi.RestoreDC(mem, saved)
+	winapi.SetBkTransparent(mem)
+
+	if o.L.BarH > 0 {
+		g.FillRoundRect(o.L.ScrollbarX*S, o.L.ScrollbarY*S, 3*S, o.L.BarH*S, 1.5*S, 0x3A3550, 0, false)
+		g.Flush()
+	}
+	o.drawOps(mem, g, o.L.Footer, 0)
+	winapi.BitBlt(dc, 0, 0, w, h, mem)
+}
+
+func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy float64) {
+	S := o.scale
+	for _, op := range ops {
+		switch op.Kind {
+		case layout.OpRoundRect:
+			g.FillRoundRect(op.X*S, (op.Y+dy)*S, op.W*S, op.H*S, op.Radius*S, uint32(op.Fill), uint32(op.Border), op.HasBorder)
+			g.Flush()
+		case layout.OpLine:
+			g.FillRect(op.X*S, (op.Y+dy)*S, op.W*S, math.Max(1, op.H*S), uint32(op.Fill))
+			g.Flush()
+		case layout.OpText:
+			f := o.m.font(op.Font)
+			old := winapi.SelectObject(dc, f)
+			winapi.SetCharExtra(dc, int32(math.Round(op.Font.Tracking*S)))
+			winapi.SetTextColor(dc, bgr(op.Color))
+			winapi.TextOut(dc, int32(math.Round(op.X*S)), int32(math.Round((op.Y+dy)*S)), op.Text)
+			winapi.SelectObject(dc, old)
+		}
+	}
+	winapi.SetCharExtra(dc, 0)
+}
+
+// measurer measures text with the real Windows font at the current scale
+// and reports logical pixels, so wrapping matches what is painted.
+type measurer struct {
+	dc    uintptr
+	scale float64
+	fonts map[[2]int32]uintptr
+}
+
+func newMeasurer() *measurer {
+	return &measurer{dc: winapi.CreateCompatibleDC(0), scale: 1, fonts: map[[2]int32]uintptr{}}
+}
+
+func (m *measurer) font(f layout.Font) uintptr {
+	px := int32(math.Round(f.Size * m.scale))
+	k := [2]int32{px, int32(f.Weight)}
+	if h, ok := m.fonts[k]; ok {
+		return h
+	}
+	h := winapi.CreateFont(layout.Theme.Font, px, f.Weight)
+	m.fonts[k] = h
+	return h
+}
+
+// Width implements layout.Measurer.
+func (m *measurer) Width(s string, f layout.Font) float64 {
+	old := winapi.SelectObject(m.dc, m.font(f))
+	winapi.SetCharExtra(m.dc, int32(math.Round(f.Tracking*m.scale)))
+	w := winapi.TextWidth(m.dc, s)
+	winapi.SetCharExtra(m.dc, 0)
+	winapi.SelectObject(m.dc, old)
+	return float64(w) / m.scale
+}
