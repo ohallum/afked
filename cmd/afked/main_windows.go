@@ -25,7 +25,7 @@ import (
 )
 
 var (
-	version = "0.4.1-dev"
+	version = "0.5.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -92,11 +92,14 @@ func main() {
 	}
 	dataDir := filepath.Join(base, appName)
 	exe, _ := os.Executable()
+	packaged := winapi.IsPackaged() // Microsoft Store (MSIX) build
 	if *doUninstall {
-		uninstall(exe, dataDir)
+		if !packaged {
+			uninstall(exe, dataDir)
+		}
 		return
 	}
-	if !*portable {
+	if !*portable && !packaged {
 		extra := ""
 		if *demo {
 			extra = "--demo"
@@ -154,6 +157,9 @@ func main() {
 	}
 
 	syncAutostart := func(on bool) {
+		if packaged {
+			return // the MSIX startup task owns startup; see Settings › Apps › Startup
+		}
 		if err := winapi.SetAutostart(appName, `"`+exe+`" --background`, on); err != nil {
 			logf("autostart: %v", err)
 		}
@@ -162,7 +168,9 @@ func main() {
 		a.SetSettings(a.Settings()) // persist defaults
 	}
 	syncAutostart(a.Settings().Autostart)
-	_ = winapi.SetAutostart("GameIntel", "", false) // remove pre-rebrand prototype entry, if any
+	if !packaged {
+		_ = winapi.SetAutostart("GameIntel", "", false) // remove pre-rebrand prototype entry, if any
+	}
 
 	t := &tray.Tray{Tip: "AFKed — watching for games", QuitMsg: msgTrayQuit}
 	t.Menu = func() []winapi.MenuItem {
@@ -176,6 +184,10 @@ func main() {
 			status = "Paused"
 		}
 		corner, width := st.Overlay.Corner, st.Overlay.Width
+		startLabel := "Start with Windows"
+		if packaged {
+			startLabel = "Start with Windows (Windows settings)…"
+		}
 		settings := []winapi.MenuItem{
 			{Text: "Position", Sub: []winapi.MenuItem{
 				{ID: cmdCornerTR, Text: "Top right (default)", Checked: corner == "top-right"},
@@ -189,7 +201,7 @@ func main() {
 				{ID: cmdSize480, Text: "Large", Checked: width == 480},
 			}},
 			{ID: cmdLargerText, Text: "Larger text", Checked: st.LargerText},
-			{ID: cmdAutostart, Text: "Start with Windows", Checked: st.Autostart},
+			{ID: cmdAutostart, Text: startLabel, Checked: st.Autostart && !packaged},
 			{},
 			{ID: cmdUnmute, Text: fmt.Sprintf("Show briefings for all games again (%d off)", a.MutedCount()), Grayed: a.MutedCount() == 0},
 			{ID: cmdDeep, Text: "Deep detection for unknown games (reads file names next to the game)", Checked: st.DeepDetection},
@@ -233,6 +245,10 @@ func main() {
 		case cmdUpdates:
 			winapi.MessageBox(appName, "You're running AFKed "+version+".\n\nAutomatic, signed updates arrive with the public release. Until then, get new builds from the same place you got this one.")
 		case cmdAutostart:
+			if packaged {
+				winapi.OpenURL("ms-settings:startupapps") // Store builds: Windows manages startup
+				break
+			}
 			st.Autostart = !st.Autostart
 			save()
 			syncAutostart(st.Autostart)

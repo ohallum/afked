@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AFKed Microsoft Store package (MSIX, full-trust desktop app).
+  __IDENTITY_NAME__, __PUBLISHER__ and __PUBLISHER_DISPLAY__ come from Partner
+  Center › Product identity (set as GitHub repository variables); __VERSION__
+  is X.Y.Z.0 (the Store requires the last part to be 0).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <Identity Name="__IDENTITY_NAME__" Publisher="__PUBLISHER__" Version="__VERSION__" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>AFKed</DisplayName>
+    <PublisherDisplayName>__PUBLISHER_DISPLAY__</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Your automatic gaming briefing. Launch a game and see what changed while you were away. Update Complete.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="AFKed" Executable="AFKed.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="AFKed"
+        Description="Your automatic gaming briefing."
+        BackgroundColor="#101018"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="AFKed" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Install once, forget about it: start with Windows (user can turn off in Settings › Apps › Startup). -->
+        <desktop:Extension Category="windows.startupTask" Executable="AFKed.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="AFKedStartup" Enabled="true" DisplayName="AFKed" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Network: fetch official game news. runFullTrust: classic desktop app (tray icon + overlay window). -->
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

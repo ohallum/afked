@@ -411,7 +411,10 @@ def write_go_wordmark():
     for n, (d, _) in zip(names, wm):
         lines.append(f"\t{n} = {json.dumps(d)}")
     lines += [f"\tWordmarkWidth = {w:.3f}", f"\tWordmarkTop = {t:.3f}", f"\tWordmarkBottom = {b:.3f}", ")", ""]
-    write(os.path.join(ROOT, "internal", "layout", "wordmark_gen.go"), "\n".join(lines))
+    gp = os.path.join(ROOT, "internal", "layout", "wordmark_gen.go")
+    write(gp, "\n".join(lines))
+    if shutil.which("gofmt"):
+        subprocess.run(["gofmt", "-w", gp], check=True)
     # Tray icon pixels: the working app icon at common tray sizes.
     icons_dir = os.path.join(ROOT, "internal", "tray", "icons")
     os.makedirs(icons_dir, exist_ok=True)
@@ -425,6 +428,31 @@ main_orig = main
 def main():  # noqa: F811
     main_orig()
     write_go_wordmark()
+
+
+
+def write_msix_assets():
+    """Store/Start tiles for the MSIX package (Midnight background, brand icon)."""
+    d = os.path.join(ROOT, "packaging", "msix", "Assets")
+    os.makedirs(d, exist_ok=True)
+    working = os.path.join(OUT, "icons", "concepts", "icon-a-dot.svg")
+    png(working, os.path.join(d, "StoreLogo.png"), w=50)
+    png(working, os.path.join(d, "Square44x44Logo.png"), w=44)
+    png(working, os.path.join(d, "Square150x150Logo.png"), w=150)
+    for s in (16, 24, 32, 48, 256):  # taskbar/Start list sizes, no plate
+        png(working, os.path.join(d, f"Square44x44Logo.targetsize-{s}_altform-unplated.png"), w=s)
+    wm, w, (t, b) = wordmark(54)
+    p = os.path.join(OUT, "icons", "msix-wide-310x150.svg")
+    write(p, svg(310, 150, group(wm, (310 - w) / 2, (150 - (b - t)) / 2 - t), C["midnight"], "afked."))
+    png(p, os.path.join(d, "Wide310x150Logo.png"))
+
+
+main_orig2 = main
+
+
+def main():  # noqa: F811
+    main_orig2()
+    write_msix_assets()
 
 
 if __name__ == "__main__":

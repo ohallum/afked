@@ -40,7 +40,7 @@ jobs:
       - name: Build AFKed.exe
         shell: pwsh
         run: |
-          $v = "0.4.1-ci.${{ github.run_number }}"
+          $v = "0.5.0-ci.${{ github.run_number }}"
           go build -trimpath -buildvcs=false -ldflags "-H windowsgui -s -w -buildid= -X main.version=$v -X main.commit=${{ github.sha }}" -o dist/AFKed.exe ./cmd/afked
           Get-Item dist/AFKed.exe | Select-Object Name, Length
       - name: Self-test on real Windows (renders overlay, scans processes, measures CPU/RAM, fetches Steam News)
@@ -49,11 +49,19 @@ jobs:
           $p = Start-Process -FilePath dist/AFKed.exe -ArgumentList '--selftest', "$PWD\selftest" -Wait -PassThru
           Get-Content selftest/report.txt
           if ($p.ExitCode -ne 0) { throw "self-test failed ($($p.ExitCode))" }
+      - name: Build Microsoft Store package (AFKed.msix)
+        shell: pwsh
+        run: |
+          $id  = "${{ vars.MSIX_IDENTITY_NAME }}"; if (-not $id)  { $id  = "AFKed.Development" }
+          $pub = "${{ vars.MSIX_PUBLISHER }}";     if (-not $pub) { $pub = "CN=AFKed Development" }
+          $dsp = "${{ vars.MSIX_PUBLISHER_DISPLAY }}"; if (-not $dsp) { $dsp = "AFKed" }
+          ./scripts/msix.ps1 -Version "0.5.${{ github.run_number }}" -IdentityName $id -Publisher $pub -PublisherDisplay $dsp
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: afked-windows-${{ github.run_number }}
           path: |
             dist/AFKed.exe
+            dist/AFKed.msix
             selftest/
           retention-days: 30

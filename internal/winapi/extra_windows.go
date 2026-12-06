@@ -346,3 +346,18 @@ func (g *Graphics) FillPath(rgb uint32, tx, ty, scale float64, cmds []PathCmd) {
 	pGdipDeleteBrush.Call(br)
 	pGdipDeletePath.Call(p)
 }
+
+var pGetCurrentPackageFullName = kernel32.NewProc("GetCurrentPackageFullName")
+
+// IsPackaged reports whether AFKed is running from an MSIX package (the
+// Microsoft Store build). Packaged builds don't self-install, don't write the
+// Run key (the manifest's startup task handles startup) and uninstall via
+// Windows.
+func IsPackaged() bool {
+	if pGetCurrentPackageFullName.Find() != nil {
+		return false // Windows 7/8: never packaged
+	}
+	var n uint32
+	r, _, _ := pGetCurrentPackageFullName.Call(uintptr(unsafe.Pointer(&n)), 0)
+	return r != 15700 // APPMODEL_ERROR_NO_PACKAGE
+}
