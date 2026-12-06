@@ -7,7 +7,7 @@ Sources: founder brief (2026-12-06); **`docs/spec/brand-afked.md` (governing bra
 | R1 | Free, no mandatory account | App runs fully with no sign-in; no account code exists | ✅ |
 | R2 | No required paid AI APIs / cloud DB | No AI calls; all storage local JSON | ✅ |
 | R3 | No game interaction | Only process names/paths read; separate non-activating window (ARCHITECTURE §4) | ✅ by design · ⏳ verify on Windows |
-| R4 | Automatic game detection | Steam/Epic libraries + Steam flag + catalog; debounced | ✅ tested · ⏳ real-game check |
+| R4 | Automatic detection of any game | Steam, Epic, GOG, EA, Ubisoft, Rockstar, Battle.net, Riot, Xbox/Game Pass libraries; Windows game list; engine heuristics; 71-game catalog; debounced (ADR-0003) | ✅ tested · ⏳ real-PC check |
 | R5 | Top-right scrollable overlay | Default corner top-right; wheel scroll; scrollbar | ✅ layout tested · ⏳ Windows paint |
 | R6 | Briefing on every recognised launch | Overlay shown on every `GameStarted` (unless the player muted that game) | ✅ tested |
 | R7 | One-click dismissal | "Time to Play" button and × both dismiss | ✅ |
@@ -27,5 +27,7 @@ Sources: founder brief (2026-12-06); **`docs/spec/brand-afked.md` (governing bra
 | B8 | Configurable size & placement | `overlay.width`, `maxHeightPct`, `corner`, `margin` | ✅ settings file · UI pending |
 | B9 | Recognisable game branding, media thumbnails | — | ⏳ needs source-permitted art (SOURCES.md) |
 | B10 | Share stories ("Send this to your squad.") | — | ⏳ later milestone, never forced |
-| B12 | Monetization modular, off by default (sponsored discovery clearly labelled) | Not built; "Sponsored" label reserved in source rules | ⏳ later |
+| B12 | Monetization room: clearly labelled sponsored discovery, modular | One SPONSORED card slot (position 3, never first, never in caught-up state, 24 h frequency cap, opt-out); provider off until a sponsor source exists (ADR-0006) | ✅ slot built · ⏳ sponsor source |
+| B13 | Install once | First run self-installs per-user to `%LOCALAPPDATA%\Programs\AFKed`, appears in Settings › Apps with Uninstall, starts with Windows | ✅ built · ⏳ verify on Windows |
+| B14 | Optional sign-in (Discord / Google) | Never mandatory; see `docs/proposals/sso.md` | ⏸ founder decision |
 | B11 | Privacy-conscious metrics | Local-only counters in `state.json`; no telemetry | ✅ |

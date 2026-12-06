@@ -19,6 +19,7 @@ type Tray struct {
 	Tip     string
 	Menu    func() []winapi.MenuItem // built fresh each time it opens
 	OnCmd   func(id uint32)
+	QuitMsg uint32 // message that asks this instance to exit (updates/uninstall)
 	hwnd    uintptr
 	icon    uintptr
 	created uint32 // "TaskbarCreated" message: re-add icon if Explorer restarts
@@ -92,6 +93,9 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 					}
 				}
 			}
+			return 0
+		case t.QuitMsg != 0 && uint32(msg) == t.QuitMsg:
+			winapi.PostQuitMessage(0)
 			return 0
 		case t.created != 0 && uint32(msg) == t.created:
 			t.add()

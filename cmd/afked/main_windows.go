@@ -24,7 +24,7 @@ import (
 	"afked/internal/winapi"
 )
 
-var version = "0.2.0-dev"
+var version = "0.3.0-dev"
 
 const appName = "AFKed"
 
@@ -38,50 +38,43 @@ const (
 	cmdQuit
 )
 
-// winSystem implements detect.System using read-only OS queries.
-type winSystem struct{}
-
-func (winSystem) Processes() ([]detect.Process, error) {
-	ps, err := winapi.Processes()
-	if err != nil {
-		return nil, err
-	}
-	out := make([]detect.Process, len(ps))
-	for i, p := range ps {
-		out[i] = detect.Process{PID: p.PID, Exe: p.Exe}
-	}
-	return out, nil
-}
-func (winSystem) ProcessPath(pid uint32) string { return winapi.ProcessPath(pid) }
-func (winSystem) SteamRunningAppID() int {
-	return int(winapi.RegDWORD(`Software\Valve\Steam`, "RunningAppID"))
-}
-func (winSystem) SteamPath() string {
-	return filepath.FromSlash(winapi.RegString(`Software\Valve\Steam`, "SteamPath"))
-}
-func (winSystem) EpicManifestDir() string {
-	pd := os.Getenv("ProgramData")
-	if pd == "" {
-		pd = `C:\ProgramData`
-	}
-	return filepath.Join(pd, "Epic", "EpicGamesLauncher", "Data", "Manifests")
-}
-
 func main() {
 	demo := flag.Bool("demo", false, "show a sample briefing for a fictional game")
 	demoCaught := flag.Bool("demo-caughtup", false, "show the compact caught-up state")
 	background := flag.Bool("background", false, "started by Windows at login")
 	showVersion := flag.Bool("version", false, "print version")
-	uninstall := flag.Bool("uninstall", false, "remove from startup and exit (data folder is kept)")
+	doUninstall := flag.Bool("uninstall", false, "uninstall AFKed (program, startup entry and local data)")
+	doCleanup := flag.Bool("cleanup", false, "internal: finish uninstall")
+	portable := flag.Bool("portable", false, "run from the current folder without installing")
+	_ = flag.Bool("installed", false, "internal: started by the installer")
 	flag.Parse()
 	_ = background
 	if *showVersion {
 		fmt.Println(appName, version)
 		return
 	}
-	if *uninstall {
-		_ = winapi.SetAutostart(appName, "", false)
+	if *doCleanup {
+		cleanup(flag.Args())
 		return
+	}
+	base := os.Getenv("LOCALAPPDATA")
+	if base == "" {
+		base, _ = os.UserConfigDir()
+	}
+	dataDir := filepath.Join(base, appName)
+	exe, _ := os.Executable()
+	if *doUninstall {
+		uninstall(exe, dataDir)
+		return
+	}
+	if !*portable {
+		extra := ""
+		if *demo {
+			extra = "--demo"
+		}
+		if ensureInstalled(exe, extra) {
+			return // the installed copy is now running
+		}
 	}
 
 	// All windows live on this OS thread with one message loop.
@@ -91,11 +84,6 @@ func main() {
 		return
 	}
 
-	base := os.Getenv("LOCALAPPDATA")
-	if base == "" {
-		base, _ = os.UserConfigDir()
-	}
-	dataDir := filepath.Join(base, appName)
 	st, err := store.Open(dataDir)
 	if err != nil {
 		return
@@ -127,7 +115,6 @@ func main() {
 		return
 	}
 
-	exe, _ := os.Executable()
 	syncAutostart := func(on bool) {
 		if err := winapi.SetAutostart(appName, `"`+exe+`" --background`, on); err != nil {
 			logf("autostart: %v", err)
@@ -139,7 +126,7 @@ func main() {
 	syncAutostart(a.Settings().Autostart)
 	_ = winapi.SetAutostart("GameIntel", "", false) // remove pre-rebrand prototype entry, if any
 
-	t := &tray.Tray{Tip: "AFKed — watching for games"}
+	t := &tray.Tray{Tip: "AFKed — watching for games", QuitMsg: msgTrayQuit}
 	t.Menu = func() []winapi.MenuItem {
 		status := "Watching for games"
 		active := watcher.Active()

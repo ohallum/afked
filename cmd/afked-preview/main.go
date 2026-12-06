@@ -37,5 +37,6 @@ func main() {
 	st := layout.UIState{Expanded: map[int]bool{1: true}, Hover: layout.HoverKey{Action: layout.ActDismiss}}
 	L := layout.Build(b, st, m, 400, 820, now)
 	write("overlay-scrolled-expanded.svg", L, L.MaxScroll)
+	write("overlay-sponsored-slot.svg", layout.Build(briefing.DemoWithSponsor(now), layout.UIState{}, m, 400, 820, now), 0)
 	write("overlay-caught-up.svg", layout.Build(briefing.DemoCaughtUp(now), layout.UIState{}, m, 400, 820, now), 0)
 }

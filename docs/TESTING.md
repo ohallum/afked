@@ -8,6 +8,21 @@ GOOS=windows GOARCH=amd64 go vet ./...       # Windows code incl. Win32 struct-s
 go run ./cmd/afked-preview -out docs/design     # overlay design renders (SVG)
 ```
 
+## Milestone 1.2 (any game, install once, ad slot) — 2026-12-06
+| Area | Result |
+|---|---|
+| Battle.net (Diablo IV) and GOG (Witcher 3) library installs, mapped to Steam News by name | ✅ pass |
+| League of Legends: launcher/client ignored, game recognised; Counter-Strike 2 via Steam library | ✅ pass |
+| Windows game list (Game Bar) detection of a DRM-free game | ✅ pass |
+| Unity (itch.io-style) and Unreal shipping builds recognised by engine files | ✅ pass |
+| Weak evidence needs fullscreen; fullscreen Chrome never triggers; fullscreen state queried only when needed | ✅ pass |
+| Riot product-settings and Xbox `MicrosoftGame.config` scanners | ✅ pass |
+| Name guessing from paths (Unreal, bin/x64 nesting, Riot live folder) | ✅ pass |
+| Sponsored slot: position, never first, not in caught-up, not marked seen, opt-out, 24 h cap, ad clicks separate from personalisation | ✅ pass |
+| Full suite under `-race`; Windows vet/build incl. struct guards → `AFKed.exe` v0.3.0 (6.9 MB) | ✅ pass |
+
+Still pending a real Windows PC: everything in "Not yet validated" below, plus self-install/uninstall, registry launcher reads (GOG/EA/Ubisoft/Rockstar/Battle.net), Windows game list, exe product names and fullscreen detection.
+
 ## Milestone 1.1 (AFKed rebrand) — 2026-12-06
 | Area | Result |
 |---|---|

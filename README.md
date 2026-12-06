@@ -8,14 +8,14 @@ Install once. Just play. Launch a game and **While You Were AFK...** appears top
 - Never touches your games: no injection, no memory reading, no automation.
 - ~7 MB, no browser engine, no runtime to install.
 
-## Try it (prototype)
-1. Download `AFKed.exe`, put it somewhere permanent (e.g. `%LOCALAPPDATA%\Programs\AFKed\`), double-click.
+## Install (prototype)
+1. Download `AFKed.exe` and double-click it.
    _Unsigned prototype: Windows SmartScreen may ask you to confirm ("More info → Run anyway")._
-2. A purple icon appears in the system tray. Right-click it → **Preview a sample briefing**.
-3. Launch any Steam or Epic game. Your briefing appears top-right.
+2. That's it. AFKed installs itself for your user (no admin), starts with Windows, and sits in the system tray as a purple icon. You'll see "You're set. Just play."
+3. Launch any game: Steam, Epic, Battle.net, Riot, EA, Ubisoft, GOG, Rockstar, Xbox/Game Pass, or a DRM-free/indie game. **While You Were AFK...** appears top-right.
 
-Tray menu: show briefing · preview · start with Windows · unmute games · open data folder · quit.
-Remove from startup: `AFKed.exe --uninstall`. Data lives in `%LOCALAPPDATA%\AFKed`.
+Tray menu: show briefing · preview a sample · start with Windows · unmute games · open data folder · quit.
+Uninstall: Settings › Apps › AFKed › Uninstall (removes the program, startup entry and local data). `--portable` runs without installing.
 
 ## Develop
 ```bash

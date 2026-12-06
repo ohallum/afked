@@ -1,45 +1,719 @@
 {
-  "version": 1,
+  "version": 2,
   "updated": "2026-12-06",
-  "_comment": "Curated game catalog. Steam and Epic games are detected automatically from local launcher libraries; entries here add launchers that have no readable library (Riot, Battle.net, standalone) and map games to content sources. Every source type used here must be listed as approved in docs/SOURCES.md.",
-  "ignoreSteamAppIDs": [228980, 431960, 250820, 1070560, 1391110, 1628350, 1493710, 961940, 1826330, 2180100],
+  "_comment": "Curated catalog. Games are recognised automatically from launcher libraries (Steam, Epic, GOG, EA, Ubisoft, Rockstar, Battle.net, Riot, Xbox), from Windows' own game list, and from engine files. Entries here add exe names for games whose launchers can't be read, aliases, and the Steam app ID used for official news when a game is also on Steam. Exe names marked in docs/SOURCES.md as needing verification should be confirmed against real installs.",
+  "ignoreSteamAppIDs": [
+    228980,
+    431960,
+    250820,
+    1070560,
+    1391110,
+    1628350,
+    1493710,
+    961940,
+    1826330,
+    2180100
+  ],
   "ignoreExeNames": [
-    "unitycrashhandler64.exe", "unitycrashhandler32.exe", "crashreportclient.exe", "crashpad_handler.exe",
-    "easyanticheat.exe", "easyanticheat_eos.exe", "easyanticheat_eos_setup.exe", "beservice.exe", "beservice_x64.exe",
-    "vcredist_x64.exe", "vcredist_x86.exe", "vc_redist.x64.exe", "vc_redist.x86.exe", "dxsetup.exe", "dotnetfx.exe",
-    "steamerrorreporter.exe", "steamerrorreporter64.exe", "steamservice.exe", "steamwebhelper.exe",
-    "epicgameslauncher.exe", "epicwebhelper.exe", "battle.net.exe", "agent.exe", "riotclientservices.exe",
-    "riotclientux.exe", "riotclientuxrender.exe", "eadesktop.exe", "ubisoftconnect.exe", "upc.exe",
-    "launcher.exe", "launcherpatcher.exe", "redprelauncher.exe", "redlauncher.exe", "ue4prereqsetup_x64.exe",
-    "wallpaper32.exe", "wallpaper64.exe", "webwallpaper32.exe"
+    "afked.exe",
+    "agent.exe",
+    "amazon games.exe",
+    "battle.net helper.exe",
+    "battle.net.exe",
+    "beservice.exe",
+    "beservice_x64.exe",
+    "blender.exe",
+    "blizzard error.exe",
+    "blizzardbrowser.exe",
+    "brave.exe",
+    "chrome.exe",
+    "claude.exe",
+    "code.exe",
+    "crashpad_handler.exe",
+    "crashreportclient.exe",
+    "devenv.exe",
+    "discord.exe",
+    "dotnetfx.exe",
+    "dxsetup.exe",
+    "eabackgroundservice.exe",
+    "eac_launcher.exe",
+    "eadesktop.exe",
+    "easyanticheat.exe",
+    "easyanticheat_eos.exe",
+    "easyanticheat_eos_setup.exe",
+    "epicgameslauncher.exe",
+    "epicwebhelper.exe",
+    "excel.exe",
+    "explorer.exe",
+    "faceit.exe",
+    "faceitservice.exe",
+    "firefox.exe",
+    "galaxyclient helper.exe",
+    "galaxyclient.exe",
+    "galaxycommunication.exe",
+    "gamebar.exe",
+    "gamebarftserver.exe",
+    "godot.exe",
+    "icue.exe",
+    "iexplore.exe",
+    "itch.exe",
+    "launcher.exe",
+    "launcherpatcher.exe",
+    "leagueclient.exe",
+    "leagueclientux.exe",
+    "leagueclientuxrender.exe",
+    "lghub.exe",
+    "medal.exe",
+    "mpc-be64.exe",
+    "mpc-hc64.exe",
+    "ms-teams.exe",
+    "msedge.exe",
+    "msiafterburner.exe",
+    "netflix.exe",
+    "nvcontainer.exe",
+    "nvidia app.exe",
+    "nvidia share.exe",
+    "obs32.exe",
+    "obs64.exe",
+    "opera.exe",
+    "opera_gx.exe",
+    "origin.exe",
+    "originwebhelperservice.exe",
+    "overwolf.exe",
+    "playnite.desktopapp.exe",
+    "playnite.fullscreenapp.exe",
+    "potplayermini64.exe",
+    "powerpnt.exe",
+    "razer synapse 3.exe",
+    "redlauncher.exe",
+    "redprelauncher.exe",
+    "riotclientcrashhandler.exe",
+    "riotclientservices.exe",
+    "riotclientux.exe",
+    "riotclientuxrender.exe",
+    "rockstarservice.exe",
+    "rtss.exe",
+    "slack.exe",
+    "socialclubhelper.exe",
+    "spotify.exe",
+    "start_protected_game.exe",
+    "steam.exe",
+    "steamerrorreporter.exe",
+    "steamerrorreporter64.exe",
+    "steamservice.exe",
+    "steamwebhelper.exe",
+    "streamlabs obs.exe",
+    "teams.exe",
+    "ubisoftconnect.exe",
+    "ubisoftgamelauncher.exe",
+    "ue4editor.exe",
+    "ue4prereqsetup_x64.exe",
+    "unity hub.exe",
+    "unity.exe",
+    "unitycrashhandler32.exe",
+    "unitycrashhandler64.exe",
+    "unrealeditor.exe",
+    "upc.exe",
+    "uplaywebcore.exe",
+    "vc_redist.x64.exe",
+    "vc_redist.x86.exe",
+    "vcredist_x64.exe",
+    "vcredist_x86.exe",
+    "vgc.exe",
+    "vgtray.exe",
+    "vivaldi.exe",
+    "vlc.exe",
+    "wallpaper32.exe",
+    "wallpaper64.exe",
+    "webwallpaper32.exe",
+    "winword.exe",
+    "wmplayer.exe",
+    "xboxappservices.exe",
+    "xboxpcapp.exe",
+    "zoom.exe"
   ],
   "games": [
-    { "id": "steam-730", "name": "Counter-Strike 2", "steamAppID": 730, "exe": ["cs2.exe"] },
-    { "id": "steam-570", "name": "Dota 2", "steamAppID": 570, "exe": ["dota2.exe"] },
-    { "id": "steam-578080", "name": "PUBG: BATTLEGROUNDS", "steamAppID": 578080, "exe": ["tslgame.exe"] },
-    { "id": "steam-1172470", "name": "Apex Legends", "steamAppID": 1172470, "exe": ["r5apex.exe", "r5apex_dx12.exe"] },
-    { "id": "steam-252490", "name": "Rust", "steamAppID": 252490, "exe": ["rustclient.exe"] },
-    { "id": "steam-1086940", "name": "Baldur's Gate 3", "steamAppID": 1086940, "exe": ["bg3.exe", "bg3_dx11.exe"] },
-    { "id": "steam-1245620", "name": "ELDEN RING", "steamAppID": 1245620, "exe": ["eldenring.exe"] },
-    { "id": "steam-271590", "name": "Grand Theft Auto V", "steamAppID": 271590, "exe": ["gta5.exe", "gta5_enhanced.exe"] },
-    { "id": "steam-1938090", "name": "Call of Duty", "steamAppID": 1938090, "exe": ["cod.exe", "cod24-cod.exe"] },
-    { "id": "steam-2357570", "name": "Overwatch 2", "steamAppID": 2357570, "exe": ["overwatch.exe"] },
-    { "id": "steam-230410", "name": "Warframe", "steamAppID": 230410, "exe": ["warframe.x64.exe"] },
-    { "id": "steam-1623730", "name": "Palworld", "steamAppID": 1623730, "exe": ["palworld-win64-shipping.exe"] },
-    { "id": "steam-553850", "name": "HELLDIVERS 2", "steamAppID": 553850, "exe": ["helldivers2.exe"] },
-    { "id": "steam-381210", "name": "Dead by Daylight", "steamAppID": 381210, "exe": ["deadbydaylight-win64-shipping.exe"] },
-    { "id": "steam-1085660", "name": "Destiny 2", "steamAppID": 1085660, "exe": ["destiny2.exe"] },
-    { "id": "steam-2767030", "name": "Marvel Rivals", "steamAppID": 2767030, "exe": ["marvel-win64-shipping.exe"] },
-    { "id": "steam-1665460", "name": "eFootball", "steamAppID": 1665460, "exe": ["efootball.exe"] },
-    { "id": "steam-359550", "name": "Tom Clancy's Rainbow Six Siege", "steamAppID": 359550, "exe": ["rainbowsix.exe", "rainbowsix_vulkan.exe"] },
-    { "id": "steam-2246340", "name": "Monster Hunter Wilds", "steamAppID": 2246340, "exe": ["monsterhunterwilds.exe"] },
-    { "id": "steam-582010", "name": "Monster Hunter: World", "steamAppID": 582010, "exe": ["monsterhunterworld.exe"] },
-    { "id": "riot-valorant", "name": "VALORANT", "exe": ["valorant-win64-shipping.exe"] },
-    { "id": "riot-lol", "name": "League of Legends", "exe": ["league of legends.exe"] },
-    { "id": "epic-fortnite", "name": "Fortnite", "exe": ["fortniteclient-win64-shipping.exe"] },
-    { "id": "mojang-minecraft", "name": "Minecraft", "exe": ["minecraft.windows.exe"] },
-    { "id": "bnet-wow", "name": "World of Warcraft", "exe": ["wow.exe"] },
-    { "id": "bnet-diablo4", "name": "Diablo IV", "steamAppID": 2344520, "exe": ["diablo iv.exe"] },
-    { "id": "ggg-poe2", "name": "Path of Exile 2", "steamAppID": 2694490, "exe": ["pathofexile_x64steam.exe", "pathofexile_x64.exe", "pathofexile.exe"] }
+    {
+      "id": "steam-730",
+      "name": "Counter-Strike 2",
+      "steamAppID": 730,
+      "exe": [
+        "cs2.exe"
+      ],
+      "aliases": [
+        "Counter-Strike",
+        "CS2"
+      ]
+    },
+    {
+      "id": "steam-570",
+      "name": "Dota 2",
+      "steamAppID": 570,
+      "exe": [
+        "dota2.exe"
+      ]
+    },
+    {
+      "id": "steam-578080",
+      "name": "PUBG: BATTLEGROUNDS",
+      "steamAppID": 578080,
+      "exe": [
+        "tslgame.exe"
+      ]
+    },
+    {
+      "id": "steam-1172470",
+      "name": "Apex Legends",
+      "steamAppID": 1172470,
+      "exe": [
+        "r5apex.exe",
+        "r5apex_dx12.exe"
+      ]
+    },
+    {
+      "id": "steam-252490",
+      "name": "Rust",
+      "steamAppID": 252490,
+      "exe": [
+        "rustclient.exe"
+      ]
+    },
+    {
+      "id": "steam-1086940",
+      "name": "Baldur's Gate 3",
+      "steamAppID": 1086940,
+      "exe": [
+        "bg3.exe",
+        "bg3_dx11.exe"
+      ]
+    },
+    {
+      "id": "steam-1245620",
+      "name": "ELDEN RING",
+      "steamAppID": 1245620,
+      "exe": [
+        "eldenring.exe"
+      ]
+    },
+    {
+      "id": "steam-271590",
+      "name": "Grand Theft Auto V",
+      "steamAppID": 271590,
+      "exe": [
+        "gta5.exe",
+        "gta5_enhanced.exe"
+      ]
+    },
+    {
+      "id": "steam-1938090",
+      "name": "Call of Duty",
+      "steamAppID": 1938090,
+      "exe": [
+        "cod.exe",
+        "cod24-cod.exe"
+      ],
+      "aliases": [
+        "Call of Duty HQ",
+        "Call of Duty®"
+      ]
+    },
+    {
+      "id": "steam-230410",
+      "name": "Warframe",
+      "steamAppID": 230410,
+      "exe": [
+        "warframe.x64.exe"
+      ]
+    },
+    {
+      "id": "steam-1623730",
+      "name": "Palworld",
+      "steamAppID": 1623730,
+      "exe": [
+        "palworld-win64-shipping.exe"
+      ]
+    },
+    {
+      "id": "steam-553850",
+      "name": "HELLDIVERS 2",
+      "steamAppID": 553850,
+      "exe": [
+        "helldivers2.exe"
+      ]
+    },
+    {
+      "id": "steam-381210",
+      "name": "Dead by Daylight",
+      "steamAppID": 381210,
+      "exe": [
+        "deadbydaylight-win64-shipping.exe"
+      ]
+    },
+    {
+      "id": "steam-1085660",
+      "name": "Destiny 2",
+      "steamAppID": 1085660,
+      "exe": [
+        "destiny2.exe"
+      ]
+    },
+    {
+      "id": "steam-2767030",
+      "name": "Marvel Rivals",
+      "steamAppID": 2767030,
+      "exe": [
+        "marvel-win64-shipping.exe"
+      ]
+    },
+    {
+      "id": "steam-1665460",
+      "name": "eFootball",
+      "steamAppID": 1665460,
+      "exe": [
+        "efootball.exe"
+      ]
+    },
+    {
+      "id": "steam-359550",
+      "name": "Tom Clancy's Rainbow Six Siege",
+      "steamAppID": 359550,
+      "exe": [
+        "rainbowsix.exe",
+        "rainbowsix_vulkan.exe"
+      ]
+    },
+    {
+      "id": "steam-2246340",
+      "name": "Monster Hunter Wilds",
+      "steamAppID": 2246340,
+      "exe": [
+        "monsterhunterwilds.exe"
+      ]
+    },
+    {
+      "id": "steam-582010",
+      "name": "Monster Hunter: World",
+      "steamAppID": 582010,
+      "exe": [
+        "monsterhunterworld.exe"
+      ]
+    },
+    {
+      "id": "riot-valorant",
+      "name": "VALORANT",
+      "exe": [
+        "valorant-win64-shipping.exe"
+      ]
+    },
+    {
+      "id": "riot-lol",
+      "name": "League of Legends",
+      "exe": [
+        "league of legends.exe"
+      ],
+      "aliases": [
+        "LoL"
+      ]
+    },
+    {
+      "id": "epic-fortnite",
+      "name": "Fortnite",
+      "exe": [
+        "fortniteclient-win64-shipping.exe"
+      ]
+    },
+    {
+      "id": "mojang-minecraft",
+      "name": "Minecraft",
+      "exe": [
+        "minecraft.windows.exe"
+      ]
+    },
+    {
+      "id": "bnet-diablo4",
+      "name": "Diablo IV",
+      "steamAppID": 2344520,
+      "exe": [
+        "diablo iv.exe"
+      ]
+    },
+    {
+      "id": "ggg-poe2",
+      "name": "Path of Exile 2",
+      "steamAppID": 2694490,
+      "exe": [
+        "pathofexile_x64steam.exe",
+        "pathofexile_x64.exe",
+        "pathofexile.exe"
+      ]
+    },
+    {
+      "id": "bnet-overwatch2",
+      "name": "Overwatch 2",
+      "steamAppID": 2357570,
+      "exe": [
+        "overwatch.exe"
+      ]
+    },
+    {
+      "id": "bnet-wow",
+      "name": "World of Warcraft",
+      "exe": [
+        "wow.exe"
+      ],
+      "aliases": [
+        "World of Warcraft Classic"
+      ]
+    },
+    {
+      "id": "bnet-hearthstone",
+      "name": "Hearthstone",
+      "exe": [
+        "hearthstone.exe"
+      ]
+    },
+    {
+      "id": "bnet-sc2",
+      "name": "StarCraft II",
+      "exe": [
+        "sc2_x64.exe",
+        "sc2.exe"
+      ]
+    },
+    {
+      "id": "bnet-wowclassic",
+      "name": "World of Warcraft Classic",
+      "exe": [
+        "wowclassic.exe"
+      ]
+    },
+    {
+      "id": "riot-lor",
+      "name": "Legends of Runeterra",
+      "exe": [
+        "lor.exe"
+      ]
+    },
+    {
+      "id": "roblox",
+      "name": "Roblox",
+      "exe": [
+        "robloxplayerbeta.exe"
+      ]
+    },
+    {
+      "id": "mihoyo-genshin",
+      "name": "Genshin Impact",
+      "exe": [
+        "genshinimpact.exe",
+        "yuanshen.exe"
+      ]
+    },
+    {
+      "id": "mihoyo-hsr",
+      "name": "Honkai: Star Rail",
+      "exe": [
+        "starrail.exe"
+      ]
+    },
+    {
+      "id": "steam-1174180",
+      "name": "Red Dead Redemption 2",
+      "steamAppID": 1174180,
+      "exe": [
+        "rdr2.exe"
+      ]
+    },
+    {
+      "id": "steam-1091500",
+      "name": "Cyberpunk 2077",
+      "steamAppID": 1091500,
+      "exe": [
+        "cyberpunk2077.exe"
+      ]
+    },
+    {
+      "id": "steam-292030",
+      "name": "The Witcher 3: Wild Hunt",
+      "steamAppID": 292030,
+      "exe": [
+        "witcher3.exe"
+      ]
+    },
+    {
+      "id": "steam-252950",
+      "name": "Rocket League",
+      "steamAppID": 252950,
+      "exe": [
+        "rocketleague.exe"
+      ]
+    },
+    {
+      "id": "steam-1517290",
+      "name": "Battlefield 2042",
+      "steamAppID": 1517290,
+      "exe": [
+        "bf2042.exe"
+      ]
+    },
+    {
+      "id": "steam-2807960",
+      "name": "Battlefield 6",
+      "steamAppID": 2807960,
+      "exe": [
+        "bf6.exe"
+      ]
+    },
+    {
+      "id": "steam-1222670",
+      "name": "The Sims 4",
+      "steamAppID": 1222670,
+      "exe": [
+        "ts4_x64.exe"
+      ]
+    },
+    {
+      "id": "steam-1240440",
+      "name": "Halo Infinite",
+      "steamAppID": 1240440,
+      "exe": [
+        "haloinfinite.exe"
+      ]
+    },
+    {
+      "id": "steam-1203220",
+      "name": "NARAKA: BLADEPOINT",
+      "steamAppID": 1203220,
+      "exe": [
+        "narakabladepoint.exe"
+      ]
+    },
+    {
+      "id": "steam-1599340",
+      "name": "Lost Ark",
+      "steamAppID": 1599340,
+      "exe": [
+        "lostark.exe"
+      ]
+    },
+    {
+      "id": "steam-238960",
+      "name": "Path of Exile",
+      "steamAppID": 238960,
+      "exe": [
+        "pathofexilesteam.exe"
+      ]
+    },
+    {
+      "id": "steam-2139460",
+      "name": "Once Human",
+      "steamAppID": 2139460,
+      "exe": [
+        "oncehuman.exe"
+      ]
+    },
+    {
+      "id": "steam-2073850",
+      "name": "THE FINALS",
+      "steamAppID": 2073850,
+      "exe": [
+        "discovery.exe"
+      ]
+    },
+    {
+      "id": "steam-1966720",
+      "name": "Lethal Company",
+      "steamAppID": 1966720,
+      "exe": [
+        "lethal company.exe"
+      ]
+    },
+    {
+      "id": "steam-1145360",
+      "name": "Hades",
+      "steamAppID": 1145360,
+      "exe": [
+        "hades.exe"
+      ]
+    },
+    {
+      "id": "steam-105600",
+      "name": "Terraria",
+      "steamAppID": 105600,
+      "exe": [
+        "terraria.exe"
+      ]
+    },
+    {
+      "id": "steam-413150",
+      "name": "Stardew Valley",
+      "steamAppID": 413150,
+      "exe": [
+        "stardew valley.exe"
+      ]
+    },
+    {
+      "id": "steam-892970",
+      "name": "Valheim",
+      "steamAppID": 892970,
+      "exe": [
+        "valheim.exe"
+      ]
+    },
+    {
+      "id": "steam-2001120",
+      "name": "Split Fiction",
+      "steamAppID": 2001120,
+      "exe": [
+        "splitfiction.exe"
+      ]
+    },
+    {
+      "id": "steam-2252570",
+      "name": "Football Manager 2024",
+      "steamAppID": 2252570,
+      "exe": [
+        "fm.exe"
+      ]
+    },
+    {
+      "id": "steam-1063730",
+      "name": "New World: Aeternum",
+      "steamAppID": 1063730,
+      "exe": [
+        "newworld.exe"
+      ]
+    },
+    {
+      "id": "steam-2933620",
+      "name": "Call of Duty: Black Ops 6",
+      "steamAppID": 2933620,
+      "exe": [
+        "blackops6.exe"
+      ]
+    },
+    {
+      "id": "steam-1817070",
+      "name": "Marvel's Spider-Man Remastered",
+      "steamAppID": 1817070,
+      "exe": [
+        "spider-man.exe"
+      ]
+    },
+    {
+      "id": "steam-1426210",
+      "name": "It Takes Two",
+      "steamAppID": 1426210,
+      "exe": [
+        "ittakestwo.exe"
+      ]
+    },
+    {
+      "id": "steam-814380",
+      "name": "Sekiro: Shadows Die Twice",
+      "steamAppID": 814380,
+      "exe": [
+        "sekiro.exe"
+      ]
+    },
+    {
+      "id": "steam-1716740",
+      "name": "Starfield",
+      "steamAppID": 1716740,
+      "exe": [
+        "starfield.exe"
+      ]
+    },
+    {
+      "id": "steam-489830",
+      "name": "The Elder Scrolls V: Skyrim Special Edition",
+      "steamAppID": 489830,
+      "exe": [
+        "skyrimse.exe"
+      ],
+      "aliases": [
+        "Skyrim"
+      ]
+    },
+    {
+      "id": "steam-377160",
+      "name": "Fallout 4",
+      "steamAppID": 377160,
+      "exe": [
+        "fallout4.exe"
+      ]
+    },
+    {
+      "id": "steam-306130",
+      "name": "The Elder Scrolls Online",
+      "steamAppID": 306130,
+      "exe": [
+        "eso64.exe"
+      ]
+    },
+    {
+      "id": "steam-39210",
+      "name": "FINAL FANTASY XIV Online",
+      "steamAppID": 39210,
+      "exe": [
+        "ffxiv_dx11.exe"
+      ]
+    },
+    {
+      "id": "steam-2221490",
+      "name": "Tom Clancy's The Division 2",
+      "steamAppID": 2221490,
+      "exe": [
+        "thedivision2.exe"
+      ]
+    },
+    {
+      "id": "steam-2208920",
+      "name": "Assassin's Creed Valhalla",
+      "steamAppID": 2208920,
+      "exe": [
+        "acvalhalla.exe"
+      ]
+    },
+    {
+      "id": "steam-3159330",
+      "name": "Assassin's Creed Shadows",
+      "steamAppID": 3159330,
+      "exe": [
+        "acshadows.exe"
+      ]
+    },
+    {
+      "id": "steam-2050650",
+      "name": "Resident Evil 4",
+      "steamAppID": 2050650,
+      "exe": [
+        "re4.exe"
+      ]
+    },
+    {
+      "id": "steam-2420110",
+      "name": "Horizon Forbidden West",
+      "steamAppID": 2420110,
+      "exe": [
+        "horizonforbiddenwest.exe"
+      ]
+    },
+    {
+      "id": "steam-1817190",
+      "name": "Marvel's Spider-Man: Miles Morales",
+      "steamAppID": 1817190,
+      "exe": [
+        "milesmorales.exe"
+      ]
+    },
+    {
+      "id": "steam-2669320",
+      "name": "EA SPORTS FC 25",
+      "steamAppID": 2669320,
+      "exe": [
+        "fc25.exe"
+      ]
+    }
   ]
 }

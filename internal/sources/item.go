@@ -24,6 +24,7 @@ const (
 	CatUpdate      Category = "update"      // content updates, DLC, roadmaps
 	CatNews        Category = "news"        // everything else official
 	CatSale        Category = "sale"        // discounts
+	CatSponsored   Category = "sponsored"   // paid game discovery; always labelled, never ranked
 )
 
 // AllCategories in display priority order.
@@ -42,6 +43,8 @@ func (c Category) Label() string {
 		return "UPDATE"
 	case CatSale:
 		return "SALE"
+	case CatSponsored:
+		return "SPONSORED"
 	default:
 		return "NEWS"
 	}
@@ -58,6 +61,7 @@ type Item struct {
 	Publisher string    `json:"publisher"` // e.g. "Community Announcements"
 	Category  Category  `json:"category"`
 	Published time.Time `json:"published"`
+	Sponsor   string    `json:"sponsor,omitempty"` // advertiser name, sponsored items only
 }
 
 // Fetcher fetches items for one game.

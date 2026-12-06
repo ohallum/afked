@@ -30,11 +30,19 @@ type Poller interface {
 	Library(now time.Time) []detect.InstalledGame
 }
 
+// SponsorProvider supplies at most one sponsored card for a game. It must
+// work locally (e.g. from a cached, signed sponsor file); no per-user ad
+// requests or tracking. nil = no sponsored content.
+type SponsorProvider interface {
+	Pick(gameKey string, steamAppID int, now time.Time) *sources.Item
+}
+
 // App wires everything together.
 type App struct {
 	Store    *store.Store
 	Watcher  Poller
 	Fetchers []sources.Fetcher
+	Sponsors SponsorProvider // optional; off until a sponsor source exists
 	UI       UI
 	Opener   func(url string) error
 	Now      func() time.Time
@@ -220,10 +228,19 @@ func (a *App) build(g detect.Game, items []sources.Item, offline bool) briefing.
 			}
 		}
 	}
+	var sp *sources.Item
+	if a.Sponsors != nil && a.settings.ShowSponsored {
+		if c := a.Sponsors.Pick(g.Key, g.SteamAppID, a.Now()); c != nil {
+			// Frequency cap: the same sponsored card at most once a day.
+			if last, ok := a.state.SponsorSeen[c.ID]; !ok || a.Now().Unix()-last >= 24*3600 {
+				sp = c
+			}
+		}
+	}
 	return briefing.Build(briefing.Input{
 		GameKey: g.Key, GameName: g.Name, Items: items, Game: base,
 		Settings: a.settings, Clicks: a.state.Clicks, LastPlayedHint: hint,
-		Now: a.Now(), Offline: offline, NoSources: !a.hasSource(g),
+		Now: a.Now(), Offline: offline, NoSources: !a.hasSource(g), Sponsored: sp,
 	})
 }
 
@@ -242,6 +259,12 @@ func (a *App) present(b briefing.Briefing, first bool) {
 	s.visible = true
 	if gs := a.state.Games[b.GameKey]; gs != nil {
 		briefing.MarkShown(gs, b, a.Now())
+	}
+	if s := b.SponsoredItem(); s != nil {
+		if _, seen := a.state.SponsorSeen[s.ID]; !seen || first {
+			a.state.SponsorSeen[s.ID] = a.Now().Unix()
+			a.state.Metrics.SponsoredShown++
+		}
 	}
 	if first {
 		a.state.Metrics.BriefingsShown++
@@ -421,8 +444,12 @@ func (a *App) OpenStory(s briefing.Story) {
 		return
 	}
 	a.mu.Lock()
-	a.state.Clicks[s.Category]++
-	a.state.Metrics.StoriesOpened++
+	if s.Sponsored {
+		a.state.Metrics.SponsoredClicks++ // never feeds personalisation
+	} else {
+		a.state.Clicks[s.Category]++
+		a.state.Metrics.StoriesOpened++
+	}
 	a.mu.Unlock()
 	if err := a.Opener(u); err != nil {
 		a.Log("open %s: %v", u, err)

@@ -28,6 +28,13 @@ Known limitations
 - Wordmark + icon concept: `docs/design/wordmark-concept.png`.
 - Copy decision: the spec offers both "All caught up. Time to play." (§5) and "All caught up. Game on." (§6). The overlay uses "Game on." so it doesn't repeat the **Time to Play** button directly below it. Reversible one-line change.
 
+## Milestone 1.2 — Any game, install once, ad slot (2026-12-06)
+**Status: done, tests green under the race detector, Windows build produced.**
+- Detects any game: all major launchers (Steam, Epic, GOG, EA, Ubisoft, Rockstar, Battle.net, Riot, Xbox/Game Pass), Windows' own game list, Unity/Unreal/SDK evidence, and fullscreen as a tiebreaker. Catalog grown to 71 popular games; 116 non-game apps ignored. Non-Steam copies of Steam games get Steam News by name.
+- Install once: first run self-installs per-user (no admin), registers in Settings › Apps with a clean uninstall (program, startup entry, local data), and updates replace the running copy.
+- Monetization room: one clearly labelled Sponsored card slot, off until a sponsor source exists (ADR-0006).
+- SSO request recorded as a proposal awaiting founder decisions (`docs/proposals/sso.md`).
+
 ## Next milestones (proposed)
 - **M2 — Windows validation & polish:** hands-on run, resource measurements, DPI/multi-monitor checks, fix findings; global hotkey (scroll/dismiss) for mouse-locked games; small settings panel for size/placement/categories.
 - **M3 — Installer & updates:** per-user installer (no admin), Start-menu entry, clean uninstall; signed catalog updates from static hosting; signed binaries.

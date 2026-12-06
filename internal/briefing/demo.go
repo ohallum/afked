@@ -38,6 +38,22 @@ func Demo(now time.Time) Briefing {
 	return Build(Input{GameKey: "demo", GameName: "Starfall Arena", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now})
 }
 
+// DemoSponsor is a fictional sponsored card used only for design previews.
+func DemoSponsor(now time.Time) *sources.Item {
+	return &sources.Item{ID: "sp-demo", Title: "Nebula Drift: new co-op roguelite, free demo this week",
+		Summary: "Team up with three friends to scavenge derelict starships. Free demo on Steam until Sunday.",
+		URL:     "https://store.steampowered.com/", Source: "Sponsored", Sponsor: "Example Studio", Published: now.Add(-2 * time.Hour)}
+}
+
+// DemoWithSponsor is Demo plus the reserved sponsored slot filled.
+func DemoWithSponsor(now time.Time) Briefing {
+	b := Demo(now)
+	sp := Story{Item: *DemoSponsor(now), Sponsored: true}
+	sp.Category = sources.CatSponsored
+	b.Stories = append(b.Stories[:SponsorSlot], append([]Story{sp}, b.Stories[SponsorSlot:]...)...)
+	return b
+}
+
 // DemoCaughtUp returns the compact "all caught up" briefing.
 func DemoCaughtUp(now time.Time) Briefing {
 	g := &store.GameState{Name: "Starfall Arena", Launches: 4, LastEnd: now.Add(-2 * time.Hour), Shown: map[string]int64{}}

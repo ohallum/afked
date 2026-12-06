@@ -24,13 +24,38 @@ const (
 	OfflineNote      = "Couldn't check for updates right now."
 	DismissLabel     = "Time to Play"
 	MaxStories       = 20
+	// SponsorSlot is where the single sponsored card goes: after the most
+	// important stories, never first (docs/adr/0006-monetization-slot.md).
+	SponsorSlot = 2
 )
+
+// NewsCount returns the number of non-sponsored stories.
+func (b Briefing) NewsCount() int {
+	n := 0
+	for _, s := range b.Stories {
+		if !s.Sponsored {
+			n++
+		}
+	}
+	return n
+}
+
+// SponsoredItem returns the sponsored story, if any.
+func (b Briefing) SponsoredItem() *Story {
+	for i := range b.Stories {
+		if b.Stories[i].Sponsored {
+			return &b.Stories[i]
+		}
+	}
+	return nil
+}
 
 // Story is one ranked feed entry.
 type Story struct {
 	sources.Item
 	Score     float64
 	Highlight bool // must-know: active server issues and patches
+	Sponsored bool // paid placement; always labelled
 }
 
 // Briefing is everything the overlay renders.
@@ -59,6 +84,7 @@ type Input struct {
 	Now            time.Time
 	Offline        bool
 	NoSources      bool
+	Sponsored      *sources.Item // optional; shown only alongside real stories
 }
 
 // Category weights follow the content hierarchy in docs/spec/brand-afked.md
@@ -152,6 +178,17 @@ func Build(in Input) Briefing {
 	if len(b.Stories) > MaxStories {
 		b.Stories = b.Stories[:MaxStories]
 	}
+	// One sponsored card at most, only in a real briefing (never in the
+	// compact caught-up state, never as the first item).
+	if in.Sponsored != nil && in.Settings.ShowSponsored && len(b.Stories) > 0 {
+		sp := Story{Item: *in.Sponsored, Sponsored: true}
+		sp.Category = sources.CatSponsored
+		pos := SponsorSlot
+		if pos > len(b.Stories) {
+			pos = len(b.Stories)
+		}
+		b.Stories = append(b.Stories[:pos], append([]Story{sp}, b.Stories[pos:]...)...)
+	}
 	for s := range srcSet {
 		b.Sources = append(b.Sources, s)
 	}
@@ -177,6 +214,9 @@ func MarkShown(g *store.GameState, b Briefing, now time.Time) {
 		g.Shown = map[string]int64{}
 	}
 	for _, s := range b.Stories {
+		if s.Sponsored {
+			continue // ads are frequency-capped separately
+		}
 		if _, ok := g.Shown[s.ID]; !ok {
 			g.Shown[s.ID] = now.Unix()
 		}

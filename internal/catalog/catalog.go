@@ -23,6 +23,7 @@ type Game struct {
 	Name       string   `json:"name"`
 	SteamAppID int      `json:"steamAppID,omitempty"`
 	Exe        []string `json:"exe,omitempty"`
+	Aliases    []string `json:"aliases,omitempty"`
 }
 
 // Catalog is the parsed catalog with lookup indexes.
@@ -34,6 +35,7 @@ type Catalog struct {
 	Games             []Game   `json:"games"`
 
 	byExe      map[string]*Game
+	byName     map[string]*Game
 	bySteam    map[int]*Game
 	ignoreExe  map[string]bool
 	ignoreApps map[int]bool
@@ -49,6 +51,7 @@ func Parse(data []byte) (*Catalog, error) {
 		return nil, fmt.Errorf("catalog: %w", err)
 	}
 	c.byExe = map[string]*Game{}
+	c.byName = map[string]*Game{}
 	c.bySteam = map[int]*Game{}
 	c.ignoreExe = map[string]bool{}
 	c.ignoreApps = map[int]bool{}
@@ -62,6 +65,10 @@ func Parse(data []byte) (*Catalog, error) {
 		}
 		if g.SteamAppID != 0 {
 			c.bySteam[g.SteamAppID] = g
+		}
+		c.byName[normName(g.Name)] = g
+		for _, a := range g.Aliases {
+			c.byName[normName(a)] = g
 		}
 	}
 	for _, e := range c.IgnoreExeNames {
@@ -78,6 +85,20 @@ func (c *Catalog) ByExe(exe string) *Game { return c.byExe[strings.ToLower(exe)]
 
 // BySteamAppID returns the curated entry for a Steam app, if any.
 func (c *Catalog) BySteamAppID(id int) *Game { return c.bySteam[id] }
+
+// ByName finds a game by display name, ignoring case, spacing, punctuation
+// and trademark symbols.
+func (c *Catalog) ByName(name string) *Game { return c.byName[normName(name)] }
+
+func normName(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(s) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
 
 // IgnoredExe reports whether an exe is a known launcher/helper, never a game.
 func (c *Catalog) IgnoredExe(exe string) bool { return c.ignoreExe[strings.ToLower(exe)] }

@@ -34,6 +34,7 @@ type Settings struct {
 	MutedGames         map[string]bool           `json:"mutedGames"`
 	FirstRunLookbackD  int                       `json:"firstRunLookbackDays"`
 	RefreshIntervalMin int                       `json:"refreshIntervalMinutes"`
+	ShowSponsored      bool                      `json:"showSponsored"` // one labelled sponsored card per briefing, when available
 }
 
 // DefaultSettings returns the install-and-forget defaults.
@@ -49,6 +50,7 @@ func DefaultSettings() Settings {
 		MutedGames:         map[string]bool{},
 		FirstRunLookbackD:  30,
 		RefreshIntervalMin: 180,
+		ShowSponsored:      true,
 	}
 }
 
@@ -110,6 +112,8 @@ type Metrics struct {
 	StoriesExpanded  int `json:"storiesExpanded"`
 	FetchErrors      int `json:"fetchErrors"`
 	RepeatSuppressed int `json:"repeatSuppressed"` // stories not re-shown because already seen
+	SponsoredShown   int `json:"sponsoredShown"`
+	SponsoredClicks  int `json:"sponsoredClicks"`
 }
 
 // State is learned, mutable data.
@@ -118,6 +122,8 @@ type State struct {
 	Games   map[string]*GameState    `json:"games"`
 	Clicks  map[sources.Category]int `json:"clicks"` // local personalisation signal
 	Metrics Metrics                  `json:"metrics"`
+	// SponsorSeen: sponsored item ID -> unix time last shown (frequency cap).
+	SponsorSeen map[string]int64 `json:"sponsorSeen"`
 }
 
 // CachedNews is the last successful fetch for one game.
@@ -203,6 +209,9 @@ func (s *Store) LoadState() *State {
 	}
 	if st.Clicks == nil {
 		st.Clicks = map[sources.Category]int{}
+	}
+	if st.SponsorSeen == nil {
+		st.SponsorSeen = map[string]int64{}
 	}
 	for _, g := range st.Games {
 		if g.Shown == nil {

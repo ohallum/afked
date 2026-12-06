@@ -221,3 +221,44 @@ func TestPrefetchTargets(t *testing.T) {
 		t.Fatalf("targets = %+v", got)
 	}
 }
+
+type fakeSponsors struct{ item *sources.Item }
+
+func (f fakeSponsors) Pick(string, int, time.Time) *sources.Item { return f.item }
+
+func TestSponsoredFrequencyCapAndClicks(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, now := newApp(t, f)
+	a.Sponsors = fakeSponsors{&sources.Item{ID: "ad1", Title: "Ad", URL: "https://example.com/ad", Sponsor: "S"}}
+	var opened []string
+	a.Opener = func(u string) error { opened = append(opened, u); return nil }
+	ctx := context.Background()
+	if _, err := a.refresh(ctx, cs2.Key, 730); err != nil {
+		t.Fatal(err)
+	}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	if ui.shows[0].SponsoredItem() == nil {
+		t.Fatal("sponsored card expected on first briefing")
+	}
+	a.OpenStory(*ui.shows[0].SponsoredItem())
+	m := a.Metrics()
+	if m.SponsoredShown != 1 || m.SponsoredClicks != 1 || m.StoriesOpened != 0 || a.state.Clicks[sources.CatSponsored] != 0 {
+		t.Fatalf("ad metrics must be separate from personalisation: %+v", m)
+	}
+	// New story arrives an hour later: briefing shows, ad is capped.
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	now.add(time.Hour)
+	f.mu.Lock()
+	f.items = append(f.items, it("q", sources.CatEvent, 0))
+	f.mu.Unlock()
+	if _, err := a.refresh(ctx, cs2.Key, 730); err != nil {
+		t.Fatal(err)
+	}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	if ui.shows[1].SponsoredItem() != nil || ui.shows[1].NewsCount() != 1 {
+		t.Fatalf("same ad within 24h must be capped: %+v", ui.shows[1].Stories)
+	}
+}

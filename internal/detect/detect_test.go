@@ -3,6 +3,7 @@ package detect
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -56,13 +57,25 @@ type fakeSys struct {
 	steam    string
 	epic     string
 	pathHits int
+	launch   []InstalledGame
+	winGames []string
+	names    map[string]string
+	fullPID  uint32
+	fsCalls  int
 }
 
-func (f *fakeSys) Processes() ([]Process, error) { return f.procs, nil }
-func (f *fakeSys) ProcessPath(pid uint32) string { f.pathHits++; return f.paths[pid] }
-func (f *fakeSys) SteamRunningAppID() int        { return f.steamApp }
-func (f *fakeSys) SteamPath() string             { return f.steam }
-func (f *fakeSys) EpicManifestDir() string       { return f.epic }
+func (f *fakeSys) Processes() ([]Process, error)  { return f.procs, nil }
+func (f *fakeSys) ProcessPath(pid uint32) string  { f.pathHits++; return f.paths[pid] }
+func (f *fakeSys) SteamRunningAppID() int         { return f.steamApp }
+func (f *fakeSys) SteamPath() string              { return f.steam }
+func (f *fakeSys) EpicManifestDir() string        { return f.epic }
+func (f *fakeSys) LauncherGames() []InstalledGame { return f.launch }
+func (f *fakeSys) WindowsGameExes() []string      { return f.winGames }
+func (f *fakeSys) ExeDisplayName(p string) string { return f.names[p] }
+func (f *fakeSys) ForegroundFullscreenPID() uint32 {
+	f.fsCalls++
+	return f.fullPID
+}
 
 func write(t *testing.T, p, s string) {
 	t.Helper()
@@ -101,7 +114,7 @@ func fixture(t *testing.T) (*fakeSys, string, string) {
 	epic := filepath.Join(root, "Manifests")
 	write(t, filepath.Join(epic, "a.item"), `{"DisplayName":"Fortnite","InstallLocation":"`+filepath.ToSlash(filepath.Join(root, "Epic", "Fortnite"))+`","AppName":"Fortnite","AppCategories":["public","games","applications"]}`)
 	write(t, filepath.Join(epic, "b.item"), `{"DisplayName":"Unreal Engine","InstallLocation":"C:/UE","AppName":"UE_5.4","AppCategories":["engines"]}`)
-	return &fakeSys{paths: map[uint32]string{}, steam: steam, epic: epic}, steam, lib2
+	return &fakeSys{paths: map[uint32]string{}, names: map[string]string{}, steam: steam, epic: epic}, steam, lib2
 }
 
 func TestScanLibraries(t *testing.T) {
@@ -255,5 +268,182 @@ func TestEpicDetection(t *testing.T) {
 	ev := w.Poll(time.Unix(1_765_000_000, 0))
 	if len(ev) != 1 || ev[0].Game.Key != "epic-Fortnite" || ev[0].Game.Source != "library" {
 		t.Fatalf("epic = %+v", ev)
+	}
+}
+
+func TestOtherLaunchersAndSteamNewsMapping(t *testing.T) {
+	sys, _, _ := fixture(t)
+	root := t.TempDir()
+	// Battle.net and GOG installs arrive from the Windows registry readers.
+	sys.launch = []InstalledGame{
+		{Key: "bnet-diablo-iv", Name: "Diablo IV", Launcher: "battlenet", InstallDir: NormPath(filepath.Join(root, "Diablo IV"))},
+		{Key: "gog-1207664663", Name: "The Witcher 3: Wild Hunt", Launcher: "gog", InstallDir: NormPath(filepath.Join(root, "GOG Games", "The Witcher 3"))},
+	}
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	now := time.Unix(1_765_000_000, 0)
+	sys.procs = []Process{{PID: 10, Exe: "Diablo IV.exe"}}
+	sys.paths[10] = filepath.Join(root, "Diablo IV", "Diablo IV.exe")
+	ev := w.Poll(now)
+	if len(ev) != 1 || ev[0].Game.Key != "bnet-diablo-iv" || ev[0].Game.SteamAppID != 2344520 {
+		t.Fatalf("battle.net game should map to Steam news by name: %+v", ev)
+	}
+	sys.procs = nil
+	w.Poll(now.Add(time.Second))
+	sys.procs = []Process{{PID: 11, Exe: "witcher3.exe"}}
+	sys.paths[11] = filepath.Join(root, "GOG Games", "The Witcher 3", "bin", "x64", "witcher3.exe")
+	ev = w.Poll(now.Add(2 * time.Second))
+	if len(ev) != 1 || ev[0].Game.Key != "gog-1207664663" || ev[0].Game.SteamAppID != 292030 {
+		t.Fatalf("GOG game = %+v", ev)
+	}
+}
+
+func TestLeagueAndCounterStrike(t *testing.T) {
+	sys, steam, _ := fixture(t)
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	now := time.Unix(1_765_000_000, 0)
+	// League: the client is ignored, the game process is recognised.
+	sys.procs = []Process{{PID: 1, Exe: "LeagueClient.exe"}, {PID: 2, Exe: "RiotClientServices.exe"}}
+	sys.paths[1] = `C:\Riot Games\League of Legends\LeagueClient.exe`
+	sys.paths[2] = `C:\Riot Games\Riot Client\RiotClientServices.exe`
+	if ev := w.Poll(now); len(ev) != 0 {
+		t.Fatalf("launcher clients must not trigger a briefing: %+v", ev)
+	}
+	sys.procs = append(sys.procs, Process{PID: 3, Exe: "League of Legends.exe"})
+	sys.paths[3] = `C:\Riot Games\League of Legends\Game\League of Legends.exe`
+	ev := w.Poll(now.Add(time.Second))
+	if len(ev) != 1 || ev[0].Game.Name != "League of Legends" {
+		t.Fatalf("league = %+v", ev)
+	}
+	sys.procs = nil
+	w.Poll(now.Add(2 * time.Second))
+	sys.procs = []Process{{PID: 44, Exe: "cs2.exe"}}
+	sys.paths[44] = filepath.Join(steam, "steamapps", "common", "Counter-Strike Global Offensive", "game", "bin", "win64", "cs2.exe")
+	ev = w.Poll(now.Add(3 * time.Second))
+	if len(ev) != 1 || ev[0].Game.Name != "Counter-Strike 2" || ev[0].Game.SteamAppID != 730 {
+		t.Fatalf("cs2 = %+v", ev)
+	}
+}
+
+func TestWindowsGameListAndEngineHeuristics(t *testing.T) {
+	sys, _, _ := fixture(t)
+	root := t.TempDir()
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	now := time.Unix(1_765_000_000, 0)
+
+	// A DRM-free game Windows' Game Bar already knows.
+	known := filepath.Join(root, "Apps", "Hollow Knight", "hollow_knight.exe")
+	write(t, known, "")
+	sys.winGames = []string{known}
+	sys.names[known] = "Hollow Knight"
+	sys.procs = []Process{{PID: 20, Exe: "hollow_knight.exe"}}
+	sys.paths[20] = known
+	ev := w.Poll(now)
+	if len(ev) != 1 || ev[0].Game.Key != "local-hollow-knight" || ev[0].Game.Source != "windows" {
+		t.Fatalf("windows game list = %+v", ev)
+	}
+	sys.procs = nil
+	w.Poll(now.Add(time.Second))
+
+	// An itch.io Unity game: exe + <name>_Data + UnityPlayer.dll.
+	unity := filepath.Join(root, "Downloads", "Tiny Rogue", "TinyRogue.exe")
+	write(t, unity, "")
+	write(t, filepath.Join(root, "Downloads", "Tiny Rogue", "UnityPlayer.dll"), "")
+	write(t, filepath.Join(root, "Downloads", "Tiny Rogue", "TinyRogue_Data", "globalgamemanagers"), "")
+	sys.procs = []Process{{PID: 21, Exe: "TinyRogue.exe"}}
+	sys.paths[21] = unity
+	ev = w.Poll(now.Add(2 * time.Second))
+	if len(ev) != 1 || ev[0].Game.Name != "Tiny Rogue" || ev[0].Game.Source != "engine" {
+		t.Fatalf("unity heuristic = %+v", ev)
+	}
+	sys.procs = nil
+	w.Poll(now.Add(3 * time.Second))
+
+	// Unreal shipping build anywhere on disk.
+	ue := filepath.Join(root, "Indie", "Skyfall", "Skyfall", "Binaries", "Win64", "Skyfall-Win64-Shipping.exe")
+	write(t, ue, "")
+	sys.procs = []Process{{PID: 22, Exe: "Skyfall-Win64-Shipping.exe"}}
+	sys.paths[22] = ue
+	ev = w.Poll(now.Add(4 * time.Second))
+	if len(ev) != 1 || ev[0].Game.Name != "Skyfall" {
+		t.Fatalf("unreal heuristic = %+v", ev)
+	}
+}
+
+func TestWeakEvidenceNeedsFullscreen(t *testing.T) {
+	sys, _, _ := fixture(t)
+	root := t.TempDir()
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	now := time.Unix(1_765_000_000, 0)
+
+	// One weak signal (a bundled SDL2.dll): not a game until it goes fullscreen.
+	exe := filepath.Join(root, "Tools", "Emu", "pixel.exe")
+	write(t, exe, "")
+	write(t, filepath.Join(root, "Tools", "Emu", "SDL2.dll"), "")
+	sys.procs = []Process{{PID: 30, Exe: "pixel.exe"}}
+	sys.paths[30] = exe
+	if ev := w.Poll(now); len(ev) != 0 {
+		t.Fatalf("weak evidence alone must not trigger: %+v", ev)
+	}
+	sys.fullPID = 30
+	ev := w.Poll(now.Add(time.Second))
+	if len(ev) != 1 || ev[0].Game.Source != "fullscreen" {
+		t.Fatalf("weak + fullscreen = %+v", ev)
+	}
+
+	// A fullscreen browser or video player never counts.
+	sys2, _, _ := fixture(t)
+	w2 := NewWatcher(sys2, cat(t))
+	w2.Confirm = 1
+	sys2.procs = []Process{{PID: 40, Exe: "chrome.exe"}, {PID: 41, Exe: "notepad.exe"}}
+	sys2.paths[40] = `C:\Program Files\Google\Chrome\Application\chrome.exe`
+	sys2.paths[41] = `C:\Windows\System32\notepad.exe`
+	sys2.fullPID = 40
+	if ev := w2.Poll(now); len(ev) != 0 {
+		t.Fatalf("browser fullscreen must not trigger: %+v", ev)
+	}
+	if sys2.fsCalls != 0 {
+		t.Fatal("fullscreen state should only be queried when a game-like process exists")
+	}
+}
+
+func TestRiotAndXboxScanners(t *testing.T) {
+	root := t.TempDir()
+	meta := filepath.Join(root, "Metadata")
+	write(t, filepath.Join(meta, "valorant.live", "valorant.live.product_settings.yaml"), "product_install_full_path: \"C:/Riot Games/VALORANT/live\"\nproduct_install_root: \"C:/Riot Games\"\n")
+	write(t, filepath.Join(meta, "league_of_legends.live", "league_of_legends.live.product_settings.yaml"), "product_install_full_path: \"C:/Riot Games/League of Legends\"\n")
+	write(t, filepath.Join(meta, "Riot Client", "Riot Client.product_settings.yaml"), "product_install_full_path: \"C:/Riot Games/Riot Client\"\n")
+	r := ScanRiot(meta)
+	if len(r) != 2 {
+		t.Fatalf("riot = %+v", r)
+	}
+	names := r[0].Name + "|" + r[1].Name
+	if !strings.Contains(names, "VALORANT") || !strings.Contains(names, "League of Legends") {
+		t.Fatalf("riot names = %s", names)
+	}
+
+	xb := filepath.Join(root, "XboxGames")
+	write(t, filepath.Join(xb, "Forza Horizon 5", "Content", "MicrosoftGame.config"),
+		`<?xml version="1.0"?><Game configVersion="1"><Identity Name="Microsoft.624F8B84B80" Publisher="CN=x" Version="1.0.0.0"/><ShellVisuals DefaultDisplayName="Forza Horizon 5"/></Game>`)
+	x := ScanXbox([]string{xb, filepath.Join(root, "missing")})
+	if len(x) != 1 || x[0].Name != "Forza Horizon 5" || x[0].Key != "xbox-Microsoft.624F8B84B80" {
+		t.Fatalf("xbox = %+v", x)
+	}
+}
+
+func TestGuessName(t *testing.T) {
+	cases := map[string]string{
+		`D:\Games\Skyfall\Skyfall\Binaries\Win64\Skyfall-Win64-Shipping.exe`: "Skyfall",
+		`D:\Games\Hollow Knight\hollow_knight.exe`:                           "Hollow Knight",
+		`C:\Games\Cool Game\bin\x64\coolgame_dx12.exe`:                       "Cool Game",
+		`C:\Riot Games\VALORANT\live\VALORANT.exe`:                           "VALORANT",
+	}
+	for in, want := range cases {
+		if got := GuessName(in); got != want {
+			t.Errorf("GuessName(%s) = %q, want %q", in, got, want)
+		}
 	}
 }

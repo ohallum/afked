@@ -26,6 +26,19 @@ type System interface {
 	SteamRunningAppID() int        // Steam's own "game running" flag; 0 if none
 	SteamPath() string
 	EpicManifestDir() string
+
+	// LauncherGames returns installs from other launchers (GOG, EA, Ubisoft,
+	// Rockstar, Battle.net, Riot, Xbox/Game Pass). Read-only.
+	LauncherGames() []InstalledGame
+	// WindowsGameExes returns exe paths Windows itself has recognised as
+	// games (Game Bar / Game Mode list, HKCU\System\GameConfigStore).
+	WindowsGameExes() []string
+	// ExeDisplayName returns the product name stored in an exe file's
+	// version resource ("" if none). Reads the file on disk, not the process.
+	ExeDisplayName(path string) string
+	// ForegroundFullscreenPID returns the PID owning the foreground window
+	// when it is fullscreen (exclusive or borderless), else 0.
+	ForegroundFullscreenPID() uint32
 }
 
 // Game is a recognised, running game.
@@ -34,7 +47,7 @@ type Game struct {
 	Name       string
 	SteamAppID int
 	PID        uint32 // 0 when known only via Steam's running flag
-	Source     string // how it was recognised: "steam-flag" | "library" | "catalog"
+	Source     string // "steam-flag" | "library" | "catalog" | "windows" | "engine" | "fullscreen"
 }
 
 // EventType distinguishes game start and stop.
@@ -68,6 +81,7 @@ type Watcher struct {
 	libLoaded  time.Time
 	libForced  time.Time
 	pidCache   map[uint32]pidInfo
+	winGames   map[string]bool // normalised exe paths from Windows' game list
 	active     *Game
 	candKey    string
 	candCount  int
@@ -78,6 +92,7 @@ type Watcher struct {
 type pidInfo struct {
 	exe   string
 	match *Game
+	weak  *Game // game-like but unconfirmed: becomes a game if it goes fullscreen
 }
 
 // NewWatcher creates a watcher.
@@ -98,6 +113,25 @@ func (w *Watcher) ensureLibrary(now time.Time, force bool) {
 		return
 	}
 	lib := append(ScanSteam(w.sys.SteamPath()), ScanEpic(w.sys.EpicManifestDir())...)
+	lib = append(lib, w.sys.LauncherGames()...)
+	w.winGames = map[string]bool{}
+	for _, p := range w.sys.WindowsGameExes() {
+		if n := NormPath(p); n != "" {
+			w.winGames[n] = true
+		}
+	}
+	// One entry per install dir; earlier sources (Steam, Epic) win over
+	// registry duplicates of the same install.
+	seen := map[string]bool{}
+	uniq := lib[:0]
+	for _, g := range lib {
+		if g.InstallDir == "" || seen[g.InstallDir] {
+			continue
+		}
+		seen[g.InstallDir] = true
+		uniq = append(uniq, g)
+	}
+	lib = uniq
 	// Longest install dir first so nested installs match the most specific.
 	sort.SliceStable(lib, func(i, j int) bool { return len(lib[i].InstallDir) > len(lib[j].InstallDir) })
 	w.library = lib
@@ -111,20 +145,32 @@ func (w *Watcher) ensureLibrary(now time.Time, force bool) {
 	w.pidCache = map[uint32]pidInfo{} // re-identify with fresh library
 }
 
-// identify maps one process to a game, or nil.
-func (w *Watcher) identify(p Process, now time.Time) *Game {
+// identify maps one process to a game. It returns (game, nil) when
+// confirmed, (nil, weak) when the exe looks like a game but needs the
+// fullscreen signal, or (nil, nil).
+func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 	exe := strings.ToLower(p.Exe)
 	if exe == "" || w.cat.IgnoredExe(exe) {
-		return nil
+		return nil, nil
 	}
-	full := NormPath(w.sys.ProcessPath(p.PID))
+	raw := w.sys.ProcessPath(p.PID)
+	full := NormPath(raw)
 	if full != "" {
+		if strings.Contains(full, ":/windows/") || strings.HasPrefix(full, "/windows/") {
+			return nil, nil // OS components are never games
+		}
+		// 1. Launcher libraries (Steam, Epic, GOG, EA, Ubisoft, Rockstar,
+		//    Battle.net, Riot, Xbox).
 		for _, g := range w.library {
 			if g.InstallDir != "" && strings.HasPrefix(full, g.InstallDir+"/") {
 				if w.cat.IgnoredSteamApp(g.SteamAppID) {
-					return nil
+					return nil, nil
 				}
-				return &Game{Key: g.Key, Name: w.displayName(g), SteamAppID: g.SteamAppID, PID: p.PID, Source: "library"}
+				id := g.SteamAppID
+				if id == 0 {
+					id = w.steamIDFor(g.Name)
+				}
+				return &Game{Key: g.Key, Name: w.displayName(g), SteamAppID: id, PID: p.PID, Source: "library"}, nil
 			}
 		}
 		// Unknown install under a Steam library: the library is stale
@@ -135,14 +181,57 @@ func (w *Watcher) identify(p Process, now time.Time) *Game {
 			return w.identify(p, now)
 		}
 	}
+	// 2. Curated catalog (exe names for launchers without readable libraries).
 	if cg := w.cat.ByExe(exe); cg != nil {
 		g := &Game{Key: cg.ID, Name: cg.Name, SteamAppID: cg.SteamAppID, PID: p.PID, Source: "catalog"}
 		if cg.SteamAppID != 0 {
 			g.Key = "steam-" + strconv.Itoa(cg.SteamAppID)
 		}
-		return g
+		return g, nil
 	}
-	return nil
+	if full == "" {
+		return nil, nil
+	}
+	// 3. Windows' own game list, 4. engine/launcher-folder evidence.
+	generic := func(source string) *Game {
+		name := strings.TrimSpace(w.sys.ExeDisplayName(raw))
+		if name == "" || len(name) > 60 {
+			name = GuessName(raw)
+		}
+		if name == "" {
+			return nil
+		}
+		return &Game{Key: "local-" + Slug(name), Name: name, SteamAppID: w.steamIDFor(name), PID: p.PID, Source: source}
+	}
+	if w.winGames[full] {
+		return generic("windows"), nil
+	}
+	pr := ProbeExe(raw)
+	if pr.IsGame() {
+		return generic("engine"), nil
+	}
+	if pr.Score >= 1 {
+		return nil, generic("fullscreen")
+	}
+	return nil, nil
+}
+
+// steamIDFor maps a game name to a Steam app so games bought elsewhere still
+// get official Steam News (same game, same publisher announcements).
+func (w *Watcher) steamIDFor(name string) int {
+	n := NormName(name)
+	if n == "" {
+		return 0
+	}
+	if cg := w.cat.ByName(name); cg != nil && cg.SteamAppID != 0 {
+		return cg.SteamAppID
+	}
+	for _, g := range w.library {
+		if g.SteamAppID != 0 && NormName(g.Name) == n && !w.cat.IgnoredSteamApp(g.SteamAppID) {
+			return g.SteamAppID
+		}
+	}
+	return 0
 }
 
 func (w *Watcher) displayName(g InstalledGame) string {
@@ -166,6 +255,7 @@ func (w *Watcher) Poll(now time.Time) []Event {
 	}
 	live := make(map[uint32]bool, len(procs))
 	var found []*Game
+	weakCount := 0
 	for _, p := range procs {
 		if p.PID == 0 || p.PID == 4 {
 			continue
@@ -173,11 +263,26 @@ func (w *Watcher) Poll(now time.Time) []Event {
 		live[p.PID] = true
 		info, ok := w.pidCache[p.PID]
 		if !ok || info.exe != p.Exe { // new process (or PID reused)
-			info = pidInfo{exe: p.Exe, match: w.identify(p, now)}
+			m, weak := w.identify(p, now)
+			info = pidInfo{exe: p.Exe, match: m, weak: weak}
 			w.pidCache[p.PID] = info
 		}
 		if info.match != nil {
 			found = append(found, info.match)
+		} else if info.weak != nil {
+			weakCount++
+		}
+	}
+	// Game-like exes with only one piece of evidence count once they take
+	// over the screen. Checked only when such a process exists.
+	if weakCount > 0 {
+		if fp := w.sys.ForegroundFullscreenPID(); fp != 0 {
+			if info := w.pidCache[fp]; info.weak != nil {
+				g := *info.weak
+				info.match, info.weak = &g, nil // sticky for the process lifetime
+				w.pidCache[fp] = info
+				found = append(found, &g)
+			}
 		}
 	}
 	for pid := range w.pidCache {

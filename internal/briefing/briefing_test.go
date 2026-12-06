@@ -130,3 +130,36 @@ func TestAgo(t *testing.T) {
 		t.Errorf("last year = %q", got)
 	}
 }
+
+func TestSponsoredSlot(t *testing.T) {
+	st := store.DefaultSettings()
+	sp := &sources.Item{ID: "ad1", Title: "Try Nebula Drift", Sponsor: "Example Studio", Published: now}
+	items := []sources.Item{item("a", sources.CatPatch, 1), item("b", sources.CatNews, 2), item("c", sources.CatEvent, 3)}
+	g := &store.GameState{Launches: 1, LastEnd: now.Add(-48 * time.Hour), Shown: map[string]int64{}}
+	b := Build(Input{Items: items, Game: g, Settings: st, Now: now, Sponsored: sp})
+	if len(b.Stories) != 4 || !b.Stories[SponsorSlot].Sponsored || b.Stories[SponsorSlot].Category != sources.CatSponsored {
+		t.Fatalf("sponsored card should sit at slot %d: %+v", SponsorSlot, b.Stories)
+	}
+	if b.Stories[0].Sponsored || b.NewsCount() != 3 || b.SponsoredItem() == nil {
+		t.Fatal("never first; not counted as news")
+	}
+	MarkShown(g, b, now)
+	if _, ok := g.Shown["ad1"]; ok {
+		t.Fatal("sponsored items are not recorded as seen stories")
+	}
+	// Caught up: no ad.
+	c := Build(Input{Game: g, Settings: st, Now: now, Sponsored: sp})
+	if !c.CaughtUp || len(c.Stories) != 0 {
+		t.Fatalf("no sponsored card in the caught-up state: %+v", c.Stories)
+	}
+	// Short briefing: card goes after the only story.
+	one := Build(Input{Items: []sources.Item{item("z", sources.CatNews, 1)}, Settings: st, Now: now, Sponsored: sp})
+	if len(one.Stories) != 2 || !one.Stories[1].Sponsored {
+		t.Fatalf("short briefing = %+v", one.Stories)
+	}
+	// Player opted out.
+	st.ShowSponsored = false
+	if off := Build(Input{Items: items, Settings: st, Now: now, Sponsored: sp}); off.SponsoredItem() != nil {
+		t.Fatal("respect showSponsored=false")
+	}
+}

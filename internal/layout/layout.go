@@ -141,7 +141,7 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 		y += lineH(FontSubtitle)
 	}
 	var meta []string
-	if n := len(b.Stories); n > 0 {
+	if n := b.NewsCount(); n > 0 {
 		s := strconv.Itoa(n) + " stories"
 		if n == 1 {
 			s = "1 story"
@@ -305,16 +305,26 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 	}
 	y += 7
 	// attribution row: source · Official      Read more / Open ↗
-	attr := s.Source
-	ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text3})
-	ax := x0 + m.Width(attr, FontSmall) + 6
-	off := "OFFICIAL"
-	ow := m.Width(off, FontBadge) + 10
-	ops = append(ops,
-		Op{Kind: OpRoundRect, X: ax, Y: y + 0.5, W: ow, H: 15, Radius: 4, Fill: Mix(0xFFFFFF, bgCard, 0.07)},
-		Op{Kind: OpText, X: ax + 5, Y: y + 1.5, Text: off, Font: FontBadge, Color: T.Text2},
-	)
 	open := "Open source →"
+	if s.Sponsored {
+		// Paid placement: say so plainly, name the advertiser, no "Official" chip.
+		attr := "Sponsored"
+		if s.Sponsor != "" {
+			attr += " · " + s.Sponsor
+		}
+		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text3})
+		open = "Learn more →"
+	} else {
+		attr := s.Source
+		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text3})
+		ax := x0 + m.Width(attr, FontSmall) + 6
+		off := "OFFICIAL"
+		ow := m.Width(off, FontBadge) + 10
+		ops = append(ops,
+			Op{Kind: OpRoundRect, X: ax, Y: y + 0.5, W: ow, H: 15, Radius: 4, Fill: Mix(0xFFFFFF, bgCard, 0.07)},
+			Op{Kind: OpText, X: ax + 5, Y: y + 1.5, Text: off, Font: FontBadge, Color: T.Text2},
+		)
+	}
 	ow2 := m.Width(open, FontSmallB)
 	oc := T.AccentSoft
 	if st.Hover.Action == ActOpen && st.Hover.Index == i {

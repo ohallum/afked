@@ -65,6 +65,8 @@ func BadgeColor(c sources.Category) Color {
 		return 0x6EA8FF
 	case sources.CatSale:
 		return 0x45D19A
+	case sources.CatSponsored:
+		return 0xD2B46A
 	default:
 		return 0xA6A6B4
 	}

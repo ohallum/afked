@@ -1,0 +1,207 @@
+package winapi
+
+import (
+	"syscall"
+	"unsafe"
+)
+
+var (
+	version32 = syscall.NewLazyDLL("version.dll")
+
+	pGetFileVersionInfoSizeW      = version32.NewProc("GetFileVersionInfoSizeW")
+	pGetFileVersionInfoW          = version32.NewProc("GetFileVersionInfoW")
+	pVerQueryValueW               = version32.NewProc("VerQueryValueW")
+	pSHQueryUserNotificationState = shell32.NewProc("SHQueryUserNotificationState")
+	pGetWindowRect                = user32.NewProc("GetWindowRect")
+	pGetClassNameW                = user32.NewProc("GetClassNameW")
+	pGetMonitorInfoW2             = user32.NewProc("GetMonitorInfoW")
+	pGetLogicalDrives             = kernel32.NewProc("GetLogicalDrives")
+)
+
+// Registry roots.
+const (
+	HKCU = syscall.HKEY_CURRENT_USER
+	HKLM = syscall.HKEY_LOCAL_MACHINE
+)
+
+// RegSubkeys lists the subkey names of root\path (read-only).
+func RegSubkeys(root syscall.Handle, path string) []string {
+	var k syscall.Handle
+	if syscall.RegOpenKeyEx(root, U16(path), 0, syscall.KEY_READ, &k) != nil {
+		return nil
+	}
+	defer syscall.RegCloseKey(k)
+	var out []string
+	for i := uint32(0); i < 4096; i++ {
+		buf := make([]uint16, 256)
+		n := uint32(len(buf))
+		if syscall.RegEnumKeyEx(k, i, &buf[0], &n, nil, nil, nil, nil) != nil {
+			break
+		}
+		out = append(out, syscall.UTF16ToString(buf[:n]))
+	}
+	return out
+}
+
+// RegStr reads a REG_SZ/REG_EXPAND_SZ value from root\path.
+func RegStr(root syscall.Handle, path, name string) string {
+	var k syscall.Handle
+	if syscall.RegOpenKeyEx(root, U16(path), 0, syscall.KEY_READ, &k) != nil {
+		return ""
+	}
+	defer syscall.RegCloseKey(k)
+	buf := make([]uint16, 2048)
+	n := uint32(len(buf) * 2)
+	var typ uint32
+	if syscall.RegQueryValueEx(k, U16(name), nil, &typ, (*byte)(unsafe.Pointer(&buf[0])), &n) != nil {
+		return ""
+	}
+	if typ != syscall.REG_SZ && typ != syscall.REG_EXPAND_SZ {
+		return ""
+	}
+	return syscall.UTF16ToString(buf[:n/2])
+}
+
+// ExeProductName reads ProductName (or FileDescription) from an exe's
+// version resource. This reads the file on disk only.
+func ExeProductName(path string) string {
+	p := U16(path)
+	size, _, _ := pGetFileVersionInfoSizeW.Call(uintptr(unsafe.Pointer(p)), 0)
+	if size == 0 || size > 1<<20 {
+		return ""
+	}
+	data := make([]byte, size)
+	if r, _, _ := pGetFileVersionInfoW.Call(uintptr(unsafe.Pointer(p)), 0, size, uintptr(unsafe.Pointer(&data[0]))); r == 0 {
+		return ""
+	}
+	query := func(sub string) (unsafe.Pointer, uint32) {
+		var ptr unsafe.Pointer
+		var n uint32
+		r, _, _ := pVerQueryValueW.Call(uintptr(unsafe.Pointer(&data[0])), uintptr(unsafe.Pointer(U16(sub))), uintptr(unsafe.Pointer(&ptr)), uintptr(unsafe.Pointer(&n)))
+		if r == 0 || ptr == nil || n == 0 {
+			return nil, 0
+		}
+		return ptr, n
+	}
+	langs := []string{"040904b0", "040904e4", "000004b0"}
+	if tp, n := query(`\VarFileInfo\Translation`); tp != nil && n >= 4 {
+		t := (*[2]uint16)(tp)
+		langs = append([]string{hex4(t[0]) + hex4(t[1])}, langs...)
+	}
+	for _, l := range langs {
+		for _, field := range []string{"ProductName", "FileDescription"} {
+			if sp, n := query(`\StringFileInfo\` + l + `\` + field); sp != nil {
+				s := syscall.UTF16ToString(unsafe.Slice((*uint16)(sp), n))
+				if s != "" {
+					return s
+				}
+			}
+		}
+	}
+	return ""
+}
+
+func hex4(v uint16) string {
+	const h = "0123456789abcdef"
+	return string([]byte{h[v>>12&0xF], h[v>>8&0xF], h[v>>4&0xF], h[v&0xF]})
+}
+
+// ForegroundFullscreenPID returns the PID of the foreground window when it is
+// fullscreen: Windows reports a full-screen/D3D app, or the window covers its
+// whole monitor (borderless). The desktop and taskbar are excluded.
+func ForegroundFullscreenPID() uint32 {
+	fg := ForegroundWindow()
+	if fg == 0 {
+		return 0
+	}
+	cls := make([]uint16, 64)
+	pGetClassNameW.Call(fg, uintptr(unsafe.Pointer(&cls[0])), uintptr(len(cls)))
+	switch syscall.UTF16ToString(cls) {
+	case "Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd":
+		return 0
+	}
+	if pSHQueryUserNotificationState.Find() == nil {
+		var st uint32
+		if r, _, _ := pSHQueryUserNotificationState.Call(uintptr(unsafe.Pointer(&st))); r == 0 && (st == 2 || st == 3) {
+			return WindowPID(fg) // QUNS_BUSY / QUNS_RUNNING_D3D_FULL_SCREEN
+		}
+	}
+	var wr RECT
+	pGetWindowRect.Call(fg, uintptr(unsafe.Pointer(&wr)))
+	mon, _, _ := pMonitorFromWindow.Call(fg, MONITOR_DEFAULTTONEAREST)
+	mi := MONITORINFO{}
+	mi.CbSize = uint32(unsafe.Sizeof(mi))
+	pGetMonitorInfoW2.Call(mon, uintptr(unsafe.Pointer(&mi)))
+	m := mi.RcMonitor
+	if wr.Left <= m.Left && wr.Top <= m.Top && wr.Right >= m.Right && wr.Bottom >= m.Bottom {
+		return WindowPID(fg)
+	}
+	return 0
+}
+
+// FixedDrives returns drive roots like `C:\` that currently exist.
+func FixedDrives() []string {
+	mask, _, _ := pGetLogicalDrives.Call()
+	var out []string
+	for i := 0; i < 26; i++ {
+		if mask&(1<<i) != 0 {
+			out = append(out, string(rune('A'+i))+`:\`)
+		}
+	}
+	return out
+}
+
+var (
+	pFindWindowW  = user32.NewProc("FindWindowW")
+	pMessageBoxW  = user32.NewProc("MessageBoxW")
+	pRegDeleteKey = advapi32.NewProc("RegDeleteKeyW")
+)
+
+// FindWindow finds a top-level window by class name.
+func FindWindow(class string) uintptr {
+	r, _, _ := pFindWindowW.Call(uintptr(unsafe.Pointer(U16(class))), 0)
+	return r
+}
+
+// MessageBox shows a simple information dialog.
+func MessageBox(title, text string) {
+	pMessageBoxW.Call(0, uintptr(unsafe.Pointer(U16(text))), uintptr(unsafe.Pointer(U16(title))), 0x40 /*MB_ICONINFORMATION*/)
+}
+
+// Run starts a program with arguments (no shell, no elevation).
+func Run(path, args string) error {
+	var a uintptr
+	if args != "" {
+		a = uintptr(unsafe.Pointer(U16(args)))
+	}
+	r, _, _ := pShellExecuteW.Call(0, uintptr(unsafe.Pointer(U16("open"))), uintptr(unsafe.Pointer(U16(path))), a, 0, SW_SHOWNORMAL)
+	if r <= 32 {
+		return syscall.Errno(r)
+	}
+	return nil
+}
+
+// RegWriteHKCU writes string and DWORD values under HKCU\path, creating it.
+func RegWriteHKCU(path string, strs map[string]string, dwords map[string]uint32) error {
+	var k syscall.Handle
+	r, _, _ := pRegCreateKeyExW.Call(uintptr(syscall.HKEY_CURRENT_USER), uintptr(unsafe.Pointer(U16(path))), 0, 0, 0,
+		uintptr(syscall.KEY_WRITE), 0, uintptr(unsafe.Pointer(&k)), 0)
+	if r != 0 {
+		return syscall.Errno(r)
+	}
+	defer syscall.RegCloseKey(k)
+	for name, v := range strs {
+		u := syscall.StringToUTF16(v)
+		pRegSetValueExW.Call(uintptr(k), uintptr(unsafe.Pointer(U16(name))), 0, syscall.REG_SZ, uintptr(unsafe.Pointer(&u[0])), uintptr(len(u)*2))
+	}
+	for name, v := range dwords {
+		vv := v
+		pRegSetValueExW.Call(uintptr(k), uintptr(unsafe.Pointer(U16(name))), 0, syscall.REG_DWORD, uintptr(unsafe.Pointer(&vv)), 4)
+	}
+	return nil
+}
+
+// RegDeleteHKCU deletes a leaf key under HKCU.
+func RegDeleteHKCU(path string) {
+	pRegDeleteKey.Call(uintptr(syscall.HKEY_CURRENT_USER), uintptr(unsafe.Pointer(U16(path))))
+}

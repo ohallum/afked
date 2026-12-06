@@ -1,0 +1,151 @@
+package detect
+
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+)
+
+// Generic game recognition for games that no launcher library or curated
+// catalog knows about (DRM-free copies, itch.io, indie builds, unknown
+// launchers). It only looks at files next to the executable on disk and at
+// the exe path itself — never at the running process.
+
+// launcherDirHints are path fragments that only game launchers install into.
+// A match is a strong signal on its own.
+var launcherDirHints = []string{
+	"/steamapps/common/",
+	"/epic games/",
+	"/gog galaxy/games/",
+	"/gog games/",
+	"/xboxgames/",
+	"/ea games/",
+	"/origin games/",
+	"/ubisoft game launcher/games/",
+	"/rockstar games/",
+	"/riot games/",
+	"/amazon games/library/",
+	"/itch/apps/",
+	"/battle.net/games/",
+}
+
+// gameDirHints are weaker: common "Games" folders people install into.
+var gameDirHints = []string{"/games/", "/my games/", "/spiele/", "/jeux/", "/juegos/"}
+
+// engineFiles are files that game engines and game SDKs ship next to (or near)
+// the game executable.
+var engineFiles = []string{
+	"unityplayer.dll", "gameassembly.dll", "unitycrashhandler64.exe",
+	"steam_api64.dll", "steam_api.dll", "galaxy64.dll", "galaxy.dll",
+	"eossdk-win64-shipping.dll", "bink2w64.dll", "binkw64.dll",
+	"fmod.dll", "fmodstudio.dll", "fmod64.dll", "physx3_x64.dll", "physx_64.dll",
+	"nvngx_dlss.dll", "amd_fidelityfx_dx12.dll", "libxess.dll",
+	"xinput1_3.dll", "d3dcompiler_47.dll", "sdl2.dll", "openal32.dll",
+	"godotsteam.dll", "renpy.exe",
+}
+
+var reShipping = regexp.MustCompile(`(?i)-(win64|wingdk|win32)-(shipping|test)\.exe$`)
+
+// Probe scores how game-like an executable path is.
+type Probe struct {
+	Strong bool // launcher install folder or Unreal shipping build
+	Score  int  // weak evidence count
+}
+
+// IsGame reports whether the evidence is enough without other signals.
+func (p Probe) IsGame() bool { return p.Strong || p.Score >= 2 }
+
+// ProbeExe inspects the exe's path and its neighbouring files.
+func ProbeExe(exePath string) Probe {
+	var p Probe
+	n := NormPath(exePath)
+	if n == "" {
+		return p
+	}
+	for _, h := range launcherDirHints {
+		if strings.Contains(n, h) {
+			p.Strong = true
+		}
+	}
+	if reShipping.MatchString(n) {
+		p.Strong = true
+	}
+	for _, h := range gameDirHints {
+		if strings.Contains(n, h) {
+			p.Score++
+			break
+		}
+	}
+	dir := filepath.Dir(exePath)
+	base := strings.TrimSuffix(filepath.Base(exePath), filepath.Ext(exePath))
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return p
+	}
+	names := make(map[string]bool, len(entries))
+	for _, e := range entries {
+		names[strings.ToLower(e.Name())] = true
+	}
+	hits := 0
+	for _, f := range engineFiles {
+		if names[f] {
+			hits++
+		}
+	}
+	if names[strings.ToLower(base)+"_data"] { // Unity player data folder
+		hits += 2
+	}
+	if names["engine"] || names["content"] || names["paks"] { // Unreal-style layout
+		hits++
+	}
+	if hits > 2 {
+		hits = 2
+	}
+	p.Score += hits
+	return p
+}
+
+var (
+	reNameJunk = regexp.MustCompile(`(?i)((-(win64|wingdk|win32)-(shipping|test))|([_-](x64|x86|dx11|dx12|vulkan|win64|win32|64|launcher)))$`)
+	reSlug     = regexp.MustCompile(`[^a-z0-9]+`)
+)
+
+// GuessName derives a display name from an exe path when the exe carries no
+// product name: Unreal builds use the folder above Binaries; otherwise the
+// install folder, falling back to the exe name.
+func GuessName(exePath string) string {
+	parts := strings.Split(strings.ReplaceAll(exePath, `\`, "/"), "/")
+	for i := len(parts) - 1; i >= 0; i-- {
+		if strings.EqualFold(parts[i], "binaries") && i >= 2 {
+			return tidy(parts[i-2]) // <Game>/<Project>/Binaries/Win64/x.exe
+		}
+	}
+	generic := map[string]bool{"bin": true, "bin64": true, "binaries": true, "x64": true, "x86": true,
+		"win64": true, "win32": true, "game": true, "retail": true, "live": true, "release": true, "client": true}
+	for i := len(parts) - 2; i >= 0; i-- {
+		d := parts[i]
+		if d == "" || strings.HasSuffix(d, ":") || generic[strings.ToLower(d)] {
+			continue
+		}
+		return tidy(d)
+	}
+	return tidy(strings.TrimSuffix(parts[len(parts)-1], filepath.Ext(parts[len(parts)-1])))
+}
+
+func tidy(s string) string {
+	s = reNameJunk.ReplaceAllString(s, "")
+	s = strings.NewReplacer("_", " ", ".", " ").Replace(s)
+	return strings.Join(strings.Fields(s), " ")
+}
+
+// Slug makes a stable key fragment from a name ("Hades II" -> "hades-ii").
+func Slug(name string) string {
+	return strings.Trim(reSlug.ReplaceAllString(strings.ToLower(name), "-"), "-")
+}
+
+// NormName is used to match names across launchers ("HELLDIVERS™ 2" ==
+// "Helldivers 2").
+func NormName(name string) string {
+	return reSlug.ReplaceAllString(strings.ToLower(name), "")
+}
