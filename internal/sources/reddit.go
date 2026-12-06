@@ -38,6 +38,13 @@ type RedditListing struct {
 				Over18      bool    `json:"over_18"`
 				Stickied    bool    `json:"stickied"`
 				Sub         string  `json:"subreddit"`
+				Thumbnail   string  `json:"thumbnail"`
+				Preview     struct {
+					Images []struct {
+						Source      redditImg   `json:"source"`
+						Resolutions []redditImg `json:"resolutions"`
+					} `json:"images"`
+				} `json:"preview"`
 			} `json:"data"`
 		} `json:"children"`
 	} `json:"data"`
@@ -87,11 +94,44 @@ func ParseRedditListing(l RedditListing, gameKey string, fd Feed) []Item {
 			it.Source, it.Publisher = fd.Name, fd.Name
 		}
 		it.Category = Classify(it.Title, body, nil)
+		if len(p.Preview.Images) > 0 {
+			im := p.Preview.Images[0]
+			pick := im.Source
+			for _, r := range im.Resolutions { // smallest that is still sharp
+				if r.Width >= 320 {
+					pick = r
+					break
+				}
+			}
+			it.Image = CleanImageURL(pick.URL)
+		}
+		if it.Image == "" {
+			it.Image = CleanImageURL(p.Thumbnail) // "self"/"default" are rejected
+		}
 		if body != "" {
 			it.Highlights = ExtractHighlights(p.Selftext, 3)
 		}
 		out = append(out, it)
 	}
+	// Keep what the community actually lifted: at least 5% of the week's
+	// top score (and 20 points), so a busy sub's noise stays out.
+	top := 0
+	for _, it := range out {
+		if it.Engagement > top {
+			top = it.Engagement
+		}
+	}
+	floor := top / 20
+	if floor < 20 {
+		floor = 20
+	}
+	kept := out[:0]
+	for _, it := range out {
+		if it.Engagement >= floor || it.DevPost {
+			kept = append(kept, it)
+		}
+	}
+	out = kept
 	max := fd.Max
 	if max <= 0 {
 		max = 15
@@ -100,4 +140,9 @@ func ParseRedditListing(l RedditListing, gameKey string, fd Feed) []Item {
 		out = out[:max]
 	}
 	return out
+}
+
+type redditImg struct {
+	URL   string `json:"url"`
+	Width int    `json:"width"`
 }

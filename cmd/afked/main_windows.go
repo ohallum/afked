@@ -3,6 +3,7 @@
 package main
 
 import (
+	"afked/internal/images"
 	"afked/internal/intel"
 	"context"
 	"flag"
@@ -26,7 +27,7 @@ import (
 )
 
 var (
-	version = "0.8.0-dev"
+	version = "0.9.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -141,6 +142,15 @@ func main() {
 	feedGuard := sources.NewGuard(feeds, "game-feeds")
 	feedGuard.Disabled = cat.SourceDisabled
 	a := app.New(st, watcher, ov, steam, feedGuard)
+	imgCache := images.New(filepath.Join(st.Dir(), "images"))
+	a.Images = imgCache
+	ov.Images = imgCache
+	// The fictional demo uses generated sample pictures (never real art).
+	showDemo := func() {
+		d := briefing.Demo(time.Now())
+		imgCache.SeedSamples(d.ImageURLs())
+		ov.Show(d)
+	}
 	// Game Discovery: similar catalog games the player doesn't have.
 	a.Discover = func(key string) []intel.Suggestion {
 		owned := map[string]bool{}
@@ -258,7 +268,7 @@ func main() {
 				t.SetTip("AFKed — watching for games")
 			}
 		case cmdDemo:
-			ov.Show(briefing.Demo(time.Now()))
+			showDemo()
 		case cmdUpdates:
 			winapi.MessageBox(appName, "You're running AFKed "+version+".\n\nAutomatic, signed updates arrive with the public release. Until then, get new builds from the same place you got this one.")
 		case cmdAutostart:
@@ -323,7 +333,7 @@ func main() {
 
 	switch {
 	case *demo:
-		ov.Show(briefing.Demo(time.Now()))
+		showDemo()
 	case *demoCaught:
 		ov.Show(briefing.DemoCaughtUp(time.Now()))
 	}

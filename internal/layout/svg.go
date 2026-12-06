@@ -59,6 +59,7 @@ func (L Layout) SVG(scroll float64) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%.0f" height="%.0f" viewBox="0 0 %.0f %.0f" font-family="'Segoe UI', Inter, 'DejaVu Sans', sans-serif">`, L.W, L.H, L.W, L.H)
 	fmt.Fprintf(&b, `<defs><clipPath id="view"><rect x="0" y="%.1f" width="%.1f" height="%.1f"/></clipPath></defs>`, L.ViewY, L.W, L.ViewH)
+	imgN := 0
 	emit := func(op Op, dy float64) {
 		switch op.Kind {
 		case OpRoundRect:
@@ -67,6 +68,15 @@ func (L Layout) SVG(scroll float64) string {
 				stroke = fmt.Sprintf(` stroke="%s" stroke-width="1"`, hex(op.Border))
 			}
 			fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="%s"%s/>`, op.X+0.5, op.Y+dy+0.5, op.W-1, op.H-1, op.Radius, hex(op.Fill), stroke)
+		case OpImage:
+			imgN++
+			id := fmt.Sprintf("im%d", imgN)
+			fmt.Fprintf(&b, `<clipPath id="%s"><rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f"/></clipPath>`, id, op.X, op.Y+dy, op.W, op.H, op.Radius)
+			if uri := svgImage(op.Text); uri != "" {
+				fmt.Fprintf(&b, `<image clip-path="url(#%s)" x="%.1f" y="%.1f" width="%.1f" height="%.1f" preserveAspectRatio="xMidYMid slice" href="%s"/>`, id, op.X, op.Y+dy, op.W, op.H, uri)
+			} else {
+				fmt.Fprintf(&b, `<rect clip-path="url(#%s)" x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#3a3550"/>`, id, op.X, op.Y+dy, op.W, op.H)
+			}
 		case OpPath:
 			fmt.Fprintf(&b, `<path transform="translate(%.2f %.2f) scale(%.4f)" fill="%s" d="%s"/>`, op.X, op.Y+dy, op.W, hex(op.Fill), op.Text)
 		case OpCheck:
@@ -103,4 +113,15 @@ func (L Layout) SVG(scroll float64) string {
 	}
 	b.WriteString(`</svg>`)
 	return b.String()
+}
+
+// SVGImage resolves an image URL to a data: URI for SVG previews (nil or ""
+// draws a placeholder).
+var SVGImage func(url string) string
+
+func svgImage(u string) string {
+	if SVGImage == nil {
+		return ""
+	}
+	return SVGImage(u)
 }

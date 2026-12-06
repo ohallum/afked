@@ -5,13 +5,17 @@
 package main
 
 import (
+	"bytes"
+	"encoding/base64"
 	"flag"
 	"fmt"
+	"image/png"
 	"os"
 	"path/filepath"
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/images"
 	"afked/internal/layout"
 )
 
@@ -33,6 +37,23 @@ func main() {
 		fmt.Printf("%s  %.0fx%.0f  content=%.0f maxScroll=%.0f\n", p, L.W, L.H, L.ContentH, L.MaxScroll)
 	}
 	b := briefing.Demo(now)
+	// Images: synthetic samples in a temporary cache, embedded as data URIs.
+	tmp, _ := os.MkdirTemp("", "afked-img")
+	defer os.RemoveAll(tmp)
+	ic := images.New(tmp)
+	ic.SeedSamples(b.ImageURLs())
+	layout.SVGImage = func(u string) string {
+		img, ok := ic.Get(u)
+		if !ok {
+			return ""
+		}
+		var buf bytes.Buffer
+		png.Encode(&buf, img)
+		return "data:image/png;base64," + base64.StdEncoding.EncodeToString(buf.Bytes())
+	}
+	withImg := layout.UIState{HasImage: ic.Has}
+	write("overlay-wide-images.svg", layout.Build(b, withImg, m, 760, 2600, now), 0)
+	write("overlay-wide-images-updates.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, Tab: 1}, m, 760, 1600, now), 0)
 	write("overlay-wide-overview.svg", layout.Build(b, layout.UIState{}, m, 760, 1000, now), 0)
 	write("overlay-wide-overview-full.svg", layout.Build(b, layout.UIState{}, m, 760, 2400, now), 0)
 	write("overlay-wide-tab-dev.svg", layout.Build(b, layout.UIState{Tab: 7}, m, 760, 1000, now), 0)

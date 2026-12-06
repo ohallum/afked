@@ -1,0 +1,285 @@
+// Package images downloads, decodes, shrinks and caches thumbnails (story
+// images, game art) on the player's PC. Stdlib decoders only (JPEG, PNG,
+// GIF first frame); anything else is skipped. Disk use is capped.
+package images
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha1"
+	"encoding/hex"
+	"fmt"
+	"image"
+	"image/draw"
+	_ "image/gif"
+	_ "image/jpeg"
+	"image/png"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
+const (
+	MaxW         = 640     // stored width cap (keeps 2x DPI sharp at 320 px)
+	maxDownload  = 4 << 20 // bytes per image
+	maxDiskBytes = 80 << 20
+)
+
+// Cache is safe for concurrent use.
+type Cache struct {
+	Dir    string
+	Client *http.Client
+
+	mu     sync.Mutex
+	mem    map[string]*image.RGBA // url -> decoded (small LRU-ish; cleared when large)
+	failed map[string]time.Time   // url -> last failure (retry after a day)
+}
+
+// New creates a cache in dir.
+func New(dir string) *Cache {
+	_ = os.MkdirAll(dir, 0o755)
+	return &Cache{Dir: dir, Client: &http.Client{Timeout: 15 * time.Second},
+		mem: map[string]*image.RGBA{}, failed: map[string]time.Time{}}
+}
+
+func (c *Cache) file(url string) string {
+	h := sha1.Sum([]byte(url))
+	return filepath.Join(c.Dir, hex.EncodeToString(h[:12])+".png")
+}
+
+// Has reports whether url is cached and decodable (cheap: stat only).
+func (c *Cache) Has(url string) bool {
+	if c == nil || url == "" {
+		return false
+	}
+	c.mu.Lock()
+	_, ok := c.mem[url]
+	c.mu.Unlock()
+	if ok {
+		return true
+	}
+	_, err := os.Stat(c.file(url))
+	return err == nil
+}
+
+// Get returns the cached image (decoding from disk once).
+func (c *Cache) Get(url string) (*image.RGBA, bool) {
+	if c == nil || url == "" {
+		return nil, false
+	}
+	c.mu.Lock()
+	img, ok := c.mem[url]
+	c.mu.Unlock()
+	if ok {
+		return img, true
+	}
+	f, err := os.Open(c.file(url))
+	if err != nil {
+		return nil, false
+	}
+	defer f.Close()
+	dec, err := png.Decode(f)
+	if err != nil {
+		return nil, false
+	}
+	rgba := toRGBA(dec)
+	c.mu.Lock()
+	if len(c.mem) > 96 {
+		c.mem = map[string]*image.RGBA{}
+	}
+	c.mem[url] = rgba
+	c.mu.Unlock()
+	return rgba, true
+}
+
+// Prefetch downloads urls not yet cached (4 at a time). It returns how many
+// new images were stored.
+func (c *Cache) Prefetch(ctx context.Context, urls []string) int {
+	if c == nil {
+		return 0
+	}
+	var todo []string
+	seen := map[string]bool{}
+	for _, u := range urls {
+		if u == "" || seen[u] || c.Has(u) {
+			continue
+		}
+		seen[u] = true
+		c.mu.Lock()
+		t, bad := c.failed[u]
+		c.mu.Unlock()
+		if bad && time.Since(t) < 24*time.Hour {
+			continue
+		}
+		todo = append(todo, u)
+	}
+	if len(todo) == 0 {
+		return 0
+	}
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	n := 0
+	sem := make(chan struct{}, 4)
+	for _, u := range todo {
+		wg.Add(1)
+		sem <- struct{}{}
+		go func(u string) {
+			defer wg.Done()
+			defer func() { <-sem }()
+			if err := c.fetch(ctx, u); err != nil {
+				c.mu.Lock()
+				c.failed[u] = time.Now()
+				c.mu.Unlock()
+				return
+			}
+			mu.Lock()
+			n++
+			mu.Unlock()
+		}(u)
+	}
+	wg.Wait()
+	c.prune()
+	return n
+}
+
+func (c *Cache) fetch(ctx context.Context, url string) error {
+	if !strings.HasPrefix(url, "https://") && !strings.HasPrefix(url, "http://") {
+		return fmt.Errorf("not http")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("User-Agent", "AFKed/0.9 (+https://afked.ai; thumbnails)")
+	req.Header.Set("Accept", "image/jpeg,image/png,image/gif;q=0.9,*/*;q=0.1")
+	resp, err := c.Client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxDownload+1))
+	if err != nil {
+		return err
+	}
+	if len(data) > maxDownload {
+		return fmt.Errorf("too large")
+	}
+	return c.Store(url, data)
+}
+
+// Store decodes, shrinks and saves image bytes for url.
+func (c *Cache) Store(url string, data []byte) error {
+	src, _, err := image.Decode(bytes.NewReader(data))
+	if err != nil {
+		return err // WebP/AVIF etc.: skipped
+	}
+	b := src.Bounds()
+	if b.Dx() < 48 || b.Dy() < 32 {
+		return fmt.Errorf("too small") // tracking pixels, icons
+	}
+	out := Shrink(toRGBA(src), MaxW)
+	tmp := c.file(url) + ".tmp"
+	f, err := os.Create(tmp)
+	if err != nil {
+		return err
+	}
+	enc := png.Encoder{CompressionLevel: png.BestSpeed}
+	if err := enc.Encode(f, out); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return err
+	}
+	f.Close()
+	return os.Rename(tmp, c.file(url))
+}
+
+func toRGBA(src image.Image) *image.RGBA {
+	if r, ok := src.(*image.RGBA); ok {
+		return r
+	}
+	b := src.Bounds()
+	dst := image.NewRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
+	draw.Draw(dst, dst.Bounds(), src, b.Min, draw.Src)
+	return dst
+}
+
+// Shrink box-filters src down to at most maxW wide (never enlarges).
+func Shrink(src *image.RGBA, maxW int) *image.RGBA {
+	sw, sh := src.Bounds().Dx(), src.Bounds().Dy()
+	if sw <= maxW {
+		return src
+	}
+	dw := maxW
+	dh := sh * dw / sw
+	if dh < 1 {
+		dh = 1
+	}
+	dst := image.NewRGBA(image.Rect(0, 0, dw, dh))
+	for y := 0; y < dh; y++ {
+		y0, y1 := y*sh/dh, (y+1)*sh/dh
+		if y1 <= y0 {
+			y1 = y0 + 1
+		}
+		for x := 0; x < dw; x++ {
+			x0, x1 := x*sw/dw, (x+1)*sw/dw
+			if x1 <= x0 {
+				x1 = x0 + 1
+			}
+			var r, g, b, a, n int
+			for yy := y0; yy < y1; yy++ {
+				i := src.PixOffset(x0, yy)
+				for xx := x0; xx < x1; xx++ {
+					r += int(src.Pix[i])
+					g += int(src.Pix[i+1])
+					b += int(src.Pix[i+2])
+					a += int(src.Pix[i+3])
+					i += 4
+					n++
+				}
+			}
+			o := dst.PixOffset(x, y)
+			dst.Pix[o], dst.Pix[o+1], dst.Pix[o+2], dst.Pix[o+3] = uint8(r/n), uint8(g/n), uint8(b/n), uint8(a/n)
+		}
+	}
+	return dst
+}
+
+// prune keeps the cache under maxDiskBytes, oldest files first.
+func (c *Cache) prune() {
+	ents, err := os.ReadDir(c.Dir)
+	if err != nil {
+		return
+	}
+	type fi struct {
+		p string
+		t time.Time
+		n int64
+	}
+	var all []fi
+	var total int64
+	for _, e := range ents {
+		if info, err := e.Info(); err == nil && !e.IsDir() {
+			all = append(all, fi{filepath.Join(c.Dir, e.Name()), info.ModTime(), info.Size()})
+			total += info.Size()
+		}
+	}
+	if total <= maxDiskBytes {
+		return
+	}
+	sort.Slice(all, func(i, j int) bool { return all[i].t.Before(all[j].t) })
+	for _, f := range all {
+		if total <= maxDiskBytes*8/10 {
+			break
+		}
+		os.Remove(f.p)
+		total -= f.n
+	}
+}

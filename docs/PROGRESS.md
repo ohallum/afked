@@ -118,3 +118,23 @@ Known limitations
 - "Nothing new since last session" shows the current state (latest update, meta, event) instead of an empty card. Old 400 px settings migrate to the wide layout.
 - Verified: race tests in all packages (new tests: sections, verification, buff/nerf semantics, events expiry, discovery, Reddit parsing, shared-site regression), Windows vet, tokens, previews `docs/design/overlay-wide-*.png`.
 - Not yet verified on Windows: v0.8.0 on the founder's PC; feed coverage per game (self-test sources report).
+
+## 2026-12-06 — v0.9.0 images, latest patch always, junk filter
+- **Images.**
+  - Thumbnails come from Steam posts, RSS (media:thumbnail, media:content, enclosures, article images), YouTube and Reddit previews.
+  - Game art is the Steam header; Game Discovery shows art too.
+  - New `internal/images`: local cache that downloads, decodes (stdlib JPEG/PNG/GIF), shrinks to 640 px, stores PNG, caps disk at 80 MB, and retries failures after a day.
+  - Images download in the background after each refresh.
+  - GDI+ draws them cover-fitted with rounded corners.
+  - Placements: the header art, every section card, story cards, the Latest Patch card and Discovery tiles. Section cards with images are paired so no card sits half empty.
+- **Latest Patch, always.**
+  - Pinned card with the most recent patch notes, even if seen or older than the time away.
+  - Lists every listed change as buff ▲ / nerf ▼ / fix ✓ / change, in two columns, with a NEW badge and "Full patch notes →".
+  - Patch notes now keep up to 12 extracted changes.
+- **Junk filter** (founder: "they don't want junk"):
+  - drops shopping, reviews, business, listicles and entertainment spin-offs;
+  - drops press headlines with no player angle, and low-traction questions, LFG, help and fan-art posts;
+  - drops Reddit posts under 5% of the week's top score.
+- Evidence: race tests in all packages, including the new image-cache, patch, junk and image-extraction tests; Windows vet; previews `docs/design/overlay-wide-images*.png`.
+- Self-test adds two checks: GDI+ wide render with images, and a real image download (Steam header). It also reports images and extracted changes per feed.
+- Pending: the founder's real-PC run of v0.9.0.

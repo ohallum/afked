@@ -162,7 +162,12 @@ type Briefing struct {
 	BigPicture []string
 	Recap      bool               // caught up, but showing what still matters now (already seen)
 	Discover   []intel.Suggestion // Game Discovery: similar games from the local catalog
-	AwayFrom   time.Time          // start of the time away (zero = unknown)
+	// LatestPatch is always shown (founder: "latest patch notes always"),
+	// even if seen before or older than the time away. Nil when unknown.
+	LatestPatch    *Story
+	LatestPatchNew bool      // not shown to this player before
+	Art            string    // game art URL (Steam header) when available
+	AwayFrom       time.Time // start of the time away (zero = unknown)
 }
 
 // Input gathers what Build needs.
@@ -181,6 +186,7 @@ type Input struct {
 	CachedAt       time.Time     // FetchedAt of the data in Items (zero = none)
 	Sponsored      *sources.Item // optional; shown only alongside real stories
 	Discover       []intel.Suggestion
+	SteamAppID     int
 }
 
 // Category weights follow the content hierarchy in docs/spec/brand-afked.md
@@ -294,6 +300,10 @@ func Build(in Input) Briefing {
 	}
 	b.Stories = analyze(fresh, in)
 	b.Discover = in.Discover
+	b.Art = sources.SteamHeader(in.SteamAppID)
+	b.LatestPatch, b.LatestPatchNew = latestPatch(in)
+	// A new patch also stays in Stories (it is news); the layout shows it
+	// once, on its pinned card (Briefing.IsLatestPatch).
 	// One sponsored card at most, only in a real briefing (never in the
 	// compact caught-up state, never as the first item).
 	if in.Sponsored != nil && in.Settings.ShowSponsored && len(b.Stories) > 0 {
@@ -392,7 +402,11 @@ func MarkShown(g *store.GameState, b Briefing, now time.Time) {
 	if g.Shown == nil {
 		g.Shown = map[string]int64{}
 	}
-	for _, s := range b.Stories {
+	stories := b.Stories
+	if b.LatestPatch != nil {
+		stories = append(append([]Story(nil), stories...), *b.LatestPatch)
+	}
+	for _, s := range stories {
 		if s.Sponsored {
 			continue // ads are frequency-capped separately
 		}
@@ -400,6 +414,7 @@ func MarkShown(g *store.GameState, b Briefing, now time.Time) {
 		if len(ids) == 0 {
 			ids = []string{s.ID}
 		}
+		_ = ids
 		for _, id := range ids {
 			if _, ok := g.Shown[id]; !ok {
 				g.Shown[id] = now.Unix()
@@ -581,4 +596,90 @@ func bigPicture(stories []Story) []string {
 // EndsIn is "Ends in 3 days" when the source states an end date.
 func (s Story) EndsIn(now time.Time) string {
 	return intel.Story{Ends: s.Ends}.EndsIn(now)
+}
+
+// latestPatch finds the most recent patch notes for the game in everything
+// cached (seen or not, up to a year old): official first, else a dedicated
+// site's write-up with concrete changes.
+func latestPatch(in Input) (*Story, bool) {
+	var best *sources.Item
+	bestTrust := -1
+	for i := range in.Items {
+		it := &in.Items[i]
+		if it.Category != sources.CatPatch || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || it.Published.After(in.Now.Add(24*time.Hour)) {
+			continue
+		}
+		tr := 0
+		switch {
+		case it.Official || it.Role == "official" || it.Kind == "official" || it.Kind == "":
+			tr = 2
+		case it.Role == "site" && len(it.Highlights) >= 2:
+			tr = 1
+		default:
+			continue
+		}
+		// Newest wins; an official post wins over a write-up of the same day.
+		if best == nil || it.Published.After(best.Published.Add(24*time.Hour)) ||
+			(tr > bestTrust && !it.Published.Before(best.Published.Add(-24*time.Hour))) {
+			best, bestTrust = it, tr
+		}
+	}
+	if best == nil {
+		return nil, false
+	}
+	st := &Story{Item: *best, Section: intel.Updates, Highlight: true, Facts: intel.PatchFacts(*best, 10),
+		Sources: []string{best.Source}, MemberIDs: []string{best.ID}}
+	st.Confidence = intel.Reported
+	if bestTrust == 2 {
+		st.Confidence = intel.Official
+	}
+	isNew := true
+	if in.Game != nil {
+		if _, seen := in.Game.Shown[best.ID]; seen {
+			isNew = false
+		}
+	}
+	return st, isNew
+}
+
+// ImageURLs lists the images a briefing can show, most important first
+// (for prefetching into the local image cache).
+func (b Briefing) ImageURLs() []string {
+	var out []string
+	add := func(u string) {
+		if u != "" {
+			out = append(out, u)
+		}
+	}
+	add(b.Art)
+	if b.LatestPatch != nil {
+		add(b.LatestPatch.Image)
+	}
+	for i, s := range b.Stories {
+		if i == 30 {
+			break
+		}
+		add(s.Image)
+	}
+	for _, d := range b.Discover {
+		if d.Image != "" {
+			add(d.Image)
+		} else {
+			add(sources.SteamHeader(d.SteamAppID))
+		}
+	}
+	return out
+}
+
+// IsLatestPatch reports whether s is the pinned latest patch.
+func (b Briefing) IsLatestPatch(s Story) bool {
+	if b.LatestPatch == nil {
+		return false
+	}
+	for _, id := range s.MemberIDs {
+		if id == b.LatestPatch.ID {
+			return true
+		}
+	}
+	return s.ID == b.LatestPatch.ID
 }

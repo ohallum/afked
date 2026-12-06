@@ -5,6 +5,7 @@
 package overlay
 
 import (
+	"afked/internal/images"
 	"image"
 	"math"
 	"sync"
@@ -43,6 +44,9 @@ type Overlay struct {
 	GamePID  func() uint32
 	// TextScale is the accessibility multiplier (Settings › Larger text).
 	TextScale func() float64
+	// Images is the local thumbnail cache (nil = no images).
+	Images *images.Cache
+	bgra   map[string]bgraImg // UI thread: converted pixels per URL
 
 	mu      sync.Mutex
 	pending briefing.Briefing
@@ -124,6 +128,9 @@ func (o *Overlay) gameWindow() uintptr {
 // relayout recomputes layout and window geometry.
 func (o *Overlay) relayout() {
 	set := o.Settings()
+	if o.Images != nil {
+		o.st.HasImage = o.Images.Has
+	}
 	o.work = winapi.WorkAreaForWindow(o.gameWindow())
 	o.scale = float64(winapi.DPI(o.hwnd)) / 96
 	if o.scale <= 0 {
@@ -228,7 +235,9 @@ func (o *Overlay) click(x, y float64) {
 		}
 		o.relayout()
 	case layout.ActOpen:
-		if h.Index < len(o.b.Stories) && o.CB.Open != nil {
+		if h.Index == -1 && o.b.LatestPatch != nil && o.CB.Open != nil {
+			o.CB.Open(*o.b.LatestPatch) // "Full patch notes →"
+		} else if h.Index >= 0 && h.Index < len(o.b.Stories) && o.CB.Open != nil {
 			o.CB.Open(o.b.Stories[h.Index])
 		}
 	case layout.ActTab:
@@ -443,6 +452,11 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 		case layout.OpPath:
 			g.FillPath(uint32(op.Fill), op.X*S, (op.Y+dy)*S, op.W*S, pathCmds(op.Text))
 			g.Flush()
+		case layout.OpImage:
+			if px, ok := o.pixels(op.Text); ok {
+				g.DrawImage(px.pix, px.w, px.h, op.X*S, (op.Y+dy)*S, op.W*S, op.H*S, op.Radius*S)
+				g.Flush()
+			}
 		case layout.OpCheck:
 			x, y, w, h := op.X*S, (op.Y+dy)*S, op.W*S, op.H*S
 			g.Polyline(uint32(op.Color), 2*S, [2]float64{x, y + h*0.55}, [2]float64{x + w*0.38, y + h}, [2]float64{x + w, y})
@@ -457,6 +471,37 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 		}
 	}
 	winapi.SetCharExtra(dc, 0)
+}
+
+type bgraImg struct {
+	pix  []byte
+	w, h int
+}
+
+// pixels converts a cached image to premultiplied BGRA once (UI thread).
+func (o *Overlay) pixels(url string) (bgraImg, bool) {
+	if px, ok := o.bgra[url]; ok {
+		return px, true
+	}
+	if o.Images == nil {
+		return bgraImg{}, false
+	}
+	img, ok := o.Images.Get(url)
+	if !ok {
+		return bgraImg{}, false
+	}
+	w, h := img.Bounds().Dx(), img.Bounds().Dy()
+	out := make([]byte, w*h*4)
+	for i := 0; i+3 < len(img.Pix) && i+3 < len(out); i += 4 {
+		r, g, b, a := uint32(img.Pix[i]), uint32(img.Pix[i+1]), uint32(img.Pix[i+2]), uint32(img.Pix[i+3])
+		out[i], out[i+1], out[i+2], out[i+3] = byte(b*a/255), byte(g*a/255), byte(r*a/255), byte(a)
+	}
+	if o.bgra == nil || len(o.bgra) > 64 {
+		o.bgra = map[string]bgraImg{}
+	}
+	px := bgraImg{out, w, h}
+	o.bgra[url] = px
+	return px, true
 }
 
 var pathCache = map[string][]winapi.PathCmd{}

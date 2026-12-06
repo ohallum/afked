@@ -373,3 +373,49 @@ func ExclusiveFullscreen() bool {
 	r, _, _ := pSHQueryUserNotificationState.Call(uintptr(unsafe.Pointer(&st)))
 	return r == 0 && st == 3
 }
+
+// ---- GDI+ images ------------------------------------------------------------
+
+var (
+	pGdipCreateBitmapFromScan0 = gdiplus.NewProc("GdipCreateBitmapFromScan0")
+	pGdipDisposeImage          = gdiplus.NewProc("GdipDisposeImage")
+	pGdipDrawImageRectRect     = gdiplus.NewProc("GdipDrawImageRectRect")
+	pGdipSetInterpolationMode  = gdiplus.NewProc("GdipSetInterpolationMode")
+	pGdipSaveGraphics          = gdiplus.NewProc("GdipSaveGraphics")
+	pGdipRestoreGraphics       = gdiplus.NewProc("GdipRestoreGraphics")
+	pGdipSetClipPath           = gdiplus.NewProc("GdipSetClipPath")
+)
+
+// DrawImage draws premultiplied BGRA pixels (w×h) cover-fitted into the
+// destination rectangle with rounded corners: the source is cropped to the
+// destination's aspect ratio around its centre.
+func (g *Graphics) DrawImage(bgra []byte, w, h int, x, y, dw, dh, radius float64) {
+	if w <= 0 || h <= 0 || len(bgra) < w*h*4 || dw <= 0 || dh <= 0 {
+		return
+	}
+	var bmp uintptr
+	const pixelFormat32bppPARGB = 0x000E200B
+	if r, _, _ := pGdipCreateBitmapFromScan0.Call(uintptr(w), uintptr(h), uintptr(w*4), pixelFormat32bppPARGB,
+		uintptr(unsafe.Pointer(&bgra[0])), uintptr(unsafe.Pointer(&bmp))); r != 0 || bmp == 0 {
+		return
+	}
+	defer pGdipDisposeImage.Call(bmp)
+	// Cover fit.
+	sw, sh := float64(w), float64(h)
+	sx, sy := 0.0, 0.0
+	if sw/sh > dw/dh {
+		nw := sh * dw / dh
+		sx, sw = (sw-nw)/2, nw
+	} else {
+		nh := sw * dh / dw
+		sy, sh = (sh-nh)/2, nh
+	}
+	var state uint32
+	pGdipSaveGraphics.Call(g.g, uintptr(unsafe.Pointer(&state)))
+	path := g.roundPath(x, y, dw, dh, radius)
+	pGdipSetClipPath.Call(g.g, path, 1 /*CombineModeIntersect*/)
+	pGdipSetInterpolationMode.Call(g.g, 7 /*HighQualityBicubic*/)
+	pGdipDrawImageRectRect.Call(g.g, bmp, F32(x), F32(y), F32(dw), F32(dh), F32(sx), F32(sy), F32(sw), F32(sh), 2 /*UnitPixel*/, 0, 0, 0)
+	pGdipRestoreGraphics.Call(g.g, uintptr(state))
+	pGdipDeletePath.Call(path)
+}

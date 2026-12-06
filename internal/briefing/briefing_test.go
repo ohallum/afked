@@ -304,3 +304,16 @@ func TestCaughtUpShowsWhatStillMatters(t *testing.T) {
 		t.Fatal("nothing recent: honest all caught up")
 	}
 }
+
+func TestLatestPatchAlwaysShown(t *testing.T) {
+	p := sources.Item{ID: "p9", Title: "Patch 9.1 notes", Category: sources.CatPatch, Official: true, Published: now.AddDate(0, 0, -40),
+		Highlights: []string{"Sniper damage reduced from 120 to 100", "Fixed a crash on Harbor", "New map: Dunes"}}
+	g := &store.GameState{Launches: 9, LastEnd: now.Add(-time.Hour), Shown: map[string]int64{"p9": now.AddDate(0, 0, -39).Unix()}}
+	b := Build(Input{Items: []sources.Item{p}, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	if b.LatestPatch == nil || b.LatestPatch.ID != "p9" || b.LatestPatchNew {
+		t.Fatalf("latest patch must always be shown (seen, 40 days old): %+v", b.LatestPatch)
+	}
+	if len(b.LatestPatch.Facts) != 3 || b.LatestPatch.Facts[0].Kind != "nerf" {
+		t.Fatalf("every listed change, classified: %+v", b.LatestPatch.Facts)
+	}
+}

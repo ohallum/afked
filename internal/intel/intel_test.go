@@ -152,3 +152,30 @@ func TestBuffNerfSemantics(t *testing.T) {
 		}
 	}
 }
+
+func TestJunkIsDropped(t *testing.T) {
+	items := []sources.Item{
+		{ID: "j1", Title: "Best gaming headsets for Call of Duty in 2026", Role: "press", Kind: "press", Source: "X", Published: ago(5)},
+		{ID: "j2", Title: "Call of Duty Black Friday deals: 40% off", Role: "press", Kind: "press", Source: "Y", Published: ago(5)},
+		{ID: "j3", Title: "Activision CEO talks quarterly earnings", Role: "press", Kind: "press", Source: "Z", Published: ago(5)},
+		{ID: "j4", Title: "Does anyone else lag on Rebirth?", Role: "community", Kind: "community", Source: "r/x", Engagement: 60, Published: ago(5)},
+		{ID: "j5", Title: "LFG ranked tonight", Role: "community", Kind: "community", Source: "r/x", Flair: "LFG", Engagement: 80, Published: ago(5)},
+		{ID: "k1", Title: "Kar98k nerfed in Season 1 Reloaded", Role: "site", Kind: "press", Source: "Dexerto", Published: ago(5)},
+		{ID: "k2", Title: "Free double XP weekend starts Friday", Role: "press", Kind: "press", Source: "W", Published: ago(5)},
+		{ID: "k3", Title: "Does the new recoil change make the MCW the best AR?", Role: "community", Kind: "community", Source: "r/x", Engagement: 2500, Published: ago(5)},
+	}
+	kept := map[string]bool{}
+	for _, s := range Analyze(items, nil, now) {
+		kept[s.Lead.ID] = true
+	}
+	for _, id := range []string{"j1", "j2", "j3", "j4", "j5"} {
+		if kept[id] {
+			t.Errorf("junk kept: %s", id)
+		}
+	}
+	for _, id := range []string{"k1", "k2", "k3"} {
+		if !kept[id] {
+			t.Errorf("useful dropped: %s", id)
+		}
+	}
+}

@@ -99,7 +99,7 @@ func Analyze(items []sources.Item, clicks map[Section]int, now time.Time) []Stor
 		st.Confidence, st.Sources = confidence(c)
 		st.Facts = extractFacts(c)
 		st.Ends = endDate(c, now)
-		if !stillRelevant(st, now) {
+		if !stillRelevant(st, now) || !useful(st) {
 			continue
 		}
 		st.Score = score(st, clicks, now)
@@ -124,6 +124,25 @@ func Analyze(items []sources.Item, clicks map[Section]int, now time.Time) []Stor
 		out = append(out, st)
 	}
 	return out
+}
+
+// PatchFacts lists up to n concrete changes from one patch-notes item.
+func PatchFacts(it sources.Item, n int) []Fact {
+	f := extractFactsN([]sources.Item{it}, n)
+	// Patch notes: every listed change matters, classified or not.
+	have := map[string]bool{}
+	for _, x := range f {
+		have[x.Text] = true
+	}
+	for _, h := range it.Highlights {
+		if len(f) >= n {
+			break
+		}
+		if !have[h] {
+			f = append(f, Fact{Kind: "change", Text: h})
+		}
+	}
+	return f
 }
 
 func isPatchy(it sources.Item) bool {

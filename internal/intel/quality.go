@@ -1,0 +1,66 @@
+package intel
+
+import (
+	"regexp"
+	"strings"
+)
+
+// The founder: "they don't want junk, they want true updates, info, guides".
+// A story must earn its place: a concrete change, a deadline, a guide, a
+// meta call, a developer statement, or real community traction. Headlines
+// with no player angle, shopping, reviews, listicles and low-traction
+// questions are dropped before ranking.
+var (
+	reJunk      = regexp.MustCompile(`(?i)\b(deals?|discount(ed)?|\d+% off|cheapest|lowest price|price drop|black friday|cyber monday|prime day|(best|top) (gaming )?(chairs?|mice|mouse|keyboards?|headsets?|monitors?|laptops?|pcs?|controllers?|tvs?|ssds?|gpus?|graphics cards?)|reviews?|reviewed|hands-on|impressions|podcast|quiz|wordle|connections hint|crossword|everything we know|you won't believe|games like|best games|ranked from|ranking every|every .* ranked|movie|tv (show|series)|netflix|amazon prime video|merch|lego|funko|cosplay|actor|casting|box office|stock|earnings|layoffs?|lawsuit|sues|ceo|acquisition|subscribers?)\b`)
+	reQuestion  = regexp.MustCompile(`(?i)^(anyone|does|do|is|are|should|can|could|how do|how can|why|what('s| is) (the|a) best way|help|need help|question|eli5|which)\b|\?\s*$`)
+	reLowFlair  = regexp.MustCompile(`(?i)^(question|questions|help|support|tech support|lfg|looking for (group|team)|recruitment|recruiting|trade|trading|selling|fan ?art|art|cosplay|rant|complaint|suggestion|bug|bug report|technical)$`)
+	reGameAngle = regexp.MustCompile(`(?i)\b(patch|update|hotfix|season|event|reward|free|drop|nerf|buff|meta|tier|build|loadout|guide|how to|secret|hidden|map|mode|ranked|class|weapon|hero|champion|agent|operator|character|boss|raid|dungeon|quest|unlock|code|codes|redeem|roadmap|leak|expansion|dlc|bug|exploit|ban|server|maintenance|downtime|crossplay|release date|start time|countdown)\b`)
+)
+
+// usefulness returns false for stories a player wouldn't want to spend
+// their limited time on.
+func useful(st Story) bool {
+	lead := st.Lead
+	t := lead.Title
+	role := roleOf(lead)
+	official := st.Confidence == Official
+	if official {
+		return true // the developer said it: always worth a line
+	}
+	// Shopping, reviews, business news, listicles, entertainment spin-offs.
+	if reJunk.MatchString(t) && !(st.Section == Events && strings.Contains(strings.ToLower(t), "free")) {
+		return false
+	}
+	switch role {
+	case "community":
+		eng := 0
+		for _, m := range st.Members {
+			if m.Engagement > eng {
+				eng = m.Engagement
+			}
+		}
+		known := eng > 0 // RSS fallback has no scores
+		if reLowFlair.MatchString(strings.TrimSpace(lead.Flair)) && eng < 1500 {
+			return false
+		}
+		if reQuestion.MatchString(t) && known && eng < 400 && len(st.Facts) == 0 {
+			return false
+		}
+		if st.Section == Viral && known && eng < 300 {
+			return false
+		}
+		if known && eng < 25 && len(st.Members) == 1 {
+			return false
+		}
+	case "press", "site", "creator":
+		// A press headline must carry a player angle or a concrete fact.
+		if len(st.Facts) == 0 && !reGameAngle.MatchString(t) && len(st.Sources) < 2 {
+			return false
+		}
+		// "Community Buzz" from press alone is just a headline.
+		if st.Section == Community && len(st.Sources) < 2 {
+			return false
+		}
+	}
+	return true
+}

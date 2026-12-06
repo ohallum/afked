@@ -83,6 +83,7 @@ type Item struct {
 	Flair      string `json:"flair,omitempty"`   // community post flair ("Humor", "Guide", "Blizzard Response")
 	DevPost    bool   `json:"devPost,omitempty"` // posted or flaired as a developer response
 	Media      bool   `json:"media,omitempty"`   // clip/image/video post
+	Image      string `json:"image,omitempty"`   // thumbnail URL from the source (cached locally)
 }
 
 // Fetcher fetches items for one game.

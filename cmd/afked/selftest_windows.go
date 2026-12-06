@@ -1,6 +1,7 @@
 package main
 
 import (
+	"afked/internal/images"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -153,6 +154,34 @@ func runSelfTest(outDir string) int {
 		}
 		check("render "+s.name, err == nil && nonBlank, "%dx%d px (layout %.0fx%.0f)", img.Bounds().Dx(), img.Bounds().Dy(), L.W, L.H)
 	}
+	// 3b. Wide sectioned briefing with images (GDI+ image drawing): render
+	// with and without the sample pictures; the image pass must differ.
+	icache := images.New(filepath.Join(outDir, "images"))
+	demo := briefing.Demo(now)
+	icache.SeedSamples(demo.ImageURLs())
+	ov.Images = icache
+	plain, _ := ov.RenderImage(demo, layout.UIState{}, 760, 1400, 1)
+	withImg, LW := ov.RenderImage(demo, layout.UIState{HasImage: icache.Has}, 760, 1400, 1)
+	if f, err := os.Create(filepath.Join(outDir, "overlay-wide-images-100.png")); err == nil {
+		png.Encode(f, withImg)
+		f.Close()
+	}
+	colorful := 0
+	if withImg != nil {
+		for y := 0; y < withImg.Bounds().Dy(); y += 3 {
+			for x := 0; x < withImg.Bounds().Dx(); x += 3 {
+				c := withImg.RGBAAt(x, y)
+				mx, mn := max(c.R, max(c.G, c.B)), min(c.R, min(c.G, c.B))
+				if int(mx)-int(mn) > 60 && mx > 120 { // saturated picture pixels, not UI greys
+					colorful++
+				}
+			}
+		}
+	}
+	check("render wide + images", plain != nil && withImg != nil && colorful > 2000,
+		"%dx%d px (layout %.0fx%.0f), %d picture samples", withImg.Bounds().Dx(), withImg.Bounds().Dy(), LW.W, LW.H, colorful)
+	ov.Images = nil
+
 	ws2, _ := winapi.MemoryInfo()
 	r.WorkingSetShowMB = float64(ws2) / (1 << 20)
 	check("memory with overlay", r.WorkingSetShowMB < 80, "working set %.1f MB after rendering", r.WorkingSetShowMB)
@@ -170,6 +199,20 @@ func runSelfTest(outDir string) int {
 		ov.Hide()
 		pumpFor(300 * time.Millisecond)
 		check("overlay window", visible && !stoleFocus, "visible=%v, took focus=%v (foreground before: %#x)", visible, stoleFocus, fg)
+	}
+
+	// 4b. Network: real game art into the image cache (Steam header, CS2).
+	{
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		u := sources.SteamHeader(730)
+		n := icache.Prefetch(ctx, []string{u})
+		cancel()
+		img, ok := icache.Get(u)
+		detail := "not cached"
+		if ok {
+			detail = fmt.Sprintf("%dx%d stored (%d new)", img.Bounds().Dx(), img.Bounds().Dy(), n)
+		}
+		check("image download", ok, "%s", detail)
 	}
 
 	// 5. Network: official Steam News for Counter-Strike 2.
@@ -253,7 +296,16 @@ func runSelfTest(outDir string) int {
 				line += "ERROR " + err.Error()
 			} else {
 				okFeeds++
-				line += fmt.Sprintf("%d items", len(items))
+				withImg, withHL := 0, 0
+				for _, it := range items {
+					if it.Image != "" {
+						withImg++
+					}
+					if len(it.Highlights) > 0 {
+						withHL++
+					}
+				}
+				line += fmt.Sprintf("%d items (%d with images, %d with extracted changes)", len(items), withImg, withHL)
 				if len(items) > 0 {
 					line += fmt.Sprintf(", e.g. [%s] %s", items[0].Category.Label(), items[0].Title)
 				}

@@ -60,14 +60,23 @@ func Demo(now time.Time) Briefing {
 		items[i].URL = "https://afked.ai/sample/" + items[i].ID // fictional sample stories
 	}
 	items = append(items, extra...)
+	// Synthetic sample pictures (internal/images.Sample), never real art.
+	for i := range items {
+		switch items[i].ID {
+		case "d1", "d3", "d8", "d12", "d14", "d15", "d16", "d17":
+			items[i].Image = "https://afked.ai/sample/img/" + items[i].ID + ".jpg"
+		}
+	}
 	g := &store.GameState{Name: "Starfall Arena", Launches: 3, LastEnd: now.Add(-6 * 24 * time.Hour), Shown: map[string]int64{}}
-	return Build(Input{GameKey: "demo", GameName: "Starfall Arena", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute),
+	b := Build(Input{GameKey: "demo", GameName: "Starfall Arena", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute),
 		// Fictional suggestions for the sample (real briefings use the catalog).
 		Discover: []intel.Suggestion{
-			{Name: "Nebula Drift", Blurb: "Co-op roguelite shooter", Reason: "Like Starfall Arena: shooter, co-op"},
-			{Name: "Ironclad Tactics", Blurb: "Tactical 5v5 hero shooter", Reason: "Like Starfall Arena: hero, competitive"},
-			{Name: "Skyline Rush", Blurb: "Free-to-play arena shooter", Reason: "Like Starfall Arena: shooter, free-to-play"},
+			{Name: "Nebula Drift", Blurb: "Co-op roguelite shooter", Reason: "Like Starfall Arena: shooter, co-op", Image: "https://afked.ai/sample/img/g1.jpg"},
+			{Name: "Ironclad Tactics", Blurb: "Tactical 5v5 hero shooter", Reason: "Like Starfall Arena: hero, competitive", Image: "https://afked.ai/sample/img/g2.jpg"},
+			{Name: "Skyline Rush", Blurb: "Free-to-play arena shooter", Reason: "Like Starfall Arena: shooter, free-to-play", Image: "https://afked.ai/sample/img/g3.jpg"},
 		}})
+	b.Art = "https://afked.ai/sample/img/art.jpg"
+	return b
 }
 
 // DemoSponsor is a fictional sponsored card used only for design previews.

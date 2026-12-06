@@ -31,6 +31,7 @@ const (
 	OpLine                    // horizontal hairline
 	OpCheck                   // check mark inside W×H, stroked in Color
 	OpPath                    // vector path Text (SVG d) at X,Y scaled by W, filled with Fill
+	OpImage                   // cached image Text (URL) cover-fitted into X,Y,W,H with corner Radius
 )
 
 // Op is one drawing instruction in logical px.
@@ -85,7 +86,12 @@ type UIState struct {
 	Scroll   float64
 	ShowOff  bool // player unticked "Show this when I launch <game>"
 	Tab      int  // wide layout: 0 = Overview, n = section tab
+	// HasImage reports whether an image URL is cached and drawable. Nil
+	// means no images (layout reserves no space for them).
+	HasImage func(url string) bool
 }
+
+func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
 
 // Layout is the computed overlay.
 type Layout struct {
@@ -381,6 +387,15 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 	tw := w - 2*ip
 	expanded := st.Expanded[i]
 	hovered := st.Hover.Index == i && (st.Hover.Action == ActToggle || st.Hover.Action == ActOpen)
+	var thumb []Op
+	thumbBottom := 0.0
+	if st.img(s.Image) && w >= 420 {
+		tW := 168.0
+		tH := tW * 9 / 16
+		thumb = []Op{{Kind: OpImage, X: w - ip - tW, Y: ip + 28, W: tW, H: tH, Radius: 8, Text: s.Image}}
+		thumbBottom = ip + 28 + tH
+		tw -= tW + 14
+	}
 
 	bgCard := T.CardBg
 	if s.Highlight {
@@ -467,6 +482,10 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 			y += lineH(FontBody)
 		}
 	}
+	if y < thumbBottom {
+		y = thumbBottom
+	}
+	ops = append(ops, thumb...)
 	y += 8
 	open := "Open source →"
 	if s.Sponsored {

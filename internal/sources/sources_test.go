@@ -376,3 +376,24 @@ func TestRedditListing(t *testing.T) {
 		t.Fatalf("clip: %+v", items[1])
 	}
 }
+
+func TestImageURLsFromSources(t *testing.T) {
+	if got := FirstImage(`[img]{STEAM_CLAN_IMAGE}/123/abc.png[/img] text`); got != SteamClanImage+"/123/abc.png" {
+		t.Fatalf("steam clan image: %q", got)
+	}
+	if got := FirstImage(`<p><img src="https://x.example/pixel.gif"><img src="https://x.example/hero.jpg"></p>`); got != "https://x.example/hero.jpg" {
+		t.Fatalf("skip tracking pixels: %q", got)
+	}
+	rss := `<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
+<item><title>Season 2 patch notes</title><link>https://x.example/a</link><guid>a</guid><pubDate>Sat, 05 Dec 2026 13:00:00 -0600</pubDate>
+<media:thumbnail url="https://x.example/thumb.jpg"/></item>
+<item><title>Event guide</title><link>https://x.example/b</link><guid>b</guid><pubDate>Sat, 05 Dec 2026 12:00:00 -0600</pubDate>
+<enclosure url="https://x.example/enc.png" type="image/png"/></item></channel></rss>`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(rss)) }))
+	defer srv.Close()
+	ff := NewFeedFetcher(func(string) []Feed { return []Feed{{ID: "x", Name: "X", URL: srv.URL, Kind: "press"}} })
+	items, err := ff.Fetch(context.Background(), "k", 0)
+	if err != nil || len(items) != 2 || items[0].Image != "https://x.example/thumb.jpg" || items[1].Image != "https://x.example/enc.png" {
+		t.Fatalf("%v %+v", err, items)
+	}
+}

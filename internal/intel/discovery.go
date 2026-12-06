@@ -11,6 +11,7 @@ import (
 type Suggestion struct {
 	GameID, Name, Blurb, Reason string
 	SteamAppID                  int
+	Image                       string // art override (else the Steam header)
 }
 
 // Recommend suggests up to n catalog games similar to what the player plays,

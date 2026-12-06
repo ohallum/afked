@@ -47,10 +47,14 @@ type App struct {
 	Sponsors SponsorProvider // optional; off until a sponsor source exists
 	// Discover suggests similar games (local catalog; nil = off).
 	Discover func(gameKey string) []intel.Suggestion
-	UI       UI
-	Opener   func(url string) error
-	Now      func() time.Time
-	Log      func(format string, args ...any)
+	// Images prefetches thumbnails into the local cache (nil = off).
+	Images interface {
+		Prefetch(ctx context.Context, urls []string) int
+	}
+	UI     UI
+	Opener func(url string) error
+	Now    func() time.Time
+	Log    func(format string, args ...any)
 
 	PollEvery    time.Duration
 	CacheFresh   time.Duration // skip network refresh if cache is newer than this
@@ -372,7 +376,35 @@ func (a *App) refresh(ctx context.Context, key string, appID int) ([]sources.Ite
 	if err := a.Store.SaveNews(key, store.CachedNews{FetchedAt: a.Now(), Items: merged}); err != nil {
 		a.Log("save cache: %v", err)
 	}
+	a.prefetchImages(key, appID, merged)
 	return merged, nil
+}
+
+// prefetchImages caches the pictures a briefing for this game can show:
+// game art, the newest stories' thumbnails and Game Discovery art.
+func (a *App) prefetchImages(key string, appID int, items []sources.Item) {
+	if a.Images == nil {
+		return
+	}
+	urls := []string{sources.SteamHeader(appID)}
+	recent := append([]sources.Item(nil), items...)
+	sort.SliceStable(recent, func(i, j int) bool { return recent[i].Published.After(recent[j].Published) })
+	for i, it := range recent {
+		if i == 40 {
+			break
+		}
+		urls = append(urls, it.Image)
+	}
+	if a.Discover != nil {
+		for _, d := range a.Discover(key) {
+			urls = append(urls, d.Image, sources.SteamHeader(d.SteamAppID))
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
+	defer cancel()
+	if n := a.Images.Prefetch(ctx, urls); n > 0 {
+		a.Log("images: cached %d for %s", n, key)
+	}
 }
 
 func mergeItems(fresh []sources.Item, cached *store.CachedNews) []sources.Item {

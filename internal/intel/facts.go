@@ -26,12 +26,14 @@ var months = map[string]time.Month{"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may"
 
 // extractFacts picks concrete statements from the cluster's highlights
 // (verbatim source text): balance changes first, then fixes and rewards.
-func extractFacts(c []sources.Item) []Fact {
+func extractFacts(c []sources.Item) []Fact { return extractFactsN(c, 5) }
+
+func extractFactsN(c []sources.Item, max int) []Fact {
 	var out []Fact
 	seen := map[string]bool{}
 	add := func(kind, text string) {
 		k := strings.ToLower(text)
-		if seen[k] || len(out) >= 5 {
+		if seen[k] || len(out) >= max {
 			return
 		}
 		seen[k] = true

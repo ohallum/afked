@@ -66,6 +66,18 @@ type rssDoc struct {
 			Desc     string   `xml:"description"`
 			Content  string   `xml:"http://purl.org/rss/1.0/modules/content/ encoded"` // full article (WordPress, Wowhead)
 			Category []string `xml:"category"`
+			Thumbs   []struct {
+				URL string `xml:"url,attr"`
+			} `xml:"http://search.yahoo.com/mrss/ thumbnail"`
+			MediaContent []struct {
+				URL    string `xml:"url,attr"`
+				Medium string `xml:"medium,attr"`
+				Type   string `xml:"type,attr"`
+			} `xml:"http://search.yahoo.com/mrss/ content"`
+			Enclosure []struct {
+				URL  string `xml:"url,attr"`
+				Type string `xml:"type,attr"`
+			} `xml:"enclosure"`
 		} `xml:"item"`
 	} `xml:"channel"`
 	// Atom
@@ -77,8 +89,14 @@ type rssDoc struct {
 		Summary string `xml:"summary"`
 		Content string `xml:"content"` // full post (Reddit self-text, Atom sites)
 		Group   struct {
-			Desc string `xml:"description"`
+			Desc   string `xml:"description"`
+			Thumbs []struct {
+				URL string `xml:"url,attr"`
+			} `xml:"thumbnail"`
 		} `xml:"group"`
+		Thumbs []struct {
+			URL string `xml:"url,attr"`
+		} `xml:"http://search.yahoo.com/mrss/ thumbnail"`
 		Links []struct {
 			Href string `xml:"href,attr"`
 			Rel  string `xml:"rel,attr"`
@@ -286,7 +304,7 @@ func normWords(s string) string {
 // ParseFeedItems converts a parsed feed to items (exported for tests).
 func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 	var out []Item
-	add := func(id, title, link, desc, full string, pub time.Time, cats []string) {
+	add := func(id, title, link, desc, full, img string, pub time.Time, cats []string) {
 		title = CleanText(title)
 		link = strings.TrimSpace(link)
 		if title == "" || !strings.HasPrefix(link, "http") {
@@ -306,11 +324,31 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 			Official:   fd.Kind == "official",
 			Kind:       fd.Kind,
 			Role:       fd.Role,
-			Highlights: ExtractHighlights(firstNonEmpty(full, desc), 3),
+			Highlights: ExtractHighlights(firstNonEmpty(full, desc), map[bool]int{true: 10, false: 4}[cat == CatPatch]),
+			Image:      firstNonEmpty(img, FirstImage(full+" "+desc)),
 		})
 	}
 	for _, it := range doc.Channel.Items {
-		add(strings.TrimSpace(it.GUID), it.Title, it.Link, it.Desc, it.Content, parseDate(it.PubDate), it.Category)
+		img := ""
+		for _, t := range it.Thumbs {
+			if img = CleanImageURL(t.URL); img != "" {
+				break
+			}
+		}
+		for _, mc := range it.MediaContent {
+			if img != "" {
+				break
+			}
+			if mc.Medium == "image" || strings.HasPrefix(mc.Type, "image/") || (mc.Medium == "" && mc.Type == "") {
+				img = CleanImageURL(mc.URL)
+			}
+		}
+		for _, e := range it.Enclosure {
+			if img == "" && strings.HasPrefix(e.Type, "image/") {
+				img = CleanImageURL(e.URL)
+			}
+		}
+		add(strings.TrimSpace(it.GUID), it.Title, it.Link, it.Desc, it.Content, img, parseDate(it.PubDate), it.Category)
 	}
 	for _, e := range doc.Entries {
 		link := ""
@@ -328,7 +366,13 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 		if desc == "" {
 			desc = e.Group.Desc
 		}
-		add(e.ID, e.Title, link, desc, e.Content, pub, nil)
+		img := ""
+		for _, t := range append(e.Group.Thumbs, e.Thumbs...) {
+			if img = CleanImageURL(t.URL); img != "" {
+				break
+			}
+		}
+		add(e.ID, e.Title, link, desc, e.Content, img, pub, nil)
 	}
 	return out
 }
