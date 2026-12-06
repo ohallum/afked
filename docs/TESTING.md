@@ -32,6 +32,10 @@ Not yet tested on hardware: real game launch/exit, other launchers (Battle.net, 
 ### First end-to-end game launch — 2026-12-06 (founder's PC, v0.4.1)
 ✅ Game recognised and briefing overlay appeared. ❗ It said "All caught up" — the check succeeded but a first launch only considered the last 30 days, so a player returning after a long break saw nothing. Fixed in 0.5.0: the first briefing covers everything since the launcher's last-played time (max 1 year); regression test `TestFirstBriefingCoversTimeSinceLauncherLastPlayed`. Retest pending.
 
+### Real overlay on the founder's PC — 2026-12-06 (v0.5.x)
+✅ Evidence: `docs/testing/evidence/2026-12-06-overlay-mcc-real-windows.png` (AFKed's window only). Halo: The Master Chief Collection recognised from the Steam library; overlay top-right over the desktop; vector two-tone wordmark, headline, game name, "All caught up. Time to play.", "Update Complete." bar, footer checkbox (label wraps to 2 lines) and Time to Play all render correctly with real GDI/GDI+ at 100 % scaling. "Since your last session" reflects the session AFKed recorded minutes earlier.
+Open: whether MCC had any official Steam announcements in the window (per-game news check added to the self-test in 0.5.1); founder reported "didn't see anything" on one launch (game/display mode not yet known — suspect exclusive fullscreen).
+
 ## GitHub Actions (windows-latest) — 2026-12-06
 First run (commit `0b9…`, brand amendment): Linux race tests ✅; Windows `go test` ❌ in `internal/detect`: the test fixture wrote unescaped Windows paths into a fake `libraryfolders.vdf` (real Steam escapes backslashes), and with that library unreadable Wallpaper Engine was treated as a game. Fixed the fixture and added a Steam-tool-folder ignore list (`TestSteamToolsIgnoredWithoutLibrary`).
 
