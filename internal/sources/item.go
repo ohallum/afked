@@ -127,12 +127,14 @@ func firstN(s string, n int) string {
 }
 
 var (
-	reBBTag   = regexp.MustCompile(`(?is)\[(img|previewyoutube|video)[^\]]*\].*?\[/(img|previewyoutube|video)\]|\[/?[a-z0-9*]+(=[^\]]*)?\]`)
-	reHTMLTag = regexp.MustCompile(`(?s)<[^>]+>`)
-	reClanImg = regexp.MustCompile(`\{STEAM_CLAN_(LOC_)?IMAGE\}\S*`)
-	reURL     = regexp.MustCompile(`https?://\S+`)
-	reSpace   = regexp.MustCompile(`\s+`)
-	reSection = regexp.MustCompile(`\[\s+([A-Za-z0-9 &/'-]+?)\s+\]`) // "[ MAPS ]" headings used in plain-text notes
+	reBBTag    = regexp.MustCompile(`(?is)\[(img|previewyoutube|video)[^\]]*\].*?\[/(img|previewyoutube|video)\]|\[/?[a-z0-9*]+(=[^\]]*)?\]`)
+	reHTMLTag  = regexp.MustCompile(`(?s)<[^>]+>`)
+	reClanImg  = regexp.MustCompile(`\{STEAM_CLAN_(LOC_)?IMAGE\}\S*`)
+	reURL      = regexp.MustCompile(`https?://\S+`)
+	reSpace    = regexp.MustCompile(`\s+`)
+	reDots     = regexp.MustCompile(`(\s*\.\s*){2,}|([:!?])\s*\.\s`)
+	reBlockEnd = regexp.MustCompile(`(?i)\[/(h1|h2|h3|h4|h5|h6|p|list|olist|\*)\]|</(h1|h2|h3|h4|h5|h6|p|li|ul|ol|div)>|<br\s*/?>|\[br\]`)
+	reSection  = regexp.MustCompile(`\[\s+([A-Za-z0-9 &/'-]+?)\s+\]`) // "[ MAPS ]" headings used in plain-text notes
 )
 
 var htmlEntities = strings.NewReplacer("&amp;", "&", "&lt;", "<", "&gt;", ">", "&quot;", `"`, "&#39;", "'", "&apos;", "'", "&nbsp;", " ")
@@ -141,12 +143,16 @@ var htmlEntities = strings.NewReplacer("&amp;", "&", "&lt;", "<", "&gt;", ">", "
 // whitespace, producing plain text suitable for a short summary.
 func CleanText(s string) string {
 	s = reSection.ReplaceAllString(s, " $1: ")
+	// Block-level ends become sentence breaks so headings don't run into text.
+	s = reBlockEnd.ReplaceAllString(s, ". ")
 	s = reBBTag.ReplaceAllString(s, " ")
 	s = reHTMLTag.ReplaceAllString(s, " ")
 	s = reClanImg.ReplaceAllString(s, " ")
 	s = reURL.ReplaceAllString(s, " ")
 	s = htmlEntities.Replace(s)
 	s = reSpace.ReplaceAllString(s, " ")
+	s = reDots.ReplaceAllString(s, ". ")
+	s = strings.TrimLeft(strings.TrimSpace(s), ". ")
 	return strings.TrimSpace(s)
 }
 

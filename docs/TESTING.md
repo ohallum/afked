@@ -36,6 +36,9 @@ Not yet tested on hardware: real game launch/exit, other launchers (Battle.net, 
 ✅ Evidence: `docs/testing/evidence/2026-12-06-overlay-mcc-real-windows.png` (AFKed's window only). Halo: The Master Chief Collection recognised from the Steam library; overlay top-right over the desktop; vector two-tone wordmark, headline, game name, "All caught up. Time to play.", "Update Complete." bar, footer checkbox (label wraps to 2 lines) and Time to Play all render correctly with real GDI/GDI+ at 100 % scaling. "Since your last session" reflects the session AFKed recorded minutes earlier.
 Open: whether MCC had any official Steam announcements in the window (per-game news check added to the self-test in 0.5.1); founder reported "didn't see anything" on one launch (game/display mode not yet known — suspect exclusive fullscreen).
 
+### Real briefing with live news — 2026-12-06 (Call of Duty)
+✅ Evidence: `docs/testing/evidence/2026-12-06-overlay-cod-real-news.png`. Call of Duty recognised; 4 official Steam News posts (Season 1 Reloaded patch notes for MW4 and Warzone, event, news), patches ranked first, "Update Complete. · 4 new updates", OFFICIAL chips, sources linked. ❗ Bug: Steam's shortened text glued headings to sentences ("WARZONEEVENTSWar on Christmas"). Fixed in 0.6.1: fetch full text, our own cleaning with heading breaks (`TestCleanTextKeepsHeadingBreaks`).
+
 ## GitHub Actions (windows-latest) — 2026-12-06
 First run (commit `0b9…`, brand amendment): Linux race tests ✅; Windows `go test` ❌ in `internal/detect`: the test fixture wrote unescaped Windows paths into a fake `libraryfolders.vdf` (real Steam escapes backslashes), and with that library unreadable Wallpaper Engine was treated as a game. Fixed the fixture and added a Steam-tool-folder ignore list (`TestSteamToolsIgnoredWithoutLibrary`).
 

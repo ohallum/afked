@@ -44,7 +44,7 @@ func TestClassify(t *testing.T) {
 func TestCleanAndTruncate(t *testing.T) {
 	in := `[h1]Gameplay[/h1][list][*]Fixed a bug &amp; a crash[/list] {STEAM_CLAN_IMAGE}/123/abc.png [img]http://x/y.png[/img] <b>Bold</b> see https://example.com/x [url=https://a.b]link[/url]`
 	got := CleanText(in)
-	want := "Gameplay Fixed a bug & a crash Bold see link"
+	want := "Gameplay. Fixed a bug & a crash. Bold see link"
 	if got != want {
 		t.Fatalf("CleanText = %q\nwant      %q", got, want)
 	}
@@ -244,5 +244,15 @@ func TestCatalogFeedsForGames(t *testing.T) {
 	}
 	if feeds("local-some-indie-game") != nil {
 		t.Fatal("unknown games get no feeds")
+	}
+}
+
+func TestCleanTextKeepsHeadingBreaks(t *testing.T) {
+	// Shape of a real CoD Warzone post (founder's PC, 2026-12-06).
+	in := "[h1]CALL OF DUTY: WARZONE[/h1][h2]EVENTS[/h2][p]War on Christmas[/p][p]Celebrate the holidays.[/p]"
+	got := CleanText(in)
+	want := "CALL OF DUTY: WARZONE. EVENTS. War on Christmas. Celebrate the holidays."
+	if got != want {
+		t.Fatalf("CleanText = %q\nwant      %q", got, want)
 	}
 }

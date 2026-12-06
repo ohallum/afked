@@ -32,7 +32,7 @@ func NewSteamNews() *SteamNews {
 	return &SteamNews{
 		BaseURL: "https://api.steampowered.com",
 		Client:  &http.Client{Timeout: 10 * time.Second},
-		Count:   20,
+		Count:   15,
 	}
 }
 
@@ -69,7 +69,10 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Ite
 	q := url.Values{}
 	q.Set("appid", strconv.Itoa(appID))
 	q.Set("count", strconv.Itoa(s.Count))
-	q.Set("maxlength", "600")
+	// Full text (maxlength=0): with a length limit Steam strips the markup
+	// itself and glues headings to sentences ("WARZONEEVENTSWar on…", seen on
+	// the founder's PC). We clean and shorten it ourselves.
+	q.Set("maxlength", "0")
 	q.Set("feeds", "steam_community_announcements")
 	q.Set("format", "json")
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.BaseURL+"/ISteamNews/GetNewsForApp/v2/?"+q.Encode(), nil)
@@ -107,7 +110,7 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Ite
 		return nil, fmt.Errorf("steam news: HTTP %d", resp.StatusCode)
 	}
 	var r steamResp
-	if err := json.NewDecoder(http.MaxBytesReader(nil, resp.Body, 2<<20)).Decode(&r); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(nil, resp.Body, 8<<20)).Decode(&r); err != nil {
 		return nil, fmt.Errorf("steam news: %w", err)
 	}
 	var out []Item
