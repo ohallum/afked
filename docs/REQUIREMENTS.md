@@ -79,6 +79,7 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 ## 08 Release
 | Requirement | Status |
 |---|---|
-| Domain, trademark, privacy policy, contact, source rights, signing, distribution | Blocked (founder) |
+| Domain | Done: founder confirmed ownership of AFKed.ai (2026-12-06) |
+| Trademark, privacy policy, contact, source rights, signing, distribution | Blocked (founder) |
 | Signed installer, checksums, staged updates | Checksums implemented; rest P3 |
 | Sign-in, ads | Deferred (not in MVP) |

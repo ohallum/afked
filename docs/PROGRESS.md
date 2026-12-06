@@ -17,7 +17,7 @@ Reconciliation (handoff wins where it differs):
 ## Founder decisions (batched)
 1. **Windows validation (P0):** run the test kit on a gaming PC and send `report.txt` + filled checklist; or add a folder via the Claude desktop app; or authorize a **private** GitHub repo for CI.
 2. **Brand kit:** incoming; wordmark/icon/favicon/social assets will be built from it.
-3. Release prerequisites (P3): AFKed.ai ownership, trademark clearance, signing budget + publisher identity, privacy policy, contact, download host.
+3. Release prerequisites (P3): ~~AFKed.ai ownership~~ (confirmed by founder 2026-12-06), trademark clearance, signing budget + publisher identity, privacy policy, contact, download host.
 4. Content permissions beyond Steam News (Blizzard/Wowhead/Icy Veins/Maxroll…) and Valve's view on aggregate request volume at scale (see COST-MODEL).
 
 
