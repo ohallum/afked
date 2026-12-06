@@ -6,13 +6,13 @@ Governing: `docs/spec/master-handoff-v1.0.md`. Status meanings:
 - **Blocked**: needs a founder action.
 - **Deferred**: intentionally later, per the handoff.
 
-Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in `dist/…/SHA256SUMS.txt`).
+Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's `SHA256SUMS.txt`).
 
 ## 01 Founder mandate / P0
 | Requirement | Status | Evidence / note |
 |---|---|---|
 | Inventory repo, reconcile master | Implemented | This file; PROGRESS.md M2.0 |
-| Reproducible Windows build + test package | Implemented | `scripts/build.sh` (two clean builds → identical SHA-256 `871fe259…704f` for commit before docs); `AFKed-test-kit-v0.4.0.zip` |
+| Reproducible Windows build + test package | Implemented | `scripts/build.sh`, `scripts/make-testkit.sh`; two clean builds of one commit → identical SHA-256 (exact hash in the kit's `BUILD-INFO.txt`) |
 | Run self-test + physical PC validation | **Blocked** | Needs a Windows PC: user-run kit, or folder access, or GitHub CI (founder authorization) |
 
 ## 02 Product experience
