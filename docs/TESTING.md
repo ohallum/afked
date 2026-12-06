@@ -115,3 +115,26 @@ Wine could not run in the build sandbox, so these are pending a hands-on run:
 | Real Steam News fetch and ranking | Same, online |
 | Idle CPU/RAM, overlay RAM | Task Manager / `Get-Process AFKed` |
 | Autostart entry and `--uninstall` | Sign out/in; run with `--uninstall` |
+
+## 2026-12-06 — v0.9.0 self-test on GitHub Actions windows-latest (run 47713313037)
+**Method:** `AFKed.exe --selftest` on windows-latest (Windows Server, data-centre network, no games installed).
+**Result:** all checks PASS. These include two new checks:
+- *render wide + images*: 760×1400, GDI+ drew 18,706 saturated picture samples.
+- *image download*: real Steam header for CS2, 460×215, decoded and cached.
+
+Other measurements:
+- idle CPU 0.066% of a core;
+- idle working set 15.8 MB, and 49.0 MB after rendering eight overlays;
+- 15 official CS2 items from Steam News.
+
+**Content sources:** 38 feeds OK, 7 failed.
+
+| Source | Items | With images | With extracted changes |
+|---|---|---|---|
+| CharlieIntel (CoD) | 15 | 15 | 12 |
+| Dexerto per-game | 15 | 15 | 8 (CoD) / 4 (WoW) |
+| Wowhead | 20 | 20 | 20 |
+
+- **Dot Esports:** HTTP 403 for both the per-game and general feeds (bot protection). Disabled via the catalog kill switch `dotesports`.
+- **Reddit:** HTTP 429/404 from the data-centre IP (Reddit throttles cloud ranges). Reddit must be verified on a home PC (founder's report pending).
+- **General news sites:** keyword matches only, with 0–7 per game per site, as expected. The dedicated game sites carry the substance.

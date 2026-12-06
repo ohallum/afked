@@ -2045,5 +2045,8 @@
       "kind": "press",
       "role": "press"
     }
+  ],
+  "disabledSources": [
+    "dotesports"
   ]
 }
