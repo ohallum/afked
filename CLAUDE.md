@@ -1,0 +1,47 @@
+# CLAUDE.md — working agreement for this repo
+
+**Product:** AFKed (AFKed.ai) — "You Were AFK. We Weren't." Free, local-first Windows app: launch a game, get one top-right briefing, Time to Play.
+
+**Governing specs (in order):** `docs/spec/master-handoff-v1.0.md` → `docs/spec/brand-afked.md` → earlier specs (history only). Approved visual: `docs/design/approved-overlay-reference.png` (direction, not literal: single column, no tabs).
+
+## Hard rules
+- No injection, hooks, memory reads, gameplay screen capture, game modification, **game-file inspection** (deep detection is opt-in only) or automation. Separate OS window only.
+- No mandatory account, paid AI/API or cloud DB. No sign-in or ads in MVP (sponsored slot exists, provider is nil).
+- Never invent freshness: "All caught up" only after a successful check (`briefing.State`).
+- Only sources in `internal/sources/registry.go` + `docs/SOURCES.md`. Headline + ≤260-char excerpt + link. No scraping around limits.
+- Design values come from `design-tokens/tokens.json` → `go run ./cmd/tokengen`. Never hand-edit `internal/layout/tokens_gen.go` or `site/tokens.css`.
+- **No PASS without evidence.** Real-Windows results go in `docs/TESTING.md` with hardware, method and numbers.
+- Don't restart working code without a documented reason (ADR).
+- Founder approval needed for: spending, credentials/accounts (GitHub, OAuth, signing, hosting), publishing, collecting personal data, irreversible actions.
+
+## Layout
+```
+cmd/afked/            Windows entry: tray, install/uninstall, self-test, system adapters
+cmd/afked-preview/    renders overlay SVGs on any OS
+cmd/tokengen/         design tokens -> Go + CSS
+design-tokens/        tokens.json (single source of truth)
+internal/detect       launcher libraries, Windows game list, process matching
+internal/catalog      embedded game catalog + kill switches
+internal/sources      Steam News adapter, registry, guard (TTL/backoff/caps)
+internal/briefing     ranking, never-recycle, honest freshness states
+internal/store        local JSON storage (settings, state, cache, metrics)
+internal/layout       platform-neutral overlay layout (+ SVG renderer)
+internal/overlay      Win32/GDI+ overlay window
+internal/tray         notification-area icon + menu
+internal/winapi       Win32 via syscall (struct sizes asserted at compile time)
+site/                 AFKed.ai landing page (Design canvas source) + tokens.css
+testkit/              Windows validation checklist, results template, self-test runner
+docs/                 ARCHITECTURE, adr/, REQUIREMENTS, SOURCES, TESTING, PROGRESS, COST-MODEL, spec/
+```
+
+## Commands
+```bash
+go test -race ./...                 # all platform-neutral tests
+go run ./cmd/tokengen -check        # tokens generated & current
+./scripts/build.sh                  # reproducible dist/AFKed.exe (+ SHA-256)
+go run ./cmd/afked-preview -out docs/design
+```
+On Windows: `AFKed.exe --selftest C:\afked-test` (installs nothing).
+
+## Keep current every session
+`docs/PROGRESS.md`, `docs/REQUIREMENTS.md` (implemented / verified / blocked / deferred + evidence), `docs/adr/`, `docs/SOURCES.md`, `docs/TESTING.md`, `docs/COST-MODEL.md`. Report exact files changed, test outcomes, limitations, next action.

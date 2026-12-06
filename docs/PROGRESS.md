@@ -1,5 +1,26 @@
 # Development Progress — AFKed
 
+## Milestone 2.0 — Reconciled with Master Handoff v1.0 (2026-12-06)
+**Status: implemented and unit-tested; NOT validated on Windows (P0 blocker).**
+
+Reconciliation (handoff wins where it differs):
+- Shared design tokens (`design-tokens/tokens.json` → Go + CSS). Overlay rebuilt per the approved reference: fixed header (afked. wordmark, ×, "While You Were AFK — 3 days", game, freshness status), single scrolling feed, fixed footer with "Show this when I launch {game}" and Time to Play. Width 320–480 (default 400), ≤ 80 % height.
+- Honest freshness: Loading / Refreshing / Cached (with age) / Unavailable / Caught up (only after a successful check) / No source. Fixed: first launch with no cache used to say "All caught up" before fetching.
+- Copy: "All caught up. Time to play." (replaces "Game on.").
+- No game-file inspection by default: engine-file and exe-version reads are now opt-in ("Deep detection" in Settings). Path, launcher-metadata and Windows-game-list detection unchanged.
+- Esc dismisses; tray is now Open latest briefing · Pause · Settings (position, size, larger text, startup, per-game, deep detection, privacy, data folder, clear data, reset) · Preview · Check for updates · Quit.
+- Source adapter registry (terms, fields, attribution, TTL, daily cap, kill switch), backoff with jitter, conditional GET, canonical-URL dedupe.
+- Reproducible, commit-stamped builds (verified identical SHA-256 across clean builds); Windows test kit with self-test runner, checklist (§07) and results template.
+- CLAUDE.md, COST-MODEL.md, requirements matrix (implemented / verified / blocked / deferred).
+- Sign-in deferred; sponsored slot kept but off (no ads in MVP).
+
+## Founder decisions (batched)
+1. **Windows validation (P0):** run the test kit on a gaming PC and send `report.txt` + filled checklist; or add a folder via the Claude desktop app; or authorize a **private** GitHub repo for CI.
+2. **Brand kit:** incoming; wordmark/icon/favicon/social assets will be built from it.
+3. Release prerequisites (P3): AFKed.ai ownership, trademark clearance, signing budget + publisher identity, privacy policy, contact, download host.
+4. Content permissions beyond Steam News (Blizzard/Wowhead/Icy Veins/Maxroll…) and Valve's view on aggregate request volume at scale (see COST-MODEL).
+
+
 ## Milestone 1 — Architecture, repo, functional Windows prototype (2026-12-06)
 **Status: built and unit-validated; awaiting first hands-on Windows run.**
 

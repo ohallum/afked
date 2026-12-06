@@ -12,6 +12,9 @@ Every source AFKed fetches must be listed here with its terms **before** it ship
 | Publisher RSS/official blogs (Riot, Blizzard, Epic, Mojang) | ⏸ Investigate | — | — | Per-publisher terms; many permit linking with headline, few explicitly permit commercial syndication. | — |
 | Steam store header images (game branding) | ⏸ Investigate | Steam CDN | Game header art in overlay header | Store assets are publisher-owned; check Steamworks/store terms before use. | — |
 
+## Machine-readable registry
+Every row marked ✅ has an entry in `internal/sources/registry.go` (terms URL, date checked, allowed fields, attribution, TTL, daily cap). Any source can be switched off for all installs by listing its ID in the catalog's `disabledSources` (kill switch).
+
 ## Rules for adding a source
 1. Record terms URL, date read, and the specific permission relied on.
 2. Display only headline + short excerpt + attribution + link unless the licence allows more.

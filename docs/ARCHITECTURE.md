@@ -1,6 +1,6 @@
 # AFKed — Technical Architecture
 
-_You Were AFK. We Weren't._ Brand source of truth: `docs/spec/brand-afked.md`. This rebrand does not change the architecture.
+_You Were AFK. We Weren't._ Governing spec: `docs/spec/master-handoff-v1.0.md` (brand: `docs/spec/brand-afked.md`). Design tokens: `design-tokens/tokens.json`.
 
 _Status: Milestone 1 (Windows prototype). Last updated 2026-12-06._
 
@@ -73,10 +73,17 @@ There is no account system, database, AI API or backend to scale.
 
 **Dismissal** — "Time to Play" or × hides our window. Nothing is ever sent to the game.
 
+## 3a. Briefing freshness states
+Loading (nothing cached, first check running) → Fresh / Caught up after a successful check; Refreshing (cached stories shown while checking); Cached (check failed, age shown); Unavailable (no data and check failed); No source. "All caught up. Time to play." is only shown after a successful check.
+
+## 3b. Content adapters
+Each source has a registry entry (`internal/sources/registry.go`): terms URL + date checked, allowed fields, attribution, TTL, per-install daily cap, kill switch (catalog `disabledSources`). A `Guard` applies the cap and exponential backoff with jitter; adapters use conditional GET.
+
 ## 4. Non-interference guarantees
 - Only `CreateToolhelp32Snapshot` (names/PIDs) and `OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION)` + `QueryFullProcessImageNameW` — the same access Task Manager uses. No memory reads, no injection, no hooks, no input simulation, no game files written.
 - The overlay is a separate desktop window (`WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW`) that returns `MA_NOACTIVATE`, so clicking it never takes focus from the game.
-- Launcher files (Steam `.vdf/.acf`, Epic `.item`) are read, never written.
+- Launcher metadata (Steam `.vdf/.acf`, Epic `.item`, Riot `.product_settings.yaml`, Xbox `MicrosoftGame.config`, launcher registry keys, Windows Game Bar list) is read, never written.
+- **No game-file inspection by default.** Reading file names next to an unknown exe, or its version resource, happens only if the player turns on Settings › Deep detection.
 
 ## 5. Resource budget (targets; to be measured on Windows — see TESTING.md)
 | Metric | Target |

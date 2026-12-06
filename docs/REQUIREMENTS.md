@@ -1,33 +1,84 @@
-# Product Requirements & Acceptance Criteria
+# Requirements status — reconciled with Master Handoff v1.0
 
-Sources: founder brief (2026-12-06); **`docs/spec/brand-afked.md` (governing brand source of truth)**; `docs/spec/brand-positioning.md` (earlier positioning, superseded where they differ). The original Master Project Handoff and its approved overlay image have **not yet been received**.
+Governing: `docs/spec/master-handoff-v1.0.md`. Status meanings:
+- **Implemented**: code exists and is covered by automated tests on Linux and/or a Windows cross-build. Not proof it works on a PC.
+- **Verified**: observed working on real Windows with recorded evidence. **Nothing is Verified yet**: no Windows run has happened (P0 blocker).
+- **Blocked**: needs a founder action.
+- **Deferred**: intentionally later, per the handoff.
 
-| # | Requirement | Acceptance criterion | Status |
-|---|---|---|---|
-| R1 | Free, no mandatory account | App runs fully with no sign-in; no account code exists | ✅ |
-| R2 | No required paid AI APIs / cloud DB | No AI calls; all storage local JSON | ✅ |
-| R3 | No game interaction | Only process names/paths read; separate non-activating window (ARCHITECTURE §4) | ✅ by design · ⏳ verify on Windows |
-| R4 | Automatic detection of any game | Steam, Epic, GOG, EA, Ubisoft, Rockstar, Battle.net, Riot, Xbox/Game Pass libraries; Windows game list; engine heuristics; 71-game catalog; debounced (ADR-0003) | ✅ tested · ⏳ real-PC check |
-| R5 | Top-right scrollable overlay | Default corner top-right; wheel scroll; scrollbar | ✅ layout tested · ⏳ Windows paint |
-| R6 | Briefing on every recognised launch | Overlay shown on every `GameStarted` (unless the player muted that game) | ✅ tested |
-| R7 | One-click dismissal | "Time to Play" button and × both dismiss | ✅ |
-| R8 | Auto-close on game exit | Hidden on `GameStopped` | ✅ tested |
-| R9 | Local personalisation & storage | Category toggles, mute per game, click affinity, overlay size/corner in `settings.json` | ✅ |
-| R10 | Lightweight | ~6.7 MB exe, no browser engine, 2 s poll | ✅ build · ⏳ measure RAM/CPU |
-| R11 | Commercially permitted sources only | `docs/SOURCES.md` register; official Steam announcements only | ✅ · ⚖ legal review before launch |
-| B0 | Brand is AFKed (AFKed.ai); no GameIntel references | App, exe, data folder, tray, docs renamed; legacy autostart entry removed on start | ✅ |
-| B1 | Header "While You Were AFK..." with game and time away ("— 3 days", "— Since yesterday", "— Since your last session") | `briefing.AwayFor` + header layout | ✅ tested |
-| B2 | Dismiss button "Time to Play" | Footer button | ✅ |
-| B3 | Nothing new: compact confirmation, no recycled stories | Stories never re-shown; "All caught up. Game on." | ✅ tested |
-| B3a | Microcopy: returning "Welcome back. Here's what you missed."; first game "Found your game. We've got you."; install "You're set. Just play."; offline "Couldn't check for updates right now." | Overlay + first-run notification | ✅ |
-| B4 | Content hierarchy (AFKed spec §5) | Missed/live issues > patches > events > upcoming > news > sales (meta/community/guides/memes pending sources) | ✅ partial |
-| B5 | Expand stories, visit original sources | Click card to expand; "Open source →" | ✅ |
-| B6 | Distinguish official / community / rumor / sponsored | "OFFICIAL" tag on every Steam story; other labels when such sources exist | ✅ partial |
-| B7 | Premium dark, restrained electric-purple, compact cards; lowercase "afked." wordmark with accent period | Theme in `internal/layout/theme.go`; `docs/design/wordmark-concept.png` | ✅ provisional until reference image |
-| B8 | Configurable size & placement | `overlay.width`, `maxHeightPct`, `corner`, `margin` | ✅ settings file · UI pending |
-| B9 | Recognisable game branding, media thumbnails | — | ⏳ needs source-permitted art (SOURCES.md) |
-| B10 | Share stories ("Send this to your squad.") | — | ⏳ later milestone, never forced |
-| B12 | Monetization room: clearly labelled sponsored discovery, modular | One SPONSORED card slot (position 3, never first, never in caught-up state, 24 h frequency cap, opt-out); provider off until a sponsor source exists (ADR-0006) | ✅ slot built · ⏳ sponsor source |
-| B13 | Install once | First run self-installs per-user to `%LOCALAPPDATA%\Programs\AFKed`, appears in Settings › Apps with Uninstall, starts with Windows | ✅ built · ⏳ verify on Windows |
-| B14 | Optional sign-in (Discord / Google) | Never mandatory; see `docs/proposals/sso.md` | ⏸ founder decision |
-| B11 | Privacy-conscious metrics | Local-only counters in `state.json`; no telemetry | ✅ |
+Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in `dist/…/SHA256SUMS.txt`).
+
+## 01 Founder mandate / P0
+| Requirement | Status | Evidence / note |
+|---|---|---|
+| Inventory repo, reconcile master | Implemented | This file; PROGRESS.md M2.0 |
+| Reproducible Windows build + test package | Implemented | `scripts/build.sh` (two clean builds → identical SHA-256 `871fe259…704f` for commit before docs); `AFKed-test-kit-v0.4.0.zip` |
+| Run self-test + physical PC validation | **Blocked** | Needs a Windows PC: user-run kit, or folder access, or GitHub CI (founder authorization) |
+
+## 02 Product experience
+| Requirement | Status | Evidence / note |
+|---|---|---|
+| Learn games from OS/launcher metadata + launches; no credentials, no unrelated file scanning | Implemented | Steam/Epic/GOG/EA/Ubisoft/Rockstar/Battle.net/Riot/Xbox metadata, Windows game list, catalog (`internal/detect`, `cmd/afked/system_windows.go`); tests `detect_test.go` |
+| No game-file inspection | Implemented | Engine-file and exe-version reads now **opt-in** (`deepDetection`, default off); test `TestPathOnlyDetectionWithoutFileInspection`, `TestWindowsGameListAndEngineHeuristics` |
+| One top-right, non-focus-stealing briefing | Implemented | `WS_EX_NOACTIVATE`, `MA_NOACTIVATE`, `SW_SHOWNOACTIVATE`; self-test checks focus (not yet run) |
+| Dismiss via × or Time to Play; Esc when focused | Implemented | layout hit tests; `WM_KEYDOWN` VK_ESCAPE |
+| No gameplay inputs | Implemented | No input APIs used |
+| Session: detected → shown → dismissed → ended; dedupe helpers; no reset on focus/refresh/monitor; manual reopen; close on exit | Implemented | `app_test.go` lifecycle tests; debounce 2 polls; 116 helper/launcher exes ignored; tray "Open latest briefing" |
+| Fresh first; "All caught up. Time to play." only with fresh data | Implemented | `briefing.State`; `TestHonestFreshnessStates`, `TestFirstLaunchOfflineIsUnavailableNotCaughtUp` |
+| Offline: honest cached age / unavailable | Implemented | "Saved 3h ago · Couldn't check for updates right now"; "Couldn't check for updates right now." |
+| Global/per-game disable, pause, quit, position, size | Implemented | Tray: Pause, Quit, Settings › Position/Size; footer "Show this when I launch …"; `TestPauseClearAndReset`, `TestShowCheckboxIsReversibleAndKeepsBriefingOpen` |
+| No mid-game notifications, auto-reopen or forced click | Implemented | Updates only while visible; no reopen code path |
+| Fullscreen fallback at launch | Deferred | Not built; exclusive-fullscreen behaviour to be measured first (checklist D3) |
+
+## 04–05 Design system & components
+| Requirement | Status | Evidence / note |
+|---|---|---|
+| Shared semantic tokens for desktop + web | Implemented | `design-tokens/tokens.json` → `internal/layout/tokens_gen.go`, `site/tokens.css`; CI `tokengen -check` |
+| Type 20/26, 15/21, 14/20, 12/16; 4 px base; 8 px cards/buttons; 12 px panel | Implemented | tokens + `theme.go` |
+| Width 400 default, 320–480, 16 px inset, ≤ 80 % work area, DPI-aware | Implemented | `store.normalise`, `TestWidthBoundsRender`; per-monitor-v2 DPI |
+| Fixed header (wordmark, game, elapsed, While You Were AFK…, ×), fixed footer Time to Play, single scrolling feed | Implemented | `layout.Build`; renders in `docs/design/` |
+| Story card: 12 px padding, 8 px radius, category, headline, 1–3 line summary, source, age, expand inline, open original | Implemented | `layout.card`; http(s)-only link opening test |
+| Optional licensed 64 px thumbnail | Deferred | Needs licensed imagery |
+| States: cached, loading, fresh, empty, unavailable, long text, sponsored | Implemented | State tests; wrap/ellipsis tests |
+| States: missing image, spoiler | Deferred | No images/spoiler sources yet |
+| Keyboard focus & labels, WCAG AA, reduced motion, no autoplay, 44 px primary, 120–180 ms transitions | Partial | 44 px Time to Play; token colours pass AA; no animation at all; Esc. **Not yet:** Tab focus navigation, screen-reader labels (needs UI Automation) |
+| Tray: Open latest briefing, Pause, Settings, Check for updates, Quit | Implemented | `cmd/afked/main_windows.go`; "Check for updates" honestly says updates arrive with the signed release |
+| Settings: privacy, reset, accessibility, per-game | Implemented | Privacy…, Clear local data…, Reset settings…, Larger text, per-game |
+| SVG wordmark, mono variants, ICO, favicon, social avatar, 16:9 template; icon 16/24/32/256 | **Waiting on brand kit** | Founder is sending the brand kit; building from it rather than inventing |
+| Verify font/imagery rights | Implemented (desktop) | Segoe UI (system font, not redistributed). Site uses Inter (OFL) via Google Fonts; switch to self-hosted for the static release |
+
+## Marketing website
+| Requirement | Status | Evidence / note |
+|---|---|---|
+| Approved copy & sequence | Implemented | Design canvas "AFKed.ai landing page"; `site/project/Main.dc.html` |
+| Tokens, 1120 px max, labelled fixtures, supported games + Windows requirements, no unsupported claims | **Next** | To align after the brand kit lands |
+| Replace [DOWNLOAD LINK], [PRIVACY POLICY], [CONTACT] | Blocked | Founder: URLs, privacy policy, contact |
+
+## 06 Content & local architecture
+| Requirement | Status | Evidence / note |
+|---|---|---|
+| Priority order; distinguish official/opinion/rumor | Partial | Official-only source today, labelled OFFICIAL; ranking weights per spec; opinion/rumor labels arrive with such sources |
+| Permitted official feeds + Steam News | Implemented | Steam News (official announcements only) |
+| Evaluate Wowhead, Blizzard, Icy Veins, Maxroll… | Deferred to P2 | Needs written permission/terms review |
+| Adapter registry: terms, fields, attribution, TTL, limits, kill switch | Implemented | `internal/sources/registry.go`, catalog `disabledSources`; `TestGuardKillSwitchBackoffAndCap` |
+| Link to original, no full articles; dedupe by canonical URL/headline | Implemented | ≤ 260-char excerpts; `TestDedupeByCanonicalURL` |
+| Local storage: games, sessions, prefs, cached stories, seen IDs, schedules; clear data | Implemented (JSON, "equivalent") | `internal/store`; published vs fetched tracked (Steam gives no updated time); Clear local data |
+| Deterministic ranking, no model/paid AI | Implemented | `briefing.Score` |
+| Bounded async fetches, conditional GET, jitter, backoff, cancellation, cache expiry; no heavy work during play | Implemented | 8 s timeout, ETag/Last-Modified, Guard backoff with jitter, ctx cancellation, 20 min TTL; `TestSteamConditionalGET` |
+| Signed manifests/updates | Deferred to P3 | Needs signing + hosting |
+| Cost guardrails documented | Implemented | `docs/COST-MODEL.md` |
+
+## 07 Validation & CI
+| Requirement | Status | Evidence / note |
+|---|---|---|
+| Manual self-test | Implemented, **not run** | `--selftest`; `testkit/RUN-SELFTEST.cmd` |
+| CI on Windows runner with artifacts + SHA | Implemented, **blocked** | `.github/workflows/ci.yml`; needs founder-authorized private repo |
+| Launcher launch/exit, multi-monitor, DPI, fullscreen modes, offline/malformed feeds, benchmarks | **Blocked** | `testkit/TEST-CHECKLIST.md` ready |
+| No hidden telemetry, no admin runtime, safe uninstall, update rollback | Implemented (no telemetry, per-user install, uninstall); rollback deferred | Update mechanism not built yet |
+
+## 08 Release
+| Requirement | Status |
+|---|---|
+| Domain, trademark, privacy policy, contact, source rights, signing, distribution | Blocked (founder) |
+| Signed installer, checksums, staged updates | Checksums implemented; rest P3 |
+| Sign-in, ads | Deferred (not in MVP) |

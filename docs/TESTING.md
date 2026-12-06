@@ -12,8 +12,21 @@ GOOS=windows GOARCH=amd64 go vet ./...       # Windows code incl. Win32 struct-s
 go run ./cmd/afked-preview -out docs/design     # overlay design renders (SVG)
 ```
 
+## Milestone 2.0 (master handoff reconciliation) — 2026-12-06, Linux build machine
+| Area | Result |
+|---|---|
+| Freshness states (8 cases) incl. "never caught up without data" | ✅ pass (`TestHonestFreshnessStates`, `TestFirstLaunchOfflineIsUnavailableNotCaughtUp`) |
+| Path-only detection with file inspection off; engine evidence only when opted in | ✅ pass |
+| Footer checkbox reversible; pause/clear data/reset | ✅ pass |
+| Source guard: kill switch, backoff, daily cap; Steam conditional GET 304; canonical-URL dedupe | ✅ pass |
+| Overlay widths 320/400/480 without text overflow (approx. metrics) | ✅ pass |
+| Tokens generated and current (`tokengen -check`) | ✅ pass |
+| Full suite under `-race`; Windows vet incl. struct-size guards | ✅ pass |
+| Reproducible build: two builds from a cleared Go cache, same commit | ✅ identical SHA-256 |
+| **Real Windows: self-test, install/uninstall, launchers, DPI, monitors, fullscreen, performance** | ⛔ NOT RUN (no Windows access yet) |
+
 ## Continuous integration
-`.github/workflows/ci.yml` runs the unit tests under the race detector on Linux, then on a real **windows-latest** machine: vet, tests, build, and `AFKed.exe --selftest`. The `AFKed.exe`, overlay screenshots and report are uploaded as build artifacts. Activates as soon as the repo is pushed to GitHub (free for public repos; private repos get free monthly minutes).
+`.github/workflows/ci.yml` runs the unit tests under the race detector on Linux, then on a real **windows-latest** machine: vet, tests, build, and `AFKed.exe --selftest`. The `AFKed.exe`, overlay screenshots and report are uploaded as build artifacts. Activates once the founder authorizes a **private** GitHub repo (handoff: do not publish source just for free CI). Check the plan's included Windows minutes (Windows minutes count at a higher rate) and artifact storage. CI does not replace physical gaming-PC validation.
 
 ## Milestone 1.2 (any game, install once, ad slot) — 2026-12-06
 | Area | Result |
