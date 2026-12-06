@@ -8,6 +8,7 @@ import (
 	"image/jpeg"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 )
 
@@ -24,9 +25,9 @@ func jpg(w, h int) []byte {
 }
 
 func TestPrefetchShrinksAndCaches(t *testing.T) {
-	hits := 0
+	var hits atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		hits++
+		hits.Add(1)
 		switch r.URL.Path {
 		case "/big.jpg":
 			w.Write(jpg(1280, 720))
@@ -46,9 +47,9 @@ func TestPrefetchShrinksAndCaches(t *testing.T) {
 	if !ok || img.Bounds().Dx() != MaxW || img.Bounds().Dy() != 360 {
 		t.Fatalf("shrunk to %v", img.Bounds())
 	}
-	before := hits
+	before := hits.Load()
 	c.Prefetch(context.Background(), []string{srv.URL + "/big.jpg", srv.URL + "/x.webp"})
-	if hits != before {
+	if hits.Load() != before {
 		t.Fatal("cached and failed images are not refetched")
 	}
 }
