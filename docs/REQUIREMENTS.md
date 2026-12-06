@@ -81,6 +81,7 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 |---|---|
 | Domain | Done: founder confirmed ownership of AFKed.ai (2026-12-06) |
 | Trademark | Founder searched 2026-12-06: no existing mark found. Recommend professional clearance + filing before launch |
+| Publisher identity | Hallum Investment Company LLC; Microsoft Store Company account in progress (founder) |
 | Privacy policy, contact, source rights, signing, distribution | Blocked (founder) |
 | Signed installer, checksums, staged updates | Checksums implemented; rest P3 |
 | Sign-in, ads | Deferred (not in MVP) |

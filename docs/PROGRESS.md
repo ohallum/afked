@@ -14,6 +14,10 @@ Reconciliation (handoff wins where it differs):
 - CLAUDE.md, COST-MODEL.md, requirements matrix (implemented / verified / blocked / deferred).
 - Sign-in deferred; sponsored slot kept but off (no ads in MVP).
 
+## Publisher entity (2026-12-06)
+- Publisher: **Hallum Investment Company LLC** (founder gathering certificate of formation). Microsoft Store: **Company** developer account (account type can't be changed later), publisher display name requested: "AFKed".
+- Distribution plan: Microsoft Store as MSIX (Store re-signs → no SmartScreen warnings, free). Direct download later with code signing.
+
 ## Founder decisions (batched)
 1. **Windows validation (P0):** run the test kit on a gaming PC and send `report.txt` + filled checklist; or add a folder via the Claude desktop app; or authorize a **private** GitHub repo for CI.
 2. **Brand kit:** incoming; wordmark/icon/favicon/social assets will be built from it.
