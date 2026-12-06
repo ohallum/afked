@@ -89,3 +89,16 @@ Known limitations
 6. Optional: rename this Claude project from "gameintel" to "AFKed".
 7. Connect GitHub in claude.ai settings (or share a repo) so CI can run the Windows self-test automatically.
 8. Sign-in: choose what it unlocks and register Discord/Google OAuth apps (`docs/proposals/sso.md`).
+
+## 2026-12-06 — v0.7.0 wide sectioned briefing
+- What shipped:
+  - the founder's WoW-concept layout (ADR 0007): tabs, The Big Picture and a section grid (Updates / Meta / Community / Media / Guides / Events / News);
+  - the "relevant now" filter;
+  - article skimming: player-relevant sentences taken from full article text;
+  - CharlieIntel added for CoD/Warzone.
+- Verified: Linux race tests, Windows vet and SVG previews pass (`docs/design/overlay-wide-*.png`).
+- Not yet verified on real Windows: the wide window and the live Reddit/YouTube/news feeds. Waiting on the founder's v0.7.0 run and self-test sources report.
+- Known gaps:
+  - trending videos need a YouTube API key (founder);
+  - dedicated Warzone meta-loadout sites (e.g. WZStats) have no feed, so a per-site reader is planned with the Blizzard patch-notes reader;
+  - X/Twitter is deferred.
