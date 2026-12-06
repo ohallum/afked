@@ -365,3 +365,35 @@ func (w *Watcher) Active() *Game {
 	g := *w.active
 	return &g
 }
+
+// Diagnose identifies every running process from scratch and returns the
+// confirmed games and the game-like processes still waiting for the
+// fullscreen signal. Used by the self-test; not on the hot path.
+func (w *Watcher) Diagnose(now time.Time) (games, weak []Game) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.ensureLibrary(now, false)
+	procs, err := w.sys.Processes()
+	if err != nil {
+		return nil, nil
+	}
+	for _, p := range procs {
+		if p.PID == 0 || p.PID == 4 {
+			continue
+		}
+		m, wk := w.identify(p, now)
+		if m != nil {
+			games = append(games, *m)
+		} else if wk != nil {
+			weak = append(weak, *wk)
+		}
+	}
+	return games, weak
+}
+
+// WindowsGameCount returns how many exes Windows lists as games.
+func (w *Watcher) WindowsGameCount() int {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return len(w.winGames)
+}

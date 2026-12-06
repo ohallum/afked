@@ -205,3 +205,78 @@ func RegWriteHKCU(path string, strs map[string]string, dwords map[string]uint32)
 func RegDeleteHKCU(path string) {
 	pRegDeleteKey.Call(uintptr(syscall.HKEY_CURRENT_USER), uintptr(unsafe.Pointer(U16(path))))
 }
+
+var (
+	pGetDIBits            = gdi32.NewProc("GetDIBits")
+	pGetCurrentProcess    = kernel32.NewProc("GetCurrentProcess")
+	pK32GetProcessMemInfo = kernel32.NewProc("K32GetProcessMemoryInfo")
+	pGetProcessTimes      = kernel32.NewProc("GetProcessTimes")
+)
+
+// BitmapPixels returns top-down 32-bit BGRA pixels of a bitmap.
+func BitmapPixels(dc, bmp uintptr, w, h int32) []byte {
+	bi := BITMAPINFOHEADER{BiWidth: w, BiHeight: -h, BiPlanes: 1, BiBitCount: 32}
+	bi.BiSize = uint32(unsafe.Sizeof(bi))
+	buf := make([]byte, int(w)*int(h)*4)
+	if len(buf) == 0 {
+		return buf
+	}
+	pGetDIBits.Call(dc, bmp, 0, uintptr(h), uintptr(unsafe.Pointer(&buf[0])), uintptr(unsafe.Pointer(&bi)), 0)
+	return buf
+}
+
+// MemoryInfo returns this process's working set and private bytes.
+func MemoryInfo() (workingSet, private uint64) {
+	var pmc struct {
+		Cb                         uint32
+		PageFaultCount             uint32
+		PeakWorkingSetSize         uintptr
+		WorkingSetSize             uintptr
+		QuotaPeakPagedPoolUsage    uintptr
+		QuotaPagedPoolUsage        uintptr
+		QuotaPeakNonPagedPoolUsage uintptr
+		QuotaNonPagedPoolUsage     uintptr
+		PagefileUsage              uintptr
+		PeakPagefileUsage          uintptr
+		PrivateUsage               uintptr
+	}
+	pmc.Cb = uint32(unsafe.Sizeof(pmc))
+	h, _, _ := pGetCurrentProcess.Call()
+	pK32GetProcessMemInfo.Call(h, uintptr(unsafe.Pointer(&pmc)), uintptr(pmc.Cb))
+	return uint64(pmc.WorkingSetSize), uint64(pmc.PrivateUsage)
+}
+
+// CPUTime returns this process's total user+kernel CPU time in 100 ns units.
+func CPUTime() uint64 {
+	var c, e, k, u [2]uint32
+	h, _, _ := pGetCurrentProcess.Call()
+	pGetProcessTimes.Call(h, uintptr(unsafe.Pointer(&c)), uintptr(unsafe.Pointer(&e)), uintptr(unsafe.Pointer(&k)), uintptr(unsafe.Pointer(&u)))
+	return (uint64(k[1])<<32 | uint64(k[0])) + (uint64(u[1])<<32 | uint64(u[0]))
+}
+
+// WindowsVersion returns e.g. "Windows 11 Pro 24H2 (build 26100)".
+func WindowsVersion() string {
+	k := `SOFTWARE\Microsoft\Windows NT\CurrentVersion`
+	name := RegStr(HKLM, k, "ProductName")
+	build := RegStr(HKLM, k, "CurrentBuild")
+	disp := RegStr(HKLM, k, "DisplayVersion")
+	if b := len(build); b > 0 && build >= "22000" && len(name) >= 10 && name[:10] == "Windows 10" {
+		name = "Windows 11" + name[10:] // ProductName still says 10 on Windows 11
+	}
+	return name + " " + disp + " (build " + build + ")"
+}
+
+var pPeekMessageW = user32.NewProc("PeekMessageW")
+
+// PumpPending dispatches queued messages without blocking.
+func PumpPending() {
+	var m MSG
+	for {
+		r, _, _ := pPeekMessageW.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0, 1 /*PM_REMOVE*/)
+		if r == 0 {
+			return
+		}
+		pTranslateMessage.Call(uintptr(unsafe.Pointer(&m)))
+		pDispatchMessageW.Call(uintptr(unsafe.Pointer(&m)))
+	}
+}

@@ -46,12 +46,18 @@ func main() {
 	doUninstall := flag.Bool("uninstall", false, "uninstall AFKed (program, startup entry and local data)")
 	doCleanup := flag.Bool("cleanup", false, "internal: finish uninstall")
 	portable := flag.Bool("portable", false, "run from the current folder without installing")
+	selfTest := flag.String("selftest", "", "run diagnostics, write screenshots + report to this folder, exit (installs nothing)")
 	_ = flag.Bool("installed", false, "internal: started by the installer")
 	flag.Parse()
 	_ = background
 	if *showVersion {
 		fmt.Println(appName, version)
 		return
+	}
+	if *selfTest != "" {
+		runtime.LockOSThread()
+		winapi.EnablePerMonitorDPI()
+		os.Exit(runSelfTest(*selfTest))
 	}
 	if *doCleanup {
 		cleanup(flag.Args())

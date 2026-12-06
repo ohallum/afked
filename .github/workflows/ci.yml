@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests (race detector)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  windows:
+    name: Windows build + self-test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Vet (incl. Win32 struct-size guards)
+        run: go vet ./...
+      - name: Test
+        run: go test ./...
+      - name: Build AFKed.exe
+        shell: pwsh
+        run: |
+          $v = "0.3.0-ci.${{ github.run_number }}"
+          go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$v" -o dist/AFKed.exe ./cmd/afked
+          Get-Item dist/AFKed.exe | Select-Object Name, Length
+      - name: Self-test on real Windows (renders overlay, scans processes, measures CPU/RAM, fetches Steam News)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist/AFKed.exe -ArgumentList '--selftest', "$PWD\selftest" -Wait -PassThru
+          Get-Content selftest/report.txt
+          if ($p.ExitCode -ne 0) { throw "self-test failed ($($p.ExitCode))" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: afked-windows-${{ github.run_number }}
+          path: |
+            dist/AFKed.exe
+            selftest/

@@ -5,6 +5,7 @@
 package overlay
 
 import (
+	"image"
 	"math"
 	"sync"
 	"syscall"
@@ -318,6 +319,12 @@ func (o *Overlay) paint() {
 		winapi.DeleteObject(bmp)
 		winapi.DeleteDC(mem)
 	}()
+	o.paintTo(mem, w, h)
+	winapi.BitBlt(dc, 0, 0, w, h, mem)
+}
+
+// paintTo draws the current layout into a memory DC of size w×h.
+func (o *Overlay) paintTo(mem uintptr, w, h int32) {
 	winapi.SetBkTransparent(mem)
 	g := winapi.NewGraphics(mem)
 	if g == nil {
@@ -351,7 +358,41 @@ func (o *Overlay) paint() {
 		g.Flush()
 	}
 	o.drawOps(mem, g, o.L.Footer, 0)
-	winapi.BitBlt(dc, 0, 0, w, h, mem)
+}
+
+// RenderPNG paints a briefing off-screen with the real Windows renderer
+// (GDI+ shapes, ClearType text) and returns the pixels. Used by --selftest
+// to produce a true Windows screenshot without needing a visible window.
+func (o *Overlay) RenderImage(b briefing.Briefing, st layout.UIState, width, maxH, scale float64) (*image.RGBA, layout.Layout) {
+	if o.m == nil {
+		winapi.GdiplusInit()
+		o.m = newMeasurer()
+	}
+	o.scale = scale
+	o.m.scale = scale
+	if st.Expanded == nil {
+		st.Expanded = map[int]bool{}
+	}
+	o.b, o.st = b, st
+	o.L = layout.Build(b, st, o.m, width, maxH, time.Now())
+	w := int32(math.Ceil(o.L.W * scale))
+	h := int32(math.Ceil(o.L.H * scale))
+	o.size = [2]int32{w, h}
+	screen := winapi.GetDC(0)
+	defer winapi.ReleaseDC(0, screen)
+	mem := winapi.CreateCompatibleDC(screen)
+	bmp := winapi.CreateCompatibleBitmap(screen, w, h)
+	old := winapi.SelectObject(mem, bmp)
+	o.paintTo(mem, w, h)
+	winapi.SelectObject(mem, old)
+	bgra := winapi.BitmapPixels(mem, bmp, w, h)
+	winapi.DeleteObject(bmp)
+	winapi.DeleteDC(mem)
+	img := image.NewRGBA(image.Rect(0, 0, int(w), int(h)))
+	for i := 0; i+3 < len(bgra) && i+3 < len(img.Pix); i += 4 {
+		img.Pix[i], img.Pix[i+1], img.Pix[i+2], img.Pix[i+3] = bgra[i+2], bgra[i+1], bgra[i], 255
+	}
+	return img, o.L
 }
 
 func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy float64) {

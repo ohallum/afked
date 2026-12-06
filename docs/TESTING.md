@@ -1,12 +1,19 @@
 # Testing Record
 
 ## How to run
+```powershell
+# On any Windows PC: real renderer, real detection, CPU/RAM, Steam News. Installs nothing.
+AFKed.exe --selftest C:\afked-test     # then open C:\afked-test\report.txt and the PNGs
+```
 ```bash
 go test -race ./...                          # all platform-neutral tests
 GOOS=windows GOARCH=amd64 go vet ./...       # Windows code incl. Win32 struct-size guards
 ./scripts/build.sh                           # dist/AFKed.exe
 go run ./cmd/afked-preview -out docs/design     # overlay design renders (SVG)
 ```
+
+## Continuous integration
+`.github/workflows/ci.yml` runs the unit tests under the race detector on Linux, then on a real **windows-latest** machine: vet, tests, build, and `AFKed.exe --selftest`. The `AFKed.exe`, overlay screenshots and report are uploaded as build artifacts. Activates as soon as the repo is pushed to GitHub (free for public repos; private repos get free monthly minutes).
 
 ## Milestone 1.2 (any game, install once, ad slot) — 2026-12-06
 | Area | Result |

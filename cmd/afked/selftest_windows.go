@@ -1,0 +1,217 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"image/png"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+
+	"afked/internal/briefing"
+	"afked/internal/catalog"
+	"afked/internal/detect"
+	"afked/internal/layout"
+	"afked/internal/overlay"
+	"afked/internal/sources"
+	"afked/internal/store"
+	"afked/internal/winapi"
+)
+
+// selfTest exercises the real Windows code paths without installing
+// anything or changing settings, and writes evidence to outDir:
+//   - overlay-*.png: the overlay painted by the real GDI/GDI+ renderer
+//   - report.json / report.txt: detection, network, resource measurements
+//
+// Usage: AFKed.exe --selftest C:\path\to\folder
+type checkResult struct {
+	Name   string `json:"name"`
+	OK     bool   `json:"ok"`
+	Detail string `json:"detail"`
+}
+
+type selfTestReport struct {
+	Version          string              `json:"version"`
+	Windows          string              `json:"windows"`
+	DPI              uint32              `json:"dpi"`
+	Checks           []checkResult       `json:"checks"`
+	LibraryByLaunch  map[string][]string `json:"libraryByLauncher"`
+	WindowsGameCount int                 `json:"windowsGameListCount"`
+	RunningGames     []string            `json:"runningGames"`
+	GameLikeWaiting  []string            `json:"gameLikeAwaitingFullscreen"`
+	PollCPUMicros    float64             `json:"pollCpuMicroseconds"`
+	IdleCPUPercent   float64             `json:"estimatedIdleCpuPercent"`
+	WorkingSetMB     float64             `json:"workingSetMB"`
+	PrivateMB        float64             `json:"privateMB"`
+	WorkingSetShowMB float64             `json:"workingSetWithOverlayMB"`
+	SteamNewsItems   int                 `json:"steamNewsItemsCS2"`
+	DurationMS       int64               `json:"durationMs"`
+}
+
+func runSelfTest(outDir string) int {
+	start := time.Now()
+	_ = os.MkdirAll(outDir, 0o755)
+	r := selfTestReport{Version: version, Windows: winapi.WindowsVersion(), DPI: winapi.DPI(0), LibraryByLaunch: map[string][]string{}}
+	check := func(name string, ok bool, format string, a ...any) {
+		r.Checks = append(r.Checks, checkResult{Name: name, OK: ok, Detail: fmt.Sprintf(format, a...)})
+	}
+
+	// 1. Detection against this PC's real launchers and processes.
+	cat, err := catalog.Load()
+	check("catalog", err == nil, "%d games", func() int {
+		if cat == nil {
+			return 0
+		}
+		return len(cat.Games)
+	}())
+	if cat == nil {
+		return writeReport(outDir, r, start)
+	}
+	w := detect.NewWatcher(winSystem{}, cat)
+	now := time.Now()
+	lib := w.Library(now)
+	for _, g := range lib {
+		r.LibraryByLaunch[g.Launcher] = append(r.LibraryByLaunch[g.Launcher], g.Name)
+	}
+	for k := range r.LibraryByLaunch {
+		sort.Strings(r.LibraryByLaunch[k])
+	}
+	r.WindowsGameCount = w.WindowsGameCount()
+	check("launcher libraries", true, "%d installed games across %d launchers", len(lib), len(r.LibraryByLaunch))
+	games, weak := w.Diagnose(now)
+	for _, g := range games {
+		r.RunningGames = append(r.RunningGames, fmt.Sprintf("%s [%s, key %s, steam %d]", g.Name, g.Source, g.Key, g.SteamAppID))
+	}
+	for _, g := range weak {
+		r.GameLikeWaiting = append(r.GameLikeWaiting, g.Name)
+	}
+	check("process scan", true, "%d running game(s), %d game-like waiting for fullscreen", len(games), len(weak))
+
+	// 2. Poll cost (the only thing AFKed does while idle).
+	const n = 50
+	c0 := winapi.CPUTime()
+	for i := 0; i < n; i++ {
+		w.Poll(time.Now())
+	}
+	per := float64(winapi.CPUTime()-c0) / 10 / n // 100ns units -> µs
+	r.PollCPUMicros = per
+	r.IdleCPUPercent = per / 2_000_000 * 100 // one poll every 2 s
+	check("idle cpu", r.IdleCPUPercent < 0.5, "%.0f µs CPU per poll ≈ %.3f%% of one core", per, r.IdleCPUPercent)
+
+	ws, pv := winapi.MemoryInfo()
+	r.WorkingSetMB, r.PrivateMB = float64(ws)/(1<<20), float64(pv)/(1<<20)
+	check("idle memory", r.WorkingSetMB < 40, "working set %.1f MB, private %.1f MB", r.WorkingSetMB, r.PrivateMB)
+
+	// 3. Real Windows rendering, at 100% / 150% and the system DPI.
+	ov := &overlay.Overlay{}
+	shots := []struct {
+		name  string
+		b     briefing.Briefing
+		st    layout.UIState
+		scale float64
+	}{
+		{"overlay-briefing-100.png", briefing.Demo(now), layout.UIState{}, 1},
+		{"overlay-briefing-150.png", briefing.Demo(now), layout.UIState{}, 1.5},
+		{"overlay-sponsored-100.png", briefing.DemoWithSponsor(now), layout.UIState{}, 1},
+		{"overlay-caught-up-100.png", briefing.DemoCaughtUp(now), layout.UIState{}, 1},
+		{"overlay-system-dpi.png", briefing.Demo(now), layout.UIState{Expanded: map[int]bool{0: true}}, float64(r.DPI) / 96},
+	}
+	for _, s := range shots {
+		img, L := ov.RenderImage(s.b, s.st, 400, 820, s.scale)
+		f, err := os.Create(filepath.Join(outDir, s.name))
+		if err == nil {
+			err = png.Encode(f, img)
+			f.Close()
+		}
+		nonBlank := false
+		if img != nil {
+			bg := img.RGBAAt(img.Bounds().Dx()/2, img.Bounds().Dy()/2)
+			for y := 0; y < img.Bounds().Dy() && !nonBlank; y += 7 {
+				for x := 0; x < img.Bounds().Dx(); x += 5 {
+					if img.RGBAAt(x, y) != bg {
+						nonBlank = true
+						break
+					}
+				}
+			}
+		}
+		check("render "+s.name, err == nil && nonBlank, "%dx%d px (layout %.0fx%.0f)", img.Bounds().Dx(), img.Bounds().Dy(), L.W, L.H)
+	}
+	ws2, _ := winapi.MemoryInfo()
+	r.WorkingSetShowMB = float64(ws2) / (1 << 20)
+	check("memory with overlay", r.WorkingSetShowMB < 80, "working set %.1f MB after rendering", r.WorkingSetShowMB)
+
+	// 4. Real overlay window: create, show for 2 s without taking focus, hide.
+	if err := ov.Start(); err != nil {
+		check("overlay window", false, "%v", err)
+	} else {
+		ov.Settings = func() store.OverlaySettings { return store.DefaultSettings().Overlay }
+		fg := winapi.ForegroundWindow()
+		ov.Show(briefing.Demo(now))
+		pumpFor(2 * time.Second)
+		stoleFocus := winapi.ForegroundWindow() == ov.HWND()
+		visible := winapi.IsWindowVisible(ov.HWND())
+		ov.Hide()
+		pumpFor(300 * time.Millisecond)
+		check("overlay window", visible && !stoleFocus, "visible=%v, took focus=%v (foreground before: %#x)", visible, stoleFocus, fg)
+	}
+
+	// 5. Network: official Steam News for Counter-Strike 2.
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	items, err := sources.NewSteamNews().Fetch(ctx, "steam-730", 730)
+	cancel()
+	r.SteamNewsItems = len(items)
+	if err != nil {
+		check("steam news", false, "%v", err)
+	} else {
+		titles := []string{}
+		for i, it := range items {
+			if i == 3 {
+				break
+			}
+			titles = append(titles, fmt.Sprintf("[%s] %s", it.Category.Label(), it.Title))
+		}
+		check("steam news", len(items) > 0, "%d official items; latest: %s", len(items), strings.Join(titles, " | "))
+	}
+	return writeReport(outDir, r, start)
+}
+
+func writeReport(outDir string, r selfTestReport, start time.Time) int {
+	r.DurationMS = time.Since(start).Milliseconds()
+	b, _ := json.MarshalIndent(r, "", "  ")
+	_ = os.WriteFile(filepath.Join(outDir, "report.json"), b, 0o644)
+	var sb strings.Builder
+	fmt.Fprintf(&sb, "AFKed %s self-test on %s (DPI %d)\n\n", r.Version, r.Windows, r.DPI)
+	failed := 0
+	for _, c := range r.Checks {
+		mark := "PASS"
+		if !c.OK {
+			mark = "FAIL"
+			failed++
+		}
+		fmt.Fprintf(&sb, "[%s] %-28s %s\n", mark, c.Name, c.Detail)
+	}
+	fmt.Fprintf(&sb, "\nInstalled games by launcher:\n")
+	for l, names := range r.LibraryByLaunch {
+		fmt.Fprintf(&sb, "  %-10s %d: %s\n", l, len(names), strings.Join(names, ", "))
+	}
+	fmt.Fprintf(&sb, "Windows game list entries: %d\nRunning games: %v\n", r.WindowsGameCount, r.RunningGames)
+	fmt.Fprintf(&sb, "\n%d checks, %d failed, %d ms\n", len(r.Checks), failed, r.DurationMS)
+	_ = os.WriteFile(filepath.Join(outDir, "report.txt"), []byte(sb.String()), 0o644)
+	if failed > 0 {
+		return 1
+	}
+	return 0
+}
+
+// pumpFor runs the message loop for a while (self-test only).
+func pumpFor(d time.Duration) {
+	deadline := time.Now().Add(d)
+	for time.Now().Before(deadline) {
+		winapi.PumpPending()
+		time.Sleep(15 * time.Millisecond)
+	}
+}
