@@ -247,3 +247,19 @@ func TestReusedHeadlinesAreNotDuplicates(t *testing.T) {
 		t.Fatalf("distinct patches with the same headline must all show: %d", len(b.Stories))
 	}
 }
+
+func TestFirstBriefingCoversTimeSinceLauncherLastPlayed(t *testing.T) {
+	// Real run (2026-12-06): a first launch after months away showed "All
+	// caught up" because only the last 30 days were considered.
+	items := []sources.Item{item("old", sources.CatPatch, 24*75), item("ancient", sources.CatPatch, 24*500)}
+	b := Build(Input{Items: items, Settings: store.DefaultSettings(), Now: now, CachedAt: now,
+		LastPlayedHint: now.AddDate(0, -4, 0)})
+	if b.CaughtUp || len(b.Stories) != 1 || b.Stories[0].ID != "old" {
+		t.Fatalf("first briefing should cover news since the launcher's last-played time (max 1 year): %+v", b.Stories)
+	}
+	// No last-played info at all: recent lookback only.
+	b = Build(Input{Items: items, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	if !b.CaughtUp {
+		t.Fatalf("without a last-played time, 75-day-old news is outside the 30-day window")
+	}
+}

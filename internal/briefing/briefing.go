@@ -157,14 +157,22 @@ func Build(in Input) Briefing {
 		b.Headline = HeadlinePrefix + AwayFor(lastPlayed, in.Now)
 	}
 
-	cutoff := in.Now.AddDate(0, 0, -in.Settings.FirstRunLookbackD)
+	// "While you were AFK" window: everything since the player's last
+	// session (ours, or the launcher's last-played time on the first
+	// briefing), at least the recent lookback and at most a year back.
+	// Stories already shown are excluded separately, so nothing repeats.
+	// (Fixed after the first real run: a first launch only looked back 30
+	// days, so a player returning after months saw "All caught up".)
+	recent := in.Settings.FirstRunLookbackD
 	if !firstTime {
-		// Returning player: anything new since we last briefed, but never
-		// older than 90 days (keeps a long break useful, not overwhelming).
-		cutoff = in.Now.AddDate(0, 0, -90)
-		if !lastPlayed.IsZero() && lastPlayed.Before(cutoff) {
-			cutoff = lastPlayed
-		}
+		recent = 90
+	}
+	cutoff := in.Now.AddDate(0, 0, -recent)
+	if !lastPlayed.IsZero() && lastPlayed.Before(cutoff) {
+		cutoff = lastPlayed.Add(-24 * time.Hour) // include news from the day they last played
+	}
+	if floor := in.Now.AddDate(-1, 0, 0); cutoff.Before(floor) {
+		cutoff = floor
 	}
 
 	seenTitle := map[string]bool{}

@@ -29,10 +29,15 @@ Build 0.4.0, commit `3084d1c`, `AFKed.exe --selftest` via RUN-SELFTEST.cmd. Wind
 
 Not yet tested on hardware: real game launch/exit, other launchers (Battle.net, Riot, Ubisoft), multi-monitor, 125–200 % DPI, fullscreen modes, install/uninstall, gameplay impact.
 
+### First end-to-end game launch — 2026-12-06 (founder's PC, v0.4.1)
+✅ Game recognised and briefing overlay appeared. ❗ It said "All caught up" — the check succeeded but a first launch only considered the last 30 days, so a player returning after a long break saw nothing. Fixed in 0.5.0: the first briefing covers everything since the launcher's last-played time (max 1 year); regression test `TestFirstBriefingCoversTimeSinceLauncherLastPlayed`. Retest pending.
+
 ## GitHub Actions (windows-latest) — 2026-12-06
 First run (commit `0b9…`, brand amendment): Linux race tests ✅; Windows `go test` ❌ in `internal/detect`: the test fixture wrote unescaped Windows paths into a fake `libraryfolders.vdf` (real Steam escapes backslashes), and with that library unreadable Wallpaper Engine was treated as a game. Fixed the fixture and added a Steam-tool-folder ignore list (`TestSteamToolsIgnoredWithoutLibrary`).
 
 Second run (commit `35c5783`): ✅ all jobs. Self-test on Windows Server 2025 Datacenter 24H2 (build 26100), DPI 96: 14/14 PASS; idle CPU 1,719 µs/poll ≈ 0.086 % of one core (with warm-up); memory 15.0 MB idle, 24.4 MB after rendering; overlay visible without taking focus; live Steam News 20 items. (Runner has no games installed, so launcher discovery is 0 there by design.)
+
+Third run (MSIX, commit `bf13f1d`): ✅ all jobs; `dist/AFKed.msix` built with makeappx on windows-latest (unsigned, for Store upload; development identity until Partner Center values are set).
 
 ## Milestone 2.0 (master handoff reconciliation) — 2026-12-06, Linux build machine
 | Area | Result |
