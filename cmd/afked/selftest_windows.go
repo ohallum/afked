@@ -49,6 +49,7 @@ type selfTestReport struct {
 	PrivateMB        float64             `json:"privateMB"`
 	WorkingSetShowMB float64             `json:"workingSetWithOverlayMB"`
 	SteamNewsItems   int                 `json:"steamNewsItemsCS2"`
+	NewsByGame       []string            `json:"newsByInstalledGame"`
 	DurationMS       int64               `json:"durationMs"`
 }
 
@@ -187,6 +188,44 @@ func runSelfTest(outDir string) int {
 		}
 		check("steam news", len(items) > 0, "%d official items; latest: %s", len(items), strings.Join(titles, " | "))
 	}
+	// 6. News available for each installed Steam game (what a briefing can show).
+	sn := sources.NewSteamNews()
+	checked := 0
+	for _, g := range lib {
+		if g.Tool || g.SteamAppID == 0 || checked >= 10 {
+			continue
+		}
+		checked++
+		id := g.SteamAppID
+		note := ""
+		if base := detect.BaseGameName(g.Name); base != g.Name {
+			if cg := cat.ByName(base); cg != nil && cg.SteamAppID != 0 {
+				id, note = cg.SteamAppID, fmt.Sprintf(" (news from %s)", cg.Name)
+			}
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+		items, err := sn.Fetch(ctx, g.Key, id)
+		cancel()
+		switch {
+		case err != nil:
+			r.NewsByGame = append(r.NewsByGame, fmt.Sprintf("%s%s: error %v", g.Name, note, err))
+		case len(items) == 0:
+			r.NewsByGame = append(r.NewsByGame, fmt.Sprintf("%s%s: no official Steam announcements", g.Name, note))
+		default:
+			newest := items[0].Published
+			for _, it := range items {
+				if it.Published.After(newest) {
+					newest = it.Published
+				}
+			}
+			lp := "unknown"
+			if !g.LastPlayed.IsZero() {
+				lp = briefing.Ago(g.LastPlayed, time.Now())
+			}
+			r.NewsByGame = append(r.NewsByGame, fmt.Sprintf("%s%s: %d official items, newest %s; last played %s", g.Name, note, len(items), briefing.Ago(newest, time.Now()), lp))
+		}
+	}
+	check("news per installed game", true, "%d Steam games checked", checked)
 	return writeReport(outDir, r, start)
 }
 
@@ -211,6 +250,12 @@ func writeReport(outDir string, r selfTestReport, start time.Time) int {
 		fmt.Fprintf(&sb, "  %-10s %d: %s\n", l, len(names), strings.Join(names, ", "))
 	}
 	fmt.Fprintf(&sb, "Windows game list entries: %d\nRunning games: %v\n", r.WindowsGameCount, r.RunningGames)
+	if len(r.NewsByGame) > 0 {
+		fmt.Fprintf(&sb, "\nNews available per installed Steam game:\n")
+		for _, l := range r.NewsByGame {
+			fmt.Fprintf(&sb, "  %s\n", l)
+		}
+	}
 	fmt.Fprintf(&sb, "\n%d checks, %d failed, %d ms\n", len(r.Checks), failed, r.DurationMS)
 	_ = os.WriteFile(filepath.Join(outDir, "report.txt"), []byte(sb.String()), 0o644)
 	if failed > 0 {

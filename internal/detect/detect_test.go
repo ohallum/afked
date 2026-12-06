@@ -501,3 +501,24 @@ func TestSteamToolsIgnoredWithoutLibrary(t *testing.T) {
 		t.Fatalf("Steam tools must never be briefed: %+v", ev)
 	}
 }
+
+func TestTestBuildsUseMainGameNews(t *testing.T) {
+	for in, want := range map[string]string{
+		"Halo Infinite - Insider": "Halo Infinite", "Overwatch 2 PTR": "Overwatch 2", "Rust - Staging Branch": "Rust - Staging Branch",
+		"THE FINALS Playtest": "THE FINALS", "Skyrim": "Skyrim", "Marvel Rivals (Beta)": "Marvel Rivals",
+	} {
+		if got := BaseGameName(in); got != want {
+			t.Errorf("BaseGameName(%q) = %q, want %q", in, got, want)
+		}
+	}
+	sys, steam, _ := fixture(t)
+	write(t, filepath.Join(steam, "steamapps", "appmanifest_1695310.acf"), acf("1695310", "Halo Infinite - Insider", "Halo Infinite Insider"))
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	sys.procs = []Process{{PID: 80, Exe: "HaloInfinite.exe"}}
+	sys.paths[80] = filepath.Join(steam, "steamapps", "common", "Halo Infinite Insider", "HaloInfinite.exe")
+	ev := w.Poll(time.Unix(1_765_000_000, 0))
+	if len(ev) != 1 || ev[0].Game.Key != "steam-1695310" || ev[0].Game.SteamAppID != 1240440 {
+		t.Fatalf("insider build should get Halo Infinite's news (1240440): %+v", ev)
+	}
+}

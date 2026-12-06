@@ -335,6 +335,11 @@
       "steamAppID": 2344520,
       "exe": [
         "diablo iv.exe"
+      ],
+      "aliases": [
+        "Diablo IV",
+        "Diablo® IV",
+        "Diablo 4"
       ]
     },
     {
@@ -353,6 +358,11 @@
       "steamAppID": 2357570,
       "exe": [
         "overwatch.exe"
+      ],
+      "aliases": [
+        "Overwatch",
+        "Overwatch®",
+        "Overwatch 2"
       ]
     },
     {
@@ -362,7 +372,7 @@
         "wow.exe"
       ],
       "aliases": [
-        "World of Warcraft Classic"
+        "World of Warcraft®"
       ]
     },
     {

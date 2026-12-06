@@ -184,6 +184,12 @@ func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 				id := g.SteamAppID
 				if id == 0 {
 					id = w.steamIDFor(g.Name)
+				} else if base := BaseGameName(g.Name); base != g.Name {
+					// Test builds (e.g. "Halo Infinite - Insider") have their own,
+					// usually empty, Steam news page: use the main game's news.
+					if main := w.steamIDFor(base); main != 0 {
+						id = main
+					}
 				}
 				return &Game{Key: g.Key, Name: w.displayName(g), SteamAppID: id, PID: p.PID, Source: "library"}, nil
 			}

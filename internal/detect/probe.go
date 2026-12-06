@@ -145,6 +145,14 @@ func tidy(s string) string {
 	return strings.Join(strings.Fields(s), " ")
 }
 
+var reTestBuild = regexp.MustCompile(`(?i)\s*[-–:(]?\s*(insider|insiders|playtest|public test( server| realm)?|pts|ptr|test server|beta|demo|dedicated server)\)?\s*$`)
+
+// BaseGameName strips test-build suffixes: "Halo Infinite - Insider" ->
+// "Halo Infinite", "Overwatch 2 PTR" -> "Overwatch 2".
+func BaseGameName(name string) string {
+	return strings.TrimSpace(reTestBuild.ReplaceAllString(name, ""))
+}
+
 // Slug makes a stable key fragment from a name ("Hades II" -> "hades-ii").
 func Slug(name string) string {
 	return strings.Trim(reSlug.ReplaceAllString(strings.ToLower(name), "-"), "-")
