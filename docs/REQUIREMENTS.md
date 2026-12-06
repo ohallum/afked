@@ -1,6 +1,6 @@
 # Product Requirements & Acceptance Criteria
 
-Sources: founder brief (2026-12-06), `docs/spec/brand-positioning.md` (governing for customer-facing positioning). The original Master Project Handoff and its approved overlay image have **not yet been received**.
+Sources: founder brief (2026-12-06); **`docs/spec/brand-afked.md` (governing brand source of truth)**; `docs/spec/brand-positioning.md` (earlier positioning, superseded where they differ). The original Master Project Handoff and its approved overlay image have **not yet been received**.
 
 | # | Requirement | Acceptance criterion | Status |
 |---|---|---|---|
@@ -10,19 +10,22 @@ Sources: founder brief (2026-12-06), `docs/spec/brand-positioning.md` (governing
 | R4 | Automatic game detection | Steam/Epic libraries + Steam flag + catalog; debounced | ✅ tested · ⏳ real-game check |
 | R5 | Top-right scrollable overlay | Default corner top-right; wheel scroll; scrollbar | ✅ layout tested · ⏳ Windows paint |
 | R6 | Briefing on every recognised launch | Overlay shown on every `GameStarted` (unless the player muted that game) | ✅ tested |
-| R7 | One-click dismissal | "Caught Up. Let's Play." button and × both dismiss | ✅ |
+| R7 | One-click dismissal | "Time to Play" button and × both dismiss | ✅ |
 | R8 | Auto-close on game exit | Hidden on `GameStopped` | ✅ tested |
 | R9 | Local personalisation & storage | Category toggles, mute per game, click affinity, overlay size/corner in `settings.json` | ✅ |
 | R10 | Lightweight | ~6.7 MB exe, no browser engine, 2 s poll | ✅ build · ⏳ measure RAM/CPU |
 | R11 | Commercially permitted sources only | `docs/SOURCES.md` register; official Steam announcements only | ✅ · ⚖ legal review before launch |
-| B1 | "Welcome back. Here's what happened while you were gone." | Header copy | ✅ |
-| B2 | Dismiss button text "Caught Up. Let's Play." | Footer button | ✅ |
-| B3 | Same-day relaunch: only new info, else compact confirmation | Stories never re-shown; "You're all caught up. Enjoy your game." | ✅ tested |
-| B4 | Priority order (spec §6) | Missed/live issues > patches > events > upcoming > news > sales (meta/community/guides/memes pending sources) | ✅ partial |
+| B0 | Brand is AFKed (AFKed.ai); no GameIntel references | App, exe, data folder, tray, docs renamed; legacy autostart entry removed on start | ✅ |
+| B1 | Header "While You Were AFK..." with game and time away ("— 3 days", "— Since yesterday", "— Since your last session") | `briefing.AwayFor` + header layout | ✅ tested |
+| B2 | Dismiss button "Time to Play" | Footer button | ✅ |
+| B3 | Nothing new: compact confirmation, no recycled stories | Stories never re-shown; "All caught up. Game on." | ✅ tested |
+| B3a | Microcopy: returning "Welcome back. Here's what you missed."; first game "Found your game. We've got you."; install "You're set. Just play."; offline "Couldn't check for updates right now." | Overlay + first-run notification | ✅ |
+| B4 | Content hierarchy (AFKed spec §5) | Missed/live issues > patches > events > upcoming > news > sales (meta/community/guides/memes pending sources) | ✅ partial |
 | B5 | Expand stories, visit original sources | Click card to expand; "Open source →" | ✅ |
 | B6 | Distinguish official / community / rumor / sponsored | "OFFICIAL" tag on every Steam story; other labels when such sources exist | ✅ partial |
-| B7 | Premium dark, restrained electric-purple, compact cards | Theme in `internal/layout/theme.go` | ✅ provisional until reference image |
+| B7 | Premium dark, restrained electric-purple, compact cards; lowercase "afked." wordmark with accent period | Theme in `internal/layout/theme.go`; `docs/design/wordmark-concept.png` | ✅ provisional until reference image |
 | B8 | Configurable size & placement | `overlay.width`, `maxHeightPct`, `corner`, `margin` | ✅ settings file · UI pending |
 | B9 | Recognisable game branding, media thumbnails | — | ⏳ needs source-permitted art (SOURCES.md) |
-| B10 | Share stories | — | ⏳ later milestone (not forced, per spec §12) |
+| B10 | Share stories ("Send this to your squad.") | — | ⏳ later milestone, never forced |
+| B12 | Monetization modular, off by default (sponsored discovery clearly labelled) | Not built; "Sponsored" label reserved in source rules | ⏳ later |
 | B11 | Privacy-conscious metrics | Local-only counters in `state.json`; no telemetry | ✅ |

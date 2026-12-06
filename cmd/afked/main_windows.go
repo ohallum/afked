@@ -1,4 +1,5 @@
-// GameIntel for Windows: install once, launch a game, get briefed, play.
+// AFKed for Windows — You Were AFK. We Weren't.
+// Install once, launch a game, see what you missed, get back to playing.
 package main
 
 import (
@@ -12,20 +13,20 @@ import (
 	"strings"
 	"time"
 
-	"gameintel/internal/app"
-	"gameintel/internal/briefing"
-	"gameintel/internal/catalog"
-	"gameintel/internal/detect"
-	"gameintel/internal/overlay"
-	"gameintel/internal/sources"
-	"gameintel/internal/store"
-	"gameintel/internal/tray"
-	"gameintel/internal/winapi"
+	"afked/internal/app"
+	"afked/internal/briefing"
+	"afked/internal/catalog"
+	"afked/internal/detect"
+	"afked/internal/overlay"
+	"afked/internal/sources"
+	"afked/internal/store"
+	"afked/internal/tray"
+	"afked/internal/winapi"
 )
 
-var version = "0.1.0-dev"
+var version = "0.2.0-dev"
 
-const appName = "GameIntel"
+const appName = "AFKed"
 
 // Tray menu command IDs.
 const (
@@ -86,7 +87,7 @@ func main() {
 	// All windows live on this OS thread with one message loop.
 	runtime.LockOSThread()
 	winapi.EnablePerMonitorDPI()
-	if !winapi.SingleInstance(`Local\GameIntel.SingleInstance`) {
+	if !winapi.SingleInstance(`Local\AFKed.SingleInstance`) {
 		return
 	}
 
@@ -136,8 +137,9 @@ func main() {
 		a.SetSettings(a.Settings()) // persist defaults
 	}
 	syncAutostart(a.Settings().Autostart)
+	_ = winapi.SetAutostart("GameIntel", "", false) // remove pre-rebrand prototype entry, if any
 
-	t := &tray.Tray{Tip: "GameIntel — watching for games"}
+	t := &tray.Tray{Tip: "AFKed — watching for games"}
 	t.Menu = func() []winapi.MenuItem {
 		status := "Watching for games"
 		active := watcher.Active()
@@ -145,7 +147,7 @@ func main() {
 			status = "Now playing: " + active.Name
 		}
 		items := []winapi.MenuItem{
-			{ID: 1, Text: "GameIntel " + version + " — " + status, Grayed: true},
+			{ID: 1, Text: "AFKed " + version + " — " + status, Grayed: true},
 			{},
 			{ID: cmdShow, Text: "Show briefing", Grayed: active == nil},
 			{ID: cmdDemo, Text: "Preview a sample briefing"},
@@ -158,7 +160,7 @@ func main() {
 		return append(items,
 			winapi.MenuItem{ID: cmdData, Text: "Open data folder"},
 			winapi.MenuItem{},
-			winapi.MenuItem{ID: cmdQuit, Text: "Quit GameIntel"},
+			winapi.MenuItem{ID: cmdQuit, Text: "Quit AFKed"},
 		)
 	}
 	t.OnCmd = func(id uint32) {
@@ -184,7 +186,7 @@ func main() {
 		logf("tray: %v", err)
 	}
 	if firstRun {
-		t.Notify("GameIntel is running", "Launch a game and your briefing appears in the top-right. Less Searching. More Gaming.")
+		t.Notify("You're set. Just play.", "Launch a game and AFKed shows what you missed, top-right. You Were AFK. We Weren't.")
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -210,9 +212,9 @@ func main() {
 	logf("stopped")
 }
 
-// openLog returns a logger writing to gameintel.log (reset when > 1 MB).
+// openLog returns a logger writing to afked.log (reset when > 1 MB).
 func openLog(dir string) func(string, ...any) {
-	p := filepath.Join(dir, "gameintel.log")
+	p := filepath.Join(dir, "afked.log")
 	if fi, err := os.Stat(p); err == nil && fi.Size() > 1<<20 {
 		_ = os.Rename(p, p+".old")
 	}

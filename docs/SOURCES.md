@@ -1,6 +1,6 @@
 # Content Source Register
 
-Every source GameIntel fetches must be listed here with its terms **before** it ships. "Commercially permitted" means the source's published terms allow a free, ad-supported (future) desktop app to retrieve and display the content to end users. This register is engineering due diligence, **not legal advice**; a lawyer should review it before public launch.
+Every source AFKed fetches must be listed here with its terms **before** it ships. "Commercially permitted" means the source's published terms allow a free, ad-supported (future) desktop app to retrieve and display the content to end users. This register is engineering due diligence, **not legal advice**; a lawyer should review it before public launch.
 
 | Source | Status | Endpoint | What we display | Terms basis | Limits we apply |
 |---|---|---|---|---|---|

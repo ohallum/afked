@@ -1,4 +1,4 @@
-// Package briefing turns raw items into the "While You Were Gone" feed:
+// Package briefing turns raw items into the "While You Were AFK..." feed:
 // only what is new to this player, most important first, never recycled.
 package briefing
 
@@ -9,18 +9,20 @@ import (
 	"strings"
 	"time"
 
-	"gameintel/internal/sources"
-	"gameintel/internal/store"
+	"afked/internal/sources"
+	"afked/internal/store"
 )
 
-// Copy approved in docs/spec/brand-positioning.md §6.
+// Copy approved in docs/spec/brand-afked.md (§5 overlay, §6 microcopy).
 const (
-	GreetingBack     = "Welcome back."
-	GreetingFirst    = "Welcome."
-	SubtitleNews     = "Here's what happened while you were gone."
-	SubtitleCaughtUp = "You're all caught up. Enjoy your game."
-	SubtitleNoSource = "We're not tracking news for this game yet. Enjoy your game."
-	DismissLabel     = "Caught Up. Let's Play."
+	Headline         = "While You Were AFK..."
+	HeadlinePrefix   = "While You Were AFK — "
+	SubtitleNews     = "Welcome back. Here's what you missed."
+	SubtitleFirst    = "Found your game. We've got you."
+	SubtitleCaughtUp = "All caught up. Game on."
+	SubtitleNoSource = "No briefing sources for this game yet. Game on."
+	OfflineNote      = "Couldn't check for updates right now."
+	DismissLabel     = "Time to Play"
 	MaxStories       = 20
 )
 
@@ -35,9 +37,8 @@ type Story struct {
 type Briefing struct {
 	GameKey   string
 	GameName  string
-	Greeting  string
+	Headline  string // "While You Were AFK — 3 days"
 	Subtitle  string
-	AwayLine  string // e.g. "Last played 3 days ago"
 	Stories   []Story
 	CaughtUp  bool
 	Sources   []string
@@ -60,9 +61,11 @@ type Input struct {
 	NoSources      bool
 }
 
-// Category weights follow the content priority order in the brand spec §6:
-// what the player missed (live server issues) > patches/hotfixes > events
-// and limited-time opportunities > upcoming content > general news > sales.
+// Category weights follow the content hierarchy in docs/spec/brand-afked.md
+// §5: important changes since last session (live server issues) > official
+// updates/patch notes > events and opportunities > upcoming content >
+// general news > sales. Meta/community/guide categories arrive with sources
+// that provide them.
 var weight = map[sources.Category]float64{
 	sources.CatMaintenance: 100,
 	sources.CatPatch:       90,
@@ -88,8 +91,8 @@ func Score(it sources.Item, clicks map[sources.Category]int, now time.Time) floa
 }
 
 // Build assembles a briefing. It never re-surfaces stories already shown to
-// this player for this game (brand spec §6: "show only meaningful new
-// information ... rather than recycling old stories").
+// this player for this game (docs/spec/brand-afked.md §5: "Do not manufacture content or repeat
+// irrelevant stories").
 func Build(in Input) Briefing {
 	b := Briefing{GameKey: in.GameKey, GameName: in.GameName, Generated: in.Now, Offline: in.Offline, NoSources: in.NoSources}
 
@@ -100,12 +103,9 @@ func Build(in Input) Briefing {
 	} else if !in.LastPlayedHint.IsZero() {
 		lastPlayed = in.LastPlayedHint
 	}
-	b.Greeting = GreetingBack
-	if firstTime && lastPlayed.IsZero() {
-		b.Greeting = GreetingFirst
-	}
+	b.Headline = Headline
 	if !lastPlayed.IsZero() {
-		b.AwayLine = "Last played " + Ago(lastPlayed, in.Now)
+		b.Headline = HeadlinePrefix + AwayFor(lastPlayed, in.Now)
 	}
 
 	cutoff := in.Now.AddDate(0, 0, -in.Settings.FirstRunLookbackD)
@@ -158,11 +158,14 @@ func Build(in Input) Briefing {
 	sort.Strings(b.Sources)
 
 	b.CaughtUp = len(b.Stories) == 0
-	if b.CaughtUp && in.NoSources {
+	switch {
+	case b.CaughtUp && in.NoSources:
 		b.Subtitle = SubtitleNoSource
-	} else if b.CaughtUp {
+	case b.CaughtUp:
 		b.Subtitle = SubtitleCaughtUp
-	} else {
+	case firstTime && lastPlayed.IsZero():
+		b.Subtitle = SubtitleFirst
+	default:
 		b.Subtitle = SubtitleNews
 	}
 	return b
@@ -182,6 +185,34 @@ func MarkShown(g *store.GameState, b Briefing, now time.Time) {
 
 func normTitle(s string) string {
 	return strings.Join(strings.Fields(strings.ToLower(s)), " ")
+}
+
+// AwayFor describes time since the last session for the overlay headline:
+// "Since your last session", "Since yesterday", "3 days", "2 weeks",
+// "4 months", "1 year".
+func AwayFor(last, now time.Time) string {
+	d := now.Sub(last)
+	days := int(d.Hours() / 24)
+	plural := func(n int, unit string) string {
+		if n == 1 {
+			return "1 " + unit
+		}
+		return fmt.Sprintf("%d %ss", n, unit)
+	}
+	switch {
+	case d < 24*time.Hour:
+		return "Since your last session"
+	case d < 48*time.Hour:
+		return "Since yesterday"
+	case days < 14:
+		return plural(days, "day")
+	case days < 60:
+		return plural(days/7, "week")
+	case days < 365:
+		return plural(days/30, "month")
+	default:
+		return plural(days/365, "year")
+	}
 }
 
 // Ago formats a past time compactly: "just now", "5m ago", "3h ago",

@@ -6,7 +6,7 @@ Status: Accepted (2026-12-06)
 The top business requirement is near-zero marginal cost: growing from 100 to 100,000 users must not grow infrastructure spend. Gamers must not need an account, and no paid AI API or cloud database may be required.
 
 ## Decision
-All detection, fetching, ranking, personalization and storage run on the user's PC. Each install fetches news directly from approved public sources, for the games its owner plays only. GameIntel operates no API server or database. The only planned hosted asset is a static, signed catalog file (ADR-0004).
+All detection, fetching, ranking, personalization and storage run on the user's PC. Each install fetches news directly from approved public sources, for the games its owner plays only. AFKed operates no API server or database. The only planned hosted asset is a static, signed catalog file (ADR-0004).
 
 ## Consequences
 + Cost per install is effectively zero; no scaling work, no on-call, no user-data liability.

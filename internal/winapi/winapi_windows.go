@@ -1,4 +1,4 @@
-// Package winapi contains the small set of Win32 bindings GameIntel needs,
+// Package winapi contains the small set of Win32 bindings AFKed needs,
 // written against Go's standard library only (no third-party modules, no
 // cgo). Everything here is read-only with respect to other processes: we
 // list processes and read their image path, nothing more.
@@ -670,7 +670,7 @@ func ProcessPath(pid uint32) string {
 	return syscall.UTF16ToString(buf[:n])
 }
 
-// SingleInstance returns false if another GameIntel is already running.
+// SingleInstance returns false if another AFKed is already running.
 func SingleInstance(name string) bool {
 	h, _, err := pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(U16(name))))
 	if h == 0 {
@@ -720,7 +720,7 @@ func RegDWORD(path, name string) uint32 {
 
 const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
 
-// SetAutostart adds or removes GameIntel from the current user's startup
+// SetAutostart adds or removes AFKed from the current user's startup
 // programs (HKCU Run key; no admin rights needed).
 func SetAutostart(name, command string, on bool) error {
 	var k syscall.Handle

@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"gameintel/internal/briefing"
-	"gameintel/internal/detect"
-	"gameintel/internal/sources"
-	"gameintel/internal/store"
+	"afked/internal/briefing"
+	"afked/internal/detect"
+	"afked/internal/sources"
+	"afked/internal/store"
 )
 
 type fakeUI struct {
@@ -137,7 +137,7 @@ func TestLaunchShowsThenRefreshesThenAutoCloses(t *testing.T) {
 	now.add(10 * time.Minute)
 	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
 	a.Tick(ctx)
-	if len(ui.shows) != 2 || !ui.shows[1].CaughtUp || ui.shows[1].Greeting != briefing.GreetingBack {
+	if len(ui.shows) != 2 || !ui.shows[1].CaughtUp || ui.shows[1].Subtitle != briefing.SubtitleCaughtUp {
 		t.Fatalf("relaunch should be caught up: %+v", ui.shows[1])
 	}
 	if f.n() != 1 {

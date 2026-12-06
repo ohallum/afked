@@ -1,5 +1,5 @@
 // Package sources fetches game news from approved, commercially permitted
-// sources directly from the user's PC. There is no GameIntel server in the
+// sources directly from the user's PC. There is no AFKed server in the
 // path: each install talks to the source's public endpoint for only the
 // games that user plays, so cost does not scale with our user count.
 //

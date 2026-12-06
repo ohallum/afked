@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" font-family="Segoe UI, 'DejaVu Sans', sans-serif">
+  <rect width="960" height="400" fill="#0D0D12"/>
+  <text x="80" y="200" font-size="140" font-weight="700" fill="#F4F4F8" letter-spacing="-4">afked<tspan fill="#8B5CF6">.</tspan></text>
+  <text x="86" y="270" font-size="34" font-weight="600" fill="#B79CFF">You Were AFK. We Weren't.</text>
+  <text x="86" y="318" font-size="24" font-weight="400" fill="#A6A6B4">Your automatic gaming briefing · AFKed.ai</text>
+  <g transform="translate(700,92)">
+    <rect width="176" height="176" rx="40" fill="#8B5CF6"/>
+    <circle cx="88" cy="88" r="46" fill="none" stroke="#FFFFFF" stroke-width="15"/>
+    <circle cx="88" cy="88" r="16" fill="#FFFFFF"/>
+  </g>
+</svg>

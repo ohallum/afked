@@ -69,7 +69,7 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Ite
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "GameIntel/0.1 (+local desktop app)")
+	req.Header.Set("User-Agent", "AFKed/0.2 (+https://afked.ai; local desktop app)")
 	resp, err := s.Client.Do(req)
 	if err != nil {
 		return nil, err

@@ -1,4 +1,4 @@
-// Package app is GameIntel's orchestrator: it turns game start/stop events
+// Package app is AFKed's orchestrator: it turns game start/stop events
 // into briefings, keeps the local cache fresh, and records local state. It
 // has no OS dependencies; the Windows shell plugs in through UI and Opener.
 package app
@@ -11,10 +11,10 @@ import (
 	"sync"
 	"time"
 
-	"gameintel/internal/briefing"
-	"gameintel/internal/detect"
-	"gameintel/internal/sources"
-	"gameintel/internal/store"
+	"afked/internal/briefing"
+	"afked/internal/detect"
+	"afked/internal/sources"
+	"afked/internal/store"
 )
 
 // UI is the overlay. Implementations must be safe to call from any goroutine.
@@ -393,7 +393,7 @@ func (a *App) PrefetchTargets() []Target {
 
 // ---- UI callbacks (called from the UI thread) ---------------------------
 
-// Dismiss is the "Caught Up. Let's Play." button or the close button. It only
+// Dismiss is the "Time to Play" button or the close button. It only
 // hides our window; it never touches the game.
 func (a *App) Dismiss() {
 	a.mu.Lock()

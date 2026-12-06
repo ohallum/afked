@@ -1,7 +1,7 @@
-// gi-preview renders the overlay layout to SVG on any OS, for design review
+// afked-preview renders the overlay layout to SVG on any OS, for design review
 // and visual checks without a Windows machine.
 //
-//	go run ./cmd/gi-preview -out docs/design
+//	go run ./cmd/afked-preview -out docs/design
 package main
 
 import (
@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"gameintel/internal/briefing"
-	"gameintel/internal/layout"
+	"afked/internal/briefing"
+	"afked/internal/layout"
 )
 
 func main() {

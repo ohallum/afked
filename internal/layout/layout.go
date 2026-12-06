@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"gameintel/internal/briefing"
+	"afked/internal/briefing"
 )
 
 // Font describes a text style. Tracking is extra letter spacing in px.
@@ -105,10 +105,11 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 
 	// ---- Header -----------------------------------------------------
 	y := pad
-	wm := "GAMEINTEL"
+	// Wordmark: lowercase "afked" with the period in the accent colour
+	// (docs/spec/brand-afked.md §9).
 	L.Header = append(L.Header,
-		Op{Kind: OpRoundRect, X: pad, Y: y + 2, W: 8, H: 8, Radius: 2, Fill: T.Accent},
-		Op{Kind: OpText, X: pad + 14, Y: y - 1, Text: wm, Font: FontWordmark, Color: T.Text2},
+		Op{Kind: OpText, X: pad, Y: y - 4, Text: "afked", Font: FontWordmark, Color: T.Text},
+		Op{Kind: OpText, X: pad + m.Width("afked", FontWordmark), Y: y - 4, Text: ".", Font: FontWordmark, Color: T.Accent},
 	)
 	// close button (top-right): one-click dismissal
 	cs := 26.0
@@ -122,32 +123,24 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 		Op{Kind: OpText, X: cx + (cs-m.Width("×", FontClose))/2, Y: cy + (cs-lineH(FontClose))/2 - 1, Text: "×", Font: FontClose, Color: T.Text2},
 	)
 	L.Hits = append(L.Hits, Hit{X: cx, Y: cy, W: cs, H: cs, Action: ActClose})
-	y += 22
+	y += 26
 
+	// "While You Were AFK — 3 days", then the game, then the one-line status.
+	for _, ln := range Wrap(m, b.Headline, FontHeadline, inner, 2) {
+		L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontHeadline, Color: T.AccentSoft})
+		y += lineH(FontHeadline)
+	}
+	y += 1
 	for _, ln := range Wrap(m, b.GameName, FontGame, inner, 2) {
 		L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontGame, Color: T.Text})
 		y += lineH(FontGame)
 	}
-	y += 4
-	// "Welcome back." (semibold) + subtitle, flowing as one paragraph.
-	greet := b.Greeting + " " + b.Subtitle
-	gl := Wrap(m, greet, FontSubtitle, inner, 3)
-	for i, ln := range gl {
-		if i == 0 && strings.HasPrefix(ln, b.Greeting) {
-			gw := m.Width(b.Greeting, FontGreeting)
-			L.Header = append(L.Header,
-				Op{Kind: OpText, X: pad, Y: y, Text: b.Greeting, Font: FontGreeting, Color: T.Text},
-				Op{Kind: OpText, X: pad + gw + m.Width(" ", FontSubtitle), Y: y, Text: strings.TrimSpace(strings.TrimPrefix(ln, b.Greeting)), Font: FontSubtitle, Color: T.Text2},
-			)
-		} else {
-			L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontSubtitle, Color: T.Text2})
-		}
+	y += 3
+	for _, ln := range Wrap(m, b.Subtitle, FontSubtitle, inner, 3) {
+		L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontSubtitle, Color: T.Text2})
 		y += lineH(FontSubtitle)
 	}
 	var meta []string
-	if b.AwayLine != "" {
-		meta = append(meta, b.AwayLine)
-	}
 	if n := len(b.Stories); n > 0 {
 		s := strconv.Itoa(n) + " stories"
 		if n == 1 {
@@ -156,12 +149,14 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 		meta = append(meta, s)
 	}
 	if b.Offline {
-		meta = append(meta, "offline – saved stories")
+		meta = append(meta, briefing.OfflineNote)
 	}
 	if len(meta) > 0 {
 		y += 4
-		L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: strings.Join(meta, "  ·  "), Font: FontMeta, Color: T.Text3})
-		y += lineH(FontMeta)
+		for _, ln := range Wrap(m, strings.Join(meta, "  ·  "), FontMeta, inner, 2) {
+			L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontMeta, Color: T.Text3})
+			y += lineH(FontMeta)
+		}
 	}
 	y += 12
 	headerH := y

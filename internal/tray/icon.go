@@ -2,7 +2,7 @@ package tray
 
 import "math"
 
-// IconPixels draws the GameIntel mark as RGBA: an electric-purple rounded
+// IconPixels draws the AFKed mark as RGBA: an electric-purple rounded
 // square with a white "radar" ring and dot. Pure math, antialiased, no
 // image assets to ship.
 func IconPixels(n int) []byte {

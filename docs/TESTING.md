@@ -4,9 +4,18 @@
 ```bash
 go test -race ./...                          # all platform-neutral tests
 GOOS=windows GOARCH=amd64 go vet ./...       # Windows code incl. Win32 struct-size guards
-./scripts/build.sh                           # dist/GameIntel.exe
-go run ./cmd/gi-preview -out docs/design     # overlay design renders (SVG)
+./scripts/build.sh                           # dist/AFKed.exe
+go run ./cmd/afked-preview -out docs/design     # overlay design renders (SVG)
 ```
+
+## Milestone 1.1 (AFKed rebrand) — 2026-12-06
+| Area | Result |
+|---|---|
+| Full suite under `-race` after rename + copy changes | ✅ pass |
+| New: `AwayFor` headline durations (hours → "Since your last session", 1 day → "Since yesterday", days, weeks, months, years) | ✅ pass |
+| Layout render contains "afked" wordmark, "All caught up. Game on.", "Time to Play" | ✅ pass |
+| Windows vet + build incl. struct-size guards → `AFKed.exe` | ✅ pass |
+| Design renders regenerated (`docs/design/`) and reviewed | ✅ |
 
 ## Milestone 1 — 2026-12-06 (cloud Linux build machine)
 
@@ -30,10 +39,10 @@ Wine could not run in the build sandbox, so these are pending a hands-on run:
 
 | Check | How |
 |---|---|
-| App starts, tray icon + first-run notification appear | Run `GameIntel.exe` |
+| App starts, tray icon + first-run notification appear | Run `AFKed.exe` |
 | Overlay paints correctly (fonts, rounded corners, DPI 100/125/150%) | Tray → "Preview a sample briefing" |
-| Overlay never steals focus; wheel scroll; hover; expand; "Open source →"; × and "Caught Up. Let's Play." | Over a windowed app / game |
+| Overlay never steals focus; wheel scroll; hover; expand; "Open source →"; × and "Time to Play" | Over a windowed app / game |
 | Real game detection + auto-close on exit | Launch and quit a Steam game |
 | Real Steam News fetch and ranking | Same, online |
-| Idle CPU/RAM, overlay RAM | Task Manager / `Get-Process GameIntel` |
+| Idle CPU/RAM, overlay RAM | Task Manager / `Get-Process AFKed` |
 | Autostart entry and `--uninstall` | Sign out/in; run with `--uninstall` |

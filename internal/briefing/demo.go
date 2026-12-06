@@ -3,8 +3,8 @@ package briefing
 import (
 	"time"
 
-	"gameintel/internal/sources"
-	"gameintel/internal/store"
+	"afked/internal/sources"
+	"afked/internal/store"
 )
 
 // Demo returns a briefing for a fictional game, used by `--demo` and the

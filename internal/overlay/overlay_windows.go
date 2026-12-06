@@ -10,10 +10,10 @@ import (
 	"syscall"
 	"time"
 
-	"gameintel/internal/briefing"
-	"gameintel/internal/layout"
-	"gameintel/internal/store"
-	"gameintel/internal/winapi"
+	"afked/internal/briefing"
+	"afked/internal/layout"
+	"afked/internal/store"
+	"afked/internal/winapi"
 )
 
 const (
@@ -61,11 +61,11 @@ var the *Overlay // single instance; the window procedure dispatches to it
 func (o *Overlay) Start() error {
 	the = o
 	winapi.GdiplusInit()
-	if err := winapi.RegisterClass("GameIntelOverlay", syscall.NewCallback(wndProc)); err != nil {
+	if err := winapi.RegisterClass("AFKedOverlay", syscall.NewCallback(wndProc)); err != nil {
 		return err
 	}
 	h, err := winapi.CreateWindow(winapi.WS_EX_TOPMOST|winapi.WS_EX_TOOLWINDOW|winapi.WS_EX_NOACTIVATE,
-		"GameIntelOverlay", "GameIntel", winapi.WS_POPUP, 0, 0, 400, 300)
+		"AFKedOverlay", "AFKed", winapi.WS_POPUP, 0, 0, 400, 300)
 	if err != nil {
 		return err
 	}

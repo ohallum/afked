@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"gameintel/internal/briefing"
+	"afked/internal/briefing"
 )
 
 var now = time.Date(2026, 12, 6, 20, 0, 0, 0, time.UTC)
@@ -84,7 +84,7 @@ func TestCaughtUpIsCompact(t *testing.T) {
 		t.Fatalf("caught-up should be compact: H=%v", L.H)
 	}
 	svg := L.SVG(0)
-	if !strings.Contains(svg, "caught up") || !strings.Contains(svg, "Caught Up. Let&#39;s Play.") {
+	if !strings.Contains(svg, "All caught up. Game on.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, ">afked<") {
 		t.Fatal("caught-up copy missing from render")
 	}
 }

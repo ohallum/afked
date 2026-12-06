@@ -1,11 +1,11 @@
 // Package layout computes the overlay's display list — every rectangle,
 // badge and line of text with its position — independent of any OS. The
 // Windows painter (internal/overlay) and the SVG preview renderer
-// (cmd/gi-preview) both draw this same list, so the design can be reviewed
+// (cmd/afked-preview) both draw this same list, so the design can be reviewed
 // and tested on any machine.
 package layout
 
-import "gameintel/internal/sources"
+import "afked/internal/sources"
 
 // Color is 0xRRGGBB.
 type Color uint32
@@ -23,7 +23,7 @@ func Mix(c, bg Color, a float64) Color {
 }
 
 // Theme: premium dark with restrained electric-purple accents
-// (brand spec §11). Provisional until the approved overlay reference from
+// (docs/spec/brand-afked.md §9). Provisional until the approved overlay reference from
 // the master handoff is supplied; all values live here so a re-skin is a
 // one-file change.
 var Theme = struct {
@@ -72,9 +72,9 @@ func BadgeColor(c sources.Category) Color {
 
 // Font sizes/weights (logical px at 100% scale).
 var (
-	FontWordmark = Font{Size: 11, Weight: 700, Tracking: 1.5}
+	FontWordmark = Font{Size: 17, Weight: 700}
 	FontGame     = Font{Size: 21, Weight: 700}
-	FontGreeting = Font{Size: 13.5, Weight: 600}
+	FontHeadline = Font{Size: 13, Weight: 600}
 	FontSubtitle = Font{Size: 13.5, Weight: 400}
 	FontMeta     = Font{Size: 12, Weight: 400}
 	FontBadge    = Font{Size: 10, Weight: 700, Tracking: 0.6}

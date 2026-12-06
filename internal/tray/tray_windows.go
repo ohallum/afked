@@ -1,12 +1,12 @@
-// Package tray is GameIntel's notification-area icon: the only persistent
-// UI. It shows what GameIntel is doing and holds the few settings a user
+// Package tray is AFKed's notification-area icon: the only persistent
+// UI. It shows what AFKed is doing and holds the few settings a user
 // might ever want, so there is no settings window to learn.
 package tray
 
 import (
 	"syscall"
 
-	"gameintel/internal/winapi"
+	"afked/internal/winapi"
 )
 
 const (
@@ -29,10 +29,10 @@ var the *Tray
 // Start creates the hidden owner window and adds the icon (UI thread).
 func (t *Tray) Start() error {
 	the = t
-	if err := winapi.RegisterClass("GameIntelTray", syscall.NewCallback(wndProc)); err != nil {
+	if err := winapi.RegisterClass("AFKedTray", syscall.NewCallback(wndProc)); err != nil {
 		return err
 	}
-	h, err := winapi.CreateWindow(winapi.WS_EX_TOOLWINDOW, "GameIntelTray", "GameIntel tray", winapi.WS_POPUP, 0, 0, 0, 0)
+	h, err := winapi.CreateWindow(winapi.WS_EX_TOOLWINDOW, "AFKedTray", "AFKed tray", winapi.WS_POPUP, 0, 0, 0, 0)
 	if err != nil {
 		return err
 	}

@@ -1,21 +1,23 @@
-# GameIntel — Technical Architecture
+# AFKed — Technical Architecture
+
+_You Were AFK. We Weren't._ Brand source of truth: `docs/spec/brand-afked.md`. This rebrand does not change the architecture.
 
 _Status: Milestone 1 (Windows prototype). Last updated 2026-12-06._
 
 ## 1. Shape of the system
 
-GameIntel is **one small Windows executable** that runs in the notification area. No GameIntel server sits in the request path at any time.
+AFKed is **one small Windows executable** that runs in the notification area. No AFKed server sits in the request path at any time.
 
 ```
  ┌──────────────────────────── User's PC ─────────────────────────────┐
  │                                                                    │
- │  GameIntel.exe  (Go, stdlib only, ~6.7 MB, no runtime to install)  │
+ │  AFKed.exe  (Go, stdlib only, ~6.7 MB, no runtime to install)  │
  │                                                                    │
  │   Watcher ──► App orchestrator ──► Briefing ranker ──► Overlay     │
  │   (every 2s:     (sessions,          (new-since-last,   (Win32 +   │
  │   process list,   cache, metrics)     priority, dedupe)  GDI/GDI+) │
  │   Steam flag)        │                                             │
- │       │              ├──► Local store  %LOCALAPPDATA%\GameIntel    │
+ │       │              ├──► Local store  %LOCALAPPDATA%\AFKed    │
  │       │              │    settings.json · state.json · cache\      │
  │       ▼              ▼                                             │
  │   Launcher libraries     Source fetchers (direct HTTPS)            │
@@ -29,7 +31,7 @@ GameIntel is **one small Windows executable** that runs in the notification area
 ```
 
 ### Why this meets the cost requirement
-| Growth driver | Cost to GameIntel |
+| Growth driver | Cost to AFKed |
 |---|---|
 | More installs | $0 — each PC detects, fetches, ranks and stores for itself. |
 | More news requests | $0 — requests go from the user's PC directly to the source; each PC only asks about games its owner plays (≤ 12 prefetch targets, staggered with jitter). |
@@ -45,15 +47,15 @@ There is no account system, database, AI API or backend to scale.
 | `internal/detect` | Read Steam/Epic libraries (read-only), list processes, recognise the running game, debounce start/stop. | neutral (OS behind `System` interface) |
 | `internal/catalog` | Embedded curated catalog: non-Steam exe names, tool/helper ignore lists, Steam-ID mapping. | neutral |
 | `internal/sources` | Approved source fetchers (Steam News), text cleaning, category classification. | neutral |
-| `internal/briefing` | "While You Were Gone" assembly: never recycle stories, priority ranking, dedupe, copy. | neutral |
+| `internal/briefing` | "While You Were AFK..." assembly: never recycle stories, priority ranking, dedupe, copy. | neutral |
 | `internal/store` | Atomic JSON persistence: settings, learned state, local metrics, news cache. | neutral |
 | `internal/layout` | Overlay display list (cards, badges, wrapped text, hit-regions, scroll). SVG renderer for previews. | neutral |
 | `internal/app` | Orchestrates watcher → cache-first briefing → background refresh → overlay; prefetch loop. | neutral |
 | `internal/winapi` | Win32 bindings via `syscall` only; compile-time struct-size guards. | Windows |
 | `internal/overlay` | Topmost, non-activating, DPI-aware overlay window; GDI+ shapes, ClearType text. | Windows |
 | `internal/tray` | Notification-area icon and menu (the only persistent UI). | Windows |
-| `cmd/gameintel` | Windows entry point and wiring. | Windows |
-| `cmd/gi-preview` | Renders the overlay to SVG on any OS for design review. | neutral |
+| `cmd/afked` | Windows entry point and wiring. | Windows |
+| `cmd/afked-preview` | Renders the overlay to SVG on any OS for design review. | neutral |
 
 ~80% of the code is platform-neutral and unit-tested on any OS.
 
@@ -64,12 +66,12 @@ There is no account system, database, AI API or backend to scale.
 2. Recognition order: Steam flag → install-dir prefix match against Steam/Epic libraries → curated exe name. Helpers, launchers, anti-cheat and tools (e.g. Wallpaper Engine) are ignored.
 3. Must persist for 2 polls (~4 s) → `GameStarted`.
 4. App snapshots what this player has already been shown, builds a briefing **from cache immediately** and shows the overlay (the game is still loading).
-5. If the cache is older than 20 min, fetch in the background (8 s timeout) and update the overlay in place. Offline → keep cached stories, mark "offline – saved stories".
-6. Stories shown are recorded per game, so a same-day relaunch gets the compact **"You're all caught up. Enjoy your game."** state rather than recycled stories.
+5. If the cache is older than 20 min, fetch in the background (8 s timeout) and update the overlay in place. Offline → keep cached stories and note "Couldn't check for updates right now."
+6. Stories shown are recorded per game, so a relaunch with nothing new gets the compact **"All caught up. Game on."** state rather than recycled stories.
 
 **Game exit** — process gone for 2 polls → overlay hides automatically, `LastEnd` recorded.
 
-**Dismissal** — "Caught Up. Let's Play." or × hides our window. Nothing is ever sent to the game.
+**Dismissal** — "Time to Play" or × hides our window. Nothing is ever sent to the game.
 
 ## 4. Non-interference guarantees
 - Only `CreateToolhelp32Snapshot` (names/PIDs) and `OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION)` + `QueryFullProcessImageNameW` — the same access Task Manager uses. No memory reads, no injection, no hooks, no input simulation, no game files written.

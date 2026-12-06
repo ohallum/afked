@@ -1,5 +1,5 @@
-// Package store persists everything GameIntel knows on the user's own disk
-// (%LOCALAPPDATA%\GameIntel). There is no account and no cloud copy.
+// Package store persists everything AFKed knows on the user's own disk
+// (%LOCALAPPDATA%\AFKed). There is no account and no cloud copy.
 //
 // Files are small JSON documents written atomically (temp file + rename) so
 // a crash or power loss never leaves a half-written file behind.
@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"gameintel/internal/sources"
+	"afked/internal/sources"
 )
 
 // OverlaySettings controls overlay size and placement (spec §11:

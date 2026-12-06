@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"gameintel/internal/sources"
+	"afked/internal/sources"
 )
 
 func TestSettingsDefaultsAndNormalise(t *testing.T) {

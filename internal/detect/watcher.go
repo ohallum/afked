@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"gameintel/internal/catalog"
+	"afked/internal/catalog"
 )
 
 // Process is the minimum we learn about a running process: its id and image

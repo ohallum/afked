@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"gameintel/internal/sources"
-	"gameintel/internal/store"
+	"afked/internal/sources"
+	"afked/internal/store"
 )
 
 var now = time.Date(2026, 12, 6, 20, 0, 0, 0, time.UTC)
@@ -24,8 +24,8 @@ func TestFirstLaunchRanksByPriority(t *testing.T) {
 		item("old", sources.CatPatch, 24*60), // outside 30-day first-run window
 	}
 	b := Build(Input{GameKey: "g", GameName: "Game", Items: items, Settings: store.DefaultSettings(), Now: now})
-	if b.CaughtUp || b.Greeting != GreetingFirst || b.Subtitle != SubtitleNews {
-		t.Fatalf("header = %q / %q", b.Greeting, b.Subtitle)
+	if b.CaughtUp || b.Headline != Headline || b.Subtitle != SubtitleFirst {
+		t.Fatalf("header = %q / %q", b.Headline, b.Subtitle)
 	}
 	var order []string
 	for _, s := range b.Stories {
@@ -51,7 +51,7 @@ func TestRepeatLaunchShowsOnlyNewThenCaughtUp(t *testing.T) {
 	items := []sources.Item{item("a", sources.CatPatch, 10), item("b", sources.CatNews, 20)}
 
 	b1 := Build(Input{GameKey: "g", Items: items, Game: g, Settings: st, Now: now})
-	if len(b1.Stories) != 2 || b1.Greeting != GreetingBack || b1.AwayLine != "Last played 3h ago" {
+	if len(b1.Stories) != 2 || b1.Headline != "While You Were AFK — Since your last session" || b1.Subtitle != SubtitleNews {
 		t.Fatalf("first = %+v", b1)
 	}
 	MarkShown(g, b1, now)
@@ -99,6 +99,20 @@ func TestAffinityBoostsClickedCategory(t *testing.T) {
 	}
 	if Score(item("m", sources.CatMaintenance, 24*5), nil, now) >= Score(item("p", sources.CatPatch, 24*5), nil, now) {
 		t.Fatal("stale maintenance should drop below patches")
+	}
+}
+
+func TestAwayFor(t *testing.T) {
+	cases := map[time.Duration]string{
+		3 * time.Hour: "Since your last session", 30 * time.Hour: "Since yesterday",
+		3 * 24 * time.Hour: "3 days", 15 * 24 * time.Hour: "2 weeks", 7 * 24 * time.Hour: "7 days",
+		95 * 24 * time.Hour: "3 months", 400 * 24 * time.Hour: "1 year", 800 * 24 * time.Hour: "2 years",
+		40 * 24 * time.Hour: "5 weeks", 61 * 24 * time.Hour: "2 months",
+	}
+	for d, want := range cases {
+		if got := AwayFor(now.Add(-d), now); got != want {
+			t.Errorf("AwayFor(%v) = %q, want %q", d, got, want)
+		}
 	}
 }
 

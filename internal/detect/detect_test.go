@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"gameintel/internal/catalog"
+	"afked/internal/catalog"
 )
 
 func TestParseVDF(t *testing.T) {
