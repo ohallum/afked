@@ -88,6 +88,9 @@ type App struct {
 	Communities func(key string) []briefing.Link
 	// MetaStats: permitted statistics for a game (Meta V2), cached.
 	MetaStats func(key string) *briefing.MetaStats
+	// SteamAppFor: the catalog's Steam app ID for a game launched
+	// elsewhere (0 = none), for its art in My Games.
+	SteamAppFor func(key, name string) int
 	// BrandLogo: official logo URL for games without Steam art.
 	BrandLogo func(key string) string
 	// EntityIcons: official icons by entity name for a game, cached.
@@ -456,8 +459,16 @@ func (a *App) myGamesLocked() []briefing.GameRef {
 		if r.LastPlayed.IsZero() {
 			r.LastPlayed = gs.LastStart
 		}
-		if gs.SteamAppID != 0 {
-			r.Art = sources.SteamHeader(gs.SteamAppID)
+		// Launched outside Steam (EA app, Xbox, Battle.net): the catalog
+		// still knows the game's Steam art; else the official logo.
+		id := gs.SteamAppID
+		if id == 0 && a.SteamAppFor != nil {
+			id = a.SteamAppFor(k, gs.Name)
+		}
+		if id != 0 {
+			r.Art = sources.SteamHeader(id)
+		} else {
+			r.Logo = a.brandLogo(k)
 		}
 		r.Current = a.active != nil && a.active.game.Key == k
 		out = append(out, r)

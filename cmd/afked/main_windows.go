@@ -231,6 +231,15 @@ func main() {
 	// Official publisher logos for games without Steam art (afked.ai/brand).
 	bl := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/brand/index.json", Path: filepath.Join(st.Dir(), "brand-index.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
 	a.BrandLogo = func(key string) string { return briefing.BrandLogoFor(bl.Bytes(), key) }
+	a.SteamAppFor = func(key, name string) int {
+		if g := cat.LookupKey(key); g != nil && g.SteamAppID != 0 {
+			return g.SteamAppID
+		}
+		if g := cat.ByName(name); g != nil {
+			return g.SteamAppID
+		}
+		return 0
+	}
 	// WoW class builds: one static file on afked.ai, refreshed daily.
 	wb := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-builds.json", Path: filepath.Join(st.Dir(), "wow-builds.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
 	a.ClassBuilds = func(key string) *briefing.ClassBuilds { return briefing.ClassBuildsFor(wb.Bytes(), key) }

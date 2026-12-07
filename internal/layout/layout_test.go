@@ -518,3 +518,26 @@ func TestUpgradePhase1(t *testing.T) {
 		t.Fatalf("a patch change should not repeat across TL;DR, balance list and full list (%d)", n)
 	}
 }
+
+// Founder screenshot 2026-12-07: My Games read "Played Since your last
+// session ago", and non-Steam games had no art.
+func TestMyGamesTiles(t *testing.T) {
+	b := briefing.Demo(now)
+	b.MyGames = []briefing.GameRef{
+		{Key: "bnet-wow", Name: "World of Warcraft", Logo: "https://afked.ai/brand/wow.png", LastPlayed: now.Add(-3 * time.Hour)},
+		{Key: "x", Name: "Battlefield - Bad Company 2", LastPlayed: now.Add(-30 * time.Hour)},
+	}
+	L := Build(b, UIState{Page: PageGames, HasImage: func(u string) bool { return strings.Contains(u, "/brand/") }}, ApproxMeasurer{}, 760, 600, now)
+	svg := L.SVG(0)
+	if strings.Contains(svg, "Since your last session") || !strings.Contains(svg, "Played 3h ago") || !strings.Contains(svg, "Played yesterday") {
+		t.Fatal("played times read naturally")
+	}
+	logo, mono := false, false
+	for _, op := range L.Content {
+		logo = logo || (op.Kind == OpImage && op.Text == "https://afked.ai/brand/wow.png" && op.Contain)
+		mono = mono || (op.Kind == OpText && op.Text == "BB")
+	}
+	if !logo || !mono {
+		t.Fatalf("official logo tile and initials tile (logo %v, initials %v)", logo, mono)
+	}
+}

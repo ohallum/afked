@@ -182,17 +182,26 @@ func buildGames(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			fill = T.CardHover
 		}
 		L.Content = append(L.Content, Op{Kind: OpRoundRect, X: x, Y: cy, W: cw, H: ch, Radius: T.CardRadius, Fill: fill})
-		tx := x + 14
-		if st.img(g.Art) {
-			L.Content = append(L.Content, Op{Kind: OpImage, X: x + 10, Y: cy + 10, W: 120, H: ch - 20, Radius: 8, Text: g.Art})
-			tx = x + 142
+		// Every tile has art so names line up: Steam art, else the
+		// official logo on a dark tile, else the game's initials.
+		tx := x + 142
+		ax, ay, aw, ah := x+10, cy+10, 120.0, ch-20
+		switch {
+		case st.img(g.Art):
+			L.Content = append(L.Content, Op{Kind: OpImage, X: ax, Y: ay, W: aw, H: ah, Radius: 8, Text: g.Art})
+		case st.img(g.Logo):
+			L.Content = append(L.Content,
+				Op{Kind: OpRoundRect, X: ax, Y: ay, W: aw, H: ah, Radius: 8, Fill: Mix(0x000000, T.CardBg, 0.45)},
+				Op{Kind: OpImage, X: ax + 10, Y: ay + 6, W: aw - 20, H: ah - 12, Text: g.Logo, Contain: true, Center: true})
+		default:
+			L.Content = append(L.Content, monogramTile(m, g.Name, ax, ay, aw, ah)...)
 		}
 		for _, ln := range Wrap(m, g.Name, FontSmallB, x+cw-tx-12, 1) {
 			L.Content = append(L.Content, Op{Kind: OpText, X: tx, Y: cy + 16, Text: ln, Font: FontSmallB, Color: T.Text})
 		}
 		meta := "Not played yet"
 		if !g.LastPlayed.IsZero() {
-			meta = "Played " + strings.TrimSuffix(briefing.AwayFor(g.LastPlayed, now), " ago") + " ago"
+			meta = "Played " + briefing.Ago(g.LastPlayed, now) // "Played 2h ago", "Played yesterday"
 		}
 		if g.Current {
 			meta = "Playing now"
@@ -281,4 +290,28 @@ func refreshIcon(cx, cy float64, c Color) []Op {
 	ex, ey := arc[len(arc)-2], arc[len(arc)-1]
 	return []Op{{Kind: OpStroke, Pts: arc, Color: c, W: 1.8},
 		{Kind: OpStroke, Pts: []float64{ex - 4.2, ey - 1.2, ex, ey, ex + 0.6, ey - 4.4}, Color: c, W: 1.8}}
+}
+
+// monogramTile: a game's initials on a quiet tile (no art or logo known).
+func monogramTile(m Measurer, name string, x, y, w, h float64) []Op {
+	T := Theme
+	var ini []rune
+	for _, f := range strings.FieldsFunc(name, func(r rune) bool { return r == ' ' || r == ':' || r == '-' }) {
+		r := []rune(f)
+		if len(r) > 0 && (r[0] >= 'A' && r[0] <= 'Z' || r[0] >= '0' && r[0] <= '9') {
+			ini = append(ini, r[0])
+		}
+		if len(ini) == 2 {
+			break
+		}
+	}
+	if len(ini) == 0 && len([]rune(name)) > 0 {
+		ini = []rune(strings.ToUpper(string([]rune(name)[:1])))
+	}
+	f := Font{Size: 22, Line: 28, Weight: 800}
+	t := string(ini)
+	return []Op{
+		{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 8, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.18)},
+		{Kind: OpText, X: x + (w-m.Width(t, f))/2, Y: y + (h-lineH(f))/2, Text: t, Font: f, Color: Mix(TokBrandAfkPurple, T.Text, 0.55)},
+	}
 }

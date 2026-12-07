@@ -922,6 +922,10 @@ func (b Briefing) ImageURLs() []string {
 			add(sources.SteamHeader(d.SteamAppID))
 		}
 	}
+	for _, g := range b.MyGames { // drawer › My Games tiles
+		add(g.Art)
+		add(g.Logo)
+	}
 	return out
 }
 
@@ -1373,6 +1377,7 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 // GameRef is one game in My Games.
 type GameRef struct {
 	Key, Name, Art string
+	Logo           string // official logo when there is no Steam art
 	LastPlayed     time.Time
 	Current        bool // the game being played now
 }
