@@ -260,7 +260,6 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 			}
 			o.loading, o.loadShownAt, o.loadFrac, o.readyPending = true, time.Now(), 0, nil
 			o.st = layout.UIState{Expanded: map[int]bool{}, ReduceMotion: winapi.ReduceMotion()}
-			o.st.LoadingH = o.briefingHeight(b)
 		}
 		o.b = b
 		o.visible = true
@@ -311,17 +310,6 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 	o.relayout()
 	winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
 	winapi.SetTimer(o.hwnd, timerID, 1000)
-}
-
-// briefingHeight: the height the briefing behind the animation will take,
-// so the loading screen opens at that size (no empty screen, no jump).
-func (o *Overlay) briefingHeight(b briefing.Briefing) float64 {
-	if len(b.Stories) == 0 || o.lastMaxH == 0 {
-		return 0
-	}
-	bb := b
-	bb.Animate, bb.State = false, briefing.StateFresh
-	return layout.Build(bb, layout.UIState{Expanded: map[int]bool{}}, o.m, o.lastW, o.lastMaxH, time.Now()).H
 }
 
 // setDrawer opens or closes the navigation drawer (animated; instant with

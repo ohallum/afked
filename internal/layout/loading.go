@@ -82,13 +82,10 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width, maxH float
 	L := Layout{W: width}
 	// Full window size from the first frame (founder: start big, never
 	// grow): the same size the briefing will occupy.
-	// The briefing's own size when known (founder: no growing, and no
-	// screen of empty space): compact otherwise.
+	// Founder: the loading screen is the size of the app window from the
+	// first frame (never small, never growing); the animation is centred.
 	height := 380.0
-	if st.LoadingH > height {
-		height = st.LoadingH
-	}
-	if maxH > 0 && height > maxH {
+	if maxH > height {
 		height = maxH
 	}
 	var H []Op

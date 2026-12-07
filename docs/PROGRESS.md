@@ -345,3 +345,6 @@ See `docs/releases/v0.20.0-cost.md` for the full iteration and cost report.
 - **Less empty space:** the loading screen opens at the size the briefing will be, not 90% of the screen, with the animation centred. A first launch with nothing saved uses a compact 380 px. Nothing grows when the briefing appears.
 - **Discord:** 18 official servers verified live in CI and now shown. Call of Duty, CS2, World of Warcraft and Overwatch aren't verified (not shown; a search link instead). Rust's invite resolves to a subreddit server, so it's not treated as official.
 - **Validation:** older games need one working source family (they're quiet); CI is green again.
+
+## 2026-12-07: v0.20.2, loading screen is the size of the app (founder)
+- The loading screen always opens at the app window's full size (the overlay's maximum height), with the orbital animation centred vertically. v0.20.1 sized it to the briefing, which at launch fell back to a small 380 px window.
