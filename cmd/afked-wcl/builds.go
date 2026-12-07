@@ -25,10 +25,16 @@ type Edition struct {
 	Zone       int
 	MinItemLvl int // endgame filter
 	MaxFights  int
+	// FromReports: sample recent public logs for the zone (Forever has no
+	// public rankings in the API yet).
+	FromReports bool
+	Endgame     map[int]bool // encounter IDs that count (empty: all)
 }
 
 var editions = []Edition{
-	{Key: "bnet-wow@forever", Name: "WoW Forever", Host: "www.warcraftlogs.com", Zone: 3000, MinItemLvl: 55, MaxFights: 260},
+	{Key: "bnet-wow@forever", Name: "WoW Forever", Host: "www.warcraftlogs.com", Zone: 3000, MinItemLvl: 55, MaxFights: 220, FromReports: true,
+		// Level-60 dungeons (Archon's "Endgame Dungeons").
+		Endgame: map[int]bool{10230: true, 10250: true, 10255: true, 10239: true, 10236: true, 10235: true, 10289: true, 10329: true}},
 }
 
 type talentPick struct {
@@ -160,11 +166,60 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 	type fight struct {
 		code string
 		id   int
+		ids  []int // FromReports: all endgame kills in the report
 	}
 	var fights []fight
 	seen := map[string]bool{}
+	if ed.FromReports {
+		for page := 1; page <= 6 && len(fights) < ed.MaxFights; page++ {
+			points(ed.Host, tok)
+			b, err := gql(ed.Host, tok, `query($z:Int!,$p:Int!){ reportData { reports(zoneID:$z, limit:100, page:$p) { has_more_pages data { code fights(killType: Kills) { id encounterID } } } } }`, map[string]any{"z": ed.Zone, "p": page})
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "reports page %d: %v %s\n", page, err, trunc(string(b), 300))
+				break
+			}
+			var rp struct {
+				Data struct {
+					ReportData struct {
+						Reports struct {
+							HasMorePages bool `json:"has_more_pages"`
+							Data         []struct {
+								Code   string
+								Fights []struct {
+									ID          int
+									EncounterID int
+								}
+							}
+						}
+					}
+				}
+			}
+			json.Unmarshal(b, &rp)
+			if page == 1 {
+				fmt.Fprintf(os.Stderr, "reports page 1: %d reports %s\n", len(rp.Data.ReportData.Reports.Data), trunc(string(b), 300))
+			}
+			for _, r := range rp.Data.ReportData.Reports.Data {
+				var ids []int
+				for _, f := range r.Fights {
+					if len(ed.Endgame) == 0 || ed.Endgame[f.EncounterID] {
+						ids = append(ids, f.ID)
+					}
+				}
+				if len(ids) > 0 && !seen[r.Code] {
+					seen[r.Code] = true
+					fights = append(fights, fight{code: r.Code, id: ids[0], ids: ids})
+				}
+			}
+			if !rp.Data.ReportData.Reports.HasMorePages {
+				break
+			}
+		}
+	}
 	classes := []string{"Warrior", "Paladin", "Hunter", "Rogue", "Priest", "Shaman", "Mage", "Warlock", "Druid"}
 	per := ed.MaxFights/(len(classes)*len(encs)) + 1
+	if ed.FromReports {
+		classes = nil // fights come from recent public reports (above)
+	}
 	for _, cl := range classes {
 		for _, e := range encs {
 			points(ed.Host, tok)
@@ -201,7 +256,7 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 					continue
 				}
 				seen[k] = true
-				fights = append(fights, fight{r.Report.Code, r.Report.FightID})
+				fights = append(fights, fight{code: r.Report.Code, id: r.Report.FightID})
 				if n++; n >= per {
 					break
 				}
@@ -225,7 +280,11 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 	used := 0
 	for _, f := range fights {
 		points(ed.Host, tok)
-		b, err := gql(ed.Host, tok, `query($c:String!,$f:[Int]!){ reportData { report(code:$c) { playerDetails(fightIDs:$f, includeCombatantInfo:true) } } }`, map[string]any{"c": f.code, "f": []int{f.id}})
+		ids := f.ids
+		if len(ids) == 0 {
+			ids = []int{f.id}
+		}
+		b, err := gql(ed.Host, tok, `query($c:String!,$f:[Int]!){ reportData { report(code:$c) { playerDetails(fightIDs:$f, includeCombatantInfo:true) } } }`, map[string]any{"c": f.code, "f": ids})
 		if err != nil {
 			continue
 		}
@@ -297,7 +356,11 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 			}
 		}
 	}
-	eo := EditionOut{Edition: ed.Name, Source: "Warcraft Logs", SourceURL: "https://forever.warcraftlogs.com", Window: "top-ranked recent dungeon logs", Generated: time.Now().UTC(), Fights: used}
+	window := "top-ranked recent logs"
+	if ed.FromReports {
+		window = "recent level-60 dungeon logs"
+	}
+	eo := EditionOut{Edition: ed.Name, Source: "Warcraft Logs", SourceURL: "https://forever.warcraftlogs.com", Window: window, Generated: time.Now().UTC(), Fights: used}
 	top := func(m map[string]int) (string, int) {
 		best, n := "", 0
 		for k, v := range m {
