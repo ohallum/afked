@@ -63,6 +63,7 @@ type GameReport struct {
 	// Coverage: the source coverage matrix row (Phase 2 §23): per intelligence
 	// family, items/stories found or the blocker.
 	Coverage map[string]string
+	Useful   int // stories + latest patch + videos + guides/meta library
 	Checked  time.Time
 }
 
@@ -150,6 +151,12 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 		rep.GenMS = time.Since(t0).Milliseconds()
 		rep.Coverage, rep.Checked = coverage(rep, all, b), now
 		rep.Stories = len(b.Stories)
+		// Useful: everything the briefing shows (a quiet week still has the
+		// latest patch, current guides/meta and relevant videos).
+		rep.Useful = len(b.Stories) + len(b.TopVideos) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
+		if b.LatestPatch != nil {
+			rep.Useful++
+		}
 		rep.Dropped, rep.Examples = b.Dropped, b.Examples
 		nonSteam, withURL, members := 0, 0, 0
 		for _, s := range b.Stories {
