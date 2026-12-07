@@ -8,7 +8,7 @@
 ## Rule: every app release updates the site (founder, 2026-12-07)
 For each release, before marking it done:
 1. Add a **What's new** entry for the new version and mark it `LATEST`. Remove `LATEST` from the previous entry, and keep at most the 3 most recent entries.
-2. Update the version in `data-site-version`, the announcement bar if relevant, and the download line.
+2. Update the version in `data-site-version`, the announcement bar if relevant, and the download line, on both the home page and `/download` (`Download.dc.html`).
 3. Update feature copy, the overlay mockup, the FAQ and system requirements when the release changes any of them. The download size is the size of `dist/AFKed.exe`.
 4. Republish the canvas, and the live site once it's hosted.
 5. Add a "Marketing site:" line to `docs/releases/vX.Y.Z-cost.md`.

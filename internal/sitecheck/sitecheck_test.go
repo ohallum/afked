@@ -47,6 +47,16 @@ func TestMarketingSiteMatchesRelease(t *testing.T) {
 				"republishes the AFKed.ai canvas and the live site. See docs/MARKETING-SITE.md.", v, want)
 		}
 	}
+	// The download page shows the current version too (founder, 2026-12-07).
+	dl, err := os.ReadFile("../../site/marketing/project/Download.dc.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`data-site-version="` + v + `"`, "VERSION " + v + " ·"} {
+		if !strings.Contains(string(dl), want) {
+			t.Errorf("download page not updated for app v%s: missing %q", v, want)
+		}
+	}
 	if strings.Count(site, `>LATEST<`) != 1 {
 		t.Error("exactly one What's new entry is marked LATEST")
 	}
