@@ -31,6 +31,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git checkout --orphan "$br"
           git rm -rq --cached .
+          rm -rf capture/.images
           git add capture
           git commit -qm "Genuine briefing capture: ${{ inputs.game }} ($(date -u +%F))"
           git push -f origin "$br"

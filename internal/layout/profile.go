@@ -167,3 +167,19 @@ func validTab(b briefing.Briefing, tab int) int {
 	}
 	return 0
 }
+
+// TabInfo is one tab of a game briefing (exported for tools such as
+// cmd/afked-capture that render every tab).
+type TabInfo struct {
+	ID    int
+	Label string
+}
+
+// GameTabs lists the tabs this briefing shows, in order.
+func GameTabs(b briefing.Briefing) []TabInfo {
+	var out []TabInfo
+	for _, t := range gameTabs(b) {
+		out = append(out, TabInfo{t.id, t.label})
+	}
+	return out
+}

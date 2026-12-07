@@ -10,9 +10,12 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"encoding/base64"
 	"flag"
 	"fmt"
+	"image/png"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -23,8 +26,10 @@ import (
 
 	"afked/internal/briefing"
 	"afked/internal/catalog"
+	"afked/internal/images"
 	"afked/internal/intel"
 	"afked/internal/layout"
+	"afked/internal/sources"
 	"afked/internal/validate"
 )
 
@@ -45,10 +50,42 @@ func main() {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		fail(err)
 	}
+	// Real pictures, as the app caches them (game art + item thumbnails),
+	// embedded so the SVGs are self-contained.
+	ic := images.New(filepath.Join(*out, ".images"))
+	urls := []string{}
+	if g := cat.LookupKey(*game); g != nil && g.SteamAppID != 0 {
+		urls = append(urls, sources.SteamLogo(g.SteamAppID), sources.SteamHero(g.SteamAppID), sources.SteamHeader(g.SteamAppID))
+	}
+	for _, it := range items {
+		urls = append(urls, it.Image)
+	}
+	ictx, icancel := context.WithTimeout(context.Background(), 60*time.Second)
+	ic.Prefetch(ictx, urls)
+	icancel()
+	layout.SVGImage = func(u string) string {
+		img, ok := ic.Get(u)
+		if !ok {
+			return ""
+		}
+		var buf bytes.Buffer
+		png.Encode(&buf, img)
+		return "data:image/png;base64," + base64.StdEncoding.EncodeToString(buf.Bytes())
+	}
+	st := layout.UIState{HasImage: ic.Has}
 	m := layout.ApproxMeasurer{}
 	for _, w := range []float64{760, 440} {
-		L := layout.Build(b, layout.UIState{}, m, w, 2400, now)
+		L := layout.Build(b, st, m, w, 2400, now)
 		write(filepath.Join(dir, fmt.Sprintf("overview-%d.svg", int(w))), L.SVG(0))
+	}
+	for _, t := range layout.GameTabs(b) {
+		if t.ID == 0 {
+			continue
+		}
+		ts := st
+		ts.Tab = t.ID
+		L := layout.Build(b, ts, m, 760, 2400, now)
+		write(filepath.Join(dir, "tab-"+strings.ToLower(t.Label)+"-760.svg"), L.SVG(0))
 	}
 
 	type row struct {
