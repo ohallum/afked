@@ -2001,6 +2001,79 @@
       ]
     },
     {
+      "id": "steam-3606480",
+      "name": "Call of Duty: Black Ops 7",
+      "steamAppID": 3606480,
+      "exe": [
+        "cod25.exe",
+        "cod25-cod.exe"
+      ],
+      "aliases": [
+        "Black Ops 7",
+        "BO7",
+        "cod25"
+      ],
+      "subreddits": [
+        "blackops7"
+      ],
+      "feeds": [
+        {
+          "id": "charlieintel",
+          "name": "CharlieIntel",
+          "url": "https://www.charlieintel.com/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/call-of-duty/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/call-of-duty/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
+          "id": "cod-patchnotes",
+          "name": "Call of Duty Patch Notes",
+          "url": "https://www.callofduty.com/patchnotes",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/patchnotes/20[0-9]{2}/[0-9]{2}/[a-z0-9-]+",
+          "max": 6
+        }
+      ],
+      "keywords": [
+        "Call of Duty",
+        "Warzone",
+        "Black Ops 7",
+        "Black Ops",
+        "COD"
+      ],
+      "tags": [
+        "shooter",
+        "fps",
+        "competitive",
+        "battle royale"
+      ],
+      "blurb": "Fast-paced FPS with Warzone battle royale",
+      "creators": [
+        "JGOD",
+        "WhosImmortal",
+        "TrueGameData",
+        "XclusiveAce",
+        "IceManIsaac"
+      ]
+    },
+    {
       "id": "steam-1817070",
       "name": "Marvel's Spider-Man Remastered",
       "steamAppID": 1817070,

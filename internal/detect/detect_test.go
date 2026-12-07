@@ -704,3 +704,28 @@ func TestRecognisedGameBeatsGuess(t *testing.T) {
 		t.Fatalf("recognised first: %+v", ev)
 	}
 }
+
+// Founder 2026-12-07: Black Ops 7 showed as "cod25" with no sources.
+func TestBlackOps7(t *testing.T) {
+	sys, steam, _ := fixture(t)
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	now := time.Unix(1_765_000_000, 0)
+	sys.procs = []Process{{PID: 50, Exe: "cod25.exe"}}
+	sys.paths[50] = `C:\Program Files (x86)\Call of Duty\_retail_\cod25\cod25.exe`
+	ev := w.Poll(now)
+	if len(ev) != 1 || ev[0].Game.Key != "steam-3606480" || ev[0].Game.Name != "Call of Duty: Black Ops 7" {
+		t.Fatalf("Battle.net install: %+v", ev)
+	}
+	// Steam: inside the Call of Duty HQ folder, still Black Ops 7.
+	write(t, filepath.Join(steam, "steamapps", "appmanifest_1938090.acf"), acf("1938090", "Call of Duty", "Call of Duty HQ"))
+	sys2, _, _ := sys, 0, 0
+	w2 := NewWatcher(sys2, cat(t))
+	w2.Confirm = 1
+	sys2.procs = []Process{{PID: 51, Exe: "cod25.exe"}}
+	sys2.paths[51] = filepath.Join(steam, "steamapps", "common", "Call of Duty HQ", "cod25.exe")
+	ev = w2.Poll(now)
+	if len(ev) != 1 || ev[0].Game.Key != "steam-3606480" {
+		t.Fatalf("Steam HQ install: %+v", ev)
+	}
+}

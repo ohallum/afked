@@ -8,6 +8,9 @@
 
 
 
+## v0.29.5 (2026-12-07): Black Ops 7 recognised
+- Founder screenshot: "cod25" with no sources. Added Call of Duty: Black Ops 7 (Steam 3606480, `cod25.exe`) to the catalog; the exe wins inside the COD HQ folder; old "cod25" entry hidden. See `docs/releases/v0.29.5-cost.md`.
+
 ## v0.29.4 (2026-12-07): launchers are never games
 - Founder's friend (WoW Forever) got "Epic Games Launcher" only: Epic's launcher folder counted as a game folder and AFKed locked onto it. Launcher program folders excluded; recognised games beat guesses; old false entries hidden. See `docs/releases/v0.29.4-cost.md`.
 

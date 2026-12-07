@@ -643,3 +643,27 @@ func TestMyGamesHidesLauncherMistakes(t *testing.T) {
 		t.Fatalf("My Games: %+v", got)
 	}
 }
+
+func TestMyGamesHidesOldGuessOnceRecognised(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.SteamAppFor = func(key, name string) int {
+		if name == "cod25" {
+			return 3606480
+		}
+		return 0
+	}
+	a.state.Games["local-cod25"] = &store.GameState{Name: "cod25", LastStart: t0}
+	a.mu.Lock()
+	n := len(a.myGamesLocked())
+	a.mu.Unlock()
+	if n != 1 {
+		t.Fatal("kept until the recognised entry exists")
+	}
+	a.state.Games["steam-3606480"] = &store.GameState{Name: "Call of Duty: Black Ops 7", SteamAppID: 3606480, LastStart: t0}
+	a.mu.Lock()
+	got := a.myGamesLocked()
+	a.mu.Unlock()
+	if len(got) != 1 || got[0].Key != "steam-3606480" {
+		t.Fatalf("My Games: %+v", got)
+	}
+}

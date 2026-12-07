@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"math/rand"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -462,6 +463,13 @@ func (a *App) myGamesLocked() []briefing.GameRef {
 	for k, gs := range a.state.Games {
 		if strings.HasPrefix(k, "local-") && detect.LauncherName(gs.Name) {
 			continue // a launcher once mistaken for a game (fixed in v0.29.4)
+		}
+		if strings.HasPrefix(k, "local-") && a.SteamAppFor != nil {
+			// A guess from before the catalog knew the game ("cod25" is
+			// Black Ops 7): hidden once the recognised entry exists.
+			if id := a.SteamAppFor(k, gs.Name); id != 0 && a.state.Games["steam-"+strconv.Itoa(id)] != nil {
+				continue
+			}
 		}
 		r := briefing.GameRef{Key: k, Name: gs.Name, LastPlayed: gs.LastEnd}
 		if r.LastPlayed.IsZero() {

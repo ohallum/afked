@@ -190,6 +190,12 @@ func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 				if w.cat.IgnoredSteamApp(g.SteamAppID) {
 					return nil, nil
 				}
+				// Hubs install several games in one folder (Call of Duty HQ:
+				// cod24 = Black Ops 6, cod25 = Black Ops 7): the catalog's exact
+				// exe match names the specific game.
+				if cg, hub := w.cat.ByExe(exe), w.cat.BySteamAppID(g.SteamAppID); cg != nil && hub != nil && cg.SteamAppID != 0 && cg.SteamAppID != g.SteamAppID && !hasExe(hub.Exe, exe) {
+					return &Game{Key: "steam-" + strconv.Itoa(cg.SteamAppID), Name: cg.Name, SteamAppID: cg.SteamAppID, PID: p.PID, Source: "library"}, nil
+				}
 				id := g.SteamAppID
 				if id == 0 {
 					id = w.steamIDFor(g.Name)
@@ -574,4 +580,13 @@ func (w *Watcher) WindowsGameCount() int {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return len(w.winGames)
+}
+
+func hasExe(list []string, exe string) bool {
+	for _, e := range list {
+		if strings.EqualFold(e, exe) {
+			return true
+		}
+	}
+	return false
 }
