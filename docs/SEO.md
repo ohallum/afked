@@ -41,7 +41,9 @@ Permanent strategy (founder, 2026-12-07). It supersedes earlier SEO directives a
 | 16 | Core Web Vitals check in CI (Lighthouse CI, free) with budgets | queued | — |
 | 17 | Self-host fonts (removes third-party render-blocking request) | queued | — |
 | 18 | Download page → real signed download, then SoftwareApplication offer → InStock | blocked on code signing (founder) | — |
+| 20 | Hero shows real patch changes only (official LATEST PATCH cards), auto-picked from 28 captured games twice a week | ✅ 2026-12-07 | `scripts/hero-changes.sh`, `hero.json` |
 | 19 | Grow catalog coverage: every new catalog game gets a page automatically | ongoing | `TestSEOGamePagesCoverCatalog` |
 
 ## Change log
+- 2026-12-07: hero switched to patch-change screenshots (founder: "focus on what has changed").
 - 2026-12-07: full technical SEO layer, 75 game pages + hub, regression tests gating deploys, IndexNow, WebP. Cost $0.
