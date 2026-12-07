@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       game:
-        description: catalog game key
+        description: catalog game keys (comma-separated)
         default: bnet-wow@forever
 permissions:
   contents: write
@@ -19,10 +19,14 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Capture
-        run: go run ./cmd/afked-capture -game "${{ inputs.game }}" -out capture | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          for g in $(echo '${{ inputs.game }}' | tr ',' ' '); do
+            go run ./cmd/afked-capture -game "$g" -out capture | tee -a "$GITHUB_STEP_SUMMARY" || echo "capture failed: $g"
+          done
       - name: Push to capture branch
         run: |
-          br="capture/$(echo '${{ inputs.game }}' | tr '@/' '--')"
+          n=$(echo '${{ inputs.game }}' | tr ',' '\n' | wc -l)
+          if [ "$n" -gt 1 ]; then br="capture/multi"; else br="capture/$(echo '${{ inputs.game }}' | tr '@/' '--')"; fi
           git config user.name "afked-capture"
           git config user.email "actions@users.noreply.github.com"
           git checkout --orphan "$br"
