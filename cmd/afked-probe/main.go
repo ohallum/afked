@@ -39,6 +39,8 @@ func main() {
 			continue
 		}
 		n, ex := 0, ""
+		talents := 0
+		talentEx := ""
 		for _, it := range items {
 			if len(it.Loadout) >= 3 {
 				n++
@@ -51,7 +53,15 @@ func main() {
 				}
 			}
 		}
-		fmt.Printf("| %s | %d | %d | %s |\n", p[0], len(items), n, strings.ReplaceAll(ex, "|", "/"))
+		for _, it := range items {
+			if len(it.Talents) > 0 {
+				talents++
+				if talentEx == "" {
+					talentEx = it.Title + " — " + it.Talents[0].Label + ": " + sources.Truncate(it.Talents[0].Code, 30)
+				}
+			}
+		}
+		fmt.Printf("| %s | %d | %d | %s | talents in %d: %s |\n", p[0], len(items), n, strings.ReplaceAll(ex, "|", "/"), talents, talentEx)
 		for _, it := range items {
 			if strings.Contains(strings.ToLower(it.Title), "loadout") || strings.Contains(strings.ToLower(it.Title), "build") {
 				body := sources.Truncate(strings.ReplaceAll(it.Summary+" || "+strings.Join(it.Highlights, " / "), "|", "/"), 500)

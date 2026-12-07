@@ -172,3 +172,65 @@ func ChapterWeapon(title string, topList bool) string {
 }
 
 var reParen = regexp.MustCompile(`\([^)]*\)|\[[^\]]*\]`)
+
+// TalentCode is a game's talent import string with the publisher's label.
+type TalentCode struct {
+	Label string `json:"label"`
+	Code  string `json:"code"`
+}
+
+// WoW talent loadout export strings: one long base64-like token (no
+// spaces), as the in-game "Export" produces and "Import" accepts.
+var reTalent = regexp.MustCompile(`(?:^|[\s:>(\[])([A-D][A-Za-z0-9+/]{70,160})(?:$|[\s<)\],.])`)
+
+// TalentStrings returns the talent import strings in a text.
+func TalentStrings(text string) []string {
+	var out []string
+	for _, t := range ExtractTalents(text) {
+		out = append(out, t.Code)
+	}
+	return out
+}
+
+// ExtractTalents finds talent import strings with the label written just
+// before each ("Raid build: …", "M+ (Frost): …").
+func ExtractTalents(raw string) []TalentCode {
+	if raw == "" {
+		return nil
+	}
+	text := strings.ReplaceAll(raw, "<br>", "\n")
+	text = reHTMLTag.ReplaceAllString(text, "\n")
+	var out []TalentCode
+	seen := map[string]bool{}
+	for _, m := range reTalent.FindAllStringSubmatchIndex(text, 12) {
+		code := text[m[2]:m[3]]
+		if seen[code] || !looksEncoded(code) {
+			continue
+		}
+		seen[code] = true
+		start := strings.LastIndex(text[:m[2]], "\n") + 1
+		label := strings.Trim(strings.TrimSpace(CleanText(text[start:m[2]])), " :-–—►▶•|")
+		if r := []rune(label); len(r) > 48 {
+			label = string(r[len(r)-48:])
+		}
+		out = append(out, TalentCode{Label: label, Code: code})
+	}
+	return out
+}
+
+// looksEncoded: mixed case and digits, like a real export string (not a
+// long word or URL path).
+func looksEncoded(s string) bool {
+	var up, lo, dig int
+	for _, r := range s {
+		switch {
+		case r >= 'A' && r <= 'Z':
+			up++
+		case r >= 'a' && r <= 'z':
+			lo++
+		case r >= '0' && r <= '9':
+			dig++
+		}
+	}
+	return up > 10 && lo > 5 && (dig > 0 || up > 30)
+}

@@ -100,6 +100,9 @@ type Item struct {
 	// Chapters: a video's own chapter list ("12:36 Jackal Best Build"),
 	// from its public description. Facts (time + title), not prose.
 	Chapters []Chapter `json:"chapters,omitempty"`
+	// Talents: talent import strings the publisher put in the post or
+	// video description, with their own label ("M+ talents: C4PA…").
+	Talents []TalentCode `json:"talents,omitempty"`
 	// Discord: invite links the source itself published (official posts
 	// linking their community server).
 	Discord     []string `json:"discord,omitempty"`

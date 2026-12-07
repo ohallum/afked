@@ -53,3 +53,15 @@ func TestChapterWeaponsRealFormats(t *testing.T) {
 		}
 	}
 }
+
+func TestExtractTalents(t *testing.T) {
+	code := "CcQAAAAAAAAAAAAAAAAAAAAAAAzMzMDzYmZmZmhZGMzYGAAAAAAAAAAAAzYmBmxMMzysMbMzYbmZGzMzMLzMLAA"
+	desc := "Thanks for watching!\nRaid talents: " + code + "\nhttps://www.wowhead.com/talent-calc/x"
+	got := ExtractTalents(desc)
+	if len(got) != 1 || got[0].Code != code || got[0].Label != "Raid talents" {
+		t.Fatalf("talents: %+v", got)
+	}
+	if len(ExtractTalents("ThisIsJustAVeryLongCamelCaseWordWithoutAnyDigitsThatGoesOnAndOnForeverAndEverAndEver ok")) != 0 {
+		t.Error("a long word is not a talent string")
+	}
+}
