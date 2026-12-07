@@ -126,12 +126,9 @@ func buildReader(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 		}
 		cy += 8
 	}
-	if d.Why != "" || d.Do != "" {
+	if d.Do != "" { // no "Why it matters" (founder, 2026-12-07)
 		h := 24.0
 		var lines [][2]string
-		if d.Why != "" {
-			lines = append(lines, [2]string{"Why it matters", d.Why})
-		}
 		if d.Do != "" {
 			lines = append(lines, [2]string{"What to do", d.Do})
 		}

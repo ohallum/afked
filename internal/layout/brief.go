@@ -288,12 +288,8 @@ func edgeCard(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 		}
 		y += 2
 	}
-	if e.Why != "" {
-		for _, ln := range Wrap(m, "Why it matters: "+e.Why, FontSmall, w-2*ip, 2) {
-			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
-			y += lineH(FontSmall)
-		}
-	}
+	// No "Why it matters" line (founder, 2026-12-07): the finding speaks
+	// for itself; sized changes show as stats below.
 	// Loadout preview when the Edge is an actual build.
 	if lo := e.Story.Loadout; len(lo) > 0 {
 		y += 8

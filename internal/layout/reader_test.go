@@ -97,3 +97,18 @@ func TestCommunityTabLast(t *testing.T) {
 		}
 	}
 }
+
+// Founder 2026-12-07: no "Why it matters" anywhere.
+func TestNoWhyItMatters(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	views := []UIState{{}, {Full: true}}
+	for i := range b.Stories {
+		views = append(views, UIState{Reader: i + 1})
+	}
+	for _, st := range views {
+		if strings.Contains(Build(b, st, m, 760, 3000, now).SVG(0), "Why it matters") {
+			t.Fatalf("view %+v still shows Why it matters", st.Reader)
+		}
+	}
+}
