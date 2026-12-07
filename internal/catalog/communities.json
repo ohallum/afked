@@ -1,1 +1,518 @@
-{}
+{
+  "bnet-overwatch2": [
+    {
+      "name": "OVERWATCH COMMUNITY",
+      "url": "https://discord.gg/overwatchlfg",
+      "verified": "2026-12-07",
+      "members": 174233
+    },
+    {
+      "name": "Overwatch Champions Series",
+      "url": "https://discord.gg/owcs",
+      "verified": "2026-12-07",
+      "members": 3122,
+      "official": true
+    }
+  ],
+  "bnet-wow": [
+    {
+      "name": "World of Warcraft",
+      "url": "https://discord.gg/wow",
+      "verified": "2026-12-07",
+      "members": 245927
+    },
+    {
+      "name": "Dreamgrove",
+      "url": "https://discord.gg/dreamgrove",
+      "verified": "2026-12-07",
+      "members": 165773,
+      "official": true
+    },
+    {
+      "name": "Altered Time",
+      "url": "https://discord.gg/alteredtime",
+      "verified": "2026-12-07",
+      "members": 164056
+    },
+    {
+      "name": "Skyhold",
+      "url": "https://discord.gg/skyhold",
+      "verified": "2026-12-07",
+      "members": 153545,
+      "official": true
+    },
+    {
+      "name": "Ravenholdt",
+      "url": "https://discord.gg/ravenholdt",
+      "verified": "2026-12-07",
+      "members": 139429,
+      "official": true
+    },
+    {
+      "name": "Hammer of Wrath",
+      "url": "https://discord.gg/hammerofwrath",
+      "verified": "2026-12-07",
+      "members": 138827
+    },
+    {
+      "name": "The Fel Hammer",
+      "url": "https://discord.gg/felhammer",
+      "verified": "2026-12-07",
+      "members": 125861
+    },
+    {
+      "name": "Wowhead: World of Warcraft (WoW)",
+      "url": "https://discord.gg/wowhead",
+      "verified": "2026-12-07",
+      "members": 125406,
+      "official": true
+    },
+    {
+      "name": "Earthshrine",
+      "url": "https://discord.gg/earthshrine",
+      "verified": "2026-12-07",
+      "members": 124398
+    },
+    {
+      "name": "Acherus",
+      "url": "https://discord.gg/acherus",
+      "verified": "2026-12-07",
+      "members": 117741,
+      "official": true
+    }
+  ],
+  "bnet-wow@forever": [
+    {
+      "name": "World of Warcraft",
+      "url": "https://discord.gg/wow",
+      "verified": "2026-12-07",
+      "members": 245927
+    },
+    {
+      "name": "Dreamgrove",
+      "url": "https://discord.gg/dreamgrove",
+      "verified": "2026-12-07",
+      "members": 165773,
+      "official": true
+    },
+    {
+      "name": "Skyhold",
+      "url": "https://discord.gg/skyhold",
+      "verified": "2026-12-07",
+      "members": 153545,
+      "official": true
+    },
+    {
+      "name": "Ravenholdt",
+      "url": "https://discord.gg/ravenholdt",
+      "verified": "2026-12-07",
+      "members": 139429,
+      "official": true
+    },
+    {
+      "name": "Wowhead: World of Warcraft (WoW)",
+      "url": "https://discord.gg/wowhead",
+      "verified": "2026-12-07",
+      "members": 125406,
+      "official": true
+    },
+    {
+      "name": "Classic WoW",
+      "url": "https://discord.gg/classicwow",
+      "verified": "2026-12-07",
+      "members": 46720
+    },
+    {
+      "name": "WoW Forever PVE (NA)",
+      "url": "https://discord.gg/wowforever",
+      "verified": "2026-12-07",
+      "members": 16791
+    }
+  ],
+  "epic-fortnite": [
+    {
+      "name": "Official Fortnite",
+      "url": "https://discord.gg/fortnite",
+      "verified": "2026-12-07",
+      "members": 2381526,
+      "official": true
+    },
+    {
+      "name": "Fortnite Creative \u0026 UEFN Official",
+      "url": "https://discord.gg/fortnitecreative",
+      "verified": "2026-12-07",
+      "members": 83430,
+      "official": true
+    },
+    {
+      "name": "Fortnite: Battle Royale",
+      "url": "https://discord.gg/fortnitebr",
+      "verified": "2026-12-07",
+      "members": 45344
+    },
+    {
+      "name": "/r/FortniteCompetitive",
+      "url": "https://discord.gg/fncomp",
+      "verified": "2026-12-07",
+      "members": 3379
+    }
+  ],
+  "ggg-poe2": [
+    {
+      "name": "Maxroll",
+      "url": "https://discord.gg/maxroll",
+      "verified": "2026-12-07",
+      "members": 61853
+    }
+  ],
+  "jagex-osrs": [
+    {
+      "name": "Old School RuneScape",
+      "url": "https://discord.gg/osrs",
+      "verified": "2026-12-07",
+      "members": 293243,
+      "official": true
+    },
+    {
+      "name": "RuneLite",
+      "url": "https://discord.gg/runelite",
+      "verified": "2026-12-07",
+      "members": 215069
+    },
+    {
+      "name": "The RuneScape Wikis",
+      "url": "https://discord.gg/runescapewiki",
+      "verified": "2026-12-07",
+      "members": 41086
+    }
+  ],
+  "mojang-minecraft": [
+    {
+      "name": "MINECRAFT",
+      "url": "https://discord.gg/minecraft",
+      "verified": "2026-12-07",
+      "members": 4371712,
+      "official": true
+    },
+    {
+      "name": "CurseForge",
+      "url": "https://discord.gg/curseforge",
+      "verified": "2026-12-07",
+      "members": 486792,
+      "official": true
+    },
+    {
+      "name": "Hypixel",
+      "url": "https://discord.gg/hypixel",
+      "verified": "2026-12-07",
+      "members": 485232,
+      "official": true
+    },
+    {
+      "name": "Modrinth",
+      "url": "https://discord.gg/modrinth",
+      "verified": "2026-12-07",
+      "members": 85058
+    },
+    {
+      "name": "PaperMC",
+      "url": "https://discord.gg/papermc",
+      "verified": "2026-12-07",
+      "members": 55078,
+      "official": true
+    },
+    {
+      "name": "OptiFine Support",
+      "url": "https://discord.gg/optifine",
+      "verified": "2026-12-07",
+      "members": 1434
+    }
+  ],
+  "riot-lol": [
+    {
+      "name": "League of Legends",
+      "url": "https://discord.gg/leagueoflegends",
+      "verified": "2026-12-07",
+      "members": 571717,
+      "official": true
+    },
+    {
+      "name": "OP.GG",
+      "url": "https://discord.gg/opgg",
+      "verified": "2026-12-07",
+      "members": 128012,
+      "official": true
+    },
+    {
+      "name": "Mobalytics",
+      "url": "https://discord.gg/mobalytics",
+      "verified": "2026-12-07",
+      "members": 44914,
+      "official": true
+    },
+    {
+      "name": "🌈🏳🌈League of Legends🌈🏳🌈",
+      "url": "https://discord.gg/league",
+      "verified": "2026-12-07",
+      "members": 26525
+    }
+  ],
+  "riot-valorant": [
+    {
+      "name": "VALORANT",
+      "url": "https://discord.gg/valorant",
+      "verified": "2026-12-07",
+      "members": 3105082,
+      "official": true
+    },
+    {
+      "name": "VALORANT LFG",
+      "url": "https://discord.gg/valorantlfg",
+      "verified": "2026-12-07",
+      "members": 1196294
+    }
+  ],
+  "steam-105600": [
+    {
+      "name": "Terraria",
+      "url": "https://discord.gg/terraria",
+      "verified": "2026-12-07",
+      "members": 731990,
+      "official": true
+    },
+    {
+      "name": "tModLoader",
+      "url": "https://discord.gg/tmodloader",
+      "verified": "2026-12-07",
+      "members": 173906
+    }
+  ],
+  "steam-1085660": [
+    {
+      "name": "Destiny 2 LFG",
+      "url": "https://discord.gg/d2lfg",
+      "verified": "2026-12-07",
+      "members": 533259,
+      "official": true
+    },
+    {
+      "name": "Destiny 2",
+      "url": "https://discord.gg/destinygame",
+      "verified": "2026-12-07",
+      "members": 135351,
+      "official": true
+    }
+  ],
+  "steam-1172470": [
+    {
+      "name": "Apex Legends",
+      "url": "https://discord.gg/apexlegends",
+      "verified": "2026-12-07",
+      "members": 891137,
+      "official": true
+    },
+    {
+      "name": "ALGS",
+      "url": "https://discord.gg/algs",
+      "verified": "2026-12-07",
+      "members": 39097,
+      "official": true
+    }
+  ],
+  "steam-1240440": [
+    {
+      "name": "Halo",
+      "url": "https://discord.gg/halo",
+      "verified": "2026-12-07",
+      "members": 260483,
+      "official": true
+    }
+  ],
+  "steam-1245620": [
+    {
+      "name": "ELDEN RING",
+      "url": "https://discord.gg/eldenring",
+      "verified": "2026-12-07",
+      "members": 551816,
+      "official": true
+    },
+    {
+      "name": "Soulsborne",
+      "url": "https://discord.gg/soulsborne",
+      "verified": "2026-12-07",
+      "members": 32179,
+      "official": true
+    }
+  ],
+  "steam-1938090": [
+    {
+      "name": "Call of Duty",
+      "url": "https://discord.gg/callofduty",
+      "verified": "2026-12-07",
+      "members": 695173
+    },
+    {
+      "name": "Warzone",
+      "url": "https://discord.gg/warzone",
+      "verified": "2026-12-07",
+      "members": 55722
+    }
+  ],
+  "steam-230410": [
+    {
+      "name": "Play Warframe",
+      "url": "https://discord.gg/playwarframe",
+      "verified": "2026-12-07",
+      "members": 396541,
+      "official": true
+    },
+    {
+      "name": "Warframe",
+      "url": "https://discord.gg/warframe",
+      "verified": "2026-12-07",
+      "members": 336350,
+      "official": true
+    }
+  ],
+  "steam-238960": [
+    {
+      "name": "Path of Exile 1 \u0026 2",
+      "url": "https://discord.gg/pathofexile",
+      "verified": "2026-12-07",
+      "members": 264401,
+      "official": true
+    },
+    {
+      "name": "Maxroll",
+      "url": "https://discord.gg/maxroll",
+      "verified": "2026-12-07",
+      "members": 61853
+    }
+  ],
+  "steam-252490": [
+    {
+      "name": "Rust",
+      "url": "https://discord.gg/rust",
+      "verified": "2026-12-07",
+      "members": 818673,
+      "official": true
+    },
+    {
+      "name": "Rustafied Servers",
+      "url": "https://discord.gg/rustafied",
+      "verified": "2026-12-07",
+      "members": 236038
+    },
+    {
+      "name": "/r/PlayRust Servers",
+      "url": "https://discord.gg/playrust",
+      "verified": "2026-12-07",
+      "members": 121048
+    },
+    {
+      "name": "Facepunch",
+      "url": "https://discord.gg/facepunch",
+      "verified": "2026-12-07",
+      "members": 2478
+    }
+  ],
+  "steam-252950": [
+    {
+      "name": "Rocket League",
+      "url": "https://discord.gg/rocketleague",
+      "verified": "2026-12-07",
+      "members": 981045,
+      "official": true
+    },
+    {
+      "name": "Rocket League Garage",
+      "url": "https://discord.gg/rlgarage",
+      "verified": "2026-12-07",
+      "members": 167664,
+      "official": true
+    }
+  ],
+  "steam-271590": [
+    {
+      "name": "Rockstar Games",
+      "url": "https://discord.gg/rockstargames",
+      "verified": "2026-12-07",
+      "members": 1153014,
+      "official": true
+    },
+    {
+      "name": "Grand Theft Auto",
+      "url": "https://discord.gg/gta",
+      "verified": "2026-12-07",
+      "members": 229845
+    },
+    {
+      "name": "GTA Online",
+      "url": "https://discord.gg/gtaonline",
+      "verified": "2026-12-07",
+      "members": 46889,
+      "official": true
+    },
+    {
+      "name": "GTA VI",
+      "url": "https://discord.gg/gta6",
+      "verified": "2026-12-07",
+      "members": 10999
+    }
+  ],
+  "steam-413150": [
+    {
+      "name": "Stardew Valley",
+      "url": "https://discord.gg/stardewvalley",
+      "verified": "2026-12-07",
+      "members": 318716,
+      "official": true
+    }
+  ],
+  "steam-730": [
+    {
+      "name": "FACEIT",
+      "url": "https://discord.gg/faceit",
+      "verified": "2026-12-07",
+      "members": 136321,
+      "official": true
+    },
+    {
+      "name": "ESEA",
+      "url": "https://discord.gg/esea",
+      "verified": "2026-12-07",
+      "members": 18358,
+      "official": true
+    },
+    {
+      "name": "[CS2] Counter-Strike 2 | Teammates • News • Events",
+      "url": "https://discord.gg/cs2",
+      "verified": "2026-12-07",
+      "members": 16800
+    },
+    {
+      "name": "CSFloat",
+      "url": "https://discord.gg/csfloat",
+      "verified": "2026-12-07",
+      "members": 16484
+    }
+  ],
+  "steam-892970": [
+    {
+      "name": "Valheim",
+      "url": "https://discord.gg/valheim",
+      "verified": "2026-12-07",
+      "members": 185133,
+      "official": true
+    }
+  ],
+  "steam-976730": [
+    {
+      "name": "Halo",
+      "url": "https://discord.gg/halo",
+      "verified": "2026-12-07",
+      "members": 260483,
+      "official": true
+    }
+  ]
+}
