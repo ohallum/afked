@@ -61,7 +61,7 @@ func useful(st Story) bool {
 		if len(st.Facts) == 0 && !reGameAngle.MatchString(t) && len(st.Sources) < 2 {
 			return false
 		}
-		// "Community Buzz" from press alone is just a headline.
+		// "Trending on Reddit" from press alone is just a headline.
 		if st.Section == Community && len(st.Sources) < 2 {
 			return false
 		}

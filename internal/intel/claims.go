@@ -90,11 +90,11 @@ func valueOf(st Story) []string {
 	case Health:
 		v = append(v, ValMiss)
 	case Updates:
-		if len(st.Facts) > 0 || st.Confidence == Official {
+		if len(st.Facts) > 0 || st.Confidence == Official || reMeta.MatchString(st.Lead.Title) || len(st.Sources) >= 2 {
 			v = append(v, ValSearch)
 		}
 	case Viral:
-		v = append(v, ValFun)
+		v = append(v, ValFun) // memes, clips and stories about players
 	case Media:
 		if IsMetaTitle(st.Lead.Title) || IsGuideTitle(st.Lead.Title) {
 			v = append(v, ValImprove)
@@ -104,7 +104,7 @@ func valueOf(st Story) []string {
 			v = append(v, ValSearch)
 		}
 	case Dev, ComingSoon:
-		if st.Confidence >= Confirmed || st.Lead.DevPost {
+		if st.Confidence >= Confirmed || st.Lead.DevPost || IsTestRealm(st.Lead.Title) || reMeta.MatchString(st.Lead.Title) {
 			v = append(v, ValSearch)
 		} else if reComing.MatchString(st.Lead.Title) {
 			v = append(v, ValSearch)

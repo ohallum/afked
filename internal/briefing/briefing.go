@@ -166,6 +166,11 @@ func (s Story) Line() string {
 		}
 		for _, f := range s.Facts {
 			if f.Kind == want {
+				if want == "buff" || want == "nerf" {
+					if c := intel.Quantify(f); c.Numeric && c.Subject != "" && len(f.Text) > 70 {
+						return c.Compact() // long balance lines, sized compactly
+					}
+				}
 				return f.Text
 			}
 		}
@@ -347,8 +352,18 @@ func Build(in Input) Briefing {
 			b.Examples[r] = append(b.Examples[r], t)
 		}
 	}
+	evergreen := in.Now.AddDate(0, 0, -30)
 	for _, it := range in.Items {
-		if it.Published.Before(cutoff) || it.Published.After(in.Now.Add(24*time.Hour)) {
+		cut := cutoff
+		switch intel.Classify(it) {
+		case intel.Meta, intel.Guides, intel.Discoveries:
+			// What's dominating, guides and discoveries stay useful for weeks:
+			// show what matters now, however short the time away (§24).
+			if evergreen.Before(cut) {
+				cut = evergreen
+			}
+		}
+		if it.Published.Before(cut) || it.Published.After(in.Now.Add(24*time.Hour)) {
 			drop("outside the time away", it.Title)
 			continue
 		}

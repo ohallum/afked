@@ -95,6 +95,9 @@ func Classify(it sources.Item) Section {
 	if strings.Contains(strings.ToLower(t), "studio") {
 		return Dev
 	}
+	if reStory.MatchString(t) {
+		return Viral // a story about players: gaming culture (§17)
+	}
 	return Community
 }
 
@@ -109,3 +112,7 @@ func IsGuideTitle(t string) bool {
 func IsTestRealm(t string) bool { return reTestRealm.MatchString(t) }
 
 var reTestRealm = regexp.MustCompile(`(?i)\b(ptr|public test( realm| server)?|beta|test server|datamin(e|ed|ing)|alpha)\b`)
+
+// reStory: press stories about players and the community (culture, not
+// business): records, community feats, streamers, viral moments.
+var reStory = regexp.MustCompile(`(?i)\b(players?|community|fans?|streamers?|youtuber|record|world first|unlocked .* for everyone|viral|banned|ban wave|cheaters?|speedrun(ner)?|pro player|grind|hunt)\b`)

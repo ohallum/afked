@@ -48,6 +48,16 @@ func Quantify(f Fact) Change {
 			c.Pct = (c.To - c.From) / math.Abs(c.From) * 100
 			c.Numeric = true
 		}
+	} else if m := reArrow.FindStringSubmatch(f.Text); m != nil {
+		// Riot style: "Tibbers Health : 1150 - 3500 (...) ⇒ 1275 - 4000"
+		c.From, c.To = num(m[1]), num(m[2])
+		if c.From != 0 && c.From != c.To {
+			c.Pct = (c.To - c.From) / math.Abs(c.From) * 100
+			c.Numeric = true
+		}
+		if i := strings.Index(f.Text, ":"); i > 2 && i < 60 {
+			c.Subject = strings.TrimSpace(f.Text[:i])
+		}
 	} else if m := reByPct.FindStringSubmatch(f.Text); m != nil {
 		p := num(m[1])
 		if reLess.MatchString(f.Text) {
@@ -131,4 +141,17 @@ func Summarize(facts []Fact) PatchSummary {
 	}
 	s.Biggest = num
 	return s
+}
+
+// Compact is "Tibbers Health 1150 → 1275 (+11%)" when the change could be
+// sized, else the source line.
+func (c Change) Compact() string {
+	if !c.Numeric || c.Subject == "" {
+		return c.Text
+	}
+	out := c.Subject
+	if v := c.Values(); v != "" {
+		out += " " + v
+	}
+	return out + " (" + c.PctLabel() + ")"
 }
