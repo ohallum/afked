@@ -491,3 +491,23 @@ func TestDigestNoRepeats(t *testing.T) {
 		}
 	}
 }
+
+// Founder 2026-12-07: no internal ranking labels as "Why it matters", no
+// claim label on videos, one link per source.
+func TestDigestNoInternalLabels(t *testing.T) {
+	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
+	v := Story{Item: sources.Item{ID: "v", Title: "#CDL2027 Kickoff Classic | Day 3", Source: "Call of Duty", URL: "https://youtube.com/watch?v=1", Category: sources.CatVideo, Kind: "video", Views: 38000},
+		Value: []string{"You'd have searched for this"}, Claim: "FACT",
+		Evidence: nil}
+	v.Evidence = append(v.Evidence, intelEv("Call of Duty", "https://a"), intelEv("Call of Duty", "https://b"))
+	b := Briefing{Edge: &Edge{Story: v, Why: "You'd have searched for this", Do: "Check it out this session"}}
+	d := DigestFor(b, v, now)
+	if d.Why != "" || d.Do != "" || d.Claim != "" {
+		t.Fatalf("video digest leaks internal labels: why=%q do=%q claim=%q", d.Why, d.Do, d.Claim)
+	}
+	if len(d.Sources) != 1 {
+		t.Fatalf("one link per source name, got %d", len(d.Sources))
+	}
+}
+
+func intelEv(src, u string) intel.Evidence { return intel.Evidence{Kind: "video", Source: src, URL: u} }

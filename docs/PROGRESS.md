@@ -5,6 +5,11 @@
 
 
 
+
+## v0.22.2 (2026-12-07): reader polish
+- No internal ranking labels in "Why it matters", no claim label on videos, and one link per source.
+- Sources is an expandable button.
+
 ## v0.22.1 (2026-12-07): text rule at ingest, fuller cards, no Community on the Overview
 - Excerpts are now up to 3 sentences of ≤200 characters each (was a 260-character cut).
 - Cards show 5 lines, and "Read more →" opens the reader.

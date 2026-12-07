@@ -77,6 +77,7 @@ const (
 	ActSuggest  // search page: run a suggested search (URL = the query)
 	ActProfile  // header: open / close the profile menu
 	ActBack     // reader: back to the tab and scroll position you came from
+	ActSources  // reader: show / hide the sources list
 )
 
 // Hit is a clickable region.
@@ -154,6 +155,8 @@ type UIState struct {
 	// Reader: the in-app reader shows a story (index+1; ReaderPatch = the
 	// latest patch notes; 0 = closed). In-App Content Consumption Mandate.
 	Reader int
+	// ReaderSources: the reader's Sources list is expanded.
+	ReaderSources bool
 	// ProfileOpen: the header's profile menu is open.
 	ProfileOpen bool
 	// Focus: the control with keyboard focus (Tab / Shift+Tab); zero = none.

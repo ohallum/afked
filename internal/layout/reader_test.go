@@ -13,7 +13,7 @@ func TestReaderShowsDigestInApp(t *testing.T) {
 	m := ApproxMeasurer{}
 	b := briefing.Demo(now)
 	for i := range b.Stories {
-		L := Build(b, UIState{Reader: i + 1}, m, 760, 1600, now)
+		L := Build(b, UIState{Reader: i + 1, ReaderSources: true}, m, 760, 1600, now)
 		svg := L.SVG(0)
 		if !strings.Contains(svg, "MIN READ") || !strings.Contains(svg, "← Back") {
 			t.Fatalf("story %d: reader with reading time and Back", i)
@@ -66,5 +66,22 @@ func TestOverviewHasNoCommunityLinks(t *testing.T) {
 	}
 	if !strings.Contains(svg, ">Community<") {
 		t.Fatal("the Community tab is still there")
+	}
+}
+
+// Founder 2026-12-07: Sources is a collapsed, expandable button.
+func TestReaderSourcesCollapsed(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	L := Build(b, UIState{Reader: 1}, m, 760, 1600, now)
+	toggle := false
+	for _, h := range L.Hits {
+		if h.Action == ActOpen && h.URL != "" && b.Stories[0].Category != "video" {
+			t.Fatal("sources are hidden until expanded")
+		}
+		toggle = toggle || h.Action == ActSources
+	}
+	if !toggle || !strings.Contains(L.SVG(0), "Sources (") {
+		t.Fatal("an expandable Sources button")
 	}
 }

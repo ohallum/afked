@@ -107,7 +107,7 @@ func buildReader(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 		v := d.Video
 		line := "Video by " + v.Creator
 		if v.Views > 0 {
-			line += " · " + views(v.Views) + " views"
+			line += " · " + views(v.Views)
 		}
 		section("THE VIDEO")
 		text(line, FontBody, T.Text, inner, 2, pad)
@@ -170,30 +170,54 @@ func buildReader(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 		cy += 12
 	}
 
-	// Secondary: the original (and other reports), clearly external.
+	// Secondary: watching a video is one click; sources are a collapsed
+	// list (founder, 2026-12-07), clearly external.
 	C = append(C, Op{Kind: OpLine, X: pad, Y: cy, W: inner, H: 1, Fill: T.Divider})
 	cy += 14
-	section("SOURCES")
-	for i, a := range d.Sources {
-		if a.URL == "" {
-			continue
-		}
-		lbl := a.Name
-		switch {
-		case i == 0 && d.Video != nil:
-			lbl = "Watch on YouTube · " + a.Name
-		case i == 0:
-			lbl = "Original article · " + a.Name
-		}
+	link := func(lbl, url string, idx int, x float64) {
 		lbl += " ↗"
 		col := T.AccentSoft
-		if st.Hover.Action == ActOpen && st.Hover.Index == -10-i {
+		if st.Hover.Action == ActOpen && st.Hover.Index == idx {
 			col = T.Text
 		}
 		lw := m.Width(lbl, FontSmallB)
-		C = append(C, Op{Kind: OpText, X: pad, Y: cy, Text: lbl, Font: FontSmallB, Color: col})
-		hit(Hit{X: pad - 4, Y: cy - 4, W: lw + 8, H: lineH(FontSmallB) + 8, Action: ActOpen, Index: -10 - i, URL: a.URL, Tip: "Opens in your browser", Key: true})
-		cy += lineH(FontSmallB) + 10
+		C = append(C, Op{Kind: OpText, X: x, Y: cy, Text: lbl, Font: FontSmallB, Color: col})
+		hit(Hit{X: x - 4, Y: cy - 4, W: lw + 8, H: lineH(FontSmallB) + 8, Action: ActOpen, Index: idx, URL: url, Tip: "Opens in your browser", Key: true})
+		cy += lineH(FontSmallB) + 12
+	}
+	if d.Video != nil && d.Original.URL != "" {
+		link("Watch on YouTube · "+d.Original.Name, d.Original.URL, -9, pad)
+	}
+	var srcs []briefing.Attribution
+	for _, a := range d.Sources {
+		if a.URL != "" {
+			srcs = append(srcs, a)
+		}
+	}
+	if len(srcs) > 0 {
+		arrow := "▸"
+		if st.ReaderSources {
+			arrow = "▾"
+		}
+		lbl := fmt.Sprintf("Sources (%d) %s", len(srcs), arrow)
+		bw := m.Width(lbl, FontSmallB) + 24
+		bf := T.PanelBg
+		if st.Hover.Action == ActSources {
+			bf = T.CardHover
+		}
+		C = append(C, Op{Kind: OpRoundRect, X: pad, Y: cy - 6, W: bw, H: 32, Radius: 8, Fill: bf, Border: T.Divider, HasBorder: true},
+			Op{Kind: OpText, X: pad + 12, Y: cy + 2, Text: lbl, Font: FontSmallB, Color: T.Text2})
+		hit(Hit{X: pad, Y: cy - 6, W: bw, H: 32, Action: ActSources, Tip: "Show where this came from", Key: true})
+		cy += 40
+		if st.ReaderSources {
+			for i, a := range srcs {
+				name := a.Name
+				if i == 0 && d.Video == nil {
+					name = "Original article · " + a.Name
+				}
+				link(name, a.URL, -10-i, pad+12)
+			}
+		}
 	}
 	cy += 12
 	L.Content = C

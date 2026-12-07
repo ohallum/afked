@@ -480,6 +480,7 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.st.Reader = h.Index + 1
 		}
 		if ok {
+			o.st.ReaderSources = false
 			if !wasReading {
 				o.readerReturn, o.readerReturnSet = o.st.Scroll, true
 			}
@@ -491,6 +492,9 @@ func (o *Overlay) activate(h layout.Hit) {
 		}
 	case layout.ActBack:
 		o.closeReader()
+	case layout.ActSources:
+		o.st.ReaderSources = !o.st.ReaderSources
+		o.relayout()
 	case layout.ActApp:
 		o.st.Full = !o.st.Full // "Open AFKed": the complete briefing, and back
 		o.st.Tab = 0

@@ -85,10 +85,22 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 		if e.Headline != "" {
 			d.Headline = e.Headline
 		}
-		d.Why, d.Do = e.Why, e.Do
-	}
-	if d.Why == "" && len(s.Value) > 0 {
-		d.Why = s.Value[0]
+		// Only concrete reasons (a sized change, real engagement); never
+		// AFKed's internal ranking labels ("You'd have searched for this").
+		internal := map[string]bool{}
+		for _, v := range s.Value {
+			internal[v] = true
+		}
+		var parts []string
+		for _, p := range strings.Split(e.Why, " · ") {
+			if p != "" && !internal[p] && !strings.HasPrefix(p, "Backed by") {
+				parts = append(parts, p)
+			}
+		}
+		d.Why = strings.Join(parts, " · ")
+		if specificDo(e.Do) {
+			d.Do = e.Do
+		}
 	}
 
 	// AFKed's condensation: concrete changes first, with their sizes.
@@ -163,17 +175,19 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 	// Attribution: the lead first, then every other report.
 	d.Original = Attribution{Name: s.Source, URL: s.URL, Role: s.Kind, When: s.Published}
 	d.Sources = append(d.Sources, d.Original)
-	seenSrc := map[string]bool{s.URL: true}
+	seenSrc := map[string]bool{s.URL: true, "name:" + s.Source: true}
 	for _, ev := range s.Evidence {
-		if ev.URL == "" || seenSrc[ev.URL] {
-			continue
+		if ev.URL == "" || seenSrc[ev.URL] || seenSrc["name:"+ev.Source] {
+			continue // one link per source name: no "Call of Duty" ×3
 		}
-		seenSrc[ev.URL] = true
+		seenSrc[ev.URL], seenSrc["name:"+ev.Source] = true, true
 		d.Sources = append(d.Sources, Attribution{Name: ev.Source, URL: ev.URL, Role: ev.Kind})
 	}
 
 	if d.Kind == "video" {
 		d.Video = &VideoInfo{Creator: s.Source, ChannelURL: s.ChannelURL, Views: s.Views}
+		d.Claim = "" // a video is not a "FACT"
+		d.Why, d.Do = "", ""
 	}
 
 	// Honesty: say when AFKed only had a headline and a short excerpt.
@@ -181,7 +195,11 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 		d.Limited = true
 		switch d.Kind {
 		case "video":
-			d.LimitNote = "AFKed can't watch videos for you: this is what the creator says it covers."
+			if len(d.Quotes) > 0 {
+				d.LimitNote = "AFKed can't watch videos for you: above is what the creator says it covers."
+			} else {
+				d.LimitNote = "AFKed can't watch videos for you, so there's no summary of what's said in it."
+			}
 		default:
 			d.LimitNote = "Only the headline and a short excerpt were available from " + s.Source + ". Open the original for the full story."
 		}
@@ -217,4 +235,14 @@ func countsLine(sum intel.PatchSummary) string {
 		return ""
 	}
 	return strings.Join(parts, ", ")
+}
+
+// specificDo keeps "what to do" only when it tells the player something
+// concrete (a build to use, a deadline), not a generic nudge.
+func specificDo(do string) bool {
+	switch do {
+	case "", "Check it out this session", "Go find it this session", "Try it in your next session", "Follow the method in the source", "Test the buffed changes this session":
+		return false
+	}
+	return true
 }
