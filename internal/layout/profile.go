@@ -44,6 +44,14 @@ func profileOf(b briefing.Briefing) gameProfile {
 		p.order = []string{"updates", "discoveries", "guides", "reddit", "media", "events", "rewards", "meta", "more"}
 		p.always = map[string]bool{"guides": true, "media": true, "updates": true}
 	}
+	// Community (mostly links) is always the last tab (founder, 2026-12-07).
+	var o []string
+	for _, k := range p.order {
+		if k != "reddit" {
+			o = append(o, k)
+		}
+	}
+	p.order = append(o, "reddit")
 	return p
 }
 

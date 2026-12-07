@@ -357,7 +357,7 @@ func TestContextualCategories(t *testing.T) {
 	}
 	shooter := strings.Join(tabsOf([]string{"shooter"}), "|")
 	sandbox := strings.Join(tabsOf([]string{"sandbox", "crafting"}), "|")
-	if !strings.HasPrefix(shooter, "Overview|Meta|") || !strings.Contains(shooter, "Community|Videos|Guides") {
+	if !strings.HasPrefix(shooter, "Overview|Meta|") || !strings.Contains(shooter, "Videos|Guides") || !strings.HasSuffix(shooter, "|Community") {
 		t.Fatalf("shooters lead with the meta: %s", shooter)
 	}
 	if !strings.HasPrefix(sandbox, "Overview|Updates") || !strings.Contains(sandbox, "Videos") || strings.Contains(sandbox, "Meta") {

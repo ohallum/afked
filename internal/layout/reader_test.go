@@ -85,3 +85,15 @@ func TestReaderSourcesCollapsed(t *testing.T) {
 		t.Fatal("an expandable Sources button")
 	}
 }
+
+// Founder 2026-12-07: Community is the last tab.
+func TestCommunityTabLast(t *testing.T) {
+	for _, tags := range [][]string{nil, {"shooter"}, {"rpg"}, {"sandbox"}} {
+		b := briefing.Demo(now)
+		b.Tags = tags
+		tabs := GameTabs(b)
+		if len(tabs) == 0 || tabs[len(tabs)-1].Label != "Community" {
+			t.Fatalf("tags %v: Community should be last: %+v", tags, tabs)
+		}
+	}
+}
