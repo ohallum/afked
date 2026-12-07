@@ -8,6 +8,10 @@
 
 
 
+## v0.28.1 (2026-12-07): official game logos
+- Games without Steam art now show the publisher's official logo in the header: World of Warcraft, WoW Forever, League of Legends, VALORANT, Legends of Runeterra. Pipeline: `site/marketing/brand.json` → `brand-assets.yml` (download from the publisher press site, resize only) → `afked.ai/brand/` + `index.json` (source, rights) → app (`briefing.BrandLogoFor`, exact edition). See `docs/releases/v0.28.1-cost.md`.
+- Next: the other 8 non-Steam games after checking each publisher kit's terms.
+
 ## v0.28.0 (2026-12-07): Product Evolution v1, Phase 1 begins
 - Governing spec `docs/spec/product-evolution-v1.md`; assessment, inventory, backlog and acceptance tests in `docs/EVOLUTION-ASSESSMENT.md`.
 - **Smart relaunch (§21):** relaunching a game within 3 hours of its last briefing, with nothing new, doesn't open the overlay. The hotkey and tray still do, and news found by the background check opens it. Setting: Briefings → "When I relaunch a game soon after" (Only if something's new, the default / Always). Counted locally (`quietRelaunches`).
