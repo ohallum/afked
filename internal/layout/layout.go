@@ -512,7 +512,7 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 	ops = append(ops, Op{Kind: OpText, X: w - ip - aw, Y: y + 2, Text: ago, Font: FontSmall, Color: T.Text2})
 	y += 20 + 8
 
-	maxT, maxB := 2, 3
+	maxT, maxB := 2, 5 // cards show the intelligence itself (In-App Content Mandate)
 	if expanded {
 		maxT, maxB = 6, 14
 	}
@@ -636,7 +636,7 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 	}
 	ops = append(ops, thumb...)
 	y += 8
-	open := "Open source →"
+	open := "Read more →" // opens the in-app reader
 	if s.Sponsored {
 		// Paid placement: say so plainly, name the advertiser, no "Official" chip.
 		attr := "Sponsored"

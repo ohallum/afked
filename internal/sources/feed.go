@@ -16,7 +16,7 @@ import (
 
 // Feed is one publicly offered RSS/Atom feed mapped to a game in the catalog.
 // Founder decision (2026-12-06): publicly published feeds may be used the way
-// feed readers use them — headline, ≤260-char excerpt, link and visible
+// feed readers use them — headline, short excerpt (≤3 sentences), link and visible
 // attribution — honouring takedown requests via the kill switch.
 type Feed struct {
 	ID   string `json:"id"`   // registry/kill-switch ID, e.g. "wowhead-news"
@@ -405,7 +405,7 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 			cat = CatVideo
 		}
 		out = append(out, Item{
-			ID: fd.ID + ":" + id, GameKey: gameKey, Title: title, Summary: Truncate(body, 260),
+			ID: fd.ID + ":" + id, GameKey: gameKey, Title: title, Summary: Excerpt(body),
 			URL: link, Source: fd.Name, Publisher: fd.Name, Category: cat, Published: pub,
 			Official:   fd.Kind == "official",
 			Kind:       fd.Kind,

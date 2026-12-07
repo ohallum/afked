@@ -4,6 +4,12 @@
 
 
 
+
+## v0.22.1 (2026-12-07): text rule at ingest, fuller cards, no Community on the Overview
+- Excerpts are now up to 3 sentences of ≤200 characters each (was a 260-character cut).
+- Cards show 5 lines, and "Read more →" opens the reader.
+- The Community links module is removed from the Overview.
+
 ## v0.22.0 (2026-12-07): read everything inside AFKed (ADR 0015)
 - Shared in-app reader: story clicks on every tab, in search and on the Edge now open a digest inside AFKed. It has key points, why it matters, what to do, short attributed quotes, reading time and a limitation notice.
 - Back or Esc keeps your place. Original sources are secondary links.

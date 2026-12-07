@@ -103,8 +103,10 @@ func TestExpandGrowsCard(t *testing.T) {
 	}
 	a := Build(b, UIState{Tab: tab}, m, 760, 5000, now)
 	e := Build(b, UIState{Tab: tab, Expanded: map[int]bool{0: true}}, m, 760, 5000, now)
-	if e.ContentH <= a.ContentH {
-		t.Fatalf("expanded %v <= collapsed %v", e.ContentH, a.ContentH)
+	// Cards already show the excerpt in full (In-App Content Mandate);
+	// expanding may add the highlights but never shrinks the card.
+	if e.ContentH < a.ContentH {
+		t.Fatalf("expanded %v < collapsed %v", e.ContentH, a.ContentH)
 	}
 }
 

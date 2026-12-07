@@ -200,3 +200,51 @@ func Truncate(s string, max int) string {
 	}
 	return strings.TrimRight(string(r[:cut]), " ,.;:-") + "…"
 }
+
+// Excerpt is the most verbatim source text AFKed keeps from one item
+// (founder text rule, 2026-12-07): up to ExcerptSentences sentences of at
+// most ExcerptSentenceChars each, from the start of the cleaned body. A
+// longer first sentence is shortened on a word boundary.
+func Excerpt(body string) string {
+	body = strings.TrimSpace(body)
+	if body == "" {
+		return ""
+	}
+	var out []string
+	rest := body
+	for len(out) < ExcerptSentences && rest != "" {
+		end := sentenceEnd(rest)
+		sent := strings.TrimSpace(rest[:end])
+		rest = strings.TrimSpace(rest[end:])
+		if sent == "" {
+			continue
+		}
+		if len([]rune(sent)) > ExcerptSentenceChars {
+			out = append(out, Truncate(sent, ExcerptSentenceChars))
+			break
+		}
+		out = append(out, sent)
+	}
+	return strings.Join(out, " ")
+}
+
+const (
+	ExcerptSentences     = 3
+	ExcerptSentenceChars = 200
+)
+
+// sentenceEnd returns the index just past the first sentence of s (".",
+// "!" or "?" followed by a space or the end), or len(s).
+func sentenceEnd(s string) int {
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '.', '!', '?':
+			if i+1 == len(s) || s[i+1] == ' ' || s[i+1] == '\n' {
+				return i + 1
+			}
+		case '\n':
+			return i + 1
+		}
+	}
+	return len(s)
+}

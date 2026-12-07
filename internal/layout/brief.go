@@ -463,8 +463,8 @@ func pickModules(b briefing.Briefing, st UIState) []module {
 		return loadoutModule(m, b, lo, st, w)
 	})
 	addIf(len(b.Warnings) > 0, warningsModule)
-	addIf(len(redditTop(b)) > 0, communityModule)
-	addIf(len(redditTop(b)) == 0 && len(b.RedditLinks)+len(b.Communities) > 0, redditLinksModule)
+	// Community (links only) lives in its own tab, not the Overview
+	// (founder, 2026-12-07: "takes up too much room and is just links").
 	addIf(len(b.TopVideos) > 0 || b.YouTubeTrending != "", videoModule)
 	addIf(len(rewardsList(b)) > 0, rewardsModule)
 	addIf(len(b.Opportunities) > 0, opportunitiesModule)

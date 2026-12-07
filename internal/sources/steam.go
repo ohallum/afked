@@ -127,7 +127,7 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Ite
 			ID:         "steam:" + n.GID,
 			GameKey:    gameKey,
 			Title:      title,
-			Summary:    Truncate(body, 260),
+			Summary:    Excerpt(body),
 			URL:        n.URL,
 			Source:     "Steam News",
 			Publisher:  n.FeedLabel,

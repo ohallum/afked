@@ -174,7 +174,7 @@ func EnrichFromArticle(it *Item, html string) {
 		it.Loadout, it.LoadoutName = lo, LoadoutName(it.Title)
 	}
 	if it.Summary == "" {
-		it.Summary = Truncate(CleanText(body), 260)
+		it.Summary = Excerpt(CleanText(body))
 	}
 	it.Category = Classify(it.Title, CleanText(body), nil)
 }

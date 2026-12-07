@@ -55,3 +55,16 @@ func TestStoryCardsOpenReader(t *testing.T) {
 		}
 	}
 }
+
+// Founder 2026-12-07: no Community (links) module on the Overview.
+func TestOverviewHasNoCommunityLinks(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	svg := Build(b, UIState{}, m, 760, 1200, now).SVG(0)
+	if strings.Contains(svg, ">All links →<") {
+		t.Fatal("Community links module should not be on the Overview")
+	}
+	if !strings.Contains(svg, ">Community<") {
+		t.Fatal("the Community tab is still there")
+	}
+}
