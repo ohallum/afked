@@ -146,11 +146,7 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 		sort.Strings(rep.Feeds)
 		rep.Items = len(all)
 		t0 := time.Now()
-		gs := &store.GameState{Name: name, Launches: 2, LastEnd: now.AddDate(0, 0, -7), Shown: map[string]int64{}}
-		terms, others := sources.GameTerms(cat, g)
-		b := briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
-			Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),
-			GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(g)})
+		b := BuildFor(cat, g, id, name, all, now)
 		rep.GenMS = time.Since(t0).Milliseconds()
 		rep.Coverage, rep.Checked = coverage(rep, all, b), now
 		rep.Older = OlderGames[id]
@@ -360,3 +356,56 @@ func verifiedCommunities(g *catalog.Game) []briefing.Link {
 // OlderGames are validated for useful evergreen content; a single working
 // source family is expected (quiet by nature, documented in the coverage matrix).
 var OlderGames = map[string]bool{"steam-489830": true, "steam-292030": true, "steam-105600": true, "steam-413150": true}
+
+// BuildFor builds the briefing exactly as the app does for a player who
+// last played 7 days ago (the validation profile), from fetched items.
+func BuildFor(cat *catalog.Catalog, g *catalog.Game, id, name string, all []sources.Item, now time.Time) briefing.Briefing {
+	gs := &store.GameState{Name: name, Launches: 2, LastEnd: now.AddDate(0, 0, -7), Shown: map[string]int64{}}
+	terms, others := sources.GameTerms(cat, g)
+	return briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
+		Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),
+		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(g)})
+}
+
+// Live fetches one game's approved sources and builds its real briefing
+// (used by cmd/afked-capture for genuine marketing screenshots).
+func Live(ctx context.Context, cat *catalog.Catalog, id string, now time.Time) (briefing.Briefing, []sources.Item, error) {
+	g := cat.LookupKey(id)
+	if g == nil {
+		return briefing.Briefing{}, nil, fmt.Errorf("unknown game %q", id)
+	}
+	name := g.Name
+	if ed := g.EditionOf(id); ed != nil {
+		name = ed.Name
+	}
+	feeds := sources.NewFeedFetcher(sources.CatalogFeeds(cat))
+	var mu sync.Mutex
+	var all []sources.Item
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, 6)
+	for _, fd := range feeds.FeedsFor(id) {
+		wg.Add(1)
+		go func(fd sources.Feed) {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			c, cancel := context.WithTimeout(ctx, 20*time.Second)
+			items, err := feeds.FetchFeed(c, id, fd)
+			cancel()
+			if err == nil {
+				mu.Lock()
+				all = append(all, items...)
+				mu.Unlock()
+			}
+		}(fd)
+	}
+	wg.Wait()
+	if g.SteamAppID != 0 {
+		c, cancel := context.WithTimeout(ctx, 20*time.Second)
+		if items, err := sources.NewSteamNews().Fetch(c, id, g.SteamAppID); err == nil {
+			all = append(all, items...)
+		}
+		cancel()
+	}
+	return BuildFor(cat, g, id, name, all, now), all, nil
+}

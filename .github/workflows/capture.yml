@@ -1,0 +1,32 @@
+# Captures a genuine briefing for marketing (founder launch handoff): live
+# approved sources, the app's own pipeline and layout engine, link check.
+# Results are pushed to the capture/<game> branch for review. Manual only.
+name: capture
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: catalog game key
+        default: bnet-wow@forever
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Capture
+        run: go run ./cmd/afked-capture -game "${{ inputs.game }}" -out capture | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Push to capture branch
+        run: |
+          br="capture/$(echo '${{ inputs.game }}' | tr '@/' '--')"
+          git config user.name "afked-capture"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan "$br"
+          git rm -rq --cached .
+          git add capture
+          git commit -qm "Genuine briefing capture: ${{ inputs.game }} ($(date -u +%F))"
+          git push -f origin "$br"
