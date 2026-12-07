@@ -177,16 +177,32 @@ func metaHeader(m Measurer, b briefing.Briefing, st UIState, w float64, now time
 	if mb.Patch != "" {
 		val = mb.Patch + " · " + val
 	}
-	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: "Top builds & picks", Font: FontTitle, Color: T.Text})
+	// Builds get cards; statistics have their own table below (no repeats).
+	nBuilds := 0
+	for _, p := range mb.Picks {
+		if p.Metric == "" {
+			nBuilds++
+		}
+	}
+	title := "This patch"
+	if nBuilds > 0 {
+		title = "Top builds & picks"
+	}
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: title, Font: FontTitle, Color: T.Text})
 	y += lineH(FontTitle) + 2
 	for _, ln := range Wrap(m, val, FontSmall, w-4, 1) {
 		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
 	}
 	y += lineH(FontSmall) + 10
+	shown := 0
 	for i, p := range mb.Picks {
-		if i == 6 {
+		if p.Metric != "" {
+			continue
+		}
+		if shown == 6 {
 			break
 		}
+		shown++
 		open := st.BuildOpen == i+1
 		cops, ch, chits := buildCard(m, p, i, open, st, w, now)
 		for _, op := range cops {

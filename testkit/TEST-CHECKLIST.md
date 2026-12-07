@@ -100,3 +100,11 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 | I5 | Windows Settings › Accessibility › Animation effects: Off, then Time to Play | Dismisses immediately |
 | I6 | Press Esc while it plays | Dismisses immediately |
 | I7 | Task Manager after dismissal | AFKed still running, idle CPU |
+
+## J. Meta Intelligence V2 (v0.25.0)
+1. Launch **Dota 2**. The first launch may show no statistics: OpenDota is fetched in the background. Relaunch, or wait about 20 s and press refresh. The Overview shows **Top picks right now** (3 cards labelled BY THE NUMBERS with win rate, matches and bracket). Record: shown Y/N, after how many seconds.
+2. Click a pick: the **Meta** tab opens. "By the numbers" lists the top 10 with source, bracket and fetch time. "OpenDota ↗" opens the browser.
+3. Launch a game with a published build (or run `--demo`). Meta → click a build card: the slot tiles expand. Click **Copy build**, paste into Notepad: name, slots and source. The button reads "Copied ✓".
+4. League of Legends (or any game with numeric patch notes): Meta shows **Patch movers** (▲ Buffed / ▼ Nerfed) with the sub-line "Official balance changes, not performance rankings".
+5. Check that `%APPDATA%\AFKed\state.json` metrics show `metaOpens`, `buildExpands`, `buildCopies` and `pickDeepLinks`, counted locally.
+6. Offline (Wi-Fi off) with a Dota 2 snapshot already cached: the statistics still show, with their fetch time. No error, and the launch isn't delayed.

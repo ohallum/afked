@@ -86,3 +86,9 @@ Every row marked ✅ has an entry in `internal/sources/registry.go` (terms URL, 
 | Reddit (all data: listings, RSS, comments, scores) | ❌ Off: link-out only | Mandate §9. Game-specific Reddit links are generated on the PC and open in the browser. `RedditDataAuthorized=false`; cached Reddit items are filtered. |
 | All sources | Polite layer | Retry-After, Cache-Control/Expires, per-site circuit breaker, stale-cache fallback (`internal/sources/polite.go`). |
 | Registry | `docs/COST-REGISTRY.md` | Every dependency with cost at 1k–10M users, billing exposure and approval status. |
+
+## OpenDota (Meta V2, 2026-12-07)
+- **What:** `/api/heroStats` for Dota 2. AFKed shows aggregate win rates and match counts for Divine and Immortal public matches, top 10 heroes, minimum 2,000 matches each.
+- **How:** free public API, no key. One call per 12 hours per PC, cached on disk and refreshed in the background, so the launch never waits. Kill switch ID `opendota`.
+- **Attribution:** "OpenDota", linked on the Meta tab.
+- **Terms:** see `docs/SOURCE-VALIDATION.md`. Re-review before paid sponsorship.

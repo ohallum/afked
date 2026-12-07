@@ -8,6 +8,11 @@
 
 
 
+## v0.25.0 (2026-12-07): Meta Intelligence V2, part 1 (ADR 0017)
+- Shared `briefing.MetaFor` model. Overview "Top picks right now" deep-links to builds. The Meta tab has expandable build cards with Copy build, patch movers, and "By the numbers" (OpenDota for Dota 2, live-verified in CI: Visage 54.9% over 8,097 Divine & Immortal matches).
+- `docs/SOURCE-VALIDATION.md` covers the handoff registry: live, next, needs founder, not permitted.
+- Next: rights-aware asset records with Riot Data Dragon icons, more permitted statistics, more build sources, session snapshot comparison of picks.
+
 ## v0.24.1 (2026-12-07): the Overview opens on what changed (founder)
 - When an official patch arrived since you last played, the Overview leads with a short Latest Patch card (TL;DR or buff/nerf/fix counts, "Read the full breakdown →"). The full card stays on the Updates tab.
 - The site hero uses these Overview captures (`scripts/hero-changes.sh`).
