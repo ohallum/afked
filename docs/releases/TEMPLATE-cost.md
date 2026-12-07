@@ -17,3 +17,5 @@ Labels: **[measured]** from code/CI, **[published]** price from the provider, **
 - Billing protections:
 - Unresolved assumptions:
 - Founder approval required:
+
+- **Marketing site:** what changed on AFKed.ai for this release (What's new entry, version, feature copy, mockup). Required: CI checks it.

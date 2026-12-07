@@ -1,0 +1,83 @@
+// Package sitecheck enforces the founder rule (2026-12-07): every app
+// release updates the marketing site. CI fails when the site's version,
+// "What's new" entry or download line falls behind the app's version.
+package sitecheck
+
+import (
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+
+	"afked/internal/siteexport"
+)
+
+const (
+	appSrc  = "../../cmd/afked/main_windows.go"
+	siteSrc = "../../site/marketing/project/Main.dc.html"
+)
+
+func appVersion(t *testing.T) string {
+	b, err := os.ReadFile(appSrc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`version\s*=\s*"(\d+\.\d+\.\d+)`).FindSubmatch(b)
+	if m == nil {
+		t.Fatal("app version not found in " + appSrc)
+	}
+	return string(m[1])
+}
+
+func TestMarketingSiteMatchesRelease(t *testing.T) {
+	v := appVersion(t)
+	b, err := os.ReadFile(siteSrc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	site := string(b)
+	for _, want := range []string{
+		`data-site-version="` + v + `"`, // stamp
+		">Version " + v + "<",           // What's new entry for this release
+		"Version " + v + " ·",           // download section
+	} {
+		if !strings.Contains(site, want) {
+			t.Errorf("marketing site not updated for app v%s: missing %q.\n"+
+				"Rule (CLAUDE.md): every app release updates site/marketing (What's new, version, any changed features), "+
+				"republishes the AFKed.ai canvas and the live site. See docs/MARKETING-SITE.md.", v, want)
+		}
+	}
+	if strings.Count(site, `>LATEST<`) != 1 {
+		t.Error("exactly one What's new entry is marked LATEST")
+	}
+}
+
+// Each release report says what changed on the marketing site.
+func TestReleaseReportCoversSite(t *testing.T) {
+	v := appVersion(t)
+	p := "../../docs/releases/v" + v + "-cost.md"
+	b, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatalf("release report %s missing: %v", p, err)
+	}
+	if !strings.Contains(string(b), "Marketing site:") {
+		t.Errorf("%s needs a \"Marketing site:\" line (what changed on AFKed.ai)", p)
+	}
+}
+
+// The hostable page (site/public/index.html) is generated from the canvas
+// source and must be current.
+func TestPublicSiteCurrent(t *testing.T) {
+	src, err := os.ReadFile(siteSrc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := siteexport.Export(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, _ := os.ReadFile("../../site/public/index.html")
+	if string(got) != string(want) {
+		t.Fatal("site/public/index.html is stale: run go run ./cmd/siteexport")
+	}
+}

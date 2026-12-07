@@ -26,3 +26,7 @@ We are iterating on an existing product, not repeatedly building a new one. All 
 
 ## Philosophy
 Build on what works. Fix what doesn't. Add what creates value. Remove what creates friction. Never reinvent unnecessarily. Every version of AFKed should be a better version of the previous one, not a different product.
+
+
+## Addendum (founder, 2026-12-07): the marketing site moves with the app
+Every release increment also updates the marketing site (`site/marketing`). This covers What's new, the version, and any feature, UI, FAQ or requirement that changed. The release report includes a "Marketing site:" line. CI enforces it (`internal/sitecheck`).

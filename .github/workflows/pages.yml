@@ -1,0 +1,38 @@
+# Deploys the marketing site (site/public, generated from the canvas
+# source by cmd/siteexport) to GitHub Pages at AFKed.ai.
+# Inactive until the founder approves hosting: set the repository variable
+# PAGES_ENABLED=true and enable Pages (Source: GitHub Actions). Free for a
+# public repo; see docs/COST-REGISTRY.md.
+name: pages
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "cmd/siteexport/**", "internal/siteexport/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    if: vars.PAGES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Page is current
+        run: go run ./cmd/siteexport -check
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/public
+      - id: deployment
+        uses: actions/deploy-pages@v4
