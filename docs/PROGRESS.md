@@ -8,6 +8,11 @@
 
 
 
+## v0.26.0 (2026-12-07): founder requests
+- The Overview opens with **While you were AFK**: how long you've been away, then one line on what changed (new patch, new updates, events running, fresh meta picks), or "Nothing big changed. You're caught up." only after a successful check.
+- The lock/unlock padlock is back in the header (narrow overlays keep it in the profile menu).
+- New overlay position **Center** (Settings and tray). Top right stays the default.
+
 ## v0.25.1 (2026-12-07): creator picks (founder: "cant see meta's here" on COD)
 - The permitted COD feeds carry no full loadouts (probe: CharlieIntel and Dexerto bodies are summaries; the newest loadout guides there are from 2025). The current meta lives in creator videos. Their own chapter lists ("1:47 WARZONE Best Mosin Nagant & M4 Hurricane META Loadout") now become credited Creator picks that open the video at that moment.
 - Verified on live COD data in CI: Mosin Nagant, M4 Hurricane, KG-7 Vulcan, N-58 Nyx, Axion and .55 Striga from WhosImmortal (3 days old).

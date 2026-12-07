@@ -66,6 +66,12 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		// column is shorter, at its natural height.
 		takeaways := briefTakeaways(b)
 		mods := pickModules(b, st)
+		// Founder 2026-12-07: the very first thing is "While you were AFK".
+		{
+			ops, h := awayHeader(m, b, inner, now)
+			add(ops, pad, cy)
+			cy += h + 12
+		}
 		// A new official patch leads the Overview (founder, 2026-12-07).
 		if b.LatestPatch != nil && b.LatestPatchNew {
 			ops, h, hits := patchSummaryCard(m, b, st, inner, now)
@@ -784,4 +790,58 @@ func minf(a, b float64) float64 {
 		return a
 	}
 	return b
+}
+
+// awayHeader: "While you were AFK", with what changed since the player
+// last played, in one line (Meta V2 §01: understand it in seconds). Never
+// claims "nothing changed" without a successful check.
+func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op, float64) {
+	T := Theme
+	title := Font{Size: 22, Line: 28, Weight: 700}
+	ops := []Op{{Kind: OpText, X: 2, Y: 0, Text: "While you were AFK", Font: title, Color: T.Text}}
+	if !b.AwayFrom.IsZero() {
+		away := "for " + briefing.AwayFor(b.AwayFrom, now)
+		if now.Sub(b.AwayFrom) < 24*time.Hour && b.AwayFrom.YearDay() == now.YearDay() {
+			away = "since earlier today"
+		}
+		aw := m.Width(away, FontSmallB)
+		if m.Width("While you were AFK", title)+aw+24 < w {
+			ops = append(ops, Op{Kind: OpText, X: w - aw - 2, Y: 8, Text: away, Font: FontSmallB, Color: T.Text2})
+		}
+	}
+	var parts []string
+	if b.LatestPatchNew && b.LatestPatch != nil {
+		parts = append(parts, "a new patch")
+	}
+	if n := b.NewsCount(); n > 0 {
+		parts = append(parts, count(n, "new update", "new updates"))
+	}
+	ev := 0
+	for _, s := range b.Stories {
+		if s.Section == intel.Events && !s.Ends.IsZero() && s.Ends.After(now) && !s.Earlier {
+			ev++
+		}
+	}
+	if ev > 0 {
+		parts = append(parts, count(ev, "event running", "events running"))
+	}
+	if mb := briefing.MetaFor(b); len(mb.Picks) > 0 {
+		parts = append(parts, "fresh meta picks")
+	}
+	line := ""
+	switch {
+	case len(parts) > 0:
+		line = strings.Join(parts, " · ")
+		line = strings.ToUpper(line[:1]) + line[1:]
+	case !b.CachedAt.IsZero():
+		line = "Nothing big changed. You're caught up."
+	default:
+		line = "Checking what changed…"
+	}
+	y := lineH(title) + 2
+	for _, ln := range Wrap(m, line, FontBody, w-4, 2) {
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+		y += lineH(FontBody)
+	}
+	return ops, y
 }

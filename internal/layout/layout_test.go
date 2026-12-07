@@ -453,15 +453,17 @@ func TestRetentionControls(t *testing.T) {
 
 // Founder: a lock/unlock button at the top; locked by default.
 func TestLockButton(t *testing.T) {
-	// Layout refinement 2026-12-07: the lock moved from the header into the
-	// profile menu; unlocked, the header says how to move the overlay.
+	// Founder 2026-12-07 (again): the lock/unlock button is back in the
+	// header (closed padlock while locked); also in the profile menu.
 	m := ApproxMeasurer{}
 	b := briefing.Demo(now)
 	L := Build(b, UIState{}, m, 760, 900, now)
+	inHeader := false
 	for _, h := range L.Hits {
-		if h.Action == ActLock {
-			t.Fatal("locked by default: no lock control in the header")
-		}
+		inHeader = inHeader || (h.Action == ActLock && h.Y < TokChromeHeaderHeight && h.Tip == "Unlock to move the overlay")
+	}
+	if !inHeader {
+		t.Fatal("locked by default, with an unlock button in the header")
 	}
 	P := Build(b, UIState{ProfileOpen: true}, m, 760, 900, now)
 	if P.Hits[0].Action != ActLock || !strings.Contains(P.SVG(0), "Unlock to move overlay") {

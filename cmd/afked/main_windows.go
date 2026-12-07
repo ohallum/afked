@@ -30,7 +30,7 @@ import (
 )
 
 var (
-	version = "0.25.1-dev"
+	version = "0.26.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -52,6 +52,7 @@ const (
 	cmdClearData
 	cmdReset
 	cmdCornerTR
+	cmdCornerCenter
 	cmdCornerTL
 	cmdCornerBR
 	cmdCornerBL
@@ -264,6 +265,7 @@ func main() {
 		settings := []winapi.MenuItem{
 			{Text: "Position", Sub: []winapi.MenuItem{
 				{ID: cmdCornerTR, Text: "Top right (default)", Checked: corner == "top-right"},
+				{ID: cmdCornerCenter, Text: "Center of screen", Checked: corner == "center"},
 				{ID: cmdCornerTL, Text: "Top left", Checked: corner == "top-left"},
 				{ID: cmdCornerBR, Text: "Bottom right", Checked: corner == "bottom-right"},
 				{ID: cmdCornerBL, Text: "Bottom left", Checked: corner == "bottom-left"},
@@ -337,8 +339,8 @@ func main() {
 		case cmdDeep:
 			st.DeepDetection = !st.DeepDetection
 			save()
-		case cmdCornerTR, cmdCornerTL, cmdCornerBR, cmdCornerBL:
-			st.Overlay.Corner = map[uint32]string{cmdCornerTR: "top-right", cmdCornerTL: "top-left", cmdCornerBR: "bottom-right", cmdCornerBL: "bottom-left"}[id]
+		case cmdCornerTR, cmdCornerTL, cmdCornerBR, cmdCornerBL, cmdCornerCenter:
+			st.Overlay.Corner = map[uint32]string{cmdCornerTR: "top-right", cmdCornerTL: "top-left", cmdCornerBR: "bottom-right", cmdCornerBL: "bottom-left", cmdCornerCenter: "center"}[id]
 			st.Overlay.Moved = false // a corner replaces a dragged position
 			save()
 		case cmdSize320, cmdSize400, cmdSize480:
@@ -474,7 +476,7 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 	for _, c := range []struct {
 		v, l string
 		cmd  int
-	}{{"top-right", "Top right", cmdCornerTR}, {"top-left", "Top left", cmdCornerTL}, {"bottom-right", "Bottom right", cmdCornerBR}, {"bottom-left", "Bottom left", cmdCornerBL}} {
+	}{{"top-right", "Top right", cmdCornerTR}, {"center", "Center", cmdCornerCenter}, {"top-left", "Top left", cmdCornerTL}, {"bottom-right", "Bottom right", cmdCornerBR}, {"bottom-left", "Bottom left", cmdCornerBL}} {
 		corner.Choices = append(corner.Choices, layout.SettingChoice{Label: c.l, Cmd: c.cmd, On: st.Overlay.Corner == c.v && !st.Overlay.Moved})
 	}
 	size := layout.SettingRow{Group: "Overlay", Label: "Size", Choices: []layout.SettingChoice{

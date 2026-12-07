@@ -95,6 +95,16 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSettings, 0, "Settings", st.Page == PageSettings, gear)
 	rx -= c.Hit + c.Gap
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSearch, 0, "Search (Ctrl+K)", st.Page == PageSearch, searchIcon)
+	// Lock / unlock moving the overlay (founder: back in the header).
+	// Narrow overlays keep it in the profile menu only (no overlap).
+	if rx-(c.Hit+c.Gap) >= leftEnd+c.Gap {
+		rx -= c.Hit + c.Gap
+		lockTip := "Unlock to move the overlay"
+		if st.Unlocked {
+			lockTip = "Lock overlay position"
+		}
+		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActLock, 1, lockTip, st.Unlocked, func(cx, cy float64, col Color) []Op { return lockIcon(cx, cy, col, st.Unlocked) })
+	}
 
 	// Unlocked: a quiet reminder that the header drags the overlay, which
 	// also locks it again. Locked (the default) shows nothing.

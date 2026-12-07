@@ -56,3 +56,23 @@ func TestMetaV2HiddenWithoutData(t *testing.T) {
 		t.Error("metaHeader should hide without data")
 	}
 }
+
+// Founder 2026-12-07: the Overview opens with "While you were AFK".
+func TestOverviewStartsWithWhileYouWereAFK(t *testing.T) {
+	now := time.Now()
+	b := briefing.Demo(now)
+	L := Build(b, UIState{}, ApproxMeasurer{}, 760, 1600, now)
+	first := ""
+	for _, op := range L.Content {
+		if op.Kind == OpText {
+			first = op.Text
+			break
+		}
+	}
+	if first != "While you were AFK" {
+		t.Fatalf("first content text = %q", first)
+	}
+	if !strings.Contains(L.SVG(0), "A new patch · ") {
+		t.Error("summary line names what changed")
+	}
+}

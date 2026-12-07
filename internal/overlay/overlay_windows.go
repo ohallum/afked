@@ -267,6 +267,9 @@ func (o *Overlay) relayout() {
 	case set.Moved:
 	case corner == "top-left":
 		x = o.work.Left + mg
+	case corner == "center": // founder: optional, centred on the screen
+		x = o.work.Left + (o.work.Right-o.work.Left-w)/2
+		y = o.work.Top + (o.work.Bottom-o.work.Top-h)/2
 	case corner == "bottom-right":
 		y = o.work.Bottom - h - mg
 	case corner == "bottom-left":
