@@ -13,7 +13,7 @@
      "urls": ["https://www.riotgames.com/darkroom/original/9a50f5b3bdcfb815580ef103ec9b6ee2:d49b78b12cf185e10127cdf81b144a00/lol-logo-rendered-hi-res.png"],
      "source": "Riot Games press site (riotgames.com/en/press)", "rights": "Riot press assets; Riot developer and fan-content policies; unaltered except size"},
     {"file": "valorant.png", "game": "riot-valorant",
-     "urls": ["https://www.riotgames.com/darkroom/original/529d413f0d04b52fa43ac4e0afae762a:5079209ca6c46089fe07ff56ed1cf3d1/valorant-logos.zip"], "pick": "logotype/v_logotype_white",
+     "urls": ["https://www.riotgames.com/darkroom/original/529d413f0d04b52fa43ac4e0afae762a:5079209ca6c46089fe07ff56ed1cf3d1/valorant-logos.zip"], "pick": "logotype/v_logotype_off-white",
      "source": "Riot Games press site (riotgames.com/en/press)", "rights": "Riot press assets; unaltered except size"},
     {"file": "legends-of-runeterra.png", "game": "riot-lor",
      "urls": ["https://www.riotgames.com/darkroom/original/a0ac47abfd720a2d53825ecc9bb3268d:688e8a053fa52a060b0a9b91243d42d4/legends-of-runeterra-logo.png"],
