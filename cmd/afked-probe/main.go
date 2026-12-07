@@ -52,6 +52,12 @@ func main() {
 			}
 		}
 		fmt.Printf("| %s | %d | %d | %s |\n", p[0], len(items), n, strings.ReplaceAll(ex, "|", "/"))
+		for _, it := range items {
+			if strings.Contains(strings.ToLower(it.Title), "loadout") || strings.Contains(strings.ToLower(it.Title), "build") {
+				body := sources.Truncate(strings.ReplaceAll(it.Summary+" || "+strings.Join(it.Highlights, " / "), "|", "/"), 500)
+				fmt.Printf("|  ↳ %s | %s | | %s |\n", sources.Truncate(strings.ReplaceAll(it.Title, "|", "/"), 90), it.Published.Format("2006-01-02"), body)
+			}
+		}
 	}
 	os.Exit(0)
 }
