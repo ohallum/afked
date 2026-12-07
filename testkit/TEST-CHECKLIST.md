@@ -108,3 +108,8 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 4. League of Legends (or any game with numeric patch notes): Meta shows **Patch movers** (▲ Buffed / ▼ Nerfed) with the sub-line "Official balance changes, not performance rankings".
 5. Check that `%APPDATA%\AFKed\state.json` metrics show `metaOpens`, `buildExpands`, `buildCopies` and `pickDeepLinks`, counted locally.
 6. Offline (Wi-Fi off) with a Dota 2 snapshot already cached: the statistics still show, with their fetch time. No error, and the launch isn't delayed.
+
+## K. Smart relaunch and class builds (v0.28.0)
+1. Launch a game and let the briefing show, then close the game. Relaunch it within 3 hours: **no overlay**. Press Alt+Shift+A: the briefing opens.
+2. Settings → Briefings → "Always show the briefing", then relaunch: the overlay opens as before.
+3. Launch **WoW Forever** → Meta: **Class builds** lists specs with "Top build: X% of N players". Expand one: most-used gear, enchants and "See the talents in a top log ↗". Retail WoW and other games must **not** show this section.

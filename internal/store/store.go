@@ -45,6 +45,9 @@ type Settings struct {
 	ShowSponsored      bool                      `json:"showSponsored"`    // one labelled sponsored card per briefing, when available
 	LayoutRev          int                       `json:"layoutRev"`        // settings migrations (2 = wide sectioned default)
 	Hotkey             string                    `json:"hotkey,omitempty"` // reopen shortcut: "" = Alt+Shift+A, "ctrl+shift+a", "ctrl+alt+a", "off"
+	// Relaunch (Evolution §21): "" = when the same game was briefed in the
+	// last few hours, open again only if something is new; "always".
+	Relaunch string `json:"relaunch,omitempty"`
 }
 
 // DefaultSettings returns the install-and-forget defaults.
@@ -131,7 +134,8 @@ type Metrics struct {
 	SponsoredClicks  int `json:"sponsoredClicks"`
 	ManualRefreshes  int `json:"manualRefreshes"`
 	HotkeyOpens      int `json:"hotkeyOpens"`
-	StoriesRead      int `json:"storiesRead"` // opened in the in-app reader
+	StoriesRead      int `json:"storiesRead"`               // opened in the in-app reader
+	QuietRelaunches  int `json:"quietRelaunches,omitempty"` // relaunch with nothing new: stayed out of the way
 	// Meta V2 §10 (local, aggregate counts only).
 	MetaOpens     int `json:"metaOpens,omitempty"`
 	BuildExpands  int `json:"buildExpands,omitempty"`

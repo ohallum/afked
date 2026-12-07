@@ -92,6 +92,7 @@ func TestManualRefresh(t *testing.T) {
 func TestCachedLaunchAnimatesOverSavedBriefing(t *testing.T) {
 	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
 	a, ui, p, now := newApp(t, f)
+	a.settings.Relaunch = "always" // this test covers the always-open path
 	ctx := context.Background()
 	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
 	a.Tick(ctx)

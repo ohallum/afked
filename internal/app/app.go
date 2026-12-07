@@ -88,10 +88,11 @@ type App struct {
 	// EntityIcons: official icons by entity name for a game, cached.
 	EntityIcons func(key string) map[string]string
 	// ClassBuilds: top players' builds for an exact edition, cached.
-	ClassBuilds  func(key string) *briefing.ClassBuilds
-	SkipLoading  time.Duration // no loading screen if the cache is newer than this
-	FetchTimeout time.Duration
-	Sleep        func(ctx context.Context, d time.Duration) // for staggered prefetch; overridable in tests
+	ClassBuilds    func(key string) *briefing.ClassBuilds
+	SkipLoading    time.Duration // no loading screen if the cache is newer than this
+	RelaunchWindow time.Duration // Evolution §21: a relaunch this soon with nothing new stays quiet
+	FetchTimeout   time.Duration
+	Sleep          func(ctx context.Context, d time.Duration) // for staggered prefetch; overridable in tests
 
 	bg       sync.WaitGroup // background refreshes; waited on at shutdown
 	mu       sync.Mutex
@@ -110,19 +111,21 @@ type session struct {
 	visible  bool
 	copy     personality.Copy
 	newGame  bool
+	quiet    bool // relaunch with nothing new: not shown unless news arrives
 }
 
 // New creates an App with production defaults.
 func New(st *store.Store, w Poller, ui UI, fetchers ...sources.Fetcher) *App {
 	return &App{
 		Store: st, Watcher: w, UI: ui, Fetchers: fetchers,
-		Now:          time.Now,
-		Log:          func(string, ...any) {},
-		Opener:       func(string) error { return nil },
-		PollEvery:    2 * time.Second,
-		CacheFresh:   20 * time.Minute,
-		SkipLoading:  0, // founder: the animation on every launch
-		FetchTimeout: 8 * time.Second,
+		Now:            time.Now,
+		Log:            func(string, ...any) {},
+		Opener:         func(string) error { return nil },
+		PollEvery:      2 * time.Second,
+		CacheFresh:     20 * time.Minute,
+		SkipLoading:    0, // founder: the animation on every launch
+		RelaunchWindow: 3 * time.Hour,
+		FetchTimeout:   8 * time.Second,
 		Sleep: func(ctx context.Context, d time.Duration) {
 			select {
 			case <-ctx.Done():
@@ -263,7 +266,22 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	first := a.build(g, cached, cachedAt, needFetch, false)
 	first.Animate = needFetch
 	hadCache := len(cached) > 0
-	a.present(first, true)
+	// Evolution §21: relaunching a game briefed moments ago, with nothing
+	// new, doesn't interrupt again. The hotkey/tray still open it, and a
+	// background check that finds news brings it up.
+	if a.quietRelaunch(base, first, now) {
+		a.mu.Lock()
+		if a.active != nil {
+			a.active.quiet = true
+		}
+		a.last, a.lastVisible = first, false
+		a.state.Metrics.QuietRelaunches++
+		a.mu.Unlock()
+		a.Log("relaunch of %s within %s, nothing new: staying quiet", g.Name, a.RelaunchWindow)
+		a.saveState()
+	} else {
+		a.present(first, true)
+	}
 
 	if !needFetch {
 		return
@@ -286,7 +304,8 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 		}}
 		items, err := a.refresh(sources.WithProgress(ctx, p), g.Key, g.SteamAppID)
 		a.mu.Lock()
-		still := a.active != nil && a.active.game.Key == g.Key && a.active.visible
+		still := a.active != nil && a.active.game.Key == g.Key && (a.active.visible || a.active.quiet)
+		quiet := a.active != nil && a.active.quiet && !a.active.visible
 		a.mu.Unlock()
 		if !still {
 			return
@@ -298,6 +317,16 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 			return
 		}
 		nb := a.build(g, items, a.Now(), false, false)
+		if quiet {
+			if (!nb.Recap && nb.NewsCount() > 0) || nb.LatestPatchNew {
+				a.present(nb, true) // news arrived: now it's worth opening
+			} else {
+				a.mu.Lock()
+				a.last = nb
+				a.mu.Unlock()
+			}
+			return
+		}
 		if hadCache {
 			// Updated in place under the cached briefing: say what's new,
 			// stay quiet when nothing changed.
@@ -1121,4 +1150,19 @@ func (a *App) entityIcons(key string) map[string]string {
 		return nil
 	}
 	return a.EntityIcons(key)
+}
+
+// quietRelaunch: the same game was launched within RelaunchWindow, the
+// player didn't ask for "always", and the briefing has nothing new.
+func (a *App) quietRelaunch(base *store.GameState, b briefing.Briefing, now time.Time) bool {
+	a.mu.Lock()
+	always := a.settings.Relaunch == "always"
+	a.mu.Unlock()
+	if always || a.RelaunchWindow <= 0 || base == nil || base.LastStart.IsZero() || len(base.Shown) == 0 {
+		return false
+	}
+	if now.Sub(base.LastStart) > a.RelaunchWindow {
+		return false
+	}
+	return (b.Recap || b.NewsCount() == 0) && !b.LatestPatchNew
 }

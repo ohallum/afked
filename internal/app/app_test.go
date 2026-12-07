@@ -141,7 +141,9 @@ func TestLaunchShowsThenRefreshesThenAutoCloses(t *testing.T) {
 		t.Fatalf("metrics = %+v", m)
 	}
 
-	// Relaunch the same day: cache is fresh, everything already shown -> compact caught-up.
+	// Relaunch the same day with "always" (Settings → On relaunch): the
+	// briefing opens again. The default (quiet) is TestQuietRelaunch.
+	a.settings.Relaunch = "always"
 	now.add(5 * time.Minute) // relaunch while the cache is still fresh (<20 min)
 	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
 	a.Tick(ctx)
@@ -424,5 +426,70 @@ func TestAwayTimeSurvivesLauncherStampAndEarlySessions(t *testing.T) {
 	last := ui.updates[len(ui.updates)-1]
 	if last.NewsCount() != 1 || !strings.Contains(last.Headline, "1 year") {
 		t.Fatalf("expected the 200-day-old patch and a 1-year headline, got %q stories=%d", last.Headline, last.NewsCount())
+	}
+}
+
+// Evolution §21: a relaunch soon after, with nothing new, doesn't interrupt;
+// news arriving during the background check opens it; the hotkey still works.
+func TestQuietRelaunch(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3), it("n", sources.CatNews, 10)}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui)
+	now.add(20 * time.Minute)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+
+	now.add(30 * time.Minute) // relaunch, nothing new
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	ui.mu.Lock()
+	shows := len(ui.shows)
+	ui.mu.Unlock()
+	if shows != 1 {
+		t.Fatalf("quiet relaunch must not open the overlay again, shows=%d", shows)
+	}
+	if a.Metrics().QuietRelaunches != 1 {
+		t.Fatal("quiet relaunch counted locally")
+	}
+	if !a.ShowLast() {
+		t.Fatal("the hotkey/tray still opens the briefing")
+	}
+
+	// Relaunch again, and this time news arrives during the check: it opens.
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	now.add(10 * time.Minute)
+	f.mu.Lock()
+	f.items = append(f.items, sources.Item{ID: "x", Title: "Hotfix", URL: "https://example.com/x", Source: "Steam News", Category: sources.CatNews, Published: now.now().Add(-time.Minute)})
+	f.mu.Unlock()
+	ui.mu.Lock()
+	before := len(ui.shows)
+	ui.mu.Unlock()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	ui.mu.Lock()
+	after := len(ui.shows)
+	ui.mu.Unlock()
+	if after <= before {
+		t.Fatal("news found during a quiet relaunch opens the briefing")
+	}
+
+	// Much later (outside the window): normal launch.
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	now.add(6 * time.Hour)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	ui.mu.Lock()
+	last := len(ui.shows)
+	ui.mu.Unlock()
+	if last <= after {
+		t.Fatal("a launch hours later opens normally")
 	}
 }

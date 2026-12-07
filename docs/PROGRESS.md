@@ -8,6 +8,11 @@
 
 
 
+## v0.28.0 (2026-12-07): Product Evolution v1, Phase 1 begins
+- Governing spec `docs/spec/product-evolution-v1.md`; assessment, inventory, backlog and acceptance tests in `docs/EVOLUTION-ASSESSMENT.md`.
+- **Smart relaunch (§21):** relaunching a game within 3 hours of its last briefing, with nothing new, doesn't open the overlay. The hotkey and tray still do, and news found by the background check opens it. Setting: Briefings → "When I relaunch a game soon after" (Only if something's new, the default / Always). Counted locally (`quietRelaunches`).
+- **WoW Forever class builds are live:** 78 recent level-60 dungeon logs, 12 class specs (published to afked.ai/data/wow-builds.json). Each player now counts once.
+
 ## v0.27.0 (2026-12-07): class builds pipeline, champion icons
 - **WoW class builds** (founder): a weekly CI job (`wcl-builds.yml`, Warcraft Logs, founder's free client) writes `afked.ai/data/wow-builds.json`. Per class/spec it has the share of top players on the most common build, the sample, the most-used gear and enchants, and a top-log link. The app reads that one file daily (`sources.DataFile`) and shows **Class builds** on the Meta tab for the exact WoW edition only, with a hard WoW-only guard. WoW Forever first (Warcraft Logs zone 3000, "Forever" expansion); its first run is in progress.
 - **League of Legends:** official champion icons (Riot Data Dragon, no key) on patch movers. Patch lines keep their subject heading ("Annie: Tibbers Health +11%"). Verified on live LoL 26.23 in CI.

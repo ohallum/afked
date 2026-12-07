@@ -30,7 +30,7 @@ import (
 )
 
 var (
-	version = "0.27.0-dev"
+	version = "0.28.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -52,6 +52,8 @@ const (
 	cmdClearData
 	cmdReset
 	cmdCornerTR
+	cmdRelaunchNew
+	cmdRelaunchAlways
 	cmdCornerCenter
 	cmdCornerTL
 	cmdCornerBR
@@ -354,6 +356,9 @@ func main() {
 			st.Overlay.Corner = map[uint32]string{cmdCornerTR: "top-right", cmdCornerTL: "top-left", cmdCornerBR: "bottom-right", cmdCornerBL: "bottom-left", cmdCornerCenter: "center"}[id]
 			st.Overlay.Moved = false // a corner replaces a dragged position
 			save()
+		case cmdRelaunchNew, cmdRelaunchAlways:
+			st.Relaunch = map[uint32]string{cmdRelaunchNew: "", cmdRelaunchAlways: "always"}[id]
+			save()
 		case cmdSize320, cmdSize400, cmdSize480:
 			st.Overlay.Width = map[uint32]int{cmdSize320: 400, cmdSize400: 760, cmdSize480: 900}[id]
 			save()
@@ -494,7 +499,10 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 		{Label: "Compact", Cmd: cmdSize320, On: st.Overlay.Width <= 480},
 		{Label: "Standard", Cmd: cmdSize400, On: st.Overlay.Width == 760},
 		{Label: "Large", Cmd: cmdSize480, On: st.Overlay.Width == 900}}}
-	rows = append(rows, corner, size,
+	relaunch := layout.SettingRow{Group: "Briefings", Label: "When I relaunch a game soon after", Desc: "Within 3 hours of the last briefing. The hotkey always opens it.", Choices: []layout.SettingChoice{
+		{Label: "Only if something's new", Cmd: cmdRelaunchNew, On: st.Relaunch != "always"},
+		{Label: "Always show the briefing", Cmd: cmdRelaunchAlways, On: st.Relaunch == "always"}}}
+	rows = append(rows, relaunch, corner, size,
 		layout.SettingRow{Group: "Overlay", Label: "Larger text", Toggle: true, On: st.LargerText, Cmd: cmdLargerText},
 		layout.SettingRow{Group: "Overlay", Label: "Tell me at launch if a fullscreen game hides the briefing", Toggle: true, On: st.FullscreenNotice, Cmd: cmdFullscreenNotice},
 		layout.SettingRow{Group: "Personalization", Label: "Reset what AFKed has learned", Desc: "AFKed learns on this PC from what you open. Nothing leaves your computer.", Cmd: cmdResetPersonal},
