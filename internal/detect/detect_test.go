@@ -729,3 +729,24 @@ func TestBlackOps7(t *testing.T) {
 		t.Fatalf("Steam HQ install: %+v", ev)
 	}
 }
+
+// COD: Black Ops 7 never hands back to the Call of Duty HQ shell.
+func TestNoSwitchBackToFamilyHub(t *testing.T) {
+	sys, _, _ := fixture(t)
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	now := time.Unix(1_765_000_000, 0)
+	sys.procs = []Process{{PID: 50, Exe: "cod25.exe"}, {PID: 51, Exe: "cod.exe"}}
+	sys.paths[50] = `C:\Program Files (x86)\Call of Duty\_retail_\cod25\cod25.exe`
+	sys.paths[51] = `C:\Program Files (x86)\Call of Duty\_retail_\cod.exe`
+	sys.fullPID = 50
+	if ev := w.Poll(now); len(ev) != 1 || ev[0].Game.Key != "steam-3606480" {
+		t.Fatalf("Black Ops 7 on screen: %+v", ev)
+	}
+	sys.fullPID = 51 // the HQ shell takes the screen for a moment
+	for i := 1; i < 4; i++ {
+		if ev := w.Poll(now.Add(time.Duration(i) * 2 * time.Second)); len(ev) != 0 {
+			t.Fatalf("no hand-back to the hub: %+v", ev)
+		}
+	}
+}

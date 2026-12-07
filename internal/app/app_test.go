@@ -667,3 +667,73 @@ func TestMyGamesHidesOldGuessOnceRecognised(t *testing.T) {
 		t.Fatalf("My Games: %+v", got)
 	}
 }
+
+// Founder 2026-12-07: "it keeps coming up even when I close it in COD".
+// COD hands off between processes, so AFKed sees it stop and start again
+// within seconds. A briefing the player closed stays closed; a real quit
+// and relaunch still shows it; the hotkey always works.
+func TestClosedBriefingStaysClosedOnRedetection(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	shows := func() int { ui.mu.Lock(); defer ui.mu.Unlock(); return len(ui.shows) }
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui)
+	now.add(time.Minute)
+	a.Dismiss()
+	// Process hand-off: stop, then start again 5 s later.
+	now.add(30 * time.Second)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	now.add(5 * time.Second)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	if n := shows(); n != 1 {
+		t.Fatalf("closed briefing popped back up on re-detection, shows=%d", n)
+	}
+	if !a.ShowLast() {
+		t.Fatal("the hotkey still opens it")
+	}
+	a.Dismiss()
+	// A real quit and relaunch 3 minutes later shows it again.
+	now.add(time.Minute)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	now.add(3 * time.Minute)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	if n := shows(); n != 3 { // launch, hotkey, relaunch
+		t.Fatalf("a real relaunch shows the briefing, shows=%d", n)
+	}
+}
+
+func TestFamilyHandOffKeepsClosedBriefingClosed(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, now := newApp(t, f)
+	a.Family = func(key string) string {
+		if key == "steam-1938090" || key == "steam-3606480" {
+			return "cod"
+		}
+		return ""
+	}
+	ctx := context.Background()
+	hq := detect.Game{Key: "steam-1938090", Name: "Call of Duty", SteamAppID: 1938090, PID: 3, Source: "catalog"}
+	bo7 := detect.Game{Key: "steam-3606480", Name: "Call of Duty: Black Ops 7", SteamAppID: 3606480, PID: 4, Source: "catalog"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: hq}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui)
+	a.Dismiss()
+	now.add(20 * time.Second)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: bo7}}}
+	a.Tick(ctx)
+	a.Wait()
+	ui.mu.Lock()
+	n := len(ui.shows)
+	ui.mu.Unlock()
+	if n != 1 {
+		t.Fatalf("COD HQ -> Black Ops 7 with the briefing closed must not reopen it, shows=%d", n)
+	}
+}

@@ -54,7 +54,11 @@ type App struct {
 	lastVisible bool
 	// onScreen: the game whose briefing the overlay is showing ("" when
 	// hidden). Another game can run in the background meanwhile.
-	onScreen   string
+	onScreen string
+	// dismissed: when the player last closed each game's briefing. A
+	// re-detection soon after (COD handing off between its processes)
+	// must not bring it back (founder, 2026-12-07).
+	dismissed  map[string]time.Time
 	refreshing map[string]bool // manual refreshes in flight (one per game)
 	Store      *store.Store
 	Watcher    Poller
@@ -89,6 +93,8 @@ type App struct {
 	Communities func(key string) []briefing.Link
 	// MetaStats: permitted statistics for a game (Meta V2), cached.
 	MetaStats func(key string) *briefing.MetaStats
+	// Family: a game's family in the catalog ("cod"), "" = none.
+	Family func(key string) string
 	// SteamAppFor: the catalog's Steam app ID for a game launched
 	// elsewhere (0 = none), for its art in My Games.
 	SteamAppFor func(key, name string) int
@@ -121,6 +127,7 @@ type session struct {
 	copy     personality.Copy
 	newGame  bool
 	quiet    bool // relaunch with nothing new: not shown unless news arrives
+	held     bool // closed by the player moments ago: never reopens by itself
 }
 
 // New creates an App with production defaults.
@@ -239,6 +246,10 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	}
 	gs.Launches++
 	a.state.Metrics.GameLaunches++
+	prevKey, prevVisible := "", false
+	if a.active != nil {
+		prevKey, prevVisible = a.active.game.Key, a.active.visible
+	}
 	// The player moved on to this game while another was still running:
 	// that game's session ends here.
 	if a.active != nil && a.active.game.Key != g.Key {
@@ -290,7 +301,16 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	// Evolution §21: relaunching a game briefed moments ago, with nothing
 	// new, doesn't interrupt again. The hotkey/tray still open it, and a
 	// background check that finds news brings it up.
-	if a.quietRelaunch(base, first, now) {
+	if a.recentlyDismissed(g.Key, base, now) || a.familyHandOff(prevKey, prevVisible, g.Key) {
+		a.mu.Lock()
+		if a.active != nil {
+			a.active.held = true
+		}
+		a.last, a.lastVisible = first, false
+		a.mu.Unlock()
+		a.Log("%s detected again shortly after the player closed it: not reopening", g.Name)
+		a.saveState()
+	} else if a.quietRelaunch(base, first, now) {
 		a.mu.Lock()
 		if a.active != nil {
 			a.active.quiet = true
@@ -327,7 +347,18 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 		a.mu.Lock()
 		still := a.active != nil && a.active.game.Key == g.Key && (a.active.visible || a.active.quiet)
 		quiet := a.active != nil && a.active.quiet && !a.active.visible
+		held := a.active != nil && a.active.game.Key == g.Key && a.active.held && !a.active.visible
 		a.mu.Unlock()
+		if held {
+			// Closed by the player: keep the result for the hotkey, never pop.
+			if err == nil {
+				nb := a.build(g, items, a.Now(), false, false)
+				a.mu.Lock()
+				a.last = nb
+				a.mu.Unlock()
+			}
+			return
+		}
 		if !still {
 			return
 		}
@@ -833,6 +864,12 @@ func (a *App) Covered(notify Notifier) bool {
 // hides our window; it never touches the game.
 func (a *App) Dismiss() {
 	a.mu.Lock()
+	if key := a.onScreen; key != "" {
+		if a.dismissed == nil {
+			a.dismissed = map[string]time.Time{}
+		}
+		a.dismissed[key] = a.Now()
+	}
 	a.lastVisible = false
 	if a.active != nil {
 		a.active.visible = false
@@ -1267,4 +1304,35 @@ func (a *App) Viewed(key string, ids []string) {
 	}
 	a.mu.Unlock()
 	a.saveState()
+}
+
+// dismissHold: how long a closed briefing stays closed when the same game
+// is detected again without a real break (process hand-offs, restarts).
+const dismissHold = 10 * time.Minute
+
+// recentlyDismissed: the player closed this game's briefing moments ago and
+// the game hasn't really been away since (stopped for under a minute, or
+// not at all). A real quit and relaunch shows the briefing as usual.
+func (a *App) recentlyDismissed(key string, base *store.GameState, now time.Time) bool {
+	a.mu.Lock()
+	t, ok := a.dismissed[key]
+	a.mu.Unlock()
+	if !ok || now.Sub(t) > dismissHold {
+		return false
+	}
+	if base == nil || base.LastEnd.IsZero() || base.LastEnd.Before(t) {
+		return true
+	}
+	return now.Sub(base.LastEnd) < time.Minute
+}
+
+// familyHandOff: detection moved between games of one product (Call of
+// Duty HQ and Black Ops 7) while the player had the briefing closed: the
+// same play session, so it stays closed.
+func (a *App) familyHandOff(prev string, prevVisible bool, next string) bool {
+	if prev == "" || prev == next || prevVisible || a.Family == nil {
+		return false
+	}
+	f := a.Family(prev)
+	return f != "" && f == a.Family(next)
 }

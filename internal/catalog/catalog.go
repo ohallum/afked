@@ -98,6 +98,19 @@ type Game struct {
 	// Verified holds the date a check confirmed Discord marks the server
 	// as verified/official (cmd/afked-validate, once per CI run).
 	Communities []Community `json:"communities,omitempty"`
+	// Family: games that run as one product (Call of Duty HQ and the
+	// games inside it). Detection never treats a hand-off within a family
+	// as a new game; Hub marks the family's launcher-like shell.
+	Family string `json:"family,omitempty"`
+	Hub    bool   `json:"hub,omitempty"`
+}
+
+// FamilyOf returns a game's family ("" = none) and whether it is the hub.
+func (c *Catalog) FamilyOf(key string) (string, bool) {
+	if g := c.LookupKey(key); g != nil {
+		return g.Family, g.Hub
+	}
+	return "", false
 }
 
 // Community is an official community destination (link-out only).

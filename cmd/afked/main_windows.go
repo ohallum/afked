@@ -30,7 +30,7 @@ import (
 )
 
 var (
-	version = "0.29.5-dev"
+	version = "0.29.6-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -231,6 +231,7 @@ func main() {
 	// Official publisher logos for games without Steam art (afked.ai/brand).
 	bl := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/brand/index.json", Path: filepath.Join(st.Dir(), "brand-index.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
 	a.BrandLogo = func(key string) string { return briefing.BrandLogoFor(bl.Bytes(), key) }
+	a.Family = func(key string) string { f, _ := cat.FamilyOf(key); return f }
 	a.SteamAppFor = func(key, name string) int {
 		if g := cat.LookupKey(key); g != nil && g.SteamAppID != 0 {
 			return g.SteamAppID

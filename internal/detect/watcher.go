@@ -422,6 +422,9 @@ func (w *Watcher) Poll(now time.Time) []Event {
 			if g == nil && guessed(w.active.Source) {
 				g = firstConfirmed(found) // a recognised game beats a guess
 			}
+			if g != nil && w.handOffToHub(w.active.Key, g.Key) {
+				g = nil // COD's game -> its launcher shell is not a new game
+			}
 			if g != nil {
 				if g.Key == w.switchKey {
 					w.switchCount++
@@ -589,4 +592,12 @@ func hasExe(list []string, exe string) bool {
 		}
 	}
 	return false
+}
+
+// handOffToHub: switching from a family member to that family's hub
+// (e.g. Black Ops 7 -> Call of Duty HQ) is the same play session.
+func (w *Watcher) handOffToHub(from, to string) bool {
+	ff, _ := w.cat.FamilyOf(from)
+	tf, hub := w.cat.FamilyOf(to)
+	return ff != "" && ff == tf && hub
 }

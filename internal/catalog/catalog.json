@@ -409,6 +409,7 @@
     },
     {
       "id": "steam-1938090",
+      "family": "cod", "hub": true,
       "name": "Call of Duty",
       "steamAppID": 1938090,
       "exe": [
@@ -1935,6 +1936,7 @@
     },
     {
       "id": "steam-2933620",
+      "family": "cod",
       "name": "Call of Duty: Black Ops 6",
       "steamAppID": 2933620,
       "exe": [
@@ -2002,6 +2004,7 @@
     },
     {
       "id": "steam-3606480",
+      "family": "cod",
       "name": "Call of Duty: Black Ops 7",
       "steamAppID": 3606480,
       "exe": [

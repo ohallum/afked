@@ -8,6 +8,9 @@
 
 
 
+## v0.29.6 (2026-12-07): closing sticks
+- Founder report: the briefing kept reappearing in COD after closing it. Re-detections within 10 min of closing (no real break) no longer reopen it; COD HQ/BO6/BO7 are one family (no hand-back to the hub; hand-offs keep it closed). See `docs/releases/v0.29.6-cost.md`.
+
 ## v0.29.5 (2026-12-07): Black Ops 7 recognised
 - Founder screenshot: "cod25" with no sources. Added Call of Duty: Black Ops 7 (Steam 3606480, `cod25.exe`) to the catalog; the exe wins inside the COD HQ folder; old "cod25" entry hidden. See `docs/releases/v0.29.5-cost.md`.
 
