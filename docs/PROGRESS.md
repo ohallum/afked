@@ -293,3 +293,13 @@ Known limitations
   - switching games in My Games plays the end of the signature animation (lock + ripple with the next game's name).
 - **Coverage matrix and 12-game live validation** are in CI (`flagship.md`). Old School RuneScape was added, along with official feeds for Minecraft, Rust, OSRS and GTA.
 - **Backlog:** `docs/BACKLOG.md`. Optimize (hardware + settings) is next.
+
+## 2026-12-07: v0.18.0, zero-friction P1: instant cached briefings, search, lighter background
+- **Instant:** when AFKed already has intelligence for a game, the briefing appears at once, even if nothing is new (the "where the game stands" recap). The check runs underneath, and the briefing updates in place with "1 new just came in" and NEW tags. "Update Complete" appears only after the check succeeds. The orbital animation is now only for a game's first look or a manual refresh.
+- **Search** (magnifier in the header, or Ctrl+K while AFKed is focused):
+  - covers everything AFKed has for the game: stories, Reddit, videos, current meta/guides, latest patch lines and loadouts;
+  - synonyms, so "loadout" also finds builds, "settings" finds FPS/sensitivity and "xp" finds double XP;
+  - suggested searches per kind of game;
+  - no answers invented: no match shows a clear message and "Search YouTube / Reddit" links;
+  - AFKed takes the keyboard only while you type, then hands focus back to the game.
+- **Lighter background:** top 4 games only, and no Reddit comment threads in background refreshes (Reddit calls −55%). The cost model is updated with measured numbers.

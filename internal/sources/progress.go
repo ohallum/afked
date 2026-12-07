@@ -57,3 +57,15 @@ func (p *Progress) Step() {
 		f(d, t)
 	}
 }
+
+type bgKey struct{}
+
+// WithBackground marks a refresh nobody is looking at (background
+// preparation): optional extra requests, like Reddit comment threads for
+// TL;DRs, are skipped to keep load and cost low (COST-MODEL §5).
+func WithBackground(ctx context.Context) context.Context {
+	return context.WithValue(ctx, bgKey{}, true)
+}
+
+// IsBackground reports whether ctx is a background refresh.
+func IsBackground(ctx context.Context) bool { v, _ := ctx.Value(bgKey{}).(bool); return v }

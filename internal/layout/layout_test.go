@@ -233,6 +233,12 @@ func TestLoadingScreen(t *testing.T) {
 	b := briefing.Demo(now)
 	b.State, b.Complete = briefing.StateRefreshing, false
 	b.LoadingPhrases = []string{"Standing in Reddit. Not standing in fire.", "Doing your information dailies."}
+	// Zero-friction: cached intelligence being re-checked shows at once…
+	if IsLoading(b) || !strings.Contains(Build(b, UIState{}, m, 760, 900, now).SVG(0), "Before You Play") {
+		t.Fatal("a cached briefing being refreshed shows immediately, without the animation")
+	}
+	// …the animation is for a manual refresh (or a first look, StateLoading).
+	b.Animate = true
 	texts := func(st UIState) string {
 		L := Build(b, st, m, 560, 900, now)
 		var out []string

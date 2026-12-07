@@ -77,3 +77,36 @@ func TestManualRefresh(t *testing.T) {
 		t.Fatal("a dismissed overlay is never reopened by a refresh")
 	}
 }
+
+// Zero-friction direction: with cached intelligence the briefing shows at
+// once (no animation), the check runs underneath, and what's new is marked.
+func TestCachedLaunchIsInstant(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui)
+	now.add(2 * 60 * 60e9)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	f.mu.Lock()
+	f.items = append(f.items, it("e", sources.CatEvent, 1))
+	f.mu.Unlock()
+	now.add(60 * 60e9)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	ui.mu.Lock()
+	first := ui.shows[len(ui.shows)-1]
+	ui.mu.Unlock()
+	if first.State != briefing.StateRefreshing || first.Animate || len(first.Stories) == 0 {
+		t.Fatalf("cached briefing must show at once without the animation: state=%v animate=%v stories=%d", first.State, first.Animate, len(first.Stories))
+	}
+	waitUpdate(t, a, ui)
+	ui.mu.Lock()
+	upd := ui.updates[len(ui.updates)-1]
+	ui.mu.Unlock()
+	if upd.NoteKind != "new" || upd.Note != "1 new just came in" {
+		t.Fatalf("in-place update marks what's new: %q", upd.Note)
+	}
+}

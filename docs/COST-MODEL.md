@@ -80,12 +80,16 @@ Reddit can stay a link-out instead of data: "Trending on r/CallOfDuty →" opens
 4. Accounts: Cloudflare (or similar), Azure Artifact Signing if distributing outside the Store, and a YouTube API key.
 
 ## 5. Engineering that lowers cost and load now (no spending, reversible)
-- Background refresh for the 3 most-played games only, not up to 12.
-- Reddit comment threads (TL;DR) only at launch, not in background refreshes. This removes about 60% of Reddit calls.
-- Fetch general press feeds only when the catalog marks the site as covering that game.
-- Honour Cache-Control / Retry-After everywhere.
+**Done in v0.18.0:**
+- Background preparation covers the 4 games you play most (by frequency and recency), not up to 12.
+- Reddit comment threads (TL;DR) are fetched only when you're looking, never in background refreshes.
 
-Together these cut per-user requests from ~120/day to ~45/day and Reddit from ~1,000 to ~300 calls/user/month. That helps on the way to 100k, but still scales linearly with users, unlike section B.
+**Measured from the code:**
+- Reddit calls drop from ~30 to ~14 per user per day (−55%, ~420/month).
+- Total requests drop from ~120 to ~104 per user per day (−13%).
+- Reddit-per-call exposure in section A becomes ~$1,000 / ~$10,000 / ~$100,000 per month at 10k / 100k / 1M users: still linear in users.
+
+**Not done:** fetching general press feeds only for games each site covers would bring the total to ~45/day. It needs per-site coverage data in the catalog, since keyword filtering is what finds stories today. Section B (shared snapshots) remains the only option that keeps costs flat.
 
 ## 6. Costs that are not infrastructure
 - Legal review of sources and the privacy policy.

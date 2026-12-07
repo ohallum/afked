@@ -72,6 +72,8 @@ const (
 	ActGame     // My Games: open that game's briefing (Index = position)
 	ActCommand  // Settings page: run app command Index
 	ActRefresh  // header: refresh this game's intelligence now
+	ActSearch   // header: open Quick Intel search
+	ActSuggest  // search page: run a suggested search (URL = the query)
 )
 
 // Hit is a clickable region.
@@ -136,6 +138,9 @@ type UIState struct {
 	// TransitionTo: switching games (My Games): the end of the signature
 	// animation plays, with this game's name, before its briefing appears.
 	TransitionTo string
+	// Quick Intel search: the query, and whether the box has the keyboard.
+	Query       string
+	SearchFocus bool
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
@@ -167,6 +172,8 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	switch {
 	case st.Page == PageGames:
 		L = buildGames(b, st, m, width, maxH, now)
+	case st.Page == PageSearch:
+		L = buildSearch(b, st, m, width, maxH, now)
 	case st.Page == PageSettings:
 		L = buildSettings(b, st, m, width, maxH, now)
 	case st.Page == PageDiscover:

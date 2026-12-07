@@ -11,7 +11,7 @@ import (
 // loading animation until it's ready, then plays the completion sequence
 // and reveals the briefing.
 func IsLoading(b briefing.Briefing) bool {
-	return b.State == briefing.StateLoading || b.State == briefing.StateRefreshing
+	return b.State == briefing.StateLoading || (b.State == briefing.StateRefreshing && b.Animate)
 }
 
 // Signature animation (founder-approved "AFKed Intelligence Sync" HTML,

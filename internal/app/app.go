@@ -242,7 +242,12 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	// ago (a quick relaunch): UI & Animation Handoff §4.
 	needFetch := a.hasSource(g) && !(cached != nil && now.Sub(cachedAt) < a.SkipLoading)
 	_ = fresh
-	a.present(a.build(g, cached, cachedAt, needFetch, false), true)
+	// Cached intelligence shows at once; the check runs underneath and
+	// updates in place. The animation is only for a first look at a game
+	// (nothing cached) or a manual refresh.
+	first := a.build(g, cached, cachedAt, needFetch, false)
+	hadCache := len(cached) > 0
+	a.present(first, true)
 
 	if !needFetch {
 		return
@@ -276,7 +281,17 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 			a.present(a.build(g, cached, cachedAt, false, true), false)
 			return
 		}
-		a.present(a.build(g, items, a.Now(), false, false), false)
+		nb := a.build(g, items, a.Now(), false, false)
+		if hadCache {
+			// Updated in place under the cached briefing: say what's new,
+			// stay quiet when nothing changed.
+			if n := markFresh(first, &nb); n == 1 {
+				nb.Note, nb.NoteKind = "1 new just came in", "new"
+			} else if n > 1 {
+				nb.Note, nb.NoteKind = fmt.Sprintf("%d new just came in", n), "new"
+			}
+		}
+		a.present(nb, false)
 	}()
 }
 
@@ -567,7 +582,7 @@ func (a *App) prefetchLoop(ctx context.Context) {
 			if c := a.Store.LoadNews(t.Key); c != nil && a.Now().Sub(c.FetchedAt) < a.CacheFresh {
 				continue
 			}
-			a.refresh(ctx, t.Key, t.SteamAppID)
+			a.refresh(sources.WithBackground(ctx), t.Key, t.SteamAppID)
 			a.Sleep(ctx, time.Duration(5+rand.Intn(25))*time.Second)
 		}
 		every := time.Duration(a.Settings().RefreshIntervalMin) * time.Minute
@@ -581,16 +596,18 @@ type Target struct {
 	Key        string
 	SteamAppID int
 	last       time.Time
+	launches   int
 }
 
-// PrefetchTargets returns up to 12 recently played games with a source.
+// PrefetchTargets returns the 4 games most worth keeping ready: played
+// recently and often (COST-MODEL §5: fewer background requests).
 func (a *App) PrefetchTargets() []Target {
 	now := a.Now()
 	seen := map[string]*Target{}
 	a.mu.Lock()
 	for k, g := range a.state.Games {
 		if g.SteamAppID != 0 && now.Sub(g.LastStart) < 60*24*time.Hour && !a.settings.MutedGames[k] {
-			seen[k] = &Target{Key: k, SteamAppID: g.SteamAppID, last: g.LastStart}
+			seen[k] = &Target{Key: k, SteamAppID: g.SteamAppID, last: g.LastStart, launches: g.Launches}
 		}
 	}
 	muted := a.settings.MutedGames
@@ -609,9 +626,14 @@ func (a *App) PrefetchTargets() []Target {
 	for _, t := range seen {
 		out = append(out, *t)
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].last.After(out[j].last) })
-	if len(out) > 12 {
-		out = out[:12]
+	// Frequently and recently played first: launches weighted by recency.
+	score := func(t Target) float64 {
+		days := now.Sub(t.last).Hours() / 24
+		return float64(t.launches+1) / (1 + days)
+	}
+	sort.Slice(out, func(i, j int) bool { return score(out[i]) > score(out[j]) })
+	if len(out) > 4 {
+		out = out[:4]
 	}
 	return out
 }
@@ -881,7 +903,7 @@ func (a *App) RefreshNow(ctx context.Context, key string) bool {
 	a.mu.Lock()
 	lb := a.buildLocked(g, base, cached, cachedAt, true, false)
 	a.mu.Unlock()
-	lb.LoadingIntro, lb.LoadingPhrases = "", cp.Phrases
+	lb.LoadingIntro, lb.LoadingPhrases, lb.Animate = "", cp.Phrases, true
 	if !a.visibleFor(key) {
 		return false
 	}
@@ -895,25 +917,7 @@ func (a *App) RefreshNow(ctx context.Context, key string) bool {
 		b.Note, b.NoteKind = "Couldn't refresh right now: showing what AFKed already had", "failed"
 	} else {
 		b = a.buildLocked(g, base, items, a.Now(), false, false)
-		had := map[string]bool{}
-		for _, s := range prev.Stories {
-			for _, id := range s.MemberIDs {
-				had[id] = true
-			}
-		}
-		n := 0
-		for i, s := range b.Stories {
-			isNew := !s.Earlier
-			for _, id := range s.MemberIDs {
-				if had[id] {
-					isNew = false
-				}
-			}
-			if isNew && !s.Sponsored {
-				b.Stories[i].Fresh = true
-				n++
-			}
-		}
+		n := markFresh(prev, &b)
 		if n > 0 {
 			b.Note, b.NoteKind = fmt.Sprintf("%d new since you last looked", n), "new"
 			if n == 1 {
@@ -965,4 +969,29 @@ func (a *App) ResetPersonalization() {
 	a.state.RecentPhrases = nil
 	a.mu.Unlock()
 	a.saveState()
+}
+
+// markFresh flags stories in b that weren't in prev (by member IDs) as
+// Fresh and returns how many.
+func markFresh(prev briefing.Briefing, b *briefing.Briefing) int {
+	had := map[string]bool{}
+	for _, s := range prev.Stories {
+		for _, id := range s.MemberIDs {
+			had[id] = true
+		}
+	}
+	n := 0
+	for i, s := range b.Stories {
+		isNew := !s.Earlier && !s.Sponsored
+		for _, id := range s.MemberIDs {
+			if had[id] {
+				isNew = false
+			}
+		}
+		if isNew {
+			b.Stories[i].Fresh = true
+			n++
+		}
+	}
+	return n
 }

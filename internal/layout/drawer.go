@@ -61,6 +61,7 @@ const (
 	PageGames    = "games"
 	PageDiscover = "discover"
 	PageSettings = "settings"
+	PageSearch   = "search"
 )
 
 // headerBar draws the compact header (§15): menu, wordmark, "Your Gaming
@@ -90,11 +91,17 @@ func headerBar(L *Layout, st UIState, m Measurer, width, pad, y, reserve float64
 	cx := width - pad - cs + 6
 	gx := cx - cs - 4
 	rx := gx - cs - 4 // refresh
-	if tx := x + WordmarkWidth*wmScale + 14; tx+m.Width(Tagline, FontSmall) < rx-8-reserve {
+	sx := rx - cs - 4 // search
+	if tx := x + WordmarkWidth*wmScale + 14; tx+m.Width(Tagline, FontSmall) < sx-8-reserve {
 		L.Header = append(L.Header, Op{Kind: OpLine, X: tx - 7, Y: y + 2, W: 1, H: 18, Fill: T.Divider},
 			Op{Kind: OpText, X: tx, Y: y + 3, Text: Tagline, Font: FontSmall, Color: T.Text2})
 	}
-	// Refresh (a real refresh of this game's intelligence), settings, close.
+	// Search, refresh (a real refresh of this game's intelligence), settings, close.
+	if st.Hover.Action == ActSearch || st.Page == PageSearch {
+		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: sx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
+	}
+	L.Header = append(L.Header, searchIcon(sx+cs/2, y-4+cs/2, T.Text2)...)
+	L.Hits = append(L.Hits, Hit{X: sx, Y: y - 4, W: cs, H: cs, Action: ActSearch})
 	if st.Hover.Action == ActRefresh {
 		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: rx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
 	}
@@ -288,7 +295,18 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 
 // iconsLeft is the left edge of the header's icon cluster (refresh,
 // settings, close); anything right-aligned in the header sits left of it.
-func iconsLeft(width, pad float64) float64 { return width - pad - 30 + 6 - 2*(30+4) }
+func iconsLeft(width, pad float64) float64 { return width - pad - 30 + 6 - 3*(30+4) }
+
+// searchIcon: a magnifier drawn as strokes.
+func searchIcon(cx, cy float64, c Color) []Op {
+	var ring []float64
+	for i := 0; i <= 32; i++ {
+		a := 2 * math.Pi * float64(i) / 32
+		ring = append(ring, cx-1.5+5.2*math.Cos(a), cy-1.5+5.2*math.Sin(a))
+	}
+	return []Op{{Kind: OpStroke, Pts: ring, Color: c, W: 1.8},
+		{Kind: OpStroke, Pts: []float64{cx + 2.3, cy + 2.3, cx + 6.5, cy + 6.5}, Color: c, W: 2}}
+}
 
 // refreshIcon: a circular arrow drawn as strokes.
 func refreshIcon(cx, cy float64, c Color) []Op {

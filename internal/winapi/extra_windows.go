@@ -481,3 +481,17 @@ func ReduceMotion() bool {
 	r, _, _ := pSystemParametersInfoW.Call(spiGetClientAreaAnimation, 0, uintptr(unsafe.Pointer(&on)), 0)
 	return r != 0 && on == 0
 }
+
+const (
+	WM_CHAR      = 0x0102
+	WM_KILLFOCUS = 0x0008
+	VK_CONTROL   = 0x11
+)
+
+var pGetKeyState = user32.NewProc("GetKeyState")
+
+// KeyDown reports whether a virtual key is held (for Ctrl+K).
+func KeyDown(vk int) bool {
+	r, _, _ := pGetKeyState.Call(uintptr(vk))
+	return int16(r) < 0
+}

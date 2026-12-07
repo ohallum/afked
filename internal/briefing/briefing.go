@@ -206,6 +206,11 @@ type Briefing struct {
 	// Note: the result of a manual refresh ("2 new since your last look",
 	// "Already caught up", "Couldn't refresh…"); NoteKind new|caughtup|failed.
 	Note, NoteKind string
+	// Animate: play the signature animation while this refresh runs (a
+	// manual refresh). A launch with cached intelligence never animates: the
+	// cached briefing shows at once and updates in place (zero-friction
+	// direction, 2026-12-07).
+	Animate bool
 	// Tags: the game's genre tags (catalog), for contextual categories.
 	Tags []string
 	// MyGames: every game AFKed has seen (drawer › My Games).
@@ -508,7 +513,7 @@ func Build(in Input) Briefing {
 	// Founder (2026-12-06): "I need to know relevant info now". When nothing
 	// is new since the last session, show what still matters (recent, still
 	// relevant, even if already seen) instead of an empty "all caught up".
-	if news == 0 && haveData && !in.Offline && !in.Fetching && !in.NoSources {
+	if news == 0 && haveData && !in.Offline && !in.NoSources {
 		b.Stories = recap(in)
 		b.Stories = append(b.Stories, backfill(in, earlierCands, b.Stories, 8)...)
 		if len(b.Stories) > 0 {
@@ -520,6 +525,8 @@ func Build(in Input) Briefing {
 		b.BigPicture = append(b.BigPicture, t.Text)
 	}
 	switch {
+	case b.Recap && in.Fetching:
+		b.State = StateRefreshing // cached current state, shown at once while checking
 	case b.Recap:
 		b.State = StateCaughtUp
 	case in.NoSources:
@@ -546,6 +553,10 @@ func Build(in Input) Briefing {
 		b.Subtitle = SubtitleRecap
 		b.Status = RecapStatus
 		b.Complete = true
+		if in.Fetching {
+			// Honest: never "Update Complete" before the check finishes.
+			b.Status, b.Complete = "Checking for updates…", false
+		}
 		return b
 	}
 	switch b.State {

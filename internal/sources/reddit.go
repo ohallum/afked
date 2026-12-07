@@ -72,7 +72,9 @@ func (f *FeedFetcher) fetchReddit(ctx context.Context, gameKey string, fd Feed) 
 		return nil, fmt.Errorf("%s: %w", fd.Name, err)
 	}
 	items := ParseRedditListing(l, gameKey, fd)
-	f.addTLDRs(ctx, fd.Subreddit, items)
+	if !IsBackground(ctx) { // comment TL;DRs only when someone is looking
+		f.addTLDRs(ctx, fd.Subreddit, items)
+	}
 	return items, nil
 }
 

@@ -99,6 +99,7 @@ type Overlay struct {
 		scroll float64
 	}
 	restoreTab int     // tab to return to when a refresh completes
+	prevFG     uintptr // the window that had focus before search took the keyboard
 	lastW      float64 // last layout width / max height (animation frames reuse them)
 	lastMaxH   float64
 }
@@ -318,7 +319,35 @@ func (o *Overlay) setDrawer(open bool) {
 	winapi.SetTimer(o.hwnd, animID, 33)
 }
 
+// openSearch shows Quick Intel and takes the keyboard (the player asked
+// for it); focus goes back to the game when search closes.
+func (o *Overlay) openSearch() {
+	o.setDrawer(false)
+	if o.st.Page != layout.PageSearch {
+		o.st.Page, o.st.Scroll = layout.PageSearch, 0
+	}
+	o.st.SearchFocus = true
+	if fg := winapi.ForegroundWindow(); fg != o.hwnd {
+		o.prevFG = fg
+		winapi.SetForegroundWindow(o.hwnd)
+	}
+	o.relayout()
+}
+
+// closeSearch leaves search and gives the keyboard back to the game.
+func (o *Overlay) closeSearch() {
+	if o.st.Page == layout.PageSearch {
+		o.st.Page = ""
+	}
+	o.st.SearchFocus = false
+	if o.prevFG != 0 && winapi.ForegroundWindow() == o.hwnd {
+		winapi.SetForegroundWindow(o.prevFG)
+	}
+	o.prevFG = 0
+}
+
 func (o *Overlay) hide() {
+	o.closeSearch()
 	if !o.loading {
 		o.kept.key, o.kept.gen, o.kept.tab, o.kept.page, o.kept.scroll = o.b.GameKey, o.b.Generated, o.st.Tab, o.st.Page, o.st.Scroll
 	}
@@ -379,6 +408,7 @@ func (o *Overlay) click(x, y float64) {
 		o.st.Scroll = 0
 		o.relayout()
 	case layout.ActTab:
+		o.closeSearch()
 		o.st.Page = "" // game tabs (bar under the banner, or a module's "View all")
 		o.st.Tab = h.Index
 		o.st.Scroll = 0
@@ -388,6 +418,7 @@ func (o *Overlay) click(x, y float64) {
 		o.setDrawer(o.drawerTo == 0)
 	case layout.ActNav:
 		o.setDrawer(false)
+		o.closeSearch()
 		switch h.Index {
 		case layout.NavSettings:
 			o.st.Page, o.st.Scroll = layout.PageSettings, 0
@@ -414,6 +445,11 @@ func (o *Overlay) click(x, y float64) {
 		if o.visible {
 			o.relayout()
 		}
+	case layout.ActSearch:
+		o.openSearch()
+	case layout.ActSuggest:
+		o.st.Query, o.st.Scroll = h.URL, 0
+		o.relayout()
 	case layout.ActRefresh:
 		if o.CB.Refresh != nil && !o.loading {
 			o.CB.Refresh(o.b.GameKey)
@@ -522,7 +558,42 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.relayout()
 		}
 		return 0
+	case winapi.WM_CHAR:
+		if o.visible && o.st.Page == layout.PageSearch && o.st.SearchFocus {
+			r := rune(w)
+			switch {
+			case r == 8: // backspace
+				if q := []rune(o.st.Query); len(q) > 0 {
+					o.st.Query = string(q[:len(q)-1])
+				}
+			case r == 27 || r == 13 || r == 11: // Esc, Enter, Ctrl+K: handled as keys
+			case r >= 32 && len([]rune(o.st.Query)) < 60:
+				o.st.Query += string(r)
+			}
+			o.st.Scroll = 0
+			o.relayout()
+			return 0
+		}
+	case winapi.WM_KILLFOCUS:
+		if o.st.SearchFocus {
+			o.st.SearchFocus = false // the player clicked back into the game
+			o.prevFG = 0
+			o.relayout()
+		}
 	case winapi.WM_KEYDOWN:
+		if w == 'K' && winapi.KeyDown(winapi.VK_CONTROL) && o.visible {
+			o.openSearch() // Ctrl+K while AFKed has the keyboard
+			return 0
+		}
+		if w == 0x1B && o.visible && o.st.Page == layout.PageSearch {
+			if o.st.Query != "" {
+				o.st.Query = "" // Escape clears, then closes search
+			} else {
+				o.closeSearch()
+			}
+			o.relayout()
+			return 0
+		}
 		// Escape dismisses when the overlay has keyboard focus (it never
 		// takes focus by itself; master handoff §02).
 		if w == 0x1B && o.visible && o.drawerTo > 0 {

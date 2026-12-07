@@ -1,0 +1,145 @@
+package briefing
+
+import (
+	"sort"
+	"strings"
+
+	"afked/internal/intel"
+)
+
+// SearchResult is one Quick Intel match. Index is a StoryAt index; Change
+// is set for a line of the latest patch notes (Index -1 = latest patch).
+type SearchResult struct {
+	Index  int
+	Change string
+	Score  float64
+}
+
+// synonyms widen a query word to how sources write it.
+var synonyms = map[string][]string{
+	"loadout":  {"loadout", "build", "class setup", "attachments", "setup"},
+	"build":    {"build", "loadout", "talent", "spec"},
+	"settings": {"settings", "sensitivity", "fov", "graphics", "fps", "performance", "keybind", "deadzone"},
+	"patch":    {"patch", "update", "hotfix", "notes", "changes"},
+	"xp":       {"xp", "double xp", "2xp", "experience"},
+	"event":    {"event", "weekend", "festival", "limited"},
+	"reward":   {"reward", "free", "drop", "drops", "claim", "code", "bundle"},
+	"meta":     {"meta", "best", "tier list", "strongest", "broken"},
+	"nerf":     {"nerf", "nerfed", "reduced", "decreased"},
+	"buff":     {"buff", "buffed", "increased", "improved"},
+}
+
+var stop = map[string]bool{"the": true, "a": true, "an": true, "in": true, "for": true, "to": true, "of": true, "and": true, "is": true, "what": true, "how": true, "best": false}
+
+// Search finds intelligence AFKed already has for this game (stories,
+// still-current meta/guides, top videos, latest patch lines). It never
+// invents an answer: no match, no result.
+func (b Briefing) Search(q string) []SearchResult {
+	var terms [][]string
+	for _, w := range strings.Fields(strings.ToLower(q)) {
+		w = strings.Trim(w, ".,!?\"'")
+		if w == "" || stop[w] {
+			continue
+		}
+		alts := []string{w}
+		for k, v := range synonyms {
+			if w == k || strings.TrimSuffix(w, "s") == k {
+				alts = append(alts, v...)
+			}
+		}
+		terms = append(terms, alts)
+	}
+	if len(terms) == 0 {
+		return nil
+	}
+	match := func(text string, alts []string) bool {
+		t := " " + strings.ToLower(text) + " "
+		for _, a := range alts {
+			if strings.Contains(t, a) {
+				return true
+			}
+		}
+		return false
+	}
+	scoreStory := func(s Story) float64 {
+		body := s.Line() + " " + s.Summary + " " + strings.Join(s.Highlights, " ") + " " + strings.Join(s.TLDR, " ")
+		var lo []string
+		for _, sl := range s.Loadout {
+			lo = append(lo, sl.Name+" "+sl.Value)
+		}
+		section := string(s.Section) + " " + string(s.Category)
+		total, hits := 0.0, 0
+		for _, alts := range terms {
+			got := 0.0
+			switch {
+			case match(s.Title, alts):
+				got = 3
+			case match(strings.Join(lo, " "), alts):
+				got = 2
+			case match(section, alts):
+				got = 1.5
+			case match(body, alts):
+				got = 1
+			case match(s.Source, alts):
+				got = 0.5
+			}
+			if got > 0 {
+				hits++
+			}
+			total += got
+		}
+		if hits < len(terms) {
+			return 0 // every word must match somewhere
+		}
+		return total + float64(s.Confidence)*0.2 + s.Score/1000 // confirmed facts first on ties
+	}
+	var out []SearchResult
+	seen := map[string]bool{}
+	add := func(i int, s Story) {
+		if sc := scoreStory(s); sc > 0 && !seen[s.URL+s.Title] {
+			seen[s.URL+s.Title] = true
+			out = append(out, SearchResult{Index: i, Score: sc})
+		}
+	}
+	for i, s := range b.Stories {
+		add(i, s)
+	}
+	for k, s := range b.Refs() {
+		add(len(b.Stories)+k, s)
+	}
+	if b.LatestPatch != nil {
+		for _, f := range intel.PatchFacts(b.LatestPatch.Item, 40) {
+			ok := true
+			for _, alts := range terms {
+				if !match(f.Text+" "+f.Kind, alts) {
+					ok = false
+				}
+			}
+			if ok {
+				out = append(out, SearchResult{Index: -1, Change: f.Text, Score: 2.5})
+			}
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Score > out[j].Score })
+	if len(out) > 25 {
+		out = out[:25]
+	}
+	return out
+}
+
+// SearchSuggestions: useful searches for this kind of game.
+func SearchSuggestions(tags []string) []string {
+	has := map[string]bool{}
+	for _, t := range tags {
+		has[t] = true
+	}
+	switch {
+	case has["shooter"] || has["fps"] || has["battle royale"]:
+		return []string{"best loadout", "patch notes", "nerf", "double XP", "settings", "events"}
+	case has["mmo"] || has["rpg"]:
+		return []string{"best build", "patch notes", "guides", "events", "nerf", "rewards"}
+	case has["sandbox"] || has["survival"] || has["crafting"]:
+		return []string{"update", "guides", "builds", "settings", "events"}
+	}
+	return []string{"patch notes", "guides", "events", "rewards", "settings"}
+}

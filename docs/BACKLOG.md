@@ -10,6 +10,14 @@ Sources: `docs/spec/phase2-indispensable.md` and `docs/spec/retention-instant-ac
 | Manual refresh: real check, orbital animation, refresh humor, back to the same tab, NEW chips, caught-up/failure notes, one at a time, never reopens after dismissal | ✅ v0.17.0 | `TestManualRefresh` |
 | Hotkey on real fullscreen games (exclusive vs borderless) | ⏸ needs the founder's PC run | existing Covered fallback notification |
 
+## Zero-friction direction (2026-12-07), P1 convenience
+| Item | Status | Evidence |
+|---|---|---|
+| Cached intelligence shows instantly; the check runs underneath and updates in place ("1 new just came in"); animation only for a first look or a manual refresh | ✅ v0.18.0 | `TestCachedLaunchIsInstant`, `TestLoadingScreen` |
+| Functional Quick Intel search (header icon, Ctrl+K while focused): local, synonyms, suggestions, honest no-results with YouTube/Reddit link-outs; keyboard returned to the game after | ✅ v0.18.0 | `TestSearch`, `docs/design/overlay-search*.svg` |
+| Fewer background requests (top 4 games, no Reddit comment threads in background) | ✅ v0.18.0 | COST-MODEL §5 |
+| Gaming Radar (Steam charts: most played, best sellers, rising) | ⏭ P3 | needs a source review (Steam charts endpoints) |
+
 ## Phase 2, Priority 1: reliability
 | Item | Status | Evidence |
 |---|---|---|
