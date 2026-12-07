@@ -81,10 +81,10 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width float64, no
 	cx, cy := width/2, height*0.43
 
 	// Ambient light: a soft plum ellipse behind everything.
-	for i := 10; i >= 1; i-- {
-		f := float64(i) / 10
+	for i := 5; i >= 1; i-- {
+		f := float64(i) / 5
 		rx, ry := width*0.65*f, height*0.65*f
-		H = append(H, Op{Kind: OpRoundRect, X: cx - rx, Y: cy - ry, W: 2 * rx, H: 2 * ry, Radius: math.Min(rx, ry), Fill: plum, Alpha: 0.05})
+		H = append(H, Op{Kind: OpRoundRect, X: cx - rx, Y: cy - ry, W: 2 * rx, H: 2 * ry, Radius: math.Min(rx, ry), Fill: plum, Alpha: 0.09})
 	}
 
 	// Phases.
@@ -134,7 +134,7 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width float64, no
 		H = append(H, Op{Kind: OpStroke, Pts: arc(108, 0, 2*math.Pi, 96), Color: TokBrandAfkPurple, W: 1, Alpha: 0.13 * sysAlpha})
 		// Comet ring: conic gradient from the top, clockwise (45%→100%).
 		top := -math.Pi / 2
-		for k := 45; k < 100; k++ {
+		for k := 45; k < 100; k += 2 {
 			f := float64(k) / 100
 			var c Color
 			var a float64
@@ -150,7 +150,7 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width float64, no
 				c, a = frost, 1-span(f, 0.98, 1)
 			}
 			a0 := top + ringA + 2*math.Pi*f
-			H = append(H, Op{Kind: OpStroke, Pts: arc(107, a0, a0+2*math.Pi*0.0105, 2), Color: c, W: 2, Alpha: math.Max(0.004, math.Min(0.999, a*sysAlpha))})
+			H = append(H, Op{Kind: OpStroke, Pts: arc(107, a0, a0+2*math.Pi*0.0205, 3), Color: c, W: 2, Alpha: math.Max(0.004, math.Min(0.999, a*sysAlpha))})
 		}
 		// Inner counter-ring: a bright lower quarter, a faint left quarter.
 		H = append(H,
@@ -206,10 +206,10 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width float64, no
 		if lock > 0 {
 			gc = lilac
 		}
-		for k := 0; k < 8; k++ {
-			rx := wmW*0.42 + float64(k)*7
-			ry := 34 + float64(k)*6
-			H = append(H, Op{Kind: OpRoundRect, X: cx - rx, Y: cy - ry, W: 2 * rx, H: 2 * ry, Radius: ry, Fill: gc, Alpha: 0.035 * glow})
+		for k := 0; k < 4; k++ {
+			rx := wmW*0.42 + float64(k)*14
+			ry := 34 + float64(k)*12
+			H = append(H, Op{Kind: OpRoundRect, X: cx - rx, Y: cy - ry, W: 2 * rx, H: 2 * ry, Radius: ry, Fill: gc, Alpha: 0.07 * glow})
 		}
 	}
 	op := 1 - 0.3*pulse
