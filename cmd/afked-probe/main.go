@@ -55,7 +55,11 @@ func main() {
 		for _, it := range items {
 			if strings.Contains(strings.ToLower(it.Title), "loadout") || strings.Contains(strings.ToLower(it.Title), "build") {
 				body := sources.Truncate(strings.ReplaceAll(it.Summary+" || "+strings.Join(it.Highlights, " / "), "|", "/"), 500)
-				fmt.Printf("|  ↳ %s | %s | | %s |\n", sources.Truncate(strings.ReplaceAll(it.Title, "|", "/"), 90), it.Published.Format("2006-01-02"), body)
+				var ch []string
+				for _, c := range it.Chapters {
+					ch = append(ch, fmt.Sprintf("%d:%02d %s [%s]", c.At/60, c.At%60, c.Title, sources.ChapterWeapon(c.Title, true)))
+				}
+				fmt.Printf("|  ↳ %s | %s | chapters %d | %s ‖ %s |\n", sources.Truncate(strings.ReplaceAll(it.Title, "|", "/"), 90), it.Published.Format("2006-01-02"), len(it.Chapters), body, strings.ReplaceAll(strings.Join(ch, "; "), "|", "/"))
 			}
 		}
 	}
