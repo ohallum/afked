@@ -1,8 +1,8 @@
-# Deploys the marketing site (site/public, generated from the canvas
-# source by cmd/siteexport) to GitHub Pages at AFKed.ai.
-# Inactive until the founder approves hosting: set the repository variable
-# PAGES_ENABLED=true and enable Pages (Source: GitHub Actions). Free for a
-# public repo; see docs/COST-REGISTRY.md.
+# Publishes the marketing site (site/public, generated from the canvas
+# source by cmd/siteexport) to the gh-pages branch, which GitHub Pages
+# serves at AFKed.ai (Settings > Pages > Deploy from branch: gh-pages /).
+# Free for a public repo; see docs/COST-REGISTRY.md. Founder approved
+# publishing on 2026-12-07.
 name: pages
 on:
   push:
@@ -10,29 +10,26 @@ on:
     paths: ["site/**", "cmd/siteexport/**", "internal/siteexport/**"]
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
-    if: vars.PAGES_ENABLED == 'true'
+  publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Page is current
+      - name: Pages are current
         run: go run ./cmd/siteexport -check
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site/public
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Push site/public to gh-pages
+        run: |
+          cp -r site/public /tmp/site && touch /tmp/site/.nojekyll
+          cd /tmp/site
+          git init -q -b gh-pages
+          git config user.name "afked-pages"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "Publish AFKed.ai from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
