@@ -8,6 +8,9 @@
 
 
 
+## v0.29.3 (2026-12-07): every launch shows the briefing again
+- Founder report: quick launches sometimes showed nothing. Founder decision: always show. Smart relaunch is now opt-in ("Only if something's new"); quick relaunches show the saved briefing instantly. See `docs/releases/v0.29.3-cost.md`.
+
 ## v0.29.2 (2026-12-07): refresh works on the game being viewed
 - Founder report: refresh did nothing. Cause: with COD running, background updates made the app think COD was on screen. The app now tracks the game the overlay really shows (`onScreen`). See `docs/releases/v0.29.2-cost.md`.
 

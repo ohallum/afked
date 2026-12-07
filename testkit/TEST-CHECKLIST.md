@@ -110,8 +110,8 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 6. Offline (Wi-Fi off) with a Dota 2 snapshot already cached: the statistics still show, with their fetch time. No error, and the launch isn't delayed.
 
 ## K. Smart relaunch and class builds (v0.28.0)
-1. Launch a game and let the briefing show, then close the game. Relaunch it within 3 hours: **no overlay**. Press Alt+Shift+A: the briefing opens.
-2. Settings → Briefings → "Always show the briefing", then relaunch: the overlay opens as before.
+1. (v0.29.3) Launch a game and let the briefing show, then close the game. Relaunch it within 3 hours: the briefing opens at once (no loading animation).
+2. Settings → Briefings → "Only if something's new", then relaunch within 3 hours with nothing new: no overlay; Alt+Shift+A opens it.
 3. Launch **WoW Forever** → Meta: **Class builds** lists specs with "Top build: X% of N players". Expand one: most-used gear, enchants and "See the talents in a top log ↗". Retail WoW and other games must **not** show this section.
 
 ## L. Tab order, indicators and official logos (v0.28.1–v0.29.0)

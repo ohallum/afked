@@ -143,7 +143,6 @@ func TestLaunchShowsThenRefreshesThenAutoCloses(t *testing.T) {
 
 	// Relaunch the same day with "always" (Settings → On relaunch): the
 	// briefing opens again. The default (quiet) is TestQuietRelaunch.
-	a.settings.Relaunch = "always"
 	now.add(5 * time.Minute) // relaunch while the cache is still fresh (<20 min)
 	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
 	a.Tick(ctx)
@@ -436,6 +435,7 @@ func TestQuietRelaunch(t *testing.T) {
 	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3), it("n", sources.CatNews, 10)}}
 	a, ui, p, now := newApp(t, f)
 	ctx := context.Background()
+	a.settings.Relaunch = "quiet" // opt-in since 2026-12-07
 	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
 	a.Tick(ctx)
 	waitUpdate(t, a, ui)
@@ -601,5 +601,32 @@ func TestRefreshWorksForGameOpenedFromMyGames(t *testing.T) {
 	}
 	if got == 0 {
 		t.Fatalf("refresh of the game on screen must update it (updates: %d)", len(ui.updates)-before)
+	}
+}
+
+// Founder 2026-12-07: "when I launch a game real quickly it doesn't load
+// up sometimes". Every launch shows the briefing by default; a quick
+// relaunch shows the saved briefing at once (no loading animation).
+func TestRelaunchShowsByDefault(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui)
+	now.add(5 * time.Minute)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	now.add(2 * time.Minute)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	ui.mu.Lock()
+	defer ui.mu.Unlock()
+	if len(ui.shows) != 2 {
+		t.Fatalf("a relaunch shows the briefing again, shows=%d", len(ui.shows))
+	}
+	if ui.shows[1].Animate {
+		t.Fatal("a quick relaunch shows the saved briefing at once")
 	}
 }

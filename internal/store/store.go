@@ -45,8 +45,9 @@ type Settings struct {
 	ShowSponsored      bool                      `json:"showSponsored"`    // one labelled sponsored card per briefing, when available
 	LayoutRev          int                       `json:"layoutRev"`        // settings migrations (2 = wide sectioned default)
 	Hotkey             string                    `json:"hotkey,omitempty"` // reopen shortcut: "" = Alt+Shift+A, "ctrl+shift+a", "ctrl+alt+a", "off"
-	// Relaunch (Evolution §21): "" = when the same game was briefed in the
-	// last few hours, open again only if something is new; "always".
+	// Relaunch: "" = every launch shows the briefing (founder, 2026-12-07);
+	// "quiet" = a relaunch within a few hours opens only if something is new
+	// (Evolution §21, opt-in).
 	Relaunch string `json:"relaunch,omitempty"`
 }
 

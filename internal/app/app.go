@@ -280,6 +280,11 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	// (nothing cached) or a manual refresh.
 	first := a.build(g, cached, cachedAt, needFetch, false)
 	first.Animate = needFetch
+	// A quick relaunch with a saved briefing shows it straight away; the
+	// check runs underneath and updates it in place.
+	if hadRecent := base != nil && !base.LastStart.IsZero() && now.Sub(base.LastStart) < a.RelaunchWindow; hadRecent && len(cached) > 0 {
+		first.Animate = false
+	}
 	hadCache := len(cached) > 0
 	// Evolution §21: relaunching a game briefed moments ago, with nothing
 	// new, doesn't interrupt again. The hotkey/tray still open it, and a
@@ -1201,7 +1206,7 @@ func (a *App) entityIcons(key string) map[string]string {
 // player didn't ask for "always", and the briefing has nothing new.
 func (a *App) quietRelaunch(base *store.GameState, b briefing.Briefing, now time.Time) bool {
 	a.mu.Lock()
-	always := a.settings.Relaunch == "always"
+	always := a.settings.Relaunch != "quiet" // founder 2026-12-07: every launch shows by default
 	a.mu.Unlock()
 	if always || a.RelaunchWindow <= 0 || base == nil || base.LastStart.IsZero() || len(base.Shown) == 0 {
 		return false
