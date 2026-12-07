@@ -467,3 +467,27 @@ func TestLockButton(t *testing.T) {
 		t.Fatal("unlocked says how to move it")
 	}
 }
+
+// Intelligence upgrade §6/§14: no redundant session wording; each patch
+// change appears once; "Updates" tab; last-checked status in the footer.
+func TestUpgradePhase1(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	svg := Build(b, UIState{}, m, 760, 9000, now).SVG(0)
+	if strings.Contains(svg, "Since your last session since") || strings.Contains(svg, "since last played") {
+		t.Fatal("redundant session wording")
+	}
+	if !strings.Contains(svg, "Last played") || !strings.Contains(svg, "Checked ") {
+		t.Fatal("banner says when last played; footer says when last checked")
+	}
+	if strings.Contains(svg, ">100%<") {
+		t.Fatal("the completed bar + 100% belongs to the animation, not the footer")
+	}
+	if !strings.Contains(svg, ">Updates<") || strings.Contains(svg, ">Patches<") {
+		t.Fatal("Patches tab is now Updates")
+	}
+	up := Build(b, UIState{Tab: secIndex("updates") + 1}, m, 760, 9000, now).SVG(0)
+	if n := strings.Count(up, "Warden shield health"); n > 2 {
+		t.Fatalf("a patch change should not repeat across TL;DR, balance list and full list (%d)", n)
+	}
+}

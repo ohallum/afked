@@ -1378,3 +1378,30 @@ func videoLookback(in Input) time.Duration {
 	}
 	return 183 * 24 * time.Hour
 }
+
+// LastPlayed is the banner's plain statement of when the player last
+// played (upgrade §6: no redundant "since your last session" phrasing).
+func LastPlayed(last, now time.Time) string {
+	if last.IsZero() {
+		return ""
+	}
+	d := now.Sub(last)
+	switch {
+	case d < 24*time.Hour && last.YearDay() == now.YearDay():
+		return "Last played earlier today"
+	case d < 48*time.Hour:
+		return "Last played yesterday"
+	}
+	return "Last played " + AwayFor(last, now) + " ago"
+}
+
+// CheckedLabel is the unobtrusive last-checked status (upgrade §6).
+func CheckedLabel(at, now time.Time) string {
+	if at.IsZero() {
+		return ""
+	}
+	if now.Sub(at) < time.Minute {
+		return "Checked just now"
+	}
+	return "Checked " + Ago(at, now)
+}

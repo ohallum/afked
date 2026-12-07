@@ -115,7 +115,7 @@ func gameTabs(b briefing.Briefing) []tabDef {
 	tabs := []tabDef{{0, "Overview"}}
 	key := map[string]int{"loadouts": TabLoadouts, "events": TabEvents, "more": TabMore}
 	labels := map[string]string{"meta": "Meta", "reddit": "Community", "media": "Videos", "guides": "Guides",
-		"rewards": "Rewards", "updates": "Patches", "discoveries": "Discoveries", "loadouts": "Loadouts", "events": "Events", "more": "More"}
+		"rewards": "Rewards", "updates": "Updates", "discoveries": "Discoveries", "loadouts": "Loadouts", "events": "Events", "more": "More"}
 	if p.kind == "sandbox" {
 		labels["meta"], labels["updates"] = "Builds", "Updates"
 	}

@@ -194,7 +194,7 @@ func pickEdge(b Briefing, now time.Time) *Edge {
 	case !s.Ends.IsZero():
 		e.Timing = s.EndsIn(now)
 	case now.Sub(s.Published) < 72*time.Hour:
-		e.Timing = "New since your last session"
+		e.Timing = "New for you"
 	}
 	if s.Views > 0 {
 		e.Stats = append(e.Stats, [2]string{compactN(s.Views), "views"})

@@ -204,7 +204,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	L.Content = C
 	L.ContentH = cy + 4
 
-	F, fh, btn, rbtn := gameFooter(b, st, m, width, pad)
+	F, fh, btn, rbtn := gameFooter(b, st, m, width, pad, now)
 	// No "Open AFKed": the whole briefing is always open (founder, 2026-12-07).
 	total := headerH + L.ContentH + fh
 	if total > maxH {

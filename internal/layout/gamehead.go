@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -71,7 +72,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		meta = append(meta, b.Version)
 	}
 	if !b.AwayFrom.IsZero() {
-		meta = append(meta, briefing.AwayFor(b.AwayFrom, now)+" since last played")
+		meta = append(meta, briefing.LastPlayed(b.AwayFrom, now))
 	}
 	if len(meta) > 0 {
 		for _, ln := range Wrap(m, strings.Join(meta, " · "), FontSmall, textW, 2) {
@@ -141,7 +142,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 // gameFooter: the slim signature footer (§28): Update Complete. with a thin
 // bar and 100% (only after a successful check) on the left, compact Time to
 // Play on the right. Ops are relative to the footer top.
-func gameFooter(b briefing.Briefing, st UIState, m Measurer, width, pad float64) (F []Op, fh float64, btn Hit, refreshHit Hit) {
+func gameFooter(b briefing.Briefing, st UIState, m Measurer, width, pad float64, now time.Time) (F []Op, fh float64, btn Hit, refreshHit Hit) {
 	T := Theme
 	inner := width - 2*pad
 	// ---- Footer (slim, §05) -------------------------------------------
@@ -171,13 +172,17 @@ func gameFooter(b briefing.Briefing, st UIState, m Measurer, width, pad float64)
 			Op{Kind: OpRoundRect, X: sx, Y: fy + 36, W: barW * frac, H: 4, Radius: 2, Fill: TokBrandAfkPurple})
 		sx += barW + 48
 	} else if b.Complete {
+		// Unobtrusive last-checked status (upgrade §6); the full "Update
+		// Complete. 100%" moment belongs to the animation.
 		lbl := briefing.CompleteLabel
-		F = append(F, Op{Kind: OpText, X: sx, Y: fy + 12, Text: lbl, Font: FontSmallB, Color: T.Text})
-		bx := sx
-		// Signature: a thin, full purple bar with 100% right beside it (§28).
-		F = append(F, Op{Kind: OpRoundRect, X: bx, Y: fy + 37, W: 120, H: 3, Radius: 1.5, Fill: TokBrandAfkPurple},
-			Op{Kind: OpText, X: bx + 128, Y: fy + 30, Text: "100%", Font: FontSmall, Color: TokBrandAfkPurple})
-		sx += 170
+		chk := briefing.CheckedLabel(b.CachedAt, now)
+		F = append(F, Op{Kind: OpRoundRect, X: sx, Y: fy + 25, W: 8, H: 8, Radius: 4, Fill: T.Success},
+			Op{Kind: OpText, X: sx + 16, Y: fy + 13, Text: lbl, Font: FontSmallB, Color: T.Text})
+		if chk != "" {
+			F = append(F, Op{Kind: OpText, X: sx + 16, Y: fy + 13 + lineH(FontSmallB), Text: chk, Font: FontSmall, Color: T.Text2})
+		}
+		w1 := math.Max(m.Width(lbl, FontSmallB), m.Width(chk, FontSmall))
+		sx += 16 + w1 + 20
 	} else if b.Status != "" {
 		for k, ln := range Wrap(m, b.Status, FontSmall, inner*0.45, 2) {
 			F = append(F, Op{Kind: OpText, X: sx, Y: fy + 14 + float64(k)*lineH(FontSmall), Text: ln, Font: FontSmall, Color: T.Text2})

@@ -10,12 +10,20 @@ import (
 )
 
 var (
-	reBuff   = regexp.MustCompile(`(?i)\b(buff(ed|s)?|increased?|improved?|raised|boosted|stronger|now deals more|faster|extended)\b`)
-	reNerf   = regexp.MustCompile(`(?i)\b(nerf(ed|s)?|reduced?|decreased?|lowered|weaker|slower|shortened|removed)\b`)
-	reFix    = regexp.MustCompile(`(?i)\b(fix(ed|es)?|resolved|addressed|no longer)\b`)
-	reReward = regexp.MustCompile(`(?i)\b(free|rewards?|drops?|unlock|claim|bonus|double xp|2xp|cosmetic|skin|bundle|camo|mount|pet|transmog)\b`)
-	reUntil  = regexp.MustCompile(`(?i)\b(?:until|through|thru|ends?(?: on)?|ending|before|by)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})`)
-	reNum    = regexp.MustCompile(`\d`)
+	reBuff = regexp.MustCompile(`(?i)\b(buff(ed|s)?|increased?|improved?|raised|boosted|stronger|now deals more|faster|extended)\b`)
+	reNerf = regexp.MustCompile(`(?i)\b(nerf(ed|s)?|reduced?|decreased?|lowered|weaker|slower|shortened|removed)\b`)
+	// Update classification (intelligence upgrade §14): visual, performance,
+	// quality-of-life and new content are not gameplay buffs or nerfs.
+	reFixLead      = regexp.MustCompile(`(?i)^\s*(fixed|fixes|fix|resolved|addressed)\b`)
+	reVisual       = regexp.MustCompile(`(?i)\b(visual(s|ly)?|lighting|textures?|graphics?|animations?|shaders?|hdr|cosmetics?|skins?|models?|vfx|particle|appearance|looks?)\b`)
+	rePerf         = regexp.MustCompile(`(?i)\b(performance|fps|frame ?rates?|stutter(s|ing)?|memory usage|load(ing)? times?|cpu usage|gpu usage|optimi[sz](ed|ation))\b`)
+	reQoL          = regexp.MustCompile(`(?i)\b(quality of life|qol|added an? option|new option|settings? menu|keybinds?|tooltips?|now (shows|displays)|ui (improvements?|changes?))\b`)
+	reContent      = regexp.MustCompile(`(?i)\b(new (maps?|modes?|weapons?|heroes|hero|characters?|operators?|events?|seasons?|quests?|zones?|dungeons?|raids?|items?|cards?)|added (a|an|the|new) )`)
+	reGameplayStat = regexp.MustCompile(`(?i)\b(damage|health|hp|armor|cooldown|recoil|fire rate|reload|range|speed|duration|ammo|spread|accuracy|dps|heal(ing)?|shield)\b`)
+	reFix          = regexp.MustCompile(`(?i)\b(fix(ed|es)?|resolved|addressed|no longer)\b`)
+	reReward       = regexp.MustCompile(`(?i)\b(free|rewards?|drops?|unlock|claim|bonus|double xp|2xp|cosmetic|skin|bundle|camo|mount|pet|transmog)\b`)
+	reUntil        = regexp.MustCompile(`(?i)\b(?:until|through|thru|ends?(?: on)?|ending|before|by)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})`)
+	reNum          = regexp.MustCompile(`\d`)
 	// Stats where less is better: reducing them is a buff.
 	reBadStat = regexp.MustCompile(`(?i)\b(recoil|cooldowns?|spread|bloom|sway|cost|price|cast time|reload( time)?|wind-?up|delay|respawn time|queue times?|downtime|loss|penalty|drop-?off|fall-?off|kick|flinch|debuff|vulnerability|damage taken)\b`)
 	reLess    = regexp.MustCompile(`(?i)\b(reduced?|decreased?|lowered|shortened|nerf(ed|s)?|removed)\b`)
@@ -44,6 +52,16 @@ func extractFactsN(c []sources.Item, max int) []Fact {
 			dir := arrowDirection(h)
 			bad := reBadStat.MatchString(h)
 			switch {
+			case reFixLead.MatchString(h):
+				add("fix", h) // "Fixed an issue where damage was reduced" is a fix, not a nerf
+			case reVisual.MatchString(h) && !reGameplayStat.MatchString(h):
+				add("visual", h) // never a gameplay buff
+			case rePerf.MatchString(h) && !reGameplayStat.MatchString(h):
+				add("performance", h)
+			case reQoL.MatchString(h):
+				add("qol", h)
+			case reContent.MatchString(h) && dir == 0:
+				add("content", h)
 			case dir != 0 && !reBuff.MatchString(h) && !reNerf.MatchString(h):
 				// "Tibbers Health: 1150 ⇒ 1275" (Riot style, no verb).
 				if (dir > 0) != bad {

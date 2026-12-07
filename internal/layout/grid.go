@@ -101,6 +101,12 @@ func factMark(kind string) (string, Color) {
 		return "✓", T.Success
 	case "deadline", "reward":
 		return "◆", T.Warning
+	case "visual":
+		return "◇", T.Text2 // visual, never a gameplay buff
+	case "performance":
+		return "»", TokBrandAfkPurple
+	case "qol", "content":
+		return "+", T.AccentSoft
 	}
 	return "•", T.AccentSoft
 }
@@ -467,7 +473,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	L.ContentH = cyy + 4
 
 	// ---- Footer + fit -------------------------------------------------
-	foot, footerH, dismissHit, refreshHit := gameFooter(b, st, m, width, pad)
+	foot, footerH, dismissHit, refreshHit := gameFooter(b, st, m, width, pad, now)
 	total := headerH + L.ContentH + footerH
 	if total > maxH {
 		total = maxH
@@ -700,7 +706,23 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 		y += 12
 	}
 	// Balance at a glance: counts, then the biggest changes with their size.
+	// Nothing repeats (upgrade §14): counts and the top 3 are in the TL;DR,
+	// so this shows only the further sized changes.
+	tldr := briefing.PatchTLDR(p)
+	shown := map[string]bool{}
 	if sum := intel.Summarize(p.Facts); sum.Buffs+sum.Nerfs+sum.Fixes > 0 {
+		if len(tldr) > 0 {
+			for k, c := range sum.Biggest {
+				if k < 3 {
+					shown[c.Text] = true
+				}
+			}
+			if len(sum.Biggest) > 3 {
+				sum.Biggest = sum.Biggest[3:]
+			} else {
+				sum.Biggest = nil
+			}
+		}
 		cx := ip
 		chip := func(mk string, n int, one, many string, col Color) {
 			if n == 0 {
@@ -713,14 +735,21 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 				Op{Kind: OpText, X: cx + 9, Y: y + 3, Text: txt, Font: FontSmallB, Color: col})
 			cx += cw + 8
 		}
-		chip("▲", sum.Buffs, "buff", "buffs", T.Success)
-		chip("▼", sum.Nerfs, "nerf", "nerfs", T.Danger)
-		chip("✓", sum.Fixes, "fix", "fixes", T.Success)
-		y += 34
+		if len(tldr) == 0 {
+			chip("▲", sum.Buffs, "buff", "buffs", T.Success)
+			chip("▼", sum.Nerfs, "nerf", "nerfs", T.Danger)
+			chip("✓", sum.Fixes, "fix", "fixes", T.Success)
+			y += 34
+		}
 		if len(sum.Biggest) > 0 {
-			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "Biggest changes", Font: FontSmallB, Color: T.Text2})
+			hd := "Biggest changes"
+			if len(tldr) > 0 {
+				hd = "More balance changes"
+			}
+			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: hd, Font: FontSmallB, Color: T.Text2})
 			y += lineH(FontSmallB) + 4
 			for _, c := range sum.Biggest {
+				shown[c.Text] = true
 				mk, mc := factMark(c.Kind)
 				subj := c.Subject
 				if subj == "" {
@@ -802,6 +831,9 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 		if f.Kind == "fix" {
 			fixes++
 			continue
+		}
+		if shown[f.Text] {
+			continue // already in the TL;DR or the balance list
 		}
 		facts = append(facts, f)
 	}

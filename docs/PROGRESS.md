@@ -1,5 +1,17 @@
 # Development Progress — AFKed
 
+
+## v0.21.0 (2026-12-07): Intelligence upgrade, Phase 1
+- Audit against the upgrade handoff: docs/AUDIT-2026-12-07-upgrade.md.
+- Fixes:
+  - redundant "since last played" wording;
+  - visual, performance, QoL and content changes are no longer counted as buffs;
+  - each patch change appears once (TL;DR, balance list, list).
+- Footer shows "Update Complete. / Checked X ago".
+- Patches tab renamed "Updates".
+- Cost $0 (docs/releases/v0.21.0-cost.md).
+- Next: Phase 2, starting with Optimize.
+
 ## Milestone 2.0 — Reconciled with Master Handoff v1.0 (2026-12-06)
 **Status: implemented and unit-tested; NOT validated on Windows (P0 blocker).**
 
