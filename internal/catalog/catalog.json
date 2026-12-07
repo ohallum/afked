@@ -164,14 +164,6 @@
           "max": 15
         },
         {
-          "id": "dexerto",
-          "name": "Dexerto",
-          "url": "https://www.dexerto.com/counter-strike/feed/",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "hltv-news",
           "name": "HLTV",
           "url": "https://www.hltv.org/rss/news",
@@ -182,7 +174,6 @@
       ],
       "creators": [
         "3kliksphilip",
-        "WarOwl",
         "ohnePixel"
       ]
     },
@@ -817,9 +808,7 @@
       "subreddits": [
         "FortNiteBR"
       ],
-      "youtube": [
-        "FortniteGame"
-      ],
+      "youtube": [],
       "tags": [
         "shooter",
         "battle royale",
@@ -1086,8 +1075,6 @@
       ],
       "blurb": "The classic fantasy MMORPG",
       "creators": [
-        "Bellular",
-        "Quazii",
         "PreachGaming",
         "Towelliee"
       ]

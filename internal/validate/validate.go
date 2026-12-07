@@ -55,6 +55,8 @@ type GameReport struct {
 	TopVideos     []string
 	Reddit        []string
 	GenMS         int64
+	Dropped       map[string]int
+	Examples      map[string][]string
 }
 
 // Run evaluates the given catalog games live.
@@ -131,6 +133,7 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 			Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3)})
 		rep.GenMS = time.Since(t0).Milliseconds()
 		rep.Stories = len(b.Stories)
+		rep.Dropped, rep.Examples = b.Dropped, b.Examples
 		nonSteam, withURL, members := 0, 0, 0
 		for _, s := range b.Stories {
 			if s.Source != "Steam News" {
@@ -232,6 +235,17 @@ func Markdown(reps []GameReport) string {
 		}
 		list("Top videos", r.TopVideos)
 		list("Trending on Reddit", r.Reddit)
+		if len(r.Dropped) > 0 {
+			fmt.Fprintf(&b, "\n**Not shown, and why:**\n")
+			var rs []string
+			for k := range r.Dropped {
+				rs = append(rs, k)
+			}
+			sort.Slice(rs, func(i, j int) bool { return r.Dropped[rs[i]] > r.Dropped[rs[j]] })
+			for _, k := range rs {
+				fmt.Fprintf(&b, "- %s: %d (e.g. %s)\n", k, r.Dropped[k], strings.Join(r.Examples[k], " | "))
+			}
+		}
 		fmt.Fprintf(&b, "\n<details><summary>Every feed</summary>\n\n")
 		for _, f := range r.Feeds {
 			fmt.Fprintf(&b, "- %s\n", f)

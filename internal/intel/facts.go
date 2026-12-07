@@ -41,7 +41,16 @@ func extractFactsN(c []sources.Item, max int) []Fact {
 	}
 	for _, it := range c {
 		for _, h := range it.Highlights {
+			dir := arrowDirection(h)
+			bad := reBadStat.MatchString(h)
 			switch {
+			case dir != 0 && !reBuff.MatchString(h) && !reNerf.MatchString(h):
+				// "Tibbers Health: 1150 ⇒ 1275" (Riot style, no verb).
+				if (dir > 0) != bad {
+					add("buff", h)
+				} else {
+					add("nerf", h)
+				}
 			case reBadStat.MatchString(h) && reLess.MatchString(h) && !reMore.MatchString(h):
 				add("buff", h) // less recoil / shorter cooldown
 			case reBadStat.MatchString(h) && reMore.MatchString(h) && !reLess.MatchString(h):
@@ -106,4 +115,23 @@ func (st Story) EndsIn(now time.Time) string {
 	default:
 		return "Ends in " + strconv.Itoa(d) + " days"
 	}
+}
+
+var reArrow = regexp.MustCompile(`(-?\d+(?:\.\d+)?)[^⇒→\d]{0,40}?(?:⇒|→|->|=>)\s*(-?\d+(?:\.\d+)?)`)
+
+// arrowDirection: +1 when "A ⇒ B" increases, -1 when it decreases, 0 when
+// there is no arrow change. Compares the first value on each side.
+func arrowDirection(h string) int {
+	m := reArrow.FindStringSubmatch(h)
+	if m == nil {
+		return 0
+	}
+	a, b := num(m[1]), num(m[2])
+	switch {
+	case b > a:
+		return 1
+	case b < a:
+		return -1
+	}
+	return 0
 }

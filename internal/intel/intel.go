@@ -93,6 +93,26 @@ type Story struct {
 // Analyze runs the engine over a game's items (already limited to the time
 // away and to what the player has not seen).
 func Analyze(items []sources.Item, clicks map[Section]int, now time.Time) []Story {
+	s, _ := AnalyzeStats(items, clicks, now)
+	return s
+}
+
+// Stats explains what the engine dropped and why (quality reporting).
+type Stats struct {
+	Dropped  map[string]int      // reason -> stories
+	Examples map[string][]string // reason -> up to 3 titles
+}
+
+func (s *Stats) drop(reason, title string) {
+	s.Dropped[reason]++
+	if len(s.Examples[reason]) < 3 {
+		s.Examples[reason] = append(s.Examples[reason], title)
+	}
+}
+
+// AnalyzeStats is Analyze plus the reasons for everything not shown.
+func AnalyzeStats(items []sources.Item, clicks map[Section]int, now time.Time) ([]Story, Stats) {
+	stats := Stats{Dropped: map[string]int{}, Examples: map[string][]string{}}
 	var stories []Story
 	for _, c := range cluster(items) {
 		st := Story{Members: c}
@@ -107,12 +127,18 @@ func Analyze(items []sources.Item, clicks map[Section]int, now time.Time) []Stor
 		st.Confidence, st.Sources = confidence(c)
 		st.Facts = extractFacts(c)
 		st.Ends = endDate(c, now)
-		if !stillRelevant(st, now) || !useful(st) {
+		if !stillRelevant(st, now) {
+			stats.drop("no longer relevant ("+string(st.Section)+")", st.Lead.Title)
+			continue
+		}
+		if !useful(st) {
+			stats.drop("junk filter ("+string(st.Section)+")", st.Lead.Title)
 			continue
 		}
 		st.Claim = claimOf(st)
 		st.Value = valueOf(st)
 		if len(st.Value) == 0 {
+			stats.drop("value filter ("+string(st.Section)+")", st.Lead.Title)
 			continue // fails the AFKed value filter
 		}
 		st.Velocity = velocity(st, now)
@@ -131,13 +157,14 @@ func Analyze(items []sources.Item, clicks map[Section]int, now time.Time) []Stor
 	for _, st := range stories {
 		if (st.Section == Updates || st.Section == Meta) && now.Sub(st.Lead.Published) > 21*24*time.Hour {
 			if older >= 3 {
+				stats.drop("older than 3 weeks (cap 3)", st.Lead.Title)
 				continue
 			}
 			older++
 		}
 		out = append(out, st)
 	}
-	return out
+	return out, stats
 }
 
 // PatchFacts lists up to n concrete changes from one patch-notes item.

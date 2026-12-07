@@ -9,6 +9,7 @@ package sources
 
 import (
 	"context"
+	"html"
 	"regexp"
 	"strings"
 	"time"
@@ -169,6 +170,7 @@ func CleanText(s string) string {
 	s = reClanImg.ReplaceAllString(s, " ")
 	s = reURL.ReplaceAllString(s, " ")
 	s = htmlEntities.Replace(s)
+	s = html.UnescapeString(html.UnescapeString(s)) // numeric (&#8217;) and double-escaped entities
 	s = reSpace.ReplaceAllString(s, " ")
 	s = reDots.ReplaceAllString(s, ". ")
 	s = strings.TrimLeft(strings.TrimSpace(s), ". ")

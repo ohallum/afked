@@ -158,9 +158,16 @@ type TryIdea struct {
 
 // Line is the most useful one-line takeaway (a fact, else the headline).
 func (s Story) Line() string {
-	for _, f := range s.Facts {
-		if f.Kind != "deadline" {
-			return f.Text
+	// Most consequential first: balance changes, then other changes; a fix
+	// only when the story has nothing else.
+	for _, want := range []string{"buff", "nerf", "change", "reward", "fix"} {
+		if want == "fix" && len(s.Highlights) > 0 && s.Section != intel.Updates {
+			break
+		}
+		for _, f := range s.Facts {
+			if f.Kind == want {
+				return f.Text
+			}
 		}
 	}
 	if len(s.Highlights) > 0 && s.Section != intel.Viral && s.Section != intel.Community {
@@ -192,6 +199,9 @@ type Briefing struct {
 	Discover   []intel.Suggestion // Game Discovery: similar games from the local catalog
 	// LatestPatch is always shown (founder: "latest patch notes always"),
 	// even if seen before or older than the time away. Nil when unknown.
+	// Dropped: why items were not shown (quality reporting, not UI).
+	Dropped        map[string]int
+	Examples       map[string][]string
 	LatestPatch    *Story
 	LatestPatchNew bool   // not shown to this player before
 	Art            string // game art URL (Steam header) when available
@@ -330,16 +340,26 @@ func Build(in Input) Briefing {
 	seenTitle := map[string]bool{}
 	srcSet := map[string]bool{}
 	var fresh []sources.Item
+	b.Dropped, b.Examples = map[string]int{}, map[string][]string{}
+	drop := func(r, t string) {
+		b.Dropped[r]++
+		if len(b.Examples[r]) < 3 {
+			b.Examples[r] = append(b.Examples[r], t)
+		}
+	}
 	for _, it := range in.Items {
 		if it.Published.Before(cutoff) || it.Published.After(in.Now.Add(24*time.Hour)) {
+			drop("outside the time away", it.Title)
 			continue
 		}
 		if in.Game != nil {
 			if _, shown := in.Game.Shown[it.ID]; shown {
+				drop("already seen", it.Title)
 				continue
 			}
 		}
 		if on, ok := in.Settings.Categories[it.Category]; ok && !on {
+			drop("category switched off", it.Title)
 			continue
 		}
 		// Duplicates: same original link, or the same headline on the same
@@ -348,6 +368,7 @@ func Build(in Input) Briefing {
 		nt := normTitle(it.Title) + "|" + it.Published.UTC().Format("2006-01-02")
 		cu := canonicalURL(it.URL)
 		if seenTitle[nt] || (cu != "" && seenTitle["url:"+cu]) {
+			drop("duplicate link/headline", it.Title)
 			continue
 		}
 		seenTitle[nt] = true
@@ -357,7 +378,12 @@ func Build(in Input) Briefing {
 		fresh = append(fresh, it)
 		srcSet[it.Source] = true
 	}
-	b.Stories = analyze(fresh, in)
+	var st intel.Stats
+	b.Stories, st = analyzeStats(fresh, in)
+	for r, n := range st.Dropped {
+		b.Dropped[r] += n
+		b.Examples[r] = append(b.Examples[r], st.Examples[r]...)
+	}
 	b.Discover = in.Discover
 	b.Art = sources.SteamHeader(in.SteamAppID)
 	b.Profile = in.Profile
@@ -624,12 +650,18 @@ func sectionOf(c sources.Category) intel.Section {
 
 // analyze runs the intelligence engine and converts its stories.
 func analyze(items []sources.Item, in Input) []Story {
+	s, _ := analyzeStats(items, in)
+	return s
+}
+
+func analyzeStats(items []sources.Item, in Input) ([]Story, intel.Stats) {
 	clicks := map[intel.Section]int{}
 	for c, n := range in.Clicks {
 		clicks[sectionOf(c)] += n
 	}
 	var out []Story
-	for _, st := range intel.Analyze(items, clicks, in.Now) {
+	stories, stats := intel.AnalyzeStats(items, clicks, in.Now)
+	for _, st := range stories {
 		s := Story{Item: st.Lead, Score: st.Score, Section: st.Section, Confidence: st.Confidence,
 			Sources: st.Sources, Facts: st.Facts, Ends: st.Ends, MemberIDs: st.IDs(),
 			Claim: st.Claim, Value: st.Value, Velocity: st.Velocity}
@@ -640,7 +672,7 @@ func analyze(items []sources.Item, in Input) []Story {
 			break
 		}
 	}
-	return out
+	return out, stats
 }
 
 // bigPicture: the most important takeaways across sections (at most two
@@ -676,7 +708,7 @@ func latestPatch(in Input) (*Story, bool) {
 	bestTrust := -1
 	for i := range in.Items {
 		it := &in.Items[i]
-		if it.Category != sources.CatPatch || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || it.Published.After(in.Now.Add(24*time.Hour)) {
+		if it.Category != sources.CatPatch || intel.IsTestRealm(it.Title) || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || it.Published.After(in.Now.Add(24*time.Hour)) {
 			continue
 		}
 		tr := 0
@@ -933,8 +965,8 @@ func beforeYouPlay(b Briefing, now time.Time) []Takeaway {
 		if s.Section == intel.Media && !(intel.IsMetaTitle(s.Title) || intel.IsGuideTitle(s.Title)) {
 			continue
 		}
-		if s.Section == intel.Updates && onlyFixes(s) {
-			continue
+		if s.Section == intel.Updates && (onlyFixes(s) || lineIsFix(s)) {
+			continue // minor fixes never lead the briefing (§5)
 		}
 		cs = append(cs, cand{s, i})
 	}
@@ -1038,4 +1070,14 @@ func tryToday(b Briefing, now time.Time) []TryIdea {
 		}
 	}
 	return out
+}
+
+func lineIsFix(s Story) bool {
+	l := s.Line()
+	for _, f := range s.Facts {
+		if f.Text == l {
+			return f.Kind == "fix"
+		}
+	}
+	return false
 }

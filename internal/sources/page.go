@@ -25,6 +25,8 @@ var (
 	reURLDate  = regexp.MustCompile(`/(20\d\d)/(\d\d)(?:/(\d\d))?/`)
 	reOGImage  = regexp.MustCompile(`(?i)<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']|<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']`)
 	reOGTime   = regexp.MustCompile(`(?i)<meta[^>]+property=["']article:published_time["'][^>]+content=["']([^"']+)["']`)
+	reHeadTag  = regexp.MustCompile(`(?is)<h[1-4][^>]*>(.*?)</h[1-4]>|<[^>]+(?:data-testid|class)=["'][^"']*(?:title|headline)[^"']*["'][^>]*>([^<]{8,200})<`)
+	reISO      = regexp.MustCompile(`\b(20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z)\b`)
 	reArticle  = regexp.MustCompile(`(?is)<(article|main)\b[^>]*>(.*)</(article|main)>`)
 	reScripts  = regexp.MustCompile(`(?is)<(script|style|nav|header|footer|aside)\b.*?</(script|style|nav|header|footer|aside)>`)
 )
@@ -94,8 +96,15 @@ func ParsePageLinks(page string, fd Feed) []Item {
 		if !pat.MatchString(abs.Path) || seen[link] {
 			continue
 		}
-		title := CleanText(page[m[4]:m[5]])
-		if a := reAria.FindStringSubmatch(attrs); a != nil && (len(title) < 8 || len(title) > 200) {
+		inner := page[m[4]:m[5]]
+		title := ""
+		if h := reHeadTag.FindStringSubmatch(inner); h != nil {
+			title = CleanText(firstNonEmpty(h[1], h[2]))
+		}
+		if len(title) < 8 {
+			title = CleanText(reISO.ReplaceAllString(inner, " "))
+		}
+		if a := reAria.FindStringSubmatch(attrs); a != nil && (len(title) < 8 || len(title) > 120) {
 			title = CleanText(a[1])
 		}
 		if len(title) < 8 {
@@ -109,7 +118,10 @@ func ParsePageLinks(page string, fd Feed) []Item {
 			Kind: fd.Kind, Role: fd.Role, Official: fd.Kind == "official"}
 		// A date near the link, or in its URL; else "first seen" (Undated).
 		tail := page[m[1]:min(len(page), m[1]+900)]
-		if d := reDatetime.FindStringSubmatch(page[max(0, m[0]-600):m[0]] + tail); d != nil {
+		if d := reISO.FindStringSubmatch(inner); d != nil {
+			it.Published = parseDate(d[1])
+		}
+		if d := reDatetime.FindStringSubmatch(page[max(0, m[0]-600):m[0]] + tail); d != nil && it.Published.IsZero() {
 			it.Published = parseDate(d[1])
 			if it.Published.IsZero() {
 				it.Published, _ = time.Parse("2006-01-02", d[1][:10])

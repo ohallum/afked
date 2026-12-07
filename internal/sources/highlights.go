@@ -28,6 +28,8 @@ var (
 // sentence splitting, then strips remaining markup.
 func reHTMLBlockBreak(s string) string { return CleanText(reBlockEnd.ReplaceAllString(s, ". ")) }
 
+var reLeadBullet = regexp.MustCompile(`^[\s●•▪◦‣∙·*\-–—>]+`)
+
 // ExtractHighlights returns up to max concrete change lines from raw post
 // markup (BBCode/HTML), in their original order.
 func ExtractHighlights(raw string, max int) []string {
@@ -64,7 +66,7 @@ func ExtractHighlights(raw string, max int) []string {
 			}
 		}
 		line := CleanText(reHeading.ReplaceAllString(p, " "))
-		line = strings.Trim(line, " .:-–—")
+		line = strings.Trim(reLeadBullet.ReplaceAllString(line, ""), " .:-–—")
 		n := len([]rune(line))
 		if n < 18 || n > 220 || reTooGeneric.MatchString(line) {
 			continue
