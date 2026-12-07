@@ -219,3 +219,12 @@ Known limitations
     - other editions' items are excluded.
   - Tests: `TestWoWEditionFromInstallPath`, `TestEditionScopedFeeds`. WoW Forever added to the flagship validation.
 - **Removed** the "Open AFKed" link (v0.12.1).
+
+## 2026-12-07 — v0.13.1
+- **Patch TL;DR (founder: "always").** Every patch card opens with a TL;DR: counts (buffs, nerfs, other changes, fixes), then the 2–3 biggest changes sized ("Buffed: Warden shield health 400 → 500 (+25%)"). Fix-only patches say "Mostly fixes, e.g. …". Built only from the patch's own lines (`TestPatchTLDR`).
+- **Halo had nothing (founder).** Added r/halo, r/mcc and r/haloinfinite, Halo Waypoint's official news (page reader), Dexerto's Halo feed, and Halo creators. Halo MCC joins the flagship validation.
+- **Never-empty Meta and Guides.** Every game's Meta and Guides tabs now start with "Best <game> builds & meta on YouTube →" and "<game> guides on YouTube →" (most viewed this month).
+- **Videos:** the creator's name opens their YouTube channel.
+- **Header overlap fixed (founder screenshot).** The "While You Were AFK — … (Nov 30 – Dec 6)" line wraps left of "Update Complete." (`TestHeaderNoOverlap`).
+- **WoW Forever** also excludes Retail markers (Midnight, The War Within, Patch 12.x, Delves, Mythic+).
+- **Next (founder request):** watch YouTube videos inside AFKed (embedded player, like the Blizzard launcher). See ADR 0011 (proposed).

@@ -1096,6 +1096,15 @@
           ],
           "include": [
             "Forever"
+          ],
+          "exclude": [
+            "Midnight",
+            "The War Within",
+            "Patch 12.",
+            "12.2 PTR",
+            "Delves",
+            "Mythic+",
+            "Retail"
           ]
         },
         {
@@ -1458,13 +1467,14 @@
         "haloinfinite.exe"
       ],
       "subreddits": [
-        "halo"
+        "halo",
+        "haloinfinite"
       ],
       "youtube": [
         "Halo"
       ],
       "keywords": [
-        "Halo Infinite"
+        "Halo"
       ],
       "tags": [
         "shooter",
@@ -1473,7 +1483,31 @@
         "free-to-play"
       ],
       "blurb": "Arena FPS with free-to-play multiplayer",
-      "feeds": []
+      "feeds": [
+        {
+          "id": "halowaypoint",
+          "name": "Halo Waypoint",
+          "url": "https://www.halowaypoint.com/news",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/news/[a-z0-9-]+/?$",
+          "max": 8
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/halo/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
+      ],
+      "creators": [
+        "Halo",
+        "MintBlitz",
+        "Ske7ch",
+        "HaloCanon"
+      ]
     },
     {
       "id": "steam-1203220",
@@ -2097,15 +2131,13 @@
       ],
       "subreddits": [
         "halo",
-        "HaloMCC"
+        "mcc"
       ],
       "youtube": [
         "Halo"
       ],
       "keywords": [
-        "Master Chief Collection",
-        "Halo MCC",
-        "Halo: MCC"
+        "Halo"
       ],
       "tags": [
         "shooter",
@@ -2114,7 +2146,31 @@
         "competitive"
       ],
       "blurb": "The Halo collection",
-      "feeds": []
+      "feeds": [
+        {
+          "id": "halowaypoint",
+          "name": "Halo Waypoint",
+          "url": "https://www.halowaypoint.com/news",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/news/[a-z0-9-]+/?$",
+          "max": 8
+        },
+        {
+          "id": "dexerto",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/halo/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
+      ],
+      "creators": [
+        "Halo",
+        "MintBlitz",
+        "Ske7ch",
+        "HaloCanon"
+      ]
     },
     {
       "id": "steam-2623190",

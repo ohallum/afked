@@ -262,16 +262,22 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	}
 	y += lineH(gameFont) + 2
 	away := b.Headline + dateRange(b.AwayFrom, now)
-	L.Header = append(L.Header, Op{Kind: OpText, X: tx0, Y: y, Text: away, Font: FontHeadline, Color: T.AccentSoft})
+	right := 0.0
 	if b.Complete {
 		lbl := briefing.CompleteLabel
 		lw := m.Width(lbl, FontSmallB)
+		right = lw + 52
 		L.Header = append(L.Header,
 			Op{Kind: OpRoundRect, X: width - pad - lw - 36, Y: y + 7, W: 28, H: 6, Radius: 3, Fill: TokBrandAfkPurple},
 			Op{Kind: OpText, X: width - pad - lw, Y: y + 2, Text: lbl, Font: FontSmallB, Color: T.Text},
 		)
 	}
-	y += lineH(FontHeadline) + 12
+	// Wrap within the space left of the status: never under it.
+	for _, ln := range Wrap(m, away, FontHeadline, width-pad-right-tx0, 2) {
+		L.Header = append(L.Header, Op{Kind: OpText, X: tx0, Y: y, Text: ln, Font: FontHeadline, Color: T.AccentSoft})
+		y += lineH(FontHeadline)
+	}
+	y += 12
 
 	// Tabs.
 	if len(tabs) > 1 {
@@ -506,6 +512,17 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			cyy += h + 10
 			break
 		}
+		// Meta and Guides: always a way in, even when sources are thin.
+		if u, lbl := map[string]string{"meta": b.YouTubeMeta, "guides": b.YouTubeGuides}[id], map[string]string{"meta": "▶  Best " + briefing.ShortName(b.GameName) + " builds & meta on YouTube →", "guides": "▶  " + briefing.ShortName(b.GameName) + " guides on YouTube →"}[id]; u != "" {
+			lines := Wrap(m, lbl, FontSmallB, inner-28, 2)
+			h := float64(len(lines))*lineH(FontSmallB) + 18
+			addOps([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: inner, H: h, Radius: 8, Fill: Mix(actionPurple, T.CardBg, 0.22), Border: actionPurple, HasBorder: true}}, pad, cyy)
+			for k, ln := range lines {
+				addOps([]Op{{Kind: OpText, X: 14, Y: 9 + float64(k)*lineH(FontSmallB), Text: ln, Font: FontSmallB, Color: T.Text}}, pad, cyy)
+			}
+			addHit(Hit{X: 0, Y: 0, W: inner, H: h, Action: ActOpen, Index: -3, URL: u}, pad, cyy)
+			cyy += h + 12
+		}
 		for _, idx := range groups[tab-1] {
 			ops, h, hits := card(m, b.Stories[idx], idx, st, inner, now)
 			addOps(ops, pad, cyy)
@@ -576,7 +593,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 				cyy += 64 + 8
 			}
 		}
-		if len(groups[tab-1]) == 0 && len(lib) == 0 && len(vids) == 0 {
+		if len(groups[tab-1]) == 0 && len(lib) == 0 && len(vids) == 0 && id != "meta" && id != "guides" {
 			msg := "No " + label(Sections[tab-1].Tab, b) + " found in the last 30 days. AFKed checks this game's sources every few hours."
 			lines := Wrap(m, msg, FontBody, inner-32, 3)
 			h := float64(len(lines))*lineH(FontBody) + 32
@@ -796,6 +813,29 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 	ops = append(ops, Op{Kind: OpText, X: ip, Y: y + 2, Text: src, Font: FontSmall, Color: T.Text2})
 	y += lineH(FontSmall) + 10
 	mark := m.Width("▲  ", FontBody)
+	// TL;DR of the big changes, always first (founder).
+	if tl := briefing.PatchTLDR(p); len(tl) > 0 {
+		tw2 := tw
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "TL;DR", Font: FontSmallB, Color: T.AccentSoft})
+		y += lineH(FontSmallB) + 2
+		for k, line := range tl {
+			f := FontBody
+			col := T.Text
+			if k == 0 {
+				f, col = Font{Size: FontBody.Size, Line: FontBody.Line, Weight: 600}, T.Text
+			}
+			for j, ln := range Wrap(m, line, f, tw2-14, 2) {
+				if j == 0 && k > 0 {
+					ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "•", Font: f, Color: T.AccentSoft})
+				}
+				ops = append(ops, Op{Kind: OpText, X: ip + 14, Y: y, Text: ln, Font: f, Color: col})
+				y += lineH(f)
+			}
+		}
+		y += 10
+		ops = append(ops, Op{Kind: OpLine, X: ip, Y: y, W: tw2, H: 1, Fill: T.Divider})
+		y += 12
+	}
 	// Balance at a glance: counts, then the biggest changes with their size.
 	if sum := intel.Summarize(p.Facts); sum.Buffs+sum.Nerfs+sum.Fixes > 0 {
 		cx := ip

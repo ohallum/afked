@@ -20,7 +20,7 @@ import (
 )
 
 // Flagship games (§37).
-var Flagship = []string{"steam-1938090", "bnet-wow", "bnet-wow@forever", "steam-730", "riot-lol", "epic-fortnite"}
+var Flagship = []string{"steam-1938090", "bnet-wow", "bnet-wow@forever", "steam-730", "riot-lol", "epic-fortnite", "steam-976730"}
 
 // Family groups sources into independent source families.
 func Family(fd sources.Feed) string {

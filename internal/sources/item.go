@@ -81,12 +81,13 @@ type Item struct {
 	Role       string `json:"role,omitempty"`       // official | dev | meta | guide | community | creator | press | tracker
 	Engagement int    `json:"engagement,omitempty"` // upvotes/score where the source provides it
 	Comments   int    `json:"comments,omitempty"`
-	Flair      string `json:"flair,omitempty"`   // community post flair ("Humor", "Guide", "Blizzard Response")
-	DevPost    bool   `json:"devPost,omitempty"` // posted or flaired as a developer response
-	Media      bool   `json:"media,omitempty"`   // clip/image/video post
-	Image      string `json:"image,omitempty"`   // thumbnail URL from the source (cached locally)
-	Views      int    `json:"views,omitempty"`   // video views (YouTube feed statistics)
-	Channel    string `json:"channel,omitempty"` // video creator/channel name
+	Flair      string `json:"flair,omitempty"`      // community post flair ("Humor", "Guide", "Blizzard Response")
+	DevPost    bool   `json:"devPost,omitempty"`    // posted or flaired as a developer response
+	Media      bool   `json:"media,omitempty"`      // clip/image/video post
+	Image      string `json:"image,omitempty"`      // thumbnail URL from the source (cached locally)
+	Views      int    `json:"views,omitempty"`      // video views (YouTube feed statistics)
+	Channel    string `json:"channel,omitempty"`    // video creator/channel name
+	ChannelURL string `json:"channelUrl,omitempty"` // the creator's YouTube channel
 	// TLDR: the most useful lines from a discussion's top comments (Reddit),
 	// verbatim; TLDRVotes is the upvotes behind the top one.
 	TLDR      []string `json:"tldr,omitempty"`

@@ -239,3 +239,30 @@ func TestLoadingBarFills(t *testing.T) {
 		t.Fatal("progress label")
 	}
 }
+
+// Founder screenshot: the "While You Were AFK — 6 days (Nov 30 – Dec 6)"
+// line overlapped "Update Complete." in the header.
+func TestHeaderNoOverlap(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	b.GameName = "Halo: The Master Chief Collection"
+	for _, w := range []float64{600, 760, 900} {
+		L := Build(b, UIState{Full: true}, m, w, 1200, now)
+		var texts []Op
+		for _, op := range L.Header {
+			if op.Kind == OpText {
+				texts = append(texts, op)
+			}
+		}
+		for i := range texts {
+			for j := i + 1; j < len(texts); j++ {
+				a, c := texts[i], texts[j]
+				aw, cw := m.Width(a.Text, a.Font), m.Width(c.Text, c.Font)
+				ah, ch := lineH(a.Font), lineH(c.Font)
+				if a.X < c.X+cw && c.X < a.X+aw && a.Y < c.Y+ch-2 && c.Y < a.Y+ah-2 {
+					t.Fatalf("width %v: header texts overlap: %q and %q", w, a.Text, c.Text)
+				}
+			}
+		}
+	}
+}

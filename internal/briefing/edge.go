@@ -451,3 +451,78 @@ func uniq(xs []string) []string {
 	}
 	return out
 }
+
+// PatchTLDR: the big changes of a patch in a few lines (founder: patch
+// notes always get a TL;DR). Built only from the patch's own lines.
+func PatchTLDR(p *Story) []string {
+	if p == nil {
+		return nil
+	}
+	sum := intel.Summarize(p.Facts)
+	var out []string
+	var parts []string
+	if sum.Buffs > 0 {
+		parts = append(parts, fmt.Sprintf("%d buff%s", sum.Buffs, sfx(sum.Buffs)))
+	}
+	if sum.Nerfs > 0 {
+		parts = append(parts, fmt.Sprintf("%d nerf%s", sum.Nerfs, sfx(sum.Nerfs)))
+	}
+	if n := sum.Other; n > 0 {
+		parts = append(parts, fmt.Sprintf("%d other change%s", n, sfx(n)))
+	}
+	if sum.Fixes > 0 {
+		parts = append(parts, fmt.Sprintf("%d fix%s", sum.Fixes, map[bool]string{true: "es", false: ""}[sum.Fixes != 1]))
+	}
+	if len(parts) > 0 {
+		out = append(out, strings.Join(parts, " · "))
+	}
+	added := 0
+	for _, c := range sum.Biggest {
+		if added == 3 {
+			break
+		}
+		verb := "Buffed"
+		if c.Kind == "nerf" {
+			verb = "Nerfed"
+		}
+		out = append(out, verb+": "+c.Compact())
+		added++
+	}
+	// No sized balance changes: the most consequential listed changes.
+	for _, f := range p.Facts {
+		if added == 3 {
+			break
+		}
+		if f.Kind == "buff" || f.Kind == "nerf" || f.Kind == "change" {
+			dup := false
+			for _, o := range out {
+				if strings.Contains(o, f.Text) {
+					dup = true
+				}
+			}
+			if !dup && len(sum.Biggest) == 0 {
+				out = append(out, f.Text)
+				added++
+			}
+		}
+	}
+	if added == 0 && sum.Fixes > 0 {
+		for _, f := range p.Facts {
+			if f.Kind == "fix" {
+				out = append(out, "Mostly fixes, e.g. "+strings.TrimSuffix(f.Text, "."))
+				break
+			}
+		}
+	}
+	if len(out) == 0 && p.Summary != "" {
+		out = append(out, p.Summary)
+	}
+	return out
+}
+
+func sfx(n int) string {
+	if n == 1 {
+		return ""
+	}
+	return "s"
+}

@@ -220,6 +220,8 @@ type Briefing struct {
 	// YouTubeTrending opens YouTube's own results for the game, most viewed
 	// this week (a link, no scraping, no key): Media is never empty.
 	YouTubeTrending string
+	YouTubeGuides   string // "<game> guide", most viewed this month
+	YouTubeMeta     string // "<game> best build/loadout", most viewed this month
 	Profile         Profile
 	Banner          *Banner // reserved ad slot; nil until a sponsor provider exists
 	// TopVideos: the most-watched creator videos about the game this week
@@ -419,6 +421,8 @@ func Build(in Input) Briefing {
 	b.Hero = sources.SteamHero(in.SteamAppID)
 	b.Logo = sources.SteamLogo(in.SteamAppID)
 	b.YouTubeTrending = YouTubeTrendingURL(in.GameName)
+	b.YouTubeGuides = youtubeSearch(in.GameName+" guide", "CAMSAggE")
+	b.YouTubeMeta = youtubeSearch(in.GameName+" best build loadout meta", "CAMSAggE")
 	b.Profile = in.Profile
 	b.LatestPatch, b.LatestPatchNew = latestPatch(in)
 	b.TopVideos = topVideos(in)
@@ -1189,4 +1193,12 @@ func YouTubeTrendingURL(game string) string {
 	}
 	// sp=CAMSAggD: sort by view count, upload date "this week".
 	return "https://www.youtube.com/results?search_query=" + url.QueryEscape(game) + "&sp=CAMSAggD"
+}
+
+// youtubeSearch: a YouTube results link (sp: sort/filter, e.g. by views this month).
+func youtubeSearch(q, sp string) string {
+	if strings.TrimSpace(q) == "" {
+		return ""
+	}
+	return "https://www.youtube.com/results?search_query=" + url.QueryEscape(q) + "&sp=" + sp
 }
