@@ -45,8 +45,15 @@ func main() {
 		fail(fmt.Errorf("site/public is stale: run go run ./cmd/siteexport"))
 	}
 	if !*check {
-		if err := os.WriteFile("site/public/CNAME", []byte("afked.ai\n"), 0o644); err != nil {
-			fail(err)
+		extra := map[string]string{
+			"CNAME":       "afked.ai\n",
+			"robots.txt":  "User-agent: *\nAllow: /\nSitemap: https://afked.ai/sitemap.xml\n",
+			"sitemap.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>https://afked.ai/</loc></url>\n<url><loc>https://afked.ai/download/</loc></url>\n<url><loc>https://afked.ai/privacy/</loc></url>\n<url><loc>https://afked.ai/terms/</loc></url>\n<url><loc>https://afked.ai/contact/</loc></url>\n</urlset>\n",
+		}
+		for n, c := range extra {
+			if err := os.WriteFile(filepath.Join("site/public", n), []byte(c), 0o644); err != nil {
+				fail(err)
+			}
 		}
 	}
 }

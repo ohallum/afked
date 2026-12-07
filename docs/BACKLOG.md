@@ -44,3 +44,9 @@ Sources: `docs/spec/phase2-indispensable.md` and `docs/spec/retention-instant-ac
 - YouTube takeaways (needs authorized transcripts or the API: founder credential).
 - Optional weekly brief, inside the app only.
 - Background preparation tuned by play frequency.
+
+## From the genuine-briefing capture (2026-12-07)
+- **WoW Forever edition leak:** a 2nd capture showed a retail item ("1.24.16 Mythic Plus updates", Blizzard) and a retail podcast video ("12.1.7! 12.2 News!"). Add retail markers (Mythic+, 12.x patch numbers, Midnight) to the Forever exclusion for Blizzard news and creator feeds.
+- **Weak Before You Play lines:** sentence extraction produced fragments, e.g. "In the video, he provides the example of Improved Serpent Sting" and "Blizzard has been promising (or threatening?) it since…". Require a self-contained sentence (subject plus the change), or fall back to the headline.
+- **No AFKed Edge and no latest patch for WoW Forever,** despite an official "WoW: Forever Hotfixes - December 4, 2026" post. Treat hotfix posts as patches.
+- **Destructoid returns 403 to automated requests:** check whether the Fortnite feed items still open in a browser, and keep them only if they do.

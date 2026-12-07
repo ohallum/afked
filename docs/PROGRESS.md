@@ -2,6 +2,16 @@
 
 
 
+
+## 2026-12-07: AFKed.ai launched (marketing site)
+- Game-HUD site with:
+  - a hero that cycles 10 real briefings, captured live and rendered by the app's own layout engine;
+  - real WoW Forever examples in the feature visuals;
+  - only launchers with real-PC evidence.
+- New pages: /download ("Coming soon" until code signing), /privacy (from a code audit), /terms, /contact.
+- Live on GitHub Pages at afked.ai, at $0. HTTPS is pending GitHub's certificate.
+- Open: mailbox verification, governing-law state, lawyer review. Also app fixes found by the capture (see BACKLOG).
+
 ## v0.21.1 (2026-12-07): header, footer and controls (ADR 0014)
 - Header: ☰ and logo (Home) on the left; search, settings, avatar and × on the right.
   - Tagline removed.
