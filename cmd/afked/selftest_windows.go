@@ -161,11 +161,17 @@ func runSelfTest(outDir string) int {
 	art := sources.SteamHeader(730)
 	{
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-		icache.Prefetch(ctx, []string{art})
+		icache.Prefetch(ctx, []string{art, sources.SteamLogo(730), sources.SteamHero(730)})
 		cancel()
 	}
 	demo := briefing.Demo(now)
 	demo.Art = art
+	demo.Logo, demo.Hero = sources.SteamLogo(730), sources.SteamHero(730)
+	if lg, ok := icache.Get(demo.Logo); ok {
+		check("game logo", lg.Bounds().Dx() > 50, "CS2 logo.png %dx%d (transparent PNG) cached and drawn in the banner", lg.Bounds().Dx(), lg.Bounds().Dy())
+	} else {
+		check("game logo", false, "CS2 logo.png not downloaded")
+	}
 	ov.Images = icache
 	withImg, LW := ov.RenderImage(demo, layout.UIState{HasImage: icache.Has}, 760, 1400, 1)
 	if f, err := os.Create(filepath.Join(outDir, "overlay-wide-100.png")); err == nil {
