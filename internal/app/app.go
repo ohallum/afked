@@ -232,6 +232,13 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	}
 	gs.Launches++
 	a.state.Metrics.GameLaunches++
+	// The player moved on to this game while another was still running:
+	// that game's session ends here.
+	if a.active != nil && a.active.game.Key != g.Key {
+		if prev := a.state.Games[a.active.game.Key]; prev != nil {
+			prev.LastEnd = now
+		}
+	}
 	muted := a.settings.MutedGames[g.Key] || a.paused
 	cp := personality.Default().Pick(g.Name, newGame, a.state.RecentPhrases, now, nil)
 	a.state.RecentPhrases = personality.Remember(a.state.RecentPhrases, cp.IDs, 60)
@@ -532,6 +539,13 @@ func (a *App) onStop(g detect.Game) {
 	a.mu.Lock()
 	if gs := a.state.Games[g.Key]; gs != nil {
 		gs.LastEnd = now
+	}
+	if a.active != nil && a.active.game.Key != g.Key {
+		// A game closed in the background after the player moved on: the
+		// current game's session and overlay are untouched.
+		a.mu.Unlock()
+		a.saveState()
+		return
 	}
 	wasVisible := a.active != nil && a.active.visible
 	if wasVisible {

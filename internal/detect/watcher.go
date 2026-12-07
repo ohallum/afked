@@ -80,18 +80,22 @@ type Watcher struct {
 	// its version resource. Off by default (no game-file inspection).
 	DeepInspection bool
 
-	mu         sync.Mutex
-	library    []InstalledGame
-	byAppID    map[int]InstalledGame
-	libLoaded  time.Time
-	libForced  time.Time
-	pidCache   map[uint32]pidInfo
-	winGames   map[string]bool // normalised exe paths from Windows' game list
-	active     *Game
-	candKey    string
-	candCount  int
-	missCount  int
-	LibraryTTL time.Duration
+	mu        sync.Mutex
+	library   []InstalledGame
+	byAppID   map[int]InstalledGame
+	libLoaded time.Time
+	libForced time.Time
+	pidCache  map[uint32]pidInfo
+	winGames  map[string]bool // normalised exe paths from Windows' game list
+	active    *Game
+	candKey   string
+	candCount int
+	missCount int
+	// switchKey/switchCount: another running game holding the foreground
+	// (the player moved on while the previous game is still running).
+	switchKey   string
+	switchCount int
+	LibraryTTL  time.Duration
 }
 
 type pidInfo struct {
@@ -402,6 +406,31 @@ func (w *Watcher) Poll(now time.Time) []Event {
 		}
 		if still {
 			w.missCount = 0
+			// Another recognised game took over the screen while this one
+			// keeps running in the background (founder, 2026-12-07: COD left
+			// open, the briefing kept showing COD): follow the player.
+			if g := w.foregroundOther(found, w.active.Key); g != nil {
+				if g.Key == w.switchKey {
+					w.switchCount++
+				} else {
+					w.switchKey, w.switchCount = g.Key, 1
+				}
+				if w.switchCount >= w.Confirm {
+					ng := *g
+					w.active, w.activePIDs = &ng, nil
+					if ps := pidsFor[ng.Key]; len(ps) > 0 {
+						w.activePIDs = map[uint32]bool{}
+						for _, pid := range ps {
+							w.activePIDs[pid] = true
+						}
+					}
+					w.switchKey, w.switchCount = "", 0
+					w.candKey, w.candCount = "", 0
+					return []Event{{Type: GameStarted, Game: ng, At: now}}
+				}
+			} else {
+				w.switchKey, w.switchCount = "", 0
+			}
 			return nil
 		}
 		w.missCount++
@@ -419,6 +448,10 @@ func (w *Watcher) Poll(now time.Time) []Event {
 		return nil
 	}
 	pick := found[0]
+	// Several games running: the one on screen is the one being played.
+	if g := w.foregroundOther(found, ""); g != nil {
+		pick = g
+	}
 	if pick.Key == w.candKey {
 		w.candCount++
 	} else {
@@ -438,6 +471,40 @@ func (w *Watcher) Poll(now time.Time) []Event {
 		events = append(events, Event{Type: GameStarted, Game: g, At: now})
 	}
 	return events
+}
+
+// foregroundOther returns the recognised game (other than skip) that owns
+// the fullscreen foreground window, when more than one game is running.
+// Asks Windows only in that case.
+func (w *Watcher) foregroundOther(found []*Game, skip string) *Game {
+	other := false
+	first := ""
+	for _, g := range found {
+		if first == "" {
+			first = g.Key
+		}
+		if g.Key != first || (skip != "" && g.Key != skip) {
+			other = true
+			break
+		}
+	}
+	if !other {
+		return nil
+	}
+	fp := w.sys.ForegroundFullscreenPID()
+	if fp == 0 {
+		return nil
+	}
+	info := w.pidCache[fp]
+	if info.match == nil || info.match.Key == skip {
+		return nil
+	}
+	for _, g := range found {
+		if g.Key == info.match.Key {
+			return g
+		}
+	}
+	return nil
 }
 
 // Active returns the currently active game, if any.

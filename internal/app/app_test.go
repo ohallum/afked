@@ -520,3 +520,43 @@ func TestViewedPersistsAcrossSessions(t *testing.T) {
 		t.Fatal("briefing carries the viewed marks")
 	}
 }
+
+// Founder 2026-12-07: switching to another game while COD keeps running,
+// then COD closing in the background, must not end the new game's session.
+func TestSwitchGameThenOldOneCloses(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	other := detect.Game{Key: "steam-1086940", Name: "Baldur's Gate 3", SteamAppID: 1086940, PID: 2, Source: "library"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui)
+	now.add(10 * time.Minute)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: other}}}
+	a.Tick(ctx)
+	a.Wait()
+	ui.mu.Lock()
+	last := ui.shows[len(ui.shows)-1].GameKey
+	hides := ui.hides
+	ui.mu.Unlock()
+	if last != other.Key {
+		t.Fatalf("briefing for the game now played, got %s", last)
+	}
+	if a.state.Games[cs2.Key].LastEnd.IsZero() {
+		t.Fatal("the previous game's session ended at the switch")
+	}
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	a.mu.Lock()
+	act := a.active
+	a.mu.Unlock()
+	if act == nil || act.game.Key != other.Key {
+		t.Fatal("CS2 closing in the background must not end BG3's session")
+	}
+	ui.mu.Lock()
+	defer ui.mu.Unlock()
+	if ui.hides != hides {
+		t.Fatal("and must not hide BG3's briefing")
+	}
+}

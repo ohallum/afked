@@ -8,6 +8,9 @@
 
 
 
+## v0.29.1 (2026-12-07): follows the game on screen
+- Founder report: briefing stuck on COD while playing another game; My Games switch snapped back to COD. Fixed: the foreground fullscreen game wins when several run; a background game closing no longer ends the current session; background refreshes never replace the game being viewed or switched to. See `docs/releases/v0.29.1-cost.md`.
+
 ## v0.29.0 (2026-12-07): navigation order and intelligent tab indicators
 - One tab order for every game: Overview → Updates → Meta → Events → Guides → Videos → Community → More (empty tabs hidden, order kept, More last). Loadouts → Meta, Rewards → Events, Discoveries → More.
 - Tab indicators from the intelligence engine: Overview sparkle, Updates unread count (deduplicated), Meta green arrow (verified official shift), Events amber (stated end ≤48 h, until expiry or Got it), Guides/Videos dot, Community flame (real velocity). Read state per game in `state.json` (`viewed`), kept between sessions; per item, never per tab. Details: `docs/releases/v0.29.0-cost.md`; real-PC check: testkit L.

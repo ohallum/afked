@@ -583,3 +583,59 @@ func TestWoWEditionFromInstallPath(t *testing.T) {
 		t.Fatal("edition keys resolve to the game")
 	}
 }
+
+// Founder 2026-12-07: COD left running in the background kept the briefing
+// on COD. The game on screen is the one being played.
+func TestForegroundGameWins(t *testing.T) {
+	sys, steam, lib2 := fixture(t)
+	w := NewWatcher(sys, cat(t))
+	now := time.Unix(1_765_000_000, 0)
+	tick := func() []Event { now = now.Add(2 * time.Second); return w.Poll(now) }
+	cs2 := filepath.Join(steam, "steamapps", "common", "Counter-Strike Global Offensive", "game", "bin", "win64", "cs2.exe")
+	bg3 := filepath.Join(lib2, "steamapps", "common", "Baldurs Gate 3", "bin", "bg3.exe")
+	sys.procs = []Process{{PID: 200, Exe: "cs2.exe"}}
+	sys.paths[200] = cs2
+	tick()
+	if ev := tick(); len(ev) != 1 || ev[0].Game.Key != "steam-730" {
+		t.Fatalf("CS2 starts: %+v", ev)
+	}
+	// BG3 starts and takes the screen; CS2 keeps running behind it.
+	sys.procs = append(sys.procs, Process{PID: 300, Exe: "bg3.exe"})
+	sys.paths[300] = bg3
+	sys.fullPID = 300
+	if ev := tick(); len(ev) != 0 {
+		t.Fatalf("switch is debounced: %+v", ev)
+	}
+	ev := tick()
+	if len(ev) != 1 || ev[0].Type != GameStarted || ev[0].Game.Key != "steam-1086940" {
+		t.Fatalf("BG3 on screen becomes the game: %+v", ev)
+	}
+	if a := w.Active(); a == nil || a.Key != "steam-1086940" {
+		t.Fatalf("active = %+v", a)
+	}
+	// Back to CS2 on screen.
+	sys.fullPID = 200
+	tick()
+	if ev := tick(); len(ev) != 1 || ev[0].Game.Key != "steam-730" {
+		t.Fatalf("back to CS2: %+v", ev)
+	}
+	// Not fullscreen (alt-tabbed to the desktop): no flapping.
+	sys.fullPID = 0
+	for i := 0; i < 3; i++ {
+		if ev := tick(); len(ev) != 0 {
+			t.Fatalf("desktop focus changes nothing: %+v", ev)
+		}
+	}
+
+	// Both already running when AFKed looks: the one on screen is picked.
+	sys2, steam2, lib22 := fixture(t)
+	w2 := NewWatcher(sys2, cat(t))
+	sys2.procs = []Process{{PID: 200, Exe: "cs2.exe"}, {PID: 300, Exe: "bg3.exe"}}
+	sys2.paths[200] = filepath.Join(steam2, "steamapps", "common", "Counter-Strike Global Offensive", "game", "bin", "win64", "cs2.exe")
+	sys2.paths[300] = filepath.Join(lib22, "steamapps", "common", "Baldurs Gate 3", "bin", "bg3.exe")
+	sys2.fullPID = 300
+	w2.Poll(now)
+	if ev := w2.Poll(now.Add(2 * time.Second)); len(ev) != 1 || ev[0].Game.Key != "steam-1086940" {
+		t.Fatalf("foreground game picked at start: %+v", ev)
+	}
+}

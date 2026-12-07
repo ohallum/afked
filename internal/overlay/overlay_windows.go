@@ -330,6 +330,18 @@ func (o *Overlay) relayout() {
 }
 
 func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
+	// An in-place update (background refresh) only applies to the game on
+	// screen, or the one being switched to: switching in My Games while
+	// another game runs must not snap back to it (founder, 2026-12-07).
+	if keepScroll && o.visible {
+		target := o.b.GameKey
+		if o.readyPending != nil {
+			target = o.readyPending.GameKey
+		}
+		if target != "" && b.GameKey != target {
+			return
+		}
+	}
 	// Loading screen: shown until the briefing is ready; the real briefing
 	// then waits for the bar to fill and fades in.
 	if layout.IsLoading(b) {
