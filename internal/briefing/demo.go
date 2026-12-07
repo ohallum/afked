@@ -36,7 +36,12 @@ func Demo(now time.Time) Briefing {
 	extra := []sources.Item{
 		{ID: "d8", Title: "Season 9 tier list: the Warden is the new top pick", Category: sources.CatMeta, Published: h(10), Source: "Dot Esports", Kind: "press",
 			Highlights: []string{"Warden jumps to S-tier after the shield change"}},
-		{ID: "d9", Title: "Best ranked loadouts after Patch 3.2", Category: sources.CatMeta, Published: h(26), Source: "Dexerto", Kind: "press"},
+		{ID: "d9", Title: "Best long-range Vanta AR loadout after Patch 3.2", Category: sources.CatMeta, Published: h(26), Source: "Dexerto", Kind: "press", URL: "https://example.invalid/demo-vanta",
+			Summary: "The Vanta AR's lower recoil makes it the steadiest long-range rifle this patch.",
+			Loadout: []sources.Slot{{Name: "Muzzle", Value: "Hush-9 Compensator"}, {Name: "Barrel", Value: "22\" Longline Barrel"}, {Name: "Optic", Value: "Kestrel 3x"}, {Name: "Underbarrel", Value: "Anchor Grip"}, {Name: "Magazine", Value: "40-Round Drum"}}},
+		{ID: "d9b", Title: "Close-range Riot SMG build for ranked", Category: sources.CatMeta, Published: h(30), Source: "Dot Esports", Kind: "press", URL: "https://example.invalid/demo-riot",
+			Summary: "Fastest time-to-kill inside 10 metres after the Dash cooldown change.",
+			Loadout: []sources.Slot{{Name: "Barrel", Value: "Short Stub"}, {Name: "Laser", Value: "Hipfire Laser"}, {Name: "Stock", Value: "No Stock"}, {Name: "Magazine", Value: "45-Round Mag"}}},
 		{ID: "d10", Title: "Recoil changes: did they go too far?", Category: sources.CatNews, Published: h(8), Source: "r/StarfallArena", Kind: "community", Role: "community", Flair: "Discussion", Engagement: 2400, Comments: 812,
 			TLDR: []string{"Recoil is fine on rifles, but SMGs now outclass them under 15m because their recoil got the same 15% cut.", "Use the compensator on the Vexa: it nearly removes the new horizontal kick."}, TLDRVotes: 640},
 		{ID: "d11", Title: "Players want a solo queue for ranked", Category: sources.CatNews, Published: h(30), Source: "r/StarfallArena", Kind: "community", Role: "community", Flair: "Discussion", Engagement: 1800, Comments: 433},

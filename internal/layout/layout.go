@@ -78,6 +78,8 @@ const (
 	ActProfile  // header: open / close the profile menu
 	ActBack     // reader: back to the tab and scroll position you came from
 	ActSources  // reader: show / hide the sources list
+	ActBuild    // Meta V2: open a top pick's build in the Meta tab (Index = pick)
+	ActCopy     // Meta V2: copy a build as text (URL = the text)
 )
 
 // Hit is a clickable region.
@@ -167,6 +169,10 @@ type UIState struct {
 	Focus HoverKey
 	// FocusOn: keyboard navigation is active (shows the focus ring).
 	FocusOn bool
+	// BuildOpen: the Meta tab's expanded build card (pick index+1; 0 = none).
+	BuildOpen int
+	// Copied: a build was just copied (pick index+1), for the confirmation.
+	Copied int
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }

@@ -82,7 +82,9 @@ type App struct {
 	// Subreddits returns a game's subreddits (catalog), for link-out discovery.
 	Subreddits func(key string) []string
 	// Communities returns a game's verified official community servers.
-	Communities  func(key string) []briefing.Link
+	Communities func(key string) []briefing.Link
+	// MetaStats: permitted statistics for a game (Meta V2), cached.
+	MetaStats    func(key string) *briefing.MetaStats
 	SkipLoading  time.Duration // no loading screen if the cache is newer than this
 	FetchTimeout time.Duration
 	Sleep        func(ctx context.Context, d time.Duration) // for staggered prefetch; overridable in tests
@@ -361,6 +363,10 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 	if a.Communities != nil {
 		comms = a.Communities(g.Key)
 	}
+	var stats *briefing.MetaStats
+	if a.MetaStats != nil {
+		stats = a.MetaStats(g.Key) // cached; never waits on the network
+	}
 	var cp personality.Copy
 	newGame := false
 	if a.active != nil && a.active.game.Key == g.Key {
@@ -373,6 +379,7 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
 		GameTerms: gt, OtherGames: og, Subreddits: subs, Communities: comms,
+		MetaStats: stats,
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	if a.Tags != nil {
@@ -759,6 +766,28 @@ func (a *App) OpenStory(s briefing.Story) {
 
 // ReadStory records that a story was read inside AFKed (in-app reader):
 // the same local personalisation signal as opening it, without leaving.
+// Metric counts a local usage event (overlay Callbacks.Metric).
+func (a *App) Metric(name string) {
+	a.mu.Lock()
+	m := &a.state.Metrics
+	switch name {
+	case "metaOpen":
+		m.MetaOpens++
+	case "metaOpenFromOverview":
+		m.MetaOpens++
+		m.PickDeepLinks++
+	case "buildExpand":
+		m.BuildExpands++
+	case "buildCopy":
+		m.BuildCopies++
+	default:
+		a.mu.Unlock()
+		return
+	}
+	a.mu.Unlock()
+	a.saveState()
+}
+
 func (a *App) ReadStory(s briefing.Story) {
 	a.mu.Lock()
 	if s.Sponsored {

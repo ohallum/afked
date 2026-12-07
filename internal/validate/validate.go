@@ -7,6 +7,8 @@ package validate
 import (
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
@@ -362,7 +364,7 @@ func BuildFor(cat *catalog.Catalog, g *catalog.Game, id, name string, all []sour
 	terms, others := sources.GameTerms(cat, g)
 	return briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
 		Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),
-		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(cat, id)})
+		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(cat, id), MetaStats: liveMetaStats(id, now)})
 }
 
 // Live fetches one game's approved sources and builds its real briefing
@@ -406,4 +408,33 @@ func Live(ctx context.Context, cat *catalog.Catalog, id string, now time.Time) (
 		cancel()
 	}
 	return BuildFor(cat, g, id, name, all, now), all, nil
+}
+
+// liveMetaStats fetches permitted statistics live (CI validation/capture:
+// the app itself serves them from its cache).
+func liveMetaStats(id string, now time.Time) *briefing.MetaStats {
+	if id != "steam-570" {
+		return nil
+	}
+	o := &sources.OpenDota{Path: filepath.Join(os.TempDir(), "afked-validate-opendota.json"), Now: func() time.Time { return now }}
+	_ = os.Remove(o.Path)
+	o.Snapshot() // starts the fetch
+	for i := 0; i < 40; i++ {
+		time.Sleep(500 * time.Millisecond)
+		if s := o.Snapshot(); s != nil {
+			ms := &briefing.MetaStats{Source: "OpenDota", URL: sources.OpenDotaURL, Bracket: s.Bracket, Window: "recent public matches", Fetched: s.Fetched}
+			for k, h := range s.Heroes {
+				if k == 10 {
+					break
+				}
+				role := ""
+				if len(h.Roles) > 0 {
+					role = h.Roles[0]
+				}
+				ms.Picks = append(ms.Picks, briefing.StatPick{Name: h.Name, Role: role, WinRate: h.WinRate, Matches: h.Matches, PickRate: h.PickRate})
+			}
+			return ms
+		}
+	}
+	return nil
 }

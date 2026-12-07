@@ -193,7 +193,7 @@ func main() {
 		}
 		return 0
 	}
-	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Expanded: a.Expanded, Open: a.OpenStory, Read: a.ReadStory, SetShow: a.SetGameShow,
+	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Expanded: a.Expanded, Open: a.OpenStory, Read: a.ReadStory, Metric: a.Metric, SetShow: a.SetGameShow,
 		OpenGame: func(key string) { go a.ShowGame(key) }}
 	a.Terms = func(key string) ([]string, []string) {
 		if g := cat.LookupKey(key); g != nil {
@@ -214,6 +214,9 @@ func main() {
 		}
 		return out
 	}
+	// Meta V2: OpenDota statistics for Dota 2 (cached, background refresh).
+	od := &sources.OpenDota{Path: filepath.Join(st.Dir(), "opendota.json"), Disabled: cat.SourceDisabled}
+	a.MetaStats = func(key string) *briefing.MetaStats { return metaStatsFor(key, od) }
 	a.NetworkUp = networkUp
 	a.Tags = func(key string) []string {
 		if g := cat.LookupKey(key); g != nil {
@@ -509,4 +512,27 @@ func networkUp() bool {
 	var flags uint32
 	r, _, _ := pInternetGetConnectedState.Call(uintptr(unsafe.Pointer(&flags)), 0)
 	return r != 0
+}
+
+// metaStatsFor maps a game to its permitted statistics source.
+func metaStatsFor(key string, od *sources.OpenDota) *briefing.MetaStats {
+	if key != "steam-570" { // Dota 2
+		return nil
+	}
+	s := od.Snapshot()
+	if s == nil {
+		return nil
+	}
+	ms := &briefing.MetaStats{Source: "OpenDota", URL: sources.OpenDotaURL, Bracket: s.Bracket, Window: "recent public matches", Fetched: s.Fetched}
+	for i, h := range s.Heroes {
+		if i == 10 {
+			break
+		}
+		role := ""
+		if len(h.Roles) > 0 {
+			role = h.Roles[0]
+		}
+		ms.Picks = append(ms.Picks, briefing.StatPick{Name: h.Name, Role: role, WinRate: h.WinRate, Matches: h.Matches, PickRate: h.PickRate})
+	}
+	return ms
 }

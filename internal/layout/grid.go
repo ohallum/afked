@@ -354,6 +354,14 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			cyy += h + 10
 		}
 		id := Sections[secTab].ID
+		if id == "meta" && tab != TabEvents {
+			ops, h, hits := metaHeader(m, b, st, inner, now)
+			addOps(ops, pad, cyy)
+			for _, h2 := range hits {
+				addHit(h2, pad, cyy)
+			}
+			cyy += h
+		}
 		if id == "reddit" && len(b.RedditLinks)+len(b.Communities) > 0 {
 			ops, h, hits := redditHub(m, b, st, inner)
 			addOps(ops, pad, cyy)

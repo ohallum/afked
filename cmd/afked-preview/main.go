@@ -74,6 +74,11 @@ func main() {
 		write("overlay-search.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "recoil", SearchFocus: true}, m, 760, 800, now), 0)
 		write("overlay-search-empty.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "jetpack", SearchFocus: true}, m, 760, 600, now), 0)
 		write("overlay-tab-reddit-links.svg", layout.Build(db, layout.UIState{Tab: 5}, m, 760, 900, now), 0)
+		// Meta V2: Overview picks and the Meta tab with an expanded build.
+		for _, w := range []float64{760, 440} {
+			write(fmt.Sprintf("meta-v2-overview-%d.svg", int(w)), layout.Build(db, layout.UIState{}, m, w, 1600, now), 0)
+			write(fmt.Sprintf("meta-v2-tab-%d.svg", int(w)), layout.Build(db, layout.UIState{Tab: layout.MetaTabIndex(), BuildOpen: 1}, m, w, 1800, now), 0)
+		}
 		// Community tab with a ranked top-servers list (fixture names only).
 		cb := db
 		cb.Communities = []briefing.Link{

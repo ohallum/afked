@@ -132,6 +132,11 @@ type Metrics struct {
 	ManualRefreshes  int `json:"manualRefreshes"`
 	HotkeyOpens      int `json:"hotkeyOpens"`
 	StoriesRead      int `json:"storiesRead"` // opened in the in-app reader
+	// Meta V2 §10 (local, aggregate counts only).
+	MetaOpens     int `json:"metaOpens,omitempty"`
+	BuildExpands  int `json:"buildExpands,omitempty"`
+	BuildCopies   int `json:"buildCopies,omitempty"`
+	PickDeepLinks int `json:"pickDeepLinks,omitempty"` // Overview pick -> Meta
 }
 
 // State is learned, mutable data.

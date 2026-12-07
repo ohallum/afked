@@ -75,6 +75,16 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			}
 			cy += h + 12
 		}
+		// Meta V2 §03: top picks with real builds or statistics, each
+		// deep-linking to its build in the Meta tab.
+		if mb := briefing.MetaFor(b); hasActionablePicks(mb) {
+			ops, h, hits := topPicksModule(m, b, mb, st, inner, now)
+			add(ops, pad, cy)
+			for _, x := range hits {
+				addHit(x, pad, cy)
+			}
+			cy += h + 16
+		}
 		if wide {
 			gap := 12.0
 			lw := inner*0.58 - gap/2
@@ -464,7 +474,8 @@ func pickModules(b briefing.Briefing, st UIState) []module {
 		}
 	}
 	lo := featuredLoadout(b)
-	addIf(lo >= 0 && (b.Edge == nil || b.Edge.Index != lo), func(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
+	// Meta V2: when Top picks show the builds, no separate Featured Loadout.
+	addIf(lo >= 0 && (b.Edge == nil || b.Edge.Index != lo) && !hasActionablePicks(briefing.MetaFor(b)), func(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
 		return loadoutModule(m, b, lo, st, w)
 	})
 	addIf(len(b.Warnings) > 0, warningsModule)

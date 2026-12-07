@@ -44,6 +44,18 @@ var Registry = map[string]SourceInfo{
 		TTL:           30 * time.Minute,
 		MaxPerDay:     400,
 	},
+	// Meta V2 statistical source (Dota 2). Free public API, no key; one
+	// cached heroStats call per 12 h per PC. docs/SOURCE-VALIDATION.md.
+	"opendota": {
+		ID:            "opendota",
+		Name:          "OpenDota",
+		TermsURL:      "https://www.opendota.com/api-keys",
+		TermsChecked:  "2026-12-07",
+		AllowedFields: []string{"hero name", "roles", "aggregate win rate and match count by rank bracket", "link to OpenDota"},
+		Attribution:   "OpenDota (public match statistics), linked",
+		TTL:           12 * time.Hour,
+		MaxPerDay:     4,
+	},
 }
 
 // Errors from Guard.

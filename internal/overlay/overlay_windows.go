@@ -54,6 +54,9 @@ type Callbacks struct {
 	// SavePosition stores where the player dragged the unlocked overlay
 	// (logical px from the work area's top-left).
 	SavePosition func(x, y int)
+	// Metric counts a local, aggregate-only usage event (Meta V2 §10:
+	// Meta opens, build expansions, copies). Stays on this PC.
+	Metric func(name string)
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -547,6 +550,41 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.Tab = 0
 		o.st.Scroll = 0
 		o.relayout()
+	case layout.ActBuild:
+		// Meta V2: Overview pick -> its build in the Meta tab; on the Meta
+		// tab the same action expands / collapses the build card.
+		mt := layout.MetaTabIndex()
+		if o.st.Tab == mt && o.st.Reader == 0 {
+			if o.st.BuildOpen == h.Index+1 {
+				o.st.BuildOpen = 0
+			} else {
+				o.st.BuildOpen = h.Index + 1
+				if o.CB.Metric != nil {
+					o.CB.Metric("buildExpand")
+				}
+			}
+			o.st.Copied = 0
+			o.relayout()
+			break
+		}
+		o.closeSearch()
+		o.st.Reader, o.readerReturnSet = 0, false
+		o.st.Page = ""
+		o.st.Tab, o.st.Scroll = mt, 0
+		o.st.Expanded = map[int]bool{}
+		o.st.BuildOpen, o.st.Copied = h.Index+1, 0
+		if o.CB.Metric != nil {
+			o.CB.Metric("metaOpenFromOverview")
+		}
+		o.relayout()
+	case layout.ActCopy:
+		if winapi.SetClipboardText(o.hwnd, h.URL) {
+			o.st.Copied = h.Index + 1
+			if o.CB.Metric != nil {
+				o.CB.Metric("buildCopy")
+			}
+			o.relayout()
+		}
 	case layout.ActTab:
 		o.closeSearch()
 		o.st.Reader, o.readerReturnSet = 0, false
@@ -554,6 +592,10 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.Tab = h.Index
 		o.st.Scroll = 0
 		o.st.Expanded = map[int]bool{}
+		o.st.BuildOpen, o.st.Copied = 0, 0
+		if h.Index == layout.MetaTabIndex() && o.CB.Metric != nil {
+			o.CB.Metric("metaOpen")
+		}
 		o.relayout()
 	case layout.ActMenu:
 		o.setDrawer(o.drawerTo == 0)

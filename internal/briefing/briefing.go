@@ -243,8 +243,11 @@ type Briefing struct {
 	// LatestPatch is always shown (founder: "latest patch notes always"),
 	// even if seen before or older than the time away. Nil when unknown.
 	// Dropped: why items were not shown (quality reporting, not UI).
-	Dropped        map[string]int
-	Examples       map[string][]string
+	Dropped  map[string]int
+	Examples map[string][]string
+	// MetaStats: a permitted statistics snapshot (Meta V2), when the game
+	// has one (e.g. Dota 2 via OpenDota).
+	MetaStats      *MetaStats
 	LatestPatch    *Story
 	LatestPatchNew bool   // not shown to this player before
 	Art            string // game art URL (Steam header) when available
@@ -305,6 +308,8 @@ type Input struct {
 	Subreddits []string
 	// Communities: verified official community servers from the catalog.
 	Communities []Link
+	// MetaStats: permitted statistics for this game (nil when none).
+	MetaStats *MetaStats
 }
 
 // Profile is the player as shown at the top of the briefing (local only).
@@ -424,6 +429,7 @@ func Build(in Input) Briefing {
 	}
 	b.RedditLinks = RedditLinks(in.Subreddits, in.GameName)
 	b.Communities = communityLinks(in)
+	b.MetaStats = in.MetaStats
 	// Quality gate: content about another game never reaches any section.
 	if len(in.GameTerms) > 0 {
 		kept := make([]sources.Item, 0, len(in.Items))
