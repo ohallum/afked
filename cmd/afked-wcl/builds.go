@@ -79,6 +79,7 @@ type EditionOut struct {
 var slotNames = []string{"Head", "Neck", "Shoulder", "Shirt", "Chest", "Waist", "Legs", "Feet", "Wrist", "Hands", "Ring 1", "Ring 2", "Trinket 1", "Trinket 2", "Back", "Main hand", "Off hand", "Ranged", "Tabard"}
 
 type player struct {
+	Server        string `json:"server"`
 	Name          string `json:"name"`
 	Type          string `json:"type"`
 	Icon          string `json:"icon"`
@@ -279,6 +280,7 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 	}
 	specs := map[string]*acc{}
 	used := 0
+	players := map[string]bool{} // each player counts once (no single logger dominates)
 	for _, f := range fights {
 		points(ed.Host, tok)
 		ids := f.ids
@@ -310,6 +312,11 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 			for _, p := range ps {
 				if p.MaxItemLevel < ed.MinItemLvl || len(p.CombatantInfo.TalentTree) == 0 {
 					continue
+				}
+				if pk := p.Name + "-" + p.Server + "-" + p.Type; players[pk] {
+					continue
+				} else {
+					players[pk] = true
 				}
 				spec := p.Icon
 				if i := strings.IndexByte(spec, '-'); i > 0 {
