@@ -67,3 +67,12 @@ Every row marked ✅ has an entry in `internal/sources/registry.go` (terms URL, 
 - Blizzard, Riot and Epic news pages (HTML)
 - Warcraft Logs (OAuth key)
 - YouTube trending (API key)
+
+## 2026-12-07: Phase 2 source additions (verified live in CI)
+| Source | Status | Notes |
+|---|---|---|
+| Old School RuneScape news RSS (Jagex, official) | ✅ 10 items | `secure.runescape.com/m=news/latest_news.rss?oldschool=true` |
+| Dexerto GTA category feed | ✅ | press, filtered by the cross-game gate |
+| Minecraft.net community-content RSS | ⏸ blocked | returns an HTML page to automated clients: needs a supported endpoint or permission |
+| Facepunch Rust blog RSS | ⏸ blocked | `rust.facepunch.com/rss/blog` returned no items; Rust's official updates still arrive through Steam News |
+| Reddit from CI | ⚠️ HTTP 429 from data-centre IPs | works from home PCs (founder's self-test). Commercial use still needs Reddit API approval before public release (ROADMAP) |

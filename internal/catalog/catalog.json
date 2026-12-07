@@ -289,16 +289,7 @@
         "spoonkid",
         "Willjum"
       ],
-      "feeds": [
-        {
-          "id": "facepunch-rust",
-          "name": "Rust (Facepunch)",
-          "url": "https://rust.facepunch.com/rss/blog",
-          "kind": "official",
-          "role": "official",
-          "max": 10
-        }
-      ]
+      "feeds": []
     },
     {
       "id": "steam-1086940",
@@ -909,14 +900,6 @@
           "kind": "press",
           "role": "site",
           "max": 15
-        },
-        {
-          "id": "minecraft-news",
-          "name": "Minecraft.net",
-          "url": "https://www.minecraft.net/en-us/feeds/community-content/rss",
-          "kind": "official",
-          "role": "official",
-          "max": 10
         }
       ]
     },

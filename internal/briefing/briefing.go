@@ -418,7 +418,7 @@ func Build(in Input) Briefing {
 		}
 		if it.Published.Before(cut) || it.Published.After(in.Now.Add(24*time.Hour)) {
 			drop("outside the time away", it.Title)
-			if it.Published.After(in.Now.AddDate(0, 0, -21)) && !it.Published.After(in.Now.Add(24*time.Hour)) {
+			if it.Published.After(in.Now.AddDate(0, 0, -60)) && !it.Published.After(in.Now.Add(24*time.Hour)) {
 				earlierCands = append(earlierCands, it)
 			}
 			continue
@@ -426,7 +426,7 @@ func Build(in Input) Briefing {
 		if in.Game != nil {
 			if _, shown := in.Game.Shown[it.ID]; shown {
 				drop("already seen", it.Title)
-				if it.Published.After(in.Now.AddDate(0, 0, -21)) {
+				if it.Published.After(in.Now.AddDate(0, 0, -21)) { // seen: three weeks at most
 					earlierCands = append(earlierCands, it)
 				}
 				continue
@@ -1284,8 +1284,20 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 		seenT[normTitle(it.Title)] = true
 		items = append(items, it)
 	}
+	// The last three weeks first; a quiet game (nothing in three weeks)
+	// reaches back 60 days, still labelled Earlier.
+	var recent []sources.Item
+	for _, it := range items {
+		if it.Published.After(in.Now.AddDate(0, 0, -21)) {
+			recent = append(recent, it)
+		}
+	}
+	pool := analyze(recent, in)
+	if len(have)+len(pool) < 3 {
+		pool = analyze(items, in)
+	}
 	var out []Story
-	for _, s := range analyze(items, in) {
+	for _, s := range pool {
 		if s.Section == intel.Health {
 			continue // old issues are not news
 		}
