@@ -438,3 +438,25 @@ func TestRetentionControls(t *testing.T) {
 		t.Fatal("switch lasts lock + ripple only")
 	}
 }
+
+// Founder: a lock/unlock button at the top; locked by default.
+func TestLockButton(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	L := Build(b, UIState{}, m, 760, 900, now)
+	lock := false
+	for _, h := range L.Hits {
+		if h.Action == ActLock && h.Y < 50 {
+			lock = true
+		}
+	}
+	if !lock {
+		t.Fatal("lock button in the header")
+	}
+	if strings.Contains(L.SVG(0), "drag here to move") {
+		t.Fatal("locked by default")
+	}
+	if !strings.Contains(Build(b, UIState{Unlocked: true}, m, 760, 900, now).SVG(0), "Unlocked: drag here to move") {
+		t.Fatal("unlocked says how to move it")
+	}
+}

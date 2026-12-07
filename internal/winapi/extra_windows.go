@@ -495,3 +495,16 @@ func KeyDown(vk int) bool {
 	r, _, _ := pGetKeyState.Call(uintptr(vk))
 	return int16(r) < 0
 }
+
+const (
+	WM_NCHITTEST    = 0x0084
+	WM_EXITSIZEMOVE = 0x0232
+	HTCAPTION       = 2
+)
+
+// WindowRect returns a window's screen rectangle.
+func WindowRect(h uintptr) RECT {
+	var r RECT
+	pGetWindowRect.Call(h, uintptr(unsafe.Pointer(&r)))
+	return r
+}

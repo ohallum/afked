@@ -49,6 +49,9 @@ type Callbacks struct {
 	Refresh func(gameKey string)
 	// HotkeyHint is the reopen shortcut shown beside Time to Play.
 	HotkeyHint func() string
+	// SavePosition stores where the player dragged the unlocked overlay
+	// (logical px from the work area's top-left).
+	SavePosition func(x, y int)
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -92,6 +95,7 @@ type Overlay struct {
 	m        *measurer
 	tracking bool
 	drawerTo float64 // drawer slide target: 0 closed, 1 open
+	unlocked bool    // the overlay can be dragged (default locked, every start)
 	// kept: where the player was when the briefing was hidden, restored when
 	// the same briefing is reopened (hotkey) or after a manual refresh.
 	kept struct {
@@ -208,6 +212,7 @@ func (o *Overlay) relayout() {
 		width = ww // never cover more than ~60% of the screen
 	}
 	o.lastW, o.lastMaxH = width, maxH
+	o.st.Unlocked = o.unlocked
 	if o.st.Page == layout.PageSettings && o.CB.SettingsRows != nil {
 		o.st.Settings = o.CB.SettingsRows()
 	}
@@ -229,12 +234,31 @@ func (o *Overlay) relayout() {
 	}
 	mg := int32(float64(set.Margin) * S)
 	x, y := o.work.Right-w-mg, o.work.Top+mg
-	switch set.Corner {
-	case "top-left":
+	switch {
+	case set.Moved:
+		// Where the player put it, kept fully on screen.
+		x = o.work.Left + int32(float64(set.X)*S)
+		y = o.work.Top + int32(float64(set.Y)*S)
+		if x+w > o.work.Right {
+			x = o.work.Right - w
+		}
+		if y+h > o.work.Bottom {
+			y = o.work.Bottom - h
+		}
+		if x < o.work.Left {
+			x = o.work.Left
+		}
+		if y < o.work.Top {
+			y = o.work.Top
+		}
+	}
+	switch corner := set.Corner; {
+	case set.Moved:
+	case corner == "top-left":
 		x = o.work.Left + mg
-	case "bottom-right":
+	case corner == "bottom-right":
 		y = o.work.Bottom - h - mg
-	case "bottom-left":
+	case corner == "bottom-left":
 		x, y = o.work.Left+mg, o.work.Bottom-h-mg
 	}
 	flags := uint32(winapi.SWP_NOACTIVATE)
@@ -453,6 +477,10 @@ func (o *Overlay) click(x, y float64) {
 		if o.visible {
 			o.relayout()
 		}
+	case layout.ActLock:
+		o.unlocked = !o.unlocked
+		o.st.Unlocked = o.unlocked
+		o.relayout()
 	case layout.ActSearch:
 		o.openSearch()
 	case layout.ActSuggest:
@@ -505,6 +533,23 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		if o.visible && key == o.b.GameKey {
 			o.st.ProgDone, o.st.ProgTotal = p[0], p[1]
 			o.relayout()
+		}
+		return 0
+	case winapi.WM_NCHITTEST:
+		// Unlocked: the header's empty area (or the whole loading screen
+		// apart from ×) drags the overlay, using Windows' own window move.
+		if o.unlocked && o.visible {
+			r := winapi.WindowRect(hwnd)
+			x := float64(int32(int16(l&0xFFFF))-r.Left) / o.scale // screen coords can be negative (left monitors)
+			y := float64(int32(int16((l>>16)&0xFFFF))-r.Top) / o.scale
+			if _, hit := o.L.HitTest(x, y, o.st.Scroll); !hit && y < o.L.ViewY {
+				return winapi.HTCAPTION
+			}
+		}
+	case winapi.WM_EXITSIZEMOVE:
+		if o.CB.SavePosition != nil {
+			r := winapi.WindowRect(hwnd)
+			o.CB.SavePosition(int(float64(r.Left-o.work.Left)/o.scale), int(float64(r.Top-o.work.Top)/o.scale))
 		}
 		return 0
 	case winapi.WM_MOUSEACTIVATE:

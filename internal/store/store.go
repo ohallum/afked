@@ -24,6 +24,11 @@ type OverlaySettings struct {
 	MaxHeightPct int    `json:"maxHeightPct"` // of the monitor work area
 	Corner       string `json:"corner"`       // top-right | top-left | bottom-right | bottom-left
 	Margin       int    `json:"margin"`       // logical px from the screen edges
+	// Moved: the player unlocked the overlay and dragged it; X/Y are logical
+	// px from the work area's top-left. Choosing a corner clears it.
+	Moved bool `json:"moved,omitempty"`
+	X     int  `json:"x,omitempty"`
+	Y     int  `json:"y,omitempty"`
 }
 
 // Settings are user preferences. Edited from the tray menu or by hand.

@@ -3,7 +3,7 @@
 # Same commit + same Go version => byte-identical exe (see docs/TESTING.md).
 set -eu
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.20.2}"
+VERSION="${VERSION:-0.20.3}"
 COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
 DIRTY=""
 git diff --quiet 2>/dev/null || DIRTY="-dirty"

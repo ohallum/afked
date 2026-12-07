@@ -92,10 +92,25 @@ func headerBar(L *Layout, st UIState, m Measurer, width, pad, y, reserve float64
 	gx := cx - cs - 4
 	rx := gx - cs - 4 // refresh
 	sx := rx - cs - 4 // search
-	if tx := x + WordmarkWidth*wmScale + 14; tx+m.Width(Tagline, FontSmall) < sx-8-reserve {
+	lx := sx - cs - 4 // lock
+	if tx := x + WordmarkWidth*wmScale + 14; tx+m.Width(Tagline, FontSmall) < lx-8-reserve {
+		tag, col := Tagline, T.Text2
+		if st.Unlocked {
+			tag, col = "Unlocked: drag here to move", TokBrandAfkPurple
+		}
 		L.Header = append(L.Header, Op{Kind: OpLine, X: tx - 7, Y: y + 2, W: 1, H: 18, Fill: T.Divider},
-			Op{Kind: OpText, X: tx, Y: y + 3, Text: Tagline, Font: FontSmall, Color: T.Text2})
+			Op{Kind: OpText, X: tx, Y: y + 3, Text: tag, Font: FontSmall, Color: col})
 	}
+	// Lock: the overlay stays put until the player unlocks it.
+	lc := T.Text2
+	if st.Unlocked {
+		lc = TokBrandAfkPurple
+		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: lx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: Mix(TokBrandAfkPurple, T.PanelBg, 0.16)})
+	} else if st.Hover.Action == ActLock {
+		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: lx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
+	}
+	L.Header = append(L.Header, lockIcon(lx+cs/2, y-4+cs/2, lc, st.Unlocked)...)
+	L.Hits = append(L.Hits, Hit{X: lx, Y: y - 4, W: cs, H: cs, Action: ActLock})
 	// Search, refresh (a real refresh of this game's intelligence), settings, close.
 	if st.Hover.Action == ActSearch || st.Page == PageSearch {
 		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: sx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
@@ -295,7 +310,28 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 
 // iconsLeft is the left edge of the header's icon cluster (refresh,
 // settings, close); anything right-aligned in the header sits left of it.
-func iconsLeft(width, pad float64) float64 { return width - pad - 30 + 6 - 3*(30+4) }
+func iconsLeft(width, pad float64) float64 { return width - pad - 30 + 6 - 4*(30+4) }
+
+// lockIcon: a padlock; the shackle opens when unlocked.
+func lockIcon(cx, cy float64, c Color, open bool) []Op {
+	var arc []float64
+	ox := 0.0
+	if open {
+		ox = 3.5
+	}
+	for i := 0; i <= 16; i++ {
+		a := math.Pi + math.Pi*float64(i)/16
+		arc = append(arc, cx+ox+3.6*math.Cos(a), cy-2+3.6*math.Sin(a))
+	}
+	if open {
+		arc = append([]float64{cx + ox - 3.6, cy - 2}, arc...) // left leg short: open
+	} else {
+		arc = append([]float64{cx - 3.6, cy + 1}, arc...)
+		arc = append(arc, cx+3.6, cy+1)
+	}
+	return []Op{{Kind: OpStroke, Pts: arc, Color: c, W: 1.8},
+		{Kind: OpRoundRect, X: cx - 5.5, Y: cy, W: 11, H: 8, Radius: 2, Fill: c}}
+}
 
 // searchIcon: a magnifier drawn as strokes.
 func searchIcon(cx, cy float64, c Color) []Op {

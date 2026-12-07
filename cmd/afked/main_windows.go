@@ -28,7 +28,7 @@ import (
 )
 
 var (
-	version = "0.20.2-dev"
+	version = "0.20.3-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -339,6 +339,7 @@ func main() {
 			save()
 		case cmdCornerTR, cmdCornerTL, cmdCornerBR, cmdCornerBL:
 			st.Overlay.Corner = map[uint32]string{cmdCornerTR: "top-right", cmdCornerTL: "top-left", cmdCornerBR: "bottom-right", cmdCornerBL: "bottom-left"}[id]
+			st.Overlay.Moved = false // a corner replaces a dragged position
 			save()
 		case cmdSize320, cmdSize400, cmdSize480:
 			st.Overlay.Width = map[uint32]int{cmdSize320: 400, cmdSize400: 760, cmdSize480: 900}[id]
@@ -390,6 +391,11 @@ func main() {
 	// Alt+Shift+A: bring the briefing back (or close it), any time.
 	t.OnHotkey = func() { go a.ToggleLast() }
 	ov.CB.Covered = func() { a.Covered(t.Notify) }
+	ov.CB.SavePosition = func(x, y int) {
+		st := a.Settings()
+		st.Overlay.Moved, st.Overlay.X, st.Overlay.Y = true, x, y
+		a.SetSettings(st)
+	}
 	ov.CB.Settings = func() { t.ShowSubmenu("Settings") } // fallback; the gear opens the Settings page
 	if err := t.Start(); err != nil {
 		logf("tray: %v", err)
@@ -464,12 +470,12 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 		}
 	}
 	rows = append(rows, hk)
-	corner := layout.SettingRow{Group: "Overlay", Label: "Position"}
+	corner := layout.SettingRow{Group: "Overlay", Label: "Position", Desc: "Or unlock the padlock at the top and drag the overlay anywhere."}
 	for _, c := range []struct {
 		v, l string
 		cmd  int
 	}{{"top-right", "Top right", cmdCornerTR}, {"top-left", "Top left", cmdCornerTL}, {"bottom-right", "Bottom right", cmdCornerBR}, {"bottom-left", "Bottom left", cmdCornerBL}} {
-		corner.Choices = append(corner.Choices, layout.SettingChoice{Label: c.l, Cmd: c.cmd, On: st.Overlay.Corner == c.v})
+		corner.Choices = append(corner.Choices, layout.SettingChoice{Label: c.l, Cmd: c.cmd, On: st.Overlay.Corner == c.v && !st.Overlay.Moved})
 	}
 	size := layout.SettingRow{Group: "Overlay", Label: "Size", Choices: []layout.SettingChoice{
 		{Label: "Compact", Cmd: cmdSize320, On: st.Overlay.Width <= 480},

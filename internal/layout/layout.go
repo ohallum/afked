@@ -73,6 +73,7 @@ const (
 	ActCommand  // Settings page: run app command Index
 	ActRefresh  // header: refresh this game's intelligence now
 	ActSearch   // header: open Quick Intel search
+	ActLock     // header: lock/unlock moving the overlay
 	ActSuggest  // search page: run a suggested search (URL = the query)
 )
 
@@ -138,6 +139,8 @@ type UIState struct {
 	// TransitionTo: switching games (My Games): the end of the signature
 	// animation plays, with this game's name, before its briefing appears.
 	TransitionTo string
+	// Unlocked: the overlay can be dragged by its header (default locked).
+	Unlocked bool
 	// LoadingH: the loading screen's height (the briefing's own height when
 	// known; 0 = a compact default).
 	LoadingH float64

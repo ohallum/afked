@@ -348,3 +348,8 @@ See `docs/releases/v0.20.0-cost.md` for the full iteration and cost report.
 
 ## 2026-12-07: v0.20.2, loading screen is the size of the app (founder)
 - The loading screen always opens at the app window's full size (the overlay's maximum height), with the orbital animation centred vertically. v0.20.1 sized it to the briefing, which at launch fell back to a small 380 px window.
+
+## 2026-12-07: v0.20.3, lock / unlock to move the overlay (founder)
+- **Padlock in the header,** next to search, refresh and settings. The overlay is locked by default every time AFKed starts.
+- **Unlocked:** the padlock turns purple, the header says "Unlocked: drag here to move", and dragging the header's empty area (or the loading screen) moves the overlay with Windows' own window move. Buttons still work.
+- **Saved position:** the spot is saved and reused for every briefing, kept fully on screen. Choosing a corner in Settings › Position puts it back in a corner.
