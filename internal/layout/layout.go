@@ -152,7 +152,7 @@ type Layout struct {
 // scrolling column of story cards, fixed footer with Time to Play.
 func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
 	if IsLoading(b) {
-		return buildLoading(b, st, m, width, now)
+		return buildLoading(b, st, m, width, maxH, now)
 	}
 	var L Layout
 	switch {

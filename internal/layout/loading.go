@@ -62,12 +62,14 @@ func lerpC(a, b Color, u float64) Color { return Mix(b, a, clamp01(u)) }
 
 // buildLoading draws one frame. st.AnimT: seconds since the loading screen
 // appeared; st.ReadyT: seconds since the briefing became ready (st.Ready).
-func buildLoading(b briefing.Briefing, st UIState, m Measurer, width float64, now time.Time) Layout {
+func buildLoading(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
 	_ = now
 	T := Theme
 	bg := Color(TokCanvas)
 	L := Layout{W: width}
-	height := 340.0
+	// Full window size from the first frame (founder: start big, never
+	// grow): the same size the briefing will occupy.
+	height := math.Max(340, maxH)
 	var H []Op
 	t := st.AnimT
 	ready, rt := st.Ready, st.ReadyT
@@ -79,13 +81,6 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width float64, no
 	L.Hits = append(L.Hits, Hit{X: cx0, Y: 10, W: cs, H: cs, Action: ActClose})
 
 	cx, cy := width/2, height*0.43
-
-	// Ambient light: a soft plum ellipse behind everything.
-	for i := 5; i >= 1; i-- {
-		f := float64(i) / 5
-		rx, ry := width*0.65*f, height*0.65*f
-		H = append(H, Op{Kind: OpRoundRect, X: cx - rx, Y: cy - ry, W: 2 * rx, H: 2 * ry, Radius: math.Min(rx, ry), Fill: plum, Alpha: 0.09})
-	}
 
 	// Phases.
 	collapse, lock, ripple := 0.0, 0.0, 0.0
@@ -201,17 +196,7 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width float64, no
 	wmW := WordmarkWidth * sc
 	ox := cx - wmW/2
 	oy := cy - (WordmarkTop+WordmarkBottom)/2*sc
-	if glow > 0.01 {
-		gc := TokBrandAfkPurple
-		if lock > 0 {
-			gc = lilac
-		}
-		for k := 0; k < 4; k++ {
-			rx := wmW*0.42 + float64(k)*14
-			ry := 34 + float64(k)*12
-			H = append(H, Op{Kind: OpRoundRect, X: cx - rx, Y: cy - ry, W: 2 * rx, H: 2 * ry, Radius: ry, Fill: gc, Alpha: 0.07 * glow})
-		}
-	}
+	_ = glow // no glow shape: the wordmark pulses by opacity only (founder)
 	op := 1 - 0.3*pulse
 	H = append(H,
 		Op{Kind: OpPath, X: ox, Y: oy, W: sc, Text: WordmarkAfk, Fill: Mix(TokBrandAfkPurple, bg, op)},
@@ -220,7 +205,7 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width float64, no
 	)
 
 	// One sentence at a time (reveal: fade in while rising 5 px).
-	ty := height * 0.78
+	ty := cy + 150 // under the rings, whatever the window height
 	f := Font{Size: 15, Line: 22, Weight: 400}
 	if !ready || lock == 0 {
 		line, a, rise, strong := phraseAt(b, t, motion)

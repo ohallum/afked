@@ -267,3 +267,7 @@ Known limitations
 - **Loading animation rebuilt to the approved HTML:** a comet ring, an inner counter-ring, 15 particles and a pulsing wordmark. On completion the rings accelerate and collapse, followed by a lock and ripple, then Update Complete with a gradient bar, a shine and 100%.
 - **Relevance:** the live CI check shows Call of Duty's top videos are all Call of Duty (the creator relevance filter from v0.15). Other games' stories are dropped.
 - **Evidence:** race tests in all packages, including new tests for the persistent tab bar, the Overview having no duplicates, and contextual tabs. Windows vet passes. Previews are in `docs/design/`.
+
+## 2026-12-07: v0.16.1, loading screen fixes (founder)
+- Removed the pill-shaped glow behind the wordmark, which flashed with each pulse. The wordmark now pulses by brightness only, as in the approved HTML, and the ambient pill shapes are gone too.
+- The loading screen opens at the briefing's full window size from the first frame, so it never grows when the briefing fades in.
