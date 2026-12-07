@@ -1,0 +1,28 @@
+# Warcraft Logs (free API, client credentials in repo secrets). Manual
+# probe for now; becomes the weekly talent-build job. Players' PCs never
+# call Warcraft Logs and never see the credentials.
+name: wcl
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: "probe", default: "probe"}
+permissions:
+  contents: write
+jobs:
+  wcl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Run
+        env:
+          WCL_CLIENT_ID: ${{ secrets.WCL_CLIENT_ID }}
+          WCL_CLIENT_SECRET: ${{ secrets.WCL_CLIENT_SECRET }}
+        run: go run ./cmd/afked-wcl -probe -out wcl-probe.md
+      - name: Save report
+        run: |
+          git config user.name afked-probe; git config user.email actions@users.noreply.github.com
+          git checkout -q --orphan probe/wcl; git rm -rq --cached .; mkdir -p probe; mv wcl-probe.md probe/
+          git add probe/wcl-probe.md && git commit -qm "wcl probe" && git push -fq origin probe/wcl
