@@ -1,5 +1,6 @@
-// Command siteexport writes site/public from the marketing site's canvas
-// source. -check fails when the committed pages are stale.
+// Command siteexport writes site/public (canvas pages, game pages, games
+// hub, 404, sitemap, robots, manifest) from the repo's own data.
+// -check fails when the committed site is stale.
 package main
 
 import (
@@ -8,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 
 	"afked/internal/siteexport"
 )
@@ -15,16 +17,18 @@ import (
 func main() {
 	check := flag.Bool("check", false, "fail if site/public is out of date")
 	flag.Parse()
-	files, assets, err := siteexport.Load("site/marketing")
+	out, err := siteexport.Build(".")
 	if err != nil {
 		fail(err)
 	}
-	out, err := siteexport.ExportSite(files, assets)
-	if err != nil {
-		fail(err)
+	paths := make([]string, 0, len(out))
+	for p := range out {
+		paths = append(paths, p)
 	}
+	sort.Strings(paths)
 	stale := false
-	for p, b := range out {
+	for _, p := range paths {
+		b := out[p]
 		dst := filepath.Join("site/public", p)
 		if *check {
 			cur, _ := os.ReadFile(dst)
@@ -45,16 +49,7 @@ func main() {
 		fail(fmt.Errorf("site/public is stale: run go run ./cmd/siteexport"))
 	}
 	if !*check {
-		extra := map[string]string{
-			"CNAME":       "afked.ai\n",
-			"robots.txt":  "User-agent: *\nAllow: /\nSitemap: https://afked.ai/sitemap.xml\n",
-			"sitemap.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>https://afked.ai/</loc></url>\n<url><loc>https://afked.ai/download/</loc></url>\n<url><loc>https://afked.ai/privacy/</loc></url>\n<url><loc>https://afked.ai/terms/</loc></url>\n<url><loc>https://afked.ai/contact/</loc></url>\n</urlset>\n",
-		}
-		for n, c := range extra {
-			if err := os.WriteFile(filepath.Join("site/public", n), []byte(c), 0o644); err != nil {
-				fail(err)
-			}
-		}
+		fmt.Printf("wrote %d files\n", len(out))
 	}
 }
 

@@ -3,7 +3,7 @@
 # self-test runner, checklist and results template.
 set -eu
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.20.4}"
+VERSION="${VERSION:-$(sed -n 's/.*version *= *"\([0-9.]*\).*/\1/p' cmd/afked/main_windows.go | head -1)}"
 ./scripts/build.sh >/dev/null
 COMMIT="$(git rev-parse HEAD)"
 K="dist/AFKed-test-kit-v${VERSION}"

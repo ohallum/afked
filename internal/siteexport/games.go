@@ -1,0 +1,321 @@
+package siteexport
+
+// Game pages: one per catalogued game, generated from data AFKed already
+// holds and verifies (catalog blurb, tags, the sources AFKed checks, the
+// CI-verified top Discord servers). They answer high-intent searches
+// ("<game> patch notes", "<game> update", "<game> discord server") with
+// genuine, useful facts, and appear automatically for every game added to
+// the catalog. Nothing is copied from sources; nothing is invented.
+
+import (
+	"fmt"
+	"regexp"
+	"sort"
+	"strings"
+	"unicode"
+
+	"afked/internal/catalog"
+)
+
+type chrome struct {
+	style, open, header, footer string
+}
+
+var (
+	reStyle  = regexp.MustCompile(`(?s)<style>.*?</style>`)
+	reOpen   = regexp.MustCompile(`<div data-site-version="[^"]*"[^>]*>`)
+	reHeader = regexp.MustCompile(`(?s)<header.*?</header>`)
+	reFooter = regexp.MustCompile(`(?s)<footer.*?</footer>`)
+)
+
+// chromeFrom takes the shared header, footer and styles from an exported
+// canvas page, so generated pages always match the designed site.
+func chromeFrom(page string) chrome {
+	return chrome{reStyle.FindString(page), reOpen.FindString(page), reHeader.FindString(page), reFooter.FindString(page)}
+}
+
+func (c chrome) page(m Meta, main string) string {
+	var o strings.Builder
+	o.WriteString(m.head())
+	o.WriteString(fontsHead)
+	o.WriteString(c.style + "\n")
+	o.WriteString(`<style>.afk-g a.afk-row:hover{border-color:#6944CC !important}.afk-g table{border-collapse:collapse;width:100%}.afk-g td,.afk-g th{padding:12px 10px;border-bottom:1px solid #2E2A44;text-align:left}.afk-g th{font-family:'JetBrains Mono',monospace;font-size:12px;color:#8E8EA3;font-weight:500}@media (max-width:600px){.afk-g h1{font-size:34px !important;letter-spacing:-1px !important}.afk-g .afk-hide-sm{display:none}}</style>` + "\n")
+	o.WriteString("</head>\n<body>\n")
+	o.WriteString(c.open + "\n" + c.header + "\n" + main + "\n" + c.footer + "\n</div>\n</body>\n</html>\n")
+	return o.String()
+}
+
+// Slug is a game's URL segment ("Baldur's Gate 3" -> "baldurs-gate-3").
+func Slug(name string) string {
+	var b strings.Builder
+	dash := false
+	for _, r := range strings.ToLower(name) {
+		switch {
+		case r == '\'' || r == '’':
+		case r < 128 && (unicode.IsLetter(r) || unicode.IsDigit(r)):
+			b.WriteRune(r)
+			dash = false
+		default:
+			if !dash && b.Len() > 0 {
+				b.WriteByte('-')
+				dash = true
+			}
+		}
+	}
+	return strings.Trim(b.String(), "-")
+}
+
+func esc(s string) string { return htmlEscape(s) }
+
+func fmtMembers(n int) string {
+	switch {
+	case n >= 1_000_000:
+		return fmt.Sprintf("%.1fM", float64(n)/1e6)
+	case n >= 1000:
+		return fmt.Sprintf("%dK", n/1000)
+	}
+	return fmt.Sprint(n)
+}
+
+// sourcesFor lists, in plain words, what AFKed checks for a game. It reads
+// the same catalog fields the app's source adapters use.
+func sourcesFor(cat *catalog.Catalog, g *catalog.Game) []string {
+	var out []string
+	if g.SteamAppID > 0 {
+		out = append(out, "Official news and patch notes from Steam")
+	}
+	seen := map[string]bool{}
+	var sites []string
+	for _, f := range g.Feeds {
+		if f.Name != "" && !seen[f.Name] {
+			seen[f.Name] = true
+			sites = append(sites, f.Name)
+		}
+	}
+	if len(sites) > 0 {
+		out = append(out, "Game sites: "+strings.Join(sites, ", "))
+	}
+	if !g.SkipNewsSites && len(cat.NewsSites) > 0 {
+		var ns []string
+		for _, f := range cat.NewsSites {
+			if !seen[f.Name] {
+				seen[f.Name] = true
+				ns = append(ns, f.Name)
+			}
+		}
+		if len(ns) > 4 {
+			ns = append(ns[:4], "more")
+		}
+		out = append(out, "Gaming news: "+strings.Join(ns, ", ")+" (only stories about "+g.Name+")")
+	}
+	if len(g.YouTube) > 0 {
+		out = append(out, "The official YouTube channel")
+	}
+	if n := len(g.Creators); n > 0 {
+		if n == 1 {
+			out = append(out, "Videos from a creator who covers "+g.Name)
+		} else {
+			out = append(out, fmt.Sprintf("The most-watched videos from %d creators who cover %s", n, g.Name))
+		}
+	}
+	return out
+}
+
+func gameTitle(name string) string {
+	for _, t := range []string{name + " Updates, Patch Notes and News | AFKed", name + " Updates and Patch Notes | AFKed", name + " Updates | AFKed"} {
+		if len(t) <= 65 {
+			return t
+		}
+	}
+	return name + " | AFKed"
+}
+
+func gameDesc(g *catalog.Game, servers int) string {
+	d := g.Name + " patch notes, updates and news in one briefing the moment you launch the game. Free for Windows."
+	if servers > 0 {
+		alt := d + fmt.Sprintf(" Plus the top %s Discord servers.", g.Name)
+		if len(alt) <= 160 {
+			d = alt
+		}
+	}
+	if len(d) > 160 {
+		d = g.Name + " patch notes and updates in one briefing when you launch it. Free for Windows."
+	}
+	return d
+}
+
+func related(cat *catalog.Catalog, g *catalog.Game, n int) []*catalog.Game {
+	type sc struct {
+		g *catalog.Game
+		s int
+	}
+	tags := map[string]bool{}
+	for _, t := range g.Tags {
+		tags[t] = true
+	}
+	var cands []sc
+	for i := range cat.Games {
+		o := &cat.Games[i]
+		if o.ID == g.ID || Slug(o.Name) == Slug(g.Name) {
+			continue
+		}
+		s := 0
+		for _, t := range o.Tags {
+			if tags[t] {
+				s++
+			}
+		}
+		if s > 0 {
+			cands = append(cands, sc{o, s})
+		}
+	}
+	sort.SliceStable(cands, func(i, j int) bool {
+		if cands[i].s != cands[j].s {
+			return cands[i].s > cands[j].s
+		}
+		return cands[i].g.Name < cands[j].g.Name
+	})
+	var out []*catalog.Game
+	for _, c := range cands {
+		if len(out) == n {
+			break
+		}
+		out = append(out, c.g)
+	}
+	return out
+}
+
+const (
+	sMain  = `style="max-width: 1000px; margin: 0 auto; padding: 48px 32px 0"`
+	sCrumb = `style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8E8EA3"`
+	sH1    = `style="margin: 18px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(34px, 5vw, 56px); line-height: 1.02; letter-spacing: -2px; color: #F5F5FA"`
+	sLead  = `style="margin: 18px 0 0; font-size: 18px; line-height: 1.6; color: #B9B9CC; max-width: 760px"`
+	sH2    = `style="margin: 56px 0 14px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; letter-spacing: -0.5px; color: #F5F5FA"`
+	sP     = `style="margin: 0; font-size: 16px; line-height: 1.6; color: #B9B9CC"`
+	sTag   = `style="border: 1px solid #3A3456; border-radius: 999px; padding: 4px 11px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C4B5FD"`
+	sBtn   = `style="display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; background: #6944CC; color: #FFFFFF; font-weight: 700; font-size: 17px; padding: 0 26px; height: 54px; border-radius: 8px"`
+	sCard  = `style="display: block; background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 16px 18px; color: #F5F5FA"`
+)
+
+func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
+	out := map[string][]byte{}
+	type entry struct {
+		g    *catalog.Game
+		slug string
+	}
+	var all []entry
+	seen := map[string]bool{}
+	for i := range cat.Games {
+		g := &cat.Games[i]
+		s := Slug(g.Name)
+		if s == "" || seen[s] {
+			continue
+		}
+		seen[s] = true
+		all = append(all, entry{g, s})
+	}
+	sort.Slice(all, func(i, j int) bool { return strings.ToLower(all[i].g.Name) < strings.ToLower(all[j].g.Name) })
+
+	for _, e := range all {
+		g := e.g
+		route := "/games/" + e.slug + "/"
+		servers := cat.CommunitiesFor(g.ID)
+		var m strings.Builder
+		fmt.Fprintf(&m, "<main class=\"afk-g\" %s>\n", sMain)
+		fmt.Fprintf(&m, "<nav aria-label=\"Breadcrumb\"><p %s><a href=\"/\">AFKed</a> / <a href=\"/games/\">Games</a> / %s</p></nav>\n", sCrumb, esc(g.Name))
+		fmt.Fprintf(&m, "<h1 %s>%s updates and patch notes, the moment you launch.</h1>\n", sH1, esc(g.Name))
+		fmt.Fprintf(&m, "<p %s>%s. AFKed is a free Windows app: launch %s and one briefing shows what changed since you last played, from updates and patch changes to the meta, events, rewards and the videos worth watching.</p>\n", sLead, esc(strings.TrimSuffix(g.Blurb, ".")), esc(g.Name))
+		if len(g.Tags) > 0 {
+			m.WriteString(`<div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px">`)
+			for _, t := range g.Tags {
+				fmt.Fprintf(&m, "<span %s>%s</span>", sTag, esc(strings.ToUpper(t)))
+			}
+			m.WriteString("</div>\n")
+		}
+		fmt.Fprintf(&m, "<a href=\"/download/\" %s>Get AFKed free for Windows</a>\n", sBtn)
+
+		fmt.Fprintf(&m, "<h2 %s>Where the %s briefing comes from</h2>\n", sH2, esc(g.Name))
+		fmt.Fprintf(&m, "<p %s>AFKed checks these sources on your PC, condenses what matters into its own words and always credits the original.</p>\n<ul style=\"margin: 14px 0 0; padding-left: 20px; font-size: 16px; line-height: 1.9; color: #E4E4EE\">\n", sP)
+		for _, s := range sourcesFor(cat, g) {
+			fmt.Fprintf(&m, "<li>%s</li>\n", esc(s))
+		}
+		m.WriteString("</ul>\n")
+		if len(g.Editions) > 0 {
+			var names []string
+			for _, ed := range g.Editions {
+				names = append(names, ed.Name)
+			}
+			fmt.Fprintf(&m, "<p %s><br>AFKed keeps a separate briefing for each edition: %s.</p>\n", sP, esc(strings.Join(names, ", ")))
+		}
+
+		if len(servers) > 0 {
+			checked := ""
+			for _, s := range servers {
+				if s.Verified > checked {
+					checked = s.Verified
+				}
+			}
+			fmt.Fprintf(&m, "<h2 %s>Top %s Discord servers</h2>\n", sH2, esc(g.Name))
+			fmt.Fprintf(&m, "<p %s>Ranked by members. Checked %s with Discord's public invite lookup; member counts are approximate. &ldquo;Official&rdquo; means Discord marks the server verified or partnered.</p>\n", sP, checked)
+			m.WriteString("<div style=\"overflow-x: auto; margin-top: 12px\"><table>\n<thead><tr><th>#</th><th>Server</th><th>Members</th><th class=\"afk-hide-sm\">Status</th><th></th></tr></thead>\n<tbody>\n")
+			for i, s := range servers {
+				st := "Community"
+				if s.Official {
+					st = "Official"
+				}
+				fmt.Fprintf(&m, "<tr><td style=\"color: #8E8EA3\">%d</td><td style=\"color: #F5F5FA; font-weight: 600\">%s</td><td>%s</td><td class=\"afk-hide-sm\">%s</td><td><a href=\"%s\" rel=\"nofollow noopener\" target=\"_blank\">Join</a></td></tr>\n",
+					i+1, esc(s.Name), fmtMembers(s.Members), st, esc(s.URL))
+			}
+			m.WriteString("</tbody></table></div>\n")
+			fmt.Fprintf(&m, "<p %s><br>AFKed shows this list in its Community tab when you launch %s.</p>\n", sP, esc(g.Name))
+		}
+
+		if rel := related(cat, g, 6); len(rel) > 0 {
+			fmt.Fprintf(&m, "<h2 %s>More games like %s</h2>\n<div style=\"display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px\">\n", sH2, esc(g.Name))
+			for _, o := range rel {
+				fmt.Fprintf(&m, "<a class=\"afk-row\" href=\"/games/%s/\" %s><b>%s</b><br><span style=\"font-size: 14px; color: #8E8EA3\">%s</span></a>\n", Slug(o.Name), sCard, esc(o.Name), esc(o.Blurb))
+			}
+			m.WriteString("</div>\n")
+		}
+		fmt.Fprintf(&m, "<h2 %s>Every other game, too</h2>\n<p %s>AFKed works with any game you launch on your PC: single-player or multiplayer, online or offline, new or old. <a href=\"/games/\">See the games with dedicated source lists</a>.</p>\n", sH2, sP)
+		m.WriteString("</main>\n")
+
+		meta := Meta{Route: route, Title: gameTitle(g.Name), Desc: gameDesc(g, len(servers)),
+			JSONLD: []any{
+				breadcrumbLD([2]string{"AFKed", "/"}, [2]string{"Games", "/games/"}, [2]string{g.Name, route}),
+				map[string]any{"@context": "https://schema.org", "@type": "WebPage", "name": gameTitle(g.Name), "url": Origin + route,
+					"about":    map[string]any{"@type": "VideoGame", "name": g.Name, "gamePlatform": "PC"},
+					"isPartOf": map[string]any{"@id": Origin + "/#website"}},
+			}}
+		out[strings.TrimPrefix(route, "/")+"index.html"] = []byte(c.page(meta, m.String()))
+	}
+
+	// Hub.
+	var m strings.Builder
+	fmt.Fprintf(&m, "<main class=\"afk-g\" %s>\n", strings.Replace(sMain, "1000px", "1200px", 1))
+	fmt.Fprintf(&m, "<nav aria-label=\"Breadcrumb\"><p %s><a href=\"/\">AFKed</a> / Games</p></nav>\n", sCrumb)
+	fmt.Fprintf(&m, "<h1 %s>Patch notes and updates for every game you play.</h1>\n", sH1)
+	fmt.Fprintf(&m, "<p %s>AFKed works with any game you launch on your PC: single-player or multiplayer, MMO, online or offline, blockbuster, indie or classic. These %d games have a dedicated source list and their own page.</p>\n", sLead, len(all))
+	fmt.Fprintf(&m, "<a href=\"/download/\" %s>Get AFKed free for Windows</a>\n", sBtn)
+	m.WriteString("<div style=\"margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px\">\n")
+	for _, e := range all {
+		fmt.Fprintf(&m, "<a class=\"afk-row\" href=\"/games/%s/\" %s><b>%s</b><br><span style=\"font-size: 14px; color: #8E8EA3\">%s</span></a>\n", e.slug, sCard, esc(e.g.Name), esc(e.g.Blurb))
+	}
+	m.WriteString("</div>\n</main>\n")
+	var items []any
+	for i, e := range all {
+		items = append(items, map[string]any{"@type": "ListItem", "position": i + 1, "url": Origin + "/games/" + e.slug + "/", "name": e.g.Name})
+	}
+	hub := Meta{Route: "/games/", Title: "Game Patch Notes and Updates for Every PC Game | AFKed",
+		Desc: fmt.Sprintf("Patch notes, updates and news for every PC game, briefed the moment you launch. See the %d games AFKed has dedicated source lists for.", len(all)),
+		JSONLD: []any{breadcrumbLD([2]string{"AFKed", "/"}, [2]string{"Games", "/games/"}),
+			map[string]any{"@context": "https://schema.org", "@type": "ItemList", "name": "Games with dedicated AFKed source lists", "itemListElement": items}}}
+	out["games/index.html"] = []byte(c.page(hub, m.String()))
+	return out
+}
+
+func notFound(c chrome) string {
+	m := Meta{Route: "/404.html", Title: "Page not found | AFKed", Desc: "This page doesn't exist. Head back to AFKed, the free Windows app that briefs you when you launch a game.", NoIndex: true}
+	main := fmt.Sprintf("<main class=\"afk-g\" %s>\n<h1 %s>You were AFK. So was this page.</h1>\n<p %s>It doesn't exist or has moved.</p>\n<p %s><br><a href=\"/\">Home</a> · <a href=\"/games/\">Games</a> · <a href=\"/download/\">Download</a></p>\n</main>\n", sMain, sH1, sLead, sP)
+	return c.page(m, main)
+}

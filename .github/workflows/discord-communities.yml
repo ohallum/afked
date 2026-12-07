@@ -29,11 +29,13 @@ jobs:
         run: go run ./cmd/afked-validate -communities internal/catalog/communities.json | tee communities.log
       - name: Sanity check
         run: go test ./internal/catalog
+      - name: Regenerate game pages (their Discord lists)
+        run: go run ./cmd/siteexport
       - name: Commit if changed
         run: |
           git config user.name "afked-catalog"
           git config user.email "actions@users.noreply.github.com"
-          git add internal/catalog/communities.json
+          git add internal/catalog/communities.json site/public
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -qm "Refresh top Discord servers per game ($(date -u +%F))"
           git pull --rebase -q && git push

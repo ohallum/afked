@@ -8,6 +8,11 @@ on:
   push:
     branches: [main]
     paths: ["site/**", "cmd/siteexport/**", "internal/siteexport/**"]
+  # Bot commits (screenshots, Discord lists) don't trigger push workflows,
+  # so publish after those jobs finish too.
+  workflow_run:
+    workflows: [marketing-images, discord-communities]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,11 +24,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
       - name: Pages are current
         run: go run ./cmd/siteexport -check
+      - name: SEO regression tests (block the deploy on failure)
+        run: go test ./internal/sitecheck
       - name: Push site/public to gh-pages
         run: |
           cp -r site/public /tmp/site && touch /tmp/site/.nojekyll
@@ -33,3 +42,12 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -qm "Publish AFKed.ai from ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+      - name: Tell search engines what changed (IndexNow, free, no account)
+        continue-on-error: true
+        run: |
+          key=$(sed -n 's/.*"indexNowKey": *"\([^"]*\)".*/\1/p' site/marketing/seo.json 2>/dev/null)
+          [ -n "$key" ] || { echo "no IndexNow key"; exit 0; }
+          sleep 60   # let Pages finish serving the new build
+          urls=$(grep -o '<loc>[^<]*' site/public/sitemap.xml | sed 's/<loc>//' | head -1000 | jq -R . | jq -s .)
+          jq -n --arg k "$key" --argjson u "$urls" '{host:"afked.ai",key:$k,keyLocation:("https://afked.ai/"+$k+".txt"),urlList:$u}' \
+            | curl -sS -o /dev/null -w "IndexNow HTTP %{http_code}\n" -H 'Content-Type: application/json; charset=utf-8' --data @- https://api.indexnow.org/indexnow

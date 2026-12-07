@@ -32,4 +32,5 @@ if [ -f "$cap/bnet-wow-forever/tab-videos-760.svg" ]; then
   render "$cap/bnet-wow-forever/tab-videos-760.svg" "$tmp/v.png"
   convert "$tmp/v.png" -crop 1520x1440+0+0 +repage "$out/afked-videos-tab.png"
 fi
+python3 "$(dirname "$0")/site-graphics.py" "$(dirname "$out")" --webp-only
 echo "marketing images written to $out"

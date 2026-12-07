@@ -79,11 +79,7 @@ func TestReleaseReportCoversSite(t *testing.T) {
 // must be current; every internal link and image must resolve; no
 // placeholder or fictional sample content may ship.
 func TestPublicSiteCurrent(t *testing.T) {
-	files, assets, err := siteexport.Load("../../site/marketing")
-	if err != nil {
-		t.Fatal(err)
-	}
-	out, err := siteexport.ExportSite(files, assets)
+	out, err := siteexport.Build("../..")
 	if err != nil {
 		t.Fatal(err)
 	}

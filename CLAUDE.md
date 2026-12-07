@@ -13,6 +13,7 @@
   - feature copy and the overlay mockup when the UI or features change;
   - FAQ and requirements when they change.
   Screenshots are recaptured automatically from the current app (`.github/workflows/marketing-images.yml` → `site/public/img`); refresh the canvas copies when the UI changes. Then republish the AFKed.ai canvas (and the live site once it is hosted), and add a "Marketing site:" line to the release report. `internal/sitecheck` fails CI if the site lags the app version. The site may only claim what the app really does. See `docs/MARKETING-SITE.md`.
+- **SEO is permanent (founder, 2026-12-07):** `docs/SEO.md` is the roadmap and tracker (mirrored to the project as `claude/SEO-TRACKER.md`). Every site deploy must pass `internal/sitecheck` (SEO regression tests gate `pages.yml`). Pages come from repo data via `cmd/siteexport`; every catalog game gets a page automatically. No paid SEO tools without approval. Keep beta functionality off the public site.
 - **`docs/IN_APP_CONTENT_MANDATE.md` (founder, 2026-12-07):** read inside AFKed by default; Read More expands in place; external links are secondary. Reddit stays link-out (unchanged).
 - Reddit: link-out only (no Reddit requests, content, metrics or summaries) until an authorized, approved agreement exists.
 - No injection, hooks, memory reads, gameplay screen capture, game modification, **game-file inspection** (deep detection is opt-in only) or automation. Separate OS window only.

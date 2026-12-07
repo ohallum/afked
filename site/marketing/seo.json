@@ -1,0 +1,6 @@
+{
+  "_note": "Search-engine settings for cmd/siteexport. googleSiteVerification / bingSiteVerification: paste the meta-tag tokens from Google Search Console / Bing Webmaster Tools (founder accounts). indexNowKey: AFKed's own IndexNow key (free protocol, no account), published at /<key>.txt; the pages workflow pings it after each deploy.",
+  "googleSiteVerification": "",
+  "bingSiteVerification": "",
+  "indexNowKey": "9233fcd238232da2681d3e6e3aa89b42"
+}

@@ -23,7 +23,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin imagemagick >/dev/null
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin imagemagick python3-pil >/dev/null
       - name: Capture genuine briefings
         run: |
           for g in bnet-wow@forever steam-1938090 riot-lol steam-271590 epic-fortnite steam-730 mojang-minecraft steam-1245620 steam-252490 jagex-osrs; do
@@ -31,11 +31,13 @@ jobs:
           done
       - name: Build site images
         run: ./scripts/marketing-images.sh capture site/public/img
+      - name: Regenerate pages (image sizes, WebP)
+        run: go run ./cmd/siteexport
       - name: Commit if changed
         run: |
           git config user.name "afked-marketing"
           git config user.email "actions@users.noreply.github.com"
-          git add site/public/img
+          git add site/public
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -qm "Refresh marketing screenshots from the current app (genuine capture $(date -u +%F))"
           git pull -q --rebase origin main

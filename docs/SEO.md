@@ -1,0 +1,47 @@
+# AFKed.ai SEO and organic growth: roadmap and implementation tracker
+
+Permanent strategy (founder, 2026-12-07). It supersedes earlier SEO directives and keeps every existing improvement. This file is a working tracker, not a strategy essay: each line is shipped, in progress, or queued. It is mirrored to the master project as `claude/SEO-TRACKER.md`.
+
+**Rules**
+- Execute, test, verify, iterate. Every site deploy passes `internal/sitecheck` (SEO regression tests) before `pages.yml` publishes it.
+- Reuse what exists: the canvas source → `cmd/siteexport` → `site/public` → `gh-pages`. Pages are generated from repo data (catalog, verified Discord lists, FAQ), so the site grows with the app automatically.
+- Claim only what the app really does. Copy nothing from sources (text rule). No Reddit content. No invented numbers.
+- $0: no paid SEO tools or APIs without founder approval. Free protocols only (sitemaps, IndexNow).
+- The public site stays separate from private beta functionality (no beta links, builds or tester pages are indexed).
+
+## How it works
+| Piece | Where |
+|---|---|
+| Metadata (title, description, canonical, Open Graph, Twitter, JSON-LD) | `internal/siteexport/seo.go` (`Meta.head`) |
+| Game pages + hub (`/games/`, one page per catalog game) | `internal/siteexport/games.go` |
+| Share image, icons, WebP copies | `scripts/site-graphics.py` (WebP in CI via `marketing-images.sh`) |
+| Sitemap (with lastmod from verification dates), robots, 404, manifest | `siteexport.Build` |
+| Search-console tokens, IndexNow key | `site/marketing/seo.json` |
+| Regression tests | `internal/sitecheck/seo_test.go` (runs in `ci.yml` and gates `pages.yml`) |
+| Auto-refresh | `discord-communities.yml` (weekly) and `marketing-images.yml` (each release) regenerate the site; `pages.yml` republishes after them and pings IndexNow |
+
+## Tracker
+| # | Item | Status | Evidence |
+|---|---|---|---|
+| 1 | Unique titles (10–70 chars) and descriptions (50–165), one H1, `lang` on every page | ✅ shipped 2026-12-07 | `TestSEOMetadata` |
+| 2 | Canonical URLs on HTTPS apex; `noindex` only on 404 | ✅ | `TestSEOMetadata` |
+| 3 | Open Graph + `summary_large_image` share image (1200×630) | ✅ | `/img/og-afked.png` |
+| 4 | JSON-LD: Organization, WebSite, SoftwareApplication (offer = PreOrder until a signed build ships), FAQPage mirroring the page FAQ, BreadcrumbList, ItemList | ✅ | `TestSEOStructuredData` |
+| 5 | Sitemap of every indexable page, lastmod on game pages; robots.txt with the sitemap | ✅ | `TestSEOSitemapAndRobots` |
+| 6 | Images: WebP (2.7 MB → 0.7 MB), width/height, lazy loading, hero `fetchpriority=high` | ✅ | `TestSEOImages` |
+| 7 | Favicon SVG, apple-touch icon, web manifest, 404 page | ✅ | `site/public` |
+| 8 | Game pages for all 75 catalog games: real source list, CI-verified top Discord servers, related games; targets "<game> patch notes / update / discord server" | ✅ | `TestSEOGamePagesCoverCatalog` |
+| 9 | Internal links: footer "Games" on every page, home → hub, hub → every game, related games | ✅ | tests |
+| 10 | IndexNow ping after every deploy (Bing, Yandex, Seznam…) | ✅ wired; first run verifies | `pages.yml` log |
+| 11 | HTTPS enforced | ✅ founder ticked Enforce HTTPS, 2026-12-07 | GitHub Pages settings |
+| 12 | Google Search Console + Bing Webmaster verification, sitemap submitted | ⏳ **founder**: needs your Google/Microsoft sign-in. Paste the meta tokens into `site/marketing/seo.json`, or add the DNS TXT records | — |
+| 13 | Per-game share images (game name on the card) | queued | — |
+| 14 | Edition pages (WoW Forever / Classic) as their own URLs | queued: needs distinct content first | — |
+| 15 | "Latest <game> update" freshness block from AFKed's own condensed facts (not source text), refreshed in CI | queued: needs a text-rule check per line | — |
+| 16 | Core Web Vitals check in CI (Lighthouse CI, free) with budgets | queued | — |
+| 17 | Self-host fonts (removes third-party render-blocking request) | queued | — |
+| 18 | Download page → real signed download, then SoftwareApplication offer → InStock | blocked on code signing (founder) | — |
+| 19 | Grow catalog coverage: every new catalog game gets a page automatically | ongoing | `TestSEOGamePagesCoverCatalog` |
+
+## Change log
+- 2026-12-07: full technical SEO layer, 75 game pages + hub, regression tests gating deploys, IndexNow, WebP. Cost $0.
