@@ -128,26 +128,45 @@ func atoi(s string) int {
 }
 
 var (
-	reChapBuild = regexp.MustCompile(`(?i)^(?:#?\d{1,2}\s*[-–.:)]\s*)?(?:the\s+)?(?:best\s+)?(.{2,32}?)\s+(?:best\s+)?(?:build|loadout|class(?: setup)?|setup)\b`)
+	reChapBuild = regexp.MustCompile(`(?i)^(?:#?\d{1,2}\s*[-–.:)]\s*)?(.{2,60}?)\s+(?:builds?|loadouts?|class(?:es)?(?: setups?)?|setups?)\b`)
 	reChapRank  = regexp.MustCompile(`^#?(\d{1,2})\s*[-–.:)]\s*(.{2,32})$`)
-	reNotWeapon = regexp.MustCompile(`(?i)\b(perks?|equipment|intro|outro|update|patch|news|settings|meta|tier|gameplay|thoughts|conclusion|sponsor|announcement|tool|chart|ttk|stk|support|exciting|tips?|final|summary|recap)\b`)
+	reNotWeapon = regexp.MustCompile(`(?i)\b(perks?|equipment|intro|outro|update|patch|news|settings|tier|gameplay|thoughts|conclusion|sponsor|announcement|tool|chart|ttk|stk|support|exciting|tips?|summary|recap|after|season|reloaded|data|spreadsheet|analysis)\b`)
+	reNameSplit = regexp.MustCompile(`\s*(?:&|,|\band\b|/|\+)\s*`)
+	// Words around weapon names in chapter titles ("WARZONE Best X META").
+	reChapNoise = regexp.MustCompile(`(?i)\b(warzone|wz|mw\d|bo\d|black ops \d|modern warfare \d|cod|best|new|meta|top|the|my|our|final|easy|resurgence|ranked|multiplayer|mp|dmz|br|long range|close range|mid range|sniper support)\b`)
 )
 
-// ChapterWeapon returns the weapon/class a chapter is about ("Jackal Best
-// Build" -> "Jackal"; "#3 - XM4" in a top-N video -> "XM4").
-func ChapterWeapon(title string, topList bool) string {
+// ChapterWeapons returns the weapons/classes a chapter is about
+// ("WARZONE Best Mosin Nagant & M4 Hurricane META Loadout" -> [Mosin
+// Nagant, M4 Hurricane]; "#3 - XM4" in a top-N video -> [XM4]).
+func ChapterWeapons(title string, topList bool) []string {
 	t := strings.TrimSpace(reParen.ReplaceAllString(title, ""))
+	var raw string
 	if m := reChapBuild.FindStringSubmatch(t); m != nil {
-		n := strings.TrimSpace(m[1])
-		if !reNotWeapon.MatchString(n) {
-			return n
+		raw = m[1]
+	} else if topList {
+		if m := reChapRank.FindStringSubmatch(t); m != nil {
+			raw = m[2]
 		}
-		return ""
 	}
-	if topList {
-		if m := reChapRank.FindStringSubmatch(t); m != nil && !reNotWeapon.MatchString(m[2]) {
-			return strings.TrimSpace(m[2])
+	if raw == "" || reNotWeapon.MatchString(raw) {
+		return nil
+	}
+	var out []string
+	for _, part := range reNameSplit.Split(raw, -1) {
+		n := strings.Join(strings.Fields(reChapNoise.ReplaceAllString(part, " ")), " ")
+		n = strings.Trim(n, " -–:!")
+		if len([]rune(n)) >= 2 && len([]rune(n)) <= 28 && !reNotWeapon.MatchString(n) && !strings.EqualFold(n, "loadout") {
+			out = append(out, n)
 		}
+	}
+	return out
+}
+
+// ChapterWeapon is the first of ChapterWeapons ("" when none).
+func ChapterWeapon(title string, topList bool) string {
+	if w := ChapterWeapons(title, topList); len(w) > 0 {
+		return w[0]
 	}
 	return ""
 }

@@ -35,3 +35,21 @@ func TestChaptersAndWeapons(t *testing.T) {
 		t.Errorf("not a weapon: %q", w)
 	}
 }
+
+func TestChapterWeaponsRealFormats(t *testing.T) {
+	cases := map[string]string{
+		"WARZONE Best Mosin Nagant & M4 Hurricane META Loadout": "Mosin Nagant,M4 Hurricane",
+		"Cronen Squall & ISO Builds":                            "Cronen Squall,ISO",
+		"M4, PPSH, Han & Vel Builds":                            "M4,PPSH,Han,Vel",
+		"Striga & Cronen Final Class Setup":                     "Striga,Cronen",
+		"WARZONE New Best Loadouts After Season 1 Reloaded":     "",
+		"WARZONE Best Perks & Equipment After Update":           "",
+		"TTK Spreadsheet & Shot Distribution Analysis":          "",
+		"Jackal Best Build":                                     "Jackal",
+	}
+	for in, want := range cases {
+		if got := strings.Join(ChapterWeapons(in, false), ","); got != want {
+			t.Errorf("%q -> %q, want %q", in, got, want)
+		}
+	}
+}

@@ -222,17 +222,19 @@ func MetaFor(b Briefing) MetaBrief {
 			continue
 		}
 		top := reTopN.MatchString(v.Title)
+	chapters:
 		for _, ch := range v.Chapters {
-			w := sources.ChapterWeapon(ch.Title, top)
-			if w == "" || seen[strings.ToLower(w)] {
-				continue
-			}
-			seen[strings.ToLower(w)] = true
-			mb.Picks = append(mb.Picks, Pick{Name: w, UseCase: useCase(v), Evidence: EvCreator, Source: firstNonEmptyS(v.Publisher, v.Source),
-				URL: atTime(v.URL, ch.At), Published: v.Published, Story: -1,
-				Why: fmt.Sprintf("Covered at %s in “%s”", clock(ch.At), sources.Truncate(v.Title, 70))})
-			if len(mb.Picks) >= 6 {
-				break
+			for _, w := range sources.ChapterWeapons(ch.Title, top) {
+				if seen[strings.ToLower(w)] {
+					continue
+				}
+				seen[strings.ToLower(w)] = true
+				mb.Picks = append(mb.Picks, Pick{Name: w, UseCase: useCase(v), Evidence: EvCreator, Source: firstNonEmptyS(v.Publisher, v.Source),
+					URL: atTime(v.URL, ch.At), Published: v.Published, Story: -1,
+					Why: fmt.Sprintf("Covered at %s in “%s”", clock(ch.At), sources.Truncate(v.Title, 70))})
+				if len(mb.Picks) >= 6 {
+					break chapters
+				}
 			}
 		}
 	}
