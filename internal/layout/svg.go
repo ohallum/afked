@@ -41,10 +41,11 @@ func (ApproxMeasurer) Width(s string, f Font) float64 {
 		n++
 	}
 	bold := 1.0
-	if f.Weight >= 700 {
-		bold = 1.06
-	} else if f.Weight >= 600 {
-		bold = 1.03
+	// Rasterised previews have only DejaVu Sans Bold for 600 and 700,
+	// about 11% wider than regular (the CI captures showed tab badges
+	// touching their labels at the old 1.03 / 1.06).
+	if f.Weight >= 600 {
+		bold = 1.11
 	}
 	// 1.14 calibrates to DejaVu Sans, the fallback font used when previews
 	// are rasterised on Linux; it errs wide, so wrapping is conservative.
