@@ -91,6 +91,9 @@ func TestClassBuildsForExactEditionOnly(t *testing.T) {
 	if ClassBuildsFor(file, "bnet-wow") != nil {
 		t.Fatal("Retail must never get Forever builds")
 	}
+	if ClassBuildsFor([]byte(`{"steam-1938090":{"specs":[{"class":"x"}]}}`), "steam-1938090") != nil {
+		t.Fatal("class builds are for WoW only")
+	}
 	if ClassBuildsFor([]byte("not json"), "bnet-wow@forever") != nil {
 		t.Fatal("bad file: no builds")
 	}

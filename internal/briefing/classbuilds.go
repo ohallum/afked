@@ -2,6 +2,7 @@ package briefing
 
 import (
 	"encoding/json"
+	"strings"
 	"time"
 )
 
@@ -43,7 +44,8 @@ type SlotPick struct {
 // (keyed by catalog key, e.g. "bnet-wow@forever"). No fallback to another
 // edition: Forever never shows Retail builds (§05).
 func ClassBuildsFor(file []byte, key string) *ClassBuilds {
-	if len(file) == 0 {
+	// Warcraft Logs data belongs to World of Warcraft only (founder).
+	if len(file) == 0 || !strings.HasPrefix(key, "bnet-wow") {
 		return nil
 	}
 	var all map[string]ClassBuilds
