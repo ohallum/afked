@@ -9,275 +9,228 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#0C0C12}
+body{margin:0;background:#0A0A10}
 a{color:#C4B5FD;text-decoration:none}a:hover{color:#E4DCFF}
-@keyframes afk-spin{to{transform:rotate(360deg)}}
-@keyframes afk-spin-rev{to{transform:rotate(-360deg)}}
-@keyframes afk-pulse{0%,100%{opacity:.8}50%{opacity:1}}
-@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+@keyframes afk-spin{to{transform:rotate(360deg)}}@keyframes afk-spin-rev{to{transform:rotate(-360deg)}}
+@keyframes afk-blink{50%{opacity:0}}@keyframes afk-ticker{to{transform:translateX(-50%)}}
+@keyframes afk-load{0%,26%{opacity:1;transform:scale(1)}31%,100%{opacity:0;transform:scale(.92)}}
+@keyframes afk-bar{0%,14%{width:0}24%,100%{width:100%}}
+@keyframes afk-panel{0%,30%{opacity:0;transform:translateX(48px)}36%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:translateX(48px)}}
+@keyframes afk-in{0%,36%{opacity:0;transform:translateY(10px)}42%,92%{opacity:1;transform:none}97%,100%{opacity:0}}
+@keyframes afk-toast{0%,52%{opacity:0;transform:translateY(16px)}56%,88%{opacity:1;transform:none}92%,100%{opacity:0}}
+@keyframes afk-grow{0%,20%{width:84%}45%,85%{width:100%}100%{width:84%}}@keyframes afk-shrink{0%,20%{width:100%}45%,85%{width:90%}100%{width:100%}}
+@keyframes afk-glow{0%,100%{box-shadow:0 0 0 0 rgba(139,92,246,.55)}50%{box-shadow:0 0 0 14px rgba(139,92,246,0)}}
+@keyframes afk-check{0%,30%{opacity:0;transform:scale(.4)}40%,100%{opacity:1;transform:none}}
+.afk-tile{transition:transform .18s,border-color .18s}.afk-tile:hover{transform:translateY(-4px);border-color:#6944CC !important}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
 </style>
 </helmet>
-<div data-site-version="0.21.1" style="background: #0C0C12; color: #F5F5FA; font-family: Inter, 'Segoe UI', system-ui, sans-serif; min-height: 100vh; overflow-x: hidden">
+<div data-site-version="0.21.1" style="background-color: #0A0A10; background-image: linear-gradient(rgba(167,139,250,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(167,139,250,0.045) 1px, transparent 1px); background-size: 48px 48px; color: #F5F5FA; font-family: Inter, 'Segoe UI', system-ui, sans-serif; min-height: 100vh; overflow-x: hidden">
 
-<div style="background: #17132A; border-bottom: 1px solid #2B2445; font-size: 14px; color: #D9D0FF">
-<div style="max-width: 1200px; margin: 0 auto; padding: 10px 32px; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; align-items: center">
-<span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #0C0C12; background: #A78BFA; border-radius: 4px; padding: 2px 7px">NEW</span>
-<span>Version 0.21: honest patch breakdowns and a cleaner overlay.</span>
-<a href="#whats-new" style="font-weight: 600">See what's new →</a>
+<div style="background: #6944CC; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; padding: 9px 32px; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center">
+<span style="font-weight: 700">PATCH 0.21.1 IS LIVE</span><span>Clearer status, honest patch breakdowns.</span><a href="#patch-notes" style="color: #FFFFFF; text-decoration: underline">Read the notes</a>
 </div>
 </div>
 
-<header style="max-width: 1200px; margin: 0 auto; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
-<a href="#top" aria-label="AFKed home" style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: #F5F5FA"><span style="color: #A78BFA">afk</span>ed<span style="color: #A78BFA">.</span></a>
-<nav aria-label="Main" style="display: flex; align-items: center; gap: 26px; flex-wrap: wrap; font-size: 15px">
-<a href="#features" style="color: #B9B9CC">Features</a>
+<header style="max-width: 1200px; margin: 0 auto; padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<a href="#top" aria-label="AFKed home" style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.5px; color: #F5F5FA"><span style="color: #A78BFA">afk</span>ed<span style="color: #A78BFA">.</span></a>
+<nav aria-label="Main" style="display: flex; align-items: center; gap: 26px; flex-wrap: wrap; font-family: 'JetBrains Mono', monospace; font-size: 14px">
+<a href="#features" style="color: #B9B9CC">Briefing</a>
+<a href="#games" style="color: #B9B9CC">Games</a>
 <a href="#how" style="color: #B9B9CC">How it works</a>
-<a href="#whats-new" style="color: #B9B9CC">What's new</a>
 <a href="#faq" style="color: #B9B9CC">FAQ</a>
-<a href="#download" style="background: #6944CC; color: #FFFFFF; font-weight: 700; padding: 0 20px; height: 44px; border-radius: 8px; display: inline-flex; align-items: center">Download free</a>
+<a href="#download" style="background: #F5F5FA; color: #0A0A10; font-family: Inter, sans-serif; font-weight: 700; padding: 0 20px; height: 44px; border-radius: 8px; display: inline-flex; align-items: center">Download free</a>
 </nav>
 </header>
 
-<section id="top" style="max-width: 1200px; margin: 0 auto; padding: 64px 32px 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px">
-<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #A78BFA">Your gaming intelligence agent · Free for Windows</p>
-<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 88px; line-height: 0.96; font-weight: 700; letter-spacing: -3px">You Were AFK.<br>We Weren't.</h1>
-<p style="margin: 0; font-size: 21px; line-height: 1.55; color: #B9B9CC; max-width: 680px">Launch a game. Get the patches, meta, events and rewards you missed in one briefing. Then <strong style="color: #F5F5FA">Time to Play</strong>.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 6px">
-<a href="#download" style="background: #6944CC; color: #FFFFFF; font-size: 17px; font-weight: 700; padding: 0 28px; height: 56px; border-radius: 10px; display: inline-flex; align-items: center; gap: 10px">
-<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-Download for Windows</a>
-<a href="#how" style="color: #F5F5FA; font-size: 16px; font-weight: 600; padding: 0 22px; height: 56px; border-radius: 10px; border: 1px solid #343444; display: inline-flex; align-items: center">How it works</a>
+<section id="top" style="max-width: 1200px; margin: 0 auto; padding: 48px 32px 0">
+<div style="display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-end; justify-content: space-between">
+<h1 style="margin: 0; flex: 999 1 560px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 104px; line-height: 0.92; font-weight: 700; letter-spacing: -4px">You Were AFK.<br><span style="color: #A78BFA">We Weren't.</span><span aria-hidden="true" style="display: inline-block; width: 0.42em; height: 0.78em; margin-left: 10px; background: #A78BFA; vertical-align: -0.04em; animation: afk-blink 1s steps(1) infinite"></span></h1>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding-bottom: 8px">
+<p style="margin: 0; font-size: 19px; line-height: 1.5; color: #C9C9D8">Launch a game. AFKed pops up with the patches, meta, events and rewards you missed. Then Time to Play.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#download" style="background: #6944CC; color: #FFFFFF; font-size: 16px; font-weight: 700; padding: 0 24px; height: 52px; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px; animation: afk-glow 2.6s ease-out infinite">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+Download free</a>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8E8EA3; display: inline-flex; align-items: center">WINDOWS 10 / 11 · FREE</span>
 </div>
-<p style="margin: 0; font-size: 14px; color: #8E8EA3">Free forever · No account · Windows 10 &amp; 11</p>
-
-<div role="img" aria-label="A game on screen with the AFKed briefing open in the top-right corner, showing what changed in the 6 days since the player last played" style="width: 100%; margin-top: 44px; border-radius: 16px; border: 1px solid #2A2A38; overflow: hidden; position: relative; aspect-ratio: 16 / 9; min-height: 560px; background: linear-gradient(180deg, #1B2236 0%, #2A2440 46%, #3A2A3F 56%, #15131C 57%, #0F0E15 100%); box-shadow: 0 40px 120px rgba(105,68,204,0.18), 0 30px 80px rgba(0,0,0,0.6); text-align: left">
-<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 42%; height: 18%; background: linear-gradient(180deg, rgba(60,48,90,0) 0%, rgba(60,48,90,0.55) 100%)"></div>
-<div aria-hidden="true" style="position: absolute; left: 6%; bottom: 43%; width: 22%; height: 14%; background: #1A1724; clip-path: polygon(0 100%, 18% 30%, 30% 55%, 48% 0, 66% 60%, 80% 35%, 100% 100%)"></div>
-<div aria-hidden="true" style="position: absolute; left: 30%; bottom: 43%; width: 30%; height: 10%; background: #17141F; clip-path: polygon(0 100%, 25% 20%, 45% 70%, 70% 10%, 100% 100%)"></div>
-<div aria-hidden="true" style="position: absolute; left: 3%; top: 4%; width: 110px; height: 110px; border-radius: 55px; border: 2px solid rgba(245,245,250,0.18); background: rgba(12,12,18,0.45)"></div>
-<div aria-hidden="true" style="position: absolute; left: 3%; bottom: 6%; display: flex; flex-direction: column; gap: 6px">
-<div style="width: 220px; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.12)"><div style="width: 78%; height: 8px; border-radius: 4px; background: #34D399"></div></div>
-<div style="width: 220px; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.12)"><div style="width: 45%; height: 8px; border-radius: 4px; background: #7DD3FC"></div></div>
 </div>
-<div aria-hidden="true" style="position: absolute; right: 3%; bottom: 6%; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 34px; font-weight: 700; color: rgba(245,245,250,0.55)">30 <span style="font-size: 18px">/ 120</span></div>
-<div aria-hidden="true" style="position: absolute; left: 50%; top: 52%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 2px solid rgba(255,255,255,0.35); border-radius: 11px"></div>
+</div>
 
-<div style="position: absolute; right: 2.2%; top: 3.5%; width: 36%; min-width: 330px; max-width: 430px; background: rgba(25,25,34,0.97); border: 1px solid #343444; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.6)">
-<div style="height: 50px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A2A38">
-<div style="display: flex; align-items: center; gap: 12px">
-<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B9B9CC" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+<div role="img" aria-label="Animated example: World of Warcraft (WoW Forever) launches, AFKed checks its sources, then its briefing slides into the top-right corner showing what changed in the 6 days since the player last played" style="width: 100%; margin-top: 48px; border-radius: 6px; border: 1px solid #2E2A44; overflow: hidden; position: relative; aspect-ratio: 16 / 9; min-height: 560px; background: linear-gradient(180deg, #14243A 0%, #24345A 38%, #4A3F66 52%, #1C2A24 53%, #0E1511 100%); box-shadow: 0 40px 120px rgba(105,68,204,0.22)">
+<div aria-hidden="true" style="position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.1) 0, rgba(0,0,0,0.1) 1px, transparent 1px, transparent 3px)"></div>
+<div aria-hidden="true" style="position: absolute; left: 4%; bottom: 47%; width: 26%; height: 20%; background: #182320; clip-path: polygon(0 100%, 14% 40%, 26% 62%, 42% 0, 58% 50%, 72% 22%, 88% 58%, 100% 100%)"></div>
+<div aria-hidden="true" style="position: absolute; left: 28%; bottom: 47%; width: 34%; height: 13%; background: #15201C; clip-path: polygon(0 100%, 20% 30%, 38% 64%, 60% 8%, 80% 52%, 100% 100%)"></div>
+<div aria-hidden="true" style="position: absolute; left: 14%; bottom: 47%; width: 3%; height: 22%; background: #121A17; clip-path: polygon(50% 0, 100% 100%, 0 100%)"></div>
+<div aria-hidden="true" style="position: absolute; left: 2.5%; top: 4%; display: flex; gap: 10px; align-items: center"><div style="width: 54px; height: 54px; border-radius: 27px; background: #2B2240; border: 2px solid #8C7A4E"></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="width: 170px; height: 10px; background: rgba(255,255,255,0.12)"><div style="width: 86%; height: 10px; background: #3FA34D"></div></div><div style="width: 170px; height: 8px; background: rgba(255,255,255,0.12)"><div style="width: 64%; height: 8px; background: #3B6FD8"></div></div></div></div>
+<div aria-hidden="true" style="position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); display: flex; gap: 4px">
+<span style="width: 36px; height: 36px; background: #2A2436; border: 1px solid #8C7A4E"></span><span style="width: 36px; height: 36px; background: #3A2A20; border: 1px solid #8C7A4E"></span><span style="width: 36px; height: 36px; background: #20303A; border: 1px solid #8C7A4E"></span><span style="width: 36px; height: 36px; background: #3A2030; border: 1px solid #8C7A4E"></span><span style="width: 36px; height: 36px; background: #263A20; border: 1px solid #8C7A4E"></span><span style="width: 36px; height: 36px; background: #2A2436; border: 1px solid #8C7A4E"></span><span style="width: 36px; height: 36px; background: #30283A; border: 1px solid #8C7A4E"></span><span style="width: 36px; height: 36px; background: #3A3320; border: 1px solid #8C7A4E"></span>
+</div>
+
+<div aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: rgba(10,10,16,0.84); animation: afk-load 12s ease-in-out infinite">
+<div style="width: 190px; height: 190px; position: relative; display: flex; align-items: center; justify-content: center">
+<div style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid transparent; border-top-color: #A78BFA; border-right-color: rgba(167,139,250,0.35); animation: afk-spin 1.6s linear infinite"></div>
+<div style="position: absolute; inset: 26px; border-radius: 50%; border: 1.5px solid transparent; border-bottom-color: #8B5CF6; border-left-color: rgba(139,92,246,0.3); animation: afk-spin-rev 2.4s linear infinite"></div>
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 32px"><span style="color: #A78BFA">afk</span>ed<span style="color: #A78BFA">.</span></span>
+</div>
+<p style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 600; text-align: center; padding: 0 24px">{{line}}</p>
+<div style="display: flex; align-items: center; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C4B5FD"><span>UPDATE COMPLETE</span><span style="width: 140px; height: 3px; background: rgba(167,139,250,0.2)"><span style="display: block; height: 3px; background: #A78BFA; animation: afk-bar 12s ease-in-out infinite"></span></span><span>100%</span></div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; right: 2.2%; top: 3.5%; width: 36%; min-width: 320px; max-width: 430px; background: rgba(25,25,34,0.97); border: 1px solid #3A3456; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.6); animation: afk-panel 12s cubic-bezier(.2,.8,.2,1) infinite">
+<div style="height: 48px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A2A38">
 <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 18px"><span style="color: #A78BFA">afk</span>ed<span style="color: #A78BFA">.</span></span>
+<span style="display: flex; gap: 12px; color: #B9B9CC"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
 </div>
-<div style="display: flex; align-items: center; gap: 13px; color: #B9B9CC">
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
-<span style="width: 24px; height: 24px; border-radius: 12px; background: #4C3A8C; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">K</span>
-<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+<div style="padding: 12px 14px 0; background: #1D1A2C">
+<div style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 700">World of Warcraft</div>
+<div style="font-size: 12px; color: #B9B9CC; margin-top: 2px">WoW Forever · Last played 6 days ago</div>
+<div style="display: flex; gap: 14px; margin-top: 10px; font-size: 12px; font-weight: 600; color: #B9B9CC"><span style="color: #F5F5FA; padding-bottom: 7px; border-bottom: 2px solid #A78BFA">Overview</span><span>Meta</span><span>Guides</span><span>Updates</span><span>Events</span></div>
 </div>
+<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #2A2A38">
+<div style="background: #20202D; border-radius: 8px; padding: 10px 12px; animation: afk-in 12s ease-out infinite"><div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: #A78BFA">THE AFKED EDGE</div><div style="font-size: 13px; font-weight: 600; margin-top: 4px; line-height: 1.35">Class hotfixes landed while you were away. Check yours before raid night.</div></div>
+<div style="background: #20202D; border-radius: 8px; padding: 10px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; animation: afk-in 12s ease-out 0.4s infinite"><div><span style="color: #34D399; font-weight: 700">▲</span> Fire Mage: Fireball damage <span style="color: #34D399">+6%</span></div><div><span style="color: #F87171; font-weight: 700">▼</span> Fury Warrior: Rampage damage <span style="color: #F87171">−4%</span></div></div>
+<div style="background: #20202D; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; animation: afk-in 12s ease-out 0.8s infinite"><span style="font-weight: 600">Darkmoon Faire is open</span><span style="color: #FBBF24; font-weight: 700">Ends in 2 days</span></div>
 </div>
-<div style="padding: 14px 16px 0; background: #1D1A2C">
-<div style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 700">Starfall Arena</div>
-<div style="font-size: 12px; color: #B9B9CC; margin-top: 2px">Last played 6 days ago · Season 4</div>
-<div style="display: flex; gap: 16px; margin-top: 12px; font-size: 12px; font-weight: 600; color: #B9B9CC">
-<span style="color: #F5F5FA; padding-bottom: 8px; border-bottom: 2px solid #A78BFA">Overview</span><span>Meta</span><span>Loadouts</span><span>Updates</span><span>Events</span>
-</div>
-</div>
-<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; border-top: 1px solid #2A2A38">
-<div style="background: #20202D; border-radius: 10px; padding: 11px 13px">
-<div style="font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #A78BFA">THE AFKED EDGE</div>
-<div style="font-size: 14px; font-weight: 600; margin-top: 4px; line-height: 1.35">Warden is the pick this week: shield buff, and explosives no longer get through.</div>
-</div>
-<div style="background: #20202D; border-radius: 10px; padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; font-size: 12px">
-<div style="font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #B9B9CC">PATCH 3.2 · TL;DR</div>
-<div><span style="color: #34D399; font-weight: 700">▲</span> Warden shield health 400 → 500 <span style="color: #34D399">(+25%)</span></div>
-<div><span style="color: #F87171; font-weight: 700">▼</span> Longbow headshot damage 180 → 150 <span style="color: #F87171">(−17%)</span></div>
-<div style="color: #B9B9CC"><span style="font-weight: 700">◇</span> New lighting on Harbor (visual only)</div>
-</div>
-<div style="background: #20202D; border-radius: 10px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
-<div><div style="font-size: 13px; font-weight: 600">Double XP weekend</div><div style="font-size: 11px; color: #B9B9CC">Free · log in to claim</div></div>
-<span style="font-size: 11px; font-weight: 700; color: #FBBF24; white-space: nowrap">Ends in 2 days</span>
+<div style="height: 54px; padding: 0 14px; border-top: 1px solid #2A2A38; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700"><span style="width: 8px; height: 8px; border-radius: 4px; background: #A78BFA"></span>5 new since you last played</span>
+<span style="background: #6944CC; color: #FFFFFF; font-size: 12px; font-weight: 700; height: 34px; padding: 0 14px; border-radius: 8px; display: inline-flex; align-items: center">Time to Play</span>
 </div>
 </div>
-<div style="height: 58px; padding: 0 14px; border-top: 1px solid #2A2A38; display: flex; align-items: center; justify-content: space-between; gap: 10px">
-<div style="display: flex; align-items: center; gap: 8px; min-width: 0">
-<span style="width: 8px; height: 8px; border-radius: 4px; background: #A78BFA; flex: none"></span>
-<div style="min-width: 0"><div style="font-size: 12px; font-weight: 700">3 new since you last played</div><div style="font-size: 11px; color: #B9B9CC">Checked just now</div></div>
-</div>
-<span style="background: #6944CC; color: #FFFFFF; font-size: 12px; font-weight: 700; height: 36px; padding: 0 14px; border-radius: 8px; display: inline-flex; align-items: center; white-space: nowrap">Time to Play</span>
+
+<div aria-hidden="true" style="position: absolute; left: 3%; top: 40%; background: rgba(20,18,34,0.95); border: 1px solid #6944CC; border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; animation: afk-toast 12s ease-out infinite">
+<span style="width: 34px; height: 34px; border-radius: 6px; background: #6944CC; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+<span><span style="display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #C4B5FD">ACHIEVEMENT UNLOCKED</span><span style="display: block; font-weight: 700; font-size: 15px">Caught up before the first pull</span></span>
 </div>
 </div>
-</div>
+<p style="margin: 12px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #7A7A90">EXAMPLE BRIEFING · WORLD OF WARCRAFT (WOW FOREVER) · CHANGES SHOWN ARE ILLUSTRATIVE</p>
 </section>
 
-<section aria-label="Every game you play" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 0">
-<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
-<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #A78BFA">Every game you play</p>
-<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 52px; line-height: 1.04; letter-spacing: -1.6px; max-width: 860px">Blockbusters to indie gems.</h2>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 40px">
-<div style="background: #14141D; border: 1px solid #23232F; border-radius: 12px; padding: 22px">
-<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #A78BFA">New releases</p>
-<h3 style="margin: 10px 0 0; font-size: 18px; line-height: 1.3">Launch-week fixes and first builds.</h3>
-</div>
-<div style="background: #14141D; border: 1px solid #23232F; border-radius: 12px; padding: 22px">
-<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #7DD3FC">Live-service</p>
-<h3 style="margin: 10px 0 0; font-size: 18px; line-height: 1.3">Balance changes, loadouts, rewards.</h3>
-</div>
-<div style="background: #14141D; border: 1px solid #23232F; border-radius: 12px; padding: 22px">
-<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #34D399">Indie</p>
-<h3 style="margin: 10px 0 0; font-size: 18px; line-height: 1.3">Devlogs and updates from the studio.</h3>
-</div>
-<div style="background: #14141D; border: 1px solid #23232F; border-radius: 12px; padding: 22px">
-<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #FBBF24">Older classics</p>
-<h3 style="margin: 10px 0 0; font-size: 18px; line-height: 1.3">Mods, fixes and guides that hold up.</h3>
+<div aria-hidden="true" style="margin-top: 56px; border-top: 1px solid #2E2A44; border-bottom: 1px solid #2E2A44; background: #110F1C; overflow: hidden; white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 15px">
+<div style="display: inline-flex; gap: 48px; padding: 16px 0; animation: afk-ticker 40s linear infinite">
+<span><b style="color: #34D399">▲</b> Fire Mage Fireball +6%</span><span><b style="color: #F87171">▼</b> Fury Rampage −4%</span><span><b style="color: #FBBF24">◆</b> Darkmoon Faire ends in 2d</span><span><b style="color: #A78BFA">●</b> Weekly reset Tuesday</span><span><b style="color: #34D399">✓</b> 14 hotfixes</span><span><b style="color: #7DD3FC">»</b> New raid guide</span><span><b style="color: #FBBF24">◆</b> Timewalking this week</span><span><b style="color: #A78BFA">●</b> Talent builds updated</span>
+<span><b style="color: #34D399">▲</b> Fire Mage Fireball +6%</span><span><b style="color: #F87171">▼</b> Fury Rampage −4%</span><span><b style="color: #FBBF24">◆</b> Darkmoon Faire ends in 2d</span><span><b style="color: #A78BFA">●</b> Weekly reset Tuesday</span><span><b style="color: #34D399">✓</b> 14 hotfixes</span><span><b style="color: #7DD3FC">»</b> New raid guide</span><span><b style="color: #FBBF24">◆</b> Timewalking this week</span><span><b style="color: #A78BFA">●</b> Talent builds updated</span>
 </div>
 </div>
-<div style="margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 34px">
-<span style="font-size: 13px; color: #8E8EA3">Launch from</span>
-<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 19px; font-weight: 600; color: #7A7A90">Steam</span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 19px; font-weight: 600; color: #7A7A90">Battle.net</span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 19px; font-weight: 600; color: #7A7A90">Epic Games</span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 19px; font-weight: 600; color: #7A7A90">Riot Client</span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 19px; font-weight: 600; color: #7A7A90">EA app</span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 19px; font-weight: 600; color: #7A7A90">Ubisoft Connect</span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 19px; font-weight: 600; color: #7A7A90">GOG Galaxy</span>
-</div>
-</section>
 
-<section aria-label="The loading screen" style="max-width: 1200px; margin: 96px auto 0; padding: 0 32px">
-<div style="background: #14141D; border: 1px solid #23232F; border-radius: 16px; padding: 44px 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
-<div aria-hidden="true" style="flex: none; width: 170px; height: 170px; position: relative; display: flex; align-items: center; justify-content: center">
-<div style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid transparent; border-top-color: #A78BFA; border-right-color: rgba(167,139,250,0.35); animation: afk-spin 2.4s linear infinite"></div>
-<div style="position: absolute; inset: 24px; border-radius: 50%; border: 1.5px solid transparent; border-bottom-color: #8B5CF6; border-left-color: rgba(139,92,246,0.3); animation: afk-spin-rev 3.6s linear infinite"></div>
-<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 28px; animation: afk-pulse 2.4s ease-in-out infinite"><span style="color: #A78BFA">afk</span>ed<span style="color: #A78BFA">.</span></span>
-</div>
-<div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #A78BFA">While it checks</p>
-<p aria-live="polite" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 36px; line-height: 1.15; font-weight: 600; letter-spacing: -0.8px; min-height: 84px">{{line}}</p>
-</div>
-</div>
-</section>
-
-<section id="features" style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 0; display: flex; flex-direction: column; gap: 96px">
+<section id="features" style="max-width: 1200px; margin: 0 auto; padding: 120px 32px 0; display: flex; flex-direction: column; gap: 112px">
 <div style="display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
-<div style="flex: 1 1 400px; min-width: 0">
-<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #A78BFA">Updates</p>
-<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 42px; line-height: 1.08; letter-spacing: -1.3px">Patch notes, translated into what matters.</h2>
-<p style="margin: 16px 0 0; font-size: 17px; line-height: 1.6; color: #B9B9CC">Buffs and nerfs with the real numbers, biggest first. A new skin is never a buff.</p>
+<div style="flex: 1 1 380px; min-width: 0">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A78BFA">[ 01 ] UPDATES</p>
+<h2 style="margin: 12px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 48px; line-height: 1.02; letter-spacing: -1.6px">Hotfixes, translated.</h2>
+<p style="margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: #B9B9CC">Class buffs and nerfs with the real numbers. A new transmog is never a buff.</p>
 </div>
-<div aria-hidden="true" style="flex: 1 1 440px; min-width: 0; background: #191922; border: 1px solid #2A2A38; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
-<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-weight: 700; font-size: 16px">Patch 3.2 "Frostline"</span><span style="font-size: 12px; color: #B9B9CC">Yesterday · Official</span></div>
-<div style="display: flex; gap: 8px; flex-wrap: wrap"><span style="background: rgba(52,211,153,0.12); color: #34D399; border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 600">▲ 6 buffs</span><span style="background: rgba(248,113,113,0.12); color: #F87171; border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 600">▼ 4 nerfs</span><span style="background: #20202D; color: #B9B9CC; border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 600">✓ 23 fixes</span></div>
-<div style="border-top: 1px solid #2A2A38; padding-top: 12px; display: flex; flex-direction: column; gap: 9px">
-<div><span style="color: #34D399; font-weight: 700">▲</span> Warden shield health 400 → 500 <span style="color: #34D399">(+25%)</span></div>
-<div><span style="color: #34D399; font-weight: 700">▲</span> Ranger dash cooldown 12s → 9s <span style="color: #34D399">(−25%)</span></div>
-<div><span style="color: #F87171; font-weight: 700">▼</span> Longbow headshot damage 180 → 150 <span style="color: #F87171">(−17%)</span></div>
-<div style="color: #B9B9CC"><span style="font-weight: 700">»</span> Smoother frame pacing on large maps</div>
-<div style="color: #B9B9CC"><span style="font-weight: 700">◇</span> New lighting on Harbor (visual only)</div>
-</div>
+<div aria-hidden="true" style="flex: 1 1 460px; min-width: 0; background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8E8EA3"><span>HOTFIXES · CLASS TUNING</span><span>OFFICIAL</span></div>
+<div><div style="display: flex; justify-content: space-between; font-size: 15px"><span><b style="color: #34D399">▲</b> Fire Mage: Fireball damage</span><span style="font-family: 'JetBrains Mono', monospace; color: #34D399">+6%</span></div><div style="margin-top: 8px; height: 6px; background: #22202F"><div style="height: 6px; background: #34D399; animation: afk-grow 5s ease-in-out infinite"></div></div></div>
+<div><div style="display: flex; justify-content: space-between; font-size: 15px"><span><b style="color: #F87171">▼</b> Fury Warrior: Rampage damage</span><span style="font-family: 'JetBrains Mono', monospace; color: #F87171">−4%</span></div><div style="margin-top: 8px; height: 6px; background: #22202F"><div style="height: 6px; background: #F87171; animation: afk-shrink 5s ease-in-out infinite"></div></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: #B9B9CC"><span><b>◇</b> New transmog set (cosmetic)</span><span><b>✓</b> 14 bug fixes</span></div>
 </div>
 </div>
 
 <div style="display: flex; flex-wrap: wrap-reverse; gap: 56px; align-items: center">
-<div aria-hidden="true" style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
-<div style="background: #191922; border: 1px solid #2A2A38; border-radius: 12px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div><div style="font-weight: 600; font-size: 15px">Frostline Battle Pass reward: Aurora banner</div><div style="font-size: 13px; color: #B9B9CC; margin-top: 2px">Reach tier 20 · free track</div></div><span style="color: #FBBF24; font-weight: 700; font-size: 13px; white-space: nowrap">Ends in 2 days</span></div>
-<div style="background: #191922; border: 1px solid #2A2A38; border-radius: 12px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div><div style="font-weight: 600; font-size: 15px">Double XP weekend</div><div style="font-size: 13px; color: #B9B9CC; margin-top: 2px">All modes · log in to claim</div></div><span style="color: #FBBF24; font-weight: 700; font-size: 13px; white-space: nowrap">Ends in 3 days</span></div>
-<div style="background: #191922; border: 1px solid #2A2A38; border-radius: 12px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div><div style="font-weight: 600; font-size: 15px">Ranked season resets</div><div style="font-size: 13px; color: #B9B9CC; margin-top: 2px">Play your placements before the reset</div></div><span style="color: #B9B9CC; font-weight: 600; font-size: 13px; white-space: nowrap">In 9 days</span></div>
+<div aria-hidden="true" style="flex: 1 1 460px; min-width: 0; background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 28px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8E8EA3">DARKMOON FAIRE · CLOSES IN</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 52px; font-weight: 700; letter-spacing: -1px; color: #FBBF24">{{countdown}}</span>
+<span style="font-size: 15px; color: #B9B9CC">Profession quests and tickets before it leaves town.</span>
 </div>
-<div style="flex: 1 1 400px; min-width: 0">
-<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #A78BFA">Events &amp; rewards</p>
-<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 42px; line-height: 1.08; letter-spacing: -1.3px">Never miss the free stuff again.</h2>
-<p style="margin: 16px 0 0; font-size: 17px; line-height: 1.6; color: #B9B9CC">Drops, double XP and limited modes, with a countdown and how to claim.</p>
+<div style="flex: 1 1 380px; min-width: 0">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A78BFA">[ 02 ] EVENTS &amp; REWARDS</p>
+<h2 style="margin: 12px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 48px; line-height: 1.02; letter-spacing: -1.6px">Never miss an event.</h2>
+<p style="margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: #B9B9CC">Holidays, timewalking and limited rewards, with a countdown and how to claim.</p>
 </div>
 </div>
 
 <div style="display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
-<div style="flex: 1 1 400px; min-width: 0">
-<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #A78BFA">Meta &amp; loadouts</p>
-<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 42px; line-height: 1.08; letter-spacing: -1.3px">Know what's strong before you queue.</h2>
-<p style="margin: 16px 0 0; font-size: 17px; line-height: 1.6; color: #B9B9CC">Current builds and loadouts, flagged when a guide predates the patch.</p>
+<div style="flex: 1 1 380px; min-width: 0">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A78BFA">[ 03 ] META &amp; GUIDES</p>
+<h2 style="margin: 12px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 48px; line-height: 1.02; letter-spacing: -1.6px">Raid-ready before the first pull.</h2>
+<p style="margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: #B9B9CC">Current builds and guides, flagged when one predates the latest changes.</p>
 </div>
-<div aria-hidden="true" style="flex: 1 1 440px; min-width: 0; background: #191922; border: 1px solid #2A2A38; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-weight: 700; font-size: 16px">Warden · Bastion build</span><span style="font-size: 12px; font-weight: 600; color: #34D399">Updated for 3.2</span></div>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px">
-<div style="background: #20202D; border-radius: 8px; padding: 10px 12px"><div style="color: #B9B9CC; font-size: 11px">PRIMARY</div><div style="font-weight: 600; margin-top: 2px">Breaker shotgun</div></div>
-<div style="background: #20202D; border-radius: 8px; padding: 10px 12px"><div style="color: #B9B9CC; font-size: 11px">ABILITY</div><div style="font-weight: 600; margin-top: 2px">Bulwark shield</div></div>
-<div style="background: #20202D; border-radius: 8px; padding: 10px 12px"><div style="color: #B9B9CC; font-size: 11px">PERK</div><div style="font-weight: 600; margin-top: 2px">Iron will</div></div>
-<div style="background: #20202D; border-radius: 8px; padding: 10px 12px"><div style="color: #B9B9CC; font-size: 11px">PERK</div><div style="font-weight: 600; margin-top: 2px">Second wind</div></div>
-</div>
-<div style="font-size: 13px; color: #FBBF24">Older guide below: written before Patch 3.2, numbers may have changed.</div>
+<div aria-hidden="true" style="flex: 1 1 460px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div class="afk-tile" style="background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 16px"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E8EA3">SPEC</div><div style="font-weight: 700; font-size: 16px; margin-top: 4px">Fire Mage</div></div>
+<div class="afk-tile" style="background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 16px"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E8EA3">ROLE</div><div style="font-weight: 700; font-size: 16px; margin-top: 4px">Ranged DPS</div></div>
+<div class="afk-tile" style="background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 16px"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E8EA3">GUIDE</div><div style="font-weight: 700; font-size: 16px; margin-top: 4px">Raid talent build</div></div>
+<div class="afk-tile" style="background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 16px"><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8E8EA3">STATUS</div><div style="font-weight: 700; font-size: 16px; margin-top: 4px; color: #34D399">Updated for hotfixes</div></div>
 </div>
 </div>
 </section>
 
-<section id="how" style="max-width: 1200px; margin: 112px auto 0; padding: 0 32px">
-<div style="background: #14141D; border: 1px solid #23232F; border-radius: 16px; padding: 64px 48px">
-<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 52px; line-height: 1.04; letter-spacing: -1.6px">Launch. Scroll. Play.</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 36px; margin-top: 40px">
-<div><span style="display: inline-flex; width: 40px; height: 40px; border-radius: 10px; background: #221C3A; color: #C4B5FD; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; align-items: center; justify-content: center">1</span><h3 style="margin: 14px 0 0; font-size: 21px">Install once</h3><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">One small download. No sign-up.</p></div>
-<div><span style="display: inline-flex; width: 40px; height: 40px; border-radius: 10px; background: #221C3A; color: #C4B5FD; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; align-items: center; justify-content: center">2</span><h3 style="margin: 14px 0 0; font-size: 21px">Launch any game</h3><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">AFKed recognizes it on its own.</p></div>
-<div><span style="display: inline-flex; width: 40px; height: 40px; border-radius: 10px; background: #221C3A; color: #C4B5FD; font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; align-items: center; justify-content: center">3</span><h3 style="margin: 14px 0 0; font-size: 21px">Catch up, then Time to Play</h3><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">Skim, close, play. Alt+Shift+A brings it back.</p></div>
+<section id="games" style="max-width: 1200px; margin: 0 auto; padding: 128px 32px 0">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A78BFA">[ 04 ] EVERY GAME YOU PLAY</p>
+<h2 style="margin: 12px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 56px; line-height: 1.0; letter-spacing: -2px">Blockbusters to indie gems.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 36px">
+<div class="afk-tile" style="background: #13121C; border: 1px solid #2A2A38; border-top: 3px solid #A78BFA; border-radius: 6px; padding: 22px"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A78BFA">NEW RELEASES</p><h3 style="margin: 10px 0 0; font-size: 19px">Day-one patches and first builds.</h3></div>
+<div class="afk-tile" style="background: #13121C; border: 1px solid #2A2A38; border-top: 3px solid #7DD3FC; border-radius: 6px; padding: 22px"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #7DD3FC">LIVE-SERVICE &amp; MMO</p><h3 style="margin: 10px 0 0; font-size: 19px">Seasons, metas and rewards.</h3></div>
+<div class="afk-tile" style="background: #13121C; border: 1px solid #2A2A38; border-top: 3px solid #34D399; border-radius: 6px; padding: 22px"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #34D399">INDIE</p><h3 style="margin: 10px 0 0; font-size: 19px">Devlogs straight from the studio.</h3></div>
+<div class="afk-tile" style="background: #13121C; border: 1px solid #2A2A38; border-top: 3px solid #FBBF24; border-radius: 6px; padding: 22px"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #FBBF24">OLDER CLASSICS</p><h3 style="margin: 10px 0 0; font-size: 19px">Mods and guides that still hold up.</h3></div>
 </div>
+<p style="margin: 28px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #7A7A90">LAUNCH FROM STEAM · BATTLE.NET · EPIC GAMES · RIOT CLIENT · EA APP · UBISOFT CONNECT · GOG GALAXY</p>
+</section>
+
+<section id="how" style="max-width: 1200px; margin: 0 auto; padding: 128px 32px 0">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A78BFA">[ 05 ] QUEST LOG</p>
+<h2 style="margin: 12px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 56px; line-height: 1.0; letter-spacing: -2px">Launch. Scroll. Play.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 36px">
+<div style="background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 22px; display: flex; gap: 14px; align-items: flex-start"><span style="flex: none; width: 26px; height: 26px; border: 2px solid #6944CC; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="animation: afk-check 4s ease-out infinite"><path d="M20 6 9 17l-5-5"/></svg></span><span><span style="display: block; font-weight: 700; font-size: 18px">Install once</span><span style="display: block; margin-top: 4px; font-size: 15px; color: #B9B9CC">One small download.</span></span></div>
+<div style="background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 22px; display: flex; gap: 14px; align-items: flex-start"><span style="flex: none; width: 26px; height: 26px; border: 2px solid #6944CC; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="animation: afk-check 4s ease-out 0.6s infinite"><path d="M20 6 9 17l-5-5"/></svg></span><span><span style="display: block; font-weight: 700; font-size: 18px">Launch any game</span><span style="display: block; margin-top: 4px; font-size: 15px; color: #B9B9CC">AFKed pops up on its own.</span></span></div>
+<div style="background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 22px; display: flex; gap: 14px; align-items: flex-start"><span style="flex: none; width: 26px; height: 26px; border: 2px solid #6944CC; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="animation: afk-check 4s ease-out 1.2s infinite"><path d="M20 6 9 17l-5-5"/></svg></span><span><span style="display: block; font-weight: 700; font-size: 18px">Time to Play</span><span style="display: block; margin-top: 4px; font-size: 15px; color: #B9B9CC">Skim, close, play.</span></span></div>
 </div>
 </section>
 
-<section id="whats-new" style="max-width: 1200px; margin: 0 auto; padding: 112px 32px 0; display: flex; flex-wrap: wrap; gap: 40px">
+<section id="patch-notes" style="max-width: 1200px; margin: 0 auto; padding: 128px 32px 0; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
 <div style="flex: 1 1 320px; min-width: 0">
-<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #A78BFA">What's new</p>
-<h2 style="margin: 10px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 44px; line-height: 1.06; letter-spacing: -1.4px">Always getting better.</h2>
-
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A78BFA">[ 06 ] OUR PATCH NOTES</p>
+<h2 style="margin: 12px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 48px; line-height: 1.02; letter-spacing: -1.6px">AFKed gets buffed too.</h2>
 </div>
-<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
-<div style="background: #191922; border: 1px solid #2A2A38; border-radius: 12px; padding: 22px 24px">
-<div style="display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline"><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 18px">Version 0.21.1</span><span style="font-size: 13px; color: #B9B9CC">December 2026</span><span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #0C0C12; background: #34D399; border-radius: 4px; padding: 2px 7px">LATEST</span></div>
-<ul style="margin: 12px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.7; color: #B9B9CC">
-<li>Cleaner overlay with a profile menu and tooltips.</li>
-<li>Clear status: caught up, new, checking or offline.</li>
-<li>Honest patch breakdowns: visuals are never buffs.</li>
-</ul>
+<div style="flex: 999 1 560px; min-width: 0; background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 24px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline"><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 20px">Version 0.21.1</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8E8EA3">DEC 2026</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #0A0A10; background: #34D399; border-radius: 3px; padding: 2px 7px">LATEST</span></div>
+<div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+<span><b style="color: #34D399">▲</b> Cleaner overlay with a profile menu and tooltips</span>
+<span><b style="color: #34D399">▲</b> Clear status: caught up, new, checking or offline</span>
+<span><b style="color: #34D399">✓</b> Cosmetic changes are never counted as buffs</span>
 </div>
 </div>
 </section>
 
-<section id="faq" style="max-width: 820px; margin: 0 auto; padding: 112px 32px 0">
-<h2 style="margin: 0 0 20px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 44px; line-height: 1.06; letter-spacing: -1.4px; text-align: center">FAQ</h2>
-<div style="border-top: 1px solid #2A2A38; padding: 20px 0"><h3 style="margin: 0; font-size: 18px">Is it free?</h3><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">Yes. AFKed is free.</p></div>
-<div style="border-top: 1px solid #2A2A38; padding: 20px 0"><h3 style="margin: 0; font-size: 18px">When does it show up?</h3><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">Every time you launch a game. Hit Time to Play and it's gone.</p></div>
-<div style="border-top: 1px solid #2A2A38; padding: 20px 0"><h3 style="margin: 0; font-size: 18px">Which games?</h3><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">New releases, live-service, indie and older classics on PC.</p></div>
-<div style="border-top: 1px solid #2A2A38; padding: 20px 0"><h3 style="margin: 0; font-size: 18px">Do I need an account?</h3><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">No. Install it and play.</p></div>
-<p id="requirements" style="margin: 0; border-top: 1px solid #2A2A38; padding-top: 20px; font-size: 14px; color: #8E8EA3; text-align: center">Windows 10 or 11, 64-bit · about 9 MB · best in borderless or windowed</p>
+<section id="faq" style="max-width: 820px; margin: 0 auto; padding: 128px 32px 0">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A78BFA; text-align: center">[ 07 ] FAQ</p>
+<h2 style="margin: 12px 0 24px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 48px; line-height: 1.02; letter-spacing: -1.6px; text-align: center">What it does</h2>
+<div style="border-top: 1px solid #2E2A44; padding: 20px 0"><h3 style="margin: 0; font-size: 18px">What's in a briefing?</h3><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">Patch changes, the current meta, events, rewards, videos and community links for your game.</p></div>
+<div style="border-top: 1px solid #2E2A44; padding: 20px 0"><h3 style="margin: 0; font-size: 18px">When does it show up?</h3><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">Every time you launch a game. Hit Time to Play and it's gone.</p></div>
+<div style="border-top: 1px solid #2E2A44; padding: 20px 0"><h3 style="margin: 0; font-size: 18px">Can I bring it back mid-game?</h3><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">Yes. Press Alt+Shift+A.</p></div>
+<div style="border-top: 1px solid #2E2A44; padding: 20px 0"><h3 style="margin: 0; font-size: 18px">Which games?</h3><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">New releases, MMOs, live-service, indie and older classics on PC.</p></div>
+<div style="border-top: 1px solid #2E2A44; border-bottom: 1px solid #2E2A44; padding: 20px 0"><h3 style="margin: 0; font-size: 18px">Is it free?</h3><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: #B9B9CC">Yes. AFKed is free.</p></div>
+<p id="requirements" style="margin: 18px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #7A7A90; text-align: center">WINDOWS 10 / 11 · 64-BIT · ABOUT 9 MB</p>
 </section>
 
-<section id="download" style="max-width: 1200px; margin: 112px auto 0; padding: 0 32px">
-<div style="background: #17132A; border: 1px solid #2B2445; border-radius: 20px; padding: 88px 32px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px">
-<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 68px; line-height: 1.0; letter-spacing: -2.2px">All caught up.<br><span style="color: #A78BFA">Time to Play.</span></h2>
-<p style="margin: 0; font-size: 18px; color: #C9C3E0; max-width: 540px">Stop spending your gaming time keeping up with your games.</p>
-<a href="[DOWNLOAD LINK]" style="background: #6944CC; color: #FFFFFF; font-size: 18px; font-weight: 700; padding: 0 32px; height: 58px; border-radius: 10px; display: inline-flex; align-items: center; gap: 10px">
-<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+<section id="download" style="max-width: 1200px; margin: 128px auto 0; padding: 0 32px">
+<div style="background: #6944CC; border-radius: 6px; padding: 88px 32px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 32px 32px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 76px; line-height: 0.95; letter-spacing: -3px">All caught up.<br>Time to Play.</h2>
+<a href="[DOWNLOAD LINK]" style="background: #F5F5FA; color: #0A0A10; font-size: 18px; font-weight: 700; padding: 0 32px; height: 58px; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
 Download AFKed free</a>
-<p style="margin: 0; font-size: 14px; color: #C9C3E0">Version 0.21.1 · Windows 10 &amp; 11 · Coming to the Microsoft Store</p>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #E4DCFF">Version 0.21.1 · WINDOWS 10 / 11 · COMING TO THE MICROSOFT STORE</p>
 </div>
 </section>
 
-<footer style="max-width: 1200px; margin: 0 auto; padding: 80px 32px 40px">
-<div style="display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between">
-<div style="flex: 1 1 260px; min-width: 0">
-<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; font-weight: 700"><span style="color: #A78BFA">afk</span>ed<span style="color: #A78BFA">.</span></span>
-<p style="margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #B9B9CC; max-width: 280px">You Were AFK. We Weren't. The free gaming intelligence app for Windows.</p>
-</div>
-<nav aria-label="Product" style="flex: 0 1 160px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><span style="font-weight: 700; color: #F5F5FA">Product</span><a href="#features" style="color: #B9B9CC">Features</a><a href="#how" style="color: #B9B9CC">How it works</a><a href="#whats-new" style="color: #B9B9CC">What's new</a><a href="#download" style="color: #B9B9CC">Download</a></nav>
-<nav aria-label="Support" style="flex: 0 1 160px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><span style="font-weight: 700; color: #F5F5FA">Support</span><a href="#faq" style="color: #B9B9CC">FAQ</a><a href="#requirements" style="color: #B9B9CC">System requirements</a><a href="[CONTACT]" style="color: #B9B9CC">Contact</a></nav>
-<nav aria-label="Company" style="flex: 0 1 160px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><span style="font-weight: 700; color: #F5F5FA">Company</span><a href="[PRIVACY POLICY]" style="color: #B9B9CC">Privacy</a><a href="[TERMS]" style="color: #B9B9CC">Terms</a><a href="[PRESS KIT]" style="color: #B9B9CC">Press kit</a></nav>
-</div>
-<div style="margin-top: 48px; padding-top: 22px; border-top: 1px solid #23232F; display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; font-size: 13px; color: #8E8EA3">
-<span>© 2026 Hallum Investment Company, LLC · AFKed.ai</span>
-<span>Not affiliated with any game publisher. Game names belong to their owners.</span>
-</div>
+<footer style="max-width: 1200px; margin: 0 auto; padding: 64px 32px 40px; display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; font-size: 14px; color: #8E8EA3">
+<span style="display: flex; align-items: center; gap: 14px"><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px; font-weight: 700; color: #F5F5FA"><span style="color: #A78BFA">afk</span>ed<span style="color: #A78BFA">.</span></span>You Were AFK. We Weren't.</span>
+<nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 22px"><a href="#patch-notes" style="color: #B9B9CC">Patch notes</a><a href="[PRIVACY POLICY]" style="color: #B9B9CC">Privacy</a><a href="[TERMS]" style="color: #B9B9CC">Terms</a><a href="[CONTACT]" style="color: #B9B9CC">Contact</a></nav>
+<span style="flex-basis: 100%; font-size: 12px">© 2026 Hallum Investment Company, LLC · AFKed.ai · Not affiliated with or endorsed by any game publisher. World of Warcraft is a trademark of Blizzard Entertainment, Inc.</span>
 </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5300}}'>
 class Component extends DCLogic {
   componentDidMount() {
-    this.timer = setInterval(() => this.setState({ i: ((this.state && this.state.i) || 0) + 1 }), 2400);
+    this.t1 = setInterval(() => this.setState({ i: ((this.state && this.state.i) || 0) + 1 }), 2400);
+    this.t2 = setInterval(() => this.setState({ s: ((this.state && this.state.s) || 0) + 1 }), 1000);
   }
-  componentWillUnmount() { clearInterval(this.timer); }
+  componentWillUnmount() { clearInterval(this.t1); clearInterval(this.t2); }
   renderVals() {
     const lines = [
       "Reading patch notes so you don't have to.",
@@ -289,8 +242,11 @@ class Component extends DCLogic {
       "Gathering intel. No respawn required.",
       "Doing the homework so you can play."
     ];
-    const i = (this.state && this.state.i) || 0;
-    return { line: lines[i % lines.length] };
+    const st = this.state || {};
+    const left = Math.max(0, 183165 - (st.s || 0));
+    const p = (n) => String(n).padStart(2, '0');
+    const countdown = Math.floor(left / 86400) + 'd ' + p(Math.floor(left % 86400 / 3600)) + ':' + p(Math.floor(left % 3600 / 60)) + ':' + p(left % 60);
+    return { line: lines[(st.i || 0) % lines.length], countdown: countdown };
   }
 }
 </script>

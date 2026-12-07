@@ -17,7 +17,9 @@ For each release, before marking it done:
 
 ## Honesty rules
 - Never claim a feature the app doesn't ship, a user count, a rating or a testimonial we don't have.
-- Mockups use a fictional game (Starfall Arena). Don't use real game logos or art.
+- **Showcase game:** World of Warcraft (WoW Forever), chosen by the founder. Text only: no Blizzard logos or art. The example is labelled "changes shown are illustrative", and the footer carries the trademark notice. Swap in real lines from an actual AFKed WoW Forever briefing when available.
+- **Positioning (founder):** an overlay that pops up when you launch a game. No anti-cheat or FPS talk, no "do I need an account", and the FAQ covers only what the app does. Free means "it's free", with no explanation.
+- **Look:** game-HUD style (mono labels, grid backdrop, ticker, animated hero that plays the real launch sequence), not a generic SaaS page.
 - Placeholders still open: [DOWNLOAD LINK], [PRIVACY POLICY], [TERMS], [CONTACT], [PRESS KIT].
 
 ## Hosting (pending founder approval)

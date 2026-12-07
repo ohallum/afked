@@ -43,8 +43,9 @@ func Export(src []byte) ([]byte, error) {
 	if len(lines) > 0 {
 		first = lines[0]
 	}
-	body = strings.Replace(body, "{{line}}", htmlEscape(first), 1)
-	body = strings.Replace(body, `aria-live="polite"`, `aria-live="polite" id="afk-line"`, 1)
+	body = strings.Replace(body, `">{{line}}<`, `" id="afk-line">`+htmlEscape(first)+`<`, 1)
+	// Live countdown (events section): same start value as the canvas.
+	body = strings.Replace(body, `">{{countdown}}<`, `" id="afk-count">`+fmtCountdown(countdownStart)+`<`, 1)
 	if hole := reHole.FindString(body); hole != "" {
 		return nil, fmt.Errorf("siteexport: unhandled template hole %s", hole)
 	}
@@ -60,10 +61,17 @@ func Export(src []byte) ([]byte, error) {
 	o.WriteString(strings.TrimSpace(h[1]))
 	o.WriteString("\n</head>\n<body>\n")
 	o.WriteString(strings.TrimSpace(body))
-	fmt.Fprintf(&o, "\n<script>(function(){var l=%s,i=0,e=document.getElementById('afk-line');if(!e||l.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){i=(i+1)%%l.length;e.textContent=l[i]},2400)})();</script>\n</body>\n</html>\n", js)
+	fmt.Fprintf(&o, "\n<script>(function(){var l=%s,i=0,e=document.getElementById('afk-line');if(!e||l.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){i=(i+1)%%l.length;e.textContent=l[i]},2400)})();(function(){var c=document.getElementById('afk-count'),s=%d;if(!c)return;function p(n){return(n<10?'0':'')+n}setInterval(function(){if(s>0)s--;c.textContent=Math.floor(s/86400)+'d '+p(Math.floor(s%%86400/3600))+':'+p(Math.floor(s%%3600/60))+':'+p(s%%60)},1000)})();</script>\n</body>\n</html>\n", js, countdownStart)
 	return []byte(o.String()), nil
 }
 
 func htmlEscape(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(s)
+}
+
+// countdownStart matches the canvas script (183165 s = 2d 02:52:45).
+const countdownStart = 183165
+
+func fmtCountdown(s int) string {
+	return fmt.Sprintf("%dd %02d:%02d:%02d", s/86400, s%86400/3600, s%3600/60, s%60)
 }

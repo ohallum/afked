@@ -72,12 +72,13 @@ func TestPublicSiteCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, err := siteexport.Export(src)
+	want, err := siteexport.Export([]byte(strings.ReplaceAll(string(src), "\r\n", "\n")))
 	if err != nil {
 		t.Fatal(err)
 	}
 	got, _ := os.ReadFile("../../site/public/index.html")
-	if string(got) != string(want) {
+	norm := func(b []byte) string { return strings.ReplaceAll(string(b), "\r\n", "\n") } // Windows checkouts
+	if norm(got) != norm(want) {
 		t.Fatal("site/public/index.html is stale: run go run ./cmd/siteexport")
 	}
 }
