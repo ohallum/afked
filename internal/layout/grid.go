@@ -382,6 +382,45 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			cyy += h + 10
 			break
 		}
+		// Creator videos on the topic: builds/loadouts for Meta, how-tos for Guides.
+		vbase := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
+		var vids []int
+		for k, v := range b.TopVideos {
+			if (id == "meta" && intel.IsMetaTitle(v.Title)) || (id == "guides" && intel.IsGuideTitle(v.Title)) {
+				vids = append(vids, k)
+			}
+		}
+		drawVids := func(hd string) {
+			if len(vids) == 0 {
+				return
+			}
+			addOps([]Op{{Kind: OpText, X: 2, Y: 2, Text: hd, Font: FontSmallB, Color: T.Text2}}, pad, cyy)
+			cyy += lineH(FontSmallB) + 10
+			for _, k := range vids {
+				v := b.TopVideos[k]
+				x := 0.0
+				var row []Op
+				if st.img(v.Image) {
+					row = append(row, Op{Kind: OpImage, X: 0, Y: 0, W: 112, H: 63, Radius: 6, Text: v.Image})
+					row = append(row, playBadge(56, 31)...)
+					x = 124
+				}
+				for _, ln := range Wrap(m, v.Title, FontBody, inner-x-8, 1) {
+					row = append(row, Op{Kind: OpText, X: x, Y: 8, Text: ln, Font: FontBody, Color: T.Text})
+				}
+				row = append(row, Op{Kind: OpText, X: x, Y: 8 + lineH(FontBody), Text: v.Source + " · " + views(v.Views) + " · " + briefing.Ago(v.Published, now), Font: FontSmall, Color: T.Text2})
+				addOps(row, pad, cyy)
+				addHit(Hit{X: 0, Y: 0, W: inner, H: 64, Action: ActOpen, Index: vbase + k}, pad, cyy)
+				cyy += 64 + 8
+			}
+			cyy += 8
+		}
+		// Meta with no published builds: the creators' current meta loadout
+		// videos lead (the most useful meta there is), before older articles.
+		vidsFirst := id == "meta" && len(vids) > 0 && !hasBuildPicks(briefing.MetaFor(b))
+		if vidsFirst {
+			drawVids("Top meta loadouts right now · from creators")
+		}
 		// Meta and Guides: always a way in, even when sources are thin.
 		if u, lbl := map[string]string{"meta": b.YouTubeMeta, "guides": b.YouTubeGuides}[id], map[string]string{"meta": "▶  Best " + briefing.ShortName(b.GameName) + " builds & meta on YouTube →", "guides": "▶  " + briefing.ShortName(b.GameName) + " guides on YouTube →"}[id]; u != "" {
 			lines := Wrap(m, lbl, FontSmallB, inner-28, 2)
@@ -433,35 +472,8 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 				cyy += h + 10
 			}
 		}
-		// Creator videos on the topic: builds/loadouts for Meta, how-tos for Guides.
-		vbase := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
-		var vids []int
-		for k, v := range b.TopVideos {
-			if (id == "meta" && intel.IsMetaTitle(v.Title)) || (id == "guides" && intel.IsGuideTitle(v.Title)) {
-				vids = append(vids, k)
-			}
-		}
-		if len(vids) > 0 {
-			hd := map[string]string{"meta": "Meta videos", "guides": "Guide videos"}[id]
-			addOps([]Op{{Kind: OpText, X: 2, Y: 2, Text: hd, Font: FontSmallB, Color: T.Text2}}, pad, cyy)
-			cyy += lineH(FontSmallB) + 10
-			for _, k := range vids {
-				v := b.TopVideos[k]
-				x := 0.0
-				var row []Op
-				if st.img(v.Image) {
-					row = append(row, Op{Kind: OpImage, X: 0, Y: 0, W: 112, H: 63, Radius: 6, Text: v.Image})
-					row = append(row, playBadge(56, 31)...)
-					x = 124
-				}
-				for _, ln := range Wrap(m, v.Title, FontBody, inner-x-8, 1) {
-					row = append(row, Op{Kind: OpText, X: x, Y: 8, Text: ln, Font: FontBody, Color: T.Text})
-				}
-				row = append(row, Op{Kind: OpText, X: x, Y: 8 + lineH(FontBody), Text: v.Source + " · " + views(v.Views) + " · " + briefing.Ago(v.Published, now), Font: FontSmall, Color: T.Text2})
-				addOps(row, pad, cyy)
-				addHit(Hit{X: 0, Y: 0, W: inner, H: 64, Action: ActOpen, Index: vbase + k}, pad, cyy)
-				cyy += 64 + 8
-			}
+		if !vidsFirst {
+			drawVids(map[string]string{"meta": "Meta videos", "guides": "Guide videos"}[id])
 		}
 		if len(tabIdx) == 0 && len(lib) == 0 && len(vids) == 0 && id != "meta" && id != "guides" && !(id == "updates" && b.LatestPatch != nil) {
 			msg := "Nothing here in the last 30 days. AFKed checks this game's sources every launch."

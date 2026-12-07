@@ -41,6 +41,13 @@ func Quantify(f Fact) Change {
 	} else if loc := reSubjCut.FindStringIndex(f.Text); loc != nil && loc[0] > 2 {
 		c.Subject = strings.TrimSpace(strings.Trim(f.Text[:loc[0]], " -–•*:,"))
 	}
+	// Verb-first lines ("Decreased Minimap zoom out for Birdseye Perk from
+	// 3x to 1.4x"): the subject is what follows the verb, up to the values.
+	if c.Subject == "" {
+		if m := reVerbFirst.FindStringSubmatch(f.Text); m != nil {
+			c.Subject = strings.TrimSpace(strings.Trim(m[1], " -–•*:,"))
+		}
+	}
 	if len(c.Subject) > 48 {
 		c.Subject = strings.TrimSpace(c.Subject[:48]) + "…"
 	}
@@ -71,6 +78,8 @@ func Quantify(f Fact) Change {
 	}
 	return c
 }
+
+var reVerbFirst = regexp.MustCompile(`(?i)^\s*(?:increased|decreased|reduced|raised|lowered|improved|adjusted|buffed|nerfed|lengthened|shortened)\s+(?:the\s+)?(.{3,60}?)\s+(?:from|by|to)\b`)
 
 func keepUnit(u string) string {
 	switch u {

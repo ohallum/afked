@@ -252,3 +252,10 @@ func TestQuantifyRiotStyle(t *testing.T) {
 		t.Fatal("rank scaling up is a buff")
 	}
 }
+
+func TestQuantifyVerbFirstSubject(t *testing.T) {
+	c := Quantify(Fact{Kind: "nerf", Text: "Decreased Minimap zoom out for Birdseye Perk from 3x to 1.4x"})
+	if c.Subject != "Minimap zoom out for Birdseye Perk" || !c.Numeric {
+		t.Errorf("got %+v", c)
+	}
+}

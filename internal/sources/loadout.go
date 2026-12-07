@@ -16,7 +16,7 @@ type Slot struct {
 var reSlot = regexp.MustCompile(`(?i)^\s*(muzzle|barrel|optic|sight|scope|underbarrel|magazine|mag|ammunition|ammo( type)?|rear grip|grip|stock|laser|fire mods?|comb|guard|trigger( action)?|bolt|perk ?[1-4]?|perks|perk package|lethal|tactical|field upgrade|wildcard|primary|secondary|melee|equipment|gear|attachments?|talents?|hero talents?|class talents?|spec talents?|trinkets?|stats? priority|weapon|offhand|rune(s)?|keystone|item build|starting items?|core items?|boots|skill order|abilities|augments?)\s*[:–-]\s*(.{2,90})$`)
 
 // reLoadoutTitle: "Best Feng 82 loadout", "Kar98k class setup", "build".
-var reLoadoutTitle = regexp.MustCompile(`(?i)\b(loadout|class setup|build|attachments|talent build|setup)\b`)
+var reLoadoutTitle = regexp.MustCompile(`(?i)\b(loadouts?|class setups?|builds?|attachments|talent builds?|setups?)\b`)
 
 // ExtractLoadout returns the build slots written in an article (HTML or
 // text), in order, when it reads like a loadout/build article.
@@ -36,7 +36,13 @@ func ExtractLoadout(title, content string) []Slot {
 		}
 		name := strings.Title(strings.ToLower(strings.TrimSpace(m[1])))
 		val := strings.TrimRight(strings.TrimSpace(m[len(m)-1]), ".;,")
-		if seen[name] || len(val) < 2 {
+		if len(val) < 2 {
+			continue
+		}
+		if seen[name] {
+			if len(out) >= 3 {
+				break // a second build starts: never mix two builds
+			}
 			continue
 		}
 		seen[name] = true

@@ -384,3 +384,13 @@ func hasActionablePicks(mb briefing.MetaBrief) bool {
 	}
 	return false
 }
+
+// hasBuildPicks: at least one pick is a published build.
+func hasBuildPicks(mb briefing.MetaBrief) bool {
+	for _, p := range mb.Picks {
+		if len(p.Slots) > 0 {
+			return true
+		}
+	}
+	return false
+}
