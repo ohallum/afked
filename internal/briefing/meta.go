@@ -231,7 +231,7 @@ func MetaFor(b Briefing) MetaBrief {
 				seen[strings.ToLower(w)] = true
 				mb.Picks = append(mb.Picks, Pick{Name: w, UseCase: useCase(v), Evidence: EvCreator, Source: firstNonEmptyS(v.Publisher, v.Source),
 					URL: atTime(v.URL, ch.At), Published: v.Published, Story: -1,
-					Why: fmt.Sprintf("Covered at %s in “%s”", clock(ch.At), sources.Truncate(v.Title, 70))})
+					Why: fmt.Sprintf("At %s in “%s”", clock(ch.At), sources.Truncate(v.Title, 44))})
 				if len(mb.Picks) >= 6 {
 					break chapters
 				}

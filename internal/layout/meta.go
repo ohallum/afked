@@ -197,8 +197,15 @@ func metaHeader(m Measurer, b briefing.Briefing, st UIState, w float64, now time
 	}
 	y += lineH(FontSmall) + 10
 	shown := 0
+	// Picks without a configuration (creator picks, guides): a compact grid.
+	var light []int
 	for i, p := range mb.Picks {
-		if p.Metric != "" {
+		if p.Metric == "" && len(p.Slots) == 0 && len(light) < 8 {
+			light = append(light, i)
+		}
+	}
+	for i, p := range mb.Picks {
+		if p.Metric != "" || len(p.Slots) == 0 {
 			continue
 		}
 		if shown == 6 {
@@ -216,6 +223,36 @@ func metaHeader(m Measurer, b briefing.Briefing, st UIState, w float64, now time
 			hits = append(hits, h)
 		}
 		y += ch + 10
+	}
+	if len(light) > 0 {
+		cols := 1
+		if w >= 560 {
+			cols = 2
+		}
+		gap := 10.0
+		cw := (w - gap*float64(cols-1)) / float64(cols)
+		rowY, rowH := y, 0.0
+		for k, i := range light {
+			if k%cols == 0 && k > 0 {
+				rowY += rowH + gap
+				rowH = 0
+			}
+			p := mb.Picks[i]
+			x := float64(k%cols) * (cw + gap)
+			cops, ch := pickCard(m, p, cw, false, now)
+			for _, op := range cops {
+				op.X += x
+				op.Y += rowY
+				ops = append(ops, op)
+			}
+			if ch > rowH {
+				rowH = ch
+			}
+			if p.URL != "" {
+				hits = append(hits, Hit{X: x, Y: rowY, W: cw, H: ch, Action: ActOpen, Index: -4, URL: p.URL, Key: true})
+			}
+		}
+		y = rowY + rowH + 12
 	}
 	if len(mb.Rising)+len(mb.Falling) > 0 {
 		y += 6

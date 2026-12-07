@@ -78,7 +78,7 @@ func TestMetaForCreatorAndGuidePicks(t *testing.T) {
 	if got != "Jackal/creator,Static HV/creator,Feng 82/expert" {
 		t.Fatalf("picks: %s", got)
 	}
-	if mb.Picks[0].URL != "https://www.youtube.com/watch?v=abc&t=756s" || !strings.Contains(mb.Picks[0].Why, "12:36") {
+	if mb.Picks[0].URL != "https://www.youtube.com/watch?v=abc&t=756s" || !strings.Contains(mb.Picks[0].Why, "At 12:36") {
 		t.Errorf("creator pick links to the moment: %+v", mb.Picks[0])
 	}
 }

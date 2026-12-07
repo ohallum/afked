@@ -8,6 +8,11 @@
 
 
 
+## v0.25.1 (2026-12-07): creator picks (founder: "cant see meta's here" on COD)
+- The permitted COD feeds carry no full loadouts (probe: CharlieIntel and Dexerto bodies are summaries; the newest loadout guides there are from 2025). The current meta lives in creator videos. Their own chapter lists ("1:47 WARZONE Best Mosin Nagant & M4 Hurricane META Loadout") now become credited Creator picks that open the video at that moment.
+- Verified on live COD data in CI: Mosin Nagant, M4 Hurricane, KG-7 Vulcan, N-58 Nyx, Axion and .55 Striga from WhosImmortal (3 days old).
+- Also new: recent "Best X loadout" guides become picks linking to the guide; verb-first patch lines become movers; a compact two-column grid; no mixing of two builds; plural titles; `cmd/afked-probe` plus the `probe.yml` research workflow.
+
 ## v0.25.0 (2026-12-07): Meta Intelligence V2, part 1 (ADR 0017)
 - Shared `briefing.MetaFor` model. Overview "Top picks right now" deep-links to builds. The Meta tab has expandable build cards with Copy build, patch movers, and "By the numbers" (OpenDota for Dota 2, live-verified in CI: Visage 54.9% over 8,097 Divine & Immortal matches).
 - `docs/SOURCE-VALIDATION.md` covers the handoff registry: live, next, needs founder, not permitted.
