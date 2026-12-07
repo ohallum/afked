@@ -170,7 +170,12 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 			points(ed.Host, tok)
 			b, err := gql(ed.Host, tok, `query($e:Int!,$c:String!){ worldData { encounter(id:$e) { characterRankings(className:$c, page:1) } } }`, map[string]any{"e": e.ID, "c": cl})
 			if err != nil {
+				fmt.Fprintf(os.Stderr, "rankings %s %s: %v %s\n", cl, e.Name, err, trunc(string(b), 300))
 				continue
+			}
+			if debugN < 3 {
+				debugN++
+				fmt.Fprintf(os.Stderr, "rankings %s %s: %s\n", cl, e.Name, trunc(string(b), 600))
 			}
 			var rk struct {
 				Data struct {
@@ -338,5 +343,7 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 	}
 	return eo, nil
 }
+
+var debugN int
 
 func round1(f float64) float64 { return float64(int(f*10+0.5)) / 10 }
