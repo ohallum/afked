@@ -323,3 +323,8 @@ Known limitations
 - **Founder decision:** the orbital launch animation plays on **every** game launch again, including relaunches. It runs while AFKed really checks the sources, then completes ("Update Complete." + 100%) and fades into the briefing. A first launch still opens with "New game unlocked".
 - **Never blocking:** if a check is slow (over 12 s), the saved briefing appears anyway, with the game's name and no "Update Complete", and the check's result updates it in place when it arrives.
 - Manual refresh keeps its animation. The 3-minute "skip the animation" shortcut is removed.
+
+## 2026-12-07: v0.19.2, less empty space (founder)
+- **Overview masonry.** Cards were stretched to equal heights per row, which left blank space under the Edge, On Reddit, Worth Watching and the paired section cards. Now every card keeps its natural height in a two-column masonry: the Edge leads the wide left column, Before You Play the right, and supporting cards go into whichever column is shorter.
+- **More content:** up to 4 supporting cards (was 3), so the shorter column gets content instead of a gap.
+- **"Everything else":** section cards use the same masonry, in section order.

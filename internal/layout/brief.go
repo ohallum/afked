@@ -60,82 +60,87 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		}
 		cy += h + 14
 	} else {
-		// Primary area: Edge + Before You Play.
+		// Primary area and supporting modules. Wide: a two-column masonry
+		// (founder: less empty space). The Edge leads the wider left column,
+		// Before You Play the right; each module then goes into whichever
+		// column is shorter, at its natural height.
 		takeaways := briefTakeaways(b)
-		if wide && b.Edge != nil && len(takeaways) > 0 {
-			ew := inner*0.58 - 6
-			bw := inner - ew - 12
-			eops, eh, ehits := edgeCard(m, b, st, ew, now)
-			bops, bh2, bhits := bypCard(m, b, takeaways, st, bw)
-			h := eh
-			if bh2 > h {
-				h = bh2
+		mods := pickModules(b, st)
+		if wide {
+			gap := 12.0
+			lw := inner*0.58 - gap/2
+			if b.Edge == nil || len(takeaways) == 0 {
+				lw = (inner - gap) / 2
 			}
-			eops[0].H, bops[0].H = h, h
-			add(eops, pad, cy)
-			add(bops, pad+ew+12, cy)
-			for _, x := range ehits {
-				addHit(x, pad, cy)
-			}
-			for _, x := range bhits {
-				addHit(x, pad+ew+12, cy)
-			}
-			cy += h + 14
-		} else {
-			if b.Edge != nil {
-				ops, h, hits := edgeCard(m, b, st, inner, now)
-				add(ops, pad, cy)
+			rw := inner - lw - gap
+			colX := [2]float64{pad, pad + lw + gap}
+			colW := [2]float64{lw, rw}
+			colY := [2]float64{cy, cy}
+			place := func(k int, ops []Op, h float64, hits []Hit) {
+				add(ops, colX[k], colY[k])
 				for _, x := range hits {
-					addHit(x, pad, cy)
+					addHit(x, colX[k], colY[k])
 				}
-				cy += h + 14
+				colY[k] += h + gap
+			}
+			shorter := func() int {
+				if colY[1] < colY[0] {
+					return 1
+				}
+				return 0
+			}
+			if b.Edge != nil {
+				ops, h, hits := edgeCard(m, b, st, colW[0], now)
+				place(0, ops, h, hits)
 			}
 			if len(takeaways) > 0 {
-				ops, h, hits := bypCard(m, b, takeaways, st, inner)
+				k := 1
+				if b.Edge == nil {
+					k = 0
+				}
+				ops, h, hits := bypCard(m, b, takeaways, st, colW[k])
+				place(k, ops, h, hits)
+			}
+			for _, md := range mods {
+				k := shorter()
+				ops, h, hits := md(m, b, st, colW[k], now)
+				place(k, ops, h, hits)
+			}
+			cy = colY[0]
+			if colY[1] > cy {
+				cy = colY[1]
+			}
+			cy += 2
+		} else {
+			for _, card := range []func() ([]Op, float64, []Hit){
+				func() ([]Op, float64, []Hit) {
+					if b.Edge == nil {
+						return nil, 0, nil
+					}
+					return edgeCard(m, b, st, inner, now)
+				},
+				func() ([]Op, float64, []Hit) {
+					if len(takeaways) == 0 {
+						return nil, 0, nil
+					}
+					return bypCard(m, b, takeaways, st, inner)
+				},
+			} {
+				if ops, h, hits := card(); len(ops) > 0 {
+					add(ops, pad, cy)
+					for _, x := range hits {
+						addHit(x, pad, cy)
+					}
+					cy += h + 12
+				}
+			}
+			for _, md := range mods {
+				ops, h, hits := md(m, b, st, inner, now)
 				add(ops, pad, cy)
 				for _, x := range hits {
 					addHit(x, pad, cy)
 				}
-				cy += h + 14
-			}
-		}
-		// Supporting modules: up to three, chosen by value.
-		mods := pickModules(b, st)
-		if len(mods) > 0 {
-			cols := len(mods)
-			if !wide {
-				cols = 1
-			}
-			gap := 12.0
-			mw := (inner - gap*float64(cols-1)) / float64(cols)
-			var built [][]Op
-			var hitsAll [][]Hit
-			rowH := 0.0
-			for _, md := range mods {
-				ops, h, hits := md(m, b, st, mw, now)
-				built = append(built, ops)
-				hitsAll = append(hitsAll, hits)
-				if h > rowH {
-					rowH = h
-				}
-			}
-			for k := range built {
-				x := pad
-				yy := cy
-				if cols > 1 {
-					x = pad + float64(k)*(mw+gap)
-					built[k][0].H = rowH
-				}
-				add(built[k], x, yy)
-				for _, hh := range hitsAll[k] {
-					addHit(hh, x, yy)
-				}
-				if cols == 1 {
-					cy += built[k][0].H + 12
-				}
-			}
-			if cols > 1 {
-				cy += rowH + 12
+				cy += h + 12
 			}
 		}
 	}
@@ -422,7 +427,7 @@ type module func(m Measurer, b briefing.Briefing, st UIState, w float64, now tim
 func pickModules(b briefing.Briefing, st UIState) []module {
 	var mods []module
 	addIf := func(ok bool, md module) {
-		if ok && len(mods) < 3 {
+		if ok && len(mods) < 4 { // masonry: a 4th card fills the shorter column
 			mods = append(mods, md)
 		}
 	}

@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -261,94 +262,37 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 				cells = append(cells, si)
 			}
 		}
-		// Pair cards with images together (and text-only together), keeping
-		// the section order as far as possible, so no card sits half empty.
-		hasImg := func(si int) bool {
+		// Masonry (founder: less empty space): each section card keeps its
+		// natural height and goes into the shorter of two columns, in
+		// section order. No row stretching, no half-empty cards.
+		colY := [2]float64{cyy, cyy}
+		for _, si := range cells {
+			img := sectionImage(b, groups[si], st)
+			if si == mi && len(b.TopVideos) > 0 && st.img(b.TopVideos[0].Image) {
+				img = b.TopVideos[0].Image
+			}
+			lines := 4
+			if img != "" {
+				lines = 3
+			}
+			var ops []Op
+			var h float64
+			hover := st.Hover.Action == ActTab && st.Hover.Index == si+1
 			if si == mi {
-				return len(b.TopVideos) > 0 && st.img(b.TopVideos[0].Image)
+				ops, h = videoSectionCard(m, b, label(Sections[si].Title, b), colW, hover, img, lines)
+			} else {
+				ops, h = sectionCard(m, b, Sections[si], groups[si], colW, hover, now, img, lines)
 			}
-			return sectionImage(b, groups[si], st) != ""
+			k := 0
+			if colY[1] < colY[0] {
+				k = 1
+			}
+			x := pad + float64(k)*(colW+12)
+			addOps(ops, x, colY[k])
+			addHit(Hit{X: 0, Y: 0, W: colW, H: h, Action: ActTab, Index: si + 1}, x, colY[k])
+			colY[k] += h + 12
 		}
-		var paired []int
-		used := map[int]bool{}
-		for i, si := range cells {
-			if used[i] {
-				continue
-			}
-			used[i] = true
-			paired = append(paired, si)
-			for j := i + 1; j < len(cells); j++ {
-				if !used[j] && hasImg(cells[j]) == hasImg(si) {
-					used[j] = true
-					paired = append(paired, cells[j])
-					break
-				}
-			}
-		}
-		cells = paired
-		for i := 0; i < len(cells); i += 2 {
-			rowH := 0.0
-			type built struct {
-				ops []Op
-				h   float64
-				si  int
-			}
-			var row []built
-			// An image on either card of the row: the other one shows more
-			// lines instead of empty space.
-			imgs := map[int]string{}
-			for k := 0; k < 2 && i+k < len(cells); k++ {
-				si := cells[i+k]
-				imgs[si] = sectionImage(b, groups[si], st)
-				if si == mi && len(b.TopVideos) > 0 && st.img(b.TopVideos[0].Image) {
-					imgs[si] = b.TopVideos[0].Image
-				}
-			}
-			anyImg := false
-			for _, u := range imgs {
-				anyImg = anyImg || u != ""
-			}
-			for k := 0; k < 2 && i+k < len(cells); k++ {
-				si := cells[i+k]
-				lines := 3
-				if anyImg && imgs[si] == "" {
-					lines = 4
-				}
-				var ops []Op
-				var h float64
-				if si == mi {
-					ops, h = videoSectionCard(m, b, label(Sections[si].Title, b), colW, st.Hover.Action == ActTab && st.Hover.Index == si+1, imgs[si], lines)
-				} else {
-					ops, h = sectionCard(m, b, Sections[si], groups[si], colW, st.Hover.Action == ActTab && st.Hover.Index == si+1, now, imgs[si], lines)
-				}
-				row = append(row, built{ops, h, si})
-				if h > rowH {
-					rowH = h
-				}
-			}
-			if len(row) == 1 {
-				// A lone last card spans the full width (no empty half-row).
-				si := row[0].si
-				lines := 4
-				if si == mi {
-					row[0].ops, row[0].h = videoSectionCard(m, b, label(Sections[si].Title, b), inner, st.Hover.Action == ActTab && st.Hover.Index == si+1, imgs[si], lines)
-				} else {
-					row[0].ops, row[0].h = sectionCard(m, b, Sections[si], groups[si], inner, st.Hover.Action == ActTab && st.Hover.Index == si+1, now, imgs[si], lines)
-				}
-				rowH = row[0].h
-				addOps(row[0].ops, pad, cyy)
-				addHit(Hit{X: 0, Y: 0, W: inner, H: rowH, Action: ActTab, Index: si + 1}, pad, cyy)
-				cyy += rowH + 12
-				continue
-			}
-			for k, c := range row {
-				x := pad + float64(k)*(colW+12)
-				c.ops[0].H = rowH // equal heights per row
-				addOps(c.ops, x, cyy)
-				addHit(Hit{X: 0, Y: 0, W: colW, H: rowH, Action: ActTab, Index: c.si + 1}, x, cyy)
-			}
-			cyy += rowH + 12
-		}
+		cyy = math.Max(colY[0], colY[1])
 		if b.LatestPatch != nil {
 			ops, h, hits := latestPatchCard(m, b, st, inner, now)
 			addOps(ops, pad, cyy)
