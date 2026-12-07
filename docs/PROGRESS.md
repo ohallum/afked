@@ -318,3 +318,8 @@ Known limitations
   - About 55–70 requests per user per day, down from ~120.
 - **Shared "fetch once, serve many" packs:** evaluated on free infrastructure (Cloudflare Pages static: unlimited requests and bandwidth on the free plan). Not deployed; it needs a founder account and legal sign-off on redistribution.
 - **Infrastructure cost at any scale for this release:** $0.
+
+## 2026-12-07: v0.19.1, launch animation restored (founder)
+- **Founder decision:** the orbital launch animation plays on **every** game launch again, including relaunches. It runs while AFKed really checks the sources, then completes ("Update Complete." + 100%) and fades into the briefing. A first launch still opens with "New game unlocked".
+- **Never blocking:** if a check is slow (over 12 s), the saved briefing appears anyway, with the game's name and no "Update Complete", and the check's result updates it in place when it arrives.
+- Manual refresh keeps its animation. The 3-minute "skip the animation" shortcut is removed.

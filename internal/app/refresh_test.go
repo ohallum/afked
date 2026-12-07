@@ -89,7 +89,7 @@ func TestManualRefresh(t *testing.T) {
 
 // Zero-friction direction: with cached intelligence the briefing shows at
 // once (no animation), the check runs underneath, and what's new is marked.
-func TestCachedLaunchIsInstant(t *testing.T) {
+func TestCachedLaunchAnimatesOverSavedBriefing(t *testing.T) {
 	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
 	a, ui, p, now := newApp(t, f)
 	ctx := context.Background()
@@ -108,8 +108,11 @@ func TestCachedLaunchIsInstant(t *testing.T) {
 	ui.mu.Lock()
 	first := ui.shows[len(ui.shows)-1]
 	ui.mu.Unlock()
-	if first.State != briefing.StateRefreshing || first.Animate || len(first.Stories) == 0 {
-		t.Fatalf("cached briefing must show at once without the animation: state=%v animate=%v stories=%d", first.State, first.Animate, len(first.Stories))
+	// Founder: the animation plays on every launch while the sources are
+	// checked; the saved briefing is ready behind it (revealed after 12 s at
+	// the latest if the check is slow).
+	if first.State != briefing.StateRefreshing || !first.Animate || len(first.Stories) == 0 {
+		t.Fatalf("launch: animation over the saved briefing: state=%v animate=%v stories=%d", first.State, first.Animate, len(first.Stories))
 	}
 	waitUpdate(t, a, ui)
 	ui.mu.Lock()

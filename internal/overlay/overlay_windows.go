@@ -656,7 +656,10 @@ func (o *Overlay) paint() {
 // fadeDur: the briefing's gentle fade-in after the loading screen (founder:
 // "a slight quick fade in, not a flash"). Eased, and the window keeps its
 // size until the fade ends so nothing jumps.
-const fadeDur = 450 * time.Millisecond
+const (
+	fadeDur   = 450 * time.Millisecond
+	slowCheck = 12.0 // s: reveal saved intelligence if the check is slow
+)
 
 // animate advances the signature loading animation (orbits while sources
 // are checked; collapse, ripple and Update Complete once the briefing is
@@ -693,6 +696,16 @@ func (o *Overlay) animate() {
 		return
 	}
 	o.st.AnimT = time.Since(o.loadShownAt).Seconds()
+	// A slow check never blocks what AFKed already has: after 12 s the
+	// saved briefing is revealed (the game's name, no "Update Complete"),
+	// and the check's result updates it in place when it arrives.
+	if o.readyPending == nil && o.st.AnimT > slowCheck && o.b.Animate && len(o.b.Stories) > 0 {
+		saved := o.b
+		saved.Animate = false
+		o.readyPending = &saved
+		o.readyAt = time.Now().Add(-time.Duration(layout.TransitionStart * float64(time.Second)))
+		o.st.TransitionTo = briefing.ShortName(saved.GameName)
+	}
 	o.st.Ready = o.readyPending != nil
 	if o.st.Ready {
 		o.st.ReadyT = time.Since(o.readyAt).Seconds()

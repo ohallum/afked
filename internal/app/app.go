@@ -110,7 +110,7 @@ func New(st *store.Store, w Poller, ui UI, fetchers ...sources.Fetcher) *App {
 		Opener:       func(string) error { return nil },
 		PollEvery:    2 * time.Second,
 		CacheFresh:   20 * time.Minute,
-		SkipLoading:  3 * time.Minute,
+		SkipLoading:  0, // founder: the animation on every launch
 		FetchTimeout: 8 * time.Second,
 		Sleep: func(ctx context.Context, d time.Duration) {
 			select {
@@ -242,12 +242,15 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	// reused for 15 minutes), then the briefing fades in.
 	// Skip the loading sequence when the intelligence was prepared moments
 	// ago (a quick relaunch): UI & Animation Handoff §4.
-	needFetch := a.hasSource(g) && !(cached != nil && now.Sub(cachedAt) < a.SkipLoading)
+	// Founder (2026-12-07): the launch animation plays on every launch while
+	// AFKed really checks the sources; the saved briefing is ready behind it.
+	needFetch := a.hasSource(g) && !(a.SkipLoading > 0 && cached != nil && now.Sub(cachedAt) < a.SkipLoading)
 	_ = fresh
 	// Cached intelligence shows at once; the check runs underneath and
 	// updates in place. The animation is only for a first look at a game
 	// (nothing cached) or a manual refresh.
 	first := a.build(g, cached, cachedAt, needFetch, false)
+	first.Animate = needFetch
 	hadCache := len(cached) > 0
 	a.present(first, true)
 
