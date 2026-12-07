@@ -1157,14 +1157,48 @@ func redditHub(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, fl
 	y += lineH(FontSmall) + 12
 	group := ""
 	x := 0.0
+	rank := 0
+	rows := false // last group was the Discord list (rows already advanced y)
 	for _, l := range append(append([]briefing.Link{}, b.Communities...), b.RedditLinks...) {
 		if l.Group != group {
-			if group != "" {
+			if group != "" && !rows {
 				y += 36 + 10
+			} else if rows {
+				y += 4
 			}
+			rows = l.Group == "Discord"
 			group, x = l.Group, 0
 			ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: strings.ToUpper(group), Font: FontBadge, Color: T.AccentSoft})
 			y += 22
+		}
+		if l.Group == "Discord" {
+			// Ranked list (founder: "top 5-10"): name, then members/Official.
+			name, meta := l.Label, ""
+			if i := strings.Index(l.Label, " · "); i > 0 {
+				name, meta = l.Label[:i], strings.ReplaceAll(l.Label[i+3:], " · ", "  ·  ")
+			}
+			if x > 0 {
+				x, y = 0, y+36+8
+			}
+			rank++
+			const rh = 44.0
+			ops = append(ops, Op{Kind: OpRoundRect, X: 0, Y: y, W: w, H: rh, Radius: 8, Fill: T.CardBg, Border: T.Divider, HasBorder: true},
+				Op{Kind: OpText, X: 12, Y: y + (rh-lineH(FontSmallB))/2, Text: fmt.Sprint(rank), Font: FontSmallB, Color: T.Text2})
+			tx := 34.0
+			for _, ln := range Wrap(m, name, FontSmallB, w-tx-40, 1) {
+				ty := y + 6
+				if meta == "" {
+					ty = y + (rh-lineH(FontSmallB))/2
+				}
+				ops = append(ops, Op{Kind: OpText, X: tx, Y: ty, Text: ln, Font: FontSmallB, Color: T.Text})
+			}
+			if meta != "" {
+				ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 6 + lineH(FontSmallB), Text: meta, Font: FontSmall, Color: T.Text2})
+			}
+			ops = append(ops, Op{Kind: OpText, X: w - 26, Y: y + (rh-lineH(FontSmallB))/2, Text: "→", Font: FontSmallB, Color: T.AccentSoft})
+			hits = append(hits, Hit{X: 0, Y: y, W: w, H: rh, Action: ActOpen, Index: -4, URL: l.URL, Tip: "Join on Discord"})
+			y += rh + 6
+			continue
 		}
 		lbl := l.Label + "  →"
 		cw := m.Width(lbl, FontSmallB) + 26
@@ -1180,6 +1214,8 @@ func redditHub(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, fl
 		hits = append(hits, Hit{X: x, Y: y, W: cw, H: 36, Action: ActOpen, Index: -4, URL: l.URL})
 		x += cw + 8
 	}
-	y += 36
+	if !rows {
+		y += 36
+	}
 	return ops, y, hits
 }

@@ -8,7 +8,8 @@ import (
 	"afked/internal/store"
 )
 
-// Continuous iteration (Discord): verified official servers, invites shared
+// Continuous iteration (Discord): CI-verified top servers (Official only when
+// Discord marks the server verified/partnered), invites shared
 // by official posts (attributed), never invites from unofficial posts, and
 // a search link when there is nothing verified.
 func TestCommunityLinks(t *testing.T) {
@@ -19,13 +20,13 @@ func TestCommunityLinks(t *testing.T) {
 			Discord: []string{"https://discord.gg/randomclan"}},
 	}
 	b := Build(Input{GameKey: "rust", GameName: "Rust", Items: items, Settings: store.DefaultSettings(), Now: now, CachedAt: now,
-		Communities: []Link{{Group: "Discord", Label: "Rust Discord", URL: "https://discord.gg/playrust"}}})
+		Communities: []Link{{Group: "Discord", Label: CommunityLabel("Rust", 250_000, true), URL: "https://discord.gg/playrust"}}})
 	var got []string
 	for _, l := range b.Communities {
 		got = append(got, l.Label+" "+l.URL)
 	}
 	all := strings.Join(got, " | ")
-	if len(b.Communities) != 1 || !strings.Contains(all, "official") || strings.Contains(all, "randomclan") {
+	if len(b.Communities) != 1 || !strings.Contains(all, "250K members · Official") || strings.Contains(all, "randomclan") {
 		t.Fatalf("verified official only, deduped, unofficial ignored: %s", all)
 	}
 	b2 := Build(Input{GameKey: "rust", GameName: "Rust", Items: items, Settings: store.DefaultSettings(), Now: now, CachedAt: now})

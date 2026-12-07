@@ -1,0 +1,86 @@
+{
+  "_note": "Candidate Discord invites per game (founder 2026-12-07: top 5-10 servers). Never shown directly: cmd/afked-validate -communities checks each with Discord's public invite lookup in CI, keeps only servers whose name matches the game (or `expect`) with at least 1,000 members, and writes the top 10 by members to communities.json. Add candidates freely; bad ones are dropped automatically.",
+  "bnet-wow": [
+    {"code": "wow"}, {"code": "wowhead", "expect": "wowhead"}, {"code": "raiderio", "expect": "raider"},
+    {"code": "dreamgrove", "expect": "dreamgrove"}, {"code": "ravenholdt", "expect": "ravenholdt"},
+    {"code": "skyhold", "expect": "skyhold"}, {"code": "trueshot", "expect": "trueshot"},
+    {"code": "alteredtime", "expect": "altered time"}, {"code": "hammerofwrath", "expect": "hammer of wrath"},
+    {"code": "earthshrine", "expect": "earthshrine"}, {"code": "acherus", "expect": "acherus"},
+    {"code": "warcraftpriests", "expect": "priest"}, {"code": "peakofserenity", "expect": "serenity"},
+    {"code": "felhammer", "expect": "fel hammer"}, {"code": "blackharvest", "expect": "black harvest"},
+    {"code": "warcraftlogs", "expect": "warcraft logs"}, {"code": "wowcirclejerk", "expect": "wow"}
+  ],
+  "bnet-wow@forever": [
+    {"code": "wow"}, {"code": "wowhead", "expect": "wowhead"}, {"code": "classicwow", "expect": "classic"},
+    {"code": "wowforever", "expect": "forever"}, {"code": "warcraftlogs", "expect": "warcraft logs"},
+    {"code": "dreamgrove", "expect": "dreamgrove"}, {"code": "ravenholdt", "expect": "ravenholdt"}, {"code": "skyhold", "expect": "skyhold"}
+  ],
+  "steam-1938090": [
+    {"code": "callofduty"}, {"code": "warzone"}, {"code": "codwarzone"}, {"code": "cdl", "expect": "call of duty league"},
+    {"code": "charlieintel", "expect": "charlie"}, {"code": "modernwarzone", "expect": "warzone"}, {"code": "blackops", "expect": "black ops"},
+    {"code": "codleague", "expect": "league"}, {"code": "dmz", "expect": "dmz"}
+  ],
+  "steam-730": [
+    {"code": "cs2"}, {"code": "counterstrike"}, {"code": "csgo"}, {"code": "faceit", "expect": "faceit"},
+    {"code": "hltv", "expect": "hltv"}, {"code": "leetify", "expect": "leetify"}, {"code": "csfloat", "expect": "csfloat"},
+    {"code": "esea", "expect": "esea"}, {"code": "globaloffensive"}
+  ],
+  "riot-lol": [
+    {"code": "leagueoflegends"}, {"code": "league"}, {"code": "lolesports", "expect": "esports"},
+    {"code": "mobalytics", "expect": "mobalytics"}, {"code": "opgg", "expect": "op.gg"}, {"code": "ugg", "expect": "u.gg"},
+    {"code": "porofessor", "expect": "porofessor"}, {"code": "blitz", "expect": "blitz"}, {"code": "lolclips", "expect": "league"}
+  ],
+  "epic-fortnite": [
+    {"code": "fortnite"}, {"code": "fortnitebr"}, {"code": "fncomp", "expect": "competitive"}, {"code": "fnbr", "expect": "fnbr"},
+    {"code": "hypex", "expect": "hypex"}, {"code": "shiina", "expect": "shiina"}, {"code": "fortnitecreative", "expect": "creative"},
+    {"code": "fortnitesavetheworld", "expect": "save the world"}, {"code": "fortnitelfg", "expect": "fortnite"}
+  ],
+  "mojang-minecraft": [
+    {"code": "minecraft"}, {"code": "hypixel", "expect": "hypixel"}, {"code": "minecraftcommands", "expect": "command"},
+    {"code": "optifine", "expect": "optifine"}, {"code": "curseforge", "expect": "curseforge"}, {"code": "modrinth", "expect": "modrinth"},
+    {"code": "papermc", "expect": "paper"}, {"code": "fabric", "expect": "fabric"}, {"code": "minecraftbedrock", "expect": "bedrock"},
+    {"code": "technicalminecraft", "expect": "technical"}
+  ],
+  "steam-271590": [
+    {"code": "gtaonline"}, {"code": "rockstargames", "expect": "rockstar"}, {"code": "gtav"}, {"code": "gta"},
+    {"code": "fivem", "expect": "fivem"}, {"code": "gtaforums", "expect": "gtaforums"}, {"code": "gtaonlinelfg", "expect": "gta"},
+    {"code": "gta6", "expect": "gta"}
+  ],
+  "steam-1245620": [
+    {"code": "eldenring"}, {"code": "fromsoftware", "expect": "fromsoft"}, {"code": "eldenringmods", "expect": "elden"},
+    {"code": "seamlesscoop", "expect": "seamless"}, {"code": "eldenringlfg", "expect": "elden"}, {"code": "soulsborne", "expect": "souls"}
+  ],
+  "steam-252490": [
+    {"code": "rustafied", "expect": "rustafied"}, {"code": "facepunch", "expect": "facepunch"}, {"code": "rustplus", "expect": "rust"},
+    {"code": "umod", "expect": "umod"}, {"code": "rustlabs", "expect": "rust"}, {"code": "rust"}
+  ],
+  "jagex-osrs": [
+    {"code": "osrs"}, {"code": "oldschoolrs"}, {"code": "runelite", "expect": "runelite"}, {"code": "wiseoldman", "expect": "wise old man"},
+    {"code": "runescapewiki", "expect": "wiki"}, {"code": "osrswiki", "expect": "wiki"}, {"code": "templeosrs", "expect": "temple"},
+    {"code": "oldschool", "expect": "old school"}
+  ],
+  "steam-1172470": [
+    {"code": "apexlegends"}, {"code": "apex"}, {"code": "algs", "expect": "algs"}, {"code": "apexuniversity", "expect": "apex"}, {"code": "apexlfg", "expect": "apex"}
+  ],
+  "riot-valorant": [
+    {"code": "valorant"}, {"code": "valorantesports", "expect": "esports"}, {"code": "vct", "expect": "vct"}, {"code": "valorantlfg", "expect": "valorant"}, {"code": "trackergg", "expect": "tracker"}
+  ],
+  "bnet-overwatch2": [
+    {"code": "playoverwatch"}, {"code": "overwatch"}, {"code": "owcs", "expect": "champions"}, {"code": "overwatchlfg", "expect": "overwatch"}
+  ],
+  "steam-1085660": [
+    {"code": "destinygame"}, {"code": "destiny2"}, {"code": "dim", "expect": "destiny item manager"}, {"code": "raidhub", "expect": "raid"},
+    {"code": "d2lfg", "expect": "lfg"}, {"code": "lightgg", "expect": "light.gg"}
+  ],
+  "steam-230410": [
+    {"code": "playwarframe"}, {"code": "warframe"}, {"code": "warframemarket", "expect": "market"}, {"code": "overframe", "expect": "overframe"}
+  ],
+  "steam-1240440": [{"code": "halo"}, {"code": "haloinfinite"}, {"code": "halowaypoint", "expect": "halo"}],
+  "steam-976730": [{"code": "halo"}, {"code": "mcc", "expect": "master chief"}, {"code": "halomcc", "expect": "halo"}],
+  "steam-105600": [{"code": "terraria"}, {"code": "tmodloader", "expect": "tmodloader"}, {"code": "calamitymod", "expect": "calamity"}, {"code": "terrariawiki", "expect": "wiki"}],
+  "steam-413150": [{"code": "stardewvalley"}, {"code": "stardewmodding", "expect": "modding"}, {"code": "stardewexpanded", "expect": "expanded"}],
+  "steam-892970": [{"code": "valheim"}, {"code": "valheimmods", "expect": "valheim"}, {"code": "thunderstore", "expect": "thunderstore"}],
+  "steam-238960": [{"code": "pathofexile"}, {"code": "poeninja", "expect": "ninja"}, {"code": "maxroll", "expect": "maxroll"}, {"code": "poebuilds", "expect": "path of exile"}],
+  "ggg-poe2": [{"code": "pathofexile"}, {"code": "poe2", "expect": "path of exile"}, {"code": "maxroll", "expect": "maxroll"}],
+  "steam-252950": [{"code": "rocketleague"}, {"code": "rlcs", "expect": "rlcs"}, {"code": "rlgarage", "expect": "garage"}, {"code": "rocketleaguelfg", "expect": "rocket"}]
+}

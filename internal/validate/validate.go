@@ -343,12 +343,10 @@ func CoverageMarkdown(reps []GameReport) string {
 	return b.String()
 }
 
-func verifiedCommunities(g *catalog.Game) []briefing.Link {
+func verifiedCommunities(cat *catalog.Catalog, key string) []briefing.Link {
 	var out []briefing.Link
-	for _, c := range g.Communities {
-		if c.Verified != "" {
-			out = append(out, briefing.Link{Group: "Discord", Label: c.Name, URL: c.URL})
-		}
+	for _, c := range cat.CommunitiesFor(key) {
+		out = append(out, briefing.Link{Group: "Discord", Label: briefing.CommunityLabel(c.Name, c.Members, c.Official), URL: c.URL})
 	}
 	return out
 }
@@ -364,7 +362,7 @@ func BuildFor(cat *catalog.Catalog, g *catalog.Game, id, name string, all []sour
 	terms, others := sources.GameTerms(cat, g)
 	return briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
 		Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),
-		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(g)})
+		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(cat, id)})
 }
 
 // Live fetches one game's approved sources and builds its real briefing

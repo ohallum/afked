@@ -74,6 +74,20 @@ func main() {
 		write("overlay-search.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "recoil", SearchFocus: true}, m, 760, 800, now), 0)
 		write("overlay-search-empty.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "jetpack", SearchFocus: true}, m, 760, 600, now), 0)
 		write("overlay-tab-reddit-links.svg", layout.Build(db, layout.UIState{Tab: 5}, m, 760, 900, now), 0)
+		// Community tab with a ranked top-servers list (fixture names only).
+		cb := db
+		cb.Communities = []briefing.Link{
+			{Group: "Discord", Label: briefing.CommunityLabel("Starfall Arena", 1_240_000, true), URL: "https://discord.gg/example1"},
+			{Group: "Discord", Label: briefing.CommunityLabel("Starfall Competitive", 312_000, false), URL: "https://discord.gg/example2"},
+			{Group: "Discord", Label: briefing.CommunityLabel("Starfall Builds Hub", 88_400, false), URL: "https://discord.gg/example3"},
+			{Group: "Discord", Label: briefing.CommunityLabel("Starfall LFG", 41_000, false), URL: "https://discord.gg/example4"},
+			{Group: "Discord", Label: briefing.CommunityLabel("Starfall Modding", 9_800, false), URL: "https://discord.gg/example5"},
+		}
+		for _, t := range layout.GameTabs(cb) {
+			if t.Label == "Community" {
+				write("overlay-tab-community.svg", layout.Build(cb, layout.UIState{Tab: t.ID}, m, 760, 1000, now), 0)
+			}
+		}
 		nb := lb
 		nb.LoadingIntro, nb.NewGame = "New game unlocked: Starfall Arena.", true
 		write("loading-newgame.svg", layout.Build(nb, layout.UIState{AnimT: 0.6}, m, 560, 900, now), 0)

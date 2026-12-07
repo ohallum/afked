@@ -18,6 +18,58 @@ import (
 //go:embed catalog.json
 var embedded []byte
 
+// communities.json is generated in CI by cmd/afked-validate -communities
+// (top Discord servers per game, verified with Discord's invite lookup).
+//
+//go:embed communities.json
+var embeddedCommunities []byte
+
+//go:embed discord_candidates.json
+var embeddedCandidates []byte
+
+// DiscordCandidates returns the candidate invites per game key.
+func DiscordCandidates() (map[string][]DiscordCandidate, error) {
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(embeddedCandidates, &raw); err != nil {
+		return nil, err
+	}
+	out := map[string][]DiscordCandidate{}
+	for k, v := range raw {
+		if strings.HasPrefix(k, "_") {
+			continue
+		}
+		var cs []DiscordCandidate
+		if err := json.Unmarshal(v, &cs); err != nil {
+			return nil, fmt.Errorf("discord_candidates %s: %w", k, err)
+		}
+		out[k] = cs
+	}
+	return out, nil
+}
+
+// CommunitiesFor returns the verified top Discord servers for a game key
+// (edition keys fall back to the base game), most members first.
+func (c *Catalog) CommunitiesFor(key string) []Community {
+	if cs, ok := c.top[key]; ok {
+		return cs
+	}
+	if i := strings.Index(key, "@"); i > 0 {
+		if cs, ok := c.top[key[:i]]; ok {
+			return cs
+		}
+	}
+	if g := c.LookupKey(key); g != nil {
+		var out []Community
+		for _, cm := range g.Communities {
+			if cm.Verified != "" {
+				out = append(out, cm)
+			}
+		}
+		return out
+	}
+	return nil
+}
+
 // Game is one curated catalog entry.
 type Game struct {
 	ID         string   `json:"id"`
@@ -53,6 +105,14 @@ type Community struct {
 	Name     string `json:"name"`
 	URL      string `json:"url"`
 	Verified string `json:"verified,omitempty"` // YYYY-MM-DD of the last successful verification
+	Members  int    `json:"members,omitempty"`  // approximate, from Discord's invite lookup
+	Official bool   `json:"official,omitempty"` // Discord marks it VERIFIED or PARTNERED
+}
+
+// DiscordCandidate is an invite to check (discord_candidates.json).
+type DiscordCandidate struct {
+	Code   string `json:"code"`
+	Expect string `json:"expect,omitempty"` // the server name must contain this (else a game term)
 }
 
 // FeedSource is a public RSS/Atom feed.
@@ -74,6 +134,8 @@ type FeedSource struct {
 
 // Catalog is the parsed catalog with lookup indexes.
 type Catalog struct {
+	// top: verified top Discord servers per game key (communities.json).
+	top               map[string][]Community
 	Version           int          `json:"version"`
 	Updated           string       `json:"updated"`
 	IgnoreSteamAppIDs []int        `json:"ignoreSteamAppIDs"`
@@ -91,7 +153,18 @@ type Catalog struct {
 }
 
 // Load parses the embedded catalog.
-func Load() (*Catalog, error) { return Parse(embedded) }
+func Load() (*Catalog, error) {
+	c, err := Parse(embedded)
+	if err != nil {
+		return nil, err
+	}
+	if len(embeddedCommunities) > 0 {
+		if err := json.Unmarshal(embeddedCommunities, &c.top); err != nil {
+			return nil, fmt.Errorf("communities.json: %w", err)
+		}
+	}
+	return c, nil
+}
 
 // Parse parses catalog JSON and builds indexes.
 func Parse(data []byte) (*Catalog, error) {

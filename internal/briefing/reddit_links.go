@@ -1,6 +1,7 @@
 package briefing
 
 import (
+	"fmt"
 	"net/url"
 	"strings"
 
@@ -55,8 +56,8 @@ func isRedditItem(it sources.Item) bool {
 	return it.PostID != "" || strings.HasPrefix(it.Source, "r/") || strings.Contains(it.URL, "reddit.com/")
 }
 
-// communityLinks: the game's Discord servers. Verified official servers
-// from the catalog first, then invites published by the game's official
+// communityLinks: the game's Discord servers. The top servers verified in
+// CI (catalog communities.json, most members first, up to 10) first, then invites published by the game's official
 // sources (attributed), never invites from unofficial posts. With none, a
 // search link (no fabricated "official" server).
 func communityLinks(in Input) []Link {
@@ -65,7 +66,7 @@ func communityLinks(in Input) []Link {
 	for _, l := range in.Communities {
 		if c := strings.ToLower(sources.DiscordCode(l.URL)); c != "" && !seen[c] {
 			seen[c] = true
-			out = append(out, Link{"Discord", firstNonEmptyS(l.Label, ShortName(in.GameName)+" Discord") + " · official", l.URL})
+			out = append(out, Link{"Discord", firstNonEmptyS(l.Label, ShortName(in.GameName)+" Discord"), l.URL})
 		}
 	}
 	for _, it := range in.Items {
@@ -73,7 +74,7 @@ func communityLinks(in Input) []Link {
 			continue
 		}
 		for _, u := range it.Discord {
-			if c := strings.ToLower(sources.DiscordCode(u)); c != "" && !seen[c] && len(out) < 4 {
+			if c := strings.ToLower(sources.DiscordCode(u)); c != "" && !seen[c] && len(out) < 12 {
 				seen[c] = true
 				out = append(out, Link{"Discord", "Discord shared by " + firstNonEmptyS(it.Publisher, it.Source), u})
 			}
@@ -84,4 +85,20 @@ func communityLinks(in Input) []Link {
 			"https://duckduckgo.com/?q=" + url.QueryEscape(in.GameName+" official discord server")})
 	}
 	return out
+}
+
+// CommunityLabel is how a Discord server reads in the Community tab:
+// "Name · 1.2M members · Official".
+func CommunityLabel(name string, members int, official bool) string {
+	l := name
+	switch {
+	case members >= 1_000_000:
+		l += fmt.Sprintf(" · %.1fM members", float64(members)/1e6)
+	case members >= 1000:
+		l += fmt.Sprintf(" · %dK members", members/1000)
+	}
+	if official {
+		l += " · Official"
+	}
+	return l
 }

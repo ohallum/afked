@@ -1,0 +1,39 @@
+# Top Discord servers per game (founder, 2026-12-07: "top 5-10").
+# Checks every candidate in internal/catalog/discord_candidates.json with
+# Discord's public invite lookup (no account, no key), keeps real servers
+# about the game with 1,000+ members, writes the top 10 by members to
+# internal/catalog/communities.json and commits it. Users' PCs never call
+# Discord; the list ships inside the app. Free on a public repo.
+name: discord-communities
+on:
+  schedule:
+    - cron: "17 9 * * 1"   # weekly, Monday
+  push:
+    branches: [main]
+    paths: ["internal/catalog/discord_candidates.json"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: discord-communities
+  cancel-in-progress: true
+jobs:
+  communities:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Verify candidates
+        run: go run ./cmd/afked-validate -communities internal/catalog/communities.json | tee communities.log
+      - name: Sanity check
+        run: go test ./internal/catalog
+      - name: Commit if changed
+        run: |
+          git config user.name "afked-catalog"
+          git config user.email "actions@users.noreply.github.com"
+          git add internal/catalog/communities.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -qm "Refresh top Discord servers per game ($(date -u +%F))"
+          git pull --rebase -q && git push

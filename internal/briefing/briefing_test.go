@@ -511,3 +511,16 @@ func TestDigestNoInternalLabels(t *testing.T) {
 }
 
 func intelEv(src, u string) intel.Evidence { return intel.Evidence{Kind: "video", Source: src, URL: u} }
+
+func TestCommunityLabel(t *testing.T) {
+	cases := map[string]string{
+		CommunityLabel("World of Warcraft", 1_234_000, true): "World of Warcraft · 1.2M members · Official",
+		CommunityLabel("Dreamgrove", 98_500, false):          "Dreamgrove · 98K members",
+		CommunityLabel("Tiny", 0, false):                     "Tiny",
+	}
+	for got, want := range cases {
+		if got != want {
+			t.Errorf("got %q want %q", got, want)
+		}
+	}
+}

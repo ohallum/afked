@@ -30,7 +30,7 @@ import (
 )
 
 var (
-	version = "0.23.1-dev"
+	version = "0.24.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -208,15 +208,9 @@ func main() {
 		return nil
 	}
 	a.Communities = func(key string) []briefing.Link {
-		g := cat.LookupKey(key)
-		if g == nil {
-			return nil
-		}
-		var out []briefing.Link
-		for _, c := range g.Communities {
-			if c.Verified != "" { // shown only once verified official
-				out = append(out, briefing.Link{Group: "Discord", Label: c.Name, URL: c.URL})
-			}
+		var out []briefing.Link // top servers, verified in CI, most members first
+		for _, c := range cat.CommunitiesFor(key) {
+			out = append(out, briefing.Link{Group: "Discord", Label: briefing.CommunityLabel(c.Name, c.Members, c.Official), URL: c.URL})
 		}
 		return out
 	}
