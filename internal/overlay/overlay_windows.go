@@ -489,7 +489,15 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 			g.Flush()
 		case layout.OpImage:
 			if px, ok := o.pixels(op.Text); ok {
-				g.DrawImage(px.pix, px.w, px.h, op.X*S, (op.Y+dy)*S, op.W*S, op.H*S, op.Radius*S)
+				x, y, w, h := op.X*S, (op.Y+dy)*S, op.W*S, op.H*S
+				if op.Contain && px.w > 0 && px.h > 0 {
+					// Fit inside, keep aspect, left-aligned and vertically centred.
+					sc := math.Min(w/float64(px.w), h/float64(px.h))
+					nw, nh := float64(px.w)*sc, float64(px.h)*sc
+					y += (h - nh) / 2
+					w, h = nw, nh
+				}
+				g.DrawImage(px.pix, px.w, px.h, x, y, w, h, op.Radius*S)
 				g.Flush()
 			}
 		case layout.OpCheck:

@@ -43,6 +43,22 @@ func CleanImageURL(u string) string {
 	return u
 }
 
+// SteamLogo is a Steam game's official logo (transparent PNG).
+func SteamLogo(appID int) string {
+	if appID == 0 {
+		return ""
+	}
+	return "https://cdn.akamai.steamstatic.com/steam/apps/" + itoa(appID) + "/logo.png"
+}
+
+// SteamHero is a Steam game's wide library art (banner background).
+func SteamHero(appID int) string {
+	if appID == 0 {
+		return ""
+	}
+	return "https://cdn.akamai.steamstatic.com/steam/apps/" + itoa(appID) + "/library_hero.jpg"
+}
+
 // SteamHeader is a Steam game's header art (460×215).
 func SteamHeader(appID int) string {
 	if appID == 0 {

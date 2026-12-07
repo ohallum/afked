@@ -205,8 +205,11 @@ func TestLaunchBriefing(t *testing.T) {
 	if n := strings.Count(svg, ">Before You Play<"); n != 1 {
 		t.Fatalf("one Before You Play panel, got %d", n)
 	}
-	if strings.Contains(svg, "What to Try Today") || strings.Contains(svg, "Community Discoveries") {
-		t.Fatal("the launch overlay is curated: full sections live in Open AFKed")
+	// Founder: everything is open on launch; no click on "Open AFKed".
+	for _, want := range []string{"What to Try Today", "Community Discoveries", "Everything else for Starfall Arena", "THE AFKED EDGE"} {
+		if !strings.Contains(svg, want) {
+			t.Fatalf("launch overlay should already show %q", want)
+		}
 	}
 }
 

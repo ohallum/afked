@@ -79,18 +79,22 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	if wide {
 		bh = 128
 	}
-	if st.img(b.Art) {
+	art := b.Hero
+	if !st.img(art) {
+		art = b.Art
+	}
+	if st.img(art) {
 		ax := inner * 0.42
 		if !wide {
 			ax = inner * 0.5
 		}
-		add([]Op{{Kind: OpImage, X: ax, Y: 0, W: inner - ax, H: bh, Radius: 12, Text: b.Art}}, pad, cy)
+		add([]Op{{Kind: OpImage, X: ax, Y: 0, W: inner - ax, H: bh, Radius: 12, Text: art}}, pad, cy)
 		for k := 0; k < 8; k++ { // fade the art's left edge into the panel
 			add([]Op{{Kind: OpRoundRect, X: ax + float64(k)*9, Y: 0, W: 10, H: bh, Fill: T.PanelBg, Alpha: 0.92 - float64(k)*0.115}}, pad, cy)
 		}
 	}
 	textW := inner * 0.6
-	if !st.img(b.Art) {
+	if !st.img(art) {
 		textW = inner
 	}
 	gf := Font{Size: 26, Line: 32, Weight: 700}
@@ -98,9 +102,19 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		gf = Font{Size: 21, Line: 27, Weight: 700}
 	}
 	ty := 14.0
-	for _, ln := range Wrap(m, b.GameName, gf, textW, 2) {
-		add([]Op{{Kind: OpText, X: 0, Y: ty, Text: ln, Font: gf, Color: T.Text}}, pad, cy)
-		ty += lineH(gf)
+	if st.img(b.Logo) {
+		// The game's own logo (founder: show the game logo at the top).
+		lh := 58.0
+		if !wide {
+			lh = 44
+		}
+		add([]Op{{Kind: OpImage, X: 0, Y: ty - 4, W: minf(textW, 260), H: lh, Text: b.Logo, Contain: true}}, pad, cy)
+		ty += lh + 2
+	} else {
+		for _, ln := range Wrap(m, b.GameName, gf, textW, 2) {
+			add([]Op{{Kind: OpText, X: 0, Y: ty, Text: ln, Font: gf, Color: T.Text}}, pad, cy)
+			ty += lineH(gf)
+		}
 	}
 	var meta []string
 	if b.Version != "" {
@@ -223,6 +237,28 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 				cy += rowH + 12
 			}
 		}
+	}
+	// Everything else, already open (founder: no need to click "Open
+	// AFKed"): the full overview's sections follow the curated top.
+	if wide && (b.NewsCount() > 0 || b.LatestPatch != nil || len(b.TopVideos) > 0) {
+		hd := "Everything else for " + briefing.ShortName(b.GameName)
+		add([]Op{{Kind: OpText, X: 0, Y: 4, Text: hd, Font: Font{Size: 18, Line: 24, Weight: 700}, Color: T.Text},
+			{Kind: OpLine, X: 0, Y: 36, W: inner, H: 1, Fill: T.Divider}}, pad, cy)
+		cy += 48
+		gst := st
+		gst.Full, gst.SkipTop, gst.Tab, gst.Scroll = true, true, 0, 0
+		g := buildGrid(b, gst, m, width, 1e9, now)
+		for _, op := range g.Content {
+			op.Y += cy
+			C = append(C, op)
+		}
+		for _, h := range g.Hits {
+			if h.InContent {
+				h.Y += cy
+				L.Hits = append(L.Hits, h)
+			}
+		}
+		cy += g.ContentH
 	}
 	L.Content = C
 	L.ContentH = cy + 4
@@ -789,3 +825,10 @@ func opportunitiesModule(m Measurer, b briefing.Briefing, st UIState, w float64,
 
 var _ = fmt.Sprintf
 var _ = sources.CatPatch
+
+func minf(a, b float64) float64 {
+	if a < b {
+		return a
+	}
+	return b
+}

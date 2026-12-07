@@ -415,7 +415,7 @@ func (a *App) prefetchImages(key string, appID int, items []sources.Item) {
 	if a.Images == nil {
 		return
 	}
-	urls := []string{sources.SteamHeader(appID)}
+	urls := []string{sources.SteamLogo(appID), sources.SteamHero(appID), sources.SteamHeader(appID)}
 	recent := append([]sources.Item(nil), items...)
 	sort.SliceStable(recent, func(i, j int) bool { return recent[i].Published.After(recent[j].Published) })
 	for i, it := range recent {

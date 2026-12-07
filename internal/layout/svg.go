@@ -76,7 +76,11 @@ func (L Layout) SVG(scroll float64) string {
 			id := fmt.Sprintf("im%d", imgN)
 			fmt.Fprintf(&b, `<clipPath id="%s"><rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f"/></clipPath>`, id, op.X, op.Y+dy, op.W, op.H, op.Radius)
 			if uri := svgImage(op.Text); uri != "" {
-				fmt.Fprintf(&b, `<image clip-path="url(#%s)" x="%.1f" y="%.1f" width="%.1f" height="%.1f" preserveAspectRatio="xMidYMid slice" href="%s"/>`, id, op.X, op.Y+dy, op.W, op.H, uri)
+				par := "xMidYMid slice"
+				if op.Contain {
+					par = "xMinYMid meet"
+				}
+				fmt.Fprintf(&b, `<image clip-path="url(#%s)" x="%.1f" y="%.1f" width="%.1f" height="%.1f" preserveAspectRatio="%s" href="%s"/>`, id, op.X, op.Y+dy, op.W, op.H, par, uri)
 			} else {
 				fmt.Fprintf(&b, `<rect clip-path="url(#%s)" x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#3a3550"/>`, id, op.X, op.Y+dy, op.W, op.H)
 			}

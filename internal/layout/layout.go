@@ -48,6 +48,7 @@ type Op struct {
 	Font       Font
 	Color      Color
 	Alpha      float64 // fill opacity 0..1 for OpRoundRect (0 = opaque)
+	Contain    bool    // OpImage: fit inside (keep the whole image, left-aligned) instead of cover
 }
 
 // Action is what a click does.
@@ -101,6 +102,9 @@ type UIState struct {
 	Full bool
 	// Loading bar: sources checked so far during the launch refresh.
 	ProgDone, ProgTotal int
+	// SkipTop: build only the overview's sections (the launch overlay shows
+	// its own Edge / Before You Play above them).
+	SkipTop bool
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }

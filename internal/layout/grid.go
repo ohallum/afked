@@ -248,7 +248,10 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		)
 	}
 	tx0 := pad
-	if st.img(b.Art) {
+	if st.img(b.Logo) {
+		L.Header = append(L.Header, Op{Kind: OpImage, X: pad, Y: y + 1, W: 150, H: 60, Text: b.Logo, Contain: true})
+		tx0 = pad + 150 + 16
+	} else if st.img(b.Art) {
 		// Game art beside the title (Steam header, 460×215).
 		aw, ah := 128.0, 60.0
 		L.Header = append(L.Header, Op{Kind: OpImage, X: pad, Y: y + 1, W: aw, H: ah, Radius: 8, Text: b.Art})
@@ -338,7 +341,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			cyy += h + 12
 		}
 	case tab == 0:
-		if len(b.BeforeYouPlay) > 0 {
+		if len(b.BeforeYouPlay) > 0 && !st.SkipTop {
 			ops, h, hits := beforeYouPlayCard(m, b, st, inner)
 			addOps(ops, pad, cyy)
 			for _, h2 := range hits {

@@ -522,3 +522,43 @@ func TestTestBuildsUseMainGameNews(t *testing.T) {
 		t.Fatalf("insider build should get Halo Infinite's news (1240440): %+v", ev)
 	}
 }
+
+// Founder: exit the game and reopen it, the overlay must come up again,
+// even when the relaunch is quick or Steam's running flag lags.
+func TestWatcherRelaunchIsANewLaunch(t *testing.T) {
+	sys, steam, _ := fixture(t)
+	w := NewWatcher(sys, cat(t))
+	now := time.Unix(1_765_000_000, 0)
+	tick := func() []Event { now = now.Add(2 * time.Second); return w.Poll(now) }
+	gamePath := filepath.Join(steam, "steamapps", "common", "Counter-Strike Global Offensive", "game", "bin", "win64", "cs2.exe")
+	sys.procs = []Process{{PID: 200, Exe: "cs2.exe"}}
+	sys.paths[200] = gamePath
+	sys.steamApp = 730
+	tick()
+	if ev := tick(); len(ev) != 1 || ev[0].Type != GameStarted {
+		t.Fatalf("start: %+v", ev)
+	}
+	// Exit and immediately relaunch (new PID); Steam's flag never drops.
+	sys.procs = []Process{{PID: 300, Exe: "cs2.exe"}}
+	sys.paths[300] = gamePath
+	var got []EventType
+	for i := 0; i < 6; i++ {
+		for _, e := range tick() {
+			got = append(got, e.Type)
+		}
+	}
+	if len(got) != 2 || got[0] != GameStopped || got[1] != GameStarted {
+		t.Fatalf("relaunch must be stop + start, got %v", got)
+	}
+	// Exit with Steam's flag lagging: still a stop.
+	sys.procs = nil
+	got = nil
+	for i := 0; i < 4; i++ {
+		for _, e := range tick() {
+			got = append(got, e.Type)
+		}
+	}
+	if len(got) != 1 || got[0] != GameStopped {
+		t.Fatalf("exit with a stale Steam flag must stop, got %v", got)
+	}
+}

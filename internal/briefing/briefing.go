@@ -171,7 +171,7 @@ func (s Story) Line() string {
 		for _, f := range s.Facts {
 			if f.Kind == want {
 				if want == "buff" || want == "nerf" {
-					if c := intel.Quantify(f); c.Numeric && c.Subject != "" && len(f.Text) > 70 {
+					if c := intel.Quantify(f); c.Numeric && c.Subject != "" && c.Values() != "" && len(f.Text) > 70 {
 						return c.Compact() // long balance lines, sized compactly
 					}
 				}
@@ -214,6 +214,8 @@ type Briefing struct {
 	LatestPatch    *Story
 	LatestPatchNew bool   // not shown to this player before
 	Art            string // game art URL (Steam header) when available
+	Hero           string // wide banner art (Steam library hero)
+	Logo           string // the game's official logo (transparent PNG)
 	Profile        Profile
 	Banner         *Banner // reserved ad slot; nil until a sponsor provider exists
 	// TopVideos: the most-watched creator videos about the game this week
@@ -410,6 +412,8 @@ func Build(in Input) Briefing {
 	}
 	b.Discover = in.Discover
 	b.Art = sources.SteamHeader(in.SteamAppID)
+	b.Hero = sources.SteamHero(in.SteamAppID)
+	b.Logo = sources.SteamLogo(in.SteamAppID)
 	b.Profile = in.Profile
 	b.LatestPatch, b.LatestPatchNew = latestPatch(in)
 	b.TopVideos = topVideos(in)
@@ -785,6 +789,8 @@ func (b Briefing) ImageURLs() []string {
 			out = append(out, u)
 		}
 	}
+	add(b.Logo)
+	add(b.Hero)
 	add(b.Art)
 	add(b.Profile.Avatar)
 	if b.LatestPatch != nil {

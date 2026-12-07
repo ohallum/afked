@@ -68,8 +68,10 @@ type Event struct {
 // Watcher polls the process list and emits start/stop events. One game is
 // "active" at a time; that is the game the overlay briefs.
 type Watcher struct {
-	sys System
-	cat *catalog.Catalog
+	staleSteamID int             // Steam still flags an app whose processes exited
+	activePIDs   map[uint32]bool // processes of the active game (exit/relaunch detection)
+	sys          System
+	cat          *catalog.Catalog
 
 	// Confirm is how many consecutive polls a change must persist before it
 	// is reported. Filters out launcher stubs and crash-and-restart blips.
@@ -279,6 +281,7 @@ func (w *Watcher) Poll(now time.Time) []Event {
 	}
 	live := make(map[uint32]bool, len(procs))
 	var found []*Game
+	pidsFor := map[string][]uint32{} // game key -> its running processes
 	weakCount := 0
 	for _, p := range procs {
 		if p.PID == 0 || p.PID == 4 {
@@ -293,6 +296,7 @@ func (w *Watcher) Poll(now time.Time) []Event {
 		}
 		if info.match != nil {
 			found = append(found, info.match)
+			pidsFor[info.match.Key] = append(pidsFor[info.match.Key], p.PID)
 		} else if info.weak != nil {
 			weakCount++
 		}
@@ -306,6 +310,7 @@ func (w *Watcher) Poll(now time.Time) []Event {
 				info.match, info.weak = &g, nil // sticky for the process lifetime
 				w.pidCache[fp] = info
 				found = append(found, &g)
+				pidsFor[g.Key] = append(pidsFor[g.Key], fp)
 			}
 		}
 	}
@@ -317,7 +322,11 @@ func (w *Watcher) Poll(now time.Time) []Event {
 
 	// Steam's own running-app flag: authoritative for Steam launches and
 	// catches games whose exe lives outside the install dir.
-	if id := w.sys.SteamRunningAppID(); id != 0 && !w.cat.IgnoredSteamApp(id) {
+	sid := w.sys.SteamRunningAppID()
+	if sid != w.staleSteamID {
+		w.staleSteamID = 0 // Steam cleared (or changed) its flag
+	}
+	if id := sid; id != 0 && !w.cat.IgnoredSteamApp(id) && id != w.staleSteamID {
 		key := "steam-" + strconv.Itoa(id)
 		has := false
 		for _, g := range found {
@@ -346,6 +355,39 @@ func (w *Watcher) Poll(now time.Time) []Event {
 				break
 			}
 		}
+		// Process-level tracking: when every process we saw for the game has
+		// exited, the game was closed, even if Steam's running flag lags or
+		// the player relaunched within seconds (then it's a new launch and
+		// the briefing shows again).
+		if len(w.activePIDs) > 0 {
+			alive := false
+			for pid := range w.activePIDs {
+				if live[pid] {
+					alive = true
+					break
+				}
+			}
+			if !alive {
+				w.missCount++ // debounced like any exit
+				if w.missCount >= w.Confirm {
+					if w.active.SteamAppID != 0 && sid == w.active.SteamAppID {
+						w.staleSteamID = sid // the game's processes are gone; Steam's flag lags
+					}
+					events = append(events, Event{Type: GameStopped, Game: *w.active, At: now})
+					w.active, w.activePIDs, w.missCount = nil, nil, 0
+					w.candKey, w.candCount = "", 0
+				}
+				return events // a relaunch is picked up on the next polls
+			}
+			for _, pid := range pidsFor[w.active.Key] {
+				w.activePIDs[pid] = true // helper processes the game spawns later
+			}
+		} else if ps := pidsFor[w.active.Key]; len(ps) > 0 {
+			w.activePIDs = map[uint32]bool{}
+			for _, pid := range ps {
+				w.activePIDs[pid] = true
+			}
+		}
 		if still {
 			w.missCount = 0
 			return nil
@@ -353,7 +395,7 @@ func (w *Watcher) Poll(now time.Time) []Event {
 		w.missCount++
 		if w.missCount >= w.Confirm {
 			events = append(events, Event{Type: GameStopped, Game: *w.active, At: now})
-			w.active = nil
+			w.active, w.activePIDs = nil, nil
 			w.missCount = 0
 			w.candKey, w.candCount = "", 0
 		}
@@ -373,6 +415,13 @@ func (w *Watcher) Poll(now time.Time) []Event {
 	if w.candCount >= w.Confirm {
 		g := *pick
 		w.active = &g
+		w.activePIDs = nil
+		if ps := pidsFor[g.Key]; len(ps) > 0 {
+			w.activePIDs = map[uint32]bool{}
+			for _, pid := range ps {
+				w.activePIDs[pid] = true
+			}
+		}
 		w.candKey, w.candCount = "", 0
 		events = append(events, Event{Type: GameStarted, Game: g, At: now})
 	}

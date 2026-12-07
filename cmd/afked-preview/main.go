@@ -53,6 +53,7 @@ func main() {
 	}
 	withImg := layout.UIState{HasImage: ic.Has, Full: true}
 	write("overlay-launch-760.svg", layout.Build(b, layout.UIState{HasImage: ic.Has}, m, 760, 1100, now), 0)
+	write("overlay-launch-760-full-scroll.svg", layout.Build(b, layout.UIState{HasImage: ic.Has}, m, 760, 4000, now), 0)
 	write("overlay-launch-400.svg", layout.Build(b, layout.UIState{HasImage: ic.Has}, m, 400, 1400, now), 0)
 	write("overlay-launch-caught-up.svg", layout.Build(briefing.DemoCaughtUp(now), layout.UIState{}, m, 760, 900, now), 0)
 	write("overlay-wide-images.svg", layout.Build(b, withImg, m, 760, 2600, now), 0)

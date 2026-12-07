@@ -191,3 +191,13 @@ Known limitations
 - **Loading bar (founder request).** The footer shows "Checking sources… 12 of 31" with a bar that fills as each source finishes. It only reaches 100% / "Update Complete." when the checks succeed (`sources.Progress` through the refresh; overlay `Progress`; `TestLoadingBarFills`).
 - **Faster.** A game's sources are now checked six at a time instead of one by one.
 - **Never empty (founder request).** When Meta, Guides or Media have nothing recent, the tab shows the most recent available, up to a year old for Meta and Guides and six months for videos. Each item is marked "Older · date", and the tab says when the material predates the latest patch. Guides also take in the newest Discoveries (`TestGuidesNeverEmptyWhenOlderExist`).
+
+## 2026-12-07 — v0.12.0: everything open on launch, game logo, reliable relaunch
+- **Everything open (founder).** The launch overlay shows the curated top (banner, AFKed Edge, Before You Play, three modules), then "Everything else for <game>": What to Try Today, every section, the Latest Patch card and Game Discovery, all in one scroll. "Open AFKed" remains for the tabbed view.
+- **Game logo (founder).** The banner shows the game's official logo (Steam `logo.png`, transparent, fitted without cropping) over its wide library art (`library_hero.jpg`, falling back to the header). The full view's header shows the logo too. Non-Steam games show the name until catalog logos are added.
+- **Relaunch (founder).** The watcher now tracks the game's actual processes:
+  - when they all exit, that is an exit, even if Steam's running flag lags;
+  - a quick reopen with new processes is a new launch, so the overlay shows again;
+  - after an exit, a stale Steam flag no longer creates a phantom start.
+  - Evidence: `TestWatcherRelaunchIsANewLaunch`.
+- **Fixed:** compact change sizes are used only when the source states both values.
