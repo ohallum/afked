@@ -11,7 +11,7 @@ on:
   # Bot commits (screenshots, Discord lists) don't trigger push workflows,
   # so publish after those jobs finish too.
   workflow_run:
-    workflows: [marketing-images, discord-communities]
+    workflows: [marketing-images, discord-communities, wcl-builds]
     types: [completed]
   workflow_dispatch:
 permissions:

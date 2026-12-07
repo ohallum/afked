@@ -67,10 +67,18 @@ func trunc(s string, n int) string {
 
 func main() {
 	probe := flag.Bool("probe", false, "dump API shapes")
+	builds := flag.String("builds", "", "write class builds JSON to this file")
 	out := flag.String("out", "wcl-probe.md", "report file")
 	flag.Parse()
+	if *builds != "" {
+		if err := runBuilds(*builds); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if !*probe {
-		fmt.Println("only -probe for now")
+		fmt.Println("use -probe or -builds")
 		return
 	}
 	var r strings.Builder
