@@ -68,6 +68,7 @@ type Mover struct {
 	Change  string // "+25%" or "1150 → 1275"
 	Kind    string // buff | nerf
 	Text    string // the change line
+	Image   string // official entity icon (Data Dragon), when known
 }
 
 // StatPick is one row of permitted statistical meta (e.g. OpenDota).
@@ -158,6 +159,12 @@ func MetaFor(b Briefing) MetaBrief {
 				continue
 			}
 			mv := Mover{Subject: c.Subject, Kind: c.Kind, Text: f.Text, Change: c.PctLabel()}
+			if e := sources.EntityIn(f.Text, b.EntityIcons); e != "" {
+				mv.Image = b.EntityIcons[e]
+				if !strings.Contains(mv.Subject, e) {
+					mv.Subject = e + " " + mv.Subject
+				}
+			}
 			if mv.Change == "" {
 				mv.Change = c.Values()
 			}

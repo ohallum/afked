@@ -218,6 +218,14 @@ func main() {
 	// Meta V2: OpenDota statistics for Dota 2 (cached, background refresh).
 	od := &sources.OpenDota{Path: filepath.Join(st.Dir(), "opendota.json"), Disabled: cat.SourceDisabled}
 	a.MetaStats = func(key string) *briefing.MetaStats { return metaStatsFor(key, od) }
+	// League of Legends: official champion icons (Riot Data Dragon, no key).
+	dd := &sources.DataDragon{Dir: st.Dir(), Disabled: cat.SourceDisabled}
+	a.EntityIcons = func(key string) map[string]string {
+		if key == "riot-lol" {
+			return dd.ChampionIcons()
+		}
+		return nil
+	}
 	// WoW class builds: one static file on afked.ai, refreshed daily.
 	wb := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-builds.json", Path: filepath.Join(st.Dir(), "wow-builds.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
 	a.ClassBuilds = func(key string) *briefing.ClassBuilds { return briefing.ClassBuildsFor(wb.Bytes(), key) }

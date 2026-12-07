@@ -248,7 +248,8 @@ type Briefing struct {
 	// MetaStats: a permitted statistics snapshot (Meta V2), when the game
 	// has one (e.g. Dota 2 via OpenDota).
 	MetaStats      *MetaStats
-	ClassBuilds    *ClassBuilds // top players' builds for this exact edition
+	ClassBuilds    *ClassBuilds      // top players' builds for this exact edition
+	EntityIcons    map[string]string // official entity icons (e.g. LoL champions via Data Dragon)
 	LatestPatch    *Story
 	LatestPatchNew bool   // not shown to this player before
 	Art            string // game art URL (Steam header) when available
@@ -313,6 +314,8 @@ type Input struct {
 	MetaStats *MetaStats
 	// ClassBuilds: top players' builds for this exact edition (nil: none).
 	ClassBuilds *ClassBuilds
+	// EntityIcons: official icons by entity name (nil: none).
+	EntityIcons map[string]string
 }
 
 // Profile is the player as shown at the top of the briefing (local only).
@@ -434,6 +437,7 @@ func Build(in Input) Briefing {
 	b.Communities = communityLinks(in)
 	b.MetaStats = in.MetaStats
 	b.ClassBuilds = in.ClassBuilds
+	b.EntityIcons = in.EntityIcons
 	// Quality gate: content about another game never reaches any section.
 	if len(in.GameTerms) > 0 {
 		kept := make([]sources.Item, 0, len(in.Items))

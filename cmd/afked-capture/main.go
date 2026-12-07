@@ -63,6 +63,9 @@ func main() {
 	for _, it := range items {
 		urls = append(urls, it.Image)
 	}
+	for _, mv := range append(briefing.MetaFor(b).Rising, briefing.MetaFor(b).Falling...) {
+		urls = append(urls, mv.Image)
+	}
 	ictx, icancel := context.WithTimeout(context.Background(), 60*time.Second)
 	ic.Prefetch(ictx, urls)
 	icancel()

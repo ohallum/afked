@@ -276,9 +276,18 @@ func metaHeader(m Measurer, b briefing.Briefing, st UIState, w float64, now time
 			for _, v := range mv {
 				chg := v.Change
 				cwid := m.Width(chg, FontSmallB)
-				ops = append(ops, Op{Kind: OpText, X: x, Y: yy, Text: mk, Font: FontBody, Color: col})
-				for _, ln := range Wrap(m, v.Subject, FontBody, cw-cwid-34, 1) {
-					ops = append(ops, Op{Kind: OpText, X: x + 18, Y: yy, Text: ln, Font: FontBody, Color: T.Text})
+				tx := x + 18
+				if st.img(v.Image) {
+					ops = append(ops, Op{Kind: OpImage, X: x + 16, Y: yy - 1, W: 22, H: 22, Radius: 4, Text: v.Image})
+					tx = x + 44
+				} else {
+					ops = append(ops, Op{Kind: OpText, X: x, Y: yy, Text: mk, Font: FontBody, Color: col})
+				}
+				if st.img(v.Image) {
+					ops = append(ops, Op{Kind: OpText, X: x, Y: yy, Text: mk, Font: FontBody, Color: col})
+				}
+				for _, ln := range Wrap(m, v.Subject, FontBody, cw-cwid-(tx-x)-16, 1) {
+					ops = append(ops, Op{Kind: OpText, X: tx, Y: yy, Text: ln, Font: FontBody, Color: T.Text})
 				}
 				ops = append(ops, Op{Kind: OpText, X: x + cw - cwid - 4, Y: yy + 1, Text: chg, Font: FontSmallB, Color: col})
 				yy += lineH(FontBody) + 4

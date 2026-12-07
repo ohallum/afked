@@ -364,7 +364,7 @@ func BuildFor(cat *catalog.Catalog, g *catalog.Game, id, name string, all []sour
 	terms, others := sources.GameTerms(cat, g)
 	return briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
 		Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),
-		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(cat, id), MetaStats: liveMetaStats(id, now)})
+		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(cat, id), MetaStats: liveMetaStats(id, now), EntityIcons: liveEntityIcons(id)})
 }
 
 // Live fetches one game's approved sources and builds its real briefing
@@ -435,6 +435,21 @@ func liveMetaStats(id string, now time.Time) *briefing.MetaStats {
 			}
 			return ms
 		}
+	}
+	return nil
+}
+
+// liveEntityIcons loads official entity icons live (CI capture).
+func liveEntityIcons(id string) map[string]string {
+	if id != "riot-lol" {
+		return nil
+	}
+	d := &sources.DataDragon{Dir: os.TempDir()}
+	for i := 0; i < 40; i++ {
+		if m := d.ChampionIcons(); len(m) > 0 {
+			return m
+		}
+		time.Sleep(500 * time.Millisecond)
 	}
 	return nil
 }

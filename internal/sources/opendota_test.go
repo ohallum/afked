@@ -49,3 +49,17 @@ func TestOpenDotaCacheAndKillSwitch(t *testing.T) {
 		t.Error("kill switch must hide the source")
 	}
 }
+
+func TestDataDragonChampions(t *testing.T) {
+	data := []byte(`{"data":{"Annie":{"id":"Annie","name":"Annie","image":{"full":"Annie.png"}},"MissFortune":{"id":"MissFortune","name":"Miss Fortune","image":{"full":"MissFortune.png"}}}}`)
+	m := ParseChampions(data, "15.24.1")
+	if m["Miss Fortune"] != "https://ddragon.leagueoflegends.com/cdn/15.24.1/img/champion/MissFortune.png" {
+		t.Fatalf("%v", m)
+	}
+	if got := EntityIn("Miss Fortune - Bullet Time damage 70 → 80", m); got != "Miss Fortune" {
+		t.Errorf("EntityIn = %q", got)
+	}
+	if got := EntityIn("Annies are great", m); got != "" {
+		t.Errorf("whole words only: %q", got)
+	}
+}

@@ -56,6 +56,17 @@ var Registry = map[string]SourceInfo{
 		TTL:           24 * time.Hour,
 		MaxPerDay:     4,
 	},
+	// Riot Data Dragon: League of Legends official static data (no key).
+	"ddragon": {
+		ID:            "ddragon",
+		Name:          "Riot Data Dragon",
+		TermsURL:      "https://developer.riotgames.com/policies/general",
+		TermsChecked:  "2026-12-07",
+		AllowedFields: []string{"champion names", "champion square icons (shown next to patch changes)"},
+		Attribution:   "Riot Games (game assets), per Riot's developer policies",
+		TTL:           7 * 24 * time.Hour,
+		MaxPerDay:     4,
+	},
 	// Meta V2 statistical source (Dota 2). Free public API, no key; one
 	// cached heroStats call per 12 h per PC. docs/SOURCE-VALIDATION.md.
 	"opendota": {

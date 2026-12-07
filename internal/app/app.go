@@ -85,6 +85,8 @@ type App struct {
 	Communities func(key string) []briefing.Link
 	// MetaStats: permitted statistics for a game (Meta V2), cached.
 	MetaStats func(key string) *briefing.MetaStats
+	// EntityIcons: official icons by entity name for a game, cached.
+	EntityIcons func(key string) map[string]string
 	// ClassBuilds: top players' builds for an exact edition, cached.
 	ClassBuilds  func(key string) *briefing.ClassBuilds
 	SkipLoading  time.Duration // no loading screen if the cache is newer than this
@@ -385,7 +387,7 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
 		GameTerms: gt, OtherGames: og, Subreddits: subs, Communities: comms,
-		MetaStats: stats, ClassBuilds: cbs,
+		MetaStats: stats, ClassBuilds: cbs, EntityIcons: a.entityIcons(g.Key),
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	if a.Tags != nil {
@@ -564,6 +566,21 @@ func (a *App) prefetchImages(key string, appID int, items []sources.Item) {
 			break
 		}
 		urls = append(urls, it.Image)
+	}
+	// Official entity icons named in recent stories (e.g. LoL champions).
+	if icons := a.entityIcons(key); len(icons) > 0 {
+		seen := map[string]bool{}
+		for i, it := range recent {
+			if i == 40 || len(seen) >= 30 {
+				break
+			}
+			for _, txt := range append([]string{it.Title, it.Summary}, it.Highlights...) {
+				if e := sources.EntityIn(txt, icons); e != "" && !seen[e] {
+					seen[e] = true
+					urls = append(urls, icons[e])
+				}
+			}
+		}
 	}
 	if a.Discover != nil {
 		for _, d := range a.Discover(key) {
@@ -1097,4 +1114,11 @@ func markFresh(prev briefing.Briefing, b *briefing.Briefing) int {
 		}
 	}
 	return n
+}
+
+func (a *App) entityIcons(key string) map[string]string {
+	if a.EntityIcons == nil {
+		return nil
+	}
+	return a.EntityIcons(key)
 }
