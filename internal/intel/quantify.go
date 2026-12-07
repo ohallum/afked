@@ -21,7 +21,7 @@ type Change struct {
 }
 
 var (
-	reFromTo  = regexp.MustCompile(`(?i)(?:from\s+)?(-?\d+(?:[.,]\d+)?)\s*(%|ms|s|sec|secs|seconds?|m|meters?|hp|x|pts?|points?)?\s*(?:to|→|->|=>|⇒)\s*(-?\d+(?:[.,]\d+)?)\s*(%|ms|s|sec|secs|seconds?|m|meters?|hp|x|pts?|points?)?`)
+	reFromTo  = regexp.MustCompile(`(?i)(?:from\s+)?(-?\d+(?:[.,]\d+)?)\s*(%|ms|s|sec|secs|seconds?|m|meters?|hp|x|pts?|points?)?\s*(?:\bto\b|→|->|=>|⇒)\s*(-?\d+(?:[.,]\d+)?)\s*(%|ms|s|sec|secs|seconds?|m|meters?|hp|x|pts?|points?)?`)
 	reByPct   = regexp.MustCompile(`(?i)\bby\s+(\d+(?:[.,]\d+)?)\s*%`)
 	reSubjCut = regexp.MustCompile(`(?i)\s*(?::|\b(?:has been|have been|is now|are now|was|were|now|will|can|from|by|increased?|decreased?|reduced?|raised|lowered|buff(?:ed|s)?|nerf(?:ed|s)?|adjusted|changed|fixed|fixes)\b|\b\d)`)
 )
@@ -40,23 +40,23 @@ func Quantify(f Fact) Change {
 	if len(c.Subject) > 48 {
 		c.Subject = strings.TrimSpace(c.Subject[:48]) + "…"
 	}
-	if m := reFromTo.FindStringSubmatch(f.Text); m != nil {
+	if subj, a, b, ok := arrowSides(f.Text); ok && strings.Contains(f.Text[strings.Index(f.Text, ":")+1:], "(") {
+		// Riot style with ratios in brackets: use the base values.
+		c.From, c.To = a, b
+		if subj != "" {
+			c.Subject = subj
+		}
+		if a != 0 && a != b {
+			c.Pct = (b - a) / math.Abs(a) * 100
+			c.Numeric = true
+		}
+	} else if m := reFromTo.FindStringSubmatch(f.Text); m != nil {
 		c.From, c.To = num(m[1]), num(m[3])
 		c.Unit = strings.ToLower(firstNonEmpty(m[4], m[2]))
 		c.Unit = map[string]string{"sec": "s", "secs": "s", "second": "s", "seconds": "s", "meter": "m", "meters": "m", "pt": "pts", "point": "pts", "points": "pts"}[c.Unit] + keepUnit(c.Unit)
 		if c.From != 0 && c.From != c.To {
 			c.Pct = (c.To - c.From) / math.Abs(c.From) * 100
 			c.Numeric = true
-		}
-	} else if m := reArrow.FindStringSubmatch(f.Text); m != nil {
-		// Riot style: "Tibbers Health : 1150 - 3500 (...) ⇒ 1275 - 4000"
-		c.From, c.To = num(m[1]), num(m[2])
-		if c.From != 0 && c.From != c.To {
-			c.Pct = (c.To - c.From) / math.Abs(c.From) * 100
-			c.Numeric = true
-		}
-		if i := strings.Index(f.Text, ":"); i > 2 && i < 60 {
-			c.Subject = strings.TrimSpace(f.Text[:i])
 		}
 	} else if m := reByPct.FindStringSubmatch(f.Text); m != nil {
 		p := num(m[1])

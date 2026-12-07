@@ -238,3 +238,17 @@ func TestClaimsAndValueFilter(t *testing.T) {
 		}
 	}
 }
+
+func TestQuantifyRiotStyle(t *testing.T) {
+	q := Quantify(Fact{Kind: "buff", Text: "Tibbers Health : 1150 - 3500 (Scaling with Champion Level) (+50% AP) ⇒ 1275 - 4000 (Scaling with Champion Level) (+50% AP) (+150% Bonus HP)"})
+	if q.Subject != "Tibbers Health" || q.Values() != "1150 → 1275" || q.PctLabel() != "+11%" {
+		t.Fatalf("%q %q %q", q.Subject, q.Values(), q.PctLabel())
+	}
+	q = Quantify(Fact{Kind: "buff", Text: "Total Magic Damage : 50 / 75 / 100 / 125 / 150 (+60% AP) over 5s ⇒ 50 / 80 / 110 / 140 / 170 (+60 / 65 / 70 / 75 / 80% AP) over 5s"})
+	if q.Numeric && q.Pct != 0 {
+		t.Fatalf("rank-1 value unchanged: no misleading percentage, got %q", q.PctLabel())
+	}
+	if arrowDirection("Total Magic Damage : 50 / 75 / 100 (+60% AP) ⇒ 50 / 80 / 110 (+65% AP)") != 1 {
+		t.Fatal("rank scaling up is a buff")
+	}
+}

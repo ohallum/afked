@@ -117,21 +117,57 @@ func (st Story) EndsIn(now time.Time) string {
 	}
 }
 
-var reArrow = regexp.MustCompile(`(-?\d+(?:\.\d+)?)[^⇒→\d]{0,40}?(?:⇒|→|->|=>)\s*(-?\d+(?:\.\d+)?)`)
+var (
+	reArrowSep = regexp.MustCompile(`⇒|→|->|=>`)
+	reNumber   = regexp.MustCompile(`-?\d+(?:\.\d+)?`)
+)
+
+// arrowSides reads "Subject : A … ⇒ B …": A is the first number after the
+// colon (the base value, not a ratio in brackets), B the first after the arrow.
+func arrowSides(h string) (subject string, a, b float64, ok bool) {
+	loc := reArrowSep.FindStringIndex(h)
+	if loc == nil {
+		return "", 0, 0, false
+	}
+	left, right := h[:loc[0]], h[loc[1]:]
+	if i := strings.LastIndex(left, ":"); i >= 0 {
+		subject = strings.TrimSpace(left[:i])
+		left = left[i+1:]
+	}
+	la, rb := reNumber.FindString(left), reNumber.FindString(right)
+	if la == "" || rb == "" {
+		return subject, 0, 0, false
+	}
+	return subject, num(la), num(rb), true
+}
 
 // arrowDirection: +1 when "A ⇒ B" increases, -1 when it decreases, 0 when
-// there is no arrow change. Compares the first value on each side.
+// there is no arrow change.
 func arrowDirection(h string) int {
-	m := reArrow.FindStringSubmatch(h)
-	if m == nil {
+	loc := reArrowSep.FindStringIndex(h)
+	if loc == nil {
 		return 0
 	}
-	a, b := num(m[1]), num(m[2])
-	switch {
-	case b > a:
-		return 1
-	case b < a:
-		return -1
+	left, right := h[:loc[0]], h[loc[1]:]
+	if i := strings.LastIndex(left, ":"); i >= 0 {
+		left = left[i+1:]
+	}
+	// Per-rank values ("50 / 75 / 100"): compare rank by rank, ignoring
+	// ratios in brackets; the first difference decides.
+	cut := func(s string) string {
+		if i := strings.Index(s, "("); i >= 0 {
+			return s[:i]
+		}
+		return s
+	}
+	l, r := reNumber.FindAllString(cut(left), -1), reNumber.FindAllString(cut(right), -1)
+	for i := 0; i < len(l) && i < len(r); i++ {
+		switch a, b := num(l[i]), num(r[i]); {
+		case b > a:
+			return 1
+		case b < a:
+			return -1
+		}
 	}
 	return 0
 }
