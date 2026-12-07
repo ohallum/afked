@@ -34,7 +34,8 @@ type Edition struct {
 var editions = []Edition{
 	{Key: "bnet-wow@forever", Name: "WoW Forever", Host: "www.warcraftlogs.com", Zone: 3000, MinItemLvl: 55, MaxFights: 220, FromReports: true,
 		// Level-60 dungeons (Archon's "Endgame Dungeons").
-		Endgame: map[int]bool{10230: true, 10250: true, 10255: true, 10239: true, 10236: true, 10235: true, 10289: true, 10329: true}},
+		// Logs use the 6xxxx encounter variants (UBRS 60255), the zone list 1xxxx.
+		Endgame: endgameIDs(10230, 10250, 10255, 10239, 10236, 10235, 10289, 10329)},
 }
 
 type talentPick struct {
@@ -410,3 +411,11 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 var debugN int
 
 func round1(f float64) float64 { return float64(int(f*10+0.5)) / 10 }
+
+func endgameIDs(ids ...int) map[int]bool {
+	m := map[int]bool{}
+	for _, id := range ids {
+		m[id], m[id+50000] = true, true
+	}
+	return m
+}
