@@ -8,6 +8,9 @@
 
 
 
+## v0.29.4 (2026-12-07): launchers are never games
+- Founder's friend (WoW Forever) got "Epic Games Launcher" only: Epic's launcher folder counted as a game folder and AFKed locked onto it. Launcher program folders excluded; recognised games beat guesses; old false entries hidden. See `docs/releases/v0.29.4-cost.md`.
+
 ## v0.29.3 (2026-12-07): every launch shows the briefing again
 - Founder report: quick launches sometimes showed nothing. Founder decision: always show. Smart relaunch is now opt-in ("Only if something's new"); quick relaunches show the saved briefing instantly. See `docs/releases/v0.29.3-cost.md`.
 

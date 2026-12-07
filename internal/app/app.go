@@ -460,6 +460,9 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 func (a *App) myGamesLocked() []briefing.GameRef {
 	var out []briefing.GameRef
 	for k, gs := range a.state.Games {
+		if strings.HasPrefix(k, "local-") && detect.LauncherName(gs.Name) {
+			continue // a launcher once mistaken for a game (fixed in v0.29.4)
+		}
 		r := briefing.GameRef{Key: k, Name: gs.Name, LastPlayed: gs.LastEnd}
 		if r.LastPlayed.IsZero() {
 			r.LastPlayed = gs.LastStart

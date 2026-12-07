@@ -30,6 +30,44 @@ var launcherDirHints = []string{
 	"/battle.net/games/",
 }
 
+// launcherAppDirs are the launchers' own program folders. Nothing in them is
+// a game, even though some sit inside a launcher's games folder
+// (founder, 2026-12-07: a friend playing WoW Forever got "Epic Games
+// Launcher" because "/epic games/" counted as a game folder). unless: the
+// launcher's games subfolder inside the same tree.
+var launcherAppDirs = []struct{ part, unless string }{
+	{"/epic games/launcher/", ""},
+	{"/epic games/epic online services/", ""},
+	{"/epic online services/", ""},
+	{"/epic games/directxredist/", ""},
+	{"/rockstar games/launcher/", ""},
+	{"/rockstar games/social club/", ""},
+	{"/riot games/riot client/", ""},
+	{"/riot client/", ""},
+	{"/ea desktop/", ""},
+	{"/electronic arts/ea desktop/", ""},
+	{"/origin/", "/origin games/"},
+	{"/gog galaxy/", "/gog galaxy/games/"},
+	{"/ubisoft game launcher/", "/ubisoft game launcher/games/"},
+	{"/battle.net/", "/battle.net/games/"},
+	{"/steam/", "/steamapps/"},
+	{"/amazon games/app/", ""},
+	{"/overwolf/", ""},
+	{"/xbox app/", ""},
+	{"/microsoft.gamingapp_", ""},
+}
+
+// InLauncherApp reports whether a normalised exe path is inside a game
+// launcher's own program folder (never a game).
+func InLauncherApp(n string) bool {
+	for _, d := range launcherAppDirs {
+		if strings.Contains(n, d.part) && (d.unless == "" || !strings.Contains(n, d.unless)) {
+			return true
+		}
+	}
+	return false
+}
+
 // gameDirHints are weaker: common "Games" folders people install into.
 var gameDirHints = []string{"/games/", "/my games/", "/spiele/", "/jeux/", "/juegos/"}
 
@@ -64,6 +102,9 @@ func ProbeExe(exePath string, readDir bool) Probe {
 	var p Probe
 	n := NormPath(exePath)
 	if n == "" {
+		return p
+	}
+	if InLauncherApp(n) {
 		return p
 	}
 	for _, h := range launcherDirHints {
@@ -162,4 +203,17 @@ func Slug(name string) string {
 // "Helldivers 2").
 func NormName(name string) string {
 	return reSlug.ReplaceAllString(strings.ToLower(name), "")
+}
+
+// LauncherName: a name earlier versions could give a launcher's helper
+// when it was mistaken for a game ("Launcher", "Epic Games Launcher",
+// "Riot Client", "Overlay"). Used to hide those saved entries.
+func LauncherName(name string) bool {
+	n := " " + strings.ToLower(strings.TrimSpace(name)) + " "
+	for _, w := range []string{" launcher ", " epic games ", " riot client ", " social club ", " overlay ", " portal ", " epic online services "} {
+		if strings.Contains(n, w) {
+			return true
+		}
+	}
+	return false
 }

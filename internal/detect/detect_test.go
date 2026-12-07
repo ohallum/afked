@@ -639,3 +639,68 @@ func TestForegroundGameWins(t *testing.T) {
 		t.Fatalf("foreground game picked at start: %+v", ev)
 	}
 }
+
+// Founder 2026-12-07: a friend playing WoW Forever got only "Epic Games
+// Launcher". A launcher's own programs are never games, and a recognised
+// game always beats a guessed one.
+func TestLauncherProgramsNeverGames(t *testing.T) {
+	sys, _, _ := fixture(t)
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	now := time.Unix(1_765_000_000, 0)
+	for pid, p := range map[uint32]string{
+		10: `C:\Program Files (x86)\Epic Games\Launcher\Engine\Binaries\Win64\UnrealCEFSubProcess.exe`,
+		11: `C:\Program Files (x86)\Epic Games\Launcher\Portal\Binaries\Win64\EpicHelperX.exe`,
+		12: `C:\Program Files (x86)\Epic Games\Launcher\Portal\Extras\Overlay\EOSOverlayRenderer-Win64-Shipping.exe`,
+		13: `C:\Program Files\Rockstar Games\Launcher\LauncherHelper.exe`,
+		14: `C:\Riot Games\Riot Client\RiotClientHelper.exe`,
+		15: `C:\Program Files (x86)\Steam\bin\cef\cef.win7x64\steamhelper.exe`,
+	} {
+		exe := filepath.Base(strings.ReplaceAll(p, `\`, "/"))
+		sys.procs = append(sys.procs, Process{PID: pid, Exe: exe})
+		sys.paths[pid] = p
+	}
+	for i := 0; i < 3; i++ {
+		if ev := w.Poll(now.Add(time.Duration(i) * time.Second)); len(ev) != 0 {
+			t.Fatalf("a launcher's own programs are not games: %+v", ev)
+		}
+	}
+	// WoW Forever starts (windowed: no fullscreen hint).
+	sys.procs = append(sys.procs, Process{PID: 20, Exe: "Wow.exe"})
+	sys.paths[20] = `C:\Program Files (x86)\World of Warcraft\_forever_\Wow.exe`
+	ev := w.Poll(now.Add(5 * time.Second))
+	if len(ev) != 1 || ev[0].Game.Key != "bnet-wow@forever" {
+		t.Fatalf("WoW Forever detected: %+v", ev)
+	}
+	// Games inside a launcher's games folder still count.
+	if InLauncherApp(NormPath(`C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\games\Far Cry 6\bin\FarCry6.exe`)) ||
+		InLauncherApp(NormPath(`D:\SteamLibrary\steamapps\common\Hades\Hades.exe`)) ||
+		InLauncherApp(NormPath(`C:\Program Files\Epic Games\Fortnite\FortniteGame\Binaries\Win64\FortniteClient-Win64-Shipping.exe`)) {
+		t.Fatal("games in launcher game folders are still games")
+	}
+}
+
+func TestRecognisedGameBeatsGuess(t *testing.T) {
+	sys, _, _ := fixture(t)
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	now := time.Unix(1_765_000_000, 0)
+	// A guessed game (Unreal shipping build) is running...
+	sys.procs = []Process{{PID: 30, Exe: "Thing-Win64-Shipping.exe"}}
+	sys.paths[30] = `D:\Stuff\Thing\Binaries\Win64\Thing-Win64-Shipping.exe`
+	if ev := w.Poll(now); len(ev) != 1 || ev[0].Game.Source != "engine" {
+		t.Fatalf("guess: %+v", ev)
+	}
+	// ...then WoW starts windowed: the recognised game takes over.
+	sys.procs = append(sys.procs, Process{PID: 20, Exe: "Wow.exe"})
+	sys.paths[20] = `C:\Program Files (x86)\World of Warcraft\_forever_\Wow.exe`
+	if ev := w.Poll(now.Add(2 * time.Second)); len(ev) != 1 || ev[0].Game.Key != "bnet-wow@forever" {
+		t.Fatalf("recognised game wins: %+v", ev)
+	}
+	// Both present from the start: the recognised one is picked.
+	w2 := NewWatcher(sys, cat(t))
+	w2.Confirm = 1
+	if ev := w2.Poll(now.Add(4 * time.Second)); len(ev) != 1 || ev[0].Game.Key != "bnet-wow@forever" {
+		t.Fatalf("recognised first: %+v", ev)
+	}
+}

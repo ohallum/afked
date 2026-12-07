@@ -630,3 +630,16 @@ func TestRelaunchShowsByDefault(t *testing.T) {
 		t.Fatal("a quick relaunch shows the saved briefing at once")
 	}
 }
+
+func TestMyGamesHidesLauncherMistakes(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.state.Games["local-launcher"] = &store.GameState{Name: "Launcher", LastStart: t0}
+	a.state.Games["local-epic-games-launcher"] = &store.GameState{Name: "Epic Games Launcher", LastStart: t0}
+	a.state.Games["local-hollow-knight"] = &store.GameState{Name: "Hollow Knight", LastStart: t0}
+	a.mu.Lock()
+	got := a.myGamesLocked()
+	a.mu.Unlock()
+	if len(got) != 1 || got[0].Name != "Hollow Knight" {
+		t.Fatalf("My Games: %+v", got)
+	}
+}

@@ -173,6 +173,9 @@ func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 		if strings.Contains(full, ":/windows/") || strings.HasPrefix(full, "/windows/") {
 			return nil, nil // OS components are never games
 		}
+		if InLauncherApp(full) {
+			return nil, nil // a launcher's own programs (helpers, overlays, web views)
+		}
 		// Steam tools stay ignored even when Steam's library can't be read.
 		if i := strings.Index(full, "/steamapps/common/"); i >= 0 {
 			rest := full[i+len("/steamapps/common/"):]
@@ -409,7 +412,11 @@ func (w *Watcher) Poll(now time.Time) []Event {
 			// Another recognised game took over the screen while this one
 			// keeps running in the background (founder, 2026-12-07: COD left
 			// open, the briefing kept showing COD): follow the player.
-			if g := w.foregroundOther(found, w.active.Key); g != nil {
+			g := w.foregroundOther(found, w.active.Key)
+			if g == nil && guessed(w.active.Source) {
+				g = firstConfirmed(found) // a recognised game beats a guess
+			}
+			if g != nil {
 				if g.Key == w.switchKey {
 					w.switchCount++
 				} else {
@@ -447,6 +454,9 @@ func (w *Watcher) Poll(now time.Time) []Event {
 		w.candKey, w.candCount = "", 0
 		return nil
 	}
+	// Recognised games (launcher library, catalog, Steam's flag) come
+	// before guesses (Windows' game list, engine folders, fullscreen).
+	sort.SliceStable(found, func(i, j int) bool { return !guessed(found[i].Source) && guessed(found[j].Source) })
 	pick := found[0]
 	// Several games running: the one on screen is the one being played.
 	if g := w.foregroundOther(found, ""); g != nil {
@@ -471,6 +481,22 @@ func (w *Watcher) Poll(now time.Time) []Event {
 		events = append(events, Event{Type: GameStarted, Game: g, At: now})
 	}
 	return events
+}
+
+// guessed: detected from indirect evidence rather than a launcher library,
+// the catalog or Steam's own running flag.
+func guessed(source string) bool {
+	return source == "windows" || source == "engine" || source == "fullscreen"
+}
+
+// firstConfirmed returns the first recognised (not guessed) game.
+func firstConfirmed(found []*Game) *Game {
+	for _, g := range found {
+		if !guessed(g.Source) {
+			return g
+		}
+	}
+	return nil
 }
 
 // foregroundOther returns the recognised game (other than skip) that owns
