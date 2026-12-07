@@ -98,3 +98,13 @@ func TestClassBuildsForExactEditionOnly(t *testing.T) {
 		t.Fatal("bad file: no builds")
 	}
 }
+
+func TestBrandLogoExactEditionOnly(t *testing.T) {
+	idx := []byte(`{"bnet-wow":{"file":"/brand/wow.png"},"bnet-wow@forever":{"file":"/brand/wow-forever.png"}}`)
+	if BrandLogoFor(idx, "bnet-wow@forever") != "https://afked.ai/brand/wow-forever.png" {
+		t.Fatal("Forever logo")
+	}
+	if BrandLogoFor(idx, "bnet-wow@classic") != "" {
+		t.Fatal("no borrowing another edition's logo")
+	}
+}

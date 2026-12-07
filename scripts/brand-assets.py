@@ -20,9 +20,13 @@ for a in cfg["assets"]:
             if url.split("?")[0].endswith(".zip"):
                 z = zipfile.ZipFile(io.BytesIO(data))
                 pngs = [n for n in z.namelist() if n.lower().endswith(".png") and not n.startswith("__MACOSX")]
-                # prefer a full logo on transparent background, largest file
-                pngs.sort(key=lambda n: (("white" in n.lower() or "light" in n.lower()), -z.getinfo(n).file_size))
-                print(a["file"], "zip contains", pngs[:8])
+                # the overlay is dark: take the variant named in "pick"
+                # (e.g. Logotype/..._White), else the largest file
+                pick = a.get("pick", "").lower()
+                pngs.sort(key=lambda n: (pick not in n.lower(), -z.getinfo(n).file_size))
+                print(a["file"], "zip contains", pngs)
+                if pick and pick not in pngs[0].lower():
+                    raise ValueError("no file matching pick " + pick)
                 data = z.read(pngs[0])
             img = Image.open(io.BytesIO(data)).convert("RGBA")
             print(a["file"], "from", url.split("?")[0], img.size)

@@ -85,6 +85,8 @@ type App struct {
 	Communities func(key string) []briefing.Link
 	// MetaStats: permitted statistics for a game (Meta V2), cached.
 	MetaStats func(key string) *briefing.MetaStats
+	// BrandLogo: official logo URL for games without Steam art.
+	BrandLogo func(key string) string
 	// EntityIcons: official icons by entity name for a game, cached.
 	EntityIcons func(key string) map[string]string
 	// ClassBuilds: top players' builds for an exact edition, cached.
@@ -416,7 +418,7 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
 		GameTerms: gt, OtherGames: og, Subreddits: subs, Communities: comms,
-		MetaStats: stats, ClassBuilds: cbs, EntityIcons: a.entityIcons(g.Key),
+		MetaStats: stats, ClassBuilds: cbs, EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key),
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	if a.Tags != nil {
@@ -587,7 +589,7 @@ func (a *App) prefetchImages(key string, appID int, items []sources.Item) {
 	if a.Images == nil {
 		return
 	}
-	urls := []string{sources.SteamLogo(appID), sources.SteamHero(appID), sources.SteamHeader(appID)}
+	urls := []string{sources.SteamLogo(appID), sources.SteamHero(appID), sources.SteamHeader(appID), a.brandLogo(key)}
 	recent := append([]sources.Item(nil), items...)
 	sort.SliceStable(recent, func(i, j int) bool { return recent[i].Published.After(recent[j].Published) })
 	for i, it := range recent {
@@ -1165,4 +1167,11 @@ func (a *App) quietRelaunch(base *store.GameState, b briefing.Briefing, now time
 		return false
 	}
 	return (b.Recap || b.NewsCount() == 0) && !b.LatestPatchNew
+}
+
+func (a *App) brandLogo(key string) string {
+	if a.BrandLogo == nil {
+		return ""
+	}
+	return a.BrandLogo(key)
 }

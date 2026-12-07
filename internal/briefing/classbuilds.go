@@ -58,3 +58,21 @@ func ClassBuildsFor(file []byte, key string) *ClassBuilds {
 	}
 	return &cb
 }
+
+// BrandLogoFor picks a game's official logo from afked.ai/brand/index.json
+// (exact key only: an edition never borrows another edition's logo).
+func BrandLogoFor(index []byte, key string) string {
+	if len(index) == 0 {
+		return ""
+	}
+	var m map[string]struct {
+		File string `json:"file"`
+	}
+	if json.Unmarshal(index, &m) != nil {
+		return ""
+	}
+	if e, ok := m[key]; ok && strings.HasPrefix(e.File, "/brand/") {
+		return "https://afked.ai" + e.File
+	}
+	return ""
+}

@@ -316,6 +316,9 @@ type Input struct {
 	ClassBuilds *ClassBuilds
 	// EntityIcons: official icons by entity name (nil: none).
 	EntityIcons map[string]string
+	// BrandLogo: the publisher's official logo for games without Steam art
+	// (afked.ai/brand, exact edition only).
+	BrandLogo string
 }
 
 // Profile is the player as shown at the top of the briefing (local only).
@@ -508,6 +511,9 @@ func Build(in Input) Briefing {
 	b.Art = sources.SteamHeader(in.SteamAppID)
 	b.Hero = sources.SteamHero(in.SteamAppID)
 	b.Logo = sources.SteamLogo(in.SteamAppID)
+	if b.Logo == "" {
+		b.Logo = in.BrandLogo
+	}
 	b.YouTubeTrending = YouTubeTrendingURL(in.GameName)
 	b.YouTubeGuides = youtubeSearch(in.GameName+" guide", "CAMSAggE")
 	b.YouTubeMeta = youtubeSearch(in.GameName+" best build loadout meta", "CAMSAggE")
