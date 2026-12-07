@@ -339,3 +339,9 @@ See `docs/releases/v0.20.0-cost.md` for the full iteration and cost report.
 - **Community tab:** Discord leads (verified official servers, or invites shared by official posts), then Reddit links.
 - **Older and quiet games:** established guides, builds, mods and videos from up to 3 years back, always dated "Older", plus an Overview "Still useful" block.
 - **Continuous Iteration Mandate** saved (`docs/CONTINUOUS_ITERATION_MANDATE.md`) and referenced in CLAUDE.md.
+
+## 2026-12-07: v0.20.1, refresh animation fixed at the root, loading screen sized to the briefing (founder)
+- **Fixed (root cause):** the overlay kept only the latest briefing it was sent. When a refresh or launch answered quickly (shared cache), the result replaced the "loading" frame before the window drew it, so the animation never appeared. The overlay now processes briefings in order, so the animation always plays (minimum 1.4 s orbit), completes, and reveals.
+- **Less empty space:** the loading screen opens at the size the briefing will be, not 90% of the screen, with the animation centred. A first launch with nothing saved uses a compact 380 px. Nothing grows when the briefing appears.
+- **Discord:** 18 official servers verified live in CI and now shown. Call of Duty, CS2, World of Warcraft and Overwatch aren't verified (not shown; a search link instead). Rust's invite resolves to a subreddit server, so it's not treated as official.
+- **Validation:** older games need one working source family (they're quiet); CI is green again.

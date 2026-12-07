@@ -82,7 +82,15 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width, maxH float
 	L := Layout{W: width}
 	// Full window size from the first frame (founder: start big, never
 	// grow): the same size the briefing will occupy.
-	height := math.Max(340, maxH)
+	// The briefing's own size when known (founder: no growing, and no
+	// screen of empty space): compact otherwise.
+	height := 380.0
+	if st.LoadingH > height {
+		height = st.LoadingH
+	}
+	if maxH > 0 && height > maxH {
+		height = maxH
+	}
 	var H []Op
 	t := st.AnimT
 	ready, rt := st.Ready, st.ReadyT
@@ -93,7 +101,8 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width, maxH float
 	H = append(H, Op{Kind: OpText, X: cx0 + (cs-m.Width("×", FontClose))/2, Y: 10 + (cs-lineH(FontClose))/2 - 1, Text: "×", Font: FontClose, Color: Mix(T.Text2, bg, 0.7)})
 	L.Hits = append(L.Hits, Hit{X: cx0, Y: 10, W: cs, H: cs, Action: ActClose})
 
-	cx, cy := width/2, height*0.43
+	// The animation block (rings to progress bar, ~330 px) sits centred.
+	cx, cy := width/2, (height-330)/2+125
 
 	// Phases.
 	collapse, lock, ripple := 0.0, 0.0, 0.0

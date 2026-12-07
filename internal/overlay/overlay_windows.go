@@ -62,8 +62,11 @@ type Overlay struct {
 	Images *images.Cache
 	bgra   map[string]bgraImg // UI thread: converted pixels per URL
 
-	mu      sync.Mutex
-	pending briefing.Briefing
+	mu sync.Mutex
+	// queue: briefings in the order the app sent them. A single "latest"
+	// slot lost the refresh's loading frame when the result arrived before
+	// the window processed it (founder: refresh showed no animation).
+	queue   []queued
 	prog    [2]int // loading bar: sources checked / total (set off-thread)
 	progKey string
 	// Loading screen and fade-in (UI thread only).
@@ -130,9 +133,14 @@ func (o *Overlay) Start() error {
 func (o *Overlay) HWND() uintptr { return o.hwnd }
 
 // Show implements app.UI.
+type queued struct {
+	b      briefing.Briefing
+	update bool
+}
+
 func (o *Overlay) Show(b briefing.Briefing) {
 	o.mu.Lock()
-	o.pending = b
+	o.queue = append(o.queue, queued{b, false})
 	o.mu.Unlock()
 	winapi.PostMessage(o.hwnd, msgShow, 0, 0)
 }
@@ -140,7 +148,7 @@ func (o *Overlay) Show(b briefing.Briefing) {
 // Update implements app.UI.
 func (o *Overlay) Update(b briefing.Briefing) {
 	o.mu.Lock()
-	o.pending = b
+	o.queue = append(o.queue, queued{b, true})
 	o.mu.Unlock()
 	winapi.PostMessage(o.hwnd, msgUpdate, 0, 0)
 }
@@ -252,6 +260,7 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 			}
 			o.loading, o.loadShownAt, o.loadFrac, o.readyPending = true, time.Now(), 0, nil
 			o.st = layout.UIState{Expanded: map[int]bool{}, ReduceMotion: winapi.ReduceMotion()}
+			o.st.LoadingH = o.briefingHeight(b)
 		}
 		o.b = b
 		o.visible = true
@@ -302,6 +311,17 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 	o.relayout()
 	winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
 	winapi.SetTimer(o.hwnd, timerID, 1000)
+}
+
+// briefingHeight: the height the briefing behind the animation will take,
+// so the loading screen opens at that size (no empty screen, no jump).
+func (o *Overlay) briefingHeight(b briefing.Briefing) float64 {
+	if len(b.Stories) == 0 || o.lastMaxH == 0 {
+		return 0
+	}
+	bb := b
+	bb.Animate, bb.State = false, briefing.StateFresh
+	return layout.Build(bb, layout.UIState{Expanded: map[int]bool{}}, o.m, o.lastW, o.lastMaxH, time.Now()).H
 }
 
 // setDrawer opens or closes the navigation drawer (animated; instant with
@@ -474,13 +494,18 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 	}
 	switch uint32(msg) {
 	case msgShow, msgUpdate:
+		// Every briefing in order: a loading frame followed quickly by its
+		// result still plays the animation, then completes.
 		o.mu.Lock()
-		b := o.pending
+		q := o.queue
+		o.queue = nil
 		o.mu.Unlock()
-		if uint32(msg) == msgUpdate && !o.visible {
-			return 0
+		for _, it := range q {
+			if it.update && !o.visible {
+				continue
+			}
+			o.show(it.b, it.update)
 		}
-		o.show(b, uint32(msg) == msgUpdate)
 		return 0
 	case msgHide:
 		o.hide()

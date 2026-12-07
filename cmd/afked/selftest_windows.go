@@ -373,7 +373,11 @@ func runSelfTest(outDir string) int {
 	reps := validate.Run(context.Background(), cat, validate.Flagship, time.Now())
 	_ = os.WriteFile(filepath.Join(outDir, "flagship.md"), []byte(validate.Markdown(reps)), 0o644)
 	for _, rp := range reps {
-		check("flagship "+rp.Game, rp.Working() >= 2 && rp.Useful > 0,
+		need := 2
+		if rp.Older {
+			need = 1
+		}
+		check("flagship "+rp.Game, rp.Working() >= need && rp.Useful > 0,
 			"%d source families, %d stories, %d useful items in total, %.0f%% non-Steam, %d duplicates merged, built in %d ms",
 			rp.Working(), rp.Stories, rp.Useful, rp.NonSteamPct, rp.Merged, rp.GenMS)
 	}

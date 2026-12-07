@@ -138,6 +138,9 @@ type UIState struct {
 	// TransitionTo: switching games (My Games): the end of the signature
 	// animation plays, with this game's name, before its briefing appears.
 	TransitionTo string
+	// LoadingH: the loading screen's height (the briefing's own height when
+	// known; 0 = a compact default).
+	LoadingH float64
 	// Quick Intel search: the query, and whether the box has the keyboard.
 	Query       string
 	SearchFocus bool

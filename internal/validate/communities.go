@@ -66,6 +66,10 @@ func VerifyCommunities(ctx context.Context, cat *catalog.Catalog) []CommunityChe
 						r.Official = true
 					}
 				}
+				// A subreddit's partnered server is not the game's official one.
+				if strings.HasPrefix(r.Guild, "/r/") || strings.HasPrefix(strings.ToLower(r.Guild), "r/") {
+					r.Official = false
+				}
 			}
 			seen[code] = &r
 			out = append(out, r)

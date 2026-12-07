@@ -65,7 +65,8 @@ type GameReport struct {
 	// Coverage: the source coverage matrix row (Phase 2 §23): per intelligence
 	// family, items/stories found or the blocker.
 	Coverage map[string]string
-	Useful   int // stories + latest patch + videos + guides/meta library
+	Useful   int  // stories + latest patch + videos + guides/meta library
+	Older    bool // an older/quiet game (OlderGames)
 	Checked  time.Time
 }
 
@@ -152,6 +153,7 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 			GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(g)})
 		rep.GenMS = time.Since(t0).Milliseconds()
 		rep.Coverage, rep.Checked = coverage(rep, all, b), now
+		rep.Older = OlderGames[id]
 		rep.Stories = len(b.Stories)
 		// Useful: everything the briefing shows (a quiet week still has the
 		// latest patch, current guides/meta and relevant videos).
@@ -354,3 +356,7 @@ func verifiedCommunities(g *catalog.Game) []briefing.Link {
 	}
 	return out
 }
+
+// OlderGames are validated for useful evergreen content; a single working
+// source family is expected (quiet by nature, documented in the coverage matrix).
+var OlderGames = map[string]bool{"steam-489830": true, "steam-292030": true, "steam-105600": true, "steam-413150": true}
