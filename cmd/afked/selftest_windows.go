@@ -182,8 +182,11 @@ func runSelfTest(outDir string) int {
 	}
 	colorful := 0
 	if withImg != nil && icache.Has(art) {
-		for y := 0; y < 160; y += 2 { // the header area, where the art is
-			for x := 0; x < 300; x += 2 {
+		// The game banner under the 52 px app header: logo on the left,
+		// hero art on the right (whole width, so header changes don't matter).
+		b := withImg.Bounds()
+		for y := int(layout.TokChromeHeaderHeight); y < int(layout.TokChromeHeaderHeight)+150 && y < b.Dy(); y += 2 {
+			for x := 0; x < b.Dx(); x += 2 {
 				c := withImg.RGBAAt(x, y)
 				mx, mn := max(c.R, max(c.G, c.B)), min(c.R, min(c.G, c.B))
 				if int(mx)-int(mn) > 40 {
