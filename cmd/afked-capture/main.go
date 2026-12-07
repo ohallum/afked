@@ -92,8 +92,16 @@ func main() {
 		}
 		ts := st
 		ts.Tab = t.ID
-		L := layout.Build(b, ts, m, 760, 2400, now)
-		write(filepath.Join(dir, "tab-"+strings.ToLower(t.Label)+"-760.svg"), L.SVG(0))
+		for _, w := range []float64{760, 440} {
+			L := layout.Build(b, ts, m, w, 2400, now)
+			write(filepath.Join(dir, fmt.Sprintf("tab-%s-%d.svg", strings.ToLower(t.Label), int(w))), L.SVG(0))
+		}
+	}
+	// The latest patch in the in-app reader: what changed, in AFKed's words.
+	if b.LatestPatch != nil {
+		ps := st
+		ps.Reader = layout.ReaderPatch
+		write(filepath.Join(dir, "patch-440.svg"), layout.Build(b, ps, m, 440, 2400, now).SVG(0))
 	}
 
 	type row struct {
