@@ -291,6 +291,18 @@ func (w *Watcher) Poll(now time.Time) []Event {
 		info, ok := w.pidCache[p.PID]
 		if !ok || info.exe != p.Exe { // new process (or PID reused)
 			m, weak := w.identify(p, now)
+			if m != nil {
+				// Editions (WoW Retail / Classic / Forever) share an exe name;
+				// the install path says which one is running.
+				if cg := w.cat.LookupKey(m.Key); cg != nil && len(cg.Editions) > 0 {
+					path := w.sys.ProcessPath(p.PID)
+					if ed := cg.EditionForPath(path + "/" + p.Exe); ed != nil {
+						g := *m
+						g.Key, g.Name = cg.ID+"@"+ed.ID, ed.Name
+						m = &g
+					}
+				}
+			}
 			info = pidInfo{exe: p.Exe, match: m, weak: weak}
 			w.pidCache[p.PID] = info
 		}

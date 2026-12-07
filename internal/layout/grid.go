@@ -381,7 +381,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		var cells []int
 		mi := secIndex("media")
 		for si, g := range groups {
-			if len(g) > 0 || (si == mi && len(b.TopVideos) > 0) {
+			if len(g) > 0 || (si == mi && (len(b.TopVideos) > 0 || b.YouTubeTrending != "")) {
 				cells = append(cells, si)
 			}
 		}
@@ -1050,6 +1050,10 @@ func videoSectionCard(m Measurer, b briefing.Briefing, title string, w float64, 
 		ops = append(ops, Op{Kind: OpText, X: ip + 18, Y: y, Text: meta, Font: FontSmall, Color: T.Text2})
 		y += lineH(FontSmall) + 4
 	}
+	if yb, h, _ := youtubeButton(m, b, ip, y+4, w-2*ip); h > 0 {
+		ops = append(ops, yb...)
+		y += h + 8
+	}
 	y += ip - 4
 	return append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: bg, Border: T.Divider, HasBorder: true}}, ops...), y
 }
@@ -1078,11 +1082,13 @@ func videoTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 	note := "Most watched, from creators who cover the game"
 	ops = append(ops, Op{Kind: OpText, X: w - m.Width(note, FontSmall), Y: y + 3, Text: note, Font: FontSmall, Color: T.Text2})
 	y += lineH(FontTitle) + 10
+	if yb, h, hb := youtubeButton(m, b, 0, y, w); h > 0 {
+		ops = append(ops, yb...)
+		hits = append(hits, hb...)
+		y += h + 14
+	}
 	if len(b.TopVideos) == 0 {
-		msg := "No creator videos found for this game in the last two weeks yet."
-		ops = append(ops, Op{Kind: OpRoundRect, X: 0, Y: y, W: w, H: 56, Radius: T.CardRadius, Fill: T.CardBg},
-			Op{Kind: OpText, X: 16, Y: y + 16, Text: msg, Font: FontBody, Color: T.Text2})
-		return ops, y + 56, nil
+		return ops, y, hits
 	}
 	n := len(b.TopVideos)
 	if n > 3 {
@@ -1160,4 +1166,21 @@ func firstNonEmptyL(a, b string) string {
 		return a
 	}
 	return b
+}
+
+// youtubeButton: "Trending <game> videos on YouTube →", always available
+// (opens YouTube's own most-viewed-this-week results in the browser).
+func youtubeButton(m Measurer, b briefing.Briefing, x, y, w float64) ([]Op, float64, []Hit) {
+	if b.YouTubeTrending == "" {
+		return nil, 0, nil
+	}
+	T := Theme
+	lbl := "▶  Trending " + briefing.ShortName(b.GameName) + " videos on YouTube →"
+	lines := Wrap(m, lbl, FontSmallB, w-28, 2)
+	h := float64(len(lines))*lineH(FontSmallB) + 18
+	ops := []Op{{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 8, Fill: Mix(actionPurple, T.CardBg, 0.22), Border: actionPurple, HasBorder: true}}
+	for k, ln := range lines {
+		ops = append(ops, Op{Kind: OpText, X: x + 14, Y: y + 9 + float64(k)*lineH(FontSmallB), Text: ln, Font: FontSmallB, Color: T.Text})
+	}
+	return ops, h, []Hit{{X: x, Y: y, W: w, H: h, Action: ActOpen, Index: -3, URL: b.YouTubeTrending}}
 }

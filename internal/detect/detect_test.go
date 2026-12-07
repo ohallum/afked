@@ -562,3 +562,24 @@ func TestWatcherRelaunchIsANewLaunch(t *testing.T) {
 		t.Fatalf("exit with a stale Steam flag must stop, got %v", got)
 	}
 }
+
+// Founder: WoW Forever must not show Retail WoW (editions share wow.exe).
+func TestWoWEditionFromInstallPath(t *testing.T) {
+	c := cat(t)
+	g := c.LookupKey("bnet-wow")
+	cases := map[string]string{
+		`C:/Program Files (x86)/World of Warcraft/_retail_/Wow.exe`:      "retail",
+		`C:/Program Files (x86)/World of Warcraft/_classic_era_/Wow.exe`: "classic",
+		`D:/Games/World of Warcraft/_forever_/Wow.exe`:                   "forever",
+		`D:/Games/WoW Forever/WowForever.exe`:                            "forever",
+	}
+	for path, want := range cases {
+		ed := g.EditionForPath(path)
+		if ed == nil || ed.ID != want {
+			t.Errorf("%s -> %+v, want %s", path, ed, want)
+		}
+	}
+	if c.LookupKey("bnet-wow@forever") == nil {
+		t.Fatal("edition keys resolve to the game")
+	}
+}

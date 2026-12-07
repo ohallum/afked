@@ -6,6 +6,7 @@ import (
 	"afked/internal/intel"
 	"fmt"
 	"math"
+	"net/url"
 	"sort"
 	"strings"
 	"time"
@@ -216,8 +217,11 @@ type Briefing struct {
 	Art            string // game art URL (Steam header) when available
 	Hero           string // wide banner art (Steam library hero)
 	Logo           string // the game's official logo (transparent PNG)
-	Profile        Profile
-	Banner         *Banner // reserved ad slot; nil until a sponsor provider exists
+	// YouTubeTrending opens YouTube's own results for the game, most viewed
+	// this week (a link, no scraping, no key): Media is never empty.
+	YouTubeTrending string
+	Profile         Profile
+	Banner          *Banner // reserved ad slot; nil until a sponsor provider exists
 	// TopVideos: the most-watched creator videos about the game this week
 	// (seen or not), best first. The Media tab shows the top 3 large.
 	TopVideos []Story
@@ -414,6 +418,7 @@ func Build(in Input) Briefing {
 	b.Art = sources.SteamHeader(in.SteamAppID)
 	b.Hero = sources.SteamHero(in.SteamAppID)
 	b.Logo = sources.SteamLogo(in.SteamAppID)
+	b.YouTubeTrending = YouTubeTrendingURL(in.GameName)
 	b.Profile = in.Profile
 	b.LatestPatch, b.LatestPatchNew = latestPatch(in)
 	b.TopVideos = topVideos(in)
@@ -1175,4 +1180,13 @@ func lineIsFix(s Story) bool {
 		}
 	}
 	return false
+}
+
+// YouTubeTrendingURL: YouTube search for the game, this week, by view count.
+func YouTubeTrendingURL(game string) string {
+	if game == "" {
+		return ""
+	}
+	// sp=CAMSAggD: sort by view count, upload date "this week".
+	return "https://www.youtube.com/results?search_query=" + url.QueryEscape(game) + "&sp=CAMSAggD"
 }

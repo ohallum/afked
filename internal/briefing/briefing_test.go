@@ -396,3 +396,10 @@ func TestGuidesNeverEmptyWhenOlderExist(t *testing.T) {
 		t.Fatalf("meta fallback: %+v", m)
 	}
 }
+
+func TestYouTubeTrendingLinkAlwaysThere(t *testing.T) {
+	b := Build(Input{GameName: "World of Warcraft", Game: &store.GameState{Shown: map[string]int64{}}, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	if b.YouTubeTrending != "https://www.youtube.com/results?search_query=World+of+Warcraft&sp=CAMSAggD" {
+		t.Fatal(b.YouTubeTrending)
+	}
+}

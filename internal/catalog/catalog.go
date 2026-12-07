@@ -37,6 +37,9 @@ type Game struct {
 	Tags []string `json:"tags,omitempty"`
 	// Blurb: one factual line used in Game Discovery.
 	Blurb string `json:"blurb,omitempty"`
+	// Editions of the same game (WoW Retail / Classic / Forever): resolved
+	// from the running exe's path; each keeps only its own intelligence.
+	Editions []Edition `json:"editions,omitempty"`
 	// SkipNewsSites: general news sites are not useful for this game.
 	SkipNewsSites bool `json:"skipNewsSites,omitempty"`
 }
@@ -125,6 +128,7 @@ func (c *Catalog) BySteamAppID(id int) *Game { return c.bySteam[id] }
 // "steam-<appid>", or "<launcher>-<name-slug>" (battlenet-world-of-warcraft,
 // epic-Fortnite, local-…).
 func (c *Catalog) LookupKey(key string) *Game {
+	key, _ = SplitKey(key)
 	for i := range c.Games {
 		if c.Games[i].ID == key {
 			return &c.Games[i]
@@ -183,3 +187,47 @@ func (c *Catalog) IgnoredExe(exe string) bool { return c.ignoreExe[strings.ToLow
 
 // IgnoredSteamApp reports whether a Steam app ID is a tool/runtime, never a game.
 func (c *Catalog) IgnoredSteamApp(id int) bool { return c.ignoreApps[id] }
+
+// Edition is one release of a game sharing its sources (WoW Forever vs
+// Retail). Path: lower-case substrings of the exe path that identify it.
+// Include: an item must mention one of these (empty = no requirement).
+// Exclude: an item mentioning any of these belongs to another edition.
+type Edition struct {
+	ID      string   `json:"id"`
+	Name    string   `json:"name"`
+	Path    []string `json:"path"`
+	Include []string `json:"include,omitempty"`
+	Exclude []string `json:"exclude,omitempty"`
+}
+
+// SplitKey separates "bnet-wow@forever" into the game key and edition ID.
+func SplitKey(key string) (string, string) {
+	if i := strings.LastIndex(key, "@"); i > 0 {
+		return key[:i], key[i+1:]
+	}
+	return key, ""
+}
+
+// EditionOf returns the game's edition for a key ("" edition = none).
+func (g *Game) EditionOf(key string) *Edition {
+	_, ed := SplitKey(key)
+	for i := range g.Editions {
+		if g.Editions[i].ID == ed {
+			return &g.Editions[i]
+		}
+	}
+	return nil
+}
+
+// EditionForPath picks the edition whose path marker appears in the exe path.
+func (g *Game) EditionForPath(path string) *Edition {
+	p := strings.ToLower(strings.ReplaceAll(path, "\\", "/"))
+	for i := range g.Editions {
+		for _, m := range g.Editions[i].Path {
+			if m != "" && strings.Contains(p, strings.ToLower(m)) {
+				return &g.Editions[i]
+			}
+		}
+	}
+	return nil
+}

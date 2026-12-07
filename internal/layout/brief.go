@@ -569,7 +569,7 @@ func pickModules(b briefing.Briefing, st UIState) []module {
 	})
 	addIf(len(b.Warnings) > 0, warningsModule)
 	addIf(len(redditTop(b)) > 0, communityModule)
-	addIf(len(b.TopVideos) > 0, videoModule)
+	addIf(len(b.TopVideos) > 0 || b.YouTubeTrending != "", videoModule)
 	addIf(len(rewardsList(b)) > 0, rewardsModule)
 	addIf(len(b.Opportunities) > 0, opportunitiesModule)
 	return mods
@@ -717,6 +717,13 @@ func videoModule(m Measurer, b briefing.Briefing, st UIState, w float64, now tim
 	T := Theme
 	ops, y, hits := moduleFrame(m, "Worth Watching", "View all →", w, tabOf("media"))
 	ip := 14.0
+	if len(b.TopVideos) == 0 {
+		yb, h, hb := youtubeButton(m, b, ip, y, w-2*ip)
+		ops = append(ops, yb...)
+		hits = append(hits, hb...)
+		ops, y = finish(ops, y+h+14, w)
+		return ops, y, hits
+	}
 	v := b.TopVideos[0]
 	base := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
 	tw := w - 2*ip
@@ -740,6 +747,11 @@ func videoModule(m Measurer, b briefing.Briefing, st UIState, w float64, now tim
 		y += lineH(FontSmall)
 	}
 	hits = append(hits, Hit{X: 0, Y: 40, W: w, H: y - 40, Action: ActOpen, Index: base})
+	if yb, h, hb := youtubeButton(m, b, ip, y+8, w-2*ip); h > 0 {
+		ops = append(ops, yb...)
+		hits = append(hits, hb...)
+		y += h + 8
+	}
 	ops, y = finish(ops, y+8, w)
 	return ops, y, hits
 }

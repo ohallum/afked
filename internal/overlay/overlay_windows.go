@@ -6,6 +6,7 @@ package overlay
 
 import (
 	"afked/internal/images"
+	"afked/internal/sources"
 	"image"
 	"math"
 	"sync"
@@ -251,7 +252,9 @@ func (o *Overlay) click(x, y float64) {
 		}
 		o.relayout()
 	case layout.ActOpen:
-		if h.Index == -1 && o.b.LatestPatch != nil && o.CB.Open != nil {
+		if h.URL != "" && o.CB.Open != nil {
+			o.CB.Open(briefing.Story{Item: sources.Item{URL: h.URL, Title: "YouTube", Category: sources.CatVideo}})
+		} else if h.Index == -1 && o.b.LatestPatch != nil && o.CB.Open != nil {
 			o.CB.Open(*o.b.LatestPatch) // "Full patch notes →"
 		} else if s, ok := o.b.StoryAt(h.Index); ok && o.CB.Open != nil {
 			o.CB.Open(s)

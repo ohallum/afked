@@ -20,7 +20,7 @@ import (
 )
 
 // Flagship games (§37).
-var Flagship = []string{"steam-1938090", "bnet-wow", "steam-730", "riot-lol", "epic-fortnite"}
+var Flagship = []string{"steam-1938090", "bnet-wow", "bnet-wow@forever", "steam-730", "riot-lol", "epic-fortnite"}
 
 // Family groups sources into independent source families.
 func Family(fd sources.Feed) string {
@@ -69,7 +69,11 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 		if g == nil {
 			continue
 		}
-		rep := GameReport{Game: g.Name, Families: map[string]int{}, FamilyErrors: map[string]string{}, Sections: map[string]int{}}
+		name := g.Name
+		if ed := g.EditionOf(id); ed != nil {
+			name = ed.Name
+		}
+		rep := GameReport{Game: name, Families: map[string]int{}, FamilyErrors: map[string]string{}, Sections: map[string]int{}}
 		var mu sync.Mutex
 		var all []sources.Item
 		var wg sync.WaitGroup
@@ -128,8 +132,8 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 		sort.Strings(rep.Feeds)
 		rep.Items = len(all)
 		t0 := time.Now()
-		gs := &store.GameState{Name: g.Name, Launches: 2, LastEnd: now.AddDate(0, 0, -7), Shown: map[string]int64{}}
-		b := briefing.Build(briefing.Input{GameKey: id, GameName: g.Name, Items: all, Game: gs, Settings: store.DefaultSettings(),
+		gs := &store.GameState{Name: name, Launches: 2, LastEnd: now.AddDate(0, 0, -7), Shown: map[string]int64{}}
+		b := briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
 			Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3)})
 		rep.GenMS = time.Since(t0).Milliseconds()
 		rep.Stories = len(b.Stories)

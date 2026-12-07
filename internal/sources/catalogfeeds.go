@@ -12,12 +12,28 @@ import (
 // sites, the game's subreddits (top of the week), official YouTube channels
 // and general gaming news sites filtered to the game's name.
 func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
-	return func(gameKey string) []Feed {
+	return func(gameKey string) (out []Feed) {
 		g := cat.LookupKey(gameKey)
 		if g == nil {
 			return nil
 		}
-		var out []Feed
+		ed := g.EditionOf(gameKey)
+		defer func() {
+			// Edition scoping: every source keeps only this edition's items.
+			if ed == nil {
+				return
+			}
+			for i := range out {
+				if len(ed.Include) > 0 {
+					if len(out[i].Keywords) > 0 {
+						out[i].Require = ed.Include // general site: game AND edition
+					} else {
+						out[i].Keywords = ed.Include
+					}
+				}
+				out[i].Exclude = ed.Exclude
+			}
+		}()
 		// The game's source profile first: official sites, dedicated game
 		// sites, meta/guide sites (catalog.json "feeds").
 		for _, f := range g.Feeds {
@@ -42,7 +58,7 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 		for _, h := range g.Creators {
 			out = append(out, Feed{
 				ID: "youtube-creator", Name: "YouTube · @" + strings.TrimPrefix(h, "@"), Kind: "video", Role: "creator", Max: 6,
-				Handle: h, Keywords: kw, // a creator may cover other games too
+				Handle: h, // creators listed for a game cover it: their titles rarely spell out the full name
 			})
 		}
 		if g.SkipNewsSites {

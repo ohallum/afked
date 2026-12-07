@@ -1076,7 +1076,64 @@
       "blurb": "The classic fantasy MMORPG",
       "creators": [
         "PreachGaming",
-        "Towelliee"
+        "Towelliee",
+        "Xaryu",
+        "AsmongoldTV",
+        "TaliesinEvitel",
+        "BellularNews",
+        "QuaziiUI",
+        "MrGMYT"
+      ],
+      "editions": [
+        {
+          "id": "forever",
+          "name": "WoW Forever",
+          "path": [
+            "_forever_",
+            "/forever/",
+            "wowforever",
+            "forever"
+          ],
+          "include": [
+            "Forever"
+          ]
+        },
+        {
+          "id": "classic",
+          "name": "WoW Classic",
+          "path": [
+            "_classic_era_",
+            "_classic_",
+            "_anniversary_",
+            "wowclassic"
+          ],
+          "include": [
+            "Classic",
+            "Anniversary",
+            "Hardcore",
+            "Season of Discovery",
+            "Cataclysm Classic",
+            "Mists of Pandaria Classic"
+          ],
+          "exclude": [
+            "Forever"
+          ]
+        },
+        {
+          "id": "retail",
+          "name": "World of Warcraft",
+          "path": [
+            "_retail_"
+          ],
+          "exclude": [
+            "Forever",
+            "WoW Classic",
+            "Classic Era",
+            "Anniversary",
+            "Hardcore",
+            "Season of Discovery"
+          ]
+        }
       ]
     },
     {

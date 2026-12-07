@@ -69,8 +69,9 @@ const (
 type Hit struct {
 	X, Y, W, H float64
 	Action     Action
-	Index      int  // story index for ActToggle / ActOpen
-	InContent  bool // coordinates are in scrolled content space
+	Index      int    // story index for ActToggle / ActOpen
+	InContent  bool   // coordinates are in scrolled content space
+	URL        string // ActOpen: open this link instead of a story
 }
 
 // Contains reports whether a point is inside the hit rect.

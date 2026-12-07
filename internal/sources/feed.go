@@ -36,6 +36,11 @@ type Feed struct {
 	// LinkPattern: an official news page without RSS; article links whose
 	// path matches this regexp are read (see page.go).
 	LinkPattern string `json:"-"`
+	// Exclude: items mentioning any of these belong to another edition.
+	Exclude []string `json:"-"`
+	// Require: additionally the item must mention one of these (edition
+	// terms on general sites that are already filtered by game keywords).
+	Require []string `json:"-"`
 }
 
 // FeedFetcher reads the feeds the catalog maps to a game.
@@ -257,6 +262,12 @@ func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]
 func (f *FeedFetcher) filter(gameKey string, fd Feed, all []Item) []Item {
 	var items []Item
 	for _, it := range all {
+		if len(fd.Exclude) > 0 && (MentionsAny(it.Title, fd.Exclude) || MentionsAny(Truncate(it.Summary, 200), fd.Exclude)) {
+			continue // another edition of the game (e.g. Retail for WoW Forever)
+		}
+		if len(fd.Require) > 0 && !MentionsAny(it.Title, fd.Require) && !MentionsAny(Truncate(it.Summary, 200), fd.Require) {
+			continue
+		}
 		if len(fd.Keywords) > 0 && !MentionsAny(it.Title, fd.Keywords) &&
 			!(len(fd.Keywords[0]) >= 6 && MentionsAny(Truncate(it.Summary, 200), fd.Keywords[:1])) {
 			continue

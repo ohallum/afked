@@ -204,3 +204,18 @@ Known limitations
 
 ## 2026-12-07 — v0.12.1
 - Removed the "Open AFKed" footer link (founder): the full briefing is always open on launch. The footer is now Update Complete. (or the loading bar) on the left and Time to Play on the right. A module's "View all →" still opens that section's tab.
+
+## 2026-12-07 — v0.13.0: Media never empty, game editions kept apart
+- **Media never empty (founder).**
+  - Every Media tab, Worth Watching module and overview card has a "▶ Trending <game> videos on YouTube →" button. It opens YouTube's own results, most viewed this week. It's a link: no scraping, no key.
+  - Creator feeds no longer require the full game name in titles (creators say "WoW", not "World of Warcraft"; that filter emptied WoW's Media).
+  - Six more WoW creators were added, unverified until CI resolves them.
+- **Editions (founder: "WoW Forever should not show Retail WoW").**
+  - Catalog `editions` per game. WoW has Retail (`_retail_`), Classic (`_classic_*`, `_anniversary_`) and Forever (any path or exe containing "forever"; the exact folder is unverified until a run on the founder's PC).
+  - The watcher resolves the edition from the running exe's path, giving the key `bnet-wow@forever` and the name "WoW Forever" (own cache, history and settings).
+  - Every source is scoped to the edition:
+    - dedicated sources keep only items naming the edition;
+    - general sites need the game and the edition;
+    - other editions' items are excluded.
+  - Tests: `TestWoWEditionFromInstallPath`, `TestEditionScopedFeeds`. WoW Forever added to the flagship validation.
+- **Removed** the "Open AFKed" link (v0.12.1).

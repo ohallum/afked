@@ -486,3 +486,34 @@ func TestExtractLoadout(t *testing.T) {
 		t.Fatal("a stray line is not a build")
 	}
 }
+
+func TestEditionScopedFeeds(t *testing.T) {
+	rss := `<?xml version="1.0"?><rss version="2.0"><channel>
+<item><title>WoW Forever: Ahn'Qiraj opens next week</title><link>https://w.example/1</link><guid>1</guid><pubDate>Sat, 05 Dec 2026 13:00:00 -0600</pubDate></item>
+<item><title>Patch 12.2 Mage tuning for Midnight</title><link>https://w.example/2</link><guid>2</guid><pubDate>Sat, 05 Dec 2026 12:00:00 -0600</pubDate></item>
+<item><title>World of Warcraft Forever raid tier list</title><link>https://w.example/3</link><guid>3</guid><pubDate>Sat, 05 Dec 2026 11:00:00 -0600</pubDate></item>
+</channel></rss>`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(rss)) }))
+	defer srv.Close()
+	run := func(fd Feed) []string {
+		ff := NewFeedFetcher(func(string) []Feed { return []Feed{fd} })
+		items, _ := ff.Fetch(context.Background(), "k", 0)
+		var t []string
+		for _, it := range items {
+			t = append(t, it.Title)
+		}
+		return t
+	}
+	// Dedicated site, WoW Forever: only Forever items.
+	if got := run(Feed{ID: "a", Name: "Wowhead", URL: srv.URL, Keywords: []string{"Forever"}}); len(got) != 2 {
+		t.Fatalf("forever only: %v", got)
+	}
+	// Retail: Forever items excluded.
+	if got := run(Feed{ID: "b", Name: "Wowhead", URL: srv.URL, Exclude: []string{"Forever"}}); len(got) != 1 || !strings.Contains(got[0], "Midnight") {
+		t.Fatalf("retail excludes Forever: %v", got)
+	}
+	// General site: game AND edition.
+	if got := run(Feed{ID: "c", Name: "PC Gamer", URL: srv.URL, Keywords: []string{"World of Warcraft", "WoW"}, Require: []string{"Forever"}}); len(got) != 2 {
+		t.Fatalf("general site: %v", got)
+	}
+}
