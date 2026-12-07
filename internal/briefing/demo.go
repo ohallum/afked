@@ -93,7 +93,7 @@ func Demo(now time.Time) Briefing {
 		})
 	}
 	g := &store.GameState{Name: "Starfall Arena", Launches: 3, LastEnd: now.Add(-6 * 24 * time.Hour), Shown: map[string]int64{}}
-	b := Build(Input{GameKey: "demo", GameName: "Starfall Arena", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute),
+	b := Build(Input{GameKey: "demo", GameName: "Starfall Arena", Subreddits: []string{"StarfallArena"}, Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute),
 		// Fictional suggestions for the sample (real briefings use the catalog).
 		Discover: []intel.Suggestion{
 			{Name: "Nebula Drift", Blurb: "Co-op roguelite shooter", Reason: "Like Starfall Arena: shooter, co-op"},
@@ -123,5 +123,5 @@ func DemoWithSponsor(now time.Time) Briefing {
 // DemoCaughtUp returns the compact "all caught up" briefing.
 func DemoCaughtUp(now time.Time) Briefing {
 	g := &store.GameState{Name: "Starfall Arena", Launches: 4, LastEnd: now.Add(-2 * time.Hour), Shown: map[string]int64{}}
-	return Build(Input{GameKey: "demo", GameName: "Starfall Arena", Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute)})
+	return Build(Input{GameKey: "demo", GameName: "Starfall Arena", Subreddits: []string{"StarfallArena"}, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute)})
 }

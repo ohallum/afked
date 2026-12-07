@@ -75,7 +75,9 @@ type App struct {
 	Tags func(key string) []string
 	// Terms returns a game's identifying words and other games' names
 	// (cross-game quality gate).
-	Terms        func(key string) (terms, other []string)
+	Terms func(key string) (terms, other []string)
+	// Subreddits returns a game's subreddits (catalog), for link-out discovery.
+	Subreddits   func(key string) []string
 	SkipLoading  time.Duration // no loading screen if the cache is newer than this
 	FetchTimeout time.Duration
 	Sleep        func(ctx context.Context, d time.Duration) // for staggered prefetch; overridable in tests
@@ -340,9 +342,12 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 	if a.Discover != nil {
 		disc = a.Discover(g.Key)
 	}
-	var gt, og []string
+	var gt, og, subs []string
 	if a.Terms != nil {
 		gt, og = a.Terms(g.Key)
+	}
+	if a.Subreddits != nil {
+		subs = a.Subreddits(g.Key)
 	}
 	var cp personality.Copy
 	newGame := false
@@ -355,7 +360,7 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 		Settings: a.settings, Clicks: a.state.Clicks, LastPlayedHint: hint,
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
-		GameTerms: gt, OtherGames: og,
+		GameTerms: gt, OtherGames: og, Subreddits: subs,
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	if a.Tags != nil {
@@ -575,20 +580,39 @@ func mergeItems(fresh []sources.Item, cached *store.CachedNews) []sources.Item {
 func (a *App) prefetchLoop(ctx context.Context) {
 	a.Sleep(ctx, time.Duration(30+rand.Intn(90))*time.Second)
 	for ctx.Err() == nil {
+		// Founder Cost Mandate §5: nonessential work pauses while a game is
+		// running (the launch refresh itself still happens).
+		if a.gameRunning() {
+			a.Sleep(ctx, 10*time.Minute)
+			continue
+		}
 		for _, t := range a.PrefetchTargets() {
-			if ctx.Err() != nil {
-				return
+			if ctx.Err() != nil || a.gameRunning() {
+				break
 			}
-			if c := a.Store.LoadNews(t.Key); c != nil && a.Now().Sub(c.FetchedAt) < a.CacheFresh {
+			if c := a.Store.LoadNews(t.Key); c != nil && a.Now().Sub(c.FetchedAt) < a.refreshEvery(t) {
 				continue
 			}
 			a.refresh(sources.WithBackground(ctx), t.Key, t.SteamAppID)
 			a.Sleep(ctx, time.Duration(5+rand.Intn(25))*time.Second)
 		}
-		every := time.Duration(a.Settings().RefreshIntervalMin) * time.Minute
-		jitter := time.Duration(rand.Int63n(int64(every / 5)))
-		a.Sleep(ctx, every+jitter)
+		a.Sleep(ctx, time.Hour+time.Duration(rand.Int63n(int64(15*time.Minute))))
 	}
+}
+
+// refreshEvery: adaptive background interval (Founder Cost Mandate §12):
+// a game played in the last 3 days is kept ready every 6 h; others daily.
+func (a *App) refreshEvery(t Target) time.Duration {
+	if a.Now().Sub(t.last) < 72*time.Hour {
+		return 6 * time.Hour
+	}
+	return 24 * time.Hour
+}
+
+func (a *App) gameRunning() bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.active != nil
 }
 
 // Target is a game worth keeping fresh.
@@ -899,6 +923,18 @@ func (a *App) RefreshNow(ctx context.Context, key string) bool {
 	var cachedAt time.Time
 	if c := a.Store.LoadNews(key); c != nil {
 		cached, cachedAt = c.Items, c.FetchedAt
+	}
+	// Manual refresh never causes uncontrolled requests: checked moments
+	// ago means the answer is already here (Founder Cost Mandate §12).
+	if len(cached) > 0 && a.Now().Sub(cachedAt) < 2*time.Minute {
+		a.mu.Lock()
+		b := a.buildLocked(g, base, cached, cachedAt, false, false)
+		a.mu.Unlock()
+		b.Note, b.NoteKind = "Already up to date · checked moments ago", "caughtup"
+		if a.visibleFor(key) {
+			a.UI.Update(b)
+		}
+		return true
 	}
 	a.mu.Lock()
 	lb := a.buildLocked(g, base, cached, cachedAt, true, false)

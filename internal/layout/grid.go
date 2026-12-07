@@ -408,6 +408,17 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			cyy += h + 10
 		}
 		id := Sections[secTab].ID
+		if id == "reddit" && len(b.RedditLinks) > 0 {
+			ops, h, hits := redditHub(m, b, st, inner)
+			addOps(ops, pad, cyy)
+			for _, h2 := range hits {
+				addHit(h2, pad, cyy)
+			}
+			cyy += h + 10
+			if len(tabIdx) == 0 {
+				break
+			}
+		}
 		if id == "media" {
 			ops, h, hits := videoTab(m, b, st, inner, now)
 			addOps(ops, pad, cyy)
@@ -1153,4 +1164,46 @@ func excludeGroups(groups [][]int, ex map[int]bool) [][]int {
 		}
 	}
 	return out
+}
+
+// redditHub: Reddit as a discovery destination (Founder Cost Mandate §9):
+// game-specific links generated on the PC that open Reddit in the browser.
+// No Reddit content is fetched or shown.
+func redditHub(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, float64, []Hit) {
+	T := Theme
+	var ops []Op
+	var hits []Hit
+	y := 0.0
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: briefing.ShortName(b.GameName) + " on Reddit", Font: FontTitle, Color: T.Text})
+	y += lineH(FontTitle) + 2
+	note := "Opens Reddit in your browser. AFKed links to the community; it doesn't copy it."
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: note, Font: FontSmall, Color: T.Text2})
+	y += lineH(FontSmall) + 12
+	group := ""
+	x := 0.0
+	for _, l := range b.RedditLinks {
+		if l.Group != group {
+			if group != "" {
+				y += 36 + 10
+			}
+			group, x = l.Group, 0
+			ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: strings.ToUpper(group), Font: FontBadge, Color: T.AccentSoft})
+			y += 22
+		}
+		lbl := l.Label + "  →"
+		cw := m.Width(lbl, FontSmallB) + 26
+		if x+cw > w {
+			x, y = 0, y+36+8
+		}
+		fill := T.CardBg
+		if st.Hover.Action == ActOpen && st.Hover.Index == -4 {
+			fill = T.CardBg
+		}
+		ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y, W: cw, H: 36, Radius: 8, Fill: fill, Border: T.Divider, HasBorder: true},
+			Op{Kind: OpText, X: x + 13, Y: y + (36-lineH(FontSmallB))/2, Text: lbl, Font: FontSmallB, Color: T.Text})
+		hits = append(hits, Hit{X: x, Y: y, W: cw, H: 36, Action: ActOpen, Index: -4, URL: l.URL})
+		x += cw + 8
+	}
+	y += 36
+	return ops, y, hits
 }

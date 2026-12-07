@@ -38,8 +38,10 @@ func TestEdgeOpportunitiesWarnings(t *testing.T) {
 	for _, ev := range e.Evidence {
 		kinds[ev.Kind] = true
 	}
-	if !kinds["video"] || !kinds["discussion"] {
-		t.Fatalf("collective evidence should link the video and the Reddit thread: %+v", e.Evidence)
+	// Reddit is link-out only (Founder Cost Mandate §9): evidence links the
+	// report and the video; the Reddit thread is never used as data.
+	if !kinds["video"] || !kinds["report"] || kinds["discussion"] {
+		t.Fatalf("collective evidence should link the report and the video, never Reddit: %+v", e.Evidence)
 	}
 	if e.Version != "Season 1 Reloaded" {
 		t.Fatalf("version %q", e.Version)
@@ -52,8 +54,8 @@ func TestEdgeOpportunitiesWarnings(t *testing.T) {
 			}
 		}
 	}
-	if !lim {
-		t.Fatal("limitation from top comments")
+	if lim {
+		t.Fatal("no limitations from Reddit comments without authorization (link-out only)")
 	}
 	var opp []string
 	for _, o := range b.Opportunities {

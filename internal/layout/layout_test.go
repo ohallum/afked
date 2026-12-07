@@ -218,7 +218,7 @@ func TestLaunchBriefing(t *testing.T) {
 		t.Fatalf("one Before You Play panel, got %d", n)
 	}
 	// Founder: everything is open on launch; no click on "Open AFKed".
-	for _, want := range []string{"What to Try Today", "Community Discoveries", "Everything else for Starfall Arena", "THE AFKED EDGE"} {
+	for _, want := range []string{"What to Try Today", "On Reddit", "Everything else for Starfall Arena", "THE AFKED EDGE"} {
 		if !strings.Contains(svg, want) {
 			t.Fatalf("launch overlay should already show %q", want)
 		}

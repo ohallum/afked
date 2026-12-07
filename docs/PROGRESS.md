@@ -303,3 +303,18 @@ Known limitations
   - no answers invented: no match shows a clear message and "Search YouTube / Reddit" links;
   - AFKed takes the keyboard only while you type, then hands focus back to the game.
 - **Lighter background:** top 4 games only, and no Reddit comment threads in background refreshes (Reddit calls −55%). The cost model is updated with measured numbers.
+
+## 2026-12-07: v0.19.0, Founder Cost Mandate adopted (permanent)
+- **Mandate:** `docs/FOUNDER_COST_MANDATE.md` is the first rule in CLAUDE.md. Every release has a cost report (`docs/releases/`, first one: `v0.19.0-cost.md`), and `docs/COST-REGISTRY.md` lists every dependency with its cost at 1k–10M users.
+- **Reddit:** link-out only.
+  - AFKed no longer requests or shows any Reddit data.
+  - The Reddit tab and an "On Reddit" Overview card offer links generated for each game: subreddits (hot, top today, top this week) and searches for meta and builds, settings, farming, tips, bugs and memes.
+  - Cached Reddit items are filtered out.
+- **Lighter and politer:**
+  - background preparation pauses while a game runs;
+  - the 4 most-played games are kept ready every 6 h (daily if not played in 3 days);
+  - Retry-After and Cache-Control are honoured, and each site has its own circuit breaker with stale-cache fallback;
+  - a manual refresh within 2 minutes answers from cache.
+  - About 55–70 requests per user per day, down from ~120.
+- **Shared "fetch once, serve many" packs:** evaluated on free infrastructure (Cloudflare Pages static: unlimited requests and bandwidth on the free plan). Not deployed; it needs a founder account and legal sign-off on redistribution.
+- **Infrastructure cost at any scale for this release:** $0.

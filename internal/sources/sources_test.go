@@ -237,8 +237,11 @@ func TestCatalogFeedsForGames(t *testing.T) {
 	for _, f := range wow {
 		have[f.ID] = true
 	}
-	if !have["wowhead-news"] || !have["reddit"] || !have["youtube"] || !have["pcgamer"] {
-		t.Fatalf("WoW via Battle.net should get Wowhead, r/wow, YouTube and news sites: %+v", wow)
+	if !have["wowhead-news"] || !have["youtube"] || !have["pcgamer"] {
+		t.Fatalf("WoW via Battle.net should get Wowhead, YouTube and news sites: %+v", wow)
+	}
+	if have["reddit"] {
+		t.Fatal("no Reddit requests without an authorized agreement (Founder Cost Mandate §9)")
 	}
 	if len(feeds("steam-1938090")) == 0 || len(feeds("epic-Fortnite")) == 0 || len(feeds("steam-976730")) == 0 {
 		t.Fatal("CoD (Steam), Fortnite (Epic) and Halo MCC need sources")

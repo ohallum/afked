@@ -147,7 +147,7 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 		terms, others := sources.GameTerms(cat, g)
 		b := briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
 			Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),
-			GameTerms: terms, OtherGames: others})
+			GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits})
 		rep.GenMS = time.Since(t0).Milliseconds()
 		rep.Coverage, rep.Checked = coverage(rep, all, b), now
 		rep.Stories = len(b.Stories)

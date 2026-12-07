@@ -136,6 +136,8 @@ func gameTabs(b briefing.Briefing) []tabDef {
 					n += len(groups[secIndex(s)])
 				}
 			}
+		case "reddit":
+			n = len(tabStories(b, groups, id)) + len(b.RedditLinks)
 		case "media":
 			n = len(tabStories(b, groups, id)) + len(b.TopVideos)
 			if b.YouTubeTrending != "" {

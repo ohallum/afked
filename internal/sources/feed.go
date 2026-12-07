@@ -62,7 +62,7 @@ type FeedFetcher struct {
 
 // NewFeedFetcher returns a fetcher with conservative defaults.
 func NewFeedFetcher(feedsFor func(string) []Feed) *FeedFetcher {
-	return &FeedFetcher{Client: &http.Client{Timeout: 10 * time.Second}, FeedsFor: feedsFor}
+	return &FeedFetcher{Client: PoliteClient(10 * time.Second), FeedsFor: feedsFor}
 }
 
 // Name implements Fetcher.
@@ -233,7 +233,9 @@ func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]
 	raw, cached := f.raw[fd.URL]
 	f.mu.Unlock()
 	now := time.Now()
-	if cached && now.Sub(raw.at) < sharedTTL {
+	if cached && (now.Sub(raw.at) < sharedTTL || now.Before(DefaultPolite.FreshUntil(fd.URL)) || DefaultPolite.Cooling(fd.URL)) {
+		// Shared for 15 min, longer when the source says it's still fresh,
+		// and kept while the site asks us to wait (stale-cache fallback).
 		return f.filter(gameKey, fd, raw.items), nil
 	}
 	var all []Item

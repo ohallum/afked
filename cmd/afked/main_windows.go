@@ -28,7 +28,7 @@ import (
 )
 
 var (
-	version = "0.18.0-dev"
+	version = "0.19.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -198,6 +198,12 @@ func main() {
 			return sources.GameTerms(cat, g)
 		}
 		return nil, nil
+	}
+	a.Subreddits = func(key string) []string {
+		if g := cat.LookupKey(key); g != nil {
+			return g.Subreddits
+		}
+		return nil
 	}
 	a.Tags = func(key string) []string {
 		if g := cat.LookupKey(key); g != nil {

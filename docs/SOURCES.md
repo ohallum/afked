@@ -76,3 +76,10 @@ Every row marked ✅ has an entry in `internal/sources/registry.go` (terms URL, 
 | Minecraft.net community-content RSS | ⏸ blocked | returns an HTML page to automated clients: needs a supported endpoint or permission |
 | Facepunch Rust blog RSS | ⏸ blocked | `rust.facepunch.com/rss/blog` returned no items; Rust's official updates still arrive through Steam News |
 | Reddit from CI | ⚠️ HTTP 429 from data-centre IPs | works from home PCs (founder's self-test). Commercial use still needs Reddit API approval before public release (ROADMAP) |
+
+## 2026-12-07: Founder Cost Mandate (permanent)
+| Source | Status | Notes |
+|---|---|---|
+| Reddit (all data: listings, RSS, comments, scores) | ❌ Off: link-out only | Mandate §9. Game-specific Reddit links are generated on the PC and open in the browser. `RedditDataAuthorized=false`; cached Reddit items are filtered. |
+| All sources | Polite layer | Retry-After, Cache-Control/Expires, per-site circuit breaker, stale-cache fallback (`internal/sources/polite.go`). |
+| Registry | `docs/COST-REGISTRY.md` | Every dependency with cost at 1k–10M users, billing exposure and approval status. |

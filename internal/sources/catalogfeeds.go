@@ -41,6 +41,9 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 			out = append(out, Feed{ID: f.ID, Name: f.Name, URL: f.URL, Kind: f.Kind, Role: f.Role, Max: f.Max, LinkPattern: f.LinkPattern})
 		}
 		for _, sub := range g.Subreddits {
+			if !RedditDataAuthorized {
+				break // Founder Cost Mandate §9: link-out only
+			}
 			out = append(out, Feed{
 				ID: "reddit", Name: "r/" + sub, Kind: "community", Role: "community", Max: 15, Subreddit: sub,
 				URL: fmt.Sprintf("https://www.reddit.com/r/%s/top/.rss?t=week&limit=25", url.PathEscape(sub)),
@@ -160,3 +163,9 @@ func AboutAnotherGame(it Item, terms, other []string) bool {
 	}
 	return MentionsAny(it.Title, other)
 }
+
+// RedditDataAuthorized gates every Reddit request. It stays false until the
+// founder approves an authorized agreement (Founder Cost Mandate §9, §14);
+// Reddit is reached through locally generated links instead. The adapter
+// is kept so authorized access can be switched on later.
+var RedditDataAuthorized = false

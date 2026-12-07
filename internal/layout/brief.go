@@ -432,6 +432,7 @@ func pickModules(b briefing.Briefing, st UIState) []module {
 	})
 	addIf(len(b.Warnings) > 0, warningsModule)
 	addIf(len(redditTop(b)) > 0, communityModule)
+	addIf(len(redditTop(b)) == 0 && len(b.RedditLinks) > 0, redditLinksModule)
 	addIf(len(b.TopVideos) > 0 || b.YouTubeTrending != "", videoModule)
 	addIf(len(rewardsList(b)) > 0, rewardsModule)
 	addIf(len(b.Opportunities) > 0, opportunitiesModule)
@@ -572,6 +573,32 @@ func communityModule(m Measurer, b briefing.Briefing, st UIState, w float64, now
 		y += lineH(FontSmall) + 8
 		hits = append(hits, Hit{X: 0, Y: rowY - 2, W: w, H: y - rowY, Action: ActOpen, Index: i})
 	}
+	ops, y = finish(ops, y, w)
+	return ops, y, hits
+}
+
+// redditLinksModule: "On Reddit" with the most useful game-specific links
+// (link-out only, Founder Cost Mandate §9).
+func redditLinksModule(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
+	T := Theme
+	ops, y, hits := moduleFrame(m, "On Reddit", "All links →", w, tabOf("reddit"))
+	ip := 14.0
+	n := 0
+	for _, l := range b.RedditLinks {
+		if !(strings.Contains(l.Label, "Top today") || l.Label == "Meta & builds" || l.Label == "Tips & discoveries" || l.Label == "Bugs & known issues") {
+			continue
+		}
+		lbl := l.Label + "  →"
+		for _, ln := range Wrap(m, lbl, FontSmallB, w-2*ip, 1) {
+			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontSmallB, Color: T.AccentSoft})
+		}
+		hits = append(hits, Hit{X: 0, Y: y - 4, W: w, H: lineH(FontSmallB) + 10, Action: ActOpen, Index: -4, URL: l.URL})
+		y += lineH(FontSmallB) + 10
+		n++
+	}
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "Opens in your browser", Font: FontSmall, Color: T.Text2})
+	y += lineH(FontSmall) + 4
+	_ = n
 	ops, y = finish(ops, y, w)
 	return ops, y, hits
 }

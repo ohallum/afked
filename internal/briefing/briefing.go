@@ -214,19 +214,21 @@ type Briefing struct {
 	// Tags: the game's genre tags (catalog), for contextual categories.
 	Tags []string
 	// MyGames: every game AFKed has seen (drawer › My Games).
-	MyGames   []GameRef
-	Headline  string // "While You Were AFK — 3 days"
-	Subtitle  string
-	Stories   []Story
-	CaughtUp  bool
-	Sources   []string
-	Generated time.Time
-	Offline   bool // content came from cache because refresh failed
-	NoSources bool // recognised game with no approved source yet
-	State     State
-	Status    string    // one-line freshness status for the header
-	CachedAt  time.Time // when the shown data was fetched (zero = unknown)
-	Complete  bool      // briefing operation succeeded: show "Update Complete." + 100% bar
+	MyGames []GameRef
+	// RedditLinks: game-specific Reddit discovery links (no Reddit data).
+	RedditLinks []Link
+	Headline    string // "While You Were AFK — 3 days"
+	Subtitle    string
+	Stories     []Story
+	CaughtUp    bool
+	Sources     []string
+	Generated   time.Time
+	Offline     bool // content came from cache because refresh failed
+	NoSources   bool // recognised game with no approved source yet
+	State       State
+	Status      string    // one-line freshness status for the header
+	CachedAt    time.Time // when the shown data was fetched (zero = unknown)
+	Complete    bool      // briefing operation succeeded: show "Update Complete." + 100% bar
 	// BigPicture is a 2–5 line recap of the most important concrete changes
 	// across the top stories (approved reference: "The Big Picture").
 	BigPicture []string
@@ -293,6 +295,8 @@ type Input struct {
 	// GameTerms / OtherGames: the cross-game quality gate (an item about
 	// another game never appears; Phase 2 §21).
 	GameTerms, OtherGames []string
+	// Subreddits: for the locally generated Reddit links (link-out only).
+	Subreddits []string
 }
 
 // Profile is the player as shown at the top of the briefing (local only).
@@ -398,6 +402,19 @@ func Build(in Input) Briefing {
 			b.Examples[r] = append(b.Examples[r], t)
 		}
 	}
+	// Founder Cost Mandate §9: no Reddit content without authorization.
+	{
+		kept := make([]sources.Item, 0, len(in.Items))
+		for _, it := range in.Items {
+			if isRedditItem(it) {
+				drop("Reddit (link-out only)", it.Title)
+				continue
+			}
+			kept = append(kept, it)
+		}
+		in.Items = kept
+	}
+	b.RedditLinks = RedditLinks(in.Subreddits, in.GameName)
 	// Quality gate: content about another game never reaches any section.
 	if len(in.GameTerms) > 0 {
 		kept := make([]sources.Item, 0, len(in.Items))

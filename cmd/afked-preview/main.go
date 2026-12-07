@@ -73,6 +73,7 @@ func main() {
 		sb.Tags = []string{"shooter"}
 		write("overlay-search.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "recoil", SearchFocus: true}, m, 760, 800, now), 0)
 		write("overlay-search-empty.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "jetpack", SearchFocus: true}, m, 760, 600, now), 0)
+		write("overlay-tab-reddit-links.svg", layout.Build(db, layout.UIState{Tab: 5}, m, 760, 900, now), 0)
 		nb := lb
 		nb.LoadingIntro, nb.NewGame = "New game unlocked: Starfall Arena.", true
 		write("loading-newgame.svg", layout.Build(nb, layout.UIState{AnimT: 0.6}, m, 560, 900, now), 0)

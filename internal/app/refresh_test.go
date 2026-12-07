@@ -33,6 +33,13 @@ func TestManualRefresh(t *testing.T) {
 		t.Fatalf("nothing new: %q", got[1].Note)
 	}
 	// New intelligence is highlighted.
+	// Pressed again moments later: answered from cache, no requests.
+	calls := f.n()
+	a.RefreshNow(ctx, cs2.Key)
+	if f.n() != calls || ui.updates[len(ui.updates)-1].Note != "Already up to date · checked moments ago" {
+		t.Fatal("a refresh within 2 minutes must not hit the sources")
+	}
+	now.add(3 * 60e9)
 	f.mu.Lock()
 	f.items = append(f.items, it("e", sources.CatEvent, 1))
 	f.mu.Unlock()
@@ -53,6 +60,7 @@ func TestManualRefresh(t *testing.T) {
 	}
 	// A failure keeps the previous intelligence and says so.
 	f.setErr(errors.New("offline"))
+	now.add(3 * 60e9)
 	a.RefreshNow(ctx, cs2.Key)
 	b = ui.updates[len(ui.updates)-1]
 	if b.NoteKind != "failed" || len(b.Stories) == 0 {
@@ -71,6 +79,7 @@ func TestManualRefresh(t *testing.T) {
 	a.mu.Unlock()
 	// Dismissed: a refresh never reopens the overlay.
 	a.Dismiss()
+	now.add(3 * 60e9)
 	n0 = len(ui.updates)
 	a.RefreshNow(ctx, cs2.Key)
 	if len(ui.updates) != n0 || len(ui.shows) != 1 {

@@ -31,7 +31,7 @@ type SteamNews struct {
 func NewSteamNews() *SteamNews {
 	return &SteamNews{
 		BaseURL: "https://api.steampowered.com",
-		Client:  &http.Client{Timeout: 10 * time.Second},
+		Client:  PoliteClient(10 * time.Second),
 		Count:   15,
 	}
 }
