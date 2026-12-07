@@ -46,6 +46,9 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
+	// Marketing shots: no publisher logo or key art (their trademarks);
+	// the banner shows the game's name in AFKed's own type instead.
+	b.Logo, b.Hero, b.Art = "", "", ""
 	dir := filepath.Join(*out, strings.NewReplacer("@", "-", "/", "-").Replace(*game))
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		fail(err)
