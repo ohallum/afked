@@ -35,11 +35,12 @@ const (
 	Guides    Section = "guides"    // guides, secrets, farming, discoveries
 	Events    Section = "events"    // events, free rewards, limited-time
 	Dev       Section = "dev"       // announcements, roadmaps, developer responses
+	Media     Section = "media"     // top creator videos
 	Discovery Section = "discovery" // other games (filled by Recommend, not items)
 )
 
 // Order is the display order of item sections.
-var Order = []Section{Updates, Meta, Community, Viral, Guides, Events, Dev}
+var Order = []Section{Updates, Meta, Community, Viral, Guides, Media, Events, Dev}
 
 // Confidence says how well a story is supported. Shown on every card.
 type Confidence int
@@ -227,7 +228,7 @@ func confidence(c []sources.Item) (Confidence, []string) {
 
 // Section weights: what a returning player most needs first.
 var sectionWeight = map[Section]float64{
-	Updates: 100, Events: 80, Meta: 75, Dev: 60, Guides: 55, Community: 45, Viral: 35,
+	Updates: 100, Events: 80, Meta: 75, Dev: 60, Guides: 55, Media: 50, Community: 45, Viral: 35,
 }
 
 func score(st Story, clicks map[Section]int, now time.Time) float64 {
@@ -249,6 +250,9 @@ func score(st Story, clicks map[Section]int, now time.Time) float64 {
 	}
 	if eng > 0 {
 		s += math.Min(20, 4*math.Log10(float64(eng)+1))
+	}
+	if v := st.Lead.Views; v > 0 {
+		s += math.Min(20, 3.5*math.Log10(float64(v)+1))
 	}
 	if st.Lead.Category == sources.CatSale {
 		s -= 30 // offers after real events
@@ -283,6 +287,8 @@ func stillRelevant(st Story, now time.Time) bool {
 		return age < 14*day || !st.Ends.IsZero()
 	case Viral:
 		return age < 7*day
+	case Media:
+		return age < 14*day
 	case Community:
 		return age < 10*day
 	case Dev:

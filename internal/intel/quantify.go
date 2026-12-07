@@ -1,0 +1,134 @@
+package intel
+
+import (
+	"fmt"
+	"math"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+// Change is a balance change with its size worked out from the patch text.
+type Change struct {
+	Kind     string  // buff | nerf | fix | change
+	Subject  string  // "Sniper damage"
+	From, To float64 // when the notes give both values
+	Unit     string  // "%", "s", "m", ...
+	Pct      float64 // relative change in percent (signed); 0 = unknown
+	Numeric  bool    // From/To or Pct known
+	Text     string  // the source line, verbatim
+}
+
+var (
+	reFromTo  = regexp.MustCompile(`(?i)(?:from\s+)?(-?\d+(?:[.,]\d+)?)\s*(%|ms|s|sec|secs|seconds?|m|meters?|hp|x|pts?|points?)?\s*(?:to|→|->|=>|⇒)\s*(-?\d+(?:[.,]\d+)?)\s*(%|ms|s|sec|secs|seconds?|m|meters?|hp|x|pts?|points?)?`)
+	reByPct   = regexp.MustCompile(`(?i)\bby\s+(\d+(?:[.,]\d+)?)\s*%`)
+	reSubjCut = regexp.MustCompile(`(?i)\s*(?::|\b(?:has been|have been|is now|are now|was|were|now|will|can|from|by|increased?|decreased?|reduced?|raised|lowered|buff(?:ed|s)?|nerf(?:ed|s)?|adjusted|changed|fixed|fixes)\b|\b\d)`)
+)
+
+func num(s string) float64 {
+	f, _ := strconv.ParseFloat(strings.ReplaceAll(s, ",", "."), 64)
+	return f
+}
+
+// Quantify works out how big a change is, from numbers in its text.
+func Quantify(f Fact) Change {
+	c := Change{Kind: f.Kind, Text: f.Text}
+	if loc := reSubjCut.FindStringIndex(f.Text); loc != nil && loc[0] > 2 {
+		c.Subject = strings.TrimSpace(strings.Trim(f.Text[:loc[0]], " -–•*:,"))
+	}
+	if len(c.Subject) > 48 {
+		c.Subject = strings.TrimSpace(c.Subject[:48]) + "…"
+	}
+	if m := reFromTo.FindStringSubmatch(f.Text); m != nil {
+		c.From, c.To = num(m[1]), num(m[3])
+		c.Unit = strings.ToLower(firstNonEmpty(m[4], m[2]))
+		c.Unit = map[string]string{"sec": "s", "secs": "s", "second": "s", "seconds": "s", "meter": "m", "meters": "m", "pt": "pts", "point": "pts", "points": "pts"}[c.Unit] + keepUnit(c.Unit)
+		if c.From != 0 && c.From != c.To {
+			c.Pct = (c.To - c.From) / math.Abs(c.From) * 100
+			c.Numeric = true
+		}
+	} else if m := reByPct.FindStringSubmatch(f.Text); m != nil {
+		p := num(m[1])
+		if reLess.MatchString(f.Text) {
+			p = -p
+		}
+		c.Pct, c.Numeric = p, p != 0
+	}
+	return c
+}
+
+func keepUnit(u string) string {
+	switch u {
+	case "sec", "secs", "second", "seconds", "meter", "meters", "pt", "point", "points":
+		return ""
+	}
+	return u
+}
+
+func firstNonEmpty(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+// Values is "120 → 100" (with units) when both values are known.
+func (c Change) Values() string {
+	if c.From == 0 && c.To == 0 {
+		return ""
+	}
+	f := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) + c.Unit }
+	return f(c.From) + " → " + f(c.To)
+}
+
+// PctLabel is "−17%" / "+25%" ("" when unknown).
+func (c Change) PctLabel() string {
+	if !c.Numeric || c.Pct == 0 {
+		return ""
+	}
+	sign := "+"
+	if c.Pct < 0 {
+		sign = "−"
+	}
+	p := math.Abs(c.Pct)
+	if p >= 10 {
+		return fmt.Sprintf("%s%.0f%%", sign, p)
+	}
+	return fmt.Sprintf("%s%.1f%%", sign, p)
+}
+
+// PatchSummary is "balance at a glance" for a patch.
+type PatchSummary struct {
+	Buffs, Nerfs, Fixes, Other int
+	Biggest                    []Change // largest numeric buffs/nerfs first
+}
+
+// Summarize counts and sizes a patch's changes.
+func Summarize(facts []Fact) PatchSummary {
+	var s PatchSummary
+	var num []Change
+	for _, f := range facts {
+		switch f.Kind {
+		case "buff":
+			s.Buffs++
+		case "nerf":
+			s.Nerfs++
+		case "fix":
+			s.Fixes++
+		default:
+			s.Other++
+		}
+		if f.Kind == "buff" || f.Kind == "nerf" {
+			if c := Quantify(f); c.Numeric {
+				num = append(num, c)
+			}
+		}
+	}
+	sort.SliceStable(num, func(i, j int) bool { return math.Abs(num[i].Pct) > math.Abs(num[j].Pct) })
+	if len(num) > 4 {
+		num = num[:4]
+	}
+	s.Biggest = num
+	return s
+}

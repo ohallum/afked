@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"afked/internal/briefing"
@@ -17,7 +18,7 @@ import (
 
 // Section groups stories in the wide layout.
 type Section struct {
-	ID, Title, Tab string
+	ID, Title, Tab string // "%s" is replaced by the game's short name
 	Match          func(briefing.Story) bool
 	Badge          func(stories []briefing.Story) string
 }
@@ -58,14 +59,16 @@ var Sections = []Section{
 			}
 			return count(len(ss), "update", "updates")
 		}},
-	{"meta", "Meta Watch", "Meta", sec(intel.Meta),
+	{"meta", "%s Meta", "%s Meta", sec(intel.Meta),
 		func(ss []briefing.Story) string { return count(len(ss), "shift", "shifts") }},
 	{"community", "Community Buzz", "Community", sec(intel.Community),
 		func([]briefing.Story) string { return "Trending" }},
 	{"viral", "Funny & Viral", "Viral", sec(intel.Viral),
 		func(ss []briefing.Story) string { return count(len(ss), "pick", "picks") }},
-	{"guides", "Discoveries & Guides", "Guides", sec(intel.Guides),
+	{"guides", "%s Guides", "%s Guides", sec(intel.Guides),
 		func([]briefing.Story) string { return "New" }},
+	{"media", "Top %s Videos", "Media", sec(intel.Media),
+		func(ss []briefing.Story) string { return "This week" }},
 	{"events", "Events & Rewards", "Events", sec(intel.Events),
 		func(ss []briefing.Story) string {
 			for _, s := range ss {
@@ -146,12 +149,17 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	pad := T.Pad + 4
 	inner := width - 2*pad
 	groups := GroupStories(b)
-	tabs := tabsFor(groups)
-	if b.LatestPatch != nil && len(groups[0]) == 0 {
-		tabs = append([]int{0, 1}, tabs[1:]...)
+	shown := func(si int) bool {
+		return len(groups[si]) > 0 || alwaysTab[Sections[si].ID] || (si == 0 && b.LatestPatch != nil)
+	}
+	tabs := []int{0}
+	for si := range Sections {
+		if shown(si) {
+			tabs = append(tabs, si+1)
+		}
 	}
 	tab := 0
-	if st.Tab > 0 && st.Tab < len(Sections)+1 && (len(groups[st.Tab-1]) > 0 || (st.Tab == 1 && b.LatestPatch != nil)) {
+	if st.Tab > 0 && st.Tab <= len(Sections) && shown(st.Tab-1) {
 		tab = st.Tab
 	}
 
@@ -168,6 +176,36 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	)
 	cs := 32.0
 	cx, cy := width-pad-cs+6, y-4
+	// The player's profile, top right (founder: "their profile at the top").
+	if pr := b.Profile; pr.Name != "" || pr.Games > 0 {
+		name := pr.Name
+		if name == "" {
+			name = "You"
+		}
+		sub := ""
+		if pr.Games > 0 {
+			sub = count(pr.Games, "game tracked", "games tracked")
+		}
+		nf := FontSmallB
+		nw := m.Width(name, nf)
+		if sw := m.Width(sub, FontSmall); sw > nw {
+			nw = sw
+		}
+		av := 32.0
+		px := cx - 14 - nw - av - 10
+		if st.img(pr.Avatar) {
+			L.Header = append(L.Header, Op{Kind: OpImage, X: px, Y: y - 4, W: av, H: av, Radius: av / 2, Text: pr.Avatar})
+		} else {
+			ini := strings.ToUpper(string([]rune(name)[0]))
+			L.Header = append(L.Header,
+				Op{Kind: OpRoundRect, X: px, Y: y - 4, W: av, H: av, Radius: av / 2, Fill: TokBrandAfkPurple},
+				Op{Kind: OpText, X: px + (av-m.Width(ini, FontSmallB))/2, Y: y + 2, Text: ini, Font: FontSmallB, Color: 0xFFFFFF})
+		}
+		L.Header = append(L.Header, Op{Kind: OpText, X: px + av + 10, Y: y - 5, Text: name, Font: nf, Color: T.Text})
+		if sub != "" {
+			L.Header = append(L.Header, Op{Kind: OpText, X: px + av + 10, Y: y + 12, Text: sub, Font: FontSmall, Color: T.Text2})
+		}
+	}
 	closeFill := T.PanelBg
 	if st.Hover.Action == ActClose {
 		closeFill = T.CardHover
@@ -231,13 +269,14 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		tx := pad
 		tabFont := Font{Size: 14, Line: 20, Weight: 600}
 		for _, ti := range tabs {
-			label := "Overview"
+			tl := "Overview"
 			if ti > 0 {
-				label = Sections[ti-1].Tab
+				tl = label(Sections[ti-1].Tab, b)
 			}
-			tw := m.Width(label, tabFont) + 28
+			tw := m.Width(tl, tabFont) + 28
 			if tx+tw > width-pad {
-				break
+				tx = pad // wrap onto a second row
+				y += 34 + 8
 			}
 			fill, col := T.CardBg, T.Text2
 			if ti == tab {
@@ -247,7 +286,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			}
 			L.Header = append(L.Header,
 				Op{Kind: OpRoundRect, X: tx, Y: y, W: tw, H: 34, Radius: 17, Fill: fill},
-				Op{Kind: OpText, X: tx + 14, Y: y + 7, Text: label, Font: tabFont, Color: col},
+				Op{Kind: OpText, X: tx + 14, Y: y + 7, Text: tl, Font: tabFont, Color: col},
 			)
 			L.Hits = append(L.Hits, Hit{X: tx, Y: y, W: tw, H: 34, Action: ActTab, Index: ti})
 			tx += tw + 8
@@ -306,16 +345,37 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			}
 			cyy += h + 12
 		}
+		// Reserved sponsor slot (hidden: no provider yet; ADR-0006 rules —
+		// labelled, one per briefing, never in place of real content).
+		if bn := b.Banner; bn != nil || st.PreviewAdSlot {
+			bh := inner * 90 / 728 // IAB leaderboard ratio
+			if bn != nil && st.img(bn.Image) {
+				addOps([]Op{{Kind: OpImage, X: 0, Y: 0, W: inner, H: bh, Radius: 8, Text: bn.Image},
+					{Kind: OpText, X: 8, Y: bh + 4, Text: "Sponsored · " + bn.Sponsor, Font: FontSmall, Color: T.Text2}}, pad, cyy)
+				cyy += bh + lineH(FontSmall) + 14
+			} else if st.PreviewAdSlot {
+				t := "Reserved ad space " + fmt.Sprintf("(%.0f×%.0f, hidden until a sponsor is live)", inner, bh)
+				addOps([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: inner, H: bh, Radius: 8, Fill: T.PanelBg, Border: T.Text2, HasBorder: true},
+					{Kind: OpText, X: (inner - m.Width(t, FontSmall)) / 2, Y: bh/2 - 9, Text: t, Font: FontSmall, Color: T.Text2}}, pad, cyy)
+				cyy += bh + 12
+			}
+		}
 		colW := (inner - 12) / 2
 		var cells []int
+		mi := secIndex("media")
 		for si, g := range groups {
-			if len(g) > 0 {
+			if len(g) > 0 || (si == mi && len(b.TopVideos) > 0) {
 				cells = append(cells, si)
 			}
 		}
 		// Pair cards with images together (and text-only together), keeping
 		// the section order as far as possible, so no card sits half empty.
-		hasImg := func(si int) bool { return sectionImage(b, groups[si], st) != "" }
+		hasImg := func(si int) bool {
+			if si == mi {
+				return len(b.TopVideos) > 0 && st.img(b.TopVideos[0].Image)
+			}
+			return sectionImage(b, groups[si], st) != ""
+		}
 		var paired []int
 		used := map[int]bool{}
 		for i, si := range cells {
@@ -347,6 +407,9 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			for k := 0; k < 2 && i+k < len(cells); k++ {
 				si := cells[i+k]
 				imgs[si] = sectionImage(b, groups[si], st)
+				if si == mi && len(b.TopVideos) > 0 && st.img(b.TopVideos[0].Image) {
+					imgs[si] = b.TopVideos[0].Image
+				}
 			}
 			anyImg := false
 			for _, u := range imgs {
@@ -358,7 +421,13 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 				if anyImg && imgs[si] == "" {
 					lines = 7
 				}
-				ops, h := sectionCard(m, b, Sections[si], groups[si], colW, st.Hover.Action == ActTab && st.Hover.Index == si+1, now, imgs[si], lines)
+				var ops []Op
+				var h float64
+				if si == mi {
+					ops, h = videoSectionCard(m, b, label(Sections[si].Title, b), colW, st.Hover.Action == ActTab && st.Hover.Index == si+1, imgs[si], lines)
+				} else {
+					ops, h = sectionCard(m, b, Sections[si], groups[si], colW, st.Hover.Action == ActTab && st.Hover.Index == si+1, now, imgs[si], lines)
+				}
 				row = append(row, built{ops, h, si})
 				if h > rowH {
 					rowH = h
@@ -387,11 +456,87 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			}
 			cyy += h + 10
 		}
+		id := Sections[tab-1].ID
+		if id == "media" {
+			ops, h, hits := videoTab(m, b, st, inner, now)
+			addOps(ops, pad, cyy)
+			for _, h2 := range hits {
+				addHit(h2, pad, cyy)
+			}
+			cyy += h + 10
+			break
+		}
 		for _, idx := range groups[tab-1] {
 			ops, h, hits := card(m, b.Stories[idx], idx, st, inner, now)
 			addOps(ops, pad, cyy)
 			for _, h2 := range hits {
 				addHit(h2, pad, cyy)
+			}
+			cyy += h + 10
+		}
+		// Meta / Guides: still-current material the player has seen before.
+		var lib []briefing.Story
+		base := len(b.Stories)
+		switch id {
+		case "meta":
+			lib = b.Library[intel.Meta]
+		case "guides":
+			lib = b.Library[intel.Guides]
+			base += len(b.Library[intel.Meta])
+		}
+		if len(lib) > 0 {
+			hd := "Still current"
+			if len(groups[tab-1]) == 0 {
+				hd = "Current " + label(Sections[tab-1].Tab, b) + " (nothing new since your last session)"
+			}
+			addOps([]Op{{Kind: OpText, X: 2, Y: 2, Text: hd, Font: FontSmallB, Color: T.Text2}}, pad, cyy)
+			cyy += lineH(FontSmallB) + 10
+			for k, s := range lib {
+				ops, h, hits := card(m, s, base+k, st, inner, now)
+				addOps(ops, pad, cyy)
+				for _, h2 := range hits {
+					addHit(h2, pad, cyy)
+				}
+				cyy += h + 10
+			}
+		}
+		// Creator videos on the topic: builds/loadouts for Meta, how-tos for Guides.
+		vbase := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
+		var vids []int
+		for k, v := range b.TopVideos {
+			if (id == "meta" && intel.IsMetaTitle(v.Title)) || (id == "guides" && intel.IsGuideTitle(v.Title)) {
+				vids = append(vids, k)
+			}
+		}
+		if len(vids) > 0 {
+			hd := map[string]string{"meta": "Meta videos", "guides": "Guide videos"}[id]
+			addOps([]Op{{Kind: OpText, X: 2, Y: 2, Text: hd, Font: FontSmallB, Color: T.Text2}}, pad, cyy)
+			cyy += lineH(FontSmallB) + 10
+			for _, k := range vids {
+				v := b.TopVideos[k]
+				x := 0.0
+				var row []Op
+				if st.img(v.Image) {
+					row = append(row, Op{Kind: OpImage, X: 0, Y: 0, W: 112, H: 63, Radius: 6, Text: v.Image})
+					row = append(row, playBadge(56, 31)...)
+					x = 124
+				}
+				for _, ln := range Wrap(m, v.Title, FontBody, inner-x-8, 1) {
+					row = append(row, Op{Kind: OpText, X: x, Y: 8, Text: ln, Font: FontBody, Color: T.Text})
+				}
+				row = append(row, Op{Kind: OpText, X: x, Y: 8 + lineH(FontBody), Text: v.Source + " · " + views(v.Views) + " · " + briefing.Ago(v.Published, now), Font: FontSmall, Color: T.Text2})
+				addOps(row, pad, cyy)
+				addHit(Hit{X: 0, Y: 0, W: inner, H: 64, Action: ActOpen, Index: vbase + k}, pad, cyy)
+				cyy += 64 + 8
+			}
+		}
+		if len(groups[tab-1]) == 0 && len(lib) == 0 && len(vids) == 0 {
+			msg := "No " + label(Sections[tab-1].Tab, b) + " found in the last 30 days. AFKed checks this game's sources every few hours."
+			lines := Wrap(m, msg, FontBody, inner-32, 3)
+			h := float64(len(lines))*lineH(FontBody) + 32
+			addOps([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: inner, H: h, Radius: T.CardRadius, Fill: T.CardBg}}, pad, cyy)
+			for k, ln := range lines {
+				addOps([]Op{{Kind: OpText, X: 16, Y: 16 + float64(k)*lineH(FontBody), Text: ln, Font: FontBody, Color: T.Text2}}, pad, cyy)
 			}
 			cyy += h + 10
 		}
@@ -456,7 +601,7 @@ func sectionCard(m Measurer, b briefing.Briefing, sec Section, idx []int, w floa
 	bw := m.Width(badge, bf) + 14
 	ops = append(ops,
 		Op{Kind: OpRoundRect, X: ip, Y: y + 4, W: 4, H: 14, Radius: 2, Fill: T.AccentSoft},
-		Op{Kind: OpText, X: ip + 12, Y: y, Text: sec.Title, Font: FontTitle, Color: T.Text},
+		Op{Kind: OpText, X: ip + 12, Y: y, Text: label(sec.Title, b), Font: FontTitle, Color: T.Text},
 		Op{Kind: OpRoundRect, X: w - ip - bw, Y: y + 1, W: bw, H: 20, Radius: 10, Fill: Mix(T.AccentSoft, bg, 0.18)},
 		Op{Kind: OpText, X: w - ip - bw + 7, Y: y + 3, Text: badge, Font: bf, Color: T.AccentSoft},
 	)
@@ -596,9 +741,61 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 	src := p.Source + " · " + p.Confidence.Label()
 	ops = append(ops, Op{Kind: OpText, X: ip, Y: y + 2, Text: src, Font: FontSmall, Color: T.Text2})
 	y += lineH(FontSmall) + 10
+	mark := m.Width("▲  ", FontBody)
+	// Balance at a glance: counts, then the biggest changes with their size.
+	if sum := intel.Summarize(p.Facts); sum.Buffs+sum.Nerfs+sum.Fixes > 0 {
+		cx := ip
+		chip := func(mk string, n int, one, many string, col Color) {
+			if n == 0 {
+				return
+			}
+			txt := mk + " " + count(n, one, many)
+			cw := m.Width(txt, FontSmallB) + 18
+			ops = append(ops,
+				Op{Kind: OpRoundRect, X: cx, Y: y, W: cw, H: 24, Radius: 12, Fill: Mix(col, bg, 0.16)},
+				Op{Kind: OpText, X: cx + 9, Y: y + 3, Text: txt, Font: FontSmallB, Color: col})
+			cx += cw + 8
+		}
+		chip("▲", sum.Buffs, "buff", "buffs", T.Success)
+		chip("▼", sum.Nerfs, "nerf", "nerfs", T.Danger)
+		chip("✓", sum.Fixes, "fix", "fixes", T.Success)
+		y += 34
+		if len(sum.Biggest) > 0 {
+			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "Biggest changes", Font: FontSmallB, Color: T.Text2})
+			y += lineH(FontSmallB) + 4
+			for _, c := range sum.Biggest {
+				mk, mc := factMark(c.Kind)
+				subj := c.Subject
+				if subj == "" {
+					subj = c.Text
+				}
+				pct := c.PctLabel()
+				vals := c.Values()
+				pw := m.Width(pct, FontSmallB) + 16
+				right := pw
+				if vals != "" {
+					right += m.Width(vals, FontSmall) + 12
+				}
+				ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: mk, Font: FontBody, Color: mc})
+				for _, ln := range Wrap(m, subj, Font{Size: FontBody.Size, Line: FontBody.Line, Weight: 600}, tw-mark-right-8, 1) {
+					ops = append(ops, Op{Kind: OpText, X: ip + mark, Y: y, Text: ln, Font: Font{Size: FontBody.Size, Line: FontBody.Line, Weight: 600}, Color: T.Text})
+				}
+				rx := ip + tw - pw
+				ops = append(ops,
+					Op{Kind: OpRoundRect, X: rx, Y: y, W: pw, H: 22, Radius: 11, Fill: Mix(mc, bg, 0.2)},
+					Op{Kind: OpText, X: rx + 8, Y: y + 2, Text: pct, Font: FontSmallB, Color: mc})
+				if vals != "" {
+					ops = append(ops, Op{Kind: OpText, X: rx - 12 - m.Width(vals, FontSmall), Y: y + 3, Text: vals, Font: FontSmall, Color: T.Text2})
+				}
+				y += lineH(FontBody) + 6
+			}
+		}
+		y += 6
+		ops = append(ops, Op{Kind: OpLine, X: ip, Y: y, W: tw, H: 1, Fill: T.Divider})
+		y += 12
+	}
 	// Facts: beside the image while there is one, then two columns.
 	facts := p.Facts
-	mark := m.Width("▲  ", FontBody)
 	cols := 1
 	if w >= 600 && len(facts) > 4 {
 		cols = 2
@@ -665,4 +862,173 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 	y += lineH(FontSmallB) + ip
 	bgOp := Op{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: bg, Border: Mix(TokAccent, bg, 0.45), HasBorder: true}
 	return append([]Op{bgOp}, ops...), y, []Hit{hit}
+}
+
+// alwaysTab: tabs shown even when nothing new arrived (founder: Meta,
+// Guides and Media are always there; they show current reference material).
+var alwaysTab = map[string]bool{"meta": true, "guides": true, "media": true}
+
+func label(f string, b briefing.Briefing) string {
+	if strings.Contains(f, "%s") {
+		return strings.ReplaceAll(f, "%s", briefing.ShortName(b.GameName))
+	}
+	return f
+}
+
+// secIndex returns the index of a section by ID.
+func secIndex(id string) int {
+	for i, s := range Sections {
+		if s.ID == id {
+			return i
+		}
+	}
+	return -1
+}
+
+func views(n int) string {
+	switch {
+	case n >= 1_000_000:
+		return fmt.Sprintf("%.1fM views", float64(n)/1e6)
+	case n >= 1000:
+		return fmt.Sprintf("%.0fK views", float64(n)/1e3)
+	}
+	return fmt.Sprintf("%d views", n)
+}
+
+// videoSectionCard: Overview card for the Media tab (top videos).
+func videoSectionCard(m Measurer, b briefing.Briefing, title string, w float64, hover bool, img string, maxLines int) ([]Op, float64) {
+	T := Theme
+	ip := float64(TokOverlayCardPadding) + 2
+	bg := T.CardBg
+	if hover {
+		bg = T.CardHover
+	}
+	var ops []Op
+	y := ip
+	if img != "" {
+		ih := (w - 2*ip) * 0.42
+		ops = append(ops, Op{Kind: OpImage, X: ip, Y: y, W: w - 2*ip, H: ih, Radius: 8, Text: img})
+		ops = append(ops, playBadge(ip+(w-2*ip)/2, y+ih/2)...)
+		y += ih + 12
+	}
+	badge := "This week"
+	bw := m.Width(badge, FontBadge) + 14
+	ops = append(ops,
+		Op{Kind: OpRoundRect, X: ip, Y: y + 4, W: 4, H: 14, Radius: 2, Fill: T.AccentSoft},
+		Op{Kind: OpText, X: ip + 12, Y: y, Text: title, Font: FontTitle, Color: T.Text},
+		Op{Kind: OpRoundRect, X: w - ip - bw, Y: y + 1, W: bw, H: 20, Radius: 10, Fill: Mix(T.AccentSoft, bg, 0.18)},
+		Op{Kind: OpText, X: w - ip - bw + 7, Y: y + 3, Text: badge, Font: FontBadge, Color: T.AccentSoft},
+	)
+	y += lineH(FontTitle) + 6
+	n := maxLines
+	if n > 3 {
+		n = 3 // "top 3"
+	}
+	for i, v := range b.TopVideos {
+		if i == n {
+			break
+		}
+		num := fmt.Sprintf("%d", i+1)
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: num, Font: FontSmallB, Color: T.AccentSoft})
+		for _, ln := range Wrap(m, v.Title, FontBody, w-2*ip-18, 1) {
+			ops = append(ops, Op{Kind: OpText, X: ip + 18, Y: y, Text: ln, Font: FontBody, Color: T.Text})
+		}
+		y += lineH(FontBody)
+		meta := v.Source + " · " + views(v.Views)
+		ops = append(ops, Op{Kind: OpText, X: ip + 18, Y: y, Text: meta, Font: FontSmall, Color: T.Text2})
+		y += lineH(FontSmall) + 4
+	}
+	y += ip - 4
+	return append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: bg, Border: T.Divider, HasBorder: true}}, ops...), y
+}
+
+// playBadge: a round play button centred on a video thumbnail.
+func playBadge(cx, cy float64) []Op {
+	r := 20.0
+	return []Op{
+		{Kind: OpRoundRect, X: cx - r, Y: cy - r, W: 2 * r, H: 2 * r, Radius: r, Fill: 0x1B1528},
+		{Kind: OpText, X: cx - 6, Y: cy - 12, Text: "▶", Font: Font{Size: 18, Line: 24, Weight: 700}, Color: 0xFFFFFF},
+	}
+}
+
+// videoTab: the top 3 videos large, then the rest as compact rows.
+func videoTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
+	T := Theme
+	var ops []Op
+	var hits []Hit
+	base := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
+	y := 0.0
+	hd := "Top " + briefing.ShortName(b.GameName) + " videos this week"
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: hd, Font: FontTitle, Color: T.Text})
+	note := "Most watched, from creators who cover the game"
+	ops = append(ops, Op{Kind: OpText, X: w - m.Width(note, FontSmall), Y: y + 3, Text: note, Font: FontSmall, Color: T.Text2})
+	y += lineH(FontTitle) + 10
+	if len(b.TopVideos) == 0 {
+		msg := "No creator videos found for this game in the last two weeks yet."
+		ops = append(ops, Op{Kind: OpRoundRect, X: 0, Y: y, W: w, H: 56, Radius: T.CardRadius, Fill: T.CardBg},
+			Op{Kind: OpText, X: 16, Y: y + 16, Text: msg, Font: FontBody, Color: T.Text2})
+		return ops, y + 56, nil
+	}
+	n := len(b.TopVideos)
+	if n > 3 {
+		n = 3
+	}
+	gap := 12.0
+	tw := (w - gap*float64(n-1)) / float64(n)
+	if n < 3 {
+		tw = (w - gap*2) / 3
+	}
+	maxH := 0.0
+	for i := 0; i < n; i++ {
+		v := b.TopVideos[i]
+		x := float64(i) * (tw + gap)
+		var tile []Op
+		th := tw * 9 / 16
+		ty := y
+		if st.img(v.Image) {
+			tile = append(tile, Op{Kind: OpImage, X: x, Y: ty, W: tw, H: th, Radius: 10, Text: v.Image})
+		} else {
+			tile = append(tile, Op{Kind: OpRoundRect, X: x, Y: ty, W: tw, H: th, Radius: 10, Fill: Mix(TokAccent, T.CardBg, 0.25)})
+		}
+		tile = append(tile, playBadge(x+tw/2, ty+th/2)...)
+		rank := fmt.Sprintf("#%d", i+1)
+		tile = append(tile, Op{Kind: OpRoundRect, X: x + 8, Y: ty + 8, W: m.Width(rank, FontSmallB) + 14, H: 22, Radius: 11, Fill: TokAccent},
+			Op{Kind: OpText, X: x + 15, Y: ty + 10, Text: rank, Font: FontSmallB, Color: 0xFFFFFF})
+		cy := ty + th + 8
+		for _, ln := range Wrap(m, v.Title, FontSmallB, tw-4, 2) {
+			tile = append(tile, Op{Kind: OpText, X: x + 2, Y: cy, Text: ln, Font: FontSmallB, Color: T.Text})
+			cy += lineH(FontSmallB)
+		}
+		meta := v.Source + " · " + views(v.Views) + " · " + briefing.Ago(v.Published, now)
+		for _, ln := range Wrap(m, meta, FontSmall, tw-4, 1) {
+			tile = append(tile, Op{Kind: OpText, X: x + 2, Y: cy + 2, Text: ln, Font: FontSmall, Color: T.Text2})
+		}
+		cy += lineH(FontSmall) + 4
+		if cy-y > maxH {
+			maxH = cy - y
+		}
+		ops = append(ops, tile...)
+		hits = append(hits, Hit{X: x, Y: y, W: tw, H: th, Action: ActOpen, Index: base + i})
+	}
+	y += maxH + 14
+	if len(b.TopVideos) > 3 {
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: "More this week", Font: FontSmallB, Color: T.Text2})
+		y += lineH(FontSmallB) + 8
+		for i := 3; i < len(b.TopVideos); i++ {
+			v := b.TopVideos[i]
+			rowH := 64.0
+			x := 0.0
+			if st.img(v.Image) {
+				ops = append(ops, Op{Kind: OpImage, X: 0, Y: y, W: 112, H: 63, Radius: 6, Text: v.Image})
+				x = 124
+			}
+			for _, ln := range Wrap(m, v.Title, FontBody, w-x-8, 1) {
+				ops = append(ops, Op{Kind: OpText, X: x, Y: y + 8, Text: ln, Font: FontBody, Color: T.Text})
+			}
+			ops = append(ops, Op{Kind: OpText, X: x, Y: y + 8 + lineH(FontBody), Text: v.Source + " · " + views(v.Views) + " · " + briefing.Ago(v.Published, now), Font: FontSmall, Color: T.Text2})
+			hits = append(hits, Hit{X: 0, Y: y, W: w, H: rowH, Action: ActOpen, Index: base + i})
+			y += rowH + 8
+		}
+	}
+	return ops, y, hits
 }

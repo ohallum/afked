@@ -1,6 +1,7 @@
 package briefing
 
 import (
+	"fmt"
 	"time"
 
 	"afked/internal/intel"
@@ -60,6 +61,36 @@ func Demo(now time.Time) Briefing {
 		items[i].URL = "https://afked.ai/sample/" + items[i].ID // fictional sample stories
 	}
 	items = append(items, extra...)
+	// The sample patch's change list, and creator videos with view counts.
+	for i := range items {
+		if items[i].ID == "d1" {
+			items[i].Highlights = []string{
+				"Ranged weapon recoil reduced by 15%",
+				"Warden shield health increased from 400 to 500",
+				"Sniper rifle headshot damage reduced from 180 to 150",
+				"Grenade cooldown increased from 12s to 15s",
+				"Dash cooldown reduced from 8s to 6s",
+				"Fixed an issue where ranked matches could end in a draw",
+				"Fixed audio cutting out on Harbor",
+				"Matchmaking in Diamond+ now searches wider after 90 seconds",
+			}
+		}
+	}
+	for i, v := range []struct {
+		title, ch  string
+		views, hrs int
+	}{
+		{"The NEW #1 loadout after Patch 3.2 (absurd TTK)", "LoadoutLab", 842000, 20},
+		{"Warden is BROKEN now — full guide", "ArenaCoach", 515000, 30},
+		{"I tested every rifle after the recoil change", "StatSheet", 388000, 44},
+		{"Top 10 plays of the week #48", "StarfallDaily", 120000, 60},
+		{"Ranked tips nobody tells you", "ArenaCoach", 64000, 90},
+	} {
+		id := fmt.Sprintf("v%d", i+1)
+		items = append(items, sources.Item{ID: id, GameKey: "demo", Title: v.title, Source: v.ch, Channel: v.ch, Kind: "video", Role: "creator",
+			Category: sources.CatVideo, Views: v.views, Published: h(v.hrs), URL: "https://afked.ai/sample/" + id,
+			Image: "https://afked.ai/sample/img/" + id + ".jpg"})
+	}
 	// Synthetic sample pictures (internal/images.Sample), never real art.
 	for i := range items {
 		switch items[i].ID {
@@ -76,6 +107,7 @@ func Demo(now time.Time) Briefing {
 			{Name: "Skyline Rush", Blurb: "Free-to-play arena shooter", Reason: "Like Starfall Arena: shooter, free-to-play", Image: "https://afked.ai/sample/img/g3.jpg"},
 		}})
 	b.Art = "https://afked.ai/sample/img/art.jpg"
+	b.Profile = Profile{Name: "AFK Hero", Games: 12} // sample player
 	return b
 }
 

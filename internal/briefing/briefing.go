@@ -165,9 +165,17 @@ type Briefing struct {
 	// LatestPatch is always shown (founder: "latest patch notes always"),
 	// even if seen before or older than the time away. Nil when unknown.
 	LatestPatch    *Story
-	LatestPatchNew bool      // not shown to this player before
-	Art            string    // game art URL (Steam header) when available
-	AwayFrom       time.Time // start of the time away (zero = unknown)
+	LatestPatchNew bool   // not shown to this player before
+	Art            string // game art URL (Steam header) when available
+	Profile        Profile
+	Banner         *Banner // reserved ad slot; nil until a sponsor provider exists
+	// TopVideos: the most-watched creator videos about the game this week
+	// (seen or not), best first. The Media tab shows the top 3 large.
+	TopVideos []Story
+	// Library: still-current Meta and Guides stories the player has seen
+	// before (reference material; the tabs stay useful between patches).
+	Library  map[intel.Section][]Story
+	AwayFrom time.Time // start of the time away (zero = unknown)
 }
 
 // Input gathers what Build needs.
@@ -187,6 +195,20 @@ type Input struct {
 	Sponsored      *sources.Item // optional; shown only alongside real stories
 	Discover       []intel.Suggestion
 	SteamAppID     int
+	Profile        Profile
+}
+
+// Profile is the player as shown at the top of the briefing (local only).
+type Profile struct {
+	Name   string // launcher display name ("" = unknown)
+	Avatar string // image URL (file:// for the local Steam avatar)
+	Games  int    // games AFKed keeps up with on this PC
+}
+
+// Banner is a reserved, clearly labelled sponsor slot (master handoff:
+// monetisation room). Nil = no space taken. No provider exists yet.
+type Banner struct {
+	Image, URL, Sponsor string
 }
 
 // Category weights follow the content hierarchy in docs/spec/brand-afked.md
@@ -301,7 +323,10 @@ func Build(in Input) Briefing {
 	b.Stories = analyze(fresh, in)
 	b.Discover = in.Discover
 	b.Art = sources.SteamHeader(in.SteamAppID)
+	b.Profile = in.Profile
 	b.LatestPatch, b.LatestPatchNew = latestPatch(in)
+	b.TopVideos = topVideos(in)
+	b.Library = library(in, b.Stories)
 	// A new patch also stays in Stories (it is news); the layout shows it
 	// once, on its pinned card (Briefing.IsLatestPatch).
 	// One sponsored card at most, only in a real briefing (never in the
@@ -580,7 +605,7 @@ func bigPicture(stories []Story) []string {
 	per := map[intel.Section]int{}
 	seen := map[string]bool{}
 	for _, s := range stories {
-		if s.Sponsored || len(out) >= 5 || per[s.Section] >= 2 {
+		if s.Sponsored || len(out) >= 5 || per[s.Section] >= 2 || s.Section == intel.Media || s.Section == intel.Viral {
 			continue
 		}
 		line := s.Line()
@@ -652,6 +677,7 @@ func (b Briefing) ImageURLs() []string {
 		}
 	}
 	add(b.Art)
+	add(b.Profile.Avatar)
 	if b.LatestPatch != nil {
 		add(b.LatestPatch.Image)
 	}
@@ -682,4 +708,110 @@ func (b Briefing) IsLatestPatch(s Story) bool {
 		}
 	}
 	return s.ID == b.LatestPatch.ID
+}
+
+// topVideos ranks creator videos from the last two weeks by views, with a
+// gentle recency discount (a 2-day-old 300k video beats a 12-day-old 400k).
+func topVideos(in Input) []Story {
+	type v struct {
+		it    sources.Item
+		score float64
+	}
+	var vs []v
+	seen := map[string]bool{}
+	for _, it := range in.Items {
+		if it.Kind != "video" || it.Role != "creator" || it.Views <= 0 {
+			continue
+		}
+		age := in.Now.Sub(it.Published).Hours() / 24
+		if age > 14 || age < -1 || seen[it.URL] {
+			continue
+		}
+		seen[it.URL] = true
+		if age < 0 {
+			age = 0
+		}
+		vs = append(vs, v{it, float64(it.Views) * math.Exp(-age/14)})
+	}
+	sort.SliceStable(vs, func(i, j int) bool { return vs[i].score > vs[j].score })
+	var out []Story
+	for i, x := range vs {
+		if i == 12 {
+			break
+		}
+		out = append(out, Story{Item: x.it, Score: x.score, Section: intel.Media, Confidence: intel.Reported,
+			Sources: []string{x.it.Source}, MemberIDs: []string{x.it.ID}})
+	}
+	return out
+}
+
+// library: Meta and Guides stories from the last 30 days, seen or not,
+// that are not already in this briefing's new stories.
+func library(in Input, fresh []Story) map[intel.Section][]Story {
+	have := map[string]bool{}
+	for _, s := range fresh {
+		for _, id := range s.MemberIDs {
+			have[id] = true
+		}
+	}
+	var items []sources.Item
+	for _, it := range in.Items {
+		if have[it.ID] || it.Published.Before(in.Now.AddDate(0, 0, -30)) {
+			continue
+		}
+		items = append(items, it)
+	}
+	out := map[intel.Section][]Story{}
+	for _, s := range analyze(items, in) {
+		if s.Section == intel.Meta || s.Section == intel.Guides {
+			if len(out[s.Section]) < 12 {
+				out[s.Section] = append(out[s.Section], s)
+			}
+		}
+	}
+	return out
+}
+
+// Refs are stories shown in tabs that are not in Stories (library, videos).
+// Layout hit indexes >= len(Stories) address Refs.
+func (b Briefing) Refs() []Story {
+	var out []Story
+	out = append(out, b.Library[intel.Meta]...)
+	out = append(out, b.Library[intel.Guides]...)
+	out = append(out, b.TopVideos...)
+	return out
+}
+
+// StoryAt returns the story for a layout index (Stories, then Refs).
+func (b Briefing) StoryAt(i int) (Story, bool) {
+	if i >= 0 && i < len(b.Stories) {
+		return b.Stories[i], true
+	}
+	refs := b.Refs()
+	if k := i - len(b.Stories); k >= 0 && k < len(refs) {
+		return refs[k], true
+	}
+	return Story{}, false
+}
+
+// ShortName is the game name for labels ("Call of Duty Meta").
+func ShortName(name string) string {
+	if len(name) <= 18 {
+		return name
+	}
+	if i := strings.IndexAny(name, ":–-"); i > 3 && i <= 18 {
+		return strings.TrimSpace(name[:i])
+	}
+	w := strings.Fields(name)
+	out := ""
+	for _, x := range w {
+		if len(out)+len(x)+1 > 18 {
+			break
+		}
+		out = strings.TrimSpace(out + " " + x)
+	}
+	if out == "" {
+		return name[:18]
+	}
+	return out
 }

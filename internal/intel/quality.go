@@ -52,7 +52,11 @@ func useful(st Story) bool {
 		if known && eng < 25 && len(st.Members) == 1 {
 			return false
 		}
-	case "press", "site", "creator":
+	case "creator":
+		if lead.Views > 0 && lead.Views < 1000 {
+			return false // not yet watched by anyone
+		}
+	case "press", "site":
 		// A press headline must carry a player angle or a concrete fact.
 		if len(st.Facts) == 0 && !reGameAngle.MatchString(t) && len(st.Sources) < 2 {
 			return false

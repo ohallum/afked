@@ -84,6 +84,8 @@ type Item struct {
 	DevPost    bool   `json:"devPost,omitempty"` // posted or flaired as a developer response
 	Media      bool   `json:"media,omitempty"`   // clip/image/video post
 	Image      string `json:"image,omitempty"`   // thumbnail URL from the source (cached locally)
+	Views      int    `json:"views,omitempty"`   // video views (YouTube feed statistics)
+	Channel    string `json:"channel,omitempty"` // video creator/channel name
 }
 
 // Fetcher fetches items for one game.

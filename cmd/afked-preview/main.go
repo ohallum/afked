@@ -53,6 +53,9 @@ func main() {
 	}
 	withImg := layout.UIState{HasImage: ic.Has}
 	write("overlay-wide-images.svg", layout.Build(b, withImg, m, 760, 2600, now), 0)
+	write("overlay-wide-media.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, Tab: 6}, m, 760, 1400, now), 0)
+	write("overlay-wide-meta.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, Tab: 2}, m, 760, 1400, now), 0)
+	write("overlay-wide-adslot-preview.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, PreviewAdSlot: true}, m, 760, 1500, now), 0)
 	write("overlay-wide-images-updates.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, Tab: 1}, m, 760, 1600, now), 0)
 	write("overlay-wide-overview.svg", layout.Build(b, layout.UIState{}, m, 760, 1000, now), 0)
 	write("overlay-wide-overview-full.svg", layout.Build(b, layout.UIState{}, m, 760, 2400, now), 0)

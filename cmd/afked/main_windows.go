@@ -145,6 +145,17 @@ func main() {
 	imgCache := images.New(filepath.Join(st.Dir(), "images"))
 	a.Images = imgCache
 	ov.Images = imgCache
+	// The player's profile: Steam persona + cached avatar, read locally.
+	a.Profile = func() briefing.Profile {
+		p := detect.SteamProfile(winSystem{}.SteamPath())
+		pr := briefing.Profile{Name: p.Name, Avatar: p.Avatar, Games: len(watcher.Library(time.Now()))}
+		if pr.Avatar != "" {
+			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			imgCache.Prefetch(ctx, []string{pr.Avatar}) // local file: instant
+			cancel()
+		}
+		return pr
+	}
 	// The fictional demo uses generated sample pictures (never real art).
 	showDemo := func() {
 		d := briefing.Demo(time.Now())

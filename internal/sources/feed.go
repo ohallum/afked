@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -30,6 +31,8 @@ type Feed struct {
 	// Reddit: subreddit name; fetched as JSON (score, flair, dev posts,
 	// clips) with the RSS URL as fallback.
 	Subreddit string `json:"-"`
+	// YouTube creator handle ("@JGOD"): resolved once to a channel feed.
+	Handle string `json:"-"`
 }
 
 // FeedFetcher reads the feeds the catalog maps to a game.
@@ -41,6 +44,7 @@ type FeedFetcher struct {
 	mu        sync.Mutex
 	validator map[string][2]string // URL -> {ETag, Last-Modified}
 	raw       map[string]rawFeed   // URL -> last parsed items (shared by all games)
+	handles   map[string]string    // YouTube @handle -> channel feed URL
 }
 
 // NewFeedFetcher returns a fetcher with conservative defaults.
@@ -88,11 +92,19 @@ type rssDoc struct {
 		Publish string `xml:"published"`
 		Summary string `xml:"summary"`
 		Content string `xml:"content"` // full post (Reddit self-text, Atom sites)
-		Group   struct {
+		Author  struct {
+			Name string `xml:"name"`
+		} `xml:"author"`
+		Group struct {
 			Desc   string `xml:"description"`
 			Thumbs []struct {
 				URL string `xml:"url,attr"`
 			} `xml:"thumbnail"`
+			Community struct {
+				Stats struct {
+					Views int `xml:"views,attr"`
+				} `xml:"statistics"`
+			} `xml:"community"`
 		} `xml:"group"`
 		Thumbs []struct {
 			URL string `xml:"url,attr"`
@@ -166,6 +178,13 @@ type rawFeed struct {
 }
 
 func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]Item, error) {
+	if fd.Handle != "" {
+		u, err := f.resolveHandle(ctx, fd.Handle)
+		if err != nil {
+			return nil, err
+		}
+		fd.URL = u
+	}
 	if fd.Subreddit != "" {
 		if items, err := f.fetchReddit(ctx, gameKey, fd); err == nil {
 			return items, nil
@@ -372,7 +391,61 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 				break
 			}
 		}
+		n0 := len(out)
 		add(e.ID, e.Title, link, desc, e.Content, img, pub, nil)
+		if len(out) > n0 && (strings.Contains(link, "youtube.com/") || e.Group.Community.Stats.Views > 0) {
+			v := &out[len(out)-1]
+			v.Views = e.Group.Community.Stats.Views
+			v.Channel = strings.TrimSpace(e.Author.Name)
+			v.Kind, v.Category = "video", CatVideo
+			if v.Channel != "" {
+				v.Source = v.Channel
+				v.Publisher = "YouTube · " + v.Channel
+			}
+		}
 	}
 	return out
+}
+
+var reChannelID = regexp.MustCompile(`(?:"channelId":"|youtube\.com/channel/)(UC[A-Za-z0-9_-]{22})`)
+
+// resolveHandle turns a creator handle into the channel's public video
+// feed. The handle page is read once per run (an identifier lookup, not
+// content); the result is kept in memory.
+func (f *FeedFetcher) resolveHandle(ctx context.Context, handle string) (string, error) {
+	handle = "@" + strings.TrimPrefix(handle, "@")
+	f.mu.Lock()
+	if u, ok := f.handles[handle]; ok {
+		f.mu.Unlock()
+		return u, nil
+	}
+	f.mu.Unlock()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://www.youtube.com/"+handle, nil)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AFKed/0.10")
+	req.Header.Set("Accept-Language", "en-US,en;q=0.8")
+	req.AddCookie(&http.Cookie{Name: "CONSENT", Value: "YES+1"})
+	resp, err := f.Client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("YouTube %s: HTTP %d", handle, resp.StatusCode)
+	}
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 3<<20))
+	m := reChannelID.FindSubmatch(body)
+	if m == nil {
+		return "", fmt.Errorf("YouTube %s: channel not found", handle)
+	}
+	u := "https://www.youtube.com/feeds/videos.xml?channel_id=" + string(m[1])
+	f.mu.Lock()
+	if f.handles == nil {
+		f.handles = map[string]string{}
+	}
+	f.handles[handle] = u
+	f.mu.Unlock()
+	return u, nil
 }

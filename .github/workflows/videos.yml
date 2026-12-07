@@ -1,0 +1,19 @@
+name: top-videos-snapshot
+# Daily "top videos this week" per game (any creator) from the YouTube Data
+# API. OFF until the founder approves: (1) a YouTube Data API key stored as
+# the YT_API_KEY secret, (2) a public host for the JSON (docs/proposals/top-videos.md).
+on:
+  schedule: [{ cron: "17 9 * * *" }]
+  workflow_dispatch: {}
+jobs:
+  snapshot:
+    if: ${{ vars.TOP_VIDEOS_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24" }
+      - run: go run ./cmd/videosnap -out snapshot
+        env: { YT_API_KEY: "${{ secrets.YT_API_KEY }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: top-videos, path: snapshot/ }

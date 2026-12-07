@@ -171,6 +171,11 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "3kliksphilip",
+        "WarOwl",
+        "ohnePixel"
       ]
     },
     {
@@ -253,6 +258,10 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "iiTzTimmy",
+        "HalApex"
       ]
     },
     {
@@ -275,7 +284,11 @@
         "crafting",
         "pvp"
       ],
-      "blurb": "Multiplayer survival and base building"
+      "blurb": "Multiplayer survival and base building",
+      "creators": [
+        "spoonkid",
+        "Willjum"
+      ]
     },
     {
       "id": "steam-1086940",
@@ -311,7 +324,10 @@
         "soulslike",
         "open world"
       ],
-      "blurb": "Open-world soulslike action RPG"
+      "blurb": "Open-world soulslike action RPG",
+      "creators": [
+        "VaatiVidya"
+      ]
     },
     {
       "id": "steam-271590",
@@ -389,7 +405,14 @@
         "competitive",
         "fps"
       ],
-      "blurb": "Fast-paced FPS with Warzone battle royale"
+      "blurb": "Fast-paced FPS with Warzone battle royale",
+      "creators": [
+        "JGOD",
+        "WhosImmortal",
+        "TrueGameData",
+        "XclusiveAce",
+        "IceManIsaac"
+      ]
     },
     {
       "id": "steam-230410",
@@ -425,6 +448,10 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "Brozime",
+        "iFlynn"
       ]
     },
     {
@@ -525,6 +552,11 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "Datto",
+        "Aztecross",
+        "FalloutPlays"
       ]
     },
     {
@@ -609,6 +641,9 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "KingGeorge"
       ]
     },
     {
@@ -679,6 +714,10 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "Woohoojin",
+        "tarik"
       ]
     },
     {
@@ -717,6 +756,10 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "Vandiril",
+        "lolesports"
       ]
     },
     {
@@ -755,6 +798,11 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "SypherPK",
+        "Lachlan",
+        "AliA"
       ]
     },
     {
@@ -825,6 +873,11 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "Rhykker",
+        "Raxxanterax",
+        "wudijo"
       ]
     },
     {
@@ -863,6 +916,11 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "ZiggyD",
+        "Mathil1",
+        "GhazzyTV"
       ]
     },
     {
@@ -907,6 +965,11 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "KarQ",
+        "Flats",
+        "Emongg"
       ]
     },
     {
@@ -957,7 +1020,13 @@
         "raiding",
         "live service"
       ],
-      "blurb": "The classic fantasy MMORPG"
+      "blurb": "The classic fantasy MMORPG",
+      "creators": [
+        "Bellular",
+        "Quazii",
+        "PreachGaming",
+        "Towelliee"
+      ]
     },
     {
       "id": "bnet-hearthstone",
@@ -983,6 +1052,10 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "creators": [
+        "Kripparrian",
+        "TrumpSC"
       ]
     },
     {
@@ -1345,6 +1418,11 @@
           "role": "official",
           "verified": "2026-12-06"
         }
+      ],
+      "creators": [
+        "ZiggyD",
+        "Mathil1",
+        "GhazzyTV"
       ]
     },
     {
@@ -1576,7 +1654,14 @@
         "competitive",
         "battle royale"
       ],
-      "blurb": "Fast-paced FPS with Warzone battle royale"
+      "blurb": "Fast-paced FPS with Warzone battle royale",
+      "creators": [
+        "JGOD",
+        "WhosImmortal",
+        "TrueGameData",
+        "XclusiveAce",
+        "IceManIsaac"
+      ]
     },
     {
       "id": "steam-1817070",

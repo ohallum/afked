@@ -237,8 +237,8 @@ func (o *Overlay) click(x, y float64) {
 	case layout.ActOpen:
 		if h.Index == -1 && o.b.LatestPatch != nil && o.CB.Open != nil {
 			o.CB.Open(*o.b.LatestPatch) // "Full patch notes →"
-		} else if h.Index >= 0 && h.Index < len(o.b.Stories) && o.CB.Open != nil {
-			o.CB.Open(o.b.Stories[h.Index])
+		} else if s, ok := o.b.StoryAt(h.Index); ok && o.CB.Open != nil {
+			o.CB.Open(s)
 		}
 	case layout.ActTab:
 		o.st.Tab = h.Index

@@ -26,6 +26,12 @@ var (
 func Classify(it sources.Item) Section {
 	t := it.Title + " " + it.Flair
 	role := roleOf(it)
+	if it.Kind == "video" {
+		if role == "official" || role == "dev" {
+			return Dev // trailers and dev videos from the studio
+		}
+		return Media // creator videos: ranked by views in the Media tab
+	}
 	switch {
 	case isPatchy(it):
 		return Updates
@@ -73,3 +79,8 @@ func Classify(it sources.Item) Section {
 	}
 	return Community
 }
+
+// IsMetaTitle / IsGuideTitle: a title about builds, loadouts and tiers, or
+// a how-to (used to surface creator videos in the Meta and Guides tabs).
+func IsMetaTitle(t string) bool  { return reMeta.MatchString(t) }
+func IsGuideTitle(t string) bool { return reGuide.MatchString(t) && !reMeta.MatchString(t) }

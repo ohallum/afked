@@ -3,6 +3,7 @@ package sources
 import (
 	"fmt"
 	"net/url"
+	"strings"
 
 	"afked/internal/catalog"
 )
@@ -34,12 +35,18 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 				URL: "https://www.youtube.com/feeds/videos.xml?user=" + url.QueryEscape(user),
 			})
 		}
-		if g.SkipNewsSites {
-			return out
-		}
 		kw := g.Keywords
 		if len(kw) == 0 {
 			kw = append([]string{g.Name}, g.Aliases...)
+		}
+		for _, h := range g.Creators {
+			out = append(out, Feed{
+				ID: "youtube-creator", Name: "YouTube · @" + strings.TrimPrefix(h, "@"), Kind: "video", Role: "creator", Max: 6,
+				Handle: h, Keywords: kw, // a creator may cover other games too
+			})
+		}
+		if g.SkipNewsSites {
+			return out
 		}
 		for _, s := range cat.NewsSites {
 			out = append(out, Feed{ID: s.ID, Name: s.Name, URL: s.URL, Kind: s.Kind, Role: "press", Keywords: kw, Max: 10})

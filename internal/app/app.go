@@ -47,6 +47,8 @@ type App struct {
 	Sponsors SponsorProvider // optional; off until a sponsor source exists
 	// Discover suggests similar games (local catalog; nil = off).
 	Discover func(gameKey string) []intel.Suggestion
+	// Profile returns the player's local profile (nil = none shown).
+	Profile func() briefing.Profile
 	// Images prefetches thumbnails into the local cache (nil = off).
 	Images interface {
 		Prefetch(ctx context.Context, urls []string) int
@@ -277,8 +279,8 @@ func (a *App) build(g detect.Game, items []sources.Item, cachedAt time.Time, fet
 		disc = a.Discover(g.Key)
 	}
 	return briefing.Build(briefing.Input{
-		Discover: disc,
-		GameKey:  g.Key, GameName: g.Name, Items: items, Game: base,
+		Discover: disc, SteamAppID: g.SteamAppID, Profile: a.profile(),
+		GameKey: g.Key, GameName: g.Name, Items: items, Game: base,
 		Settings: a.settings, Clicks: a.state.Clicks, LastPlayedHint: hint,
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
@@ -665,4 +667,11 @@ func (a *App) saveState() {
 	if err := a.Store.SaveState(a.state, a.Now()); err != nil {
 		a.Log("save state: %v", err)
 	}
+}
+
+func (a *App) profile() briefing.Profile {
+	if a.Profile == nil {
+		return briefing.Profile{}
+	}
+	return a.Profile()
 }

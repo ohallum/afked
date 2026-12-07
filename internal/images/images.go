@@ -148,6 +148,14 @@ func (c *Cache) Prefetch(ctx context.Context, urls []string) int {
 }
 
 func (c *Cache) fetch(ctx context.Context, url string) error {
+	if strings.HasPrefix(url, "file:///") {
+		// Local picture (the player's Steam avatar): read, never uploaded.
+		data, err := os.ReadFile(strings.TrimPrefix(url, "file:///"))
+		if err != nil {
+			return err
+		}
+		return c.Store(url, data)
+	}
 	if !strings.HasPrefix(url, "https://") && !strings.HasPrefix(url, "http://") {
 		return fmt.Errorf("not http")
 	}

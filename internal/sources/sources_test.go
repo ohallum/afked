@@ -397,3 +397,24 @@ func TestImageURLsFromSources(t *testing.T) {
 		t.Fatalf("%v %+v", err, items)
 	}
 }
+
+func TestYouTubeFeedViews(t *testing.T) {
+	atom := `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<entry><id>yt:video:abc</id><title>NEW Best Warzone Loadout</title><link rel="alternate" href="https://www.youtube.com/watch?v=abc"/>
+<author><name>JGOD</name></author><published>2026-12-05T18:00:00+00:00</published>
+<media:group><media:thumbnail url="https://i.ytimg.com/vi/abc/hqdefault.jpg"/><media:description>Loadout</media:description>
+<media:community><media:statistics views="812345"/></media:community></media:group></entry></feed>`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(atom)) }))
+	defer srv.Close()
+	ff := NewFeedFetcher(func(string) []Feed {
+		return []Feed{{ID: "y", Name: "YouTube", URL: srv.URL, Kind: "video", Role: "creator"}}
+	})
+	items, err := ff.Fetch(context.Background(), "k", 0)
+	if err != nil || len(items) != 1 {
+		t.Fatal(err, items)
+	}
+	v := items[0]
+	if v.Views != 812345 || v.Channel != "JGOD" || v.Source != "JGOD" || v.Kind != "video" || v.Image == "" {
+		t.Fatalf("%+v", v)
+	}
+}

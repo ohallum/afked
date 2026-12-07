@@ -26,10 +26,13 @@ type Game struct {
 	Exe        []string `json:"exe,omitempty"`
 	Aliases    []string `json:"aliases,omitempty"`
 	// Content sources beyond Steam News (founder decision 2026-12-06).
-	Subreddits []string     `json:"subreddits,omitempty"`
-	YouTube    []string     `json:"youtube,omitempty"`  // channel usernames (feeds/videos.xml?user=)
-	Feeds      []FeedSource `json:"feeds,omitempty"`    // game-specific sites (e.g. Wowhead)
-	Keywords   []string     `json:"keywords,omitempty"` // for filtering general news sites; default: name + aliases
+	Subreddits []string `json:"subreddits,omitempty"`
+	YouTube    []string `json:"youtube,omitempty"` // channel usernames (feeds/videos.xml?user=)
+	// Creators: YouTube handles of the creators who cover this game; their
+	// recent videos are ranked by views for the Media tab.
+	Creators []string     `json:"creators,omitempty"`
+	Feeds    []FeedSource `json:"feeds,omitempty"`    // game-specific sites (e.g. Wowhead)
+	Keywords []string     `json:"keywords,omitempty"` // for filtering general news sites; default: name + aliases
 	// Tags describe the game for Game Discovery ("shooter", "battle royale").
 	Tags []string `json:"tags,omitempty"`
 	// Blurb: one factual line used in Game Discovery.

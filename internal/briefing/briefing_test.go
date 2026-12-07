@@ -1,6 +1,7 @@
 package briefing
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -315,5 +316,21 @@ func TestLatestPatchAlwaysShown(t *testing.T) {
 	}
 	if len(b.LatestPatch.Facts) != 3 || b.LatestPatch.Facts[0].Kind != "nerf" {
 		t.Fatalf("every listed change, classified: %+v", b.LatestPatch.Facts)
+	}
+}
+
+func TestTopVideosByViews(t *testing.T) {
+	mk := func(id string, views, hrs int, role string) sources.Item {
+		return sources.Item{ID: id, Title: id, Kind: "video", Role: role, Views: views, Published: now.Add(-time.Duration(hrs) * time.Hour), URL: "https://y/" + id}
+	}
+	items := []sources.Item{mk("small", 9000, 5, "creator"), mk("big", 900000, 30, "creator"), mk("old", 5000000, 24*20, "creator"),
+		mk("official", 2000000, 5, "official"), mk("mid", 300000, 10, "creator")}
+	b := Build(Input{Items: items, Game: &store.GameState{Shown: map[string]int64{"big": 1}}, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	var ids []string
+	for _, v := range b.TopVideos {
+		ids = append(ids, v.ID)
+	}
+	if strings.Join(ids, ",") != "big,mid,small" {
+		t.Fatalf("creator videos from the last 2 weeks by views (seen included): %v", ids)
 	}
 }

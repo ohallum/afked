@@ -179,3 +179,24 @@ func TestJunkIsDropped(t *testing.T) {
 		}
 	}
 }
+
+func TestQuantify(t *testing.T) {
+	cases := []struct {
+		text, kind, subject, values, pct string
+	}{
+		{"Sniper damage reduced from 120 to 100", "nerf", "Sniper damage", "120 → 100", "−17%"},
+		{"Fireball cooldown increased from 8s to 10s", "nerf", "Fireball cooldown", "8s → 10s", "+25%"},
+		{"Rifle recoil reduced by 15%", "buff", "Rifle recoil", "", "−15%"},
+		{"Kar98k one-shot range: 60m → 45m", "nerf", "Kar98k one-shot range", "60m → 45m", "−25%"},
+	}
+	for _, c := range cases {
+		q := Quantify(Fact{Kind: c.kind, Text: c.text})
+		if q.Subject != c.subject || q.Values() != c.values || q.PctLabel() != c.pct {
+			t.Errorf("%q: subject %q values %q pct %q", c.text, q.Subject, q.Values(), q.PctLabel())
+		}
+	}
+	s := Summarize([]Fact{{"nerf", "Sniper damage reduced from 120 to 100"}, {"buff", "Rifle recoil reduced by 15%"}, {"fix", "Fixed a crash"}, {"nerf", "Fireball cooldown increased from 8s to 10s"}})
+	if s.Buffs != 1 || s.Nerfs != 2 || s.Fixes != 1 || len(s.Biggest) != 3 || s.Biggest[0].Subject != "Fireball cooldown" {
+		t.Fatalf("summary %+v", s)
+	}
+}

@@ -89,6 +89,9 @@ type UIState struct {
 	// HasImage reports whether an image URL is cached and drawable. Nil
 	// means no images (layout reserves no space for them).
 	HasImage func(url string) bool
+	// PreviewAdSlot draws the reserved ad slot's outline (design previews
+	// only; the app never sets it).
+	PreviewAdSlot bool
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
