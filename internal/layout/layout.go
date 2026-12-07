@@ -34,7 +34,7 @@ const (
 	OpCheck                   // check mark inside W×H, stroked in Color
 	OpPath                    // vector path Text (SVG d) at X,Y scaled by W, filled with Fill
 	OpImage                   // cached image Text (URL) cover-fitted into X,Y,W,H with corner Radius
-	OpStroke                  // open polyline Pts (x,y pairs) stroked in Color, width W, opacity Alpha
+	OpStroke                  // open polyline Pts (x,y pairs, offset by X,Y) stroked in Color, width W, opacity Alpha
 )
 
 // Op is one drawing instruction in logical px.

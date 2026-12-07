@@ -353,3 +353,7 @@ See `docs/releases/v0.20.0-cost.md` for the full iteration and cost report.
 - **Padlock in the header,** next to search, refresh and settings. The overlay is locked by default every time AFKed starts.
 - **Unlocked:** the padlock turns purple, the header says "Unlocked: drag here to move", and dragging the header's empty area (or the loading screen) moves the overlay with Windows' own window move. Buttons still work.
 - **Saved position:** the spot is saved and reused for every briefing, kept fully on screen. Choosing a corner in Settings › Position puts it back in a corner.
+
+## 2026-12-07: v0.20.4, refresh moved to the footer (founder)
+- **Refresh moved:** "⟳ Refresh" is now in the footer, beside "Update Complete. ▬ 100%", away from the header's window controls (lock, search, settings, close). It's the same real refresh with the full animation.
+- **Fixed:** icon strokes are now positioned relative to their card or footer, so icons always move with what they belong to.

@@ -141,7 +141,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 // gameFooter: the slim signature footer (§28): Update Complete. with a thin
 // bar and 100% (only after a successful check) on the left, compact Time to
 // Play on the right. Ops are relative to the footer top.
-func gameFooter(b briefing.Briefing, st UIState, m Measurer, width, pad float64) (F []Op, fh float64, btn Hit) {
+func gameFooter(b briefing.Briefing, st UIState, m Measurer, width, pad float64) (F []Op, fh float64, btn Hit, refreshHit Hit) {
 	T := Theme
 	inner := width - 2*pad
 	// ---- Footer (slim, §05) -------------------------------------------
@@ -193,13 +193,28 @@ func gameFooter(b briefing.Briefing, st UIState, m Measurer, width, pad float64)
 	}
 	F = append(F, Op{Kind: OpRoundRect, X: btnX, Y: btnY, W: btnW, H: btnH, Radius: 8, Fill: bf},
 		Op{Kind: OpText, X: btnX + (btnW-m.Width(briefing.DismissLabel, FontSmallB))/2, Y: btnY + (btnH-lineH(FontSmallB))/2, Text: briefing.DismissLabel, Font: FontSmallB, Color: 0xFFFFFF})
-	if st.HotkeyHint != "" && inner > 520 {
+	// Refresh: beside the freshness status (founder: away from the window
+	// controls). A real check with the signature animation.
+	if !loading {
+		lbl := "Refresh"
+		rw := m.Width(lbl, FontSmallB) + 40
+		rx, ry := sx, fy+(fh-30)/2
+		fill := T.CardBg
+		if st.Hover.Action == ActRefresh {
+			fill = T.CardHover
+		}
+		F = append(F, Op{Kind: OpRoundRect, X: rx, Y: ry, W: rw, H: 30, Radius: 8, Fill: fill, Border: T.Divider, HasBorder: true})
+		F = append(F, refreshIcon(rx+15, ry+15, T.Text2)...)
+		F = append(F, Op{Kind: OpText, X: rx + 28, Y: ry + (30-lineH(FontSmallB))/2, Text: lbl, Font: FontSmallB, Color: T.Text})
+		refreshHit = Hit{X: rx, Y: ry, W: rw, H: 30, Action: ActRefresh}
+	}
+	if st.HotkeyHint != "" && inner > 620 {
 		// Subtle reminder of the reopen shortcut, beside Time to Play.
 		hw := m.Width(st.HotkeyHint, FontSmall)
 		F = append(F, Op{Kind: OpText, X: btnX - 14 - hw, Y: btnY + (btnH-lineH(FontSmall))/2, Text: st.HotkeyHint, Font: FontSmall, Color: Mix(T.Text2, T.PanelBg, 0.75)})
 	}
 	btn = Hit{X: btnX, Y: btnY, W: btnW, H: btnH, Action: ActDismiss}
-	return F, fh, btn
+	return F, fh, btn, refreshHit
 }
 
 // profileChip draws the player's profile left of the settings gear

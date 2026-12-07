@@ -90,7 +90,7 @@ func (L Layout) SVG(scroll float64) string {
 		case OpStroke:
 			var pts []string
 			for i := 0; i+1 < len(op.Pts); i += 2 {
-				pts = append(pts, fmt.Sprintf("%.1f,%.1f", op.Pts[i], op.Pts[i+1]+dy))
+				pts = append(pts, fmt.Sprintf("%.1f,%.1f", op.X+op.Pts[i], op.Y+op.Pts[i+1]+dy))
 			}
 			a := op.Alpha
 			if a <= 0 {

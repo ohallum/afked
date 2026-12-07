@@ -204,7 +204,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	L.Content = C
 	L.ContentH = cy + 4
 
-	F, fh, btn := gameFooter(b, st, m, width, pad)
+	F, fh, btn, rbtn := gameFooter(b, st, m, width, pad)
 	// No "Open AFKed": the whole briefing is always open (founder, 2026-12-07).
 	total := headerH + L.ContentH + fh
 	if total > maxH {
@@ -227,6 +227,10 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	}
 	btn.Y += footY
 	L.Hits = append(L.Hits, btn)
+	if rbtn.Action == ActRefresh {
+		rbtn.Y += footY
+		L.Hits = append(L.Hits, rbtn)
+	}
 	if L.MaxScroll > 0 && L.ViewH > 0 {
 		L.BarH = maxf(24, L.ViewH*L.ViewH/L.ContentH)
 		L.ScrollbarY = L.ViewY + (L.ViewH-L.BarH)*(clamp(st.Scroll, 0, L.MaxScroll)/L.MaxScroll)

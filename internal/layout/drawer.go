@@ -90,8 +90,7 @@ func headerBar(L *Layout, st UIState, m Measurer, width, pad, y, reserve float64
 	cs := 30.0
 	cx := width - pad - cs + 6
 	gx := cx - cs - 4
-	rx := gx - cs - 4 // refresh
-	sx := rx - cs - 4 // search
+	sx := gx - cs - 4 // search (refresh lives in the footer, by Update Complete)
 	lx := sx - cs - 4 // lock
 	if tx := x + WordmarkWidth*wmScale + 14; tx+m.Width(Tagline, FontSmall) < lx-8-reserve {
 		tag, col := Tagline, T.Text2
@@ -111,17 +110,13 @@ func headerBar(L *Layout, st UIState, m Measurer, width, pad, y, reserve float64
 	}
 	L.Header = append(L.Header, lockIcon(lx+cs/2, y-4+cs/2, lc, st.Unlocked)...)
 	L.Hits = append(L.Hits, Hit{X: lx, Y: y - 4, W: cs, H: cs, Action: ActLock})
-	// Search, refresh (a real refresh of this game's intelligence), settings, close.
+	// Lock, search, settings, close. Refresh is in the footer (founder).
 	if st.Hover.Action == ActSearch || st.Page == PageSearch {
 		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: sx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
 	}
 	L.Header = append(L.Header, searchIcon(sx+cs/2, y-4+cs/2, T.Text2)...)
 	L.Hits = append(L.Hits, Hit{X: sx, Y: y - 4, W: cs, H: cs, Action: ActSearch})
-	if st.Hover.Action == ActRefresh {
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: rx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
-	}
-	L.Header = append(L.Header, refreshIcon(rx+cs/2, y-4+cs/2, T.Text2)...)
-	L.Hits = append(L.Hits, Hit{X: rx, Y: y - 4, W: cs, H: cs, Action: ActRefresh})
+
 	if st.Hover.Action == ActSettings {
 		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: gx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
 	}
@@ -310,7 +305,7 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 
 // iconsLeft is the left edge of the header's icon cluster (refresh,
 // settings, close); anything right-aligned in the header sits left of it.
-func iconsLeft(width, pad float64) float64 { return width - pad - 30 + 6 - 4*(30+4) }
+func iconsLeft(width, pad float64) float64 { return width - pad - 30 + 6 - 3*(30+4) }
 
 // lockIcon: a padlock; the shackle opens when unlocked.
 func lockIcon(cx, cy float64, c Color, open bool) []Op {

@@ -899,9 +899,9 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 		case layout.OpStroke:
 			pts := make([]float32, len(op.Pts))
 			for i := range op.Pts {
-				v := op.Pts[i]
+				v := op.Pts[i] + op.X // points are offset by the op's X/Y, so strokes move with their card
 				if i%2 == 1 {
-					v += dy
+					v = op.Pts[i] + op.Y + dy
 				}
 				pts[i] = float32(v * S)
 			}

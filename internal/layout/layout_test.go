@@ -393,14 +393,21 @@ func TestRetentionControls(t *testing.T) {
 	m := ApproxMeasurer{}
 	b := briefing.Demo(now)
 	L := Build(b, UIState{HotkeyHint: "Alt+Shift+A reopens AFKed"}, m, 760, 900, now)
+	// Founder: refresh sits in the footer by Update Complete, away from the
+	// window controls (lock, search, settings, close).
 	refresh := false
 	for _, h := range L.Hits {
-		if h.Action == ActRefresh && h.Y < 50 {
-			refresh = true
+		if h.Action == ActRefresh {
+			if h.Y < 50 {
+				t.Fatal("refresh must not be among the header's window controls")
+			}
+			if h.Y > L.ViewY+L.ViewH {
+				refresh = true
+			}
 		}
 	}
 	if !refresh {
-		t.Fatal("refresh icon in the header")
+		t.Fatal("refresh button in the footer")
 	}
 	if !strings.Contains(L.SVG(0), "Alt+Shift+A reopens AFKed") {
 		t.Fatal("shortcut hint beside Time to Play")

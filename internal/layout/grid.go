@@ -467,7 +467,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	L.ContentH = cyy + 4
 
 	// ---- Footer + fit -------------------------------------------------
-	foot, footerH, dismissHit := gameFooter(b, st, m, width, pad)
+	foot, footerH, dismissHit, refreshHit := gameFooter(b, st, m, width, pad)
 	total := headerH + L.ContentH + footerH
 	if total > maxH {
 		total = maxH
@@ -489,6 +489,10 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	}
 	dismissHit.Y += footY
 	L.Hits = append(L.Hits, dismissHit)
+	if refreshHit.Action == ActRefresh {
+		refreshHit.Y += footY
+		L.Hits = append(L.Hits, refreshHit)
+	}
 	if L.MaxScroll > 0 && L.ViewH > 0 {
 		L.BarH = maxf(24, L.ViewH*L.ViewH/L.ContentH)
 		L.ScrollbarY = L.ViewY + (L.ViewH-L.BarH)*(clamp(st.Scroll, 0, L.MaxScroll)/L.MaxScroll)
