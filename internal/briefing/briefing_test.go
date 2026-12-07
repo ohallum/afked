@@ -415,3 +415,34 @@ func allEarlierAfter(ss []Story, n int) bool {
 	}
 	return true
 }
+
+// Footer status (layout refinement): honest states, "You're caught up" only
+// after a successful check that found nothing new.
+func TestFooterStatus(t *testing.T) {
+	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
+	base := Briefing{CachedAt: now.Add(-10 * time.Minute)}
+	cases := []struct {
+		b    Briefing
+		kind StatusKind
+		has  string
+	}{
+		{func() Briefing { b := base; b.State, b.CaughtUp, b.Complete = StateCaughtUp, true, true; return b }(), StatusCurrent, "You're caught up"},
+		{func() Briefing { b := base; b.State = StateRefreshing; return b }(), StatusRefreshing, "Checking"},
+		{func() Briefing { b := base; b.State = StateLoading; return b }(), StatusRefreshing, "Checking"},
+		{func() Briefing { b := base; b.State = StateCached; return b }(), StatusCached, "saved"},
+		{func() Briefing { b := base; b.State, b.NoNetwork = StateCached, true; return b }(), StatusOffline, "offline"},
+		{func() Briefing { b := base; b.State = StateUnavailable; return b }(), StatusUnavailable, "Couldn't check"},
+		{func() Briefing { b := base; b.State = StateNoSource; return b }(), StatusNoSource, "No news source"},
+		{func() Briefing { b := base; b.NoteKind, b.Note = "failed", "x"; return b }(), StatusCached, "Couldn't refresh"},
+		{func() Briefing { b := base; b.NoteKind, b.Note = "new", "2 new since you last looked"; return b }(), StatusNew, "2 new"},
+	}
+	for i, c := range cases {
+		title, sub, kind := c.b.FooterStatus(now)
+		if kind != c.kind || !strings.Contains(title+" "+sub, c.has) {
+			t.Errorf("%d: %q / %q kind %v, want %v %q", i, title, sub, kind, c.kind, c.has)
+		}
+		if kind != StatusCurrent && strings.Contains(title, "caught up") {
+			t.Errorf("%d: caught up without a successful check", i)
+		}
+	}
+}

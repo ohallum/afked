@@ -412,10 +412,29 @@ func (o *Overlay) hover(x, y float64) {
 
 func (o *Overlay) click(x, y float64) {
 	h, ok := o.L.HitTest(x, y, o.st.Scroll)
+	o.st.FocusOn = false // the mouse took over; hide the keyboard focus ring
 	if !ok {
+		if o.st.ProfileOpen {
+			o.st.ProfileOpen = false
+			o.relayout()
+		}
 		return
 	}
+	o.activate(h)
+}
+
+// activate runs a control (mouse click, or Enter / Space with keyboard focus).
+func (o *Overlay) activate(h layout.Hit) {
+	if o.st.ProfileOpen && h.Action != layout.ActProfile {
+		o.st.ProfileOpen = false // any choice closes the profile menu
+		if h.Action == layout.ActNone {
+			o.relayout()
+		}
+	}
 	switch h.Action {
+	case layout.ActProfile:
+		o.st.ProfileOpen = !o.st.ProfileOpen
+		o.relayout()
 	case layout.ActClose, layout.ActDismiss:
 		if o.CB.Dismiss != nil {
 			o.CB.Dismiss()
@@ -654,6 +673,42 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		// Escape dismisses when the overlay has keyboard focus (it never
 		// takes focus by itself; master handoff §02).
+		if o.visible && (w == 0x09 || ((w == 0x0D || w == 0x20) && o.st.FocusOn)) && !(o.st.Page == layout.PageSearch && o.st.SearchFocus && w != 0x09) {
+			// Keyboard navigation (only while AFKed has the keyboard): Tab /
+			// Shift+Tab move between controls, Enter or Space activates.
+			order := o.L.FocusOrder()
+			if len(order) == 0 {
+				return 0
+			}
+			cur := -1
+			for i, h := range order {
+				if o.st.FocusOn && h.Action == o.st.Focus.Action && h.Index == o.st.Focus.Index {
+					cur = i
+				}
+			}
+			if w == 0x09 {
+				step := 1
+				if winapi.KeyDown(winapi.VK_SHIFT) {
+					step = -1
+				}
+				if cur < 0 && step < 0 {
+					cur = len(order) - 1
+				} else {
+					cur = (cur + step + len(order)) % len(order)
+				}
+				o.st.FocusOn = true
+				o.st.Focus = layout.HoverKey{Action: order[cur].Action, Index: order[cur].Index}
+				o.relayout()
+			} else if cur >= 0 {
+				o.activate(order[cur])
+			}
+			return 0
+		}
+		if w == 0x1B && o.visible && o.st.ProfileOpen {
+			o.st.ProfileOpen = false // Escape closes the profile menu first
+			o.relayout()
+			return 0
+		}
 		if w == 0x1B && o.visible && o.drawerTo > 0 {
 			o.setDrawer(false) // Escape closes the drawer first
 			return 0

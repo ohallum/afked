@@ -115,7 +115,7 @@ func TestCaughtUpIsCompact(t *testing.T) {
 		t.Fatalf("caught-up should be compact: H=%v", L.H)
 	}
 	svg := L.SVG(0)
-	if !strings.Contains(svg, "All caught up. Time to play.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, WordmarkAfk[:30]) || !strings.Contains(svg, ">Update Complete.<") {
+	if !strings.Contains(svg, "All caught up. Time to play.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, WordmarkAfk[:30]) || !strings.Contains(svg, "caught up<") {
 		t.Fatal("caught-up copy missing from render")
 	}
 }
@@ -191,8 +191,11 @@ func TestLaunchBriefing(t *testing.T) {
 		if strings.Contains(svg, "Open AFKed") {
 			t.Fatal("no Open AFKed link: the briefing is always fully open")
 		}
-		for _, want := range []string{"Your Gaming Intelligence Agent", ">Time to Play<"} {
-			if w >= 440 && !strings.Contains(svg, want) {
+		if strings.Contains(svg, "Your Gaming Intelligence Agent") {
+			t.Fatal("no permanent tagline in the header (layout refinement)")
+		}
+		for _, want := range []string{">Time to Play<"} {
+			if !strings.Contains(svg, want) {
 				t.Fatalf("width %v: missing %q", w, want)
 			}
 		}
@@ -205,8 +208,8 @@ func TestLaunchBriefing(t *testing.T) {
 				app = &L.Hits[i]
 			}
 		}
-		if dismiss == nil || dismiss.W < 120 || dismiss.W > 140 || dismiss.H < 36 || dismiss.H > 40 {
-			t.Fatalf("width %v: compact Time to Play 120-140 x 36-40, got %+v", w, dismiss)
+		if dismiss == nil || dismiss.W < 90 || dismiss.W > 140 || dismiss.H < 36 || dismiss.H > 40 {
+			t.Fatalf("width %v: compact Time to Play 90-140 x 36-40, got %+v", w, dismiss)
 		}
 		_ = app
 		if L.H-dismiss.Y > 50 || L.H-(dismiss.Y+dismiss.H) < 8 {
@@ -448,23 +451,30 @@ func TestRetentionControls(t *testing.T) {
 
 // Founder: a lock/unlock button at the top; locked by default.
 func TestLockButton(t *testing.T) {
+	// Layout refinement 2026-12-07: the lock moved from the header into the
+	// profile menu; unlocked, the header says how to move the overlay.
 	m := ApproxMeasurer{}
 	b := briefing.Demo(now)
 	L := Build(b, UIState{}, m, 760, 900, now)
-	lock := false
 	for _, h := range L.Hits {
-		if h.Action == ActLock && h.Y < 50 {
-			lock = true
+		if h.Action == ActLock {
+			t.Fatal("locked by default: no lock control in the header")
 		}
 	}
-	if !lock {
-		t.Fatal("lock button in the header")
+	P := Build(b, UIState{ProfileOpen: true}, m, 760, 900, now)
+	if P.Hits[0].Action != ActLock || !strings.Contains(P.SVG(0), "Unlock to move overlay") {
+		t.Fatal("profile menu offers unlocking the overlay position")
 	}
-	if strings.Contains(L.SVG(0), "drag here to move") {
-		t.Fatal("locked by default")
-	}
-	if !strings.Contains(Build(b, UIState{Unlocked: true}, m, 760, 900, now).SVG(0), "Unlocked: drag here to move") {
+	U := Build(b, UIState{Unlocked: true}, m, 760, 900, now)
+	if !strings.Contains(U.SVG(0), ">Drag to move<") {
 		t.Fatal("unlocked says how to move it")
+	}
+	lock := false
+	for _, h := range U.Hits {
+		lock = lock || (h.Action == ActLock && h.Y < TokChromeHeaderHeight)
+	}
+	if !lock {
+		t.Fatal("unlocked: one click in the header locks it again")
 	}
 }
 

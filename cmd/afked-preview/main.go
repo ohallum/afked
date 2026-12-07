@@ -113,4 +113,25 @@ func main() {
 	write("overlay-scrolled-expanded.svg", L, L.MaxScroll)
 	write("overlay-sponsored-slot.svg", layout.Build(briefing.DemoWithSponsor(now), layout.UIState{}, m, 400, 820, now), 0)
 	write("overlay-caught-up.svg", layout.Build(briefing.DemoCaughtUp(now), layout.UIState{}, m, 400, 820, now), 0)
+
+	// Shared chrome (layout refinement 2026-12-07): every overlay size
+	// (compact 400, larger text ≈ 320 logical, standard 760, large 900) and
+	// every footer state, plus the profile menu, tooltip and focus ring.
+	for _, w := range []float64{320, 400, 760, 900} {
+		write(fmt.Sprintf("chrome-%d.svg", int(w)), layout.Build(b, layout.UIState{HasImage: ic.Has}, m, w, 700, now), 0)
+	}
+	rf := b
+	rf.State, rf.Complete = briefing.StateRefreshing, false
+	write("chrome-footer-refreshing.svg", layout.Build(rf, layout.UIState{ProgDone: 12, ProgTotal: 31}, m, 760, 700, now), 0)
+	cb := b
+	cb.State, cb.Complete, cb.Offline = briefing.StateCached, false, true
+	write("chrome-footer-cached.svg", layout.Build(cb, layout.UIState{}, m, 760, 700, now), 0)
+	ob := cb
+	ob.NoNetwork = true
+	write("chrome-footer-offline.svg", layout.Build(ob, layout.UIState{}, m, 400, 700, now), 0)
+	write("chrome-footer-caughtup.svg", layout.Build(briefing.DemoCaughtUp(now), layout.UIState{}, m, 760, 700, now), 0)
+	write("chrome-profile-menu.svg", layout.Build(b, layout.UIState{ProfileOpen: true, Hover: layout.HoverKey{Action: layout.ActLock}}, m, 760, 700, now), 0)
+	write("chrome-tooltip.svg", layout.Build(b, layout.UIState{Hover: layout.HoverKey{Action: layout.ActSearch}}, m, 760, 700, now), 0)
+	write("chrome-focus.svg", layout.Build(b, layout.UIState{FocusOn: true, Focus: layout.HoverKey{Action: layout.ActRefresh}}, m, 760, 700, now), 0)
+	write("chrome-unlocked.svg", layout.Build(b, layout.UIState{Unlocked: true}, m, 760, 700, now), 0)
 }

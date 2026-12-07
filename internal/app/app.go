@@ -73,6 +73,9 @@ type App struct {
 	CacheFresh time.Duration // skip network refresh if cache is newer than this
 	// Tags returns a game's genre tags (catalog) for contextual categories.
 	Tags func(key string) []string
+	// NetworkUp reports whether Windows has an internet connection (nil =
+	// unknown). Lets the footer say "You're offline" honestly.
+	NetworkUp func() bool
 	// Terms returns a game's identifying words and other games' names
 	// (cross-game quality gate).
 	Terms func(key string) (terms, other []string)
@@ -376,6 +379,9 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 		b.Tags = a.Tags(g.Key)
 	}
 	b.MyGames = a.myGamesLocked()
+	if failed && a.NetworkUp != nil && !a.NetworkUp() {
+		b.NoNetwork = true // offline, as opposed to sources not answering
+	}
 	return b
 }
 

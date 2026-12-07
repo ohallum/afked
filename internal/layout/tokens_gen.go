@@ -67,4 +67,16 @@ const (
 	TokOverlayMinWidth            = 320
 	TokOverlayPrimaryActionHeight = 44
 	TokOverlayWidth               = 400
+	TokChromeButtonHeight         = 38
+	TokChromeButtonRadius         = 8
+	TokChromeCompactPadX          = 12
+	TokChromeFooterHeight         = 60
+	TokChromeGap                  = 8
+	TokChromeHeaderHeight         = 52
+	TokChromeHitArea              = 36
+	TokChromeIconSize             = 18
+	TokChromeLargePadX            = 20
+	TokChromePadX                 = 16
+	TokChromeTabHeight            = 36
+	TokChromeTabUnderline         = 2
 )

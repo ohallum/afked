@@ -54,6 +54,21 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 | E2 | First launch, network off | "Couldn't check for updates right now." (never "All caught up") |
 | E3 | Launch with old cache, network off | Cached stories + "Saved Xh ago · Couldn't check…" |
 | E4 | Non-Steam game with no source (e.g. VALORANT) | "No briefing sources for this game yet. Game on." |
+| E5 | Footer after a check finds nothing new | "● You're caught up / Checked Xm ago"; no bar, no 100% |
+| E6 | Footer while checking (no animation) | "Checking for news…" + "N of M sources" bar; refresh icon dimmed and inert; Time to Play works |
+| E7 | Refresh with Wi-Fi off | "You're offline · Showing saved briefing"; with Wi-Fi on but sources down: "Couldn't refresh" |
+
+## G. Header, footer & controls (v0.21.1)
+| # | Case | Expected |
+|---|---|---|
+| G1 | Header at Compact, Standard, Large, and Larger text | Left: ☰ + afked. · Right: search, settings, avatar, × · nothing overlaps, no tagline |
+| G2 | Hover each header icon and the footer refresh | Tooltip appears under (header) or above (footer) |
+| G3 | Click the afked. logo from Settings / My Games | Returns to the game's Overview |
+| G4 | Click the avatar | Menu: name, "Unlock to move overlay", My Games, Settings; click elsewhere or Esc closes |
+| G5 | Unlock from the menu, drag the header, click "Drag to move" | Overlay moves; the chip locks it again; locked again on next AFKed start |
+| G6 | Open search (click 🔍), press Tab repeatedly, then Enter | Focus ring moves header → tabs → refresh → Time to Play; Enter activates |
+| G7 | Drawer › My Games | Shows the tracked-game count |
+| G8 | Tabs | Active tab is underlined in purple; only Time to Play is filled purple |
 
 ## F. Performance (record hardware and method)
 | Metric | Target | How | Result |

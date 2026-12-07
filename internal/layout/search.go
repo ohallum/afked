@@ -16,7 +16,7 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	L := Layout{W: width}
 	pad := T.Pad + 4
 	inner := width - 2*pad
-	y := headerBar(&L, st, m, width, pad, pad-4, 0)
+	y := headerBar(&L, b, st, m, width)
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	y += 16
 	// The box.

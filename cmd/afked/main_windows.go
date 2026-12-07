@@ -14,7 +14,9 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"syscall"
 	"time"
+	"unsafe"
 
 	"afked/internal/app"
 	"afked/internal/briefing"
@@ -28,7 +30,7 @@ import (
 )
 
 var (
-	version = "0.21.0-dev"
+	version = "0.21.1-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -218,6 +220,7 @@ func main() {
 		}
 		return out
 	}
+	a.NetworkUp = networkUp
 	a.Tags = func(key string) []string {
 		if g := cat.LookupKey(key); g != nil {
 			return g.Tags
@@ -499,4 +502,17 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 		layout.SettingRow{Group: "Privacy & data", Label: "Reset settings…", Cmd: cmdReset},
 	)
 	return rows
+}
+
+var pInternetGetConnectedState = syscall.NewLazyDLL("wininet.dll").NewProc("InternetGetConnectedState")
+
+// networkUp asks Windows whether there is an internet connection, so a failed
+// check can say "You're offline" rather than blaming the sources. Local only.
+func networkUp() bool {
+	if pInternetGetConnectedState.Find() != nil {
+		return true // unknown: don't claim offline
+	}
+	var flags uint32
+	r, _, _ := pInternetGetConnectedState.Call(uintptr(unsafe.Pointer(&flags)), 0)
+	return r != 0
 }

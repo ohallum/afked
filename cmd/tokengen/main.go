@@ -35,6 +35,7 @@ type tokens struct {
 	Space   struct{ Base float64 }                `json:"space"`
 	Radius  struct{ Card, Button, Panel float64 } `json:"radius"`
 	Overlay map[string]float64                    `json:"overlay"`
+	Chrome  map[string]any                        `json:"chrome"`
 	Motion  struct{ FastMs, BaseMs float64 }      `json:"motion"`
 }
 
@@ -96,6 +97,11 @@ func main() {
 	for _, k := range keys(t.Overlay) {
 		fmt.Fprintf(&g, "\tTokOverlay%s = %s\n", title(k), num(t.Overlay[k]))
 	}
+	for _, k := range keys(t.Chrome) {
+		if v, ok := t.Chrome[k].(float64); ok {
+			fmt.Fprintf(&g, "\tTokChrome%s = %s\n", title(k), num(v))
+		}
+	}
 	g.WriteString(")\n")
 
 	var c bytes.Buffer
@@ -115,6 +121,11 @@ func main() {
 		v    typeTok
 	}{{"overlay-title", t.Type.OverlayTitle}, {"card-title", t.Type.CardTitle}, {"body", t.Type.Body}, {"meta", t.Type.Meta}, {"label", t.Type.Label}} {
 		fmt.Fprintf(&c, "  --afk-type-%s: %d %spx/%spx var(--afk-font);\n", n.name, n.v.Weight, num(n.v.Size), num(n.v.Line))
+	}
+	for _, k := range keys(t.Chrome) {
+		if v, ok := t.Chrome[k].(float64); ok {
+			fmt.Fprintf(&c, "  --afk-chrome-%s: %spx;\n", kebab(k), num(v))
+		}
 	}
 	fmt.Fprintf(&c, "  --afk-space: %spx;\n  --afk-radius-card: %spx;\n  --afk-radius-button: %spx;\n  --afk-radius-panel: %spx;\n  --afk-motion-fast: %sms;\n  --afk-motion-base: %sms;\n}\n",
 		num(t.Space.Base), num(t.Radius.Card), num(t.Radius.Button), num(t.Radius.Panel), num(t.Motion.FastMs), num(t.Motion.BaseMs))
@@ -143,4 +154,19 @@ func main() {
 	if stale {
 		os.Exit(1)
 	}
+}
+
+// kebab turns "headerHeight" into "header-height" for CSS variables.
+func kebab(s string) string {
+	var b strings.Builder
+	for i, r := range s {
+		if r >= 'A' && r <= 'Z' {
+			if i > 0 {
+				b.WriteByte('-')
+			}
+			r += 'a' - 'A'
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }

@@ -28,7 +28,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	wide := width >= 620
 
 	// ---- Header (§15): menu, wordmark, descriptor, settings, close ----
-	y := headerBar(&L, st, m, width, pad, 14, profileChip(&L, b, st, m, iconsLeft(width, pad), 14))
+	y := headerBar(&L, b, st, m, width)
 	y = gameHeader(&L, b, st, m, width, pad, y+4, 0, now)
 	headerH := y
 

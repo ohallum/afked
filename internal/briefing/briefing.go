@@ -206,6 +206,9 @@ type Briefing struct {
 	// Note: the result of a manual refresh ("2 new since your last look",
 	// "Already caught up", "Couldn't refresh…"); NoteKind new|caughtup|failed.
 	Note, NoteKind string
+	// NoNetwork: the last check failed and Windows reports no internet
+	// connection (offline, as opposed to sources being unavailable).
+	NoNetwork bool
 	// Animate: play the signature animation while this refresh runs (a
 	// manual refresh). A launch with cached intelligence never animates: the
 	// cached briefing shows at once and updates in place (zero-friction
@@ -1404,4 +1407,82 @@ func CheckedLabel(at, now time.Time) string {
 		return "Checked just now"
 	}
 	return "Checked " + Ago(at, now)
+}
+
+// StatusKind is the footer's freshness state (layout refinement 2026-12-07).
+type StatusKind int
+
+const (
+	StatusCurrent     StatusKind = iota // checked successfully, nothing new
+	StatusNew                           // checked successfully, new intelligence
+	StatusRefreshing                    // a check is running now
+	StatusCached                        // saved briefing; sources didn't answer
+	StatusOffline                       // saved briefing; no internet connection
+	StatusUnavailable                   // nothing could be checked or shown
+	StatusNoSource                      // no approved source for this game
+)
+
+// FooterStatus is the footer's user-facing freshness line: a short title
+// and a timestamp line. "You're caught up" appears only after a successful
+// check that found nothing new (never invented, CLAUDE.md).
+func (b Briefing) FooterStatus(now time.Time) (title, sub string, kind StatusKind) {
+	checked := CheckedLabel(b.CachedAt, now)
+	saved := ""
+	if !b.CachedAt.IsZero() {
+		saved = "Saved " + Ago(b.CachedAt, now)
+	}
+	join := func(a, c string) string {
+		if a == "" {
+			return c
+		}
+		if c == "" {
+			return a
+		}
+		return a + " · " + c
+	}
+	switch b.NoteKind { // result of a manual refresh, when it just finished
+	case "failed":
+		if b.NoNetwork {
+			return "You're offline", join("Showing saved briefing", saved), StatusOffline
+		}
+		return "Couldn't refresh", join("Showing saved briefing", saved), StatusCached
+	case "new":
+		return b.Note, checked, StatusNew
+	case "caughtup":
+		return "You're caught up", checked, StatusCurrent
+	}
+	switch b.State {
+	case StateLoading, StateRefreshing:
+		if !b.Complete {
+			return "Checking for news…", saved, StatusRefreshing
+		}
+	case StateCached:
+		if b.NoNetwork {
+			return "You're offline", join("Showing saved briefing", saved), StatusOffline
+		}
+		return "Showing saved briefing", join("Sources didn't respond", saved), StatusCached
+	case StateUnavailable:
+		if b.NoNetwork {
+			return "You're offline", "AFKed checks again when you're back online", StatusOffline
+		}
+		if !b.CachedAt.IsZero() {
+			return "Couldn't check right now", "Last checked " + Ago(b.CachedAt, now), StatusUnavailable
+		}
+		return "Couldn't check right now", "Try Refresh in a moment", StatusUnavailable
+	case StateNoSource:
+		return "No news source for this game yet", "Community links still work", StatusNoSource
+	}
+	if b.CaughtUp || b.Recap {
+		return "You're caught up", checked, StatusCurrent
+	}
+	if n := b.NewsCount(); n > 0 && b.Complete {
+		if !b.AwayFrom.IsZero() {
+			return fmt.Sprintf("%d new since you last played", n), checked, StatusNew
+		}
+		return plural(n, "new update"), checked, StatusNew
+	}
+	if b.Complete {
+		return "Up to date", checked, StatusCurrent
+	}
+	return "Checking for news…", saved, StatusRefreshing
 }

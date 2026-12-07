@@ -2,6 +2,7 @@ package layout
 
 import (
 	"math"
+	"strconv"
 	"strings"
 	"time"
 
@@ -28,19 +29,20 @@ const (
 type navItem struct {
 	id    int
 	label string
+	count int // games tracked (My Games), shown as a quiet number
 }
 
 // navItems: the drawer is global navigation only (founder, 2026-12-07);
 // game categories live in the tab bar under the banner.
 func navItems(b briefing.Briefing) []navItem {
-	items := []navItem{{NavHome, "Home"}}
+	items := []navItem{{NavHome, "Home", 0}}
 	if len(b.MyGames) > 0 {
-		items = append(items, navItem{NavGames, "My Games"})
+		items = append(items, navItem{NavGames, "My Games", len(b.MyGames)})
 	}
 	if len(b.Discover) > 0 {
-		items = append(items, navItem{NavDiscover, "Discover games"})
+		items = append(items, navItem{NavDiscover, "Discover games", 0})
 	}
-	return append(items, navItem{NavSettings, "Settings"})
+	return append(items, navItem{NavSettings, "Settings", 0})
 }
 
 // navActive is the destination for the current view.
@@ -66,76 +68,6 @@ const (
 
 // headerBar draws the compact header (§15): menu, wordmark, "Your Gaming
 // Intelligence Agent", settings, close. Returns the bottom edge.
-func headerBar(L *Layout, st UIState, m Measurer, width, pad, y, reserve float64) float64 {
-	T := Theme
-	// Menu icon.
-	mb := 30.0
-	mx, my := pad-6, y-5
-	if st.Hover.Action == ActMenu || st.DrawerT > 0 {
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: mx, Y: my, W: mb, H: mb, Radius: 8, Fill: T.CardHover})
-	}
-	for k := 0; k < 3; k++ {
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: mx + 8, Y: my + 9 + float64(k)*5.5, W: 14, H: 2, Radius: 1, Fill: T.Text2})
-	}
-	L.Hits = append(L.Hits, Hit{X: mx, Y: my, W: mb, H: mb, Action: ActMenu})
-	x := mx + mb + 8
-	wmH := 20.0
-	wmScale := wmH / (WordmarkBottom - WordmarkTop)
-	wmBase := -WordmarkTop*wmScale + 2
-	L.Header = append(L.Header,
-		Op{Kind: OpPath, X: x, Y: y + wmBase, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
-		Op{Kind: OpPath, X: x, Y: y + wmBase, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
-		Op{Kind: OpPath, X: x, Y: y + wmBase, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple},
-	)
-	cs := 30.0
-	cx := width - pad - cs + 6
-	gx := cx - cs - 4
-	sx := gx - cs - 4 // search (refresh lives in the footer, by Update Complete)
-	lx := sx - cs - 4 // lock
-	if tx := x + WordmarkWidth*wmScale + 14; tx+m.Width(Tagline, FontSmall) < lx-8-reserve {
-		tag, col := Tagline, T.Text2
-		if st.Unlocked {
-			tag, col = "Unlocked: drag here to move", TokBrandAfkPurple
-		}
-		L.Header = append(L.Header, Op{Kind: OpLine, X: tx - 7, Y: y + 2, W: 1, H: 18, Fill: T.Divider},
-			Op{Kind: OpText, X: tx, Y: y + 3, Text: tag, Font: FontSmall, Color: col})
-	}
-	// Lock: the overlay stays put until the player unlocks it.
-	lc := T.Text2
-	if st.Unlocked {
-		lc = TokBrandAfkPurple
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: lx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: Mix(TokBrandAfkPurple, T.PanelBg, 0.16)})
-	} else if st.Hover.Action == ActLock {
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: lx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
-	}
-	L.Header = append(L.Header, lockIcon(lx+cs/2, y-4+cs/2, lc, st.Unlocked)...)
-	L.Hits = append(L.Hits, Hit{X: lx, Y: y - 4, W: cs, H: cs, Action: ActLock})
-	// Lock, search, settings, close. Refresh is in the footer (founder).
-	if st.Hover.Action == ActSearch || st.Page == PageSearch {
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: sx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
-	}
-	L.Header = append(L.Header, searchIcon(sx+cs/2, y-4+cs/2, T.Text2)...)
-	L.Hits = append(L.Hits, Hit{X: sx, Y: y - 4, W: cs, H: cs, Action: ActSearch})
-
-	if st.Hover.Action == ActSettings {
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: gx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
-	}
-	L.Header = append(L.Header, gear(gx+cs/2, y-4+cs/2, T.Text2)...)
-	L.Hits = append(L.Hits, Hit{X: gx, Y: y - 4, W: cs, H: cs, Action: ActSettings})
-	closeFill := T.PanelBg
-	if st.Hover.Action == ActClose {
-		closeFill = T.CardHover
-	}
-	L.Header = append(L.Header,
-		Op{Kind: OpRoundRect, X: cx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: closeFill},
-		Op{Kind: OpText, X: cx + (cs-m.Width("×", FontClose))/2, Y: y - 4 + (cs-lineH(FontClose))/2 - 1, Text: "×", Font: FontClose, Color: T.Text2})
-	L.Hits = append(L.Hits, Hit{X: cx, Y: y - 4, W: cs, H: cs, Action: ActClose})
-	return y + 34
-}
-
-// Tagline is the application descriptor beside the wordmark (§5, §15).
-const Tagline = "Your Gaming Intelligence Agent"
-
 // gear: a small settings cog drawn as strokes (no icon font needed).
 func gear(cx, cy float64, c Color) []Op {
 	var ring []float64
@@ -166,21 +98,21 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 	O = append(O, Op{Kind: OpRoundRect, X: 0, Y: 0, W: L.W, H: L.H, Radius: T.Radius, Fill: 0x000000, Alpha: 0.45 * t})
 	O = append(O, Op{Kind: OpRoundRect, X: x0, Y: 0, W: dw, H: L.H, Radius: T.Radius, Fill: TokBrandGraphite, Border: T.PanelBorder, HasBorder: true})
 	var hits []Hit
-	// Drawer header: menu icon (closes) + wordmark.
-	y := 14.0
-	mx := x0 + 10
-	for k := 0; k < 3; k++ {
-		O = append(O, Op{Kind: OpRoundRect, X: mx + 8, Y: y - 5 + 9 + float64(k)*5.5, W: 14, H: 2, Radius: 1, Fill: T.Text})
-	}
-	hits = append(hits, Hit{X: mx, Y: y - 5, W: 30, H: 30, Action: ActMenu})
-	wmScale := 18 / (WordmarkBottom - WordmarkTop)
-	wx := mx + 38
-	wb := -WordmarkTop*wmScale + 3
+	// Drawer header: menu icon (closes) + wordmark, aligned with the
+	// application header (shared chrome).
+	c := ChromeFor(L.W)
+	top := (c.HeaderH - c.Hit) / 2
+	mx := x0 + c.PadX - (c.Hit-c.Icon)/2
+	O = append(O, menuIcon(mx+c.Hit/2, top+c.Hit/2, T.Text)...)
+	hits = append(hits, Hit{X: mx, Y: top, W: c.Hit, H: c.Hit, Action: ActMenu, Tip: "Close menu", Key: true})
+	wmScale := 20 / (WordmarkBottom - WordmarkTop)
+	wx := mx + c.Hit + c.Gap - (c.Hit-c.Icon)/2
+	wb := (c.HeaderH-20)/2 - WordmarkTop*wmScale
 	O = append(O,
-		Op{Kind: OpPath, X: wx, Y: y + wb, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
-		Op{Kind: OpPath, X: wx, Y: y + wb, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
-		Op{Kind: OpPath, X: wx, Y: y + wb, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple})
-	y += 44
+		Op{Kind: OpPath, X: wx, Y: wb, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
+		Op{Kind: OpPath, X: wx, Y: wb, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
+		Op{Kind: OpPath, X: wx, Y: wb, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple})
+	y := c.HeaderH + 6
 	active := navActive(b, st)
 	f := Font{Size: 14, Line: 20, Weight: 600}
 	for _, it := range navItems(b) {
@@ -202,7 +134,11 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 			O = append(O, Op{Kind: OpRoundRect, X: x0 + 10, Y: y + 9, W: 3, H: rh - 18, Radius: 1.5, Fill: TokBrandAfkPurple})
 		}
 		O = append(O, Op{Kind: OpText, X: x0 + 26, Y: y + (rh-lineH(f))/2, Text: it.label, Font: f, Color: col})
-		hits = append(hits, Hit{X: x0 + 10, Y: y, W: dw - 20, H: rh, Action: ActNav, Index: it.id})
+		if it.count > 0 {
+			n := strconv.Itoa(it.count)
+			O = append(O, Op{Kind: OpText, X: x0 + dw - 26 - m.Width(n, FontSmall), Y: y + (rh-lineH(FontSmall))/2, Text: n, Font: FontSmall, Color: T.Text2})
+		}
+		hits = append(hits, Hit{X: x0 + 10, Y: y, W: dw - 20, H: rh, Action: ActNav, Index: it.id, Key: true})
 		y += rh + 2
 	}
 	L.Top = O
@@ -219,7 +155,7 @@ func buildGames(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	L := Layout{W: width}
 	pad := T.Pad + 4
 	inner := width - 2*pad
-	y := headerBar(&L, st, m, width, pad, pad-4, 0)
+	y := headerBar(&L, b, st, m, width)
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	y += 16
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "My Games", Font: Font{Size: 22, Line: 28, Weight: 700}, Color: T.Text})
@@ -282,7 +218,7 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	L := Layout{W: width}
 	pad := T.Pad + 4
 	inner := width - 2*pad
-	y := headerBar(&L, st, m, width, pad, pad-4, 0)
+	y := headerBar(&L, b, st, m, width)
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	y += 16
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Discover games", Font: Font{Size: 22, Line: 28, Weight: 700}, Color: T.Text})
@@ -302,10 +238,6 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	_ = now
 	return L
 }
-
-// iconsLeft is the left edge of the header's icon cluster (refresh,
-// settings, close); anything right-aligned in the header sits left of it.
-func iconsLeft(width, pad float64) float64 { return width - pad - 30 + 6 - 3*(30+4) }
 
 // lockIcon: a padlock; the shackle opens when unlocked.
 func lockIcon(cx, cy float64, c Color, open bool) []Op {

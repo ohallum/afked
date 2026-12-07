@@ -169,11 +169,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 
 	// ---- Header (§15) ------------------------------------------------
 	y := pad - 4
-	cs := 30.0
-	gx := iconsLeft(width, pad)
-	_ = cs
-	reserve := profileChip(&L, b, st, m, gx, y)
-	y = headerBar(&L, st, m, width, pad, y, reserve)
+	y = headerBar(&L, b, st, m, width)
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	y += 14
 

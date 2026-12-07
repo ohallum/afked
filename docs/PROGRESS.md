@@ -1,6 +1,18 @@
 # Development Progress — AFKed
 
 
+
+## v0.21.1 (2026-12-07): header, footer and controls (ADR 0014)
+- Header: ☰ and logo (Home) on the left; search, settings, avatar and × on the right.
+  - Tagline removed.
+  - Username and the lock moved into the profile menu.
+  - Game count moved to the drawer's My Games.
+- Footer: honest status plus last checked on the left; refresh icon and Time to Play on the right.
+  - Progress shows only while checking; no percentage.
+  - Offline is told apart from sources not answering.
+- Underlined tabs; tooltips; keyboard navigation; shared `chrome` tokens; verified at 320/400/760/900.
+- Cost $0.
+
 ## v0.21.0 (2026-12-07): Intelligence upgrade, Phase 1
 - Audit against the upgrade handoff: docs/AUDIT-2026-12-07-upgrade.md.
 - Fixes:

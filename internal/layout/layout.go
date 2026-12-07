@@ -75,6 +75,7 @@ const (
 	ActSearch   // header: open Quick Intel search
 	ActLock     // header: lock/unlock moving the overlay
 	ActSuggest  // search page: run a suggested search (URL = the query)
+	ActProfile  // header: open / close the profile menu
 )
 
 // Hit is a clickable region.
@@ -84,6 +85,8 @@ type Hit struct {
 	Index      int    // story index for ActToggle / ActOpen
 	InContent  bool   // coordinates are in scrolled content space
 	URL        string // ActOpen: open this link instead of a story
+	Tip        string // tooltip for icon-only controls (hover or keyboard focus)
+	Key        bool   // reachable with Tab / Shift+Tab (keyboard navigation)
 }
 
 // Contains reports whether a point is inside the hit rect.
@@ -147,6 +150,12 @@ type UIState struct {
 	// Quick Intel search: the query, and whether the box has the keyboard.
 	Query       string
 	SearchFocus bool
+	// ProfileOpen: the header's profile menu is open.
+	ProfileOpen bool
+	// Focus: the control with keyboard focus (Tab / Shift+Tab); zero = none.
+	Focus HoverKey
+	// FocusOn: keyboard navigation is active (shows the focus ring).
+	FocusOn bool
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
@@ -191,6 +200,7 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 		L = buildGrid(b, st, m, width, maxH, now)
 	}
 	addDrawer(&L, b, st, m)
+	finishChrome(&L, st, m)
 	return L
 }
 
@@ -206,7 +216,7 @@ func buildColumn(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	inner := width - 2*pad
 
 	// ---- Header (§15) ------------------------------------------------
-	y := headerBar(&L, st, m, width, pad, pad-2, 0) - 34
+	y := headerBar(&L, b, st, m, width) - 44
 	y += lineH(FontWordmark) + 10
 
 	for _, ln := range Wrap(m, b.Headline, FontHeadline, inner, 2) {

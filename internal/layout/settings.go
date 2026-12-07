@@ -36,7 +36,7 @@ func buildSettings(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	L := Layout{W: width}
 	pad := T.Pad + 4
 	inner := width - 2*pad
-	y := headerBar(&L, st, m, width, pad, pad-4, 0)
+	y := headerBar(&L, b, st, m, width)
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	y += 16
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Settings", Font: Font{Size: 22, Line: 28, Weight: 700}, Color: T.Text})
