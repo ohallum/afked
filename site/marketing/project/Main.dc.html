@@ -22,6 +22,13 @@ a{color:#C4B5FD;text-decoration:none}a:hover{color:#E4DCFF}
 @keyframes afk-glow{0%,100%{box-shadow:0 0 0 0 rgba(139,92,246,.55)}50%{box-shadow:0 0 0 14px rgba(139,92,246,0)}}
 @keyframes afk-check{0%,30%{opacity:0;transform:scale(.4)}40%,100%{opacity:1;transform:none}}
 .afk-tile{transition:transform .18s,border-color .18s}.afk-tile:hover{transform:translateY(-4px);border-color:#6944CC !important}
+@media (max-width: 600px){
+.afk-hero-shot{left:0 !important;right:0 !important;margin:0 auto !important;top:16px !important;width:92% !important;min-width:0 !important;max-width:420px !important}
+.afk-cta{padding:48px 20px !important;gap:18px !important}
+.afk-cta-h{font-size:34px !important;letter-spacing:-1.5px !important;line-height:1.02 !important}
+.afk-cta-btn{font-size:16px !important;height:52px !important;padding:0 20px !important;white-space:nowrap}
+.afk-cta-meta{font-size:11px !important}
+}
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}.afk-load{display:none !important}}
 </style>
 </helmet>
@@ -75,7 +82,7 @@ Download for Windows — Free</a>
 <div style="display: flex; align-items: center; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C4B5FD"><span>UPDATE COMPLETE</span><span style="width: 140px; height: 3px; background: rgba(167,139,250,0.2)"><span style="display: block; height: 3px; background: #A78BFA; animation: afk-bar 12s ease-in-out infinite"></span></span><span>100%</span></div>
 </div>
 
-<img src="{{game.img}}" alt="" style="position: absolute; right: 2.2%; top: 3.5%; width: 33%; min-width: 290px; max-width: 400px; border: 1px solid #3A3456; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); animation: afk-panel 12s cubic-bezier(.2,.8,.2,1) infinite">
+<img class="afk-hero-shot" src="{{game.img}}" alt="" style="position: absolute; right: 2.2%; top: 3.5%; width: 33%; min-width: 290px; max-width: 400px; border: 1px solid #3A3456; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); animation: afk-panel 12s cubic-bezier(.2,.8,.2,1) infinite">
 </div>
 <p style="margin: 12px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #7A7A90">REAL AFKED BRIEFINGS CAPTURED DEC 7, 2026 FROM LIVE SOURCES · NOW SHOWING: <span style="color: #C4B5FD">{{game.name}}</span></p>
 </section>
@@ -187,12 +194,12 @@ Download for Windows — Free</a>
 </section>
 
 <section id="download" style="max-width: 1200px; margin: 128px auto 0; padding: 0 32px">
-<div style="background: #6944CC; border-radius: 6px; padding: 88px 32px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 32px 32px">
-<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(44px, 7vw, 76px); line-height: 0.95; letter-spacing: -3px">All caught up.<br>Time to Play.</h2>
-<a href="Download.dc.html" style="background: #F5F5FA; color: #0A0A10; font-size: 18px; font-weight: 700; padding: 0 32px; height: 58px; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px">
+<div class="afk-cta" style="background: #6944CC; border-radius: 6px; padding: 88px 32px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 32px 32px">
+<h2 class="afk-cta-h" style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: clamp(44px, 7vw, 76px); line-height: 0.95; letter-spacing: -3px">All caught up.<br>Time to Play.</h2>
+<a class="afk-cta-btn" href="Download.dc.html" style="background: #F5F5FA; color: #0A0A10; font-size: 18px; font-weight: 700; padding: 0 32px; height: 58px; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
 Download for Windows — Free</a>
-<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #E4DCFF">Version 0.24.0 · WINDOWS 10 / 11 · COMING SOON</p>
+<p class="afk-cta-meta" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #E4DCFF">Version 0.24.0 · WINDOWS 10 / 11 · COMING SOON</p>
 </div>
 </section>
 
