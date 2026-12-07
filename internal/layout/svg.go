@@ -79,6 +79,9 @@ func (L Layout) SVG(scroll float64) string {
 				par := "xMidYMid slice"
 				if op.Contain {
 					par = "xMinYMid meet"
+					if op.Center {
+						par = "xMidYMid meet"
+					}
 				}
 				fmt.Fprintf(&b, `<image clip-path="url(#%s)" x="%.1f" y="%.1f" width="%.1f" height="%.1f" preserveAspectRatio="%s" href="%s"/>`, id, op.X, op.Y+dy, op.W, op.H, par, uri)
 			} else {

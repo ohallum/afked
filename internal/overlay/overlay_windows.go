@@ -25,6 +25,7 @@ const (
 	msgHide
 	msgProgress
 	timerID = 1
+	animID  = 2 // loading bar + fade-in (30 ms, only while animating)
 )
 
 // Callbacks are invoked on the UI thread.
@@ -54,6 +55,14 @@ type Overlay struct {
 	pending briefing.Briefing
 	prog    [2]int // loading bar: sources checked / total (set off-thread)
 	progKey string
+	// Loading screen and fade-in (UI thread only).
+	loading      bool
+	loadShownAt  time.Time
+	loadFrac     float64
+	readyPending *briefing.Briefing
+	fading       bool
+	fadeStart    time.Time
+	fadeFrom     layout.Layout
 
 	// UI-thread state
 	hwnd     uintptr
@@ -194,6 +203,26 @@ func (o *Overlay) relayout() {
 }
 
 func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
+	// Loading screen: shown until the briefing is ready; the real briefing
+	// then waits for the bar to fill and fades in.
+	if layout.IsLoading(b) {
+		if !o.loading || !o.visible {
+			o.loading, o.loadShownAt, o.loadFrac, o.readyPending = true, time.Now(), 0, nil
+			o.st = layout.UIState{Expanded: map[int]bool{}}
+		}
+		o.b = b
+		o.visible = true
+		o.relayout()
+		winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
+		winapi.SetTimer(o.hwnd, timerID, 1000)
+		winapi.SetTimer(o.hwnd, animID, 30)
+		return
+	}
+	if o.loading && o.visible {
+		bb := b
+		o.readyPending = &bb // finish the bar first, then fade in
+		return
+	}
 	o.b = b
 	pd, pt := o.st.ProgDone, o.st.ProgTotal
 	if !keepScroll {
@@ -212,6 +241,8 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 
 func (o *Overlay) hide() {
 	o.visible = false
+	o.loading, o.fading, o.readyPending = false, false, nil
+	winapi.KillTimer(o.hwnd, animID)
 	winapi.KillTimer(o.hwnd, timerID)
 	winapi.ShowWindow(o.hwnd, winapi.SW_HIDE)
 	o.st = layout.UIState{Expanded: map[int]bool{}}
@@ -341,6 +372,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		o.relayout()
 		return 0
 	case winapi.WM_TIMER:
+		if w == animID {
+			o.animate()
+			return 0
+		}
 		if o.visible {
 			// Keep above games that create their window after we appear,
 			// and follow the game to its monitor. Never activates.
@@ -398,7 +433,78 @@ func (o *Overlay) paint() {
 		winapi.DeleteDC(mem)
 	}()
 	o.paintTo(mem, w, h)
+	if o.fading {
+		// Crossfade: the loading frame underneath, the briefing over it.
+		t := float64(time.Since(o.fadeStart)) / float64(fadeDur)
+		if t > 1 {
+			t = 1
+		}
+		mem2 := winapi.CreateCompatibleDC(dc)
+		bmp2 := winapi.CreateCompatibleBitmap(dc, w, h)
+		old2 := winapi.SelectObject(mem2, bmp2)
+		cur := o.L
+		o.L = o.fadeFrom
+		o.paintTo(mem2, w, h)
+		o.L = cur
+		winapi.AlphaBlend(mem2, w, h, mem, uint8(t*255))
+		winapi.BitBlt(dc, 0, 0, w, h, mem2)
+		winapi.SelectObject(mem2, old2)
+		winapi.DeleteObject(bmp2)
+		winapi.DeleteDC(mem2)
+		return
+	}
 	winapi.BitBlt(dc, 0, 0, w, h, mem)
+}
+
+const (
+	fadeDur    = 300 * time.Millisecond
+	minLoading = 900 * time.Millisecond
+)
+
+// animate eases the loading bar toward real progress, completes it when
+// the briefing is ready, then crossfades the briefing in.
+func (o *Overlay) animate() {
+	if !o.visible {
+		winapi.KillTimer(o.hwnd, animID)
+		return
+	}
+	if o.fading {
+		if time.Since(o.fadeStart) >= fadeDur {
+			o.fading = false
+			winapi.KillTimer(o.hwnd, animID)
+		}
+		winapi.InvalidateRect(o.hwnd)
+		return
+	}
+	if !o.loading {
+		winapi.KillTimer(o.hwnd, animID)
+		return
+	}
+	target := 0.06
+	if o.st.ProgTotal > 0 {
+		target = float64(o.st.ProgDone) / float64(o.st.ProgTotal) * 0.97
+	}
+	if o.readyPending != nil {
+		target = 1
+	}
+	if o.loadFrac < target {
+		o.loadFrac += (target-o.loadFrac)*0.18 + 0.006
+		if o.loadFrac > target {
+			o.loadFrac = target
+		}
+	}
+	o.st.LoadFrac = o.loadFrac
+	if o.readyPending != nil && o.loadFrac >= 0.999 && time.Since(o.loadShownAt) >= minLoading {
+		o.fadeFrom = o.L
+		o.loading = false
+		o.b = *o.readyPending
+		o.readyPending = nil
+		o.st = layout.UIState{Expanded: map[int]bool{}}
+		o.fading, o.fadeStart = true, time.Now()
+		o.relayout()
+		return
+	}
+	o.relayout()
 }
 
 // paintTo draws the current layout into a memory DC of size w×h.
@@ -498,6 +604,9 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 					sc := math.Min(w/float64(px.w), h/float64(px.h))
 					nw, nh := float64(px.w)*sc, float64(px.h)*sc
 					y += (h - nh) / 2
+					if op.Center {
+						x += (w - nw) / 2
+					}
 					w, h = nw, nh
 				}
 				g.DrawImage(px.pix, px.w, px.h, x, y, w, h, op.Radius*S)

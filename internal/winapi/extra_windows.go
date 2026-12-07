@@ -443,3 +443,17 @@ func RegisterHotKey(hwnd uintptr, id int, mods, vk uint32) bool {
 }
 
 func UnregisterHotKey(hwnd uintptr, id int) { pUnregisterHotKey.Call(hwnd, uintptr(id)) }
+
+// ---- Crossfade ------------------------------------------------------------------
+
+var (
+	msimg32     = syscall.NewLazyDLL("msimg32.dll")
+	pAlphaBlend = msimg32.NewProc("AlphaBlend")
+)
+
+// AlphaBlend draws src over dst with a constant opacity (0–255).
+func AlphaBlend(dst uintptr, w, h int32, src uintptr, alpha uint8) {
+	// BLENDFUNCTION{AC_SRC_OVER, 0, alpha, 0} packed little-endian.
+	bf := uintptr(alpha) << 16
+	pAlphaBlend.Call(dst, 0, 0, uintptr(w), uintptr(h), src, 0, 0, uintptr(w), uintptr(h), bf)
+}

@@ -7,6 +7,7 @@ import (
 	"afked/internal/intel"
 	"context"
 	"errors"
+	"fmt"
 	"math/rand"
 	"sort"
 	"strings"
@@ -220,7 +221,11 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 		cached, cachedAt = c.Items, c.FetchedAt
 		fresh = now.Sub(c.FetchedAt) < a.CacheFresh
 	}
-	needFetch := a.hasSource(g) && !fresh
+	// Founder: every launch shows the loading screen while AFKed checks the
+	// sources (cheap: unchanged feeds answer "not modified"; shared sites are
+	// reused for 15 minutes), then the briefing fades in.
+	needFetch := a.hasSource(g)
+	_ = fresh
 	a.present(a.build(g, cached, cachedAt, needFetch, false), true)
 
 	if !needFetch {
@@ -548,6 +553,14 @@ func (a *App) Covered(notify Notifier) bool {
 	body := b.Subtitle
 	if b.Status != "" {
 		body = b.Status + ". " + body
+	}
+	if b.State == briefing.StateLoading || b.State == briefing.StateRefreshing {
+		// Still checking: say what's known, not the loading status.
+		if n := b.NewsCount(); n > 0 {
+			body = fmt.Sprintf("%d new update%s so far, still checking.", n, map[bool]string{true: "s", false: ""}[n != 1])
+		} else {
+			body = "Checking what you missed."
+		}
 	}
 	notify(briefing.HeadlinePrefix+b.GameName, body+" Your briefing is ready: click here or Alt+Tab.")
 	return true

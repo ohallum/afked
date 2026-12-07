@@ -1160,7 +1160,17 @@ func videoTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			tile = append(tile, Op{Kind: OpText, X: x + 2, Y: cy, Text: ln, Font: FontSmallB, Color: T.Text})
 			cy += lineH(FontSmallB)
 		}
-		meta := v.Source + " · " + views(v.Views) + " · " + briefing.Ago(v.Published, now)
+		// The creator's name opens their channel (like the Blizzard launcher).
+		chW := m.Width(v.Source, FontSmallB)
+		if chW > tw-4 {
+			chW = tw - 4
+		}
+		tile = append(tile, Op{Kind: OpText, X: x + 2, Y: cy + 2, Text: Wrap(m, v.Source, FontSmallB, tw-4, 1)[0], Font: FontSmallB, Color: T.AccentSoft})
+		if v.ChannelURL != "" {
+			hits = append(hits, Hit{X: x, Y: cy, W: chW + 6, H: lineH(FontSmallB) + 4, Action: ActOpen, Index: -3, URL: v.ChannelURL})
+		}
+		cy += lineH(FontSmallB) + 2
+		meta := views(v.Views) + " · " + briefing.Ago(v.Published, now)
 		for _, ln := range Wrap(m, meta, FontSmall, tw-4, 1) {
 			tile = append(tile, Op{Kind: OpText, X: x + 2, Y: cy + 2, Text: ln, Font: FontSmall, Color: T.Text2})
 		}

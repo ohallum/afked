@@ -228,3 +228,12 @@ Known limitations
 - **Header overlap fixed (founder screenshot).** The "While You Were AFK — … (Nov 30 – Dec 6)" line wraps left of "Update Complete." (`TestHeaderNoOverlap`).
 - **WoW Forever** also excludes Retail markers (Midnight, The War Within, Patch 12.x, Delves, Mythic+).
 - **Next (founder request):** watch YouTube videos inside AFKed (embedded player, like the Blizzard launcher). See ADR 0011 (proposed).
+
+## 2026-12-07 — v0.14.0: loading screen with fade-in, never-empty briefings
+- **Loading screen (founder).** Every launch shows the game's logo and "Getting your briefing ready" with a bar that eases toward real progress ("Checking sources… 12 of 31"). Nothing else shows. When the briefing is ready, the bar completes and the briefing crossfades in (300 ms, GDI AlphaBlend; minimum 0.9 s so the fill is visible).
+- **Every launch checks the sources.** Unchanged feeds answer "not modified", and shared sites are reused for 15 minutes. Tests updated (`TestLoadingScreen`, app relaunch test).
+- **Never empty (founder: Halo showed nothing).** A thin briefing (under 8 stories) is filled with the most valuable items from the last three weeks: ones already seen or from before the time away. They're labelled "Earlier" and never counted as new. Duplicates and switched-off categories never come back.
+- **Halo:** five working source families (Halo Waypoint, Dexerto, Steam, creators, press).
+- **Notifications while loading** say what's known ("1 new update so far, still checking").
+- **Videos:** the creator's name opens their channel.
+- **Proposed:** embedded YouTube player via WebView2, on demand only (ADR 0011).

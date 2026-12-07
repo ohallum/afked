@@ -102,6 +102,7 @@ type rssDoc struct {
 		Content string `xml:"content"` // full post (Reddit self-text, Atom sites)
 		Author  struct {
 			Name string `xml:"name"`
+			URI  string `xml:"uri"`
 		} `xml:"author"`
 		Group struct {
 			Desc   string `xml:"description"`
@@ -448,6 +449,9 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 			v := &out[len(out)-1]
 			v.Views = e.Group.Community.Stats.Views
 			v.Channel = strings.TrimSpace(e.Author.Name)
+			if strings.HasPrefix(e.Author.URI, "https://www.youtube.com/") {
+				v.ChannelURL = e.Author.URI
+			}
 			v.Kind, v.Category = "video", CatVideo
 			if v.Channel != "" {
 				v.Source = v.Channel

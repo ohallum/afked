@@ -141,12 +141,21 @@ func TestLaunchShowsThenRefreshesThenAutoCloses(t *testing.T) {
 	now.add(5 * time.Minute) // relaunch while the cache is still fresh (<20 min)
 	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
 	a.Tick(ctx)
-	if len(ui.shows) != 2 || !ui.shows[1].Recap || ui.shows[1].Subtitle != briefing.SubtitleRecap || len(ui.shows[1].Stories) != 1 {
-		t.Fatalf("relaunch: nothing new, current state only: %+v", ui.shows[1])
+	// Founder: every launch shows the loading screen while sources are
+	// checked, then the briefing (here: nothing new, current state only).
+	if len(ui.shows) != 2 || (ui.shows[1].State != briefing.StateRefreshing && ui.shows[1].State != briefing.StateLoading) {
+		t.Fatalf("relaunch starts with the loading screen: %+v", ui.shows[1])
 	}
+	waitUpdate(t, a, ui)
 	a.Wait()
-	if f.n() != 1 {
-		t.Fatalf("fresh cache must not refetch, calls=%d", f.n())
+	ui.mu.Lock()
+	fin := ui.updates[len(ui.updates)-1]
+	ui.mu.Unlock()
+	if !fin.Recap || fin.Subtitle != briefing.SubtitleRecap || len(fin.Stories) < 1 || fin.Stories[0].ID != "p" || (len(fin.Stories) > 1 && !fin.Stories[1].Earlier) {
+		t.Fatalf("relaunch: nothing new, current state only: %+v", fin)
+	}
+	if f.n() != 2 {
+		t.Fatalf("every launch checks the sources, calls=%d", f.n())
 	}
 }
 
@@ -359,7 +368,7 @@ func TestFullscreenFallbackOnlyAtLaunchOnce(t *testing.T) {
 	if a.Covered(notify) || len(sent) != 1 {
 		t.Fatal("never repeated in the same session")
 	}
-	if !strings.Contains(sent[0], "While You Were AFK — Counter-Strike 2") || !strings.Contains(sent[0], "1 new update") {
+	if !strings.Contains(sent[0], "While You Were AFK — Counter-Strike 2") || !strings.Contains(sent[0], "1 new update") || strings.Contains(sent[0], "Saved just now") {
 		t.Fatalf("notification text = %q", sent[0])
 	}
 	// New session, but covered only after the launch window: silent.

@@ -63,14 +63,16 @@ func TestRepeatLaunchShowsOnlyNewThenCaughtUp(t *testing.T) {
 	b2 := Build(Input{GameKey: "g", Items: items, Game: g, Settings: st, Now: now.Add(time.Hour), CachedAt: now})
 	// Nothing new: no repeat of the feed, only where the game stands now
 	// (latest patch; the old news item is not repeated).
-	if b2.CaughtUp || !b2.Recap || b2.Subtitle != SubtitleRecap || len(b2.Stories) != 1 || b2.Stories[0].ID != "a" {
+	if b2.CaughtUp || !b2.Recap || b2.Subtitle != SubtitleRecap || len(b2.Stories) < 1 || b2.Stories[0].ID != "a" || !allEarlierAfter(b2.Stories, 1) {
 		t.Fatalf("same-day relaunch: current-state recap only, got %+v", b2)
 	}
 
 	items = append(items, item("c", sources.CatEvent, 0))
 	b3 := Build(Input{GameKey: "g", Items: items, Game: g, Settings: st, Now: now.Add(2 * time.Hour)})
-	if len(b3.Stories) != 1 || b3.Stories[0].ID != "c" {
-		t.Fatalf("only the new story should appear: %+v", b3.Stories)
+	// Only "c" is new; earlier stories may fill the briefing but are
+	// labelled Earlier and never counted as new.
+	if len(b3.Stories) < 1 || b3.Stories[0].ID != "c" || b3.NewsCount() != 1 || !allEarlierAfter(b3.Stories, 1) {
+		t.Fatalf("only the new story is new: %+v", b3.Stories)
 	}
 }
 
@@ -402,4 +404,14 @@ func TestYouTubeTrendingLinkAlwaysThere(t *testing.T) {
 	if b.YouTubeTrending != "https://www.youtube.com/results?search_query=World+of+Warcraft&sp=CAMSAggD" {
 		t.Fatal(b.YouTubeTrending)
 	}
+}
+
+// allEarlierAfter: stories after the first n are labelled Earlier (backfill).
+func allEarlierAfter(ss []Story, n int) bool {
+	for _, s := range ss[n:] {
+		if !s.Earlier {
+			return false
+		}
+	}
+	return true
 }

@@ -49,6 +49,7 @@ type Op struct {
 	Color      Color
 	Alpha      float64 // fill opacity 0..1 for OpRoundRect (0 = opaque)
 	Contain    bool    // OpImage: fit inside (keep the whole image, left-aligned) instead of cover
+	Center     bool    // OpImage with Contain: centre horizontally instead of left-aligning
 }
 
 // Action is what a click does.
@@ -106,6 +107,8 @@ type UIState struct {
 	// SkipTop: build only the overview's sections (the launch overlay shows
 	// its own Edge / Before You Play above them).
 	SkipTop bool
+	// LoadFrac: the loading bar's displayed fill (eased by the overlay).
+	LoadFrac float64
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
@@ -129,6 +132,9 @@ type Layout struct {
 // height (logical px). Structure (master handoff §05): fixed header, one
 // scrolling column of story cards, fixed footer with Time to Play.
 func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
+	if IsLoading(b) {
+		return buildLoading(b, st, m, width, now)
+	}
 	if !st.Full {
 		return buildBrief(b, st, m, width, maxH, now)
 	}
@@ -445,6 +451,8 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 	ago := briefing.Ago(s.Published, now)
 	if s.Older {
 		ago = "Older · " + s.Published.Format("Jan 2, 2006")
+	} else if s.Earlier {
+		ago = "Earlier · " + ago
 	}
 	if e := s.EndsIn(now); e != "" {
 		ago = e + " · " + ago

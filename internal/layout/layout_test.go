@@ -214,29 +214,29 @@ func TestLaunchBriefing(t *testing.T) {
 	}
 }
 
-func TestLoadingBarFills(t *testing.T) {
+func TestLoadingScreen(t *testing.T) {
 	m := ApproxMeasurer{}
 	b := briefing.Demo(now)
 	b.State, b.Complete = briefing.StateRefreshing, false
-	width := func(st UIState) float64 {
+	bar := func(st UIState) float64 {
 		L := Build(b, st, m, 760, 900, now)
 		w := 0.0
-		for _, op := range L.Footer {
-			if op.Kind == OpRoundRect && op.Fill == TokBrandAfkPurple && op.H == 4 {
+		for _, op := range L.Header {
+			if op.Kind == OpRoundRect && op.Fill == TokBrandAfkPurple && op.H == 8 {
 				w = op.W
 			}
 		}
 		return w
 	}
-	a, c := width(UIState{ProgDone: 3, ProgTotal: 30}), width(UIState{ProgDone: 24, ProgTotal: 30})
-	if !(a > 0 && c > a) {
-		t.Fatalf("bar should fill as sources finish: %v -> %v", a, c)
+	if a, c := bar(UIState{LoadFrac: 0.1}), bar(UIState{LoadFrac: 0.8}); !(a > 0 && c > a) {
+		t.Fatalf("bar should fill: %v -> %v", a, c)
 	}
-	if svg := Build(b, UIState{ProgDone: 30, ProgTotal: 30}, m, 760, 900, now).SVG(0); strings.Contains(svg, ">100%<") || strings.Contains(svg, ">Update Complete.<") {
-		t.Fatal("never 100% / Update Complete before the briefing is actually complete")
+	svg := Build(b, UIState{LoadFrac: 0.4, ProgDone: 12, ProgTotal: 31}, m, 760, 900, now).SVG(0)
+	if !strings.Contains(svg, "Getting your briefing ready") || !strings.Contains(svg, "Checking sources… 12 of 31") {
+		t.Fatal("loading copy")
 	}
-	if svg := Build(b, UIState{ProgDone: 12, ProgTotal: 31}, m, 760, 900, now).SVG(0); !strings.Contains(svg, "Checking sources… 12 of 31") {
-		t.Fatal("progress label")
+	if strings.Contains(svg, "Before You Play") || strings.Contains(svg, "THE AFKED EDGE") || strings.Contains(svg, "Update Complete.") {
+		t.Fatal("nothing else shows while loading, and never Update Complete before it is")
 	}
 }
 

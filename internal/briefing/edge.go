@@ -309,6 +309,13 @@ func warnings(b Briefing, in Input, now time.Time) []Warning {
 		}
 		// Guides and builds written before the patch that mention what it nerfed.
 		refs := append(append([]Story{}, b.Library[intel.Meta]...), b.Library[intel.Guides]...)
+		base := len(b.Stories)
+		for i, s := range b.Stories {
+			if s.Earlier && (s.Section == intel.Meta || s.Section == intel.Guides) {
+				refs = append(refs, s)
+				_ = i
+			}
+		}
 		for k, s := range refs {
 			if !s.Published.Before(p.Published) {
 				continue
@@ -317,7 +324,11 @@ func warnings(b Briefing, in Input, now time.Time) []Warning {
 			for _, sub := range nerfed {
 				for _, w := range strings.Fields(sub) {
 					if len(w) >= 5 && strings.Contains(lt, w) {
-						add(Warning{Text: "Possibly outdated: " + s.Title, Why: "Published before " + ver + ", which changed " + sub, Source: s.Source, Index: len(b.Stories) + k})
+						idx := base + k
+						if k >= len(b.Library[intel.Meta])+len(b.Library[intel.Guides]) {
+							idx = -2 // an Earlier story: shown in the briefing already
+						}
+						add(Warning{Text: "Possibly outdated: " + s.Title, Why: "Published before " + ver + ", which changed " + sub, Source: s.Source, Index: idx})
 						goto next
 					}
 				}

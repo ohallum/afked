@@ -149,7 +149,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	cy += bh + 16
 
 	// Nothing to brief: say so honestly, still show where the game stands.
-	if b.NewsCount() == 0 && b.Edge == nil {
+	if b.NewsCount() == 0 && b.Edge == nil && len(b.Stories) == 0 {
 		msg := b.Subtitle
 		lines := Wrap(m, msg, Font{Size: 16, Line: 24, Weight: 600}, inner-32, 3)
 		h := float64(len(lines))*24 + 32
@@ -240,7 +240,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	}
 	// Everything else, already open (founder: no need to click "Open
 	// AFKed"): the full overview's sections follow the curated top.
-	if wide && (b.NewsCount() > 0 || b.LatestPatch != nil || len(b.TopVideos) > 0) {
+	if wide && (len(b.Stories) > 0 || b.LatestPatch != nil || len(b.TopVideos) > 0 || b.YouTubeTrending != "") {
 		hd := "Everything else for " + briefing.ShortName(b.GameName)
 		add([]Op{{Kind: OpText, X: 0, Y: 4, Text: hd, Font: Font{Size: 18, Line: 24, Weight: 700}, Color: T.Text},
 			{Kind: OpLine, X: 0, Y: 36, W: inner, H: 1, Fill: T.Divider}}, pad, cy)

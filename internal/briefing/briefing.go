@@ -83,6 +83,9 @@ func relevantNow(in []Story, now time.Time) []Story {
 func (b Briefing) NewsCount() int {
 	n := 0
 	for _, s := range b.Stories {
+		if s.Earlier {
+			continue
+		}
 		if !s.Sponsored {
 			n++
 		}
@@ -134,6 +137,9 @@ type Story struct {
 	// Older: shown because nothing newer exists (founder: always populate
 	// Meta/Guides/Media with the most recent available, clearly dated).
 	Older bool
+	// Earlier: not new since the last session, shown so the briefing is
+	// never empty (founder); labelled and not counted as new.
+	Earlier bool
 }
 
 // Mode adapts the briefing to time away (directive §24).
@@ -362,6 +368,7 @@ func Build(in Input) Briefing {
 	seenTitle := map[string]bool{}
 	srcSet := map[string]bool{}
 	var fresh []sources.Item
+	var earlierCands []sources.Item // eligible to fill a thin briefing (seen / before the time away)
 	b.Dropped, b.Examples = map[string]int{}, map[string][]string{}
 	drop := func(r, t string) {
 		b.Dropped[r]++
@@ -382,11 +389,17 @@ func Build(in Input) Briefing {
 		}
 		if it.Published.Before(cut) || it.Published.After(in.Now.Add(24*time.Hour)) {
 			drop("outside the time away", it.Title)
+			if it.Published.After(in.Now.AddDate(0, 0, -21)) && !it.Published.After(in.Now.Add(24*time.Hour)) {
+				earlierCands = append(earlierCands, it)
+			}
 			continue
 		}
 		if in.Game != nil {
 			if _, shown := in.Game.Shown[it.ID]; shown {
 				drop("already seen", it.Title)
+				if it.Published.After(in.Now.AddDate(0, 0, -21)) {
+					earlierCands = append(earlierCands, it)
+				}
 				continue
 			}
 		}
@@ -412,6 +425,7 @@ func Build(in Input) Briefing {
 	}
 	var st intel.Stats
 	b.Stories, st = analyzeStats(fresh, in)
+	b.Stories = append(b.Stories, backfill(in, earlierCands, b.Stories, 8)...)
 	for r, n := range st.Dropped {
 		b.Dropped[r] += n
 		b.Examples[r] = append(b.Examples[r], st.Examples[r]...)
@@ -467,6 +481,7 @@ func Build(in Input) Briefing {
 	// relevant, even if already seen) instead of an empty "all caught up".
 	if news == 0 && haveData && !in.Offline && !in.Fetching && !in.NoSources {
 		b.Stories = recap(in)
+		b.Stories = append(b.Stories, backfill(in, earlierCands, b.Stories, 8)...)
 		if len(b.Stories) > 0 {
 			b.Recap = true
 			news = b.NewsCount()
@@ -1201,4 +1216,45 @@ func youtubeSearch(q, sp string) string {
 		return ""
 	}
 	return "https://www.youtube.com/results?search_query=" + url.QueryEscape(q) + "&sp=" + sp
+}
+
+// backfill tops up a thin briefing (fewer than n stories) with the most
+// valuable items from the last three weeks, seen or not, marked Earlier.
+func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
+	if len(have) >= n {
+		return nil
+	}
+	ids := map[string]bool{}
+	for _, s := range have {
+		for _, id := range s.MemberIDs {
+			ids[id] = true
+		}
+	}
+	var items []sources.Item
+	seenT := map[string]bool{}
+	for _, s := range have {
+		seenT[normTitle(s.Title)] = true
+	}
+	for _, it := range cands {
+		if ids[it.ID] || seenT[normTitle(it.Title)] {
+			continue
+		}
+		if on, ok := in.Settings.Categories[it.Category]; ok && !on {
+			continue
+		}
+		seenT[normTitle(it.Title)] = true
+		items = append(items, it)
+	}
+	var out []Story
+	for _, s := range analyze(items, in) {
+		if s.Section == intel.Health {
+			continue // old issues are not news
+		}
+		s.Earlier = true
+		out = append(out, s)
+		if len(have)+len(out) >= n {
+			break
+		}
+	}
+	return out
 }
