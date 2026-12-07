@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Picks the site hero's screenshots (founder, 2026-12-07: "focus on what has
-# changed in the game"). From a capture folder (cmd/afked-capture), every
-# game whose Updates tab shows an official LATEST PATCH card (buffs, nerfs,
+# changed in the game"; "under overview"). From a capture folder, every
+# game whose Overview leads with an official LATEST PATCH card (buffs, nerfs,
 # numbers, fixes in AFKed's words) is rendered; the first 10 in priority
 # order become site/public/img/hero.json, which cmd/siteexport uses for
 # the hero cycle. Games without a fresh official patch are skipped, so the
@@ -39,7 +39,8 @@ games=(
 json="["; n=0
 for row in "${games[@]}"; do
   IFS='|' read -r dir slug name <<<"$row"
-  svg="$cap/$dir/tab-updates-440.svg"
+  # The Overview, which leads with a new official patch (v0.24.1).
+  svg="$cap/$dir/overview-440.svg"
   [ -f "$svg" ] && grep -q "LATEST PATCH" "$svg" || continue
   python3 "$here/blur-svg-images.py" "$svg" "$tmp/b.svg"
   rsvg-convert -z 2 "$tmp/b.svg" -o "$tmp/h.png"

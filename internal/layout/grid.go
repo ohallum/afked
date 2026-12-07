@@ -1219,3 +1219,82 @@ func redditHub(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, fl
 	}
 	return ops, y, hits
 }
+
+// patchSummaryCard leads the Overview when an official patch arrived since
+// the player last played (founder, 2026-12-07: the briefing should open on
+// what changed). Short form: badges, title, TL;DR or counts, and a link to
+// the full breakdown; the complete card stays on the Updates tab.
+func patchSummaryCard(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
+	T := Theme
+	p := b.LatestPatch
+	ip := float64(TokOverlayCardPadding) + 4
+	bg := T.CardHighlight
+	var ops []Op
+	y := ip
+	lbl := "LATEST PATCH"
+	lw := m.Width(lbl, FontBadge) + 12
+	ops = append(ops,
+		Op{Kind: OpRoundRect, X: ip, Y: y, W: lw, H: 20, Radius: 4, Fill: Mix(TokAccent, bg, 0.22)},
+		Op{Kind: OpText, X: ip + 6, Y: y + 2, Text: lbl, Font: FontBadge, Color: T.AccentSoft})
+	nw := m.Width("NEW", FontBadge) + 12
+	ops = append(ops,
+		Op{Kind: OpRoundRect, X: ip + lw + 8, Y: y, W: nw, H: 20, Radius: 4, Fill: Mix(T.Success, bg, 0.2)},
+		Op{Kind: OpText, X: ip + lw + 14, Y: y + 2, Text: "NEW", Font: FontBadge, Color: T.Success})
+	when := "Released " + briefing.Ago(p.Published, now)
+	ops = append(ops, Op{Kind: OpText, X: w - ip - m.Width(when, FontSmall), Y: y + 2, Text: when, Font: FontSmall, Color: T.Text2})
+	y += 30
+	tw := w - 2*ip
+	big := Font{Size: 18, Line: 24, Weight: 700}
+	for _, ln := range Wrap(m, p.Title, big, tw, 2) {
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: big, Color: T.Text})
+		y += lineH(big)
+	}
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y + 2, Text: p.Source + " · " + p.Confidence.Label(), Font: FontSmall, Color: T.Text2})
+	y += lineH(FontSmall) + 10
+	if tl := briefing.PatchTLDR(p); len(tl) > 0 {
+		for k, line := range tl {
+			f := FontBody
+			if k == 0 {
+				f = Font{Size: FontBody.Size, Line: FontBody.Line, Weight: 600}
+			}
+			for j, ln := range Wrap(m, line, f, tw-14, 2) {
+				if j == 0 && k > 0 {
+					ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "•", Font: f, Color: T.AccentSoft})
+				}
+				ops = append(ops, Op{Kind: OpText, X: ip + 14, Y: y, Text: ln, Font: f, Color: T.Text})
+				y += lineH(f)
+			}
+		}
+		y += 8
+	} else if sum := intel.Summarize(p.Facts); sum.Buffs+sum.Nerfs+sum.Fixes > 0 {
+		cx := ip
+		for _, c := range []struct {
+			mk        string
+			n         int
+			one, many string
+			col       Color
+		}{{"▲", sum.Buffs, "buff", "buffs", T.Success}, {"▼", sum.Nerfs, "nerf", "nerfs", T.Danger}, {"✓", sum.Fixes, "fix", "fixes", T.Success}} {
+			if c.n == 0 {
+				continue
+			}
+			txt := c.mk + " " + count(c.n, c.one, c.many)
+			cw := m.Width(txt, FontSmallB) + 18
+			ops = append(ops,
+				Op{Kind: OpRoundRect, X: cx, Y: y, W: cw, H: 24, Radius: 12, Fill: Mix(c.col, bg, 0.16)},
+				Op{Kind: OpText, X: cx + 9, Y: y + 3, Text: txt, Font: FontSmallB, Color: c.col})
+			cx += cw + 8
+		}
+		y += 34
+	}
+	open := "Read the full breakdown →"
+	ow := m.Width(open, FontSmallB)
+	oc := T.AccentSoft
+	if st.Hover.Action == ActOpen && st.Hover.Index == -1 {
+		oc = T.Text
+	}
+	ops = append(ops, Op{Kind: OpText, X: w - ip - ow, Y: y, Text: open, Font: FontSmallB, Color: oc})
+	hit := Hit{X: w - ip - ow - 6, Y: y - 6, W: ow + 12, H: lineH(FontSmallB) + 12, Action: ActOpen, Index: -1}
+	y += lineH(FontSmallB) + ip
+	bgOp := Op{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: bg, Border: Mix(TokAccent, bg, 0.45), HasBorder: true}
+	return append([]Op{bgOp}, ops...), y, []Hit{hit}
+}

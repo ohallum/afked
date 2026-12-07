@@ -66,6 +66,15 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		// column is shorter, at its natural height.
 		takeaways := briefTakeaways(b)
 		mods := pickModules(b, st)
+		// A new official patch leads the Overview (founder, 2026-12-07).
+		if b.LatestPatch != nil && b.LatestPatchNew {
+			ops, h, hits := patchSummaryCard(m, b, st, inner, now)
+			add(ops, pad, cy)
+			for _, x := range hits {
+				addHit(x, pad, cy)
+			}
+			cy += h + 12
+		}
 		if wide {
 			gap := 12.0
 			lw := inner*0.58 - gap/2

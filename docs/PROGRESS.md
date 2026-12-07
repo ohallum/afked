@@ -8,6 +8,10 @@
 
 
 
+## v0.24.1 (2026-12-07): the Overview opens on what changed (founder)
+- When an official patch arrived since you last played, the Overview leads with a short Latest Patch card (TL;DR or buff/nerf/fix counts, "Read the full breakdown →"). The full card stays on the Updates tab.
+- The site hero uses these Overview captures (`scripts/hero-changes.sh`).
+
 ## v0.24.0 (2026-12-07): top Discord servers per game (founder)
 - The Community tab lists up to 10 Discord servers per game, most members first, with member counts and "Official" only where Discord marks a server verified or partnered.
 - Candidates are in `internal/catalog/discord_candidates.json`. The weekly `discord-communities.yml` job checks each one with Discord's public invite lookup, keeps real on-topic servers with 1,000+ members, and commits `internal/catalog/communities.json`, which ships inside the app. Players' PCs never call Discord.
