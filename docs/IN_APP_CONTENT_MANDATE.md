@@ -33,6 +33,6 @@ One digest per development: merge the articles about it, remove repeats, keep un
 - A gamer understands the core written intelligence without leaving AFKed.
 - Every tab is audited. A written card that only sends the user elsewhere is an incomplete implementation.
 
-## Conflicts with earlier founder rules (decision needed)
-1. **Reddit:** the Founder Cost Mandate says Reddit is link-out only (no Reddit requests or content) until an authorized agreement exists. This mandate asks for Reddit posts to be read in-app. Kept as link-out until the founder decides.
-2. **Excerpt length:** CLAUDE.md and SOURCES.md limit third-party text to a headline plus a ≤260-character excerpt. In-app digests need more: AFKed's own condensed facts and takeaways, plus a few short attributed quotes. Proposal: AFKed-written condensation is unlimited; verbatim source text stays capped (about 3 short sentences per source) with attribution and a link.
+## Conflicts with earlier founder rules (decided 2026-12-07)
+1. **Reddit:** the Founder Cost Mandate says Reddit is link-out only (no Reddit requests or content) until an authorized agreement exists. This mandate asks for Reddit posts to be read in-app. **Decision:** Reddit stays link-out (no answer to change it).
+2. **Excerpt length:** CLAUDE.md and SOURCES.md limit third-party text to a headline plus a ≤260-character excerpt. In-app digests need more: AFKed's own condensed facts and takeaways, plus a few short attributed quotes. **Adopted by the founder:** AFKed-written condensation is unlimited; verbatim source text is capped at 3 short sentences (≤200 chars each) per source, with attribution and a link.

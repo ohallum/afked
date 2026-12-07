@@ -318,11 +318,9 @@ func edgeCard(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 	y += 12
 	// Action + supporting numbers (only real ones).
 	var hits []Hit
-	act := e.Do
-	if len(act) > 34 {
-		act = "Open the source"
-	}
-	act += " →"
+	// Read inside AFKed (In-App Content Mandate); the reader holds what to
+	// do and the link to the original.
+	act := "Read more →"
 	aw := m.Width(act, FontSmallB) + 28
 	af := actionPurple
 	if st.Hover.Action == ActOpen && st.Hover.Index == e.Index {

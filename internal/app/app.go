@@ -757,6 +757,20 @@ func (a *App) OpenStory(s briefing.Story) {
 	a.saveState()
 }
 
+// ReadStory records that a story was read inside AFKed (in-app reader):
+// the same local personalisation signal as opening it, without leaving.
+func (a *App) ReadStory(s briefing.Story) {
+	a.mu.Lock()
+	if s.Sponsored {
+		a.state.Metrics.SponsoredClicks++
+	} else {
+		a.state.Clicks[s.Category]++
+		a.state.Metrics.StoriesRead++
+	}
+	a.mu.Unlock()
+	a.saveState()
+}
+
 // MuteGame stops briefings for a game (reversible from the tray menu).
 func (a *App) MuteGame(key string) {
 	a.mu.Lock()

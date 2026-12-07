@@ -131,6 +131,7 @@ type Metrics struct {
 	SponsoredClicks  int `json:"sponsoredClicks"`
 	ManualRefreshes  int `json:"manualRefreshes"`
 	HotkeyOpens      int `json:"hotkeyOpens"`
+	StoriesRead      int `json:"storiesRead"` // opened in the in-app reader
 }
 
 // State is learned, mutable data.

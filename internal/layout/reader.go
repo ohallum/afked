@@ -1,0 +1,232 @@
+package layout
+
+import (
+	"fmt"
+	"strings"
+	"time"
+
+	"afked/internal/briefing"
+)
+
+// Reader: the shared in-app reading view (In-App Content Consumption
+// Mandate, ADR 0015). Every tab opens a story here instead of the browser:
+// the digest (AFKed's condensation, short attributed quotes, why it matters,
+// what to do), with the original source as a discreet secondary link. The
+// game banner, tabs and footer (Time to Play) stay in place; Back returns
+// to the same tab and scroll position (the overlay keeps them).
+
+// ReaderOpen reports whether the reader is showing a story.
+func (st UIState) ReaderOpen() bool { return st.Reader != 0 }
+
+// ReaderStory returns the story the reader shows (Reader = index+1; the
+// latest patch is ReaderPatch).
+func ReaderStory(b briefing.Briefing, st UIState) (briefing.Story, bool) {
+	if st.Reader == ReaderPatch {
+		if b.LatestPatch != nil {
+			return *b.LatestPatch, true
+		}
+		return briefing.Story{}, false
+	}
+	return b.StoryAt(st.Reader - 1)
+}
+
+// ReaderPatch is the Reader value for the latest patch notes.
+const ReaderPatch = -1
+
+func buildReader(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
+	T := Theme
+	L := Layout{W: width}
+	pad := T.Pad + 4
+	inner := width - 2*pad
+	s, ok := ReaderStory(b, st)
+	if !ok {
+		st.Reader = 0
+		return Build(b, st, m, width, maxH, now)
+	}
+	d := briefing.DigestFor(b, s, now)
+
+	y := headerBar(&L, b, st, m, width)
+	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
+	y += 14
+	y = gameHeader(&L, b, st, m, width, pad, y-10, validTab(b, st.Tab), now)
+	headerH := y
+
+	var C []Op
+	hit := func(h Hit) {
+		h.InContent = true
+		L.Hits = append(L.Hits, h)
+	}
+	cy := 14.0
+	text := func(t string, f Font, col Color, w float64, max int, x float64) {
+		for _, ln := range Wrap(m, t, f, w, max) {
+			C = append(C, Op{Kind: OpText, X: x, Y: cy, Text: ln, Font: f, Color: col})
+			cy += lineH(f)
+		}
+	}
+
+	// Back (keeps the tab and scroll you came from).
+	back := "← Back"
+	bw := m.Width(back, FontSmallB) + 20
+	bf := T.PanelBg
+	if st.Hover.Action == ActBack {
+		bf = T.CardHover
+	}
+	C = append(C, Op{Kind: OpRoundRect, X: pad - 10, Y: cy - 6, W: bw, H: 32, Radius: 8, Fill: bf},
+		Op{Kind: OpText, X: pad, Y: cy, Text: back, Font: FontSmallB, Color: T.AccentSoft})
+	hit(Hit{X: pad - 10, Y: cy - 6, W: bw, H: 32, Action: ActBack, Tip: "Back (Esc)", Key: true})
+	cy += 40
+
+	// Label line: section, claim, reading time.
+	var meta []string
+	if lbl := sectionChip[d.Section]; lbl != "" {
+		meta = append(meta, strings.ToUpper(lbl))
+	}
+	if d.Claim != "" {
+		meta = append(meta, string(d.Claim))
+	}
+	meta = append(meta, fmt.Sprintf("%d MIN READ", d.ReadMins))
+	text(strings.Join(meta, " · "), FontBadge, T.AccentSoft, inner, 1, pad)
+	cy += 6
+	text(d.Headline, Font{Size: 22, Line: 29, Weight: 700}, T.Text, inner, 4, pad)
+	cy += 4
+	src := d.Original.Name
+	if !d.Published.IsZero() {
+		src += " · " + briefing.Ago(d.Published, now)
+	}
+	if n := len(d.Sources); n > 1 {
+		src += fmt.Sprintf(" · %d sources", n)
+	}
+	text(src, FontSmall, T.Text2, inner, 2, pad)
+	cy += 16
+
+	section := func(title string) {
+		C = append(C, Op{Kind: OpText, X: pad, Y: cy, Text: title, Font: FontSmallB, Color: T.Text2})
+		cy += lineH(FontSmallB) + 8
+	}
+	if d.Video != nil {
+		v := d.Video
+		line := "Video by " + v.Creator
+		if v.Views > 0 {
+			line += " · " + views(v.Views) + " views"
+		}
+		section("THE VIDEO")
+		text(line, FontBody, T.Text, inner, 2, pad)
+		cy += 10
+	}
+	if len(d.KeyPoints) > 0 {
+		section("KEY POINTS")
+		for _, p := range d.KeyPoints {
+			mk, mc := factMark(p.Kind)
+			if p.Kind == "point" {
+				mk, mc = "•", T.AccentSoft
+			}
+			C = append(C, Op{Kind: OpText, X: pad, Y: cy, Text: mk, Font: FontHeadline, Color: mc})
+			text(p.Text, FontBody, T.Text, inner-22, 4, pad+22)
+			cy += 6
+		}
+		cy += 8
+	}
+	if d.Why != "" || d.Do != "" {
+		h := 24.0
+		var lines [][2]string
+		if d.Why != "" {
+			lines = append(lines, [2]string{"Why it matters", d.Why})
+		}
+		if d.Do != "" {
+			lines = append(lines, [2]string{"What to do", d.Do})
+		}
+		for _, l := range lines {
+			h += lineH(FontSmallB) + float64(len(Wrap(m, l[1], FontBody, inner-32, 4)))*lineH(FontBody) + 10
+		}
+		C = append(C, Op{Kind: OpRoundRect, X: pad, Y: cy, W: inner, H: h, Radius: T.CardRadius, Fill: Mix(TokBrandAfkPurple, T.PanelBg, 0.12)})
+		cy += 14
+		for _, l := range lines {
+			text(l[0], FontSmallB, T.AccentSoft, inner-32, 1, pad+16)
+			text(l[1], FontBody, T.Text, inner-32, 4, pad+16)
+			cy += 10
+		}
+		cy += 14
+	}
+	if len(d.Quotes) > 0 {
+		section("FROM THE SOURCE")
+		for _, q := range d.Quotes {
+			start := cy
+			text("“"+q.Text+"”", FontBody, T.Text, inner-18, 5, pad+16)
+			C = append(C, Op{Kind: OpRoundRect, X: pad, Y: start + 2, W: 3, H: cy - start - 4, Radius: 1.5, Fill: T.Divider})
+			text(q.Source, FontSmall, T.Text2, inner-18, 1, pad+16)
+			cy += 10
+		}
+	}
+	if len(d.Disputed) > 0 {
+		section("NOT EVERYONE AGREES")
+		for _, x := range d.Disputed {
+			text("• "+x, FontBody, T.Warning, inner, 3, pad)
+		}
+		cy += 10
+	}
+	if d.Limited {
+		C = append(C, Op{Kind: OpText, X: pad, Y: cy, Text: "ⓘ", Font: FontSmallB, Color: T.Text2})
+		text(d.LimitNote, FontSmall, T.Text2, inner-22, 3, pad+22)
+		cy += 12
+	}
+
+	// Secondary: the original (and other reports), clearly external.
+	C = append(C, Op{Kind: OpLine, X: pad, Y: cy, W: inner, H: 1, Fill: T.Divider})
+	cy += 14
+	section("SOURCES")
+	for i, a := range d.Sources {
+		if a.URL == "" {
+			continue
+		}
+		lbl := a.Name
+		switch {
+		case i == 0 && d.Video != nil:
+			lbl = "Watch on YouTube · " + a.Name
+		case i == 0:
+			lbl = "Original article · " + a.Name
+		}
+		lbl += " ↗"
+		col := T.AccentSoft
+		if st.Hover.Action == ActOpen && st.Hover.Index == -10-i {
+			col = T.Text
+		}
+		lw := m.Width(lbl, FontSmallB)
+		C = append(C, Op{Kind: OpText, X: pad, Y: cy, Text: lbl, Font: FontSmallB, Color: col})
+		hit(Hit{X: pad - 4, Y: cy - 4, W: lw + 8, H: lineH(FontSmallB) + 8, Action: ActOpen, Index: -10 - i, URL: a.URL, Tip: "Opens in your browser", Key: true})
+		cy += lineH(FontSmallB) + 10
+	}
+	cy += 12
+	L.Content = C
+	L.ContentH = cy
+
+	foot, footerH, dismissHit, refreshHit := gameFooter(b, st, m, width, pad, now)
+	total := headerH + L.ContentH + footerH
+	if total > maxH {
+		total = maxH
+	}
+	L.H = total
+	L.ViewY = headerH
+	L.ViewH = total - headerH - footerH
+	if L.ViewH < 0 {
+		L.ViewH = 0
+	}
+	L.MaxScroll = maxf(0, L.ContentH-L.ViewH)
+	footY := total - footerH
+	for _, op := range foot {
+		op.Y += footY
+		L.Footer = append(L.Footer, op)
+	}
+	dismissHit.Y += footY
+	L.Hits = append(L.Hits, dismissHit)
+	if refreshHit.Action == ActRefresh {
+		refreshHit.Y += footY
+		L.Hits = append(L.Hits, refreshHit)
+	}
+	if L.MaxScroll > 0 && L.ViewH > 0 {
+		L.BarH = maxf(24, L.ViewH*L.ViewH/L.ContentH)
+		L.ScrollbarY = L.ViewY + (L.ViewH-L.BarH)*(clamp(st.Scroll, 0, L.MaxScroll)/L.MaxScroll)
+		L.ScrollbarX = width - 7
+	}
+	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: width, H: total, Radius: T.Radius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
+	return L
+}

@@ -1,0 +1,57 @@
+package layout
+
+import (
+	"strings"
+	"testing"
+
+	"afked/internal/briefing"
+)
+
+// In-App Content Consumption Mandate: stories open in AFKed's reader with
+// the intelligence itself; the original is a secondary, labelled link.
+func TestReaderShowsDigestInApp(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	for i := range b.Stories {
+		L := Build(b, UIState{Reader: i + 1}, m, 760, 1600, now)
+		svg := L.SVG(0)
+		if !strings.Contains(svg, "MIN READ") || !strings.Contains(svg, "← Back") {
+			t.Fatalf("story %d: reader with reading time and Back", i)
+		}
+		if !strings.Contains(svg, ">Time to Play<") {
+			t.Fatalf("story %d: Time to Play stays reachable while reading", i)
+		}
+		ext := 0
+		for _, h := range L.Hits {
+			if h.Action == ActOpen && h.URL != "" {
+				ext++
+				if h.Tip != "Opens in your browser" {
+					t.Fatal("external links say so")
+				}
+			}
+		}
+		if b.Stories[i].URL != "" && ext == 0 {
+			t.Fatalf("story %d: the original is linked (attribution)", i)
+		}
+	}
+	// Patch notes open in the reader too.
+	if b.LatestPatch != nil {
+		svg := Build(b, UIState{Reader: ReaderPatch}, m, 760, 1600, now).SVG(0)
+		if !strings.Contains(svg, "KEY POINTS") {
+			t.Fatal("patch reader lists the changes")
+		}
+	}
+}
+
+// Clicking a story card never carries a browser URL: it opens the reader.
+func TestStoryCardsOpenReader(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	for _, st := range []UIState{{}, {Tab: 1}, {Tab: 2}} {
+		for _, h := range Build(b, st, m, 760, 3000, now).Hits {
+			if h.Action == ActOpen && h.Index >= 0 && h.URL != "" {
+				t.Fatalf("tab %d: story card %d goes straight to the browser", st.Tab, h.Index)
+			}
+		}
+	}
+}

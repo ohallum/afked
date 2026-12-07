@@ -76,6 +76,7 @@ const (
 	ActLock     // header: lock/unlock moving the overlay
 	ActSuggest  // search page: run a suggested search (URL = the query)
 	ActProfile  // header: open / close the profile menu
+	ActBack     // reader: back to the tab and scroll position you came from
 )
 
 // Hit is a clickable region.
@@ -150,6 +151,9 @@ type UIState struct {
 	// Quick Intel search: the query, and whether the box has the keyboard.
 	Query       string
 	SearchFocus bool
+	// Reader: the in-app reader shows a story (index+1; ReaderPatch = the
+	// latest patch notes; 0 = closed). In-App Content Consumption Mandate.
+	Reader int
 	// ProfileOpen: the header's profile menu is open.
 	ProfileOpen bool
 	// Focus: the control with keyboard focus (Tab / Shift+Tab); zero = none.
@@ -185,6 +189,8 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	}
 	var L Layout
 	switch {
+	case st.Reader != 0 && st.Page == "":
+		L = buildReader(b, st, m, width, maxH, now)
 	case st.Page == PageGames:
 		L = buildGames(b, st, m, width, maxH, now)
 	case st.Page == PageSearch:

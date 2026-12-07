@@ -13,12 +13,12 @@
   - feature copy and the overlay mockup when the UI or features change;
   - FAQ and requirements when they change.
   Then republish the AFKed.ai canvas (and the live site once it is hosted), and add a "Marketing site:" line to the release report. `internal/sitecheck` fails CI if the site lags the app version. The site may only claim what the app really does. See `docs/MARKETING-SITE.md`.
-- **`docs/IN_APP_CONTENT_MANDATE.md` (founder, 2026-12-07):** read inside AFKed by default; Read More expands in place; external links are secondary. Two conflicts await decision (Reddit, excerpt length).
+- **`docs/IN_APP_CONTENT_MANDATE.md` (founder, 2026-12-07):** read inside AFKed by default; Read More expands in place; external links are secondary. Reddit stays link-out (unchanged).
 - Reddit: link-out only (no Reddit requests, content, metrics or summaries) until an authorized, approved agreement exists.
 - No injection, hooks, memory reads, gameplay screen capture, game modification, **game-file inspection** (deep detection is opt-in only) or automation. Separate OS window only.
 - No mandatory account, paid AI/API or cloud DB. No sign-in or ads in MVP (sponsored slot exists, provider is nil).
 - Never invent freshness: "All caught up" only after a successful check (`briefing.State`).
-- Only sources in `internal/sources/registry.go` + `docs/SOURCES.md`. Headline + ≤260-char excerpt + link. No scraping around limits.
+- Only sources in `internal/sources/registry.go` + `docs/SOURCES.md`. No scraping around limits. **Text rule (founder, 2026-12-07):** AFKed's own condensed facts and takeaways are unlimited. Verbatim source text is capped at 3 short sentences (≤200 chars each) per source, always attributed with a link to the original. Never republish whole articles.
 - Design values come from `design-tokens/tokens.json` → `go run ./cmd/tokengen`. Never hand-edit `internal/layout/tokens_gen.go` or `site/tokens.css`.
 - **No PASS without evidence.** Real-Windows results go in `docs/TESTING.md` with hardware, method and numbers.
 - Don't restart working code without a documented reason (ADR).

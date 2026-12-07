@@ -3,6 +3,13 @@
 
 
 
+
+## v0.22.0 (2026-12-07): read everything inside AFKed (ADR 0015)
+- Shared in-app reader: story clicks on every tab, in search and on the Edge now open a digest inside AFKed. It has key points, why it matters, what to do, short attributed quotes, reading time and a limitation notice.
+- Back or Esc keeps your place. Original sources are secondary links.
+- Founder text rule adopted; Reddit stays link-out.
+- Cost $0. Site updated.
+
 ## 2026-12-07: AFKed.ai launched (marketing site)
 - Game-HUD site with:
   - a hero that cycles 10 real briefings, captured live and rendered by the app's own layout engine;

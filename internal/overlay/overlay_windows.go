@@ -32,7 +32,9 @@ const (
 type Callbacks struct {
 	Dismiss  func()
 	Expanded func()
-	Open     func(briefing.Story)
+	// Read: a story was opened in the in-app reader.
+	Read func(briefing.Story)
+	Open func(briefing.Story)
 	// SetShow is the footer checkbox "Show this when I launch <game>".
 	SetShow func(gameKey string, show bool)
 	// Covered is called when an exclusive-fullscreen game hides the
@@ -56,9 +58,12 @@ type Callbacks struct {
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
 type Overlay struct {
-	CB       Callbacks
-	Settings func() store.OverlaySettings
-	GamePID  func() uint32
+	CB Callbacks
+	// readerReturn: scroll position to restore when leaving the reader.
+	readerReturn    float64
+	readerReturnSet bool
+	Settings        func() store.OverlaySettings
+	GamePID         func() uint32
 	// TextScale is the accessibility multiplier (Settings › Larger text).
 	TextScale func() float64
 	// Images is the local thumbnail cache (nil = no images).
@@ -423,6 +428,17 @@ func (o *Overlay) click(x, y float64) {
 	o.activate(h)
 }
 
+// closeReader returns from the in-app reader to the tab and scroll
+// position the player came from.
+func (o *Overlay) closeReader() {
+	o.st.Reader = 0
+	if o.readerReturnSet {
+		o.st.Scroll = o.readerReturn
+	}
+	o.readerReturnSet = false
+	o.relayout()
+}
+
 // activate runs a control (mouse click, or Enter / Space with keyboard focus).
 func (o *Overlay) activate(h layout.Hit) {
 	if o.st.ProfileOpen && h.Action != layout.ActProfile {
@@ -446,13 +462,35 @@ func (o *Overlay) activate(h layout.Hit) {
 		}
 		o.relayout()
 	case layout.ActOpen:
-		if h.URL != "" && o.CB.Open != nil {
-			o.CB.Open(briefing.Story{Item: sources.Item{URL: h.URL, Title: "YouTube", Category: sources.CatVideo}})
-		} else if h.Index == -1 && o.b.LatestPatch != nil && o.CB.Open != nil {
-			o.CB.Open(*o.b.LatestPatch) // "Full patch notes →"
-		} else if s, ok := o.b.StoryAt(h.Index); ok && o.CB.Open != nil {
-			o.CB.Open(s)
+		// In-App Content Consumption Mandate: stories open in AFKed's own
+		// reader; only explicit links (original article, YouTube,
+		// community) open the browser.
+		if h.URL != "" {
+			if o.CB.Open != nil {
+				o.CB.Open(briefing.Story{Item: sources.Item{URL: h.URL, Title: "link", Category: sources.CatVideo}})
+			}
+			break
 		}
+		var s briefing.Story
+		var ok bool
+		wasReading := o.st.Reader != 0
+		if h.Index == -1 && o.b.LatestPatch != nil {
+			s, ok, o.st.Reader = *o.b.LatestPatch, true, layout.ReaderPatch // "Full patch notes →"
+		} else if s, ok = o.b.StoryAt(h.Index); ok {
+			o.st.Reader = h.Index + 1
+		}
+		if ok {
+			if !wasReading {
+				o.readerReturn, o.readerReturnSet = o.st.Scroll, true
+			}
+			o.st.Scroll = 0
+			if o.CB.Read != nil {
+				o.CB.Read(s)
+			}
+			o.relayout()
+		}
+	case layout.ActBack:
+		o.closeReader()
 	case layout.ActApp:
 		o.st.Full = !o.st.Full // "Open AFKed": the complete briefing, and back
 		o.st.Tab = 0
@@ -460,6 +498,7 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.relayout()
 	case layout.ActTab:
 		o.closeSearch()
+		o.st.Reader, o.readerReturnSet = 0, false
 		o.st.Page = "" // game tabs (bar under the banner, or a module's "View all")
 		o.st.Tab = h.Index
 		o.st.Scroll = 0
@@ -702,6 +741,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			} else if cur >= 0 {
 				o.activate(order[cur])
 			}
+			return 0
+		}
+		if w == 0x1B && o.visible && o.st.Reader != 0 {
+			o.closeReader() // Escape steps back out of the reader first
 			return 0
 		}
 		if w == 0x1B && o.visible && o.st.ProfileOpen {

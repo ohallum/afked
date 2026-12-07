@@ -894,7 +894,7 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 		}
 	}
 	y += 10
-	open := "Full patch notes →"
+	open := "Read the full breakdown →"
 	ow := m.Width(open, FontSmallB)
 	oc := T.AccentSoft
 	if st.Hover.Action == ActOpen && st.Hover.Index == -1 {

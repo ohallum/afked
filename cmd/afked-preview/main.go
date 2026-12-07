@@ -133,5 +133,14 @@ func main() {
 	write("chrome-profile-menu.svg", layout.Build(b, layout.UIState{ProfileOpen: true, Hover: layout.HoverKey{Action: layout.ActLock}}, m, 760, 700, now), 0)
 	write("chrome-tooltip.svg", layout.Build(b, layout.UIState{Hover: layout.HoverKey{Action: layout.ActSearch}}, m, 760, 700, now), 0)
 	write("chrome-focus.svg", layout.Build(b, layout.UIState{FocusOn: true, Focus: layout.HoverKey{Action: layout.ActRefresh}}, m, 760, 700, now), 0)
+	// In-app reader (In-App Content Consumption Mandate).
+	for i := range b.Stories {
+		if i == 0 || b.Stories[i].Category == "video" {
+			write(fmt.Sprintf("reader-%d.svg", i), layout.Build(b, layout.UIState{Reader: i + 1, HasImage: ic.Has}, m, 760, 1400, now), 0)
+		}
+	}
+	if b.LatestPatch != nil {
+		write("reader-patch.svg", layout.Build(b, layout.UIState{Reader: layout.ReaderPatch}, m, 760, 1400, now), 0)
+	}
 	write("chrome-unlocked.svg", layout.Build(b, layout.UIState{Unlocked: true}, m, 760, 700, now), 0)
 }

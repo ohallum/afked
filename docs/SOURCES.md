@@ -14,7 +14,10 @@ Every source AFKed fetches must be listed here with its terms **before** it ship
 
 ## Founder decision — 2026-12-06 {#public-feeds}
 The founder decided AFKed will use publicly available sources ("it's public info"), including Reddit, YouTube and gaming sites, contrary to the handoff's default of commercial permission first. Engineering advised that public availability is not a licence; the founder accepted the risk (rate limiting, blocks or takedown requests). Guardrails kept:
-- Feed-reader use only: headline, ≤260-char excerpt, date, link to the original, the site's name on every card. No full articles, no images copied.
+- **In-app reading (founder, 2026-12-07; supersedes the ≤260-char excerpt rule):**
+  - AFKed condenses each source into its own facts and takeaways (no length limit).
+  - Verbatim source text: at most 3 short sentences (≤200 chars each) per source, attributed.
+  - Always the source's name, date and a link to the original. No full articles, no images copied.
 - Publicly offered RSS/Atom feeds only; no scraping around blocks, logins or paywalls.
 - Per-source kill switch (catalog `disabledSources`: `reddit`, `youtube`, each site ID) to honour any takedown request for all installs at once.
 - Provenance chip on every card: OFFICIAL / COMMUNITY / PRESS / CREATOR.

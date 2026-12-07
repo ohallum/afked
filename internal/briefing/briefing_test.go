@@ -446,3 +446,48 @@ func TestFooterStatus(t *testing.T) {
 		}
 	}
 }
+
+// Text rule (founder, 2026-12-07): verbatim source text is at most 3 short
+// sentences (≤200 chars) per source, always attributed; limited sources
+// are disclosed.
+func TestDigestTextRule(t *testing.T) {
+	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
+	long := strings.Repeat("word ", 60)
+	s := Story{Item: sources.Item{Title: "Patch 3.2", Source: "Official", URL: "https://example.com/p",
+		Highlights: []string{"Warden shield health increased from 400 to 500 for all modes.", "Longbow headshot damage reduced from 180 to 150 in ranked.", "New lighting on Harbor improves visibility at dusk.", "A fourth sentence that should be dropped by the cap.", long}}}
+	d := DigestFor(Briefing{}, s, now)
+	if len(d.Quotes) != MaxQuotesPerSource {
+		t.Fatalf("quotes per source capped at %d, got %d", MaxQuotesPerSource, len(d.Quotes))
+	}
+	for _, q := range d.Quotes {
+		if q.Source == "" || len([]rune(q.Text)) > MaxQuoteChars {
+			t.Fatalf("quote must be short and attributed: %+v", q)
+		}
+	}
+	if d.Original.URL == "" || d.Limited {
+		t.Fatal("original linked; not limited when the source text was available")
+	}
+	bare := DigestFor(Briefing{}, Story{Item: sources.Item{Title: "Headline only", Source: "Site", URL: "https://x"}}, now)
+	if !bare.Limited || !strings.Contains(bare.LimitNote, "Only the headline") {
+		t.Fatal("metadata-only items disclose the limitation")
+	}
+	if bare.ReadMins < 1 {
+		t.Fatal("reading time")
+	}
+}
+
+func TestDigestNoRepeats(t *testing.T) {
+	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
+	b := Demo(now)
+	if b.LatestPatch == nil {
+		t.Skip("demo has no patch")
+	}
+	d := DigestFor(b, *b.LatestPatch, now)
+	for _, q := range d.Quotes {
+		for _, f := range b.LatestPatch.Facts {
+			if strings.EqualFold(strings.Trim(q.Text, "."), strings.Trim(f.Text, ".")) {
+				t.Fatalf("quote repeats a key point: %q", q.Text)
+			}
+		}
+	}
+}

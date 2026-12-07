@@ -79,3 +79,13 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 | Cached briefing latency | ≤ 2 s | launch → overlay visible (stopwatch/video) | |
 | Gameplay impact | none measurable | in-game FPS counter with/without AFKed | |
 | Download size | ≤ 20 MB | AFKed.exe size | ~7 MB |
+
+## H. In-app reader (v0.22.0)
+| # | Case | Expected |
+|---|---|---|
+| H1 | Click any story on Overview and each tab | It opens inside AFKed: key points, why it matters, reading time; no browser |
+| H2 | Scroll down a tab, open a story, press Back (or Esc) | Back on the same tab at the same scroll position |
+| H3 | In the reader, click "Original article · … ↗" | The browser opens the source |
+| H4 | Open a video | Creator and views; "Watch on YouTube ↗" opens YouTube only when clicked |
+| H5 | A story from a short feed item | Notice: "Only the headline and a short excerpt were available…" |
+| H6 | Time to Play while reading | Dismisses as usual |
