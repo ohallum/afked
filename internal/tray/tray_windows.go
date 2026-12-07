@@ -22,9 +22,14 @@ type Tray struct {
 	QuitMsg uint32 // message that asks this instance to exit (updates/uninstall)
 	// OnNotifyClick runs when the user clicks a notification from the tray.
 	OnNotifyClick func()
-	hwnd          uintptr
-	icon          uintptr
-	created       uint32 // "TaskbarCreated" message: re-add icon if Explorer restarts
+	// OnHotkey runs on Alt+Shift+A (bring the briefing back / close it).
+	OnHotkey func()
+	// HotkeyOK reports whether the shortcut could be registered (another
+	// app may own it).
+	HotkeyOK bool
+	hwnd     uintptr
+	icon     uintptr
+	created  uint32 // "TaskbarCreated" message: re-add icon if Explorer restarts
 }
 
 var the *Tray
@@ -45,6 +50,7 @@ func (t *Tray) Start() error {
 	px, n := IconPixels(int(16 * winapi.DPI(0) / 96))
 	t.icon = winapi.CreateIconRGBA(n, n, px)
 	t.add()
+	t.HotkeyOK = winapi.RegisterHotKey(h, 1, winapi.MOD_ALT|winapi.MOD_SHIFT|winapi.MOD_NOREPEAT, 'A')
 	return nil
 }
 
@@ -100,6 +106,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 						t.OnCmd(id)
 					}
 				}
+			}
+			return 0
+		case uint32(msg) == winapi.WM_HOTKEY:
+			if t.OnHotkey != nil {
+				t.OnHotkey()
 			}
 			return 0
 		case t.QuitMsg != 0 && uint32(msg) == t.QuitMsg:

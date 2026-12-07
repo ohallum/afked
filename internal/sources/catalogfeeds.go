@@ -21,7 +21,7 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 		// The game's source profile first: official sites, dedicated game
 		// sites, meta/guide sites (catalog.json "feeds").
 		for _, f := range g.Feeds {
-			out = append(out, Feed{ID: f.ID, Name: f.Name, URL: f.URL, Kind: f.Kind, Role: f.Role, Max: f.Max})
+			out = append(out, Feed{ID: f.ID, Name: f.Name, URL: f.URL, Kind: f.Kind, Role: f.Role, Max: f.Max, LinkPattern: f.LinkPattern})
 		}
 		for _, sub := range g.Subreddits {
 			out = append(out, Feed{

@@ -24,23 +24,27 @@ import (
 	"afked/internal/sources"
 )
 
-// Section is a player-facing part of the briefing.
+// Section is a player-facing part of the briefing (founder directive v2 §27).
 type Section string
 
 const (
-	Updates   Section = "updates"   // patches, buffs, nerfs, fixes, server status
-	Meta      Section = "meta"      // what's strong, builds, tier lists, strategies
-	Community Section = "community" // what players are talking about
-	Viral     Section = "viral"     // funny moments, memes, clips
-	Guides    Section = "guides"    // guides, secrets, farming, discoveries
-	Events    Section = "events"    // events, free rewards, limited-time
-	Dev       Section = "dev"       // announcements, roadmaps, developer responses
-	Media     Section = "media"     // top creator videos
-	Discovery Section = "discovery" // other games (filled by Recommend, not items)
+	Meta        Section = "meta"        // What's Dominating Right Now: weapons, builds, tiers, strategies
+	Events      Section = "rewards"     // Don't Miss Out: free rewards, drops, events, expiring offers
+	Discoveries Section = "discoveries" // Community Discoveries: secrets, hidden areas, new tricks
+	Guides      Section = "getahead"    // Get Ahead: progression, farming, settings, how-tos
+	Community   Section = "reddit"      // Trending on Reddit: what players are talking about
+	Media       Section = "watching"    // Worth Watching: creator videos
+	Viral       Section = "culture"     // Gaming Culture: memes, clips, incredible plays
+	Updates     Section = "changed"     // What Actually Changed: patches and their implications
+	Dev         Section = "dev"         // Developer Watch: statements, responses, interviews
+	ComingSoon  Section = "coming"      // Coming Soon: roadmaps, seasons, release dates
+	Health      Section = "health"      // Game Health: outages, maintenance, major bugs
+	Discovery   Section = "discovery"   // Game Discovery (filled by Recommend, not items)
 )
 
-// Order is the display order of item sections.
-var Order = []Section{Updates, Meta, Community, Viral, Guides, Media, Events, Dev}
+// Order is the default display order (§27); ranking can lift items into
+// Before You Play regardless of section.
+var Order = []Section{Meta, Events, Discoveries, Guides, Community, Media, Viral, Updates, Dev, ComingSoon, Health}
 
 // Confidence says how well a story is supported. Shown on every card.
 type Confidence int
@@ -81,6 +85,9 @@ type Story struct {
 	Facts      []Fact
 	Ends       time.Time // end of an event/offer when stated (zero = unknown)
 	Score      float64
+	Claim      Claim    // fact / opinion / recommendation / speculation / disputed
+	Value      []string // why it earns its place (§26); never empty for shown stories
+	Velocity   float64  // community engagement per hour (trending signal)
 }
 
 // Analyze runs the engine over a game's items (already limited to the time
@@ -103,6 +110,12 @@ func Analyze(items []sources.Item, clicks map[Section]int, now time.Time) []Stor
 		if !stillRelevant(st, now) || !useful(st) {
 			continue
 		}
+		st.Claim = claimOf(st)
+		st.Value = valueOf(st)
+		if len(st.Value) == 0 {
+			continue // fails the AFKed value filter
+		}
+		st.Velocity = velocity(st, now)
 		st.Score = score(st, clicks, now)
 		stories = append(stories, st)
 	}
@@ -227,14 +240,18 @@ func confidence(c []sources.Item) (Confidence, []string) {
 }
 
 // Section weights: what a returning player most needs first.
+// Value to a returning player (§25): what helps them play, earn, discover
+// or avoid missing out comes first; a valuable Reddit discovery can outrank
+// an official post.
 var sectionWeight = map[Section]float64{
-	Updates: 100, Events: 80, Meta: 75, Dev: 60, Guides: 55, Media: 50, Community: 45, Viral: 35,
+	Health: 70, Updates: 80, Events: 85, Meta: 85, Discoveries: 80, Guides: 70,
+	ComingSoon: 60, Dev: 55, Media: 55, Community: 50, Viral: 40,
 }
 
 func score(st Story, clicks map[Section]int, now time.Time) float64 {
 	s := sectionWeight[st.Section]
-	if st.Lead.Category == sources.CatMaintenance && now.Sub(st.Lead.Published) < 72*time.Hour {
-		s += 40 // live server issues first
+	if st.Section == Health && now.Sub(st.Lead.Published) < 24*time.Hour {
+		s += 30 // a live outage matters for today's session
 	}
 	age := now.Sub(st.Lead.Published).Hours() / 24
 	if age < 0 {
@@ -250,6 +267,12 @@ func score(st Story, clicks map[Section]int, now time.Time) float64 {
 	}
 	if eng > 0 {
 		s += math.Min(20, 4*math.Log10(float64(eng)+1))
+	}
+	if st.Velocity > 0 {
+		s += math.Min(12, 3*math.Log10(st.Velocity+1)) // trending now, not just big
+	}
+	if st.Claim == ClaimSpeculation {
+		s -= 15
 	}
 	if v := st.Lead.Views; v > 0 {
 		s += math.Min(20, 3.5*math.Log10(float64(v)+1))
@@ -289,6 +312,12 @@ func stillRelevant(st Story, now time.Time) bool {
 		return age < 7*day
 	case Media:
 		return age < 14*day
+	case Health:
+		return age < 4*day
+	case Discoveries:
+		return age < 21*day
+	case ComingSoon:
+		return age < 45*day
 	case Community:
 		return age < 10*day
 	case Dev:
@@ -322,4 +351,22 @@ func (st Story) IDs() []string {
 		out = append(out, m.ID)
 	}
 	return out
+}
+
+// velocity: community engagement per hour since posting.
+func velocity(st Story, now time.Time) float64 {
+	best := 0.0
+	for _, m := range st.Members {
+		if m.Engagement <= 0 {
+			continue
+		}
+		h := now.Sub(m.Published).Hours()
+		if h < 1 {
+			h = 1
+		}
+		if v := float64(m.Engagement+m.Comments) / h; v > best {
+			best = v
+		}
+	}
+	return best
 }

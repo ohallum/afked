@@ -33,6 +33,9 @@ type Feed struct {
 	Subreddit string `json:"-"`
 	// YouTube creator handle ("@JGOD"): resolved once to a channel feed.
 	Handle string `json:"-"`
+	// LinkPattern: an official news page without RSS; article links whose
+	// path matches this regexp are read (see page.go).
+	LinkPattern string `json:"-"`
 }
 
 // FeedFetcher reads the feeds the catalog maps to a game.
@@ -198,7 +201,13 @@ func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]
 	if cached && now.Sub(raw.at) < sharedTTL {
 		return f.filter(gameKey, fd, raw.items), nil
 	}
-	all, err := f.fetchAll(ctx, fd)
+	var all []Item
+	var err error
+	if fd.LinkPattern != "" {
+		all, err = f.fetchPage(ctx, fd)
+	} else {
+		all, err = f.fetchAll(ctx, fd)
+	}
 	if err == ErrNotModified && cached {
 		// Not modified since the last read: the cached items are current
 		// for every game (fixes: only the first game got a shared site's news).

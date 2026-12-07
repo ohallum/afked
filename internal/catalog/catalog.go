@@ -54,6 +54,8 @@ type FeedSource struct {
 	// the self-test reports every feed on a real PC).
 	Verified string `json:"verified,omitempty"`
 	Max      int    `json:"max,omitempty"`
+	// LinkPattern: for official news pages without RSS (see sources/page.go).
+	LinkPattern string `json:"linkPattern,omitempty"`
 }
 
 // Catalog is the parsed catalog with lookup indexes.

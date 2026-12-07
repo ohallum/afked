@@ -8,79 +8,96 @@ import (
 )
 
 var (
-	reViral    = regexp.MustCompile(`(?i)\b(funny|meme|memes|humou?r|lol|lmao|clip|clips|highlight reel|fail|fails|wtf|insane|cursed|shitpost|when you|when the|pov|me when|bro|this guy|viral|moment|hits different|clutch|ace|outplay(ed)?|1v[2-5]|unreal|rip|nobody|average)\b`)
-	reMeta     = regexp.MustCompile(`(?i)\b(meta|tier ?list|tier|best (loadouts?|builds?|class(es)?|weapons?|guns?|decks?|comps?|agents?|heroes?|champions?|legends?|specs?)|loadouts?|builds?|strongest|overpowered|\bop\b|top picks?|comp(osition)?s?|spec rankings?|dps rankings?|win ?rates?|pick ?rates?|counter(s|ing)?|nerf(s|ed)?|buff(s|ed)?)\b`)
-	reGuide    = regexp.MustCompile(`(?i)\b(guide|how to|how-to|tips?|tricks?|secret|hidden|easter egg|farm(ing)?|fastest way|location(s)?|where to (find|get)|walkthrough|explained|beginner|unlock(ing)?|discover(ed|y)|found|psa|cheat ?sheet|rotation|talents?)\b`)
-	reEvent    = regexp.MustCompile(`(?i)\b(event|events|rewards?|free|drops?|twitch drops|giveaway|limited[- ]time|double xp|2xp|bonus|login reward|battle pass|season pass|holiday|celebration|tournament|ends? (on|soon|in)|available until|live now|weekend)\b`)
-	reDev      = regexp.MustCompile(`(?i)\b(roadmap|announc(e|es|ed|ement)|reveal(s|ed)?|coming (soon|in)|preview|upcoming|dev(eloper)? (update|blog|response|diary|q&a|notes)|developers?|interview|ama|teaser|trailer|next season|expansion|launch date|release date|blue post|director)\b`)
-	reDevFlair = regexp.MustCompile(`(?i)(blizzard|riot|bungie|valve|developer|dev response|official|activision|epic|ubisoft|ea |respawn|staff|moderator post|news)`)
-	reFlairGd  = regexp.MustCompile(`(?i)(guide|tip|psa|discovery|tutorial|resource|info)`)
-	reFlairFun = regexp.MustCompile(`(?i)(humou?r|meme|funny|clip|fluff|video|highlight|art|media|shitpost)`)
-	reFlairMt  = regexp.MustCompile(`(?i)(meta|build|loadout|theorycraft|competitive|strategy)`)
-	reFlairDsc = regexp.MustCompile(`(?i)(discussion|feedback|question|complaint|rant|opinion|suggestion|news)`)
+	reViral     = regexp.MustCompile(`(?i)\b(funny|meme|memes|humou?r|lol|lmao|clip|clips|highlight reel|fail|fails|wtf|insane|cursed|shitpost|when you|when the|pov|me when|bro|this guy|viral|moment|hits different|clutch|ace|outplay(ed)?|1v[2-5]|unreal|rip|nobody|average)\b`)
+	reMeta      = regexp.MustCompile(`(?i)\b(meta|tier ?list|tier|best (loadouts?|builds?|class(es)?|weapons?|guns?|decks?|comps?|agents?|heroes?|champions?|legends?|specs?|smgs?|ars?|snipers?|rifles?|attachments?)|loadouts?|builds?|strongest|overpowered|\bop\b|top picks?|comp(osition)?s?|spec rankings?|dps rankings?|win ?rates?|pick ?rates?|counter(s|ing)?|nerf(s|ed)?|buff(s|ed)?|attachments?|class setup|ttk)\b`)
+	reGuide     = regexp.MustCompile(`(?i)\b(guide|how to|how-to|tips?|tricks?|farm(ing)?|fastest way|fast(est)? (xp|leveling|level up|gold|currency)|level(ing)? (up|guide|fast)|xp|gold|currency|walkthrough|explained|beginner|returning player|unlock(ing)?|settings|best settings|fps boost|cheat ?sheet|rotation|talents?|route|crafting|progression)\b`)
+	reDiscover  = regexp.MustCompile(`(?i)\b(secret|secrets|hidden|easter egg|found|discovered|discovery|rare|nobody knows|did you know|til|psa|unknown|mystery|new trick|overlooked|underrated|interaction|combo|shortcut|glitch spot)\b`)
+	reEvent     = regexp.MustCompile(`(?i)\b(event|events|rewards?|free|drops?|twitch drops|giveaway|limited[- ]time|double xp|2xp|bonus|login reward|battle pass|holiday|celebration|tournament|ends? (on|soon|in)|available until|live now|weekend|claim|redeem|codes?|promo)\b`)
+	reComing    = regexp.MustCompile(`(?i)\b(roadmap|coming (soon|in|next)|upcoming|next season|season \d+ (reveal|trailer|roadmap)|reveal(s|ed)?|release date|launch(es)? (on|date)|teaser|trailer|preview|announc(e|es|ed|ement)|expansion|new (map|maps|hero|character|champion|agent|weapon|mode|season)|leak(s|ed)?|datamine(d)?)\b`)
+	reDevTalk   = regexp.MustCompile(`(?i)\b(dev(eloper)? (update|blog|response|diary|q&a|notes|comments?)|developers?|interview|ama|blue post|director|designer|community manager|statement|responds?|addressed|acknowledg(e|ed|es))\b`)
+	reHealth    = regexp.MustCompile(`(?i)\b(servers? (down|issues?|outage)|outage|down for|downtime|maintenance|crash(es|ing)?|known issues?|game[- ]breaking|bug|bugs|exploit|disconnect(s|ing)?|error code|stutter(ing)?|fps drops?|packet loss|lag|queue times?|login issues?|hotfix)\b`)
+	reDevFlair  = regexp.MustCompile(`(?i)(blizzard|riot|bungie|valve|developer|dev response|official|activision|epic|ubisoft|ea |respawn|staff|news)`)
+	reFlairGd   = regexp.MustCompile(`(?i)(guide|tip|tutorial|resource|info)`)
+	reFlairDsc  = regexp.MustCompile(`(?i)(psa|discovery|discoveries|easter egg|secret|lore)`)
+	reFlairFun  = regexp.MustCompile(`(?i)(humou?r|meme|funny|clip|fluff|video|highlight|art|media|shitpost|gameplay)`)
+	reFlairMt   = regexp.MustCompile(`(?i)(meta|build|loadout|theorycraft|competitive|strategy)`)
+	reFlairBug  = regexp.MustCompile(`(?i)(bug|issue|technical|server|outage)`)
+	reFlairTalk = regexp.MustCompile(`(?i)(discussion|feedback|question|complaint|rant|opinion|suggestion|news|leak|speculation)`)
 )
 
-// Classify assigns an item to one player-facing section. Order matters:
-// a patch that mentions an event is still an update; a meme about a nerf
-// is still a meme.
+// Classify assigns an item to one section. A patch that mentions an event
+// is still a change; a meme about a nerf is still culture.
 func Classify(it sources.Item) Section {
 	t := it.Title + " " + it.Flair
 	role := roleOf(it)
 	if it.Kind == "video" {
 		if role == "official" || role == "dev" {
-			return Dev // trailers and dev videos from the studio
+			if reComing.MatchString(t) {
+				return ComingSoon // trailers, reveals
+			}
+			return Dev
 		}
-		return Media // creator videos: ranked by views in the Media tab
+		return Media // creator videos (Worth Watching); Meta/Get Ahead tabs also list matching ones
 	}
-	switch {
-	case isPatchy(it):
+	if it.Category == sources.CatMaintenance {
+		return Health
+	}
+	if it.Category == sources.CatPatch {
 		return Updates
-	case it.DevPost || (role == "community" && it.Flair != "" && reDevFlair.MatchString(it.Flair) && !reFlairDsc.MatchString(it.Flair)):
+	}
+	if it.DevPost {
 		return Dev
-	case role == "community" && it.Flair != "":
+	}
+	if role == "community" && it.Flair != "" {
+		f := it.Flair
 		switch {
-		case reFlairFun.MatchString(it.Flair):
+		case reDevFlair.MatchString(f) && !reFlairTalk.MatchString(f):
+			return Dev
+		case reFlairFun.MatchString(f):
 			return Viral
-		case reFlairGd.MatchString(it.Flair):
+		case reFlairDsc.MatchString(f):
+			return Discoveries
+		case reFlairGd.MatchString(f):
 			return Guides
-		case reFlairMt.MatchString(it.Flair):
+		case reFlairMt.MatchString(f):
 			return Meta
+		case reFlairBug.MatchString(f) && it.Engagement >= 1000:
+			return Health // a widely felt issue
 		}
 	}
-	switch {
-	case role == "community" && it.Media && !reMeta.MatchString(t) && !reGuide.MatchString(t):
+	if role == "community" && it.Media && !reMeta.MatchString(t) && !reGuide.MatchString(t) && !reDiscover.MatchString(t) {
 		return Viral // a clip or image post with no build/guide angle
-	case role == "creator" && reViral.MatchString(t):
+	}
+	if role == "community" && reViral.MatchString(t) && !reMeta.MatchString(t) && !reDiscover.MatchString(t) {
 		return Viral
-	case role == "community" && reViral.MatchString(t) && !reMeta.MatchString(t):
-		return Viral
-	case it.Category == sources.CatMeta || role == "meta" && !reGuide.MatchString(t) || reMeta.MatchString(t):
-		return Meta
+	}
+	switch {
+	case reHealth.MatchString(t) && (role == "official" || role == "dev" || it.Engagement >= 1000 || role == "site"):
+		return Health
 	case it.Category == sources.CatEvent || it.Category == sources.CatSale || reEvent.MatchString(t):
 		return Events // "how to claim free drops" is an opportunity first
+	case reDiscover.MatchString(t):
+		return Discoveries
+	case it.Category == sources.CatMeta || reMeta.MatchString(t):
+		return Meta
 	case it.Category == sources.CatGuide || role == "guide" || reGuide.MatchString(t):
 		return Guides
-	case it.Category == sources.CatUpdate || reDev.MatchString(t) || role == "official" || role == "dev":
+	case reComing.MatchString(t):
+		return ComingSoon
+	case reDevTalk.MatchString(t) || role == "official" || role == "dev" || it.Category == sources.CatUpdate:
 		return Dev
-	case role == "community":
-		return Community
-	case role == "creator":
-		if it.Engagement > 0 || reViral.MatchString(t) {
-			return Viral
-		}
+	case role == "community" || role == "creator":
 		return Community
 	}
-	// Press with no player angle: it is only a headline. Keep it as a
-	// community talking point when the community is discussing it too
-	// (clustering merges it); otherwise it goes to Developer Watch if it is
-	// about the studio, else Community Buzz.
-	if strings.Contains(strings.ToLower(t), "studio") || strings.Contains(strings.ToLower(t), "director") {
+	if strings.Contains(strings.ToLower(t), "studio") {
 		return Dev
 	}
 	return Community
 }
 
 // IsMetaTitle / IsGuideTitle: a title about builds, loadouts and tiers, or
-// a how-to (used to surface creator videos in the Meta and Guides tabs).
-func IsMetaTitle(t string) bool  { return reMeta.MatchString(t) }
-func IsGuideTitle(t string) bool { return reGuide.MatchString(t) && !reMeta.MatchString(t) }
+// a how-to (used to surface creator videos in the Meta and Get Ahead tabs).
+func IsMetaTitle(t string) bool { return reMeta.MatchString(t) }
+func IsGuideTitle(t string) bool {
+	return (reGuide.MatchString(t) || reDiscover.MatchString(t)) && !reMeta.MatchString(t)
+}

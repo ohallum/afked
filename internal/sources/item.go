@@ -86,6 +86,12 @@ type Item struct {
 	Image      string `json:"image,omitempty"`   // thumbnail URL from the source (cached locally)
 	Views      int    `json:"views,omitempty"`   // video views (YouTube feed statistics)
 	Channel    string `json:"channel,omitempty"` // video creator/channel name
+	// TLDR: the most useful lines from a discussion's top comments (Reddit),
+	// verbatim; TLDRVotes is the upvotes behind the top one.
+	TLDR      []string `json:"tldr,omitempty"`
+	TLDRVotes int      `json:"tldrVotes,omitempty"`
+	PostID    string   `json:"postId,omitempty"`  // Reddit post id (for comments)
+	Undated   bool     `json:"undated,omitempty"` // date is "first seen" (page without dates)
 }
 
 // Fetcher fetches items for one game.

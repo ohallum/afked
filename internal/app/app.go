@@ -41,10 +41,12 @@ type SponsorProvider interface {
 
 // App wires everything together.
 type App struct {
-	Store    *store.Store
-	Watcher  Poller
-	Fetchers []sources.Fetcher
-	Sponsors SponsorProvider // optional; off until a sponsor source exists
+	last        briefing.Briefing // most recent briefing (for the hotkey after the game closed)
+	lastVisible bool
+	Store       *store.Store
+	Watcher     Poller
+	Fetchers    []sources.Fetcher
+	Sponsors    SponsorProvider // optional; off until a sponsor source exists
 	// Discover suggests similar games (local catalog; nil = off).
 	Discover func(gameKey string) []intel.Suggestion
 	// Profile returns the player's local profile (nil = none shown).
@@ -300,6 +302,7 @@ func (a *App) present(b briefing.Briefing, first bool) {
 	}
 	wasCaughtUp := s.current.CaughtUp
 	s.current = b
+	a.last = b
 	s.visible = true
 	if b.CaughtUp && (first || !wasCaughtUp) {
 		a.state.Metrics.CaughtUpShown++
@@ -417,6 +420,9 @@ func mergeItems(fresh []sources.Item, cached *store.CachedNews) []sources.Item {
 		}
 	}
 	for _, it := range fresh {
+		if old, ok := byID[it.ID]; ok && it.Undated {
+			it.Published = old.Published // keep "first seen", don't make old news new
+		}
 		byID[it.ID] = it
 	}
 	out := make([]sources.Item, 0, len(byID))
@@ -424,8 +430,8 @@ func mergeItems(fresh []sources.Item, cached *store.CachedNews) []sources.Item {
 		out = append(out, it)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Published.After(out[j].Published) })
-	if len(out) > 60 {
-		out = out[:60]
+	if len(out) > 240 { // many source families per game now
+		out = out[:240]
 	}
 	return out
 }
@@ -527,6 +533,7 @@ func (a *App) Covered(notify Notifier) bool {
 // hides our window; it never touches the game.
 func (a *App) Dismiss() {
 	a.mu.Lock()
+	a.lastVisible = false
 	if a.active != nil {
 		a.active.visible = false
 	}
@@ -632,19 +639,41 @@ func (a *App) UnmuteAll() {
 	a.SetSettings(s)
 }
 
-// ShowLast re-opens the current game's briefing (tray "Show briefing").
+// ShowLast re-opens the current game's briefing, or the most recent one
+// when no game is running (tray "Open latest briefing", Alt+Shift+A).
 func (a *App) ShowLast() bool {
 	a.mu.Lock()
 	s := a.active
-	if s == nil || s.current.GameKey == "" {
+	var b briefing.Briefing
+	switch {
+	case s != nil && s.current.GameKey != "":
+		s.visible = true
+		b = s.current
+	case a.last.GameKey != "":
+		b = a.last
+		a.lastVisible = true
+	default:
 		a.mu.Unlock()
 		return false
 	}
-	s.visible = true
-	b := s.current
 	a.mu.Unlock()
 	a.UI.Show(b)
 	return true
+}
+
+// ToggleLast is the hotkey: bring the briefing back, or close it if open.
+func (a *App) ToggleLast() bool {
+	a.mu.Lock()
+	open := (a.active != nil && a.active.visible) || (a.active == nil && a.lastVisible)
+	a.mu.Unlock()
+	if open {
+		a.mu.Lock()
+		a.lastVisible = false
+		a.mu.Unlock()
+		a.Dismiss()
+		return true
+	}
+	return a.ShowLast()
 }
 
 // MutedCount returns how many games are muted.

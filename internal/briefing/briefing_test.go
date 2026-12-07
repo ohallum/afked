@@ -1,6 +1,7 @@
 package briefing
 
 import (
+	"afked/internal/intel"
 	"strings"
 	"testing"
 	"time"
@@ -32,7 +33,9 @@ func TestFirstLaunchRanksByPriority(t *testing.T) {
 	for _, s := range b.Stories {
 		order = append(order, s.ID)
 	}
-	want := []string{"maint", "patch", "event", "news", "sale"}
+	// Directive §25: live issues first; an event (something to join/claim)
+	// can outrank a patch post; plain news comes last.
+	want := []string{"maint", "event", "patch", "sale", "news"}
 	if len(order) != len(want) {
 		t.Fatalf("order = %v", order)
 	}
@@ -41,8 +44,8 @@ func TestFirstLaunchRanksByPriority(t *testing.T) {
 			t.Fatalf("order = %v, want %v", order, want)
 		}
 	}
-	if !b.Stories[0].Highlight || !b.Stories[1].Highlight || b.Stories[2].Highlight {
-		t.Fatal("maintenance and patch are must-know highlights")
+	if !b.Stories[2].Highlight || b.Stories[1].Highlight {
+		t.Fatal("the patch is a must-know highlight")
 	}
 }
 
@@ -332,5 +335,49 @@ func TestTopVideosByViews(t *testing.T) {
 	}
 	if strings.Join(ids, ",") != "big,mid,small" {
 		t.Fatalf("creator videos from the last 2 weeks by views (seen included): %v", ids)
+	}
+}
+
+func TestTimeAwayModesAndBeforeYouPlay(t *testing.T) {
+	mk := func(id, title string, cat sources.Category, hrs int, role string, eng int) sources.Item {
+		return sources.Item{ID: id, Title: title, Category: cat, Published: now.Add(-time.Duration(hrs) * time.Hour), Role: role, Kind: map[string]string{"community": "community", "site": "press", "official": "official"}[role],
+			Official: role == "official", Source: id, Publisher: id, Engagement: eng, URL: "https://x/" + id}
+	}
+	items := []sources.Item{
+		mk("p1", "Patch 2.1 notes", sources.CatPatch, 50, "official", 0),
+		mk("ev", "Free camo event live until Dec 7", sources.CatEvent, 20, "site", 0),
+		mk("meta", "Best SMG loadout after Patch 2.1", sources.CatNews, 10, "site", 0),
+		mk("disc", "Hidden bunker found under the dam", sources.CatNews, 8, "community", 4200),
+		mk("meme", "When the sniper glint hits different", sources.CatNews, 6, "community", 9000),
+		mk("old1", "Patch 1.9 notes", sources.CatPatch, 24*60, "official", 0),
+		mk("old2", "Patch 2.0 notes", sources.CatPatch, 24*30, "official", 0),
+	}
+	items[0].Highlights = []string{"Dash cooldown reduced from 8s to 6s", "Sniper damage reduced from 120 to 100"}
+	items[4].Media = true
+	// Away 3 months: returning-player briefing with every patch since.
+	g := &store.GameState{Launches: 3, LastEnd: now.AddDate(0, -3, 0), Shown: map[string]int64{}}
+	b := Build(Input{Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	if b.Mode != ModeReturning || len(b.SincePatches) != 3 {
+		t.Fatalf("returning: mode %v, patches %d", b.Mode, len(b.SincePatches))
+	}
+	if n := len(b.BeforeYouPlay); n < 3 || n > 5 {
+		t.Fatalf("3-5 takeaways, got %d", n)
+	}
+	for _, tk := range b.BeforeYouPlay {
+		if tk.Section == intel.Viral || tk.Source == "" || tk.Why == "" {
+			t.Fatalf("takeaways are valuable, attributed and explained: %+v", tk)
+		}
+	}
+	var verbs []string
+	for _, ti := range b.TryToday {
+		verbs = append(verbs, ti.Verb)
+	}
+	if strings.Join(verbs, ",") != "Claim,Try,Test" {
+		t.Fatalf("try today grounded in real stories: %+v", b.TryToday)
+	}
+	// Back after two hours: short mode.
+	g2 := &store.GameState{Launches: 3, LastEnd: now.Add(-2 * time.Hour), Shown: map[string]int64{}}
+	if b2 := Build(Input{Items: items, Game: g2, Settings: store.DefaultSettings(), Now: now, CachedAt: now}); b2.Mode != ModeShort {
+		t.Fatalf("short mode: %v", b2.Mode)
 	}
 }

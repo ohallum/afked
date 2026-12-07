@@ -21,6 +21,12 @@ jobs:
         run: go run ./cmd/tokengen -check
       - run: go vet ./...
       - run: go test -race ./...
+      - name: Flagship validation (live sources, directive v2 §37)
+        continue-on-error: true
+        run: |
+          go run ./cmd/afked-validate > flagship.md
+          cat flagship.md
+          cat flagship.md >> "$GITHUB_STEP_SUMMARY"
 
   windows:
     name: Windows build + self-test

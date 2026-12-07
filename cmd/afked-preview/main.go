@@ -37,11 +37,11 @@ func main() {
 		fmt.Printf("%s  %.0fx%.0f  content=%.0f maxScroll=%.0f\n", p, L.W, L.H, L.ContentH, L.MaxScroll)
 	}
 	b := briefing.Demo(now)
-	// Images: synthetic samples in a temporary cache, embedded as data URIs.
+	// Images: only real, cached pictures are drawn; the fictional demo has
+	// none, so previews show the text-card design (directive §28).
 	tmp, _ := os.MkdirTemp("", "afked-img")
 	defer os.RemoveAll(tmp)
 	ic := images.New(tmp)
-	ic.SeedSamples(b.ImageURLs())
 	layout.SVGImage = func(u string) string {
 		img, ok := ic.Get(u)
 		if !ok {

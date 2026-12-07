@@ -126,6 +126,34 @@ type Story struct {
 	Facts      []intel.Fact // concrete changes (buff/nerf/fix/reward/deadline)
 	Ends       time.Time    // event/offer end, when stated
 	MemberIDs  []string     // all merged item IDs (never repeated)
+	Claim      intel.Claim  // fact / opinion / recommendation / speculation / disputed
+	Value      []string     // why it earns its place (directive §26)
+	Velocity   float64      // engagement per hour (trending)
+}
+
+// Mode adapts the briefing to time away (directive §24).
+type Mode int
+
+const (
+	ModeDays      Mode = iota // away a few days: the important changes
+	ModeShort                 // back within hours: only what's new + open opportunities
+	ModeReturning             // away for weeks or months: returning-player briefing
+)
+
+// Takeaway is one Before You Play line, tied to its story (Index into
+// Stories, or Refs when >= len(Stories)).
+type Takeaway struct {
+	Text    string
+	Section intel.Section
+	Source  string
+	Why     string // the value reason
+	Index   int
+}
+
+// TryIdea is one grounded "What to Try Today" suggestion (§21).
+type TryIdea struct {
+	Verb, Text, Source string
+	Index              int
 }
 
 // Line is the most useful one-line takeaway (a fact, else the headline).
@@ -172,6 +200,15 @@ type Briefing struct {
 	// TopVideos: the most-watched creator videos about the game this week
 	// (seen or not), best first. The Media tab shows the top 3 large.
 	TopVideos []Story
+	// BeforeYouPlay: 3–5 highest-value takeaways (§5). TryToday: grounded
+	// suggestions (§21). Mode: time-away adaptation (§24). StillOpen:
+	// opportunities seen before that have not expired (§23).
+	BeforeYouPlay []Takeaway
+	TryToday      []TryIdea
+	Mode          Mode
+	StillOpen     []Story
+	// SincePatches: for returning players, every patch since they left.
+	SincePatches []Story
 	// Library: still-current Meta and Guides stories the player has seen
 	// before (reference material; the tabs stay useful between patches).
 	Library  map[intel.Section][]Story
@@ -327,6 +364,13 @@ func Build(in Input) Briefing {
 	b.LatestPatch, b.LatestPatchNew = latestPatch(in)
 	b.TopVideos = topVideos(in)
 	b.Library = library(in, b.Stories)
+	b.Mode = modeFor(b.AwayFrom, in.Now)
+	b.StillOpen = stillOpen(in, b.Stories)
+	if b.Mode == ModeReturning {
+		b.SincePatches = sincePatches(in, b.AwayFrom)
+	}
+	b.BeforeYouPlay = beforeYouPlay(b, in.Now)
+	b.TryToday = tryToday(b, in.Now)
 	// A new patch also stays in Stories (it is news); the layout shows it
 	// once, on its pinned card (Briefing.IsLatestPatch).
 	// One sponsored card at most, only in a real briefing (never in the
@@ -357,8 +401,8 @@ func Build(in Input) Briefing {
 			news = b.NewsCount()
 		}
 	}
-	if news >= 2 {
-		b.BigPicture = bigPicture(b.Stories)
+	for _, t := range b.BeforeYouPlay {
+		b.BigPicture = append(b.BigPicture, t.Text)
 	}
 	switch {
 	case b.Recap:
@@ -587,9 +631,10 @@ func analyze(items []sources.Item, in Input) []Story {
 	var out []Story
 	for _, st := range intel.Analyze(items, clicks, in.Now) {
 		s := Story{Item: st.Lead, Score: st.Score, Section: st.Section, Confidence: st.Confidence,
-			Sources: st.Sources, Facts: st.Facts, Ends: st.Ends, MemberIDs: st.IDs()}
-		s.Highlight = st.Section == intel.Updates && (st.Lead.Category == sources.CatPatch ||
-			(st.Lead.Category == sources.CatMaintenance && in.Now.Sub(st.Lead.Published) < 72*time.Hour))
+			Sources: st.Sources, Facts: st.Facts, Ends: st.Ends, MemberIDs: st.IDs(),
+			Claim: st.Claim, Value: st.Value, Velocity: st.Velocity}
+		s.Highlight = (st.Section == intel.Updates && st.Lead.Category == sources.CatPatch) ||
+			(st.Section == intel.Health && in.Now.Sub(st.Lead.Published) < 72*time.Hour)
 		out = append(out, s)
 		if len(out) == MaxStories {
 			break
@@ -779,6 +824,7 @@ func (b Briefing) Refs() []Story {
 	out = append(out, b.Library[intel.Meta]...)
 	out = append(out, b.Library[intel.Guides]...)
 	out = append(out, b.TopVideos...)
+	out = append(out, b.StillOpen...)
 	return out
 }
 
@@ -812,6 +858,184 @@ func ShortName(name string) string {
 	}
 	if out == "" {
 		return name[:18]
+	}
+	return out
+}
+
+func modeFor(awayFrom, now time.Time) Mode {
+	if awayFrom.IsZero() {
+		return ModeDays
+	}
+	switch away := now.Sub(awayFrom); {
+	case away < 12*time.Hour:
+		return ModeShort
+	case away > 21*24*time.Hour:
+		return ModeReturning
+	}
+	return ModeDays
+}
+
+// stillOpen: events and rewards the player has seen that are still running
+// (shown until they expire, §23).
+func stillOpen(in Input, fresh []Story) []Story {
+	have := map[string]bool{}
+	for _, s := range fresh {
+		for _, id := range s.MemberIDs {
+			have[id] = true
+		}
+	}
+	var items []sources.Item
+	for _, it := range in.Items {
+		if !have[it.ID] && it.Published.After(in.Now.AddDate(0, 0, -30)) {
+			items = append(items, it)
+		}
+	}
+	var out []Story
+	for _, s := range analyze(items, in) {
+		if s.Section == intel.Events && !s.Ends.IsZero() && s.Ends.After(in.Now) {
+			out = append(out, s)
+			if len(out) == 4 {
+				break
+			}
+		}
+	}
+	return out
+}
+
+// sincePatches: every patch since the player left (newest first, max 6).
+func sincePatches(in Input, from time.Time) []Story {
+	var out []Story
+	for _, it := range in.Items {
+		if it.Category == sources.CatPatch && it.Published.After(from) {
+			out = append(out, Story{Item: it, Section: intel.Updates, Facts: intel.PatchFacts(it, 3), MemberIDs: []string{it.ID}})
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Published.After(out[j].Published) })
+	if len(out) > 6 {
+		out = out[:6]
+	}
+	return out
+}
+
+// beforeYouPlay picks the 3–5 most valuable takeaways across everything,
+// at most two per section, skipping pure entertainment and minor fixes.
+// An expiring reward or a strong community discovery can outrank a patch.
+func beforeYouPlay(b Briefing, now time.Time) []Takeaway {
+	type cand struct {
+		s   Story
+		idx int
+	}
+	var cs []cand
+	for i, s := range b.Stories {
+		if s.Sponsored || s.Section == intel.Viral || s.Section == intel.Community && len(s.Facts) == 0 {
+			continue
+		}
+		if s.Section == intel.Media && !(intel.IsMetaTitle(s.Title) || intel.IsGuideTitle(s.Title)) {
+			continue
+		}
+		if s.Section == intel.Updates && onlyFixes(s) {
+			continue
+		}
+		cs = append(cs, cand{s, i})
+	}
+	base := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides]) + len(b.TopVideos)
+	for k, s := range b.StillOpen {
+		if s.Ends.Sub(now) < 72*time.Hour {
+			cs = append(cs, cand{s, base + k}) // expiring soon: worth repeating
+		}
+	}
+	sort.SliceStable(cs, func(i, j int) bool { return cs[i].s.Score > cs[j].s.Score })
+	var out []Takeaway
+	per := map[intel.Section]int{}
+	seen := map[string]bool{}
+	for _, c := range cs {
+		if len(out) == 5 || per[c.s.Section] >= 2 {
+			continue
+		}
+		line := c.s.Line()
+		if e := c.s.EndsIn(now); e != "" && c.s.Section == intel.Events {
+			line = e + ": " + line
+		}
+		k := strings.ToLower(line)
+		if seen[k] {
+			continue
+		}
+		seen[k] = true
+		per[c.s.Section]++
+		why := ""
+		if len(c.s.Value) > 0 {
+			why = c.s.Value[0]
+		}
+		out = append(out, Takeaway{Text: line, Section: c.s.Section, Source: attribution(c.s), Why: why, Index: c.idx})
+	}
+	return out
+}
+
+func onlyFixes(s Story) bool {
+	if len(s.Facts) == 0 {
+		return false
+	}
+	for _, f := range s.Facts {
+		if f.Kind != "fix" {
+			return false
+		}
+	}
+	return true
+}
+
+func attribution(s Story) string {
+	if len(s.Sources) > 1 {
+		return fmt.Sprintf("%s + %d more", s.Sources[0], len(s.Sources)-1)
+	}
+	return s.Source
+}
+
+// tryToday turns real stories into a few optional ideas for this session.
+func tryToday(b Briefing, now time.Time) []TryIdea {
+	var out []TryIdea
+	used := map[int]bool{}
+	add := func(verb, text, src string, idx int) {
+		if len(out) < 3 && !used[idx] && text != "" {
+			used[idx] = true
+			out = append(out, TryIdea{Verb: verb, Text: text, Source: src, Index: idx})
+		}
+	}
+	// 1. Claim what expires first.
+	for i, s := range b.Stories {
+		if s.Section == intel.Events && !s.Ends.IsZero() {
+			add("Claim", s.Title+" ("+strings.ToLower(s.EndsIn(now))+")", attribution(s), i)
+			break
+		}
+	}
+	// 2. A build or loadout the community/creators recommend.
+	for i, s := range b.Stories {
+		if s.Section == intel.Meta {
+			add("Try", s.Line(), attribution(s), i)
+			break
+		}
+	}
+	// 3. The biggest buff in the latest patch.
+	if p := b.LatestPatch; p != nil {
+		for _, c := range intel.Summarize(p.Facts).Biggest {
+			if c.Kind == "buff" && c.Subject != "" {
+				add("Test", "the buffed "+c.Subject+" ("+c.PctLabel()+")", p.Source, -1)
+				break
+			}
+		}
+	}
+	// 4. Something newly discovered.
+	for i, s := range b.Stories {
+		if s.Section == intel.Discoveries {
+			add("Explore", s.Title, attribution(s), i)
+			break
+		}
+	}
+	// 5. A running event.
+	for i, s := range b.Stories {
+		if s.Section == intel.Events {
+			add("Join", s.Title, attribution(s), i)
+			break
+		}
 	}
 	return out
 }

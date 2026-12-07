@@ -22,11 +22,15 @@ func TestClassifySections(t *testing.T) {
 		{sources.Item{Title: "Mythic+ tier list for Season 3", Role: "site", Kind: "press"}, Meta},
 		{sources.Item{Title: "When the sniper glint hits different", Role: "community", Kind: "community", Media: true}, Viral},
 		{sources.Item{Title: "Look at this", Role: "community", Kind: "community", Flair: "Humor"}, Viral},
-		{sources.Item{Title: "Hidden room found under the docks", Role: "community", Kind: "community"}, Guides},
+		{sources.Item{Title: "Hidden room found under the docks", Role: "community", Kind: "community"}, Discoveries},
 		{sources.Item{Title: "Easy gold farming method", Role: "community", Kind: "community", Flair: "Guide"}, Guides},
 		{sources.Item{Title: "Free Twitch drops this weekend: how to claim", Role: "press", Kind: "press"}, Events},
 		{sources.Item{Title: "Ranked changes are coming", Role: "community", Kind: "community", DevPost: true}, Dev},
-		{sources.Item{Title: "Season 2 roadmap revealed", Role: "official", Official: true}, Dev},
+		{sources.Item{Title: "Season 2 roadmap revealed", Role: "official", Official: true}, ComingSoon},
+		{sources.Item{Title: "Servers down: login issues across all platforms", Role: "official", Official: true}, Health},
+		{sources.Item{Title: "Scheduled maintenance tonight", Category: sources.CatMaintenance, Official: true}, Health},
+		{sources.Item{Title: "Fastest way to level weapons in Season 1", Role: "site", Kind: "press"}, Guides},
+		{sources.Item{Title: "NEW Best SMG Loadout", Kind: "video", Role: "creator"}, Media},
 		{sources.Item{Title: "Is solo queue ever going to be fixed?", Role: "community", Kind: "community", Flair: "Discussion"}, Community},
 	}
 	for _, c := range cases {
@@ -198,5 +202,39 @@ func TestQuantify(t *testing.T) {
 	s := Summarize([]Fact{{"nerf", "Sniper damage reduced from 120 to 100"}, {"buff", "Rifle recoil reduced by 15%"}, {"fix", "Fixed a crash"}, {"nerf", "Fireball cooldown increased from 8s to 10s"}})
 	if s.Buffs != 1 || s.Nerfs != 2 || s.Fixes != 1 || len(s.Biggest) != 3 || s.Biggest[0].Subject != "Fireball cooldown" {
 		t.Fatalf("summary %+v", s)
+	}
+}
+
+func TestClaimsAndValueFilter(t *testing.T) {
+	items := []sources.Item{
+		{ID: "leak", Title: "Leak: Season 2 map revealed by dataminers", Role: "site", Kind: "press", Source: "A", Publisher: "A", Published: ago(5)},
+		{ID: "op", Title: "The new recoil feels terrible, thoughts?", Role: "community", Kind: "community", Source: "r/x", Engagement: 3000, Comments: 900, Published: ago(4)},
+		{ID: "rec", Title: "Best SMG for ranked right now is the Kogot", Role: "community", Kind: "community", Source: "r/x", Engagement: 1200, Published: ago(6)},
+		{ID: "dull", Title: "Some thoughts", Role: "community", Kind: "community", Source: "r/x", Engagement: 40, Published: ago(6)},
+		{ID: "disp", Title: "Is it true the Kar98k got nerfed again?", Role: "community", Kind: "community", Source: "r/x", Engagement: 800, Published: ago(3)},
+	}
+	got := map[string]Story{}
+	for _, s := range Analyze(items, nil, now) {
+		got[s.Lead.ID] = s
+	}
+	if got["leak"].Claim != ClaimSpeculation || got["leak"].Section != ComingSoon {
+		t.Errorf("leak: %v %v", got["leak"].Claim, got["leak"].Section)
+	}
+	if got["op"].Claim != ClaimOpinion {
+		t.Errorf("opinion: %v", got["op"].Claim)
+	}
+	if got["rec"].Claim != ClaimRecommendation || got["rec"].Section != Meta {
+		t.Errorf("recommendation: %v %v", got["rec"].Claim, got["rec"].Section)
+	}
+	if got["disp"].Claim != ClaimDisputed {
+		t.Errorf("disputed: %v", got["disp"].Claim)
+	}
+	if _, ok := got["dull"]; ok {
+		t.Error("no value reason: must not be shown")
+	}
+	for id, s := range got {
+		if len(s.Value) == 0 {
+			t.Errorf("%s shown without a value reason", id)
+		}
 	}
 }

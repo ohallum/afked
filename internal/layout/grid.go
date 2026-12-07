@@ -46,7 +46,28 @@ func sec(id intel.Section) func(briefing.Story) bool {
 // Sections in display order (founder brief, 2026-12-06). Each story is in
 // exactly one section, chosen by the intelligence engine.
 var Sections = []Section{
-	{"updates", "Game Updates", "Updates", sec(intel.Updates),
+	{"meta", "What's Dominating Right Now", "%s Meta", sec(intel.Meta),
+		func(ss []briefing.Story) string { return count(len(ss), "shift", "shifts") }},
+	{"rewards", "Don't Miss Out", "Rewards", sec(intel.Events),
+		func(ss []briefing.Story) string {
+			for _, s := range ss {
+				if !s.Ends.IsZero() {
+					return "Ends soon"
+				}
+			}
+			return count(len(ss), "opportunity", "opportunities")
+		}},
+	{"discoveries", "Community Discoveries", "Discoveries", sec(intel.Discoveries),
+		func(ss []briefing.Story) string { return count(len(ss), "find", "finds") }},
+	{"guides", "Get Ahead", "%s Guides", sec(intel.Guides),
+		func([]briefing.Story) string { return "Play smarter" }},
+	{"reddit", "Trending on Reddit", "Reddit", sec(intel.Community),
+		func([]briefing.Story) string { return "Trending" }},
+	{"media", "Worth Watching", "Media", sec(intel.Media),
+		func(ss []briefing.Story) string { return "This week" }},
+	{"culture", "Gaming Culture", "Culture", sec(intel.Viral),
+		func(ss []briefing.Story) string { return count(len(ss), "pick", "picks") }},
+	{"updates", "What Actually Changed", "Patches", sec(intel.Updates),
 		func(ss []briefing.Story) string {
 			major := 0
 			for _, s := range ss {
@@ -55,31 +76,16 @@ var Sections = []Section{
 				}
 			}
 			if major > 0 {
-				return count(major, "major update", "major updates")
+				return count(major, "patch", "patches")
 			}
-			return count(len(ss), "update", "updates")
-		}},
-	{"meta", "%s Meta", "%s Meta", sec(intel.Meta),
-		func(ss []briefing.Story) string { return count(len(ss), "shift", "shifts") }},
-	{"community", "Community Buzz", "Community", sec(intel.Community),
-		func([]briefing.Story) string { return "Trending" }},
-	{"viral", "Funny & Viral", "Viral", sec(intel.Viral),
-		func(ss []briefing.Story) string { return count(len(ss), "pick", "picks") }},
-	{"guides", "%s Guides", "%s Guides", sec(intel.Guides),
-		func([]briefing.Story) string { return "New" }},
-	{"media", "Top %s Videos", "Media", sec(intel.Media),
-		func(ss []briefing.Story) string { return "This week" }},
-	{"events", "Events & Rewards", "Events", sec(intel.Events),
-		func(ss []briefing.Story) string {
-			for _, s := range ss {
-				if !s.Ends.IsZero() {
-					return "Limited time"
-				}
-			}
-			return count(len(ss), "event", "events")
+			return count(len(ss), "change", "changes")
 		}},
 	{"dev", "Developer Watch", "Dev", sec(intel.Dev),
 		func(ss []briefing.Story) string { return count(len(ss), "post", "posts") }},
+	{"coming", "Coming Soon", "Coming Soon", sec(intel.ComingSoon),
+		func([]briefing.Story) string { return "Upcoming" }},
+	{"health", "Game Health", "Health", sec(intel.Health),
+		func(ss []briefing.Story) string { return count(len(ss), "issue", "issues") }},
 }
 
 // factMark is the bullet for a fact: ▲ buff, ▼ nerf, ✓ fix, • other.
@@ -150,7 +156,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	inner := width - 2*pad
 	groups := GroupStories(b)
 	shown := func(si int) bool {
-		return len(groups[si]) > 0 || alwaysTab[Sections[si].ID] || (si == 0 && b.LatestPatch != nil)
+		return len(groups[si]) > 0 || alwaysTab[Sections[si].ID]
 	}
 	tabs := []int{0}
 	for si := range Sections {
@@ -332,17 +338,25 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			cyy += h + 12
 		}
 	case tab == 0:
-		if len(b.BigPicture) > 0 {
-			ops, h := bigPicture(m, b.BigPicture, inner)
-			addOps(ops, pad, cyy)
-			cyy += h + 12
-		}
-		if b.LatestPatch != nil {
-			ops, h, hits := latestPatchCard(m, b, st, inner, now)
+		if len(b.BeforeYouPlay) > 0 {
+			ops, h, hits := beforeYouPlayCard(m, b, st, inner)
 			addOps(ops, pad, cyy)
 			for _, h2 := range hits {
 				addHit(h2, pad, cyy)
 			}
+			cyy += h + 12
+		}
+		if len(b.TryToday) > 0 {
+			ops, h, hits := tryTodayCard(m, b, st, inner)
+			addOps(ops, pad, cyy)
+			for _, h2 := range hits {
+				addHit(h2, pad, cyy)
+			}
+			cyy += h + 12
+		}
+		if b.Mode == briefing.ModeReturning && len(b.SincePatches) > 1 {
+			ops, h := sinceYouLeftCard(m, b, inner, now)
+			addOps(ops, pad, cyy)
 			cyy += h + 12
 		}
 		// Reserved sponsor slot (hidden: no provider yet; ADR-0006 rules —
@@ -419,7 +433,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 				si := cells[i+k]
 				lines := 3
 				if anyImg && imgs[si] == "" {
-					lines = 7
+					lines = 4
 				}
 				var ops []Op
 				var h float64
@@ -433,6 +447,21 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 					rowH = h
 				}
 			}
+			if len(row) == 1 {
+				// A lone last card spans the full width (no empty half-row).
+				si := row[0].si
+				lines := 4
+				if si == mi {
+					row[0].ops, row[0].h = videoSectionCard(m, b, label(Sections[si].Title, b), inner, st.Hover.Action == ActTab && st.Hover.Index == si+1, imgs[si], lines)
+				} else {
+					row[0].ops, row[0].h = sectionCard(m, b, Sections[si], groups[si], inner, st.Hover.Action == ActTab && st.Hover.Index == si+1, now, imgs[si], lines)
+				}
+				rowH = row[0].h
+				addOps(row[0].ops, pad, cyy)
+				addHit(Hit{X: 0, Y: 0, W: inner, H: rowH, Action: ActTab, Index: si + 1}, pad, cyy)
+				cyy += rowH + 12
+				continue
+			}
 			for k, c := range row {
 				x := pad + float64(k)*(colW+12)
 				c.ops[0].H = rowH // equal heights per row
@@ -441,6 +470,14 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			}
 			cyy += rowH + 12
 		}
+		if b.LatestPatch != nil {
+			ops, h, hits := latestPatchCard(m, b, st, inner, now)
+			addOps(ops, pad, cyy)
+			for _, h2 := range hits {
+				addHit(h2, pad, cyy)
+			}
+			cyy += h + 12
+		}
 		if len(b.Discover) > 0 {
 			ops, h := discoveryCard(m, b.Discover, inner, st)
 			addOps(ops, pad, cyy)
@@ -448,7 +485,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		}
 	default:
 		// A section tab: the full stories, one column.
-		if tab == 1 && b.LatestPatch != nil {
+		if Sections[tab-1].ID == "updates" && b.LatestPatch != nil {
 			ops, h, hits := latestPatchCard(m, b, st, inner, now)
 			addOps(ops, pad, cyy)
 			for _, h2 := range hits {
@@ -621,13 +658,21 @@ func sectionCard(m Measurer, b briefing.Briefing, sec Section, idx []int, w floa
 		if e := s.EndsIn(now); e != "" && s.Section == intel.Events {
 			line = e + " · " + line
 		}
-		for _, ln := range Wrap(m, line, FontBody, w-2*ip-dot-14, 1) {
-			ops = append(ops,
-				Op{Kind: OpText, X: ip, Y: y, Text: mark, Font: FontBody, Color: mc},
-				Op{Kind: OpText, X: ip + dot, Y: y, Text: ln, Font: FontBody, Color: T.Text2},
-			)
+		for k, ln := range Wrap(m, line, FontBody, w-2*ip-dot-14, 2) {
+			if k == 0 {
+				ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: mark, Font: FontBody, Color: mc})
+			}
+			ops = append(ops, Op{Kind: OpText, X: ip + dot, Y: y, Text: ln, Font: FontBody, Color: T.Text})
+			y += lineH(FontBody)
 		}
-		y += lineH(FontBody) + 2
+		if s.Kind == "community" && s.Engagement > 0 {
+			ops = append(ops, Op{Kind: OpText, X: ip + dot, Y: y, Text: redditStats(s, " · "), Font: FontSmall, Color: T.Text2})
+			y += lineH(FontSmall)
+		} else if src := attributionShort(s); src != "" {
+			ops = append(ops, Op{Kind: OpText, X: ip + dot, Y: y, Text: src, Font: FontSmall, Color: T.Text2})
+			y += lineH(FontSmall)
+		}
+		y += 6
 	}
 	ops = append(ops, Op{Kind: OpText, X: w - ip - m.Width("›", FontTitle), Y: y - lineH(FontBody) - 2, Text: "›", Font: FontTitle, Color: T.Text2})
 	y += ip - 2
@@ -790,12 +835,64 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 				y += lineH(FontBody) + 6
 			}
 		}
+		// What it means (§18): who it affects, what to try, meta impact.
+		var subjects []string
+		seenSub := map[string]bool{}
+		var tryLine string
+		for _, f := range p.Facts {
+			if f.Kind != "buff" && f.Kind != "nerf" {
+				continue
+			}
+			c := intel.Quantify(f)
+			if c.Subject != "" && !seenSub[c.Subject] && len(subjects) < 5 {
+				seenSub[c.Subject] = true
+				subjects = append(subjects, c.Subject)
+			}
+		}
+		for _, c := range sum.Biggest {
+			if c.Kind == "buff" && c.Subject != "" {
+				tryLine = "the buffed " + c.Subject + " (" + c.PctLabel() + ")"
+				break
+			}
+		}
+		var means [][2]string
+		if len(subjects) > 0 {
+			means = append(means, [2]string{"Affects", strings.Join(subjects, ", ")})
+		}
+		if sum.Buffs+sum.Nerfs >= 3 {
+			means = append(means, [2]string{"Meta", fmt.Sprintf("%d balance changes: expect the meta to shift", sum.Buffs+sum.Nerfs)})
+		}
+		if tryLine != "" {
+			means = append(means, [2]string{"Worth trying", tryLine})
+		}
+		if len(means) > 0 {
+			y += 6
+			for _, r := range means {
+				ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: r[0], Font: FontSmallB, Color: T.Text2})
+				for k, ln := range Wrap(m, r[1], FontSmall, tw-100, 2) {
+					ops = append(ops, Op{Kind: OpText, X: ip + 100, Y: y + float64(k)*lineH(FontSmall), Text: ln, Font: FontSmall, Color: T.Text})
+					if k > 0 {
+						y += lineH(FontSmall)
+					}
+				}
+				y += lineH(FontSmall) + 4
+			}
+		}
 		y += 6
 		ops = append(ops, Op{Kind: OpLine, X: ip, Y: y, W: tw, H: 1, Fill: T.Divider})
 		y += 12
 	}
 	// Facts: beside the image while there is one, then two columns.
-	facts := p.Facts
+	// Consequential changes first; minor fixes stay secondary (§18).
+	var facts []intel.Fact
+	fixes := 0
+	for _, f := range p.Facts {
+		if f.Kind == "fix" {
+			fixes++
+			continue
+		}
+		facts = append(facts, f)
+	}
 	cols := 1
 	if w >= 600 && len(facts) > 4 {
 		cols = 2
@@ -844,6 +941,12 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 		}
 	}
 	y = maxY
+	if fixes > 0 {
+		y += 4
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "✓", Font: FontSmall, Color: T.Success},
+			Op{Kind: OpText, X: ip + mark, Y: y, Text: count(fixes, "bug fix", "bug fixes") + " in the full notes", Font: FontSmall, Color: T.Text2})
+		y += lineH(FontSmall)
+	}
 	if len(p.Facts) == 0 && p.Summary != "" {
 		for _, ln := range Wrap(m, p.Summary, FontBody, tw, 3) {
 			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
@@ -866,7 +969,7 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 
 // alwaysTab: tabs shown even when nothing new arrived (founder: Meta,
 // Guides and Media are always there; they show current reference material).
-var alwaysTab = map[string]bool{"meta": true, "guides": true, "media": true}
+var alwaysTab = map[string]bool{"meta": true, "guides": true, "media": true, "updates": true}
 
 func label(f string, b briefing.Briefing) string {
 	if strings.Contains(f, "%s") {
@@ -1031,4 +1134,11 @@ func videoTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 		}
 	}
 	return ops, y, hits
+}
+
+func attributionShort(s briefing.Story) string {
+	if len(s.Sources) > 1 {
+		return s.Sources[0] + " + " + count(len(s.Sources)-1, "more", "more")
+	}
+	return s.Source
 }

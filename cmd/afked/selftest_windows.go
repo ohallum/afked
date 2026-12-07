@@ -2,6 +2,7 @@ package main
 
 import (
 	"afked/internal/images"
+	"afked/internal/validate"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -154,32 +155,37 @@ func runSelfTest(outDir string) int {
 		}
 		check("render "+s.name, err == nil && nonBlank, "%dx%d px (layout %.0fx%.0f)", img.Bounds().Dx(), img.Bounds().Dy(), L.W, L.H)
 	}
-	// 3b. Wide sectioned briefing with images (GDI+ image drawing): render
-	// with and without the sample pictures; the image pass must differ.
+	// 3b. Wide briefing with a REAL picture: download Steam's CS2 header
+	// art into the cache, draw it with GDI+, and check picture pixels.
 	icache := images.New(filepath.Join(outDir, "images"))
+	art := sources.SteamHeader(730)
+	{
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		icache.Prefetch(ctx, []string{art})
+		cancel()
+	}
 	demo := briefing.Demo(now)
-	icache.SeedSamples(demo.ImageURLs())
+	demo.Art = art
 	ov.Images = icache
-	plain, _ := ov.RenderImage(demo, layout.UIState{}, 760, 1400, 1)
 	withImg, LW := ov.RenderImage(demo, layout.UIState{HasImage: icache.Has}, 760, 1400, 1)
-	if f, err := os.Create(filepath.Join(outDir, "overlay-wide-images-100.png")); err == nil {
+	if f, err := os.Create(filepath.Join(outDir, "overlay-wide-100.png")); err == nil {
 		png.Encode(f, withImg)
 		f.Close()
 	}
 	colorful := 0
-	if withImg != nil {
-		for y := 0; y < withImg.Bounds().Dy(); y += 3 {
-			for x := 0; x < withImg.Bounds().Dx(); x += 3 {
+	if withImg != nil && icache.Has(art) {
+		for y := 0; y < 160; y += 2 { // the header area, where the art is
+			for x := 0; x < 300; x += 2 {
 				c := withImg.RGBAAt(x, y)
 				mx, mn := max(c.R, max(c.G, c.B)), min(c.R, min(c.G, c.B))
-				if int(mx)-int(mn) > 60 && mx > 120 { // saturated picture pixels, not UI greys
+				if int(mx)-int(mn) > 40 {
 					colorful++
 				}
 			}
 		}
 	}
-	check("render wide + images", plain != nil && withImg != nil && colorful > 2000,
-		"%dx%d px (layout %.0fx%.0f), %d picture samples", withImg.Bounds().Dx(), withImg.Bounds().Dy(), LW.W, LW.H, colorful)
+	check("render wide + real image", withImg != nil && colorful > 300,
+		"%dx%d px (layout %.0fx%.0f), %d picture samples from real game art", withImg.Bounds().Dx(), withImg.Bounds().Dy(), LW.W, LW.H, colorful)
 	ov.Images = nil
 
 	ws2, _ := winapi.MemoryInfo()
@@ -314,6 +320,18 @@ func runSelfTest(outDir string) int {
 		}
 	}
 	check("content sources", okFeeds > 0, "%d feeds OK, %d failed", okFeeds, badFeeds)
+
+	// 8. Flagship validation (directive §37): the full pipeline, live, for
+	// Call of Duty, WoW, CS2, League of Legends and Fortnite. Written to
+	// flagship.md with real examples; each game needs >= 2 independent
+	// source families delivering intelligence.
+	reps := validate.Run(context.Background(), cat, validate.Flagship, time.Now())
+	_ = os.WriteFile(filepath.Join(outDir, "flagship.md"), []byte(validate.Markdown(reps)), 0o644)
+	for _, rp := range reps {
+		check("flagship "+rp.Game, rp.Working() >= 2 && rp.Stories > 0,
+			"%d source families, %d stories, %.0f%% non-Steam, %d duplicates merged, built in %d ms",
+			rp.Working(), rp.Stories, rp.NonSteamPct, rp.Merged, rp.GenMS)
+	}
 	return writeReport(outDir, r, start)
 }
 

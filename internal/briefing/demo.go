@@ -37,8 +37,9 @@ func Demo(now time.Time) Briefing {
 		{ID: "d8", Title: "Season 9 tier list: the Warden is the new top pick", Category: sources.CatMeta, Published: h(10), Source: "Dot Esports", Kind: "press",
 			Highlights: []string{"Warden jumps to S-tier after the shield change"}},
 		{ID: "d9", Title: "Best ranked loadouts after Patch 3.2", Category: sources.CatMeta, Published: h(26), Source: "Dexerto", Kind: "press"},
-		{ID: "d10", Title: "Recoil changes: did they go too far?", Category: sources.CatNews, Published: h(8), Source: "r/StarfallArena", Kind: "community", Role: "community", Flair: "Discussion", Engagement: 2400},
-		{ID: "d11", Title: "Players want a solo queue for ranked", Category: sources.CatNews, Published: h(30), Source: "r/StarfallArena", Kind: "community", Role: "community", Flair: "Discussion", Engagement: 1800},
+		{ID: "d10", Title: "Recoil changes: did they go too far?", Category: sources.CatNews, Published: h(8), Source: "r/StarfallArena", Kind: "community", Role: "community", Flair: "Discussion", Engagement: 2400, Comments: 812,
+			TLDR: []string{"Recoil is fine on rifles, but SMGs now outclass them under 15m because their recoil got the same 15% cut.", "Use the compensator on the Vexa: it nearly removes the new horizontal kick."}, TLDRVotes: 640},
+		{ID: "d11", Title: "Players want a solo queue for ranked", Category: sources.CatNews, Published: h(30), Source: "r/StarfallArena", Kind: "community", Role: "community", Flair: "Discussion", Engagement: 1800, Comments: 433},
 		{ID: "d12", Title: "Hidden room found under the Harbor docks", Category: sources.CatGuide, Published: h(18), Source: "r/StarfallArena", Kind: "community"},
 		{ID: "d13", Title: "Frost challenge guide: all 12 locations", Category: sources.CatGuide, Published: h(40), Source: "PC Gamer", Kind: "press"},
 		{ID: "d14", Title: "Patch 3.2 dev update: what changed and why", Category: sources.CatVideo, Published: h(28), Source: "YouTube", Kind: "video", Role: "official"},
@@ -89,24 +90,16 @@ func Demo(now time.Time) Briefing {
 		id := fmt.Sprintf("v%d", i+1)
 		items = append(items, sources.Item{ID: id, GameKey: "demo", Title: v.title, Source: v.ch, Channel: v.ch, Kind: "video", Role: "creator",
 			Category: sources.CatVideo, Views: v.views, Published: h(v.hrs), URL: "https://afked.ai/sample/" + id,
-			Image: "https://afked.ai/sample/img/" + id + ".jpg"})
-	}
-	// Synthetic sample pictures (internal/images.Sample), never real art.
-	for i := range items {
-		switch items[i].ID {
-		case "d1", "d3", "d8", "d12", "d14", "d15", "d16", "d17":
-			items[i].Image = "https://afked.ai/sample/img/" + items[i].ID + ".jpg"
-		}
+		})
 	}
 	g := &store.GameState{Name: "Starfall Arena", Launches: 3, LastEnd: now.Add(-6 * 24 * time.Hour), Shown: map[string]int64{}}
 	b := Build(Input{GameKey: "demo", GameName: "Starfall Arena", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now.Add(-10 * time.Minute),
 		// Fictional suggestions for the sample (real briefings use the catalog).
 		Discover: []intel.Suggestion{
-			{Name: "Nebula Drift", Blurb: "Co-op roguelite shooter", Reason: "Like Starfall Arena: shooter, co-op", Image: "https://afked.ai/sample/img/g1.jpg"},
-			{Name: "Ironclad Tactics", Blurb: "Tactical 5v5 hero shooter", Reason: "Like Starfall Arena: hero, competitive", Image: "https://afked.ai/sample/img/g2.jpg"},
-			{Name: "Skyline Rush", Blurb: "Free-to-play arena shooter", Reason: "Like Starfall Arena: shooter, free-to-play", Image: "https://afked.ai/sample/img/g3.jpg"},
+			{Name: "Nebula Drift", Blurb: "Co-op roguelite shooter", Reason: "Like Starfall Arena: shooter, co-op"},
+			{Name: "Ironclad Tactics", Blurb: "Tactical 5v5 hero shooter", Reason: "Like Starfall Arena: hero, competitive"},
+			{Name: "Skyline Rush", Blurb: "Free-to-play arena shooter", Reason: "Like Starfall Arena: shooter, free-to-play"},
 		}})
-	b.Art = "https://afked.ai/sample/img/art.jpg"
 	b.Profile = Profile{Name: "AFK Hero", Games: 12} // sample player
 	return b
 }

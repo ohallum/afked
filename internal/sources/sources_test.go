@@ -418,3 +418,51 @@ func TestYouTubeFeedViews(t *testing.T) {
 		t.Fatalf("%+v", v)
 	}
 }
+
+func TestCommentTLDR(t *testing.T) {
+	cs := []RedditComment{
+		{Body: "lol", Score: 900},
+		{Body: "The trick is that the shield only blocks explosives from the front, so flank it with grenades.", Score: 640},
+		{Body: "I agree", Score: 300},
+		{Body: "Spam bot comment with a link", Score: 3},
+		{Body: "Sticky rules", Score: 5000, Stickied: true},
+		{Body: "You can also reset the cooldown by swapping weapons right after the dash ends.", Score: 220},
+	}
+	got, top := CommentTLDR(cs, 4000)
+	if len(got) != 2 || !strings.Contains(got[0], "flank it with grenades") || top != 640 {
+		t.Fatalf("%q %d", got, top)
+	}
+}
+
+func TestOfficialPageReader(t *testing.T) {
+	page := `<html><body><nav><a href="/en-us/news/">News</a></nav>
+<a href="/en-us/news/game-updates/patch-25-24-notes/" class="card"><div><h2>Patch 25.24 Notes</h2><time datetime="2026-12-02T18:00:00Z">Dec 2</time></div></a>
+<a href="/en-us/news/game-updates/patch-25-23-notes/"><span>Patch 25.23 Notes</span></a>
+<a href="/en-us/news/game-updates/patch-25-24-notes/">Patch 25.24 Notes</a>
+<a href="/en-us/news/esports/worlds-recap/">Worlds recap and highlights</a></body></html>`
+	article := `<html><head><meta property="og:image" content="https://cdn.example/patch2524.jpg"><meta property="article:published_time" content="2026-12-02T18:00:00Z"></head>
+<body><header>menu</header><article><h2>Champions</h2><ul><li>Ahri Q damage increased from 40 to 50</li><li>Zed W cooldown increased from 18s to 20s</li><li>Fixed a bug where Flash could fail</li></ul></article></body></html>`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "patch-25") {
+			w.Write([]byte(article))
+			return
+		}
+		w.Write([]byte(page))
+	}))
+	defer srv.Close()
+	fd := Feed{ID: "riot", Name: "Riot", URL: srv.URL + "/en-us/news/game-updates/", Kind: "official", Role: "official", LinkPattern: `^/en-us/news/game-updates/[a-z0-9-]+/?$`}
+	ff := NewFeedFetcher(func(string) []Feed { return []Feed{fd} })
+	items, err := ff.Fetch(context.Background(), "lol", 0)
+	if err != nil || len(items) != 2 {
+		t.Fatalf("%v %+v", err, items)
+	}
+	var p *Item
+	for i := range items {
+		if strings.Contains(items[i].Title, "25.24") {
+			p = &items[i]
+		}
+	}
+	if p == nil || p.Category != CatPatch || p.Image != "https://cdn.example/patch2524.jpg" || len(p.Highlights) < 3 || p.Undated || !p.Official {
+		t.Fatalf("enriched patch: %+v", p)
+	}
+}

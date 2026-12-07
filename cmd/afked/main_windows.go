@@ -27,7 +27,7 @@ import (
 )
 
 var (
-	version = "0.9.0-dev"
+	version = "0.10.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -156,12 +156,8 @@ func main() {
 		}
 		return pr
 	}
-	// The fictional demo uses generated sample pictures (never real art).
-	showDemo := func() {
-		d := briefing.Demo(time.Now())
-		imgCache.SeedSamples(d.ImageURLs())
-		ov.Show(d)
-	}
+	// The fictional demo has no pictures: text cards, never placeholders.
+	showDemo := func() { ov.Show(briefing.Demo(time.Now())) }
 	// Game Discovery: similar catalog games the player doesn't have.
 	a.Discover = func(key string) []intel.Suggestion {
 		owned := map[string]bool{}
@@ -256,7 +252,7 @@ func main() {
 		return []winapi.MenuItem{
 			{ID: 1, Text: "AFKed " + version + " — " + status, Grayed: true},
 			{},
-			{ID: cmdShow, Text: "Open latest briefing", Grayed: active == nil},
+			{ID: cmdShow, Text: "Open latest briefing\tAlt+Shift+A"},
 			{ID: cmdPause, Text: pause},
 			{Text: "Settings", Sub: settings},
 			{ID: cmdDemo, Text: "Preview a sample briefing"},
@@ -329,12 +325,16 @@ func main() {
 		}
 	}
 	t.OnNotifyClick = func() { a.ShowLast() }
+	// Alt+Shift+A: bring the briefing back (or close it), any time.
+	t.OnHotkey = func() { go a.ToggleLast() }
 	ov.CB.Covered = func() { a.Covered(t.Notify) }
 	if err := t.Start(); err != nil {
 		logf("tray: %v", err)
+	} else if !t.HotkeyOK {
+		logf("hotkey Alt+Shift+A is taken by another app; use the tray icon")
 	}
 	if firstRun {
-		t.Notify("You're set. Just play.", "Launch a game and AFKed shows what you missed, top-right. You Were AFK. We Weren't.")
+		t.Notify("You're set. Just play.", "Launch a game and AFKed shows what you missed, top-right. Press Alt+Shift+A any time to bring it back.")
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())

@@ -419,3 +419,27 @@ func (g *Graphics) DrawImage(bgra []byte, w, h int, x, y, dw, dh, radius float64
 	pGdipRestoreGraphics.Call(g.g, uintptr(state))
 	pGdipDeletePath.Call(path)
 }
+
+// ---- Global hotkey ------------------------------------------------------------
+
+var (
+	pRegisterHotKey   = user32.NewProc("RegisterHotKey")
+	pUnregisterHotKey = user32.NewProc("UnregisterHotKey")
+)
+
+const (
+	WM_HOTKEY    = 0x0312
+	MOD_ALT      = 0x0001
+	MOD_CONTROL  = 0x0002
+	MOD_SHIFT    = 0x0004
+	MOD_NOREPEAT = 0x4000
+)
+
+// RegisterHotKey registers a system-wide shortcut delivered as WM_HOTKEY to
+// hwnd. It reads no keystrokes itself and never touches other processes.
+func RegisterHotKey(hwnd uintptr, id int, mods, vk uint32) bool {
+	r, _, _ := pRegisterHotKey.Call(hwnd, uintptr(id), uintptr(mods), uintptr(vk))
+	return r != 0
+}
+
+func UnregisterHotKey(hwnd uintptr, id int) { pUnregisterHotKey.Call(hwnd, uintptr(id)) }

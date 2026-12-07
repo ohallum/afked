@@ -1,6 +1,8 @@
 package layout
 
 import (
+	"fmt"
+	"regexp"
 	"strings"
 	"time"
 
@@ -441,6 +443,73 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: ln, Font: FontTitle, Color: T.Text})
 		y += lineH(FontTitle)
 	}
+	// Reddit: subreddit, real upvotes and comments (never estimated).
+	if s.Kind == "community" && s.Engagement > 0 {
+		stats := redditStats(s, "  ·  ")
+		if s.Flair != "" {
+			stats += "  ·  " + s.Flair
+		}
+		for _, ln := range Wrap(m, stats, FontSmall, tw, 2) {
+			ops = append(ops, Op{Kind: OpText, X: x0, Y: y + 2, Text: ln, Font: FontSmall, Color: T.Text2})
+			y += lineH(FontSmall)
+		}
+		y += 6
+	}
+	// Video: creator and real view count.
+	if s.Kind == "video" && s.Views > 0 {
+		for _, ln := range Wrap(m, s.Source+"  ·  "+views(s.Views), FontSmall, tw, 2) {
+			ops = append(ops, Op{Kind: OpText, X: x0, Y: y + 2, Text: ln, Font: FontSmall, Color: T.Text2})
+			y += lineH(FontSmall)
+		}
+		y += 6
+	}
+	// Don't Miss Out: what, how, when it expires, who is eligible (§14).
+	if s.Section == intel.Events {
+		var rows [][2]string
+		if !s.Ends.IsZero() {
+			rows = append(rows, [2]string{"Expires", s.Ends.Format("Mon Jan 2") + " (" + strings.ToLower(s.EndsIn(now)) + ")"})
+		} else {
+			rows = append(rows, [2]string{"Expires", "Not stated by the source"})
+		}
+		if how := howToClaim(s); how != "" {
+			rows = append(rows, [2]string{"How", how})
+		}
+		rows = append(rows, [2]string{"Eligibility", eligibility(s)})
+		for _, r := range rows {
+			ops = append(ops, Op{Kind: OpText, X: x0, Y: y + 2, Text: r[0], Font: FontSmallB, Color: T.Text2})
+			for k, ln := range Wrap(m, r[1], FontSmall, tw-88, 2) {
+				ops = append(ops, Op{Kind: OpText, X: x0 + 88, Y: y + 2 + float64(k)*lineH(FontSmall), Text: ln, Font: FontSmall, Color: T.Text})
+				if k > 0 {
+					y += lineH(FontSmall)
+				}
+			}
+			y += lineH(FontSmall) + 2
+		}
+		y += 4
+	}
+	if len(s.TLDR) > 0 {
+		// The useful part of the discussion, verbatim from top comments.
+		hd := "TL;DR from the top comments"
+		if s.TLDRVotes > 0 {
+			hd += " (▲ " + compact(s.TLDRVotes) + ")"
+		}
+		for _, ln := range Wrap(m, hd, FontSmallB, tw, 2) {
+			ops = append(ops, Op{Kind: OpText, X: x0, Y: y + 2, Text: ln, Font: FontSmallB, Color: T.AccentSoft})
+			y += lineH(FontSmallB)
+		}
+		y += 4
+		for _, t := range s.TLDR {
+			for k, ln := range Wrap(m, "“"+t+"”", FontBody, tw-14, map[bool]int{false: 2, true: 5}[expanded]) {
+				if k == 0 {
+					ops = append(ops, Op{Kind: OpRoundRect, X: x0, Y: y + 3, W: 3, H: lineH(FontBody) - 6, Radius: 1.5, Fill: T.AccentSoft})
+				}
+				ops = append(ops, Op{Kind: OpText, X: x0 + 12, Y: y, Text: ln, Font: FontBody, Color: T.Text})
+				y += lineH(FontBody)
+			}
+			y += 2
+		}
+		y += 4
+	}
 	if len(s.Highlights) > 0 || len(s.Facts) > 0 {
 		// Concrete changes first (founder: "real changes, not PR").
 		y += 2
@@ -508,7 +577,10 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		ax := x0 + m.Width(attr, FontSmall) + 6
 		off := ProvenanceLabel(s.Item)
 		if s.Section != "" {
-			off = s.Confidence.Label()
+			off = s.Claim.Label()
+			if s.Confidence == intel.Official {
+				off = "OFFICIAL"
+			}
 		}
 		ow := m.Width(off, FontBadge) + 10
 		ops = append(ops,
@@ -641,4 +713,51 @@ func Clamp(v, lo, hi float64) float64 { return clamp(v, lo, hi) }
 var sectionBadge = map[intel.Section]string{
 	intel.Meta: "META", intel.Community: "COMMUNITY", intel.Viral: "VIRAL",
 	intel.Guides: "GUIDE", intel.Events: "EVENT", intel.Dev: "DEV WATCH",
+}
+
+// compact formats counts like Reddit does: 950, 4.2k, 1.3M.
+func compact(n int) string {
+	switch {
+	case n >= 1_000_000:
+		return fmt.Sprintf("%.1fM", float64(n)/1e6)
+	case n >= 10_000:
+		return fmt.Sprintf("%.0fk", float64(n)/1e3)
+	case n >= 1000:
+		return fmt.Sprintf("%.1fk", float64(n)/1e3)
+	}
+	return fmt.Sprintf("%d", n)
+}
+
+var (
+	reHow      = regexp.MustCompile(`(?i)\b(claim|redeem|log ?in|link (your|an?)|watch|complete|play|visit|enter (the )?code|connect)\b`)
+	rePlatform = regexp.MustCompile(`(?i)\b(all players|everyone|pc|playstation|ps5|ps4|xbox|switch|mobile|game pass|prime gaming|battle\.net|steam|epic games store|region|na|eu|members?)\b`)
+)
+
+// howToClaim: the source's own line about how to get it, if any.
+func howToClaim(s briefing.Story) string {
+	for _, h := range append(append([]string{}, s.Highlights...), s.Summary, s.Title) {
+		if reHow.MatchString(h) && len(h) <= 200 {
+			return h
+		}
+	}
+	return ""
+}
+
+// eligibility: only what the source states; otherwise say it's unknown.
+func eligibility(s briefing.Story) string {
+	for _, h := range append(append([]string{}, s.Highlights...), s.Summary, s.Title) {
+		if m := rePlatform.FindString(h); m != "" {
+			return "Source mentions: " + m + " (check the source for details)"
+		}
+	}
+	return "Not stated: check the source before assuming you qualify"
+}
+
+// redditStats: subreddit, upvotes and (when known) comment count.
+func redditStats(s briefing.Story, sep string) string {
+	out := s.Source + sep + "▲ " + compact(s.Engagement)
+	if s.Comments > 0 {
+		out += sep + compact(s.Comments) + " comments"
+	}
+	return out
 }

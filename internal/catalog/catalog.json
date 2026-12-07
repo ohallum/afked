@@ -170,6 +170,14 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        },
+        {
+          "id": "hltv-news",
+          "name": "HLTV",
+          "url": "https://www.hltv.org/rss/news",
+          "kind": "press",
+          "role": "site",
+          "max": 10
         }
       ],
       "creators": [
@@ -221,7 +229,8 @@
         "battle royale",
         "free-to-play"
       ],
-      "blurb": "Free-to-play realistic battle royale"
+      "blurb": "Free-to-play realistic battle royale",
+      "feeds": []
     },
     {
       "id": "steam-1172470",
@@ -288,7 +297,8 @@
       "creators": [
         "spoonkid",
         "Willjum"
-      ]
+      ],
+      "feeds": []
     },
     {
       "id": "steam-1086940",
@@ -307,7 +317,8 @@
         "turn-based",
         "co-op"
       ],
-      "blurb": "Story-rich turn-based RPG"
+      "blurb": "Story-rich turn-based RPG",
+      "feeds": []
     },
     {
       "id": "steam-1245620",
@@ -327,7 +338,8 @@
       "blurb": "Open-world soulslike action RPG",
       "creators": [
         "VaatiVidya"
-      ]
+      ],
+      "feeds": []
     },
     {
       "id": "steam-271590",
@@ -345,7 +357,8 @@
         "action",
         "multiplayer"
       ],
-      "blurb": "Open-world crime action with GTA Online"
+      "blurb": "Open-world crime action with GTA Online",
+      "feeds": []
     },
     {
       "id": "steam-1938090",
@@ -390,6 +403,15 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        },
+        {
+          "id": "cod-patchnotes",
+          "name": "Call of Duty Patch Notes",
+          "url": "https://www.callofduty.com/patchnotes",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/patchnotes/20[0-9]{2}/[0-9]{2}/[a-z0-9-]+",
+          "max": 6
         }
       ],
       "keywords": [
@@ -470,7 +492,8 @@
         "co-op",
         "creature collector"
       ],
-      "blurb": "Creature-collecting survival crafting"
+      "blurb": "Creature-collecting survival crafting",
+      "feeds": []
     },
     {
       "id": "steam-553850",
@@ -487,7 +510,8 @@
         "co-op",
         "live service"
       ],
-      "blurb": "Co-op squad shooter with a galactic war"
+      "blurb": "Co-op squad shooter with a galactic war",
+      "feeds": []
     },
     {
       "id": "steam-381210",
@@ -504,7 +528,8 @@
         "multiplayer",
         "asymmetric"
       ],
-      "blurb": "Asymmetric 4v1 horror"
+      "blurb": "Asymmetric 4v1 horror",
+      "feeds": []
     },
     {
       "id": "steam-1085660",
@@ -613,7 +638,8 @@
         "football",
         "free-to-play"
       ],
-      "blurb": "Free-to-play football"
+      "blurb": "Free-to-play football",
+      "feeds": []
     },
     {
       "id": "steam-359550",
@@ -661,7 +687,8 @@
         "co-op",
         "monster hunting"
       ],
-      "blurb": "Co-op monster hunting"
+      "blurb": "Co-op monster hunting",
+      "feeds": []
     },
     {
       "id": "steam-582010",
@@ -678,7 +705,8 @@
         "co-op",
         "monster hunting"
       ],
-      "blurb": "Co-op monster hunting"
+      "blurb": "Co-op monster hunting",
+      "feeds": []
     },
     {
       "id": "riot-valorant",
@@ -713,6 +741,15 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        },
+        {
+          "id": "riot-val-updates",
+          "name": "VALORANT (Riot)",
+          "url": "https://playvalorant.com/en-us/news/game-updates/",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/en-us/news/game-updates/[a-z0-9-]+/?$",
+          "max": 8
         }
       ],
       "creators": [
@@ -755,6 +792,15 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        },
+        {
+          "id": "riot-lol-updates",
+          "name": "League of Legends (Riot)",
+          "url": "https://www.leagueoflegends.com/en-us/news/game-updates/",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/en-us/news/game-updates/[a-z0-9-]+/?$",
+          "max": 8
         }
       ],
       "creators": [
@@ -797,6 +843,15 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        },
+        {
+          "id": "epic-fortnite-news",
+          "name": "Fortnite (Epic)",
+          "url": "https://www.fortnite.com/news",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/news/[a-z0-9-]+/?$",
+          "max": 8
         }
       ],
       "creators": [
@@ -1012,6 +1067,15 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        },
+        {
+          "id": "blizzard-wow-news",
+          "name": "Blizzard (World of Warcraft)",
+          "url": "https://news.blizzard.com/en-us/world-of-warcraft",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/en-us/(article|world-of-warcraft)/[0-9]+/[a-z0-9-]+",
+          "max": 8
         }
       ],
       "tags": [
@@ -1074,7 +1138,8 @@
         "competitive",
         "free-to-play"
       ],
-      "blurb": "Free-to-play real-time strategy"
+      "blurb": "Free-to-play real-time strategy",
+      "feeds": []
     },
     {
       "id": "bnet-wowclassic",
@@ -1090,7 +1155,8 @@
         "rpg",
         "raiding"
       ],
-      "blurb": "Classic-era fantasy MMORPG"
+      "blurb": "Classic-era fantasy MMORPG",
+      "feeds": []
     },
     {
       "id": "riot-lor",
@@ -1106,7 +1172,8 @@
         "strategy",
         "free-to-play"
       ],
-      "blurb": "Free-to-play strategy card game"
+      "blurb": "Free-to-play strategy card game",
+      "feeds": []
     },
     {
       "id": "roblox",
@@ -1215,7 +1282,8 @@
         "action",
         "story"
       ],
-      "blurb": "Open-world western epic"
+      "blurb": "Open-world western epic",
+      "feeds": []
     },
     {
       "id": "steam-1091500",
@@ -1233,7 +1301,8 @@
         "action",
         "story"
       ],
-      "blurb": "Open-world sci-fi RPG"
+      "blurb": "Open-world sci-fi RPG",
+      "feeds": []
     },
     {
       "id": "steam-292030",
@@ -1250,7 +1319,8 @@
         "open world",
         "story"
       ],
-      "blurb": "Open-world fantasy RPG"
+      "blurb": "Open-world fantasy RPG",
+      "feeds": []
     },
     {
       "id": "steam-252950",
@@ -1297,7 +1367,8 @@
         "fps",
         "large-scale"
       ],
-      "blurb": "Large-scale military FPS"
+      "blurb": "Large-scale military FPS",
+      "feeds": []
     },
     {
       "id": "steam-2807960",
@@ -1314,7 +1385,8 @@
         "fps",
         "large-scale"
       ],
-      "blurb": "Large-scale military FPS"
+      "blurb": "Large-scale military FPS",
+      "feeds": []
     },
     {
       "id": "steam-1222670",
@@ -1331,7 +1403,8 @@
         "life sim",
         "sandbox"
       ],
-      "blurb": "Life simulation"
+      "blurb": "Life simulation",
+      "feeds": []
     },
     {
       "id": "steam-1240440",
@@ -1355,7 +1428,8 @@
         "competitive",
         "free-to-play"
       ],
-      "blurb": "Arena FPS with free-to-play multiplayer"
+      "blurb": "Arena FPS with free-to-play multiplayer",
+      "feeds": []
     },
     {
       "id": "steam-1203220",
@@ -1373,7 +1447,8 @@
         "melee",
         "free-to-play"
       ],
-      "blurb": "Free-to-play melee battle royale"
+      "blurb": "Free-to-play melee battle royale",
+      "feeds": []
     },
     {
       "id": "steam-1599340",
@@ -1390,7 +1465,8 @@
         "action rpg",
         "free-to-play"
       ],
-      "blurb": "Free-to-play action MMORPG"
+      "blurb": "Free-to-play action MMORPG",
+      "feeds": []
     },
     {
       "id": "steam-238960",
@@ -1441,7 +1517,8 @@
         "shooter",
         "free-to-play"
       ],
-      "blurb": "Free-to-play open-world survival shooter"
+      "blurb": "Free-to-play open-world survival shooter",
+      "feeds": []
     },
     {
       "id": "steam-2073850",
@@ -1459,7 +1536,8 @@
         "competitive",
         "free-to-play"
       ],
-      "blurb": "Free-to-play destructible arena FPS"
+      "blurb": "Free-to-play destructible arena FPS",
+      "feeds": []
     },
     {
       "id": "steam-1966720",
@@ -1476,7 +1554,8 @@
         "co-op",
         "indie"
       ],
-      "blurb": "Co-op horror scavenging"
+      "blurb": "Co-op horror scavenging",
+      "feeds": []
     },
     {
       "id": "steam-1145360",
@@ -1498,7 +1577,8 @@
         "action",
         "indie"
       ],
-      "blurb": "Action roguelike"
+      "blurb": "Action roguelike",
+      "feeds": []
     },
     {
       "id": "steam-105600",
@@ -1516,7 +1596,8 @@
         "crafting",
         "co-op"
       ],
-      "blurb": "2D sandbox adventure"
+      "blurb": "2D sandbox adventure",
+      "feeds": []
     },
     {
       "id": "steam-413150",
@@ -1534,7 +1615,8 @@
         "co-op",
         "indie"
       ],
-      "blurb": "Farming life sim"
+      "blurb": "Farming life sim",
+      "feeds": []
     },
     {
       "id": "steam-892970",
@@ -1551,7 +1633,8 @@
         "crafting",
         "co-op"
       ],
-      "blurb": "Viking co-op survival"
+      "blurb": "Viking co-op survival",
+      "feeds": []
     },
     {
       "id": "steam-2001120",
@@ -1568,7 +1651,8 @@
         "adventure",
         "story"
       ],
-      "blurb": "Two-player co-op adventure"
+      "blurb": "Two-player co-op adventure",
+      "feeds": []
     },
     {
       "id": "steam-2252570",
@@ -1586,7 +1670,8 @@
         "simulation",
         "management"
       ],
-      "blurb": "Football management sim"
+      "blurb": "Football management sim",
+      "feeds": []
     },
     {
       "id": "steam-1063730",
@@ -1603,7 +1688,8 @@
         "rpg",
         "open world"
       ],
-      "blurb": "Open-world fantasy MMORPG"
+      "blurb": "Open-world fantasy MMORPG",
+      "feeds": []
     },
     {
       "id": "steam-2933620",
@@ -1639,6 +1725,15 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        },
+        {
+          "id": "cod-patchnotes",
+          "name": "Call of Duty Patch Notes",
+          "url": "https://www.callofduty.com/patchnotes",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/patchnotes/20[0-9]{2}/[0-9]{2}/[a-z0-9-]+",
+          "max": 6
         }
       ],
       "keywords": [
@@ -1678,7 +1773,8 @@
         "open world",
         "story"
       ],
-      "blurb": "Open-world superhero action"
+      "blurb": "Open-world superhero action",
+      "feeds": []
     },
     {
       "id": "steam-1426210",
@@ -1695,7 +1791,8 @@
         "adventure",
         "story"
       ],
-      "blurb": "Two-player co-op adventure"
+      "blurb": "Two-player co-op adventure",
+      "feeds": []
     },
     {
       "id": "steam-814380",
@@ -1711,7 +1808,8 @@
         "action",
         "soulslike"
       ],
-      "blurb": "Shinobi soulslike action"
+      "blurb": "Shinobi soulslike action",
+      "feeds": []
     },
     {
       "id": "steam-1716740",
@@ -1728,7 +1826,8 @@
         "open world",
         "space"
       ],
-      "blurb": "Space exploration RPG"
+      "blurb": "Space exploration RPG",
+      "feeds": []
     },
     {
       "id": "steam-489830",
@@ -1748,7 +1847,8 @@
         "open world",
         "modding"
       ],
-      "blurb": "Open-world fantasy RPG"
+      "blurb": "Open-world fantasy RPG",
+      "feeds": []
     },
     {
       "id": "steam-377160",
@@ -1765,7 +1865,8 @@
         "open world",
         "shooter"
       ],
-      "blurb": "Post-apocalyptic open-world RPG"
+      "blurb": "Post-apocalyptic open-world RPG",
+      "feeds": []
     },
     {
       "id": "steam-306130",
@@ -1782,7 +1883,8 @@
         "rpg",
         "open world"
       ],
-      "blurb": "Elder Scrolls MMORPG"
+      "blurb": "Elder Scrolls MMORPG",
+      "feeds": []
     },
     {
       "id": "steam-39210",
@@ -1827,7 +1929,8 @@
         "looter",
         "co-op"
       ],
-      "blurb": "Co-op looter shooter"
+      "blurb": "Co-op looter shooter",
+      "feeds": []
     },
     {
       "id": "steam-2208920",
@@ -1844,7 +1947,8 @@
         "open world",
         "rpg"
       ],
-      "blurb": "Open-world Viking action RPG"
+      "blurb": "Open-world Viking action RPG",
+      "feeds": []
     },
     {
       "id": "steam-3159330",
@@ -1861,7 +1965,8 @@
         "open world",
         "rpg"
       ],
-      "blurb": "Open-world feudal Japan action RPG"
+      "blurb": "Open-world feudal Japan action RPG",
+      "feeds": []
     },
     {
       "id": "steam-2050650",
@@ -1878,7 +1983,8 @@
         "action",
         "story"
       ],
-      "blurb": "Survival horror action"
+      "blurb": "Survival horror action",
+      "feeds": []
     },
     {
       "id": "steam-2420110",
@@ -1895,7 +2001,8 @@
         "open world",
         "story"
       ],
-      "blurb": "Open-world action adventure"
+      "blurb": "Open-world action adventure",
+      "feeds": []
     },
     {
       "id": "steam-1817190",
@@ -1912,7 +2019,8 @@
         "open world",
         "story"
       ],
-      "blurb": "Open-world superhero action"
+      "blurb": "Open-world superhero action",
+      "feeds": []
     },
     {
       "id": "steam-2669320",
@@ -1929,7 +2037,8 @@
         "football",
         "competitive"
       ],
-      "blurb": "Football"
+      "blurb": "Football",
+      "feeds": []
     },
     {
       "id": "steam-976730",
@@ -1960,7 +2069,8 @@
         "story",
         "competitive"
       ],
-      "blurb": "The Halo collection"
+      "blurb": "The Halo collection",
+      "feeds": []
     },
     {
       "id": "steam-2623190",
@@ -1976,7 +2086,8 @@
         "rpg",
         "open world"
       ],
-      "blurb": "Remastered open-world fantasy RPG"
+      "blurb": "Remastered open-world fantasy RPG",
+      "feeds": []
     },
     {
       "id": "epic-fallguys",
@@ -1992,7 +2103,8 @@
         "battle royale",
         "free-to-play"
       ],
-      "blurb": "Free-to-play party battle royale"
+      "blurb": "Free-to-play party battle royale",
+      "feeds": []
     }
   ],
   "ignoreSteamInstallDirs": [

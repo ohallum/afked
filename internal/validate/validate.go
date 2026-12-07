@@ -1,0 +1,242 @@
+// Package validate runs AFKed's full intelligence pipeline live for the
+// founder's flagship games (directive v2 §37–38) and reports what a real
+// briefing contains: working source families, items per section, share of
+// non-Steam intelligence, duplicates merged, evidence links, examples.
+package validate
+
+import (
+	"context"
+	"fmt"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"afked/internal/briefing"
+	"afked/internal/catalog"
+	"afked/internal/intel"
+	"afked/internal/sources"
+	"afked/internal/store"
+)
+
+// Flagship games (§37).
+var Flagship = []string{"steam-1938090", "bnet-wow", "steam-730", "riot-lol", "epic-fortnite"}
+
+// Family groups sources into independent source families.
+func Family(fd sources.Feed) string {
+	switch {
+	case fd.Subreddit != "":
+		return "Reddit"
+	case fd.Handle != "":
+		return "YouTube creators"
+	case fd.Role == "official" || fd.Kind == "official":
+		return "Official (non-Steam)"
+	case fd.Role == "site":
+		return "Game sites"
+	}
+	return "Gaming press"
+}
+
+// GameReport is one flagship game's live result.
+type GameReport struct {
+	Game          string
+	Families      map[string]int    // family -> items fetched
+	FamilyErrors  map[string]string // family -> first error (when no items)
+	Feeds         []string          // per-feed lines
+	Items         int
+	Stories       int
+	NonSteamPct   float64
+	EvidencePct   float64
+	Merged        int // reports merged into other stories (duplicates suppressed)
+	Sections      map[string]int
+	BeforeYouPlay []string
+	TryToday      []string
+	LatestPatch   string
+	TopVideos     []string
+	Reddit        []string
+	GenMS         int64
+}
+
+// Run evaluates the given catalog games live.
+func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time) []GameReport {
+	feeds := sources.NewFeedFetcher(sources.CatalogFeeds(cat))
+	steam := sources.NewSteamNews()
+	var out []GameReport
+	for _, id := range ids {
+		g := cat.LookupKey(id)
+		if g == nil {
+			continue
+		}
+		rep := GameReport{Game: g.Name, Families: map[string]int{}, FamilyErrors: map[string]string{}, Sections: map[string]int{}}
+		var mu sync.Mutex
+		var all []sources.Item
+		var wg sync.WaitGroup
+		sem := make(chan struct{}, 6)
+		for _, fd := range feeds.FeedsFor(id) {
+			wg.Add(1)
+			go func(fd sources.Feed) {
+				defer wg.Done()
+				sem <- struct{}{}
+				defer func() { <-sem }()
+				c, cancel := context.WithTimeout(ctx, 20*time.Second)
+				items, err := feeds.FetchFeed(c, id, fd)
+				cancel()
+				fam := Family(fd)
+				mu.Lock()
+				defer mu.Unlock()
+				if err != nil {
+					if rep.Families[fam] == 0 && rep.FamilyErrors[fam] == "" {
+						rep.FamilyErrors[fam] = err.Error()
+					}
+					rep.Feeds = append(rep.Feeds, fmt.Sprintf("%s [%s]: ERROR %v", fd.Name, fam, err))
+					return
+				}
+				rep.Families[fam] += len(items)
+				if len(items) > 0 {
+					delete(rep.FamilyErrors, fam)
+				}
+				img, hl, tl := 0, 0, 0
+				for _, it := range items {
+					if it.Image != "" {
+						img++
+					}
+					if len(it.Highlights) > 0 {
+						hl++
+					}
+					if len(it.TLDR) > 0 {
+						tl++
+					}
+				}
+				rep.Feeds = append(rep.Feeds, fmt.Sprintf("%s [%s]: %d items, %d images, %d with changes, %d with comment TL;DR", fd.Name, fam, len(items), img, hl, tl))
+				all = append(all, items...)
+			}(fd)
+		}
+		wg.Wait()
+		if g.SteamAppID != 0 {
+			c, cancel := context.WithTimeout(ctx, 20*time.Second)
+			items, err := steam.Fetch(c, id, g.SteamAppID)
+			cancel()
+			if err != nil {
+				rep.FamilyErrors["Steam News"] = err.Error()
+			} else {
+				rep.Families["Steam News"] = len(items)
+				all = append(all, items...)
+			}
+		}
+		sort.Strings(rep.Feeds)
+		rep.Items = len(all)
+		t0 := time.Now()
+		gs := &store.GameState{Name: g.Name, Launches: 2, LastEnd: now.AddDate(0, 0, -7), Shown: map[string]int64{}}
+		b := briefing.Build(briefing.Input{GameKey: id, GameName: g.Name, Items: all, Game: gs, Settings: store.DefaultSettings(),
+			Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3)})
+		rep.GenMS = time.Since(t0).Milliseconds()
+		rep.Stories = len(b.Stories)
+		nonSteam, withURL, members := 0, 0, 0
+		for _, s := range b.Stories {
+			if s.Source != "Steam News" {
+				nonSteam++
+			}
+			if strings.HasPrefix(s.URL, "http") {
+				withURL++
+			}
+			members += len(s.MemberIDs)
+			rep.Sections[string(s.Section)]++
+			if s.Kind == "community" && len(rep.Reddit) < 3 {
+				line := fmt.Sprintf("%s (%s, ▲%d, %d comments)", s.Title, s.Source, s.Engagement, s.Comments)
+				if len(s.TLDR) > 0 {
+					line += " TL;DR: " + s.TLDR[0]
+				}
+				rep.Reddit = append(rep.Reddit, line)
+			}
+		}
+		if rep.Stories > 0 {
+			rep.NonSteamPct = 100 * float64(nonSteam) / float64(rep.Stories)
+			rep.EvidencePct = 100 * float64(withURL) / float64(rep.Stories)
+		}
+		rep.Merged = members - rep.Stories
+		for _, t := range b.BeforeYouPlay {
+			rep.BeforeYouPlay = append(rep.BeforeYouPlay, fmt.Sprintf("[%s] %s (%s)", t.Section, t.Text, t.Source))
+		}
+		for _, t := range b.TryToday {
+			rep.TryToday = append(rep.TryToday, t.Verb+" "+t.Text+" ("+t.Source+")")
+		}
+		if p := b.LatestPatch; p != nil {
+			sum := intel.Summarize(p.Facts)
+			rep.LatestPatch = fmt.Sprintf("%s (%s, %s): %d buffs, %d nerfs, %d fixes, %d listed changes", p.Title, p.Source, p.Published.Format("Jan 2"), sum.Buffs, sum.Nerfs, sum.Fixes, len(p.Facts))
+		}
+		for i, v := range b.TopVideos {
+			if i == 3 {
+				break
+			}
+			rep.TopVideos = append(rep.TopVideos, fmt.Sprintf("%s (%s, %d views)", v.Title, v.Source, v.Views))
+		}
+		out = append(out, rep)
+	}
+	return out
+}
+
+// Working counts source families that returned items.
+func (r GameReport) Working() int {
+	n := 0
+	for _, c := range r.Families {
+		if c > 0 {
+			n++
+		}
+	}
+	return n
+}
+
+// Markdown renders reports for docs and the CI job summary.
+func Markdown(reps []GameReport) string {
+	var b strings.Builder
+	b.WriteString("| Game | Source families working | Items | Stories | Non-Steam | With link | Duplicates merged | Build ms |\n|---|---|---|---|---|---|---|---|\n")
+	for _, r := range reps {
+		fmt.Fprintf(&b, "| %s | %d | %d | %d | %.0f%% | %.0f%% | %d | %d |\n", r.Game, r.Working(), r.Items, r.Stories, r.NonSteamPct, r.EvidencePct, r.Merged, r.GenMS)
+	}
+	for _, r := range reps {
+		fmt.Fprintf(&b, "\n### %s\n\n**Families:** ", r.Game)
+		var fams []string
+		for f, n := range r.Families {
+			fams = append(fams, fmt.Sprintf("%s %d", f, n))
+		}
+		sort.Strings(fams)
+		b.WriteString(strings.Join(fams, " · "))
+		if len(r.FamilyErrors) > 0 {
+			var errs []string
+			for f, e := range r.FamilyErrors {
+				errs = append(errs, f+": "+e)
+			}
+			sort.Strings(errs)
+			b.WriteString("\n\n**Not working:** " + strings.Join(errs, "; "))
+		}
+		var secs []string
+		for s, n := range r.Sections {
+			secs = append(secs, fmt.Sprintf("%s %d", s, n))
+		}
+		sort.Strings(secs)
+		b.WriteString("\n\n**Sections:** " + strings.Join(secs, " · ") + "\n")
+		list := func(h string, xs []string) {
+			if len(xs) == 0 {
+				fmt.Fprintf(&b, "\n**%s:** none\n", h)
+				return
+			}
+			fmt.Fprintf(&b, "\n**%s:**\n", h)
+			for _, x := range xs {
+				fmt.Fprintf(&b, "- %s\n", x)
+			}
+		}
+		list("Before You Play", r.BeforeYouPlay)
+		list("What to Try Today", r.TryToday)
+		if r.LatestPatch != "" {
+			fmt.Fprintf(&b, "\n**Latest patch:** %s\n", r.LatestPatch)
+		}
+		list("Top videos", r.TopVideos)
+		list("Trending on Reddit", r.Reddit)
+		fmt.Fprintf(&b, "\n<details><summary>Every feed</summary>\n\n")
+		for _, f := range r.Feeds {
+			fmt.Fprintf(&b, "- %s\n", f)
+		}
+		b.WriteString("\n</details>\n")
+	}
+	return b.String()
+}
