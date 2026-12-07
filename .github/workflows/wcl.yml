@@ -20,7 +20,7 @@ jobs:
         env:
           WCL_CLIENT_ID: ${{ secrets.WCL_CLIENT_ID }}
           WCL_CLIENT_SECRET: ${{ secrets.WCL_CLIENT_SECRET }}
-          WCL_ONLY_FOREVER: ${{ inputs.mode == 'forever' && '1' || '' }}
+          WCL_ONLY_FOREVER: ${{ inputs.mode == 'forever' && '1' || inputs.mode == 'forever2' && '2' || '' }}
         run: go run ./cmd/afked-wcl -probe -out wcl-probe.md
       - name: Save report
         run: |

@@ -94,6 +94,21 @@ func main() {
 			}
 		}
 	}
+	if os.Getenv("WCL_ONLY_FOREVER") == "2" {
+		r.Reset()
+		q := `{ reportData { report(code:"VC2bKmJvL4RNQza1") { title zone { id name expansion { id name } } fights(fightIDs:[7]) { id name encounterID kill } playerDetails(fightIDs:[7], includeCombatantInfo:true) } } }`
+		b, err := gql("www.warcraftlogs.com", tok, q, nil)
+		fmt.Fprintf(&r, "## forever report + playerDetails (err %v)\n```\n%s\n```\n", err, trunc(string(b), 9000))
+		for _, host := range []string{"www.warcraftlogs.com", "vanilla.warcraftlogs.com", "classic.warcraftlogs.com"} {
+			b, err = gql(host, tok, `{ worldData { zone(id:3000) { id name frozen expansion { id name } partitions { id name compactName default } encounters { id name } } } }`, nil)
+			fmt.Fprintf(&r, "\n## zone 3000 on %s (err %v)\n```\n%s\n```\n", host, err, trunc(string(b), 2500))
+		}
+		b, err = gql("vanilla.warcraftlogs.com", tok, `{ worldData { expansions { id name zones { id name frozen partitions { id name compactName } } } } }`, nil)
+		fmt.Fprintf(&r, "\n## vanilla expansions+partitions (err %v)\n```\n%s\n```\n", err, trunc(string(b), 6000))
+		os.WriteFile(*out, []byte(r.String()), 0o644)
+		fmt.Print(trunc(r.String(), 1500))
+		return
+	}
 	if os.Getenv("WCL_ONLY_FOREVER") != "" {
 		os.WriteFile(*out, []byte(r.String()), 0o644)
 		fmt.Print(r.String())
