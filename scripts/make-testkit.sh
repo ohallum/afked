@@ -3,7 +3,7 @@
 # self-test runner, checklist and results template.
 set -eu
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.19.2}"
+VERSION="${VERSION:-0.19.3}"
 ./scripts/build.sh >/dev/null
 COMMIT="$(git rev-parse HEAD)"
 K="dist/AFKed-test-kit-v${VERSION}"

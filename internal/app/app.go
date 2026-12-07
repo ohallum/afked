@@ -931,10 +931,13 @@ func (a *App) RefreshNow(ctx context.Context, key string) bool {
 	// ago means the answer is already here (Founder Cost Mandate §12).
 	if len(cached) > 0 && a.Now().Sub(cachedAt) < 2*time.Minute {
 		a.mu.Lock()
+		lb := a.buildLocked(g, base, cached, cachedAt, true, false)
 		b := a.buildLocked(g, base, cached, cachedAt, false, false)
 		a.mu.Unlock()
+		lb.LoadingIntro, lb.LoadingPhrases, lb.Animate = "", cp.Phrases, true
 		b.Note, b.NoteKind = "Already up to date · checked moments ago", "caughtup"
 		if a.visibleFor(key) {
+			a.UI.Update(lb) // founder: the refresh button always shows the animation
 			a.UI.Update(b)
 		}
 		return true

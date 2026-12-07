@@ -659,6 +659,7 @@ func (o *Overlay) paint() {
 const (
 	fadeDur   = 450 * time.Millisecond
 	slowCheck = 12.0 // s: reveal saved intelligence if the check is slow
+	minOrbit  = 1.4  // s: the orbit shows at least this long before completing
 )
 
 // animate advances the signature loading animation (orbits while sources
@@ -706,8 +707,14 @@ func (o *Overlay) animate() {
 		o.readyAt = time.Now().Add(-time.Duration(layout.TransitionStart * float64(time.Second)))
 		o.st.TransitionTo = briefing.ShortName(saved.GameName)
 	}
-	o.st.Ready = o.readyPending != nil
+	// The orbit is always seen for a moment before completing (founder:
+	// launch and refresh show the animation), even when the answer is instant.
+	o.st.Ready = o.readyPending != nil && (o.st.AnimT >= minOrbit || o.st.ReduceMotion || o.st.TransitionTo != "")
 	if o.st.Ready {
+		if o.st.AnimT >= minOrbit && o.readyAt.Before(o.loadShownAt.Add(time.Duration(minOrbit*float64(time.Second)))) && o.st.TransitionTo == "" {
+			// ready before the minimum orbit: completion starts now
+			o.readyAt = o.loadShownAt.Add(time.Duration(minOrbit * float64(time.Second)))
+		}
 		o.st.ReadyT = time.Since(o.readyAt).Seconds()
 	}
 	if o.st.Ready && layout.LoadingDone(o.st) {

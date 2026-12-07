@@ -328,3 +328,8 @@ Known limitations
 - **Overview masonry.** Cards were stretched to equal heights per row, which left blank space under the Edge, On Reddit, Worth Watching and the paired section cards. Now every card keeps its natural height in a two-column masonry: the Edge leads the wide left column, Before You Play the right, and supporting cards go into whichever column is shorter.
 - **More content:** up to 4 supporting cards (was 3), so the shorter column gets content instead of a gap.
 - **"Everything else":** section cards use the same masonry, in section order.
+
+## 2026-12-07: v0.19.3, refresh always animates (founder)
+- **Refresh:** the refresh button always plays the orbital animation and completion, including a press right after a check. A press within 2 minutes still answers from saved data, so no source is re-requested.
+- **Minimum orbit:** the orbit is visible for at least 1.4 s before completing, so an instant answer still shows the animation.
+- **CLAUDE.md:** records that the cost mandate is about hosting, services and licensing, never about how the app looks or animates.

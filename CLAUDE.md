@@ -6,6 +6,7 @@
 
 ## Hard rules
 - **`docs/FOUNDER_COST_MANDATE.md` comes first and overrides any conflicting instruction.** Before any feature, integration, dependency or architecture change, answer the §17 cost questions. Never incur expenses, activate billing, use free trials that convert, or enter commercial agreements without explicit founder approval. Every release ships a cost report (`docs/releases/vX.Y.Z-cost.md`, template in `docs/releases/TEMPLATE-cost.md`) and keeps `docs/COST-REGISTRY.md` current.
+- **Scope of the cost mandate (founder, 2026-12-07):** it governs hosting, infrastructure, paid services, APIs and source licensing. It never limits how the app looks or animates (launch/refresh animations, visuals and UI polish are always welcome).
 - Reddit: link-out only (no Reddit requests, content, metrics or summaries) until an authorized, approved agreement exists.
 - No injection, hooks, memory reads, gameplay screen capture, game modification, **game-file inspection** (deep detection is opt-in only) or automation. Separate OS window only.
 - No mandatory account, paid AI/API or cloud DB. No sign-in or ads in MVP (sponsored slot exists, provider is nil).
