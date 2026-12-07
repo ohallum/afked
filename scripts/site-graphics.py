@@ -48,11 +48,16 @@ d.text((64, 276), "We Weren't.", font=f1, fill=ACC)
 d.text((64, 384), "Everything you missed in your game,", font=f2, fill=MUT)
 d.text((64, 424), "the moment you launch it.", font=f2, fill=MUT)
 d.text((64, 520), "Free for Windows  ·  afked.ai", font=font("SemiBold", 26), fill=ACC)
-shot = sorted(glob.glob(os.path.join(img, "afked-wow-forever-real-briefing.png")) or glob.glob(os.path.join(img, "*-real-briefing.png")))
+shot = []
+try:
+    import json
+    shot = [os.path.join(pub, json.load(open(os.path.join(img, "hero.json")))[0]["img"].lstrip("/"))]
+except Exception:
+    shot = sorted(glob.glob(os.path.join(img, "*-real-briefing.png")))
 if shot:
     s = Image.open(shot[0]).convert("RGB")
     w = 400
-    s = s.resize((w, int(s.height * w / s.width)), Image.LANCZOS).crop((0, 0, w, 570))
+    s = s.resize((w, int(s.height * w / s.width)), Image.LANCZOS).crop((0, 0, w, min(570, int(s.height * w / s.width))))
     og.paste(s, (1200 - w - 56, 60))
 og.save(os.path.join(img, "og-afked.png"), optimize=True)
 

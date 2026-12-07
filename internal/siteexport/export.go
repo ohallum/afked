@@ -42,6 +42,8 @@ var Titles = map[string]string{
 
 // reSelf: absolute links to the live site written in the canvas (so they
 // also work from the canvas) become site-relative.
+var reCycle = regexp.MustCompile(`It cycles through real briefings for [^"]*\.`)
+
 var reSelf = regexp.MustCompile(`href="https://afked\.ai(/[^"]*)"`)
 
 var (
@@ -125,6 +127,22 @@ func exportPage(name, s string, assets map[string]string) ([]byte, error) {
 		}
 		for i := range games {
 			games[i].Img = webpOf(mapAsset(games[i].Img))
+		}
+		// The hero shows what changed: site/public/img/hero.json, picked in CI
+		// by scripts/hero-changes.sh (games with an official patch card).
+		if hb, err := os.ReadFile(filepath.Join(publicRoot, "img/hero.json")); err == nil {
+			var hg []game
+			if json.Unmarshal(hb, &hg) == nil && len(hg) > 0 {
+				for i := range hg {
+					hg[i].Img = webpOf(hg[i].Img)
+				}
+				games = hg
+				var names []string
+				for _, g := range hg {
+					names = append(names, g.Name)
+				}
+				body = reCycle.ReplaceAllString(body, "It cycles through what changed in the latest patches for "+htmlEscape(strings.Join(names, ", "))+".")
+			}
 		}
 	}
 	if len(lines) > 0 {

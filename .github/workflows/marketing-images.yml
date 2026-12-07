@@ -8,6 +8,8 @@ on:
   push:
     branches: [main]
     paths: ["cmd/afked/main_windows.go", "internal/layout/**", "cmd/afked-capture/**", "scripts/marketing-images.sh"]
+  schedule:
+    - cron: "41 10 * * 3,6"   # twice a week: the hero follows new patches
   workflow_dispatch:
 permissions:
   contents: write
@@ -26,7 +28,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin imagemagick python3-pil >/dev/null
       - name: Capture genuine briefings
         run: |
-          for g in bnet-wow@forever steam-1938090 riot-lol steam-271590 epic-fortnite steam-730 mojang-minecraft steam-1245620 steam-252490 jagex-osrs; do
+          for g in bnet-wow@forever steam-1938090 riot-lol steam-271590 epic-fortnite steam-730 mojang-minecraft steam-1245620 steam-252490 jagex-osrs riot-valorant steam-2767030 steam-1172470 steam-570 bnet-overwatch2 steam-553850 steam-578080 steam-359550 steam-252950 steam-1085660 steam-230410 steam-381210 ggg-poe2 bnet-diablo4 steam-2246340 steam-1086940 steam-1623730 steam-2073850; do
             go run ./cmd/afked-capture -game "$g" -out capture >/dev/null || echo "capture failed: $g"
           done
       - name: Build site images
