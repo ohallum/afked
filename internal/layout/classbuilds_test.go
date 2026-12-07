@@ -9,7 +9,7 @@ import (
 )
 
 func demoClassBuilds(now time.Time) *briefing.ClassBuilds {
-	return &briefing.ClassBuilds{Edition: "WoW Forever", Source: "Warcraft Logs", Window: "top-ranked recent dungeon logs", Generated: now.Add(-26 * time.Hour), Fights: 240,
+	return &briefing.ClassBuilds{Edition: "WoW Forever", Source: "Warcraft Logs", Window: "recent level-60 dungeon logs", Generated: now.Add(-26 * time.Hour), Fights: 240,
 		Specs: []briefing.ClassBuild{
 			{Class: "Priest", Spec: "Shadow", Sample: 140, Share: 38, Points: 51, TopLog: "https://forever.warcraftlogs.com/reports/x#fight=7",
 				Gear:     []briefing.SlotPick{{Slot: "Head", Name: "Felheart Horns", Share: 41}, {Slot: "Chest", Name: "Robe of Winter Night", Share: 32}, {Slot: "Main hand", Name: "Rod of the Ogre Magi", Share: 22}},

@@ -8,6 +8,7 @@ package layout
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 
@@ -465,7 +466,11 @@ func classBuildsSection(m Measurer, b briefing.Briefing, st UIState, w float64, 
 	y := 0.0
 	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: "Class builds", Font: FontTitle, Color: T.Text})
 	y += lineH(FontTitle) + 2
-	note := fmt.Sprintf("%s · most common among top players · %s, %d logs · updated %s", cb.Edition, cb.Source, cb.Fights, briefing.Ago(cb.Generated, now))
+	win := cb.Window
+	if win == "" {
+		win = "logged players"
+	}
+	note := fmt.Sprintf("%s · most common in %s · %s, %d logs · updated %s", cb.Edition, win, cb.Source, cb.Fights, briefing.Ago(cb.Generated, now))
 	for _, ln := range Wrap(m, note, FontSmall, w-4, 2) {
 		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
 		y += lineH(FontSmall)
@@ -505,7 +510,7 @@ func classBuildsSection(m Measurer, b briefing.Briefing, st UIState, w float64, 
 				border = Mix(TokAccent, T.CardBg, 0.55)
 			}
 			ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y, W: cw, H: rowH, Radius: 8, Fill: T.CardBg, Border: border, HasBorder: true},
-				Op{Kind: OpText, X: x + 12, Y: y + 9, Text: s.Spec + " " + s.Class, Font: FontSmallB, Color: T.Text},
+				Op{Kind: OpText, X: x + 12, Y: y + 9, Text: specName(s.Spec) + " " + s.Class, Font: FontSmallB, Color: T.Text},
 				Op{Kind: OpText, X: x + 12, Y: y + 9 + lineH(FontSmallB), Text: fmt.Sprintf("Top build: %.0f%% of %d players · %d pts", s.Share, s.Sample, s.Points), Font: FontSmall, Color: T.Text2},
 				Op{Kind: OpText, X: x + cw - 22, Y: y + 18, Text: "▾", Font: FontSmallB, Color: T.AccentSoft})
 			hits = append(hits, Hit{X: x, Y: y, W: cw, H: rowH, Action: ActClass, Index: i, Key: true, Tip: "Show gear and the top log"})
@@ -522,7 +527,7 @@ func classDetail(m Measurer, s briefing.ClassBuild, i int, w float64, st UIState
 	ip := 14.0
 	ops := []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: 0, Radius: 10, Fill: T.CardBg, Border: Mix(TokAccent, T.CardBg, 0.45), HasBorder: true}}
 	y := ip
-	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: s.Spec + " " + s.Class, Font: Font{Size: 16, Line: 22, Weight: 700}, Color: T.Text},
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: specName(s.Spec) + " " + s.Class, Font: Font{Size: 16, Line: 22, Weight: 700}, Color: T.Text},
 		Op{Kind: OpText, X: w - ip - 14, Y: y + 2, Text: "▴", Font: FontSmallB, Color: T.AccentSoft})
 	hits := []Hit{{X: 0, Y: 0, W: w, H: 40, Action: ActClass, Index: i, Key: true}}
 	y += 24
@@ -559,7 +564,13 @@ func classDetail(m Measurer, s briefing.ClassBuild, i int, w float64, st UIState
 		y += 10
 	}
 	list("MOST-USED GEAR", s.Gear)
-	list("ENCHANTS", s.Enchants)
+	var ench []briefing.SlotPick
+	for _, e := range s.Enchants {
+		if e.Share >= 10 { // a handful of players is not a recommendation
+			ench = append(ench, e)
+		}
+	}
+	list("ENCHANTS", ench)
 	if s.TopLog != "" {
 		lbl := "See the talents in a top log ↗"
 		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: lbl, Font: FontSmallB, Color: T.AccentSoft})
@@ -570,3 +581,8 @@ func classDetail(m Measurer, s briefing.ClassBuild, i int, w float64, st UIState
 	ops[0].H = y
 	return ops, y, hits
 }
+
+var reCamel = regexp.MustCompile(`([a-z])([A-Z])`)
+
+// specName: "BeastMastery" -> "Beast Mastery".
+func specName(s string) string { return reCamel.ReplaceAllString(s, "$1 $2") }
