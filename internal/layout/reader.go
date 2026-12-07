@@ -258,3 +258,31 @@ func buildReader(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 func IsVideo(s briefing.Story) bool {
 	return s.Category == sources.CatVideo || s.Kind == "video"
 }
+
+// CardSVG renders one Overview card on its own, exactly as the overlay
+// draws it (for marketing shots that don't depend on page offsets).
+// kind: "edge" | "before-you-play" | "events". "" when the card is empty.
+func CardSVG(b briefing.Briefing, st UIState, m Measurer, w float64, kind string, now time.Time) string {
+	var ops []Op
+	var h float64
+	switch kind {
+	case "edge":
+		if b.Edge == nil {
+			return ""
+		}
+		ops, h, _ = edgeCard(m, b, st, w, now)
+	case "before-you-play":
+		if len(b.BeforeYouPlay) == 0 {
+			return ""
+		}
+		ops, h, _ = bypCard(m, b, b.BeforeYouPlay, st, w)
+	case "events":
+		ops, h, _ = rewardsModule(m, b, st, w, now)
+	}
+	if h <= 0 {
+		return ""
+	}
+	L := Layout{W: w, H: h, ViewY: 0, ViewH: h, Content: ops,
+		Panel: []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: h, Radius: Theme.CardRadius, Fill: Theme.PanelBg}}}
+	return L.SVG(0)
+}

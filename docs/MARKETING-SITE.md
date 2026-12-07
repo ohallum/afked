@@ -11,7 +11,8 @@ For each release, before marking it done:
 2. Update the version in `data-site-version`, the announcement bar if relevant, and the download line, on both the home page and `/download` (`Download.dc.html`).
 3. Update feature copy, the overlay mockup, the FAQ and system requirements when the release changes any of them. The download size is the size of `dist/AFKed.exe`.
 4. Republish the canvas, and the live site once it's hosted.
-5. Add a "Marketing site:" line to `docs/releases/vX.Y.Z-cost.md`.
+5. Screenshots: `.github/workflows/marketing-images.yml` recaptures them from the current app on every version or UI change and commits `site/public/img`, which redeploys the live site. Locally: `go run ./cmd/afked-capture -game <key> -out capture`, then `scripts/marketing-images.sh capture`. Re-upload them to the canvas when the UI changes.
+6. Add a "Marketing site:" line to `docs/releases/vX.Y.Z-cost.md`.
 
 `internal/sitecheck` fails CI if steps 1, 2 or 5 are missing.
 

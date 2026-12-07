@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Builds the marketing site's screenshots (site/public/img) from a capture
+# folder produced by cmd/afked-capture (genuine briefings, live sources,
+# the app's own layout engine). Every embedded picture (publisher art,
+# creator thumbnails) is blurred: they belong to their owners.
+# Usage: scripts/marketing-images.sh <capture-dir> [out-dir]
+# Needs: rsvg-convert, ImageMagick (convert), python3.
+set -euo pipefail
+cap="$1"; out="${2:-site/public/img}"
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+here="$(cd "$(dirname "$0")" && pwd)"
+render() { # svg png
+  python3 "$here/blur-svg-images.py" "$1" "$tmp/b.svg"
+  rsvg-convert -z 2 "$tmp/b.svg" -o "$2"
+}
+declare -A hero=(
+  [bnet-wow-forever]=wow-forever [steam-1938090]=call-of-duty [riot-lol]=league-of-legends
+  [steam-271590]=gta-v [epic-fortnite]=fortnite [steam-730]=counter-strike-2
+  [mojang-minecraft]=minecraft [steam-1245620]=elden-ring [steam-252490]=rust [jagex-osrs]=old-school-runescape)
+for g in "${!hero[@]}"; do
+  [ -f "$cap/$g/overview-440.svg" ] || { echo "missing $g"; continue; }
+  render "$cap/$g/overview-440.svg" "$tmp/h.png"
+  convert "$tmp/h.png" -crop 880x1500+0+0 +repage "$out/afked-${hero[$g]}-real-briefing.png"
+done
+card() { # game kind out
+  [ -f "$cap/$1/card-$2.svg" ] && render "$cap/$1/card-$2.svg" "$out/$3" || echo "no $2 card for $1"
+}
+card riot-lol edge afked-league-of-legends-edge.png
+card epic-fortnite edge afked-fortnite-edge.png
+card steam-1938090 before-you-play afked-call-of-duty-before-you-play.png
+if [ -f "$cap/bnet-wow-forever/tab-videos-760.svg" ]; then
+  render "$cap/bnet-wow-forever/tab-videos-760.svg" "$tmp/v.png"
+  convert "$tmp/v.png" -crop 1520x1440+0+0 +repage "$out/afked-videos-tab.png"
+fi
+echo "marketing images written to $out"

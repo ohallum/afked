@@ -128,3 +128,14 @@ func TestIsVideo(t *testing.T) {
 		t.Skip("demo has no videos")
 	}
 }
+
+func TestCardSVG(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	if svg := CardSVG(b, UIState{}, m, 430, "edge", now); !strings.Contains(svg, "Read more") {
+		t.Fatal("edge card renders on its own")
+	}
+	if svg := CardSVG(b, UIState{}, m, 430, "before-you-play", now); !strings.Contains(svg, "Before You Play") {
+		t.Fatal("before-you-play card renders on its own")
+	}
+}

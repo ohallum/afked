@@ -12,7 +12,7 @@
   - the What's new entry and version stamp;
   - feature copy and the overlay mockup when the UI or features change;
   - FAQ and requirements when they change.
-  Then republish the AFKed.ai canvas (and the live site once it is hosted), and add a "Marketing site:" line to the release report. `internal/sitecheck` fails CI if the site lags the app version. The site may only claim what the app really does. See `docs/MARKETING-SITE.md`.
+  Screenshots are recaptured automatically from the current app (`.github/workflows/marketing-images.yml` → `site/public/img`); refresh the canvas copies when the UI changes. Then republish the AFKed.ai canvas (and the live site once it is hosted), and add a "Marketing site:" line to the release report. `internal/sitecheck` fails CI if the site lags the app version. The site may only claim what the app really does. See `docs/MARKETING-SITE.md`.
 - **`docs/IN_APP_CONTENT_MANDATE.md` (founder, 2026-12-07):** read inside AFKed by default; Read More expands in place; external links are secondary. Reddit stays link-out (unchanged).
 - Reddit: link-out only (no Reddit requests, content, metrics or summaries) until an authorized, approved agreement exists.
 - No injection, hooks, memory reads, gameplay screen capture, game modification, **game-file inspection** (deep detection is opt-in only) or automation. Separate OS window only.

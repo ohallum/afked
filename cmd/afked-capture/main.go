@@ -78,6 +78,11 @@ func main() {
 		L := layout.Build(b, st, m, w, 2400, now)
 		write(filepath.Join(dir, fmt.Sprintf("overview-%d.svg", int(w))), L.SVG(0))
 	}
+	for _, kind := range []string{"edge", "before-you-play", "events"} {
+		if svg := layout.CardSVG(b, st, m, 430, kind, now); svg != "" {
+			write(filepath.Join(dir, "card-"+kind+".svg"), svg)
+		}
+	}
 	for _, t := range layout.GameTabs(b) {
 		if t.ID == 0 {
 			continue
