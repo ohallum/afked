@@ -511,7 +511,7 @@ func PatchTLDR(p *Story) []string {
 					dup = true
 				}
 			}
-			if !dup && len(sum.Biggest) == 0 {
+			if !dup && len(sum.Biggest) == 0 && !weakLine(f.Text) {
 				out = append(out, f.Text)
 				added++
 			}
@@ -519,13 +519,13 @@ func PatchTLDR(p *Story) []string {
 	}
 	if added == 0 && sum.Fixes > 0 {
 		for _, f := range p.Facts {
-			if f.Kind == "fix" {
+			if f.Kind == "fix" && !weakLine(f.Text) {
 				out = append(out, "Mostly fixes, e.g. "+strings.TrimSuffix(f.Text, "."))
 				break
 			}
 		}
 	}
-	if len(out) == 0 && p.Summary != "" {
+	if len(out) == 0 && p.Summary != "" && !weakLine(p.Summary) {
 		out = append(out, p.Summary)
 	}
 	return out
@@ -536,4 +536,20 @@ func sfx(n int) string {
 		return ""
 	}
 	return "s"
+}
+
+// weakLine: boilerplate that says nothing about what changed ("Read the full
+// announcement here.", "In addition, we've addressed the following
+// issues"). Never shown as a patch takeaway (founder: no junk).
+func weakLine(s string) bool {
+	l := strings.ToLower(strings.TrimSpace(s))
+	if len([]rune(l)) < 12 || strings.HasSuffix(l, ":") {
+		return true
+	}
+	for _, p := range []string{"read the full", "click here", "full announcement", "read more", "the following", "in addition,", "we want to", "we wanted to", "or, if you", "here.", "check out", "stay tuned", "see you", "thank you", "thanks for"} {
+		if strings.Contains(l, p) {
+			return true
+		}
+	}
+	return false
 }

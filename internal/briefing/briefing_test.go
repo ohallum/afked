@@ -524,3 +524,14 @@ func TestCommunityLabel(t *testing.T) {
 		}
 	}
 }
+
+func TestWeakLine(t *testing.T) {
+	for _, s := range []string{"Read the full announcement here.", "In addition, we've recently addressed the following issues", "Patch notes:"} {
+		if !weakLine(s) {
+			t.Errorf("%q should be weak", s)
+		}
+	}
+	if weakLine("Fixed a crash when receiving status effects") {
+		t.Error("a real fix is not weak")
+	}
+}

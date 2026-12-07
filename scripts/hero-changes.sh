@@ -42,6 +42,9 @@ for row in "${games[@]}"; do
   # The Overview, which leads with a new official patch (v0.24.1).
   svg="$cap/$dir/overview-440.svg"
   [ -f "$svg" ] && grep -q "LATEST PATCH" "$svg" || continue
+  # Only patches with real balance changes (buffs/nerfs), never fix-only or
+  # announcement posts: the hero sells "what changed".
+  grep -Eq "Buffed: |Nerfed: |[0-9]+ (buff|nerf)s?" "$svg" || continue
   python3 "$here/blur-svg-images.py" "$svg" "$tmp/b.svg"
   rsvg-convert -z 2 "$tmp/b.svg" -o "$tmp/h.png"
   convert "$tmp/h.png" -crop 880x1500+0+0 +repage "$out/afked-$slug-whats-changed.png"

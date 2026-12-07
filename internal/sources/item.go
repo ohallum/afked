@@ -155,7 +155,9 @@ func firstN(s string, n int) string {
 }
 
 var (
-	reBBTag    = regexp.MustCompile(`(?is)\[(img|previewyoutube|video)[^\]]*\].*?\[/(img|previewyoutube|video)\]|\[/?[a-z0-9*]+(=[^\]]*)?\]`)
+	// BBCode, including tags with attributes ([p align="justify"], also
+	// HTML-escaped: [p align=&quot;justify&quot;]).
+	reBBTag    = regexp.MustCompile(`(?is)\[(img|previewyoutube|video)[^\]]*\].*?\[/(img|previewyoutube|video)\]|\[/?[a-z0-9*]+(=[^\]]*)?(\s+[a-z_-]+=("[^"\]]*"|&quot;[^\]]*?&quot;|[^\s\]]+))*\s*\]`)
 	reHTMLTag  = regexp.MustCompile(`(?s)<[^>]+>`)
 	reClanImg  = regexp.MustCompile(`\{STEAM_CLAN_(LOC_)?IMAGE\}\S*`)
 	reURL      = regexp.MustCompile(`https?://\S+`)
