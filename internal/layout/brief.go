@@ -28,9 +28,9 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	wide := width >= 620
 
 	// ---- Header (§15): menu, wordmark, descriptor, settings, close ----
-	y := headerBar(&L, st, m, width, pad, 14, 0)
-	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
-	headerH := y + 1
+	y := headerBar(&L, st, m, width, pad, 14, profileChip(&L, b, st, m, width-pad-30+6-30-4, 14))
+	y = gameHeader(&L, b, st, m, width, pad, y+4, 0, now)
+	headerH := y
 
 	// ---- Content (scrolls) --------------------------------------------
 	var C []Op
@@ -48,84 +48,6 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		h.InContent = true
 		L.Hits = append(L.Hits, h)
 	}
-
-	// Banner: game identity, version, last session, truthful status; art
-	// on the right fading into the panel.
-	bh := 112.0
-	if wide {
-		bh = 128
-	}
-	art := b.Hero
-	if !st.img(art) {
-		art = b.Art
-	}
-	if st.img(art) {
-		ax := inner * 0.42
-		if !wide {
-			ax = inner * 0.5
-		}
-		add([]Op{{Kind: OpImage, X: ax, Y: 0, W: inner - ax, H: bh, Radius: 12, Text: art}}, pad, cy)
-		for k := 0; k < 8; k++ { // fade the art's left edge into the panel
-			add([]Op{{Kind: OpRoundRect, X: ax + float64(k)*9, Y: 0, W: 10, H: bh, Fill: T.PanelBg, Alpha: 0.92 - float64(k)*0.115}}, pad, cy)
-		}
-	}
-	textW := inner * 0.6
-	if !st.img(art) {
-		textW = inner
-	}
-	gf := Font{Size: 26, Line: 32, Weight: 700}
-	if !wide {
-		gf = Font{Size: 21, Line: 27, Weight: 700}
-	}
-	ty := 14.0
-	if st.img(b.Logo) {
-		// The game's own logo (founder: show the game logo at the top).
-		lh := 58.0
-		if !wide {
-			lh = 44
-		}
-		add([]Op{{Kind: OpImage, X: 0, Y: ty - 4, W: minf(textW, 260), H: lh, Text: b.Logo, Contain: true}}, pad, cy)
-		ty += lh + 2
-	} else {
-		for _, ln := range Wrap(m, b.GameName, gf, textW, 2) {
-			add([]Op{{Kind: OpText, X: 0, Y: ty, Text: ln, Font: gf, Color: T.Text}}, pad, cy)
-			ty += lineH(gf)
-		}
-	}
-	var meta []string
-	if b.Version != "" {
-		meta = append(meta, b.Version)
-	}
-	if !b.AwayFrom.IsZero() {
-		meta = append(meta, briefing.AwayFor(b.AwayFrom, now)+" since last played")
-	}
-	if len(meta) > 0 {
-		for _, ln := range Wrap(m, strings.Join(meta, " · "), FontSmall, textW, 2) {
-			add([]Op{{Kind: OpText, X: 0, Y: ty + 2, Text: ln, Font: FontSmall, Color: T.Text2}}, pad, cy)
-			ty += lineH(FontSmall)
-		}
-	}
-	ty += 10
-	// Update Complete lives in the footer (§16); the banner only flags an
-	// honest problem (cached, unavailable).
-	pill, pc := "", T.Text2
-	switch {
-	case b.Complete:
-	case b.State == briefing.StateCached || b.State == briefing.StateUnavailable:
-		pill, pc = b.Status, T.Warning
-	default:
-		pill = b.Status
-	}
-	if pill != "" && ty+24 <= bh+8 {
-		pw := m.Width(pill, FontSmallB) + 20
-		add([]Op{{Kind: OpRoundRect, X: 0, Y: ty, W: pw, H: 24, Radius: 12, Fill: Mix(pc, T.PanelBg, 0.16)},
-			{Kind: OpText, X: 10, Y: ty + 3, Text: pill, Font: FontSmallB, Color: pc}}, pad, cy)
-		ty += 24
-	}
-	if ty > bh || !st.img(art) {
-		bh = ty // no art: the banner is only as tall as its text (§16)
-	}
-	cy += bh + 16
 
 	// Nothing to brief: say so honestly, still show where the game stands.
 	if b.NewsCount() == 0 && b.Edge == nil && len(b.Stories) == 0 {
@@ -226,6 +148,16 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		cy += 48
 		gst := st
 		gst.Full, gst.SkipTop, gst.Tab, gst.Scroll = true, true, 0, 0
+		// No duplicates: stories already in the curated top are left out below.
+		gst.Exclude = map[int]bool{}
+		for _, h := range L.Hits {
+			if h.InContent && (h.Action == ActOpen || h.Action == ActToggle) && h.Index >= 0 && h.Index < len(b.Stories) && h.URL == "" {
+				gst.Exclude[h.Index] = true
+			}
+		}
+		if b.Edge != nil {
+			gst.Exclude[b.Edge.Index] = true
+		}
 		g := buildGrid(b, gst, m, width, 1e9, now)
 		for _, op := range g.Content {
 			op.Y += cy
@@ -242,56 +174,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	L.Content = C
 	L.ContentH = cy + 4
 
-	// ---- Footer (slim, §05) -------------------------------------------
-	fh := 60.0
-	var F []Op
-	fy := 0.0
-	F = append(F, Op{Kind: OpLine, X: 0, Y: fy, W: width, H: 1, Fill: T.Divider})
-	sx := pad
-	loading := b.State == briefing.StateLoading || b.State == briefing.StateRefreshing
-	if loading {
-		// Fills as each source is checked; never shows 100% before the
-		// checks finish (Update Complete. replaces it on success).
-		frac := 0.04
-		lbl := "Checking sources…"
-		if st.ProgTotal > 0 {
-			frac = float64(st.ProgDone) / float64(st.ProgTotal)
-			if frac > 0.97 {
-				frac = 0.97
-			}
-			if frac < 0.04 {
-				frac = 0.04
-			}
-			lbl = fmt.Sprintf("Checking sources… %d of %d", st.ProgDone, st.ProgTotal)
-		}
-		barW := 160.0
-		F = append(F, Op{Kind: OpText, X: sx, Y: fy + 12, Text: lbl, Font: FontSmallB, Color: T.Text},
-			Op{Kind: OpRoundRect, X: sx, Y: fy + 36, W: barW, H: 4, Radius: 2, Fill: T.Divider},
-			Op{Kind: OpRoundRect, X: sx, Y: fy + 36, W: barW * frac, H: 4, Radius: 2, Fill: TokBrandAfkPurple})
-		sx += barW + 48
-	} else if b.Complete {
-		lbl := briefing.CompleteLabel
-		F = append(F, Op{Kind: OpText, X: sx, Y: fy + 12, Text: lbl, Font: FontSmallB, Color: T.Text})
-		bx := sx
-		// Signature: a thin, full purple bar with 100% right beside it (§28).
-		F = append(F, Op{Kind: OpRoundRect, X: bx, Y: fy + 37, W: 120, H: 3, Radius: 1.5, Fill: TokBrandAfkPurple},
-			Op{Kind: OpText, X: bx + 128, Y: fy + 30, Text: "100%", Font: FontSmall, Color: TokBrandAfkPurple})
-		sx += 170
-	} else if b.Status != "" {
-		for k, ln := range Wrap(m, b.Status, FontSmall, inner*0.45, 2) {
-			F = append(F, Op{Kind: OpText, X: sx, Y: fy + 14 + float64(k)*lineH(FontSmall), Text: ln, Font: FontSmall, Color: T.Text2})
-		}
-		sx += inner * 0.45
-	}
-	btnW, btnH := 132.0, 38.0
-	btnX := width - pad - btnW
-	btnY := fy + (fh-btnH)/2
-	bf := actionPurple
-	if st.Hover.Action == ActDismiss {
-		bf = Mix(0xFFFFFF, actionPurple, 0.1)
-	}
-	F = append(F, Op{Kind: OpRoundRect, X: btnX, Y: btnY, W: btnW, H: btnH, Radius: 8, Fill: bf},
-		Op{Kind: OpText, X: btnX + (btnW-m.Width(briefing.DismissLabel, FontSmallB))/2, Y: btnY + (btnH-lineH(FontSmallB))/2, Text: briefing.DismissLabel, Font: FontSmallB, Color: 0xFFFFFF})
+	F, fh, btn := gameFooter(b, st, m, width, pad)
 	// No "Open AFKed": the whole briefing is always open (founder, 2026-12-07).
 	total := headerH + L.ContentH + fh
 	if total > maxH {
@@ -312,7 +195,8 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		op.Y += footY
 		L.Footer = append(L.Footer, op)
 	}
-	L.Hits = append(L.Hits, Hit{X: btnX, Y: btnY + footY, W: btnW, H: btnH, Action: ActDismiss})
+	btn.Y += footY
+	L.Hits = append(L.Hits, btn)
 	if L.MaxScroll > 0 && L.ViewH > 0 {
 		L.BarH = maxf(24, L.ViewH*L.ViewH/L.ContentH)
 		L.ScrollbarY = L.ViewY + (L.ViewH-L.BarH)*(clamp(st.Scroll, 0, L.MaxScroll)/L.MaxScroll)

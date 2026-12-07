@@ -30,72 +30,35 @@ type navItem struct {
 	label string
 }
 
-// navItems lists the destinations that have something to show (§17: hide
-// categories that are irrelevant or lack useful information).
+// navItems: the drawer is global navigation only (founder, 2026-12-07);
+// game categories live in the tab bar under the banner.
 func navItems(b briefing.Briefing) []navItem {
-	groups := GroupStories(b)
-	has := func(id string) bool {
-		i := secIndex(id)
-		return i >= 0 && len(groups[i]) > 0
-	}
 	items := []navItem{{NavHome, "Home"}}
 	if len(b.MyGames) > 0 {
 		items = append(items, navItem{NavGames, "My Games"})
 	}
-	if len(b.Discover) > 0 || has("discoveries") {
-		items = append(items, navItem{NavDiscover, "Discover"})
-	}
-	items = append(items, navItem{NavGuides, "Guides"}, navItem{NavBuilds, buildsLabel(b)}, navItem{NavVideos, "Videos"})
-	if has("reddit") {
-		items = append(items, navItem{NavCommunity, "Community"})
-	}
-	if has("rewards") {
-		items = append(items, navItem{NavRewards, "Events & Rewards"})
+	if len(b.Discover) > 0 {
+		items = append(items, navItem{NavDiscover, "Discover games"})
 	}
 	return append(items, navItem{NavSettings, "Settings"})
 }
 
-func buildsLabel(b briefing.Briefing) string {
-	switch profileOf(b).kind {
-	case "shooter":
-		return "Loadouts & Meta"
-	case "sandbox":
-		return "Builds"
-	}
-	return "Builds & Meta"
-}
-
-// NavTab maps a destination to the full view's tab (0 = Overview).
-func NavTab(b briefing.Briefing, dest int) int {
-	id := map[int]string{NavDiscover: "discoveries", NavGuides: "guides", NavBuilds: "meta",
-		NavVideos: "media", NavCommunity: "reddit", NavRewards: "rewards"}[dest]
-	if i := secIndex(id); i >= 0 {
-		if dest == NavDiscover && len(GroupStories(b)[i]) == 0 {
-			return 0 // Discover without community finds: Overview's Game Discovery
-		}
-		return i + 1
-	}
-	return 0
-}
-
 // navActive is the destination for the current view.
 func navActive(b briefing.Briefing, st UIState) int {
-	if !st.Full {
-		return NavHome
-	}
-	if st.Page == PageGames {
+	switch st.Page {
+	case PageGames:
 		return NavGames
-	}
-	for _, d := range []int{NavGuides, NavBuilds, NavVideos, NavCommunity, NavRewards, NavDiscover} {
-		if st.Tab != 0 && NavTab(b, d) == st.Tab {
-			return d
-		}
+	case PageDiscover:
+		return NavDiscover
 	}
 	return NavHome
 }
 
 // Pages beyond the briefing tabs.
-const PageGames = "games"
+const (
+	PageGames    = "games"
+	PageDiscover = "discover"
+)
 
 // headerBar draws the compact header (§15): menu, wordmark, "Your Gaming
 // Intelligence Agent", settings, close. Returns the bottom edge.
@@ -283,5 +246,33 @@ func buildGames(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	L.H, L.ViewY, L.ViewH = total, headerH, total-headerH
 	L.MaxScroll = math.Max(0, L.ContentH-L.ViewH)
 	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: width, H: total, Radius: T.Radius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
+	return L
+}
+
+// buildDiscover: games like this one the player doesn't have yet (the
+// existing Game Discovery, as a page).
+func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
+	T := Theme
+	L := Layout{W: width}
+	pad := T.Pad + 4
+	inner := width - 2*pad
+	y := headerBar(&L, st, m, width, pad, pad-4, 0)
+	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
+	y += 16
+	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Discover games", Font: Font{Size: 22, Line: 28, Weight: 700}, Color: T.Text})
+	y += 30
+	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "If you like " + briefing.ShortName(b.GameName) + ", these are worth a look", Font: FontSmall, Color: T.Text2})
+	headerH := y + 28
+	ops, h := discoveryCard(m, b.Discover, inner, st)
+	for _, op := range ops {
+		op.X += pad
+		L.Content = append(L.Content, op)
+	}
+	L.ContentH = h + 16
+	total := math.Min(maxH, headerH+L.ContentH+8)
+	L.H, L.ViewY, L.ViewH = total, headerH, total-headerH
+	L.MaxScroll = math.Max(0, L.ContentH-L.ViewH)
+	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: width, H: total, Radius: T.Radius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
+	_ = now
 	return L
 }

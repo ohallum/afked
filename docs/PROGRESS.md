@@ -257,3 +257,13 @@ Known limitations
   - Race tests in every package, including new tests for the loading animation, drawer, categories, phrases and video relevance.
   - Windows vet passes, and preview frames are in `docs/design/`.
   - The Windows self-test now renders the animation with GDI+ and times a frame.
+
+## 2026-12-07: v0.16.0, Overview on every launch, tabs under the banner (ADR 0013)
+- **Overview opens automatically** on every launch. It has the curated top (AFKed Edge, Before You Play, Don't Waste Your Time, Trending, Worth Watching) followed by every other section, with nothing repeated.
+- **Persistent tab bar under the game banner.** Tabs: Overview, Meta, Loadouts, Reddit, Videos, Guides, Events, Rewards, Patches, More.
+  - The tabs adapt to the kind of game, and empty tabs are hidden.
+  - The bar stays visible while you scroll.
+- **The sidebar is for app navigation only:** Home, My Games, Discover games and Settings.
+- **Loading animation rebuilt to the approved HTML:** a comet ring, an inner counter-ring, 15 particles and a pulsing wordmark. On completion the rings accelerate and collapse, followed by a lock and ripple, then Update Complete with a gradient bar, a shine and 100%.
+- **Relevance:** the live CI check shows Call of Duty's top videos are all Call of Duty (the creator relevance filter from v0.15). Other games' stories are dropped.
+- **Evidence:** race tests in all packages, including new tests for the persistent tab bar, the Overview having no duplicates, and contextual tabs. Windows vet passes. Previews are in `docs/design/`.

@@ -1,19 +1,29 @@
 package layout
 
-import "afked/internal/briefing"
+import (
+	"regexp"
 
-// Contextual categories (UI & Animation Handoff §17): each kind of game
-// orders and names its categories for how it is played; categories with
-// nothing useful are hidden, except the founder's always-on tabs.
+	"afked/internal/briefing"
+	"afked/internal/intel"
+	"afked/internal/sources"
+)
+
+// Game tabs (founder, 2026-12-07): a persistent horizontal bar directly
+// beneath the game banner. Overview (the best of everything) opens on every
+// launch; the other tabs are for going deeper. Tabs adapt to the kind of
+// game, and tabs with nothing useful are hidden.
+
+// Tab IDs beyond the section tabs (section i is tab i+1; 0 is Overview).
+const (
+	TabLoadouts = 100 + iota // actionable builds/loadouts extracted from sources
+	TabEvents                // live/limited-time events (split from Rewards)
+	TabMore                  // the remaining sections, stacked
+)
+
 type gameProfile struct {
 	kind   string
-	order  []string
+	order  []string // tab keys
 	always map[string]bool
-	labels map[string]string
-}
-
-var commonLabels = map[string]string{
-	"media": "Videos", "reddit": "Community", "rewards": "Events & Rewards", "updates": "Patches",
 }
 
 func profileOf(b briefing.Briefing) gameProfile {
@@ -21,47 +31,137 @@ func profileOf(b briefing.Briefing) gameProfile {
 	for _, t := range b.Tags {
 		has[t] = true
 	}
-	p := gameProfile{kind: "default", always: map[string]bool{"meta": true, "guides": true, "media": true, "updates": true}, labels: map[string]string{}}
+	p := gameProfile{kind: "default", always: map[string]bool{"meta": true, "guides": true, "media": true, "updates": true},
+		order: []string{"meta", "loadouts", "reddit", "media", "guides", "events", "rewards", "updates", "more"}}
 	switch {
 	case has["shooter"] || has["fps"] || has["battle royale"] || has["hero"] || has["tactical"] || has["moba"]:
 		p.kind = "shooter"
-		p.order = []string{"meta", "updates", "rewards", "guides", "media", "reddit", "discoveries", "coming", "health", "dev", "culture"}
 	case has["mmo"] || has["rpg"] || has["action rpg"] || has["looter"]:
 		p.kind = "rpg"
-		p.order = []string{"meta", "guides", "updates", "rewards", "discoveries", "media", "reddit", "coming", "health", "dev", "culture"}
+		p.order = []string{"meta", "guides", "loadouts", "reddit", "media", "events", "rewards", "updates", "more"}
 	case has["sandbox"] || has["crafting"] || has["survival"] || has["building"]:
 		p.kind = "sandbox"
-		p.order = []string{"updates", "discoveries", "guides", "reddit", "media", "rewards", "coming", "meta", "dev", "health", "culture"}
+		p.order = []string{"updates", "discoveries", "guides", "reddit", "media", "events", "rewards", "meta", "more"}
 		p.always = map[string]bool{"guides": true, "media": true, "updates": true}
-		p.labels["meta"] = "%s Builds"
-	}
-	for k, v := range commonLabels {
-		p.labels[k] = v
 	}
 	return p
 }
 
-// tabOrder: section indexes in this game's order (unlisted sections last).
-func (p gameProfile) tabOrder() []int {
+type tabDef struct {
+	id    int
+	label string
+}
+
+var reEventTitle = regexp.MustCompile(`(?i)\b(event|weekend|double xp|2xp|tournament|festival|limited[- ]time|ltm|playlist|season \d+ (?:starts|launch))\b`)
+
+// isEvent: a Rewards-section story that is an event rather than something
+// to claim.
+func isEvent(s briefing.Story) bool {
+	return s.Category == sources.CatEvent || reEventTitle.MatchString(s.Title)
+}
+
+// loadoutStories: stories (and still-current library items) carrying an
+// extracted build/loadout. Indices are StoryAt indices.
+func loadoutStories(b briefing.Briefing) []int {
 	var out []int
-	seen := map[int]bool{}
-	for _, id := range p.order {
-		if i := secIndex(id); i >= 0 {
+	for i, s := range b.Stories {
+		if len(s.Loadout) > 0 {
 			out = append(out, i)
-			seen[i] = true
 		}
 	}
-	for i := range Sections {
-		if !seen[i] {
-			out = append(out, i)
+	base := len(b.Stories)
+	for k, s := range b.Library[intel.Meta] {
+		if len(s.Loadout) > 0 {
+			out = append(out, base+k)
 		}
 	}
 	return out
 }
 
-func (p gameProfile) tabLabel(si int, b briefing.Briefing) string {
-	if l, ok := p.labels[Sections[si].ID]; ok {
-		return label(l, b)
+// tabStories: the story indices a tab shows (section tabs, Events/Rewards split).
+func tabStories(b briefing.Briefing, groups [][]int, id int) []int {
+	ri := secIndex("rewards")
+	switch {
+	case id == TabEvents:
+		var out []int
+		for _, i := range groups[ri] {
+			if isEvent(b.Stories[i]) {
+				out = append(out, i)
+			}
+		}
+		return out
+	case id == ri+1:
+		var out []int
+		for _, i := range groups[ri] {
+			if !isEvent(b.Stories[i]) {
+				out = append(out, i)
+			}
+		}
+		return out
+	case id == TabLoadouts:
+		return loadoutStories(b)
+	case id > 0 && id <= len(Sections):
+		return groups[id-1]
 	}
-	return label(Sections[si].Tab, b)
+	return nil
+}
+
+var moreSections = []string{"discoveries", "coming", "health", "dev", "culture"}
+
+// gameTabs lists this game's tabs in order.
+func gameTabs(b briefing.Briefing) []tabDef {
+	p := profileOf(b)
+	groups := GroupStories(b)
+	tabs := []tabDef{{0, "Overview"}}
+	key := map[string]int{"loadouts": TabLoadouts, "events": TabEvents, "more": TabMore}
+	labels := map[string]string{"meta": "Meta", "reddit": "Reddit", "media": "Videos", "guides": "Guides",
+		"rewards": "Rewards", "updates": "Patches", "discoveries": "Discoveries", "loadouts": "Loadouts", "events": "Events", "more": "More"}
+	if p.kind == "sandbox" {
+		labels["meta"], labels["updates"] = "Builds", "Updates"
+	}
+	inOrder := map[string]bool{}
+	for _, k := range p.order {
+		inOrder[k] = true
+	}
+	for _, k := range p.order {
+		id, ok := key[k]
+		if !ok {
+			id = secIndex(k) + 1
+		}
+		n := 0
+		switch k {
+		case "more":
+			for _, s := range moreSections {
+				if !inOrder[s] {
+					n += len(groups[secIndex(s)])
+				}
+			}
+		case "media":
+			n = len(tabStories(b, groups, id)) + len(b.TopVideos)
+			if b.YouTubeTrending != "" {
+				n++
+			}
+		case "updates":
+			n = len(tabStories(b, groups, id))
+			if b.LatestPatch != nil {
+				n++
+			}
+		default:
+			n = len(tabStories(b, groups, id))
+		}
+		if n > 0 || p.always[k] {
+			tabs = append(tabs, tabDef{id, labels[k]})
+		}
+	}
+	return tabs
+}
+
+// validTab returns st.Tab if this game has it, else Overview.
+func validTab(b briefing.Briefing, tab int) int {
+	for _, t := range gameTabs(b) {
+		if t.id == tab {
+			return tab
+		}
+	}
+	return 0
 }

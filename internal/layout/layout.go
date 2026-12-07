@@ -125,6 +125,8 @@ type UIState struct {
 	DrawerT float64
 	// Page: a full-view page other than the briefing tabs (PageGames).
 	Page string
+	// Exclude: story indices already shown above (Overview's lower half).
+	Exclude map[int]bool
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
@@ -154,14 +156,15 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	}
 	var L Layout
 	switch {
-	case st.Full && st.Page == PageGames:
+	case st.Page == PageGames:
 		L = buildGames(b, st, m, width, maxH, now)
-	case !st.Full:
+	case st.Page == PageDiscover:
+		L = buildDiscover(b, st, m, width, maxH, now)
+	case validTab(b, st.Tab) == 0:
+		// Overview: the best of everything, opened on every launch.
 		L = buildBrief(b, st, m, width, maxH, now)
-	case width >= GridMinWidth:
-		L = buildGrid(b, st, m, width, maxH, now)
 	default:
-		L = buildColumn(b, st, m, width, maxH, now)
+		L = buildGrid(b, st, m, width, maxH, now)
 	}
 	addDrawer(&L, b, st, m)
 	return L

@@ -34,49 +34,51 @@ func TestWrap(t *testing.T) {
 	}
 }
 
+// Founder, 2026-12-07: the Overview opens on every launch, with the game's
+// tabs in a bar under the banner that stays put while the content scrolls.
 func TestBuildFitsAndScrolls(t *testing.T) {
 	m := ApproxMeasurer{}
 	b := briefing.Demo(now)
-	L := Build(b, UIState{Full: true}, m, 400, 600, now)
+	L := Build(b, UIState{}, m, 760, 600, now)
 	if L.H != 600 || L.MaxScroll <= 0 || L.BarH <= 0 {
 		t.Fatalf("long briefing must cap at max height and scroll: H=%v maxScroll=%v", L.H, L.MaxScroll)
 	}
 	if L.ViewY+L.ViewH > L.H {
 		t.Fatal("viewport overflows panel")
 	}
-	// Footer button is always visible and clickable.
-	h, ok := L.HitTest(L.W-40, L.H-40, 0)
-	if !ok || h.Action != ActDismiss || h.H < 44 {
-		t.Fatalf("dismiss button hit (≥44 px) = %+v %v", h, ok)
+	// Compact Time to Play (§28: 36–40 px high, ~120–140 wide), always visible.
+	h, ok := L.HitTest(L.W-40, L.H-30, 0)
+	if !ok || h.Action != ActDismiss || h.H < 36 || h.H > 40 || h.W > 140 {
+		t.Fatalf("compact dismiss button = %+v %v", h, ok)
 	}
-	if h, ok := L.HitTest(30, L.H-40, 0); !ok || h.Action != ActMute {
-		t.Fatalf("per-game 'Show this when I launch' checkbox hit = %+v %v", h, ok)
-	}
-	// Close button top-right.
 	if h, ok := L.HitTest(L.W-25, 18, 0); !ok || h.Action != ActClose {
 		t.Fatalf("close hit = %+v %v", h, ok)
 	}
-	// First card toggles; scrolled content maps correctly.
-	// The Big Picture recap sits first (not clickable); the first story card follows.
-	found := false
-	for dy := 5.0; dy < L.ViewH && !found; dy += 5 {
-		if h, ok := L.HitTest(100, L.ViewY+dy, 0); ok && h.Action == ActToggle && h.Index == 0 {
-			found = true
+	// Tab bar: in the fixed header, Overview selected, still there when scrolled.
+	tabs := 0
+	for _, h := range L.Hits {
+		if h.Action == ActTab && !h.InContent && h.Y < L.ViewY {
+			tabs++
 		}
 	}
-	if !found {
-		t.Fatal("first story card should be clickable below the recap")
+	if tabs < 4 {
+		t.Fatalf("persistent tab bar under the banner: %d tabs", tabs)
 	}
-	later := false
-	for dy := 5.0; dy < 80 && !later; dy += 5 {
-		if h, ok := L.HitTest(100, L.ViewY+dy, L.MaxScroll); ok && h.InContent && h.Index > 0 {
-			later = true
+	// Content is clickable and scrolled content maps correctly.
+	first, later := false, false
+	for dy := 5.0; dy < L.ViewH; dy += 5 {
+		for x := 40.0; x < L.W-40; x += 40 {
+			if h, ok := L.HitTest(x, L.ViewY+dy, 0); ok && h.InContent {
+				first = true
+			}
+			if h, ok := L.HitTest(x, L.ViewY+dy, L.MaxScroll); ok && h.InContent {
+				later = true
+			}
 		}
 	}
-	if !later {
-		t.Fatal("scrolled hit should land on a later card")
+	if !first || !later {
+		t.Fatal("content should be clickable at the top and when scrolled")
 	}
-	// Clicks in the header never hit scrolled-under content.
 	if h, ok := L.HitTest(100, L.ViewY-5, 200); ok && h.InContent {
 		t.Fatalf("content leaked above viewport: %+v", h)
 	}
@@ -86,8 +88,21 @@ func TestExpandGrowsCard(t *testing.T) {
 	m := ApproxMeasurer{}
 	b := briefing.Demo(now)
 	b.Stories[0].Summary = strings.Repeat("Lots of detail about this change. ", 12)
-	a := Build(b, UIState{Full: true}, m, 400, 5000, now)
-	e := Build(b, UIState{Full: true, Expanded: map[int]bool{0: true}}, m, 400, 5000, now)
+	tab := secIndex(string(b.Stories[0].Section)) + 1
+	for si, g := range GroupStories(b) {
+		for _, k := range g {
+			if k == 0 {
+				tab = si + 1
+			}
+		}
+	}
+	for _, sid := range moreSections {
+		if tab == secIndex(sid)+1 {
+			tab = TabMore // e.g. Game Health lives under More
+		}
+	}
+	a := Build(b, UIState{Tab: tab}, m, 760, 5000, now)
+	e := Build(b, UIState{Tab: tab, Expanded: map[int]bool{0: true}}, m, 760, 5000, now)
 	if e.ContentH <= a.ContentH {
 		t.Fatalf("expanded %v <= collapsed %v", e.ContentH, a.ContentH)
 	}
@@ -95,25 +110,13 @@ func TestExpandGrowsCard(t *testing.T) {
 
 func TestCaughtUpIsCompact(t *testing.T) {
 	m := ApproxMeasurer{}
-	L := Build(briefing.DemoCaughtUp(now), UIState{Full: true}, m, 400, 900, now)
-	if L.H > 280 || L.MaxScroll != 0 || len(L.Content) != 0 {
+	L := Build(briefing.DemoCaughtUp(now), UIState{}, m, 760, 900, now)
+	if L.H > 520 || L.MaxScroll != 0 {
 		t.Fatalf("caught-up should be compact: H=%v", L.H)
 	}
 	svg := L.SVG(0)
 	if !strings.Contains(svg, "All caught up. Time to play.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, WordmarkAfk[:30]) || !strings.Contains(svg, ">Update Complete.<") {
 		t.Fatal("caught-up copy missing from render")
-	}
-}
-
-func TestShowOffCheckbox(t *testing.T) {
-	m := ApproxMeasurer{}
-	on := Build(briefing.Demo(now), UIState{Full: true}, m, 400, 820, now).SVG(0)
-	off := Build(briefing.Demo(now), UIState{Full: true, ShowOff: true}, m, 400, 820, now).SVG(0)
-	if strings.Count(on, "<polyline") != strings.Count(off, "<polyline")+1 {
-		t.Fatal("checkbox should show a check mark only when enabled")
-	}
-	if !strings.Contains(on, "Show this when I launch") || !strings.Contains(on, "Starfall Arena</text>") {
-		t.Fatal("checkbox label names the game")
 	}
 }
 
@@ -156,17 +159,25 @@ func TestParseWordmarkPaths(t *testing.T) {
 	}
 }
 
-func TestBigPictureAndHighlights(t *testing.T) {
+// Founder: no duplicate content. The Overview's lower half leaves out the
+// stories already shown in its curated top.
+func TestOverviewNoDuplicates(t *testing.T) {
 	m := ApproxMeasurer{}
 	b := briefing.Demo(now)
-	if len(b.BigPicture) < 2 {
-		t.Fatalf("demo should have a recap: %v", b.BigPicture)
-	}
-	svg := Build(b, UIState{Full: true}, m, 400, 2000, now).SVG(0)
-	for _, want := range []string{"The Big Picture", "Quick recap of what matters most.", "Ranged weapon recoil reduced by 15%"} {
-		if !strings.Contains(svg, want) {
-			t.Fatalf("missing %q", want)
+	L := Build(b, UIState{}, m, 760, 9000, now)
+	seen := map[int]int{}
+	for _, h := range L.Hits {
+		if h.InContent && h.Action == ActToggle {
+			seen[h.Index]++
 		}
+	}
+	for i, n := range seen {
+		if n > 1 {
+			t.Errorf("story %d (%q) appears %d times in the Overview", i, b.Stories[i].Title, n)
+		}
+	}
+	if got := excludeGroups([][]int{{0, 1, 2}}, map[int]bool{1: true}); len(got[0]) != 2 || got[0][1] != 2 {
+		t.Fatalf("excludeGroups: %v", got)
 	}
 }
 
@@ -320,7 +331,7 @@ func TestContextualCategories(t *testing.T) {
 	tabsOf := func(tags []string) []string {
 		bb := b
 		bb.Tags = tags
-		L := Build(bb, UIState{Full: true}, m, 900, 1200, now)
+		L := Build(bb, UIState{}, m, 900, 1200, now)
 		var out []string
 		for _, h := range L.Hits {
 			if h.Action == ActTab && !h.InContent {
@@ -335,10 +346,10 @@ func TestContextualCategories(t *testing.T) {
 	}
 	shooter := strings.Join(tabsOf([]string{"shooter"}), "|")
 	sandbox := strings.Join(tabsOf([]string{"sandbox", "crafting"}), "|")
-	if !strings.HasPrefix(shooter, "Overview|Starfall Arena Meta") {
+	if !strings.HasPrefix(shooter, "Overview|Meta|") || !strings.Contains(shooter, "Reddit|Videos|Guides") {
 		t.Fatalf("shooters lead with the meta: %s", shooter)
 	}
-	if !strings.HasPrefix(sandbox, "Overview|Patches") || !strings.Contains(sandbox, "Videos") {
+	if !strings.HasPrefix(sandbox, "Overview|Updates") || !strings.Contains(sandbox, "Videos") || strings.Contains(sandbox, "Meta") {
 		t.Fatalf("sandbox games lead with updates: %s", sandbox)
 	}
 }

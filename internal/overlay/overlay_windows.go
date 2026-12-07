@@ -325,7 +325,7 @@ func (o *Overlay) click(x, y float64) {
 		o.st.Scroll = 0
 		o.relayout()
 	case layout.ActTab:
-		o.st.Full = true // "View all" from a module opens the full view
+		o.st.Page = "" // game tabs (bar under the banner, or a module's "View all")
 		o.st.Tab = h.Index
 		o.st.Scroll = 0
 		o.st.Expanded = map[int]bool{}
@@ -340,13 +340,11 @@ func (o *Overlay) click(x, y float64) {
 				o.CB.Settings()
 			}
 		case layout.NavHome:
-			o.st.Full, o.st.Page, o.st.Tab, o.st.Scroll = false, "", 0, 0
+			o.st.Page, o.st.Tab, o.st.Scroll = "", 0, 0 // this game's Overview
 		case layout.NavGames:
-			o.st.Full, o.st.Page, o.st.Scroll = true, layout.PageGames, 0
-		default:
-			o.st.Full, o.st.Page, o.st.Scroll = true, "", 0
-			o.st.Tab = layout.NavTab(o.b, h.Index)
-			o.st.Expanded = map[int]bool{}
+			o.st.Page, o.st.Scroll = layout.PageGames, 0
+		case layout.NavDiscover:
+			o.st.Page, o.st.Scroll = layout.PageDiscover, 0
 		}
 		o.relayout()
 	case layout.ActSettings:
