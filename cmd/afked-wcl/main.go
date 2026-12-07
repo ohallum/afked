@@ -79,10 +79,25 @@ func main() {
 		fmt.Println(err)
 		os.Exit(1)
 	}
-	// 1) Where do WoW Forever logs live?
-	for _, host := range []string{"forever.warcraftlogs.com", "www.warcraftlogs.com"} {
-		b, err := gql(host, tok, `{ worldData { regions { id slug } expansions { id name zones { id name frozen } } } }`, nil)
-		fmt.Fprintf(&r, "\n## %s expansions (err %v)\n```\n%s\n```\n", host, err, trunc(string(b), 1500))
+	// 1) Can any API host read a WoW Forever report (code from archon.gg)?
+	for _, host := range []string{"www.warcraftlogs.com", "classic.warcraftlogs.com", "fresh.warcraftlogs.com", "vanilla.warcraftlogs.com", "sod.warcraftlogs.com", "forever.warcraftlogs.com"} {
+		for _, tokHost := range []string{"www.warcraftlogs.com", host} {
+			t2, err := token(tokHost)
+			if err != nil {
+				fmt.Fprintf(&r, "\n%s token via %s: %v\n", host, tokHost, err)
+				continue
+			}
+			b, err := gql(host, t2, `{ reportData { report(code:"VC2bKmJvL4RNQza1") { title zone { id name } fights(fightIDs:[7]) { id name } } } }`, nil)
+			fmt.Fprintf(&r, "\n## %s (token %s) err %v\n```\n%s\n```\n", host, tokHost, err, trunc(string(b), 600))
+			if tokHost == host {
+				break
+			}
+		}
+	}
+	if os.Getenv("WCL_ONLY_FOREVER") != "" {
+		os.WriteFile(*out, []byte(r.String()), 0o644)
+		fmt.Print(r.String())
+		return
 	}
 	// 2) Talent data for one top retail Frost Mage fight.
 	b, _ := gql("www.warcraftlogs.com", tok, `{ worldData { encounter(id: 12993) { characterRankings(className:"Mage", specName:"Frost", metric: dps, page:1) } } }`, nil)
