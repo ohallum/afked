@@ -73,3 +73,83 @@ func LoadoutName(title string) string {
 	}
 	return n
 }
+
+// Chapter is one chapter of a video: start time (seconds) and title.
+type Chapter struct {
+	At    int    `json:"at"`
+	Title string `json:"title"`
+}
+
+var reStamp = regexp.MustCompile(`(?:^|[\s(])(\d{1,2}):(\d{2})(?::(\d{2}))?\b\s*[-–—|:]?\s*`)
+
+// ExtractChapters reads a video description's chapter list: each time
+// stamp's title runs to the next stamp or the end of the line.
+func ExtractChapters(desc string) []Chapter {
+	desc = strings.ReplaceAll(desc, "<br>", "\n")
+	desc = reHTMLTag.ReplaceAllString(desc, "\n")
+	locs := reStamp.FindAllStringSubmatchIndex(desc, 60)
+	var out []Chapter
+	for k, l := range locs {
+		end := len(desc)
+		if k+1 < len(locs) {
+			end = locs[k+1][0]
+		}
+		t := desc[l[1]:end]
+		if nl := strings.IndexByte(t, '\n'); nl >= 0 {
+			t = t[:nl]
+		}
+		t = strings.TrimSpace(CleanText(t))
+		if r := []rune(t); len(r) > 80 {
+			t = string(r[:80])
+		}
+		a, b := atoi(desc[l[2]:l[3]]), atoi(desc[l[4]:l[5]])
+		at := a*60 + b
+		if l[6] >= 0 {
+			at = a*3600 + b*60 + atoi(desc[l[6]:l[7]])
+		}
+		if t != "" {
+			out = append(out, Chapter{At: at, Title: t})
+		}
+	}
+	if len(out) < 2 {
+		return nil // a lone time stamp is not a chapter list
+	}
+	return out
+}
+
+func atoi(s string) int {
+	n := 0
+	for _, r := range s {
+		if r >= '0' && r <= '9' {
+			n = n*10 + int(r-'0')
+		}
+	}
+	return n
+}
+
+var (
+	reChapBuild = regexp.MustCompile(`(?i)^(?:#?\d{1,2}\s*[-–.:)]\s*)?(?:the\s+)?(?:best\s+)?(.{2,32}?)\s+(?:best\s+)?(?:build|loadout|class(?: setup)?|setup)\b`)
+	reChapRank  = regexp.MustCompile(`^#?(\d{1,2})\s*[-–.:)]\s*(.{2,32})$`)
+	reNotWeapon = regexp.MustCompile(`(?i)\b(perks?|equipment|intro|outro|update|patch|news|settings|meta|tier|gameplay|thoughts|conclusion|sponsor|announcement|tool|chart|ttk|stk|support|exciting|tips?|final|summary|recap)\b`)
+)
+
+// ChapterWeapon returns the weapon/class a chapter is about ("Jackal Best
+// Build" -> "Jackal"; "#3 - XM4" in a top-N video -> "XM4").
+func ChapterWeapon(title string, topList bool) string {
+	t := strings.TrimSpace(reParen.ReplaceAllString(title, ""))
+	if m := reChapBuild.FindStringSubmatch(t); m != nil {
+		n := strings.TrimSpace(m[1])
+		if !reNotWeapon.MatchString(n) {
+			return n
+		}
+		return ""
+	}
+	if topList {
+		if m := reChapRank.FindStringSubmatch(t); m != nil && !reNotWeapon.MatchString(m[2]) {
+			return strings.TrimSpace(m[2])
+		}
+	}
+	return ""
+}
+
+var reParen = regexp.MustCompile(`\([^)]*\)|\[[^\]]*\]`)

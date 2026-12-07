@@ -413,7 +413,13 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 			Highlights: ExtractHighlights(firstNonEmpty(full, desc), map[bool]int{true: 10, false: 4}[cat == CatPatch]),
 			Image:      firstNonEmpty(img, FirstImage(full+" "+desc)),
 			Loadout:    ExtractLoadout(title, firstNonEmpty(full, desc)),
-			Discord:    DiscordInvites(full + " " + desc),
+			Chapters: func() []Chapter {
+				if fd.Kind == "video" {
+					return ExtractChapters(firstNonEmpty(desc, full))
+				}
+				return nil
+			}(),
+			Discord: DiscordInvites(full + " " + desc),
 			LoadoutName: func() string {
 				if ExtractLoadout(title, firstNonEmpty(full, desc)) != nil {
 					return LoadoutName(title)

@@ -24,6 +24,7 @@ const (
 	EvExpert      = "expert"      // specialist site / guide author
 	EvCommunity   = "community"   // community observation
 	EvStatistical = "statistical" // measured from match data (method shown)
+	EvCreator     = "creator"     // a creator's current recommendation (their video, linked)
 )
 
 // EvidenceLabel is the label shown on a pick.
@@ -37,6 +38,8 @@ func EvidenceLabel(kind string) string {
 		return "Community favorite"
 	case EvStatistical:
 		return "By the numbers"
+	case EvCreator:
+		return "Creator pick"
 	}
 	return ""
 }
@@ -204,6 +207,56 @@ func MetaFor(b Briefing) MetaBrief {
 	for _, c := range cs {
 		mb.Picks = append(mb.Picks, c.p)
 	}
+	now := b.Generated
+	if now.IsZero() {
+		now = time.Now()
+	}
+	// Creators' current picks: the weapons/classes their recent videos give
+	// their own chapters to ("12:36 Jackal Best Build"). Credited, linked to
+	// that moment in the video (§09: preserve creator traffic).
+	for _, v := range b.TopVideos {
+		if len(mb.Picks) >= 6 {
+			break
+		}
+		if now.Sub(v.Published) > 45*24*time.Hour || len(v.Chapters) == 0 {
+			continue
+		}
+		top := reTopN.MatchString(v.Title)
+		for _, ch := range v.Chapters {
+			w := sources.ChapterWeapon(ch.Title, top)
+			if w == "" || seen[strings.ToLower(w)] {
+				continue
+			}
+			seen[strings.ToLower(w)] = true
+			mb.Picks = append(mb.Picks, Pick{Name: w, UseCase: useCase(v), Evidence: EvCreator, Source: firstNonEmptyS(v.Publisher, v.Source),
+				URL: atTime(v.URL, ch.At), Published: v.Published, Story: -1,
+				Why: fmt.Sprintf("Covered at %s in “%s”", clock(ch.At), sources.Truncate(v.Title, 70))})
+			if len(mb.Picks) >= 6 {
+				break
+			}
+		}
+	}
+	// Recent expert guides for a specific weapon/class, linked (their full
+	// configuration stays on their site: §09).
+	for i, s2 := range b.Stories {
+		if len(mb.Picks) >= 8 {
+			break
+		}
+		if len(s2.Loadout) > 0 || s2.Section != intel.Meta || now.Sub(s2.Published) > 60*24*time.Hour {
+			continue
+		}
+		n := sources.LoadoutName(s2.Title)
+		if n == "" || !reBestGuide.MatchString(s2.Title) {
+			continue
+		}
+		n = cleanPickName(n)
+		if seen[strings.ToLower(n)] {
+			continue
+		}
+		seen[strings.ToLower(n)] = true
+		mb.Picks = append(mb.Picks, Pick{Name: n, UseCase: useCase(s2), Evidence: evidenceOf(s2), Source: firstNonEmptyS(s2.Publisher, s2.Source),
+			URL: s2.URL, Published: s2.Published, Story: i, Why: "Full build in the guide"})
+	}
 	// Statistical leaders (permitted source, method shown).
 	if st := b.MetaStats; st != nil {
 		for _, sp := range st.Picks {
@@ -267,4 +320,24 @@ func cleanPickName(n string) string {
 		r[0] -= 'a' - 'A'
 	}
 	return string(r)
+}
+
+var (
+	reTopN      = regexp.MustCompile(`(?i)\btop\s*\d{1,2}\b`)
+	reBestGuide = regexp.MustCompile(`(?i)^best\s+.{2,40}\s+(loadout|build|class setup)`)
+)
+
+// atTime links a YouTube video at a moment.
+func atTime(u string, sec int) string {
+	if sec <= 0 || !strings.Contains(u, "youtube.com/watch") {
+		return u
+	}
+	return u + "&t=" + fmt.Sprint(sec) + "s"
+}
+
+func clock(sec int) string {
+	if sec >= 3600 {
+		return fmt.Sprintf("%d:%02d:%02d", sec/3600, sec/60%60, sec%60)
+	}
+	return fmt.Sprintf("%d:%02d", sec/60, sec%60)
 }

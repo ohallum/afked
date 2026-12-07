@@ -58,3 +58,27 @@ func TestCleanPickName(t *testing.T) {
 		}
 	}
 }
+
+func TestMetaForCreatorAndGuidePicks(t *testing.T) {
+	now := time.Date(2026, 12, 7, 12, 0, 0, 0, time.UTC)
+	vid := Story{Item: sources.Item{Title: "Warzone Season 1 Long Range Meta - Best Builds", URL: "https://www.youtube.com/watch?v=abc", Source: "TrueGameData",
+		Published: now.Add(-48 * time.Hour), Category: sources.CatVideo,
+		Chapters: []sources.Chapter{{At: 0, Title: "Intro"}, {At: 756, Title: "Jackal Best Build"}, {At: 874, Title: "Static HV Best Build"}}}}
+	old := vid
+	old.Published = now.Add(-90 * 24 * time.Hour)
+	old.Chapters = []sources.Chapter{{At: 10, Title: "Ancient Best Build"}, {At: 20, Title: "Relic Build"}}
+	guide := Story{Item: sources.Item{Title: "Best Feng 82 loadout in Warzone", URL: "https://www.charlieintel.com/x", Source: "CharlieIntel", Published: now.Add(-5 * 24 * time.Hour)}, Section: intel.Meta}
+	b := Briefing{Generated: now, TopVideos: []Story{vid, old}, Stories: []Story{guide}}
+	mb := MetaFor(b)
+	var names []string
+	for _, p := range mb.Picks {
+		names = append(names, p.Name+"/"+p.Evidence)
+	}
+	got := strings.Join(names, ",")
+	if got != "Jackal/creator,Static HV/creator,Feng 82/expert" {
+		t.Fatalf("picks: %s", got)
+	}
+	if mb.Picks[0].URL != "https://www.youtube.com/watch?v=abc&t=756s" || !strings.Contains(mb.Picks[0].Why, "12:36") {
+		t.Errorf("creator pick links to the moment: %+v", mb.Picks[0])
+	}
+}

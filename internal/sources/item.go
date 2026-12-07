@@ -97,6 +97,9 @@ type Item struct {
 	// Loadout: the actual build the source publishes (slot: value), and
 	// what it is for ("Feng 82"). Only when the source writes it out.
 	Loadout []Slot `json:"loadout,omitempty"`
+	// Chapters: a video's own chapter list ("12:36 Jackal Best Build"),
+	// from its public description. Facts (time + title), not prose.
+	Chapters []Chapter `json:"chapters,omitempty"`
 	// Discord: invite links the source itself published (official posts
 	// linking their community server).
 	Discord     []string `json:"discord,omitempty"`

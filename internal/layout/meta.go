@@ -82,7 +82,12 @@ func topPicksModule(m Measurer, b briefing.Briefing, mb briefing.MetaBrief, st U
 		if natural > rowH {
 			rowH = natural
 		}
-		hits = append(hits, Hit{X: x, Y: rowY, W: cw, H: natural, Action: ActBuild, Index: i, Key: true, Tip: "View in Meta"})
+		if len(p.Slots) == 0 && p.Metric == "" && p.URL != "" {
+			// Creator picks open the video at that moment; guides open the guide.
+			hits = append(hits, Hit{X: x, Y: rowY, W: cw, H: natural, Action: ActOpen, Index: -4, URL: p.URL, Key: true})
+		} else {
+			hits = append(hits, Hit{X: x, Y: rowY, W: cw, H: natural, Action: ActBuild, Index: i, Key: true, Tip: "View in Meta"})
+		}
 		_ = ch
 	}
 	// Equal-height backgrounds in a row: redraw card frames at rowH.
@@ -149,10 +154,7 @@ func pickCard(m Measurer, p briefing.Pick, w float64, hover bool, now time.Time)
 		ops = append(ops, Op{Kind: OpText, X: ip, Y: y + 4, Text: ln, Font: FontSmall, Color: T.Text2})
 	}
 	y += lineH(FontSmall) + 10
-	cta := "View complete build →"
-	if len(p.Slots) == 0 {
-		cta = "See in Meta →"
-	}
+	cta := pickCTA(p)
 	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: cta, Font: FontSmallB, Color: T.AccentSoft})
 	y += lineH(FontSmallB) + ip
 	ops[0].H = y
@@ -307,15 +309,13 @@ func buildCard(m Measurer, p briefing.Pick, i int, open bool, st UIState, w floa
 	ops, h := pickCard(m, p, w, st.Hover.Action == ActBuild && st.Hover.Index == i, now)
 	// Replace the CTA with the expand control.
 	for k := len(ops) - 1; k >= 0; k-- {
-		if ops[k].Kind == OpText && (ops[k].Text == "View complete build →" || ops[k].Text == "See in Meta →") {
+		if ops[k].Kind == OpText && ops[k].Text == pickCTA(p) {
 			if len(p.Slots) > 0 {
 				if open {
 					ops[k].Text = "Hide build ▴"
 				} else {
 					ops[k].Text = fmt.Sprintf("View build (%d) ▾", len(p.Slots))
 				}
-			} else {
-				ops[k].Text = "Open source ↗"
 			}
 			break
 		}
@@ -374,15 +374,24 @@ func buildCard(m Measurer, p briefing.Pick, i int, open bool, st UIState, w floa
 // hasActionablePicks: the Overview shows picks only when they are builds
 // or statistics (patch-buff fallbacks would repeat the patch card).
 func hasActionablePicks(mb briefing.MetaBrief) bool {
-	for i, p := range mb.Picks {
-		if i == 3 {
-			break
-		}
-		if len(p.Slots) > 0 || p.Metric != "" {
-			return true
-		}
+	// MetaFor never pads picks with patch buffs, so any pick is real: a
+	// build, a creator's current pick, a guide or a statistic.
+	return len(mb.Picks) > 0
+}
+
+// pickCTA is the action label for a pick.
+func pickCTA(p briefing.Pick) string {
+	switch {
+	case len(p.Slots) > 0:
+		return "View complete build →"
+	case p.Evidence == briefing.EvCreator:
+		return "Watch the build ↗"
+	case p.Metric != "":
+		return "See in Meta →"
+	case p.URL != "":
+		return "Read the guide ↗"
 	}
-	return false
+	return "See in Meta →"
 }
 
 // hasBuildPicks: at least one pick is a published build.
