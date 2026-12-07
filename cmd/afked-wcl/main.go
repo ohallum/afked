@@ -74,50 +74,50 @@ func main() {
 		return
 	}
 	var r strings.Builder
-	for _, host := range []string{"www.warcraftlogs.com", "classic.warcraftlogs.com", "fresh.warcraftlogs.com", "vanilla.warcraftlogs.com", "sod.warcraftlogs.com"} {
-		fmt.Fprintf(&r, "\n## %s\n", host)
-		tok, err := token("www.warcraftlogs.com")
-		if err != nil {
-			fmt.Fprintf(&r, "token: %v\n", err)
-			break
-		}
-		b, err := gql(host, tok, `{ rateLimitData { limitPerHour pointsSpentThisHour } worldData { expansions { id name zones { id name frozen encounters { id name } } } } }`, nil)
-		fmt.Fprintf(&r, "zones (err %v):\n```\n%s\n```\n", err, trunc(string(b), 3500))
-		// One encounter's rankings for a common spec: what fields come back?
-		var z struct {
-			Data struct {
-				WorldData struct {
-					Expansions []struct {
-						Name  string
-						Zones []struct {
-							ID, Name   any
-							Frozen     bool
-							Encounters []struct {
-								ID   int
-								Name string
+	tok, err := token("www.warcraftlogs.com")
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	// 1) Where do WoW Forever logs live?
+	for _, host := range []string{"forever.warcraftlogs.com", "www.warcraftlogs.com"} {
+		b, err := gql(host, tok, `{ worldData { regions { id slug } expansions { id name zones { id name frozen } } } }`, nil)
+		fmt.Fprintf(&r, "\n## %s expansions (err %v)\n```\n%s\n```\n", host, err, trunc(string(b), 1500))
+	}
+	// 2) Talent data for one top retail Frost Mage fight.
+	b, _ := gql("www.warcraftlogs.com", tok, `{ worldData { encounter(id: 12993) { characterRankings(className:"Mage", specName:"Frost", metric: dps, page:1) } } }`, nil)
+	var rk struct {
+		Data struct {
+			WorldData struct {
+				Encounter struct {
+					CharacterRankings struct {
+						Rankings []struct {
+							Name   string
+							Report struct {
+								Code    string
+								FightID int
 							}
 						}
 					}
 				}
 			}
 		}
-		json.Unmarshal(b, &z)
-		enc := 0
-		for i := len(z.Data.WorldData.Expansions) - 1; i >= 0 && enc == 0; i-- {
-			for _, zn := range z.Data.WorldData.Expansions[i].Zones {
-				if !zn.Frozen && len(zn.Encounters) > 0 {
-					enc = zn.Encounters[0].ID
-					fmt.Fprintf(&r, "sample encounter %d (%s / %v)\n", enc, zn.Encounters[0].Name, zn.Name)
-					break
-				}
-			}
-		}
-		if enc == 0 {
-			continue
-		}
-		b, err = gql(host, tok, `query($e:Int!){ worldData { encounter(id:$e) { name characterRankings(className:"Mage", specName:"Frost", metric: dps, page:1) } } }`, map[string]any{"e": enc})
-		fmt.Fprintf(&r, "rankings (err %v):\n```\n%s\n```\n", err, trunc(string(b), 6000))
 	}
+	json.Unmarshal(b, &rk)
+	if rs := rk.Data.WorldData.Encounter.CharacterRankings.Rankings; len(rs) > 0 {
+		x := rs[1]
+		b, err := gql("www.warcraftlogs.com", tok, `query($c:String!,$f:[Int]!){ reportData { report(code:$c) { playerDetails(fightIDs:$f, includeCombatantInfo:true) } } }`, map[string]any{"c": x.Report.Code, "f": []int{x.Report.FightID}})
+		s := string(b)
+		k := strings.Index(s, x.Name)
+		if k < 0 {
+			k = 0
+		}
+		fmt.Fprintf(&r, "\n## playerDetails for %s (err %v)\n```\n%s\n```\n", x.Name, err, trunc(s[k:], 7000))
+		b, err = gql("www.warcraftlogs.com", tok, `query($c:String!,$f:[Int]!){ reportData { report(code:$c) { events(fightIDs:$f, dataType: CombatantInfo, limit: 2) { data } } } }`, map[string]any{"c": x.Report.Code, "f": []int{x.Report.FightID}})
+		fmt.Fprintf(&r, "\n## CombatantInfo events (err %v)\n```\n%s\n```\n", err, trunc(string(b), 5000))
+	}
+	b, err = gql("www.warcraftlogs.com", tok, `{ rateLimitData { pointsSpentThisHour } gameData { ability(id: 190356) { id name icon } } }`, nil)
+	fmt.Fprintf(&r, "\n## ability lookup (err %v)\n```\n%s\n```\n", err, trunc(string(b), 400))
 	os.WriteFile(*out, []byte(r.String()), 0o644)
 	fmt.Print(r.String()[:min(len(r.String()), 2000)])
 }
