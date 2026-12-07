@@ -138,3 +138,27 @@ Other measurements:
 - **Dot Esports:** HTTP 403 for both the per-game and general feeds (bot protection). Disabled via the catalog kill switch `dotesports`.
 - **Reddit:** HTTP 429/404 from the data-centre IP (Reddit throttles cloud ranges). Reddit must be verified on a home PC (founder's report pending).
 - **General news sites:** keyword matches only, with 0–7 per game per site, as expected. The dedicated game sites carry the substance.
+
+## 2026-12-07 — v0.10.0 live flagship validation (CI run 47732608524)
+**Method:**
+- Linux job: `go run ./cmd/afked-validate` against live sources. Full report: `docs/testing/flagship-latest.md`.
+- Windows job (windows-latest): `AFKed.exe --selftest`.
+
+**Result:** all PASS, including:
+- *render wide + real image*: the real CS2 Steam header drawn by GDI+, 2,184 picture samples;
+- the five flagship checks:
+
+| Game | Source families | Stories | Non-Steam | Duplicates merged | Build |
+|---|---|---|---|---|---|
+| Call of Duty | 5 | 4 | 75% | 4 | 34 ms |
+| World of Warcraft | 3 | 23 | 100% | 3 | 37 ms |
+| Counter-Strike 2 | 4 | 9 | 33% | 0 | 18 ms |
+| League of Legends | 4 | 7 | 100% | 0 | 8 ms |
+| Fortnite | 3 | 19 | 100% | 9 | 26 ms |
+
+Every story carries a source link.
+
+**Not verified:**
+- Reddit (HTTP 429/404 from data-centre IPs): needs the founder's home-PC run.
+- Epic news page (403 from CI).
+- Activision patch page (timeout).

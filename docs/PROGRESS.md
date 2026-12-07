@@ -138,3 +138,36 @@ Known limitations
 - Evidence: race tests in all packages, including the new image-cache, patch, junk and image-extraction tests; Windows vet; previews `docs/design/overlay-wide-images*.png`.
 - Self-test adds two checks: GDI+ wide render with images, and a real image download (Steam header). It also reports images and extracted changes per feed.
 - Pending: the founder's real-PC run of v0.9.0.
+
+
+## 2026-12-07 — v0.10.0: founder directive v2 (intelligence, not news)
+- **Built** (ADR 0009, `docs/ROADMAP.md`):
+  - the §27 section hierarchy;
+  - value filter, claim labels and value ranking;
+  - Before You Play and What to Try Today;
+  - time-away modes;
+  - Reddit cards with comment TL;DR;
+  - official page reader;
+  - patch implications with sized changes;
+  - reward details (expiry, how to claim, eligibility);
+  - Media/Meta/Guides tabs;
+  - local Steam profile; hidden ad slot;
+  - Alt+Shift+A hotkey;
+  - no placeholder images.
+- **Live flagship validation in CI** (no mock content): CoD, WoW, CS2, LoL and Fortnite each have 3–5 working source families, 100% of stories carry links, and briefings build in 7–38 ms. See `docs/testing/flagship-latest.md`.
+- **Fixed after the first live runs:**
+  - over-filtering of current meta (30-day evergreen window);
+  - value of patch news and PTR posts;
+  - culture stories;
+  - affiliate lines;
+  - Riot "⇒" balance lines (base values, rank-by-rank direction);
+  - page titles and dates;
+  - HTML entities;
+  - "drop in" misread as a reward;
+  - broken creator handles; Dot Esports (403).
+- **Limits:**
+  - Reddit is blocked from data-centre IPs, so it needs a home-PC run;
+  - Epic's news page returns 403 to CI;
+  - the Activision patch page timed out once;
+  - Call of Duty has the thinnest fresh non-Reddit coverage in the 7-day window.
+- **Next:** v3 Priority 1 (AFKed Edge, Collective Intelligence, Opportunity Radar, actionable cards, Don't Waste Your Time).
