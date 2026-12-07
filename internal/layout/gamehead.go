@@ -92,8 +92,18 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	tf := Font{Size: 13, Line: 18, Weight: 600}
 	tx := pad - 10
 	th := c.TabH
+	sigs := TabSignals(b, now)
 	for _, t := range gameTabs(b) {
-		tw := m.Width(t.label, tf) + 20
+		sig := sigs[t.id]
+		if t.id == 0 && tab == 0 {
+			sig = TabSignal{} // the Overview being read needs no sparkle
+		}
+		lw := m.Width(t.label, tf)
+		ind, iw := indicatorOps(sig, 0, 0, m)
+		tw := lw + 20
+		if iw > 0 {
+			tw += iw + 6
+		}
 		if tx+tw > width-pad+10 {
 			tx = pad - 10
 			y += th
@@ -108,7 +118,12 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 			L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx + 2, Y: y + 4, W: tw - 4, H: th - 8, Radius: 6, Fill: T.CardHover})
 		}
 		L.Header = append(L.Header, Op{Kind: OpText, X: tx + 10, Y: y + (th-lineH(tf))/2, Text: t.label, Font: tf, Color: col})
-		L.Hits = append(L.Hits, Hit{X: tx, Y: y, W: tw, H: th, Action: ActTab, Index: t.id, Key: true})
+		for _, op := range ind {
+			op.X += tx + 10 + lw + 6
+			op.Y += y + th/2
+			L.Header = append(L.Header, op)
+		}
+		L.Hits = append(L.Hits, Hit{X: tx, Y: y, W: tw, H: th, Action: ActTab, Index: t.id, Key: true, Tip: sig.Tip})
 		tx += tw
 	}
 	y += th

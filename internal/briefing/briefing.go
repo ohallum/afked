@@ -255,6 +255,9 @@ type Briefing struct {
 	Art            string // game art URL (Steam header) when available
 	Hero           string // wide banner art (Steam library hero)
 	Logo           string // the game's official logo (transparent PNG)
+	// Viewed: intelligence this player has already looked at (IDs as in
+	// store.GameState.Viewed). Drives the tab indicators.
+	Viewed map[string]bool
 	// YouTubeTrending opens YouTube's own results for the game, most viewed
 	// this week (a link, no scraping, no key): Media is never empty.
 	YouTubeTrending string
@@ -1505,4 +1508,35 @@ func (b Briefing) FooterStatus(now time.Time) (title, sub string, kind StatusKin
 		return "Up to date", checked, StatusCurrent
 	}
 	return "Checking for news…", saved, StatusRefreshing
+}
+
+// IsViewed: the player has looked at this story (or any story merged into
+// it) before.
+func (b Briefing) IsViewed(s Story) bool {
+	if len(b.Viewed) == 0 {
+		return false
+	}
+	if b.Viewed[s.ID] {
+		return true
+	}
+	for _, id := range s.MemberIDs {
+		if b.Viewed[id] {
+			return true
+		}
+	}
+	return false
+}
+
+// ViewIDs: the IDs recorded when the player views a story.
+func ViewIDs(s Story) []string {
+	out := []string{}
+	if s.ID != "" {
+		out = append(out, s.ID)
+	}
+	for _, id := range s.MemberIDs {
+		if id != "" && id != s.ID {
+			out = append(out, id)
+		}
+	}
+	return out
 }

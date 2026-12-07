@@ -116,6 +116,10 @@ type GameState struct {
 	// saw this game. Until the player has been briefed with stories, the
 	// "While You Were AFK" window starts here.
 	AwaySince time.Time `json:"awaySince,omitempty"`
+	// Viewed: intelligence the player has looked at on this PC (story and
+	// merged-member IDs, "meta:<patch>", "overview:<sig>", "dismiss:<id>")
+	// -> unix time. Drives the tab indicators; kept between sessions.
+	Viewed map[string]int64 `json:"viewed,omitempty"`
 }
 
 // Metrics are local-only counters for the success metrics in the brand spec

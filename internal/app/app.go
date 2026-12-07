@@ -421,6 +421,12 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 		MetaStats: stats, ClassBuilds: cbs, EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key),
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
+	if gs := a.state.Games[g.Key]; gs != nil && len(gs.Viewed) > 0 {
+		b.Viewed = make(map[string]bool, len(gs.Viewed))
+		for id := range gs.Viewed {
+			b.Viewed[id] = true
+		}
+	}
 	if a.Tags != nil {
 		b.Tags = a.Tags(g.Key)
 	}
@@ -1174,4 +1180,38 @@ func (a *App) brandLogo(key string) string {
 		return ""
 	}
 	return a.BrandLogo(key)
+}
+
+// viewedKeep: how long viewed marks are kept (old stories never return).
+const viewedKeep = 120 * 24 * time.Hour
+
+// Viewed records intelligence the player looked at in a game's briefing
+// (tab indicators). Local only; old marks are pruned.
+func (a *App) Viewed(key string, ids []string) {
+	if len(ids) == 0 {
+		return
+	}
+	a.mu.Lock()
+	gs := a.state.Games[key]
+	if gs == nil {
+		a.mu.Unlock()
+		return
+	}
+	if gs.Viewed == nil {
+		gs.Viewed = map[string]int64{}
+	}
+	now := a.Now()
+	for _, id := range ids {
+		if id != "" {
+			gs.Viewed[id] = now.Unix()
+		}
+	}
+	cut := now.Add(-viewedKeep).Unix()
+	for id, t := range gs.Viewed {
+		if t < cut {
+			delete(gs.Viewed, id)
+		}
+	}
+	a.mu.Unlock()
+	a.saveState()
 }

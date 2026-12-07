@@ -8,6 +8,10 @@
 
 
 
+## v0.29.0 (2026-12-07): navigation order and intelligent tab indicators
+- One tab order for every game: Overview → Updates → Meta → Events → Guides → Videos → Community → More (empty tabs hidden, order kept, More last). Loadouts → Meta, Rewards → Events, Discoveries → More.
+- Tab indicators from the intelligence engine: Overview sparkle, Updates unread count (deduplicated), Meta green arrow (verified official shift), Events amber (stated end ≤48 h, until expiry or Got it), Guides/Videos dot, Community flame (real velocity). Read state per game in `state.json` (`viewed`), kept between sessions; per item, never per tab. Details: `docs/releases/v0.29.0-cost.md`; real-PC check: testkit L.
+
 ## v0.28.1 (2026-12-07): official game logos
 - Games without Steam art now show the publisher's official logo in the header: World of Warcraft, WoW Forever, League of Legends, VALORANT, Legends of Runeterra. Pipeline: `site/marketing/brand.json` → `brand-assets.yml` (download from the publisher press site, resize only) → `afked.ai/brand/` + `index.json` (source, rights) → app (`briefing.BrandLogoFor`, exact edition). See `docs/releases/v0.28.1-cost.md`.
 - Next: the other 8 non-Steam games after checking each publisher kit's terms.

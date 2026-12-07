@@ -345,6 +345,16 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			secTab = secIndex("rewards")
 		}
 		tabIdx := tabStories(b, groups, tab)
+		if tab == TabEvents {
+			if sig := TabSignals(b, now)[TabEvents]; sig.Kind == SigUrgent {
+				ops, h, hits := urgentBanner(m, b.Stories[sig.Story], sig.Story, st, inner, now)
+				addOps(ops, pad, cyy)
+				for _, h2 := range hits {
+					addHit(h2, pad, cyy)
+				}
+				cyy += h + 12
+			}
+		}
 		if Sections[secTab].ID == "updates" && b.LatestPatch != nil {
 			ops, h, hits := latestPatchCard(m, b, st, inner, now)
 			addOps(ops, pad, cyy)

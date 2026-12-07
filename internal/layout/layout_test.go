@@ -348,20 +348,33 @@ func TestContextualCategories(t *testing.T) {
 			if h.Action == ActTab && !h.InContent {
 				for _, op := range L.Header {
 					if op.Kind == OpText && op.X > h.X && op.X < h.X+h.W && op.Y > h.Y && op.Y < h.Y+h.H {
-						out = append(out, op.Text)
+						out = append(out, op.Text) // the label (an indicator count follows it)
+						break
 					}
 				}
 			}
 		}
 		return out
 	}
-	shooter := strings.Join(tabsOf([]string{"shooter"}), "|")
-	sandbox := strings.Join(tabsOf([]string{"sandbox", "crafting"}), "|")
-	if !strings.HasPrefix(shooter, "Overview|Meta|") || !strings.Contains(shooter, "Videos|Guides") || !strings.HasSuffix(shooter, "|Community") {
-		t.Fatalf("shooters lead with the meta: %s", shooter)
+	// Approved order (founder, 2026-12-07): the same for every kind of
+	// game; tabs with nothing are hidden without reordering the rest.
+	order := []string{"Overview", "Updates", "Meta", "Builds", "Events", "Guides", "Videos", "Community", "More"}
+	pos := map[string]int{}
+	for i, l := range order {
+		pos[l] = i
 	}
-	if !strings.HasPrefix(sandbox, "Overview|Updates") || !strings.Contains(sandbox, "Videos") || strings.Contains(sandbox, "Meta") {
-		t.Fatalf("sandbox games lead with updates: %s", sandbox)
+	for _, got := range [][]string{tabsOf([]string{"shooter"}), tabsOf([]string{"sandbox", "crafting"}), tabsOf([]string{"rpg"}), tabsOf(nil)} {
+		for i := 1; i < len(got); i++ {
+			if pos[got[i-1]] >= pos[got[i]] {
+				t.Fatalf("tabs out of the approved order: %s", strings.Join(got, "|"))
+			}
+		}
+		if got[0] != "Overview" {
+			t.Fatalf("Overview first: %v", got)
+		}
+	}
+	if s := strings.Join(tabsOf([]string{"shooter"}), "|"); s != "Overview|Updates|Meta|Events|Guides|Videos|Community|More" {
+		t.Fatalf("shooter tabs: %s", s)
 	}
 }
 

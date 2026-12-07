@@ -57,6 +57,9 @@ type Callbacks struct {
 	// Metric counts a local, aggregate-only usage event (Meta V2 §10:
 	// Meta opens, build expansions, copies). Stays on this PC.
 	Metric func(name string)
+	// Viewed records intelligence the player looked at (tab indicators;
+	// kept per game on this PC).
+	Viewed func(gameKey string, ids []string)
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -197,7 +200,46 @@ func (o *Overlay) gameWindow() uintptr {
 }
 
 // relayout recomputes layout and window geometry.
+// markViewed records viewed intelligence once (local copy for the tab
+// indicators now; the app keeps it between sessions).
+func (o *Overlay) markViewed(ids ...string) {
+	var fresh []string
+	for _, id := range ids {
+		if id != "" && !o.b.Viewed[id] {
+			fresh = append(fresh, id)
+		}
+	}
+	if len(fresh) == 0 {
+		return
+	}
+	if o.b.Viewed == nil {
+		o.b.Viewed = map[string]bool{}
+	}
+	for _, id := range fresh {
+		o.b.Viewed[id] = true
+	}
+	if o.CB.Viewed != nil {
+		o.CB.Viewed(o.b.GameKey, fresh)
+	}
+}
+
+// markOnScreen: the Overview and a Meta shift count as viewed once shown.
+func (o *Overlay) markOnScreen() {
+	if !o.visible || o.st.Page != "" || o.st.Reader != 0 || o.b.State == briefing.StateLoading {
+		return
+	}
+	switch o.st.Tab {
+	case 0:
+		o.markViewed(layout.OverviewMark(o.b))
+	case layout.MetaTabIndex():
+		if layout.TabSignals(o.b, time.Now())[o.st.Tab].Kind == layout.SigTrend {
+			o.markViewed(layout.MetaMark(o.b))
+		}
+	}
+}
+
 func (o *Overlay) relayout() {
+	o.markOnScreen()
 	set := o.Settings()
 	if o.Images != nil {
 		o.st.HasImage = o.Images.Has
@@ -500,7 +542,15 @@ func (o *Overlay) activate(h layout.Hit) {
 		if o.CB.Dismiss != nil {
 			o.CB.Dismiss()
 		}
+	case layout.ActUrgentOK:
+		if s, ok := o.b.StoryAt(h.Index); ok {
+			o.markViewed(layout.DismissMark(s))
+		}
+		o.relayout()
 	case layout.ActToggle:
+		if s, ok := o.b.StoryAt(h.Index); ok && !o.st.Expanded[h.Index] {
+			o.markViewed(briefing.ViewIDs(s)...)
+		}
 		o.st.Expanded[h.Index] = !o.st.Expanded[h.Index]
 		if o.st.Expanded[h.Index] && o.CB.Expanded != nil {
 			o.CB.Expanded()
@@ -525,6 +575,7 @@ func (o *Overlay) activate(h layout.Hit) {
 			if layout.IsVideo(s) {
 				// Videos go straight to the creator's video on YouTube
 				// (founder, 2026-12-07).
+				o.markViewed(briefing.ViewIDs(s)...)
 				if o.CB.Open != nil {
 					o.CB.Open(s)
 				}
@@ -538,6 +589,7 @@ func (o *Overlay) activate(h layout.Hit) {
 				o.readerReturn, o.readerReturnSet = o.st.Scroll, true
 			}
 			o.st.Scroll = 0
+			o.markViewed(briefing.ViewIDs(s)...)
 			if o.CB.Read != nil {
 				o.CB.Read(s)
 			}

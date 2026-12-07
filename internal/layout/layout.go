@@ -81,6 +81,7 @@ const (
 	ActBuild    // Meta V2: open a top pick's build in the Meta tab (Index = pick)
 	ActCopy     // Meta V2: copy a build as text (URL = the text)
 	ActClass    // Meta: expand / collapse a class build (Index = spec)
+	ActUrgentOK // Events: dismiss the "ending soon" indicator (Index = story)
 )
 
 // Hit is a clickable region.

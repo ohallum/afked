@@ -87,13 +87,16 @@ func TestReaderSourcesCollapsed(t *testing.T) {
 }
 
 // Founder 2026-12-07: Community is the last tab.
-func TestCommunityTabLast(t *testing.T) {
+// Approved order (founder, 2026-12-07): More is always last, Community
+// just before it.
+func TestMoreTabLast(t *testing.T) {
 	for _, tags := range [][]string{nil, {"shooter"}, {"rpg"}, {"sandbox"}} {
 		b := briefing.Demo(now)
 		b.Tags = tags
 		tabs := GameTabs(b)
-		if len(tabs) == 0 || tabs[len(tabs)-1].Label != "Community" {
-			t.Fatalf("tags %v: Community should be last: %+v", tags, tabs)
+		n := len(tabs)
+		if n < 2 || tabs[n-1].Label != "More" || tabs[n-2].Label != "Community" {
+			t.Fatalf("tags %v: More last, Community before it: %+v", tags, tabs)
 		}
 	}
 }

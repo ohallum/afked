@@ -26,32 +26,28 @@ type gameProfile struct {
 	always map[string]bool
 }
 
+// tabOrder: the approved navigation order (founder, 2026-12-07), the same
+// for every game so tabs keep their positions: Overview, Updates, Meta,
+// Events, Guides, Videos, Community, More. Builds and loadouts live in
+// Meta, rewards in Events, discoveries in More. Tabs a game has nothing
+// for are hidden without changing the order of the rest; More is last.
+var tabOrder = []string{"updates", "meta", "events", "guides", "media", "reddit", "more"}
+
 func profileOf(b briefing.Briefing) gameProfile {
 	has := map[string]bool{}
 	for _, t := range b.Tags {
 		has[t] = true
 	}
-	p := gameProfile{kind: "default", always: map[string]bool{"meta": true, "guides": true, "media": true, "updates": true},
-		order: []string{"meta", "loadouts", "reddit", "media", "guides", "events", "rewards", "updates", "more"}}
+	p := gameProfile{kind: "default", always: map[string]bool{"meta": true, "guides": true, "media": true, "updates": true}, order: tabOrder}
 	switch {
 	case has["shooter"] || has["fps"] || has["battle royale"] || has["hero"] || has["tactical"] || has["moba"]:
 		p.kind = "shooter"
 	case has["mmo"] || has["rpg"] || has["action rpg"] || has["looter"]:
 		p.kind = "rpg"
-		p.order = []string{"meta", "guides", "loadouts", "reddit", "media", "events", "rewards", "updates", "more"}
 	case has["sandbox"] || has["crafting"] || has["survival"] || has["building"]:
 		p.kind = "sandbox"
-		p.order = []string{"updates", "discoveries", "guides", "reddit", "media", "events", "rewards", "meta", "more"}
 		p.always = map[string]bool{"guides": true, "media": true, "updates": true}
 	}
-	// Community (mostly links) is always the last tab (founder, 2026-12-07).
-	var o []string
-	for _, k := range p.order {
-		if k != "reddit" {
-			o = append(o, k)
-		}
-	}
-	p.order = append(o, "reddit")
 	return p
 }
 
@@ -91,13 +87,16 @@ func tabStories(b briefing.Briefing, groups [][]int, id int) []int {
 	ri := secIndex("rewards")
 	switch {
 	case id == TabEvents:
-		var out []int
+		// Events, then rewards to claim (both are time-limited opportunities).
+		var out, rest []int
 		for _, i := range groups[ri] {
 			if isEvent(b.Stories[i]) {
 				out = append(out, i)
+			} else {
+				rest = append(rest, i)
 			}
 		}
-		return out
+		return append(out, rest...)
 	case id == ri+1:
 		var out []int
 		for _, i := range groups[ri] {
@@ -108,6 +107,19 @@ func tabStories(b briefing.Briefing, groups [][]int, id int) []int {
 		return out
 	case id == TabLoadouts:
 		return loadoutStories(b)
+	case id == secIndex("meta")+1:
+		// Meta also carries builds/loadouts found in other sections.
+		out := append([]int(nil), groups[id-1]...)
+		in := map[int]bool{}
+		for _, i := range out {
+			in[i] = true
+		}
+		for _, i := range loadoutStories(b) {
+			if i < len(b.Stories) && !in[i] {
+				out = append(out, i)
+			}
+		}
+		return out
 	case id > 0 && id <= len(Sections):
 		return groups[id-1]
 	}

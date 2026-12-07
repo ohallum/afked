@@ -493,3 +493,30 @@ func TestQuietRelaunch(t *testing.T) {
 		t.Fatal("a launch hours later opens normally")
 	}
 }
+
+// Tab indicators: what the player viewed is kept per game across sessions
+// (a new App over the same data directory) and flows into the briefing.
+func TestViewedPersistsAcrossSessions(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3), it("n", sources.CatNews, 10)}}
+	a, ui, p, _ := newApp(t, f)
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui)
+	a.Viewed(cs2.Key, []string{"n", "meta:p"})
+	a.Viewed("not-a-game", []string{"x"}) // ignored
+
+	st2, err := store.Open(a.Store.Dir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := New(st2, &fakePoller{}, &fakeUI{upd: make(chan struct{}, 4)}, f)
+	gs := b.state.Games[cs2.Key]
+	if gs == nil || gs.Viewed["n"] == 0 || gs.Viewed["meta:p"] == 0 {
+		t.Fatalf("viewed marks not kept: %+v", gs)
+	}
+	br := b.build(cs2, f.items, t0, false, false)
+	if !br.Viewed["n"] || !br.IsViewed(briefing.Story{Item: sources.Item{ID: "n"}}) {
+		t.Fatal("briefing carries the viewed marks")
+	}
+}

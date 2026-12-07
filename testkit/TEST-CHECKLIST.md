@@ -113,3 +113,13 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 1. Launch a game and let the briefing show, then close the game. Relaunch it within 3 hours: **no overlay**. Press Alt+Shift+A: the briefing opens.
 2. Settings → Briefings → "Always show the briefing", then relaunch: the overlay opens as before.
 3. Launch **WoW Forever** → Meta: **Class builds** lists specs with "Top build: X% of N players". Expand one: most-used gear, enchants and "See the talents in a top log ↗". Retail WoW and other games must **not** show this section.
+
+## L. Tab order, indicators and official logos (v0.28.1–v0.29.0)
+1. Launch any game: tabs read **Overview, Updates, Meta, Events, Guides, Videos, Community, More** (missing ones hidden, never reordered). Same order in a second game of another genre.
+2. After a few days away: **Updates** shows a purple number. Hover it: "N important updates since you last played." Open one update: the number drops by one (not to zero).
+3. With a new official patch: **Meta** shows a green rising arrow. Open Meta: the arrow is gone after you switch tabs. Close and relaunch: it stays gone.
+4. Switch to Guides, press refresh; if new stories arrive, **Overview** shows a purple sparkle until you return to it.
+5. A game with an event ending within 48 h (stated end date): **Events** shows an amber dot and the tab opens with "ENDING SOON". Reading the event keeps the dot; **Got it** clears it.
+6. Relaunch the next day with nothing new: no indicators at all.
+7. Keyboard: Tab onto a tab with an indicator. The tooltip appears (focus as well as hover).
+8. League of Legends / VALORANT / WoW: the official logo shows in the header instead of the name text.

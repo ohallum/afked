@@ -30,7 +30,7 @@ import (
 )
 
 var (
-	version = "0.28.1-dev"
+	version = "0.29.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -196,7 +196,7 @@ func main() {
 		}
 		return 0
 	}
-	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Expanded: a.Expanded, Open: a.OpenStory, Read: a.ReadStory, Metric: a.Metric, SetShow: a.SetGameShow,
+	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Expanded: a.Expanded, Open: a.OpenStory, Read: a.ReadStory, Metric: a.Metric, Viewed: a.Viewed, SetShow: a.SetGameShow,
 		OpenGame: func(key string) { go a.ShowGame(key) }}
 	a.Terms = func(key string) ([]string, []string) {
 		if g := cat.LookupKey(key); g != nil {
