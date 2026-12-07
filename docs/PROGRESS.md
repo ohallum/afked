@@ -186,3 +186,8 @@ Known limitations
 - **Launch overlay rebuilt to the visual handoff:** banner, Edge + Before You Play, 3 value-picked modules, slim footer with a compact Time to Play. "Open AFKed" opens the full view.
 - Tagline is now "Your gaming intelligence agent" (overlay and site source).
 - **Next:** separate command-center window, Priority 2 (save for next session, creator consensus, experiments, hidden knowledge, expiration radar, preferences, feedback).
+
+## 2026-12-07 — v0.11.1: loading bar, faster checks, never-empty Meta/Guides/Media
+- **Loading bar (founder request).** The footer shows "Checking sources… 12 of 31" with a bar that fills as each source finishes. It only reaches 100% / "Update Complete." when the checks succeed (`sources.Progress` through the refresh; overlay `Progress`; `TestLoadingBarFills`).
+- **Faster.** A game's sources are now checked six at a time instead of one by one.
+- **Never empty (founder request).** When Meta, Guides or Media have nothing recent, the tab shows the most recent available, up to a year old for Meta and Guides and six months for videos. Each item is marked "Older · date", and the tab says when the material predates the latest patch. Guides also take in the newest Discoveries (`TestGuidesNeverEmptyWhenOlderExist`).

@@ -233,7 +233,29 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	fy := 0.0
 	F = append(F, Op{Kind: OpLine, X: 0, Y: fy, W: width, H: 1, Fill: T.Divider})
 	sx := pad
-	if b.Complete {
+	loading := b.State == briefing.StateLoading || b.State == briefing.StateRefreshing
+	if loading {
+		// Fills as each source is checked; never shows 100% before the
+		// checks finish (Update Complete. replaces it on success).
+		frac := 0.04
+		lbl := "Checking sources…"
+		if st.ProgTotal > 0 {
+			frac = float64(st.ProgDone) / float64(st.ProgTotal)
+			if frac > 0.97 {
+				frac = 0.97
+			}
+			if frac < 0.04 {
+				frac = 0.04
+			}
+			lbl = fmt.Sprintf("Checking sources… %d of %d", st.ProgDone, st.ProgTotal)
+		}
+		barW := 160.0
+		F = append(F, Op{Kind: OpText, X: sx, Y: fy + 12, Text: lbl, Font: FontSmallB, Color: T.Text},
+			Op{Kind: OpRoundRect, X: sx, Y: fy + 36, W: barW, H: 4, Radius: 2, Fill: T.Divider},
+			Op{Kind: OpRoundRect, X: sx, Y: fy + 36, W: barW * frac, H: 4, Radius: 2, Fill: TokBrandAfkPurple},
+			Op{Kind: OpText, X: sx + barW + 8, Y: fy + 29, Text: fmt.Sprintf("%d%%", int(frac*100)), Font: FontSmall, Color: T.Text2})
+		sx += barW + 48
+	} else if b.Complete {
 		lbl := briefing.CompleteLabel
 		F = append(F, Op{Kind: OpText, X: sx, Y: fy + 12, Text: lbl, Font: FontSmallB, Color: T.Text})
 		bx := sx

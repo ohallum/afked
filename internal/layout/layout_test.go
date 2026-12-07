@@ -209,3 +209,29 @@ func TestLaunchBriefing(t *testing.T) {
 		t.Fatal("the launch overlay is curated: full sections live in Open AFKed")
 	}
 }
+
+func TestLoadingBarFills(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	b.State, b.Complete = briefing.StateRefreshing, false
+	width := func(st UIState) float64 {
+		L := Build(b, st, m, 760, 900, now)
+		w := 0.0
+		for _, op := range L.Footer {
+			if op.Kind == OpRoundRect && op.Fill == TokBrandAfkPurple && op.H == 4 {
+				w = op.W
+			}
+		}
+		return w
+	}
+	a, c := width(UIState{ProgDone: 3, ProgTotal: 30}), width(UIState{ProgDone: 24, ProgTotal: 30})
+	if !(a > 0 && c > a) {
+		t.Fatalf("bar should fill as sources finish: %v -> %v", a, c)
+	}
+	if svg := Build(b, UIState{ProgDone: 30, ProgTotal: 30}, m, 760, 900, now).SVG(0); strings.Contains(svg, ">100%<") || strings.Contains(svg, ">Update Complete.<") {
+		t.Fatal("never 100% / Update Complete before the briefing is actually complete")
+	}
+	if svg := Build(b, UIState{ProgDone: 12, ProgTotal: 31}, m, 760, 900, now).SVG(0); !strings.Contains(svg, "Checking sources… 12 of 31") {
+		t.Fatal("progress label")
+	}
+}

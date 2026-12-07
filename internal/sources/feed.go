@@ -138,24 +138,48 @@ func (f *FeedFetcher) Fetch(ctx context.Context, gameKey string, _ int) ([]Item,
 	if len(feeds) == 0 {
 		return nil, nil
 	}
+	var active []Feed
+	for _, fd := range feeds {
+		if f.Disabled == nil || !f.Disabled(fd.ID) {
+			active = append(active, fd)
+		}
+	}
+	// Six at a time: a game's sources are checked in parallel, so the
+	// launch briefing completes quickly; each one advances the loading bar.
+	prog := ProgressFrom(ctx)
+	prog.Add(len(active))
+	type res struct {
+		items []Item
+		err   error
+	}
+	results := make([]res, len(active))
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, 6)
+	for i, fd := range active {
+		wg.Add(1)
+		go func(i int, fd Feed) {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			items, err := f.fetchOne(ctx, gameKey, fd)
+			results[i] = res{items, err}
+			prog.Step()
+		}(i, fd)
+	}
+	wg.Wait()
 	var out []Item
 	var lastErr error
 	ok := 0
-	for _, fd := range feeds {
-		if f.Disabled != nil && f.Disabled(fd.ID) {
-			continue
-		}
-		items, err := f.fetchOne(ctx, gameKey, fd)
-		if err == ErrNotModified {
+	for _, r := range results { // feed order preserved
+		switch {
+		case r.err == ErrNotModified:
 			ok++
-			continue
+		case r.err != nil:
+			lastErr = r.err
+		default:
+			ok++
+			out = append(out, r.items...)
 		}
-		if err != nil {
-			lastErr = err
-			continue
-		}
-		ok++
-		out = append(out, items...)
 	}
 	if ok == 0 && lastErr != nil {
 		return nil, lastErr

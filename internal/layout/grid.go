@@ -526,6 +526,12 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			if len(groups[tab-1]) == 0 {
 				hd = "Current " + label(Sections[tab-1].Tab, b) + " (nothing new since your last session)"
 			}
+			if lib[0].Older {
+				hd = "Most recent available: nothing newer was published"
+				if b.LatestPatch != nil && lib[0].Published.Before(b.LatestPatch.Published) {
+					hd += ". These predate " + firstNonEmptyL(b.Version, "the latest patch") + ", so check what changed"
+				}
+			}
 			addOps([]Op{{Kind: OpText, X: 2, Y: 2, Text: hd, Font: FontSmallB, Color: T.Text2}}, pad, cyy)
 			cyy += lineH(FontSmallB) + 10
 			for k, s := range lib {
@@ -1062,6 +1068,9 @@ func videoTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 	base := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
 	y := 0.0
 	hd := "Top " + briefing.ShortName(b.GameName) + " videos this week"
+	if len(b.TopVideos) > 0 && b.TopVideos[0].Older {
+		hd = "Most recent " + briefing.ShortName(b.GameName) + " videos"
+	}
 	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: hd, Font: FontTitle, Color: T.Text})
 	note := "Most watched, from creators who cover the game"
 	ops = append(ops, Op{Kind: OpText, X: w - m.Width(note, FontSmall), Y: y + 3, Text: note, Font: FontSmall, Color: T.Text2})
@@ -1141,4 +1150,11 @@ func attributionShort(s briefing.Story) string {
 		return s.Sources[0] + " + " + count(len(s.Sources)-1, "more", "more")
 	}
 	return s.Source
+}
+
+func firstNonEmptyL(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
 }

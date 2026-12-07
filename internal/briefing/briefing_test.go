@@ -381,3 +381,18 @@ func TestTimeAwayModesAndBeforeYouPlay(t *testing.T) {
 		t.Fatalf("short mode: %v", b2.Mode)
 	}
 }
+
+func TestGuidesNeverEmptyWhenOlderExist(t *testing.T) {
+	old := sources.Item{ID: "g1", Title: "Fastest way to level weapons guide", Category: sources.CatGuide, Role: "site", Kind: "press", Source: "Dexerto", Published: now.AddDate(0, 0, -75), URL: "https://x/g1"}
+	older := old
+	older.ID, older.Title, older.Published, older.URL = "g2", "Best camo grind route guide", now.AddDate(0, 0, -120), "https://x/g2"
+	meta := sources.Item{ID: "m1", Title: "Best SMG loadout tier list", Role: "site", Kind: "press", Source: "CharlieIntel", Published: now.AddDate(0, 0, -50), URL: "https://x/m1"}
+	b := Build(Input{GameName: "Call of Duty", Items: []sources.Item{old, older, meta}, Game: &store.GameState{Shown: map[string]int64{}}, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	g := b.Library[intel.Guides]
+	if len(g) != 2 || g[0].ID != "g1" || !g[0].Older {
+		t.Fatalf("most recent guides, newest first, marked older: %+v", g)
+	}
+	if m := b.Library[intel.Meta]; len(m) != 1 || !m[0].Older {
+		t.Fatalf("meta fallback: %+v", m)
+	}
+}

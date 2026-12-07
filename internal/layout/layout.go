@@ -99,6 +99,8 @@ type UIState struct {
 	// Full: the complete, tabbed briefing ("Open AFKed"). Otherwise the
 	// curated launch briefing (visual handoff §05).
 	Full bool
+	// Loading bar: sources checked so far during the launch refresh.
+	ProgDone, ProgTotal int
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
@@ -436,6 +438,9 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		Op{Kind: OpText, X: x0 + 6, Y: y + 2, Text: lbl, Font: FontBadge, Color: bc},
 	)
 	ago := briefing.Ago(s.Published, now)
+	if s.Older {
+		ago = "Older · " + s.Published.Format("Jan 2, 2006")
+	}
 	if e := s.EndsIn(now); e != "" {
 		ago = e + " · " + ago
 	}

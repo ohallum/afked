@@ -130,6 +130,9 @@ type Story struct {
 	Evidence   []intel.Evidence
 	Value      []string // why it earns its place (directive §26)
 	Velocity   float64  // engagement per hour (trending)
+	// Older: shown because nothing newer exists (founder: always populate
+	// Meta/Guides/Media with the most recent available, clearly dated).
+	Older bool
 }
 
 // Mode adapts the briefing to time away (directive §24).
@@ -839,6 +842,15 @@ func topVideos(in Input) []Story {
 		}
 		vs = append(vs, v{it, float64(it.Views) * math.Exp(-age/14)})
 	}
+	if len(vs) == 0 {
+		// No creator videos in two weeks: the most recent ones, marked older.
+		for _, it := range in.Items {
+			if it.Kind == "video" && it.Role == "creator" && it.Views > 0 && !seen[it.URL] && it.Published.After(in.Now.AddDate(0, -6, 0)) {
+				seen[it.URL] = true
+				vs = append(vs, v{it, float64(it.Published.Unix())})
+			}
+		}
+	}
 	sort.SliceStable(vs, func(i, j int) bool { return vs[i].score > vs[j].score })
 	var out []Story
 	for i, x := range vs {
@@ -846,7 +858,7 @@ func topVideos(in Input) []Story {
 			break
 		}
 		out = append(out, Story{Item: x.it, Score: x.score, Section: intel.Media, Confidence: intel.Reported,
-			Sources: []string{x.it.Source}, MemberIDs: []string{x.it.ID}})
+			Sources: []string{x.it.Source}, MemberIDs: []string{x.it.ID}, Older: in.Now.Sub(x.it.Published) > 14*24*time.Hour})
 	}
 	return out
 }
@@ -873,6 +885,54 @@ func library(in Input, fresh []Story) map[intel.Section][]Story {
 			if len(out[s.Section]) < 12 {
 				out[s.Section] = append(out[s.Section], s)
 			}
+		}
+	}
+	// Nothing in the last 30 days? Show the most recent available instead
+	// (up to a year old), dated and marked as older, never left empty.
+	for _, sec := range []intel.Section{intel.Meta, intel.Guides} {
+		inStories := false
+		for _, s := range fresh {
+			if s.Section == sec {
+				inStories = true
+			}
+		}
+		if len(out[sec]) > 0 || inStories {
+			continue
+		}
+		out[sec] = mostRecent(in, sec, have, 6)
+		if sec == intel.Guides && len(out[sec]) < 3 {
+			// Discoveries are the same kind of help: add the newest ones.
+			for _, s := range mostRecent(in, intel.Discoveries, have, 3-len(out[sec])) {
+				out[sec] = append(out[sec], s)
+			}
+		}
+	}
+	return out
+}
+
+// mostRecent: the newest items of a section from everything cached (up to
+// a year), classified directly, as Older stories. Junk is still excluded.
+func mostRecent(in Input, sec intel.Section, skip map[string]bool, n int) []Story {
+	var items []sources.Item
+	for _, it := range in.Items {
+		if skip[it.ID] || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || intel.Classify(it) != sec || intel.IsJunkTitle(it.Title) {
+			continue
+		}
+		items = append(items, it)
+	}
+	sort.SliceStable(items, func(i, j int) bool { return items[i].Published.After(items[j].Published) })
+	var out []Story
+	seen := map[string]bool{}
+	for _, it := range items {
+		k := normTitle(it.Title)
+		if seen[k] {
+			continue
+		}
+		seen[k] = true
+		out = append(out, Story{Item: it, Section: sec, Older: true, Claim: intel.ClaimReport, Confidence: intel.Reported,
+			Sources: []string{it.Source}, MemberIDs: []string{it.ID}, Value: []string{intel.ValImprove}})
+		if len(out) == n {
+			break
 		}
 	}
 	return out

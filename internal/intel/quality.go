@@ -68,3 +68,6 @@ func useful(st Story) bool {
 	}
 	return true
 }
+
+// IsJunkTitle: shopping, reviews, business news, listicles (see reJunk).
+func IsJunkTitle(t string) bool { return reJunk.MatchString(t) }

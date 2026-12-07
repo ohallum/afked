@@ -26,6 +26,12 @@ type UI interface {
 	Hide()                      // close the overlay
 }
 
+// ProgressUI is optionally implemented by the overlay: it shows a loading
+// bar that fills as the launch briefing's sources are checked.
+type ProgressUI interface {
+	Progress(gameKey string, done, total int)
+}
+
 // Poller is the game watcher.
 type Poller interface {
 	Poll(now time.Time) []detect.Event
@@ -223,7 +229,20 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	a.bg.Add(1)
 	go func() {
 		defer a.bg.Done()
-		items, err := a.refresh(ctx, g.Key, g.SteamAppID)
+		// The loading bar: every source check advances it (throttled).
+		var last time.Time
+		var mu sync.Mutex
+		p := &sources.Progress{OnChange: func(done, total int) {
+			mu.Lock()
+			defer mu.Unlock()
+			if now := time.Now(); now.Sub(last) > 120*time.Millisecond || done == total {
+				last = now
+				if pu, ok := a.UI.(ProgressUI); ok {
+					pu.Progress(g.Key, done, total)
+				}
+			}
+		}}
+		items, err := a.refresh(sources.WithProgress(ctx, p), g.Key, g.SteamAppID)
 		a.mu.Lock()
 		still := a.active != nil && a.active.game.Key == g.Key && a.active.visible
 		a.mu.Unlock()
@@ -354,11 +373,14 @@ func (a *App) refresh(ctx context.Context, key string, appID int) ([]sources.Ite
 	var all []sources.Item
 	var lastErr error
 	ok := false
+	prog := sources.ProgressFrom(ctx)
 	for _, f := range a.Fetchers {
 		if !sources.Covers(f, key, appID) {
 			continue
 		}
+		prog.Add(1)
 		items, err := f.Fetch(ctx, key, appID)
+		prog.Step()
 		if errors.Is(err, sources.ErrNotModified) {
 			ok = true // cache is still current
 			continue
@@ -381,7 +403,9 @@ func (a *App) refresh(ctx context.Context, key string, appID int) ([]sources.Ite
 	if err := a.Store.SaveNews(key, store.CachedNews{FetchedAt: a.Now(), Items: merged}); err != nil {
 		a.Log("save cache: %v", err)
 	}
+	prog.Add(1)
 	a.prefetchImages(key, appID, merged)
+	prog.Step()
 	return merged, nil
 }
 

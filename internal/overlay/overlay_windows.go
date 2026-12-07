@@ -22,6 +22,7 @@ const (
 	msgShow = winapi.WM_APP + 1 + iota
 	msgUpdate
 	msgHide
+	msgProgress
 	timerID = 1
 )
 
@@ -50,6 +51,8 @@ type Overlay struct {
 
 	mu      sync.Mutex
 	pending briefing.Briefing
+	prog    [2]int // loading bar: sources checked / total (set off-thread)
+	progKey string
 
 	// UI-thread state
 	hwnd     uintptr
@@ -104,6 +107,15 @@ func (o *Overlay) Update(b briefing.Briefing) {
 	o.pending = b
 	o.mu.Unlock()
 	winapi.PostMessage(o.hwnd, msgUpdate, 0, 0)
+}
+
+// Progress implements app.ProgressUI: the loading bar fills as sources
+// are checked during the launch refresh.
+func (o *Overlay) Progress(gameKey string, done, total int) {
+	o.mu.Lock()
+	o.prog, o.progKey = [2]int{done, total}, gameKey
+	o.mu.Unlock()
+	winapi.PostMessage(o.hwnd, msgProgress, 0, 0)
 }
 
 // Hide implements app.UI.
@@ -182,10 +194,14 @@ func (o *Overlay) relayout() {
 
 func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 	o.b = b
+	pd, pt := o.st.ProgDone, o.st.ProgTotal
 	if !keepScroll {
 		o.st = layout.UIState{Expanded: map[int]bool{}}
 	} else {
 		o.st.Expanded = map[int]bool{} // story order may have changed
+	}
+	if keepScroll && b.GameKey == o.b.GameKey {
+		o.st.ProgDone, o.st.ProgTotal = pd, pt
 	}
 	o.visible = true
 	o.relayout()
@@ -277,6 +293,15 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		return 0
 	case msgHide:
 		o.hide()
+		return 0
+	case msgProgress:
+		o.mu.Lock()
+		p, key := o.prog, o.progKey
+		o.mu.Unlock()
+		if o.visible && key == o.b.GameKey {
+			o.st.ProgDone, o.st.ProgTotal = p[0], p[1]
+			o.relayout()
+		}
 		return 0
 	case winapi.WM_MOUSEACTIVATE:
 		return winapi.MA_NOACTIVATE // clicks never steal focus from the game
