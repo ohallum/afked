@@ -47,6 +47,7 @@ type Op struct {
 	Text       string
 	Font       Font
 	Color      Color
+	Alpha      float64 // fill opacity 0..1 for OpRoundRect (0 = opaque)
 }
 
 // Action is what a click does.
@@ -60,6 +61,7 @@ const (
 	ActOpen   // open the story's original source in the browser
 	ActMute   // toggle "Show this when I launch <game>"
 	ActTab    // switch tab (Index = tab position; 0 = Overview)
+	ActApp    // open / close the full view ("Open AFKed")
 )
 
 // Hit is a clickable region.
@@ -94,6 +96,9 @@ type UIState struct {
 	// PreviewAdSlot draws the reserved ad slot's outline (design previews
 	// only; the app never sets it).
 	PreviewAdSlot bool
+	// Full: the complete, tabbed briefing ("Open AFKed"). Otherwise the
+	// curated launch briefing (visual handoff §05).
+	Full bool
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
@@ -117,6 +122,9 @@ type Layout struct {
 // height (logical px). Structure (master handoff §05): fixed header, one
 // scrolling column of story cards, fixed footer with Time to Play.
 func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
+	if !st.Full {
+		return buildBrief(b, st, m, width, maxH, now)
+	}
 	if width >= GridMinWidth {
 		return buildGrid(b, st, m, width, maxH, now)
 	}

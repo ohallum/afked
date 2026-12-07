@@ -127,8 +127,9 @@ type Story struct {
 	Ends       time.Time    // event/offer end, when stated
 	MemberIDs  []string     // all merged item IDs (never repeated)
 	Claim      intel.Claim  // fact / opinion / recommendation / speculation / disputed
-	Value      []string     // why it earns its place (directive §26)
-	Velocity   float64      // engagement per hour (trending)
+	Evidence   []intel.Evidence
+	Value      []string // why it earns its place (directive §26)
+	Velocity   float64  // engagement per hour (trending)
 }
 
 // Mode adapts the briefing to time away (directive §24).
@@ -222,6 +223,11 @@ type Briefing struct {
 	TryToday      []TryIdea
 	Mode          Mode
 	StillOpen     []Story
+	// v3 Priority 1: the AFKed Edge, Opportunity Radar, Don't Waste Your Time.
+	Edge          *Edge
+	Opportunities []Opportunity
+	Warnings      []Warning
+	Version       string
 	// SincePatches: for returning players, every patch since they left.
 	SincePatches []Story
 	// Library: still-current Meta and Guides stories the player has seen
@@ -410,6 +416,14 @@ func Build(in Input) Briefing {
 	if b.Mode == ModeReturning {
 		b.SincePatches = sincePatches(in, b.AwayFrom)
 	}
+	b.Stories = mergeRelated(b.Stories, in.GameName)
+	for i := range b.Stories {
+		linkRelated(&b.Stories[i], in.Items, in.GameName)
+	}
+	b.Version = VersionOf(b)
+	b.Edge = pickEdge(b, in.Now)
+	b.Opportunities = opportunities(b, in.Now)
+	b.Warnings = warnings(b, in, in.Now)
 	b.BeforeYouPlay = beforeYouPlay(b, in.Now)
 	b.TryToday = tryToday(b, in.Now)
 	// A new patch also stays in Stories (it is news); the layout shows it
@@ -679,7 +693,7 @@ func analyzeStats(items []sources.Item, in Input) ([]Story, intel.Stats) {
 	for _, st := range stories {
 		s := Story{Item: st.Lead, Score: st.Score, Section: st.Section, Confidence: st.Confidence,
 			Sources: st.Sources, Facts: st.Facts, Ends: st.Ends, MemberIDs: st.IDs(),
-			Claim: st.Claim, Value: st.Value, Velocity: st.Velocity}
+			Claim: st.Claim, Value: st.Value, Velocity: st.Velocity, Evidence: st.Evidence}
 		s.Highlight = (st.Section == intel.Updates && st.Lead.Category == sources.CatPatch) ||
 			(st.Section == intel.Health && in.Now.Sub(st.Lead.Published) < 72*time.Hour)
 		out = append(out, s)

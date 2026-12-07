@@ -32,11 +32,22 @@ Status key: **Shipped** = built, tested, verified live in CI · **Built** = test
 
 | Capability | Status |
 |---|---|
-| Collective Intelligence (supporting / contradicting evidence, limitations, one card) | Next |
-| The AFKed Edge | Next |
-| Opportunity Radar | Next |
-| Actionable cards (loadouts, builds, how to claim) | Next |
-| Don't Waste Your Time | Next |
+| Collective Intelligence (supporting / contradicting evidence, limitations, one card) | Built (v0.11), `TestEdgeOpportunitiesWarnings` |
+| The AFKed Edge | Built (v0.11): shown only with strong evidence |
+| Opportunity Radar | Built (v0.11) |
+| Actionable cards (loadouts, builds, how to claim) | Built: loadouts extracted from source text; how-to-claim / eligibility on rewards |
+| Don't Waste Your Time | Built (v0.11): nerfs, outdated guides, ended rewards, broken/patched, known issues |
+| Reddit / YouTube intelligence, ranking | Built (v0.10–0.11) |
+
+## Visual handoff v1.1
+
+| Item | Status |
+|---|---|
+| Launch overlay: banner, Edge, Before You Play, 3 modules, slim footer | Built (v0.11), `TestLaunchBriefing`, previews `docs/design/overlay-launch-*.png` |
+| Full view via "Open AFKed" | Built (in the overlay window) |
+| Separate command-center window: search, Builds/Reddit/YouTube/Twitch/Events/Rewards/Patch Notes, saved items | Next |
+| Manrope / Inter fonts | Planned (needs OFL font files added to the repo) |
+| Edition / mode resolution (Retail vs Classic etc.) | Planned |
 
 Priorities 2–4 (save for next session, creator consensus, experiments, hidden knowledge, expiration radar, preferences, economy watch, calendar, myth buster, stealth changes, performance, creations, spoilers, Ask AFKed, forecasts, session length, deals) follow in order.
 

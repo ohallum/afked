@@ -6,10 +6,10 @@
   --afk-canvas: #101018;
   --afk-danger: #FCA5A5;
   --afk-muted: #B9B9CC;
-  --afk-panel: #171722;
-  --afk-raised: #292938;
+  --afk-panel: #191922;
+  --afk-raised: #2C2C3B;
   --afk-success: #6EE7B7;
-  --afk-surface: #20202D;
+  --afk-surface: #232330;
   --afk-text: #F5F5FA;
   --afk-warning: #FCD34D;
   --afk-cat-event: #7DD3FC;
@@ -35,7 +35,7 @@
   --afk-type-meta: 400 12px/16px var(--afk-font);
   --afk-type-label: 700 11px/16px var(--afk-font);
   --afk-space: 4px;
-  --afk-radius-card: 8px;
+  --afk-radius-card: 12px;
   --afk-radius-button: 8px;
   --afk-radius-panel: 12px;
   --afk-motion-fast: 120ms;

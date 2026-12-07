@@ -37,7 +37,7 @@ func TestWrap(t *testing.T) {
 func TestBuildFitsAndScrolls(t *testing.T) {
 	m := ApproxMeasurer{}
 	b := briefing.Demo(now)
-	L := Build(b, UIState{}, m, 400, 600, now)
+	L := Build(b, UIState{Full: true}, m, 400, 600, now)
 	if L.H != 600 || L.MaxScroll <= 0 || L.BarH <= 0 {
 		t.Fatalf("long briefing must cap at max height and scroll: H=%v maxScroll=%v", L.H, L.MaxScroll)
 	}
@@ -86,8 +86,8 @@ func TestExpandGrowsCard(t *testing.T) {
 	m := ApproxMeasurer{}
 	b := briefing.Demo(now)
 	b.Stories[0].Summary = strings.Repeat("Lots of detail about this change. ", 12)
-	a := Build(b, UIState{}, m, 400, 5000, now)
-	e := Build(b, UIState{Expanded: map[int]bool{0: true}}, m, 400, 5000, now)
+	a := Build(b, UIState{Full: true}, m, 400, 5000, now)
+	e := Build(b, UIState{Full: true, Expanded: map[int]bool{0: true}}, m, 400, 5000, now)
 	if e.ContentH <= a.ContentH {
 		t.Fatalf("expanded %v <= collapsed %v", e.ContentH, a.ContentH)
 	}
@@ -95,7 +95,7 @@ func TestExpandGrowsCard(t *testing.T) {
 
 func TestCaughtUpIsCompact(t *testing.T) {
 	m := ApproxMeasurer{}
-	L := Build(briefing.DemoCaughtUp(now), UIState{}, m, 400, 900, now)
+	L := Build(briefing.DemoCaughtUp(now), UIState{Full: true}, m, 400, 900, now)
 	if L.H > 280 || L.MaxScroll != 0 || len(L.Content) != 0 {
 		t.Fatalf("caught-up should be compact: H=%v", L.H)
 	}
@@ -107,8 +107,8 @@ func TestCaughtUpIsCompact(t *testing.T) {
 
 func TestShowOffCheckbox(t *testing.T) {
 	m := ApproxMeasurer{}
-	on := Build(briefing.Demo(now), UIState{}, m, 400, 820, now).SVG(0)
-	off := Build(briefing.Demo(now), UIState{ShowOff: true}, m, 400, 820, now).SVG(0)
+	on := Build(briefing.Demo(now), UIState{Full: true}, m, 400, 820, now).SVG(0)
+	off := Build(briefing.Demo(now), UIState{Full: true, ShowOff: true}, m, 400, 820, now).SVG(0)
 	if strings.Count(on, "<polyline") != strings.Count(off, "<polyline")+1 {
 		t.Fatal("checkbox should show a check mark only when enabled")
 	}
@@ -162,10 +162,50 @@ func TestBigPictureAndHighlights(t *testing.T) {
 	if len(b.BigPicture) < 2 {
 		t.Fatalf("demo should have a recap: %v", b.BigPicture)
 	}
-	svg := Build(b, UIState{}, m, 400, 2000, now).SVG(0)
+	svg := Build(b, UIState{Full: true}, m, 400, 2000, now).SVG(0)
 	for _, want := range []string{"The Big Picture", "Quick recap of what matters most.", "Ranged weapon recoil reduced by 15%"} {
 		if !strings.Contains(svg, want) {
 			t.Fatalf("missing %q", want)
 		}
+	}
+}
+
+// The launch overlay (visual handoff v1.1 §05): curated, slim footer.
+func TestLaunchBriefing(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	for _, w := range []float64{320, 400, 760} {
+		L := Build(b, UIState{}, m, w, 900, now)
+		svg := L.SVG(0)
+		for _, want := range []string{"Your gaming intelligence agent", ">Time to Play<", "Open AFKed"} {
+			if w >= 440 && !strings.Contains(svg, want) {
+				t.Fatalf("width %v: missing %q", w, want)
+			}
+		}
+		var dismiss, app *Hit
+		for i := range L.Hits {
+			switch L.Hits[i].Action {
+			case ActDismiss:
+				dismiss = &L.Hits[i]
+			case ActApp:
+				app = &L.Hits[i]
+			}
+		}
+		if dismiss == nil || dismiss.W < 120 || dismiss.W > 140 || dismiss.H < 36 || dismiss.H > 40 {
+			t.Fatalf("width %v: compact Time to Play 120-140 x 36-40, got %+v", w, dismiss)
+		}
+		if w >= 440 && app == nil {
+			t.Fatalf("width %v: Open AFKed link", w)
+		}
+		if L.H-dismiss.Y > 50 || L.H-(dismiss.Y+dismiss.H) < 8 {
+			t.Fatalf("width %v: slim footer (~60px)", w)
+		}
+	}
+	svg := Build(b, UIState{}, m, 760, 2000, now).SVG(0)
+	if n := strings.Count(svg, ">Before You Play<"); n != 1 {
+		t.Fatalf("one Before You Play panel, got %d", n)
+	}
+	if strings.Contains(svg, "What to Try Today") || strings.Contains(svg, "Community Discoveries") {
+		t.Fatal("the launch overlay is curated: full sections live in Open AFKed")
 	}
 }

@@ -67,6 +67,9 @@ func (L Layout) SVG(scroll float64) string {
 			if op.HasBorder {
 				stroke = fmt.Sprintf(` stroke="%s" stroke-width="1"`, hex(op.Border))
 			}
+			if op.Alpha > 0 && op.Alpha < 1 {
+				stroke += fmt.Sprintf(` fill-opacity="%.2f"`, op.Alpha)
+			}
 			fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="%s"%s/>`, op.X+0.5, op.Y+dy+0.5, op.W-1, op.H-1, op.Radius, hex(op.Fill), stroke)
 		case OpImage:
 			imgN++

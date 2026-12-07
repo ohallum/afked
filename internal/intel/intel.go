@@ -88,6 +88,7 @@ type Story struct {
 	Claim      Claim    // fact / opinion / recommendation / speculation / disputed
 	Value      []string // why it earns its place (§26); never empty for shown stories
 	Velocity   float64  // community engagement per hour (trending signal)
+	Evidence   []Evidence
 }
 
 // Analyze runs the engine over a game's items (already limited to the time
@@ -125,6 +126,7 @@ func AnalyzeStats(items []sources.Item, clicks map[Section]int, now time.Time) (
 			}
 		}
 		st.Confidence, st.Sources = confidence(c)
+		st.Evidence = buildEvidence(c)
 		st.Facts = extractFacts(c)
 		st.Ends = endDate(c, now)
 		if !stillRelevant(st, now) {
@@ -196,7 +198,7 @@ func trust(it sources.Item) int {
 	switch roleOf(it) {
 	case "official", "dev":
 		return 5
-	case "meta", "guide", "tracker":
+	case "meta", "guide", "tracker", "site":
 		return 4
 	case "press":
 		return 3

@@ -167,6 +167,9 @@ func EnrichFromArticle(it *Item, html string) {
 		n = 12
 	}
 	it.Highlights = ExtractHighlights(body, n)
+	if lo := ExtractLoadout(it.Title, body); lo != nil {
+		it.Loadout, it.LoadoutName = lo, LoadoutName(it.Title)
+	}
 	if it.Summary == "" {
 		it.Summary = Truncate(CleanText(body), 260)
 	}

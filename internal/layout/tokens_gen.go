@@ -10,10 +10,10 @@ const (
 	TokCanvas  Color = 0x101018 // window background
 	TokDanger  Color = 0xFCA5A5 // errors, destructive actions
 	TokMuted   Color = 0xB9B9CC // secondary text, metadata
-	TokPanel   Color = 0x171722 // feed / overlay panel
-	TokRaised  Color = 0x292938 // hover, pressed
+	TokPanel   Color = 0x191922 // overlay / app surface (visual handoff v1.1 §07)
+	TokRaised  Color = 0x2C2C3B // hover, pressed
 	TokSuccess Color = 0x6EE7B7 // status only (fresh)
-	TokSurface Color = 0x20202D // cards
+	TokSurface Color = 0x232330 // elevated cards (visual handoff v1.1 §07)
 	TokText    Color = 0xF5F5FA // primary text
 	TokWarning Color = 0xFCD34D // status only (cached, servers)
 )
@@ -55,7 +55,7 @@ var (
 const (
 	TokFontDesktop                = "Segoe UI"
 	TokSpaceBase                  = 4
-	TokRadiusCard                 = 8
+	TokRadiusCard                 = 12
 	TokRadiusButton               = 8
 	TokRadiusPanel                = 12
 	TokMotionFastMs               = 120

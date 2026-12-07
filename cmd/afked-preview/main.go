@@ -51,12 +51,15 @@ func main() {
 		png.Encode(&buf, img)
 		return "data:image/png;base64," + base64.StdEncoding.EncodeToString(buf.Bytes())
 	}
-	withImg := layout.UIState{HasImage: ic.Has}
+	withImg := layout.UIState{HasImage: ic.Has, Full: true}
+	write("overlay-launch-760.svg", layout.Build(b, layout.UIState{HasImage: ic.Has}, m, 760, 1100, now), 0)
+	write("overlay-launch-400.svg", layout.Build(b, layout.UIState{HasImage: ic.Has}, m, 400, 1400, now), 0)
+	write("overlay-launch-caught-up.svg", layout.Build(briefing.DemoCaughtUp(now), layout.UIState{}, m, 760, 900, now), 0)
 	write("overlay-wide-images.svg", layout.Build(b, withImg, m, 760, 2600, now), 0)
-	write("overlay-wide-media.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, Tab: 6}, m, 760, 1400, now), 0)
-	write("overlay-wide-meta.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, Tab: 2}, m, 760, 1400, now), 0)
-	write("overlay-wide-adslot-preview.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, PreviewAdSlot: true}, m, 760, 1500, now), 0)
-	write("overlay-wide-images-updates.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, Tab: 1}, m, 760, 1600, now), 0)
+	write("overlay-wide-media.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, Tab: 6, Full: true}, m, 760, 1400, now), 0)
+	write("overlay-wide-meta.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, Tab: 2, Full: true}, m, 760, 1400, now), 0)
+	write("overlay-wide-adslot-preview.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, PreviewAdSlot: true, Full: true}, m, 760, 1500, now), 0)
+	write("overlay-wide-images-updates.svg", layout.Build(b, layout.UIState{HasImage: ic.Has, Tab: 8, Full: true}, m, 760, 1600, now), 0)
 	write("overlay-wide-overview.svg", layout.Build(b, layout.UIState{}, m, 760, 1000, now), 0)
 	write("overlay-wide-overview-full.svg", layout.Build(b, layout.UIState{}, m, 760, 2400, now), 0)
 	write("overlay-wide-tab-dev.svg", layout.Build(b, layout.UIState{Tab: 7}, m, 760, 1000, now), 0)

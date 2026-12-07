@@ -588,7 +588,12 @@ func (g *Graphics) Clip(x, y, w, h int32) {
 }
 func (g *Graphics) ResetClip() { pGdipResetClip.Call(g.g) }
 
-func argb(rgb uint32) uintptr { return uintptr(0xFF000000 | rgb) }
+func argb(rgb uint32) uintptr {
+	if rgb>>24 != 0 {
+		return uintptr(rgb) // caller supplied alpha
+	}
+	return uintptr(0xFF000000 | rgb)
+}
 
 func (g *Graphics) roundPath(x, y, w, h, r float64) uintptr {
 	var p uintptr

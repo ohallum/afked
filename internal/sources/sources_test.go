@@ -466,3 +466,23 @@ func TestOfficialPageReader(t *testing.T) {
 		t.Fatalf("enriched patch: %+v", p)
 	}
 }
+
+func TestExtractLoadout(t *testing.T) {
+	html := `<p>The Feng 82 is the best LMG right now.</p><h2>Best Feng 82 loadout</h2><ul>
+<li><strong>Muzzle:</strong> VT-7 Spiritfire Suppressor</li><li><strong>Barrel:</strong> 16.5" Feng Long Barrel</li>
+<li><strong>Optic:</strong> Slate Reflector</li><li><strong>Underbarrel:</strong> DR-6 Handstop</li><li><strong>Magazine:</strong> 60 Round Mag</li></ul>
+<p>Pair it with the following perks.</p>`
+	lo := ExtractLoadout("Best Feng 82 loadout in Warzone", html)
+	if len(lo) != 5 || lo[0] != (Slot{Name: "Muzzle", Value: "VT-7 Spiritfire Suppressor"}) || lo[4].Value != "60 Round Mag" {
+		t.Fatalf("%+v", lo)
+	}
+	if LoadoutName("Best Feng 82 loadout in Warzone") != "Feng 82" {
+		t.Fatal(LoadoutName("Best Feng 82 loadout in Warzone"))
+	}
+	if ExtractLoadout("Warzone patch notes", html) != nil {
+		t.Fatal("only loadout/build articles")
+	}
+	if ExtractLoadout("Best SMG loadout", "<p>Weapon: X</p>") != nil {
+		t.Fatal("a stray line is not a build")
+	}
+}

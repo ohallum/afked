@@ -240,7 +240,13 @@ func (o *Overlay) click(x, y float64) {
 		} else if s, ok := o.b.StoryAt(h.Index); ok && o.CB.Open != nil {
 			o.CB.Open(s)
 		}
+	case layout.ActApp:
+		o.st.Full = !o.st.Full // "Open AFKed": the complete briefing, and back
+		o.st.Tab = 0
+		o.st.Scroll = 0
+		o.relayout()
 	case layout.ActTab:
+		o.st.Full = true // "View all" from a module opens the full view
 		o.st.Tab = h.Index
 		o.st.Scroll = 0
 		o.st.Expanded = map[int]bool{}
@@ -444,7 +450,11 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 	for _, op := range ops {
 		switch op.Kind {
 		case layout.OpRoundRect:
-			g.FillRoundRect(op.X*S, (op.Y+dy)*S, op.W*S, op.H*S, op.Radius*S, uint32(op.Fill), uint32(op.Border), op.HasBorder)
+			fill := uint32(op.Fill) & 0xFFFFFF
+			if op.Alpha > 0 && op.Alpha < 1 {
+				fill |= uint32(op.Alpha*255) << 24
+			}
+			g.FillRoundRect(op.X*S, (op.Y+dy)*S, op.W*S, op.H*S, op.Radius*S, fill, uint32(op.Border), op.HasBorder)
 			g.Flush()
 		case layout.OpLine:
 			g.FillRect(op.X*S, (op.Y+dy)*S, op.W*S, math.Max(1, op.H*S), uint32(op.Fill))

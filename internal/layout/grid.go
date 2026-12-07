@@ -178,7 +178,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
 		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
 		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple},
-		Op{Kind: OpText, X: pad + WordmarkWidth*wmScale + 14, Y: y + 4, Text: "Your automatic gaming briefing", Font: FontMeta, Color: T.Text2},
+		Op{Kind: OpText, X: pad + WordmarkWidth*wmScale + 14, Y: y + 4, Text: "Your gaming intelligence agent", Font: FontMeta, Color: T.Text2},
 	)
 	cs := 32.0
 	cx, cy := width-pad-cs+6, y-4

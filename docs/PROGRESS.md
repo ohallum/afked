@@ -171,3 +171,18 @@ Known limitations
   - the Activision patch page timed out once;
   - Call of Duty has the thinnest fresh non-Reddit coverage in the 7-day window.
 - **Next:** v3 Priority 1 (AFKed Edge, Collective Intelligence, Opportunity Radar, actionable cards, Don't Waste Your Time).
+
+
+## 2026-12-07 — v0.11.0: AFKed Edge + launch overlay (supplemental v3 Priority 1, visual handoff v1.1)
+- **Engine (ADR 0010):**
+  - Collective Intelligence: evidence trails, key-term merging, related videos and threads;
+  - The AFKed Edge; Opportunity Radar; Don't Waste Your Time;
+  - actionable loadouts extracted from source text.
+- **Fixes found by the new tests:**
+  - dedicated game sites were ranked at the lowest trust;
+  - change subjects were cut at numbers;
+  - "broken" (gaming slang for strong) was read as a warning;
+  - patched-out items appeared as opportunities.
+- **Launch overlay rebuilt to the visual handoff:** banner, Edge + Before You Play, 3 value-picked modules, slim footer with a compact Time to Play. "Open AFKed" opens the full view.
+- Tagline is now "Your gaming intelligence agent" (overlay and site source).
+- **Next:** separate command-center window, Priority 2 (save for next session, creator consensus, experiments, hidden knowledge, expiration radar, preferences, feedback).

@@ -171,3 +171,6 @@ func arrowDirection(h string) int {
 	}
 	return 0
 }
+
+// EndDate is the stated end of an event/offer in an item ("until Dec 20").
+func EndDate(it sources.Item, now time.Time) time.Time { return endDate([]sources.Item{it}, now) }

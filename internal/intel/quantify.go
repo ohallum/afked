@@ -34,7 +34,11 @@ func num(s string) float64 {
 // Quantify works out how big a change is, from numbers in its text.
 func Quantify(f Fact) Change {
 	c := Change{Kind: f.Kind, Text: f.Text}
-	if loc := reSubjCut.FindStringIndex(f.Text); loc != nil && loc[0] > 2 {
+	// The subject ends at the verb ("Feng 82 damage | increased from…");
+	// only without a verb does it end at the first number.
+	if loc := reSubjVerb.FindStringIndex(f.Text); loc != nil && loc[0] > 2 {
+		c.Subject = strings.TrimSpace(strings.Trim(f.Text[:loc[0]], " -–•*:,"))
+	} else if loc := reSubjCut.FindStringIndex(f.Text); loc != nil && loc[0] > 2 {
 		c.Subject = strings.TrimSpace(strings.Trim(f.Text[:loc[0]], " -–•*:,"))
 	}
 	if len(c.Subject) > 48 {
@@ -155,3 +159,5 @@ func (c Change) Compact() string {
 	}
 	return out + " (" + c.PctLabel() + ")"
 }
+
+var reSubjVerb = regexp.MustCompile(`(?i)\s*(?::|\b(?:has been|have been|is now|are now|was|were|now|will|can|from|by|increased?|decreased?|reduced?|raised|lowered|buff(?:ed|s)?|nerf(?:ed|s)?|adjusted|changed|fixed|fixes)\b)`)

@@ -93,6 +93,10 @@ type Item struct {
 	TLDRVotes int      `json:"tldrVotes,omitempty"`
 	PostID    string   `json:"postId,omitempty"`  // Reddit post id (for comments)
 	Undated   bool     `json:"undated,omitempty"` // date is "first seen" (page without dates)
+	// Loadout: the actual build the source publishes (slot: value), and
+	// what it is for ("Feng 82"). Only when the source writes it out.
+	Loadout     []Slot `json:"loadout,omitempty"`
+	LoadoutName string `json:"loadoutName,omitempty"`
 }
 
 // Fetcher fetches items for one game.
