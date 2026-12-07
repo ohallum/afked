@@ -237,3 +237,23 @@ Known limitations
 - **Notifications while loading** say what's known ("1 new update so far, still checking").
 - **Videos:** the creator's name opens their channel.
 - **Proposed:** embedded YouTube player via WebView2, on demand only (ADR 0011).
+
+## 2026-12-07: v0.15.0, UI & Animation Handoff, Phase One (ADR 0012)
+- **Signature loading animation.**
+  - What shows: the centred afked. wordmark with soft purple light behind it, two thin orbital rings turning in opposite directions, glowing particles with trails, and one rotating sentence.
+  - Ready sequence, driven by real readiness: the rings accelerate and collapse into the wordmark, which pulses while a ripple spreads. Then "Update Complete." appears with a thin bar that fills, a shimmer and 100%, and the briefing fades in.
+  - No fake percentages, no fixed wait, and Windows' reduced-motion setting is respected.
+- **Personality engine.** 128 curated lines (universal, discovery, 18 franchises).
+  - Game-specific lines come first, with no repeats across consecutive launches.
+  - A new game opens with "New game unlocked: <Game>." followed by discovery lines.
+- **Navigation drawer.** It's hidden by default behind the menu icon and offers Home, My Games, Discover, Guides, Builds/Loadouts, Videos, Community, Events & Rewards and Settings. It closes on a destination, a click outside it, Escape or the menu icon.
+  - The **My Games** page lists every game AFKed has seen; click one to open its latest briefing.
+- **Compact header:** menu, wordmark, "Your Gaming Intelligence Agent", settings (opens the Settings menu) and close.
+  - The banner fits its content, and "Update Complete" appears only in the footer (thin bar + 100% + compact Time to Play).
+- **Contextual categories** follow the kind of game (shooter, RPG/MMO, sandbox), and empty ones are hidden.
+- **Relevance:** a creator's videos about other games are dropped (no GTA in a Call of Duty briefing), and duplicate videos are removed.
+- **Palette:** colours updated per §30 (Graphite, Ready Green, Warning, Error).
+- **Evidence:**
+  - Race tests in every package, including new tests for the loading animation, drawer, categories, phrases and video relevance.
+  - Windows vet passes, and preview frames are in `docs/design/`.
+  - The Windows self-test now renders the animation with GDI+ and times a frame.

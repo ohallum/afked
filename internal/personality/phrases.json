@@ -1,0 +1,1040 @@
+{
+ "_note": "AFKed loading-phrase registry (UI & Animation Handoff §7–§9, founder-approved copy). Add a franchise + phrases to give a new game its own voice. Optional per message: season \"MM-DD..MM-DD\", first:false (not on a first launch).",
+ "franchises": [
+  {
+   "id": "wow",
+   "name": "World of Warcraft",
+   "match": [
+    "world of warcraft",
+    "wow"
+   ]
+  },
+  {
+   "id": "cod",
+   "name": "Call of Duty",
+   "match": [
+    "call of duty",
+    "warzone",
+    "modern warfare",
+    "black ops"
+   ]
+  },
+  {
+   "id": "halo",
+   "name": "Halo",
+   "match": [
+    "halo"
+   ]
+  },
+  {
+   "id": "fortnite",
+   "name": "Fortnite",
+   "match": [
+    "fortnite"
+   ]
+  },
+  {
+   "id": "minecraft",
+   "name": "Minecraft",
+   "match": [
+    "minecraft"
+   ]
+  },
+  {
+   "id": "lol",
+   "name": "League of Legends",
+   "match": [
+    "league of legends"
+   ]
+  },
+  {
+   "id": "cs",
+   "name": "Counter-Strike",
+   "match": [
+    "counter-strike",
+    "counter strike",
+    "cs2",
+    "cs:go"
+   ]
+  },
+  {
+   "id": "rust",
+   "name": "Rust",
+   "match": [
+    "rust"
+   ]
+  },
+  {
+   "id": "gta",
+   "name": "Grand Theft Auto",
+   "match": [
+    "grand theft auto",
+    "gta"
+   ]
+  },
+  {
+   "id": "eldenring",
+   "name": "Elden Ring",
+   "match": [
+    "elden ring"
+   ]
+  },
+  {
+   "id": "osrs",
+   "name": "Old School RuneScape",
+   "match": [
+    "old school runescape",
+    "runescape"
+   ]
+  },
+  {
+   "id": "rocketleague",
+   "name": "Rocket League",
+   "match": [
+    "rocket league"
+   ]
+  },
+  {
+   "id": "helldivers",
+   "name": "Helldivers 2",
+   "match": [
+    "helldivers"
+   ]
+  },
+  {
+   "id": "overwatch",
+   "name": "Overwatch",
+   "match": [
+    "overwatch"
+   ]
+  },
+  {
+   "id": "apex",
+   "name": "Apex Legends",
+   "match": [
+    "apex legends"
+   ]
+  },
+  {
+   "id": "valorant",
+   "name": "Valorant",
+   "match": [
+    "valorant"
+   ]
+  },
+  {
+   "id": "destiny",
+   "name": "Destiny 2",
+   "match": [
+    "destiny 2",
+    "destiny"
+   ]
+  },
+  {
+   "id": "arpg",
+   "name": "Diablo and Path of Exile",
+   "match": [
+    "diablo",
+    "path of exile"
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "id": "u-01",
+   "scope": "universal",
+   "text": "Reading patch notes so you don't have to.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-02",
+   "scope": "universal",
+   "text": "Sweating so you don't have to.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-03",
+   "scope": "universal",
+   "text": "Doing the side quests so you don't have to.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-04",
+   "scope": "universal",
+   "text": "Grinding Reddit instead of XP.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-05",
+   "scope": "universal",
+   "text": "Farming intel. Legendary drop pending.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-06",
+   "scope": "universal",
+   "text": "Speedrunning your gaming research.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-07",
+   "scope": "universal",
+   "text": "Carrying you through the internet.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-08",
+   "scope": "universal",
+   "text": "Finding the meta before it gets nerfed.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-09",
+   "scope": "universal",
+   "text": "Gathering intel. Zero deaths so far.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-10",
+   "scope": "universal",
+   "text": "Putting skill points into research.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-11",
+   "scope": "universal",
+   "text": "Reading the comments. Mistakes were made.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-12",
+   "scope": "universal",
+   "text": "Looting the internet for the good stuff.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-13",
+   "scope": "universal",
+   "text": "Checking if it's broken or just a skill issue.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-14",
+   "scope": "universal",
+   "text": "You went AFK. The internet didn't.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-15",
+   "scope": "universal",
+   "text": "Filtering out the NPC takes.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-16",
+   "scope": "universal",
+   "text": "Grinding so you can play.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-17",
+   "scope": "universal",
+   "text": "Checking what got nerfed while you were gone.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-18",
+   "scope": "universal",
+   "text": "Finding what's actually worth watching.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-19",
+   "scope": "universal",
+   "text": "Gathering intel. No respawn required.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "u-20",
+   "scope": "universal",
+   "text": "Doing the homework so you can play.",
+   "humor": "gamer",
+   "first": true
+  },
+  {
+   "id": "d-01",
+   "scope": "discovery",
+   "text": "New obsession detected.",
+   "humor": "discovery",
+   "first": true
+  },
+  {
+   "id": "d-02",
+   "scope": "discovery",
+   "text": "There goes your weekend.",
+   "humor": "discovery",
+   "first": true
+  },
+  {
+   "id": "d-03",
+   "scope": "discovery",
+   "text": "Another game? We respect it.",
+   "humor": "discovery",
+   "first": true
+  },
+  {
+   "id": "d-04",
+   "scope": "discovery",
+   "text": "Your backlog has entered the chat.",
+   "humor": "discovery",
+   "first": true
+  },
+  {
+   "id": "d-05",
+   "scope": "discovery",
+   "text": "So much for going to bed early.",
+   "humor": "discovery",
+   "first": true
+  },
+  {
+   "id": "d-06",
+   "scope": "discovery",
+   "text": "New skill tree unlocked.",
+   "humor": "discovery",
+   "first": true
+  },
+  {
+   "id": "d-07",
+   "scope": "discovery",
+   "text": "Accepting a new quest.",
+   "humor": "discovery",
+   "first": true
+  },
+  {
+   "id": "d-08",
+   "scope": "discovery",
+   "text": "Learning the meta so you don't have to.",
+   "humor": "discovery",
+   "first": true
+  },
+  {
+   "id": "d-09",
+   "scope": "discovery",
+   "text": "Finding your new favorite communities.",
+   "humor": "discovery",
+   "first": true
+  },
+  {
+   "id": "d-10",
+   "scope": "discovery",
+   "text": "You play. We'll do the homework.",
+   "humor": "discovery",
+   "first": true
+  },
+  {
+   "id": "wow-01",
+   "scope": "wow",
+   "text": "Standing in Reddit. Not standing in fire.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "wow-02",
+   "scope": "wow",
+   "text": "Grinding patch notes so you don't have to.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "wow-03",
+   "scope": "wow",
+   "text": "Doing your information dailies.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "wow-04",
+   "scope": "wow",
+   "text": "Checking what Blizzard nerfed this time.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "wow-05",
+   "scope": "wow",
+   "text": "More dots. Less reading.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "wow-06",
+   "scope": "wow",
+   "text": "Farming intel. No group required.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "wow-07",
+   "scope": "wow",
+   "text": "Blaming the healer later.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "wow-08",
+   "scope": "wow",
+   "text": "Gathering intel faster than a dungeon queue.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "wow-09",
+   "scope": "wow",
+   "text": "Looking for legendary information.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "wow-10",
+   "scope": "wow",
+   "text": "No rested XP required.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cod-01",
+   "scope": "cod",
+   "text": "Camping Reddit so you don't have to.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cod-02",
+   "scope": "cod",
+   "text": "Sweating on your behalf.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cod-03",
+   "scope": "cod",
+   "text": "Checking corners and patch notes.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cod-04",
+   "scope": "cod",
+   "text": "Gathering intel. No UAV required.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cod-05",
+   "scope": "cod",
+   "text": "Investigating suspiciously good loadouts.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cod-06",
+   "scope": "cod",
+   "text": "Reading the comments. Lobby muted.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cod-07",
+   "scope": "cod",
+   "text": "Finding the meta before the next nerf.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cod-08",
+   "scope": "cod",
+   "text": "Checking what everyone's calling broken.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cod-09",
+   "scope": "cod",
+   "text": "Researching instead of rage quitting.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "halo-01",
+   "scope": "halo",
+   "text": "T-bagging the information overload.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "halo-02",
+   "scope": "halo",
+   "text": "Finishing the fight against clickbait.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "halo-03",
+   "scope": "halo",
+   "text": "Reading patch notes. Shields up.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "halo-04",
+   "scope": "halo",
+   "text": "Gathering intel. No respawn required.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "halo-05",
+   "scope": "halo",
+   "text": "Finding the good stuff. Wort wort wort.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "halo-06",
+   "scope": "halo",
+   "text": "Searching for legendary intel.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "fortnite-01",
+   "scope": "fortnite",
+   "text": "Sweating so you don't have to.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "fortnite-02",
+   "scope": "fortnite",
+   "text": "Dropping into Reddit.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "fortnite-03",
+   "scope": "fortnite",
+   "text": "Finding out what Epic vaulted this time.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "fortnite-04",
+   "scope": "fortnite",
+   "text": "Looting the internet for the good stuff.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "fortnite-05",
+   "scope": "fortnite",
+   "text": "Reading patch notes before the storm closes.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "fortnite-06",
+   "scope": "fortnite",
+   "text": "Building a briefing. Not a skyscraper.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "fortnite-07",
+   "scope": "fortnite",
+   "text": "Searching for mythic information.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "minecraft-01",
+   "scope": "minecraft",
+   "text": "Digging for intel. Not straight down.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "minecraft-02",
+   "scope": "minecraft",
+   "text": "Mining Reddit so you don't have to.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "minecraft-03",
+   "scope": "minecraft",
+   "text": "Looking for diamonds in the patch notes.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "minecraft-04",
+   "scope": "minecraft",
+   "text": "Gathering intel. Creeper-free.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "minecraft-05",
+   "scope": "minecraft",
+   "text": "Crafting something worth your time.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "minecraft-06",
+   "scope": "minecraft",
+   "text": "Smelting information into knowledge.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "lol-01",
+   "scope": "lol",
+   "text": "Reading patch notes. Blaming jungle later.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "lol-02",
+   "scope": "lol",
+   "text": "Farming intel instead of minions.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "lol-03",
+   "scope": "lol",
+   "text": "Muting all. Reading everything.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "lol-04",
+   "scope": "lol",
+   "text": "Carrying you through Reddit.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "lol-05",
+   "scope": "lol",
+   "text": "Checking the meta. FF at 15 denied.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "lol-06",
+   "scope": "lol",
+   "text": "Checking the buffs. Ignoring the pings.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cs-01",
+   "scope": "cs",
+   "text": "Rushing Reddit. Not B.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cs-02",
+   "scope": "cs",
+   "text": "Checking corners and patch notes.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cs-03",
+   "scope": "cs",
+   "text": "Full buying information.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cs-04",
+   "scope": "cs",
+   "text": "Gathering intel. No flashbang required.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cs-05",
+   "scope": "cs",
+   "text": "Reading the meta. Saving next round.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "cs-06",
+   "scope": "cs",
+   "text": "Checking Reddit. No friendly fire.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "rust-01",
+   "scope": "rust",
+   "text": "Raiding Reddit so you don't have to.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "rust-02",
+   "scope": "rust",
+   "text": "Farming intel instead of scrap.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "rust-03",
+   "scope": "rust",
+   "text": "Trusting sources. Not naked players.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "rust-04",
+   "scope": "rust",
+   "text": "Gathering intel before someone takes our base.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "rust-05",
+   "scope": "rust",
+   "text": "Keeping up while you're AFK. Unlike your base.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "gta-01",
+   "scope": "gta",
+   "text": "Stealing back your gaming time.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "gta-02",
+   "scope": "gta",
+   "text": "Gathering intel. Wanted level: zero.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "gta-03",
+   "scope": "gta",
+   "text": "Doing the research. Lester not required.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "gta-04",
+   "scope": "gta",
+   "text": "Making a getaway from clickbait.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "gta-05",
+   "scope": "gta",
+   "text": "Reading patch notes. Respecting traffic laws.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "eldenring-01",
+   "scope": "eldenring",
+   "text": "Gathering intel. You have not died.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "eldenring-02",
+   "scope": "eldenring",
+   "text": "Rolling through Reddit so you don't have to.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "eldenring-03",
+   "scope": "eldenring",
+   "text": "Searching for information. No summons required.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "eldenring-04",
+   "scope": "eldenring",
+   "text": "Finding the meta. Maidenless or otherwise.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "eldenring-05",
+   "scope": "eldenring",
+   "text": "Gathering knowledge worthy of a Tarnished.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "osrs-01",
+   "scope": "osrs",
+   "text": "Grinding Reddit. Zero XP waste.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "osrs-02",
+   "scope": "osrs",
+   "text": "Farming intel. 99 Research incoming.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "osrs-03",
+   "scope": "osrs",
+   "text": "Reading patch notes. Buying GF later.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "osrs-04",
+   "scope": "osrs",
+   "text": "Doing the grind so you don't have to.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "osrs-05",
+   "scope": "osrs",
+   "text": "Leveling your gaming knowledge.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "rocketleague-01",
+   "scope": "rocketleague",
+   "text": "Carrying your research. What a save!",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "rocketleague-02",
+   "scope": "rocketleague",
+   "text": "Rotating through Reddit so you don't have to.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "rocketleague-03",
+   "scope": "rocketleague",
+   "text": "Boosting your gaming knowledge.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "rocketleague-04",
+   "scope": "rocketleague",
+   "text": "Reading patch notes. Calculated.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "helldivers-01",
+   "scope": "helldivers",
+   "text": "Delivering managed intelligence.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "helldivers-02",
+   "scope": "helldivers",
+   "text": "Spreading democracy across Reddit.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "helldivers-03",
+   "scope": "helldivers",
+   "text": "Gathering intel for Super Earth.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "helldivers-04",
+   "scope": "helldivers",
+   "text": "Reading patch notes. For liberty!",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "overwatch-01",
+   "scope": "overwatch",
+   "text": "Gathering intel. Someone has to play support.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "overwatch-02",
+   "scope": "overwatch",
+   "text": "Reading patch notes. Group up.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "overwatch-03",
+   "scope": "overwatch",
+   "text": "Carrying your research instead of the team.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "overwatch-04",
+   "scope": "overwatch",
+   "text": "Checking who got reworked this time.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "apex-01",
+   "scope": "apex",
+   "text": "Looting Reddit. Dibs on the good stuff.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "apex-02",
+   "scope": "apex",
+   "text": "Gathering intel. Third-party free.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "apex-03",
+   "scope": "apex",
+   "text": "Finding legendary information.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "apex-04",
+   "scope": "apex",
+   "text": "Checking the meta before the ring closes.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "valorant-01",
+   "scope": "valorant",
+   "text": "Instalocking knowledge.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "valorant-02",
+   "scope": "valorant",
+   "text": "Gathering intel. Spike secured.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "valorant-03",
+   "scope": "valorant",
+   "text": "Checking corners and patch notes.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "valorant-04",
+   "scope": "valorant",
+   "text": "Reading Reddit so you don't have to.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "destiny-01",
+   "scope": "destiny",
+   "text": "Grinding intel. Praying to RNGesus.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "destiny-02",
+   "scope": "destiny",
+   "text": "Searching for exotic information.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "destiny-03",
+   "scope": "destiny",
+   "text": "Checking what Bungie nerfed this time.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "destiny-04",
+   "scope": "destiny",
+   "text": "Farming knowledge instead of engrams.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "arpg-01",
+   "scope": "arpg",
+   "text": "Farming legendary intel.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "arpg-02",
+   "scope": "arpg",
+   "text": "Grinding through Reddit instead of dungeons.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "arpg-03",
+   "scope": "arpg",
+   "text": "Checking builds. Still not enough stash space.",
+   "humor": "game",
+   "first": true
+  },
+  {
+   "id": "arpg-04",
+   "scope": "arpg",
+   "text": "Looting the internet. No inventory management required.",
+   "humor": "game",
+   "first": true
+  }
+ ]
+}

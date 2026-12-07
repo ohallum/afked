@@ -133,6 +133,9 @@ type State struct {
 	Metrics Metrics                  `json:"metrics"`
 	// SponsorSeen: sponsored item ID -> unix time last shown (frequency cap).
 	SponsorSeen map[string]int64 `json:"sponsorSeen"`
+	// RecentPhrases: loading-phrase IDs shown lately (no repeats across
+	// consecutive launches; UI & Animation Handoff §9).
+	RecentPhrases []string `json:"recentPhrases,omitempty"`
 }
 
 // CachedNews is the last successful fetch for one game.

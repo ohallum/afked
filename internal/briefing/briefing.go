@@ -194,8 +194,17 @@ func (s Story) Line() string {
 
 // Briefing is everything the overlay renders.
 type Briefing struct {
-	GameKey   string
-	GameName  string
+	GameKey  string
+	GameName string
+	// Loading screen copy (personality engine): an optional first line
+	// ("New game unlocked: X.") then one rotating phrase at a time.
+	LoadingIntro   string
+	LoadingPhrases []string
+	NewGame        bool // first time AFKed has seen this game
+	// Tags: the game's genre tags (catalog), for contextual categories.
+	Tags []string
+	// MyGames: every game AFKed has seen (drawer › My Games).
+	MyGames   []GameRef
 	Headline  string // "While You Were AFK — 3 days"
 	Subtitle  string
 	Stories   []Story
@@ -439,7 +448,7 @@ func Build(in Input) Briefing {
 	b.YouTubeMeta = youtubeSearch(in.GameName+" best build loadout meta", "CAMSAggE")
 	b.Profile = in.Profile
 	b.LatestPatch, b.LatestPatchNew = latestPatch(in)
-	b.TopVideos = topVideos(in)
+	b.TopVideos = topVideos(in, b.Stories)
 	b.Library = library(in, b.Stories)
 	b.Mode = modeFor(b.AwayFrom, in.Now)
 	b.StillOpen = stillOpen(in, b.Stories)
@@ -851,19 +860,29 @@ func (b Briefing) IsLatestPatch(s Story) bool {
 
 // topVideos ranks creator videos from the last two weeks by views, with a
 // gentle recency discount (a 2-day-old 300k video beats a 12-day-old 400k).
-func topVideos(in Input) []Story {
+func topVideos(in Input, shown []Story) []Story {
 	type v struct {
 		it    sources.Item
 		score float64
 	}
 	var vs []v
+	// No duplicate recommendations (UI handoff §22): the same video, or the
+	// same title re-uploaded by another channel, appears once.
 	seen := map[string]bool{}
+	_ = shown
+	dup := func(it sources.Item) bool {
+		if seen[it.URL] || seen["t:"+normTitle(it.Title)] {
+			return true
+		}
+		seen["t:"+normTitle(it.Title)] = true
+		return false
+	}
 	for _, it := range in.Items {
 		if it.Kind != "video" || it.Role != "creator" || it.Views <= 0 {
 			continue
 		}
 		age := in.Now.Sub(it.Published).Hours() / 24
-		if age > 14 || age < -1 || seen[it.URL] {
+		if age > 14 || age < -1 || seen[it.URL] || dup(it) {
 			continue
 		}
 		seen[it.URL] = true
@@ -875,7 +894,7 @@ func topVideos(in Input) []Story {
 	if len(vs) == 0 {
 		// No creator videos in two weeks: the most recent ones, marked older.
 		for _, it := range in.Items {
-			if it.Kind == "video" && it.Role == "creator" && it.Views > 0 && !seen[it.URL] && it.Published.After(in.Now.AddDate(0, -6, 0)) {
+			if it.Kind == "video" && it.Role == "creator" && it.Views > 0 && !seen[it.URL] && it.Published.After(in.Now.AddDate(0, -6, 0)) && !dup(it) {
 				seen[it.URL] = true
 				vs = append(vs, v{it, float64(it.Published.Unix())})
 			}
@@ -1257,4 +1276,11 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 		}
 	}
 	return out
+}
+
+// GameRef is one game in My Games.
+type GameRef struct {
+	Key, Name, Art string
+	LastPlayed     time.Time
+	Current        bool // the game being played now
 }

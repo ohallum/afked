@@ -123,3 +123,19 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 	}
 	return winapi.DefWindowProc(hwnd, uint32(msg), w, l)
 }
+
+// ShowSubmenu pops up one submenu of the tray menu (e.g. "Settings") at
+// the cursor, for the overlay's settings button. UI thread only.
+func (t *Tray) ShowSubmenu(name string) {
+	if t.Menu == nil {
+		return
+	}
+	for _, it := range t.Menu() {
+		if it.Text == name && len(it.Sub) > 0 {
+			if id := winapi.PopupMenu(t.hwnd, it.Sub); id != 0 && t.OnCmd != nil {
+				t.OnCmd(id)
+			}
+			return
+		}
+	}
+}

@@ -1,6 +1,7 @@
 package sources
 
 import (
+	"afked/internal/personality"
 	"fmt"
 	"net/url"
 	"strings"
@@ -55,11 +56,15 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 		if len(kw) == 0 {
 			kw = append([]string{g.Name}, g.Aliases...)
 		}
-		for _, h := range g.Creators {
-			out = append(out, Feed{
-				ID: "youtube-creator", Name: "YouTube · @" + strings.TrimPrefix(h, "@"), Kind: "video", Role: "creator", Max: 6,
-				Handle: h, // creators listed for a game cover it: their titles rarely spell out the full name
-			})
+		if len(g.Creators) > 0 {
+			terms := append(append(append([]string{g.Name}, g.Aliases...), g.Keywords...), personality.Default().Terms(g.Name)...)
+			other := otherGames(cat, g, terms)
+			for _, h := range g.Creators {
+				out = append(out, Feed{
+					ID: "youtube-creator", Name: "YouTube · @" + strings.TrimPrefix(h, "@"), Kind: "video", Role: "creator", Max: 6,
+					Handle: h, Relevant: terms, OffTopic: other,
+				})
+			}
 		}
 		if g.SkipNewsSites {
 			return out
@@ -69,4 +74,36 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 		}
 		return out
 	}
+}
+
+// otherGames: names of other catalog games, to spot a creator's video about
+// a different game (a GTA video in a Call of Duty briefing). Short or
+// overlapping names are skipped ("Rust" is also a Call of Duty map).
+func otherGames(cat *catalog.Catalog, g *catalog.Game, terms []string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, o := range cat.Games {
+		if o.ID == g.ID {
+			continue
+		}
+		for _, n := range append([]string{o.Name}, o.Aliases...) {
+			ln := strings.ToLower(strings.TrimSpace(n))
+			if len(ln) < 5 || seen[ln] {
+				continue
+			}
+			overlap := false
+			for _, t := range terms {
+				lt := strings.ToLower(t)
+				if lt != "" && (strings.Contains(ln, lt) || strings.Contains(lt, ln)) {
+					overlap = true
+					break
+				}
+			}
+			if !overlap {
+				seen[ln] = true
+				out = append(out, n)
+			}
+		}
+	}
+	return out
 }

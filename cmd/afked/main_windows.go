@@ -27,7 +27,7 @@ import (
 )
 
 var (
-	version = "0.14.0-dev"
+	version = "0.15.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -183,7 +183,14 @@ func main() {
 		}
 		return 0
 	}
-	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Expanded: a.Expanded, Open: a.OpenStory, SetShow: a.SetGameShow}
+	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Expanded: a.Expanded, Open: a.OpenStory, SetShow: a.SetGameShow,
+		OpenGame: func(key string) { go a.ShowGame(key) }}
+	a.Tags = func(key string) []string {
+		if g := cat.LookupKey(key); g != nil {
+			return g.Tags
+		}
+		return nil
+	}
 	if err := ov.Start(); err != nil {
 		logf("overlay: %v", err)
 		return
@@ -328,6 +335,7 @@ func main() {
 	// Alt+Shift+A: bring the briefing back (or close it), any time.
 	t.OnHotkey = func() { go a.ToggleLast() }
 	ov.CB.Covered = func() { a.Covered(t.Notify) }
+	ov.CB.Settings = func() { t.ShowSubmenu("Settings") }
 	if err := t.Start(); err != nil {
 		logf("tray: %v", err)
 	} else if !t.HotkeyOK {

@@ -5,6 +5,7 @@ package app
 
 import (
 	"afked/internal/intel"
+	"afked/internal/personality"
 	"context"
 	"errors"
 	"fmt"
@@ -67,8 +68,11 @@ type App struct {
 	Now    func() time.Time
 	Log    func(format string, args ...any)
 
-	PollEvery    time.Duration
-	CacheFresh   time.Duration // skip network refresh if cache is newer than this
+	PollEvery  time.Duration
+	CacheFresh time.Duration // skip network refresh if cache is newer than this
+	// Tags returns a game's genre tags (catalog) for contextual categories.
+	Tags         func(key string) []string
+	SkipLoading  time.Duration // no loading screen if the cache is newer than this
 	FetchTimeout time.Duration
 	Sleep        func(ctx context.Context, d time.Duration) // for staggered prefetch; overridable in tests
 
@@ -87,6 +91,8 @@ type session struct {
 	base     *store.GameState // snapshot before this launch: defines "new"
 	current  briefing.Briefing
 	visible  bool
+	copy     personality.Copy
+	newGame  bool
 }
 
 // New creates an App with production defaults.
@@ -98,6 +104,7 @@ func New(st *store.Store, w Poller, ui UI, fetchers ...sources.Fetcher) *App {
 		Opener:       func(string) error { return nil },
 		PollEvery:    2 * time.Second,
 		CacheFresh:   20 * time.Minute,
+		SkipLoading:  3 * time.Minute,
 		FetchTimeout: 8 * time.Second,
 		Sleep: func(ctx context.Context, d time.Duration) {
 			select {
@@ -186,6 +193,7 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	a.mu.Lock()
 	gs := a.state.Games[g.Key]
 	base := cloneGame(gs)
+	newGame := gs == nil
 	if gs == nil {
 		gs = &store.GameState{Name: g.Name, SteamAppID: g.SteamAppID, FirstSeen: now, Shown: map[string]int64{}}
 		a.state.Games[g.Key] = gs
@@ -203,7 +211,9 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	gs.Launches++
 	a.state.Metrics.GameLaunches++
 	muted := a.settings.MutedGames[g.Key] || a.paused
-	a.active = &session{game: g, base: base, started: now}
+	cp := personality.Default().Pick(g.Name, newGame, a.state.RecentPhrases, now, nil)
+	a.state.RecentPhrases = personality.Remember(a.state.RecentPhrases, cp.IDs, 60)
+	a.active = &session{game: g, base: base, started: now, copy: cp, newGame: newGame}
 	a.mu.Unlock()
 	a.Log("game started: %s (%s via %s)", g.Name, g.Key, g.Source)
 
@@ -224,7 +234,9 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	// Founder: every launch shows the loading screen while AFKed checks the
 	// sources (cheap: unchanged feeds answer "not modified"; shared sites are
 	// reused for 15 minutes), then the briefing fades in.
-	needFetch := a.hasSource(g)
+	// Skip the loading sequence when the intelligence was prepared moments
+	// ago (a quick relaunch): UI & Animation Handoff §4.
+	needFetch := a.hasSource(g) && !(cached != nil && now.Sub(cachedAt) < a.SkipLoading)
 	_ = fresh
 	a.present(a.build(g, cached, cachedAt, needFetch, false), true)
 
@@ -283,11 +295,16 @@ func (a *App) launcherLastPlayed(key string, now time.Time) time.Time {
 func (a *App) build(g detect.Game, items []sources.Item, cachedAt time.Time, fetching, failed bool) briefing.Briefing {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	var hint time.Time
 	var base *store.GameState
 	if a.active != nil && a.active.game.Key == g.Key {
 		base = a.active.base
 	}
+	return a.buildLocked(g, base, items, cachedAt, fetching, failed)
+}
+
+// buildLocked builds a briefing against base (nil = never briefed). a.mu held.
+func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.Item, cachedAt time.Time, fetching, failed bool) briefing.Briefing {
+	var hint time.Time
 	if base == nil {
 		hint = a.launcherLastPlayed(g.Key, a.Now())
 	}
@@ -304,13 +321,75 @@ func (a *App) build(g detect.Game, items []sources.Item, cachedAt time.Time, fet
 	if a.Discover != nil {
 		disc = a.Discover(g.Key)
 	}
-	return briefing.Build(briefing.Input{
+	var cp personality.Copy
+	newGame := false
+	if a.active != nil && a.active.game.Key == g.Key {
+		cp, newGame = a.active.copy, a.active.newGame
+	}
+	b := briefing.Build(briefing.Input{
 		Discover: disc, SteamAppID: g.SteamAppID, Profile: a.profile(),
 		GameKey: g.Key, GameName: g.Name, Items: items, Game: base,
 		Settings: a.settings, Clicks: a.state.Clicks, LastPlayedHint: hint,
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
 	})
+	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
+	if a.Tags != nil {
+		b.Tags = a.Tags(g.Key)
+	}
+	b.MyGames = a.myGamesLocked()
+	return b
+}
+
+// myGamesLocked lists every game AFKed has seen, most recently played
+// first (drawer › My Games). a.mu held.
+func (a *App) myGamesLocked() []briefing.GameRef {
+	var out []briefing.GameRef
+	for k, gs := range a.state.Games {
+		r := briefing.GameRef{Key: k, Name: gs.Name, LastPlayed: gs.LastEnd}
+		if r.LastPlayed.IsZero() {
+			r.LastPlayed = gs.LastStart
+		}
+		if gs.SteamAppID != 0 {
+			r.Art = sources.SteamHeader(gs.SteamAppID)
+		}
+		r.Current = a.active != nil && a.active.game.Key == k
+		out = append(out, r)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Current != out[j].Current {
+			return out[i].Current
+		}
+		return out[i].LastPlayed.After(out[j].LastPlayed)
+	})
+	return out
+}
+
+// ShowGame opens a game's latest briefing from its local cache (drawer ›
+// My Games). Nothing is marked as seen: it's a look, not a launch.
+func (a *App) ShowGame(key string) bool {
+	a.mu.Lock()
+	if a.active != nil && a.active.game.Key == key {
+		a.mu.Unlock()
+		return a.ShowLast()
+	}
+	gs := a.state.Games[key]
+	a.mu.Unlock()
+	if gs == nil {
+		return false
+	}
+	var items []sources.Item
+	var at time.Time
+	if c := a.Store.LoadNews(key); c != nil {
+		items, at = c.Items, c.FetchedAt
+	}
+	g := detect.Game{Key: key, Name: gs.Name, SteamAppID: gs.SteamAppID}
+	a.mu.Lock()
+	b := a.buildLocked(g, cloneGame(gs), items, at, false, false)
+	a.last, a.lastVisible = b, true
+	a.mu.Unlock()
+	a.UI.Show(b)
+	return true
 }
 
 func (a *App) present(b briefing.Briefing, first bool) {

@@ -155,11 +155,12 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	pad := T.Pad + 4
 	inner := width - 2*pad
 	groups := GroupStories(b)
+	prof := profileOf(b)
 	shown := func(si int) bool {
-		return len(groups[si]) > 0 || alwaysTab[Sections[si].ID]
+		return len(groups[si]) > 0 || prof.always[Sections[si].ID]
 	}
 	tabs := []int{0}
-	for si := range Sections {
+	for _, si := range prof.tabOrder() {
 		if shown(si) {
 			tabs = append(tabs, si+1)
 		}
@@ -169,20 +170,12 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		tab = st.Tab
 	}
 
-	// ---- Header -----------------------------------------------------
+	// ---- Header (§15) ------------------------------------------------
 	y := pad - 4
-	wmHeight := 20.0
-	wmScale := wmHeight / (WordmarkBottom - WordmarkTop)
-	wmBase := -WordmarkTop*wmScale + 2
-	L.Header = append(L.Header,
-		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
-		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
-		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple},
-		Op{Kind: OpText, X: pad + WordmarkWidth*wmScale + 14, Y: y + 4, Text: "Your gaming intelligence agent", Font: FontMeta, Color: T.Text2},
-	)
-	cs := 32.0
-	cx, cy := width-pad-cs+6, y-4
-	// The player's profile, top right (founder: "their profile at the top").
+	cs := 30.0
+	gx := width - pad - cs + 6 - cs - 4 // settings gear
+	// The player's profile, left of settings (founder: "their profile at the top").
+	reserve := 0.0
 	if pr := b.Profile; pr.Name != "" || pr.Games > 0 {
 		name := pr.Name
 		if name == "" {
@@ -198,7 +191,8 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			nw = sw
 		}
 		av := 32.0
-		px := cx - 14 - nw - av - 10
+		px := gx - 12 - nw - av - 10
+		reserve = gx - px
 		if st.img(pr.Avatar) {
 			L.Header = append(L.Header, Op{Kind: OpImage, X: px, Y: y - 4, W: av, H: av, Radius: av / 2, Text: pr.Avatar})
 		} else {
@@ -212,16 +206,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			L.Header = append(L.Header, Op{Kind: OpText, X: px + av + 10, Y: y + 12, Text: sub, Font: FontSmall, Color: T.Text2})
 		}
 	}
-	closeFill := T.PanelBg
-	if st.Hover.Action == ActClose {
-		closeFill = T.CardHover
-	}
-	L.Header = append(L.Header,
-		Op{Kind: OpRoundRect, X: cx, Y: cy, W: cs, H: cs, Radius: T.ButtonRadius, Fill: closeFill},
-		Op{Kind: OpText, X: cx + (cs-m.Width("×", FontClose))/2, Y: cy + (cs-lineH(FontClose))/2 - 1, Text: "×", Font: FontClose, Color: T.Text2},
-	)
-	L.Hits = append(L.Hits, Hit{X: cx, Y: cy, W: cs, H: cs, Action: ActClose})
-	y += 34
+	y = headerBar(&L, st, m, width, pad, y, reserve)
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	y += 14
 
@@ -230,10 +215,8 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	status := ""
 	statusColor := T.Text2
 	switch {
-	case b.Complete && b.NewsCount() > 0:
-		status, statusColor = b.Status, T.Success
 	case b.Complete:
-		status, statusColor = briefing.CompleteLabel, T.Success
+		status = "" // Update Complete lives in the footer (§16)
 	case b.State == briefing.StateCached || b.State == briefing.StateUnavailable:
 		status, statusColor = b.Status, T.Warning
 	default:
@@ -263,15 +246,6 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	y += lineH(gameFont) + 2
 	away := b.Headline + dateRange(b.AwayFrom, now)
 	right := 0.0
-	if b.Complete {
-		lbl := briefing.CompleteLabel
-		lw := m.Width(lbl, FontSmallB)
-		right = lw + 52
-		L.Header = append(L.Header,
-			Op{Kind: OpRoundRect, X: width - pad - lw - 36, Y: y + 7, W: 28, H: 6, Radius: 3, Fill: TokBrandAfkPurple},
-			Op{Kind: OpText, X: width - pad - lw, Y: y + 2, Text: lbl, Font: FontSmallB, Color: T.Text},
-		)
-	}
 	// Wrap within the space left of the status: never under it.
 	for _, ln := range Wrap(m, away, FontHeadline, width-pad-right-tx0, 2) {
 		L.Header = append(L.Header, Op{Kind: OpText, X: tx0, Y: y, Text: ln, Font: FontHeadline, Color: T.AccentSoft})
@@ -286,7 +260,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		for _, ti := range tabs {
 			tl := "Overview"
 			if ti > 0 {
-				tl = label(Sections[ti-1].Tab, b)
+				tl = prof.tabLabel(ti-1, b)
 			}
 			tw := m.Width(tl, tabFont) + 28
 			if tx+tw > width-pad {

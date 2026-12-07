@@ -38,6 +38,10 @@ type Callbacks struct {
 	// Covered is called when an exclusive-fullscreen game hides the
 	// overlay (the app decides whether to send the launch fallback).
 	Covered func()
+	// Settings opens the settings menu (header gear, drawer › Settings).
+	Settings func()
+	// OpenGame shows another game's latest briefing (drawer › My Games).
+	OpenGame func(key string)
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -58,6 +62,7 @@ type Overlay struct {
 	// Loading screen and fade-in (UI thread only).
 	loading      bool
 	loadShownAt  time.Time
+	readyAt      time.Time
 	loadFrac     float64
 	readyPending *briefing.Briefing
 	fading       bool
@@ -76,6 +81,9 @@ type Overlay struct {
 	work     winapi.RECT
 	m        *measurer
 	tracking bool
+	drawerTo float64 // drawer slide target: 0 closed, 1 open
+	lastW    float64 // last layout width / max height (animation frames reuse them)
+	lastMaxH float64
 }
 
 var the *Overlay // single instance; the window procedure dispatches to it
@@ -173,6 +181,7 @@ func (o *Overlay) relayout() {
 	if ww := float64(o.work.Right-o.work.Left) / S * 0.62; width > ww && ww >= 320 {
 		width = ww // never cover more than ~60% of the screen
 	}
+	o.lastW, o.lastMaxH = width, maxH
 	o.L = layout.Build(o.b, o.st, o.m, width, maxH, time.Now())
 	if o.st.Scroll > o.L.MaxScroll {
 		o.st.Scroll = o.L.MaxScroll
@@ -208,25 +217,29 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 	if layout.IsLoading(b) {
 		if !o.loading || !o.visible {
 			o.loading, o.loadShownAt, o.loadFrac, o.readyPending = true, time.Now(), 0, nil
-			o.st = layout.UIState{Expanded: map[int]bool{}}
+			o.st = layout.UIState{Expanded: map[int]bool{}, ReduceMotion: winapi.ReduceMotion()}
 		}
 		o.b = b
 		o.visible = true
 		o.relayout()
 		winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
 		winapi.SetTimer(o.hwnd, timerID, 1000)
-		winapi.SetTimer(o.hwnd, animID, 30)
+		winapi.SetTimer(o.hwnd, animID, 33)
 		return
 	}
 	if o.loading && o.visible {
 		bb := b
-		o.readyPending = &bb // finish the bar first, then fade in
+		if o.readyPending == nil {
+			o.readyAt = time.Now() // completion sequence starts now
+		}
+		o.readyPending = &bb
 		return
 	}
 	o.b = b
 	pd, pt := o.st.ProgDone, o.st.ProgTotal
 	if !keepScroll {
 		o.st = layout.UIState{Expanded: map[int]bool{}}
+		o.drawerTo = 0
 	} else {
 		o.st.Expanded = map[int]bool{} // story order may have changed
 	}
@@ -239,8 +252,24 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 	winapi.SetTimer(o.hwnd, timerID, 1000)
 }
 
+// setDrawer opens or closes the navigation drawer (animated; instant with
+// reduced motion).
+func (o *Overlay) setDrawer(open bool) {
+	o.drawerTo = 0
+	if open {
+		o.drawerTo = 1
+	}
+	if winapi.ReduceMotion() {
+		o.st.DrawerT = o.drawerTo
+		o.relayout()
+		return
+	}
+	winapi.SetTimer(o.hwnd, animID, 33)
+}
+
 func (o *Overlay) hide() {
 	o.visible = false
+	o.drawerTo = 0
 	o.loading, o.fading, o.readyPending = false, false, nil
 	winapi.KillTimer(o.hwnd, animID)
 	winapi.KillTimer(o.hwnd, timerID)
@@ -301,6 +330,33 @@ func (o *Overlay) click(x, y float64) {
 		o.st.Scroll = 0
 		o.st.Expanded = map[int]bool{}
 		o.relayout()
+	case layout.ActMenu:
+		o.setDrawer(o.drawerTo == 0)
+	case layout.ActNav:
+		o.setDrawer(false)
+		switch h.Index {
+		case layout.NavSettings:
+			if o.CB.Settings != nil {
+				o.CB.Settings()
+			}
+		case layout.NavHome:
+			o.st.Full, o.st.Page, o.st.Tab, o.st.Scroll = false, "", 0, 0
+		case layout.NavGames:
+			o.st.Full, o.st.Page, o.st.Scroll = true, layout.PageGames, 0
+		default:
+			o.st.Full, o.st.Page, o.st.Scroll = true, "", 0
+			o.st.Tab = layout.NavTab(o.b, h.Index)
+			o.st.Expanded = map[int]bool{}
+		}
+		o.relayout()
+	case layout.ActSettings:
+		if o.CB.Settings != nil {
+			o.CB.Settings()
+		}
+	case layout.ActGame:
+		if h.Index >= 0 && h.Index < len(o.b.MyGames) && o.CB.OpenGame != nil {
+			o.CB.OpenGame(o.b.MyGames[h.Index].Key)
+		}
 	case layout.ActMute:
 		o.st.ShowOff = !o.st.ShowOff
 		if o.CB.SetShow != nil {
@@ -404,6 +460,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 	case winapi.WM_KEYDOWN:
 		// Escape dismisses when the overlay has keyboard focus (it never
 		// takes focus by itself; master handoff §02).
+		if w == 0x1B && o.visible && o.drawerTo > 0 {
+			o.setDrawer(false) // Escape closes the drawer first
+			return 0
+		}
 		if w == 0x1B && o.visible && o.CB.Dismiss != nil {
 			o.CB.Dismiss()
 			return 0
@@ -456,13 +516,12 @@ func (o *Overlay) paint() {
 	winapi.BitBlt(dc, 0, 0, w, h, mem)
 }
 
-const (
-	fadeDur    = 300 * time.Millisecond
-	minLoading = 900 * time.Millisecond
-)
+const fadeDur = 300 * time.Millisecond
 
-// animate eases the loading bar toward real progress, completes it when
-// the briefing is ready, then crossfades the briefing in.
+// animate advances the signature loading animation (orbits while sources
+// are checked; collapse, ripple and Update Complete once the briefing is
+// ready), then crossfades the briefing in. Completion is driven only by
+// real readiness: there is no minimum loading time.
 func (o *Overlay) animate() {
 	if !o.visible {
 		winapi.KillTimer(o.hwnd, animID)
@@ -477,24 +536,27 @@ func (o *Overlay) animate() {
 		return
 	}
 	if !o.loading {
+		// Drawer slide (~180 ms).
+		if o.st.DrawerT != o.drawerTo {
+			step := 0.033 / 0.18
+			if o.drawerTo > o.st.DrawerT {
+				o.st.DrawerT = math.Min(o.drawerTo, o.st.DrawerT+step)
+			} else {
+				o.st.DrawerT = math.Max(o.drawerTo, o.st.DrawerT-step)
+			}
+			o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+			winapi.InvalidateRect(o.hwnd)
+			return
+		}
 		winapi.KillTimer(o.hwnd, animID)
 		return
 	}
-	target := 0.06
-	if o.st.ProgTotal > 0 {
-		target = float64(o.st.ProgDone) / float64(o.st.ProgTotal) * 0.97
+	o.st.AnimT = time.Since(o.loadShownAt).Seconds()
+	o.st.Ready = o.readyPending != nil
+	if o.st.Ready {
+		o.st.ReadyT = time.Since(o.readyAt).Seconds()
 	}
-	if o.readyPending != nil {
-		target = 1
-	}
-	if o.loadFrac < target {
-		o.loadFrac += (target-o.loadFrac)*0.18 + 0.006
-		if o.loadFrac > target {
-			o.loadFrac = target
-		}
-	}
-	o.st.LoadFrac = o.loadFrac
-	if o.readyPending != nil && o.loadFrac >= 0.999 && time.Since(o.loadShownAt) >= minLoading {
+	if o.st.Ready && layout.LoadingDone(o.st) {
 		o.fadeFrom = o.L
 		o.loading = false
 		o.b = *o.readyPending
@@ -504,7 +566,9 @@ func (o *Overlay) animate() {
 		o.relayout()
 		return
 	}
-	o.relayout()
+	// A frame: same window, new drawing (no repositioning work).
+	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+	winapi.InvalidateRect(o.hwnd)
 }
 
 // paintTo draws the current layout into a memory DC of size w×h.
@@ -542,6 +606,7 @@ func (o *Overlay) paintTo(mem uintptr, w, h int32) {
 		g.Flush()
 	}
 	o.drawOps(mem, g, o.L.Footer, 0)
+	o.drawOps(mem, g, o.L.Top, 0) // navigation drawer
 }
 
 // RenderPNG paints a briefing off-screen with the real Windows renderer
@@ -612,6 +677,21 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 				g.DrawImage(px.pix, px.w, px.h, x, y, w, h, op.Radius*S)
 				g.Flush()
 			}
+		case layout.OpStroke:
+			pts := make([]float32, len(op.Pts))
+			for i := range op.Pts {
+				v := op.Pts[i]
+				if i%2 == 1 {
+					v += dy
+				}
+				pts[i] = float32(v * S)
+			}
+			c := uint32(op.Color) & 0xFFFFFF
+			if op.Alpha > 0 && op.Alpha < 1 {
+				c |= uint32(op.Alpha*255) << 24
+			}
+			g.Lines(c, op.W*S, pts)
+			g.Flush()
 		case layout.OpCheck:
 			x, y, w, h := op.X*S, (op.Y+dy)*S, op.W*S, op.H*S
 			g.Polyline(uint32(op.Color), 2*S, [2]float64{x, y + h*0.55}, [2]float64{x + w*0.38, y + h}, [2]float64{x + w, y})

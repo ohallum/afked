@@ -284,6 +284,19 @@ func PumpPending() {
 var pGdipDrawLine = gdiplus.NewProc("GdipDrawLine")
 
 // Polyline strokes connected segments with a round-capped pen.
+var pGdipDrawLines = gdiplus.NewProc("GdipDrawLines")
+
+// Lines strokes one connected polyline (rgb may carry alpha in the top byte).
+func (g *Graphics) Lines(rgb uint32, width float64, pts []float32) {
+	if len(pts) < 4 {
+		return
+	}
+	var pen uintptr
+	pGdipCreatePen1.Call(argb(rgb), F32(width), 2, uintptr(unsafe.Pointer(&pen)))
+	pGdipDrawLines.Call(g.g, pen, uintptr(unsafe.Pointer(&pts[0])), uintptr(len(pts)/2))
+	pGdipDeletePen.Call(pen)
+}
+
 func (g *Graphics) Polyline(rgb uint32, width float64, pts ...[2]float64) {
 	var pen uintptr
 	pGdipCreatePen1.Call(argb(rgb), F32(width), 2, uintptr(unsafe.Pointer(&pen)))
@@ -456,4 +469,15 @@ func AlphaBlend(dst uintptr, w, h int32, src uintptr, alpha uint8) {
 	// BLENDFUNCTION{AC_SRC_OVER, 0, alpha, 0} packed little-endian.
 	bf := uintptr(alpha) << 16
 	pAlphaBlend.Call(dst, 0, 0, uintptr(w), uintptr(h), src, 0, 0, uintptr(w), uintptr(h), bf)
+}
+
+var pSystemParametersInfoW = user32.NewProc("SystemParametersInfoW")
+
+// ReduceMotion reports whether Windows' "Show animations in Windows"
+// (Settings › Accessibility › Visual effects) is off.
+func ReduceMotion() bool {
+	const spiGetClientAreaAnimation = 0x1042
+	var on int32 = 1
+	r, _, _ := pSystemParametersInfoW.Call(spiGetClientAreaAnimation, 0, uintptr(unsafe.Pointer(&on)), 0)
+	return r != 0 && on == 0
 }

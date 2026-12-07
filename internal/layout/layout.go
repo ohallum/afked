@@ -34,6 +34,7 @@ const (
 	OpCheck                   // check mark inside W×H, stroked in Color
 	OpPath                    // vector path Text (SVG d) at X,Y scaled by W, filled with Fill
 	OpImage                   // cached image Text (URL) cover-fitted into X,Y,W,H with corner Radius
+	OpStroke                  // open polyline Pts (x,y pairs) stroked in Color, width W, opacity Alpha
 )
 
 // Op is one drawing instruction in logical px.
@@ -50,6 +51,7 @@ type Op struct {
 	Alpha      float64 // fill opacity 0..1 for OpRoundRect (0 = opaque)
 	Contain    bool    // OpImage: fit inside (keep the whole image, left-aligned) instead of cover
 	Center     bool    // OpImage with Contain: centre horizontally instead of left-aligning
+	Pts        []float64
 }
 
 // Action is what a click does.
@@ -59,11 +61,15 @@ const (
 	ActNone Action = iota
 	ActClose
 	ActDismiss
-	ActToggle // expand/collapse a story
-	ActOpen   // open the story's original source in the browser
-	ActMute   // toggle "Show this when I launch <game>"
-	ActTab    // switch tab (Index = tab position; 0 = Overview)
-	ActApp    // open / close the full view ("Open AFKed")
+	ActToggle   // expand/collapse a story
+	ActOpen     // open the story's original source in the browser
+	ActMute     // toggle "Show this when I launch <game>"
+	ActTab      // switch tab (Index = tab position; 0 = Overview)
+	ActApp      // open / close the full view ("Open AFKed")
+	ActMenu     // toggle the navigation drawer
+	ActNav      // drawer destination (Index = Nav*)
+	ActSettings // settings menu
+	ActGame     // My Games: open that game's briefing (Index = position)
 )
 
 // Hit is a clickable region.
@@ -109,6 +115,16 @@ type UIState struct {
 	SkipTop bool
 	// LoadFrac: the loading bar's displayed fill (eased by the overlay).
 	LoadFrac float64
+	// Signature loading animation clock (seconds): AnimT since the loading
+	// screen appeared; ReadyT since the briefing became ready (Ready).
+	AnimT, ReadyT float64
+	Ready         bool
+	// ReduceMotion: Windows "Show animations" is off (accessibility).
+	ReduceMotion bool
+	// DrawerT: navigation drawer slide (0 closed … 1 open, eased by the overlay).
+	DrawerT float64
+	// Page: a full-view page other than the briefing tabs (PageGames).
+	Page string
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
@@ -120,6 +136,7 @@ type Layout struct {
 	Header           []Op
 	Content          []Op // y is in content space; renderer offsets by ViewY-Scroll and clips
 	Footer           []Op
+	Top              []Op    // drawn last, above everything (navigation drawer)
 	ViewY, ViewH     float64 // scroll viewport in panel space
 	ContentH         float64
 	MaxScroll        float64
@@ -135,13 +152,19 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	if IsLoading(b) {
 		return buildLoading(b, st, m, width, now)
 	}
-	if !st.Full {
-		return buildBrief(b, st, m, width, maxH, now)
+	var L Layout
+	switch {
+	case st.Full && st.Page == PageGames:
+		L = buildGames(b, st, m, width, maxH, now)
+	case !st.Full:
+		L = buildBrief(b, st, m, width, maxH, now)
+	case width >= GridMinWidth:
+		L = buildGrid(b, st, m, width, maxH, now)
+	default:
+		L = buildColumn(b, st, m, width, maxH, now)
 	}
-	if width >= GridMinWidth {
-		return buildGrid(b, st, m, width, maxH, now)
-	}
-	return buildColumn(b, st, m, width, maxH, now)
+	addDrawer(&L, b, st, m)
+	return L
 }
 
 // GridMinWidth is the width from which the sectioned briefing (approved
@@ -155,29 +178,8 @@ func buildColumn(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	pad := T.Pad
 	inner := width - 2*pad
 
-	// ---- Header -----------------------------------------------------
-	y := pad - 2
-	const wmHeight = 20.0 // wordmark cap-to-baseline height in px
-	wmScale := wmHeight / (WordmarkBottom - WordmarkTop)
-	wmBase := -WordmarkTop*wmScale + 2 // baseline offset from row top
-	L.Header = append(L.Header,
-		// Two-tone wordmark (amendment v1.1 §3) drawn from the approved
-		// outlined artwork, not a system font: afk purple, ed white, period purple.
-		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
-		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
-		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple},
-	)
-	cs := 32.0 // close button
-	cx, cy := width-pad-cs+6, y-4
-	closeFill := T.PanelBg
-	if st.Hover.Action == ActClose {
-		closeFill = T.CardHover
-	}
-	L.Header = append(L.Header,
-		Op{Kind: OpRoundRect, X: cx, Y: cy, W: cs, H: cs, Radius: T.ButtonRadius, Fill: closeFill},
-		Op{Kind: OpText, X: cx + (cs-m.Width("×", FontClose))/2, Y: cy + (cs-lineH(FontClose))/2 - 1, Text: "×", Font: FontClose, Color: T.Text2},
-	)
-	L.Hits = append(L.Hits, Hit{X: cx, Y: cy, W: cs, H: cs, Action: ActClose})
+	// ---- Header (§15) ------------------------------------------------
+	y := headerBar(&L, st, m, width, pad, pad-2, 0) - 34
 	y += lineH(FontWordmark) + 10
 
 	for _, ln := range Wrap(m, b.Headline, FontHeadline, inner, 2) {

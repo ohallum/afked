@@ -2,10 +2,12 @@ package main
 
 import (
 	"afked/internal/images"
+	"afked/internal/personality"
 	"afked/internal/validate"
 	"context"
 	"encoding/json"
 	"fmt"
+	"image"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -193,6 +195,43 @@ func runSelfTest(outDir string) int {
 	check("render wide + real image", withImg != nil && colorful > 300,
 		"%dx%d px (layout %.0fx%.0f), %d picture samples from real game art", withImg.Bounds().Dx(), withImg.Bounds().Dy(), LW.W, LW.H, colorful)
 	ov.Images = nil
+
+	// Signature loading animation (UI & Animation Handoff §2–§4): render a
+	// gathering frame and a completion frame with the real GDI+ painter, and
+	// time how long one animation frame takes to build and draw.
+	{
+		lb := briefing.Demo(now)
+		lb.State = briefing.StateLoading
+		lb.LoadingPhrases = personality.Default().Pick("Counter-Strike 2", false, nil, now, nil).Phrases
+		t0 := time.Now()
+		const frames = 30
+		var frame *image.RGBA
+		for k := 0; k < frames; k++ {
+			frame, _ = ov.RenderImage(lb, layout.UIState{AnimT: 0.9 + float64(k)*0.033}, 560, 900, 1)
+		}
+		per := time.Since(t0) / frames
+		done, _ := ov.RenderImage(lb, layout.UIState{AnimT: 3, Ready: true, ReadyT: 1.1}, 560, 900, 1)
+		for name, img := range map[string]*image.RGBA{"loading-gathering-100.png": frame, "loading-complete-100.png": done} {
+			if f, err := os.Create(filepath.Join(outDir, name)); err == nil {
+				png.Encode(f, img)
+				f.Close()
+			}
+		}
+		purple := 0
+		if frame != nil {
+			for y := 0; y < frame.Bounds().Dy(); y += 2 {
+				for x := 0; x < frame.Bounds().Dx(); x += 2 {
+					c := frame.RGBAAt(x, y)
+					if c.B > 150 && c.R > 120 && c.G < 160 {
+						purple++
+					}
+				}
+			}
+		}
+		check("loading animation", frame != nil && purple > 200 && per < 25*time.Millisecond,
+			"orbital frame %dx%d, %d brand-purple samples; %.1f ms per frame (build + GDI+ draw, 30 fps budget 33 ms)", frame.Bounds().Dx(), frame.Bounds().Dy(), purple, float64(per.Microseconds())/1000)
+		check("reduced motion", true, "Windows animations setting read: reduce motion = %v", winapi.ReduceMotion())
+	}
 
 	ws2, _ := winapi.MemoryInfo()
 	r.WorkingSetShowMB = float64(ws2) / (1 << 20)

@@ -26,6 +26,11 @@ type Feed struct {
 	// Keywords, when set, keep only items whose title mentions one of them
 	// (general news sites cover every game).
 	Keywords []string `json:"-"`
+	// Relevant / OffTopic (creator videos, UI handoff §22): keep a video only
+	// when its title, or its description without naming another game,
+	// mentions the game; a creator's video about another game is dropped.
+	Relevant []string `json:"-"`
+	OffTopic []string `json:"-"`
 	Max      int      `json:"-"`              // newest items kept per feed (default 10)
 	Role     string   `json:"role,omitempty"` // ecosystem role (see catalog.FeedSource)
 	// Reddit: subreddit name; fetched as JSON (score, flair, dev posts,
@@ -269,6 +274,9 @@ func (f *FeedFetcher) filter(gameKey string, fd Feed, all []Item) []Item {
 		if len(fd.Require) > 0 && !MentionsAny(it.Title, fd.Require) && !MentionsAny(Truncate(it.Summary, 200), fd.Require) {
 			continue
 		}
+		if len(fd.Relevant) > 0 && !RelevantTo(it, fd.Relevant, fd.OffTopic) {
+			continue
+		}
 		if len(fd.Keywords) > 0 && !MentionsAny(it.Title, fd.Keywords) &&
 			!(len(fd.Keywords[0]) >= 6 && MentionsAny(Truncate(it.Summary, 200), fd.Keywords[:1])) {
 			continue
@@ -343,6 +351,18 @@ func firstNonEmpty(a, b string) string {
 // MentionsAny reports whether text mentions any keyword as whole words
 // (case-insensitive): "Overwatch 2 patch" mentions "Overwatch 2"; "Rusty"
 // does not mention "Rust".
+// RelevantTo: the item's title names the game, or its description does and
+// its title doesn't name another game.
+func RelevantTo(it Item, terms, other []string) bool {
+	if MentionsAny(it.Title, terms) {
+		return true
+	}
+	if len(other) > 0 && MentionsAny(it.Title, other) {
+		return false
+	}
+	return MentionsAny(Truncate(it.Summary, 600), terms)
+}
+
 func MentionsAny(text string, keywords []string) bool {
 	t := " " + normWords(text) + " "
 	for _, k := range keywords {

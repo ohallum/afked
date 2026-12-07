@@ -27,32 +27,8 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	inner := width - 2*pad
 	wide := width >= 620
 
-	// ---- Header: wordmark, tagline, close -----------------------------
-	y := 14.0
-	wmH := 20.0
-	wmScale := wmH / (WordmarkBottom - WordmarkTop)
-	wmBase := -WordmarkTop*wmScale + 2
-	L.Header = append(L.Header,
-		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
-		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
-		Op{Kind: OpPath, X: pad, Y: y + wmBase, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple},
-	)
-	if width >= 440 {
-		tx := pad + WordmarkWidth*wmScale + 14
-		L.Header = append(L.Header, Op{Kind: OpLine, X: tx - 7, Y: y + 2, W: 1, H: 18, Fill: T.Divider},
-			Op{Kind: OpText, X: tx, Y: y + 3, Text: "Your gaming intelligence agent", Font: FontSmall, Color: T.Text2})
-	}
-	cs := 30.0
-	cx := width - pad - cs + 6
-	closeFill := T.PanelBg
-	if st.Hover.Action == ActClose {
-		closeFill = T.CardHover
-	}
-	L.Header = append(L.Header,
-		Op{Kind: OpRoundRect, X: cx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: closeFill},
-		Op{Kind: OpText, X: cx + (cs-m.Width("×", FontClose))/2, Y: y - 4 + (cs-lineH(FontClose))/2 - 1, Text: "×", Font: FontClose, Color: T.Text2})
-	L.Hits = append(L.Hits, Hit{X: cx, Y: y - 4, W: cs, H: cs, Action: ActClose})
-	y += 34
+	// ---- Header (§15): menu, wordmark, descriptor, settings, close ----
+	y := headerBar(&L, st, m, width, pad, 14, 0)
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	headerH := y + 1
 
@@ -130,12 +106,15 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		}
 	}
 	ty += 10
-	pill, pc := b.Status, T.Text2
+	// Update Complete lives in the footer (§16); the banner only flags an
+	// honest problem (cached, unavailable).
+	pill, pc := "", T.Text2
 	switch {
 	case b.Complete:
-		pill, pc = "✓ "+briefing.CompleteLabel, T.Success
 	case b.State == briefing.StateCached || b.State == briefing.StateUnavailable:
-		pc = T.Warning
+		pill, pc = b.Status, T.Warning
+	default:
+		pill = b.Status
 	}
 	if pill != "" && ty+24 <= bh+8 {
 		pw := m.Width(pill, FontSmallB) + 20
@@ -143,8 +122,8 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			{Kind: OpText, X: 10, Y: ty + 3, Text: pill, Font: FontSmallB, Color: pc}}, pad, cy)
 		ty += 24
 	}
-	if ty > bh {
-		bh = ty
+	if ty > bh || !st.img(art) {
+		bh = ty // no art: the banner is only as tall as its text (§16)
 	}
 	cy += bh + 16
 
@@ -288,16 +267,16 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		barW := 160.0
 		F = append(F, Op{Kind: OpText, X: sx, Y: fy + 12, Text: lbl, Font: FontSmallB, Color: T.Text},
 			Op{Kind: OpRoundRect, X: sx, Y: fy + 36, W: barW, H: 4, Radius: 2, Fill: T.Divider},
-			Op{Kind: OpRoundRect, X: sx, Y: fy + 36, W: barW * frac, H: 4, Radius: 2, Fill: TokBrandAfkPurple},
-			Op{Kind: OpText, X: sx + barW + 8, Y: fy + 29, Text: fmt.Sprintf("%d%%", int(frac*100)), Font: FontSmall, Color: T.Text2})
+			Op{Kind: OpRoundRect, X: sx, Y: fy + 36, W: barW * frac, H: 4, Radius: 2, Fill: TokBrandAfkPurple})
 		sx += barW + 48
 	} else if b.Complete {
 		lbl := briefing.CompleteLabel
 		F = append(F, Op{Kind: OpText, X: sx, Y: fy + 12, Text: lbl, Font: FontSmallB, Color: T.Text})
 		bx := sx
-		F = append(F, Op{Kind: OpRoundRect, X: bx, Y: fy + 36, W: 72, H: 4, Radius: 2, Fill: TokBrandAfkPurple},
-			Op{Kind: OpText, X: bx + 80, Y: fy + 29, Text: "100%", Font: FontSmall, Color: T.Text2})
-		sx += m.Width(lbl, FontSmallB) + 28
+		// Signature: a thin, full purple bar with 100% right beside it (§28).
+		F = append(F, Op{Kind: OpRoundRect, X: bx, Y: fy + 37, W: 120, H: 3, Radius: 1.5, Fill: TokBrandAfkPurple},
+			Op{Kind: OpText, X: bx + 128, Y: fy + 30, Text: "100%", Font: FontSmall, Color: TokBrandAfkPurple})
+		sx += 170
 	} else if b.Status != "" {
 		for k, ln := range Wrap(m, b.Status, FontSmall, inner*0.45, 2) {
 			F = append(F, Op{Kind: OpText, X: sx, Y: fy + 14 + float64(k)*lineH(FontSmall), Text: ln, Font: FontSmall, Color: T.Text2})

@@ -87,6 +87,16 @@ func (L Layout) SVG(scroll float64) string {
 			} else {
 				fmt.Fprintf(&b, `<rect clip-path="url(#%s)" x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#3a3550"/>`, id, op.X, op.Y+dy, op.W, op.H)
 			}
+		case OpStroke:
+			var pts []string
+			for i := 0; i+1 < len(op.Pts); i += 2 {
+				pts = append(pts, fmt.Sprintf("%.1f,%.1f", op.Pts[i], op.Pts[i+1]+dy))
+			}
+			a := op.Alpha
+			if a <= 0 {
+				a = 1
+			}
+			fmt.Fprintf(&b, `<polyline points="%s" fill="none" stroke="%s" stroke-opacity="%.2f" stroke-width="%.1f" stroke-linecap="round" stroke-linejoin="round"/>`, strings.Join(pts, " "), hex(op.Color), a, op.W)
 		case OpPath:
 			fmt.Fprintf(&b, `<path transform="translate(%.2f %.2f) scale(%.4f)" fill="%s" d="%s"/>`, op.X, op.Y+dy, op.W, hex(op.Fill), op.Text)
 		case OpCheck:
@@ -119,6 +129,9 @@ func (L Layout) SVG(scroll float64) string {
 		fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="3" height="%.1f" rx="1.5" fill="#4A4A5E"/>`, L.ScrollbarX, L.ScrollbarY, L.BarH)
 	}
 	for _, op := range L.Footer {
+		emit(op, 0)
+	}
+	for _, op := range L.Top {
 		emit(op, 0)
 	}
 	b.WriteString(`</svg>`)

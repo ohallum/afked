@@ -37,6 +37,28 @@ func main() {
 		fmt.Printf("%s  %.0fx%.0f  content=%.0f maxScroll=%.0f\n", p, L.W, L.H, L.ContentH, L.MaxScroll)
 	}
 	b := briefing.Demo(now)
+	// Signature loading animation: frames while gathering, then completion.
+	{
+		lb := b
+		lb.State = briefing.StateLoading
+		lb.LoadingIntro, lb.LoadingPhrases = "", []string{"Standing in Reddit. Not standing in fire.", "Doing the side quests so you don't have to."}
+		for _, f := range []struct {
+			name  string
+			t, rt float64
+			ready bool
+		}{{"a", 0.9, 0, false}, {"b", 2.0, 0, false}, {"c", 3.4, 0.18, true}, {"d", 3.6, 0.50, true}, {"e", 3.9, 0.80, true}, {"f", 4.2, 1.10, true}} {
+			write("loading-"+f.name+".svg", layout.Build(lb, layout.UIState{AnimT: f.t, ReadyT: f.rt, Ready: f.ready}, m, 560, 900, now), 0)
+		}
+		db := b
+		db.Tags = []string{"shooter"}
+		db.MyGames = []briefing.GameRef{{Key: "g", Name: "Starfall Arena", Current: true}, {Key: "h", Name: "Skyward Tactics", LastPlayed: now.AddDate(0, 0, -3)}, {Key: "i", Name: "Hollow Reach", LastPlayed: now.AddDate(0, -2, 0)}}
+		write("overlay-drawer.svg", layout.Build(db, layout.UIState{DrawerT: 1, Hover: layout.HoverKey{Action: layout.ActNav, Index: layout.NavVideos}}, m, 760, 900, now), 0)
+		write("overlay-mygames.svg", layout.Build(db, layout.UIState{Full: true, Page: layout.PageGames}, m, 760, 600, now), 0)
+		write("overlay-full-shooter.svg", layout.Build(db, layout.UIState{Full: true}, m, 900, 1000, now), 0)
+		nb := lb
+		nb.LoadingIntro, nb.NewGame = "New game unlocked: Starfall Arena.", true
+		write("loading-newgame.svg", layout.Build(nb, layout.UIState{AnimT: 0.6}, m, 560, 900, now), 0)
+	}
 	// Images: only real, cached pictures are drawn; the fictional demo has
 	// none, so previews show the text-card design (directive §28).
 	tmp, _ := os.MkdirTemp("", "afked-img")
