@@ -1,0 +1,22 @@
+{
+  "_note": "Official publisher logos for games without Steam art (founder approved 2026-12-07). Downloaded by .github/workflows/brand-assets.yml from the publisher's own press site, resized only (no other change), published on afked.ai/brand/ and shown in AFKed's game header. Never hotlinked.",
+  "assets": [
+    {"file": "wow-forever.png", "game": "bnet-wow@forever",
+     "urls": ["https://imguscdn.gamespress.com/cdn/files/BlizzardLive/2026/09/121553-8b567c06/WoW_Forever_Logo.png",
+              "https://imguscdn.gamespress.com/cdn/files/BlizzardLive/2026/09/121553-8b567c06/WoW_Forever_Logo.png?w=160&mode=max&otf=y&quality=90&format=png&bgcolor=transparent&sky=86842e45a66b8e8228e33dcf4352655dd3356093f158e72a3cdb01e579df9d39"],
+     "source": "Blizzard Press Center (blizzard.gamespress.com)", "rights": "Blizzard trademark usage guidelines: logo used unaltered except size; no implied affiliation"},
+    {"file": "wow.png", "game": "bnet-wow",
+     "urls": ["https://imguscdn.gamespress.com/cdn/files/BlizzardLive/2025/08/182317-78cb2f73/WoW_Midnight_Logo_enUS.png",
+              "https://imguscdn.gamespress.com/cdn/files/BlizzardLive/2025/08/182317-78cb2f73/WoW_Midnight_Logo_enUS.png?w=160&mode=max&otf=y&quality=90&format=png&bgcolor=transparent&sky=63a57633062a1d789bbd7bb45ce6df1b9e708c510cd52bba9af5dcdadc5b067e"],
+     "source": "Blizzard Press Center (blizzard.gamespress.com)", "rights": "Blizzard trademark usage guidelines: logo used unaltered except size; no implied affiliation"},
+    {"file": "league-of-legends.png", "game": "riot-lol",
+     "urls": ["https://www.riotgames.com/darkroom/original/9a50f5b3bdcfb815580ef103ec9b6ee2:d49b78b12cf185e10127cdf81b144a00/lol-logo-rendered-hi-res.png"],
+     "source": "Riot Games press site (riotgames.com/en/press)", "rights": "Riot press assets; Riot developer and fan-content policies; unaltered except size"},
+    {"file": "valorant.png", "game": "riot-valorant",
+     "urls": ["https://www.riotgames.com/darkroom/original/529d413f0d04b52fa43ac4e0afae762a:5079209ca6c46089fe07ff56ed1cf3d1/valorant-logos.zip"],
+     "source": "Riot Games press site (riotgames.com/en/press)", "rights": "Riot press assets; unaltered except size"},
+    {"file": "legends-of-runeterra.png", "game": "riot-lor",
+     "urls": ["https://www.riotgames.com/darkroom/original/a0ac47abfd720a2d53825ecc9bb3268d:688e8a053fa52a060b0a9b91243d42d4/legends-of-runeterra-logo.png"],
+     "source": "Riot Games press site (riotgames.com/en/press)", "rights": "Riot press assets; unaltered except size"}
+  ]
+}

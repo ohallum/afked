@@ -1,0 +1,25 @@
+# Official publisher logos for games without Steam art (site/marketing/
+# brand.json). Downloads, resizes only, publishes on afked.ai/brand/.
+name: brand-assets
+on:
+  push:
+    branches: [main]
+    paths: ["site/marketing/brand.json", "scripts/brand-assets.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  brand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq python3-pil >/dev/null
+      - run: python3 scripts/brand-assets.py .
+      - name: Commit if changed
+        run: |
+          git config user.name "afked-brand"
+          git config user.email "actions@users.noreply.github.com"
+          git add site/public/brand
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -qm "Official publisher logos ($(date -u +%F))"
+          git pull --rebase -q && git push
