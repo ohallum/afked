@@ -516,6 +516,14 @@ func (o *Overlay) activate(h layout.Hit) {
 		if h.Index == -1 && o.b.LatestPatch != nil {
 			s, ok, o.st.Reader = *o.b.LatestPatch, true, layout.ReaderPatch // "Full patch notes →"
 		} else if s, ok = o.b.StoryAt(h.Index); ok {
+			if layout.IsVideo(s) {
+				// Videos go straight to the creator's video on YouTube
+				// (founder, 2026-12-07).
+				if o.CB.Open != nil {
+					o.CB.Open(s)
+				}
+				break
+			}
 			o.st.Reader = h.Index + 1
 		}
 		if ok {

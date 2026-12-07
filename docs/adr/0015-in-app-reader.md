@@ -15,6 +15,9 @@ Status: accepted (2026-12-07). Source: `docs/IN_APP_CONTENT_MANDATE.md`.
 - **Honesty.** When AFKed only had a headline and a short excerpt, the reader says so. For videos it says AFKed can't watch them, and shows what the creator says the video covers.
 - **Cost.** Local and instant: built from items already fetched and cached (article skimming already runs during refresh). No new requests. $0.
 
+## Amendment (founder, v0.23.1)
+Videos open the creator's video on YouTube directly when clicked. They don't go through the reader.
+
 ## Not changed
 - Reddit stays link-out (founder decision).
 - Community links (Discord, subreddits) and "Trending on YouTube" stay external, because they are places to take part.

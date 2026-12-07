@@ -7,6 +7,10 @@
 
 
 
+
+## v0.23.1 (2026-12-07): videos open YouTube directly (founder)
+- Clicking a video opens the creator's video on YouTube; written stories still open in the reader.
+
 ## v0.23.0 (2026-12-07): Orbital Collapse (ADR 0016)
 - Time to Play plays the founder-approved 720 ms Orbital Collapse, then hides; AFKed keeps running.
 - Reduced motion and Escape dismiss immediately.

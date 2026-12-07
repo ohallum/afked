@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/sources"
 )
 
 // Reader: the shared in-app reading view (In-App Content Consumption
@@ -250,4 +251,10 @@ func buildReader(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	}
 	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: width, H: total, Radius: T.Radius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
 	return L
+}
+
+// IsVideo reports whether a story is a video: those open on YouTube
+// directly instead of the reader (founder, 2026-12-07).
+func IsVideo(s briefing.Story) bool {
+	return s.Category == sources.CatVideo || s.Kind == "video"
 }

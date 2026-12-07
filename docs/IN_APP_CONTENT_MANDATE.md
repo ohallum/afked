@@ -11,6 +11,8 @@ AFKed is the destination, not a directory of links. Every written item (news, Re
 4. **Watch Video** shows the subject, takeaways where accessible, the creator and timestamps; YouTube opens only on request.
 5. **Time to Play** stays reachable throughout.
 
+**Founder amendment (2026-12-07):** clicking a video goes straight to the creator's video on YouTube.
+
 ## Multi-source condensation
 One digest per development: merge the articles about it, remove repeats, keep unique findings, flag disagreements.
 

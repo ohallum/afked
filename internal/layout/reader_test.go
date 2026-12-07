@@ -112,3 +112,19 @@ func TestNoWhyItMatters(t *testing.T) {
 		}
 	}
 }
+
+func TestIsVideo(t *testing.T) {
+	b := briefing.Demo(now)
+	vids := 0
+	for _, s := range b.Stories {
+		if IsVideo(s) {
+			vids++
+			if !strings.HasPrefix(s.URL, "http") {
+				t.Fatalf("video %q needs a link to open", s.Title)
+			}
+		}
+	}
+	if vids == 0 {
+		t.Skip("demo has no videos")
+	}
+}
