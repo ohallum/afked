@@ -58,5 +58,13 @@ None of these offers a public API or feed for its rankings. Their builds and tie
 - **Real talent builds need:** Warcraft Logs (free account, founder), the Blizzard API for trees and icons (free developer account, founder), or a Raider.IO agreement.
 - **WoW Forever:** these sources cover Retail and Classic only. Forever needs its own server-specific source; no Retail fallback (§05).
 
+## Warcraft Logs: live probe (2026-12-07, founder created the client; secrets WCL_CLIENT_ID / WCL_CLIENT_SECRET live only in GitHub Actions)
+- **Access:** client-credentials token OK. 1,000 points per hour; a full probe used about 27.
+- **Hosts:** www (Retail: Midnight M+ Season 2 and raids), classic (MoP), fresh (TBC), vanilla, sod: all answer. **forever.warcraftlogs.com has a website but its `/api/v2/client` returns 404**, so there's no public API for WoW Forever yet. Ask Warcraft Logs, or wait. No Retail fallback.
+- **Talent data:** `characterRankings` has no talents. `reportData.report.playerDetails(includeCombatantInfo:true)` returns each player's `talentTree` (talent entry ID, rank, node ID) plus gear. `gameData.ability(id)` gives spell names and icons.
+- **Missing for "Copy build":** turning a `talentTree` into the in-game import string, and naming each talent, needs the spec's official talent-tree layout from the **Blizzard Game Data API** (the Battle.net client the founder hasn't created yet; it needs the Battle.net Authenticator).
+- **Terms:** RPGLogs API terms say commercial use (advertising, subscriptions) needs their approval by email. AFKed is free with no ads today. **Email RPGLogs before any sponsorship goes live** (COST-REGISTRY note).
+- **Plan:** a weekly CI job takes the top ~50 rankings per spec in the current M+ season and raid, reads each fight's talentTree, groups identical builds, and keeps the most common (with share and sample size: "By the numbers"). With the Blizzard tree data it encodes the import string and names the key talents. The output is a static JSON on afked.ai; players' PCs never call Warcraft Logs.
+
 ## Validation log
 - 2026-12-07: OpenDota added. Parser tests cover the bracket maths, the minimum sample, a format change (error, not empty data) and the kill switch. A live check runs in CI through `validate.BuildFor` (the capture workflow).

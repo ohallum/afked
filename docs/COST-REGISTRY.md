@@ -23,6 +23,7 @@ Labels: **[measured]** from code/CI, **[published]** provider's price page or do
 | 14 | Go toolchain / standard library only | In use | $0 (no third-party modules) | None | — |
 | 15 | AI inference (cloud or local) | **None** | $0 | None | Mandate §7: never required |
 | 16 | Discord public invite lookup (catalog verification + weekly top-servers list, v0.24.0) | CI only: ~150 requests once a week (`discord-communities.yml`), plus ~25 per validation run | $0 at every scale: never from players' PCs | None (no account, no token) | Low volume; Discord terms to confirm before release |
+| 20 | Warcraft Logs API (WoW talent builds, CI only) | Weekly CI job; budget well under 1,000 points per hour | $0 | Founder's free WCL account; client secret in GitHub Actions secrets only | **Email RPGLogs for approval before any sponsorship or ads** (their terms: commercial use needs approval) |
 | 19 | OpenDota heroStats (Dota 2 statistics) | Per PC: ≤2 calls/day (TTL 12 h, cached) | $0 (free tier is per caller) | None (no key) | Re-review terms before paid sponsorship |
 | 18 | IndexNow (search-engine change pings) | CI only, one POST per site deploy | $0 at every scale | None (own key file, no account) | — |
 | 17 | Discord / DuckDuckGo / Reddit links | Link-out only (opened in the player's browser) | $0 | None | — |
