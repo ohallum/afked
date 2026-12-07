@@ -257,6 +257,7 @@ func TestSponsoredFrequencyCapAndClicks(t *testing.T) {
 	}
 	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
 	a.Tick(ctx)
+	a.Wait() // the launch's background check finishes before the game stops
 	if ui.shows[0].SponsoredItem() == nil {
 		t.Fatal("sponsored card expected on first briefing")
 	}
@@ -558,5 +559,47 @@ func TestSwitchGameThenOldOneCloses(t *testing.T) {
 	defer ui.mu.Unlock()
 	if ui.hides != hides {
 		t.Fatal("and must not hide BG3's briefing")
+	}
+}
+
+// Founder 2026-12-07: "refresh briefing isn't working" while another game
+// (COD) kept running: a background update for that game made the app think
+// it was on screen, so refreshing the game being viewed did nothing.
+func TestRefreshWorksForGameOpenedFromMyGames(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	other := "steam-1086940"
+	a.state.Games[other] = &store.GameState{Name: "Baldur's Gate 3", SteamAppID: 1086940, LastStart: t0.Add(-48 * time.Hour)}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui) // cs2's background check updates its briefing
+	if !a.ShowGame(other) {
+		t.Fatal("My Games opens the other game")
+	}
+	// A background refresh for the running game arrives meanwhile.
+	now.add(5 * time.Minute)
+	if _, err := a.refresh(ctx, cs2.Key, 730); err != nil {
+		t.Fatal(err)
+	}
+	a.mu.Lock()
+	b := a.buildLocked(cs2, a.active.base, f.items, now.now(), false, false)
+	a.mu.Unlock()
+	a.present(b, false)
+
+	ui.mu.Lock()
+	before := len(ui.updates)
+	ui.mu.Unlock()
+	a.RefreshNow(ctx, other)
+	ui.mu.Lock()
+	defer ui.mu.Unlock()
+	got := 0
+	for _, u := range ui.updates[before:] {
+		if u.GameKey == other {
+			got++
+		}
+	}
+	if got == 0 {
+		t.Fatalf("refresh of the game on screen must update it (updates: %d)", len(ui.updates)-before)
 	}
 }

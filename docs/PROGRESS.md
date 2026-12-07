@@ -8,6 +8,9 @@
 
 
 
+## v0.29.2 (2026-12-07): refresh works on the game being viewed
+- Founder report: refresh did nothing. Cause: with COD running, background updates made the app think COD was on screen. The app now tracks the game the overlay really shows (`onScreen`). See `docs/releases/v0.29.2-cost.md`.
+
 ## v0.29.1 (2026-12-07): follows the game on screen
 - Founder report: briefing stuck on COD while playing another game; My Games switch snapped back to COD. Fixed: the foreground fullscreen game wins when several run; a background game closing no longer ends the current session; background refreshes never replace the game being viewed or switched to. See `docs/releases/v0.29.1-cost.md`.
 

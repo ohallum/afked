@@ -51,11 +51,14 @@ type SponsorProvider interface {
 type App struct {
 	last        briefing.Briefing // most recent briefing (for the hotkey after the game closed)
 	lastVisible bool
-	refreshing  map[string]bool // manual refreshes in flight (one per game)
-	Store       *store.Store
-	Watcher     Poller
-	Fetchers    []sources.Fetcher
-	Sponsors    SponsorProvider // optional; off until a sponsor source exists
+	// onScreen: the game whose briefing the overlay is showing ("" when
+	// hidden). Another game can run in the background meanwhile.
+	onScreen   string
+	refreshing map[string]bool // manual refreshes in flight (one per game)
+	Store      *store.Store
+	Watcher    Poller
+	Fetchers   []sources.Fetcher
+	Sponsors   SponsorProvider // optional; off until a sponsor source exists
 	// Discover suggests similar games (local catalog; nil = off).
 	Discover func(gameKey string) []intel.Suggestion
 	// Profile returns the player's local profile (nil = none shown).
@@ -491,6 +494,7 @@ func (a *App) ShowGame(key string) bool {
 	b := a.buildLocked(g, cloneGame(gs), items, at, false, false)
 	a.last, a.lastVisible = b, true
 	a.mu.Unlock()
+	a.setOnScreen(b.GameKey)
 	a.UI.Show(b)
 	return true
 }
@@ -527,6 +531,7 @@ func (a *App) present(b briefing.Briefing, first bool) {
 	}
 	a.mu.Unlock()
 	if first {
+		a.setOnScreen(b.GameKey)
 		a.UI.Show(b)
 	} else {
 		a.UI.Update(b)
@@ -555,6 +560,7 @@ func (a *App) onStop(g detect.Game) {
 	a.mu.Unlock()
 	a.Log("game stopped: %s", g.Name)
 	if wasVisible {
+		a.setOnScreen("")
 		a.UI.Hide() // automatic closure when the game exits
 	}
 	a.saveState()
@@ -806,6 +812,7 @@ func (a *App) Dismiss() {
 	}
 	a.state.Metrics.Dismissals++
 	a.mu.Unlock()
+	a.setOnScreen("")
 	a.UI.Hide()
 	a.saveState()
 }
@@ -884,6 +891,7 @@ func (a *App) MuteGame(key string) {
 	}
 	a.mu.Unlock()
 	a.SetSettings(s)
+	a.setOnScreen("")
 	a.UI.Hide()
 }
 
@@ -960,6 +968,7 @@ func (a *App) ShowLast() bool {
 		return false
 	}
 	a.mu.Unlock()
+	a.setOnScreen(b.GameKey)
 	a.UI.Show(b)
 	return true
 }
@@ -1115,10 +1124,13 @@ func (a *App) RefreshNow(ctx context.Context, key string) bool {
 func (a *App) visibleFor(key string) bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if a.active != nil && a.active.game.Key == key {
-		return a.active.visible
-	}
-	return a.lastVisible && a.last.GameKey == key
+	return key != "" && a.onScreen == key
+}
+
+func (a *App) setOnScreen(key string) {
+	a.mu.Lock()
+	a.onScreen = key
+	a.mu.Unlock()
 }
 
 // CurrentGame: the game the overlay is about (the running one, else the

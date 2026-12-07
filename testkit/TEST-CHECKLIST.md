@@ -123,4 +123,4 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 6. Relaunch the next day with nothing new: no indicators at all.
 7. Keyboard: Tab onto a tab with an indicator. The tooltip appears (focus as well as hover).
 8. League of Legends / VALORANT / WoW: the official logo shows in the header instead of the name text.
-9. (v0.29.1) Leave **Call of Duty** running, start another game fullscreen: within a few seconds the briefing is for the new game. Close COD in the background: the new game's briefing stays. In the drawer → My Games, pick another game: its briefing opens and stays (doesn't snap back).
+9. (v0.29.1–v0.29.2) Leave **Call of Duty** running, start another game fullscreen: within a few seconds the briefing is for the new game. Close COD in the background: the new game's briefing stays. In the drawer → My Games, pick another game: its briefing opens and stays (doesn't snap back). Press the refresh button there: the animation plays and the briefing updates.
