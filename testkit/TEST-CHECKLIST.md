@@ -89,3 +89,14 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 | H4 | Open a video | Creator and views; "Watch on YouTube ↗" opens YouTube only when clicked |
 | H5 | A story from a short feed item | Notice: "Only the headline and a short excerpt were available…" |
 | H6 | Time to Play while reading | Dismisses as usual |
+
+## I. Orbital Collapse (v0.23.0)
+| # | Case | Expected |
+|---|---|---|
+| I1 | Click Time to Play | The dashboard shrinks and fades; the rings counter-rotate; the particles spiral in; the wordmark contracts into a point; the overlay is gone in about 0.7 s |
+| I2 | Click Time to Play rapidly 3 times | One animation; no flicker |
+| I3 | After it finishes, click where the overlay was | The game or desktop receives the click (no invisible window) |
+| I4 | Alt+Shift+A | Reopens immediately on the same tab with no loading animation; Time to Play collapses again |
+| I5 | Windows Settings › Accessibility › Animation effects: Off, then Time to Play | Dismisses immediately |
+| I6 | Press Esc while it plays | Dismisses immediately |
+| I7 | Task Manager after dismissal | AFKed still running, idle CPU |

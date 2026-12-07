@@ -133,6 +133,13 @@ func main() {
 	write("chrome-profile-menu.svg", layout.Build(b, layout.UIState{ProfileOpen: true, Hover: layout.HoverKey{Action: layout.ActLock}}, m, 760, 700, now), 0)
 	write("chrome-tooltip.svg", layout.Build(b, layout.UIState{Hover: layout.HoverKey{Action: layout.ActSearch}}, m, 760, 700, now), 0)
 	write("chrome-focus.svg", layout.Build(b, layout.UIState{FocusOn: true, Focus: layout.HoverKey{Action: layout.ActRefresh}}, m, 760, 700, now), 0)
+	// Orbital Collapse frames (60 fps) for the dismissal preview video.
+	if os.Getenv("AFKED_EXIT_FRAMES") != "" {
+		for k := 0; k <= 45; k++ {
+			sec := float64(k) / 60
+			write(fmt.Sprintf("exit-%03d.svg", k), layout.Build(b, layout.UIState{Exiting: true, ExitT: sec, HasImage: ic.Has}, m, 760, 900, now), 0)
+		}
+	}
 	// In-app reader (In-App Content Consumption Mandate).
 	for i := range b.Stories {
 		if i == 0 || b.Stories[i].Category == "video" {

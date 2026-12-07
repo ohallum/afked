@@ -155,6 +155,10 @@ type UIState struct {
 	// Reader: the in-app reader shows a story (index+1; ReaderPatch = the
 	// latest patch notes; 0 = closed). In-App Content Consumption Mandate.
 	Reader int
+	// Exiting: Orbital Collapse is playing (Time to Play); ExitT is the
+	// seconds since it started.
+	Exiting bool
+	ExitT   float64
 	// ReaderSources: the reader's Sources list is expanded.
 	ReaderSources bool
 	// ProfileOpen: the header's profile menu is open.
@@ -187,6 +191,9 @@ type Layout struct {
 // height (logical px). Structure (master handoff §05): fixed header, one
 // scrolling column of story cards, fixed footer with Time to Play.
 func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
+	if st.Exiting {
+		return buildExit(b, st, m, width, maxH, now)
+	}
 	if IsLoading(b) || st.TransitionTo != "" {
 		return buildLoading(b, st, m, width, maxH, now)
 	}

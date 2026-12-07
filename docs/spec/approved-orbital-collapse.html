@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFKed | Orbital Collapse</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101018;color:#f5f5fa;font-family:Inter,Arial,sans-serif;min-height:100vh;display:grid;place-items:center}.demo{width:min(760px,94vw)}.stage{height:420px;position:relative;overflow:hidden;border:1px solid #353043;border-radius:15px;background:radial-gradient(ellipse at center,#21182f,#101018 75%);--duration:720ms}.dashboard{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:22px}.header{display:flex;align-items:center;gap:12px}.logo{font-size:30px;font-weight:900;letter-spacing:-2px}.p{color:#a78bfa}.muted{font-size:11px;color:#aaa3b9}.banner{background:linear-gradient(115deg,#36254e,#1e1a2a);padding:20px;border-radius:8px;font-size:21px;font-weight:700}.cards{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:1}.tile{background:#211e2d;border:1px solid #342c43;border-radius:8px;padding:13px;font-size:13px}.tag{font-size:10px;letter-spacing:1px;color:#a78bfa;margin-bottom:8px}.footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #393044;padding-top:12px}button{font:600 12px Inter,Arial,sans-serif;background:#242132;border:1px solid #3b334c;color:#f5f5fa;border-radius:7px;padding:10px 16px;cursor:pointer}button:hover{border-color:#a78bfa}.play{background:#8054d9;border-color:#9a75e5;padding:12px 20px}.bar{width:105px;height:3px;background:#a78bfa;border-radius:4px}.progress{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:10px}.fx{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none}.mark{position:absolute;font-size:80px;font-weight:900;letter-spacing:-6px;z-index:4}.ring{position:absolute;width:216px;height:216px;border-radius:50%;background:conic-gradient(transparent 0%,transparent 43%,#6944cc22 65%,#a78bfa 95%,#f5eeff 98%,transparent 100%);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),black calc(100% - 1px));opacity:0}.inner{width:190px;height:190px;transform:rotate(180deg)}.orbit{position:absolute;width:1px;height:1px;opacity:0}.particle{position:absolute;border-radius:50%;background:#c4b5fd;box-shadow:0 0 8px #a78bfa}.core{position:absolute;width:8px;height:8px;border-radius:50%;background:#f5eeff;box-shadow:0 0 20px 7px #8054d9;opacity:0}.running .dashboard{animation:dash var(--duration) ease-in both;pointer-events:none}.running .fx{opacity:1}.running .ring{animation:outer var(--duration) cubic-bezier(.4,0,.8,1) both}.running .inner{animation:inner var(--duration) ease-in both}.running .orbit{animation:particles var(--duration) ease-in both}.running .mark{animation:wordmark var(--duration) ease-in-out both}.running .core{animation:core var(--duration) linear both}
+@keyframes dash{0%{opacity:1;transform:scale(1)}30%,100%{opacity:0;transform:scale(.95)}}
+@keyframes outer{0%{opacity:0;transform:scale(1.1) rotate(0)}25%{opacity:1}55%{opacity:1;transform:scale(1) rotate(100deg)}100%{opacity:0;transform:scale(.01) rotate(440deg)}}
+@keyframes inner{0%{opacity:0;transform:scale(1.1) rotate(180deg)}25%{opacity:.9}55%{opacity:1;transform:scale(1) rotate(80deg)}100%{opacity:0;transform:scale(.01) rotate(-300deg)}}
+@keyframes particles{0%{opacity:0;transform:scale(1) rotate(0)}25%{opacity:1}55%{opacity:.8;transform:scale(.95) rotate(90deg)}100%{opacity:0;transform:scale(.01) rotate(360deg)}}
+@keyframes wordmark{0%{opacity:0;transform:scale(.94)}25%,50%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(.85)}94%,100%{opacity:0;transform:scale(.01)}}
+@keyframes core{0%,76%{opacity:0;transform:scale(0)}84%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(0)}}
+.finished .dashboard,.finished .fx{visibility:hidden}.replay{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;gap:12px}.finished .replay{display:flex}.controls{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.controls button.active{border-color:#a78bfa;background:#392859}.controls .muted{margin-right:6px}@media(prefers-reduced-motion:reduce){.running *{animation-duration:1ms!important}}
+</style>
+</head>
+<body>
+<main class="demo">
+<div class="stage" id="stage">
+<div class="dashboard"><div class="header"><div class="logo"><span class="p">afk</span>ed<span class="p">.</span></div><span class="muted">Your Gaming Intelligence Agent</span></div><div class="banner">World of Warcraft<div class="muted" style="margin-top:5px;font-weight:400">You're caught up. You're ready.</div></div><div class="cards"><div class="tile"><div class="tag">THE AFKED EDGE</div>Today's advantage</div><div class="tile"><div class="tag">QUICK INTEL</div>What you missed</div><div class="tile"><div class="tag">OPTIMIZE</div>Recommended settings</div><div class="tile"><div class="tag">COMMUNITY</div>Find your people</div></div><div class="footer"><div style="font-size:11px">Update Complete.<div class="progress"><div class="bar"></div>100%</div></div><button class="play" id="play">Time to Play</button></div></div>
+<div class="fx" aria-hidden="true"><div class="ring"></div><div class="ring inner"></div><div class="orbit" id="particles"></div><div class="mark"><span class="p">afk</span>ed<span class="p">.</span></div><div class="core"></div></div>
+<div class="replay"><span class="muted">Overlay dismissed.</span><button id="replay">Replay animation</button><button id="back">Return to dashboard</button></div>
+</div><div class="controls"><span class="muted">Orbital Collapse | Playback speed</span><button data-speed="1" class="active">Normal</button><button data-speed="2">0.5x</button><button data-speed="4">0.25x</button></div>
+</main>
+<script>
+const stage=document.getElementById('stage');let speed=1,timer;const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+for(let i=0;i<15;i++){const p=document.createElement('div'),a=i*Math.PI*2/15,r=109+(i%4)*4;p.className='particle';p.style.left=Math.cos(a)*r+'px';p.style.top=Math.sin(a)*r+'px';p.style.width=p.style.height=(2+i%3)+'px';p.style.opacity=.35+(i%5)*.15;document.getElementById('particles').appendChild(p)}
+function reset(){clearTimeout(timer);stage.className='stage';stage.style.setProperty('--duration',720*speed+'ms')}
+function finish(){clearTimeout(timer);stage.className='stage finished';// Desktop integration: hide overlay and safely restore game focus here.
+}
+function play(){if(stage.classList.contains('running'))return;reset();if(reduced.matches){finish();return}void stage.offsetWidth;stage.classList.add('running');timer=setTimeout(finish,720*speed+50)}
+stage.querySelector('.mark').addEventListener('animationend',e=>{if(e.animationName==='wordmark'&&stage.classList.contains('running'))finish()});
+document.getElementById('play').onclick=play;document.getElementById('replay').onclick=play;document.getElementById('back').onclick=reset;document.addEventListener('keydown',e=>{if(e.key==='Escape')finish()});document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speed=Number(b.dataset.speed);document.querySelectorAll('[data-speed]').forEach(c=>c.classList.toggle('active',c===b));reset()});
+</script>
+</body></html>

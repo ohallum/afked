@@ -6,6 +6,12 @@
 
 
 
+
+## v0.23.0 (2026-12-07): Orbital Collapse (ADR 0016)
+- Time to Play plays the founder-approved 720 ms Orbital Collapse, then hides; AFKed keeps running.
+- Reduced motion and Escape dismiss immediately.
+- Cost $0. Site updated.
+
 ## v0.22.2 (2026-12-07): reader polish
 - No internal ranking labels in "Why it matters", no claim label on videos, and one link per source.
 - Sources is an expandable button.

@@ -59,6 +59,9 @@ type Callbacks struct {
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
 type Overlay struct {
 	CB Callbacks
+	// exiting: Orbital Collapse is playing (Time to Play).
+	exiting   bool
+	exitStart time.Time
 	// readerReturn: scroll position to restore when leaving the reader.
 	readerReturn    float64
 	readerReturnSet bool
@@ -389,6 +392,7 @@ func (o *Overlay) hide() {
 		o.kept.key, o.kept.gen, o.kept.tab, o.kept.page, o.kept.scroll = o.b.GameKey, o.b.Generated, o.st.Tab, o.st.Page, o.st.Scroll
 	}
 	o.visible = false
+	o.exiting = false
 	o.drawerTo = 0
 	o.loading, o.fading, o.readyPending = false, false, nil
 	winapi.KillTimer(o.hwnd, animID)
@@ -428,6 +432,39 @@ func (o *Overlay) click(x, y float64) {
 	o.activate(h)
 }
 
+// startExit plays Orbital Collapse (founder-approved signature dismissal,
+// 720 ms) and then dismisses. Reduced motion dismisses at once; a second
+// click while it plays does nothing.
+func (o *Overlay) startExit() {
+	if o.exiting {
+		return
+	}
+	if o.st.ReduceMotion || winapi.ReduceMotion() || o.loading {
+		if o.CB.Dismiss != nil {
+			o.CB.Dismiss()
+		}
+		return
+	}
+	o.closeSearch()
+	o.exiting, o.exitStart = true, time.Now()
+	o.st.Exiting, o.st.ExitT = true, 0
+	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+	winapi.InvalidateRect(o.hwnd)
+	winapi.SetTimer(o.hwnd, animID, 16) // ~60 fps for 720 ms
+}
+
+// finishExit hides the overlay; AFKed keeps running in the tray.
+func (o *Overlay) finishExit() {
+	o.exiting = false
+	o.st.Exiting, o.st.ExitT = false, 0
+	winapi.KillTimer(o.hwnd, animID)
+	if o.CB.Dismiss != nil {
+		o.CB.Dismiss()
+	} else {
+		o.hide()
+	}
+}
+
 // closeReader returns from the in-app reader to the tab and scroll
 // position the player came from.
 func (o *Overlay) closeReader() {
@@ -451,7 +488,9 @@ func (o *Overlay) activate(h layout.Hit) {
 	case layout.ActProfile:
 		o.st.ProfileOpen = !o.st.ProfileOpen
 		o.relayout()
-	case layout.ActClose, layout.ActDismiss:
+	case layout.ActDismiss:
+		o.startExit() // Time to Play: Orbital Collapse, then hide
+	case layout.ActClose:
 		if o.CB.Dismiss != nil {
 			o.CB.Dismiss()
 		}
@@ -747,6 +786,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			}
 			return 0
 		}
+		if w == 0x1B && o.visible && o.exiting {
+			o.finishExit() // Escape is always immediate
+			return 0
+		}
 		if w == 0x1B && o.visible && o.st.Reader != 0 {
 			o.closeReader() // Escape steps back out of the reader first
 			return 0
@@ -828,7 +871,19 @@ const (
 // real readiness: there is no minimum loading time.
 func (o *Overlay) animate() {
 	if !o.visible {
+		o.exiting = false
 		winapi.KillTimer(o.hwnd, animID)
+		return
+	}
+	if o.exiting {
+		o.st.ExitT = time.Since(o.exitStart).Seconds()
+		// Done, or a stalled timer (fallback): never leave it on screen.
+		if layout.ExitDone(o.st) || o.st.ExitT > 1.5 {
+			o.finishExit()
+			return
+		}
+		o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+		winapi.InvalidateRect(o.hwnd)
 		return
 	}
 	if o.fading {
