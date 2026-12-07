@@ -23,7 +23,9 @@ import (
 // Phase 2 §29 validation games first: WoW, CoD, Fortnite, Minecraft, CS2,
 // Rust, GTA, LoL, OSRS, Elden Ring; then WoW Forever and Halo MCC.
 var Flagship = []string{"bnet-wow", "steam-1938090", "epic-fortnite", "mojang-minecraft", "steam-730", "steam-252490",
-	"steam-271590", "riot-lol", "jagex-osrs", "steam-1245620", "bnet-wow@forever", "steam-976730"}
+	"steam-271590", "riot-lol", "jagex-osrs", "steam-1245620", "bnet-wow@forever", "steam-976730",
+	// Older games (continuous iteration: evergreen content must still help).
+	"steam-489830", "steam-292030", "steam-105600", "steam-413150"}
 
 // Family groups sources into independent source families.
 func Family(fd sources.Feed) string {
@@ -147,7 +149,7 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 		terms, others := sources.GameTerms(cat, g)
 		b := briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
 			Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),
-			GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits})
+			GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(g)})
 		rep.GenMS = time.Since(t0).Milliseconds()
 		rep.Coverage, rep.Checked = coverage(rep, all, b), now
 		rep.Stories = len(b.Stories)
@@ -341,4 +343,14 @@ func CoverageMarkdown(reps []GameReport) string {
 	}
 	b.WriteString("\n✅ items or stories found in this live check · ⚠️ source failed (blocker shown) · — gap: no source for this family yet. Gaps are never filled with unrelated content.\n")
 	return b.String()
+}
+
+func verifiedCommunities(g *catalog.Game) []briefing.Link {
+	var out []briefing.Link
+	for _, c := range g.Communities {
+		if c.Verified != "" {
+			out = append(out, briefing.Link{Group: "Discord", Label: c.Name, URL: c.URL})
+		}
+	}
+	return out
 }

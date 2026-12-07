@@ -114,7 +114,7 @@ func gameTabs(b briefing.Briefing) []tabDef {
 	groups := GroupStories(b)
 	tabs := []tabDef{{0, "Overview"}}
 	key := map[string]int{"loadouts": TabLoadouts, "events": TabEvents, "more": TabMore}
-	labels := map[string]string{"meta": "Meta", "reddit": "Reddit", "media": "Videos", "guides": "Guides",
+	labels := map[string]string{"meta": "Meta", "reddit": "Community", "media": "Videos", "guides": "Guides",
 		"rewards": "Rewards", "updates": "Patches", "discoveries": "Discoveries", "loadouts": "Loadouts", "events": "Events", "more": "More"}
 	if p.kind == "sandbox" {
 		labels["meta"], labels["updates"] = "Builds", "Updates"
@@ -137,7 +137,7 @@ func gameTabs(b briefing.Briefing) []tabDef {
 				}
 			}
 		case "reddit":
-			n = len(tabStories(b, groups, id)) + len(b.RedditLinks)
+			n = len(tabStories(b, groups, id)) + len(b.RedditLinks) + len(b.Communities)
 		case "media":
 			n = len(tabStories(b, groups, id)) + len(b.TopVideos)
 			if b.YouTubeTrending != "" {

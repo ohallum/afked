@@ -218,7 +218,7 @@ func TestLaunchBriefing(t *testing.T) {
 		t.Fatalf("one Before You Play panel, got %d", n)
 	}
 	// Founder: everything is open on launch; no click on "Open AFKed".
-	for _, want := range []string{"What to Try Today", "On Reddit", "Everything else for Starfall Arena", "THE AFKED EDGE"} {
+	for _, want := range []string{"What to Try Today", "Community", "Everything else for Starfall Arena", "THE AFKED EDGE"} {
 		if !strings.Contains(svg, want) {
 			t.Fatalf("launch overlay should already show %q", want)
 		}
@@ -352,7 +352,7 @@ func TestContextualCategories(t *testing.T) {
 	}
 	shooter := strings.Join(tabsOf([]string{"shooter"}), "|")
 	sandbox := strings.Join(tabsOf([]string{"sandbox", "crafting"}), "|")
-	if !strings.HasPrefix(shooter, "Overview|Meta|") || !strings.Contains(shooter, "Reddit|Videos|Guides") {
+	if !strings.HasPrefix(shooter, "Overview|Meta|") || !strings.Contains(shooter, "Community|Videos|Guides") {
 		t.Fatalf("shooters lead with the meta: %s", shooter)
 	}
 	if !strings.HasPrefix(sandbox, "Overview|Updates") || !strings.Contains(sandbox, "Videos") || strings.Contains(sandbox, "Meta") {

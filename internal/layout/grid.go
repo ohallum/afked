@@ -352,7 +352,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			cyy += h + 10
 		}
 		id := Sections[secTab].ID
-		if id == "reddit" && len(b.RedditLinks) > 0 {
+		if id == "reddit" && len(b.RedditLinks)+len(b.Communities) > 0 {
 			ops, h, hits := redditHub(m, b, st, inner)
 			addOps(ops, pad, cyy)
 			for _, h2 := range hits {
@@ -1118,14 +1118,14 @@ func redditHub(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, fl
 	var ops []Op
 	var hits []Hit
 	y := 0.0
-	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: briefing.ShortName(b.GameName) + " on Reddit", Font: FontTitle, Color: T.Text})
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: briefing.ShortName(b.GameName) + " community", Font: FontTitle, Color: T.Text})
 	y += lineH(FontTitle) + 2
-	note := "Opens Reddit in your browser. AFKed links to the community; it doesn't copy it."
+	note := "Opens Discord or Reddit in your browser. AFKed links to the community; it doesn't copy it."
 	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: note, Font: FontSmall, Color: T.Text2})
 	y += lineH(FontSmall) + 12
 	group := ""
 	x := 0.0
-	for _, l := range b.RedditLinks {
+	for _, l := range append(append([]briefing.Link{}, b.Communities...), b.RedditLinks...) {
 		if l.Group != group {
 			if group != "" {
 				y += 36 + 10

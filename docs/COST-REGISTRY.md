@@ -22,6 +22,8 @@ Labels: **[measured]** from code/CI, **[published]** provider's price page or do
 | 13 | Domain afked.ai | Owned | Fixed business expense (excluded) | Annual renewal | Founder |
 | 14 | Go toolchain / standard library only | In use | $0 (no third-party modules) | None | — |
 | 15 | AI inference (cloud or local) | **None** | $0 | None | Mandate §7: never required |
+| 16 | Discord public invite lookup (catalog verification) | CI only, ~25 requests per CI run | $0 at every scale: never from players' PCs | None (no account, no token) | Low volume; Discord terms to confirm before release |
+| 17 | Discord / DuckDuckGo / Reddit links | Link-out only (opened in the player's browser) | $0 | None | — |
 
 ## Details
 

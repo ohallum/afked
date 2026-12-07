@@ -54,3 +54,34 @@ func RedditLinks(subs []string, game string) []Link {
 func isRedditItem(it sources.Item) bool {
 	return it.PostID != "" || strings.HasPrefix(it.Source, "r/") || strings.Contains(it.URL, "reddit.com/")
 }
+
+// communityLinks: the game's Discord servers. Verified official servers
+// from the catalog first, then invites published by the game's official
+// sources (attributed), never invites from unofficial posts. With none, a
+// search link (no fabricated "official" server).
+func communityLinks(in Input) []Link {
+	var out []Link
+	seen := map[string]bool{}
+	for _, l := range in.Communities {
+		if c := strings.ToLower(sources.DiscordCode(l.URL)); c != "" && !seen[c] {
+			seen[c] = true
+			out = append(out, Link{"Discord", firstNonEmptyS(l.Label, ShortName(in.GameName)+" Discord") + " · official", l.URL})
+		}
+	}
+	for _, it := range in.Items {
+		if !(it.Official || it.Role == "official" || it.Role == "dev") {
+			continue
+		}
+		for _, u := range it.Discord {
+			if c := strings.ToLower(sources.DiscordCode(u)); c != "" && !seen[c] && len(out) < 4 {
+				seen[c] = true
+				out = append(out, Link{"Discord", "Discord shared by " + firstNonEmptyS(it.Publisher, it.Source), u})
+			}
+		}
+	}
+	if len(out) == 0 {
+		out = append(out, Link{"Discord", "Find " + ShortName(in.GameName) + " Discord servers",
+			"https://duckduckgo.com/?q=" + url.QueryEscape(in.GameName+" official discord server")})
+	}
+	return out
+}

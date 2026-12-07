@@ -137,6 +137,7 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Ite
 			Kind:       "official",
 			Highlights: ExtractHighlights(n.Contents, 12), // patch notes: keep the full change list
 			Image:      FirstImage(n.Contents),
+			Discord:    DiscordInvites(n.Contents),
 		})
 	}
 	return out, nil

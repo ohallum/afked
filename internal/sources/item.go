@@ -96,8 +96,11 @@ type Item struct {
 	Undated   bool     `json:"undated,omitempty"` // date is "first seen" (page without dates)
 	// Loadout: the actual build the source publishes (slot: value), and
 	// what it is for ("Feng 82"). Only when the source writes it out.
-	Loadout     []Slot `json:"loadout,omitempty"`
-	LoadoutName string `json:"loadoutName,omitempty"`
+	Loadout []Slot `json:"loadout,omitempty"`
+	// Discord: invite links the source itself published (official posts
+	// linking their community server).
+	Discord     []string `json:"discord,omitempty"`
+	LoadoutName string   `json:"loadoutName,omitempty"`
 }
 
 // Fetcher fetches items for one game.

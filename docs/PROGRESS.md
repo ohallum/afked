@@ -333,3 +333,9 @@ Known limitations
 - **Refresh:** the refresh button always plays the orbital animation and completion, including a press right after a check. A press within 2 minutes still answers from saved data, so no source is re-requested.
 - **Minimum orbit:** the orbit is visible for at least 1.4 s before completing, so an instant answer still shows the animation.
 - **CLAUDE.md:** records that the cost mandate is about hosting, services and licensing, never about how the app looks or animates.
+
+## 2026-12-07: v0.20.0, Older Games and Discord (iteration)
+See `docs/releases/v0.20.0-cost.md` for the full iteration and cost report.
+- **Community tab:** Discord leads (verified official servers, or invites shared by official posts), then Reddit links.
+- **Older and quiet games:** established guides, builds, mods and videos from up to 3 years back, always dated "Older", plus an Overview "Still useful" block.
+- **Continuous Iteration Mandate** saved (`docs/CONTINUOUS_ITERATION_MANDATE.md`) and referenced in CLAUDE.md.

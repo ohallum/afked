@@ -25,4 +25,5 @@ func main() {
 	reps := validate.Run(context.Background(), cat, strings.Split(*games, ","), time.Now())
 	fmt.Printf("# AFKed flagship validation — %s\n\n", time.Now().UTC().Format("2006-01-02 15:04 UTC"))
 	fmt.Print(validate.Markdown(reps))
+	fmt.Print("\n" + validate.CommunitiesMarkdown(validate.VerifyCommunities(context.Background(), cat)))
 }

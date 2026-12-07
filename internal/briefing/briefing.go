@@ -217,6 +217,9 @@ type Briefing struct {
 	MyGames []GameRef
 	// RedditLinks: game-specific Reddit discovery links (no Reddit data).
 	RedditLinks []Link
+	// Communities: Discord servers (verified official, or shared by an
+	// official post), else a search link. Link-out only.
+	Communities []Link
 	Headline    string // "While You Were AFK — 3 days"
 	Subtitle    string
 	Stories     []Story
@@ -297,6 +300,8 @@ type Input struct {
 	GameTerms, OtherGames []string
 	// Subreddits: for the locally generated Reddit links (link-out only).
 	Subreddits []string
+	// Communities: verified official community servers from the catalog.
+	Communities []Link
 }
 
 // Profile is the player as shown at the top of the briefing (local only).
@@ -415,6 +420,7 @@ func Build(in Input) Briefing {
 		in.Items = kept
 	}
 	b.RedditLinks = RedditLinks(in.Subreddits, in.GameName)
+	b.Communities = communityLinks(in)
 	// Quality gate: content about another game never reaches any section.
 	if len(in.GameTerms) > 0 {
 		kept := make([]sources.Item, 0, len(in.Items))
@@ -942,7 +948,7 @@ func topVideos(in Input, shown []Story) []Story {
 	if len(vs) == 0 {
 		// No creator videos in two weeks: the most recent ones, marked older.
 		for _, it := range in.Items {
-			if it.Kind == "video" && it.Role == "creator" && it.Views > 0 && !seen[it.URL] && it.Published.After(in.Now.AddDate(0, -6, 0)) && !dup(it) {
+			if it.Kind == "video" && (it.Role == "creator" || quietGame(in)) && it.Views > 0 && !seen[it.URL] && it.Published.After(in.Now.Add(-videoLookback(in))) && !dup(it) {
 				seen[it.URL] = true
 				vs = append(vs, v{it, float64(it.Published.Unix())})
 			}
@@ -1012,7 +1018,7 @@ func library(in Input, fresh []Story) map[intel.Section][]Story {
 func mostRecent(in Input, sec intel.Section, skip map[string]bool, n int) []Story {
 	var items []sources.Item
 	for _, it := range in.Items {
-		if skip[it.ID] || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || intel.Classify(it) != sec || intel.IsJunkTitle(it.Title) {
+		if skip[it.ID] || it.Published.Before(in.Now.Add(-evergreenLookback(in))) || intel.Classify(it) != sec || intel.IsJunkTitle(it.Title) {
 			continue
 		}
 		items = append(items, it)
@@ -1343,4 +1349,32 @@ type GameRef struct {
 	Key, Name, Art string
 	LastPlayed     time.Time
 	Current        bool // the game being played now
+}
+
+// quietGame: little has been published recently (an older or quieter
+// game). Existing fallbacks then reach further back for evergreen
+// material (guides, builds, settings, mods, videos), always labelled
+// Older with its date, never presented as new.
+func quietGame(in Input) bool {
+	n := 0
+	for _, it := range in.Items {
+		if it.Published.After(in.Now.AddDate(0, 0, -45)) {
+			n++
+		}
+	}
+	return n < 4
+}
+
+func evergreenLookback(in Input) time.Duration {
+	if quietGame(in) {
+		return 3 * 365 * 24 * time.Hour
+	}
+	return 365 * 24 * time.Hour
+}
+
+func videoLookback(in Input) time.Duration {
+	if quietGame(in) {
+		return 3 * 365 * 24 * time.Hour
+	}
+	return 183 * 24 * time.Hour
 }

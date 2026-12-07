@@ -175,6 +175,12 @@
       "creators": [
         "3kliksphilip",
         "ohnePixel"
+      ],
+      "communities": [
+        {
+          "name": "Counter-Strike 2 Discord",
+          "url": "https://discord.gg/cs2"
+        }
       ]
     },
     {
@@ -262,6 +268,12 @@
       "creators": [
         "iiTzTimmy",
         "HalApex"
+      ],
+      "communities": [
+        {
+          "name": "Apex Legends Discord",
+          "url": "https://discord.gg/apexlegends"
+        }
       ]
     },
     {
@@ -289,7 +301,13 @@
         "spoonkid",
         "Willjum"
       ],
-      "feeds": []
+      "feeds": [],
+      "communities": [
+        {
+          "name": "Rust Discord",
+          "url": "https://discord.gg/playrust"
+        }
+      ]
     },
     {
       "id": "steam-1086940",
@@ -330,7 +348,13 @@
       "creators": [
         "VaatiVidya"
       ],
-      "feeds": []
+      "feeds": [],
+      "communities": [
+        {
+          "name": "ELDEN RING Discord",
+          "url": "https://discord.gg/eldenring"
+        }
+      ]
     },
     {
       "id": "steam-271590",
@@ -365,6 +389,12 @@
         "GTA 5",
         "GTA V",
         "Grand Theft Auto"
+      ],
+      "communities": [
+        {
+          "name": "Grand Theft Auto V Discord",
+          "url": "https://discord.gg/gtaonline"
+        }
       ]
     },
     {
@@ -441,6 +471,12 @@
         "TrueGameData",
         "XclusiveAce",
         "IceManIsaac"
+      ],
+      "communities": [
+        {
+          "name": "Call of Duty Discord",
+          "url": "https://discord.gg/callofduty"
+        }
       ]
     },
     {
@@ -481,6 +517,12 @@
       "creators": [
         "Brozime",
         "iFlynn"
+      ],
+      "communities": [
+        {
+          "name": "Warframe Discord",
+          "url": "https://discord.gg/playwarframe"
+        }
       ]
     },
     {
@@ -589,6 +631,12 @@
         "Datto",
         "Aztecross",
         "FalloutPlays"
+      ],
+      "communities": [
+        {
+          "name": "Destiny 2 Discord",
+          "url": "https://discord.gg/destinygame"
+        }
       ]
     },
     {
@@ -762,6 +810,12 @@
       "creators": [
         "Woohoojin",
         "tarik"
+      ],
+      "communities": [
+        {
+          "name": "VALORANT Discord",
+          "url": "https://discord.gg/valorant"
+        }
       ]
     },
     {
@@ -813,6 +867,12 @@
       "creators": [
         "Vandiril",
         "lolesports"
+      ],
+      "communities": [
+        {
+          "name": "League of Legends Discord",
+          "url": "https://discord.gg/leagueoflegends"
+        }
       ]
     },
     {
@@ -863,6 +923,12 @@
         "SypherPK",
         "Lachlan",
         "AliA"
+      ],
+      "communities": [
+        {
+          "name": "Fortnite Discord",
+          "url": "https://discord.gg/fortnite"
+        }
       ]
     },
     {
@@ -900,6 +966,12 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        }
+      ],
+      "communities": [
+        {
+          "name": "Minecraft Discord",
+          "url": "https://discord.gg/minecraft"
         }
       ]
     },
@@ -981,6 +1053,12 @@
         "ZiggyD",
         "Mathil1",
         "GhazzyTV"
+      ],
+      "communities": [
+        {
+          "name": "Path of Exile 2 Discord",
+          "url": "https://discord.gg/pathofexile"
+        }
       ]
     },
     {
@@ -1030,6 +1108,12 @@
         "KarQ",
         "Flats",
         "Emongg"
+      ],
+      "communities": [
+        {
+          "name": "Overwatch 2 Discord",
+          "url": "https://discord.gg/playoverwatch"
+        }
       ]
     },
     {
@@ -1158,6 +1242,12 @@
             "Hardcore",
             "Season of Discovery"
           ]
+        }
+      ],
+      "communities": [
+        {
+          "name": "World of Warcraft Discord",
+          "url": "https://discord.gg/wow"
         }
       ]
     },
@@ -1419,6 +1509,12 @@
           "role": "site",
           "max": 15
         }
+      ],
+      "communities": [
+        {
+          "name": "Rocket League Discord",
+          "url": "https://discord.gg/rocketleague"
+        }
       ]
     },
     {
@@ -1523,6 +1619,12 @@
         "MintBlitz",
         "Ske7ch",
         "HaloCanon"
+      ],
+      "communities": [
+        {
+          "name": "Halo Infinite Discord",
+          "url": "https://discord.gg/halo"
+        }
       ]
     },
     {
@@ -1593,6 +1695,12 @@
         "ZiggyD",
         "Mathil1",
         "GhazzyTV"
+      ],
+      "communities": [
+        {
+          "name": "Path of Exile Discord",
+          "url": "https://discord.gg/pathofexile"
+        }
       ]
     },
     {
@@ -1691,7 +1799,13 @@
         "co-op"
       ],
       "blurb": "2D sandbox adventure",
-      "feeds": []
+      "feeds": [],
+      "communities": [
+        {
+          "name": "Terraria Discord",
+          "url": "https://discord.gg/terraria"
+        }
+      ]
     },
     {
       "id": "steam-413150",
@@ -1710,7 +1824,13 @@
         "indie"
       ],
       "blurb": "Farming life sim",
-      "feeds": []
+      "feeds": [],
+      "communities": [
+        {
+          "name": "Stardew Valley Discord",
+          "url": "https://discord.gg/stardewvalley"
+        }
+      ]
     },
     {
       "id": "steam-892970",
@@ -1728,7 +1848,13 @@
         "co-op"
       ],
       "blurb": "Viking co-op survival",
-      "feeds": []
+      "feeds": [],
+      "communities": [
+        {
+          "name": "Valheim Discord",
+          "url": "https://discord.gg/valheim"
+        }
+      ]
     },
     {
       "id": "steam-2001120",
@@ -2186,6 +2312,12 @@
         "MintBlitz",
         "Ske7ch",
         "HaloCanon"
+      ],
+      "communities": [
+        {
+          "name": "Halo: The Master Chief Collection Discord",
+          "url": "https://discord.gg/halo"
+        }
       ]
     },
     {
@@ -2254,6 +2386,12 @@
           "kind": "official",
           "role": "official",
           "max": 10
+        }
+      ],
+      "communities": [
+        {
+          "name": "Old School RuneScape Discord",
+          "url": "https://discord.gg/osrs"
         }
       ]
     }

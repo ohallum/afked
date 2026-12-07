@@ -144,6 +144,31 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			}
 		}
 	}
+	// Older or quiet games (little new): the existing evergreen library —
+	// established guides, builds, settings, mods — on the Overview, each
+	// dated "Older · date" and never counted as new.
+	if lib := append(append([]briefing.Story{}, b.Library[intel.Meta]...), b.Library[intel.Guides]...); b.NewsCount() < 3 && len(lib) > 0 {
+		hd := "Still useful for " + briefing.ShortName(b.GameName)
+		add([]Op{{Kind: OpText, X: 0, Y: 4, Text: hd, Font: Font{Size: 18, Line: 24, Weight: 700}, Color: T.Text},
+			{Kind: OpText, X: 0, Y: 30, Text: "Established guides and builds. Older material, not new: check the date on each.", Font: FontSmall, Color: T.Text2}}, pad, cy)
+		cy += 56
+		for k, s := range lib {
+			if k == 4 {
+				break
+			}
+			idx := len(b.Stories) + k
+			if k >= len(b.Library[intel.Meta]) {
+				idx = len(b.Stories) + len(b.Library[intel.Meta]) + (k - len(b.Library[intel.Meta]))
+			}
+			ops, h, hits := card(m, s, idx, st, inner, now)
+			add(ops, pad, cy)
+			for _, x := range hits {
+				addHit(x, pad, cy)
+			}
+			cy += h + 10
+		}
+		cy += 6
+	}
 	// Everything else, already open (founder: no need to click "Open
 	// AFKed"): the full overview's sections follow the curated top.
 	if wide && (len(b.Stories) > 0 || b.LatestPatch != nil || len(b.TopVideos) > 0 || b.YouTubeTrending != "") {
@@ -437,7 +462,7 @@ func pickModules(b briefing.Briefing, st UIState) []module {
 	})
 	addIf(len(b.Warnings) > 0, warningsModule)
 	addIf(len(redditTop(b)) > 0, communityModule)
-	addIf(len(redditTop(b)) == 0 && len(b.RedditLinks) > 0, redditLinksModule)
+	addIf(len(redditTop(b)) == 0 && len(b.RedditLinks)+len(b.Communities) > 0, redditLinksModule)
 	addIf(len(b.TopVideos) > 0 || b.YouTubeTrending != "", videoModule)
 	addIf(len(rewardsList(b)) > 0, rewardsModule)
 	addIf(len(b.Opportunities) > 0, opportunitiesModule)
@@ -586,10 +611,28 @@ func communityModule(m Measurer, b briefing.Briefing, st UIState, w float64, now
 // (link-out only, Founder Cost Mandate §9).
 func redditLinksModule(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
 	T := Theme
-	ops, y, hits := moduleFrame(m, "On Reddit", "All links →", w, tabOf("reddit"))
+	ops, y, hits := moduleFrame(m, "Community", "All links →", w, tabOf("reddit"))
 	ip := 14.0
 	n := 0
+	var picks []briefing.Link
+	for i, l := range b.Communities {
+		if i < 2 {
+			picks = append(picks, l)
+		}
+	}
 	for _, l := range b.RedditLinks {
+		picks = append(picks, l)
+	}
+	for _, l := range picks {
+		if l.Group == "Discord" {
+			lbl := "Discord: " + l.Label + "  →"
+			for _, ln := range Wrap(m, lbl, FontSmallB, w-2*ip, 1) {
+				ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontSmallB, Color: T.AccentSoft})
+			}
+			hits = append(hits, Hit{X: 0, Y: y - 4, W: w, H: lineH(FontSmallB) + 10, Action: ActOpen, Index: -4, URL: l.URL})
+			y += lineH(FontSmallB) + 10
+			continue
+		}
 		if !(strings.Contains(l.Label, "Top today") || l.Label == "Meta & builds" || l.Label == "Tips & discoveries" || l.Label == "Bugs & known issues") {
 			continue
 		}

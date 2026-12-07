@@ -150,6 +150,9 @@ func ParsePageLinks(page string, fd Feed) []Item {
 
 // EnrichFromArticle adds the article's changes, image and publish date.
 func EnrichFromArticle(it *Item, html string) {
+	if d := DiscordInvites(html); len(d) > 0 {
+		it.Discord = d
+	}
 	if m := reOGImage.FindStringSubmatch(html); m != nil {
 		it.Image = CleanImageURL(firstNonEmpty(m[1], m[2]))
 	}

@@ -28,7 +28,7 @@ import (
 )
 
 var (
-	version = "0.19.3-dev"
+	version = "0.20.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -204,6 +204,19 @@ func main() {
 			return g.Subreddits
 		}
 		return nil
+	}
+	a.Communities = func(key string) []briefing.Link {
+		g := cat.LookupKey(key)
+		if g == nil {
+			return nil
+		}
+		var out []briefing.Link
+		for _, c := range g.Communities {
+			if c.Verified != "" { // shown only once verified official
+				out = append(out, briefing.Link{Group: "Discord", Label: c.Name, URL: c.URL})
+			}
+		}
+		return out
 	}
 	a.Tags = func(key string) []string {
 		if g := cat.LookupKey(key); g != nil {

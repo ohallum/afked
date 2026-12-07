@@ -77,7 +77,9 @@ type App struct {
 	// (cross-game quality gate).
 	Terms func(key string) (terms, other []string)
 	// Subreddits returns a game's subreddits (catalog), for link-out discovery.
-	Subreddits   func(key string) []string
+	Subreddits func(key string) []string
+	// Communities returns a game's verified official community servers.
+	Communities  func(key string) []briefing.Link
 	SkipLoading  time.Duration // no loading screen if the cache is newer than this
 	FetchTimeout time.Duration
 	Sleep        func(ctx context.Context, d time.Duration) // for staggered prefetch; overridable in tests
@@ -352,6 +354,10 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 	if a.Subreddits != nil {
 		subs = a.Subreddits(g.Key)
 	}
+	var comms []briefing.Link
+	if a.Communities != nil {
+		comms = a.Communities(g.Key)
+	}
 	var cp personality.Copy
 	newGame := false
 	if a.active != nil && a.active.game.Key == g.Key {
@@ -363,7 +369,7 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 		Settings: a.settings, Clicks: a.state.Clicks, LastPlayedHint: hint,
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
-		GameTerms: gt, OtherGames: og, Subreddits: subs,
+		GameTerms: gt, OtherGames: og, Subreddits: subs, Communities: comms,
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	if a.Tags != nil {

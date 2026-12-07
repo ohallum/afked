@@ -42,6 +42,17 @@ type Game struct {
 	Editions []Edition `json:"editions,omitempty"`
 	// SkipNewsSites: general news sites are not useful for this game.
 	SkipNewsSites bool `json:"skipNewsSites,omitempty"`
+	// Communities: official community servers (Discord). Shown only once
+	// Verified holds the date a check confirmed Discord marks the server
+	// as verified/official (cmd/afked-validate, once per CI run).
+	Communities []Community `json:"communities,omitempty"`
+}
+
+// Community is an official community destination (link-out only).
+type Community struct {
+	Name     string `json:"name"`
+	URL      string `json:"url"`
+	Verified string `json:"verified,omitempty"` // YYYY-MM-DD of the last successful verification
 }
 
 // FeedSource is a public RSS/Atom feed.
