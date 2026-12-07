@@ -380,3 +380,55 @@ func TestHeaderNoOverlap(t *testing.T) {
 		}
 	}
 }
+
+// Retention handoff: refresh icon in the header, shortcut hint beside Time
+// to Play, a real Settings page, NEW chips, refresh notes, game switching.
+func TestRetentionControls(t *testing.T) {
+	m := ApproxMeasurer{}
+	b := briefing.Demo(now)
+	L := Build(b, UIState{HotkeyHint: "Alt+Shift+A reopens AFKed"}, m, 760, 900, now)
+	refresh := false
+	for _, h := range L.Hits {
+		if h.Action == ActRefresh && h.Y < 50 {
+			refresh = true
+		}
+	}
+	if !refresh {
+		t.Fatal("refresh icon in the header")
+	}
+	if !strings.Contains(L.SVG(0), "Alt+Shift+A reopens AFKed") {
+		t.Fatal("shortcut hint beside Time to Play")
+	}
+	rows := []SettingRow{{Group: "This game", Label: "Automatic briefings for Starfall Arena", Toggle: true, On: true, Cmd: 7},
+		{Group: "Shortcut", Label: "Reopen or close AFKed", Note: "Alt+Shift+A is used by another app", Choices: []SettingChoice{{Label: "Alt+Shift+A", Cmd: 8, On: true}, {Label: "Off", Cmd: 9}}}}
+	S := Build(b, UIState{Page: PageSettings, Settings: rows}, m, 760, 900, now)
+	svg := S.SVG(0)
+	for _, want := range []string{"Settings", "Automatic briefings for Starfall Arena", "Alt+Shift+A is used by another app", ">Off<"} {
+		if !strings.Contains(svg, want) {
+			t.Fatalf("settings page missing %q", want)
+		}
+	}
+	cmds := map[int]bool{}
+	for _, h := range S.Hits {
+		if h.Action == ActCommand {
+			cmds[h.Index] = true
+		}
+	}
+	if !cmds[7] || !cmds[8] || !cmds[9] {
+		t.Fatalf("settings rows are clickable: %v", cmds)
+	}
+	nb := b
+	nb.Stories = append([]briefing.Story{}, b.Stories...)
+	nb.Stories[0].Fresh = true
+	nb.Note, nb.NoteKind = "1 new since you last looked", "new"
+	if s := Build(nb, UIState{Tab: TabMore}, m, 760, 3000, now).SVG(0); !strings.Contains(s, ">NEW<") || !strings.Contains(s, "1 new since you last looked") {
+		t.Fatal("refresh highlights new intelligence")
+	}
+	tr := Build(b, UIState{TransitionTo: "Skyward Tactics", Ready: true, ReadyT: TransitionStart + 0.5}, m, 760, 900, now).SVG(0)
+	if !strings.Contains(tr, "Skyward Tactics") || strings.Contains(tr, "Update Complete.") {
+		t.Fatal("game switch shows the next game's name, not Update Complete")
+	}
+	if LoadingDone(UIState{TransitionTo: "x", Ready: true, ReadyT: TransitionStart}) || !LoadingDone(UIState{TransitionTo: "x", Ready: true, ReadyT: TransitionEnd}) {
+		t.Fatal("switch lasts lock + ripple only")
+	}
+}

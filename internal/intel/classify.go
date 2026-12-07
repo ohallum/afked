@@ -116,3 +116,9 @@ var reTestRealm = regexp.MustCompile(`(?i)\b(ptr|public test( realm| server)?|be
 // reStory: press stories about players and the community (culture, not
 // business): records, community feats, streamers, viral moments.
 var reStory = regexp.MustCompile(`(?i)\b(players?|community|fans?|streamers?|youtuber|record|world first|unlocked .* for everyone|viral|banned|ban wave|cheaters?|speedrun(ner)?|pro player|grind|hunt)\b`)
+
+// reOptimize: settings, performance and hardware topics (Optimize, Phase 2 §3–§6).
+var reOptimize = regexp.MustCompile(`(?i)\b(best settings|settings guide|graphics settings|pc settings|controller settings|audio settings|settings|fps|frame ?rate|performance|graphics|sensitivity|dead ?zones?|keybinds?|fov|field of view|input (lag|delay|latency)|latency|stutter(s|ing)?|drivers?|dlss|fsr|xess|ray tracing|optimi[sz](e|es|ed|ation)|benchmarks?|crash(es|ing)?|frame drops?|vram|hud)\b`)
+
+// IsOptimizeTitle: the item is about settings, performance or hardware.
+func IsOptimizeTitle(t string) bool { return reOptimize.MatchString(t) }

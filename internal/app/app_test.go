@@ -26,9 +26,13 @@ func (f *fakeUI) Show(b briefing.Briefing) { f.mu.Lock(); f.shows = append(f.sho
 func (f *fakeUI) Update(b briefing.Briefing) {
 	f.mu.Lock()
 	f.updates = append(f.updates, b)
+	ch := f.upd
 	f.mu.Unlock()
-	if f.upd != nil {
-		f.upd <- struct{}{}
+	if ch != nil {
+		select { // never block the app on a slow test reader
+		case ch <- struct{}{}:
+		default:
+		}
 	}
 }
 func (f *fakeUI) Hide() { f.mu.Lock(); f.hides++; f.mu.Unlock() }

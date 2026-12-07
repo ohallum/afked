@@ -42,6 +42,13 @@ type Callbacks struct {
 	Settings func()
 	// OpenGame shows another game's latest briefing (drawer › My Games).
 	OpenGame func(key string)
+	// SettingsRows builds the Settings page; Command runs one of its rows.
+	SettingsRows func() []layout.SettingRow
+	Command      func(cmd int)
+	// Refresh checks this game's sources again now (header refresh icon).
+	Refresh func(gameKey string)
+	// HotkeyHint is the reopen shortcut shown beside Time to Play.
+	HotkeyHint func() string
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -82,8 +89,18 @@ type Overlay struct {
 	m        *measurer
 	tracking bool
 	drawerTo float64 // drawer slide target: 0 closed, 1 open
-	lastW    float64 // last layout width / max height (animation frames reuse them)
-	lastMaxH float64
+	// kept: where the player was when the briefing was hidden, restored when
+	// the same briefing is reopened (hotkey) or after a manual refresh.
+	kept struct {
+		key    string
+		gen    time.Time
+		tab    int
+		page   string
+		scroll float64
+	}
+	restoreTab int     // tab to return to when a refresh completes
+	lastW      float64 // last layout width / max height (animation frames reuse them)
+	lastMaxH   float64
 }
 
 var the *Overlay // single instance; the window procedure dispatches to it
@@ -182,6 +199,12 @@ func (o *Overlay) relayout() {
 		width = ww // never cover more than ~60% of the screen
 	}
 	o.lastW, o.lastMaxH = width, maxH
+	if o.st.Page == layout.PageSettings && o.CB.SettingsRows != nil {
+		o.st.Settings = o.CB.SettingsRows()
+	}
+	if o.CB.HotkeyHint != nil {
+		o.st.HotkeyHint = o.CB.HotkeyHint()
+	}
 	o.L = layout.Build(o.b, o.st, o.m, width, maxH, time.Now())
 	if o.st.Scroll > o.L.MaxScroll {
 		o.st.Scroll = o.L.MaxScroll
@@ -189,6 +212,12 @@ func (o *Overlay) relayout() {
 	}
 	w := int32(math.Ceil(o.L.W * S))
 	h := int32(math.Ceil(o.L.H * S))
+	if o.fading {
+		// Hold the loading screen's size while the briefing fades in.
+		if fh := int32(math.Ceil(o.fadeFrom.H * S)); fh > h {
+			h = fh
+		}
+	}
 	mg := int32(float64(set.Margin) * S)
 	x, y := o.work.Right-w-mg, o.work.Top+mg
 	switch set.Corner {
@@ -216,6 +245,10 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 	// then waits for the bar to fill and fades in.
 	if layout.IsLoading(b) {
 		if !o.loading || !o.visible {
+			o.restoreTab = 0
+			if o.visible && o.b.GameKey == b.GameKey {
+				o.restoreTab = o.st.Tab // a manual refresh returns to this tab
+			}
 			o.loading, o.loadShownAt, o.loadFrac, o.readyPending = true, time.Now(), 0, nil
 			o.st = layout.UIState{Expanded: map[int]bool{}, ReduceMotion: winapi.ReduceMotion()}
 		}
@@ -235,11 +268,29 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 		o.readyPending = &bb
 		return
 	}
+	// Switching games (My Games): play the end of the signature animation
+	// with the next game's name, then reveal its briefing.
+	if o.visible && !keepScroll && o.b.GameKey != "" && b.GameKey != o.b.GameKey {
+		bb := b
+		now := time.Now()
+		o.loading, o.loadShownAt, o.readyPending = true, now, &bb
+		o.readyAt = now.Add(-time.Duration(layout.TransitionStart * float64(time.Second)))
+		o.restoreTab = 0
+		o.st = layout.UIState{Expanded: map[int]bool{}, ReduceMotion: winapi.ReduceMotion(), TransitionTo: briefing.ShortName(b.GameName)}
+		o.drawerTo = 0
+		o.relayout()
+		winapi.SetTimer(o.hwnd, animID, 33)
+		return
+	}
 	o.b = b
 	pd, pt := o.st.ProgDone, o.st.ProgTotal
 	if !keepScroll {
 		o.st = layout.UIState{Expanded: map[int]bool{}}
 		o.drawerTo = 0
+		if o.kept.key == b.GameKey && o.kept.gen.Equal(b.Generated) {
+			// Reopened (hotkey / tray): back where the player was.
+			o.st.Tab, o.st.Page, o.st.Scroll = o.kept.tab, o.kept.page, o.kept.scroll
+		}
 	} else {
 		o.st.Expanded = map[int]bool{} // story order may have changed
 	}
@@ -268,6 +319,9 @@ func (o *Overlay) setDrawer(open bool) {
 }
 
 func (o *Overlay) hide() {
+	if !o.loading {
+		o.kept.key, o.kept.gen, o.kept.tab, o.kept.page, o.kept.scroll = o.b.GameKey, o.b.Generated, o.st.Tab, o.st.Page, o.st.Scroll
+	}
 	o.visible = false
 	o.drawerTo = 0
 	o.loading, o.fading, o.readyPending = false, false, nil
@@ -336,9 +390,7 @@ func (o *Overlay) click(x, y float64) {
 		o.setDrawer(false)
 		switch h.Index {
 		case layout.NavSettings:
-			if o.CB.Settings != nil {
-				o.CB.Settings()
-			}
+			o.st.Page, o.st.Scroll = layout.PageSettings, 0
 		case layout.NavHome:
 			o.st.Page, o.st.Tab, o.st.Scroll = "", 0, 0 // this game's Overview
 		case layout.NavGames:
@@ -348,8 +400,23 @@ func (o *Overlay) click(x, y float64) {
 		}
 		o.relayout()
 	case layout.ActSettings:
-		if o.CB.Settings != nil {
-			o.CB.Settings()
+		o.setDrawer(false)
+		if o.st.Page == layout.PageSettings {
+			o.st.Page = "" // the gear toggles Settings
+		} else {
+			o.st.Page, o.st.Scroll = layout.PageSettings, 0
+		}
+		o.relayout()
+	case layout.ActCommand:
+		if o.CB.Command != nil {
+			o.CB.Command(h.Index)
+		}
+		if o.visible {
+			o.relayout()
+		}
+	case layout.ActRefresh:
+		if o.CB.Refresh != nil && !o.loading {
+			o.CB.Refresh(o.b.GameKey)
 		}
 	case layout.ActGame:
 		if h.Index >= 0 && h.Index < len(o.b.MyGames) && o.CB.OpenGame != nil {
@@ -497,6 +564,7 @@ func (o *Overlay) paint() {
 		if t > 1 {
 			t = 1
 		}
+		t = t * t * (3 - 2*t) // smoothstep: soft start and finish
 		mem2 := winapi.CreateCompatibleDC(dc)
 		bmp2 := winapi.CreateCompatibleBitmap(dc, w, h)
 		old2 := winapi.SelectObject(mem2, bmp2)
@@ -514,7 +582,10 @@ func (o *Overlay) paint() {
 	winapi.BitBlt(dc, 0, 0, w, h, mem)
 }
 
-const fadeDur = 300 * time.Millisecond
+// fadeDur: the briefing's gentle fade-in after the loading screen (founder:
+// "a slight quick fade in, not a flash"). Eased, and the window keeps its
+// size until the fade ends so nothing jumps.
+const fadeDur = 450 * time.Millisecond
 
 // animate advances the signature loading animation (orbits while sources
 // are checked; collapse, ripple and Update Complete once the briefing is
@@ -529,6 +600,7 @@ func (o *Overlay) animate() {
 		if time.Since(o.fadeStart) >= fadeDur {
 			o.fading = false
 			winapi.KillTimer(o.hwnd, animID)
+			o.relayout() // now fit the window to the briefing
 		}
 		winapi.InvalidateRect(o.hwnd)
 		return
@@ -559,7 +631,7 @@ func (o *Overlay) animate() {
 		o.loading = false
 		o.b = *o.readyPending
 		o.readyPending = nil
-		o.st = layout.UIState{Expanded: map[int]bool{}}
+		o.st = layout.UIState{Expanded: map[int]bool{}, Tab: o.restoreTab}
 		o.fading, o.fadeStart = true, time.Now()
 		o.relayout()
 		return

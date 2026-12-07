@@ -57,8 +57,7 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 			kw = append([]string{g.Name}, g.Aliases...)
 		}
 		if len(g.Creators) > 0 {
-			terms := append(append(append([]string{g.Name}, g.Aliases...), g.Keywords...), personality.Default().Terms(g.Name)...)
-			other := otherGames(cat, g, terms)
+			terms, other := GameTerms(cat, g)
 			for _, h := range g.Creators {
 				out = append(out, Feed{
 					ID: "youtube-creator", Name: "YouTube · @" + strings.TrimPrefix(h, "@"), Kind: "video", Role: "creator", Max: 6,
@@ -76,34 +75,88 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 	}
 }
 
-// otherGames: names of other catalog games, to spot a creator's video about
-// a different game (a GTA video in a Call of Duty briefing). Short or
-// overlapping names are skipped ("Rust" is also a Call of Duty map).
+// otherGames: names, aliases, keywords and franchise words of other games,
+// to spot content about a different game (a GTA video in a Call of Duty
+// briefing). Words that are also ordinary words or this game's own map
+// names are not used ("WOW this SMG", the "Rust" map in Call of Duty).
 func otherGames(cat *catalog.Catalog, g *catalog.Game, terms []string) []string {
-	var out []string
-	seen := map[string]bool{}
+	ambiguous := map[string]bool{"wow": true, "rust": true, "destiny": true, "lol": true, "cs": true, "cod": true, "halo": false}
+	var cand []string
 	for _, o := range cat.Games {
 		if o.ID == g.ID {
 			continue
 		}
-		for _, n := range append([]string{o.Name}, o.Aliases...) {
-			ln := strings.ToLower(strings.TrimSpace(n))
-			if len(ln) < 5 || seen[ln] {
-				continue
+		cand = append(cand, o.Name)
+		cand = append(cand, o.Aliases...)
+		cand = append(cand, o.Keywords...)
+	}
+	mine := personality.Default().FranchiseOf(g.Name)
+	for _, f := range personality.Default().Franchises {
+		if f.ID != mine {
+			cand = append(cand, f.Match...)
+			cand = append(cand, extraFranchise[f.ID]...)
+		}
+	}
+	var out []string
+	seen := map[string]bool{}
+	for _, n := range cand {
+		ln := strings.ToLower(strings.TrimSpace(n))
+		if len(ln) < 3 || seen[ln] || ambiguous[ln] {
+			continue
+		}
+		overlap := false
+		for _, t := range terms {
+			lt := strings.ToLower(t)
+			if lt != "" && (strings.Contains(ln, lt) || strings.Contains(lt, ln)) {
+				overlap = true
+				break
 			}
-			overlap := false
-			for _, t := range terms {
-				lt := strings.ToLower(t)
-				if lt != "" && (strings.Contains(ln, lt) || strings.Contains(lt, ln)) {
-					overlap = true
-					break
-				}
-			}
-			if !overlap {
-				seen[ln] = true
-				out = append(out, n)
-			}
+		}
+		if !overlap {
+			seen[ln] = true
+			out = append(out, n)
 		}
 	}
 	return out
+}
+
+// extraFranchise: common ways players name games that the catalog doesn't
+// list (sequels, numbered titles).
+var extraFranchise = map[string][]string{
+	"gta":       {"GTA 6", "GTA VI", "GTA 5", "GTA V", "GTA Online", "GTA RP", "Red Dead"},
+	"fortnite":  {"Fortnite Battle Royale"},
+	"minecraft": {"Minecraft Java", "Minecraft Bedrock"},
+	"eldenring": {"Nightreign"},
+	"apex":      {"Apex"},
+	"lol":       {"League of Legends"},
+}
+
+// GameTerms: the words that identify a game (name, aliases, keywords,
+// franchise terms) and the names of other catalog games, for relevance
+// checks (UI handoff §22, Phase 2 §21).
+func GameTerms(cat *catalog.Catalog, g *catalog.Game) (terms, other []string) {
+	terms = append(append(append([]string{g.Name}, g.Aliases...), g.Keywords...), personality.Default().Terms(g.Name)...)
+	return terms, otherGames(cat, g, terms)
+}
+
+// AboutAnotherGame is the cross-game quality gate (Phase 2 §20–§21): an
+// item whose headline names another game and not this one is about that
+// other game. A creator's video must also name this game somewhere.
+// Official and developer posts are always kept.
+func AboutAnotherGame(it Item, terms, other []string) bool {
+	if len(terms) == 0 || it.Official || it.Role == "official" || it.Role == "dev" || it.DevPost {
+		return false
+	}
+	if it.Kind == "video" || it.Role == "creator" {
+		// Videos: about this game only. Naming another game in the title
+		// excludes it ("GTA 6 vs Call of Duty"); relevance must be shown.
+		if MentionsAny(it.Title, other) {
+			return true
+		}
+		return it.Role == "creator" && !RelevantTo(it, terms, other)
+	}
+	if MentionsAny(it.Title, terms) {
+		return false
+	}
+	return MentionsAny(it.Title, other)
 }

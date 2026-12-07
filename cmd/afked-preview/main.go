@@ -57,6 +57,18 @@ func main() {
 		write("overlay-full-shooter.svg", layout.Build(db, layout.UIState{}, m, 900, 1000, now), 0)
 		write("overlay-tab-videos.svg", layout.Build(db, layout.UIState{Tab: 6}, m, 760, 900, now), 0)
 		write("overlay-tab-events.svg", layout.Build(db, layout.UIState{Tab: layout.TabEvents}, m, 760, 900, now), 0)
+		srows := []layout.SettingRow{
+			{Group: "This game", Label: "Automatic briefings for Starfall Arena", Desc: "Show the briefing every time you launch it.", Toggle: true, On: true, Cmd: 1},
+			{Group: "Shortcut", Label: "Reopen or close AFKed", Desc: "A system-wide shortcut. AFKed only listens for this one combination.", Choices: []layout.SettingChoice{{Label: "Alt+Shift+A", Cmd: 2, On: true}, {Label: "Ctrl+Shift+A", Cmd: 3}, {Label: "Ctrl+Alt+A", Cmd: 4}, {Label: "Off", Cmd: 5}}},
+			{Group: "Overlay", Label: "Position", Choices: []layout.SettingChoice{{Label: "Top right", Cmd: 6, On: true}, {Label: "Top left", Cmd: 7}, {Label: "Bottom right", Cmd: 8}, {Label: "Bottom left", Cmd: 9}}},
+			{Group: "Overlay", Label: "Larger text", Toggle: true, Cmd: 10},
+			{Group: "Personalization", Label: "Reset what AFKed has learned", Desc: "AFKed learns on this PC from what you open. Nothing leaves your computer.", Cmd: 11},
+		}
+		write("overlay-settings.svg", layout.Build(db, layout.UIState{Page: layout.PageSettings, Settings: srows}, m, 760, 900, now), 0)
+		rb := db
+		rb.Note, rb.NoteKind = "Already caught up · checked just now", "caughtup"
+		write("overlay-refreshed.svg", layout.Build(rb, layout.UIState{HotkeyHint: "Alt+Shift+A reopens AFKed"}, m, 760, 700, now), 0)
+		write("loading-switch-game.svg", layout.Build(db, layout.UIState{TransitionTo: "Skyward Tactics", Ready: true, ReadyT: layout.TransitionStart + 0.45}, m, 640, 700, now), 0)
 		nb := lb
 		nb.LoadingIntro, nb.NewGame = "New game unlocked: Starfall Arena.", true
 		write("loading-newgame.svg", layout.Build(nb, layout.UIState{AnimT: 0.6}, m, 560, 900, now), 0)

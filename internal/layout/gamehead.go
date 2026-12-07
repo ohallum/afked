@@ -90,6 +90,14 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	default:
 		pill = b.Status
 	}
+	switch b.NoteKind { // result of a manual refresh
+	case "new":
+		pill, pc = b.Note, T.Success
+	case "caughtup":
+		pill, pc = b.Note, T.Text2
+	case "failed":
+		pill, pc = b.Note, T.Warning
+	}
 	if pill != "" && ty+24 <= bh+8 {
 		pw := m.Width(pill, FontSmallB) + 20
 		add([]Op{{Kind: OpRoundRect, X: 0, Y: ty, W: pw, H: 24, Radius: 12, Fill: Mix(pc, T.PanelBg, 0.16)},
@@ -185,6 +193,11 @@ func gameFooter(b briefing.Briefing, st UIState, m Measurer, width, pad float64)
 	}
 	F = append(F, Op{Kind: OpRoundRect, X: btnX, Y: btnY, W: btnW, H: btnH, Radius: 8, Fill: bf},
 		Op{Kind: OpText, X: btnX + (btnW-m.Width(briefing.DismissLabel, FontSmallB))/2, Y: btnY + (btnH-lineH(FontSmallB))/2, Text: briefing.DismissLabel, Font: FontSmallB, Color: 0xFFFFFF})
+	if st.HotkeyHint != "" && inner > 520 {
+		// Subtle reminder of the reopen shortcut, beside Time to Play.
+		hw := m.Width(st.HotkeyHint, FontSmall)
+		F = append(F, Op{Kind: OpText, X: btnX - 14 - hw, Y: btnY + (btnH-lineH(FontSmall))/2, Text: st.HotkeyHint, Font: FontSmall, Color: Mix(T.Text2, T.PanelBg, 0.75)})
+	}
 	btn = Hit{X: btnX, Y: btnY, W: btnW, H: btnH, Action: ActDismiss}
 	return F, fh, btn
 }

@@ -1,0 +1,151 @@
+package layout
+
+import (
+	"math"
+	"strings"
+	"time"
+
+	"afked/internal/briefing"
+)
+
+// SettingRow is one line of the in-overlay Settings page. Rows come from
+// the app (the same command handlers as the tray menu), so the page and the
+// tray never disagree.
+type SettingRow struct {
+	Group   string
+	Label   string
+	Desc    string
+	Note    string // e.g. "Alt+Shift+A is taken by another app — using Ctrl+Shift+A"
+	Toggle  bool   // on/off switch (Cmd toggles)
+	On      bool
+	Cmd     int // command for a toggle or a single action ("Open data folder")
+	Choices []SettingChoice
+}
+
+// SettingChoice is one option of a multiple-choice row.
+type SettingChoice struct {
+	Label string
+	Cmd   int
+	On    bool
+}
+
+// buildSettings renders the Settings page (drawer › Settings, header gear).
+func buildSettings(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
+	_ = now
+	T := Theme
+	L := Layout{W: width}
+	pad := T.Pad + 4
+	inner := width - 2*pad
+	y := headerBar(&L, st, m, width, pad, pad-4, 0)
+	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
+	y += 16
+	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Settings", Font: Font{Size: 22, Line: 28, Weight: 700}, Color: T.Text})
+	y += 30
+	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Saved on this PC. AFKed never changes your games or their settings.", Font: FontSmall, Color: T.Text2})
+	headerH := y + 28
+	cy := 4.0
+	group := ""
+	for _, r := range st.Settings {
+		if r.Group != group {
+			group = r.Group
+			L.Content = append(L.Content, Op{Kind: OpText, X: pad, Y: cy + 8, Text: strings.ToUpper(group), Font: FontBadge, Color: T.AccentSoft})
+			cy += 32
+		}
+		textW := inner - 32
+		if r.Toggle {
+			textW -= 56
+		}
+		lines := Wrap(m, r.Label, FontSmallB, textW, 2)
+		desc := Wrap(m, r.Desc, FontSmall, textW, 3)
+		note := Wrap(m, r.Note, FontSmall, textW, 2)
+		h := 16 + float64(len(lines))*lineH(FontSmallB) + float64(len(desc)+len(note))*lineH(FontSmall) + 14
+		var chipsH float64
+		if len(r.Choices) > 0 {
+			chipsH = chipRows(m, r.Choices, inner-32) * 36
+			h += chipsH + 4
+		}
+		hover := st.Hover.Action == ActCommand && st.Hover.Index == r.Cmd && r.Cmd != 0 && len(r.Choices) == 0
+		fill := T.CardBg
+		if hover {
+			fill = T.CardHover
+		}
+		L.Content = append(L.Content, Op{Kind: OpRoundRect, X: pad, Y: cy, W: inner, H: h, Radius: T.CardRadius, Fill: fill})
+		ty := cy + 14
+		for _, ln := range lines {
+			L.Content = append(L.Content, Op{Kind: OpText, X: pad + 16, Y: ty, Text: ln, Font: FontSmallB, Color: T.Text})
+			ty += lineH(FontSmallB)
+		}
+		for _, ln := range desc {
+			L.Content = append(L.Content, Op{Kind: OpText, X: pad + 16, Y: ty, Text: ln, Font: FontSmall, Color: T.Text2})
+			ty += lineH(FontSmall)
+		}
+		for _, ln := range note {
+			L.Content = append(L.Content, Op{Kind: OpText, X: pad + 16, Y: ty, Text: ln, Font: FontSmall, Color: T.Warning})
+			ty += lineH(FontSmall)
+		}
+		if r.Toggle {
+			sx, sy := pad+inner-16-44, cy+14
+			bg, knob := T.Divider, T.Text2
+			kx := sx + 3
+			if r.On {
+				bg, knob, kx = actionPurple, 0xFFFFFF, sx+44-21
+			}
+			L.Content = append(L.Content,
+				Op{Kind: OpRoundRect, X: sx, Y: sy, W: 44, H: 24, Radius: 12, Fill: bg},
+				Op{Kind: OpRoundRect, X: kx, Y: sy + 3, W: 18, H: 18, Radius: 9, Fill: knob})
+		}
+		if r.Cmd != 0 && len(r.Choices) == 0 {
+			L.Hits = append(L.Hits, Hit{X: pad, Y: cy, W: inner, H: h, Action: ActCommand, Index: r.Cmd, InContent: true})
+		}
+		if len(r.Choices) > 0 {
+			cx, cyy := pad+16, ty+6
+			for _, c := range r.Choices {
+				cw := m.Width(c.Label, FontSmallB) + 24
+				if cx+cw > pad+inner-16 {
+					cx, cyy = pad+16, cyy+36
+				}
+				f, col := T.PanelBg, T.Text2
+				switch {
+				case c.On:
+					f, col = actionPurple, 0xFFFFFF
+				case st.Hover.Action == ActCommand && st.Hover.Index == c.Cmd:
+					f, col = T.CardHover, T.Text
+				}
+				L.Content = append(L.Content, Op{Kind: OpRoundRect, X: cx, Y: cyy, W: cw, H: 30, Radius: 8, Fill: f},
+					Op{Kind: OpText, X: cx + 12, Y: cyy + (30-lineH(FontSmallB))/2, Text: c.Label, Font: FontSmallB, Color: col})
+				L.Hits = append(L.Hits, Hit{X: cx, Y: cyy, W: cw, H: 30, Action: ActCommand, Index: c.Cmd, InContent: true})
+				cx += cw + 8
+			}
+		}
+		cy += h + 8
+	}
+	if len(st.Settings) == 0 {
+		L.Content = append(L.Content, Op{Kind: OpText, X: pad, Y: cy + 8, Text: "Settings are available from the AFKed icon in the notification area.", Font: FontSmall, Color: T.Text2})
+		cy += 40
+	}
+	L.ContentH = cy + 12
+	total := math.Min(maxH, headerH+L.ContentH+8)
+	L.H, L.ViewY, L.ViewH = total, headerH, total-headerH
+	L.MaxScroll = math.Max(0, L.ContentH-L.ViewH)
+	if L.MaxScroll > 0 && L.ViewH > 0 {
+		L.BarH = maxf(24, L.ViewH*L.ViewH/L.ContentH)
+		L.ScrollbarY = L.ViewY + (L.ViewH-L.BarH)*(clamp(st.Scroll, 0, L.MaxScroll)/L.MaxScroll)
+		L.ScrollbarX = width - 7
+	}
+	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: width, H: total, Radius: T.Radius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
+	_ = b
+	return L
+}
+
+func chipRows(m Measurer, cs []SettingChoice, w float64) float64 {
+	rows, x := 1.0, 0.0
+	for _, c := range cs {
+		cw := m.Width(c.Label, FontSmallB) + 24
+		if x+cw > w && x > 0 {
+			rows++
+			x = 0
+		}
+		x += cw + 8
+	}
+	return rows
+}

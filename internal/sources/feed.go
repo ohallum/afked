@@ -354,11 +354,11 @@ func firstNonEmpty(a, b string) string {
 // RelevantTo: the item's title names the game, or its description does and
 // its title doesn't name another game.
 func RelevantTo(it Item, terms, other []string) bool {
+	if len(other) > 0 && MentionsAny(it.Title, other) {
+		return false // about (or also about) another game: excluded
+	}
 	if MentionsAny(it.Title, terms) {
 		return true
-	}
-	if len(other) > 0 && MentionsAny(it.Title, other) {
-		return false
 	}
 	return MentionsAny(Truncate(it.Summary, 600), terms)
 }

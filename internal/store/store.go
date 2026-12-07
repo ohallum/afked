@@ -39,6 +39,7 @@ type Settings struct {
 	FullscreenNotice   bool                      `json:"fullscreenNotice"` // one notification at launch when a fullscreen game hides the briefing
 	ShowSponsored      bool                      `json:"showSponsored"`    // one labelled sponsored card per briefing, when available
 	LayoutRev          int                       `json:"layoutRev"`        // settings migrations (2 = wide sectioned default)
+	Hotkey             string                    `json:"hotkey,omitempty"` // reopen shortcut: "" = Alt+Shift+A, "ctrl+shift+a", "ctrl+alt+a", "off"
 }
 
 // DefaultSettings returns the install-and-forget defaults.
@@ -123,6 +124,8 @@ type Metrics struct {
 	RepeatSuppressed int `json:"repeatSuppressed"` // stories not re-shown because already seen
 	SponsoredShown   int `json:"sponsoredShown"`
 	SponsoredClicks  int `json:"sponsoredClicks"`
+	ManualRefreshes  int `json:"manualRefreshes"`
+	HotkeyOpens      int `json:"hotkeyOpens"`
 }
 
 // State is learned, mutable data.

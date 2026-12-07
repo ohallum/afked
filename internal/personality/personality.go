@@ -204,3 +204,24 @@ func (r *Registry) Terms(game string) []string {
 	}
 	return nil
 }
+
+// PickRefresh: copy for a manual refresh (Retention handoff: randomized
+// game-specific refresh humor): a refresh line first, then game lines.
+func (r *Registry) PickRefresh(game string, recent []string, now time.Time, rnd *rand.Rand) Copy {
+	c := r.Pick(game, false, recent, now, rnd)
+	var ref []Message
+	for _, m := range r.Messages {
+		if m.Scope == "refresh" {
+			ref = append(ref, m)
+		}
+	}
+	if rnd == nil {
+		rnd = rand.New(rand.NewSource(now.UnixNano()))
+	}
+	if len(ref) > 0 {
+		m := ref[rnd.Intn(len(ref))]
+		c.Phrases = append([]string{m.Text}, c.Phrases...)
+		c.IDs = append([]string{m.ID}, c.IDs...)
+	}
+	return c
+}

@@ -51,6 +51,7 @@ type SponsorProvider interface {
 type App struct {
 	last        briefing.Briefing // most recent briefing (for the hotkey after the game closed)
 	lastVisible bool
+	refreshing  map[string]bool // manual refreshes in flight (one per game)
 	Store       *store.Store
 	Watcher     Poller
 	Fetchers    []sources.Fetcher
@@ -71,7 +72,10 @@ type App struct {
 	PollEvery  time.Duration
 	CacheFresh time.Duration // skip network refresh if cache is newer than this
 	// Tags returns a game's genre tags (catalog) for contextual categories.
-	Tags         func(key string) []string
+	Tags func(key string) []string
+	// Terms returns a game's identifying words and other games' names
+	// (cross-game quality gate).
+	Terms        func(key string) (terms, other []string)
 	SkipLoading  time.Duration // no loading screen if the cache is newer than this
 	FetchTimeout time.Duration
 	Sleep        func(ctx context.Context, d time.Duration) // for staggered prefetch; overridable in tests
@@ -321,6 +325,10 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 	if a.Discover != nil {
 		disc = a.Discover(g.Key)
 	}
+	var gt, og []string
+	if a.Terms != nil {
+		gt, og = a.Terms(g.Key)
+	}
 	var cp personality.Copy
 	newGame := false
 	if a.active != nil && a.active.game.Key == g.Key {
@@ -332,6 +340,7 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 		Settings: a.settings, Clicks: a.state.Clicks, LastPlayedHint: hint,
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
+		GameTerms: gt, OtherGames: og,
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	if a.Tags != nil {
@@ -789,6 +798,9 @@ func (a *App) ToggleLast() bool {
 		a.Dismiss()
 		return true
 	}
+	a.mu.Lock()
+	a.state.Metrics.HotkeyOpens++ // a manual reopen, never a launch briefing
+	a.mu.Unlock()
 	return a.ShowLast()
 }
 
@@ -819,4 +831,138 @@ func (a *App) profile() briefing.Profile {
 		return briefing.Profile{}
 	}
 	return a.Profile()
+}
+
+// RefreshNow is the header's refresh button: a real check of the game's
+// sources with the signature animation, then the briefing back on the tab
+// the player was on, new items highlighted. One refresh per game at a time;
+// a failure keeps what was there and says so; a dismissed overlay is never
+// reopened by it.
+func (a *App) RefreshNow(ctx context.Context, key string) bool {
+	a.mu.Lock()
+	if a.refreshing == nil {
+		a.refreshing = map[string]bool{}
+	}
+	if a.refreshing[key] || key == "" {
+		a.mu.Unlock()
+		return false
+	}
+	var g detect.Game
+	var base *store.GameState
+	var prev briefing.Briefing
+	active := a.active != nil && a.active.game.Key == key
+	switch {
+	case active:
+		g, base, prev = a.active.game, a.active.base, a.active.current
+	case a.state.Games[key] != nil:
+		gs := a.state.Games[key]
+		g = detect.Game{Key: key, Name: gs.Name, SteamAppID: gs.SteamAppID}
+		base, prev = cloneGame(gs), a.last
+	default:
+		a.mu.Unlock()
+		return false
+	}
+	a.refreshing[key] = true
+	cp := personality.Default().PickRefresh(g.Name, a.state.RecentPhrases, a.Now(), nil)
+	a.state.RecentPhrases = personality.Remember(a.state.RecentPhrases, cp.IDs, 60)
+	a.state.Metrics.ManualRefreshes++
+	a.mu.Unlock()
+	defer func() {
+		a.mu.Lock()
+		delete(a.refreshing, key)
+		a.mu.Unlock()
+	}()
+
+	var cached []sources.Item
+	var cachedAt time.Time
+	if c := a.Store.LoadNews(key); c != nil {
+		cached, cachedAt = c.Items, c.FetchedAt
+	}
+	a.mu.Lock()
+	lb := a.buildLocked(g, base, cached, cachedAt, true, false)
+	a.mu.Unlock()
+	lb.LoadingIntro, lb.LoadingPhrases = "", cp.Phrases
+	if !a.visibleFor(key) {
+		return false
+	}
+	a.UI.Update(lb)
+
+	items, err := a.refresh(ctx, key, g.SteamAppID)
+	a.mu.Lock()
+	var b briefing.Briefing
+	if err != nil {
+		b = a.buildLocked(g, base, cached, cachedAt, false, true)
+		b.Note, b.NoteKind = "Couldn't refresh right now: showing what AFKed already had", "failed"
+	} else {
+		b = a.buildLocked(g, base, items, a.Now(), false, false)
+		had := map[string]bool{}
+		for _, s := range prev.Stories {
+			for _, id := range s.MemberIDs {
+				had[id] = true
+			}
+		}
+		n := 0
+		for i, s := range b.Stories {
+			isNew := !s.Earlier
+			for _, id := range s.MemberIDs {
+				if had[id] {
+					isNew = false
+				}
+			}
+			if isNew && !s.Sponsored {
+				b.Stories[i].Fresh = true
+				n++
+			}
+		}
+		if n > 0 {
+			b.Note, b.NoteKind = fmt.Sprintf("%d new since you last looked", n), "new"
+			if n == 1 {
+				b.Note = "1 new since you last looked"
+			}
+		} else {
+			b.Note, b.NoteKind = "Already caught up · checked just now", "caughtup"
+		}
+	}
+	if active && a.active != nil && a.active.game.Key == key {
+		a.active.current = b
+	}
+	a.last = b
+	a.mu.Unlock()
+	if a.visibleFor(key) {
+		a.UI.Update(b)
+	}
+	a.saveState()
+	return err == nil
+}
+
+// visibleFor: the overlay is showing this game's briefing (never reopen a
+// dismissed overlay).
+func (a *App) visibleFor(key string) bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.active != nil && a.active.game.Key == key {
+		return a.active.visible
+	}
+	return a.lastVisible && a.last.GameKey == key
+}
+
+// CurrentGame: the game the overlay is about (the running one, else the
+// last briefing), for per-game settings.
+func (a *App) CurrentGame() (key, name string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.active != nil {
+		return a.active.game.Key, a.active.game.Name
+	}
+	return a.last.GameKey, a.last.GameName
+}
+
+// ResetPersonalization forgets what AFKed learned locally (opened
+// categories, phrase history). Games and settings are kept.
+func (a *App) ResetPersonalization() {
+	a.mu.Lock()
+	a.state.Clicks = map[sources.Category]int{}
+	a.state.RecentPhrases = nil
+	a.mu.Unlock()
+	a.saveState()
 }

@@ -1035,6 +1035,62 @@
    "text": "Looting the internet. No inventory management required.",
    "humor": "game",
    "first": true
+  },
+  {
+   "id": "r-01",
+   "scope": "refresh",
+   "text": "Checking again. Fresh intel incoming.",
+   "humor": "refresh",
+   "first": true
+  },
+  {
+   "id": "r-02",
+   "scope": "refresh",
+   "text": "Hitting refresh so you don't have to.",
+   "humor": "refresh",
+   "first": true
+  },
+  {
+   "id": "r-03",
+   "scope": "refresh",
+   "text": "One more lap around the internet.",
+   "humor": "refresh",
+   "first": true
+  },
+  {
+   "id": "r-04",
+   "scope": "refresh",
+   "text": "Re-queueing for fresh intel.",
+   "humor": "refresh",
+   "first": true
+  },
+  {
+   "id": "r-05",
+   "scope": "refresh",
+   "text": "Refreshing faster than a respawn.",
+   "humor": "refresh",
+   "first": true
+  },
+  {
+   "id": "r-06",
+   "scope": "refresh",
+   "text": "Second wave of intel inbound.",
+   "humor": "refresh",
+   "first": true
+  },
+  {
+   "id": "r-07",
+   "scope": "refresh",
+   "text": "Rechecking the patch notes. Trust issues.",
+   "humor": "refresh",
+   "first": true
+  },
+  {
+   "id": "r-08",
+   "scope": "refresh",
+   "text": "Looting the internet again.",
+   "humor": "refresh",
+   "first": true
   }
  ]
 }

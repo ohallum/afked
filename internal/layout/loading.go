@@ -38,8 +38,21 @@ func LoadingDone(st UIState) bool {
 	if st.ReduceMotion {
 		d = CompleteCalm
 	}
+	if st.TransitionTo != "" {
+		d = TransitionEnd
+		if st.ReduceMotion {
+			d = tLock + 0.25
+		}
+	}
 	return st.Ready && st.ReadyT >= d
 }
+
+// TransitionEnd: switching games plays only the end of the signature
+// animation (lock + ripple, with the next game's name), from tLock.
+const (
+	TransitionStart = tLock
+	TransitionEnd   = tLock + 0.65
+)
 
 func easeOut(u float64) float64 { u = clamp01(u); return 1 - (1-u)*(1-u)*(1-u) }
 func easeIn(u float64) float64  { u = clamp01(u); return u * u * u }
@@ -207,7 +220,17 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width, maxH float
 	// One sentence at a time (reveal: fade in while rising 5 px).
 	ty := cy + 150 // under the rings, whatever the window height
 	f := Font{Size: 15, Line: 22, Weight: 400}
-	if !ready || lock == 0 {
+	if st.TransitionTo != "" {
+		// Switching games: the next game's name rises in under the wordmark.
+		rv := span(rt, tLock, tLock+PhraseFade)
+		if !motion {
+			rv = 1
+		}
+		gf := Font{Size: 16, Line: 22, Weight: 600}
+		for i, ln := range Wrap(m, st.TransitionTo, gf, width-40, 2) {
+			H = append(H, Op{Kind: OpText, X: (width - m.Width(ln, gf)) / 2, Y: ty + 5*(1-easeOut(rv)) + float64(i)*lineH(gf), Text: ln, Font: gf, Color: Mix(TokBrandCloudWhite, bg, rv)})
+		}
+	} else if !ready || lock == 0 {
 		line, a, rise, strong := phraseAt(b, t, motion)
 		if ready {
 			a *= 1 - span(rt, 0, tLock*0.6)

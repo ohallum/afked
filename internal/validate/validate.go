@@ -20,7 +20,10 @@ import (
 )
 
 // Flagship games (§37).
-var Flagship = []string{"steam-1938090", "bnet-wow", "bnet-wow@forever", "steam-730", "riot-lol", "epic-fortnite", "steam-976730"}
+// Phase 2 §29 validation games first: WoW, CoD, Fortnite, Minecraft, CS2,
+// Rust, GTA, LoL, OSRS, Elden Ring; then WoW Forever and Halo MCC.
+var Flagship = []string{"bnet-wow", "steam-1938090", "epic-fortnite", "mojang-minecraft", "steam-730", "steam-252490",
+	"steam-271590", "riot-lol", "jagex-osrs", "steam-1245620", "bnet-wow@forever", "steam-976730"}
 
 // Family groups sources into independent source families.
 func Family(fd sources.Feed) string {
@@ -57,7 +60,14 @@ type GameReport struct {
 	GenMS         int64
 	Dropped       map[string]int
 	Examples      map[string][]string
+	// Coverage: the source coverage matrix row (Phase 2 §23): per intelligence
+	// family, items/stories found or the blocker.
+	Coverage map[string]string
+	Checked  time.Time
 }
+
+// CoverageFamilies are the matrix columns.
+var CoverageFamilies = []string{"Official", "Community", "Video", "Builds & meta", "Optimization", "Events & rewards"}
 
 // Run evaluates the given catalog games live.
 func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time) []GameReport {
@@ -133,9 +143,12 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 		rep.Items = len(all)
 		t0 := time.Now()
 		gs := &store.GameState{Name: name, Launches: 2, LastEnd: now.AddDate(0, 0, -7), Shown: map[string]int64{}}
+		terms, others := sources.GameTerms(cat, g)
 		b := briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
-			Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3)})
+			Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),
+			GameTerms: terms, OtherGames: others})
 		rep.GenMS = time.Since(t0).Milliseconds()
+		rep.Coverage, rep.Checked = coverage(rep, all, b), now
 		rep.Stories = len(b.Stories)
 		rep.Dropped, rep.Examples = b.Dropped, b.Examples
 		nonSteam, withURL, members := 0, 0, 0
@@ -196,6 +209,7 @@ func (r GameReport) Working() int {
 // Markdown renders reports for docs and the CI job summary.
 func Markdown(reps []GameReport) string {
 	var b strings.Builder
+	b.WriteString("## Source coverage matrix\n\n" + CoverageMarkdown(reps) + "\n## Flagship results\n\n")
 	b.WriteString("| Game | Source families working | Items | Stories | Non-Steam | With link | Duplicates merged | Build ms |\n|---|---|---|---|---|---|---|---|\n")
 	for _, r := range reps {
 		fmt.Fprintf(&b, "| %s | %d | %d | %d | %.0f%% | %.0f%% | %d | %d |\n", r.Game, r.Working(), r.Items, r.Stories, r.NonSteamPct, r.EvidencePct, r.Merged, r.GenMS)
@@ -256,5 +270,68 @@ func Markdown(reps []GameReport) string {
 		}
 		b.WriteString("\n</details>\n")
 	}
+	return b.String()
+}
+
+// coverage builds one row of the source coverage matrix. A family with no
+// content reports its blocker (error) or "gap" (no source configured);
+// missing coverage is never filled with unrelated content.
+func coverage(r GameReport, all []sources.Item, b briefing.Briefing) map[string]string {
+	n := map[string]int{}
+	for _, it := range all {
+		switch {
+		case it.Kind == "video":
+			n["Video"]++
+		case it.Role == "community":
+			n["Community"]++
+		case it.Official || it.Role == "official" || it.Role == "dev":
+			n["Official"]++
+		}
+		if intel.IsOptimizeTitle(it.Title) {
+			n["Optimization"]++
+		}
+	}
+	for _, s := range b.Stories {
+		switch s.Section {
+		case intel.Meta, intel.Guides:
+			n["Builds & meta"]++
+		case intel.Events:
+			n["Events & rewards"]++
+		}
+	}
+	n["Builds & meta"] += len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
+	errOf := map[string]string{"Community": r.FamilyErrors["Reddit"], "Video": r.FamilyErrors["YouTube creators"],
+		"Official": r.FamilyErrors["Official (non-Steam)"] + r.FamilyErrors["Steam News"]}
+	out := map[string]string{}
+	for _, f := range CoverageFamilies {
+		switch {
+		case n[f] > 0:
+			out[f] = fmt.Sprintf("✅ %d", n[f])
+		case errOf[f] != "":
+			e := errOf[f]
+			if len(e) > 60 {
+				e = e[:60] + "…"
+			}
+			out[f] = "⚠️ " + e
+		default:
+			out[f] = "— gap"
+		}
+	}
+	return out
+}
+
+// CoverageMarkdown renders the source coverage matrix.
+func CoverageMarkdown(reps []GameReport) string {
+	var b strings.Builder
+	b.WriteString("| Game | " + strings.Join(CoverageFamilies, " | ") + " | Checked |\n|---|" + strings.Repeat("---|", len(CoverageFamilies)+1) + "\n")
+	for _, r := range reps {
+		row := []string{r.Game}
+		for _, f := range CoverageFamilies {
+			row = append(row, r.Coverage[f])
+		}
+		row = append(row, r.Checked.UTC().Format("2006-01-02 15:04"))
+		b.WriteString("| " + strings.Join(row, " | ") + " |\n")
+	}
+	b.WriteString("\n✅ items or stories found in this live check · ⚠️ source failed (blocker shown) · — gap: no source for this family yet. Gaps are never filled with unrelated content.\n")
 	return b.String()
 }

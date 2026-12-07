@@ -289,7 +289,16 @@
         "spoonkid",
         "Willjum"
       ],
-      "feeds": []
+      "feeds": [
+        {
+          "id": "facepunch-rust",
+          "name": "Rust (Facepunch)",
+          "url": "https://rust.facepunch.com/rss/blog",
+          "kind": "official",
+          "role": "official",
+          "max": 10
+        }
+      ]
     },
     {
       "id": "steam-1086940",
@@ -341,7 +350,8 @@
         "gta5_enhanced.exe"
       ],
       "subreddits": [
-        "gtaonline"
+        "gtaonline",
+        "GTA"
       ],
       "tags": [
         "open world",
@@ -349,7 +359,22 @@
         "multiplayer"
       ],
       "blurb": "Open-world crime action with GTA Online",
-      "feeds": []
+      "feeds": [
+        {
+          "id": "dexerto-gta",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/gta/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 12
+        }
+      ],
+      "keywords": [
+        "GTA Online",
+        "GTA 5",
+        "GTA V",
+        "Grand Theft Auto"
+      ]
     },
     {
       "id": "steam-1938090",
@@ -884,6 +909,14 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        },
+        {
+          "id": "minecraft-news",
+          "name": "Minecraft.net",
+          "url": "https://www.minecraft.net/en-us/feeds/community-content/rss",
+          "kind": "official",
+          "role": "official",
+          "max": 10
         }
       ]
     },
@@ -2205,6 +2238,41 @@
       ],
       "blurb": "Free-to-play party battle royale",
       "feeds": []
+    },
+    {
+      "id": "jagex-osrs",
+      "name": "Old School RuneScape",
+      "steamAppID": 1343370,
+      "exe": [
+        "osclient.exe",
+        "runelite.exe"
+      ],
+      "aliases": [
+        "OSRS",
+        "Old School"
+      ],
+      "subreddits": [
+        "2007scape"
+      ],
+      "keywords": [
+        "Old School RuneScape",
+        "OSRS"
+      ],
+      "tags": [
+        "mmo",
+        "rpg"
+      ],
+      "blurb": "The classic RuneScape MMO",
+      "feeds": [
+        {
+          "id": "jagex-osrs-news",
+          "name": "Old School RuneScape news",
+          "url": "https://secure.runescape.com/m=news/latest_news.rss?oldschool=true",
+          "kind": "official",
+          "role": "official",
+          "max": 10
+        }
+      ]
     }
   ],
   "ignoreSteamInstallDirs": [

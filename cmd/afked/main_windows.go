@@ -5,6 +5,7 @@ package main
 import (
 	"afked/internal/images"
 	"afked/internal/intel"
+	"afked/internal/layout"
 	"context"
 	"flag"
 	"fmt"
@@ -27,7 +28,7 @@ import (
 )
 
 var (
-	version = "0.16.1-dev"
+	version = "0.17.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -56,6 +57,13 @@ const (
 	cmdSize400
 	cmdSize480
 	cmdFullscreenNotice
+	cmdGameBriefings // automatic briefings for the current game
+	cmdHotkeyDefault
+	cmdHotkeyCtrlShift
+	cmdHotkeyCtrlAlt
+	cmdHotkeyOff
+	cmdResetPersonal
+	cmdSettingsAlt // reserved
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
@@ -185,6 +193,12 @@ func main() {
 	}
 	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Expanded: a.Expanded, Open: a.OpenStory, SetShow: a.SetGameShow,
 		OpenGame: func(key string) { go a.ShowGame(key) }}
+	a.Terms = func(key string) ([]string, []string) {
+		if g := cat.LookupKey(key); g != nil {
+			return sources.GameTerms(cat, g)
+		}
+		return nil, nil
+	}
 	a.Tags = func(key string) []string {
 		if g := cat.LookupKey(key); g != nil {
 			return g.Tags
@@ -212,7 +226,7 @@ func main() {
 		_ = winapi.SetAutostart("GameIntel", "", false) // remove pre-rebrand prototype entry, if any
 	}
 
-	t := &tray.Tray{Tip: "AFKed — watching for games", QuitMsg: msgTrayQuit}
+	t := &tray.Tray{Tip: "AFKed — watching for games", QuitMsg: msgTrayQuit, Hotkey: a.Settings().Hotkey}
 	t.Menu = func() []winapi.MenuItem {
 		st := a.Settings()
 		status := "Watching for games"
@@ -327,15 +341,37 @@ func main() {
 				watcher.DeepInspection = st.DeepDetection
 				syncAutostart(st.Autostart)
 			}
+		case cmdGameBriefings:
+			if key, _ := a.CurrentGame(); key != "" {
+				a.SetGameShow(key, st.MutedGames[key])
+			}
+		case cmdHotkeyDefault, cmdHotkeyCtrlShift, cmdHotkeyCtrlAlt, cmdHotkeyOff:
+			st.Hotkey = map[uint32]string{cmdHotkeyDefault: "", cmdHotkeyCtrlShift: "ctrl+shift+a", cmdHotkeyCtrlAlt: "ctrl+alt+a", cmdHotkeyOff: "off"}[id]
+			save()
+			t.SetHotkey(st.Hotkey)
+		case cmdResetPersonal:
+			if winapi.Confirm(appName, "Forget what AFKed has learned about what you like to see?\n\nYour games, saved items and settings are kept.") {
+				a.ResetPersonalization()
+			}
 		case cmdQuit:
 			winapi.PostQuitMessage(0)
 		}
+	}
+	// The in-overlay Settings page: the same commands as the tray menu.
+	ov.CB.Command = func(cmd int) { t.OnCmd(uint32(cmd)) }
+	ov.CB.SettingsRows = func() []layout.SettingRow { return settingsRows(a, t, packaged) }
+	ov.CB.Refresh = func(key string) { go a.RefreshNow(context.Background(), key) }
+	ov.CB.HotkeyHint = func() string {
+		if t.ActiveHotkey == "" {
+			return ""
+		}
+		return t.ActiveHotkey + " reopens AFKed"
 	}
 	t.OnNotifyClick = func() { a.ShowLast() }
 	// Alt+Shift+A: bring the briefing back (or close it), any time.
 	t.OnHotkey = func() { go a.ToggleLast() }
 	ov.CB.Covered = func() { a.Covered(t.Notify) }
-	ov.CB.Settings = func() { t.ShowSubmenu("Settings") }
+	ov.CB.Settings = func() { t.ShowSubmenu("Settings") } // fallback; the gear opens the Settings page
 	if err := t.Start(); err != nil {
 		logf("tray: %v", err)
 	} else if !t.HotkeyOK {
@@ -382,4 +418,60 @@ func openLog(dir string) func(string, ...any) {
 	return func(format string, args ...any) {
 		l.Println(strings.TrimSpace(fmt.Sprintf(format, args...)))
 	}
+}
+
+// settingsRows builds the in-overlay Settings page from the same state and
+// commands as the tray menu.
+func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
+	st := a.Settings()
+	var rows []layout.SettingRow
+	if key, name := a.CurrentGame(); key != "" {
+		rows = append(rows, layout.SettingRow{Group: "This game", Label: "Automatic briefings for " + name,
+			Desc:   "Show the briefing every time you launch it. Off: AFKed stays quiet, and the shortcut still opens it.",
+			Toggle: true, On: !st.MutedGames[key], Cmd: cmdGameBriefings})
+	}
+	hk := layout.SettingRow{Group: "Shortcut", Label: "Reopen or close AFKed", Desc: "A system-wide shortcut. AFKed only listens for this one combination."}
+	for _, c := range []struct {
+		id, label string
+		cmd       int
+	}{{"", "Alt+Shift+A", cmdHotkeyDefault}, {"ctrl+shift+a", "Ctrl+Shift+A", cmdHotkeyCtrlShift}, {"ctrl+alt+a", "Ctrl+Alt+A", cmdHotkeyCtrlAlt}, {"off", "Off", cmdHotkeyOff}} {
+		hk.Choices = append(hk.Choices, layout.SettingChoice{Label: c.label, Cmd: c.cmd, On: st.Hotkey == c.id})
+	}
+	if want := tray.HotkeyLabel(st.Hotkey); st.Hotkey != "off" && t.ActiveHotkey != want {
+		if t.ActiveHotkey != "" {
+			hk.Note = want + " is used by another app, so AFKed is using " + t.ActiveHotkey + "."
+		} else {
+			hk.Note = "Every shortcut is taken by other apps. Use the AFKed icon in the notification area."
+		}
+	}
+	rows = append(rows, hk)
+	corner := layout.SettingRow{Group: "Overlay", Label: "Position"}
+	for _, c := range []struct {
+		v, l string
+		cmd  int
+	}{{"top-right", "Top right", cmdCornerTR}, {"top-left", "Top left", cmdCornerTL}, {"bottom-right", "Bottom right", cmdCornerBR}, {"bottom-left", "Bottom left", cmdCornerBL}} {
+		corner.Choices = append(corner.Choices, layout.SettingChoice{Label: c.l, Cmd: c.cmd, On: st.Overlay.Corner == c.v})
+	}
+	size := layout.SettingRow{Group: "Overlay", Label: "Size", Choices: []layout.SettingChoice{
+		{Label: "Compact", Cmd: cmdSize320, On: st.Overlay.Width <= 480},
+		{Label: "Standard", Cmd: cmdSize400, On: st.Overlay.Width == 760},
+		{Label: "Large", Cmd: cmdSize480, On: st.Overlay.Width == 900}}}
+	rows = append(rows, corner, size,
+		layout.SettingRow{Group: "Overlay", Label: "Larger text", Toggle: true, On: st.LargerText, Cmd: cmdLargerText},
+		layout.SettingRow{Group: "Overlay", Label: "Tell me at launch if a fullscreen game hides the briefing", Toggle: true, On: st.FullscreenNotice, Cmd: cmdFullscreenNotice},
+		layout.SettingRow{Group: "Personalization", Label: "Reset what AFKed has learned", Desc: "AFKed learns on this PC from what you open. Nothing leaves your computer.", Cmd: cmdResetPersonal},
+		layout.SettingRow{Group: "System", Label: "Pause all briefings", Toggle: true, On: a.Paused(), Cmd: cmdPause},
+		layout.SettingRow{Group: "System", Label: "Start with Windows", Toggle: !packaged, On: st.Autostart, Cmd: cmdAutostart},
+		layout.SettingRow{Group: "System", Label: "Deep detection for unknown games", Desc: "Reads file names next to a game you launch to recognize it. Off by default.", Toggle: true, On: st.DeepDetection, Cmd: cmdDeep},
+	)
+	if n := a.MutedCount(); n > 0 {
+		rows = append(rows, layout.SettingRow{Group: "System", Label: fmt.Sprintf("Turn automatic briefings back on for all games (%d off)", n), Cmd: cmdUnmute})
+	}
+	rows = append(rows,
+		layout.SettingRow{Group: "Privacy & data", Label: "Privacy", Desc: "What AFKed stores and what it never does.", Cmd: cmdPrivacy},
+		layout.SettingRow{Group: "Privacy & data", Label: "Open data folder", Cmd: cmdData},
+		layout.SettingRow{Group: "Privacy & data", Label: "Clear local data…", Cmd: cmdClearData},
+		layout.SettingRow{Group: "Privacy & data", Label: "Reset settings…", Cmd: cmdReset},
+	)
+	return rows
 }

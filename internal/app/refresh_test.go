@@ -1,0 +1,79 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"afked/internal/briefing"
+	"afked/internal/detect"
+	"afked/internal/sources"
+)
+
+// Retention handoff P0: manual refresh.
+func TestManualRefresh(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui)
+
+	// Nothing new: loading animation, then "already caught up".
+	now.add(10 * 60e9)
+	n0 := len(ui.updates)
+	if !a.RefreshNow(ctx, cs2.Key) {
+		t.Fatal("refresh should succeed")
+	}
+	got := ui.updates[n0:]
+	if len(got) != 2 || (got[0].State != briefing.StateLoading && got[0].State != briefing.StateRefreshing) || len(got[0].LoadingPhrases) == 0 || got[0].LoadingPhrases[0] == "" {
+		t.Fatalf("refresh shows the loading animation with phrases first: %+v", got)
+	}
+	if got[1].NoteKind != "caughtup" {
+		t.Fatalf("nothing new: %q", got[1].Note)
+	}
+	// New intelligence is highlighted.
+	f.mu.Lock()
+	f.items = append(f.items, it("e", sources.CatEvent, 1))
+	f.mu.Unlock()
+	n0 = len(ui.updates)
+	a.RefreshNow(ctx, cs2.Key)
+	b := ui.updates[len(ui.updates)-1]
+	fresh := 0
+	for _, s := range b.Stories {
+		if s.Fresh {
+			fresh++
+			if s.ID != "e" {
+				t.Fatalf("only the new story is NEW: %s", s.ID)
+			}
+		}
+	}
+	if fresh != 1 || b.NoteKind != "new" || b.Note != "1 new since you last looked" {
+		t.Fatalf("new highlighted: fresh=%d note=%q", fresh, b.Note)
+	}
+	// A failure keeps the previous intelligence and says so.
+	f.setErr(errors.New("offline"))
+	a.RefreshNow(ctx, cs2.Key)
+	b = ui.updates[len(ui.updates)-1]
+	if b.NoteKind != "failed" || len(b.Stories) == 0 {
+		t.Fatalf("failure keeps stories and explains: %q %d", b.Note, len(b.Stories))
+	}
+	f.setErr(nil)
+	// One refresh per game at a time.
+	a.mu.Lock()
+	a.refreshing = map[string]bool{cs2.Key: true}
+	a.mu.Unlock()
+	if a.RefreshNow(ctx, cs2.Key) {
+		t.Fatal("overlapping refresh must be refused")
+	}
+	a.mu.Lock()
+	a.refreshing = nil
+	a.mu.Unlock()
+	// Dismissed: a refresh never reopens the overlay.
+	a.Dismiss()
+	n0 = len(ui.updates)
+	a.RefreshNow(ctx, cs2.Key)
+	if len(ui.updates) != n0 || len(ui.shows) != 1 {
+		t.Fatal("a dismissed overlay is never reopened by a refresh")
+	}
+}

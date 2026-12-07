@@ -27,9 +27,12 @@ type Tray struct {
 	// HotkeyOK reports whether the shortcut could be registered (another
 	// app may own it).
 	HotkeyOK bool
-	hwnd     uintptr
-	icon     uintptr
-	created  uint32 // "TaskbarCreated" message: re-add icon if Explorer restarts
+	// Hotkey is the requested shortcut ID ("" default, "off"); ActiveHotkey
+	// the one actually registered (a fallback when another app owns it).
+	Hotkey, ActiveHotkey string
+	hwnd                 uintptr
+	icon                 uintptr
+	created              uint32 // "TaskbarCreated" message: re-add icon if Explorer restarts
 }
 
 var the *Tray
@@ -50,8 +53,64 @@ func (t *Tray) Start() error {
 	px, n := IconPixels(int(16 * winapi.DPI(0) / 96))
 	t.icon = winapi.CreateIconRGBA(n, n, px)
 	t.add()
-	t.HotkeyOK = winapi.RegisterHotKey(h, 1, winapi.MOD_ALT|winapi.MOD_SHIFT|winapi.MOD_NOREPEAT, 'A')
+	t.SetHotkey(t.Hotkey)
 	return nil
+}
+
+// Hotkeys AFKed offers, in fallback order.
+var Hotkeys = []struct {
+	ID, Label string
+	mods, key uint32
+}{
+	{"alt+shift+a", "Alt+Shift+A", winapi.MOD_ALT | winapi.MOD_SHIFT, 'A'},
+	{"ctrl+shift+a", "Ctrl+Shift+A", winapi.MOD_CONTROL | winapi.MOD_SHIFT, 'A'},
+	{"ctrl+alt+a", "Ctrl+Alt+A", winapi.MOD_CONTROL | winapi.MOD_ALT, 'A'},
+}
+
+// SetHotkey registers the reopen shortcut ("" = default, "off" = none). If
+// another app already owns it, the next free one is used (conflict
+// detection); ActiveHotkey reports what is registered. Only this one
+// combination is ever intercepted; nothing is hooked or injected.
+func (t *Tray) SetHotkey(id string) {
+	winapi.UnregisterHotKey(t.hwnd, 1)
+	t.Hotkey, t.ActiveHotkey, t.HotkeyOK = id, "", false
+	if id == "off" {
+		return
+	}
+	if id == "" {
+		id = Hotkeys[0].ID
+	}
+	order := []int{}
+	for i, h := range Hotkeys {
+		if h.ID == id {
+			order = append(order, i)
+		}
+	}
+	for i := range Hotkeys {
+		if Hotkeys[i].ID != id {
+			order = append(order, i)
+		}
+	}
+	for _, i := range order {
+		h := Hotkeys[i]
+		if winapi.RegisterHotKey(t.hwnd, 1, h.mods|winapi.MOD_NOREPEAT, h.key) {
+			t.ActiveHotkey, t.HotkeyOK = h.Label, true
+			return
+		}
+	}
+}
+
+// HotkeyLabel is the label of a hotkey ID.
+func HotkeyLabel(id string) string {
+	if id == "" {
+		id = Hotkeys[0].ID
+	}
+	for _, h := range Hotkeys {
+		if h.ID == id {
+			return h.Label
+		}
+	}
+	return ""
 }
 
 func (t *Tray) nid() *winapi.NOTIFYICONDATAW {

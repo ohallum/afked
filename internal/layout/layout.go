@@ -70,6 +70,8 @@ const (
 	ActNav      // drawer destination (Index = Nav*)
 	ActSettings // settings menu
 	ActGame     // My Games: open that game's briefing (Index = position)
+	ActCommand  // Settings page: run app command Index
+	ActRefresh  // header: refresh this game's intelligence now
 )
 
 // Hit is a clickable region.
@@ -127,6 +129,13 @@ type UIState struct {
 	Page string
 	// Exclude: story indices already shown above (Overview's lower half).
 	Exclude map[int]bool
+	// Settings: the Settings page rows (from the app).
+	Settings []SettingRow
+	// HotkeyHint: the reopen shortcut shown beside Time to Play ("" = none).
+	HotkeyHint string
+	// TransitionTo: switching games (My Games): the end of the signature
+	// animation plays, with this game's name, before its briefing appears.
+	TransitionTo string
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
@@ -151,13 +160,15 @@ type Layout struct {
 // height (logical px). Structure (master handoff §05): fixed header, one
 // scrolling column of story cards, fixed footer with Time to Play.
 func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
-	if IsLoading(b) {
+	if IsLoading(b) || st.TransitionTo != "" {
 		return buildLoading(b, st, m, width, maxH, now)
 	}
 	var L Layout
 	switch {
 	case st.Page == PageGames:
 		L = buildGames(b, st, m, width, maxH, now)
+	case st.Page == PageSettings:
+		L = buildSettings(b, st, m, width, maxH, now)
 	case st.Page == PageDiscover:
 		L = buildDiscover(b, st, m, width, maxH, now)
 	case validTab(b, st.Tab) == 0:
@@ -453,6 +464,12 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		Op{Kind: OpRoundRect, X: x0, Y: y, W: bw, H: 20, Radius: 4, Fill: Mix(bc, bgCard, 0.16)},
 		Op{Kind: OpText, X: x0 + 6, Y: y + 2, Text: lbl, Font: FontBadge, Color: bc},
 	)
+	if s.Fresh {
+		// Found by the refresh just now (Retention handoff: highlight new).
+		nw := m.Width("NEW", FontBadge) + 12
+		ops = append(ops, Op{Kind: OpRoundRect, X: x0 + bw + 6, Y: y, W: nw, H: 20, Radius: 4, Fill: T.Success},
+			Op{Kind: OpText, X: x0 + bw + 12, Y: y + 2, Text: "NEW", Font: FontBadge, Color: 0x101018})
+	}
 	ago := briefing.Ago(s.Published, now)
 	if s.Older {
 		ago = "Older · " + s.Published.Format("Jan 2, 2006")

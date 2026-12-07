@@ -46,6 +46,8 @@ func navItems(b briefing.Briefing) []navItem {
 // navActive is the destination for the current view.
 func navActive(b briefing.Briefing, st UIState) int {
 	switch st.Page {
+	case PageSettings:
+		return NavSettings
 	case PageGames:
 		return NavGames
 	case PageDiscover:
@@ -58,6 +60,7 @@ func navActive(b briefing.Briefing, st UIState) int {
 const (
 	PageGames    = "games"
 	PageDiscover = "discover"
+	PageSettings = "settings"
 )
 
 // headerBar draws the compact header (§15): menu, wordmark, "Your Gaming
@@ -86,11 +89,17 @@ func headerBar(L *Layout, st UIState, m Measurer, width, pad, y, reserve float64
 	cs := 30.0
 	cx := width - pad - cs + 6
 	gx := cx - cs - 4
-	if tx := x + WordmarkWidth*wmScale + 14; tx+m.Width(Tagline, FontSmall) < gx-8-reserve {
+	rx := gx - cs - 4 // refresh
+	if tx := x + WordmarkWidth*wmScale + 14; tx+m.Width(Tagline, FontSmall) < rx-8-reserve {
 		L.Header = append(L.Header, Op{Kind: OpLine, X: tx - 7, Y: y + 2, W: 1, H: 18, Fill: T.Divider},
 			Op{Kind: OpText, X: tx, Y: y + 3, Text: Tagline, Font: FontSmall, Color: T.Text2})
 	}
-	// Settings (gear) and close.
+	// Refresh (a real refresh of this game's intelligence), settings, close.
+	if st.Hover.Action == ActRefresh {
+		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: rx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
+	}
+	L.Header = append(L.Header, refreshIcon(rx+cs/2, y-4+cs/2, T.Text2)...)
+	L.Hits = append(L.Hits, Hit{X: rx, Y: y - 4, W: cs, H: cs, Action: ActRefresh})
 	if st.Hover.Action == ActSettings {
 		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: gx, Y: y - 4, W: cs, H: cs, Radius: 8, Fill: T.CardHover})
 	}
@@ -275,4 +284,20 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: width, H: total, Radius: T.Radius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
 	_ = now
 	return L
+}
+
+// iconsLeft is the left edge of the header's icon cluster (refresh,
+// settings, close); anything right-aligned in the header sits left of it.
+func iconsLeft(width, pad float64) float64 { return width - pad - 30 + 6 - 2*(30+4) }
+
+// refreshIcon: a circular arrow drawn as strokes.
+func refreshIcon(cx, cy float64, c Color) []Op {
+	var arc []float64
+	for i := 0; i <= 30; i++ {
+		a := -math.Pi/2 + 0.35 + (2*math.Pi-0.9)*float64(i)/30
+		arc = append(arc, cx+6.5*math.Cos(a), cy+6.5*math.Sin(a))
+	}
+	ex, ey := arc[len(arc)-2], arc[len(arc)-1]
+	return []Op{{Kind: OpStroke, Pts: arc, Color: c, W: 1.8},
+		{Kind: OpStroke, Pts: []float64{ex - 4.2, ey - 1.2, ex, ey, ex + 0.6, ey - 4.4}, Color: c, W: 1.8}}
 }

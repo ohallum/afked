@@ -140,6 +140,8 @@ type Story struct {
 	// Earlier: not new since the last session, shown so the briefing is
 	// never empty (founder); labelled and not counted as new.
 	Earlier bool
+	// Fresh: found by a manual refresh just now (highlighted as NEW).
+	Fresh bool
 }
 
 // Mode adapts the briefing to time away (directive §24).
@@ -201,6 +203,9 @@ type Briefing struct {
 	LoadingIntro   string
 	LoadingPhrases []string
 	NewGame        bool // first time AFKed has seen this game
+	// Note: the result of a manual refresh ("2 new since your last look",
+	// "Already caught up", "Couldn't refresh…"); NoteKind new|caughtup|failed.
+	Note, NoteKind string
 	// Tags: the game's genre tags (catalog), for contextual categories.
 	Tags []string
 	// MyGames: every game AFKed has seen (drawer › My Games).
@@ -280,6 +285,9 @@ type Input struct {
 	Discover       []intel.Suggestion
 	SteamAppID     int
 	Profile        Profile
+	// GameTerms / OtherGames: the cross-game quality gate (an item about
+	// another game never appears; Phase 2 §21).
+	GameTerms, OtherGames []string
 }
 
 // Profile is the player as shown at the top of the briefing (local only).
@@ -384,6 +392,18 @@ func Build(in Input) Briefing {
 		if len(b.Examples[r]) < 3 {
 			b.Examples[r] = append(b.Examples[r], t)
 		}
+	}
+	// Quality gate: content about another game never reaches any section.
+	if len(in.GameTerms) > 0 {
+		kept := make([]sources.Item, 0, len(in.Items))
+		for _, it := range in.Items {
+			if sources.AboutAnotherGame(it, in.GameTerms, in.OtherGames) {
+				drop("about another game", it.Title)
+				continue
+			}
+			kept = append(kept, it)
+		}
+		in.Items = kept
 	}
 	evergreen := in.Now.AddDate(0, 0, -30)
 	for _, it := range in.Items {

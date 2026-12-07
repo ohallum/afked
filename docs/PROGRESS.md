@@ -271,3 +271,25 @@ Known limitations
 ## 2026-12-07: v0.16.1, loading screen fixes (founder)
 - Removed the pill-shaped glow behind the wordmark, which flashed with each pulse. The wordmark now pulses by brightness only, as in the approved HTML, and the ambient pill shapes are gone too.
 - The loading screen opens at the briefing's full window size from the first frame, so it never grows when the briefing fades in.
+
+## 2026-12-07: v0.17.0, no cross-game content, Settings, hotkey, refresh, smoother transitions
+- **GTA in Call of Duty: root cause fixed.**
+  - The other-games list now includes franchise words and catalog keywords (GTA 6, GTA Online, Red Dead, Fortnite…), not just full catalog names.
+  - Videos that name another game are excluded.
+  - The check runs on every source and on cached items, so videos saved before v0.15 are gone too.
+  - Regression tests use real-style titles.
+- **Settings page inside AFKed** (gear or sidebar). It runs the same commands as the tray menu and has new rows: automatic briefings for this game, the reopen shortcut (choose or turn off, with a fallback if another app already owns it), and resetting personalization.
+- **Hotkey:**
+  - reopens exactly where you left off (tab and scroll), without replaying the animation;
+  - a subtle "Alt+Shift+A reopens AFKed" sits beside Time to Play;
+  - a reopen is never counted as a launch briefing.
+- **Refresh button** in the header:
+  - runs a real check with the orbital animation and refresh humor, then returns to the same tab;
+  - new items get a NEW chip, with "N new since you last looked" or "Already caught up";
+  - a failed check keeps the previous intelligence and says so;
+  - only one refresh runs per game, and it never reopens a dismissed overlay.
+- **Smoother transitions:**
+  - the briefing fades in over 450 ms (eased), and the window keeps its size during the fade;
+  - switching games in My Games plays the end of the signature animation (lock + ripple with the next game's name).
+- **Coverage matrix and 12-game live validation** are in CI (`flagship.md`). Old School RuneScape was added, along with official feeds for Minecraft, Rust, OSRS and GTA.
+- **Backlog:** `docs/BACKLOG.md`. Optimize (hardware + settings) is next.
