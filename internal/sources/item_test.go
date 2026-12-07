@@ -65,3 +65,15 @@ func TestExtractTalents(t *testing.T) {
 		t.Error("a long word is not a talent string")
 	}
 }
+
+func TestHighlightsKeepSubjectHeading(t *testing.T) {
+	raw := "<h3>Annie</h3><ul><li>Tibbers Health: 1150 → 1275</li></ul><h3>Champions</h3><ul><li>Base armor increased from 30 to 32 for all ranged champions</li></ul>"
+	h := ExtractHighlights(raw, 10)
+	joined := strings.Join(h, " | ")
+	if !strings.Contains(joined, "Annie: Tibbers Health") {
+		t.Errorf("subject heading kept: %v", h)
+	}
+	if strings.Contains(joined, "Champions:") {
+		t.Errorf("category headings are not subjects: %v", h)
+	}
+}

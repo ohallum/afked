@@ -48,6 +48,7 @@ func ExtractHighlights(raw string, max int) []string {
 	var cands []cand
 	seen := map[string]bool{}
 	heading := ""
+	subject := "" // a short, specific heading ("Annie", "Kar98k") for context
 	// Lists and line breaks first; then prose paragraphs into sentences, so
 	// articles (not just patch-note lists) can be skimmed too.
 	var parts []string
@@ -65,6 +66,7 @@ func ExtractHighlights(raw string, max int) []string {
 			for _, h := range m[1:] {
 				if h != "" {
 					heading = strings.ToLower(CleanText(h))
+					subject = headingSubject(CleanText(h))
 				}
 			}
 		}
@@ -106,6 +108,9 @@ func ExtractHighlights(raw string, max int) []string {
 			s -= 2 // headings and labels, not changes
 		}
 		if s >= 3 {
+			if subject != "" && reNumber.MatchString(line) && !strings.Contains(strings.ToLower(line), strings.ToLower(subject)) {
+				line = subject + ": " + line
+			}
 			cands = append(cands, cand{Truncate(line, 140), s, i})
 		}
 	}
@@ -122,4 +127,22 @@ func ExtractHighlights(raw string, max int) []string {
 		out[i] = c.text
 	}
 	return out
+}
+
+// reGenericHeading: section headings that are categories, not subjects.
+var reGenericHeading = regexp.MustCompile(`(?i)^(patch|notes?|champions?|items?|runes?|balance|bug ?fixes|fixes|general|gameplay|systems?|weapons?|heroes|classes|changes?|updates?|new|misc|miscellaneous|ui|quality of life|qol|arena|aram|ranked|skins?|cosmetics|maps?|modes?|known issues|upcoming|summary|tl;?dr|highlights|overview|agents?|operators?|abilities|talents?|dungeons?|raids?|pvp|pve|events?|store|shop|battle pass|season.*|patch.*|update.*)$`)
+
+// headingSubject keeps a heading that names one thing (1-3 words, starts
+// with a capital, not a category).
+func headingSubject(h string) string {
+	h = strings.Trim(strings.TrimSpace(h), ":-–—#*")
+	w := strings.Fields(h)
+	if len(w) == 0 || len(w) > 3 || len([]rune(h)) > 28 || reGenericHeading.MatchString(h) {
+		return ""
+	}
+	r := []rune(h)
+	if r[0] < 'A' || r[0] > 'Z' {
+		return ""
+	}
+	return h
 }
