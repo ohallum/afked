@@ -177,7 +177,10 @@ func TestLaunchBriefing(t *testing.T) {
 	for _, w := range []float64{320, 400, 760} {
 		L := Build(b, UIState{}, m, w, 900, now)
 		svg := L.SVG(0)
-		for _, want := range []string{"Your gaming intelligence agent", ">Time to Play<", "Open AFKed"} {
+		if strings.Contains(svg, "Open AFKed") {
+			t.Fatal("no Open AFKed link: the briefing is always fully open")
+		}
+		for _, want := range []string{"Your gaming intelligence agent", ">Time to Play<"} {
 			if w >= 440 && !strings.Contains(svg, want) {
 				t.Fatalf("width %v: missing %q", w, want)
 			}
@@ -194,9 +197,7 @@ func TestLaunchBriefing(t *testing.T) {
 		if dismiss == nil || dismiss.W < 120 || dismiss.W > 140 || dismiss.H < 36 || dismiss.H > 40 {
 			t.Fatalf("width %v: compact Time to Play 120-140 x 36-40, got %+v", w, dismiss)
 		}
-		if w >= 440 && app == nil {
-			t.Fatalf("width %v: Open AFKed link", w)
-		}
+		_ = app
 		if L.H-dismiss.Y > 50 || L.H-(dismiss.Y+dismiss.H) < 8 {
 			t.Fatalf("width %v: slim footer (~60px)", w)
 		}

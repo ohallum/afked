@@ -313,18 +313,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	}
 	F = append(F, Op{Kind: OpRoundRect, X: btnX, Y: btnY, W: btnW, H: btnH, Radius: 8, Fill: bf},
 		Op{Kind: OpText, X: btnX + (btnW-m.Width(briefing.DismissLabel, FontSmallB))/2, Y: btnY + (btnH-lineH(FontSmallB))/2, Text: briefing.DismissLabel, Font: FontSmallB, Color: 0xFFFFFF})
-	open := "Open AFKed"
-	ow := m.Width(open, FontSmallB)
-	ox := btnX - 18 - ow
-	oc := T.AccentSoft
-	if st.Hover.Action == ActApp {
-		oc = T.Text
-	}
-	var openHit Hit
-	if ox > sx {
-		F = append(F, Op{Kind: OpText, X: ox, Y: fy + (fh-lineH(FontSmallB))/2, Text: open, Font: FontSmallB, Color: oc})
-		openHit = Hit{X: ox - 6, Y: fy + 12, W: ow + 12, H: fh - 24, Action: ActApp}
-	}
+	// No "Open AFKed": the whole briefing is always open (founder, 2026-12-07).
 	total := headerH + L.ContentH + fh
 	if total > maxH {
 		total = maxH
@@ -345,10 +334,6 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		L.Footer = append(L.Footer, op)
 	}
 	L.Hits = append(L.Hits, Hit{X: btnX, Y: btnY + footY, W: btnW, H: btnH, Action: ActDismiss})
-	if openHit.Action == ActApp {
-		openHit.Y += footY
-		L.Hits = append(L.Hits, openHit)
-	}
 	if L.MaxScroll > 0 && L.ViewH > 0 {
 		L.BarH = maxf(24, L.ViewH*L.ViewH/L.ContentH)
 		L.ScrollbarY = L.ViewY + (L.ViewH-L.BarH)*(clamp(st.Scroll, 0, L.MaxScroll)/L.MaxScroll)

@@ -201,3 +201,6 @@ Known limitations
   - after an exit, a stale Steam flag no longer creates a phantom start.
   - Evidence: `TestWatcherRelaunchIsANewLaunch`.
 - **Fixed:** compact change sizes are used only when the source states both values.
+
+## 2026-12-07 — v0.12.1
+- Removed the "Open AFKed" footer link (founder): the full briefing is always open on launch. The footer is now Update Complete. (or the loading bar) on the left and Time to Play on the right. A module's "View all →" still opens that section's tab.
