@@ -65,20 +65,42 @@ func TestReleaseReportCoversSite(t *testing.T) {
 	}
 }
 
-// The hostable page (site/public/index.html) is generated from the canvas
-// source and must be current.
+// The hostable pages (site/public) are generated from the canvas source and
+// must be current; every internal link and image must resolve; no
+// placeholder or fictional sample content may ship.
 func TestPublicSiteCurrent(t *testing.T) {
-	src, err := os.ReadFile(siteSrc)
+	files, assets, err := siteexport.Load("../../site/marketing")
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, err := siteexport.Export([]byte(strings.ReplaceAll(string(src), "\r\n", "\n")))
+	out, err := siteexport.ExportSite(files, assets)
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, _ := os.ReadFile("../../site/public/index.html")
 	norm := func(b []byte) string { return strings.ReplaceAll(string(b), "\r\n", "\n") } // Windows checkouts
-	if norm(got) != norm(want) {
-		t.Fatal("site/public/index.html is stale: run go run ./cmd/siteexport")
+	reLink := regexp.MustCompile(`(?:href|src)="(/[^"#]*)`)
+	for p, want := range out {
+		got, _ := os.ReadFile("../../site/public/" + p)
+		if norm(got) != norm(want) {
+			t.Errorf("site/public/%s is stale: run go run ./cmd/siteexport", p)
+		}
+		page := string(want)
+		for _, m := range reLink.FindAllStringSubmatch(page, -1) {
+			target := strings.TrimPrefix(m[1], "/")
+			if target == "" || strings.HasSuffix(target, "/") {
+				target += "index.html"
+			}
+			if _, ok := out[target]; ok {
+				continue
+			}
+			if _, err := os.Stat("../../site/public/" + target); err != nil {
+				t.Errorf("%s links to missing %s", p, m[1])
+			}
+		}
+		for _, bad := range []string{"[DOWNLOAD LINK]", "afked.ai/sample", "Starfall Arena", "lorem"} {
+			if strings.Contains(page, bad) {
+				t.Errorf("%s contains %q", p, bad)
+			}
+		}
 	}
 }

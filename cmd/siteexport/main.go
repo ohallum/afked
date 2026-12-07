@@ -1,5 +1,5 @@
-// Command siteexport writes site/public/index.html from the marketing
-// site's canvas source. -check fails when the committed page is stale.
+// Command siteexport writes site/public from the marketing site's canvas
+// source. -check fails when the committed pages are stale.
 package main
 
 import (
@@ -7,38 +7,51 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"afked/internal/siteexport"
 )
 
 func main() {
-	check := flag.Bool("check", false, "fail if site/public/index.html is out of date")
+	check := flag.Bool("check", false, "fail if site/public is out of date")
 	flag.Parse()
-	src, err := os.ReadFile("site/marketing/project/Main.dc.html")
+	files, assets, err := siteexport.Load("site/marketing")
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		fail(err)
 	}
-	out, err := siteexport.Export(src)
+	out, err := siteexport.ExportSite(files, assets)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		fail(err)
 	}
-	const dst = "site/public/index.html"
-	if *check {
-		cur, _ := os.ReadFile(dst)
-		if !bytes.Equal(cur, out) {
-			fmt.Fprintln(os.Stderr, "site/public/index.html is stale: run go run ./cmd/siteexport")
-			os.Exit(1)
+	stale := false
+	for p, b := range out {
+		dst := filepath.Join("site/public", p)
+		if *check {
+			cur, _ := os.ReadFile(dst)
+			if !bytes.Equal(bytes.ReplaceAll(cur, []byte("\r\n"), []byte("\n")), b) {
+				fmt.Fprintln(os.Stderr, "stale:", dst)
+				stale = true
+			}
+			continue
 		}
-		return
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			fail(err)
+		}
+		if err := os.WriteFile(dst, b, 0o644); err != nil {
+			fail(err)
+		}
 	}
-	if err := os.WriteFile(dst, out, 0o644); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+	if stale {
+		fail(fmt.Errorf("site/public is stale: run go run ./cmd/siteexport"))
 	}
-	if err := os.WriteFile("site/public/CNAME", []byte("afked.ai\n"), 0o644); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+	if !*check {
+		if err := os.WriteFile("site/public/CNAME", []byte("afked.ai\n"), 0o644); err != nil {
+			fail(err)
+		}
 	}
+}
+
+func fail(err error) {
+	fmt.Fprintln(os.Stderr, err)
+	os.Exit(1)
 }

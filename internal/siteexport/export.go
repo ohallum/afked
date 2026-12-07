@@ -1,36 +1,104 @@
 // Package siteexport turns the marketing site's Design canvas source
-// (site/marketing/project/Main.dc.html) into a plain static page for
-// hosting (site/public/index.html). One source, so the live site can't
-// drift from the canvas. Stdlib only; no network.
+// (site/marketing/project/*.dc.html) into plain static pages for hosting
+// (site/public). One source, so the live site can't drift from the canvas.
+// Stdlib only; no network.
 package siteexport
 
 import (
 	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 )
+
+// Pages maps each canvas artboard to its public path.
+var Pages = map[string]string{
+	"Main.dc.html":     "index.html",
+	"Download.dc.html": "download/index.html",
+	"Privacy.dc.html":  "privacy/index.html",
+	"Terms.dc.html":    "terms/index.html",
+	"Contact.dc.html":  "contact/index.html",
+}
+
+// Descriptions are the pages' search and social descriptions.
+var Descriptions = map[string]string{
+	"Main.dc.html":     "AFKed is a free Windows app for PC gamers: launch a game and get one briefing with the patch changes, meta, events and rewards you missed.",
+	"Download.dc.html": "Download AFKed for Windows. Free.",
+	"Privacy.dc.html":  "How AFKed handles your data: it runs on your PC, with no account, analytics or advertising.",
+	"Terms.dc.html":    "The terms for using AFKed, the free gaming briefing app for Windows.",
+	"Contact.dc.html":  "Contact AFKed: support, partners and privacy.",
+}
 
 var (
 	reHelmet = regexp.MustCompile(`(?s)<helmet>(.*?)</helmet>`)
 	reBody   = regexp.MustCompile(`(?s)</helmet>(.*?)</x-dc>`)
 	reTitle  = regexp.MustCompile(`(?s)<title>(.*?)</title>`)
 	reLines  = regexp.MustCompile(`(?s)const lines = \[(.*?)\];`)
+	reGames  = regexp.MustCompile(`(?s)const GAMES = (\[.*?\]);`)
 	reStr    = regexp.MustCompile(`"((?:[^"\\]|\\.)*)"`)
 	reHole   = regexp.MustCompile(`\{\{\s*[A-Za-z_.$]+\s*\}\}`)
+	reHref   = regexp.MustCompile(`href="([A-Za-z]+)\.dc\.html(#[^"]*)?"`)
+	reBlob   = regexp.MustCompile(`/_blob/([0-9a-f]+)`)
 )
 
-// Description is the page's search and social description.
-const Description = "AFKed is a free Windows app for PC gamers: launch any game and get one briefing with the patch changes, meta, events and rewards you missed. No account. Never touches your game."
+type game struct {
+	Name string `json:"name"`
+	Img  string `json:"img"`
+}
 
-// Export renders the static page.
-func Export(src []byte) ([]byte, error) {
-	s := string(src)
+func route(file string) string {
+	p := Pages[file]
+	if p == "" {
+		return ""
+	}
+	return "/" + strings.TrimSuffix(p, "index.html")
+}
+
+// ExportSite renders every page. assets maps canvas upload ids to the
+// public file paths that hold the same bytes (site/public/...).
+func ExportSite(files map[string][]byte, assets map[string]string) (map[string][]byte, error) {
+	out := map[string][]byte{}
+	names := make([]string, 0, len(files))
+	for n := range files {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		dst := Pages[n]
+		if dst == "" {
+			return nil, fmt.Errorf("siteexport: %s has no public path (add it to siteexport.Pages)", n)
+		}
+		b, err := exportPage(n, string(files[n]), assets)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", n, err)
+		}
+		out[dst] = b
+	}
+	return out, nil
+}
+
+func exportPage(name, s string, assets map[string]string) ([]byte, error) {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
 	h := reHelmet.FindStringSubmatch(s)
 	b := reBody.FindStringSubmatch(s)
 	t := reTitle.FindStringSubmatch(s)
 	if h == nil || b == nil || t == nil {
-		return nil, fmt.Errorf("siteexport: helmet, body or title not found")
+		return nil, fmt.Errorf("helmet, body or title not found")
+	}
+	body := b[1]
+	var missing error
+	mapAsset := func(x string) string {
+		return reBlob.ReplaceAllStringFunc(x, func(m string) string {
+			id := reBlob.FindStringSubmatch(m)[1]
+			if p, ok := assets[id]; ok {
+				return "/" + p
+			}
+			missing = fmt.Errorf("upload %s has no public copy (site/marketing/assets.json)", id)
+			return m
+		})
 	}
 	var lines []string
 	if m := reLines.FindStringSubmatch(s); m != nil {
@@ -38,30 +106,56 @@ func Export(src []byte) ([]byte, error) {
 			lines = append(lines, q[1])
 		}
 	}
-	body := b[1]
-	first := ""
+	var games []game
+	if m := reGames.FindStringSubmatch(s); m != nil {
+		if err := json.Unmarshal([]byte(m[1]), &games); err != nil {
+			return nil, fmt.Errorf("GAMES: %w", err)
+		}
+		for i := range games {
+			games[i].Img = mapAsset(games[i].Img)
+		}
+	}
 	if len(lines) > 0 {
-		first = lines[0]
+		body = strings.Replace(body, `">{{line}}<`, `" id="afk-line">`+htmlEscape(lines[0])+`<`, 1)
 	}
-	body = strings.Replace(body, `">{{line}}<`, `" id="afk-line">`+htmlEscape(first)+`<`, 1)
-	// Live countdown (events section): same start value as the canvas.
-	body = strings.Replace(body, `">{{countdown}}<`, `" id="afk-count">`+fmtCountdown(countdownStart)+`<`, 1)
+	if len(games) > 0 {
+		body = strings.Replace(body, `src="{{game.img}}"`, `id="afk-game-img" src="`+games[0].Img+`"`, 1)
+		body = strings.Replace(body, `">{{game.name}}<`, `" data-afk-game>`+htmlEscape(games[0].Name)+`<`, -1)
+	}
 	if hole := reHole.FindString(body); hole != "" {
-		return nil, fmt.Errorf("siteexport: unhandled template hole %s", hole)
+		return nil, fmt.Errorf("unhandled template hole %s", hole)
 	}
-	js, _ := json.Marshal(lines)
+	body = reHref.ReplaceAllStringFunc(body, func(m string) string {
+		sm := reHref.FindStringSubmatch(m)
+		r := route(sm[1] + ".dc.html")
+		if r == "" {
+			return m
+		}
+		return `href="` + r + sm[2] + `"`
+	})
+	body = mapAsset(body)
+	if missing != nil {
+		return nil, missing
+	}
+	r := route(name)
 	var o strings.Builder
-	o.WriteString("<!doctype html>\n<!-- Generated by cmd/siteexport from site/marketing/project/Main.dc.html. Do not edit. -->\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n")
+	o.WriteString("<!doctype html>\n<!-- Generated by cmd/siteexport from site/marketing/project. Do not edit. -->\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n")
 	o.WriteString("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
 	fmt.Fprintf(&o, "<title>%s</title>\n", t[1])
-	fmt.Fprintf(&o, "<meta name=\"description\" content=\"%s\">\n", Description)
-	o.WriteString("<meta name=\"theme-color\" content=\"#0C0C12\">\n<link rel=\"canonical\" href=\"https://afked.ai/\">\n")
-	fmt.Fprintf(&o, "<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:url\" content=\"https://afked.ai/\">\n<meta property=\"og:title\" content=\"%s\">\n<meta property=\"og:description\" content=\"%s\">\n<meta name=\"twitter:card\" content=\"summary\">\n", t[1], Description)
-	o.WriteString("<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230C0C12'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23A78BFA'/%3E%3C/svg%3E\">\n")
+	fmt.Fprintf(&o, "<meta name=\"description\" content=\"%s\">\n", Descriptions[name])
+	fmt.Fprintf(&o, "<meta name=\"theme-color\" content=\"#0A0A10\">\n<link rel=\"canonical\" href=\"https://afked.ai%s\">\n", r)
+	fmt.Fprintf(&o, "<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:url\" content=\"https://afked.ai%s\">\n<meta property=\"og:title\" content=\"%s\">\n<meta property=\"og:description\" content=\"%s\">\n<meta name=\"twitter:card\" content=\"summary\">\n", r, t[1], Descriptions[name])
+	o.WriteString("<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A10'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23A78BFA'/%3E%3C/svg%3E\">\n")
 	o.WriteString(strings.TrimSpace(h[1]))
 	o.WriteString("\n</head>\n<body>\n")
 	o.WriteString(strings.TrimSpace(body))
-	fmt.Fprintf(&o, "\n<script>(function(){var l=%s,i=0,e=document.getElementById('afk-line');if(!e||l.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){i=(i+1)%%l.length;e.textContent=l[i]},2400)})();(function(){var c=document.getElementById('afk-count'),s=%d;if(!c)return;function p(n){return(n<10?'0':'')+n}setInterval(function(){if(s>0)s--;c.textContent=Math.floor(s/86400)+'d '+p(Math.floor(s%%86400/3600))+':'+p(Math.floor(s%%3600/60))+':'+p(s%%60)},1000)})();</script>\n</body>\n</html>\n", js, countdownStart)
+	o.WriteString("\n")
+	if len(lines) > 1 || len(games) > 1 {
+		lj, _ := json.Marshal(lines)
+		gj, _ := json.Marshal(games)
+		fmt.Fprintf(&o, "<script>(function(){var l=%s,g=%s,i=0,k=0;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var e=document.getElementById('afk-line');if(e&&l.length>1)setInterval(function(){i=(i+1)%%l.length;e.textContent=l[i]},2400);var im=document.getElementById('afk-game-img');if(im&&g.length>1)setInterval(function(){k=(k+1)%%g.length;im.src=g[k].img;document.querySelectorAll('[data-afk-game]').forEach(function(n){n.textContent=g[k].name})},12000)})();</script>\n", lj, gj)
+	}
+	o.WriteString("</body>\n</html>\n")
 	return []byte(o.String()), nil
 }
 
@@ -69,9 +163,22 @@ func htmlEscape(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(s)
 }
 
-// countdownStart matches the canvas script (183165 s = 2d 02:52:45).
-const countdownStart = 183165
-
-func fmtCountdown(s int) string {
-	return fmt.Sprintf("%dd %02d:%02d:%02d", s/86400, s%86400/3600, s%3600/60, s%60)
+// Load reads the canvas pages (project/*.dc.html listed in Pages) and the
+// upload map (assets.json: canvas upload id -> public file path).
+func Load(root string) (map[string][]byte, map[string]string, error) {
+	files := map[string][]byte{}
+	for n := range Pages {
+		b, err := os.ReadFile(filepath.Join(root, "project", n))
+		if err != nil {
+			return nil, nil, err
+		}
+		files[n] = b
+	}
+	assets := map[string]string{}
+	if b, err := os.ReadFile(filepath.Join(root, "assets.json")); err == nil {
+		if err := json.Unmarshal(b, &assets); err != nil {
+			return nil, nil, fmt.Errorf("assets.json: %w", err)
+		}
+	}
+	return files, assets, nil
 }
