@@ -102,6 +102,45 @@ func main() {
 			}
 		}
 	}
+	if os.Getenv("WCL_ONLY_FOREVER") == "3" {
+		r.Reset()
+		b, err := gql("www.warcraftlogs.com", tok, `{ worldData { expansion(id:3001) { id name zones { id name frozen difficulties { id name sizes } partitions { id name default } encounters { id name } } } } }`, nil)
+		fmt.Fprintf(&r, "## Forever expansion zones (err %v)\n```\n%s\n```\n", err, trunc(string(b), 8000))
+		var x struct {
+			Data struct {
+				WorldData struct {
+					Expansion struct {
+						Zones []struct {
+							ID         int
+							Name       string
+							Encounters []struct {
+								ID   int
+								Name string
+							}
+						}
+					}
+				}
+			}
+		}
+		json.Unmarshal(b, &x)
+		for _, z := range x.Data.WorldData.Expansion.Zones {
+			if len(z.Encounters) == 0 {
+				continue
+			}
+			e := z.Encounters[len(z.Encounters)-1]
+			for _, q := range []string{
+				`query($e:Int!){ worldData { encounter(id:$e) { characterRankings(className:"Priest", page:1) } } }`,
+				`query($e:Int!){ worldData { encounter(id:$e) { characterRankings(className:"Priest", metric: playerscore, page:1) } } }`,
+			} {
+				b2, err := gql("www.warcraftlogs.com", tok, q, map[string]any{"e": e.ID})
+				fmt.Fprintf(&r, "\nzone %d %s / %s (%d): err %v %s\n", z.ID, z.Name, e.Name, e.ID, err, trunc(string(b2), 400))
+			}
+		}
+		b, err = gql("www.warcraftlogs.com", tok, `{ worldData { zone(id:3000) { id name } encounter(id:10255) { name zone { id name } characterRankings(className:"Priest", metric: playerscore, page:1) } } }`, nil)
+		fmt.Fprintf(&r, "\n## UBRS playerscore (err %v)\n%s\n", err, trunc(string(b), 600))
+		os.WriteFile(*out, []byte(r.String()), 0o644)
+		return
+	}
 	if os.Getenv("WCL_ONLY_FOREVER") == "2" {
 		r.Reset()
 		q := `{ reportData { report(code:"VC2bKmJvL4RNQza1") { title zone { id name expansion { id name } } fights(fightIDs:[7]) { id name encounterID kill } playerDetails(fightIDs:[7], includeCombatantInfo:true) } } }`
