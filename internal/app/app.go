@@ -84,7 +84,9 @@ type App struct {
 	// Communities returns a game's verified official community servers.
 	Communities func(key string) []briefing.Link
 	// MetaStats: permitted statistics for a game (Meta V2), cached.
-	MetaStats    func(key string) *briefing.MetaStats
+	MetaStats func(key string) *briefing.MetaStats
+	// ClassBuilds: top players' builds for an exact edition, cached.
+	ClassBuilds  func(key string) *briefing.ClassBuilds
 	SkipLoading  time.Duration // no loading screen if the cache is newer than this
 	FetchTimeout time.Duration
 	Sleep        func(ctx context.Context, d time.Duration) // for staggered prefetch; overridable in tests
@@ -367,6 +369,10 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 	if a.MetaStats != nil {
 		stats = a.MetaStats(g.Key) // cached; never waits on the network
 	}
+	var cbs *briefing.ClassBuilds
+	if a.ClassBuilds != nil {
+		cbs = a.ClassBuilds(g.Key)
+	}
 	var cp personality.Copy
 	newGame := false
 	if a.active != nil && a.active.game.Key == g.Key {
@@ -379,7 +385,7 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
 		GameTerms: gt, OtherGames: og, Subreddits: subs, Communities: comms,
-		MetaStats: stats,
+		MetaStats: stats, ClassBuilds: cbs,
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	if a.Tags != nil {

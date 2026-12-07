@@ -580,6 +580,16 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.CB.Metric("metaOpenFromOverview")
 		}
 		o.relayout()
+	case layout.ActClass:
+		if o.st.ClassOpen == h.Index+1 {
+			o.st.ClassOpen = 0
+		} else {
+			o.st.ClassOpen = h.Index + 1
+			if o.CB.Metric != nil {
+				o.CB.Metric("buildExpand")
+			}
+		}
+		o.relayout()
 	case layout.ActCopy:
 		if winapi.SetClipboardText(o.hwnd, h.URL) {
 			o.st.Copied = h.Index + 1

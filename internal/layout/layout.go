@@ -80,6 +80,7 @@ const (
 	ActSources  // reader: show / hide the sources list
 	ActBuild    // Meta V2: open a top pick's build in the Meta tab (Index = pick)
 	ActCopy     // Meta V2: copy a build as text (URL = the text)
+	ActClass    // Meta: expand / collapse a class build (Index = spec)
 )
 
 // Hit is a clickable region.
@@ -173,6 +174,8 @@ type UIState struct {
 	BuildOpen int
 	// Copied: a build was just copied (pick index+1), for the confirmation.
 	Copied int
+	// ClassOpen: the expanded class build on the Meta tab (spec index+1).
+	ClassOpen int
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }

@@ -440,3 +440,124 @@ func hasBuildPicks(mb briefing.MetaBrief) bool {
 	}
 	return false
 }
+
+// classBuildsSection: WoW class builds for the exact edition (founder:
+// "class builds on meta… needs to be for the game"). Statistical: the share
+// of top players using the most common build, sample size, most-used gear
+// and enchants, and a top log to see the talents.
+func classBuildsSection(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
+	cb := b.ClassBuilds
+	if cb == nil || len(cb.Specs) == 0 {
+		return nil, 0, nil
+	}
+	T := Theme
+	var ops []Op
+	var hits []Hit
+	y := 0.0
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: "Class builds", Font: FontTitle, Color: T.Text})
+	y += lineH(FontTitle) + 2
+	note := fmt.Sprintf("%s · most common among top players · %s, %d logs · updated %s", cb.Edition, cb.Source, cb.Fights, briefing.Ago(cb.Generated, now))
+	for _, ln := range Wrap(m, note, FontSmall, w-4, 2) {
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
+		y += lineH(FontSmall)
+	}
+	y += 8
+	cols := 1
+	if w >= 560 {
+		cols = 2
+	}
+	gap := 8.0
+	cw := (w - gap*float64(cols-1)) / float64(cols)
+	rowH := 58.0
+	open := st.ClassOpen - 1
+	i := 0
+	for i < len(cb.Specs) {
+		// One row of collapsed cards; an expanded spec takes the full width.
+		if i == open {
+			cops, ch, chits := classDetail(m, cb.Specs[i], i, w, st)
+			for _, op := range cops {
+				op.Y += y
+				ops = append(ops, op)
+			}
+			for _, h := range chits {
+				h.Y += y
+				hits = append(hits, h)
+			}
+			y += ch + gap
+			i++
+			continue
+		}
+		for c := 0; c < cols && i < len(cb.Specs) && i != open; c++ {
+			s := cb.Specs[i]
+			x := float64(c) * (cw + gap)
+			hov := st.Hover.Action == ActClass && st.Hover.Index == i
+			border := T.Divider
+			if hov {
+				border = Mix(TokAccent, T.CardBg, 0.55)
+			}
+			ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y, W: cw, H: rowH, Radius: 8, Fill: T.CardBg, Border: border, HasBorder: true},
+				Op{Kind: OpText, X: x + 12, Y: y + 9, Text: s.Spec + " " + s.Class, Font: FontSmallB, Color: T.Text},
+				Op{Kind: OpText, X: x + 12, Y: y + 9 + lineH(FontSmallB), Text: fmt.Sprintf("Top build: %.0f%% of %d players · %d pts", s.Share, s.Sample, s.Points), Font: FontSmall, Color: T.Text2},
+				Op{Kind: OpText, X: x + cw - 22, Y: y + 18, Text: "▾", Font: FontSmallB, Color: T.AccentSoft})
+			hits = append(hits, Hit{X: x, Y: y, W: cw, H: rowH, Action: ActClass, Index: i, Key: true, Tip: "Show gear and the top log"})
+			i++
+		}
+		y += rowH + gap
+	}
+	ops = append(ops, Op{Kind: OpLine, X: 0, Y: y + 4, W: w, H: 1, Fill: T.Divider})
+	return ops, y + 18, hits
+}
+
+func classDetail(m Measurer, s briefing.ClassBuild, i int, w float64, st UIState) ([]Op, float64, []Hit) {
+	T := Theme
+	ip := 14.0
+	ops := []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: 0, Radius: 10, Fill: T.CardBg, Border: Mix(TokAccent, T.CardBg, 0.45), HasBorder: true}}
+	y := ip
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: s.Spec + " " + s.Class, Font: Font{Size: 16, Line: 22, Weight: 700}, Color: T.Text},
+		Op{Kind: OpText, X: w - ip - 14, Y: y + 2, Text: "▴", Font: FontSmallB, Color: T.AccentSoft})
+	hits := []Hit{{X: 0, Y: 0, W: w, H: 40, Action: ActClass, Index: i, Key: true}}
+	y += 24
+	line := fmt.Sprintf("%.0f%% of %d top players use the same %d-point build.", s.Share, s.Sample, s.Points)
+	for _, ln := range Wrap(m, line, FontBody, w-2*ip, 2) {
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: T.Text})
+		y += lineH(FontBody)
+	}
+	y += 8
+	list := func(title string, rows []briefing.SlotPick) {
+		if len(rows) == 0 {
+			return
+		}
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: title, Font: FontBadge, Color: T.Text2})
+		y += 18
+		cols := 1
+		if w >= 560 {
+			cols = 2
+		}
+		cw := (w - 2*ip - 12*float64(cols-1)) / float64(cols)
+		for k, r := range rows {
+			x := ip + float64(k%cols)*(cw+12)
+			pct := fmt.Sprintf("%.0f%%", r.Share)
+			pw := m.Width(pct, FontSmall)
+			ops = append(ops, Op{Kind: OpText, X: x, Y: y, Text: r.Slot, Font: FontSmall, Color: T.Text2})
+			for _, ln := range Wrap(m, r.Name, FontSmallB, cw-92-pw, 1) {
+				ops = append(ops, Op{Kind: OpText, X: x + 80, Y: y, Text: ln, Font: FontSmallB, Color: T.Text})
+			}
+			ops = append(ops, Op{Kind: OpText, X: x + cw - pw, Y: y, Text: pct, Font: FontSmall, Color: T.Text2})
+			if k%cols == cols-1 || k == len(rows)-1 {
+				y += lineH(FontSmallB) + 4
+			}
+		}
+		y += 10
+	}
+	list("MOST-USED GEAR", s.Gear)
+	list("ENCHANTS", s.Enchants)
+	if s.TopLog != "" {
+		lbl := "See the talents in a top log ↗"
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: lbl, Font: FontSmallB, Color: T.AccentSoft})
+		hits = append(hits, Hit{X: ip - 4, Y: y - 6, W: m.Width(lbl, FontSmallB) + 10, H: lineH(FontSmallB) + 12, Action: ActOpen, Index: -4, URL: s.TopLog, Key: true})
+		y += lineH(FontSmallB) + 4
+	}
+	y += ip
+	ops[0].H = y
+	return ops, y, hits
+}

@@ -355,6 +355,13 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		}
 		id := Sections[secTab].ID
 		if id == "meta" && tab != TabEvents {
+			if ops, h, hits := classBuildsSection(m, b, st, inner, now); h > 0 {
+				addOps(ops, pad, cyy)
+				for _, h2 := range hits {
+					addHit(h2, pad, cyy)
+				}
+				cyy += h
+			}
 			ops, h, hits := metaHeader(m, b, st, inner, now)
 			addOps(ops, pad, cyy)
 			for _, h2 := range hits {

@@ -82,3 +82,16 @@ func TestMetaForCreatorAndGuidePicks(t *testing.T) {
 		t.Errorf("creator pick links to the moment: %+v", mb.Picks[0])
 	}
 }
+
+func TestClassBuildsForExactEditionOnly(t *testing.T) {
+	file := []byte(`{"bnet-wow@forever":{"edition":"WoW Forever","specs":[{"class":"Priest","spec":"Shadow","sample":20}]}}`)
+	if ClassBuildsFor(file, "bnet-wow@forever") == nil {
+		t.Fatal("Forever builds")
+	}
+	if ClassBuildsFor(file, "bnet-wow") != nil {
+		t.Fatal("Retail must never get Forever builds")
+	}
+	if ClassBuildsFor([]byte("not json"), "bnet-wow@forever") != nil {
+		t.Fatal("bad file: no builds")
+	}
+}

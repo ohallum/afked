@@ -218,6 +218,9 @@ func main() {
 	// Meta V2: OpenDota statistics for Dota 2 (cached, background refresh).
 	od := &sources.OpenDota{Path: filepath.Join(st.Dir(), "opendota.json"), Disabled: cat.SourceDisabled}
 	a.MetaStats = func(key string) *briefing.MetaStats { return metaStatsFor(key, od) }
+	// WoW class builds: one static file on afked.ai, refreshed daily.
+	wb := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-builds.json", Path: filepath.Join(st.Dir(), "wow-builds.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
+	a.ClassBuilds = func(key string) *briefing.ClassBuilds { return briefing.ClassBuildsFor(wb.Bytes(), key) }
 	a.NetworkUp = networkUp
 	a.Tags = func(key string) []string {
 		if g := cat.LookupKey(key); g != nil {

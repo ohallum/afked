@@ -44,6 +44,18 @@ var Registry = map[string]SourceInfo{
 		TTL:           30 * time.Minute,
 		MaxPerDay:     400,
 	},
+	// AFKed's own static data on afked.ai (built in CI from permitted
+	// sources, e.g. weekly WoW class builds from Warcraft Logs).
+	"afked-data": {
+		ID:            "afked-data",
+		Name:          "AFKed data (afked.ai)",
+		TermsURL:      "https://afked.ai/terms/",
+		TermsChecked:  "2026-12-07",
+		AllowedFields: []string{"class/spec build shares, sample sizes, most-used gear and enchants, top-log links (from Warcraft Logs, attributed)"},
+		Attribution:   "Warcraft Logs (via AFKed's weekly summary), linked",
+		TTL:           24 * time.Hour,
+		MaxPerDay:     4,
+	},
 	// Meta V2 statistical source (Dota 2). Free public API, no key; one
 	// cached heroStats call per 12 h per PC. docs/SOURCE-VALIDATION.md.
 	"opendota": {
