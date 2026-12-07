@@ -35,7 +35,8 @@ Spec: `docs/spec/meta-intelligence-v2.html` §07. The handoff's registry lists *
 | Riot API (match data: LoL/Valorant stats) | Needs a Riot developer key and a registered product (account and credentials). |
 | Blizzard Battle.net API (WoW, Overwatch, Diablo) | OAuth client credentials. |
 | Bungie API (Destiny 2; light.gg-style data) | API key and app registration. |
-| Raider.IO / Warcraft Logs APIs | API keys and accounts. Warcraft Logs requires OAuth. |
+| Raider.IO API | Third-party summaries (2026-12-07): free for non-commercial personal use; **commercial use needs Raider.IO's prior authorization**, and AFKed plans sponsorship. Talent data is per character profile (many calls per spec). Needs an agreement: founder. |
+| Warcraft Logs API | Free account and OAuth client (founder). Best source for statistical talent builds per spec and boss (Retail and Classic). |
 | tracker.gg (TRN) | API key and an application with terms. |
 | HSReplay, 17lands, Untapped | Data products with their own terms or premium tiers. |
 
@@ -51,6 +52,11 @@ None of these offers a public API or feed for its rankings. Their builds and tie
 | Riot Data Dragon icons | 🟡 next. Official CDN; record the rights per Riot policy. |
 | Valve Dota 2 hero portraits (Steam CDN) | 🔎 rights review pending. Not shown until reviewed. |
 | Weapon and attachment renders (COD, Battlefield…) | ⛔ no permitted source found. Names only, no generated stand-ins. |
+
+## WoW talent builds (founder question, 2026-12-07)
+- **Probe** (`probe/wow`): the Wowhead and Dexerto news feeds and 11 WoW creators' recent video descriptions contain **0** talent import strings. AFKed now extracts them anyway (`sources.ExtractTalents`), so any permitted source that publishes them gets a build card with Copy build.
+- **Real talent builds need:** Warcraft Logs (free account, founder), the Blizzard API for trees and icons (free developer account, founder), or a Raider.IO agreement.
+- **WoW Forever:** these sources cover Retail and Classic only. Forever needs its own server-specific source; no Retail fallback (§05).
 
 ## Validation log
 - 2026-12-07: OpenDota added. Parser tests cover the bracket maths, the minimum sample, a format change (error, not empty data) and the kill switch. A live check runs in CI through `validate.BuildFor` (the capture workflow).
