@@ -33,6 +33,6 @@ if [ "$st" != "completed success" ]; then
 fi
 echo "▶ CI green: pushing to main"
 AFKED_GATE_DONE=1 git push -q origin HEAD:main
-git push -q origin --delete "$branch" || true
+AFKED_GATE_DONE=1 git push -q origin --delete "$branch" || true
 ./scripts/make-testkit.sh | grep -E "SHA|zip" || true
 echo "✓ released v$v ($sha). Republish the marketing canvas and send the test kit."
