@@ -278,10 +278,14 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	a.mu.Unlock()
 	a.Log("game started: %s (%s via %s)", g.Name, g.Key, g.Source)
 	if lookup && !a.hasSource(g) {
-		a.bg.Add(1)
-		go func() {
-			defer a.bg.Done()
-			a.resolveSteam(ctx, g)
+		// Started once the briefing is on screen (deferred to the end of
+		// onStart): a fast answer then refreshes what the player sees.
+		defer func() {
+			a.bg.Add(1)
+			go func() {
+				defer a.bg.Done()
+				a.resolveSteam(ctx, g)
+			}()
 		}()
 	}
 

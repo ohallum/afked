@@ -21,3 +21,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-08 | Finding all games: unknown games resolved on Steam | internal/sources:TestSteamSearchExactMatchOnly, internal/app:TestUnknownGameResolvedOnSteam |
 | 2026-12-08 | Finding all games: "Not the right game?" remembered | internal/layout:TestNotTheRightGame, internal/app:TestFixGameRemembersIdentity |
 | 2026-12-08 | My Games shows installed games | internal/app:TestMyGamesShowsInstalled |
+| 2026-12-08 | CI: instant Steam answer arrived before the briefing showed, news never appeared | internal/app:TestInstantSteamAnswerReachesScreen |

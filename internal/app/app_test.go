@@ -900,3 +900,26 @@ func TestMyGamesShowsInstalled(t *testing.T) {
 		t.Fatalf("a look isn't a launch: launches=%d %+v", launches, mg)
 	}
 }
+
+// CI 2026-12-08: a Steam answer faster than the briefing appearing left the
+// screen without news. Instant answers must still reach the screen.
+func TestInstantSteamAnswerReachesScreen(t *testing.T) {
+	for i := 0; i < 20; i++ {
+		f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+		a, ui, p, _ := newApp(t, f)
+		a.SteamResolve = func(context.Context, string) (int, string, error) { return 1237950, "x", nil }
+		g := detect.Game{Key: "ea-swbf2", Name: "STAR WARS Battlefront II", PID: 7, Source: "library"}
+		p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: g}}}
+		a.Tick(context.Background())
+		a.Wait()
+		ui.mu.Lock()
+		ok := false
+		for _, u := range ui.updates {
+			ok = ok || (u.GameKey == g.Key && len(u.Stories) > 0)
+		}
+		ui.mu.Unlock()
+		if !ok {
+			t.Fatalf("run %d: news never reached the screen", i)
+		}
+	}
+}
