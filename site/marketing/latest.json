@@ -4,12 +4,24 @@
   "title": "Omnium Folio Fixed and Talebound Gamepad Support - Midnight Patch 12.1.7 Hotfixes for December 7",
   "date": "2026-12-07T20:51:40-06:00",
   "facts": [
-   "December 7, 2026 Characters Fixed an issue where typing “lol” caused your character to punch the air",
+   "Characters: Fixed an issue where typing “lol” caused your character to punch the air",
    "Classes Hunter Hunters with the Animal Companion talent acquired should now have access to their bonus pet slot in the Stable UI",
-   "Dungeons and Raids The Venomous Abyss Ula’tek Fixed an issue where Blightscale Spawn in Stage 02 could not be picked up after removing…"
+   "Dungeons and Raids The Venomous Abyss Ula’tek: Fixed an issue where Blightscale Spawn in Stage 02 could not be picked up after removing…"
   ],
   "source": "Wowhead",
   "url": "https://www.wowhead.com/news=384136/omnium-folio-fixed-and-talebound-gamepad-support-midnight-patch-12-1-7-hotfixes"
+ },
+ "ggg-poe2": {
+  "game": "Path of Exile 2",
+  "title": "Path of Exile 2 1.0 patch notes",
+  "date": "2026-12-08T15:24:32Z",
+  "facts": [
+   "Patch 1.0 is coming soon to Path of Exile 2 , and we have the full patch notes in our hand",
+   "This will mark the game’s full launch, and it goes free-to-play across all platforms",
+   "Patch 1.0 also marks the debut of the Duelist class and the Shadow class"
+  ],
+  "source": "Destructoid",
+  "url": "https://www.destructoid.com/path-of-exile-2-1-0-patch-notes/"
  },
  "riot-lol": {
   "game": "League of Legends",
@@ -63,7 +75,6 @@
   "game": "Apex Legends",
   "title": "An Update from the Anti-Cheat Team - 11/19/2026",
   "date": "2026-11-19T23:45:07Z",
-  "facts": null,
   "source": "Steam News",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110430249"
  },
@@ -84,7 +95,7 @@
   "title": "Changelog for Hotfix #7: v1.0.2.3",
   "date": "2026-12-03T10:11:21Z",
   "facts": [
-   "Fixed a crash that could occur when 16 players played together. ",
+   "Fixed a crash that could occur when 16 players played together.",
    "Fixed a crash when typing into the signpost prop while using a controller",
    "Fixed an issue when using “\\\\” as part of the name for a node in the Sparkworks graph"
   ],
@@ -107,7 +118,6 @@
   "game": "Deadlock",
   "title": "Minor Update - 11-30-2026",
   "date": "2026-11-30T15:23:43Z",
-  "facts": null,
   "source": "Steam News",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852999375"
  },
@@ -128,7 +138,7 @@
   "date": "2026-12-03T15:14:53Z",
   "facts": [
    "Fixed an issue where Calling Card unlock conditions had incorrect spacing or missing punctuation",
-   "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console entered sleep…",
+   "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console entered sleep mode.",
    "MULTIPLAYER: Decreased Minimap zoom out for Birdseye Perk from 3x to 1.4x"
   ],
   "source": "Steam News",
@@ -181,6 +191,18 @@
   "source": "Steam News",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567577048"
  },
+ "steam-238960": {
+  "game": "Path of Exile",
+  "title": "Path of Exile 2 1.0 patch notes are over 35,000 words long, introducing the last 2 acts and more",
+  "date": "2026-12-08T11:09:15Z",
+  "facts": [
+   "The patch notes for the Path of Exile 2 1.0 update are longer, offering a large number of changes for players to sift through",
+   "Yes, really - Grinding Gear Games has published a novella's worth of a changelog for Path of Exile 2's full launch",
+   "This lets you see exactly how you last died and provides info on how you might be able to improve in future"
+  ],
+  "source": "GamesRadar+",
+  "url": "https://www.gamesradar.com/games/action-rpg/path-of-exile-2s-1-0-patch-notes-are-over-35-000-words-long-introducing-the-last-2-acts-in-the-story-couch-co-op-and-more-for-the-action-rpg/"
+ },
  "steam-2507950": {
   "game": "Delta Force",
   "title": "November 12 Update | Balance Adjustments and Bug Fixes",
@@ -195,15 +217,14 @@
  },
  "steam-251570": {
   "game": "7 Days to Die",
-  "title": "V3.4.0 Stable -b9 hotfix",
-  "date": "2026-10-26T17:09:14Z",
+  "title": "Older Builds (Pre-V3.0): Epic Online Services Support Ends December 14",
+  "date": "2026-12-08T19:43:57Z",
   "facts": [
-   "V3.4.0 Changelog:  . New Features ",
-   "4, Steroids, Chicken Nuggets, and the completed Fireman’s Almanac set have been updated to work with the new backpack inventory capacity…",
-   "In multiplayer, the “boosted” icon no longer shows up on items that aren’t actually boosted. "
+   "If you play with EOS/Crossplatform disabled this won't affect your player saves or game",
+   "If you encounter any issues with this change, please reach out at. for support"
   ],
   "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847286114045870"
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567592802"
  },
  "steam-2767030": {
   "game": "Marvel Rivals",
@@ -283,7 +304,7 @@
   "date": "2026-12-03T15:14:53Z",
   "facts": [
    "Fixed an issue where Calling Card unlock conditions had incorrect spacing or missing punctuation",
-   "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console entered sleep…",
+   "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console entered sleep mode.",
    "MULTIPLAYER: Decreased Minimap zoom out for Birdseye Perk from 3x to 1.4x"
   ],
   "source": "Steam News",
@@ -307,7 +328,7 @@
   "date": "2026-12-03T15:14:53Z",
   "facts": [
    "Fixed an issue where Calling Card unlock conditions had incorrect spacing or missing punctuation",
-   "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console entered sleep…",
+   "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console entered sleep mode.",
    "MULTIPLAYER: Decreased Minimap zoom out for Birdseye Perk from 3x to 1.4x"
   ],
   "source": "Steam News",
@@ -385,7 +406,6 @@
   "game": "PUBG: BATTLEGROUNDS",
   "title": "Patch Notes - Update 44.2",
   "date": "2026-12-01T06:00:01Z",
-  "facts": null,
   "source": "Steam News",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853002003"
  },
@@ -418,9 +438,9 @@
   "title": "Phasmophobia v0.21.0.0 - December Update Patch Notes",
   "date": "2026-12-08T12:00:48Z",
   "facts": [
-   "Fixed an issue that caused the Colour Blind Mode to not work correctly. ",
-   "Fixed an issue where new players were receiving the Phasmophobia by Alan Wake event ID Card \u0026 Badges despite the event having finished. ",
-   "Fixed an issue that caused the Tripod entry to be missing in quick loadouts. "
+   "Fixed an issue that caused the Colour Blind Mode to not work correctly.",
+   "Fixed an issue where new players were receiving the Phasmophobia by Alan Wake event ID Card \u0026 Badges despite the event having finished.",
+   "Fixed an issue that caused the Tripod entry to be missing in quick loadouts."
   ],
   "source": "Steam News",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567591013"
