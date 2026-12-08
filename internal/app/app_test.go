@@ -1028,7 +1028,7 @@ func TestFeatureSettingsAndReset(t *testing.T) {
 func TestMutedGameTellsThePlayer(t *testing.T) {
 	a, ui, p, _ := newApp(t, &fakeFetcher{})
 	var told []string
-	a.OnMuted = func(name string) { told = append(told, name) }
+	a.OnMuted = func(_, name string) { told = append(told, name) }
 	cod := detect.Game{Key: "steam-1938090", Name: "Call of Duty", Source: "catalog"}
 	a.MuteGame(cod.Key)
 	ctx := context.Background()
@@ -1044,5 +1044,24 @@ func TestMutedGameTellsThePlayer(t *testing.T) {
 	}
 	if len(told) != 1 || told[0] != "Call of Duty" {
 		t.Fatalf("player must be told once per run, got %v", told)
+	}
+}
+
+// TestUnmuteAndShowFromNotice: clicking the "Briefings are off" notice turns
+// that game back on and shows its briefing while it's running (2026-12-08).
+func TestUnmuteAndShowFromNotice(t *testing.T) {
+	a, ui, p, _ := newApp(t, &fakeFetcher{})
+	cod := detect.Game{Key: "steam-1938090", Name: "Call of Duty", Source: "catalog"}
+	a.MuteGame(cod.Key)
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cod}}}
+	a.Tick(ctx)
+	if len(ui.shows) != 0 {
+		t.Fatal("muted: nothing shown")
+	}
+	a.UnmuteAndShow(ctx, cod.Key)
+	a.Wait()
+	if a.MutedCount() != 0 || len(ui.shows) != 1 || ui.shows[0].GameKey != cod.Key {
+		t.Fatalf("click must unmute and show COD: muted=%d shows=%d", a.MutedCount(), len(ui.shows))
 	}
 }

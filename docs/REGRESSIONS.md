@@ -30,3 +30,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-08 | Game pages: dates/headings glued onto patch lines; near-duplicate facts | internal/sources:TestTidyGluedHeadings, internal/intel:TestFactsDedupNormalised |
 | 2026-12-08 | Latest patch from press notes as last resort | internal/briefing:TestLatestPatchFromPressNotes |
 | 2026-12-08 | "doesn't seem to be coming up when I launch Call of Duty" (COD muted, nothing said so) | internal/app:TestMutedGameTellsThePlayer |
+| 2026-12-08 | Still not showing in COD after updating: the mute stayed on, and every kit said 0.20.4 | internal/app:TestUnmuteAndShowFromNotice, internal/sitecheck:TestBuildStampsRealVersion |

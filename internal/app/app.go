@@ -70,7 +70,7 @@ type App struct {
 	// turned off just started, so the player learns why nothing appeared
 	// and how to undo it (founder report 2026-12-08: COD had been muted
 	// and the overlay "stopped coming up"). nil = silent.
-	OnMuted    func(gameName string)
+	OnMuted    func(key, gameName string)
 	mutedNoted map[string]bool
 	// Discover suggests similar games (local catalog; nil = off).
 	Discover func(gameKey string) []intel.Suggestion
@@ -310,7 +310,7 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 			a.Log("briefings are off for %s (turned off by the player): not shown", g.Name)
 		}
 		if tell && a.OnMuted != nil {
-			a.OnMuted(g.Name)
+			a.OnMuted(g.Key, g.Name)
 		}
 		a.saveState()
 		return
@@ -1100,6 +1100,24 @@ func (a *App) MuteGame(key string) {
 	a.SetSettings(s)
 	a.setOnScreen("")
 	a.UI.Hide()
+}
+
+// UnmuteAndShow is a click on the "Briefings are off for <game>" notice:
+// turn that game's briefings back on and show it now if it's running.
+func (a *App) UnmuteAndShow(ctx context.Context, key string) {
+	a.SetGameShow(key, true)
+	a.mu.Lock()
+	var g *detect.Game
+	if a.active != nil && a.active.game.Key == key {
+		cp := a.active.game
+		g = &cp
+	}
+	a.mu.Unlock()
+	if g != nil {
+		a.onStart(ctx, *g)
+		return
+	}
+	a.ShowGame(key)
 }
 
 // SetGameShow is the overlay's "Show this when I launch <game>" checkbox.

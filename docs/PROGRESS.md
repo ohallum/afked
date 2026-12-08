@@ -8,6 +8,9 @@
 
 
 
+## v0.36.2 (2026-12-08): clickable unmute, real version stamp
+- Founder: "still isn't coming up". Fresh log showed v0.36.1 running (its new "briefings are off" line) but stamped 0.20.4, and settings.json untouched since Dec 7 with both COD keys muted. Unmuted on his PC (settings.json, with permission via the device bridge). Fixes: clicking the notice unmutes + shows; build.sh takes the version from source. See `docs/releases/v0.36.2-cost.md`.
+
 ## v0.36.1 (2026-12-08): a muted game says so
 - Founder report "it doesn't seem to be coming up when I launch Call of Duty or any game". His log: the PC was still running v0.20.4 (autostarted), and both COD keys were in `mutedGames`. A muted launch now shows a tray notice once per run with how to undo it, and logs it. Regression `internal/app:TestMutedGameTellsThePlayer`. See `docs/releases/v0.36.1-cost.md`.
 

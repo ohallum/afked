@@ -3,7 +3,9 @@
 # Same commit + same Go version => byte-identical exe (see docs/TESTING.md).
 set -eu
 cd "$(dirname "$0")/.."
-VERSION="${VERSION:-0.20.4}"
+# Version comes from the app source (was a stale 0.20.4 default, so every
+# kit logged and registered itself as 0.20.4: founder debug 2026-12-08).
+VERSION="${VERSION:-$(grep -oE 'version *= *"[0-9]+\.[0-9]+\.[0-9]+' cmd/afked/main_windows.go | grep -oE '[0-9.]+$')}"
 COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
 DIRTY=""
 git diff --quiet 2>/dev/null || DIRTY="-dirty"

@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 	"unsafe"
@@ -30,7 +31,7 @@ import (
 )
 
 var (
-	version = "0.36.1-dev"
+	version = "0.36.2-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -289,8 +290,11 @@ func main() {
 	}
 
 	t := &tray.Tray{Tip: "AFKed — watching for games", QuitMsg: msgTrayQuit, Hotkey: a.Settings().Hotkey}
-	a.OnMuted = func(name string) {
-		t.Notify("Briefings are off for "+name, "You turned them off for this game. To get them back, right-click the AFKed icon and choose \"Show briefings for all games again\".")
+	var mutedKey atomic.Value // game named by the last "briefings are off" notice
+	mutedKey.Store("")
+	a.OnMuted = func(key, name string) {
+		mutedKey.Store(key)
+		t.Notify("Briefings are off for "+name, "Click here to turn them back on and see what you missed.")
 	}
 	t.Menu = func() []winapi.MenuItem {
 		st := a.Settings()
@@ -455,7 +459,13 @@ func main() {
 		}
 		return t.ActiveHotkey + " reopens AFKed"
 	}
-	t.OnNotifyClick = func() { a.ShowLast() }
+	t.OnNotifyClick = func() {
+		if k, _ := mutedKey.Swap("").(string); k != "" {
+			go a.UnmuteAndShow(context.Background(), k)
+			return
+		}
+		a.ShowLast()
+	}
 	// Alt+Shift+A: bring the briefing back (or close it), any time.
 	t.OnHotkey = func() { go a.ToggleLast() }
 	ov.CB.Covered = func() { a.Covered(t.Notify) }

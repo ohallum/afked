@@ -129,3 +129,16 @@ func TestWhatsNewListsCurrentRelease(t *testing.T) {
 		t.Fatal("home page must link to /whats-new/")
 	}
 }
+
+// TestBuildStampsRealVersion: scripts/build.sh had a hard-coded 0.20.4
+// default, so every test kit logged and registered itself as 0.20.4 and
+// hid which build a tester was really running (founder debug 2026-12-08).
+func TestBuildStampsRealVersion(t *testing.T) {
+	b, err := os.ReadFile("../../scripts/build.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if regexp.MustCompile(`VERSION:-\d`).Match(b) || !strings.Contains(string(b), "cmd/afked/main_windows.go") {
+		t.Fatal("build.sh must take its version from cmd/afked/main_windows.go, not a literal")
+	}
+}

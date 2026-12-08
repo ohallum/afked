@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.36.2",
+  "date": "2026-12-08",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Click the \"Briefings are off\" notice to turn a game's briefings back on and see it right away"
+   },
+   {
+    "kind": "fix",
+    "text": "AFKed now shows its real version number in Windows' Installed apps list"
+   }
+  ]
+ },
+ {
   "version": "0.36.1",
   "date": "2026-12-08",
   "changes": [
