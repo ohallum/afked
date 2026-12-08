@@ -4,8 +4,8 @@
   "source": "Blizzard Press Center (blizzard.gamespress.com)",
   "rights": "Blizzard trademark usage guidelines: logo used unaltered except size; no implied affiliation",
   "size": [
-   160,
-   129
+   274,
+   224
   ]
  },
  "bnet-wow": {
@@ -42,6 +42,15 @@
   "size": [
    640,
    203
+  ]
+ },
+ "bnet-hearthstone": {
+  "file": "/brand/hearthstone.png",
+  "source": "Blizzard Press Center (blizzard.gamespress.com)",
+  "rights": "Blizzard trademark usage guidelines: logo used unaltered except size; no implied affiliation",
+  "size": [
+   276,
+   172
   ]
  }
 }
