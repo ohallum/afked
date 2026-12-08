@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          cache-dependency-path: go.mod  # no go.sum (stdlib only): without this, setup-go skips its build cache
       - run: go run ./cmd/afked-probe -feeds '${{ inputs.feeds }}' | tee report.md
       - run: |
           git config user.name afked-probe; git config user.email actions@users.noreply.github.com

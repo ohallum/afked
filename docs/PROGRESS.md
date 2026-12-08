@@ -8,6 +8,9 @@
 
 
 
+## CI (2026-12-08): Go build cache switched on
+- `actions/setup-go` skipped caching because the repo has no go.sum (stdlib only); every workflow now sets `cache-dependency-path: go.mod`. Baseline before: unit tests 1m46s, Windows build + self-test 2m27s (run 48147535991).
+
 ## v0.36.0 (2026-12-08): 147 games, /whats-new/ patch notes page
 - 44 more catalog games (strategy, survival, roguelikes, co-op, soulslikes), each with a site page automatically; public patch notes rebuilt into `site/marketing/changelog.json` and served at /whats-new/ (home card shows the current version only; gate checks it leads with the app version). See `docs/releases/v0.36.0-cost.md`.
 

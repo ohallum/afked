@@ -29,6 +29,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          cache-dependency-path: go.mod  # no go.sum (stdlib only): without this, setup-go skips its build cache
       - name: Pages are current
         run: go run ./cmd/siteexport -check
       - name: SEO regression tests (block the deploy on failure)

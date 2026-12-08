@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.24"
+          cache-dependency-path: go.mod  # no go.sum (stdlib only): without this, setup-go skips its build cache
       - name: Design tokens are generated from design-tokens/tokens.json
         run: go run ./cmd/tokengen -check
       - run: go vet ./...
@@ -36,6 +37,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.24"
+          cache-dependency-path: go.mod  # no go.sum (stdlib only): without this, setup-go skips its build cache
       - name: Icon resource is current
         shell: pwsh
         run: go run ./cmd/mksyso brand/icons/app/afked.ico cmd/afked/rsrc_windows_amd64.syso; git diff --exit-code cmd/afked/rsrc_windows_amd64.syso

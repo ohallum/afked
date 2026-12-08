@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          cache-dependency-path: go.mod  # no go.sum (stdlib only): without this, setup-go skips its build cache
       - name: Tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin imagemagick python3-pil >/dev/null
       - name: Capture genuine briefings
