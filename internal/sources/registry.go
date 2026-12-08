@@ -69,6 +69,16 @@ var Registry = map[string]SourceInfo{
 	},
 	// Meta V2 statistical source (Dota 2). Free public API, no key; one
 	// cached heroStats call per 12 h per PC. docs/SOURCE-VALIDATION.md.
+	"steamsearch": {
+		ID:            "steamsearch",
+		Name:          "Steam store search (game identity)",
+		TermsURL:      "https://store.steampowered.com/subscriber_agreement/",
+		TermsChecked:  "2026-12-08",
+		AllowedFields: []string{"Steam app ID and store name for a game AFKed detected but doesn't recognise (identity only; news comes from Steam News)"},
+		Attribution:   "Valve / Steam (store data)",
+		TTL:           30 * 24 * time.Hour,
+		MaxPerDay:     20,
+	},
 	"opendota": {
 		ID:            "opendota",
 		Name:          "OpenDota",

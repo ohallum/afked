@@ -78,6 +78,17 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 			ty += lineH(FontSmall)
 		}
 	}
+	if b.Unrecognised && b.GameKey != "" && b.State != briefing.StateLoading {
+		lbl := "Not the right game?"
+		col := TokBrandAfkPurple
+		if st.Hover.Action == ActFix {
+			col = T.Text
+		}
+		lw := m.Width(lbl, FontSmallB)
+		add([]Op{{Kind: OpText, X: 0, Y: ty + 4, Text: lbl, Font: FontSmallB, Color: col}}, pad, cy)
+		L.Hits = append(L.Hits, Hit{X: pad, Y: cy + ty + 2, W: lw + 4, H: lineH(FontSmallB) + 4, Action: ActFix, Key: true, Tip: "Tell AFKed which game this is"})
+		ty += lineH(FontSmallB) + 4
+	}
 	ty += 10
 	// Freshness and refresh results live in the footer (layout refinement
 	// 2026-12-07), so the banner only identifies the game.

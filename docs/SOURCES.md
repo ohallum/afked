@@ -92,3 +92,9 @@ Every row marked ✅ has an entry in `internal/sources/registry.go` (terms URL, 
 - **How:** free public API, no key. One call per 12 hours per PC, cached on disk and refreshed in the background, so the launch never waits. Kill switch ID `opendota`.
 - **Attribution:** "OpenDota", linked on the Meta tab.
 - **Terms:** see `docs/SOURCE-VALIDATION.md`. Re-review before paid sponsorship.
+
+## Steam store search (game identity, 2026-12-08)
+- **What:** `store.steampowered.com/api/storesearch` returns the Steam app ID and store name for a game AFKed detected but doesn't recognise (bought on EA, Xbox, GOG…), and the results for "Which game is this?".
+- **How:** called from the player's PC, never from our servers. One lookup per unknown game, exact-name matches only, kept in local state (`steamChecked`); unmatched names are retried after 30 days. The player's own searches on "Which game is this?" are on demand. Kill switch ID `steamsearch`.
+- **Used for:** identity only. The game's news then comes from Steam News (already permitted) and its art from Steam's store CDN (already used).
+- **Limits:** delisted games (e.g. Battlefield: Bad Company 2) return nothing; the player can still pick from AFKed's catalog.

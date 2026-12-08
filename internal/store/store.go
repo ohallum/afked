@@ -33,18 +33,21 @@ type OverlaySettings struct {
 
 // Settings are user preferences. Edited from the tray menu or by hand.
 type Settings struct {
-	Autostart          bool                      `json:"autostart"`
-	Overlay            OverlaySettings           `json:"overlay"`
-	Categories         map[sources.Category]bool `json:"categories"` // false = hide category
-	MutedGames         map[string]bool           `json:"mutedGames"`
-	FirstRunLookbackD  int                       `json:"firstRunLookbackDays"`
-	RefreshIntervalMin int                       `json:"refreshIntervalMinutes"`
-	DeepDetection      bool                      `json:"deepDetection"`    // opt-in: read file names next to unknown exes
-	LargerText         bool                      `json:"largerText"`       // accessibility: scale the overlay 115%
-	FullscreenNotice   bool                      `json:"fullscreenNotice"` // one notification at launch when a fullscreen game hides the briefing
-	ShowSponsored      bool                      `json:"showSponsored"`    // one labelled sponsored card per briefing, when available
-	LayoutRev          int                       `json:"layoutRev"`        // settings migrations (2 = wide sectioned default)
-	Hotkey             string                    `json:"hotkey,omitempty"` // reopen shortcut: "" = Alt+Shift+A, "ctrl+shift+a", "ctrl+alt+a", "off"
+	Autostart  bool                      `json:"autostart"`
+	Overlay    OverlaySettings           `json:"overlay"`
+	Categories map[sources.Category]bool `json:"categories"` // false = hide category
+	MutedGames map[string]bool           `json:"mutedGames"`
+	// GameAliases: games the player identified ("Not the right game?"):
+	// detected key -> the game it really is. Local to this PC.
+	GameAliases        map[string]GameAlias `json:"gameAliases,omitempty"`
+	FirstRunLookbackD  int                  `json:"firstRunLookbackDays"`
+	RefreshIntervalMin int                  `json:"refreshIntervalMinutes"`
+	DeepDetection      bool                 `json:"deepDetection"`    // opt-in: read file names next to unknown exes
+	LargerText         bool                 `json:"largerText"`       // accessibility: scale the overlay 115%
+	FullscreenNotice   bool                 `json:"fullscreenNotice"` // one notification at launch when a fullscreen game hides the briefing
+	ShowSponsored      bool                 `json:"showSponsored"`    // one labelled sponsored card per briefing, when available
+	LayoutRev          int                  `json:"layoutRev"`        // settings migrations (2 = wide sectioned default)
+	Hotkey             string               `json:"hotkey,omitempty"` // reopen shortcut: "" = Alt+Shift+A, "ctrl+shift+a", "ctrl+alt+a", "off"
 	// Relaunch: "" = every launch shows the briefing (founder, 2026-12-07);
 	// "quiet" = a relaunch within a few hours opens only if something is new
 	// (Evolution §21, opt-in).
@@ -117,6 +120,12 @@ type GameState struct {
 	// saw this game. Until the player has been briefed with stories, the
 	// "While You Were AFK" window starts here.
 	AwaySince time.Time `json:"awaySince,omitempty"`
+	// SteamChecked: when AFKed last looked this game up on Steam (unknown
+	// games only; retried after 30 days when nothing matched).
+	SteamChecked time.Time `json:"steamChecked,omitempty"`
+	// LookOnly: an installed game opened from My Games, never launched
+	// with AFKed running (listed as installed, not played).
+	LookOnly bool `json:"lookOnly,omitempty"`
 	// Viewed: intelligence the player has looked at on this PC (story and
 	// merged-member IDs, "meta:<patch>", "overview:<sig>", "dismiss:<id>")
 	// -> unix time. Drives the tab indicators; kept between sessions.
@@ -318,4 +327,11 @@ func (s *Store) SaveNews(gameKey string, c CachedNews) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.writeJSON(cacheName(gameKey), c)
+}
+
+// GameAlias is the game a detected game really is (picked by the player).
+type GameAlias struct {
+	Key        string `json:"key"`
+	Name       string `json:"name"`
+	SteamAppID int    `json:"steamAppID,omitempty"`
 }

@@ -20,28 +20,7 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	y += 16
 	// The box.
-	bh := 44.0
-	border := T.Divider
-	if st.SearchFocus {
-		border = TokBrandAfkPurple
-	}
-	L.Header = append(L.Header, Op{Kind: OpRoundRect, X: pad, Y: y, W: inner, H: bh, Radius: 10, Fill: T.CardBg, Border: border, HasBorder: true})
-	L.Header = append(L.Header, searchIcon(pad+22, y+bh/2, T.Text2)...)
-	f := Font{Size: 15, Line: 22, Weight: 400}
-	tx := pad + 42
-	if st.Query == "" {
-		ph := "Search " + briefing.ShortName(b.GameName) + " builds, settings, patch notes, events…"
-		L.Header = append(L.Header, Op{Kind: OpText, X: tx, Y: y + (bh-lineH(f))/2, Text: Wrap(m, ph, f, inner-60, 1)[0], Font: f, Color: T.Text3})
-	} else {
-		q := Wrap(m, st.Query, f, inner-60, 1)[0]
-		L.Header = append(L.Header, Op{Kind: OpText, X: tx, Y: y + (bh-lineH(f))/2, Text: q, Font: f, Color: T.Text})
-		tx += m.Width(q, f) + 1
-	}
-	if st.SearchFocus {
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx + 1, Y: y + 12, W: 1.5, H: bh - 24, Fill: TokBrandAfkPurple})
-	}
-	L.Hits = append(L.Hits, Hit{X: pad, Y: y, W: inner, H: bh, Action: ActSearch})
-	y += bh + 12
+	y = searchBox(&L, st, m, pad, inner, y, "Search "+briefing.ShortName(b.GameName)+" builds, settings, patch notes, events…")
 	// Suggestions (always available: one click runs them).
 	cx := pad
 	for _, s := range briefing.SearchSuggestions(b.Tags) {
@@ -130,6 +109,13 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 			add([]Op{{Kind: OpText, X: 2, Y: 0, Text: ln, Font: FontBody, Color: T.Text2}}, nil, lineH(FontBody)-10)
 		}
 	}
+	return finishTextPage(L, st, headerH, cy, width, maxH)
+}
+
+// finishTextPage sizes a page with a text box (stable height while typing)
+// and its scrolling content.
+func finishTextPage(L Layout, st UIState, headerH, cy, width, maxH float64) Layout {
+	T := Theme
 	L.ContentH = cy + 8
 	total := math.Min(maxH, headerH+L.ContentH+8)
 	if total < 420 && maxH >= 420 {
@@ -144,4 +130,31 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	}
 	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: width, H: total, Radius: T.Radius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
 	return L
+}
+
+// searchBox draws the text box shared by Quick Intel and "Which game is
+// this?" (st.Query, st.SearchFocus). Returns the y below it.
+func searchBox(L *Layout, st UIState, m Measurer, pad, inner, y float64, placeholder string) float64 {
+	T := Theme
+	bh := 44.0
+	border := T.Divider
+	if st.SearchFocus {
+		border = TokBrandAfkPurple
+	}
+	L.Header = append(L.Header, Op{Kind: OpRoundRect, X: pad, Y: y, W: inner, H: bh, Radius: 10, Fill: T.CardBg, Border: border, HasBorder: true})
+	L.Header = append(L.Header, searchIcon(pad+22, y+bh/2, T.Text2)...)
+	f := Font{Size: 15, Line: 22, Weight: 400}
+	tx := pad + 42
+	if st.Query == "" {
+		L.Header = append(L.Header, Op{Kind: OpText, X: tx, Y: y + (bh-lineH(f))/2, Text: Wrap(m, placeholder, f, inner-60, 1)[0], Font: f, Color: T.Text3})
+	} else {
+		q := Wrap(m, st.Query, f, inner-60, 1)[0]
+		L.Header = append(L.Header, Op{Kind: OpText, X: tx, Y: y + (bh-lineH(f))/2, Text: q, Font: f, Color: T.Text})
+		tx += m.Width(q, f) + 1
+	}
+	if st.SearchFocus {
+		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx + 1, Y: y + 12, W: 1.5, H: bh - 24, Fill: TokBrandAfkPurple})
+	}
+	L.Hits = append(L.Hits, Hit{X: pad, Y: y, W: inner, H: bh, Action: ActSearch})
+	return y + bh + 12
 }

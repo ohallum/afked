@@ -82,6 +82,8 @@ const (
 	ActCopy     // Meta V2: copy a build as text (URL = the text)
 	ActClass    // Meta: expand / collapse a class build (Index = spec)
 	ActUrgentOK // Events: dismiss the "ending soon" indicator (Index = story)
+	ActFix      // header: "Not the right game?" (opens PageFix)
+	ActFixPick  // PageFix: this is the game (Index = result)
 )
 
 // Hit is a clickable region.
@@ -215,6 +217,8 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 		L = buildGames(b, st, m, width, maxH, now)
 	case st.Page == PageSearch:
 		L = buildSearch(b, st, m, width, maxH, now)
+	case st.Page == PageFix:
+		L = buildFix(b, st, m, width, maxH, now)
 	case st.Page == PageSettings:
 		L = buildSettings(b, st, m, width, maxH, now)
 	case st.Page == PageDiscover:

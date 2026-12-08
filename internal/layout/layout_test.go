@@ -541,3 +541,48 @@ func TestMyGamesTiles(t *testing.T) {
 		t.Fatalf("official logo tile and initials tile (logo %v, initials %v)", logo, mono)
 	}
 }
+
+// "We need a solution to finding all games": an unrecognised game offers
+// "Not the right game?", which opens a search the player picks from.
+func TestNotTheRightGame(t *testing.T) {
+	b := briefing.Demo(now)
+	m := ApproxMeasurer{}
+	has := func(L Layout, a Action) bool {
+		for _, h := range L.Hits {
+			if h.Action == a {
+				return true
+			}
+		}
+		return false
+	}
+	if has(Build(b, UIState{Full: true}, m, 760, 900, now), ActFix) {
+		t.Fatal("recognised games don't show the link")
+	}
+	b.Unrecognised, b.GameName = true, "cod25"
+	L := Build(b, UIState{Full: true}, m, 760, 900, now)
+	if !has(L, ActFix) || !strings.Contains(L.SVG(0), "Not the right game?") {
+		t.Fatal("unrecognised game: link in the header")
+	}
+	b.Fix = briefing.FixSearch{Query: "black ops 7", Results: []briefing.GameRef{
+		{Key: "steam-3606480", Name: "Call of Duty: Black Ops 7", SteamAppID: 3606480},
+		{Key: "steam-1938090", Name: "Call of Duty", SteamAppID: 1938090},
+	}}
+	F := Build(b, UIState{Page: PageFix, Query: "black ops 7", SearchFocus: true}, m, 760, 900, now)
+	svg := F.SVG(0)
+	if !strings.Contains(svg, "Which game is this?") || !strings.Contains(svg, "cod25") || !strings.Contains(svg, "Call of Duty: Black Ops 7") {
+		t.Fatal("fix page content")
+	}
+	picks := 0
+	for _, h := range F.Hits {
+		if h.Action == ActFixPick {
+			picks++
+		}
+	}
+	if picks != 2 {
+		t.Fatalf("one pick per result, got %d", picks)
+	}
+	b.Fix = briefing.FixSearch{Query: "zzz"}
+	if !strings.Contains(Build(b, UIState{Page: PageFix}, m, 760, 900, now).SVG(0), "No games found") {
+		t.Fatal("honest empty result")
+	}
+}

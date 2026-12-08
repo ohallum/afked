@@ -127,3 +127,6 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 10. (v0.29.4) With the Epic Games Launcher open, play WoW Forever (windowed or fullscreen): the briefing is for WoW Forever, and My Games never lists a launcher.
 11. (v0.29.5) Launch Call of Duty: Black Ops 7 (Battle.net or Steam): the header says "Call of Duty: Black Ops 7" (not "cod25") with COD news; My Games has no "cod25".
 12. (v0.29.6) In COD, close the briefing (Time to Play or ×) and keep playing 10+ minutes, including switching modes: it does not reappear. Alt+Shift+A opens it. Quit COD, wait 2 minutes, relaunch: it shows.
+13. (v0.30.0) Launch a game AFKed doesn't know (e.g. one from the EA app or Xbox). If its exact name is on Steam, within a few seconds the briefing fills with its Steam news.
+14. (v0.30.0) On a game showing "Not the right game?", click it, type the name, press Enter, click **This one**. The briefing switches to that game. Relaunch it later: it's still that game.
+15. (v0.30.0) Drawer → My Games: installed games appear under "INSTALLED · NOT PLAYED YET"; opening one loads its briefing.

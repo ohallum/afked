@@ -8,6 +8,9 @@
 
 
 
+## v0.30.0 (2026-12-08): finding all games (no-key parts)
+- Unknown games resolved on Steam (exact name, once, background); "Not the right game?" → "Which game is this?" with catalog + Steam results, remembered per PC; My Games lists installed games; Hearthstone logo. See `docs/releases/v0.30.0-cost.md`. Waiting on founder: Steam Web API key (weekly full index), opt-in reports.
+
 ## 2026-12-08: debug gate before every push
 - Founder: "add a debug we do before we push anything". `scripts/predeploy.sh` (9 checks, blocks on failure) + `.githooks/pre-push`; `scripts/release.sh` releases only after CI passes on real Windows; `docs/REGRESSIONS.md` maps every reported bug to its test (20 so far, all enforced); the Windows self-test replays detection bugs with real processes. Rule added to CLAUDE.md.
 

@@ -30,7 +30,7 @@ import (
 )
 
 var (
-	version = "0.29.6-dev"
+	version = "0.30.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -231,6 +231,17 @@ func main() {
 	// Official publisher logos for games without Steam art (afked.ai/brand).
 	bl := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/brand/index.json", Path: filepath.Join(st.Dir(), "brand-index.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
 	a.BrandLogo = func(key string) string { return briefing.BrandLogoFor(bl.Bytes(), key) }
+	ss := &sources.SteamSearch{Disabled: cat.SourceDisabled}
+	a.SteamResolve = func(ctx context.Context, name string) (int, string, error) {
+		app, err := ss.Resolve(ctx, name)
+		if err != nil || app == nil {
+			return 0, "", err
+		}
+		return app.ID, app.Name, nil
+	}
+	a.FixCandidates = func(ctx context.Context, q string) ([]briefing.GameRef, error) {
+		return fixCandidates(ctx, cat, ss, q)
+	}
 	a.Family = func(key string) string { f, _ := cat.FamilyOf(key); return f }
 	a.SteamAppFor = func(key, name string) int {
 		if g := cat.LookupKey(key); g != nil && g.SteamAppID != 0 {
@@ -412,6 +423,9 @@ func main() {
 	ov.CB.Command = func(cmd int) { t.OnCmd(uint32(cmd)) }
 	ov.CB.SettingsRows = func() []layout.SettingRow { return settingsRows(a, t, packaged) }
 	ov.CB.Refresh = func(key string) { go a.RefreshNow(context.Background(), key) }
+	// "Which game is this?": search runs in the app; a pick re-identifies.
+	ov.CB.FixSearch = func(key, q string) { a.FixSearch(context.Background(), key, q) }
+	ov.CB.FixGame = func(key string, pick briefing.GameRef) { go a.FixGame(context.Background(), key, pick) }
 	ov.CB.HotkeyHint = func() string {
 		if t.ActiveHotkey == "" {
 			return ""

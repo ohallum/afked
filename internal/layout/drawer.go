@@ -64,6 +64,7 @@ const (
 	PageDiscover = "discover"
 	PageSettings = "settings"
 	PageSearch   = "search"
+	PageFix      = "fix" // "Which game is this?" (player picks the identity)
 )
 
 // headerBar draws the compact header (§15): menu, wordmark, "Your Gaming
@@ -160,7 +161,18 @@ func buildGames(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	y += 16
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "My Games", Font: Font{Size: 22, Line: 28, Weight: 700}, Color: T.Text})
 	y += 30
-	sub := count(len(b.MyGames), "game AFKed keeps up with", "games AFKed keeps up with")
+	played, installed := 0, 0
+	for _, g := range b.MyGames {
+		if g.Installed {
+			installed++
+		} else {
+			played++
+		}
+	}
+	sub := count(played, "game AFKed keeps up with", "games AFKed keeps up with")
+	if installed > 0 {
+		sub += " · " + count(installed, "more installed", "more installed")
+	}
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: sub, Font: FontSmall, Color: T.Text2})
 	y += 28
 	headerH := y
@@ -172,11 +184,21 @@ func buildGames(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	cw := (inner - gap*float64(cols-1)) / float64(cols)
 	ch := 76.0
 	cy := 0.0
+	col := 0
 	for i, g := range b.MyGames {
-		x := pad + float64(i%cols)*(cw+gap)
-		if i > 0 && i%cols == 0 {
+		if g.Installed && (i == 0 || !b.MyGames[i-1].Installed) {
+			// Installed but not played yet: AFKed already knows them.
+			if i > 0 {
+				cy += ch + gap + 8
+			}
+			L.Content = append(L.Content, Op{Kind: OpText, X: pad, Y: cy, Text: "INSTALLED · NOT PLAYED YET", Font: FontSmallB, Color: T.Text3})
+			cy += lineH(FontSmallB) + 8
+			col = 0
+		} else if i > 0 && col == 0 {
 			cy += ch + gap
 		}
+		x := pad + float64(col)*(cw+gap)
+		col = (col + 1) % cols
 		fill := T.CardBg
 		if st.Hover.Action == ActGame && st.Hover.Index == i {
 			fill = T.CardHover
@@ -200,7 +222,9 @@ func buildGames(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			L.Content = append(L.Content, Op{Kind: OpText, X: tx, Y: cy + 16, Text: ln, Font: FontSmallB, Color: T.Text})
 		}
 		meta := "Not played yet"
-		if !g.LastPlayed.IsZero() {
+		if g.Installed {
+			meta = "Installed"
+		} else if !g.LastPlayed.IsZero() {
 			meta = "Played " + briefing.Ago(g.LastPlayed, now) // "Played 2h ago", "Played yesterday"
 		}
 		if g.Current {

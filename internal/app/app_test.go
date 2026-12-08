@@ -737,3 +737,166 @@ func TestFamilyHandOffKeepsClosedBriefingClosed(t *testing.T) {
 		t.Fatalf("COD HQ -> Black Ops 7 with the briefing closed must not reopen it, shows=%d", n)
 	}
 }
+
+// "We need a solution to finding all games" (founder, 2026-12-07): a game
+// AFKed detects but doesn't recognise is looked up on Steam once, in the
+// background; the briefing on screen then gets its Steam news.
+func TestUnknownGameResolvedOnSteam(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, now := newApp(t, f)
+	lookups := 0
+	a.SteamResolve = func(_ context.Context, name string) (int, string, error) {
+		lookups++
+		if name == "STAR WARS Battlefront II" {
+			return 1237950, "STAR WARS™ Battlefront™ II", nil
+		}
+		return 0, "", nil
+	}
+	ctx := context.Background()
+	swbf := detect.Game{Key: "ea-swbf2", Name: "STAR WARS Battlefront II", PID: 7, Source: "library"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: swbf}}}
+	a.Tick(ctx)
+	a.Wait()
+	if gs := a.state.Games[swbf.Key]; gs == nil || gs.SteamAppID != 1237950 || gs.SteamChecked.IsZero() {
+		t.Fatalf("resolved and kept: %+v", gs)
+	}
+	ui.mu.Lock()
+	var newsShown bool
+	for _, u := range ui.updates {
+		newsShown = newsShown || (u.GameKey == swbf.Key && len(u.Stories) > 0)
+	}
+	ui.mu.Unlock()
+	if !newsShown {
+		t.Fatal("the briefing on screen gets the Steam news")
+	}
+	// Next launch: no new lookup, Steam ID used straight away.
+	now.add(time.Hour)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: swbf}}}
+	a.Tick(ctx)
+	now.add(2 * time.Hour)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: swbf}}}
+	a.Tick(ctx)
+	a.Wait()
+	if lookups != 1 {
+		t.Fatalf("one lookup per game, got %d", lookups)
+	}
+	// No exact match: remembered, not retried for 30 days.
+	bc2 := detect.Game{Key: "ea-bc2", Name: "Battlefield: Bad Company 2", PID: 8, Source: "library"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: bc2}}}
+	a.Tick(ctx)
+	a.Wait()
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: bc2}}}
+	a.Tick(ctx)
+	now.add(24 * time.Hour)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: bc2}}}
+	a.Tick(ctx)
+	a.Wait()
+	if lookups != 2 {
+		t.Fatalf("an unmatched game is not looked up again within 30 days, lookups=%d", lookups)
+	}
+}
+
+func TestFixGameRemembersIdentity(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, now := newApp(t, f)
+	a.FixCandidates = func(_ context.Context, q string) ([]briefing.GameRef, error) {
+		return []briefing.GameRef{{Key: "steam-3606480", Name: "Call of Duty: Black Ops 7", SteamAppID: 3606480}}, nil
+	}
+	ctx := context.Background()
+	raw := detect.Game{Key: "local-cod25", Name: "cod25", PID: 9, Source: "engine"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: raw}}}
+	a.Tick(ctx)
+	a.Wait()
+	ui.mu.Lock()
+	first := ui.shows[len(ui.shows)-1]
+	ui.mu.Unlock()
+	if !first.Unrecognised {
+		t.Fatal("no sources, no Steam identity: unrecognised")
+	}
+	a.FixSearch(ctx, raw.Key, "black ops 7")
+	a.Wait()
+	ui.mu.Lock()
+	got := ui.updates[len(ui.updates)-1]
+	ui.mu.Unlock()
+	if got.Fix.Query != "black ops 7" || len(got.Fix.Results) != 1 {
+		t.Fatalf("results reach the screen: %+v", got.Fix)
+	}
+	a.FixGame(ctx, raw.Key, got.Fix.Results[0])
+	a.Wait()
+	ui.mu.Lock()
+	last := ui.shows[len(ui.shows)-1]
+	ui.mu.Unlock()
+	if last.GameKey != "steam-3606480" || last.GameName != "Call of Duty: Black Ops 7" || last.Unrecognised {
+		t.Fatalf("switches to the picked game now: %s %q", last.GameKey, last.GameName)
+	}
+	// Next session: the detected game is the picked one straight away.
+	now.add(time.Hour)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: raw}}}
+	a.Tick(ctx)
+	a.mu.Lock()
+	stopped := a.active == nil
+	a.mu.Unlock()
+	if !stopped {
+		t.Fatal("the detected game stopping ends the picked game's session")
+	}
+	now.add(3 * time.Hour)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: raw}}}
+	a.Tick(ctx)
+	a.Wait()
+	ui.mu.Lock()
+	again := ui.shows[len(ui.shows)-1]
+	ui.mu.Unlock()
+	if again.GameKey != "steam-3606480" {
+		t.Fatalf("remembered on this PC: %s", again.GameKey)
+	}
+	a.mu.Lock()
+	mg := a.myGamesLocked()
+	a.mu.Unlock()
+	for _, g := range mg {
+		if g.Key == raw.Key {
+			t.Fatal("the raw detection is listed under the picked game only")
+		}
+	}
+}
+
+// My Games also lists installed games AFKed already knows about; opening
+// one loads its briefing without counting a launch.
+func TestMyGamesShowsInstalled(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, _ := newApp(t, f)
+	p.lib = []detect.InstalledGame{
+		{Key: "steam-730", Name: "Counter-Strike 2", SteamAppID: 730},
+		{Key: "steam-1086940", Name: "Baldur's Gate 3", SteamAppID: 1086940},
+		{Key: "steam-228980", Name: "Steamworks Common Redistributables", SteamAppID: 228980, Tool: true},
+	}
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	a.mu.Lock()
+	mg := a.myGamesLocked()
+	a.mu.Unlock()
+	if len(mg) != 2 || mg[0].Key != cs2.Key || mg[0].Installed || mg[1].Key != "steam-1086940" || !mg[1].Installed {
+		t.Fatalf("played first, then installed (no tools): %+v", mg)
+	}
+	if !a.ShowGame("steam-1086940") {
+		t.Fatal("an installed game opens")
+	}
+	a.Wait()
+	ui.mu.Lock()
+	var loaded bool
+	for _, u := range ui.updates {
+		loaded = loaded || (u.GameKey == "steam-1086940" && len(u.Stories) > 0)
+	}
+	ui.mu.Unlock()
+	if !loaded {
+		t.Fatal("its briefing loads")
+	}
+	a.mu.Lock()
+	mg = a.myGamesLocked()
+	launches := a.state.Games["steam-1086940"].Launches
+	a.mu.Unlock()
+	if launches != 0 || len(mg) != 2 || !mg[1].Installed {
+		t.Fatalf("a look isn't a launch: launches=%d %+v", launches, mg)
+	}
+}

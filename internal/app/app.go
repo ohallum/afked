@@ -58,7 +58,9 @@ type App struct {
 	// dismissed: when the player last closed each game's briefing. A
 	// re-detection soon after (COD handing off between its processes)
 	// must not bring it back (founder, 2026-12-07).
-	dismissed  map[string]time.Time
+	dismissed map[string]time.Time
+	// fix: "Which game is this?" searches by detected game key.
+	fix        map[string]briefing.FixSearch
 	refreshing map[string]bool // manual refreshes in flight (one per game)
 	Store      *store.Store
 	Watcher    Poller
@@ -95,6 +97,12 @@ type App struct {
 	MetaStats func(key string) *briefing.MetaStats
 	// Family: a game's family in the catalog ("cod"), "" = none.
 	Family func(key string) string
+	// FixCandidates searches AFKed's catalog and Steam for "Which game is
+	// this?" (the player's query).
+	FixCandidates func(ctx context.Context, q string) ([]briefing.GameRef, error)
+	// SteamResolve looks a game up on Steam by name (exact match only):
+	// app ID and store name, 0 when none.
+	SteamResolve func(ctx context.Context, name string) (int, string, error)
 	// SteamAppFor: the catalog's Steam app ID for a game launched
 	// elsewhere (0 = none), for its art in My Games.
 	SteamAppFor func(key, name string) int
@@ -196,9 +204,9 @@ func (a *App) Tick(ctx context.Context) {
 	for _, ev := range a.Watcher.Poll(a.Now()) {
 		switch ev.Type {
 		case detect.GameStarted:
-			a.onStart(ctx, ev.Game)
+			a.onStart(ctx, a.aliased(ev.Game))
 		case detect.GameStopped:
-			a.onStop(ev.Game)
+			a.onStop(a.aliased(ev.Game))
 		}
 	}
 }
@@ -240,10 +248,16 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 			base.AwaySince = gs.AwaySince
 		}
 	}
-	gs.Name, gs.LastStart = g.Name, now
+	// Steam identity found earlier for a game detection doesn't know.
+	if g.SteamAppID == 0 && gs.SteamAppID != 0 {
+		g.SteamAppID = gs.SteamAppID
+	}
+	gs.Name, gs.LastStart, gs.LookOnly = g.Name, now, false
 	if g.SteamAppID != 0 {
 		gs.SteamAppID = g.SteamAppID
 	}
+	lookup := g.SteamAppID == 0 && g.Source != "player" && a.SteamResolve != nil &&
+		(gs.SteamChecked.IsZero() || now.Sub(gs.SteamChecked) > steamRecheck)
 	gs.Launches++
 	a.state.Metrics.GameLaunches++
 	prevKey, prevVisible := "", false
@@ -263,6 +277,13 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	a.active = &session{game: g, base: base, started: now, copy: cp, newGame: newGame}
 	a.mu.Unlock()
 	a.Log("game started: %s (%s via %s)", g.Name, g.Key, g.Source)
+	if lookup && !a.hasSource(g) {
+		a.bg.Add(1)
+		go func() {
+			defer a.bg.Done()
+			a.resolveSteam(ctx, g)
+		}()
+	}
 
 	if muted {
 		a.saveState()
@@ -471,6 +492,8 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 		MetaStats: stats, ClassBuilds: cbs, EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key),
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
+	b.Unrecognised = g.SteamAppID == 0 && !a.hasSource(g)
+	b.Fix = a.fix[g.Key]
 	if gs := a.state.Games[g.Key]; gs != nil && len(gs.Viewed) > 0 {
 		b.Viewed = make(map[string]bool, len(gs.Viewed))
 		for id := range gs.Viewed {
@@ -492,6 +515,12 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 func (a *App) myGamesLocked() []briefing.GameRef {
 	var out []briefing.GameRef
 	for k, gs := range a.state.Games {
+		if gs.LookOnly {
+			continue // only looked at from My Games; listed as installed below
+		}
+		if _, aliased := a.settings.GameAliases[k]; aliased {
+			continue // the player said which game this is; listed under that game
+		}
 		if strings.HasPrefix(k, "local-") && detect.LauncherName(gs.Name) {
 			continue // a launcher once mistaken for a game (fixed in v0.29.4)
 		}
@@ -526,6 +555,41 @@ func (a *App) myGamesLocked() []briefing.GameRef {
 		}
 		return out[i].LastPlayed.After(out[j].LastPlayed)
 	})
+	return append(out, a.installedLocked(out)...)
+}
+
+// installedLocked: games in the player's launcher libraries not played with
+// AFKed yet (founder, 2026-12-08: show what AFKed already knows about).
+func (a *App) installedLocked(played []briefing.GameRef) []briefing.GameRef {
+	if a.Watcher == nil {
+		return nil
+	}
+	have := map[string]bool{}
+	for _, g := range played {
+		have[g.Key] = true
+	}
+	var out []briefing.GameRef
+	for _, lg := range a.Watcher.Library(a.Now()) {
+		if lg.Tool || lg.Key == "" || have[lg.Key] || detect.LauncherName(lg.Name) {
+			continue
+		}
+		if _, aliased := a.settings.GameAliases[lg.Key]; aliased {
+			continue
+		}
+		have[lg.Key] = true
+		r := briefing.GameRef{Key: lg.Key, Name: lg.Name, SteamAppID: lg.SteamAppID, Installed: true}
+		id := lg.SteamAppID
+		if id == 0 && a.SteamAppFor != nil {
+			id = a.SteamAppFor(lg.Key, lg.Name)
+		}
+		if id != 0 {
+			r.Art = sources.SteamHeader(id)
+		} else {
+			r.Logo = a.brandLogo(lg.Key)
+		}
+		out = append(out, r)
+	}
+	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name) })
 	return out
 }
 
@@ -538,9 +602,35 @@ func (a *App) ShowGame(key string) bool {
 		return a.ShowLast()
 	}
 	gs := a.state.Games[key]
+	fresh := false
+	if gs == nil {
+		// An installed game opened from My Games: a look-only entry (no
+		// launch counted) so its briefing can load.
+		for _, lg := range a.Watcher.Library(a.Now()) {
+			if lg.Key == key && !lg.Tool {
+				id := lg.SteamAppID
+				if id == 0 && a.SteamAppFor != nil {
+					id = a.SteamAppFor(key, lg.Name)
+				}
+				gs = &store.GameState{Name: lg.Name, SteamAppID: id, FirstSeen: a.Now(), Shown: map[string]int64{}, LookOnly: true}
+				a.state.Games[key] = gs
+				fresh = true
+				break
+			}
+		}
+	}
 	a.mu.Unlock()
 	if gs == nil {
 		return false
+	}
+	if fresh {
+		defer func() {
+			a.bg.Add(1)
+			go func() {
+				defer a.bg.Done()
+				a.RefreshNow(context.Background(), key)
+			}()
+		}()
 	}
 	var items []sources.Item
 	var at time.Time
@@ -1335,4 +1425,136 @@ func (a *App) familyHandOff(prev string, prevVisible bool, next string) bool {
 	}
 	f := a.Family(prev)
 	return f != "" && f == a.Family(next)
+}
+
+// steamRecheck: how long before an unmatched game is looked up again.
+const steamRecheck = 30 * 24 * time.Hour
+
+// resolveSteam gives a game AFKed doesn't recognise its Steam identity
+// (news and art), once, in the background. The briefing on screen updates
+// when it is that game's.
+func (a *App) resolveSteam(ctx context.Context, g detect.Game) {
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	id, name, err := a.SteamResolve(ctx, g.Name)
+	now := a.Now()
+	a.mu.Lock()
+	gs := a.state.Games[g.Key]
+	if gs == nil {
+		a.mu.Unlock()
+		return
+	}
+	if err != nil {
+		a.mu.Unlock()
+		a.Log("steam lookup for %s failed: %v", g.Name, err)
+		return
+	}
+	gs.SteamChecked = now
+	if id == 0 {
+		a.mu.Unlock()
+		a.Log("steam lookup: no exact match for %q", g.Name)
+		a.saveState()
+		return
+	}
+	gs.SteamAppID = id
+	if a.active != nil && a.active.game.Key == g.Key {
+		a.active.game.SteamAppID = id
+	}
+	a.mu.Unlock()
+	a.Log("steam lookup: %s is Steam app %d (%s)", g.Name, id, name)
+	a.saveState()
+	if a.visibleFor(g.Key) {
+		a.RefreshNow(ctx, g.Key)
+	}
+}
+
+// aliased maps a detected game to the game the player said it is.
+func (a *App) aliased(g detect.Game) detect.Game {
+	a.mu.Lock()
+	al, ok := a.settings.GameAliases[g.Key]
+	a.mu.Unlock()
+	if !ok || al.Key == "" {
+		return g
+	}
+	return detect.Game{Key: al.Key, Name: al.Name, SteamAppID: al.SteamAppID, PID: g.PID, Source: "player"}
+}
+
+// FixSearch runs "Which game is this?" for the game on screen: catalog and
+// Steam matches for the player's query, shown as they arrive.
+func (a *App) FixSearch(ctx context.Context, key, q string) {
+	q = strings.TrimSpace(q)
+	if key == "" || q == "" || a.FixCandidates == nil {
+		return
+	}
+	a.setFix(key, briefing.FixSearch{Query: q, Searching: true})
+	a.bg.Add(1)
+	go func() {
+		defer a.bg.Done()
+		ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
+		defer cancel()
+		res, err := a.FixCandidates(ctx, q)
+		a.setFix(key, briefing.FixSearch{Query: q, Results: res, Failed: err != nil && len(res) == 0})
+	}()
+}
+
+// setFix stores the search state and updates the briefing on screen.
+func (a *App) setFix(key string, f briefing.FixSearch) {
+	a.mu.Lock()
+	if a.fix == nil {
+		a.fix = map[string]briefing.FixSearch{}
+	}
+	a.fix[key] = f
+	var b briefing.Briefing
+	switch {
+	case a.active != nil && a.active.game.Key == key && a.active.current.GameKey == key:
+		b = a.active.current
+	case a.last.GameKey == key:
+		b = a.last
+	}
+	a.mu.Unlock()
+	if b.GameKey == "" || !a.visibleFor(key) {
+		return
+	}
+	b.Fix = f
+	a.UI.Update(b)
+}
+
+// FixGame: the player says the detected game `key` is `pick`. Remembered on
+// this PC (settings.GameAliases); the briefing switches to that game now.
+func (a *App) FixGame(ctx context.Context, key string, pick briefing.GameRef) {
+	if key == "" || pick.Key == "" || key == pick.Key {
+		return
+	}
+	a.mu.Lock()
+	s := a.settings
+	al := make(map[string]store.GameAlias, len(s.GameAliases)+1)
+	for k, v := range s.GameAliases {
+		al[k] = v
+	}
+	al[key] = store.GameAlias{Key: pick.Key, Name: pick.Name, SteamAppID: pick.SteamAppID}
+	s.GameAliases = al
+	delete(a.fix, key)
+	running := a.active != nil && a.active.game.Key == key
+	var pid uint32
+	if running {
+		pid = a.active.game.PID
+	}
+	if a.state.Games[pick.Key] == nil {
+		now := a.Now()
+		prev := a.state.Games[key]
+		ng := &store.GameState{Name: pick.Name, SteamAppID: pick.SteamAppID, FirstSeen: now, Shown: map[string]int64{}}
+		if prev != nil {
+			ng.FirstSeen, ng.LastStart, ng.LastEnd, ng.AwaySince, ng.Launches = prev.FirstSeen, prev.LastStart, prev.LastEnd, prev.AwaySince, prev.Launches
+		}
+		a.state.Games[pick.Key] = ng
+	}
+	a.mu.Unlock()
+	a.SetSettings(s)
+	a.Log("player identified %s as %s (%s)", key, pick.Name, pick.Key)
+	if running {
+		a.onStart(ctx, detect.Game{Key: pick.Key, Name: pick.Name, SteamAppID: pick.SteamAppID, PID: pid, Source: "player"})
+		return
+	}
+	a.saveState()
+	a.ShowGame(pick.Key)
 }

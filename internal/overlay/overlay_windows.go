@@ -60,6 +60,9 @@ type Callbacks struct {
 	// Viewed records intelligence the player looked at (tab indicators;
 	// kept per game on this PC).
 	Viewed func(gameKey string, ids []string)
+	// FixSearch / FixGame: "Which game is this?" (search, then the pick).
+	FixSearch func(gameKey, query string)
+	FixGame   func(gameKey string, pick briefing.GameRef)
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -421,10 +424,15 @@ func (o *Overlay) setDrawer(open bool) {
 
 // openSearch shows Quick Intel and takes the keyboard (the player asked
 // for it); focus goes back to the game when search closes.
-func (o *Overlay) openSearch() {
+func (o *Overlay) openSearch() { o.openTextPage(layout.PageSearch) }
+
+// textPage: a page with a text box (Quick Intel, "Which game is this?").
+func textPage(p string) bool { return p == layout.PageSearch || p == layout.PageFix }
+
+func (o *Overlay) openTextPage(page string) {
 	o.setDrawer(false)
-	if o.st.Page != layout.PageSearch {
-		o.st.Page, o.st.Scroll = layout.PageSearch, 0
+	if o.st.Page != page {
+		o.st.Page, o.st.Scroll = page, 0
 	}
 	o.st.SearchFocus = true
 	if fg := winapi.ForegroundWindow(); fg != o.hwnd {
@@ -436,7 +444,7 @@ func (o *Overlay) openSearch() {
 
 // closeSearch leaves search and gives the keyboard back to the game.
 func (o *Overlay) closeSearch() {
-	if o.st.Page == layout.PageSearch {
+	if textPage(o.st.Page) {
 		o.st.Page = ""
 	}
 	o.st.SearchFocus = false
@@ -710,7 +718,26 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.Unlocked = o.unlocked
 		o.relayout()
 	case layout.ActSearch:
+		if o.st.Page == layout.PageFix {
+			o.st.SearchFocus = true // the box on "Which game is this?"
+			o.relayout()
+			break
+		}
 		o.openSearch()
+	case layout.ActFix:
+		o.st.Query = o.b.GameName
+		o.openTextPage(layout.PageFix)
+		if o.CB.FixSearch != nil {
+			o.CB.FixSearch(o.b.GameKey, o.st.Query) // suggestions for the detected name
+		}
+	case layout.ActFixPick:
+		if h.Index >= 0 && h.Index < len(o.b.Fix.Results) && o.CB.FixGame != nil {
+			pick, key := o.b.Fix.Results[h.Index], o.b.GameKey
+			o.closeSearch()
+			o.st.Query = ""
+			o.relayout()
+			o.CB.FixGame(key, pick)
+		}
 	case layout.ActSuggest:
 		o.st.Query, o.st.Scroll = h.URL, 0
 		o.relayout()
@@ -845,7 +872,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_CHAR:
-		if o.visible && o.st.Page == layout.PageSearch && o.st.SearchFocus {
+		if o.visible && textPage(o.st.Page) && o.st.SearchFocus {
 			r := rune(w)
 			switch {
 			case r == 8: // backspace
@@ -871,7 +898,13 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.openSearch() // Ctrl+K while AFKed has the keyboard
 			return 0
 		}
-		if w == 0x1B && o.visible && o.st.Page == layout.PageSearch {
+		if w == 0x0D && o.visible && o.st.Page == layout.PageFix && o.st.SearchFocus {
+			if o.CB.FixSearch != nil {
+				o.CB.FixSearch(o.b.GameKey, o.st.Query) // Enter searches
+			}
+			return 0
+		}
+		if w == 0x1B && o.visible && textPage(o.st.Page) {
 			if o.st.Query != "" {
 				o.st.Query = "" // Escape clears, then closes search
 			} else {
@@ -882,7 +915,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		// Escape dismisses when the overlay has keyboard focus (it never
 		// takes focus by itself; master handoff §02).
-		if o.visible && (w == 0x09 || ((w == 0x0D || w == 0x20) && o.st.FocusOn)) && !(o.st.Page == layout.PageSearch && o.st.SearchFocus && w != 0x09) {
+		if o.visible && (w == 0x09 || ((w == 0x0D || w == 0x20) && o.st.FocusOn)) && !(textPage(o.st.Page) && o.st.SearchFocus && w != 0x09) {
 			// Keyboard navigation (only while AFKed has the keyboard): Tab /
 			// Shift+Tab move between controls, Enter or Space activates.
 			order := o.L.FocusOrder()

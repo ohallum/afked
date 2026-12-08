@@ -255,6 +255,12 @@ type Briefing struct {
 	Art            string // game art URL (Steam header) when available
 	Hero           string // wide banner art (Steam library hero)
 	Logo           string // the game's official logo (transparent PNG)
+	// Unrecognised: AFKed doesn't know which game this is (not in the
+	// catalog, no Steam identity, not picked by the player): the header
+	// offers "Not the right game?".
+	Unrecognised bool
+	// Fix: the "Which game is this?" search (results come from the app).
+	Fix FixSearch
 	// Viewed: intelligence this player has already looked at (IDs as in
 	// store.GameState.Viewed). Drives the tab indicators.
 	Viewed map[string]bool
@@ -926,6 +932,9 @@ func (b Briefing) ImageURLs() []string {
 		add(g.Art)
 		add(g.Logo)
 	}
+	for _, g := range b.Fix.Results { // "Which game is this?" results
+		add(g.Art)
+	}
 	return out
 }
 
@@ -1378,6 +1387,8 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 type GameRef struct {
 	Key, Name, Art string
 	Logo           string // official logo when there is no Steam art
+	SteamAppID     int    // when known (search results)
+	Installed      bool   // in a launcher library, not played with AFKed yet
 	LastPlayed     time.Time
 	Current        bool // the game being played now
 }
@@ -1544,4 +1555,12 @@ func ViewIDs(s Story) []string {
 		}
 	}
 	return out
+}
+
+// FixSearch is the state of "Which game is this?".
+type FixSearch struct {
+	Query     string
+	Searching bool
+	Failed    bool
+	Results   []GameRef // Key "steam-<id>" or a catalog key; Art when known
 }
