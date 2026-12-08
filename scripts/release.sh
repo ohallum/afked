@@ -8,6 +8,8 @@
 #   4. only then push to main and build the test kit
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Start from the latest main (CI bots commit screenshots/data to it).
+git pull -q --rebase origin main
 ./scripts/predeploy.sh
 v=$(grep -oE 'version *= *"[0-9]+\.[0-9]+\.[0-9]+' cmd/afked/main_windows.go | grep -oE '[0-9.]+$')
 sha=$(git rev-parse HEAD)
@@ -32,7 +34,10 @@ if [ "$st" != "completed success" ]; then
   echo "✗ CI failed on $branch: main untouched. Run: gh api repos/$repo/actions/runs/$run/jobs"; exit 1
 fi
 echo "▶ CI green: pushing to main"
-AFKED_GATE_DONE=1 git push -q origin HEAD:main
+if ! AFKED_GATE_DONE=1 git push -q origin HEAD:main; then
+  echo "✗ main moved while CI ran (a bot commit). Nothing was released: run ./scripts/release.sh again."
+  exit 1
+fi
 AFKED_GATE_DONE=1 git push -q origin --delete "$branch" || true
 ./scripts/make-testkit.sh | grep -E "SHA|zip" || true
 echo "✓ released v$v ($sha). Republish the marketing canvas and send the test kit."
