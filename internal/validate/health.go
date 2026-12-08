@@ -100,7 +100,7 @@ func Health(ctx context.Context, cat *catalog.Catalog, now time.Time) []SourceHe
 			var items []sources.Item
 			var err error
 			if j.fd != nil {
-				items, err = feeds.FetchFeed(c, "health", *j.fd)
+				items, err = feeds.FetchRaw(c, *j.fd) // unfiltered: is the feed alive?
 			} else {
 				items, err = steam.Fetch(c, "health", j.app)
 			}

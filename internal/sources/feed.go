@@ -206,6 +206,26 @@ func (f *FeedFetcher) FetchFeed(ctx context.Context, gameKey string, fd Feed) ([
 	return f.fetchOne(ctx, gameKey, fd)
 }
 
+// FetchRaw returns everything a feed publishes, without the per-game
+// filter (source health checks: is the feed itself alive?). Reddit feeds
+// are never fetched here.
+func (f *FeedFetcher) FetchRaw(ctx context.Context, fd Feed) ([]Item, error) {
+	if fd.Subreddit != "" {
+		return nil, fmt.Errorf("reddit: link-out only")
+	}
+	if fd.Handle != "" {
+		u, err := f.resolveHandle(ctx, fd.Handle)
+		if err != nil {
+			return nil, err
+		}
+		fd.URL = u
+	}
+	if fd.LinkPattern != "" {
+		return f.fetchPage(ctx, fd)
+	}
+	return f.fetchAll(ctx, fd)
+}
+
 // sharedTTL: a feed fetched for one game is reused for others within this
 // window (general sites cover every game: one request, filtered per game).
 const sharedTTL = 15 * time.Minute
