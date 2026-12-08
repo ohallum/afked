@@ -750,3 +750,17 @@ func TestNoSwitchBackToFamilyHub(t *testing.T) {
 		}
 	}
 }
+
+// Real-Windows self-test 2026-12-08: Diagnose (used by the self-test and
+// reports) said "World of Warcraft" for WoW Forever while Poll said WoW
+// Forever. Both must resolve editions the same way.
+func TestDiagnoseResolvesEditions(t *testing.T) {
+	sys, _, _ := fixture(t)
+	w := NewWatcher(sys, cat(t))
+	sys.procs = []Process{{PID: 20, Exe: "Wow.exe"}}
+	sys.paths[20] = `C:\Users\runner\selftest\scenarios\World of Warcraft\_forever_\Wow.exe`
+	games, _ := w.Diagnose(time.Unix(1_765_000_000, 0))
+	if len(games) != 1 || games[0].Key != "bnet-wow@forever" {
+		t.Fatalf("Diagnose: %+v", games)
+	}
+}

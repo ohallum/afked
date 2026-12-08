@@ -303,19 +303,7 @@ func (w *Watcher) Poll(now time.Time) []Event {
 		live[p.PID] = true
 		info, ok := w.pidCache[p.PID]
 		if !ok || info.exe != p.Exe { // new process (or PID reused)
-			m, weak := w.identify(p, now)
-			if m != nil {
-				// Editions (WoW Retail / Classic / Forever) share an exe name;
-				// the install path says which one is running.
-				if cg := w.cat.LookupKey(m.Key); cg != nil && len(cg.Editions) > 0 {
-					path := w.sys.ProcessPath(p.PID)
-					if ed := cg.EditionForPath(path + "/" + p.Exe); ed != nil {
-						g := *m
-						g.Key, g.Name = cg.ID+"@"+ed.ID, ed.Name
-						m = &g
-					}
-				}
-			}
+			m, weak := w.identifyEdition(p, now)
 			info = pidInfo{exe: p.Exe, match: m, weak: weak}
 			w.pidCache[p.PID] = info
 		}
@@ -568,7 +556,7 @@ func (w *Watcher) Diagnose(now time.Time) (games, weak []Game) {
 		if p.PID == 0 || p.PID == 4 {
 			continue
 		}
-		m, wk := w.identify(p, now)
+		m, wk := w.identifyEdition(p, now)
 		if m != nil {
 			games = append(games, *m)
 		} else if wk != nil {
@@ -600,4 +588,22 @@ func (w *Watcher) handOffToHub(from, to string) bool {
 	ff, _ := w.cat.FamilyOf(from)
 	tf, hub := w.cat.FamilyOf(to)
 	return ff != "" && ff == tf && hub
+}
+
+// identifyEdition is identify plus the edition (WoW Retail / Classic /
+// Forever share an exe name; the install path says which one runs). Poll
+// and Diagnose both use it, so diagnostics match what the app detects.
+func (w *Watcher) identifyEdition(p Process, now time.Time) (*Game, *Game) {
+	m, weak := w.identify(p, now)
+	if m != nil {
+		if cg := w.cat.LookupKey(m.Key); cg != nil && len(cg.Editions) > 0 {
+			path := w.sys.ProcessPath(p.PID)
+			if ed := cg.EditionForPath(path + "/" + p.Exe); ed != nil {
+				g := *m
+				g.Key, g.Name = cg.ID+"@"+ed.ID, ed.Name
+				m = &g
+			}
+		}
+	}
+	return m, weak
 }
