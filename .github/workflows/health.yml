@@ -1,0 +1,26 @@
+# Source health check (manual only): does every source AFKed uses still
+# respond and still publish? Report in the run summary and as an artifact.
+# Fails when more than 10% of sources error or return nothing. $0.
+name: source-health
+on:
+  workflow_dispatch:
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Check every source
+        run: |
+          set -o pipefail
+          go run ./cmd/afked-validate -health | tee health.md
+      - name: Summary
+        if: always()
+        run: cat health.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-health
+          path: health.md

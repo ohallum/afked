@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-08: site + source health (no app change)
+- Site: self-hosted fonts, per-game share cards (103), Lighthouse budgets in CI (all within budget), FAQ for other stores / wrong game / local learning (SEO tracker #13 #16 #17 #21).
+- Source health check: `go run ./cmd/afked-validate -health` / manual workflow `source-health` checks every distinct catalog feed and Steam News for every catalog Steam game (ok / stale > 60 days / empty / error); fails above 10% broken. Reddit never requested.
+
 ## v0.32.0 (2026-12-08): more games, other stores verified
 - 27 more catalog games; real-Windows replays for EA app, Ubisoft Connect, GOG and Xbox layouts. See `docs/releases/v0.32.0-cost.md`.
 
