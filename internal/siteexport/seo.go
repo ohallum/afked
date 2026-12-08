@@ -223,6 +223,7 @@ func faqLD(body string) any {
 func Build(root string) (map[string][]byte, error) {
 	publicRoot = filepath.Join(root, "site/public")
 	latestFile = filepath.Join(root, "site/marketing/latest.json")
+	changelogFile = filepath.Join(root, "site/marketing/changelog.json")
 	files, assets, err := Load(filepath.Join(root, "site/marketing"))
 	if err != nil {
 		return nil, err
@@ -253,6 +254,9 @@ func Build(root string) (map[string][]byte, error) {
 		out[p] = b
 	}
 	out["404.html"] = []byte(notFound(chrome))
+	if p, ok := whatsNew(chrome); ok {
+		out["whats-new/index.html"] = []byte(p)
+	}
 	out["img/og/games.json"] = ogGames(cat)
 	out["favicon.svg"] = []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0A0A10"/><circle cx="32" cy="32" r="9" fill="#A78BFA"/><path d="M14 26a19 19 0 0 1 36 0" fill="none" stroke="#A78BFA" stroke-width="3" stroke-linecap="round"/></svg>` + "\n")
 	out["site.webmanifest"] = []byte(`{"name":"AFKed","short_name":"AFKed","start_url":"/","display":"standalone","background_color":"#0A0A10","theme_color":"#0A0A10","icons":[{"src":"/img/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/img/icon-512.png","sizes":"512x512","type":"image/png"}]}` + "\n")

@@ -336,14 +336,14 @@ func TestWindowsGameListAndEngineHeuristics(t *testing.T) {
 	now := time.Unix(1_765_000_000, 0)
 
 	// A DRM-free game Windows' Game Bar already knows.
-	known := filepath.Join(root, "Apps", "Hollow Knight", "hollow_knight.exe")
+	known := filepath.Join(root, "Apps", "Tiny Lantern Quest", "tiny_lantern.exe")
 	write(t, known, "")
 	sys.winGames = []string{known}
-	sys.names[known] = "Hollow Knight"
-	sys.procs = []Process{{PID: 20, Exe: "hollow_knight.exe"}}
+	sys.names[known] = "Tiny Lantern Quest"
+	sys.procs = []Process{{PID: 20, Exe: "tiny_lantern.exe"}}
 	sys.paths[20] = known
 	ev := w.Poll(now)
-	if len(ev) != 1 || ev[0].Game.Key != "local-hollow-knight" || ev[0].Game.Source != "windows" {
+	if len(ev) != 1 || ev[0].Game.Key != "local-tiny-lantern-quest" || ev[0].Game.Source != "windows" {
 		t.Fatalf("windows game list = %+v", ev)
 	}
 	sys.procs = nil

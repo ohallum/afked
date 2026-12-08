@@ -3141,6 +3141,637 @@
       ],
       "blurb": "Co-op roguelike Elden Ring",
       "feeds": []
+    },
+    {
+      "id": "steam-427520",
+      "name": "Factorio",
+      "steamAppID": 427520,
+      "exe": [
+        "factorio.exe"
+      ],
+      "tags": [
+        "building",
+        "strategy",
+        "sandbox"
+      ],
+      "blurb": "Factory automation",
+      "feeds": []
+    },
+    {
+      "id": "steam-294100",
+      "name": "RimWorld",
+      "steamAppID": 294100,
+      "exe": [
+        "RimWorldWin64.exe"
+      ],
+      "tags": [
+        "strategy",
+        "survival",
+        "sandbox"
+      ],
+      "blurb": "Colony survival storyteller",
+      "feeds": []
+    },
+    {
+      "id": "steam-255710",
+      "name": "Cities: Skylines",
+      "steamAppID": 255710,
+      "exe": [
+        "Cities.exe"
+      ],
+      "tags": [
+        "building",
+        "simulation",
+        "strategy"
+      ],
+      "blurb": "City building",
+      "feeds": []
+    },
+    {
+      "id": "steam-949230",
+      "name": "Cities: Skylines II",
+      "steamAppID": 949230,
+      "exe": [
+        "Cities2.exe"
+      ],
+      "tags": [
+        "building",
+        "simulation",
+        "strategy"
+      ],
+      "blurb": "City building, next generation",
+      "feeds": []
+    },
+    {
+      "id": "steam-394360",
+      "name": "Hearts of Iron IV",
+      "steamAppID": 394360,
+      "exe": [
+        "hoi4.exe"
+      ],
+      "tags": [
+        "strategy"
+      ],
+      "blurb": "WW2 grand strategy",
+      "feeds": []
+    },
+    {
+      "id": "steam-236850",
+      "name": "Europa Universalis IV",
+      "steamAppID": 236850,
+      "exe": [
+        "eu4.exe"
+      ],
+      "tags": [
+        "strategy"
+      ],
+      "blurb": "Empire-building grand strategy",
+      "feeds": []
+    },
+    {
+      "id": "steam-1158310",
+      "name": "Crusader Kings III",
+      "steamAppID": 1158310,
+      "exe": [
+        "ck3.exe"
+      ],
+      "tags": [
+        "strategy",
+        "rpg"
+      ],
+      "blurb": "Medieval dynasty strategy",
+      "feeds": []
+    },
+    {
+      "id": "steam-1142710",
+      "name": "Total War: WARHAMMER III",
+      "steamAppID": 1142710,
+      "exe": [
+        "Warhammer3.exe"
+      ],
+      "tags": [
+        "strategy"
+      ],
+      "blurb": "Fantasy total war",
+      "feeds": []
+    },
+    {
+      "id": "steam-813780",
+      "name": "Age of Empires II: Definitive Edition",
+      "steamAppID": 813780,
+      "exe": [
+        "AoE2DE_s.exe"
+      ],
+      "tags": [
+        "strategy",
+        "multiplayer"
+      ],
+      "blurb": "Classic real-time strategy",
+      "feeds": []
+    },
+    {
+      "id": "steam-1466860",
+      "name": "Age of Empires IV",
+      "steamAppID": 1466860,
+      "exe": [
+        "RelicCardinal.exe"
+      ],
+      "tags": [
+        "strategy",
+        "multiplayer"
+      ],
+      "blurb": "Historical real-time strategy",
+      "feeds": []
+    },
+    {
+      "id": "steam-322330",
+      "name": "Don't Starve Together",
+      "steamAppID": 322330,
+      "exe": [
+        "dontstarve_steam_x64.exe"
+      ],
+      "tags": [
+        "survival",
+        "co-op",
+        "crafting"
+      ],
+      "blurb": "Co-op wilderness survival",
+      "feeds": []
+    },
+    {
+      "id": "steam-108600",
+      "name": "Project Zomboid",
+      "steamAppID": 108600,
+      "exe": [
+        "ProjectZomboid64.exe"
+      ],
+      "tags": [
+        "survival",
+        "crafting",
+        "multiplayer"
+      ],
+      "blurb": "Zombie apocalypse survival",
+      "feeds": []
+    },
+    {
+      "id": "steam-221100",
+      "name": "DayZ",
+      "steamAppID": 221100,
+      "exe": [
+        "DayZ_x64.exe"
+      ],
+      "tags": [
+        "survival",
+        "shooter",
+        "multiplayer"
+      ],
+      "blurb": "Open-world survival shooter",
+      "feeds": []
+    },
+    {
+      "id": "steam-107410",
+      "name": "Arma 3",
+      "steamAppID": 107410,
+      "exe": [
+        "arma3_x64.exe"
+      ],
+      "tags": [
+        "shooter",
+        "tactical",
+        "simulation"
+      ],
+      "blurb": "Military sandbox",
+      "feeds": []
+    },
+    {
+      "id": "steam-4000",
+      "name": "Garry's Mod",
+      "steamAppID": 4000,
+      "exe": [
+        "gmod.exe"
+      ],
+      "tags": [
+        "sandbox",
+        "multiplayer"
+      ],
+      "blurb": "Physics sandbox",
+      "feeds": []
+    },
+    {
+      "id": "steam-550",
+      "name": "Left 4 Dead 2",
+      "steamAppID": 550,
+      "exe": [
+        "left4dead2.exe"
+      ],
+      "tags": [
+        "shooter",
+        "co-op"
+      ],
+      "blurb": "Co-op zombie shooter",
+      "feeds": []
+    },
+    {
+      "id": "steam-620",
+      "name": "Portal 2",
+      "steamAppID": 620,
+      "exe": [
+        "portal2.exe"
+      ],
+      "tags": [
+        "puzzle",
+        "co-op",
+        "story"
+      ],
+      "blurb": "Puzzle classic",
+      "feeds": []
+    },
+    {
+      "id": "steam-367520",
+      "name": "Hollow Knight",
+      "steamAppID": 367520,
+      "exe": [
+        "hollow_knight.exe"
+      ],
+      "tags": [
+        "metroidvania",
+        "action"
+      ],
+      "blurb": "Hand-drawn metroidvania",
+      "feeds": []
+    },
+    {
+      "id": "steam-504230",
+      "name": "Celeste",
+      "steamAppID": 504230,
+      "exe": [
+        "Celeste.exe"
+      ],
+      "tags": [
+        "platformer",
+        "indie"
+      ],
+      "blurb": "Precision platformer",
+      "feeds": []
+    },
+    {
+      "id": "steam-374320",
+      "name": "DARK SOULS III",
+      "steamAppID": 374320,
+      "exe": [
+        "DarkSoulsIII.exe"
+      ],
+      "tags": [
+        "action rpg"
+      ],
+      "blurb": "Challenging action RPG",
+      "feeds": []
+    },
+    {
+      "id": "steam-534380",
+      "name": "Dying Light 2 Stay Human",
+      "steamAppID": 534380,
+      "exe": [
+        "DyingLightGame_x64_rwdi.exe"
+      ],
+      "tags": [
+        "action rpg",
+        "survival",
+        "co-op"
+      ],
+      "blurb": "Parkour zombie survival",
+      "feeds": []
+    },
+    {
+      "id": "steam-548430",
+      "name": "Deep Rock Galactic",
+      "steamAppID": 548430,
+      "exe": [
+        "FSD-Win64-Shipping.exe"
+      ],
+      "tags": [
+        "shooter",
+        "co-op"
+      ],
+      "blurb": "Co-op dwarven mining shooter",
+      "feeds": []
+    },
+    {
+      "id": "steam-632360",
+      "name": "Risk of Rain 2",
+      "steamAppID": 632360,
+      "exe": [
+        "Risk of Rain 2.exe"
+      ],
+      "tags": [
+        "roguelike",
+        "co-op",
+        "shooter"
+      ],
+      "blurb": "Co-op roguelike shooter",
+      "feeds": []
+    },
+    {
+      "id": "steam-1794680",
+      "name": "Vampire Survivors",
+      "steamAppID": 1794680,
+      "exe": [
+        "VampireSurvivors.exe"
+      ],
+      "tags": [
+        "roguelike",
+        "indie"
+      ],
+      "blurb": "Bullet-heaven roguelite",
+      "feeds": []
+    },
+    {
+      "id": "steam-2379780",
+      "name": "Balatro",
+      "steamAppID": 2379780,
+      "exe": [
+        "Balatro.exe"
+      ],
+      "tags": [
+        "roguelike",
+        "card",
+        "indie"
+      ],
+      "blurb": "Poker roguelike deckbuilder",
+      "feeds": []
+    },
+    {
+      "id": "steam-646570",
+      "name": "Slay the Spire",
+      "steamAppID": 646570,
+      "exe": [
+        "SlayTheSpire.exe"
+      ],
+      "tags": [
+        "roguelike",
+        "card"
+      ],
+      "blurb": "Roguelike deckbuilder",
+      "feeds": []
+    },
+    {
+      "id": "steam-728880",
+      "name": "Overcooked! 2",
+      "steamAppID": 728880,
+      "exe": [
+        "Overcooked2.exe"
+      ],
+      "tags": [
+        "co-op",
+        "party"
+      ],
+      "blurb": "Chaotic co-op cooking",
+      "feeds": []
+    },
+    {
+      "id": "steam-945360",
+      "name": "Among Us",
+      "steamAppID": 945360,
+      "exe": [
+        "Among Us.exe"
+      ],
+      "tags": [
+        "party",
+        "multiplayer"
+      ],
+      "blurb": "Social deduction",
+      "feeds": []
+    },
+    {
+      "id": "steam-1361210",
+      "name": "Warhammer 40,000: Darktide",
+      "steamAppID": 1361210,
+      "exe": [
+        "Darktide.exe"
+      ],
+      "tags": [
+        "shooter",
+        "co-op"
+      ],
+      "blurb": "Co-op 40K action",
+      "feeds": []
+    },
+    {
+      "id": "steam-2215430",
+      "name": "Ghost of Tsushima DIRECTOR'S CUT",
+      "steamAppID": 2215430,
+      "exe": [
+        "GhostOfTsushima.exe"
+      ],
+      "tags": [
+        "action",
+        "story"
+      ],
+      "blurb": "Open-world samurai action",
+      "feeds": []
+    },
+    {
+      "id": "steam-1593500",
+      "name": "God of War",
+      "steamAppID": 1593500,
+      "exe": [
+        "GoW.exe"
+      ],
+      "tags": [
+        "action",
+        "story"
+      ],
+      "blurb": "Norse mythology action",
+      "feeds": []
+    },
+    {
+      "id": "steam-2322010",
+      "name": "God of War Ragnarök",
+      "steamAppID": 2322010,
+      "exe": [
+        "GoWR.exe"
+      ],
+      "tags": [
+        "action",
+        "story"
+      ],
+      "blurb": "Norse saga continues",
+      "feeds": []
+    },
+    {
+      "id": "steam-1888930",
+      "name": "The Last of Us Part I",
+      "steamAppID": 1888930,
+      "exe": [
+        "tlou-i.exe"
+      ],
+      "tags": [
+        "action",
+        "story",
+        "horror"
+      ],
+      "blurb": "Post-apocalyptic story",
+      "feeds": []
+    },
+    {
+      "id": "steam-1145350",
+      "name": "Hades II",
+      "steamAppID": 1145350,
+      "exe": [
+        "Hades2.exe"
+      ],
+      "tags": [
+        "roguelike",
+        "action"
+      ],
+      "blurb": "Mythic roguelike sequel",
+      "feeds": []
+    },
+    {
+      "id": "steam-1363080",
+      "name": "Manor Lords",
+      "steamAppID": 1363080,
+      "exe": [
+        "ManorLords-Win64-Shipping.exe"
+      ],
+      "tags": [
+        "strategy",
+        "building"
+      ],
+      "blurb": "Medieval city builder",
+      "feeds": []
+    },
+    {
+      "id": "steam-1601580",
+      "name": "Frostpunk 2",
+      "steamAppID": 1601580,
+      "exe": [
+        "Frostpunk2-Win64-Shipping.exe"
+      ],
+      "tags": [
+        "strategy",
+        "survival",
+        "building"
+      ],
+      "blurb": "Frozen society survival",
+      "feeds": []
+    },
+    {
+      "id": "steam-899770",
+      "name": "Last Epoch",
+      "steamAppID": 899770,
+      "exe": [
+        "Last Epoch.exe"
+      ],
+      "tags": [
+        "action rpg",
+        "looter"
+      ],
+      "blurb": "Time-travel action RPG",
+      "feeds": []
+    },
+    {
+      "id": "steam-219990",
+      "name": "Grim Dawn",
+      "steamAppID": 219990,
+      "exe": [
+        "Grim Dawn.exe"
+      ],
+      "tags": [
+        "action rpg",
+        "looter"
+      ],
+      "blurb": "Dark fantasy action RPG",
+      "feeds": []
+    },
+    {
+      "id": "steam-1237970",
+      "name": "Titanfall 2",
+      "steamAppID": 1237970,
+      "exe": [
+        "Titanfall2.exe"
+      ],
+      "tags": [
+        "shooter",
+        "fps",
+        "story"
+      ],
+      "blurb": "Pilot and titan shooter",
+      "feeds": []
+    },
+    {
+      "id": "steam-393380",
+      "name": "Squad",
+      "steamAppID": 393380,
+      "exe": [
+        "SquadGame.exe"
+      ],
+      "tags": [
+        "shooter",
+        "tactical",
+        "multiplayer"
+      ],
+      "blurb": "Large-scale tactical shooter",
+      "feeds": []
+    },
+    {
+      "id": "steam-686810",
+      "name": "Hell Let Loose",
+      "steamAppID": 686810,
+      "exe": [
+        "HLL-Win64-Shipping.exe"
+      ],
+      "tags": [
+        "shooter",
+        "tactical",
+        "multiplayer"
+      ],
+      "blurb": "WW2 50v50 combat",
+      "feeds": []
+    },
+    {
+      "id": "steam-581320",
+      "name": "Insurgency: Sandstorm",
+      "steamAppID": 581320,
+      "exe": [
+        "InsurgencyClient-Win64-Shipping.exe"
+      ],
+      "tags": [
+        "shooter",
+        "tactical",
+        "multiplayer"
+      ],
+      "blurb": "Hardcore tactical shooter",
+      "feeds": []
+    },
+    {
+      "id": "steam-1627720",
+      "name": "Lies of P",
+      "steamAppID": 1627720,
+      "exe": [
+        "LOP-Win64-Shipping.exe"
+      ],
+      "tags": [
+        "action rpg",
+        "story"
+      ],
+      "blurb": "Dark Pinocchio soulslike",
+      "feeds": []
+    },
+    {
+      "id": "steam-2183900",
+      "name": "Warhammer 40,000: Space Marine 2",
+      "steamAppID": 2183900,
+      "exe": [
+        "Warhammer 40000 Space Marine 2.exe"
+      ],
+      "tags": [
+        "action",
+        "co-op",
+        "shooter"
+      ],
+      "blurb": "Brutal 40K action",
+      "feeds": []
     }
   ],
   "ignoreSteamInstallDirs": [

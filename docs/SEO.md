@@ -48,4 +48,5 @@ Permanent strategy (founder, 2026-12-07). It supersedes earlier SEO directives a
 ## Change log
 - 2026-12-07: hero switched to patch-change screenshots (founder: "focus on what has changed").
 - 2026-12-07: full technical SEO layer, 75 game pages + hub, regression tests gating deploys, IndexNow, WebP. Cost $0.
+- 2026-12-08 (v0.36.0): 147 game pages (44 new), /whats-new/ patch-notes page (one section per version, in the sitemap, breadcrumb JSON-LD). Cost $0.
 - 2026-12-08: 103 game pages (27 new games), per-game share cards, self-hosted fonts, Lighthouse budgets in CI (all four audited pages within budget on first run), FAQ entries for other stores, the wrong-game fix and local learning. Cost $0.

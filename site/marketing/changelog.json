@@ -1,0 +1,402 @@
+[
+ {
+  "version": "0.36.0",
+  "date": "2026-12-08",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "147 games recognised by name and logo, 44 new: Factorio, RimWorld, Hollow Knight, Balatro, Deep Rock Galactic, Hades II, Age of Empires II and IV, Crusader Kings III, Cities: Skylines II and more"
+   },
+   {
+    "kind": "new",
+    "text": "Every AFKed update now has its own patch-notes page on AFKed.ai"
+   }
+  ]
+ },
+ {
+  "version": "0.35.0",
+  "date": "2026-12-08",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Official and studio videos for 90 of 103 known games, including Dota 2, Marvel Rivals, Genshin Impact, Baldur's Gate 3 and Helldivers 2"
+   },
+   {
+    "kind": "new",
+    "text": "Latest patch found for more games: full patch-note write-ups count when the developer has no feed"
+   }
+  ]
+ },
+ {
+  "version": "0.34.0",
+  "date": "2026-12-08",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Cleaner patch-note lines: no more dates and headings glued onto changes, no near-duplicate facts"
+   },
+   {
+    "kind": "new",
+    "text": "\"Save diagnostics for support\": one zip on your Desktop if something looks wrong. Nothing is sent unless you choose to"
+   }
+  ]
+ },
+ {
+  "version": "0.33.0",
+  "date": "2026-12-08",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Official videos for 13 more games, including War Thunder, Sea of Thieves, Hogwarts Legacy and Hunt: Showdown"
+   },
+   {
+    "kind": "fix",
+    "text": "Fixed dead video sources for Rocket League, Overwatch, World of Warcraft, Halo, Destiny 2 and Path of Exile"
+   },
+   {
+    "kind": "new",
+    "text": "Settings: turn off reading time or UPDATED badges; \"Reset what AFKed has learned\" also clears your ratings"
+   }
+  ]
+ },
+ {
+  "version": "0.32.0",
+  "date": "2026-12-08",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "103 games now known by name, including Deadlock, War Thunder, Team Fortress 2, Sea of Thieves, Hogwarts Legacy and Forza Horizon 5"
+   },
+   {
+    "kind": "fix",
+    "text": "Verified on real Windows: games from the EA app, Ubisoft Connect, GOG and Xbox are found; their launchers never are"
+   }
+  ]
+ },
+ {
+  "version": "0.31.0",
+  "date": "2026-12-08",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "\"Was this useful?\" on every story you read. AFKed learns what you care about, on your PC only"
+   },
+   {
+    "kind": "new",
+    "text": "See why each story ranks where it does: sources, confidence, freshness"
+   },
+   {
+    "kind": "new",
+    "text": "UPDATED badge when a story you read changes, like patch notes being revised"
+   },
+   {
+    "kind": "new",
+    "text": "How much there is to catch up on, at a glance: \"5 new stories · 3 min read\""
+   }
+  ]
+ },
+ {
+  "version": "0.30.0",
+  "date": "2026-12-08",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Games bought anywhere (EA app, Xbox, GOG) get their Steam news and art automatically when AFKed can match them"
+   },
+   {
+    "kind": "new",
+    "text": "\"Not the right game?\": pick the right one in a click and AFKed remembers it"
+   },
+   {
+    "kind": "new",
+    "text": "My Games also shows the games you have installed, ready before you launch them"
+   },
+   {
+    "kind": "new",
+    "text": "Official Hearthstone logo"
+   }
+  ]
+ },
+ {
+  "version": "0.29.6",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Close it and it stays closed: no popping back up while you play"
+   }
+  ]
+ },
+ {
+  "version": "0.29.5",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Call of Duty: Black Ops 7 recognised by name, with its news and meta, from Battle.net or Steam"
+   }
+  ]
+ },
+ {
+  "version": "0.29.4",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Fixed: game launchers (Epic, Rockstar, Riot Client) are never mistaken for games, and a recognised game always wins"
+   }
+  ]
+ },
+ {
+  "version": "0.29.3",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Every launch opens your briefing again, even a quick relaunch"
+   },
+   {
+    "kind": "new",
+    "text": "Relaunching a game soon after? Your briefing is there instantly. Prefer quiet relaunches? One setting"
+   }
+  ]
+ },
+ {
+  "version": "0.29.2",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Fixed: with two games open, AFKed now follows the one on your screen; switching games in My Games sticks, and refresh works on whichever game you are viewing"
+   },
+   {
+    "kind": "new",
+    "text": "My Games: every game gets its art or official logo, with a clear \"Played 3h ago\""
+   }
+  ]
+ },
+ {
+  "version": "0.29.1",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Fixed: with two games open, AFKed now follows the one on your screen, and switching games in My Games sticks"
+   }
+  ]
+ },
+ {
+  "version": "0.29.0",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Tabs that tell you where to look first: unread update counts, a meta-shift arrow, an amber dot when an event is about to end. Quiet when nothing changed"
+   },
+   {
+    "kind": "new",
+    "text": "The same tab order in every game: Overview, Updates, Meta, Events, Guides, Videos, Community, More"
+   }
+  ]
+ },
+ {
+  "version": "0.28.1",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Official game logos in the header for World of Warcraft, League of Legends, VALORANT and Legends of Runeterra"
+   }
+  ]
+ },
+ {
+  "version": "0.28.0",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "WoW Forever: the most common build, gear and enchants per class, from real level-60 dungeon logs"
+   },
+   {
+    "kind": "new",
+    "text": "Relaunching a game soon after? AFKed stays out of the way unless something is new"
+   }
+  ]
+ },
+ {
+  "version": "0.27.0",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "League of Legends: official champion icons next to every buff and nerf"
+   }
+  ]
+ },
+ {
+  "version": "0.26.0",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Every briefing opens with While you were AFK: what changed, in one line"
+   },
+   {
+    "kind": "new",
+    "text": "Overlay position: top right by default, or center of the screen; lock and unlock from the header"
+   }
+  ]
+ },
+ {
+  "version": "0.25.1",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Creator picks: the weapons top creators are running now, opening their video at that exact moment"
+   }
+  ]
+ },
+ {
+  "version": "0.25.0",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Top picks right now: one click to the complete build, then Copy build"
+   },
+   {
+    "kind": "new",
+    "text": "Meta tab: patch movers (buffed and nerfed) and, for Dota 2, win rates by the numbers"
+   }
+  ]
+ },
+ {
+  "version": "0.24.1",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "New patch? The Overview opens on what changed: buffs, nerfs and fixes with real numbers"
+   }
+  ]
+ },
+ {
+  "version": "0.24.0",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Community: the top Discord servers for your game, ranked by members, official ones marked"
+   }
+  ]
+ },
+ {
+  "version": "0.23.1",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Read every story inside AFKed; videos open straight on YouTube"
+   }
+  ]
+ },
+ {
+  "version": "0.23.0",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Time to Play: AFKed collapses into a point of light and gets out of your way"
+   },
+   {
+    "kind": "new",
+    "text": "Read every story inside AFKed: key points and what to do"
+   }
+  ]
+ },
+ {
+  "version": "0.22.2",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Original sources tucked away until you want them, always credited"
+   }
+  ]
+ },
+ {
+  "version": "0.22.1",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Cards show more of each story, and a cleaner Overview"
+   }
+  ]
+ },
+ {
+  "version": "0.22.0",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Read every story inside AFKed: key points, why it matters, what to do"
+   },
+   {
+    "kind": "new",
+    "text": "Full patch breakdowns without leaving the overlay"
+   },
+   {
+    "kind": "fix",
+    "text": "Original sources one click away, always credited"
+   }
+  ]
+ },
+ {
+  "version": "0.21.1",
+  "date": "2026-12-07",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Fire Mage Fireball +6%"
+   },
+   {
+    "kind": "fix",
+    "text": "14 hotfixes"
+   },
+   {
+    "kind": "new",
+    "text": "Fire Mage: Fireball damage"
+   },
+   {
+    "kind": "new",
+    "text": "Cleaner overlay with a profile menu and tooltips"
+   },
+   {
+    "kind": "new",
+    "text": "Clear status: caught up, new, checking or offline"
+   },
+   {
+    "kind": "fix",
+    "text": "Cosmetic changes are never counted as buffs"
+   },
+   {
+    "kind": "new",
+    "text": "Buffs with real numbers"
+   },
+   {
+    "kind": "fix",
+    "text": "Fixes that matter"
+   },
+   {
+    "kind": "new",
+    "text": "Shield health"
+   },
+   {
+    "kind": "new",
+    "text": "Druid: Natural Reaction dodge bonus"
+   }
+  ]
+ }
+]

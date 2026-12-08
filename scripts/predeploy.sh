@@ -61,6 +61,8 @@ if [ -z "$v" ]; then bad "no version in cmd/afked/main_windows.go"; else
   grep -q "data-site-version=\"$v\"" site/marketing/project/Main.dc.html && ok "marketing site shows v$v" || bad "marketing site (Main.dc.html) doesn't mention v$v"
   grep -q "data-site-version=\"$v\"" site/marketing/project/Download.dc.html && ok "download page shows v$v" || bad "Download.dc.html doesn't mention v$v"
   grep -q "v$v" docs/PROGRESS.md && ok "PROGRESS.md has v$v" || bad "docs/PROGRESS.md has no v$v entry"
+  top=$(python3 -c "import json;print(json.load(open('site/marketing/changelog.json'))[0]['version'])" 2>/dev/null)
+  [ "$top" = "$v" ] && ok "public patch notes (changelog.json) lead with v$v" || bad "site/marketing/changelog.json must start with v$v (it starts with ${top:-nothing})"
   grep -q "Cost change" "docs/releases/v$v-cost.md" 2>/dev/null && ok "cost change stated" || bad "release report lacks 'Cost change'"
 fi
 

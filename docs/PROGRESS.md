@@ -8,6 +8,9 @@
 
 
 
+## v0.36.0 (2026-12-08): 147 games, /whats-new/ patch notes page
+- 44 more catalog games (strategy, survival, roguelikes, co-op, soulslikes), each with a site page automatically; public patch notes rebuilt into `site/marketing/changelog.json` and served at /whats-new/ (home card shows the current version only; gate checks it leads with the app version). See `docs/releases/v0.36.0-cost.md`.
+
 ## v0.35.0 (2026-12-08): videos for 90 of 103 games, latest patch from press notes
 - 43 more CI-verified channels (official or filtered studio/publisher); press patch-notes as last-resort latest patch. See `docs/releases/v0.35.0-cost.md`.
 

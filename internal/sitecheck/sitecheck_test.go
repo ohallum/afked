@@ -110,3 +110,22 @@ func TestPublicSiteCurrent(t *testing.T) {
 		}
 	}
 }
+
+// TestWhatsNewListsCurrentRelease: /whats-new/ (from changelog.json) leads
+// with the app's version, and the home page links to it.
+func TestWhatsNewListsCurrentRelease(t *testing.T) {
+	v := appVersion(t)
+	b, err := os.ReadFile("../../site/public/whats-new/index.html")
+	if err != nil {
+		t.Fatal("no /whats-new/ page: ", err)
+	}
+	page := string(b)
+	first := strings.Index(page, "<h2")
+	if first < 0 || !strings.Contains(page[first:first+300], "Version "+v) {
+		t.Fatalf("/whats-new/ must start with Version %s", v)
+	}
+	home, _ := os.ReadFile("../../site/public/index.html")
+	if !strings.Contains(string(home), `href="/whats-new/"`) {
+		t.Fatal("home page must link to /whats-new/")
+	}
+}

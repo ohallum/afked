@@ -410,5 +410,181 @@
  {
   "Slug": "elden-ring-nightreign",
   "Name": "ELDEN RING NIGHTREIGN"
+ },
+ {
+  "Slug": "factorio",
+  "Name": "Factorio"
+ },
+ {
+  "Slug": "rimworld",
+  "Name": "RimWorld"
+ },
+ {
+  "Slug": "cities-skylines",
+  "Name": "Cities: Skylines"
+ },
+ {
+  "Slug": "cities-skylines-ii",
+  "Name": "Cities: Skylines II"
+ },
+ {
+  "Slug": "hearts-of-iron-iv",
+  "Name": "Hearts of Iron IV"
+ },
+ {
+  "Slug": "europa-universalis-iv",
+  "Name": "Europa Universalis IV"
+ },
+ {
+  "Slug": "crusader-kings-iii",
+  "Name": "Crusader Kings III"
+ },
+ {
+  "Slug": "total-war-warhammer-iii",
+  "Name": "Total War: WARHAMMER III"
+ },
+ {
+  "Slug": "age-of-empires-ii-definitive-edition",
+  "Name": "Age of Empires II: Definitive Edition"
+ },
+ {
+  "Slug": "age-of-empires-iv",
+  "Name": "Age of Empires IV"
+ },
+ {
+  "Slug": "dont-starve-together",
+  "Name": "Don't Starve Together"
+ },
+ {
+  "Slug": "project-zomboid",
+  "Name": "Project Zomboid"
+ },
+ {
+  "Slug": "dayz",
+  "Name": "DayZ"
+ },
+ {
+  "Slug": "arma-3",
+  "Name": "Arma 3"
+ },
+ {
+  "Slug": "garrys-mod",
+  "Name": "Garry's Mod"
+ },
+ {
+  "Slug": "left-4-dead-2",
+  "Name": "Left 4 Dead 2"
+ },
+ {
+  "Slug": "portal-2",
+  "Name": "Portal 2"
+ },
+ {
+  "Slug": "hollow-knight",
+  "Name": "Hollow Knight"
+ },
+ {
+  "Slug": "celeste",
+  "Name": "Celeste"
+ },
+ {
+  "Slug": "dark-souls-iii",
+  "Name": "DARK SOULS III"
+ },
+ {
+  "Slug": "dying-light-2-stay-human",
+  "Name": "Dying Light 2 Stay Human"
+ },
+ {
+  "Slug": "deep-rock-galactic",
+  "Name": "Deep Rock Galactic"
+ },
+ {
+  "Slug": "risk-of-rain-2",
+  "Name": "Risk of Rain 2"
+ },
+ {
+  "Slug": "vampire-survivors",
+  "Name": "Vampire Survivors"
+ },
+ {
+  "Slug": "balatro",
+  "Name": "Balatro"
+ },
+ {
+  "Slug": "slay-the-spire",
+  "Name": "Slay the Spire"
+ },
+ {
+  "Slug": "overcooked-2",
+  "Name": "Overcooked! 2"
+ },
+ {
+  "Slug": "among-us",
+  "Name": "Among Us"
+ },
+ {
+  "Slug": "warhammer-40-000-darktide",
+  "Name": "Warhammer 40,000: Darktide"
+ },
+ {
+  "Slug": "ghost-of-tsushima-directors-cut",
+  "Name": "Ghost of Tsushima DIRECTOR'S CUT"
+ },
+ {
+  "Slug": "god-of-war",
+  "Name": "God of War"
+ },
+ {
+  "Slug": "god-of-war-ragnar-k",
+  "Name": "God of War Ragnarök"
+ },
+ {
+  "Slug": "the-last-of-us-part-i",
+  "Name": "The Last of Us Part I"
+ },
+ {
+  "Slug": "hades-ii",
+  "Name": "Hades II"
+ },
+ {
+  "Slug": "manor-lords",
+  "Name": "Manor Lords"
+ },
+ {
+  "Slug": "frostpunk-2",
+  "Name": "Frostpunk 2"
+ },
+ {
+  "Slug": "last-epoch",
+  "Name": "Last Epoch"
+ },
+ {
+  "Slug": "grim-dawn",
+  "Name": "Grim Dawn"
+ },
+ {
+  "Slug": "titanfall-2",
+  "Name": "Titanfall 2"
+ },
+ {
+  "Slug": "squad",
+  "Name": "Squad"
+ },
+ {
+  "Slug": "hell-let-loose",
+  "Name": "Hell Let Loose"
+ },
+ {
+  "Slug": "insurgency-sandstorm",
+  "Name": "Insurgency: Sandstorm"
+ },
+ {
+  "Slug": "lies-of-p",
+  "Name": "Lies of P"
+ },
+ {
+  "Slug": "warhammer-40-000-space-marine-2",
+  "Name": "Warhammer 40,000: Space Marine 2"
  }
 ]
