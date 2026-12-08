@@ -8,7 +8,10 @@ package siteexport
 // the catalog. Nothing is copied from sources; nothing is invented.
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -280,7 +283,7 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 		fmt.Fprintf(&m, "<h2 %s>Every other game, too</h2>\n<p %s>AFKed works with any game you launch on your PC: single-player or multiplayer, online or offline, new or old. <a href=\"/games/\">See the games with dedicated source lists</a>.</p>\n", sH2, sP)
 		m.WriteString("</main>\n")
 
-		meta := Meta{Route: route, Title: gameTitle(g.Name), Desc: gameDesc(g, len(servers)),
+		meta := Meta{Route: route, Title: gameTitle(g.Name), Desc: gameDesc(g, len(servers)), Image: gameOGImage(Slug(g.Name)),
 			JSONLD: []any{
 				breadcrumbLD([2]string{"AFKed", "/"}, [2]string{"Games", "/games/"}, [2]string{g.Name, route}),
 				map[string]any{"@context": "https://schema.org", "@type": "WebPage", "name": gameTitle(g.Name), "url": Origin + route,
@@ -318,4 +321,30 @@ func notFound(c chrome) string {
 	m := Meta{Route: "/404.html", Title: "Page not found | AFKed", Desc: "This page doesn't exist. Head back to AFKed, the free Windows app that briefs you when you launch a game.", NoIndex: true}
 	main := fmt.Sprintf("<main class=\"afk-g\" %s>\n<h1 %s>You were AFK. So was this page.</h1>\n<p %s>It doesn't exist or has moved.</p>\n<p %s><br><a href=\"/\">Home</a> · <a href=\"/games/\">Games</a> · <a href=\"/download/\">Download</a></p>\n</main>\n", sMain, sH1, sLead, sP)
 	return c.page(m, main)
+}
+
+// gameOGImage: the game's own share card (scripts/site-graphics.py renders
+// one per game listed in img/og/games.json), when it exists; else the
+// site's default card (SEO tracker #13).
+func gameOGImage(slug string) string {
+	p := "/img/og/" + slug + ".png"
+	if publicRoot != "" {
+		if _, err := os.Stat(filepath.Join(publicRoot, filepath.FromSlash(strings.TrimPrefix(p, "/")))); err == nil {
+			return p
+		}
+	}
+	return ""
+}
+
+// ogGames lists the games that need a share card (read by site-graphics.py).
+func ogGames(cat *catalog.Catalog) []byte {
+	type row struct {
+		Slug, Name string
+	}
+	var rows []row
+	for _, g := range cat.Games {
+		rows = append(rows, row{Slug(g.Name), g.Name})
+	}
+	b, _ := json.MarshalIndent(rows, "", " ")
+	return append(b, '\n')
 }

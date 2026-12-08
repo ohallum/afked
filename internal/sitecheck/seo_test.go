@@ -215,3 +215,46 @@ func TestSEOGamePagesCoverCatalog(t *testing.T) {
 		t.Error("home page does not link the games hub")
 	}
 }
+
+// SEO tracker #17: no third-party font requests; the self-hosted fonts and
+// their licences are present.
+func TestSEOSelfHostedFonts(t *testing.T) {
+	out := site(t)
+	for name, html := range pages(out) {
+		if strings.Contains(html, "fonts.googleapis.com") || strings.Contains(html, "fonts.gstatic.com") {
+			t.Errorf("%s loads fonts from Google", name)
+		}
+	}
+	for _, f := range []string{"inter", "space-grotesk", "jetbrains-mono"} {
+		for _, p := range []string{"../../site/public/fonts/" + f + ".woff2", "../../site/public/fonts/" + f + "-OFL.txt"} {
+			if _, err := os.Stat(p); err != nil {
+				t.Errorf("missing %s", p)
+			}
+		}
+	}
+}
+
+// SEO tracker #13: every game page shares with its own card.
+func TestSEOGameShareCards(t *testing.T) {
+	out := site(t)
+	n := 0
+	for name, html := range pages(out) {
+		if !strings.HasPrefix(name, "games/") || name == "games/index.html" {
+			continue
+		}
+		n++
+		i := strings.Index(html, `og:image" content="https://afked.ai/img/og/`)
+		if i < 0 {
+			t.Errorf("%s: no game share card", name)
+			continue
+		}
+		p := html[i+len(`og:image" content="https://afked.ai`):]
+		p = p[:strings.Index(p, `"`)]
+		if _, err := os.Stat("../../site/public" + p); err != nil {
+			t.Errorf("%s: card %s missing", name, p)
+		}
+	}
+	if n < 100 {
+		t.Fatalf("only %d game pages", n)
+	}
+}

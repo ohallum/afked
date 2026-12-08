@@ -67,11 +67,16 @@ func (m Meta) head() string {
 	return o.String()
 }
 
-// fontsHead is the shared font loading (one stylesheet, swap, preconnect).
-const fontsHead = `<style>img{height:auto}</style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+// fontsHead is the shared font loading: self-hosted variable fonts
+// (SIL OFL, from Fontsource; licences in /fonts), inline @font-face, the
+// body font preloaded, font-display swap. No third-party requests (SEO
+// tracker #17).
+const fontsHead = `<style>img{height:auto}
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url(/fonts/inter.woff2) format('woff2-variations'),url(/fonts/inter.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-display:swap;font-weight:300 700;src:url(/fonts/space-grotesk.woff2) format('woff2-variations'),url(/fonts/space-grotesk.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-display:swap;font-weight:100 800;src:url(/fonts/jetbrains-mono.woff2) format('woff2-variations'),url(/fonts/jetbrains-mono.woff2) format('woff2')}
+</style>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 `
 
 func attr(s string) string {
@@ -247,6 +252,7 @@ func Build(root string) (map[string][]byte, error) {
 		out[p] = b
 	}
 	out["404.html"] = []byte(notFound(chrome))
+	out["img/og/games.json"] = ogGames(cat)
 	out["favicon.svg"] = []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0A0A10"/><circle cx="32" cy="32" r="9" fill="#A78BFA"/><path d="M14 26a19 19 0 0 1 36 0" fill="none" stroke="#A78BFA" stroke-width="3" stroke-linecap="round"/></svg>` + "\n")
 	out["site.webmanifest"] = []byte(`{"name":"AFKed","short_name":"AFKed","start_url":"/","display":"standalone","background_color":"#0A0A10","theme_color":"#0A0A10","icons":[{"src":"/img/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/img/icon-512.png","sizes":"512x512","type":"image/png"}]}` + "\n")
 	out["CNAME"] = []byte("afked.ai\n")

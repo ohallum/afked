@@ -31,15 +31,16 @@ Permanent strategy (founder, 2026-12-07). It supersedes earlier SEO directives a
 | 6 | Images: WebP (2.7 MB → 0.7 MB), width/height, lazy loading, hero `fetchpriority=high` | ✅ | `TestSEOImages` |
 | 7 | Favicon SVG, apple-touch icon, web manifest, 404 page | ✅ | `site/public` |
 | 8 | Game pages for all 75 catalog games: real source list, CI-verified top Discord servers, related games; targets "<game> patch notes / update / discord server" | ✅ | `TestSEOGamePagesCoverCatalog` |
+| 21 | FAQ covers stores, wrong-game fix and local learning (mirrored in FAQPage JSON-LD) | ✅ 2026-12-08 | `TestSEOStructuredData` |
 | 9 | Internal links: footer "Games" on every page, home → hub, hub → every game, related games | ✅ | tests |
 | 10 | IndexNow ping after every deploy (Bing, Yandex, Seznam…) | ✅ wired; first run verifies | `pages.yml` log |
 | 11 | HTTPS enforced | ✅ founder ticked Enforce HTTPS, 2026-12-07 | GitHub Pages settings |
 | 12 | Google Search Console + Bing Webmaster verification, sitemap submitted | ⏳ **founder**: needs your Google/Microsoft sign-in. Paste the meta tokens into `site/marketing/seo.json`, or add the DNS TXT records | — |
-| 13 | Per-game share images (game name on the card) | queued | — |
+| 13 | Per-game share images (game name on the card) | ✅ 2026-12-08: one 1200×630 card per catalog game, drawn once by `site-graphics.py` from `img/og/games.json`, used as the game page `og:image` | `TestSEOGameShareCards` |
 | 14 | Edition pages (WoW Forever / Classic) as their own URLs | queued: needs distinct content first | — |
 | 15 | "Latest <game> update" freshness block from AFKed's own condensed facts (not source text), refreshed in CI | queued: needs a text-rule check per line | — |
-| 16 | Core Web Vitals check in CI (Lighthouse CI, free) with budgets | queued | — |
-| 17 | Self-host fonts (removes third-party render-blocking request) | queued | — |
+| 16 | Core Web Vitals check in CI (Lighthouse CI, free) with budgets | ✅ 2026-12-08: `lighthouse.yml` audits home, hub, a game page and download on every site change; SEO < 95 fails, performance/a11y/best-practices warn | run artifacts |
+| 17 | Self-host fonts (removes third-party render-blocking request) | ✅ 2026-12-08: Inter, Space Grotesk, JetBrains Mono variable woff2 (SIL OFL, Fontsource) in `/fonts`, inline `@font-face`, body font preloaded | `TestSEOSelfHostedFonts` |
 | 18 | Download page → real signed download, then SoftwareApplication offer → InStock | blocked on code signing (founder) | — |
 | 20 | Hero shows real patch changes only (official LATEST PATCH cards), auto-picked from 28 captured games twice a week | ✅ 2026-12-07 | `scripts/hero-changes.sh`, `hero.json` |
 | 19 | Grow catalog coverage: every new catalog game gets a page automatically | ongoing | `TestSEOGamePagesCoverCatalog` |

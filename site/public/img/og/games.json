@@ -1,0 +1,414 @@
+[
+ {
+  "Slug": "counter-strike-2",
+  "Name": "Counter-Strike 2"
+ },
+ {
+  "Slug": "dota-2",
+  "Name": "Dota 2"
+ },
+ {
+  "Slug": "pubg-battlegrounds",
+  "Name": "PUBG: BATTLEGROUNDS"
+ },
+ {
+  "Slug": "apex-legends",
+  "Name": "Apex Legends"
+ },
+ {
+  "Slug": "rust",
+  "Name": "Rust"
+ },
+ {
+  "Slug": "baldurs-gate-3",
+  "Name": "Baldur's Gate 3"
+ },
+ {
+  "Slug": "elden-ring",
+  "Name": "ELDEN RING"
+ },
+ {
+  "Slug": "grand-theft-auto-v",
+  "Name": "Grand Theft Auto V"
+ },
+ {
+  "Slug": "call-of-duty",
+  "Name": "Call of Duty"
+ },
+ {
+  "Slug": "warframe",
+  "Name": "Warframe"
+ },
+ {
+  "Slug": "palworld",
+  "Name": "Palworld"
+ },
+ {
+  "Slug": "helldivers-2",
+  "Name": "HELLDIVERS 2"
+ },
+ {
+  "Slug": "dead-by-daylight",
+  "Name": "Dead by Daylight"
+ },
+ {
+  "Slug": "destiny-2",
+  "Name": "Destiny 2"
+ },
+ {
+  "Slug": "marvel-rivals",
+  "Name": "Marvel Rivals"
+ },
+ {
+  "Slug": "efootball",
+  "Name": "eFootball"
+ },
+ {
+  "Slug": "tom-clancys-rainbow-six-siege",
+  "Name": "Tom Clancy's Rainbow Six Siege"
+ },
+ {
+  "Slug": "monster-hunter-wilds",
+  "Name": "Monster Hunter Wilds"
+ },
+ {
+  "Slug": "monster-hunter-world",
+  "Name": "Monster Hunter: World"
+ },
+ {
+  "Slug": "valorant",
+  "Name": "VALORANT"
+ },
+ {
+  "Slug": "league-of-legends",
+  "Name": "League of Legends"
+ },
+ {
+  "Slug": "fortnite",
+  "Name": "Fortnite"
+ },
+ {
+  "Slug": "minecraft",
+  "Name": "Minecraft"
+ },
+ {
+  "Slug": "diablo-iv",
+  "Name": "Diablo IV"
+ },
+ {
+  "Slug": "path-of-exile-2",
+  "Name": "Path of Exile 2"
+ },
+ {
+  "Slug": "overwatch-2",
+  "Name": "Overwatch 2"
+ },
+ {
+  "Slug": "world-of-warcraft",
+  "Name": "World of Warcraft"
+ },
+ {
+  "Slug": "hearthstone",
+  "Name": "Hearthstone"
+ },
+ {
+  "Slug": "starcraft-ii",
+  "Name": "StarCraft II"
+ },
+ {
+  "Slug": "world-of-warcraft-classic",
+  "Name": "World of Warcraft Classic"
+ },
+ {
+  "Slug": "legends-of-runeterra",
+  "Name": "Legends of Runeterra"
+ },
+ {
+  "Slug": "roblox",
+  "Name": "Roblox"
+ },
+ {
+  "Slug": "genshin-impact",
+  "Name": "Genshin Impact"
+ },
+ {
+  "Slug": "honkai-star-rail",
+  "Name": "Honkai: Star Rail"
+ },
+ {
+  "Slug": "red-dead-redemption-2",
+  "Name": "Red Dead Redemption 2"
+ },
+ {
+  "Slug": "cyberpunk-2077",
+  "Name": "Cyberpunk 2077"
+ },
+ {
+  "Slug": "the-witcher-3-wild-hunt",
+  "Name": "The Witcher 3: Wild Hunt"
+ },
+ {
+  "Slug": "rocket-league",
+  "Name": "Rocket League"
+ },
+ {
+  "Slug": "battlefield-2042",
+  "Name": "Battlefield 2042"
+ },
+ {
+  "Slug": "battlefield-6",
+  "Name": "Battlefield 6"
+ },
+ {
+  "Slug": "the-sims-4",
+  "Name": "The Sims 4"
+ },
+ {
+  "Slug": "halo-infinite",
+  "Name": "Halo Infinite"
+ },
+ {
+  "Slug": "naraka-bladepoint",
+  "Name": "NARAKA: BLADEPOINT"
+ },
+ {
+  "Slug": "lost-ark",
+  "Name": "Lost Ark"
+ },
+ {
+  "Slug": "path-of-exile",
+  "Name": "Path of Exile"
+ },
+ {
+  "Slug": "once-human",
+  "Name": "Once Human"
+ },
+ {
+  "Slug": "the-finals",
+  "Name": "THE FINALS"
+ },
+ {
+  "Slug": "lethal-company",
+  "Name": "Lethal Company"
+ },
+ {
+  "Slug": "hades",
+  "Name": "Hades"
+ },
+ {
+  "Slug": "terraria",
+  "Name": "Terraria"
+ },
+ {
+  "Slug": "stardew-valley",
+  "Name": "Stardew Valley"
+ },
+ {
+  "Slug": "valheim",
+  "Name": "Valheim"
+ },
+ {
+  "Slug": "split-fiction",
+  "Name": "Split Fiction"
+ },
+ {
+  "Slug": "football-manager-2024",
+  "Name": "Football Manager 2024"
+ },
+ {
+  "Slug": "new-world-aeternum",
+  "Name": "New World: Aeternum"
+ },
+ {
+  "Slug": "call-of-duty-black-ops-6",
+  "Name": "Call of Duty: Black Ops 6"
+ },
+ {
+  "Slug": "call-of-duty-black-ops-7",
+  "Name": "Call of Duty: Black Ops 7"
+ },
+ {
+  "Slug": "marvels-spider-man-remastered",
+  "Name": "Marvel's Spider-Man Remastered"
+ },
+ {
+  "Slug": "it-takes-two",
+  "Name": "It Takes Two"
+ },
+ {
+  "Slug": "sekiro-shadows-die-twice",
+  "Name": "Sekiro: Shadows Die Twice"
+ },
+ {
+  "Slug": "starfield",
+  "Name": "Starfield"
+ },
+ {
+  "Slug": "the-elder-scrolls-v-skyrim-special-edition",
+  "Name": "The Elder Scrolls V: Skyrim Special Edition"
+ },
+ {
+  "Slug": "fallout-4",
+  "Name": "Fallout 4"
+ },
+ {
+  "Slug": "the-elder-scrolls-online",
+  "Name": "The Elder Scrolls Online"
+ },
+ {
+  "Slug": "final-fantasy-xiv-online",
+  "Name": "FINAL FANTASY XIV Online"
+ },
+ {
+  "Slug": "tom-clancys-the-division-2",
+  "Name": "Tom Clancy's The Division 2"
+ },
+ {
+  "Slug": "assassins-creed-valhalla",
+  "Name": "Assassin's Creed Valhalla"
+ },
+ {
+  "Slug": "assassins-creed-shadows",
+  "Name": "Assassin's Creed Shadows"
+ },
+ {
+  "Slug": "resident-evil-4",
+  "Name": "Resident Evil 4"
+ },
+ {
+  "Slug": "horizon-forbidden-west",
+  "Name": "Horizon Forbidden West"
+ },
+ {
+  "Slug": "marvels-spider-man-miles-morales",
+  "Name": "Marvel's Spider-Man: Miles Morales"
+ },
+ {
+  "Slug": "ea-sports-fc-25",
+  "Name": "EA SPORTS FC 25"
+ },
+ {
+  "Slug": "halo-the-master-chief-collection",
+  "Name": "Halo: The Master Chief Collection"
+ },
+ {
+  "Slug": "the-elder-scrolls-iv-oblivion-remastered",
+  "Name": "The Elder Scrolls IV: Oblivion Remastered"
+ },
+ {
+  "Slug": "fall-guys",
+  "Name": "Fall Guys"
+ },
+ {
+  "Slug": "old-school-runescape",
+  "Name": "Old School RuneScape"
+ },
+ {
+  "Slug": "team-fortress-2",
+  "Name": "Team Fortress 2"
+ },
+ {
+  "Slug": "deadlock",
+  "Name": "Deadlock"
+ },
+ {
+  "Slug": "war-thunder",
+  "Name": "War Thunder"
+ },
+ {
+  "Slug": "delta-force",
+  "Name": "Delta Force"
+ },
+ {
+  "Slug": "battlefield-bad-company-2",
+  "Name": "Battlefield: Bad Company 2"
+ },
+ {
+  "Slug": "star-wars-battlefront-ii",
+  "Name": "STAR WARS Battlefront II"
+ },
+ {
+  "Slug": "sea-of-thieves",
+  "Name": "Sea of Thieves"
+ },
+ {
+  "Slug": "no-mans-sky",
+  "Name": "No Man's Sky"
+ },
+ {
+  "Slug": "ark-survival-ascended",
+  "Name": "ARK: Survival Ascended"
+ },
+ {
+  "Slug": "7-days-to-die",
+  "Name": "7 Days to Die"
+ },
+ {
+  "Slug": "euro-truck-simulator-2",
+  "Name": "Euro Truck Simulator 2"
+ },
+ {
+  "Slug": "hogwarts-legacy",
+  "Name": "Hogwarts Legacy"
+ },
+ {
+  "Slug": "black-myth-wukong",
+  "Name": "Black Myth: Wukong"
+ },
+ {
+  "Slug": "satisfactory",
+  "Name": "Satisfactory"
+ },
+ {
+  "Slug": "phasmophobia",
+  "Name": "Phasmophobia"
+ },
+ {
+  "Slug": "battlefield-1",
+  "Name": "Battlefield 1"
+ },
+ {
+  "Slug": "battlefield-v",
+  "Name": "Battlefield V"
+ },
+ {
+  "Slug": "brawlhalla",
+  "Name": "Brawlhalla"
+ },
+ {
+  "Slug": "forza-horizon-5",
+  "Name": "Forza Horizon 5"
+ },
+ {
+  "Slug": "sons-of-the-forest",
+  "Name": "Sons Of The Forest"
+ },
+ {
+  "Slug": "enshrouded",
+  "Name": "Enshrouded"
+ },
+ {
+  "Slug": "kingdom-come-deliverance-ii",
+  "Name": "Kingdom Come: Deliverance II"
+ },
+ {
+  "Slug": "stellaris",
+  "Name": "Stellaris"
+ },
+ {
+  "Slug": "sid-meiers-civilization-vi",
+  "Name": "Sid Meier's Civilization VI"
+ },
+ {
+  "Slug": "hunt-showdown-1896",
+  "Name": "Hunt: Showdown 1896"
+ },
+ {
+  "Slug": "ready-or-not",
+  "Name": "Ready or Not"
+ },
+ {
+  "Slug": "elden-ring-nightreign",
+  "Name": "ELDEN RING NIGHTREIGN"
+ }
+]

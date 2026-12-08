@@ -30,6 +30,55 @@ for p in sorted(glob.glob(os.path.join(img, "*.png"))):
         continue
     Image.open(p).save(p[:-4] + ".webp", "WEBP", quality=82, method=6)
 
+# Per-game share cards (SEO tracker #13), 1200x630: "<game>" plus what
+# AFKed covers. Only missing cards are drawn, so reruns don't churn files.
+def game_cards():
+    import json
+    lst = os.path.join(img, "og", "games.json")
+    if not os.path.exists(lst):
+        return 0
+    n = 0
+    for g in json.load(open(lst)):
+        out = os.path.join(img, "og", g["Slug"] + ".png")
+        if os.path.exists(out):
+            continue
+        c = Image.new("RGB", (1200, 630), BG)
+        d = ImageDraw.Draw(c)
+        for gx in range(0, 1200, 48):
+            d.line([(gx, 0), (gx, 630)], fill=(20, 18, 32))
+        for gy in range(0, 630, 48):
+            d.line([(0, gy), (1200, gy)], fill=(20, 18, 32))
+        wordmark(d, 64, 64, 56)
+        name, size = g["Name"], 84
+        f = font("Bold", size)
+        while d.textlength(name, font=f) > 1072 and size > 40:
+            size -= 4
+            f = font("Bold", size)
+        # wrap to two lines when still too long
+        lines = [name]
+        if d.textlength(name, font=f) > 1072:
+            words, lines, cur = name.split(), [], ""
+            for w in words:
+                t = (cur + " " + w).strip()
+                if d.textlength(t, font=f) > 1072 and cur:
+                    lines.append(cur); cur = w
+                else:
+                    cur = t
+            lines.append(cur)
+            lines = lines[:2]
+        y = 250 - (len(lines) - 1) * size // 2
+        for ln in lines:
+            d.text((64, y), ln, font=f, fill=TXT)
+            y += int(size * 1.15)
+        d.text((64, y + 24), "Patch notes, updates, meta and events", font=font("Medium", 34), fill=MUT)
+        d.text((64, 540), "Free for Windows  ·  afked.ai", font=font("SemiBold", 28), fill=ACC)
+        d.rectangle([0, 622, 1200, 630], fill=(105, 68, 204))
+        c.save(out, optimize=True)
+        n += 1
+    return n
+
+print("game cards:", game_cards())
+
 if webp_only:
     print("webp ok")
     sys.exit(0)
