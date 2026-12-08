@@ -489,7 +489,7 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 	b := briefing.Build(briefing.Input{
 		Discover: disc, SteamAppID: g.SteamAppID, Profile: a.profile(),
 		GameKey: g.Key, GameName: g.Name, Items: items, Game: base,
-		Settings: a.settings, Clicks: a.state.Clicks, LastPlayedHint: hint,
+		Settings: a.settings, Clicks: a.preferencesLocked(), LastPlayedHint: hint,
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
 		GameTerms: gt, OtherGames: og, Subreddits: subs, Communities: comms,
@@ -497,6 +497,28 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	b.Unrecognised = g.SteamAppID == 0 && !a.hasSource(g)
+	if gs := a.state.Games[g.Key]; gs != nil {
+		// Read before and materially changed since: UPDATED, unread again.
+		mark := func(st *briefing.Story) {
+			if old, ok := gs.ViewedSig[st.ID]; ok && old != "" && old != briefing.StorySig(*st) {
+				st.Changed = true
+			}
+		}
+		for i := range b.Stories {
+			mark(&b.Stories[i])
+		}
+		if b.LatestPatch != nil {
+			p := *b.LatestPatch
+			mark(&p)
+			b.LatestPatch = &p
+		}
+		if len(gs.Rated) > 0 {
+			b.Rated = make(map[string]int8, len(gs.Rated))
+			for k, v := range gs.Rated {
+				b.Rated[k] = v
+			}
+		}
+	}
 	b.Fix = a.fix[g.Key]
 	if gs := a.state.Games[g.Key]; gs != nil && len(gs.Viewed) > 0 {
 		b.Viewed = make(map[string]bool, len(gs.Viewed))
@@ -1385,9 +1407,21 @@ func (a *App) Viewed(key string, ids []string) {
 		gs.Viewed = map[string]int64{}
 	}
 	now := a.Now()
+	if gs.ViewedSig == nil {
+		gs.ViewedSig = map[string]string{}
+	}
+	shown := a.shownLocked(key)
 	for _, id := range ids {
 		if id != "" {
 			gs.Viewed[id] = now.Unix()
+			if st, ok := shown[id]; ok {
+				gs.ViewedSig[id] = briefing.StorySig(st) // what it said when read
+			}
+		}
+	}
+	for id := range gs.ViewedSig {
+		if _, ok := gs.Viewed[id]; !ok {
+			delete(gs.ViewedSig, id)
 		}
 	}
 	cut := now.Add(-viewedKeep).Unix()
@@ -1561,4 +1595,97 @@ func (a *App) FixGame(ctx context.Context, key string, pick briefing.GameRef) {
 	}
 	a.saveState()
 	a.ShowGame(pick.Key)
+}
+
+// shownLocked: the stories of the briefing on screen for a game, by every
+// ID they carry (lead and merged items).
+func (a *App) shownLocked(key string) map[string]briefing.Story {
+	var b briefing.Briefing
+	switch {
+	case a.active != nil && a.active.game.Key == key && a.active.current.GameKey == key:
+		b = a.active.current
+	case a.last.GameKey == key:
+		b = a.last
+	}
+	out := map[string]briefing.Story{}
+	add := func(st briefing.Story) {
+		for _, id := range briefing.ViewIDs(st) {
+			out[id] = st
+		}
+	}
+	for _, st := range b.Stories {
+		add(st)
+	}
+	if b.LatestPatch != nil {
+		add(*b.LatestPatch)
+	}
+	return out
+}
+
+// preferencesLocked: the ranking's personal signal. Clicks, plus "Was this
+// useful?" answers weighted three clicks each (never below zero).
+func (a *App) preferencesLocked() map[sources.Category]int {
+	if len(a.state.Useful) == 0 {
+		return a.state.Clicks
+	}
+	out := map[sources.Category]int{}
+	for c, n := range a.state.Clicks {
+		out[c] = n
+	}
+	for c, n := range a.state.Useful {
+		if v := out[c] + 3*n; v > 0 {
+			out[c] = v
+		} else {
+			delete(out, c)
+		}
+	}
+	return out
+}
+
+// Feedback records "Was this useful?" for a story the player read. It
+// tunes which kinds of stories rank higher, locally on this PC.
+func (a *App) Feedback(key, id string, useful bool) {
+	a.mu.Lock()
+	gs := a.state.Games[key]
+	st, ok := a.shownLocked(key)[id]
+	if gs == nil || !ok {
+		a.mu.Unlock()
+		return
+	}
+	v := int8(-1)
+	if useful {
+		v = 1
+	}
+	prev := gs.Rated[id]
+	if gs.Rated == nil {
+		gs.Rated = map[string]int8{}
+	}
+	gs.Rated[id] = v
+	if a.state.Useful == nil {
+		a.state.Useful = map[sources.Category]int{}
+	}
+	n := a.state.Useful[st.Category] - int(prev) + int(v) // changing an answer replaces it
+	if n > 10 {
+		n = 10
+	} else if n < -10 {
+		n = -10
+	}
+	a.state.Useful[st.Category] = n
+	var b briefing.Briefing
+	if a.active != nil && a.active.game.Key == key && a.active.current.GameKey == key {
+		b = a.active.current
+	} else if a.last.GameKey == key {
+		b = a.last
+	}
+	a.mu.Unlock()
+	a.saveState()
+	if b.GameKey == key && a.visibleFor(key) {
+		r := map[string]int8{}
+		for k, x := range b.Rated {
+			r[k] = x
+		}
+		r[id] = v
+		b.Rated = r
+		a.UI.Update(b)
+	}
 }

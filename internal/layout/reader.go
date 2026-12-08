@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"afked/internal/intel"
 	"fmt"
 	"strings"
 	"time"
@@ -168,6 +169,71 @@ func buildReader(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 		cy += 12
 	}
 
+	// Why this story (Product Evolution §4: a transparent score) and
+	// "Was this useful?" (§1), which tunes ranking on this PC.
+	if s.Score > 0 || len(s.Value) > 0 {
+		arrow := "▸"
+		if st.ReaderWhy {
+			arrow = "▾"
+		}
+		lbl := "Why you're seeing this " + arrow
+		col := T.Text2
+		if st.Hover.Action == ActWhy {
+			col = T.Text
+		}
+		lw := m.Width(lbl, FontSmallB)
+		C = append(C, Op{Kind: OpText, X: pad, Y: cy, Text: lbl, Font: FontSmallB, Color: col})
+		hit(Hit{X: pad - 4, Y: cy - 4, W: lw + 8, H: lineH(FontSmallB) + 8, Action: ActWhy, Key: true, Tip: "How AFKed ranked this story"})
+		cy += lineH(FontSmallB) + 10
+		if st.ReaderWhy {
+			for _, row := range whyRows(b, s, now) {
+				C = append(C, Op{Kind: OpText, X: pad + 12, Y: cy, Text: row[0], Font: FontSmall, Color: T.Text3})
+				for k, ln := range Wrap(m, row[1], FontSmall, inner-150, 2) {
+					C = append(C, Op{Kind: OpText, X: pad + 140, Y: cy + float64(k)*lineH(FontSmall), Text: ln, Font: FontSmall, Color: T.Text})
+					if k > 0 {
+						cy += lineH(FontSmall)
+					}
+				}
+				cy += lineH(FontSmall) + 4
+			}
+			cy += 6
+		}
+	}
+	if !s.Sponsored {
+		q := "Was this useful?"
+		C = append(C, Op{Kind: OpText, X: pad, Y: cy + 6, Text: q, Font: FontSmallB, Color: T.Text2})
+		bx := pad + m.Width(q, FontSmallB) + 14
+		r := b.Rated[s.ID]
+		for _, opt := range []struct {
+			lbl string
+			idx int
+			on  bool
+		}{{"Yes", 1, r > 0}, {"No", 0, r < 0}} {
+			bw := m.Width(opt.lbl, FontSmallB) + 26
+			fill, tc := T.PanelBg, T.Text2
+			if opt.on {
+				fill, tc = TokBrandAfkPurple, TokBrandCloudWhite
+			} else if st.Hover.Action == ActUseful && st.Hover.Index == opt.idx {
+				fill = T.CardHover
+			}
+			C = append(C, Op{Kind: OpRoundRect, X: bx, Y: cy, W: bw, H: 30, Radius: 15, Fill: fill, Border: T.Divider, HasBorder: !opt.on},
+				Op{Kind: OpText, X: bx + 13, Y: cy + (30-lineH(FontSmallB))/2, Text: opt.lbl, Font: FontSmallB, Color: tc})
+			tip := map[int]string{1: "More stories like this", 0: "Fewer stories like this"}[opt.idx]
+			hit(Hit{X: bx, Y: cy, W: bw, H: 30, Action: ActUseful, Index: opt.idx, Key: true, Tip: tip})
+			bx += bw + 8
+		}
+		cy += 36
+		if r != 0 {
+			thanks := "Thanks. AFKed will show more stories like this."
+			if r < 0 {
+				thanks = "Thanks. AFKed will show fewer stories like this."
+			}
+			C = append(C, Op{Kind: OpText, X: pad, Y: cy, Text: thanks, Font: FontSmall, Color: T.Text3})
+			cy += lineH(FontSmall) + 6
+		}
+		cy += 8
+	}
+
 	// Secondary: watching a video is one click; sources are a collapsed
 	// list (founder, 2026-12-07), clearly external.
 	C = append(C, Op{Kind: OpLine, X: pad, Y: cy, W: inner, H: 1, Fill: T.Divider})
@@ -285,4 +351,44 @@ func CardSVG(b briefing.Briefing, st UIState, m Measurer, w float64, kind string
 	L := Layout{W: w, H: h, ViewY: 0, ViewH: h, Content: ops,
 		Panel: []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: h, Radius: Theme.CardRadius, Fill: Theme.PanelBg}}}
 	return L.SVG(0)
+}
+
+// whyRows is the transparent scoring table for one story: what the
+// ranking engine weighed, in plain words.
+func whyRows(b briefing.Briefing, s briefing.Story, now time.Time) [][2]string {
+	conf := map[intel.Confidence]string{
+		intel.Official:     "Official: from the developer or publisher",
+		intel.Confirmed:    "Confirmed: two or more independent publishers",
+		intel.PlayerReport: "Player-reported: one community post",
+		intel.Reported:     "Reported: one source",
+	}[s.Confidence]
+	rows := [][2]string{
+		{"Rank score", fmt.Sprintf("%.0f (higher ranks first)", s.Score)},
+		{"Confidence", conf},
+	}
+	if n := len(s.Sources); n > 0 {
+		rows = append(rows, [2]string{"Sources", fmt.Sprintf("%d (%s)", n, strings.Join(s.Sources, ", "))})
+	}
+	rows = append(rows, [2]string{"Published", briefing.Ago(s.Published, now)})
+	if len(s.Facts) > 0 {
+		rows = append(rows, [2]string{"Concrete changes", fmt.Sprint(len(s.Facts))})
+	}
+	if s.Velocity > 0 {
+		rows = append(rows, [2]string{"Engagement", fmt.Sprintf("%.0f per hour", s.Velocity)})
+	}
+	if len(s.Value) > 0 {
+		rows = append(rows, [2]string{"Why it matters", strings.Join(s.Value, "; ")})
+	}
+	switch {
+	case s.Changed:
+		rows = append(rows, [2]string{"Status", "Updated since you read it"})
+	case s.Earlier:
+		rows = append(rows, [2]string{"Status", "Not new since your last session"})
+	case s.Older:
+		rows = append(rows, [2]string{"Status", "Older: nothing newer in this category"})
+	}
+	if r := b.Rated[s.ID]; r != 0 {
+		rows = append(rows, [2]string{"Your rating", map[bool]string{true: "Useful", false: "Not useful"}[r > 0]})
+	}
+	return rows
 }

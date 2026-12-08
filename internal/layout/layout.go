@@ -84,6 +84,8 @@ const (
 	ActUrgentOK // Events: dismiss the "ending soon" indicator (Index = story)
 	ActFix      // header: "Not the right game?" (opens PageFix)
 	ActFixPick  // PageFix: this is the game (Index = result)
+	ActUseful   // reader: "Was this useful?" (Index 1 = yes, 0 = no)
+	ActWhy      // reader: show / hide "Why you're seeing this"
 )
 
 // Hit is a clickable region.
@@ -167,6 +169,7 @@ type UIState struct {
 	ExitT   float64
 	// ReaderSources: the reader's Sources list is expanded.
 	ReaderSources bool
+	ReaderWhy     bool // "Why you're seeing this" expanded
 	// ProfileOpen: the header's profile menu is open.
 	ProfileOpen bool
 	// Focus: the control with keyboard focus (Tab / Shift+Tab); zero = none.
@@ -522,6 +525,11 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		nw := m.Width("NEW", FontBadge) + 12
 		ops = append(ops, Op{Kind: OpRoundRect, X: x0 + bw + 6, Y: y, W: nw, H: 20, Radius: 4, Fill: T.Success},
 			Op{Kind: OpText, X: x0 + bw + 12, Y: y + 2, Text: "NEW", Font: FontBadge, Color: 0x101018})
+	} else if s.Changed {
+		// Read before, materially changed since (Product Evolution §4).
+		uw := m.Width("UPDATED", FontBadge) + 12
+		ops = append(ops, Op{Kind: OpRoundRect, X: x0 + bw + 6, Y: y, W: uw, H: 20, Radius: 4, Fill: Mix(TokBrandAfkPurple, bgCard, 0.25)},
+			Op{Kind: OpText, X: x0 + bw + 12, Y: y + 2, Text: "UPDATED", Font: FontBadge, Color: T.AccentSoft})
 	}
 	ago := briefing.Ago(s.Published, now)
 	if s.Older {

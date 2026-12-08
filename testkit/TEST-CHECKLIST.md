@@ -130,3 +130,4 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 13. (v0.30.0) Launch a game AFKed doesn't know (e.g. one from the EA app or Xbox). If its exact name is on Steam, within a few seconds the briefing fills with its Steam news.
 14. (v0.30.0) On a game showing "Not the right game?", click it, type the name, press Enter, click **This one**. The briefing switches to that game. Relaunch it later: it's still that game.
 15. (v0.30.0) Drawer → My Games: installed games appear under "INSTALLED · NOT PLAYED YET"; opening one loads its briefing.
+16. (v0.31.0) Open a story (Read): at the end, "Why you're seeing this" expands into the ranking table; "Was this useful?" Yes highlights and says thanks. Header shows "N new stories · M min read".

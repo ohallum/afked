@@ -130,6 +130,11 @@ type GameState struct {
 	// merged-member IDs, "meta:<patch>", "overview:<sig>", "dismiss:<id>")
 	// -> unix time. Drives the tab indicators; kept between sessions.
 	Viewed map[string]int64 `json:"viewed,omitempty"`
+	// ViewedSig: what a viewed story said when it was viewed (StorySig),
+	// to badge material changes as UPDATED.
+	ViewedSig map[string]string `json:"viewedSig,omitempty"`
+	// Rated: "Was this useful?" answers by story ID (+1 / -1).
+	Rated map[string]int8 `json:"rated,omitempty"`
 }
 
 // Metrics are local-only counters for the success metrics in the brand spec
@@ -162,6 +167,8 @@ type State struct {
 	Version int                      `json:"version"`
 	Games   map[string]*GameState    `json:"games"`
 	Clicks  map[sources.Category]int `json:"clicks"` // local personalisation signal
+	// Useful: "Was this useful?" balance by category (+ more, - less).
+	Useful  map[sources.Category]int `json:"useful,omitempty"`
 	Metrics Metrics                  `json:"metrics"`
 	// SponsorSeen: sponsored item ID -> unix time last shown (frequency cap).
 	SponsorSeen map[string]int64 `json:"sponsorSeen"`

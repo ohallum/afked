@@ -5,9 +5,11 @@ package briefing
 import (
 	"afked/internal/intel"
 	"fmt"
+	"hash/fnv"
 	"math"
 	"net/url"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -142,6 +144,10 @@ type Story struct {
 	Earlier bool
 	// Fresh: found by a manual refresh just now (highlighted as NEW).
 	Fresh bool
+	// Changed: the player read this before and it has materially changed
+	// since (new facts, new title, edited text): badged UPDATED and counted
+	// as unread again.
+	Changed bool
 }
 
 // Mode adapts the briefing to time away (directive §24).
@@ -261,6 +267,8 @@ type Briefing struct {
 	Unrecognised bool
 	// Fix: the "Which game is this?" search (results come from the app).
 	Fix FixSearch
+	// Rated: the player's "Was this useful?" answers (story ID -> +1/-1).
+	Rated map[string]int8
 	// Viewed: intelligence this player has already looked at (IDs as in
 	// store.GameState.Viewed). Drives the tab indicators.
 	Viewed map[string]bool
@@ -1529,7 +1537,7 @@ func (b Briefing) FooterStatus(now time.Time) (title, sub string, kind StatusKin
 // IsViewed: the player has looked at this story (or any story merged into
 // it) before.
 func (b Briefing) IsViewed(s Story) bool {
-	if len(b.Viewed) == 0 {
+	if len(b.Viewed) == 0 || s.Changed {
 		return false
 	}
 	if b.Viewed[s.ID] {
@@ -1563,4 +1571,43 @@ type FixSearch struct {
 	Searching bool
 	Failed    bool
 	Results   []GameRef // Key "steam-<id>" or a catalog key; Art when known
+}
+
+// StorySig fingerprints what a story says, so a material change can be
+// detected after the player read it: the title, its concrete facts and the
+// first part of its text, ignoring case, punctuation and spacing.
+func StorySig(s Story) string {
+	var b strings.Builder
+	b.WriteString(sources.NormTitle(s.Title))
+	for _, f := range s.Facts {
+		b.WriteString("|" + f.Kind + ":" + sources.NormTitle(f.Text))
+	}
+	sum := sources.NormTitle(s.Summary)
+	if r := []rune(sum); len(r) > 400 {
+		sum = string(r[:400])
+	}
+	b.WriteString("|" + sum)
+	h := fnv.New64a()
+	h.Write([]byte(b.String()))
+	return strconv.FormatUint(h.Sum64(), 36)
+}
+
+// ReadMinutes estimates reading time for stories (200 words a minute,
+// at least 1).
+func ReadMinutes(stories []Story) int {
+	words := 0
+	for _, s := range stories {
+		words += len(strings.Fields(s.Title)) + len(strings.Fields(s.Summary))
+		for _, f := range s.Facts {
+			words += len(strings.Fields(f.Text))
+		}
+	}
+	if words == 0 {
+		return 0
+	}
+	m := (words + 199) / 200
+	if m < 1 {
+		m = 1
+	}
+	return m
 }

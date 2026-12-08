@@ -51,7 +51,7 @@ const (
 // isNewIntel: genuinely new intelligence (not recycled, not shown again
 // only to fill a section, not paid).
 func isNewIntel(s briefing.Story) bool {
-	return !s.Sponsored && !s.Earlier && !s.Older
+	return !s.Sponsored && (s.Changed || (!s.Earlier && !s.Older))
 }
 
 // storyKey de-duplicates stories that survived merging with the same
@@ -296,4 +296,27 @@ func urgentBanner(m Measurer, s briefing.Story, idx int, st UIState, w float64, 
 		{X: bx, Y: by, W: bw, H: 28, Action: ActUrgentOK, Index: idx, Tip: "Hide the ending-soon reminder", Key: true},
 	}
 	return ops, h, hits
+}
+
+// unreadSummary: genuinely new, unread stories (deduplicated like the
+// Updates count) and their estimated reading time.
+func unreadSummary(b briefing.Briefing) (int, int) {
+	seen := map[string]bool{}
+	var list []briefing.Story
+	add := func(s briefing.Story) {
+		if !isNewIntel(s) || b.IsViewed(s) {
+			return
+		}
+		if k := storyKey(s); !seen[k] {
+			seen[k] = true
+			list = append(list, s)
+		}
+	}
+	if b.LatestPatch != nil && b.LatestPatchNew {
+		add(*b.LatestPatch)
+	}
+	for _, s := range b.Stories {
+		add(s)
+	}
+	return len(list), briefing.ReadMinutes(list)
 }

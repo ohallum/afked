@@ -693,6 +693,12 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 			Op{Kind: OpRoundRect, X: ip + lw + 8, Y: y, W: nw, H: 20, Radius: 4, Fill: Mix(T.Success, bg, 0.2)},
 			Op{Kind: OpText, X: ip + lw + 14, Y: y + 2, Text: "NEW", Font: FontBadge, Color: T.Success},
 		)
+	} else if p.Changed {
+		uw := m.Width("UPDATED", FontBadge) + 12
+		ops = append(ops,
+			Op{Kind: OpRoundRect, X: ip + lw + 8, Y: y, W: uw, H: 20, Radius: 4, Fill: Mix(TokBrandAfkPurple, bg, 0.25)},
+			Op{Kind: OpText, X: ip + lw + 14, Y: y + 2, Text: "UPDATED", Font: FontBadge, Color: T.AccentSoft},
+		)
 	}
 	when := "Released " + briefing.Ago(p.Published, now)
 	ops = append(ops, Op{Kind: OpText, X: w - ip - m.Width(when, FontSmall), Y: y + 2, Text: when, Font: FontSmall, Color: T.Text2})

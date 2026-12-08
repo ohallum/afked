@@ -586,3 +586,49 @@ func TestNotTheRightGame(t *testing.T) {
 		t.Fatal("honest empty result")
 	}
 }
+
+func TestReaderFeedbackWhyAndHeaderSummary(t *testing.T) {
+	b := briefing.Demo(now)
+	m := ApproxMeasurer{}
+	L := Build(b, UIState{Full: true}, m, 760, 900, now)
+	if !strings.Contains(L.SVG(0), "min read") {
+		t.Fatal("header: new stories and reading time")
+	}
+	idx := 0
+	for i, s := range b.Stories {
+		if !s.Sponsored {
+			idx = i
+			break
+		}
+	}
+	R := Build(b, UIState{Reader: idx + 1, ReaderWhy: true}, m, 760, 2400, now)
+	svg := R.SVG(0)
+	for _, want := range []string{"Was this useful?", "seeing this", "Rank score", "Confidence"} {
+		if !strings.Contains(svg, want) {
+			t.Fatalf("reader lacks %q", want)
+		}
+	}
+	yes := 0
+	for _, h := range R.Hits {
+		if h.Action == ActUseful {
+			yes++
+		}
+	}
+	if yes != 2 {
+		t.Fatalf("Yes and No, got %d", yes)
+	}
+	b.Rated = map[string]int8{b.Stories[idx].ID: 1}
+	if !strings.Contains(Build(b, UIState{Reader: idx + 1}, m, 760, 2400, now).SVG(0), "show more stories like this") {
+		t.Fatal("thanks after rating")
+	}
+	cs := b.Stories[idx]
+	cs.Changed, cs.Fresh = true, false
+	ops, _, _ := card(m, cs, idx, UIState{}, 700, now)
+	found := false
+	for _, op := range ops {
+		found = found || (op.Kind == OpText && op.Text == "UPDATED")
+	}
+	if !found {
+		t.Fatal("changed story badged UPDATED")
+	}
+}

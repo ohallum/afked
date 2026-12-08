@@ -8,6 +8,9 @@
 
 
 
+## v0.31.0 (2026-12-08): Product Evolution Phase 1 backlog
+- "Was this useful?" (tunes ranking locally), "N new stories · M min read" in the header, UPDATED badges for materially changed stories, "Why you're seeing this" scoring table. See `docs/releases/v0.31.0-cost.md`.
+
 ## v0.30.0 (2026-12-08): finding all games (no-key parts)
 - Unknown games resolved on Steam (exact name, once, background); "Not the right game?" → "Which game is this?" with catalog + Steam results, remembered per PC; My Games lists installed games; Hearthstone logo. See `docs/releases/v0.30.0-cost.md`. Waiting on founder: Steam Web API key (weekly full index), opt-in reports.
 

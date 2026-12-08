@@ -30,7 +30,7 @@ import (
 )
 
 var (
-	version = "0.30.0-dev"
+	version = "0.31.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -425,6 +425,7 @@ func main() {
 	ov.CB.Refresh = func(key string) { go a.RefreshNow(context.Background(), key) }
 	// "Which game is this?": search runs in the app; a pick re-identifies.
 	ov.CB.FixSearch = func(key, q string) { a.FixSearch(context.Background(), key, q) }
+	ov.CB.Feedback = a.Feedback
 	ov.CB.FixGame = func(key string, pick briefing.GameRef) { go a.FixGame(context.Background(), key, pick) }
 	ov.CB.HotkeyHint = func() string {
 		if t.ActiveHotkey == "" {

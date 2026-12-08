@@ -108,3 +108,26 @@ func TestBrandLogoExactEditionOnly(t *testing.T) {
 		t.Fatal("no borrowing another edition's logo")
 	}
 }
+
+func TestStorySigMaterialChangesOnly(t *testing.T) {
+	s := Story{Item: sources.Item{Title: "Patch 3.2 notes", Summary: "Rifles were adjusted."}}
+	base := StorySig(s)
+	same := s
+	same.Title, same.Summary = "PATCH 3.2 Notes!", "Rifles were  adjusted"
+	if StorySig(same) != base {
+		t.Fatal("case, punctuation and spacing aren't changes")
+	}
+	more := s
+	more.Facts = []intel.Fact{{Kind: "nerf", Text: "AK-47 damage reduced"}}
+	if StorySig(more) == base {
+		t.Fatal("a new fact is a material change")
+	}
+	ret := s
+	ret.Title = "Patch 3.2 notes [Updated]"
+	if StorySig(ret) == base {
+		t.Fatal("a retitled story is a material change")
+	}
+	if ReadMinutes([]Story{{Item: sources.Item{Title: "x", Summary: strings.Repeat("word ", 450)}}}) != 3 {
+		t.Fatal("451 words ≈ 3 minutes")
+	}
+}

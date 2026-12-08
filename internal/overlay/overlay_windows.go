@@ -63,6 +63,8 @@ type Callbacks struct {
 	// FixSearch / FixGame: "Which game is this?" (search, then the pick).
 	FixSearch func(gameKey, query string)
 	FixGame   func(gameKey string, pick briefing.GameRef)
+	// Feedback: "Was this useful?" for the story in the reader.
+	Feedback func(gameKey, storyID string, useful bool)
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -604,7 +606,7 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.st.Reader = h.Index + 1
 		}
 		if ok {
-			o.st.ReaderSources = false
+			o.st.ReaderSources, o.st.ReaderWhy = false, false
 			if !wasReading {
 				o.readerReturn, o.readerReturnSet = o.st.Scroll, true
 			}
@@ -617,6 +619,13 @@ func (o *Overlay) activate(h layout.Hit) {
 		}
 	case layout.ActBack:
 		o.closeReader()
+	case layout.ActWhy:
+		o.st.ReaderWhy = !o.st.ReaderWhy
+		o.relayout()
+	case layout.ActUseful:
+		if s, ok := layout.ReaderStory(o.b, o.st); ok && o.CB.Feedback != nil {
+			o.CB.Feedback(o.b.GameKey, s.ID, h.Index == 1)
+		}
 	case layout.ActSources:
 		o.st.ReaderSources = !o.st.ReaderSources
 		o.relayout()

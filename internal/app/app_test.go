@@ -923,3 +923,60 @@ func TestInstantSteamAnswerReachesScreen(t *testing.T) {
 		}
 	}
 }
+
+// Product Evolution §4: a story the player read that changes materially is
+// badged UPDATED and unread again; §1: "Was this useful?" tunes ranking.
+func TestUpdatedStoriesAndFeedback(t *testing.T) {
+	p1 := it("p", sources.CatPatch, 3)
+	p1.Title, p1.Summary = "Patch 3.2 notes", "Rifles adjusted."
+	f := &fakeFetcher{items: []sources.Item{p1, it("n", sources.CatNews, 10)}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui)
+	a.Viewed(cs2.Key, []string{"p", "n"})
+
+	// "Was this useful?": yes on the patch, then changed to no.
+	a.Feedback(cs2.Key, "p", true)
+	if a.state.Useful[sources.CatPatch] != 1 || a.state.Games[cs2.Key].Rated["p"] != 1 {
+		t.Fatalf("useful recorded: %+v", a.state.Useful)
+	}
+	a.Feedback(cs2.Key, "p", false)
+	if a.state.Useful[sources.CatPatch] != -1 {
+		t.Fatalf("changing an answer replaces it: %d", a.state.Useful[sources.CatPatch])
+	}
+	a.mu.Lock()
+	pref := a.preferencesLocked()
+	a.mu.Unlock()
+	if pref[sources.CatPatch] != 0 {
+		t.Fatalf("not useful lowers that kind of story: %v", pref)
+	}
+
+	// The patch notes get edited after the player read them.
+	p2 := p1
+	p2.Title = "Patch 3.2 notes [Updated]"
+	f.mu.Lock()
+	f.items = []sources.Item{p2, it("n", sources.CatNews, 10)}
+	f.mu.Unlock()
+	now.add(10 * time.Minute)
+	a.RefreshNow(ctx, cs2.Key)
+	ui.mu.Lock()
+	last := ui.updates[len(ui.updates)-1]
+	ui.mu.Unlock()
+	changed, newsChanged := false, false
+	for _, s := range last.Stories {
+		if s.ID == "p" {
+			changed = s.Changed
+		}
+		if s.ID == "n" {
+			newsChanged = s.Changed
+		}
+	}
+	if last.LatestPatch != nil && last.LatestPatch.ID == "p" {
+		changed = changed || last.LatestPatch.Changed
+	}
+	if !changed || newsChanged {
+		t.Fatalf("only the edited story is UPDATED (patch %v, news %v)", changed, newsChanged)
+	}
+}
