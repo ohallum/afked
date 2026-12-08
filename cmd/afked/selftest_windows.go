@@ -4,6 +4,7 @@ import (
 	"afked/internal/images"
 	"afked/internal/personality"
 	"afked/internal/validate"
+	"archive/zip"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -102,6 +103,20 @@ func runSelfTest(outDir string) int {
 		r.GameLikeWaiting = append(r.GameLikeWaiting, g.Name)
 	}
 	check("process scan", true, "%d running game(s), %d game-like waiting for fullscreen", len(games), len(weak))
+
+	// 1a. Tray › Save diagnostics: the zip is written and readable.
+	if zp, err := writeDiagnostics(nil, detect.NewWatcher(winSystem{}, cat), outDir, outDir); err != nil {
+		check("diagnostics zip", false, "%v", err)
+	} else if zr, err := zip.OpenReader(zp); err != nil {
+		check("diagnostics zip", false, "unreadable: %v", err)
+	} else {
+		names := []string{}
+		for _, f := range zr.File {
+			names = append(names, f.Name)
+		}
+		zr.Close()
+		check("diagnostics zip", strings.Contains(strings.Join(names, ","), "summary.txt"), "%s: %s", filepath.Base(zp), strings.Join(names, ", "))
+	}
 
 	// 1b. Replays of founder-reported detection bugs on real Windows.
 	runDetectScenarios(cat, filepath.Join(outDir, "scenarios"), check)

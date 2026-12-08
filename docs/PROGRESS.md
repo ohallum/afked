@@ -8,6 +8,9 @@
 
 
 
+## v0.34.0 (2026-12-08): cleaner text, weekly source health issue, diagnostics zip
+- Glued dates/headings fixed at the highlight source; normalised fact de-dup; weekly `source-health` with a rolling GitHub issue; tray "Save diagnostics for support…". See `docs/releases/v0.34.0-cost.md`.
+
 ## v0.33.0 (2026-12-08): sources fixed, more videos, settings, latest-update pages
 - Health check made truthful (133/208 ok on the second run); dead sources replaced (CI-verified handles) or removed; BO6/BO7 Steam News via COD HQ; official channels for 13 new games + 11 filtered publisher channels; settings for reading time / UPDATED; weekly "Latest update" block on game pages; ADR-0018; performance table. Screen-reader support deferred (needs a UIA provider). See `docs/releases/v0.33.0-cost.md`.
 

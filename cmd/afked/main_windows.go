@@ -30,7 +30,7 @@ import (
 )
 
 var (
-	version = "0.33.0-dev"
+	version = "0.34.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -46,6 +46,7 @@ const (
 	cmdData
 	cmdQuit
 	cmdUpdates
+	cmdDiagnostics
 	cmdPrivacy
 	cmdLargerText
 	cmdDeep
@@ -325,6 +326,7 @@ func main() {
 			{},
 			{ID: cmdPrivacy, Text: "Privacy…"},
 			{ID: cmdData, Text: "Open data folder"},
+			{ID: cmdDiagnostics, Text: "Save diagnostics for support…"},
 			{ID: cmdClearData, Text: "Clear local data…"},
 			{ID: cmdReset, Text: "Reset settings…"},
 		}
@@ -398,6 +400,13 @@ func main() {
 			save()
 		case cmdPrivacy:
 			winapi.MessageBox("AFKed privacy", privacyText)
+		case cmdDiagnostics:
+			if p, err := writeDiagnostics(a, watcher, dataDir, ""); err != nil {
+				logf("diagnostics: %v", err)
+				winapi.MessageBox(appName, "Couldn't save diagnostics: "+err.Error())
+			} else {
+				winapi.ShowInExplorer(p)
+			}
 		case cmdData:
 			winapi.OpenURL(dataDir)
 		case cmdClearData:
@@ -557,6 +566,7 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 	rows = append(rows,
 		layout.SettingRow{Group: "Privacy & data", Label: "Privacy", Desc: "What AFKed stores and what it never does.", Cmd: cmdPrivacy},
 		layout.SettingRow{Group: "Privacy & data", Label: "Open data folder", Cmd: cmdData},
+		layout.SettingRow{Group: "Privacy & data", Label: "Save diagnostics for support", Desc: "A zip on your Desktop with AFKed's log, settings and what it detected. Nothing is sent: you choose whether to share it.", Cmd: cmdDiagnostics},
 		layout.SettingRow{Group: "Privacy & data", Label: "Clear local data…", Cmd: cmdClearData},
 		layout.SettingRow{Group: "Privacy & data", Label: "Reset settings…", Cmd: cmdReset},
 	)

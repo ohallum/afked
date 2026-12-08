@@ -259,3 +259,16 @@ func TestQuantifyVerbFirstSubject(t *testing.T) {
 		t.Errorf("got %+v", c)
 	}
 }
+
+func TestFactsDedupNormalised(t *testing.T) {
+	it := sources.Item{Highlights: []string{
+		"Fixed an issue where the Operator could become stuck.",
+		"fixed an issue where the operator could become stuck",
+		"Weapons: Fixed an issue where the Operator could become stuck",
+		"Increased AK-47 damage from 30 to 32",
+	}}
+	fs := extractFacts([]sources.Item{it})
+	if len(fs) != 2 {
+		t.Fatalf("near-duplicates collapse: %+v", fs)
+	}
+}

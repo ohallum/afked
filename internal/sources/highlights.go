@@ -72,6 +72,7 @@ func ExtractHighlights(raw string, max int) []string {
 		}
 		line := CleanText(reHeading.ReplaceAllString(p, " "))
 		line = strings.Trim(reLeadBullet.ReplaceAllString(line, ""), " .:-–—")
+		line = tidyLine(line)
 		n := len([]rune(line))
 		if n < 18 || n > 220 || reTooGeneric.MatchString(line) || reAffiliate.MatchString(line) {
 			continue
@@ -145,4 +146,25 @@ func headingSubject(h string) string {
 		return ""
 	}
 	return h
+}
+
+// Patch notes often lose their line breaks, gluing a date and section
+// headings onto the first change ("December 7, 2026 Characters Fixed an
+// issue…", found on AFKed.ai's game pages 2026-12-08).
+var (
+	reLeadDate    = regexp.MustCompile(`^(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}\s+|^\d{1,2}[/.]\d{1,2}[/.]\d{2,4}\s+`)
+	reGluedHeader = regexp.MustCompile(`^((?:(?:[A-Z][\w'’&-]*|and|of|the|&)\s+){1,7}?)(Fixed|Added|Removed|Increased|Reduced|Decreased|Updated|Changed|Adjusted|Resolved|Improved|Lowered|Raised|Disabled|Enabled|Reworked)\b`)
+)
+
+// tidyLine drops a glued leading date and turns glued headings into
+// "Heading: change", matching AFKed's "Subject: change" style.
+func tidyLine(line string) string {
+	line = strings.TrimSpace(reLeadDate.ReplaceAllString(line, ""))
+	if m := reGluedHeader.FindStringSubmatchIndex(line); m != nil {
+		head := strings.TrimSpace(line[m[2]:m[3]])
+		if head != "" && !strings.HasSuffix(head, ":") {
+			line = head + ": " + line[m[4]:]
+		}
+	}
+	return line
 }

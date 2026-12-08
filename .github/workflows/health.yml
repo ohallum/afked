@@ -1,9 +1,15 @@
-# Source health check (manual only): does every source AFKed uses still
-# respond and still publish? Report in the run summary and as an artifact.
-# Fails when more than 10% of sources error or return nothing. $0.
+# Source health check: does every source AFKed uses still respond and still
+# publish? Weekly and on demand. Keeps ONE rolling GitHub issue (label
+# "source-health"): opened when sources break, commented when the picture
+# changes, closed when everything is healthy. Report in the run summary and
+# as an artifact. $0 (public repo).
 name: source-health
 on:
+  schedule: [{cron: "41 6 * * 1"}]
   workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
 jobs:
   health:
     runs-on: ubuntu-latest
@@ -13,9 +19,12 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Check every source
+        id: check
         run: |
-          set -o pipefail
-          go run ./cmd/afked-validate -health | tee health.md
+          set +e
+          go run ./cmd/afked-validate -health > health.md
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          head -3 health.md
       - name: Summary
         if: always()
         run: cat health.md >> "$GITHUB_STEP_SUMMARY" || true
@@ -24,3 +33,24 @@ jobs:
         with:
           name: source-health
           path: health.md
+      - name: Rolling issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          line=$(grep -m1 "sources:" health.md || true)
+          bad=$(echo "$line" | grep -oE "[0-9]+ empty, [0-9]+ errors" | grep -oE "[0-9]+" | paste -sd+ | bc)
+          bad=${bad:-0}
+          gh label create source-health --color B60205 --description "Source health check" 2>/dev/null || true
+          num=$(gh issue list --label source-health --state open --json number --jq '.[0].number // empty')
+          body=$(printf "%s\n\nRun: %s/%s/actions/runs/%s\n\nProblems first; *stale* = nothing new in 60 days. Some sites block cloud servers but work from players' PCs: confirm with the Windows self-test (feeds-cloud-blocked.txt) before removing anything.\n\n%s" "$line" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$(grep -E '^\| (error|empty)' health.md | head -40)")
+          if [ "$bad" -gt 0 ]; then
+            if [ -z "$num" ]; then
+              gh issue create --title "Source health: $bad sources broken" --label source-health --body "$body"
+            else
+              gh issue edit "$num" --title "Source health: $bad sources broken"
+              gh issue comment "$num" --body "$body"
+            fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "All sources healthy: $line"
+          fi

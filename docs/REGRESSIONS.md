@@ -27,3 +27,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-08 | Source health: dead YouTube user feeds; BO6/BO7 Steam News empty | internal/sources:TestYouTubeHandlesInCatalog, internal/sources:TestSteamNewsAppMapping |
 | 2026-12-08 | Settings for reading time / UPDATED; reset clears ratings | internal/app:TestFeatureSettingsAndReset, internal/layout:TestReadTimeCanBeHidden |
 | 2026-12-08 | Game pages: latest official update block | internal/siteexport:TestLatestUpdateBlock |
+| 2026-12-08 | Game pages: dates/headings glued onto patch lines; near-duplicate facts | internal/sources:TestTidyGluedHeadings, internal/intel:TestFactsDedupNormalised |

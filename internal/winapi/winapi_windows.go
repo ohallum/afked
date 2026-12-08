@@ -790,3 +790,13 @@ func CopyUTF16(dst []uint16, s string) {
 	}
 	copy(dst, u)
 }
+
+// ShowInExplorer opens Explorer with the file selected.
+func ShowInExplorer(path string) error {
+	r, _, _ := pShellExecuteW.Call(0, uintptr(unsafe.Pointer(U16("open"))), uintptr(unsafe.Pointer(U16("explorer.exe"))),
+		uintptr(unsafe.Pointer(U16(`/select,"`+path+`"`))), 0, SW_SHOWNORMAL)
+	if r <= 32 {
+		return syscall.Errno(r)
+	}
+	return nil
+}

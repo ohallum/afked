@@ -132,3 +132,4 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 15. (v0.30.0) Drawer → My Games: installed games appear under "INSTALLED · NOT PLAYED YET"; opening one loads its briefing.
 16. (v0.31.0) Open a story (Read): at the end, "Why you're seeing this" expands into the ranking table; "Was this useful?" Yes highlights and says thanks. Header shows "N new stories · M min read".
 17. (v0.33.0) Settings › Briefings: turn off "Show what's new and the reading time": the header line disappears. After a self-test run, open feeds-cloud-blocked.txt and send it to Claude (which cloud-blocked sources your PC reaches).
+18. (v0.34.0) Tray › Settings › "Save diagnostics for support…": a zip appears on the Desktop, selected in Explorer, with afked.log, settings.json and summary.txt.

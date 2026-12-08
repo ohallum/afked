@@ -40,7 +40,14 @@ func extractFactsN(c []sources.Item, max int) []Fact {
 	var out []Fact
 	seen := map[string]bool{}
 	add := func(kind, text string) {
-		k := strings.ToLower(text)
+		// The same change from two sources (or with/without a "Subject:"
+		// prefix) differs only in case and punctuation.
+		k := sources.NormTitle(text)
+		if i := strings.Index(text, ": "); i > 0 && i < 40 {
+			if seen[sources.NormTitle(text[i+2:])] {
+				return
+			}
+		}
 		if seen[k] || len(out) >= max {
 			return
 		}
