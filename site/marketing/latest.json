@@ -1,0 +1,448 @@
+{
+ "bnet-wow": {
+  "game": "World of Warcraft",
+  "title": "Omnium Folio Fixed and Talebound Gamepad Support - Midnight Patch 12.1.7 Hotfixes for December 7",
+  "date": "2026-12-07T20:51:40-06:00",
+  "facts": [
+   "December 7, 2026 Characters Fixed an issue where typing “lol” caused your character to punch the air",
+   "Classes Hunter Hunters with the Animal Companion talent acquired should now have access to their bonus pet slot in the Stable UI",
+   "Dungeons and Raids The Venomous Abyss Ula’tek Fixed an issue where Blightscale Spawn in Stage 02 could not be picked up after removing…"
+  ],
+  "source": "Wowhead",
+  "url": "https://www.wowhead.com/news=384136/omnium-folio-fixed-and-talebound-gamepad-support-midnight-patch-12-1-7-hotfixes"
+ },
+ "riot-lol": {
+  "game": "League of Legends",
+  "title": "League of Legends Patch 26.24 Notes",
+  "date": "2026-12-08T19:00:00Z",
+  "facts": [
+   "Akshan: Damage : 8 / 16 / 24 / 32 / 40 (+25% AD) x (1 + .3 per 100% bonus AS) ⇒ 12 / 21 / 30 / 39 / 48 (+25% AD) x (1 + .3 per 100% bonus…",
+   "Akshan: On-Hit and On-Attack Effects : 25% Damage ⇒ 30% Damage",
+   "R - Comeuppance: NEW Bullets : Apply On-Hit and On-Attack effects at 30% Damage (5 / 6 / 7 bullets)"
+  ],
+  "source": "League of Legends (Riot)",
+  "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes"
+ },
+ "riot-valorant": {
+  "game": "VALORANT",
+  "title": "VALORANT Patch Notes 13.11",
+  "date": "2026-12-01T14:00:00Z",
+  "facts": [
+   "We’ve removed some lines from Agents who say the word “hush” in their VO, in order to avoid gameplay clarity issues with the new Agent, Hush",
+   "WEAPONS UPDATES: Fire rate increased from 6.5 to 7 rounds per second",
+   "Wall penetration increased from Medium to High"
+  ],
+  "source": "VALORANT (Riot)",
+  "url": "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-11"
+ },
+ "steam-1091500": {
+  "game": "Cyberpunk 2077",
+  "title": "Patch 2.51 hits Cyberpunk 2077!",
+  "date": "2026-12-08T11:11:12Z",
+  "facts": [
+   "The Cellular Adapter Cyberware tooltip now correctly indicates that it requires the Built Different perk",
+   "Fixed an issue where the weapon sway effect was missing on certain weapons",
+   "Added a cooldown to the Heywood Hurricane attack from the Double Trouble perk"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567590846"
+ },
+ "steam-1144200": {
+  "game": "Ready or Not",
+  "title": "RoN v1.6 'The Fifth Gate' Release Changelog (v1.6.1)",
+  "date": "2026-12-03T20:23:04Z",
+  "facts": [
+   "The majority of The Fifth Gate Release content is available for free in some manner and included as part of the general game update",
+   "For example, this means a update download that initially shows as 6GB during the download may actually only expand the game by 1GB in size…",
+   "Added an improved weapon melee bash system, which is capable of both pushing NPCs away from the player and knocking NPCs onto the ground"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567574906"
+ },
+ "steam-1172470": {
+  "game": "Apex Legends",
+  "title": "An Update from the Anti-Cheat Team - 11/19/2026",
+  "date": "2026-11-19T23:45:07Z",
+  "facts": null,
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110430249"
+ },
+ "steam-1172620": {
+  "game": "Sea of Thieves",
+  "title": "Sea of Thieves Release Notes – 3.9.2",
+  "date": "2026-11-19T11:20:29Z",
+  "facts": [
+   "On the release of this update, players will find they are prompted to perform a single full redownload at the newly reduced package size",
+   "The free customisation toolset introduced in Season 20 expands with new options and additions! For more info on everything else taking…",
+   "The Free Camera lock-on has now been improved, providing smoother movement when following a target"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110427959"
+ },
+ "steam-1203620": {
+  "game": "Enshrouded",
+  "title": "Changelog for Hotfix #7: v1.0.2.3",
+  "date": "2026-12-03T10:11:21Z",
+  "facts": [
+   "Fixed a crash that could occur when 16 players played together. ",
+   "Fixed a crash when typing into the signpost prop while using a controller",
+   "Fixed an issue when using “\\\\” as part of the name for a node in the Sparkworks graph"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567572347"
+ },
+ "steam-1222670": {
+  "game": "The Sims 4",
+  "title": "Laundry List: Upcoming Bug Fixes - October 20, 2026",
+  "date": "2026-10-20T15:16:50Z",
+  "facts": [
+   "The Sims 4 October 27 Base Game update focuses on Food, Dining, and Drinks, delivering over 150 bug fixes, tuning adjustments, and…",
+   "We are incredibly excited to share that the ~10 crash fixes from our September update resulted in a notable decrease in crash rates across…",
+   "Options to toggle muscle and weight changes, expanded 'Family Recipes' with 375+ pre-existing dishes, and improved fridge and television…"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846651706695688"
+ },
+ "steam-1422450": {
+  "game": "Deadlock",
+  "title": "Minor Update - 11-30-2026",
+  "date": "2026-11-30T15:23:43Z",
+  "facts": null,
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852999375"
+ },
+ "steam-1426210": {
+  "game": "It Takes Two",
+  "title": "It Takes Two now has cross-platform play!",
+  "date": "2026-10-15T15:57:24Z",
+  "facts": [
+   "Starting today, October 15, It Takes Two now supports online cross-play between PC, Xbox Series X|S, Xbox One, PlayStation 5, PlayStation…",
+   "Simply update your game to the latest version, and you’re good to go"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846651706678297"
+ },
+ "steam-1938090": {
+  "game": "Call of Duty",
+  "title": "Call of Duty: Modern Warfare 4 Season 1 Reloaded Patch Notes",
+  "date": "2026-12-03T15:14:53Z",
+  "facts": [
+   "Fixed an issue where Calling Card unlock conditions had incorrect spacing or missing punctuation",
+   "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console entered sleep…",
+   "MULTIPLAYER: Decreased Minimap zoom out for Birdseye Perk from 3x to 1.4x"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567573506"
+ },
+ "steam-2139460": {
+  "game": "Once Human",
+  "title": "3.2.2 Bug Fixes (December 8)",
+  "date": "2026-12-08T10:28:16Z",
+  "facts": [
+   "The following are the ongoing/completed fixes",
+   "The following issues have been fixed",
+   "Fixed an issue on Custom Servers where setting the final circle's location in \\[Hyper Brawl] caused the starting circle to appear in the…"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567590731"
+ },
+ "steam-2246340": {
+  "game": "Monster Hunter Wilds",
+  "title": "Update Summary (Ver.1.042.00.03)",
+  "date": "2026-10-28T10:54:39Z",
+  "facts": [
+   "Implemented measures to address an issue that could cause the game to crash on some AMD graphics cards",
+   "Please update to the following driver versions to ensure the most stable experience possible",
+   "Note: This information is subject to change at any time due to factors such as NVIDIA and AMD support availability"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847920302230509"
+ },
+ "steam-227300": {
+  "game": "Euro Truck Simulator 2",
+  "title": "Euro Truck Simulator 2: 1.62 Update Release",
+  "date": "2026-11-05T08:12:23Z",
+  "facts": [
+   "Improved Material System for Iveco S-Way",
+   "Goodyear Tyres Pack Update"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643340236"
+ },
+ "steam-236390": {
+  "game": "War Thunder",
+  "title": "Update 2.61.0.63",
+  "date": "2026-12-04T09:04:20Z",
+  "facts": [
+   "A bug that caused the AI gunners to shoot at submerged submarines has been fixed",
+   "A bug that sometimes caused a torpedo to turn in a non-optimal direction, making a circle instead of taking a shorter route has been fixed",
+   "A bug that sometimes caused the cursor to remain above the water while in the sonar view of a surface ship has been fixed"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567577048"
+ },
+ "steam-2507950": {
+  "game": "Delta Force",
+  "title": "November 12 Update | Balance Adjustments and Bug Fixes",
+  "date": "2026-11-12T12:00:46Z",
+  "facts": [
+   "○ Adjusted the sound attenuation range to 50 meters and increased sound attenuation beyond 30 meters;",
+   "Zenith Port Balance Adjustments and Fixes",
+   "○ Adjusted existing Deployment Bases and added new ones for the attackers in Sector B;"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849192144182636"
+ },
+ "steam-251570": {
+  "game": "7 Days to Die",
+  "title": "V3.4.0 Stable -b9 hotfix",
+  "date": "2026-10-26T17:09:14Z",
+  "facts": [
+   "V3.4.0 Changelog:  . New Features ",
+   "4, Steroids, Chicken Nuggets, and the completed Fireman’s Almanac set have been updated to work with the new backpack inventory capacity…",
+   "In multiplayer, the “boosted” icon no longer shows up on items that aren’t actually boosted. "
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847286114045870"
+ },
+ "steam-2767030": {
+  "game": "Marvel Rivals",
+  "title": "Marvel Rivals Version 20261203 Patch Notes",
+  "date": "2026-12-03T08:22:58Z",
+  "facts": [
+   "Nightcrawler's Spawn Door Detour: Fixed an issue where using Nightcrawler's Tandem Teleport right on the edge of the allied spawn room…",
+   "Lite Mode Lobby Display Fix: Fixed an issue where relogging while using the Simple UI Team interface could cause the matchmaking panel and…",
+   "Gambit's Quick Chat Cards: Fixed a display error affecting certain Gambit Emoji when sent via Quick Chat"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567572007"
+ },
+ "steam-2807960": {
+  "game": "Battlefield 6",
+  "title": "BATTLEFIELD 6 GAME UPDATE 2.1.2.5",
+  "date": "2026-11-25T16:02:54Z",
+  "facts": [
+   "Game Update 2.1.2.5 rolls out across Battlefield 6 and REDSEC tomorrow, Thursday 26th, delivering targeted improvements to the Supply…",
+   "At 09:00 UTC, players will be able to download the update across all platforms and jump in with the latest gameplay changes",
+   "General crash fixes across Battlefield 6 and REDSEC"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852981829"
+ },
+ "steam-281990": {
+  "game": "Stellaris",
+  "title": "Stellaris 4.6.1 Patch Released (25d2)",
+  "date": "2026-12-01T14:35:20Z",
+  "facts": [
+   "Balance​: The focus reward levels are now easier to achieve, from 1300 points to 1125 points to reach level 10",
+   "Balance​: The Imperium Vitalis advanced authority no longer has Telepaths grants -10% to Unity production per 100 Telepaths, instead it now…",
+   "Balance​: Gestalts now have access to Ideological Policies at 75% Ideological Strength"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853003713"
+ },
+ "steam-289070": {
+  "game": "Sid Meier's Civilization VI",
+  "title": "[Windows Only] Civilization VI Hotfix: November 2026",
+  "date": "2026-11-19T19:40:19Z",
+  "facts": [
+   "We've released a targeted update to improve security protections for Civilization VI",
+   "Gameplay and save files should remain fully compatible with this update, though some community mods may experience compatibility issues",
+   "Please give mod authors time to update their creations, and consider temporarily disabling affected mods if you experience issues"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110429707"
+ },
+ "steam-291550": {
+  "game": "Brawlhalla",
+  "title": "Brawlhalla x My Hero Academia Crossover Event – Patch 11.02",
+  "date": "2026-12-08T18:36:01Z",
+  "facts": [
+   "Axe Neutral Light: Increased Damage from 17 to 18",
+   "Axe Neutral Air: Increased Damage from 16 to 17",
+   "Axe Side Air: Decreased Time to Hit from 18 to 16"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567592610"
+ },
+ "steam-292030": {
+  "game": "The Witcher 3: Wild Hunt",
+  "title": "Patch 5.02 for The Witcher 3: Wild Hunt — Remastered is live!",
+  "date": "2026-11-26T13:05:54Z",
+  "facts": [
+   "Fixed an issue where installing and uninstalling mods could cause merchants' inventories, Geralt's inventory and storage to be emptied",
+   "Fixed an issue that prevented the player from interacting with merchants",
+   "Fixed an issue where loading a New Game+ save on the Remastered version could increase the level requirement of some items"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852985444"
+ },
+ "steam-2933620": {
+  "game": "Call of Duty: Black Ops 6",
+  "title": "Call of Duty: Modern Warfare 4 Season 1 Reloaded Patch Notes",
+  "date": "2026-12-03T15:14:53Z",
+  "facts": [
+   "Fixed an issue where Calling Card unlock conditions had incorrect spacing or missing punctuation",
+   "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console entered sleep…",
+   "MULTIPLAYER: Decreased Minimap zoom out for Birdseye Perk from 3x to 1.4x"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567573506"
+ },
+ "steam-359550": {
+  "game": "Tom Clancy's Rainbow Six Siege",
+  "title": "PATCH NOTES: Y11S3 MID-SEASON UPDATE",
+  "date": "2026-10-15T13:15:01Z",
+  "facts": [
+   "See the upcoming changes to Rainbow Six Siege with the release of Y11S3.2",
+   "Y11S3.2 Balancing Patch: Drilling time reduced on Ballistic Shields, soft surfaces, and solid surfaces (non-destructible surfaces) to 1.5s…",
+   "Y11S3.2 Balancing Patch: Guard break strength on projectile impact against Ballistic Shields increased to 100% (from 30%)"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846651706677678"
+ },
+ "steam-3606480": {
+  "game": "Call of Duty: Black Ops 7",
+  "title": "Call of Duty: Modern Warfare 4 Season 1 Reloaded Patch Notes",
+  "date": "2026-12-03T15:14:53Z",
+  "facts": [
+   "Fixed an issue where Calling Card unlock conditions had incorrect spacing or missing punctuation",
+   "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console entered sleep…",
+   "MULTIPLAYER: Decreased Minimap zoom out for Birdseye Perk from 3x to 1.4x"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567573506"
+ },
+ "steam-381210": {
+  "game": "Dead by Daylight",
+  "title": "10.3.2 | Bugfix Patch",
+  "date": "2026-12-08T16:00:46Z",
+  "facts": [
+   "Content: Reduced Bag of Toys cooldown to 8s. (was 10s)",
+   "Reduced the maximum Deadliness cap for Toys to 5 points. (was 6 points)",
+   "Endurance now protects Survivors from damage but no longer prevents Torture"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567591880"
+ },
+ "steam-39210": {
+  "game": "FINAL FANTASY XIV Online",
+  "title": "Patch 7.58 Notes",
+  "date": "2026-11-10T10:41:08Z",
+  "facts": [
+   "Read the full patch notes on the Lodestone"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643358872"
+ },
+ "steam-440": {
+  "game": "Team Fortress 2",
+  "title": "Team Fortress 2 Update Released",
+  "date": "2026-11-26T02:57:25Z",
+  "facts": [
+   "An update to Team Fortress 2 has been released",
+   "The update will be applied automatically when you restart Team Fortress 2",
+   "Fixed clients not respawning when killed"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852983749"
+ },
+ "steam-526870": {
+  "game": "Satisfactory",
+  "title": "FICS*MAS 2026 available now!",
+  "date": "2026-12-01T18:21:38Z",
+  "facts": [
+   "Today’s patch should address issues where players who had completed the Calendar in previous years were unable to get any rewards this year"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853004625"
+ },
+ "steam-553850": {
+  "game": "HELLDIVERS 2",
+  "title": "Devoid of Liberty: 7.2.3",
+  "date": "2026-11-11T10:20:10Z",
+  "facts": [
+   "Greetings, Helldivers. Today's hotfix tackles crash and bug fixes as well as restoring function for some cosmetic mods. 🤝",
+   "\\ Fixed an issue preventing certain cosmetic mods from functioning",
+   "Fixed a crash that could occur when receiving status effects such as poison or gas in Hive World caves"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849192144178073"
+ },
+ "steam-570": {
+  "game": "Dota 2",
+  "title": "Dota 2 Update - 12/7/2026",
+  "date": "2026-12-07T23:52:43Z",
+  "facts": [
+   "Over the past few days we've made various bug fixes and improvements",
+   "Midway of Madness: Cogs earned now scale by 10% for each difficulty level above Difficulty 1",
+   "Fixed the achievement related to dealing 1,000,000 damage in a run and defeating Cogliacci not taking into account the damage dealt to…"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567589435"
+ },
+ "steam-578080": {
+  "game": "PUBG: BATTLEGROUNDS",
+  "title": "Patch Notes - Update 44.2",
+  "date": "2026-12-01T06:00:01Z",
+  "facts": null,
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853002003"
+ },
+ "steam-594650": {
+  "game": "Hunt: Showdown 1896",
+  "title": "2.10 Carrion's Call Patch Notes",
+  "date": "2026-12-08T10:00:42Z",
+  "facts": [
+   "Heavy melee damage increased from 168 to 238",
+   "Decreases hits to kill a Meathead from 11 to 8",
+   "Heavy melee stamina drain decreased from 25 to 20"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567590640"
+ },
+ "steam-730": {
+  "game": "Counter-Strike 2",
+  "title": "Counter-Strike 2 Update",
+  "date": "2026-11-23T23:02:07Z",
+  "facts": [
+   "Fixed a spot in princess tower where the bomb could be thrown out of reach",
+   "Fixed some bad wall bang locations",
+   "Fixes for smoother player movement throughout the level"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110444052"
+ },
+ "steam-739630": {
+  "game": "Phasmophobia",
+  "title": "Phasmophobia v0.21.0.0 - December Update Patch Notes",
+  "date": "2026-12-08T12:00:48Z",
+  "facts": [
+   "Fixed an issue that caused the Colour Blind Mode to not work correctly. ",
+   "Fixed an issue where new players were receiving the Phasmophobia by Alan Wake event ID Card \u0026 Badges despite the event having finished. ",
+   "Fixed an issue that caused the Tripod entry to be missing in quick loadouts. "
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567591013"
+ },
+ "steam-892970": {
+  "game": "Valheim",
+  "title": "Hotfix 1.0.32",
+  "date": "2026-11-30T14:52:30Z",
+  "facts": [
+   "(Xbox only) Fixed a crash occurring on Quick Resume"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852999237"
+ },
+ "steam-990080": {
+  "game": "Hogwarts Legacy",
+  "title": "Hogwarts Legacy PC Patch – December 1st, 2026",
+  "date": "2026-12-01T16:07:49Z",
+  "facts": [
+   "Hogwarts Legacy Build Version: (Steam, EGS), (Windows PC) . This PC patch contains some general bug fixes and stability improvements"
+  ],
+  "source": "Steam News",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853004059"
+ }
+}
