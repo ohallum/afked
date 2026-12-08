@@ -8,6 +8,9 @@
 
 
 
+## v0.32.0 (2026-12-08): more games, other stores verified
+- 27 more catalog games; real-Windows replays for EA app, Ubisoft Connect, GOG and Xbox layouts. See `docs/releases/v0.32.0-cost.md`.
+
 ## v0.31.0 (2026-12-08): Product Evolution Phase 1 backlog
 - "Was this useful?" (tunes ranking locally), "N new stories · M min read" in the header, UPDATED badges for materially changed stories, "Why you're seeing this" scoring table. See `docs/releases/v0.31.0-cost.md`.
 

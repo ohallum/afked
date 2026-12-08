@@ -23,3 +23,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-08 | My Games shows installed games | internal/app:TestMyGamesShowsInstalled |
 | 2026-12-08 | CI: instant Steam answer arrived before the briefing showed, news never appeared | internal/app:TestInstantSteamAnswerReachesScreen |
 | 2026-12-08 | Product Evolution §1–4: feedback, reading time, UPDATED, scoring table | internal/briefing:TestStorySigMaterialChangesOnly, internal/app:TestUpdatedStoriesAndFeedback, internal/layout:TestReaderFeedbackWhyAndHeaderSummary |
+| 2026-12-08 | Other stores: EA app / Ubisoft / GOG / Xbox layouts | internal/detect:TestOtherStoresLayouts |

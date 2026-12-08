@@ -28,6 +28,15 @@ var detectScenarios = []detectScenario{
 	{"Riot Client helper is not a game (2026-12-07)", `Riot Games\Riot Client\RiotClientHelper.exe`, ""},
 	{"Black Ops 7 (cod25.exe) is recognised (2026-12-07)", `Call of Duty\_retail_\cod25\cod25.exe`, "steam-3606480"},
 	{"WoW Forever is recognised (2026-12-07)", `World of Warcraft\_forever_\Wow.exe`, "bnet-wow@forever"},
+	// Other stores' folder layouts (2026-12-08): their games are found,
+	// their own programs are not.
+	{"EA app game is recognised", `EA Games\Battlefield 2042\BF2042.exe`, "steam-1517290"},
+	{"EA app program is not a game", `Electronic Arts\EA Desktop\EA Desktop\EADesktopHelper.exe`, ""},
+	{"Ubisoft Connect game is recognised", `Ubisoft\Ubisoft Game Launcher\games\Tom Clancy's Rainbow Six Siege\RainbowSix.exe`, "steam-359550"},
+	{"Ubisoft Connect program is not a game", `Ubisoft\Ubisoft Game Launcher\UbisoftHelper.exe`, ""},
+	{"GOG game is recognised", `GOG Galaxy\Games\The Witcher 3 Wild Hunt\bin\x64\witcher3.exe`, "steam-292030"},
+	{"GOG Galaxy program is not a game", `GOG Galaxy\GalaxyHelper.exe`, ""},
+	{"Xbox app game is recognised", `XboxGames\Forza Horizon 5\Content\ForzaHorizon5.exe`, "steam-1551360"},
 }
 
 func runDetectScenarios(cat *catalog.Catalog, root string, check func(string, bool, string, ...any)) {

@@ -764,3 +764,33 @@ func TestDiagnoseResolvesEditions(t *testing.T) {
 		t.Fatalf("Diagnose: %+v", games)
 	}
 }
+
+// Other stores' folder layouts (mirrors the real-Windows self-test).
+func TestOtherStoresLayouts(t *testing.T) {
+	sys, _, _ := fixture(t)
+	w := NewWatcher(sys, cat(t))
+	cases := []struct{ path, want string }{
+		{`C:\Program Files\EA Games\Battlefield 2042\BF2042.exe`, "steam-1517290"},
+		{`C:\Program Files\Electronic Arts\EA Desktop\EA Desktop\EADesktopHelper.exe`, ""},
+		{`C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\games\Tom Clancy's Rainbow Six Siege\RainbowSix.exe`, "steam-359550"},
+		{`C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\UbisoftHelper.exe`, ""},
+		{`C:\Program Files (x86)\GOG Galaxy\Games\The Witcher 3 Wild Hunt\bin\x64\witcher3.exe`, "steam-292030"},
+		{`C:\Program Files (x86)\GOG Galaxy\GalaxyHelper.exe`, ""},
+		{`C:\XboxGames\Forza Horizon 5\Content\ForzaHorizon5.exe`, "steam-1551360"},
+	}
+	for i, c := range cases {
+		pid := uint32(900 + i)
+		sys.procs = append(sys.procs, Process{PID: pid, Exe: filepath.Base(strings.ReplaceAll(c.path, `\`, "/"))})
+		sys.paths[pid] = c.path
+	}
+	games, _ := w.Diagnose(time.Unix(1_765_000_000, 0))
+	got := map[uint32]string{}
+	for _, g := range games {
+		got[g.PID] = g.Key
+	}
+	for i, c := range cases {
+		if k := got[uint32(900+i)]; k != c.want {
+			t.Errorf("%s: got %q, want %q", c.path, k, c.want)
+		}
+	}
+}
