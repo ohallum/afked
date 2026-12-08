@@ -35,8 +35,18 @@ if [ "$st" != "completed success" ]; then
 fi
 echo "▶ CI green: pushing to main"
 if ! AFKED_GATE_DONE=1 git push -q origin HEAD:main; then
-  echo "✗ main moved while CI ran (a bot commit). Nothing was released: run ./scripts/release.sh again."
-  exit 1
+  # Main moved while CI ran. If every new commit only touches generated
+  # data (bots: screenshots, site data, Discord lists), the tested code is
+  # unchanged: rebase onto it and push. Anything else needs a new run.
+  git fetch -q origin main
+  other=$(git diff --name-only HEAD...origin/main | grep -vE '^(site/public/|site/marketing/latest\.json$|internal/catalog/communities\.json$)' || true)
+  if [ -n "$other" ]; then
+    echo "✗ main moved while CI ran with code changes ($other). Nothing was released: run ./scripts/release.sh again."
+    exit 1
+  fi
+  echo "▶ main moved with data-only bot commits: rebasing onto them"
+  git rebase -q origin/main
+  AFKED_GATE_DONE=1 git push -q origin HEAD:main || { echo "✗ push failed again: run ./scripts/release.sh again."; exit 1; }
 fi
 AFKED_GATE_DONE=1 git push -q origin --delete "$branch" || true
 ./scripts/make-testkit.sh | grep -E "SHA|zip" || true
