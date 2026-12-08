@@ -30,9 +30,12 @@ type SourceHealth struct {
 	Err               string
 }
 
-// Status: ok | stale | empty | error.
+// Status: ok | stale | empty | error | skipped (AFKed's own per-site
+// back-off after another feed on the same site failed: not tested).
 func (h SourceHealth) Status(now time.Time) string {
 	switch {
+	case strings.Contains(h.Err, "cooling down"):
+		return "skipped"
 	case h.Err != "":
 		return "error"
 	case h.Items == 0:
@@ -121,7 +124,7 @@ func Health(ctx context.Context, cat *catalog.Catalog, now time.Time) []SourceHe
 	for _, h := range byKey {
 		out = append(out, *h)
 	}
-	rank := map[string]int{"error": 0, "empty": 1, "stale": 2, "ok": 3}
+	rank := map[string]int{"error": 0, "empty": 1, "skipped": 2, "stale": 3, "ok": 4}
 	sort.Slice(out, func(i, j int) bool {
 		a, b := rank[out[i].Status(now)], rank[out[j].Status(now)]
 		if a != b {
@@ -140,8 +143,9 @@ func HealthMarkdown(hs []SourceHealth, now time.Time) string {
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "# AFKed source health — %s\n\n", now.UTC().Format("2006-01-02 15:04 UTC"))
-	fmt.Fprintf(&b, "%d sources: **%d ok**, %d stale (nothing new in %d days), %d empty, %d errors.\n\n",
-		len(hs), n["ok"], n["stale"], int(StaleAfter.Hours()/24), n["empty"], n["error"])
+	fmt.Fprintf(&b, "%d sources: **%d ok**, %d stale (nothing new in %d days), %d empty, %d errors, %d skipped.\n\n",
+		len(hs), n["ok"], n["stale"], int(StaleAfter.Hours()/24), n["empty"], n["error"], n["skipped"])
+	b.WriteString("Checked from a GitHub cloud server. Some sites block cloud servers (HTTP 403, bot checks) but answer players' PCs normally; the Windows self-test checks feeds from a real PC. *Skipped*: another feed on the same site failed first, so AFKed's back-off didn't try it.\n\n")
 	b.WriteString("| Status | Source | Type | Where | Items | Newest | Games |\n|---|---|---|---|---|---|---|\n")
 	for _, h := range hs {
 		st := h.Status(now)
@@ -172,7 +176,7 @@ func Broken(hs []SourceHealth, now time.Time) float64 {
 	}
 	bad := 0
 	for _, h := range hs {
-		if s := h.Status(now); s == "error" || s == "empty" {
+		if s := h.Status(now); s == "error" || s == "empty" { // skipped isn't counted
 			bad++
 		}
 	}
