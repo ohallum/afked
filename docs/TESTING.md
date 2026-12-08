@@ -1,5 +1,12 @@
 # Testing Record
 
+## Before any push: the debug gate (2026-12-08)
+```bash
+./scripts/predeploy.sh      # must say GATE PASSED; the pre-push hook runs it automatically
+./scripts/release.sh        # gate → rc/vX.Y.Z → CI real-Windows build + self-test → main → test kit
+```
+The gate covers gofmt, vet (Linux + Windows), tokens, siteexport freshness, `go test -race ./...`, every regression in `docs/REGRESSIONS.md` (each must exist and pass), version/site/report sync, the Windows build and a secrets scan. The Windows self-test (`AFKed.exe --selftest`) now replays founder-reported detection bugs with real processes (`selftest_scenarios_windows.go`): Epic Launcher/Riot Client helpers must not be games; `cod25.exe` must be Black Ops 7; `_forever_\Wow.exe` must be WoW Forever.
+
 ## How to run
 ```powershell
 # On any Windows PC: real renderer, real detection, CPU/RAM, Steam News. Installs nothing.

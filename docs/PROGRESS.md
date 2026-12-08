@@ -8,6 +8,9 @@
 
 
 
+## 2026-12-08: debug gate before every push
+- Founder: "add a debug we do before we push anything". `scripts/predeploy.sh` (9 checks, blocks on failure) + `.githooks/pre-push`; `scripts/release.sh` releases only after CI passes on real Windows; `docs/REGRESSIONS.md` maps every reported bug to its test (20 so far, all enforced); the Windows self-test replays detection bugs with real processes. Rule added to CLAUDE.md.
+
 ## v0.29.6 (2026-12-07): closing sticks
 - Founder report: the briefing kept reappearing in COD after closing it. Re-detections within 10 min of closing (no real break) no longer reopen it; COD HQ/BO6/BO7 are one family (no hand-back to the hub; hand-offs keep it closed). See `docs/releases/v0.29.6-cost.md`.
 

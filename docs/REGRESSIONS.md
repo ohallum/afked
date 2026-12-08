@@ -1,0 +1,19 @@
+# Regression registry
+
+Every bug the founder (or a tester) reports gets a test that replays it before the fix ships. `scripts/predeploy.sh` runs every test listed here by name and **fails the push** if one is missing or failing. Detection bugs also get a real-Windows replay in the self-test (`cmd/afked/selftest_scenarios_windows.go`, run by CI's Windows job on every push).
+
+Add a row when you fix a reported bug. The `Test` column holds `package:TestName` (several separated by `, `).
+
+| Date | Reported | Test |
+|---|---|---|
+| 2026-12-07 | Briefing showed COD, not the game being played (COD left running) | internal/detect:TestForegroundGameWins, internal/app:TestSwitchGameThenOldOneCloses |
+| 2026-12-07 | My Games switch snapped back to COD | internal/app:TestSwitchGameThenOldOneCloses |
+| 2026-12-07 | Refresh briefing did nothing (another game running) | internal/app:TestRefreshWorksForGameOpenedFromMyGames |
+| 2026-12-07 | My Games: missing logos, "Played Since your last session ago" | internal/layout:TestMyGamesTiles |
+| 2026-12-07 | Quick launch sometimes showed nothing (smart relaunch) | internal/app:TestRelaunchShowsByDefault |
+| 2026-12-07 | Friend on WoW Forever got only "Epic Games Launcher" | internal/detect:TestLauncherProgramsNeverGames, internal/detect:TestRecognisedGameBeatsGuess, internal/app:TestMyGamesHidesLauncherMistakes |
+| 2026-12-07 | Black Ops 7 showed as "cod25" with no sources | internal/detect:TestBlackOps7, internal/app:TestMyGamesHidesOldGuessOnceRecognised |
+| 2026-12-07 | Briefing kept reappearing in COD after closing it | internal/app:TestClosedBriefingStaysClosedOnRedetection, internal/app:TestFamilyHandOffKeepsClosedBriefingClosed, internal/detect:TestNoSwitchBackToFamilyHub |
+| 2026-12-07 | Warcraft Logs builds showed on a non-WoW game | internal/briefing:TestClassBuildsForExactEditionOnly |
+| 2026-12-07 | Tab order and indicators (approved spec) | internal/layout:TestContextualCategories, internal/layout:TestMoreTabLast, internal/layout:TestTabSignalsFromIntelligence, internal/layout:TestUpdatesCountClearsPerItem, internal/layout:TestQuietWhenNothingNew |
+| 2026-12-07 | Official logos only for the exact edition | internal/briefing:TestBrandLogoExactEditionOnly |

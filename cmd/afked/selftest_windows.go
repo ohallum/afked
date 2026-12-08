@@ -103,6 +103,9 @@ func runSelfTest(outDir string) int {
 	}
 	check("process scan", true, "%d running game(s), %d game-like waiting for fullscreen", len(games), len(weak))
 
+	// 1b. Replays of founder-reported detection bugs on real Windows.
+	runDetectScenarios(cat, filepath.Join(outDir, "scenarios"), check)
+
 	// 2. Steady-state poll cost (the only thing AFKed does while idle).
 	// One warm-up poll first: the very first poll looks up every running
 	// process once, which steady state never repeats. Many polls, because

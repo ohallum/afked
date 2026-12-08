@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# AFKed release: nothing reaches main (and so the live site or a test kit)
+# until it has passed the local debug gate AND real Windows.
+#   1. scripts/predeploy.sh (local gate)
+#   2. push to a release-candidate branch rc/vX.Y.Z
+#   3. wait for CI on that exact commit: Linux tests + Windows build +
+#      Windows self-test with the scenario replays
+#   4. only then push to main and build the test kit
+set -euo pipefail
+cd "$(dirname "$0")/.."
+./scripts/predeploy.sh
+v=$(grep -oE 'version *= *"[0-9]+\.[0-9]+\.[0-9]+' cmd/afked/main_windows.go | grep -oE '[0-9.]+$')
+sha=$(git rev-parse HEAD)
+branch="rc/v$v"
+echo "▶ pushing $sha to $branch for the real-Windows check"
+AFKED_GATE_DONE=1 git push -q -f origin "HEAD:refs/heads/$branch"
+repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)
+run=""
+for _ in $(seq 1 30); do
+  run=$(gh api "repos/$repo/actions/workflows/ci.yml/runs?head_sha=$sha&per_page=1" --jq '.workflow_runs[0].id // empty')
+  [ -n "$run" ] && break; sleep 5
+done
+[ -n "$run" ] || { echo "✗ CI did not start for $sha"; exit 1; }
+echo "▶ waiting for CI run $run (Linux + Windows self-test)"
+gh run watch "$run" --exit-status >/dev/null || {
+  echo "✗ CI failed on $branch: main untouched. Details: gh run view $run --log-failed"; exit 1; }
+gh run view "$run" --json jobs --jq '.jobs[]|"  ✓ \(.name)"'
+echo "▶ CI green: pushing to main"
+AFKED_GATE_DONE=1 git push -q origin HEAD:main
+git push -q origin --delete "$branch" || true
+./scripts/make-testkit.sh | grep -E "SHA|zip" || true
+echo "✓ released v$v ($sha). Republish the marketing canvas and send the test kit."

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Runs the AFKed debug gate before any push (scripts/predeploy.sh).
+# Enable once per clone: git config core.hooksPath .githooks
+[ "${AFKED_GATE_DONE:-}" = "1" ] && exit 0   # release.sh already ran it
+exec "$(git rev-parse --show-toplevel)/scripts/predeploy.sh"
