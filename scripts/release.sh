@@ -14,7 +14,7 @@ sha=$(git rev-parse HEAD)
 branch="rc/v$v"
 echo "▶ pushing $sha to $branch for the real-Windows check"
 AFKED_GATE_DONE=1 git push -q -f origin "HEAD:refs/heads/$branch"
-repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)
+repo=$(git remote get-url origin | sed -E 's#(git@github.com:|https://[^/]*github.com/)##; s#\.git$##' | grep -oE '[^/]+/[^/]+$')
 run=""
 for _ in $(seq 1 30); do
   run=$(gh api "repos/$repo/actions/workflows/ci.yml/runs?head_sha=$sha&per_page=1" --jq '.workflow_runs[0].id // empty')
@@ -22,9 +22,15 @@ for _ in $(seq 1 30); do
 done
 [ -n "$run" ] || { echo "✗ CI did not start for $sha"; exit 1; }
 echo "▶ waiting for CI run $run (Linux + Windows self-test)"
-gh run watch "$run" --exit-status >/dev/null || {
-  echo "✗ CI failed on $branch: main untouched. Details: gh run view $run --log-failed"; exit 1; }
-gh run view "$run" --json jobs --jq '.jobs[]|"  ✓ \(.name)"'
+while :; do
+  st=$(gh api "repos/$repo/actions/runs/$run" --jq '.status+" "+(.conclusion // "")')
+  [[ $st == completed* ]] && break
+  sleep 15
+done
+gh api "repos/$repo/actions/runs/$run/jobs" --jq '.jobs[]|"  \(if .conclusion=="success" then "✓" else "✗" end) \(.name): \(.conclusion)"'
+if [ "$st" != "completed success" ]; then
+  echo "✗ CI failed on $branch: main untouched. Run: gh api repos/$repo/actions/runs/$run/jobs"; exit 1
+fi
 echo "▶ CI green: pushing to main"
 AFKED_GATE_DONE=1 git push -q origin HEAD:main
 git push -q origin --delete "$branch" || true
