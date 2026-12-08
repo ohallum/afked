@@ -131,3 +131,24 @@ func TestStorySigMaterialChangesOnly(t *testing.T) {
 		t.Fatal("451 words ≈ 3 minutes")
 	}
 }
+
+func TestLatestPatchFromPressNotes(t *testing.T) {
+	now := time.Date(2026, 12, 8, 12, 0, 0, 0, time.UTC)
+	press := sources.Item{ID: "pr", Title: "Palworld update 0.6.2 patch notes: every change", Category: sources.CatPatch, Role: "press", Kind: "press", Source: "Dexerto",
+		Published: now.Add(-48 * time.Hour), URL: "https://example.com/p", Highlights: []string{"Increased base capacity to 30", "Fixed a crash in co-op", "Reduced egg hatch time by 20%", "Added two new Pals"}}
+	st, _ := latestPatch(Input{Items: []sources.Item{press}, Now: now})
+	if st == nil || st.ID != "pr" || st.Confidence == intel.Official {
+		t.Fatalf("press patch notes as a last resort: %+v", st)
+	}
+	vague := press
+	vague.ID, vague.Title = "v", "Palworld is getting big changes soon"
+	if st, _ := latestPatch(Input{Items: []sources.Item{vague}, Now: now}); st != nil {
+		t.Fatal("a press article that isn't the notes doesn't count")
+	}
+	official := press
+	official.ID, official.Role, official.Kind, official.Official, official.Source = "of", "official", "official", true, "Steam News"
+	official.Published = now.Add(-47 * time.Hour)
+	if st, _ := latestPatch(Input{Items: []sources.Item{press, official}, Now: now}); st == nil || st.ID != "of" {
+		t.Fatal("official wins over press on the same day")
+	}
+}

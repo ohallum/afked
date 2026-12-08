@@ -193,6 +193,9 @@
     {
       "id": "steam-570",
       "name": "Dota 2",
+      "youtube": [
+        "@dota2"
+      ],
       "steamAppID": 570,
       "exe": [
         "dota2.exe"
@@ -319,6 +322,9 @@
     {
       "id": "steam-1086940",
       "name": "Baldur's Gate 3",
+      "creators": [
+        "LarianStudios"
+      ],
       "steamAppID": 1086940,
       "exe": [
         "bg3.exe",
@@ -367,6 +373,9 @@
     {
       "id": "steam-271590",
       "name": "Grand Theft Auto V",
+      "creators": [
+        "RockstarGames"
+      ],
       "steamAppID": 271590,
       "exe": [
         "gta5.exe",
@@ -530,6 +539,9 @@
     {
       "id": "steam-1623730",
       "name": "Palworld",
+      "creators": [
+        "pocketpair"
+      ],
       "steamAppID": 1623730,
       "exe": [
         "palworld-win64-shipping.exe"
@@ -549,6 +561,9 @@
     {
       "id": "steam-553850",
       "name": "HELLDIVERS 2",
+      "creators": [
+        "ArrowheadGameStudios"
+      ],
       "steamAppID": 553850,
       "exe": [
         "helldivers2.exe"
@@ -639,6 +654,9 @@
     {
       "id": "steam-2767030",
       "name": "Marvel Rivals",
+      "youtube": [
+        "@MarvelRivals"
+      ],
       "steamAppID": 2767030,
       "exe": [
         "marvel-win64-shipping.exe"
@@ -675,6 +693,9 @@
     {
       "id": "steam-1665460",
       "name": "eFootball",
+      "youtube": [
+        "@eFootball"
+      ],
       "steamAppID": 1665460,
       "exe": [
         "efootball.exe"
@@ -727,6 +748,9 @@
     {
       "id": "steam-2246340",
       "name": "Monster Hunter Wilds",
+      "youtube": [
+        "@monsterhunter"
+      ],
       "steamAppID": 2246340,
       "exe": [
         "monsterhunterwilds.exe"
@@ -745,6 +769,9 @@
     {
       "id": "steam-582010",
       "name": "Monster Hunter: World",
+      "youtube": [
+        "@monsterhunter"
+      ],
       "steamAppID": 582010,
       "exe": [
         "monsterhunterworld.exe"
@@ -1284,6 +1311,9 @@
     {
       "id": "bnet-sc2",
       "name": "StarCraft II",
+      "youtube": [
+        "@StarCraft"
+      ],
       "exe": [
         "sc2_x64.exe",
         "sc2.exe"
@@ -1303,6 +1333,9 @@
     {
       "id": "bnet-wowclassic",
       "name": "World of Warcraft Classic",
+      "creators": [
+        "Warcraft"
+      ],
       "exe": [
         "wowclassic.exe"
       ],
@@ -1337,6 +1370,9 @@
     {
       "id": "roblox",
       "name": "Roblox",
+      "youtube": [
+        "@Roblox"
+      ],
       "exe": [
         "robloxplayerbeta.exe"
       ],
@@ -1366,6 +1402,9 @@
     {
       "id": "mihoyo-genshin",
       "name": "Genshin Impact",
+      "youtube": [
+        "@GenshinImpact"
+      ],
       "exe": [
         "genshinimpact.exe",
         "yuanshen.exe"
@@ -1402,6 +1441,9 @@
     {
       "id": "mihoyo-hsr",
       "name": "Honkai: Star Rail",
+      "youtube": [
+        "@HonkaiStarRail"
+      ],
       "exe": [
         "starrail.exe"
       ],
@@ -1429,6 +1471,9 @@
     {
       "id": "steam-1174180",
       "name": "Red Dead Redemption 2",
+      "creators": [
+        "RockstarGames"
+      ],
       "steamAppID": 1174180,
       "exe": [
         "rdr2.exe"
@@ -1447,6 +1492,9 @@
     {
       "id": "steam-1091500",
       "name": "Cyberpunk 2077",
+      "youtube": [
+        "@CyberpunkGame"
+      ],
       "steamAppID": 1091500,
       "exe": [
         "cyberpunk2077.exe"
@@ -1466,6 +1514,9 @@
     {
       "id": "steam-292030",
       "name": "The Witcher 3: Wild Hunt",
+      "youtube": [
+        "@thewitcher"
+      ],
       "steamAppID": 292030,
       "exe": [
         "witcher3.exe"
@@ -1521,6 +1572,9 @@
     {
       "id": "steam-1517290",
       "name": "Battlefield 2042",
+      "creators": [
+        "Battlefield"
+      ],
       "steamAppID": 1517290,
       "exe": [
         "bf2042.exe"
@@ -1539,6 +1593,9 @@
     {
       "id": "steam-2807960",
       "name": "Battlefield 6",
+      "creators": [
+        "Battlefield"
+      ],
       "steamAppID": 2807960,
       "exe": [
         "bf6.exe"
@@ -1557,6 +1614,9 @@
     {
       "id": "steam-1222670",
       "name": "The Sims 4",
+      "youtube": [
+        "@TheSims"
+      ],
       "steamAppID": 1222670,
       "exe": [
         "ts4_x64.exe"
@@ -1631,6 +1691,9 @@
     {
       "id": "steam-1203220",
       "name": "NARAKA: BLADEPOINT",
+      "youtube": [
+        "@NARAKABLADEPOINT"
+      ],
       "steamAppID": 1203220,
       "exe": [
         "narakabladepoint.exe"
@@ -1650,6 +1713,9 @@
     {
       "id": "steam-1599340",
       "name": "Lost Ark",
+      "youtube": [
+        "@LostArkGame"
+      ],
       "steamAppID": 1599340,
       "exe": [
         "lostark.exe"
@@ -1708,6 +1774,9 @@
     {
       "id": "steam-2139460",
       "name": "Once Human",
+      "youtube": [
+        "@OnceHumanGame"
+      ],
       "steamAppID": 2139460,
       "exe": [
         "oncehuman.exe"
@@ -1746,6 +1815,9 @@
     {
       "id": "steam-1966720",
       "name": "Lethal Company",
+      "creators": [
+        "ZeekerssRBLX"
+      ],
       "steamAppID": 1966720,
       "exe": [
         "lethal company.exe"
@@ -1764,6 +1836,9 @@
     {
       "id": "steam-1145360",
       "name": "Hades",
+      "creators": [
+        "SupergiantGames"
+      ],
       "steamAppID": 1145360,
       "exe": [
         "hades.exe"
@@ -1813,6 +1888,9 @@
     {
       "id": "steam-413150",
       "name": "Stardew Valley",
+      "creators": [
+        "ConcernedApe"
+      ],
       "steamAppID": 413150,
       "exe": [
         "stardew valley.exe"
@@ -1882,6 +1960,9 @@
     {
       "id": "steam-2252570",
       "name": "Football Manager 2024",
+      "creators": [
+        "footballmanager"
+      ],
       "steamAppID": 2252570,
       "exe": [
         "fm.exe"
@@ -1901,6 +1982,9 @@
     {
       "id": "steam-1063730",
       "name": "New World: Aeternum",
+      "youtube": [
+        "@playnewworld"
+      ],
       "steamAppID": 1063730,
       "exe": [
         "newworld.exe"
@@ -2045,6 +2129,9 @@
     {
       "id": "steam-1817070",
       "name": "Marvel's Spider-Man Remastered",
+      "creators": [
+        "InsomniacGames"
+      ],
       "steamAppID": 1817070,
       "exe": [
         "spider-man.exe"
@@ -2098,6 +2185,9 @@
     {
       "id": "steam-1716740",
       "name": "Starfield",
+      "creators": [
+        "bethesda"
+      ],
       "steamAppID": 1716740,
       "exe": [
         "starfield.exe"
@@ -2116,6 +2206,9 @@
     {
       "id": "steam-489830",
       "name": "The Elder Scrolls V: Skyrim Special Edition",
+      "creators": [
+        "bethesda"
+      ],
       "steamAppID": 489830,
       "exe": [
         "skyrimse.exe"
@@ -2137,6 +2230,9 @@
     {
       "id": "steam-377160",
       "name": "Fallout 4",
+      "creators": [
+        "bethesda"
+      ],
       "steamAppID": 377160,
       "exe": [
         "fallout4.exe"
@@ -2201,6 +2297,9 @@
     {
       "id": "steam-2221490",
       "name": "Tom Clancy's The Division 2",
+      "creators": [
+        "Ubisoft"
+      ],
       "steamAppID": 2221490,
       "exe": [
         "thedivision2.exe"
@@ -2219,6 +2318,9 @@
     {
       "id": "steam-2208920",
       "name": "Assassin's Creed Valhalla",
+      "creators": [
+        "assassinscreed"
+      ],
       "steamAppID": 2208920,
       "exe": [
         "acvalhalla.exe"
@@ -2237,6 +2339,9 @@
     {
       "id": "steam-3159330",
       "name": "Assassin's Creed Shadows",
+      "creators": [
+        "assassinscreed"
+      ],
       "steamAppID": 3159330,
       "exe": [
         "acshadows.exe"
@@ -2255,6 +2360,9 @@
     {
       "id": "steam-2050650",
       "name": "Resident Evil 4",
+      "creators": [
+        "residentevil"
+      ],
       "steamAppID": 2050650,
       "exe": [
         "re4.exe"
@@ -2273,6 +2381,9 @@
     {
       "id": "steam-2420110",
       "name": "Horizon Forbidden West",
+      "creators": [
+        "PlayStation"
+      ],
       "steamAppID": 2420110,
       "exe": [
         "horizonforbiddenwest.exe"
@@ -2291,6 +2402,9 @@
     {
       "id": "steam-1817190",
       "name": "Marvel's Spider-Man: Miles Morales",
+      "creators": [
+        "InsomniacGames"
+      ],
       "steamAppID": 1817190,
       "exe": [
         "milesmorales.exe"
@@ -2309,6 +2423,9 @@
     {
       "id": "steam-2669320",
       "name": "EA SPORTS FC 25",
+      "creators": [
+        "easportsfc"
+      ],
       "steamAppID": 2669320,
       "exe": [
         "fc25.exe"
@@ -2387,6 +2504,9 @@
     {
       "id": "steam-2623190",
       "name": "The Elder Scrolls IV: Oblivion Remastered",
+      "creators": [
+        "bethesda"
+      ],
       "steamAppID": 2623190,
       "aliases": [
         "Oblivion Remastered"
@@ -2404,6 +2524,9 @@
     {
       "id": "epic-fallguys",
       "name": "Fall Guys",
+      "youtube": [
+        "@FallGuys"
+      ],
       "exe": [
         "fallguys_client_game.exe"
       ],
@@ -2757,6 +2880,9 @@
     {
       "id": "steam-739630",
       "name": "Phasmophobia",
+      "youtube": [
+        "@KineticGamesOfficial"
+      ],
       "steamAppID": 739630,
       "exe": [
         "Phasmophobia.exe"
@@ -2878,6 +3004,9 @@
     {
       "id": "steam-1203620",
       "name": "Enshrouded",
+      "youtube": [
+        "@enshroudedgame"
+      ],
       "steamAppID": 1203620,
       "exe": [
         "enshrouded.exe"

@@ -8,6 +8,7 @@ import (
 	"hash/fnv"
 	"math"
 	"net/url"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -868,6 +869,9 @@ func (s Story) EndsIn(now time.Time) string {
 // latestPatch finds the most recent patch notes for the game in everything
 // cached (seen or not, up to a year old): official first, else a dedicated
 // site's write-up with concrete changes.
+// reNotesTitle: a press article that is the patch notes themselves.
+var reNotesTitle = regexp.MustCompile(`(?i)\bpatch notes\b|\bhotfix(es)?\b|\b(update|patch) \d+(\.\d+)*\b`)
+
 func latestPatch(in Input) (*Story, bool) {
 	var best *sources.Item
 	bestTrust := -1
@@ -882,6 +886,10 @@ func latestPatch(in Input) (*Story, bool) {
 			tr = 2
 		case it.Role == "site" && len(it.Highlights) >= 2:
 			tr = 1
+		case reNotesTitle.MatchString(it.Title) && len(it.Highlights) >= 4:
+			// Press write-up of the full patch notes (games whose developer
+			// has no feed AFKed may read): last resort, lowest trust.
+			tr = 0
 		default:
 			continue
 		}

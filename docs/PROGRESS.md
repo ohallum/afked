@@ -8,6 +8,9 @@
 
 
 
+## v0.35.0 (2026-12-08): videos for 90 of 103 games, latest patch from press notes
+- 43 more CI-verified channels (official or filtered studio/publisher); press patch-notes as last-resort latest patch. See `docs/releases/v0.35.0-cost.md`.
+
 ## v0.34.0 (2026-12-08): cleaner text, weekly source health issue, diagnostics zip
 - Glued dates/headings fixed at the highlight source; normalised fact de-dup; weekly `source-health` with a rolling GitHub issue; tray "Save diagnostics for support…". See `docs/releases/v0.34.0-cost.md`.
 
