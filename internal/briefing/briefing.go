@@ -267,6 +267,8 @@ type Briefing struct {
 	Unrecognised bool
 	// Fix: the "Which game is this?" search (results come from the app).
 	Fix FixSearch
+	// HideReadTime: Settings › don't show "N new stories · M min read".
+	HideReadTime bool
 	// Rated: the player's "Was this useful?" answers (story ID -> +1/-1).
 	Rated map[string]int8
 	// Viewed: intelligence this player has already looked at (IDs as in

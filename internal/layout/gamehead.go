@@ -73,7 +73,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	if !b.AwayFrom.IsZero() {
 		meta = append(meta, briefing.LastPlayed(b.AwayFrom, now))
 	}
-	if n, mins := unreadSummary(b); n > 0 {
+	if n, mins := unreadSummary(b); n > 0 && !b.HideReadTime {
 		// Product Evolution §2: how much there is to catch up on.
 		meta = append(meta, fmt.Sprintf("%s · %d min read", count(n, "new story", "new stories"), mins))
 	}

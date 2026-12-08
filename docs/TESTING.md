@@ -7,6 +7,18 @@
 ```
 The gate covers gofmt, vet (Linux + Windows), tokens, siteexport freshness, `go test -race ./...`, every regression in `docs/REGRESSIONS.md` (each must exist and pass), version/site/report sync, the Windows build and a secrets scan. The Windows self-test (`AFKed.exe --selftest`) now replays founder-reported detection bugs with real processes (`selftest_scenarios_windows.go`): Epic Launcher/Riot Client helpers must not be games; `cod25.exe` must be Black Ops 7; `_forever_\Wow.exe` must be WoW Forever.
 
+## Performance on real Windows: GitHub Actions windows-latest, 2026-12-08
+Hardware: GitHub-hosted runner, Microsoft Windows Server 2025, 4 vCPU (Azure), no GPU. Method: `AFKed.exe --selftest` in CI (`ci.yml`, Windows job) on the v0.32.0 code.
+| Measure | Result | Budget |
+|---|---|---|
+| Idle CPU per poll | 1.6 ms (≈ 0.08% of one core) | < 1% |
+| Idle memory | working set 17.1 MB, private 19.8 MB | < 50 MB |
+| Memory after rendering the overlay | 40.6 MB working set | < 80 MB |
+| Loading animation frame (build + GDI+ draw) | 7.3 ms | 33 ms (30 fps) |
+| Briefing build (flagship, live sources) | 8–43 ms (WoW 43 ms, COD 38 ms) | < 250 ms |
+| Detection replays (real processes) | 12 / 12 pass | all |
+No regressions from this week's features (tab indicators, viewed state, Steam lookup, feedback). A real gaming PC still needs a run (testkit).
+
 ## How to run
 ```powershell
 # On any Windows PC: real renderer, real detection, CPU/RAM, Steam News. Installs nothing.

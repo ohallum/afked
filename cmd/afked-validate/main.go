@@ -18,12 +18,27 @@ import (
 func main() {
 	games := flag.String("games", strings.Join(validate.Flagship, ","), "catalog game IDs")
 	comm := flag.String("communities", "", "write the verified top Discord servers per game to this JSON file and exit")
+	latest := flag.String("latest", "", "write each game's latest official update (for AFKed.ai game pages) to this JSON file and exit")
 	health := flag.Bool("health", false, "check every source AFKed uses (catalog feeds + Steam News) and print a Markdown report; exit 1 if over 10% are broken")
 	flag.Parse()
 	cat, err := catalog.Load()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
+	}
+	if *latest != "" {
+		l := validate.Latest(context.Background(), cat, time.Now())
+		b, _ := json.MarshalIndent(l, "", " ")
+		if len(l) < 5 {
+			fmt.Fprintf(os.Stderr, "only %d games with a recent official update: not writing\n", len(l))
+			os.Exit(1)
+		}
+		if err := os.WriteFile(*latest, append(b, '\n'), 0o644); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		fmt.Printf("%d games with a recent official update\n", len(l))
+		return
 	}
 	if *health {
 		now := time.Now()

@@ -980,3 +980,43 @@ func TestUpdatedStoriesAndFeedback(t *testing.T) {
 		t.Fatalf("only the edited story is UPDATED (patch %v, news %v)", changed, newsChanged)
 	}
 }
+
+func TestFeatureSettingsAndReset(t *testing.T) {
+	p1 := it("p", sources.CatPatch, 3)
+	f := &fakeFetcher{items: []sources.Item{p1}}
+	a, ui, p, now := newApp(t, f)
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	waitUpdate(t, a, ui)
+	a.Viewed(cs2.Key, []string{"p"})
+	a.Feedback(cs2.Key, "p", true)
+	s := a.Settings()
+	s.HideUpdated, s.HideReadTime = true, true
+	a.SetSettings(s)
+	p2 := p1
+	p2.Title = "Patch notes [Updated]"
+	f.mu.Lock()
+	f.items = []sources.Item{p2}
+	f.mu.Unlock()
+	now.add(10 * time.Minute)
+	a.RefreshNow(ctx, cs2.Key)
+	ui.mu.Lock()
+	last := ui.updates[len(ui.updates)-1]
+	ui.mu.Unlock()
+	if !last.HideReadTime {
+		t.Fatal("reading time off reaches the briefing")
+	}
+	for _, st := range last.Stories {
+		if st.Changed {
+			t.Fatal("UPDATED off: no story marked changed")
+		}
+	}
+	if last.LatestPatch != nil && last.LatestPatch.Changed {
+		t.Fatal("UPDATED off: patch not marked changed")
+	}
+	a.ResetPersonalization()
+	if len(a.state.Useful) != 0 || len(a.state.Games[cs2.Key].Rated) != 0 {
+		t.Fatal("reset clears Was this useful? answers")
+	}
+}

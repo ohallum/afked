@@ -24,3 +24,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-08 | CI: instant Steam answer arrived before the briefing showed, news never appeared | internal/app:TestInstantSteamAnswerReachesScreen |
 | 2026-12-08 | Product Evolution §1–4: feedback, reading time, UPDATED, scoring table | internal/briefing:TestStorySigMaterialChangesOnly, internal/app:TestUpdatedStoriesAndFeedback, internal/layout:TestReaderFeedbackWhyAndHeaderSummary |
 | 2026-12-08 | Other stores: EA app / Ubisoft / GOG / Xbox layouts | internal/detect:TestOtherStoresLayouts |
+| 2026-12-08 | Source health: dead YouTube user feeds; BO6/BO7 Steam News empty | internal/sources:TestYouTubeHandlesInCatalog, internal/sources:TestSteamNewsAppMapping |
+| 2026-12-08 | Settings for reading time / UPDATED; reset clears ratings | internal/app:TestFeatureSettingsAndReset, internal/layout:TestReadTimeCanBeHidden |
+| 2026-12-08 | Game pages: latest official update block | internal/siteexport:TestLatestUpdateBlock |

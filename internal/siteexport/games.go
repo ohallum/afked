@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 	"unicode"
 
 	"afked/internal/catalog"
@@ -202,6 +203,7 @@ const (
 
 func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 	out := map[string][]byte{}
+	latest := loadLatest()
 	type entry struct {
 		g    *catalog.Game
 		slug string
@@ -228,6 +230,20 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 		fmt.Fprintf(&m, "<nav aria-label=\"Breadcrumb\"><p %s><a href=\"/\">AFKed</a> / <a href=\"/games/\">Games</a> / %s</p></nav>\n", sCrumb, esc(g.Name))
 		fmt.Fprintf(&m, "<h1 %s>%s updates and patch notes, the moment you launch.</h1>\n", sH1, esc(g.Name))
 		fmt.Fprintf(&m, "<p %s>%s. AFKed is a free Windows app: launch %s and one briefing shows what changed since you last played, from updates and patch changes to the meta, events, rewards and the videos worth watching.</p>\n", sLead, esc(strings.TrimSuffix(g.Blurb, ".")), esc(g.Name))
+		if lu, ok := latest[g.ID]; ok {
+			// SEO #15: the latest official update, AFKed's own condensed
+			// facts (≤3, ≤200 chars), dated, credited and linked.
+			fmt.Fprintf(&m, "<section aria-label=\"Latest update\" style=\"margin-top: 28px; border: 1px solid #2E2A44; border-radius: 10px; padding: 20px 22px; max-width: 760px\">\n<p style=\"margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A78BFA\">LATEST UPDATE · <time datetime=\"%s\">%s</time></p>\n<h2 style=\"margin: 8px 0 0; font-size: 20px; line-height: 1.3\">%s</h2>\n",
+				lu.Date.Format("2006-01-02"), strings.ToUpper(lu.Date.Format("Jan 2, 2006")), esc(lu.Title))
+			if len(lu.Facts) > 0 {
+				m.WriteString("<ul style=\"margin: 12px 0 0; padding-left: 20px; font-size: 16px; line-height: 1.7; color: #E4E4EE\">\n")
+				for _, f := range lu.Facts {
+					fmt.Fprintf(&m, "<li>%s</li>\n", esc(f))
+				}
+				m.WriteString("</ul>\n")
+			}
+			fmt.Fprintf(&m, "<p style=\"margin: 12px 0 0; font-size: 14px; color: #8E8EA3\">Source: <a href=\"%s\" rel=\"noopener\">%s</a>. Full notes there.</p>\n</section>\n", attr(lu.URL), esc(lu.Source))
+		}
 		if len(g.Tags) > 0 {
 			m.WriteString(`<div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px">`)
 			for _, t := range g.Tags {
@@ -347,4 +363,28 @@ func ogGames(cat *catalog.Catalog) []byte {
 	}
 	b, _ := json.MarshalIndent(rows, "", " ")
 	return append(b, '\n')
+}
+
+// latestUpdate mirrors validate.LatestUpdate (site/marketing/latest.json,
+// built weekly by .github/workflows/site-latest.yml).
+type latestUpdate struct {
+	Game, Title, Source, URL string
+	Date                     time.Time
+	Facts                    []string
+}
+
+// latestFile is where the weekly job writes; set by Build.
+var latestFile string
+
+func loadLatest() map[string]latestUpdate {
+	out := map[string]latestUpdate{}
+	if latestFile == "" {
+		return out
+	}
+	b, err := os.ReadFile(latestFile)
+	if err != nil {
+		return out
+	}
+	_ = json.Unmarshal(b, &out)
+	return out
 }

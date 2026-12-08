@@ -497,9 +497,14 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	b.Unrecognised = g.SteamAppID == 0 && !a.hasSource(g)
+	b.HideReadTime = a.settings.HideReadTime
 	if gs := a.state.Games[g.Key]; gs != nil {
-		// Read before and materially changed since: UPDATED, unread again.
+		// Read before and materially changed since: UPDATED, unread again
+		// (unless turned off in Settings).
 		mark := func(st *briefing.Story) {
+			if a.settings.HideUpdated {
+				return
+			}
 			if old, ok := gs.ViewedSig[st.ID]; ok && old != "" && old != briefing.StorySig(*st) {
 				st.Changed = true
 			}
@@ -1329,6 +1334,10 @@ func (a *App) CurrentGame() (key, name string) {
 func (a *App) ResetPersonalization() {
 	a.mu.Lock()
 	a.state.Clicks = map[sources.Category]int{}
+	a.state.Useful = nil // "Was this useful?" answers
+	for _, gs := range a.state.Games {
+		gs.Rated = nil
+	}
 	a.state.RecentPhrases = nil
 	a.mu.Unlock()
 	a.saveState()

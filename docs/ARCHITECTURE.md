@@ -63,7 +63,7 @@ There is no account system, database, AI API or backend to scale.
 
 **Game launch**
 1. Watcher sees a new process (path fetched once per PID) or Steam's `RunningAppID` flag.
-2. Recognition order: Steam flag → install-dir prefix match against Steam/Epic libraries → curated exe name. Helpers, launchers, anti-cheat and tools (e.g. Wallpaper Engine) are ignored.
+2. Recognition order: player's alias ("Not the right game?") → Steam flag → install-dir prefix match against launcher libraries → curated exe name (a specific game wins inside a hub folder) → guesses (Windows game list, engine folders, fullscreen). Launchers' own program folders, helpers, anti-cheat and tools are never games. Recognised beats guessed; with several games running, the one on screen wins (ADR-0018).
 3. Must persist for 2 polls (~4 s) → `GameStarted`.
 4. App snapshots what this player has already been shown, builds a briefing **from cache immediately** and shows the overlay (the game is still loading).
 5. If the cache is older than 20 min, fetch in the background (8 s timeout) and update the overlay in place. Offline → keep cached stories and note "Couldn't check for updates right now."
@@ -71,7 +71,9 @@ There is no account system, database, AI API or backend to scale.
 
 **Game exit** — process gone for 2 polls → overlay hides automatically, `LastEnd` recorded.
 
-**Dismissal** — "Time to Play" or × hides our window. Nothing is ever sent to the game.
+**Dismissal**: "Time to Play" or × hides our window. Nothing is ever sent to the game. A re-detection within 10 minutes without a real break doesn't reopen it.
+
+**Unknown game**: one background Steam store lookup by exact name gives it Steam news and art. Otherwise "Not the right game?" lets the player pick, remembered on this PC.
 
 ## 3a. Briefing freshness states
 Loading (nothing cached, first check running) → Fresh / Caught up after a successful check; Refreshing (cached stories shown while checking); Cached (check failed, age shown); Unavailable (no data and check failed); No source. "All caught up. Time to play." is only shown after a successful check.
@@ -105,3 +107,4 @@ See `docs/adr/`. Summary:
 - ADR-0003 Game detection strategy.
 - ADR-0004 Content sources & catalog updates.
 - ADR-0005 Overlay windowing model.
+- ADR-0018 Detection follows the player; identity resolved on Steam or picked by the player.

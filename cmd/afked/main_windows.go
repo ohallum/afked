@@ -30,7 +30,7 @@ import (
 )
 
 var (
-	version = "0.32.0-dev"
+	version = "0.33.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -54,6 +54,8 @@ const (
 	cmdCornerTR
 	cmdRelaunchNew
 	cmdRelaunchAlways
+	cmdReadTime
+	cmdUpdatedBadges
 	cmdCornerCenter
 	cmdCornerTL
 	cmdCornerBR
@@ -382,6 +384,12 @@ func main() {
 			st.Overlay.Corner = map[uint32]string{cmdCornerTR: "top-right", cmdCornerTL: "top-left", cmdCornerBR: "bottom-right", cmdCornerBL: "bottom-left", cmdCornerCenter: "center"}[id]
 			st.Overlay.Moved = false // a corner replaces a dragged position
 			save()
+		case cmdReadTime:
+			st.HideReadTime = !st.HideReadTime
+			save()
+		case cmdUpdatedBadges:
+			st.HideUpdated = !st.HideUpdated
+			save()
 		case cmdRelaunchNew, cmdRelaunchAlways:
 			st.Relaunch = map[uint32]string{cmdRelaunchNew: "quiet", cmdRelaunchAlways: ""}[id]
 			save()
@@ -532,10 +540,13 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 	relaunch := layout.SettingRow{Group: "Briefings", Label: "When I relaunch a game soon after", Desc: "Within 3 hours of the last briefing. The hotkey always opens it.", Choices: []layout.SettingChoice{
 		{Label: "Always show the briefing", Cmd: cmdRelaunchAlways, On: st.Relaunch != "quiet"},
 		{Label: "Only if something's new", Cmd: cmdRelaunchNew, On: st.Relaunch == "quiet"}}}
-	rows = append(rows, relaunch, corner, size,
+	rows = append(rows, relaunch,
+		layout.SettingRow{Group: "Briefings", Label: "Show what's new and the reading time", Desc: "Under the game's name: \"5 new stories · 3 min read\".", Toggle: true, On: !st.HideReadTime, Cmd: cmdReadTime},
+		layout.SettingRow{Group: "Briefings", Label: "Mark stories that changed since you read them", Desc: "An UPDATED badge, and the story counts as unread again.", Toggle: true, On: !st.HideUpdated, Cmd: cmdUpdatedBadges},
+		corner, size,
 		layout.SettingRow{Group: "Overlay", Label: "Larger text", Toggle: true, On: st.LargerText, Cmd: cmdLargerText},
 		layout.SettingRow{Group: "Overlay", Label: "Tell me at launch if a fullscreen game hides the briefing", Toggle: true, On: st.FullscreenNotice, Cmd: cmdFullscreenNotice},
-		layout.SettingRow{Group: "Personalization", Label: "Reset what AFKed has learned", Desc: "AFKed learns on this PC from what you open. Nothing leaves your computer.", Cmd: cmdResetPersonal},
+		layout.SettingRow{Group: "Personalization", Label: "Reset what AFKed has learned", Desc: "AFKed learns on this PC from what you open and your \"Was this useful?\" answers. Nothing leaves your computer.", Cmd: cmdResetPersonal},
 		layout.SettingRow{Group: "System", Label: "Pause all briefings", Toggle: true, On: a.Paused(), Cmd: cmdPause},
 		layout.SettingRow{Group: "System", Label: "Start with Windows", Toggle: !packaged, On: st.Autostart, Cmd: cmdAutostart},
 		layout.SettingRow{Group: "System", Label: "Deep detection for unknown games", Desc: "Reads file names next to a game you launch to recognize it. Off by default.", Toggle: true, On: st.DeepDetection, Cmd: cmdDeep},

@@ -39,15 +39,19 @@ type Settings struct {
 	MutedGames map[string]bool           `json:"mutedGames"`
 	// GameAliases: games the player identified ("Not the right game?"):
 	// detected key -> the game it really is. Local to this PC.
-	GameAliases        map[string]GameAlias `json:"gameAliases,omitempty"`
-	FirstRunLookbackD  int                  `json:"firstRunLookbackDays"`
-	RefreshIntervalMin int                  `json:"refreshIntervalMinutes"`
-	DeepDetection      bool                 `json:"deepDetection"`    // opt-in: read file names next to unknown exes
-	LargerText         bool                 `json:"largerText"`       // accessibility: scale the overlay 115%
-	FullscreenNotice   bool                 `json:"fullscreenNotice"` // one notification at launch when a fullscreen game hides the briefing
-	ShowSponsored      bool                 `json:"showSponsored"`    // one labelled sponsored card per briefing, when available
-	LayoutRev          int                  `json:"layoutRev"`        // settings migrations (2 = wide sectioned default)
-	Hotkey             string               `json:"hotkey,omitempty"` // reopen shortcut: "" = Alt+Shift+A, "ctrl+shift+a", "ctrl+alt+a", "off"
+	GameAliases map[string]GameAlias `json:"gameAliases,omitempty"`
+	// HideReadTime / HideUpdated: turn off the header's "N new · M min
+	// read" and the UPDATED badges (both on by default).
+	HideReadTime       bool   `json:"hideReadTime,omitempty"`
+	HideUpdated        bool   `json:"hideUpdated,omitempty"`
+	FirstRunLookbackD  int    `json:"firstRunLookbackDays"`
+	RefreshIntervalMin int    `json:"refreshIntervalMinutes"`
+	DeepDetection      bool   `json:"deepDetection"`    // opt-in: read file names next to unknown exes
+	LargerText         bool   `json:"largerText"`       // accessibility: scale the overlay 115%
+	FullscreenNotice   bool   `json:"fullscreenNotice"` // one notification at launch when a fullscreen game hides the briefing
+	ShowSponsored      bool   `json:"showSponsored"`    // one labelled sponsored card per briefing, when available
+	LayoutRev          int    `json:"layoutRev"`        // settings migrations (2 = wide sectioned default)
+	Hotkey             string `json:"hotkey,omitempty"` // reopen shortcut: "" = Alt+Shift+A, "ctrl+shift+a", "ctrl+alt+a", "off"
 	// Relaunch: "" = every launch shows the briefing (founder, 2026-12-07);
 	// "quiet" = a relaunch within a few hours opens only if something is new
 	// (Evolution §21, opt-in).

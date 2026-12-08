@@ -632,3 +632,11 @@ func TestReaderFeedbackWhyAndHeaderSummary(t *testing.T) {
 		t.Fatal("changed story badged UPDATED")
 	}
 }
+
+func TestReadTimeCanBeHidden(t *testing.T) {
+	b := briefing.Demo(now)
+	b.HideReadTime = true
+	if strings.Contains(Build(b, UIState{Full: true}, ApproxMeasurer{}, 760, 900, now).SVG(0), "min read") {
+		t.Fatal("Settings: reading time off")
+	}
+}

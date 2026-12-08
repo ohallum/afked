@@ -222,6 +222,7 @@ func faqLD(body string) any {
 // manifest and icons. Deterministic, so -check and CI can compare it.
 func Build(root string) (map[string][]byte, error) {
 	publicRoot = filepath.Join(root, "site/public")
+	latestFile = filepath.Join(root, "site/marketing/latest.json")
 	files, assets, err := Load(filepath.Join(root, "site/marketing"))
 	if err != nil {
 		return nil, err

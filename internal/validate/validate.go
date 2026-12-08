@@ -403,7 +403,9 @@ func Live(ctx context.Context, cat *catalog.Catalog, id string, now time.Time) (
 	wg.Wait()
 	if g.SteamAppID != 0 {
 		c, cancel := context.WithTimeout(ctx, 20*time.Second)
-		if items, err := sources.NewSteamNews().Fetch(c, id, g.SteamAppID); err == nil {
+		sn := sources.NewSteamNews()
+		sn.NewsApp = cat.NewsAppFor
+		if items, err := sn.Fetch(c, id, g.SteamAppID); err == nil {
 			all = append(all, items...)
 		}
 		cancel()

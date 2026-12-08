@@ -105,4 +105,9 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Fixed navigation order (Overview → Updates → Meta → Events → Guides → Videos → Community → More) | Implemented (v0.29.0) | `TestContextualCategories`, `TestMoreTabLast` |
 | Intelligent tab indicators, read/unread per game, persisted | Implemented (v0.29.0); real-PC check pending (testkit L) | `indicators_test.go`, `TestViewedPersistsAcrossSessions` |
 | Official publisher logos for non-Steam games | Implemented for 5 games (v0.28.1) | `TestBrandLogoExactEditionOnly`, header renders |
+| Unknown games resolved on Steam; "Not the right game?"; installed games in My Games | Implemented (v0.30.0) | `TestUnknownGameResolvedOnSteam`, `TestFixGameRemembersIdentity`, `TestMyGamesShowsInstalled` |
+| Usefulness feedback, reading time, UPDATED badges, scoring table (Product Evolution §1–4) + settings | Implemented (v0.31.0–v0.33.0) | `TestUpdatedStoriesAndFeedback`, `TestFeatureSettingsAndReset` |
+| Detection across stores (EA app, Ubisoft, GOG, Xbox) | Verified in CI on real Windows (12 replays) | `selftest_scenarios_windows.go`, `TestOtherStoresLayouts` |
+| Debug gate before every push; regression registry | Implemented (2026-12-08) | `scripts/predeploy.sh`, `docs/REGRESSIONS.md` |
+| Screen-reader support (UI Automation / MSAA) | **Deferred**: needs a UIA provider for the self-drawn overlay; tooltips show on keyboard focus today | — |
 | Verified on real Windows | **Pending** (v0.8.0 test kit) | — |
