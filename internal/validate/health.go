@@ -50,6 +50,7 @@ func (h SourceHealth) Status(now time.Time) string {
 func Health(ctx context.Context, cat *catalog.Catalog, now time.Time) []SourceHealth {
 	feeds := sources.NewFeedFetcher(sources.CatalogFeeds(cat))
 	steam := sources.NewSteamNews()
+	steam.NewsApp = cat.NewsAppFor
 	type job struct {
 		key string
 		fd  *sources.Feed

@@ -79,6 +79,7 @@ var CoverageFamilies = []string{"Official", "Community", "Video", "Builds & meta
 func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time) []GameReport {
 	feeds := sources.NewFeedFetcher(sources.CatalogFeeds(cat))
 	steam := sources.NewSteamNews()
+	steam.NewsApp = cat.NewsAppFor
 	var out []GameReport
 	for _, id := range ids {
 		g := cat.LookupKey(id)

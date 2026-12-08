@@ -306,7 +306,6 @@
       ],
       "blurb": "Multiplayer survival and base building",
       "creators": [
-        "spoonkid",
         "Willjum"
       ],
       "feeds": [],
@@ -429,14 +428,6 @@
       ],
       "feeds": [
         {
-          "id": "charlieintel",
-          "name": "CharlieIntel",
-          "url": "https://www.charlieintel.com/feed/",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "dotesports",
           "name": "Dot Esports",
           "url": "https://dotesports.com/call-of-duty/feed",
@@ -480,7 +471,6 @@
         "JGOD",
         "WhosImmortal",
         "TrueGameData",
-        "XclusiveAce",
         "IceManIsaac"
       ],
       "communities": [
@@ -595,6 +585,9 @@
     {
       "id": "steam-1085660",
       "name": "Destiny 2",
+      "youtube": [
+        "@Bungie"
+      ],
       "steamAppID": 1085660,
       "exe": [
         "destiny2.exe"
@@ -615,14 +608,6 @@
       "blurb": "Free-to-play looter shooter",
       "feeds": [
         {
-          "id": "bungie-news",
-          "name": "Bungie",
-          "url": "https://www.bungie.net/en/rss/News",
-          "kind": "official",
-          "role": "official",
-          "verified": "2026-12-06"
-        },
-        {
           "id": "dotesports",
           "name": "Dot Esports",
           "url": "https://dotesports.com/destiny/feed",
@@ -641,7 +626,6 @@
       ],
       "creators": [
         "Datto",
-        "Aztecross",
         "FalloutPlays"
       ],
       "communities": [
@@ -821,7 +805,6 @@
         }
       ],
       "creators": [
-        "Woohoojin",
         "tarik"
       ],
       "communities": [
@@ -1067,8 +1050,8 @@
         }
       ],
       "creators": [
-        "ZiggyD",
-        "Mathil1",
+        "ZiggyDGaming",
+        "Mathil",
         "GhazzyTV"
       ],
       "communities": [
@@ -1095,7 +1078,7 @@
         "Overwatch"
       ],
       "youtube": [
-        "PlayOverwatch"
+        "@PlayOverwatch"
       ],
       "tags": [
         "shooter",
@@ -1147,7 +1130,7 @@
         "wow"
       ],
       "youtube": [
-        "Warcraft"
+        "@Warcraft"
       ],
       "feeds": [
         {
@@ -1196,7 +1179,7 @@
         "PreachGaming",
         "Towelliee",
         "Xaryu",
-        "AsmongoldTV",
+        "zackrawrr",
         "TaliesinEvitel",
         "BellularNews",
         "MrGM"
@@ -1506,10 +1489,10 @@
         "rocketleague.exe"
       ],
       "subreddits": [
-        "RocketLeague"
+        "@RocketLeague"
       ],
       "youtube": [
-        "RocketLeague"
+        "@RocketLeague"
       ],
       "tags": [
         "sports",
@@ -1601,10 +1584,10 @@
         "haloinfinite"
       ],
       "youtube": [
-        "Halo"
+        "@Halo"
       ],
       "keywords": [
-        "Halo"
+        "@Halo"
       ],
       "tags": [
         "shooter",
@@ -1633,10 +1616,9 @@
         }
       ],
       "creators": [
-        "Halo",
+        "@Halo",
         "MintBlitz",
-        "Ske7ch",
-        "HaloCanon"
+        "Ske7ch"
       ],
       "communities": [
         {
@@ -1711,8 +1693,8 @@
         }
       ],
       "creators": [
-        "ZiggyD",
-        "Mathil1",
+        "ZiggyDGaming",
+        "Mathil",
         "GhazzyTV"
       ],
       "communities": [
@@ -1936,6 +1918,7 @@
     },
     {
       "id": "steam-2933620",
+      "newsSteamAppID": 1938090,
       "family": "cod",
       "name": "Call of Duty: Black Ops 6",
       "steamAppID": 2933620,
@@ -1946,14 +1929,6 @@
         "blackops6"
       ],
       "feeds": [
-        {
-          "id": "charlieintel",
-          "name": "CharlieIntel",
-          "url": "https://www.charlieintel.com/feed/",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
         {
           "id": "dotesports",
           "name": "Dot Esports",
@@ -1998,12 +1973,12 @@
         "JGOD",
         "WhosImmortal",
         "TrueGameData",
-        "XclusiveAce",
         "IceManIsaac"
       ]
     },
     {
       "id": "steam-3606480",
+      "newsSteamAppID": 1938090,
       "family": "cod",
       "name": "Call of Duty: Black Ops 7",
       "steamAppID": 3606480,
@@ -2020,14 +1995,6 @@
         "blackops7"
       ],
       "feeds": [
-        {
-          "id": "charlieintel",
-          "name": "CharlieIntel",
-          "url": "https://www.charlieintel.com/feed/",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
         {
           "id": "dotesports",
           "name": "Dot Esports",
@@ -2072,7 +2039,6 @@
         "JGOD",
         "WhosImmortal",
         "TrueGameData",
-        "XclusiveAce",
         "IceManIsaac"
       ]
     },
@@ -2374,10 +2340,10 @@
         "mcc"
       ],
       "youtube": [
-        "Halo"
+        "@Halo"
       ],
       "keywords": [
-        "Halo"
+        "@Halo"
       ],
       "tags": [
         "shooter",
@@ -2406,10 +2372,9 @@
         }
       ],
       "creators": [
-        "Halo",
+        "@Halo",
         "MintBlitz",
-        "Ske7ch",
-        "HaloCanon"
+        "Ske7ch"
       ],
       "communities": [
         {
@@ -3088,13 +3053,6 @@
       "id": "kotaku",
       "name": "Kotaku",
       "url": "https://kotaku.com/rss",
-      "kind": "press",
-      "role": "press"
-    },
-    {
-      "id": "shacknews",
-      "name": "Shacknews",
-      "url": "https://www.shacknews.com/feed/rss",
       "kind": "press",
       "role": "press"
     },

@@ -22,6 +22,9 @@ type SteamNews struct {
 	BaseURL string // default https://api.steampowered.com
 	Client  *http.Client
 	Count   int // items requested per game
+	// NewsApp maps a game's Steam app to the app its news is posted under
+	// (Black Ops 7 is a DLC of Call of Duty HQ, whose news covers it).
+	NewsApp func(appID int) int
 
 	mu        sync.Mutex
 	validator map[int][2]string // appID -> {ETag, Last-Modified} for conditional GET
@@ -65,6 +68,11 @@ type steamResp struct {
 func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Item, error) {
 	if appID == 0 {
 		return nil, nil
+	}
+	if s.NewsApp != nil {
+		if m := s.NewsApp(appID); m != 0 {
+			appID = m
+		}
 	}
 	q := url.Values{}
 	q.Set("appid", strconv.Itoa(appID))

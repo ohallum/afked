@@ -102,7 +102,10 @@ type Game struct {
 	// games inside it). Detection never treats a hand-off within a family
 	// as a new game; Hub marks the family's launcher-like shell.
 	Family string `json:"family,omitempty"`
-	Hub    bool   `json:"hub,omitempty"`
+	// NewsSteamAppID: the Steam app this game's news is posted under, when
+	// it isn't its own (DLC-style entries such as Black Ops 7).
+	NewsSteamAppID int  `json:"newsSteamAppID,omitempty"`
+	Hub            bool `json:"hub,omitempty"`
 }
 
 // FamilyOf returns a game's family ("" = none) and whether it is the hub.
@@ -327,4 +330,12 @@ func (g *Game) EditionForPath(path string) *Edition {
 		}
 	}
 	return nil
+}
+
+// NewsAppFor returns the Steam app a game's news is posted under (0 = its own).
+func (c *Catalog) NewsAppFor(appID int) int {
+	if g := c.BySteamAppID(appID); g != nil {
+		return g.NewsSteamAppID
+	}
+	return 0
 }

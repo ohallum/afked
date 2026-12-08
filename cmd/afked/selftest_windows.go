@@ -328,6 +328,33 @@ func runSelfTest(outDir string) int {
 	}
 	check("news per installed game", true, "%d Steam games checked", checked)
 
+	// 6b. Feeds that refuse cloud servers (source health check, 2026-12-08:
+	// HTTP 403 / timeouts from GitHub). Does a player's home PC reach them?
+	// Written to feeds-cloud-blocked.txt; the check records that it ran.
+	{
+		ffb := sources.NewFeedFetcher(sources.CatalogFeeds(cat))
+		var lines []string
+		reach, blocked := 0, 0
+		for _, fd := range cloudBlockedFeeds(cat, ffb) {
+			ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+			items, err := ffb.FetchRaw(ctx, fd)
+			cancel()
+			if err != nil || len(items) == 0 {
+				blocked++
+				msg := "no items"
+				if err != nil {
+					msg = err.Error()
+				}
+				lines = append(lines, "BLOCKED  "+fd.Name+" "+fd.URL+": "+msg)
+				continue
+			}
+			reach++
+			lines = append(lines, fmt.Sprintf("OK       %s %s: %d items", fd.Name, fd.URL, len(items)))
+		}
+		_ = os.WriteFile(filepath.Join(outDir, "feeds-cloud-blocked.txt"), []byte(strings.Join(lines, "\r\n")+"\r\n"), 0o644)
+		check("feeds blocked from cloud servers, tried from this PC", true, "%d reachable, %d blocked (feeds-cloud-blocked.txt)", reach, blocked)
+	}
+
 	// 7. Every content source for up to 4 recognised installed games, plus
 	// Call of Duty and WoW as reference titles.
 	ff := sources.NewFeedFetcher(sources.CatalogFeeds(cat))
@@ -438,4 +465,33 @@ func pumpFor(d time.Duration) {
 		winapi.PumpPending()
 		time.Sleep(15 * time.Millisecond)
 	}
+}
+
+// cloudBlockedURLs: sources the CI health check couldn't reach from a
+// cloud server (2026-12-08). Kept until a real PC confirms them either way.
+var cloudBlockedURLs = []string{
+	"https://dotesports.com/feed",
+	"https://www.hltv.org/rss/news",
+	"https://www.fortnite.com/news",
+	"https://forums.warframe.com/forum/3-pc-update-notes.xml",
+	"https://www.callofduty.com/patchnotes",
+}
+
+// cloudBlockedFeeds returns the catalog's own definitions of those
+// sources (page sources keep their link pattern).
+func cloudBlockedFeeds(cat *catalog.Catalog, ff *sources.FeedFetcher) []sources.Feed {
+	want := map[string]bool{}
+	for _, u := range cloudBlockedURLs {
+		want[u] = true
+	}
+	var out []sources.Feed
+	for i := range cat.Games {
+		for _, fd := range ff.FeedsFor(cat.Games[i].ID) {
+			if want[fd.URL] {
+				out = append(out, fd)
+				delete(want, fd.URL)
+			}
+		}
+	}
+	return out
 }

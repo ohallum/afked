@@ -50,6 +50,11 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 			})
 		}
 		for _, user := range g.YouTube {
+			if h := strings.TrimPrefix(user, "@"); h != user {
+				// A modern @handle (YouTube retired many legacy user feeds).
+				out = append(out, Feed{ID: "youtube", Name: "YouTube · " + user, Kind: "video", Role: "official", Max: 4, Handle: h})
+				continue
+			}
 			out = append(out, Feed{
 				ID: "youtube", Name: "YouTube · " + user, Kind: "video", Role: "official", Max: 4,
 				URL: "https://www.youtube.com/feeds/videos.xml?user=" + url.QueryEscape(user),

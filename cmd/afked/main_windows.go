@@ -148,7 +148,9 @@ func main() {
 	watcher := detect.NewWatcher(winSystem{}, cat)
 	watcher.DeepInspection = st.LoadSettings().DeepDetection
 	ov := &overlay.Overlay{}
-	steam := sources.NewGuard(sources.NewSteamNews(), "steam-news")
+	sn := sources.NewSteamNews()
+	sn.NewsApp = cat.NewsAppFor
+	steam := sources.NewGuard(sn, "steam-news")
 	steam.Disabled = cat.SourceDisabled
 	feeds := sources.NewFeedFetcher(sources.CatalogFeeds(cat))
 	feeds.Disabled = cat.SourceDisabled // per-source kill switch (reddit, youtube, site IDs)
