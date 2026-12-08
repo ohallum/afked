@@ -18,11 +18,13 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go run ./cmd/afked-validate -latest site/marketing/latest.json
+      - name: Regenerate the site from it (pages.yml refuses a stale site)
+        run: go run ./cmd/siteexport
       - name: Commit if changed
         run: |
           git config user.name "afked-site"
           git config user.email "actions@users.noreply.github.com"
-          git add site/marketing/latest.json
+          git add site/marketing/latest.json site/public
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -qm "Game pages: latest official updates ($(date -u +%F))"
           git pull --rebase -q && git push

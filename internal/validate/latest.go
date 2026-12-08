@@ -20,7 +20,7 @@ type LatestUpdate struct {
 	Game   string    `json:"game"`
 	Title  string    `json:"title"`
 	Date   time.Time `json:"date"`
-	Facts  []string  `json:"facts"`
+	Facts  []string  `json:"facts,omitempty"`
 	Source string    `json:"source"`
 	URL    string    `json:"url"`
 }
