@@ -1020,3 +1020,29 @@ func TestFeatureSettingsAndReset(t *testing.T) {
 		t.Fatal("reset clears Was this useful? answers")
 	}
 }
+
+// TestMutedGameTellsThePlayer: founder report 2026-12-08 "it doesn't seem to
+// be coming up when I launch call of duty". COD was muted (overlay checkbox
+// or tray), and nothing said so. A muted launch now tells the player once
+// per run, with how to undo it; still no briefing.
+func TestMutedGameTellsThePlayer(t *testing.T) {
+	a, ui, p, _ := newApp(t, &fakeFetcher{})
+	var told []string
+	a.OnMuted = func(name string) { told = append(told, name) }
+	cod := detect.Game{Key: "steam-1938090", Name: "Call of Duty", Source: "catalog"}
+	a.MuteGame(cod.Key)
+	ctx := context.Background()
+	p.queue = [][]detect.Event{
+		{{Type: detect.GameStarted, Game: cod}}, {{Type: detect.GameStopped, Game: cod}},
+		{{Type: detect.GameStarted, Game: cod}},
+	}
+	a.Tick(ctx)
+	a.Tick(ctx)
+	a.Tick(ctx)
+	if len(ui.shows) != 0 {
+		t.Fatal("a muted game still gets no briefing")
+	}
+	if len(told) != 1 || told[0] != "Call of Duty" {
+		t.Fatalf("player must be told once per run, got %v", told)
+	}
+}

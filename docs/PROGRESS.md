@@ -8,6 +8,9 @@
 
 
 
+## v0.36.1 (2026-12-08): a muted game says so
+- Founder report "it doesn't seem to be coming up when I launch Call of Duty or any game". His log: the PC was still running v0.20.4 (autostarted), and both COD keys were in `mutedGames`. A muted launch now shows a tray notice once per run with how to undo it, and logs it. Regression `internal/app:TestMutedGameTellsThePlayer`. See `docs/releases/v0.36.1-cost.md`.
+
 ## CI (2026-12-08): Go build cache switched on
 - `actions/setup-go` skipped caching because the repo has no go.sum (stdlib only); every workflow now sets `cache-dependency-path: go.mod`. Baseline before: unit tests 1m46s, Windows build + self-test 2m27s (run 48147535991).
 

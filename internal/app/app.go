@@ -66,6 +66,12 @@ type App struct {
 	Watcher    Poller
 	Fetchers   []sources.Fetcher
 	Sponsors   SponsorProvider // optional; off until a sponsor source exists
+	// OnMuted is told (once per game per run) that a game with briefings
+	// turned off just started, so the player learns why nothing appeared
+	// and how to undo it (founder report 2026-12-08: COD had been muted
+	// and the overlay "stopped coming up"). nil = silent.
+	OnMuted    func(gameName string)
+	mutedNoted map[string]bool
 	// Discover suggests similar games (local catalog; nil = off).
 	Discover func(gameKey string) []intel.Suggestion
 	// Profile returns the player's local profile (nil = none shown).
@@ -290,6 +296,22 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	}
 
 	if muted {
+		tell := false
+		a.mu.Lock()
+		off := a.settings.MutedGames[g.Key]
+		if !a.paused && off && !a.mutedNoted[g.Key] {
+			if a.mutedNoted == nil {
+				a.mutedNoted = map[string]bool{}
+			}
+			a.mutedNoted[g.Key], tell = true, true
+		}
+		a.mu.Unlock()
+		if off {
+			a.Log("briefings are off for %s (turned off by the player): not shown", g.Name)
+		}
+		if tell && a.OnMuted != nil {
+			a.OnMuted(g.Name)
+		}
 		a.saveState()
 		return
 	}

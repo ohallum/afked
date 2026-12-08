@@ -30,7 +30,7 @@ import (
 )
 
 var (
-	version = "0.36.0-dev"
+	version = "0.36.1-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -289,6 +289,9 @@ func main() {
 	}
 
 	t := &tray.Tray{Tip: "AFKed — watching for games", QuitMsg: msgTrayQuit, Hotkey: a.Settings().Hotkey}
+	a.OnMuted = func(name string) {
+		t.Notify("Briefings are off for "+name, "You turned them off for this game. To get them back, right-click the AFKed icon and choose \"Show briefings for all games again\".")
+	}
 	t.Menu = func() []winapi.MenuItem {
 		st := a.Settings()
 		status := "Watching for games"
