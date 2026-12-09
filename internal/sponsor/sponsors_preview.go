@@ -11,4 +11,10 @@ import _ "embed"
 //go:embed partner-preview.json
 var previewJSON []byte
 
-func init() { builtin, previewBuild = previewJSON, true }
+//go:embed partner-logo.png
+var previewLogo []byte
+
+func init() {
+	builtin, previewBuild = previewJSON, true
+	embeddedFiles["partner-logo.png"] = previewLogo
+}

@@ -23,6 +23,7 @@ const (
 	PlaceHeader  = "brief_header" // "Presented by" in the persistent header
 	PlaceClosing = "closing"      // "AFKed × <name>" in Time to Play
 	PlaceCard    = "card"         // the labelled sponsored story card (not active)
+	PlaceTab     = "partners_tab" // a "Partners" tab after More: about + links
 )
 
 // Types: independent commercial inventory.
@@ -42,8 +43,16 @@ type Sponsor struct {
 	Website string `json:"website"`
 	Label   string `json:"label"`   // "Presented by"
 	Closing string `json:"closing"` // closing line (default: "AFKed × <name>")
-	Logo    string `json:"logo"`    // bundled monochrome logo file (optional; text wordmark otherwise)
-	Type    string `json:"type"`
+	Logo    string `json:"logo"`    // bundled monochrome logo ("embedded:<file>"), optional
+	// LogoAspect: the logo's width / height (default 3.6).
+	LogoAspect float64 `json:"logo_aspect,omitempty"`
+	// About and Links fill the Partners tab.
+	About string `json:"about,omitempty"`
+	Links []struct {
+		Label string `json:"label"`
+		URL   string `json:"url"`
+	} `json:"links,omitempty"`
+	Type string `json:"type"`
 	// Scope: global | game | category. Games: catalog keys; Categories:
 	// catalog tags ("shooter", "mmo").
 	Scope      string          `json:"scope"`

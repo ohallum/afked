@@ -16,3 +16,15 @@ func Builtin() Config {
 	c, _ := Parse(builtin)
 	return c
 }
+
+// embeddedFiles: logo files compiled into a private preview build.
+var embeddedFiles = map[string][]byte{}
+
+// Embedded returns a compiled-in file for a logo reference "embedded:<name>".
+func Embedded(ref string) []byte {
+	const pre = "embedded:"
+	if len(ref) <= len(pre) || ref[:len(pre)] != pre {
+		return nil
+	}
+	return embeddedFiles[ref[len(pre):]]
+}

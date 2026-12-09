@@ -1650,10 +1650,14 @@ func ReadMinutes(stories []Story) int {
 // Presenter is a presenting partner as the overlay shows it.
 type Presenter struct {
 	ID, Name, URL string
-	Label         string // "Presented by"
-	Closing       string // "AFKed × <name>"
-	Logo          string // local monochrome logo image ("" = text wordmark)
-	Header        bool   // placements
+	Label         string  // "Presented by"
+	Closing       string  // "AFKed × <name>"
+	Logo          string  // local monochrome logo image ("" = text wordmark)
+	LogoAspect    float64 // logo width / height
+	About         string  // Partners tab
+	Links         []Link  // Partners tab
+	Header        bool    // placements
 	Loading       bool
 	ClosingOn     bool
+	Tab           bool
 }

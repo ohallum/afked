@@ -1194,3 +1194,34 @@ func TestPresentingPartner(t *testing.T) {
 		t.Fatalf("active day recorded once: %v", a.state.ActiveDays)
 	}
 }
+
+// TestRefreshKeepsPartner: founder 2026-12-09 "when I hit refresh in the
+// partner app preview mythic goes away". The manual refresh built its
+// briefings without the presenter; every build path now attaches it.
+func TestRefreshKeepsPartner(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("a", sources.CatNews, 1)}}
+	a, ui, p, _ := newApp(t, f)
+	ctx := context.Background()
+	a.Partners = sponsor.Config{Enabled: true, Sponsors: []sponsor.Sponsor{{ID: "partner", Name: "Example Partner", Website: "https://example.com",
+		Type: sponsor.TypePresenting, Scope: "global", Enabled: true, Preview: true,
+		Placements: map[string]bool{sponsor.PlaceHeader: true, sponsor.PlaceTab: true}}}}
+	a.SponsorPreview = true
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	if !a.RefreshNow(ctx, cs2.Key) {
+		t.Fatal("refresh should run")
+	}
+	a.Wait()
+	ui.mu.Lock()
+	defer ui.mu.Unlock()
+	all := append(append([]briefing.Briefing{}, ui.shows...), ui.updates...)
+	if len(all) < 2 {
+		t.Fatalf("expected the refresh to show/update: %d", len(all))
+	}
+	for i, b := range all {
+		if b.Presenter == nil || !b.Presenter.Tab {
+			t.Fatalf("briefing %d lost the partner", i)
+		}
+	}
+}

@@ -1,13 +1,16 @@
 #!/usr/bin/env sh
 # Private partnership-preview build (never released, never pushed).
 # Usage: scripts/preview-build.sh /path/to/partner-preview.json
-# Copies the private sponsor config in, builds dist/preview/AFKed.exe with
-# -tags sponsorpreview, then removes the copy so it can't be committed.
+# The config's folder may hold partner-logo.png (referenced in the config as
+# "embedded:partner-logo.png"). Both are copied in for the build, then
+# removed so they can't be committed. Output: dist/preview/AFKed.exe.
 set -eu
 cd "$(dirname "$0")/.."
 [ -f "${1:-}" ] || { echo "usage: $0 partner-preview.json" >&2; exit 1; }
 cp "$1" internal/sponsor/partner-preview.json
-trap 'rm -f internal/sponsor/partner-preview.json' EXIT
+logo="$(dirname "$1")/partner-logo.png"
+if [ -f "$logo" ]; then cp "$logo" internal/sponsor/partner-logo.png; else printf '' > internal/sponsor/partner-logo.png; fi
+trap 'rm -f internal/sponsor/partner-preview.json internal/sponsor/partner-logo.png' EXIT
 v=$(grep -oE 'version *= *"[0-9]+\.[0-9]+\.[0-9]+' cmd/afked/main_windows.go | grep -oE '[0-9.]+$')
 mkdir -p dist/preview
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags sponsorpreview -trimpath -buildvcs=false \

@@ -168,6 +168,13 @@ func main() {
 	ov.Logf = func(f string, x ...any) { a.Log(f, x...) }
 	// Sponsorship (local config; empty and off in public builds).
 	a.Partners, a.SponsorPreview = sponsor.Builtin(), sponsor.PreviewBuild()
+	for _, sp := range a.Partners.Sponsors { // bundled partner logos into the image cache
+		if b := sponsor.Embedded(sp.Logo); b != nil && !imgCache.Has(sp.Logo) {
+			if err := imgCache.Store(sp.Logo, b); err != nil {
+				logf("partner logo: %v", err)
+			}
+		}
+	}
 	a.GameTags = func(key string) []string {
 		if g := cat.LookupKey(key); g != nil {
 			return g.Tags

@@ -19,9 +19,12 @@ Founder directive 2026-12-09. Status: **engine and placements built; no sponsor 
 |---|---|---|
 | `brief_header` | persistent header, after the AFKed wordmark: hairline · "Presented by" · partner mark | Same header height. Dropped (not squeezed) on narrow overlays and while "Drag to move" shows. Hover brightens the mark and adds a purple underline plus a tooltip. Click opens the partner site (http/https only). Keyboard reachable. |
 | `loading` | bottom of the loading screen | Fades in over the animation's first second; leaves with the collapse. Adds no time. |
+| `partners_tab` | a **Partners** tab after More | The partner's logo, an About paragraph (from config) and link rows. Each link opens the browser and counts a click. |
 | `closing` | Orbital Collapse: "AFKed × Partner" / "Time to play." under the wordmark | Uses the wordmark's opacity track, so it vanishes with it. Adds no time. |
 
-Partner mark: the partner's official monochrome logo file when supplied (about 20 px high), otherwise an uppercase text wordmark. AFKed never draws an imitation logo.
+Partner mark: the partner's official monochrome logo when supplied, otherwise an uppercase text wordmark. Sizes: header 24 px (20 px on tighter overlays), loading 30 px, Time to Play 26 px ("AFKed × <logo>"), Partners tab 44 px. Logos are referenced as `embedded:<file>` and compiled only into private preview builds, then stored in the local image cache at start. AFKed never draws an imitation logo.
+
+Every briefing build path (launch, refresh, My Games, hotkey) attaches the presenter in `App.buildLocked` (`TestRefreshKeepsPartner`).
 
 ## Measurement (local only)
 Kept in `state.json` on the player's PC (`State.Sponsorship`, `State.ActiveDays`). Nothing is sent anywhere.

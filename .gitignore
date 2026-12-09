@@ -1,3 +1,4 @@
 dist/
 *.tmp
 internal/sponsor/partner-preview.json
+internal/sponsor/partner-logo.png

@@ -170,7 +170,7 @@ func buildExit(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	}
 	// Presenting partner: "AFKed × <partner> / Time to play." vanish with
 	// the wordmark (same opacity track; no added time).
-	O = append(O, presenterClosing(b, m, width, cy, wmA)...)
+	O = append(O, presenterClosing(b, st, m, width, cy, wmA)...)
 	// Final point: 8 px purple-white core, restrained glow, then gone.
 	if coreA > 0.01 && coreS > 0.01 {
 		d := 8 * coreS

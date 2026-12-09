@@ -63,4 +63,38 @@ func TestPresenterPlacements(t *testing.T) {
 	if strings.Contains(opsText(Build(with, UIState{Exiting: true, ExitT: ExitDur * 0.99}, m, 760, 900, now).Top), "AFKed × Example Partner") {
 		t.Fatal("partner line must vanish with the wordmark")
 	}
+
+	// Partners tab: last, only with a presenter that enables it.
+	tabs := gameTabs(with)
+	if tabs[len(tabs)-1].id == TabPartners {
+		t.Fatal("no Partners tab unless the partner enables it")
+	}
+	with.Presenter.Tab = true
+	with.Presenter.About = "Example Partner manages creators."
+	with.Presenter.Links = []briefing.Link{{Label: "Meet the creators", URL: "https://example.com/creators"}}
+	tabs = gameTabs(with)
+	if tabs[len(tabs)-1].id != TabPartners || tabs[len(tabs)-1].label != "Partners" {
+		t.Fatalf("Partners must be the last tab: %+v", tabs)
+	}
+	pg := Build(with, UIState{Tab: TabPartners}, m, 760, 900, now)
+	if !strings.Contains(opsText(pg.Content), "Example Partner manages creators.") || !strings.Contains(opsText(pg.Content), "Meet the creators") {
+		t.Fatal("Partners tab shows about + links")
+	}
+	link := false
+	for _, h := range pg.Hits {
+		link = link || (h.Action == ActPresenter && h.URL == "https://example.com/creators" && h.InContent)
+	}
+	if !link {
+		t.Fatal("partner links are clickable")
+	}
+	// With the official logo cached, the mark is the logo image.
+	with.Presenter.Logo = "embedded:partner-logo.png"
+	has := func(u string) bool { return u == with.Presenter.Logo }
+	logo := false
+	for _, o := range Build(with, UIState{HasImage: has}, m, 760, 900, now).Header {
+		logo = logo || (o.Kind == OpImage && o.Text == with.Presenter.Logo && o.H >= 20)
+	}
+	if !logo {
+		t.Fatal("header shows the partner's logo when supplied")
+	}
 }

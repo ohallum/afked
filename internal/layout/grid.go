@@ -308,6 +308,13 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			addOps(ops, pad, cyy)
 			cyy += h + 12
 		}
+	case tab == TabPartners:
+		ops, hits, h := partnerPage(b, st, m, inner)
+		addOps(ops, pad, cyy)
+		for _, h2 := range hits {
+			addHit(h2, pad, cyy)
+		}
+		cyy += h
 	case tab == TabMore:
 		// The remaining sections, stacked with their headings.
 		for _, sid := range moreSections {

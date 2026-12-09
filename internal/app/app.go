@@ -475,9 +475,7 @@ func (a *App) build(g detect.Game, items []sources.Item, cachedAt time.Time, fet
 	if a.active != nil && a.active.game.Key == g.Key {
 		base = a.active.base
 	}
-	b := a.buildLocked(g, base, items, cachedAt, fetching, failed)
-	b.Presenter = a.presenterFor(g.Key)
-	return b
+	return a.buildLocked(g, base, items, cachedAt, fetching, failed)
 }
 
 // presenterFor resolves the presenting partner for a game (nil = none).
@@ -487,11 +485,23 @@ func (a *App) presenterFor(key string) *briefing.Presenter {
 		tags = a.GameTags(key)
 	}
 	sp := a.Partners.Presenting(key, tags, a.Now(), a.SponsorPreview)
-	if sp == nil || !(sp.Has(sponsor.PlaceHeader) || sp.Has(sponsor.PlaceLoading) || sp.Has(sponsor.PlaceClosing)) {
+	if sp == nil || !(sp.Has(sponsor.PlaceHeader) || sp.Has(sponsor.PlaceLoading) || sp.Has(sponsor.PlaceClosing) || sp.Has(sponsor.PlaceTab)) {
 		return nil
 	}
-	return &briefing.Presenter{ID: sp.ID, Name: sp.Name, URL: sp.Website, Label: sp.LabelText(), Closing: sp.ClosingText(), Logo: sp.Logo,
-		Header: sp.Has(sponsor.PlaceHeader), Loading: sp.Has(sponsor.PlaceLoading), ClosingOn: sp.Has(sponsor.PlaceClosing)}
+	return Presenter(sp)
+}
+
+// Presenter turns a configured sponsor into what the overlay shows.
+func Presenter(sp *sponsor.Sponsor) *briefing.Presenter {
+	p := &briefing.Presenter{ID: sp.ID, Name: sp.Name, URL: sp.Website, Label: sp.LabelText(), Closing: sp.ClosingText(), Logo: sp.Logo,
+		LogoAspect: sp.LogoAspect, About: sp.About,
+		Header: sp.Has(sponsor.PlaceHeader), Loading: sp.Has(sponsor.PlaceLoading), ClosingOn: sp.Has(sponsor.PlaceClosing), Tab: sp.Has(sponsor.PlaceTab)}
+	for _, l := range sp.Links {
+		if strings.HasPrefix(l.URL, "https://") || strings.HasPrefix(l.URL, "http://") {
+			p.Links = append(p.Links, briefing.Link{Group: "Partner", Label: l.Label, URL: l.URL})
+		}
+	}
+	return p
 }
 
 // countSponsor records this session's sponsor exposure (a.mu held): one
@@ -566,7 +576,16 @@ func (a *App) OpenPresenter(url string) {
 }
 
 // buildLocked builds a briefing against base (nil = never briefed). a.mu held.
+// Every briefing gets the presenting partner here, so no path (launch,
+// refresh, My Games, hotkey) can drop it (founder 2026-12-09: "when I hit
+// refresh ... mythic goes away").
 func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.Item, cachedAt time.Time, fetching, failed bool) briefing.Briefing {
+	b := a.buildCore(g, base, items, cachedAt, fetching, failed)
+	b.Presenter = a.presenterFor(g.Key)
+	return b
+}
+
+func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.Item, cachedAt time.Time, fetching, failed bool) briefing.Briefing {
 	var hint time.Time
 	if base == nil {
 		hint = a.launcherLastPlayed(g.Key, a.Now())

@@ -18,6 +18,7 @@ const (
 	TabLoadouts = 100 + iota // actionable builds/loadouts extracted from sources
 	TabEvents                // live/limited-time events (split from Rewards)
 	TabMore                  // the remaining sections, stacked
+	TabPartners              // the presenting partner: about + links (last)
 )
 
 type gameProfile struct {
@@ -174,6 +175,9 @@ func gameTabs(b briefing.Briefing) []tabDef {
 		if n > 0 || p.always[k] {
 			tabs = append(tabs, tabDef{id, labels[k]})
 		}
+	}
+	if b.Presenter != nil && b.Presenter.Tab {
+		tabs = append(tabs, tabDef{TabPartners, "Partners"})
 	}
 	return tabs
 }

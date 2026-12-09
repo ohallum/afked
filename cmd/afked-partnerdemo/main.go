@@ -11,6 +11,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -19,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"afked/internal/app"
 	"afked/internal/briefing"
 	"afked/internal/layout"
 	"afked/internal/sources"
@@ -45,6 +47,17 @@ func main() {
 	die(err)
 	die(os.MkdirAll(*out, 0o755))
 	m := layout.ApproxMeasurer{}
+	// Partner logos referenced as "embedded:<file>" sit next to the config.
+	logos := map[string]string{}
+	for _, sp := range cfg.Sponsors {
+		if strings.HasPrefix(sp.Logo, "embedded:") {
+			if raw, err := os.ReadFile(filepath.Join(filepath.Dir(*cfgPath), strings.TrimPrefix(sp.Logo, "embedded:"))); err == nil {
+				logos[sp.Logo] = "data:image/png;base64," + base64.StdEncoding.EncodeToString(raw)
+			}
+		}
+	}
+	layout.SVGImage = func(url string) string { return logos[url] }
+	hasImg := func(url string) bool { return logos[url] != "" }
 	for _, spec := range gs {
 		p := strings.SplitN(spec, "=", 3)
 		for len(p) < 3 {
@@ -76,8 +89,7 @@ func main() {
 		if sp == nil {
 			die(fmt.Errorf("no presenting partner for %s", key))
 		}
-		br.Presenter = &briefing.Presenter{ID: sp.ID, Name: sp.Name, URL: sp.Website, Label: sp.LabelText(), Closing: sp.ClosingText(), Logo: sp.Logo,
-			Header: sp.Has(sponsor.PlaceHeader), Loading: sp.Has(sponsor.PlaceLoading), ClosingOn: sp.Has(sponsor.PlaceClosing)}
+		br.Presenter = app.Presenter(sp)
 		slug := strings.NewReplacer(" ", "-", ":", "", "'", "").Replace(strings.ToLower(name))
 		lb := br
 		lb.State = briefing.StateLoading
@@ -86,11 +98,12 @@ func main() {
 			b    briefing.Briefing
 			st   layout.UIState
 		}{
-			{"1-loading", lb, layout.UIState{AnimT: 1.6}},
-			{"2-briefing", br, layout.UIState{}},
-			{"3-hover", br, layout.UIState{Hover: layout.HoverKey{Action: layout.ActPresenter}}},
-			{"4-closing", br, layout.UIState{Exiting: true, ExitT: 0.30}},
-			{"5-videos", br, layout.UIState{Tab: 6}},
+			{"1-loading", lb, layout.UIState{AnimT: 1.6, HasImage: hasImg}},
+			{"2-briefing", br, layout.UIState{HasImage: hasImg}},
+			{"3-hover", br, layout.UIState{HasImage: hasImg, Hover: layout.HoverKey{Action: layout.ActPresenter}}},
+			{"4-closing", br, layout.UIState{HasImage: hasImg, Exiting: true, ExitT: 0.30}},
+			{"5-videos", br, layout.UIState{HasImage: hasImg, Tab: 6}},
+			{"6-partners", br, layout.UIState{HasImage: hasImg, Tab: layout.TabPartners}},
 		}
 		for _, f := range frames {
 			L := layout.Build(f.b, f.st, m, *width, 900, now)
@@ -98,7 +111,7 @@ func main() {
 			die(os.WriteFile(path, []byte(L.SVG(0)), 0o644))
 		}
 		if *video && spec == gs[0] {
-			writeSequence(filepath.Join(*out, "seq"), br, lb, m, *width, now)
+			writeSequence(filepath.Join(*out, "seq"), br, lb, m, *width, now, hasImg)
 		}
 		fmt.Printf("%s: %d stories, %d videos (sample content: %v)\n", name, len(br.Stories), len(br.TopVideos), sample)
 	}
@@ -106,10 +119,11 @@ func main() {
 
 // writeSequence: launch (loading animation, completion), the briefing, the
 // partner hover, then Time to Play, at 30 fps, as numbered SVGs.
-func writeSequence(dir string, br, lb briefing.Briefing, m layout.Measurer, w float64, now time.Time) {
+func writeSequence(dir string, br, lb briefing.Briefing, m layout.Measurer, w float64, now time.Time, has func(string) bool) {
 	die(os.MkdirAll(dir, 0o755))
 	n := 0
 	put := func(b briefing.Briefing, st layout.UIState, repeat int) {
+		st.HasImage = has
 		svg := []byte(layout.Build(b, st, m, w, 900, now).SVG(0))
 		for i := 0; i < repeat; i++ {
 			die(os.WriteFile(filepath.Join(dir, fmt.Sprintf("%04d.svg", n)), svg, 0o644))
@@ -125,6 +139,7 @@ func writeSequence(dir string, br, lb briefing.Briefing, m layout.Measurer, w fl
 	}
 	put(br, layout.UIState{}, 75)
 	put(br, layout.UIState{Hover: layout.HoverKey{Action: layout.ActPresenter}}, 45)
+	put(br, layout.UIState{Tab: layout.TabPartners}, 60)
 	for i := 0; float64(i)/fps < layout.ExitDur; i++ {
 		put(br, layout.UIState{Exiting: true, ExitT: float64(i) / fps}, 1)
 	}

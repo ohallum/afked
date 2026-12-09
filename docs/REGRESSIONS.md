@@ -35,3 +35,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-09 | AFKed not running the next morning (startup entry off/missing/stale) | cmd/afked:TestStartupStatus |
 | 2026-12-09 | "It is just showing a single youtuber" on Videos | internal/briefing:TestTopVideosMixesCreators |
 | 2026-12-09 | "It needs to be updating videos regularly" (no refresh during play; non-Steam games never refreshed in background) | internal/app:TestVideosRefreshDuringPlay |
+| 2026-12-09 | "When I hit refresh in the partner app preview, mythic goes away" | internal/app:TestRefreshKeepsPartner |
