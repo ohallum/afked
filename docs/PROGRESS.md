@@ -8,6 +8,9 @@
 
 
 
+## v0.37.1 (2026-12-09): varied, regularly updated videos
+- Founder: "just showing a single youtuber" (his COD cache: 4 creators, ranking by views let JGOD fill the list) → per-channel round-robin, max 3 each. "Needs to be updating videos regularly" → the running game is re-checked every 45 min during play (in place, never reopens); background prefetch covers non-Steam games and follows the refresh setting (3 h default, was a fixed 6 h). Also: generic sponsorship engine `internal/sponsor` (not wired yet; public builds carry no sponsors). See `docs/releases/v0.37.1-cost.md`.
+
 ## v0.37.0 (2026-12-09): launch log, startup check, screen readers, 30 more video channels
 - Log: every launch says shown / skipped (why) / closed, plus what Windows reports when the window appears. Startup self-check logs whether AFKed will start with Windows and warns once if Windows has it switched off. UI Automation provider for the overlay (name + summary, announcement on each new briefing), verified by the Windows self-test. 30 CI-verified channels (120/147 games). CI cache: tests 104s→63s, Windows job 144s→126s. See `docs/releases/v0.37.0-cost.md`.
 

@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.37.1",
+  "date": "2026-12-09",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Videos mix creators: each channel's best video comes first, at most 3 from any one channel"
+   },
+   {
+    "kind": "fix",
+    "text": "Videos and news stay fresh while you play (checked every 45 minutes, updated in place) and for every game in the background, not just Steam games"
+   }
+  ]
+ },
+ {
   "version": "0.37.0",
   "date": "2026-12-09",
   "changes": [

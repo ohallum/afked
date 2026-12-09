@@ -969,6 +969,9 @@ func (b Briefing) IsLatestPatch(s Story) bool {
 	return s.ID == b.LatestPatch.ID
 }
 
+// MaxVideosPerChannel caps one creator's share of Top Videos.
+const MaxVideosPerChannel = 3
+
 // topVideos ranks creator videos from the last two weeks by views, with a
 // gentle recency discount (a 2-day-old 300k video beats a 12-day-old 400k).
 func topVideos(in Input, shown []Story) []Story {
@@ -1012,6 +1015,25 @@ func topVideos(in Input, shown []Story) []Story {
 		}
 	}
 	sort.SliceStable(vs, func(i, j int) bool { return vs[i].score > vs[j].score })
+	// Founder (2026-12-09): "it is just showing a single youtuber". Views
+	// alone let the biggest channel fill the list. Round by round, each
+	// channel contributes its next-best video (so the first picks are all
+	// different creators), up to MaxVideosPerChannel each.
+	var picked []v
+	used := map[string]int{}
+	took := make([]bool, len(vs))
+	for round := 0; round < MaxVideosPerChannel && len(picked) < 12; round++ {
+		for i, x := range vs {
+			ch := x.it.Source
+			if took[i] || used[ch] != round || len(picked) == 12 {
+				continue
+			}
+			took[i] = true
+			used[ch]++
+			picked = append(picked, x)
+		}
+	}
+	vs = picked
 	var out []Story
 	for i, x := range vs {
 		if i == 12 {

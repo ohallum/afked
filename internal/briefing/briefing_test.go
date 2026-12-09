@@ -2,6 +2,7 @@ package briefing
 
 import (
 	"afked/internal/intel"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -533,5 +534,43 @@ func TestWeakLine(t *testing.T) {
 	}
 	if weakLine("Fixed a crash when receiving status effects") {
 		t.Error("a real fix is not weak")
+	}
+}
+
+// TestTopVideosMixesCreators: founder 2026-12-09 "it is just showing a single
+// youtuber". His COD cache: JGOD had the most views on every video. Each
+// channel's best video comes first, and no channel takes more than 3.
+func TestTopVideosMixesCreators(t *testing.T) {
+	var items []sources.Item
+	add := func(ch string, n, views int) {
+		for i := 0; i < n; i++ {
+			id := fmt.Sprintf("%s-%d", ch, i)
+			items = append(items, sources.Item{ID: id, Title: id, Kind: "video", Role: "creator", Source: ch, Views: views - i*1000,
+				Published: now.Add(-time.Duration(5+i) * time.Hour), URL: "https://y/" + id})
+		}
+	}
+	add("JGOD", 11, 900000)
+	add("WhosImmortal", 11, 200000)
+	add("TrueGameData", 7, 90000)
+	add("IceManIsaac", 7, 60000)
+	b := Build(Input{Items: items, Game: &store.GameState{Shown: map[string]int64{}}, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	per := map[string]int{}
+	var first []string
+	for i, v := range b.TopVideos {
+		per[v.Source]++
+		if i < 4 {
+			first = append(first, v.Source)
+		}
+	}
+	if strings.Join(first, ",") != "JGOD,WhosImmortal,TrueGameData,IceManIsaac" {
+		t.Fatalf("first picks must be four different creators, got %v", first)
+	}
+	for ch, n := range per {
+		if n > MaxVideosPerChannel {
+			t.Fatalf("%s has %d videos (max %d)", ch, n, MaxVideosPerChannel)
+		}
+	}
+	if len(b.TopVideos) != 12 {
+		t.Fatalf("still a full list: %d", len(b.TopVideos))
 	}
 }

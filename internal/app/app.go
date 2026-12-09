@@ -904,6 +904,11 @@ func (a *App) prefetchLoop(ctx context.Context) {
 		// Founder Cost Mandate §5: nonessential work pauses while a game is
 		// running (the launch refresh itself still happens).
 		if a.gameRunning() {
+			// Founder (2026-12-09): "it needs to be updating videos
+			// regularly". The running game alone is re-checked every
+			// SessionRefresh (feeds answer "not modified" when unchanged),
+			// updating the briefing in place, never popping it open.
+			a.sessionRefresh(ctx)
 			a.Sleep(ctx, 10*time.Minute)
 			continue
 		}
@@ -922,12 +927,58 @@ func (a *App) prefetchLoop(ctx context.Context) {
 }
 
 // refreshEvery: adaptive background interval (Founder Cost Mandate §12):
-// a game played in the last 3 days is kept ready every 6 h; others daily.
+// a game played in the last 3 days follows the player's refresh setting
+// (default 3 h; was a fixed 6 h until 2026-12-09); others daily.
 func (a *App) refreshEvery(t Target) time.Duration {
 	if a.Now().Sub(t.last) < 72*time.Hour {
-		return 6 * time.Hour
+		a.mu.Lock()
+		m := a.settings.RefreshIntervalMin
+		a.mu.Unlock()
+		if m < 60 {
+			m = 180
+		}
+		return time.Duration(m) * time.Minute
 	}
 	return 24 * time.Hour
+}
+
+// SessionRefresh: how often the game being played is re-checked.
+const SessionRefresh = 45 * time.Minute
+
+// sessionRefresh re-checks the running game when its cache is older than
+// SessionRefresh. A visible briefing updates in place (scroll kept); a
+// closed one is kept ready for the hotkey. Never opens the overlay.
+func (a *App) sessionRefresh(ctx context.Context) {
+	a.mu.Lock()
+	s := a.active
+	if s == nil {
+		a.mu.Unlock()
+		return
+	}
+	g := s.game
+	a.mu.Unlock()
+	if !a.hasSource(g) {
+		return
+	}
+	if c := a.Store.LoadNews(g.Key); c != nil && a.Now().Sub(c.FetchedAt) < SessionRefresh {
+		return
+	}
+	items, err := a.refresh(sources.WithBackground(ctx), g.Key, g.SteamAppID)
+	if err != nil {
+		return
+	}
+	nb := a.build(g, items, a.Now(), false, false)
+	a.mu.Lock()
+	same := a.active != nil && a.active.game.Key == g.Key
+	visible := same && a.active.visible
+	if same && !visible {
+		a.last = nb
+	}
+	a.mu.Unlock()
+	if visible {
+		a.present(nb, false)
+	}
+	a.Log("refreshed %s during play (%d items)", g.Name, len(items))
 }
 
 func (a *App) gameRunning() bool {
@@ -951,7 +1002,9 @@ func (a *App) PrefetchTargets() []Target {
 	seen := map[string]*Target{}
 	a.mu.Lock()
 	for k, g := range a.state.Games {
-		if g.SteamAppID != 0 && now.Sub(g.LastStart) < 60*24*time.Hour && !a.settings.MutedGames[k] {
+		// Any game with a source, not only Steam ones (2026-12-09: WoW's
+		// videos never refreshed in the background).
+		if now.Sub(g.LastStart) < 60*24*time.Hour && !a.settings.MutedGames[k] && a.hasSource(detect.Game{Key: k, SteamAppID: g.SteamAppID}) {
 			seen[k] = &Target{Key: k, SteamAppID: g.SteamAppID, last: g.LastStart, launches: g.Launches}
 		}
 	}

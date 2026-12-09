@@ -1091,3 +1091,58 @@ func TestLogExplainsEveryLaunch(t *testing.T) {
 		}
 	}
 }
+
+// TestVideosRefreshDuringPlay: founder 2026-12-09 "it needs to be updating
+// videos regularly". During a session the running game is re-checked every
+// SessionRefresh; a visible briefing updates in place, a closed one is never
+// reopened. Non-Steam games are kept fresh in the background too.
+func TestVideosRefreshDuringPlay(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("a", sources.CatNews, 1)}}
+	a, ui, p, c := newApp(t, f)
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	calls := f.calls
+	a.sessionRefresh(ctx)
+	if f.calls != calls {
+		t.Fatal("fresh cache: no re-check yet")
+	}
+	c.add(SessionRefresh + time.Minute)
+	f.items = append(f.items, sources.Item{ID: "v", Title: "New video", Kind: "video", Role: "creator", Source: "JGOD", Views: 5000, Published: c.now(), URL: "https://y/v"})
+	ui.mu.Lock()
+	ups := len(ui.updates)
+	ui.mu.Unlock()
+	a.sessionRefresh(ctx)
+	ui.mu.Lock()
+	got := len(ui.updates)
+	ui.mu.Unlock()
+	if f.calls != calls+1 || got != ups+1 {
+		t.Fatalf("stale during play: one re-check and an in-place update (calls %d→%d, updates %d→%d)", calls, f.calls, ups, got)
+	}
+	a.Dismiss()
+	shows := len(ui.shows)
+	c.add(SessionRefresh + time.Minute)
+	a.sessionRefresh(ctx)
+	if len(ui.shows) != shows {
+		t.Fatal("a closed briefing must never be reopened by a refresh")
+	}
+
+	// Background: a Battle.net game (no Steam ID) is a prefetch target.
+	a.Fetchers = append(a.Fetchers, bnetFetcher{})
+	a.state.Games["bnet-wow"] = &store.GameState{Name: "World of Warcraft", LastStart: c.now().Add(-time.Hour)}
+	found := false
+	for _, tg := range a.PrefetchTargets() {
+		found = found || tg.Key == "bnet-wow"
+	}
+	if !found {
+		t.Fatal("non-Steam games with sources must be refreshed in the background")
+	}
+}
+
+// bnetFetcher covers a non-Steam game, like the catalog feeds do.
+type bnetFetcher struct{}
+
+func (bnetFetcher) Name() string                                               { return "bnet" }
+func (bnetFetcher) Covers(key string, _ int) bool                              { return key == "bnet-wow" }
+func (bnetFetcher) Fetch(context.Context, string, int) ([]sources.Item, error) { return nil, nil }

@@ -76,6 +76,14 @@ range=$(git rev-parse -q --verify '@{u}' >/dev/null 2>&1 && echo '@{u}' || echo 
 if { git diff "$range" HEAD; git diff HEAD; } 2>/dev/null | grep '^+' | grep -nEi '(client_secret|api[_-]?key|secret)\s*[:=]\s*["'"'"'][A-Za-z0-9]{16,}' >/dev/null; then
   bad "possible secret in the change (check the diff)"
 else ok "no secret-looking values in the change"; fi
+# Unannounced partners (2026-12-09): names listed one per line in an
+# untracked file must not appear in anything tracked (the repo is public).
+pn="${AFKED_PRIVATE_NAMES:-$HOME/.afked-private-names}"
+if [ -f "$pn" ]; then
+  hit=$(git grep -l -i -F -f "$pn" -- . ':!*.png' 2>/dev/null | head -3)
+  [ -z "$hit" ] && ok "no unannounced partner names in tracked files" || bad "unannounced partner name in: $hit"
+  git diff --cached -U0 2>/dev/null | grep '^+' | grep -qiF -f "$pn" && bad "unannounced partner name in the staged change"
+fi
 
 echo
 if [ ${#fails[@]} -eq 0 ]; then
