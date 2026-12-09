@@ -190,3 +190,6 @@ Method: GitHub Actions job durations (REST `actions/runs/{id}/jobs`), 3 runs bef
 | Windows build + self-test | 131–163 s (avg 144) | 115–133 s (avg 126) |
 Releases wait on the longer job: ~20 s saved per run.
 
+## Screen-reader provider (2026-12-09, v0.37.0)
+Real Windows (GitHub windows-latest, CI run 48349699929), self-test: `[PASS] screen reader (UI Automation) provider answers Name="AFKed briefing: Self-test", announce err=<nil>` (52 checks, 0 failed). Proves the COM vtable answers a client's QueryInterface + GetPropertyValue. Not yet heard with Narrator/NVDA by a person.
+
