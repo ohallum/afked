@@ -8,6 +8,12 @@
 
 
 
+## Unreleased (2026-12-09): sponsorship placements, inactive in public builds
+- Founder directive (presenting-partner preview for a partnership pitch). `internal/sponsor` engine wired in: presenter resolution per game (`App.presenterFor`), header / loading / Time to Play placements (`internal/layout/presenter.go`), local measurement (one qualified impression per session, by game, placement and day, plus clicks and active days), overlay click + closing callbacks.
+- Public builds compile in an empty, disabled config: nothing changes for players. Private previews: `scripts/preview-build.sh <config>` (config outside git). `cmd/afked-partnerdemo` renders placements across games and a 30 fps launch→Time to Play sequence.
+- The gate rejects unannounced partner names in tracked files and in the public AFKed.exe. Design + measurement plan: `docs/SPONSORSHIP.md` (off-PC reporting awaits founder approval).
+- Tests: `internal/sponsor` (public build empty, preview gating, scopes, dates, independent inventory), `internal/layout:TestPresenterPlacements`, `internal/app:TestPresentingPartner`.
+
 ## v0.37.1 (2026-12-09): varied, regularly updated videos
 - Founder: "just showing a single youtuber" (his COD cache: 4 creators, ranking by views let JGOD fill the list) → per-channel round-robin, max 3 each. "Needs to be updating videos regularly" → the running game is re-checked every 45 min during play (in place, never reopens); background prefetch covers non-Steam games and follows the refresh setting (3 h default, was a fixed 6 h). Also: generic sponsorship engine `internal/sponsor` (not wired yet; public builds carry no sponsors). See `docs/releases/v0.37.1-cost.md`.
 

@@ -295,6 +295,17 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width, maxH float
 		H = append(H, Op{Kind: OpText, X: bx + bw + 10, Y: by + 2 - lineH(pf)/2, Text: "100%", Font: pf, Color: Mix(lilac, bg, rv)})
 	}
 
+	// Presenting partner: fades in over the animation's first second (no
+	// added time) and leaves with the collapse.
+	pa := 1.0
+	if motion {
+		pa = span(t, 0.3, 1.1)
+		if ready {
+			pa *= 1 - collapse
+		}
+	}
+	H = append(H, presenterLoading(b, st, m, width, height, pa)...)
+
 	L.Header = H
 	L.H = height
 	L.ViewY, L.ViewH = height, 0

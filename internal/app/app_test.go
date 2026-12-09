@@ -12,6 +12,7 @@ import (
 	"afked/internal/briefing"
 	"afked/internal/detect"
 	"afked/internal/sources"
+	"afked/internal/sponsor"
 	"afked/internal/store"
 )
 
@@ -1146,3 +1147,50 @@ type bnetFetcher struct{}
 func (bnetFetcher) Name() string                                               { return "bnet" }
 func (bnetFetcher) Covers(key string, _ int) bool                              { return key == "bnet-wow" }
 func (bnetFetcher) Fetch(context.Context, string, int) ([]sources.Item, error) { return nil, nil }
+
+// TestPresentingPartner: a presenting partner appears only in preview mode,
+// counts one qualified impression per briefing session (refreshes don't
+// add more), and clicks are counted locally. Public config: nothing.
+func TestPresentingPartner(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("a", sources.CatNews, 1)}}
+	a, ui, p, c := newApp(t, f)
+	ctx := context.Background()
+	var opened []string
+	a.Opener = func(u string) error { opened = append(opened, u); return nil }
+	a.Partners = sponsor.Builtin() // public build: empty
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	if ui.shows[0].Presenter != nil || len(a.state.Sponsorship) != 0 {
+		t.Fatal("public builds show no partner")
+	}
+
+	a.Partners = sponsor.Config{Enabled: true, Sponsors: []sponsor.Sponsor{{ID: "partner", Name: "Example Partner", Website: "https://example.com",
+		Type: sponsor.TypePresenting, Scope: "global", Enabled: true, Preview: true,
+		Placements: map[string]bool{sponsor.PlaceHeader: true, sponsor.PlaceLoading: true, sponsor.PlaceClosing: true}}}}
+	a.SponsorPreview = true
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}, {{Type: detect.GameStarted, Game: cs2}}}
+	c.add(time.Hour)
+	a.Tick(ctx)
+	a.Tick(ctx)
+	a.Wait()
+	last := ui.shows[len(ui.shows)-1]
+	if last.Presenter == nil || !last.Presenter.Header || last.Presenter.Label != "Presented by" {
+		t.Fatalf("partner in the header: %+v", last.Presenter)
+	}
+	c.add(SessionRefresh + time.Minute)
+	a.sessionRefresh(ctx) // a refresh must not add an impression
+	a.ClosingShown()
+	a.OpenPresenter("https://example.com")
+	a.OpenPresenter("file:///C:/x.exe")
+	st := a.state.Sponsorship["partner"]
+	if st == nil || st.Qualified != 1 || st.ByGame[cs2.Key] != 1 || st.ByPlace[sponsor.PlaceHeader] != 1 || st.ByPlace[sponsor.PlaceClosing] != 1 || st.Clicks != 1 {
+		t.Fatalf("one qualified impression per session, placements and clicks: %+v", st)
+	}
+	if len(opened) != 1 || opened[0] != "https://example.com" {
+		t.Fatalf("only http(s) partner links open: %v", opened)
+	}
+	if len(a.state.ActiveDays) != 1 {
+		t.Fatalf("active day recorded once: %v", a.state.ActiveDays)
+	}
+}

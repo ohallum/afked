@@ -69,6 +69,10 @@ fi
 step "8. Windows build (AFKed.exe cross-compiles)"
 if GOOS=windows GOARCH=amd64 go build -o /tmp/afked-gate.exe ./cmd/afked 2>/tmp/afked-build.txt; then
   ok "AFKed.exe builds ($(du -h /tmp/afked-gate.exe | cut -f1))"
+  pn="${AFKED_PRIVATE_NAMES:-$HOME/.afked-private-names}"
+  if [ -f "$pn" ] && LC_ALL=C grep -a -i -q -F -f "$pn" /tmp/afked-gate.exe; then
+    bad "public AFKed.exe contains an unannounced partner name"
+  fi
 else bad "Windows build"; cat /tmp/afked-build.txt; fi
 
 step "9. No secrets in the change"

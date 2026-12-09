@@ -31,7 +31,11 @@ const (
 
 // Callbacks are invoked on the UI thread.
 type Callbacks struct {
-	Dismiss  func()
+	Dismiss func()
+	// Presenter: the presenting partner's link was clicked (URL).
+	Presenter func(url string)
+	// Closing: Time to Play started with the partner line on screen.
+	Closing  func()
 	Expanded func()
 	// Read: a story was opened in the in-app reader.
 	Read func(briefing.Story)
@@ -545,6 +549,9 @@ func (o *Overlay) startExit() {
 		return
 	}
 	o.closeSearch()
+	if o.b.Presenter != nil && o.b.Presenter.ClosingOn && o.CB.Closing != nil {
+		o.CB.Closing()
+	}
 	o.exiting, o.exitStart = true, time.Now()
 	o.st.Exiting, o.st.ExitT = true, 0
 	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
@@ -589,6 +596,10 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.relayout()
 	case layout.ActDismiss:
 		o.startExit() // Time to Play: Orbital Collapse, then hide
+	case layout.ActPresenter:
+		if o.CB.Presenter != nil && h.URL != "" {
+			o.CB.Presenter(h.URL)
+		}
 	case layout.ActClose:
 		if o.CB.Dismiss != nil {
 			o.CB.Dismiss()

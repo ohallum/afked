@@ -106,6 +106,11 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActLock, 1, lockTip, st.Unlocked, func(cx, cy float64, col Color) []Op { return lockIcon(cx, cy, col, st.Unlocked) })
 	}
 
+	// Presenting partner (only when the briefing has one).
+	if !st.Unlocked {
+		presenterHeader(L, b, st, m, leftEnd, rx-c.Gap, c.HeaderH/2)
+	}
+
 	// Unlocked: a quiet reminder that the header drags the overlay, which
 	// also locks it again. Locked (the default) shows nothing.
 	if st.Unlocked {

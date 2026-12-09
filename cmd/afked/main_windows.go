@@ -6,6 +6,7 @@ import (
 	"afked/internal/images"
 	"afked/internal/intel"
 	"afked/internal/layout"
+	"afked/internal/sponsor"
 	"context"
 	"flag"
 	"fmt"
@@ -165,6 +166,14 @@ func main() {
 	a.Images = imgCache
 	ov.Images = imgCache
 	ov.Logf = func(f string, x ...any) { a.Log(f, x...) }
+	// Sponsorship (local config; empty and off in public builds).
+	a.Partners, a.SponsorPreview = sponsor.Builtin(), sponsor.PreviewBuild()
+	a.GameTags = func(key string) []string {
+		if g := cat.LookupKey(key); g != nil {
+			return g.Tags
+		}
+		return nil
+	}
 	// The player's profile: Steam persona + cached avatar, read locally.
 	a.Profile = func() briefing.Profile {
 		p := detect.SteamProfile(winSystem{}.SteamPath())
@@ -203,7 +212,7 @@ func main() {
 		}
 		return 0
 	}
-	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Expanded: a.Expanded, Open: a.OpenStory, Read: a.ReadStory, Metric: a.Metric, Viewed: a.Viewed, SetShow: a.SetGameShow,
+	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Presenter: a.OpenPresenter, Closing: a.ClosingShown, Expanded: a.Expanded, Open: a.OpenStory, Read: a.ReadStory, Metric: a.Metric, Viewed: a.Viewed, SetShow: a.SetGameShow,
 		OpenGame: func(key string) { go a.ShowGame(key) }}
 	a.Terms = func(key string) ([]string, []string) {
 		if g := cat.LookupKey(key); g != nil {

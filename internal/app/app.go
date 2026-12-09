@@ -6,6 +6,7 @@ package app
 import (
 	"afked/internal/intel"
 	"afked/internal/personality"
+	"afked/internal/sponsor"
 	"context"
 	"errors"
 	"fmt"
@@ -72,6 +73,12 @@ type App struct {
 	// and the overlay "stopped coming up"). nil = silent.
 	OnMuted    func(key, gameName string)
 	mutedNoted map[string]bool
+	// Partners: the local sponsorship config (sponsor.Builtin(); empty and
+	// off in public builds). SponsorPreview shows preview-only partners.
+	Partners       sponsor.Config
+	SponsorPreview bool
+	// GameTags returns a game's catalog tags (category sponsorships).
+	GameTags func(key string) []string
 	// Discover suggests similar games (local catalog; nil = off).
 	Discover func(gameKey string) []intel.Suggestion
 	// Profile returns the player's local profile (nil = none shown).
@@ -142,6 +149,8 @@ type session struct {
 	newGame  bool
 	quiet    bool // relaunch with nothing new: not shown unless news arrives
 	held     bool // closed by the player moments ago: never reopens by itself
+	// sponsorCounted: this session's qualified sponsor impression is in.
+	sponsorCounted bool
 }
 
 // New creates an App with production defaults.
@@ -466,7 +475,94 @@ func (a *App) build(g detect.Game, items []sources.Item, cachedAt time.Time, fet
 	if a.active != nil && a.active.game.Key == g.Key {
 		base = a.active.base
 	}
-	return a.buildLocked(g, base, items, cachedAt, fetching, failed)
+	b := a.buildLocked(g, base, items, cachedAt, fetching, failed)
+	b.Presenter = a.presenterFor(g.Key)
+	return b
+}
+
+// presenterFor resolves the presenting partner for a game (nil = none).
+func (a *App) presenterFor(key string) *briefing.Presenter {
+	var tags []string
+	if a.GameTags != nil {
+		tags = a.GameTags(key)
+	}
+	sp := a.Partners.Presenting(key, tags, a.Now(), a.SponsorPreview)
+	if sp == nil || !(sp.Has(sponsor.PlaceHeader) || sp.Has(sponsor.PlaceLoading) || sp.Has(sponsor.PlaceClosing)) {
+		return nil
+	}
+	return &briefing.Presenter{ID: sp.ID, Name: sp.Name, URL: sp.Website, Label: sp.LabelText(), Closing: sp.ClosingText(), Logo: sp.Logo,
+		Header: sp.Has(sponsor.PlaceHeader), Loading: sp.Has(sponsor.PlaceLoading), ClosingOn: sp.Has(sponsor.PlaceClosing)}
+}
+
+// countSponsor records this session's sponsor exposure (a.mu held): one
+// qualified impression per briefing session, never again on refreshes.
+func (a *App) countSponsor(s *session, b briefing.Briefing, now time.Time) {
+	p := b.Presenter
+	if p == nil || s.sponsorCounted {
+		return
+	}
+	s.sponsorCounted = true
+	st := a.sponsorStats(p.ID, now)
+	day := now.Format("2006-01-02")
+	st.Qualified++
+	st.ByGame[b.GameKey]++
+	st.ByDay[day]++
+	if p.Header {
+		st.ByPlace[sponsor.PlaceHeader]++
+	}
+	if p.Loading && b.Animate {
+		st.ByPlace[sponsor.PlaceLoading]++
+	}
+}
+
+func (a *App) sponsorStats(id string, now time.Time) *store.SponsorStats {
+	if a.state.Sponsorship == nil {
+		a.state.Sponsorship = map[string]*store.SponsorStats{}
+	}
+	st := a.state.Sponsorship[id]
+	if st == nil {
+		st = &store.SponsorStats{ByGame: map[string]int{}, ByPlace: map[string]int{}, ByDay: map[string]int{}, First: now.Format("2006-01-02")}
+		a.state.Sponsorship[id] = st
+	}
+	return st
+}
+
+// markActiveDay notes that AFKed briefed the player today (a.mu held).
+func (a *App) markActiveDay(now time.Time) {
+	d := now.Format("2006-01-02")
+	if n := len(a.state.ActiveDays); n > 0 && a.state.ActiveDays[n-1] == d {
+		return
+	}
+	a.state.ActiveDays = append(a.state.ActiveDays, d)
+	if n := len(a.state.ActiveDays); n > 400 {
+		a.state.ActiveDays = a.state.ActiveDays[n-400:]
+	}
+}
+
+// ClosingShown: the overlay played Time to Play with the partner line.
+func (a *App) ClosingShown() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.active == nil || a.active.current.Presenter == nil || !a.active.current.Presenter.ClosingOn {
+		return
+	}
+	a.sponsorStats(a.active.current.Presenter.ID, a.Now()).ByPlace[sponsor.PlaceClosing]++
+}
+
+// OpenPresenter is a click on the presenting partner (counted locally).
+func (a *App) OpenPresenter(url string) {
+	if !strings.HasPrefix(url, "https://") && !strings.HasPrefix(url, "http://") {
+		return
+	}
+	a.mu.Lock()
+	if a.active != nil && a.active.current.Presenter != nil {
+		a.sponsorStats(a.active.current.Presenter.ID, a.Now()).Clicks++
+	}
+	a.mu.Unlock()
+	if a.Opener != nil {
+		_ = a.Opener(url)
+	}
+	a.saveState()
 }
 
 // buildLocked builds a briefing against base (nil = never briefed). a.mu held.
@@ -740,7 +836,9 @@ func (a *App) present(b briefing.Briefing, first bool) {
 	}
 	if first {
 		a.state.Metrics.BriefingsShown++
+		a.markActiveDay(a.Now())
 	}
+	a.countSponsor(s, b, a.Now())
 	a.mu.Unlock()
 	if first {
 		a.Log("briefing shown: %s (%s)", b.GameName, showKind(b))

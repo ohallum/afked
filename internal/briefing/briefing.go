@@ -230,18 +230,21 @@ type Briefing struct {
 	// Communities: Discord servers (verified official, or shared by an
 	// official post), else a search link. Link-out only.
 	Communities []Link
-	Headline    string // "While You Were AFK — 3 days"
-	Subtitle    string
-	Stories     []Story
-	CaughtUp    bool
-	Sources     []string
-	Generated   time.Time
-	Offline     bool // content came from cache because refresh failed
-	NoSources   bool // recognised game with no approved source yet
-	State       State
-	Status      string    // one-line freshness status for the header
-	CachedAt    time.Time // when the shown data was fetched (zero = unknown)
-	Complete    bool      // briefing operation succeeded: show "Update Complete." + 100% bar
+	// Presenter: the presenting partner for this briefing (nil = none;
+	// always nil in public builds until a partnership is approved).
+	Presenter *Presenter
+	Headline  string // "While You Were AFK — 3 days"
+	Subtitle  string
+	Stories   []Story
+	CaughtUp  bool
+	Sources   []string
+	Generated time.Time
+	Offline   bool // content came from cache because refresh failed
+	NoSources bool // recognised game with no approved source yet
+	State     State
+	Status    string    // one-line freshness status for the header
+	CachedAt  time.Time // when the shown data was fetched (zero = unknown)
+	Complete  bool      // briefing operation succeeded: show "Update Complete." + 100% bar
 	// BigPicture is a 2–5 line recap of the most important concrete changes
 	// across the top stories (approved reference: "The Big Picture").
 	BigPicture []string
@@ -1642,4 +1645,15 @@ func ReadMinutes(stories []Story) int {
 		m = 1
 	}
 	return m
+}
+
+// Presenter is a presenting partner as the overlay shows it.
+type Presenter struct {
+	ID, Name, URL string
+	Label         string // "Presented by"
+	Closing       string // "AFKed × <name>"
+	Logo          string // local monochrome logo image ("" = text wordmark)
+	Header        bool   // placements
+	Loading       bool
+	ClosingOn     bool
 }

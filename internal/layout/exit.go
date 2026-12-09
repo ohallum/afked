@@ -168,6 +168,9 @@ func buildExit(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			Op{Kind: OpPath, X: ox, Y: oy, W: sc, Text: WordmarkEd, Fill: Mix(TokBrandCloudWhite, bg, wmA)},
 			Op{Kind: OpPath, X: ox, Y: oy, W: sc, Text: WordmarkDot, Fill: Mix(TokBrandAfkPurple, bg, wmA)})
 	}
+	// Presenting partner: "AFKed × <partner> / Time to play." vanish with
+	// the wordmark (same opacity track; no added time).
+	O = append(O, presenterClosing(b, m, width, cy, wmA)...)
 	// Final point: 8 px purple-white core, restrained glow, then gone.
 	if coreA > 0.01 && coreS > 0.01 {
 		d := 8 * coreS

@@ -179,6 +179,24 @@ type State struct {
 	// RecentPhrases: loading-phrase IDs shown lately (no repeats across
 	// consecutive launches; UI & Animation Handoff §9).
 	RecentPhrases []string `json:"recentPhrases,omitempty"`
+	// Sponsorship: local-only partner measurement (docs/SPONSORSHIP.md).
+	// Never sent anywhere; reporting off the PC needs founder approval.
+	Sponsorship map[string]*SponsorStats `json:"sponsorship,omitempty"`
+	// ActiveDays: days (YYYY-MM-DD) AFKed showed a briefing, last 400
+	// days; the local basis for DAU/MAU/retention if reporting is approved.
+	ActiveDays []string `json:"activeDays,omitempty"`
+}
+
+// SponsorStats counts one sponsor's exposure on this PC.
+type SponsorStats struct {
+	// Qualified: one per briefing session, however many placements it
+	// appeared in and however often the briefing refreshed.
+	Qualified int            `json:"qualified"`
+	ByGame    map[string]int `json:"byGame"`  // qualified impressions by game key
+	ByPlace   map[string]int `json:"byPlace"` // placement exposures (loading, brief_header, closing)
+	Clicks    int            `json:"clicks"`
+	ByDay     map[string]int `json:"byDay"` // qualified impressions by date
+	First     string         `json:"first"` // first exposure date
 }
 
 // CachedNews is the last successful fetch for one game.
