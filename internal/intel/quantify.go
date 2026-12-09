@@ -34,17 +34,20 @@ func num(s string) float64 {
 // Quantify works out how big a change is, from numbers in its text.
 func Quantify(f Fact) Change {
 	c := Change{Kind: f.Kind, Text: f.Text}
+	// A section label ("MULTIPLAYER: Decreased Minimap zoom…") is not the
+	// subject (founder 2026-12-09: the summary read "Multiplayer 3x→1.4x").
+	t := stripSectionLabel(f.Text)
 	// The subject ends at the verb ("Feng 82 damage | increased from…");
 	// only without a verb does it end at the first number.
-	if loc := reSubjVerb.FindStringIndex(f.Text); loc != nil && loc[0] > 2 {
-		c.Subject = strings.TrimSpace(strings.Trim(f.Text[:loc[0]], " -–•*:,"))
-	} else if loc := reSubjCut.FindStringIndex(f.Text); loc != nil && loc[0] > 2 {
-		c.Subject = strings.TrimSpace(strings.Trim(f.Text[:loc[0]], " -–•*:,"))
+	if loc := reSubjVerb.FindStringIndex(t); loc != nil && loc[0] > 2 {
+		c.Subject = strings.TrimSpace(strings.Trim(t[:loc[0]], " -–•*:,"))
+	} else if loc := reSubjCut.FindStringIndex(t); loc != nil && loc[0] > 2 {
+		c.Subject = strings.TrimSpace(strings.Trim(t[:loc[0]], " -–•*:,"))
 	}
 	// Verb-first lines ("Decreased Minimap zoom out for Birdseye Perk from
 	// 3x to 1.4x"): the subject is what follows the verb, up to the values.
 	if c.Subject == "" {
-		if m := reVerbFirst.FindStringSubmatch(f.Text); m != nil {
+		if m := reVerbFirst.FindStringSubmatch(t); m != nil {
 			c.Subject = strings.TrimSpace(strings.Trim(m[1], " -–•*:,"))
 		}
 	}
@@ -170,3 +173,28 @@ func (c Change) Compact() string {
 }
 
 var reSubjVerb = regexp.MustCompile(`(?i)\s*(?::|\b(?:has been|have been|is now|are now|was|were|now|will|can|from|by|increased?|decreased?|reduced?|raised|lowered|buff(?:ed|s)?|nerf(?:ed|s)?|adjusted|changed|fixed|fixes)\b)`)
+
+// stripSectionLabel drops a leading all-caps label ("MULTIPLAYER: ",
+// "ZOMBIES - ", "CONTESTED (PvP) ADJUSTMENTS: ") from a patch line.
+func stripSectionLabel(s string) string {
+	for _, sep := range []string{": ", " - ", " – "} {
+		i := strings.Index(s, sep)
+		if i < 3 || i > 40 {
+			continue
+		}
+		label := s[:i]
+		up, low := 0, 0
+		for _, r := range label {
+			switch {
+			case r >= 'A' && r <= 'Z':
+				up++
+			case r >= 'a' && r <= 'z':
+				low++
+			}
+		}
+		if up >= 3 && low*5 <= up { // mostly capitals: a section heading
+			return strings.TrimSpace(s[i+len(sep):])
+		}
+	}
+	return s
+}

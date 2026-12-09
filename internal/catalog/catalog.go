@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 //go:embed catalog.json
@@ -166,6 +167,10 @@ type Catalog struct {
 	bySteam    map[int]*Game
 	ignoreExe  map[string]bool
 	ignoreApps map[int]bool
+	// OffTopic index (topic.go), built on first use.
+	topicOnce  sync.Once
+	topicOwn   map[string][]string
+	topicOther map[string][]string
 }
 
 // Load parses the embedded catalog.

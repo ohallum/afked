@@ -37,3 +37,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-09 | "It needs to be updating videos regularly" (no refresh during play; non-Steam games never refreshed in background) | internal/app:TestVideosRefreshDuringPlay |
 | 2026-12-09 | "When I hit refresh in the partner app preview, mythic goes away" | internal/app:TestRefreshKeepsPartner |
 | 2026-12-09 | "Not seeing the other class builds on WoW Forever in Meta" (one week of logs gave 3 specs) | cmd/afked-wcl:TestPooledSamplesPublishMoreSpecs, internal/layout:TestClassBuildsNameMissingClasses |
+| 2026-12-09 | Call of Duty summary read "Multiplayer 3x→1.4x" (section label taken as the subject) | internal/intel:TestSectionLabelIsNotTheSubject |
+| 2026-12-09 | GTA 6 videos from Call of Duty creators in the Call of Duty briefing | internal/catalog:TestOffTopicCreatorVideos |

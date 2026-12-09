@@ -8,6 +8,9 @@
 
 
 
+## v0.37.3 (2026-12-09): sharper patch summaries, on-topic creator videos
+- Founder (reviewing the partner deck's Call of Duty screenshot): summary read "Multiplayer 3x→1.4x" and a GTA 6 video sat in Worth Watching. `intel.Quantify` now skips an all-caps section label ("MULTIPLAYER: …") before finding the subject → "Minimap zoom out for Birdseye Perk 3x → 1.4x". `catalog.OffTopic` drops creator videos whose title names another catalog game and nothing of this game or its family (initialisms like GTA/COD; common-word names never count). See `docs/releases/v0.37.3-cost.md`.
+
 ## v0.37.2 (2026-12-09): more WoW Forever class builds
 - Founder: "not seeing the other class builds on WoW Forever in Meta". The weekly job read 78 fights (6 pages of public reports) and only 3 specs reached 8 players. Now: up to 30 pages / 600 fights, and players pooled over 28 days (`data/wcl/*.samples.json`, newest build per player, names hashed). Specs under 8 players are published as `thin` and the Meta tab names them plus classes with no logs. See `docs/releases/v0.37.2-cost.md`.
 

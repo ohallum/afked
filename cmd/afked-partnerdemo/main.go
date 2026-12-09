@@ -22,6 +22,7 @@ import (
 
 	"afked/internal/app"
 	"afked/internal/briefing"
+	"afked/internal/catalog"
 	"afked/internal/layout"
 	"afked/internal/sources"
 	"afked/internal/sponsor"
@@ -47,6 +48,8 @@ func main() {
 	die(err)
 	die(os.MkdirAll(*out, 0o755))
 	m := layout.ApproxMeasurer{}
+	cat, err := catalog.Load()
+	die(err)
 	// Partner logos referenced as "embedded:<file>" sit next to the config.
 	logos := map[string]string{}
 	for _, sp := range cfg.Sponsors {
@@ -75,7 +78,13 @@ func main() {
 				}
 				if json.Unmarshal(raw, &c) == nil && len(c.Items) > 0 {
 					now = c.FetchedAt
-					br = briefing.Build(briefing.Input{GameKey: key, GameName: name, Items: c.Items,
+					items := c.Items[:0:0]
+					for _, it := range c.Items { // same creator-video topic filter as the app
+						if !(it.Kind == "video" && it.Role == "creator" && cat.OffTopic(key, it.Title)) {
+							items = append(items, it)
+						}
+					}
+					br = briefing.Build(briefing.Input{GameKey: key, GameName: name, Items: items,
 						Game: &store.GameState{Shown: map[string]int64{}}, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
 					sample = false
 				}

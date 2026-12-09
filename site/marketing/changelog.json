@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.37.3",
+  "date": "2026-12-09",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Videos stay on topic: a creator's video about a different game no longer shows in this game's briefing"
+   },
+   {
+    "kind": "fix",
+    "text": "Patch summaries name what changed, not the section it was listed under"
+   }
+  ]
+ },
+ {
   "version": "0.37.2",
   "date": "2026-12-09",
   "changes": [

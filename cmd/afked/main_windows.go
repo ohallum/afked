@@ -32,7 +32,7 @@ import (
 )
 
 var (
-	version = "0.37.2-dev"
+	version = "0.37.3-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -175,6 +175,7 @@ func main() {
 			}
 		}
 	}
+	a.OffTopic = cat.OffTopic
 	a.GameTags = func(key string) []string {
 		if g := cat.LookupKey(key); g != nil {
 			return g.Tags

@@ -77,6 +77,9 @@ type App struct {
 	// off in public builds). SponsorPreview shows preview-only partners.
 	Partners       sponsor.Config
 	SponsorPreview bool
+	// OffTopic reports a creator video clearly about another game (catalog;
+	// nil = keep everything).
+	OffTopic func(key, title string) bool
 	// GameTags returns a game's catalog tags (category sponsorships).
 	GameTags func(key string) []string
 	// Discover suggests similar games (local catalog; nil = off).
@@ -586,6 +589,7 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 }
 
 func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.Item, cachedAt time.Time, fetching, failed bool) briefing.Briefing {
+	items = a.onTopic(g.Key, items)
 	var hint time.Time
 	if base == nil {
 		hint = a.launcherLastPlayed(g.Key, a.Now())
@@ -1945,4 +1949,21 @@ func showKind(b briefing.Briefing) string {
 		return "all caught up"
 	}
 	return fmt.Sprintf("%d new", b.NewsCount())
+}
+
+// onTopic drops creator videos that are clearly about a different game
+// (founder 2026-12-09: GTA 6 videos from Call of Duty creators showed in the
+// Call of Duty briefing). Official and press items are never filtered here.
+func (a *App) onTopic(key string, items []sources.Item) []sources.Item {
+	if a.OffTopic == nil {
+		return items
+	}
+	out := items[:0:0]
+	for _, it := range items {
+		if it.Kind == "video" && it.Role == "creator" && a.OffTopic(key, it.Title) {
+			continue
+		}
+		out = append(out, it)
+	}
+	return out
 }
