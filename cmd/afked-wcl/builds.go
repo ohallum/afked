@@ -12,7 +12,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"sort"
 	"strings"
 	"time"
 )
@@ -32,7 +31,7 @@ type Edition struct {
 }
 
 var editions = []Edition{
-	{Key: "bnet-wow@forever", Name: "WoW Forever", Host: "www.warcraftlogs.com", Zone: 3000, MinItemLvl: 55, MaxFights: 220, FromReports: true,
+	{Key: "bnet-wow@forever", Name: "WoW Forever", Host: "www.warcraftlogs.com", Zone: 3000, MinItemLvl: 55, MaxFights: 600, FromReports: true,
 		// Level-60 dungeons (Archon's "Endgame Dungeons").
 		// Logs use the 6xxxx encounter variants (UBRS 60255), the zone list 1xxxx.
 		Endgame: endgameIDs(10230, 10250, 10255, 10239, 10236, 10235, 10289, 10329)},
@@ -73,7 +72,17 @@ type EditionOut struct {
 	Window    string     `json:"window"`
 	Generated time.Time  `json:"generated"`
 	Fights    int        `json:"fights"`
+	Players   int        `json:"players,omitempty"` // players pooled over the window
 	Specs     []BuildOut `json:"specs"`
+	// Thin: specs seen but with too few players to publish a build yet.
+	Thin []ThinSpec `json:"thin,omitempty"`
+}
+
+// ThinSpec is a spec seen in logs with fewer than MinSample players.
+type ThinSpec struct {
+	Class  string `json:"class"`
+	Spec   string `json:"spec"`
+	Sample int    `json:"sample"`
 }
 
 var slotNames = []string{"Head", "Neck", "Shoulder", "Shirt", "Chest", "Waist", "Legs", "Feet", "Wrist", "Hands", "Ring 1", "Ring 2", "Trinket 1", "Trinket 2", "Back", "Main hand", "Off hand", "Ranged", "Tabard"}
@@ -173,7 +182,7 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 	var fights []fight
 	seen := map[string]bool{}
 	if ed.FromReports {
-		for page := 1; page <= 6 && len(fights) < ed.MaxFights; page++ {
+		for page := 1; page <= 30 && len(fights) < ed.MaxFights; page++ {
 			points(ed.Host, tok)
 			b, err := gql(ed.Host, tok, `query($z:Int!,$p:Int!){ reportData { reports(zoneID:$z, limit:100, page:$p) { has_more_pages data { code fights(killType: Kills) { id encounterID } } } } }`, map[string]any{"z": ed.Zone, "p": page})
 			if err != nil {
@@ -268,19 +277,9 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 	if len(fights) > ed.MaxFights {
 		fights = fights[:ed.MaxFights]
 	}
-	type acc struct {
-		class, spec, role string
-		builds            map[string]int
-		buildTal          map[string][]talentPick
-		buildLog          map[string]string
-		gear              map[int]map[string]int
-		gearID            map[string]int
-		ench              map[int]map[string]int
-		n                 int
-	}
-	specs := map[string]*acc{}
+	var fresh []Sample
 	used := 0
-	players := map[string]bool{} // each player counts once (no single logger dominates)
+	today := time.Now().UTC().Format("2006-01-02")
 	for _, f := range fights {
 		points(ed.Host, tok)
 		ids := f.ids
@@ -313,104 +312,39 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 				if p.MaxItemLevel < ed.MinItemLvl || len(p.CombatantInfo.TalentTree) == 0 {
 					continue
 				}
-				if pk := p.Name + "-" + p.Server + "-" + p.Type; players[pk] {
-					continue
-				} else {
-					players[pk] = true
-				}
 				spec := p.Icon
 				if i := strings.IndexByte(spec, '-'); i > 0 {
 					spec = spec[i+1:]
 				}
-				k := p.Type + "/" + spec
-				a := specs[k]
-				if a == nil {
-					a = &acc{class: p.Type, spec: spec, role: role, builds: map[string]int{}, buildTal: map[string][]talentPick{}, buildLog: map[string]string{},
-						gear: map[int]map[string]int{}, gearID: map[string]int{}, ench: map[int]map[string]int{}}
-					specs[k] = a
-				}
-				a.n++
-				var tp []talentPick
+				smp := Sample{Key: playerKey(p.Name, p.Server, p.Type), Class: p.Type, Spec: spec, Role: role, Seen: today,
+					Log: fmt.Sprintf("https://forever.warcraftlogs.com/reports/%s#fight=%d", f.code, f.id)}
 				for _, t := range p.CombatantInfo.TalentTree {
-					tp = append(tp, talentPick{t.ID, t.Rank})
-				}
-				sort.Slice(tp, func(i, j int) bool { return tp[i].ID < tp[j].ID })
-				var kb strings.Builder
-				for _, t := range tp {
-					fmt.Fprintf(&kb, "%d:%d,", t.ID, t.Rank)
-				}
-				bk := kb.String()
-				a.builds[bk]++
-				a.buildTal[bk] = tp
-				if a.buildLog[bk] == "" {
-					a.buildLog[bk] = fmt.Sprintf("https://forever.warcraftlogs.com/reports/%s#fight=%d", f.code, f.id)
+					smp.Talents = append(smp.Talents, talentPick{t.ID, t.Rank})
 				}
 				for _, g := range p.CombatantInfo.Gear {
-					if g.Name == "" || g.ID == 0 {
-						continue
-					}
-					if a.gear[g.Slot] == nil {
-						a.gear[g.Slot] = map[string]int{}
-					}
-					a.gear[g.Slot][g.Name]++
-					a.gearID[g.Name] = g.ID
-					if g.PermanentEnchantName != "" {
-						if a.ench[g.Slot] == nil {
-							a.ench[g.Slot] = map[string]int{}
-						}
-						a.ench[g.Slot][g.PermanentEnchantName]++
+					if g.Name != "" && g.ID != 0 {
+						smp.Gear = append(smp.Gear, SampleItem{Slot: g.Slot, Name: g.Name, ID: g.ID, Ench: g.PermanentEnchantName})
 					}
 				}
+				fresh = append(fresh, smp)
 			}
 		}
 	}
-	window := "top-ranked recent logs"
-	if ed.FromReports {
-		window = "recent level-60 dungeon logs"
+	// Founder 2026-12-09 ("not seeing the other class builds"): one week of
+	// public logs gave only 3 specs with enough players. Players are pooled
+	// over a rolling window (newest sample per player), stored without names.
+	store := loadSamples(samplesPath(ed))
+	pooled := mergeSamples(store, fresh, time.Now().UTC(), SampleWindowDays)
+	if err := saveSamples(samplesPath(ed), pooled); err != nil {
+		fmt.Fprintf(os.Stderr, "samples: %v\n", err)
 	}
-	eo := EditionOut{Edition: ed.Name, Source: "Warcraft Logs", SourceURL: "https://forever.warcraftlogs.com", Window: window, Generated: time.Now().UTC(), Fights: used}
-	top := func(m map[string]int) (string, int) {
-		best, n := "", 0
-		for k, v := range m {
-			if v > n || (v == n && k < best) {
-				best, n = k, v
-			}
-		}
-		return best, n
+	window := fmt.Sprintf("level-60 dungeon logs, last %d days", SampleWindowDays)
+	if !ed.FromReports {
+		window = "top-ranked recent logs"
 	}
-	for _, a := range specs {
-		if a.n < 8 { // §06: insufficient samples are not published
-			continue
-		}
-		bk, bn := top(a.builds)
-		pts := 0
-		for _, t := range a.buildTal[bk] {
-			pts += t.Rank
-		}
-		bo := BuildOut{Class: a.class, Spec: a.spec, Role: a.role, Sample: a.n, Share: round1(100 * float64(bn) / float64(a.n)), Points: pts, TopLog: a.buildLog[bk], Talents: a.buildTal[bk]}
-		for slot := 0; slot < len(slotNames); slot++ {
-			if slot == 3 || slot == 18 { // shirt, tabard
-				continue
-			}
-			if m := a.gear[slot]; len(m) > 0 {
-				name, n := top(m)
-				bo.Gear = append(bo.Gear, SlotPick{Slot: slotNames[slot], Name: name, Share: round1(100 * float64(n) / float64(a.n)), ID: a.gearID[name]})
-			}
-			if m := a.ench[slot]; len(m) > 0 {
-				name, n := top(m)
-				bo.Enchant = append(bo.Enchant, SlotPick{Slot: slotNames[slot], Name: name, Share: round1(100 * float64(n) / float64(a.n))})
-			}
-		}
-		eo.Specs = append(eo.Specs, bo)
-	}
-	sort.Slice(eo.Specs, func(i, j int) bool {
-		if eo.Specs[i].Class != eo.Specs[j].Class {
-			return eo.Specs[i].Class < eo.Specs[j].Class
-		}
-		return eo.Specs[i].Spec < eo.Specs[j].Spec
-	})
+	eo := aggregate(ed, pooled, window, used)
 	if len(eo.Specs) == 0 {
-		return eo, fmt.Errorf("no spec with enough samples (%d fights read)", used)
+		return eo, fmt.Errorf("no spec with enough samples (%d fights read, %d players pooled)", used, len(pooled))
 	}
 	return eo, nil
 }

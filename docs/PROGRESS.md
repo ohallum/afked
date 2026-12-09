@@ -8,6 +8,9 @@
 
 
 
+## v0.37.2 (2026-12-09): more WoW Forever class builds
+- Founder: "not seeing the other class builds on WoW Forever in Meta". The weekly job read 78 fights (6 pages of public reports) and only 3 specs reached 8 players. Now: up to 30 pages / 600 fights, and players pooled over 28 days (`data/wcl/*.samples.json`, newest build per player, names hashed). Specs under 8 players are published as `thin` and the Meta tab names them plus classes with no logs. See `docs/releases/v0.37.2-cost.md`.
+
 ## Unreleased (2026-12-09): sponsorship placements, inactive in public builds
 - Founder directive (presenting-partner preview for a partnership pitch). `internal/sponsor` engine wired in: presenter resolution per game (`App.presenterFor`), header / loading / Time to Play placements (`internal/layout/presenter.go`), local measurement (one qualified impression per session, by game, placement and day, plus clicks and active days), overlay click + closing callbacks.
 - Public builds compile in an empty, disabled config: nothing changes for players. Private previews: `scripts/preview-build.sh <config>` (config outside git). `cmd/afked-partnerdemo` renders placements across games and a 30 fps launch→Time to Play sequence.

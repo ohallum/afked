@@ -33,7 +33,7 @@ jobs:
           git config user.name "afked-builds"
           git config user.email "actions@users.noreply.github.com"
           if [ "$(wc -c < site/public/data/wow-builds.json)" -lt 50 ]; then echo "empty result: not publishing"; git checkout -- site/public/data 2>/dev/null; exit 0; fi
-          git add site/public/data/wow-builds.json
+          git add site/public/data/wow-builds.json data/wcl
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -qm "Weekly WoW class builds ($(date -u +%F))"
           git pull --rebase -q && git push

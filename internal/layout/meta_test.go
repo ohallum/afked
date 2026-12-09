@@ -76,3 +76,26 @@ func TestOverviewStartsWithWhileYouWereAFK(t *testing.T) {
 		t.Error("summary line names what changed")
 	}
 }
+
+// TestClassBuildsNameMissingClasses: founder 2026-12-09 "I am not seeing the
+// other class builds on WoW Forever in Meta". Classes without a build are
+// named (too few players, or no logs yet), never silently left out.
+func TestClassBuildsNameMissingClasses(t *testing.T) {
+	b := briefing.Briefing{ClassBuilds: &briefing.ClassBuilds{Edition: "WoW Forever", Source: "Warcraft Logs", Window: "level-60 dungeon logs, last 28 days", Players: 120,
+		Specs: []briefing.ClassBuild{{Class: "Priest", Spec: "Holy", Share: 40, Sample: 12, Points: 51}},
+		Thin:  []briefing.ThinSpec{{Class: "Mage", Spec: "Frost", Sample: 5}}}}
+	ops, _, _ := classBuildsSection(ApproxMeasurer{}, b, UIState{}, 700, time.Now())
+	var all strings.Builder
+	for _, o := range ops {
+		all.WriteString(o.Text + " ")
+	}
+	got := all.String()
+	for _, want := range []string{"Frost Mage (5)", "No logs yet:", "Warrior", "Druid", "120 players"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("Meta class builds lacks %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "Priest.") || strings.Contains(got, "Mage, ") && strings.Contains(got, "No logs yet: Druid, Hunter, Mage") {
+		t.Error("classes with a build or thin data are not listed as having no logs")
+	}
+}

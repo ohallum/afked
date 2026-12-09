@@ -470,7 +470,11 @@ func classBuildsSection(m Measurer, b briefing.Briefing, st UIState, w float64, 
 	if win == "" {
 		win = "logged players"
 	}
-	note := fmt.Sprintf("%s · most common in %s · %s, %d logs · updated %s", cb.Edition, win, cb.Source, cb.Fights, briefing.Ago(cb.Generated, now))
+	logs := fmt.Sprintf("%d logs", cb.Fights)
+	if cb.Players > 0 {
+		logs = fmt.Sprintf("%d players", cb.Players)
+	}
+	note := fmt.Sprintf("%s · most common in %s · %s, %s · updated %s", cb.Edition, win, cb.Source, logs, briefing.Ago(cb.Generated, now))
 	for _, ln := range Wrap(m, note, FontSmall, w-4, 2) {
 		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
 		y += lineH(FontSmall)
@@ -517,6 +521,23 @@ func classBuildsSection(m Measurer, b briefing.Briefing, st UIState, w float64, 
 			i++
 		}
 		y += rowH + gap
+	}
+	// Founder 2026-12-09: "not seeing the other class builds". Say which
+	// classes have no build yet and why, rather than leaving them out.
+	if thin, none := cb.Missing(); len(thin) > 0 || len(none) > 0 {
+		var parts []string
+		if len(thin) > 0 {
+			parts = append(parts, "Too few players logged yet: "+strings.Join(thin, ", ")+".")
+		}
+		if len(none) > 0 {
+			parts = append(parts, "No logs yet: "+strings.Join(none, ", ")+".")
+		}
+		parts = append(parts, fmt.Sprintf("A build appears once %d players of a spec are logged; checked weekly.", briefing.MinClassSample))
+		for _, ln := range Wrap(m, strings.Join(parts, " "), FontSmall, w-4, 6) {
+			ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
+			y += lineH(FontSmall)
+		}
+		y += 6
 	}
 	ops = append(ops, Op{Kind: OpLine, X: 0, Y: y + 4, W: w, H: 1, Fill: T.Divider})
 	return ops, y + 18, hits

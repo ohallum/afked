@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.37.2",
+  "date": "2026-12-09",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "WoW Forever class builds pool the last 4 weeks of logs, so more classes get a build"
+   },
+   {
+    "kind": "fix",
+    "text": "The Meta tab names classes without a build yet, and why"
+   }
+  ]
+ },
+ {
   "version": "0.37.1",
   "date": "2026-12-09",
   "changes": [

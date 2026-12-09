@@ -36,3 +36,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-09 | "It is just showing a single youtuber" on Videos | internal/briefing:TestTopVideosMixesCreators |
 | 2026-12-09 | "It needs to be updating videos regularly" (no refresh during play; non-Steam games never refreshed in background) | internal/app:TestVideosRefreshDuringPlay |
 | 2026-12-09 | "When I hit refresh in the partner app preview, mythic goes away" | internal/app:TestRefreshKeepsPartner |
+| 2026-12-09 | "Not seeing the other class builds on WoW Forever in Meta" (one week of logs gave 3 specs) | cmd/afked-wcl:TestPooledSamplesPublishMoreSpecs, internal/layout:TestClassBuildsNameMissingClasses |

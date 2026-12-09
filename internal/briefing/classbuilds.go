@@ -2,6 +2,7 @@ package briefing
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"time"
 )
@@ -17,7 +18,42 @@ type ClassBuilds struct {
 	Window    string       `json:"window"`
 	Generated time.Time    `json:"generated"`
 	Fights    int          `json:"fights"`
+	Players   int          `json:"players,omitempty"`
 	Specs     []ClassBuild `json:"specs"`
+	// Thin: specs seen in logs with too few players for a build yet.
+	Thin []ThinSpec `json:"thin,omitempty"`
+}
+
+// ThinSpec is a spec logged by fewer players than the publishing minimum.
+type ThinSpec struct {
+	Class  string `json:"class"`
+	Spec   string `json:"spec"`
+	Sample int    `json:"sample"`
+}
+
+// MinClassSample mirrors the weekly job: players needed before a build is published.
+const MinClassSample = 8
+
+// ClassicClasses are the classes of WoW Classic-era editions (Forever).
+var ClassicClasses = []string{"Druid", "Hunter", "Mage", "Paladin", "Priest", "Rogue", "Shaman", "Warlock", "Warrior"}
+
+// Missing returns what to tell the player about classes without a build:
+// thin specs ("Frost Mage (5)") and classes with no logged players at all.
+func (cb *ClassBuilds) Missing() (thin, none []string) {
+	seen := map[string]bool{}
+	for _, s := range cb.Specs {
+		seen[s.Class] = true
+	}
+	for _, t := range cb.Thin {
+		seen[t.Class] = true
+		thin = append(thin, fmt.Sprintf("%s %s (%d)", t.Spec, t.Class, t.Sample))
+	}
+	for _, c := range ClassicClasses {
+		if !seen[c] {
+			none = append(none, c)
+		}
+	}
+	return thin, none
 }
 
 // ClassBuild is one class/spec's most common build and gear.
