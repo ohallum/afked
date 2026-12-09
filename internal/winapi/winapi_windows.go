@@ -800,3 +800,25 @@ func ShowInExplorer(path string) error {
 	}
 	return nil
 }
+
+// RegBinary reads a REG_BINARY under HKEY_CURRENT_USER (nil if missing).
+func RegBinary(path, name string) []byte {
+	var k syscall.Handle
+	if syscall.RegOpenKeyEx(syscall.HKEY_CURRENT_USER, U16(path), 0, syscall.KEY_READ, &k) != nil {
+		return nil
+	}
+	defer syscall.RegCloseKey(k)
+	buf := make([]byte, 64)
+	n := uint32(len(buf))
+	var typ uint32
+	if syscall.RegQueryValueEx(k, U16(name), nil, &typ, &buf[0], &n) != nil || typ != syscall.REG_BINARY {
+		return nil
+	}
+	return buf[:n]
+}
+
+// StartupApproval is Windows' own on/off for a startup entry (Task Manager ›
+// Startup apps, Settings › Apps › Startup): nil when never toggled.
+func StartupApproval(name string) []byte {
+	return RegBinary(`Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run`, name)
+}

@@ -8,6 +8,9 @@
 
 
 
+## v0.37.0 (2026-12-09): launch log, startup check, screen readers, 30 more video channels
+- Log: every launch says shown / skipped (why) / closed, plus what Windows reports when the window appears. Startup self-check logs whether AFKed will start with Windows and warns once if Windows has it switched off. UI Automation provider for the overlay (name + summary, announcement on each new briefing), verified by the Windows self-test. 30 CI-verified channels (120/147 games). CI cache: tests 104s→63s, Windows job 144s→126s. See `docs/releases/v0.37.0-cost.md`.
+
 ## v0.36.2 (2026-12-08): clickable unmute, real version stamp
 - Founder: "still isn't coming up". Fresh log showed v0.36.1 running (its new "briefings are off" line) but stamped 0.20.4, and settings.json untouched since Dec 7 with both COD keys muted. Unmuted on his PC (settings.json, with permission via the device bridge). Fixes: clicking the notice unmutes + shows; build.sh takes the version from source. See `docs/releases/v0.36.2-cost.md`.
 

@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -1063,5 +1064,30 @@ func TestUnmuteAndShowFromNotice(t *testing.T) {
 	a.Wait()
 	if a.MutedCount() != 0 || len(ui.shows) != 1 || ui.shows[0].GameKey != cod.Key {
 		t.Fatalf("click must unmute and show COD: muted=%d shows=%d", a.MutedCount(), len(ui.shows))
+	}
+}
+
+// TestLogExplainsEveryLaunch: founder debug 2026-12-09. The log must say
+// whether each launch's briefing was shown, skipped (and why) or closed.
+func TestLogExplainsEveryLaunch(t *testing.T) {
+	a, _, p, _ := newApp(t, &fakeFetcher{})
+	var mu sync.Mutex
+	var lines []string
+	a.Log = func(f string, x ...any) { mu.Lock(); lines = append(lines, fmt.Sprintf(f, x...)); mu.Unlock() }
+	ctx := context.Background()
+	val := detect.Game{Key: "riot-valorant", Name: "VALORANT", Source: "catalog"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: val}}}
+	a.Tick(ctx)
+	a.Dismiss()
+	a.MuteGame(val.Key)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: val}}, {{Type: detect.GameStarted, Game: val}}}
+	a.Tick(ctx)
+	a.Tick(ctx)
+	a.Wait()
+	all := strings.Join(lines, "\n")
+	for _, want := range []string{"briefing shown: VALORANT", "briefing closed by the player: VALORANT", "briefings are off for VALORANT"} {
+		if !strings.Contains(all, want) {
+			t.Errorf("log lacks %q:\n%s", want, all)
+		}
 	}
 }

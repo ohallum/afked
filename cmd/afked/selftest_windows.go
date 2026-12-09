@@ -134,6 +134,16 @@ func runSelfTest(outDir string) int {
 	per := float64(winapi.CPUTime()-c0) / 10 / n // 100ns units -> µs
 	r.PollCPUMicros = per
 	r.IdleCPUPercent = per / 2_000_000 * 100 // one poll every 2 s
+	// Screen readers (UI Automation provider, 2026-12-09): a client's
+	// QueryInterface + GetPropertyValue(Name) must answer through the vtable.
+	if acc := winapi.NewAccessibleWindow(0); acc == nil {
+		check("screen reader (UI Automation)", false, "uiautomationcore.dll not available")
+	} else {
+		acc.Set("AFKed briefing: Self-test", "While You Were AFK")
+		name, ok := acc.SelfTestName()
+		err := acc.Announce("AFKed self-test")
+		check("screen reader (UI Automation)", ok && name == "AFKed briefing: Self-test" && err == nil, "provider answers Name=%q, announce err=%v", name, err)
+	}
 	check("idle cpu", r.IdleCPUPercent < 0.5, "%.0f µs CPU per poll ≈ %.3f%% of one core", per, r.IdleCPUPercent)
 
 	ws, pv := winapi.MemoryInfo()

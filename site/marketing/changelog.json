@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.37.0",
+  "date": "2026-12-09",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Videos for 120 of 147 games: 30 more games with official or studio channels, including Project Zomboid, Squad, Hell Let Loose, Crusader Kings III and Space Marine 2"
+   },
+   {
+    "kind": "new",
+    "text": "Early screen-reader support: Narrator and NVDA can read the briefing window's name and summary, and hear each new briefing"
+   },
+   {
+    "kind": "fix",
+    "text": "AFKed tells you if Windows has it switched off at startup, so it's ready for your next game"
+   }
+  ]
+ },
+ {
   "version": "0.36.2",
   "date": "2026-12-08",
   "changes": [

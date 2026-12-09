@@ -31,7 +31,7 @@ import (
 )
 
 var (
-	version = "0.36.2-dev"
+	version = "0.37.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -164,6 +164,7 @@ func main() {
 	imgCache := images.New(filepath.Join(st.Dir(), "images"))
 	a.Images = imgCache
 	ov.Images = imgCache
+	ov.Logf = func(f string, x ...any) { a.Log(f, x...) }
 	// The player's profile: Steam persona + cached avatar, read locally.
 	a.Profile = func() briefing.Profile {
 		p := detect.SteamProfile(winSystem{}.SteamPath())
@@ -479,6 +480,15 @@ func main() {
 		logf("tray: %v", err)
 	} else if !t.HotkeyOK {
 		logf("hotkey Alt+Shift+A is taken by another app; use the tray icon")
+	}
+	// Startup self-check (founder debug 2026-12-09): say in the log, and
+	// once on a manual start, when AFKed won't be running at next sign-in.
+	if !packaged {
+		ok, why := startupStatus(a.Settings().Autostart, winapi.AutostartCommand(appName), winapi.StartupApproval(appName), exe)
+		logf("starts with Windows: %s (started by %s)", why, map[bool]string{true: "Windows at sign-in", false: "you"}[*background])
+		if !ok && !firstRun && !*background {
+			t.Notify("AFKed won't start with Windows", "Windows has it switched off, so it won't be watching after a restart. Turn AFKed on in Task Manager > Startup apps.")
+		}
 	}
 	if firstRun {
 		t.Notify("You're set. Just play.", "Launch a game and AFKed shows what you missed, top-right. Press Alt+Shift+A any time to bring it back.")

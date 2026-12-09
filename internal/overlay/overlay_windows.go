@@ -9,6 +9,7 @@ import (
 	"afked/internal/sources"
 	"image"
 	"math"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -70,6 +71,11 @@ type Callbacks struct {
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
 type Overlay struct {
 	CB Callbacks
+	// Logf records when the window really reaches the screen (founder
+	// debug 2026-12-09: the log must answer "did it come up?"). nil = off.
+	Logf func(format string, args ...any)
+	// acc: UI Automation provider so screen readers can read the overlay.
+	acc *winapi.AccessibleWindow
 	// exiting: Orbital Collapse is playing (Time to Play).
 	exiting   bool
 	exitStart time.Time
@@ -146,6 +152,7 @@ func (o *Overlay) Start() error {
 		return err
 	}
 	o.hwnd = h
+	o.acc = winapi.NewAccessibleWindow(h)
 	o.dwmRound = winapi.TryDwmRoundCorners(h, bgr(layout.Theme.PanelBorder))
 	o.m = newMeasurer()
 	o.st = layout.UIState{Expanded: map[int]bool{}}
@@ -359,9 +366,13 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 			o.st = layout.UIState{Expanded: map[int]bool{}, ReduceMotion: winapi.ReduceMotion()}
 		}
 		o.b = b
+		was := o.visible
 		o.visible = true
 		o.relayout()
 		winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
+		if !was {
+			o.logOnScreen(b, "loading")
+		}
 		winapi.SetTimer(o.hwnd, timerID, 1000)
 		winapi.SetTimer(o.hwnd, animID, 33)
 		return
@@ -403,10 +414,28 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 	if keepScroll && b.GameKey == o.b.GameKey {
 		o.st.ProgDone, o.st.ProgTotal = pd, pt
 	}
+	was := o.visible
 	o.visible = true
 	o.relayout()
 	winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
+	if !was {
+		o.logOnScreen(b, "briefing")
+	}
+	name, text := spoken(b)
+	o.acc.Set(name, text)
+	if !was || !keepScroll {
+		_ = o.acc.Announce(name + ". " + text)
+	}
 	winapi.SetTimer(o.hwnd, timerID, 1000)
+}
+
+// logOnScreen writes what Windows reports right after showing the window.
+func (o *Overlay) logOnScreen(b briefing.Briefing, what string) {
+	if o.Logf == nil {
+		return
+	}
+	o.Logf("overlay on screen: %s for %s (window visible %v, fullscreen app in front %v)",
+		what, b.GameName, winapi.IsWindowVisible(o.hwnd), winapi.ForegroundFullscreenPID() != 0)
 }
 
 // setDrawer opens or closes the navigation drawer (animated; instant with
@@ -773,6 +802,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		return winapi.DefWindowProc(hwnd, uint32(msg), w, l)
 	}
 	switch uint32(msg) {
+	case winapi.WM_GETOBJECT:
+		if r, ok := o.acc.HandleGetObject(w, l); ok {
+			return r
+		}
+		return winapi.DefWindowProc(hwnd, uint32(msg), w, l)
 	case msgShow, msgUpdate:
 		// Every briefing in order: a loading frame followed quickly by its
 		// result still plays the animation, then completes.
@@ -1331,4 +1365,28 @@ func (m *measurer) Width(s string, f layout.Font) float64 {
 	winapi.SetCharExtra(m.dc, 0)
 	winapi.SelectObject(m.dc, old)
 	return float64(w) / m.scale
+}
+
+// spoken is what screen readers hear: the window name and a short read-out
+// of the briefing (headline, subtitle, first stories). Kept to plain text.
+func spoken(b briefing.Briefing) (name, text string) {
+	name = "AFKed briefing: " + b.GameName
+	parts := []string{}
+	for _, p := range []string{b.Headline, b.Subtitle} {
+		if p != "" {
+			parts = append(parts, p)
+		}
+	}
+	n := 0
+	for _, st := range b.Stories {
+		if st.Item.Title == "" {
+			continue
+		}
+		parts = append(parts, st.Item.Title)
+		if n++; n == 5 {
+			break
+		}
+	}
+	parts = append(parts, "Alt+Shift+A closes it or brings it back.")
+	return name, strings.Join(parts, ". ")
 }

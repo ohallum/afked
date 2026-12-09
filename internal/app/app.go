@@ -299,13 +299,17 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 		tell := false
 		a.mu.Lock()
 		off := a.settings.MutedGames[g.Key]
-		if !a.paused && off && !a.mutedNoted[g.Key] {
+		paused := a.paused
+		if !paused && off && !a.mutedNoted[g.Key] {
 			if a.mutedNoted == nil {
 				a.mutedNoted = map[string]bool{}
 			}
 			a.mutedNoted[g.Key], tell = true, true
 		}
 		a.mu.Unlock()
+		if paused && !off {
+			a.Log("AFKed is paused: %s not shown", g.Name)
+		}
 		if off {
 			a.Log("briefings are off for %s (turned off by the player): not shown", g.Name)
 		}
@@ -704,7 +708,14 @@ func (a *App) present(b briefing.Briefing, first bool) {
 	a.mu.Lock()
 	s := a.active
 	if s == nil || s.game.Key != b.GameKey {
+		now := "no game running"
+		if s != nil {
+			now = s.game.Name + " is running now"
+		}
 		a.mu.Unlock()
+		if first {
+			a.Log("briefing for %s not shown: %s", b.GameName, now)
+		}
 		return
 	}
 	if !first && !s.visible {
@@ -731,6 +742,9 @@ func (a *App) present(b briefing.Briefing, first bool) {
 		a.state.Metrics.BriefingsShown++
 	}
 	a.mu.Unlock()
+	if first {
+		a.Log("briefing shown: %s (%s)", b.GameName, showKind(b))
+	}
 	if first {
 		a.setOnScreen(b.GameKey)
 		a.UI.Show(b)
@@ -759,7 +773,11 @@ func (a *App) onStop(g detect.Game) {
 	}
 	a.active = nil
 	a.mu.Unlock()
-	a.Log("game stopped: %s", g.Name)
+	if wasVisible {
+		a.Log("game stopped: %s (briefing was open: closed automatically)", g.Name)
+	} else {
+		a.Log("game stopped: %s", g.Name)
+	}
 	if wasVisible {
 		a.setOnScreen("")
 		a.UI.Hide() // automatic closure when the game exits
@@ -1007,6 +1025,13 @@ func (a *App) Covered(notify Notifier) bool {
 // hides our window; it never touches the game.
 func (a *App) Dismiss() {
 	a.mu.Lock()
+	if a.onScreen != "" {
+		name := a.onScreen
+		if gs := a.state.Games[name]; gs != nil && gs.Name != "" {
+			name = gs.Name
+		}
+		defer a.Log("briefing closed by the player: %s", name)
+	}
 	if key := a.onScreen; key != "" {
 		if a.dismissed == nil {
 			a.dismissed = map[string]time.Time{}
@@ -1737,4 +1762,17 @@ func (a *App) Feedback(key, id string, useful bool) {
 		b.Rated = r
 		a.UI.Update(b)
 	}
+}
+
+// showKind describes a briefing for the log.
+func showKind(b briefing.Briefing) string {
+	switch {
+	case b.NoSources:
+		return "no sources for this game yet"
+	case b.Animate:
+		return "loading, checking sources"
+	case b.CaughtUp:
+		return "all caught up"
+	}
+	return fmt.Sprintf("%d new", b.NewsCount())
 }

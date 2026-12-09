@@ -31,3 +31,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-08 | Latest patch from press notes as last resort | internal/briefing:TestLatestPatchFromPressNotes |
 | 2026-12-08 | "doesn't seem to be coming up when I launch Call of Duty" (COD muted, nothing said so) | internal/app:TestMutedGameTellsThePlayer |
 | 2026-12-08 | Still not showing in COD after updating: the mute stayed on, and every kit said 0.20.4 | internal/app:TestUnmuteAndShowFromNotice, internal/sitecheck:TestBuildStampsRealVersion |
+| 2026-12-09 | Log couldn't say whether a launch's briefing appeared | internal/app:TestLogExplainsEveryLaunch |
+| 2026-12-09 | AFKed not running the next morning (startup entry off/missing/stale) | cmd/afked:TestStartupStatus |

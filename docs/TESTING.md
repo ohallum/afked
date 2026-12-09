@@ -181,3 +181,12 @@ Every story carries a source link.
 - Reddit (HTTP 429/404 from data-centre IPs): needs the founder's home-PC run.
 - Epic news page (403 from CI).
 - Activision patch page (timeout).
+
+## CI build cache (2026-12-09)
+Method: GitHub Actions job durations (REST `actions/runs/{id}/jobs`), 3 runs before (v0.36.0 rc + main pushes, no cache) vs 4 runs after `cache-dependency-path: go.mod`.
+| job | before | after |
+|---|---|---|
+| Unit tests (race detector) | 101–106 s (avg 104) | 58–67 s (avg 63) |
+| Windows build + self-test | 131–163 s (avg 144) | 115–133 s (avg 126) |
+Releases wait on the longer job: ~20 s saved per run.
+

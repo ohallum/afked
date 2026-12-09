@@ -3185,6 +3185,7 @@
         "strategy"
       ],
       "blurb": "City building",
+      "creators": ["CitiesSkylines"],
       "feeds": []
     },
     {
@@ -3200,6 +3201,7 @@
         "strategy"
       ],
       "blurb": "City building, next generation",
+      "creators": ["CitiesSkylines"],
       "feeds": []
     },
     {
@@ -3213,6 +3215,7 @@
         "strategy"
       ],
       "blurb": "WW2 grand strategy",
+      "creators": ["ParadoxInteractive"],
       "feeds": []
     },
     {
@@ -3226,6 +3229,7 @@
         "strategy"
       ],
       "blurb": "Empire-building grand strategy",
+      "creators": ["ParadoxInteractive"],
       "feeds": []
     },
     {
@@ -3240,6 +3244,7 @@
         "rpg"
       ],
       "blurb": "Medieval dynasty strategy",
+      "youtube": ["@CrusaderKings"],
       "feeds": []
     },
     {
@@ -3253,6 +3258,7 @@
         "strategy"
       ],
       "blurb": "Fantasy total war",
+      "creators": ["TotalWar"],
       "feeds": []
     },
     {
@@ -3267,6 +3273,7 @@
         "multiplayer"
       ],
       "blurb": "Classic real-time strategy",
+      "creators": ["AgeofEmpires"],
       "feeds": []
     },
     {
@@ -3281,6 +3288,7 @@
         "multiplayer"
       ],
       "blurb": "Historical real-time strategy",
+      "creators": ["AgeofEmpires"],
       "feeds": []
     },
     {
@@ -3311,6 +3319,7 @@
         "multiplayer"
       ],
       "blurb": "Zombie apocalypse survival",
+      "youtube": ["@TheIndieStone"],
       "feeds": []
     },
     {
@@ -3326,6 +3335,7 @@
         "multiplayer"
       ],
       "blurb": "Open-world survival shooter",
+      "creators": ["BohemiaInteractive"],
       "feeds": []
     },
     {
@@ -3341,6 +3351,7 @@
         "simulation"
       ],
       "blurb": "Military sandbox",
+      "creators": ["BohemiaInteractive"],
       "feeds": []
     },
     {
@@ -3369,6 +3380,7 @@
         "co-op"
       ],
       "blurb": "Co-op zombie shooter",
+      "creators": ["valve"],
       "feeds": []
     },
     {
@@ -3384,6 +3396,7 @@
         "story"
       ],
       "blurb": "Puzzle classic",
+      "creators": ["valve"],
       "feeds": []
     },
     {
@@ -3398,6 +3411,7 @@
         "action"
       ],
       "blurb": "Hand-drawn metroidvania",
+      "creators": ["TeamCherry"],
       "feeds": []
     },
     {
@@ -3412,6 +3426,7 @@
         "indie"
       ],
       "blurb": "Precision platformer",
+      "youtube": ["@celestegame"],
       "feeds": []
     },
     {
@@ -3454,6 +3469,7 @@
         "co-op"
       ],
       "blurb": "Co-op dwarven mining shooter",
+      "creators": ["GhostShipGames"],
       "feeds": []
     },
     {
@@ -3469,6 +3485,7 @@
         "shooter"
       ],
       "blurb": "Co-op roguelike shooter",
+      "creators": ["GearboxOfficial"],
       "feeds": []
     },
     {
@@ -3483,6 +3500,7 @@
         "indie"
       ],
       "blurb": "Bullet-heaven roguelite",
+      "creators": ["poncle_games"],
       "feeds": []
     },
     {
@@ -3554,6 +3572,7 @@
         "co-op"
       ],
       "blurb": "Co-op 40K action",
+      "creators": ["FatsharkGames"],
       "feeds": []
     },
     {
@@ -3568,6 +3587,7 @@
         "story"
       ],
       "blurb": "Open-world samurai action",
+      "creators": ["PlayStation"],
       "feeds": []
     },
     {
@@ -3582,6 +3602,7 @@
         "story"
       ],
       "blurb": "Norse mythology action",
+      "creators": ["SantaMonicaStudio"],
       "feeds": []
     },
     {
@@ -3596,6 +3617,7 @@
         "story"
       ],
       "blurb": "Norse saga continues",
+      "creators": ["SantaMonicaStudio"],
       "feeds": []
     },
     {
@@ -3611,6 +3633,7 @@
         "horror"
       ],
       "blurb": "Post-apocalyptic story",
+      "creators": ["NaughtyDog"],
       "feeds": []
     },
     {
@@ -3639,6 +3662,7 @@
         "building"
       ],
       "blurb": "Medieval city builder",
+      "creators": ["HoodedHorse"],
       "feeds": []
     },
     {
@@ -3654,6 +3678,7 @@
         "building"
       ],
       "blurb": "Frozen society survival",
+      "creators": ["11bitstudios"],
       "feeds": []
     },
     {
@@ -3682,6 +3707,7 @@
         "looter"
       ],
       "blurb": "Dark fantasy action RPG",
+      "creators": ["CrateEntertainment"],
       "feeds": []
     },
     {
@@ -3712,6 +3738,7 @@
         "multiplayer"
       ],
       "blurb": "Large-scale tactical shooter",
+      "youtube": ["@JoinSquad"],
       "feeds": []
     },
     {
@@ -3727,6 +3754,7 @@
         "multiplayer"
       ],
       "blurb": "WW2 50v50 combat",
+      "youtube": ["@HellLetLoose"],
       "feeds": []
     },
     {
@@ -3756,6 +3784,7 @@
         "story"
       ],
       "blurb": "Dark Pinocchio soulslike",
+      "creators": ["NEOWIZ"],
       "feeds": []
     },
     {
@@ -3771,6 +3800,7 @@
         "shooter"
       ],
       "blurb": "Brutal 40K action",
+      "youtube": ["@SpaceMarineGame"],
       "feeds": []
     }
   ],
