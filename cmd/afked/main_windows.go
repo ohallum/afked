@@ -287,6 +287,9 @@ func main() {
 		if packaged {
 			return // the MSIX startup task owns startup; see Settings › Apps › Startup
 		}
+		if *portable {
+			return // a copy run from a folder never takes over the installed copy's startup entry
+		}
 		if err := winapi.SetAutostart(appName, `"`+exe+`" --background`, on); err != nil {
 			logf("autostart: %v", err)
 		}
@@ -492,7 +495,7 @@ func main() {
 	}
 	// Startup self-check (founder debug 2026-12-09): say in the log, and
 	// once on a manual start, when AFKed won't be running at next sign-in.
-	if !packaged {
+	if !packaged && !*portable {
 		ok, why := startupStatus(a.Settings().Autostart, winapi.AutostartCommand(appName), winapi.StartupApproval(appName), exe)
 		logf("starts with Windows: %s (started by %s)", why, map[bool]string{true: "Windows at sign-in", false: "you"}[*background])
 		if !ok && !firstRun && !*background {
