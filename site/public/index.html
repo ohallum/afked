@@ -137,7 +137,7 @@ footer.foot small{flex-basis:100%;font-size:12px}
 @media (max-width:900px){
 .row,.games,.notes,.faq{grid-template-columns:1fr;gap:22px}
 .steps{grid-template-columns:1fr;gap:28px}
-.screen{aspect-ratio:4/5;border-radius:10px}.screen>.scene{object-position:60% 64%}.ov{width:56%;top:3%}.hud.quests,.hud.chat,.hero-fig{display:none}.hud.unit{transform:scale(1.9);transform-origin:top left}.hud.bar{transform:translateX(-50%) scale(1.8);transform-origin:bottom center}.ov .ring{width:18cqw;height:18cqw}.ov .ring .wm{font-size:3.6cqw}.ov .load p,.ov .load .msg{font-size:2.6cqw}
+.screen{aspect-ratio:auto;background:none;box-shadow:none;border-radius:0;overflow:visible;margin-top:36px}.screen>.scene,.hud,.hero-fig,.gamecap{display:none}.ov{position:relative;top:auto;right:auto;width:min(100%,380px);margin:0 auto;border-radius:12px}.ov .ring{width:28cqw;height:28cqw}.ov .ring .wm{font-size:6cqw}.ov .load p,.ov .load .msg{font-size:4cqw}.ov-cap{text-align:center}
 .games>div:first-child,.notes>h2,.faq>h2{position:static}
 .top nav a:not(.btn){display:none}
 .shot{min-height:0;padding:18px}.shot img{width:88%}
@@ -183,7 +183,7 @@ footer.foot small{flex-basis:100%;font-size:12px}
 </div>
 </div>
 </div>
-<p class="ov-cap">The game and its HUD are made up. The briefing in the corner is real: AFKed's briefing for <span class="gn" data-afk-game>League of Legends</span>, captured from live sources.</p>
+<p class="ov-cap"><span class="gamecap">The game and its HUD are made up. The briefing in the corner is real: </span>AFKed's briefing for <span class="gn" data-afk-game>League of Legends</span>, captured from live sources.</p>
 </div></section>
 
 <section id="briefing" class="sec"><div class="wrap">
