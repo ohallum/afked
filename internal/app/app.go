@@ -6,6 +6,7 @@ package app
 import (
 	"afked/internal/intel"
 	"afked/internal/personality"
+	"afked/internal/resources"
 	"afked/internal/sponsor"
 	"context"
 	"errors"
@@ -109,6 +110,8 @@ type App struct {
 	Subreddits func(key string) []string
 	// Communities returns a game's verified official community servers.
 	Communities func(key string) []briefing.Link
+	// Resources: the toolkit for a game key ("game" or "game@edition").
+	Resources func(key string) []resources.Resource
 	// MetaStats: permitted statistics for a game (Meta V2), cached.
 	MetaStats func(key string) *briefing.MetaStats
 	// Family: a game's family in the catalog ("cod"), "" = none.
@@ -643,6 +646,9 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	b.Unrecognised = g.SteamAppID == 0 && !a.hasSource(g)
 	b.HideReadTime = a.settings.HideReadTime
+	if a.Resources != nil {
+		b.Resources = a.Resources(g.Key)
+	}
 	if gs := a.state.Games[g.Key]; gs != nil {
 		// Read before and materially changed since: UPDATED, unread again
 		// (unless turned off in Settings).
@@ -1966,4 +1972,64 @@ func (a *App) onTopic(key string, items []sources.Item) []sources.Item {
 		out = append(out, it)
 	}
 	return out
+}
+
+// gameStateLocked returns the game's state (creating it). a.mu held.
+func (a *App) resGameLocked(key string) *store.GameState {
+	gs := a.state.Games[key]
+	if gs == nil {
+		gs = &store.GameState{Name: key}
+		a.state.Games[key] = gs
+	}
+	return gs
+}
+
+// ResourcePrefs: the player's starred and recently opened resources for a
+// game (Resources tab; local only).
+func (a *App) ResourcePrefs(key string) resources.Prefs {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	p := resources.Prefs{Favorites: map[string]bool{}, Opened: map[string]time.Time{}}
+	if gs := a.state.Games[key]; gs != nil {
+		for _, id := range gs.ResFav {
+			p.Favorites[id] = true
+		}
+		for id, t := range gs.ResOpened {
+			p.Opened[id] = time.Unix(t, 0)
+		}
+	}
+	return p
+}
+
+// ToggleResourceFavorite stars or unstars a resource for a game.
+func (a *App) ToggleResourceFavorite(key, id string) {
+	a.mu.Lock()
+	gs := a.resGameLocked(key)
+	out := gs.ResFav[:0]
+	found := false
+	for _, x := range gs.ResFav {
+		if x == id {
+			found = true
+			continue
+		}
+		out = append(out, x)
+	}
+	if !found {
+		out = append(out, id)
+	}
+	gs.ResFav = out
+	a.mu.Unlock()
+	a.saveState()
+}
+
+// ResourceOpened records that the player opened a resource (recent list).
+func (a *App) ResourceOpened(key, id string) {
+	a.mu.Lock()
+	gs := a.resGameLocked(key)
+	if gs.ResOpened == nil {
+		gs.ResOpened = map[string]int64{}
+	}
+	gs.ResOpened[id] = a.Now().Unix()
+	a.mu.Unlock()
+	a.saveState()
 }

@@ -5,6 +5,8 @@
 package main
 
 import (
+	"afked/internal/catalog"
+	"afked/internal/resources"
 	"bytes"
 	"encoding/base64"
 	"flag"
@@ -82,6 +84,25 @@ func main() {
 		}
 		write("creators-760.svg", layout.Build(crb, layout.UIState{Tab: layout.TabCreators}, m, 760, 900, now), 0)
 		write("creators-400.svg", layout.Build(crb, layout.UIState{Tab: layout.TabCreators}, m, 400, 900, now), 0)
+		// Resources: real registry and catalog, several games and editions.
+		if rc, err := catalog.Load(); err == nil {
+			rb := func(key, name string) briefing.Briefing {
+				var cm []catalog.Community
+				if g := rc.LookupKey(key); g != nil {
+					cm = g.Communities
+				}
+				return briefing.Briefing{GameKey: key, GameName: name, Resources: resources.For(key, rc, cm)}
+			}
+			wr := rb("bnet-wow@retail", "World of Warcraft")
+			fav := resources.Prefs{Favorites: map[string]bool{"raidbots": true, "warcraftlogs": true}}
+			write("resources-wow-retail-760.svg", layout.Build(wr, layout.UIState{Page: layout.PageResources, ResPrefs: fav}, m, 760, 1500, now), 0)
+			write("resources-wow-classic-440.svg", layout.Build(rb("bnet-wow@classic", "WoW Classic"), layout.UIState{Page: layout.PageResources}, m, 440, 1300, now), 0)
+			write("resources-poe2-760.svg", layout.Build(rb("ggg-poe2", "Path of Exile 2"), layout.UIState{Page: layout.PageResources}, m, 760, 1300, now), 0)
+			write("resources-portal2-440.svg", layout.Build(rb("steam-620", "Portal 2"), layout.UIState{Page: layout.PageResources}, m, 440, 1100, now), 0)
+			write("resources-filter-760.svg", layout.Build(wr, layout.UIState{Page: layout.PageResources, ResIntent: "analyze gameplay", Query: "logs", SearchFocus: true}, m, 760, 900, now), 0)
+			write("resources-light-760.svg", layout.Build(rb("steam-730", "Counter-Strike 2"), layout.UIState{Page: layout.PageResources, Light: true}, m, 760, 1100, now), 0)
+			write("resources-drawer-760.svg", layout.Build(wr, layout.UIState{Page: layout.PageResources, DrawerT: 1}, m, 760, 900, now), 0)
+		}
 		// Light mode (Settings › Appearance).
 		write("light-overview-760.svg", layout.Build(db, layout.UIState{Light: true}, m, 760, 1600, now), 0)
 		write("light-overview-400.svg", layout.Build(db, layout.UIState{Light: true, Depth: layout.DepthQuick}, m, 400, 1200, now), 0)

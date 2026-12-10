@@ -7,6 +7,7 @@ import (
 	"afked/internal/images"
 	"afked/internal/intel"
 	"afked/internal/layout"
+	"afked/internal/resources"
 	"afked/internal/sponsor"
 	"context"
 	"flag"
@@ -238,6 +239,14 @@ func main() {
 			return g.Subreddits
 		}
 		return nil
+	}
+	// Resources: bundled registry + universal links from the catalog.
+	a.Resources = func(key string) []resources.Resource {
+		var comms []catalog.Community
+		if g := cat.LookupKey(key); g != nil {
+			comms = cat.CommunitiesFor(key)
+		}
+		return resources.For(key, cat, comms)
 	}
 	a.Communities = func(key string) []briefing.Link {
 		var out []briefing.Link // top servers, verified in CI, most members first
@@ -489,6 +498,9 @@ func main() {
 	ov.CB.Feedback = a.Feedback
 	ov.CB.Depth = func() string { return a.Settings().BriefDepth }
 	ov.CB.Light = func() bool { return a.Settings().Appearance == "light" }
+	ov.CB.ResourcePrefs = a.ResourcePrefs
+	ov.CB.ToggleResource = a.ToggleResourceFavorite
+	ov.CB.ResourceOpened = a.ResourceOpened
 	ov.CB.SetDepth = func(d string) {
 		st := a.Settings()
 		st.BriefDepth = d

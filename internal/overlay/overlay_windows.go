@@ -17,6 +17,7 @@ import (
 	"afked/internal/briefing"
 	"afked/internal/layout"
 	"afked/internal/pulse"
+	"afked/internal/resources"
 	"afked/internal/store"
 	"afked/internal/winapi"
 )
@@ -84,6 +85,11 @@ type Callbacks struct {
 	SetDepth func(string)
 	// Light: light mode is on (Settings › Appearance; dark is the default).
 	Light func() bool
+	// Resources page: the player's local favorites/opens per game, star
+	// toggling and recording an open (the link itself opens via Open).
+	ResourcePrefs  func(gameKey string) resources.Prefs
+	ToggleResource func(gameKey, id string)
+	ResourceOpened func(gameKey, id string)
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -309,6 +315,9 @@ func (o *Overlay) relayout() {
 	if o.CB.Depth != nil {
 		o.st.Depth = o.CB.Depth()
 	}
+	if o.st.Page == layout.PageResources && o.CB.ResourcePrefs != nil {
+		o.st.ResPrefs = o.CB.ResourcePrefs(o.b.GameKey)
+	}
 	if o.CB.Light != nil {
 		o.st.Light = o.CB.Light()
 		if o.dwmRound && o.st.Light != o.borderLight {
@@ -496,7 +505,7 @@ func (o *Overlay) openSearch() { o.openTextPage(layout.PageSearch) }
 
 // textPage: a page with a text box (Quick Intel, "Which game is this?").
 func textPage(p string) bool {
-	return p == layout.PageSearch || p == layout.PageFix || p == layout.PageFeedback
+	return p == layout.PageSearch || p == layout.PageFix || p == layout.PageFeedback || p == layout.PageResources
 }
 
 func (o *Overlay) openTextPage(page string) {
@@ -781,6 +790,9 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.st.Page, o.st.Scroll = layout.PageGames, 0
 		case layout.NavDiscover:
 			o.st.Page, o.st.Scroll = layout.PageDiscover, 0
+		case layout.NavResources:
+			o.st.Query, o.st.ResCat, o.st.ResIntent = "", "", ""
+			o.st.Page, o.st.Scroll = layout.PageResources, 0
 		}
 		o.relayout()
 	case layout.ActSettings:
@@ -798,6 +810,48 @@ func (o *Overlay) activate(h layout.Hit) {
 		if o.visible {
 			o.relayout()
 		}
+	case layout.ActResFilter:
+		switch {
+		case h.Index >= 100 && h.Index-100 < len(resources.Intents):
+			v := resources.Intents[h.Index-100]
+			if o.st.ResIntent == v {
+				v = ""
+			}
+			o.st.ResIntent = v
+		case h.Index >= 0 && h.Index < len(resources.Categories):
+			v := resources.Categories[h.Index]
+			if o.st.ResCat == v {
+				v = ""
+			}
+			o.st.ResCat = v
+		default:
+			o.st.ResCat, o.st.ResIntent = "", ""
+		}
+		o.st.Scroll = 0
+		o.relayout()
+	case layout.ActResOpen:
+		// Only on the player's click, in their default browser; never
+		// a download (resources.SafeURL already applied).
+		if h.Index >= 0 && h.Index < len(o.b.Resources) {
+			x := o.b.Resources[h.Index]
+			if o.CB.Open != nil {
+				o.CB.Open(briefing.Story{Item: sources.Item{URL: x.URL, Title: x.Name, Category: sources.CatVideo}})
+			}
+			if o.CB.ResourceOpened != nil {
+				o.CB.ResourceOpened(o.b.GameKey, x.ID)
+			}
+			o.relayout()
+		}
+	case layout.ActResStar:
+		if h.Index >= 0 && h.Index < len(o.b.Resources) && o.CB.ToggleResource != nil {
+			o.CB.ToggleResource(o.b.GameKey, o.b.Resources[h.Index].ID)
+			o.relayout()
+		}
+	case layout.ActResSuggest:
+		// Reuses the feedback page (Pulse): "Missing content", pre-filled.
+		o.st.Pulse = layout.PulseUI{Cat: 3, Text: "Resource for " + o.b.GameName + ": "}
+		o.pulseFrom = o.st
+		o.openTextPage(layout.PageFeedback)
 	case layout.ActDepth:
 		if h.Index >= 0 && h.Index < len(layout.Depths) {
 			d := layout.Depths[h.Index].ID
@@ -833,7 +887,7 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.Unlocked = o.unlocked
 		o.relayout()
 	case layout.ActSearch:
-		if o.st.Page == layout.PageFix {
+		if o.st.Page == layout.PageFix || o.st.Page == layout.PageResources {
 			o.st.SearchFocus = true // the box on "Which game is this?"
 			o.relayout()
 			break

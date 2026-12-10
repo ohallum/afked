@@ -4,6 +4,7 @@ package briefing
 
 import (
 	"afked/internal/intel"
+	"afked/internal/resources"
 	"fmt"
 	"hash/fnv"
 	"math"
@@ -265,8 +266,11 @@ type Briefing struct {
 	Art            string // game art URL (Steam header) when available
 	// Creators: this game's top creators and their links (Creators tab).
 	Creators []Creator
-	Hero     string // wide banner art (Steam library hero)
-	Logo     string // the game's official logo (transparent PNG)
+	// Resources: the game's toolkit (Resources page), filled by the app
+	// from the bundled registry and the catalog. No network.
+	Resources []resources.Resource
+	Hero      string // wide banner art (Steam library hero)
+	Logo      string // the game's official logo (transparent PNG)
 	// Unrecognised: AFKed doesn't know which game this is (not in the
 	// catalog, no Steam identity, not picked by the player): the header
 	// offers "Not the right game?".

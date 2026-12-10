@@ -24,6 +24,7 @@ const (
 	NavCommunity
 	NavRewards
 	NavSettings
+	NavResources
 )
 
 type navItem struct {
@@ -42,7 +43,8 @@ func navItems(b briefing.Briefing) []navItem {
 	if len(b.Discover) > 0 {
 		items = append(items, navItem{NavDiscover, "Discover games", 0})
 	}
-	return append(items, navItem{NavSettings, "Settings", 0})
+	// Resources sits right above Settings (Resources handoff §01).
+	return append(items, navItem{NavResources, "Resources", 0}, navItem{NavSettings, "Settings", 0})
 }
 
 // navActive is the destination for the current view.
@@ -54,17 +56,20 @@ func navActive(b briefing.Briefing, st UIState) int {
 		return NavGames
 	case PageDiscover:
 		return NavDiscover
+	case PageResources:
+		return NavResources
 	}
 	return NavHome
 }
 
 // Pages beyond the briefing tabs.
 const (
-	PageGames    = "games"
-	PageDiscover = "discover"
-	PageSettings = "settings"
-	PageSearch   = "search"
-	PageFix      = "fix" // "Which game is this?" (player picks the identity)
+	PageGames     = "games"
+	PageDiscover  = "discover"
+	PageSettings  = "settings"
+	PageSearch    = "search"
+	PageResources = "resources" // the game's toolkit
+	PageFix       = "fix"       // "Which game is this?" (player picks the identity)
 )
 
 // headerBar draws the compact header (§15): menu, wordmark, "Your Gaming
@@ -117,7 +122,7 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 	active := navActive(b, st)
 	f := Font{Size: 14, Line: 20, Weight: 600}
 	for _, it := range navItems(b) {
-		if it.id == NavSettings {
+		if it.id == NavResources {
 			O = append(O, Op{Kind: OpLine, X: x0 + 16, Y: y + 4, W: dw - 32, H: 1, Fill: T.Divider})
 			y += 10
 		}

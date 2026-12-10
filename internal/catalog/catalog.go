@@ -344,3 +344,13 @@ func (c *Catalog) NewsAppFor(appID int) int {
 	}
 	return 0
 }
+
+// Edition returns the game's edition with this id, or nil.
+func (g *Game) Edition(id string) *Edition {
+	for i := range g.Editions {
+		if g.Editions[i].ID == id {
+			return &g.Editions[i]
+		}
+	}
+	return nil
+}

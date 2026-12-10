@@ -144,6 +144,10 @@ type GameState struct {
 	ViewedSig map[string]string `json:"viewedSig,omitempty"`
 	// Rated: "Was this useful?" answers by story ID (+1 / -1).
 	Rated map[string]int8 `json:"rated,omitempty"`
+	// Resources tab: starred resource IDs and when each was last opened
+	// (unix). Local only; never sent anywhere.
+	ResFav    []string         `json:"resFav,omitempty"`
+	ResOpened map[string]int64 `json:"resOpened,omitempty"`
 }
 
 // Metrics are local-only counters for the success metrics in the brand spec

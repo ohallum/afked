@@ -1,0 +1,152 @@
+package resources
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"afked/internal/catalog"
+)
+
+func cat(t *testing.T) *catalog.Catalog {
+	t.Helper()
+	c, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func ids(xs []Resource) map[string]bool {
+	m := map[string]bool{}
+	for _, x := range xs {
+		m[x.ID] = true
+	}
+	return m
+}
+
+// TestRegistryValid: every record is complete, HTTPS, public, unique,
+// uses known categories/intents and maps to real games and editions.
+func TestRegistryValid(t *testing.T) {
+	r, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if probs := r.Validate(cat(t)); len(probs) > 0 {
+		t.Fatalf("%d problems:\n%s", len(probs), strings.Join(probs, "\n"))
+	}
+}
+
+// TestUnsafeURLs: handoff §04 (https only, no local/private targets,
+// no credentials, no executables).
+func TestUnsafeURLs(t *testing.T) {
+	for _, u := range []string{"http://example.com/", "https://localhost/", "https://127.0.0.1/", "https://10.0.0.5/x",
+		"https://intranet/", "https://user:pw@example.com/", "javascript:alert(1)", "file:///C:/x", "https://example.com/tool.exe", "https://example.com/pack.zip"} {
+		if SafeURL(u) == nil {
+			t.Errorf("accepted %s", u)
+		}
+	}
+	if err := SafeURL("https://www.raidbots.com/"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestEditionsAreSeparate: never assume Retail WoW tools support Classic
+// or WoW Forever; PoE 1 and 2 stay separate; unknown edition = shared only.
+func TestEditionsAreSeparate(t *testing.T) {
+	c := cat(t)
+	retail, classic, forever, unknown := ids(For("bnet-wow@retail", c, nil)), ids(For("bnet-wow@classic", c, nil)), ids(For("bnet-wow@forever", c, nil)), ids(For("bnet-wow", c, nil))
+	if !retail["raidbots"] || classic["raidbots"] || forever["raidbots"] || unknown["raidbots"] {
+		t.Fatalf("Raidbots is Retail-only: retail=%v classic=%v forever=%v unknown=%v", retail["raidbots"], classic["raidbots"], forever["raidbots"], unknown["raidbots"])
+	}
+	if !classic["wowhead-classic"] || retail["wowhead-classic"] {
+		t.Fatal("Wowhead Classic belongs to Classic")
+	}
+	if !forever["wow-official"] || !unknown["wow-official"] || forever["curseforge-wow"] {
+		t.Fatal("WoW Forever / unknown edition: shared resources only")
+	}
+	if c1, c2 := ids(For("steam-238960", c, nil)), ids(For("ggg-poe2", c, nil)); c1["poe2db"] || c2["poe-trade"] || !c1["pob"] || !c2["pob-poe2"] {
+		t.Fatal("PoE 1 and PoE 2 must not mix")
+	}
+	if cs := ids(For("steam-730", c, nil)); !cs["leetify"] || cs["dotabuff"] {
+		t.Fatal("CS2 tools only for CS2")
+	}
+}
+
+// TestEveryGameHasAToolkit: universal coverage across the whole catalog,
+// from verified catalog data (no invented URLs). Reports coverage.
+func TestEveryGameHasAToolkit(t *testing.T) {
+	c := cat(t)
+	empty, curated := 0, 0
+	for _, g := range c.Games {
+		xs := For(g.ID, c, g.Communities)
+		if len(xs) == 0 {
+			empty++
+			t.Logf("no resources: %s", g.Name)
+		}
+		for _, x := range xs {
+			if !x.Auto {
+				curated++
+				break
+			}
+		}
+		for _, x := range xs {
+			if err := SafeURL(x.URL); err != nil {
+				t.Fatalf("%s: %v", g.Name, err)
+			}
+		}
+	}
+	t.Logf("%d games: %d with curated tools, %d with none at all", len(c.Games), curated, empty)
+	if empty > len(c.Games)/10 {
+		t.Fatalf("%d games have no resources", empty)
+	}
+}
+
+// TestRankingAndFilters: favorites lift a resource; essentials stay
+// between 0 and 8; filters and search combine.
+func TestRankingAndFilters(t *testing.T) {
+	c := cat(t)
+	now := time.Date(2026, 12, 10, 0, 0, 0, 0, time.UTC)
+	xs := For("bnet-wow@retail", c, nil)
+	r := Rank(xs, Prefs{}, now)
+	fav := Rank(xs, Prefs{Favorites: map[string]bool{"murlok": true}}, now)
+	pos := func(list []Resource, id string) int {
+		for i, x := range list {
+			if x.ID == id {
+				return i
+			}
+		}
+		return -1
+	}
+	if pos(fav, "murlok") > pos(r, "murlok") {
+		t.Fatal("a favorite should not rank lower")
+	}
+	if e := Essentials(r, Prefs{}, now); len(e) == 0 || len(e) > 8 {
+		t.Fatalf("essentials: %d", len(e))
+	}
+	n := 0
+	for _, x := range r {
+		if Match(x, "Builds", "improve build", "sim") {
+			n++
+			if x.ID != "raidbots" {
+				t.Fatalf("unexpected match %s", x.ID)
+			}
+		}
+	}
+	if n != 1 {
+		t.Fatalf("combined filter matched %d", n)
+	}
+}
+
+// TestNoNetwork: resolving resources never needs the network (the
+// registry is bundled; universal ones come from the catalog).
+func TestNoNetwork(t *testing.T) {
+	c := cat(t)
+	start := time.Now()
+	for _, g := range c.Games {
+		For(g.ID, c, g.Communities)
+	}
+	if d := time.Since(start); d > 2*time.Second {
+		t.Fatalf("too slow for a local lookup: %v", d)
+	}
+}

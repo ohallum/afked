@@ -1,0 +1,2460 @@
+{
+ "version": 1,
+ "updated": "2026-12-10",
+ "_note": "AFKed Resources registry. Resource identity is separate from game mappings. A mapping lists exact game keys; 'game@edition' matches only that edition; shared=true means every edition of the listed base game. Status: seed (curated, awaiting link check) | verified | unavailable | quarantined. Per-game universal resources (official site, Steam hub, SteamDB, PCGamingWiki, subreddits, verified Discords) are derived automatically from the catalog.",
+ "resources": [
+  {
+   "id": "wow-official",
+   "name": "World of Warcraft",
+   "url": "https://worldofwarcraft.blizzard.com/",
+   "desc": "Official site: news, patch notes and support.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.7,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "wow-forums",
+   "name": "Official WoW Forums",
+   "url": "https://us.forums.blizzard.com/en/wow/",
+   "desc": "Blizzard's forums: bug reports and blue posts.",
+   "categories": [
+    "Community"
+   ],
+   "intents": [
+    "find community"
+   ],
+   "credibility": "official",
+   "usefulness": 0.5,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "wowhead",
+   "name": "Wowhead",
+   "url": "https://www.wowhead.com/",
+   "desc": "Database of items, quests and spells, plus guides.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "find gear",
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.95,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "raidbots",
+   "name": "Raidbots",
+   "url": "https://www.raidbots.com/",
+   "desc": "Simulates your character to pick the best gear and talents.",
+   "categories": [
+    "Builds",
+    "Utilities"
+   ],
+   "intents": [
+    "improve build",
+    "find gear"
+   ],
+   "credibility": "established",
+   "usefulness": 0.95,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "warcraftlogs",
+   "name": "Warcraft Logs",
+   "url": "https://www.warcraftlogs.com/",
+   "desc": "Upload combat logs and compare your performance.",
+   "categories": [
+    "Progress",
+    "Utilities"
+   ],
+   "intents": [
+    "analyze gameplay"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "raiderio",
+   "name": "Raider.IO",
+   "url": "https://raider.io/",
+   "desc": "Mythic+ scores, raid progress and rankings.",
+   "categories": [
+    "Progress"
+   ],
+   "intents": [
+    "track progress"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "icyveins-wow",
+   "name": "Icy Veins (WoW)",
+   "url": "https://www.icy-veins.com/wow/",
+   "desc": "Class guides, rotations and talent builds.",
+   "categories": [
+    "Guides",
+    "Builds"
+   ],
+   "intents": [
+    "improve build",
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "murlok",
+   "name": "Murlok.io",
+   "url": "https://murlok.io/",
+   "desc": "Talents and gear the top players use right now.",
+   "categories": [
+    "Builds"
+   ],
+   "intents": [
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "curseforge-wow",
+   "name": "CurseForge (WoW addons)",
+   "url": "https://www.curseforge.com/wow",
+   "desc": "Addons for Retail and Classic, with the CurseForge app.",
+   "categories": [
+    "Addons/Mods"
+   ],
+   "intents": [
+    "customize UI"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "wago",
+   "name": "Wago",
+   "url": "https://wago.io/",
+   "desc": "WeakAuras, ElvUI profiles and other UI imports.",
+   "categories": [
+    "Addons/Mods"
+   ],
+   "intents": [
+    "customize UI"
+   ],
+   "credibility": "established",
+   "usefulness": 0.75,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "wowhead-classic",
+   "name": "Wowhead Classic",
+   "url": "https://www.wowhead.com/classic",
+   "desc": "Classic database: items, quests, NPCs and guides.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "find gear",
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.95,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "classic-logs",
+   "name": "Warcraft Logs Classic",
+   "url": "https://classic.warcraftlogs.com/",
+   "desc": "Combat logs and rankings for Classic.",
+   "categories": [
+    "Progress",
+    "Utilities"
+   ],
+   "intents": [
+    "analyze gameplay"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "icyveins-classic",
+   "name": "Icy Veins (WoW Classic)",
+   "url": "https://www.icy-veins.com/wow-classic/",
+   "desc": "Class guides and leveling for Classic.",
+   "categories": [
+    "Guides",
+    "Builds"
+   ],
+   "intents": [
+    "improve build",
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "poe-official",
+   "name": "Path of Exile",
+   "url": "https://www.pathofexile.com/",
+   "desc": "Official site, forums and account.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "poe-trade",
+   "name": "Official Trade (PoE 1)",
+   "url": "https://www.pathofexile.com/trade",
+   "desc": "Search and buy items from other players.",
+   "categories": [
+    "Economy"
+   ],
+   "intents": [
+    "find gear",
+    "make currency"
+   ],
+   "credibility": "official",
+   "usefulness": 0.95,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "poeninja",
+   "name": "poe.ninja",
+   "url": "https://poe.ninja/",
+   "desc": "Item prices, currency rates and popular builds.",
+   "categories": [
+    "Economy",
+    "Builds"
+   ],
+   "intents": [
+    "make currency",
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.95,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "pob",
+   "name": "Path of Building Community",
+   "url": "https://pathofbuilding.community/",
+   "desc": "Plan and test builds offline.",
+   "categories": [
+    "Builds",
+    "Utilities"
+   ],
+   "intents": [
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.95,
+   "pricing": "free",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "poewiki",
+   "name": "PoE Wiki",
+   "url": "https://www.poewiki.net/",
+   "desc": "Community wiki for mechanics, items and skills.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "craftofexile",
+   "name": "Craft of Exile",
+   "url": "https://www.craftofexile.com/",
+   "desc": "Crafting simulator and odds calculator.",
+   "categories": [
+    "Utilities",
+    "Economy"
+   ],
+   "intents": [
+    "find gear",
+    "make currency"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "poedb",
+   "name": "PoEDB",
+   "url": "https://poedb.tw/",
+   "desc": "Datamined mods, bases and skill gems.",
+   "categories": [
+    "Databases"
+   ],
+   "intents": [
+    "find gear"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "poe2-official",
+   "name": "Path of Exile 2",
+   "url": "https://pathofexile2.com/",
+   "desc": "Official site for Path of Exile 2.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "poe2-trade",
+   "name": "Official Trade (PoE 2)",
+   "url": "https://www.pathofexile.com/trade2",
+   "desc": "Search and buy PoE 2 items from other players.",
+   "categories": [
+    "Economy"
+   ],
+   "intents": [
+    "find gear",
+    "make currency"
+   ],
+   "credibility": "official",
+   "usefulness": 0.95,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "poe2db",
+   "name": "PoE2DB",
+   "url": "https://poe2db.tw/",
+   "desc": "Datamined database for Path of Exile 2.",
+   "categories": [
+    "Databases"
+   ],
+   "intents": [
+    "find gear",
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "poeninja-poe2",
+   "name": "poe.ninja (PoE 2)",
+   "url": "https://poe.ninja/poe2",
+   "desc": "PoE 2 economy and build snapshots.",
+   "categories": [
+    "Economy",
+    "Builds"
+   ],
+   "intents": [
+    "make currency",
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "pob-poe2",
+   "name": "Path of Building (PoE 2)",
+   "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2",
+   "desc": "Build planner for Path of Exile 2 (open source).",
+   "categories": [
+    "Builds",
+    "Utilities"
+   ],
+   "intents": [
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "free",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "maxroll-poe2",
+   "name": "Maxroll (PoE 2)",
+   "url": "https://maxroll.gg/poe2",
+   "desc": "Build guides and planners for PoE 2.",
+   "categories": [
+    "Guides",
+    "Builds"
+   ],
+   "intents": [
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "d4-official",
+   "name": "Diablo IV",
+   "url": "https://diablo4.blizzard.com/",
+   "desc": "Official site and patch notes.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "maxroll-d4",
+   "name": "Maxroll (Diablo IV)",
+   "url": "https://maxroll.gg/d4",
+   "desc": "Build guides, tier lists and a build planner.",
+   "categories": [
+    "Builds",
+    "Guides"
+   ],
+   "intents": [
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.95,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "d4builds",
+   "name": "D4Builds",
+   "url": "https://d4builds.gg/",
+   "desc": "Build planner and community builds.",
+   "categories": [
+    "Builds"
+   ],
+   "intents": [
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "lol-official",
+   "name": "League of Legends",
+   "url": "https://www.leagueoflegends.com/",
+   "desc": "Official site, patch notes and support.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "opgg",
+   "name": "OP.GG",
+   "url": "https://www.op.gg/",
+   "desc": "Player stats, champion builds and tier lists.",
+   "categories": [
+    "Builds",
+    "Progress"
+   ],
+   "intents": [
+    "improve build",
+    "track progress"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "ugg",
+   "name": "U.GG",
+   "url": "https://u.gg/",
+   "desc": "Champion builds and runes from high-elo games.",
+   "categories": [
+    "Builds"
+   ],
+   "intents": [
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "lolalytics",
+   "name": "LoLalytics",
+   "url": "https://lolalytics.com/",
+   "desc": "Win rates, matchups and build stats.",
+   "categories": [
+    "Builds"
+   ],
+   "intents": [
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "lol-wiki",
+   "name": "League of Legends Wiki",
+   "url": "https://wiki.leagueoflegends.com/",
+   "desc": "Champion abilities, items and patch history.",
+   "categories": [
+    "Databases"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.75,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "lolesports",
+   "name": "LoL Esports",
+   "url": "https://lolesports.com/",
+   "desc": "Official esports schedule, results and VODs.",
+   "categories": [
+    "Esports"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "dota-official",
+   "name": "Dota 2",
+   "url": "https://www.dota2.com/",
+   "desc": "Official site and patch notes.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "dotabuff",
+   "name": "Dotabuff",
+   "url": "https://www.dotabuff.com/",
+   "desc": "Match stats, hero meta and your own history.",
+   "categories": [
+    "Progress",
+    "Builds"
+   ],
+   "intents": [
+    "analyze gameplay",
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "opendota",
+   "name": "OpenDota",
+   "url": "https://www.opendota.com/",
+   "desc": "Open-source match and player statistics.",
+   "categories": [
+    "Progress",
+    "Utilities"
+   ],
+   "intents": [
+    "analyze gameplay"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "free",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "stratz",
+   "name": "STRATZ",
+   "url": "https://stratz.com/",
+   "desc": "Match analysis and hero guides.",
+   "categories": [
+    "Progress",
+    "Builds"
+   ],
+   "intents": [
+    "analyze gameplay"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "liquipedia-dota",
+   "name": "Liquipedia (Dota 2)",
+   "url": "https://liquipedia.net/dota2/",
+   "desc": "Tournaments, teams and results.",
+   "categories": [
+    "Esports"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "leetify",
+   "name": "Leetify",
+   "url": "https://leetify.com/",
+   "desc": "Match analysis: aim, utility and positioning.",
+   "categories": [
+    "Progress",
+    "Utilities"
+   ],
+   "intents": [
+    "analyze gameplay"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "hltv",
+   "name": "HLTV",
+   "url": "https://www.hltv.org/",
+   "desc": "Pro matches, rankings and demos.",
+   "categories": [
+    "Esports"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.75,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "csstats",
+   "name": "CSStats.gg",
+   "url": "https://csstats.gg/",
+   "desc": "Your CS2 match history and stats.",
+   "categories": [
+    "Progress"
+   ],
+   "intents": [
+    "track progress"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "liquipedia-cs",
+   "name": "Liquipedia (Counter-Strike)",
+   "url": "https://liquipedia.net/counterstrike/",
+   "desc": "Tournaments, teams and results.",
+   "categories": [
+    "Esports"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "val-official",
+   "name": "VALORANT",
+   "url": "https://playvalorant.com/",
+   "desc": "Official site, patch notes and support.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "tracker-val",
+   "name": "Tracker.gg (VALORANT)",
+   "url": "https://tracker.gg/valorant",
+   "desc": "Your match history and ranked stats.",
+   "categories": [
+    "Progress"
+   ],
+   "intents": [
+    "track progress",
+    "analyze gameplay"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "vlr",
+   "name": "VLR.gg",
+   "url": "https://www.vlr.gg/",
+   "desc": "VALORANT esports matches and results.",
+   "categories": [
+    "Esports"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.7,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "apexstatus",
+   "name": "Apex Legends Status",
+   "url": "https://apexlegendsstatus.com/",
+   "desc": "Server status, map rotation and player stats.",
+   "categories": [
+    "Utilities",
+    "Progress"
+   ],
+   "intents": [
+    "track progress"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "tracker-apex",
+   "name": "Apex Tracker",
+   "url": "https://apex.tracker.gg/",
+   "desc": "Your stats, legends and ranked history.",
+   "categories": [
+    "Progress"
+   ],
+   "intents": [
+    "track progress"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "fortnite-official",
+   "name": "Fortnite",
+   "url": "https://www.fortnite.com/",
+   "desc": "Official site and news.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "fortnitegg",
+   "name": "Fortnite.GG",
+   "url": "https://fortnite.gg/",
+   "desc": "Item shop, maps, quests and cosmetics database.",
+   "categories": [
+    "Databases",
+    "Maps"
+   ],
+   "intents": [
+    "explore map",
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "fortnitetracker",
+   "name": "Fortnite Tracker",
+   "url": "https://fortnitetracker.com/",
+   "desc": "Your stats and tournament results.",
+   "categories": [
+    "Progress",
+    "Esports"
+   ],
+   "intents": [
+    "track progress"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "ow-official",
+   "name": "Overwatch 2",
+   "url": "https://overwatch.blizzard.com/",
+   "desc": "Official site and patch notes.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "overbuff",
+   "name": "Overbuff",
+   "url": "https://www.overbuff.com/",
+   "desc": "Hero pick and win rates.",
+   "categories": [
+    "Builds",
+    "Progress"
+   ],
+   "intents": [
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "liquipedia-ow",
+   "name": "Liquipedia (Overwatch)",
+   "url": "https://liquipedia.net/overwatch/",
+   "desc": "Tournaments, teams and results.",
+   "categories": [
+    "Esports"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "r6tracker",
+   "name": "R6 Tracker",
+   "url": "https://r6.tracker.network/",
+   "desc": "Your Siege stats and ranked history.",
+   "categories": [
+    "Progress"
+   ],
+   "intents": [
+    "track progress"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "siegegg",
+   "name": "SiegeGG",
+   "url": "https://siege.gg/",
+   "desc": "Siege esports news and results.",
+   "categories": [
+    "Esports"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "bungie-d2",
+   "name": "Destiny 2 (Bungie)",
+   "url": "https://www.bungie.net/7/en/Destiny",
+   "desc": "Official site, news and your account.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "dim",
+   "name": "Destiny Item Manager",
+   "url": "https://destinyitemmanager.com/",
+   "desc": "Manage gear, loadouts and vault across characters.",
+   "categories": [
+    "Utilities",
+    "Builds"
+   ],
+   "intents": [
+    "find gear",
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.95,
+   "pricing": "free",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "lightgg",
+   "name": "light.gg",
+   "url": "https://www.light.gg/",
+   "desc": "Weapon and armor database with god rolls.",
+   "categories": [
+    "Databases"
+   ],
+   "intents": [
+    "find gear"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "raidreport",
+   "name": "raid.report",
+   "url": "https://raid.report/",
+   "desc": "Your raid clears and records.",
+   "categories": [
+    "Progress"
+   ],
+   "intents": [
+    "track progress"
+   ],
+   "credibility": "established",
+   "usefulness": 0.75,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "d2foundry",
+   "name": "D2 Foundry",
+   "url": "https://d2foundry.gg/",
+   "desc": "Weapon roll builder and stats.",
+   "categories": [
+    "Databases",
+    "Builds"
+   ],
+   "intents": [
+    "find gear"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "hsreplay",
+   "name": "HSReplay.net",
+   "url": "https://hsreplay.net/",
+   "desc": "Deck stats, meta tiers and match replays.",
+   "categories": [
+    "Builds",
+    "Progress"
+   ],
+   "intents": [
+    "improve build",
+    "analyze gameplay"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "hs-official",
+   "name": "Hearthstone",
+   "url": "https://hearthstone.blizzard.com/",
+   "desc": "Official site and patch notes.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "warframe-official",
+   "name": "Warframe",
+   "url": "https://www.warframe.com/",
+   "desc": "Official site, news and forums.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "warframe-wiki",
+   "name": "Warframe Wiki",
+   "url": "https://wiki.warframe.com/",
+   "desc": "Official community wiki: drops, mods and frames.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "find gear",
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "warframe-market",
+   "name": "warframe.market",
+   "url": "https://warframe.market/",
+   "desc": "Player trading prices for prime parts and mods.",
+   "categories": [
+    "Economy"
+   ],
+   "intents": [
+    "make currency"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "overframe",
+   "name": "Overframe",
+   "url": "https://overframe.gg/",
+   "desc": "Builds and tier lists from the community.",
+   "categories": [
+    "Builds"
+   ],
+   "intents": [
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "elden-fextralife",
+   "name": "Elden Ring Wiki (Fextralife)",
+   "url": "https://eldenring.wiki.fextralife.com/",
+   "desc": "Weapons, bosses, builds and walkthroughs.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "find gear",
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "elden-mapgenie",
+   "name": "Elden Ring Map (Map Genie)",
+   "url": "https://mapgenie.io/elden-ring",
+   "desc": "Interactive map with items and bosses.",
+   "categories": [
+    "Maps"
+   ],
+   "intents": [
+    "explore map"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "bg3-wiki",
+   "name": "bg3.wiki",
+   "url": "https://bg3.wiki/",
+   "desc": "Community wiki for Baldur's Gate 3.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "learn game",
+    "improve build"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "nexus-bg3",
+   "name": "Nexus Mods (Baldur's Gate 3)",
+   "url": "https://www.nexusmods.com/baldursgate3",
+   "desc": "Mods for Baldur's Gate 3.",
+   "categories": [
+    "Addons/Mods"
+   ],
+   "intents": [
+    "customize UI"
+   ],
+   "credibility": "established",
+   "usefulness": 0.75,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "stardew-wiki",
+   "name": "Stardew Valley Wiki",
+   "url": "https://stardewvalleywiki.com/",
+   "desc": "Official wiki: crops, gifts, fish and bundles.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.95,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "terraria-wiki",
+   "name": "Terraria Wiki",
+   "url": "https://terraria.wiki.gg/",
+   "desc": "Official wiki: items, bosses and crafting.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "learn game",
+    "find gear"
+   ],
+   "credibility": "established",
+   "usefulness": 0.95,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "mc-wiki",
+   "name": "Minecraft Wiki",
+   "url": "https://minecraft.wiki/",
+   "desc": "Community wiki: blocks, crafting and mechanics.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.95,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "modrinth",
+   "name": "Modrinth",
+   "url": "https://modrinth.com/",
+   "desc": "Open-source mods, plugins and resource packs.",
+   "categories": [
+    "Addons/Mods"
+   ],
+   "intents": [
+    "customize UI"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "curseforge-mc",
+   "name": "CurseForge (Minecraft)",
+   "url": "https://www.curseforge.com/minecraft",
+   "desc": "Mods and modpacks.",
+   "categories": [
+    "Addons/Mods"
+   ],
+   "intents": [
+    "customize UI"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "osrs-wiki",
+   "name": "OSRS Wiki",
+   "url": "https://oldschool.runescape.wiki/",
+   "desc": "Official wiki: quests, money making and calculators.",
+   "categories": [
+    "Databases",
+    "Guides",
+    "Economy"
+   ],
+   "intents": [
+    "learn game",
+    "make currency"
+   ],
+   "credibility": "established",
+   "usefulness": 0.95,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "osrs-official",
+   "name": "Old School RuneScape",
+   "url": "https://oldschool.runescape.com/",
+   "desc": "Official site and news.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.6,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "rustlabs",
+   "name": "RustLabs",
+   "url": "https://rustlabs.com/",
+   "desc": "Raid costs, item and loot database.",
+   "categories": [
+    "Databases",
+    "Utilities"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "battlemetrics-rust",
+   "name": "BattleMetrics (Rust servers)",
+   "url": "https://www.battlemetrics.com/servers/rust",
+   "desc": "Find Rust servers by population and wipe.",
+   "categories": [
+    "Community",
+    "Utilities"
+   ],
+   "intents": [
+    "find community"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "nexus-skyrimse",
+   "name": "Nexus Mods (Skyrim SE)",
+   "url": "https://www.nexusmods.com/skyrimspecialedition",
+   "desc": "Mods for Skyrim Special Edition.",
+   "categories": [
+    "Addons/Mods"
+   ],
+   "intents": [
+    "customize UI"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "uesp-skyrim",
+   "name": "UESP Skyrim",
+   "url": "https://en.uesp.net/wiki/Skyrim:Skyrim",
+   "desc": "The long-running Elder Scrolls wiki.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "nexus-fo4",
+   "name": "Nexus Mods (Fallout 4)",
+   "url": "https://www.nexusmods.com/fallout4",
+   "desc": "Mods for Fallout 4.",
+   "categories": [
+    "Addons/Mods"
+   ],
+   "intents": [
+    "customize UI"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "nexus-cp2077",
+   "name": "Nexus Mods (Cyberpunk 2077)",
+   "url": "https://www.nexusmods.com/cyberpunk2077",
+   "desc": "Mods for Cyberpunk 2077.",
+   "categories": [
+    "Addons/Mods"
+   ],
+   "intents": [
+    "customize UI"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "nexus-witcher3",
+   "name": "Nexus Mods (The Witcher 3)",
+   "url": "https://www.nexusmods.com/witcher3",
+   "desc": "Mods for The Witcher 3.",
+   "categories": [
+    "Addons/Mods"
+   ],
+   "intents": [
+    "customize UI"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "factorio-wiki",
+   "name": "Factorio Wiki",
+   "url": "https://wiki.factorio.com/",
+   "desc": "Official wiki: recipes, ratios and mechanics.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "factorio-mods",
+   "name": "Factorio Mod Portal",
+   "url": "https://mods.factorio.com/",
+   "desc": "Official mod portal.",
+   "categories": [
+    "Addons/Mods"
+   ],
+   "intents": [
+    "customize UI"
+   ],
+   "credibility": "official",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "rimworld-wiki",
+   "name": "RimWorld Wiki",
+   "url": "https://rimworldwiki.com/",
+   "desc": "Official wiki for RimWorld.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "ffxiv-lodestone",
+   "name": "The Lodestone",
+   "url": "https://na.finalfantasyxiv.com/lodestone/",
+   "desc": "Official news, maintenance and character profiles.",
+   "categories": [
+    "Official"
+   ],
+   "intents": [
+    "learn game"
+   ],
+   "credibility": "official",
+   "usefulness": 0.7,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "fflogs",
+   "name": "FF Logs",
+   "url": "https://www.fflogs.com/",
+   "desc": "Upload combat logs and compare your performance.",
+   "categories": [
+    "Progress",
+    "Utilities"
+   ],
+   "intents": [
+    "analyze gameplay"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "universalis",
+   "name": "Universalis",
+   "url": "https://universalis.app/",
+   "desc": "Market board prices across worlds.",
+   "categories": [
+    "Economy"
+   ],
+   "intents": [
+    "make currency"
+   ],
+   "credibility": "established",
+   "usefulness": 0.9,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "garlandtools",
+   "name": "Garland Tools",
+   "url": "https://www.garlandtools.org/",
+   "desc": "Item, crafting and gathering database.",
+   "categories": [
+    "Databases"
+   ],
+   "intents": [
+    "find gear",
+    "make currency"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "uesp-eso",
+   "name": "UESP (ESO)",
+   "url": "https://en.uesp.net/wiki/Online:Online",
+   "desc": "Elder Scrolls Online wiki: sets, skills and zones.",
+   "categories": [
+    "Databases",
+    "Guides"
+   ],
+   "intents": [
+    "learn game",
+    "find gear"
+   ],
+   "credibility": "established",
+   "usefulness": 0.85,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  },
+  {
+   "id": "esologs",
+   "name": "ESO Logs",
+   "url": "https://www.esologs.com/",
+   "desc": "Combat logs and rankings for ESO.",
+   "categories": [
+    "Progress",
+    "Utilities"
+   ],
+   "intents": [
+    "analyze gameplay"
+   ],
+   "credibility": "established",
+   "usefulness": 0.8,
+   "pricing": "",
+   "status": "seed",
+   "checked": "",
+   "evidence": "Canonical site, curated 2026-12-10; awaiting CI link check"
+  }
+ ],
+ "mappings": [
+  {
+   "resource": "wow-official",
+   "games": [
+    "bnet-wow",
+    "bnet-wowclassic"
+   ],
+   "shared": true
+  },
+  {
+   "resource": "wow-forums",
+   "games": [
+    "bnet-wow",
+    "bnet-wowclassic"
+   ],
+   "shared": true
+  },
+  {
+   "resource": "wowhead",
+   "games": [
+    "bnet-wow@retail"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "raidbots",
+   "games": [
+    "bnet-wow@retail"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "warcraftlogs",
+   "games": [
+    "bnet-wow@retail"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "raiderio",
+   "games": [
+    "bnet-wow@retail"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "icyveins-wow",
+   "games": [
+    "bnet-wow@retail"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "murlok",
+   "games": [
+    "bnet-wow@retail"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "curseforge-wow",
+   "games": [
+    "bnet-wow@retail",
+    "bnet-wow@classic",
+    "bnet-wowclassic"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "wago",
+   "games": [
+    "bnet-wow@retail",
+    "bnet-wow@classic",
+    "bnet-wowclassic"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "wowhead-classic",
+   "games": [
+    "bnet-wow@classic",
+    "bnet-wowclassic"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "classic-logs",
+   "games": [
+    "bnet-wow@classic",
+    "bnet-wowclassic"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "icyveins-classic",
+   "games": [
+    "bnet-wow@classic",
+    "bnet-wowclassic"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "poe-official",
+   "games": [
+    "steam-238960"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "poe-trade",
+   "games": [
+    "steam-238960"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "poeninja",
+   "games": [
+    "steam-238960"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "pob",
+   "games": [
+    "steam-238960"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "poewiki",
+   "games": [
+    "steam-238960"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "craftofexile",
+   "games": [
+    "steam-238960"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "poedb",
+   "games": [
+    "steam-238960"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "poe2-official",
+   "games": [
+    "ggg-poe2"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "poe2-trade",
+   "games": [
+    "ggg-poe2"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "poe2db",
+   "games": [
+    "ggg-poe2"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "poeninja-poe2",
+   "games": [
+    "ggg-poe2"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "pob-poe2",
+   "games": [
+    "ggg-poe2"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "maxroll-poe2",
+   "games": [
+    "ggg-poe2"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "d4-official",
+   "games": [
+    "bnet-diablo4"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "maxroll-d4",
+   "games": [
+    "bnet-diablo4"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "d4builds",
+   "games": [
+    "bnet-diablo4"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "lol-official",
+   "games": [
+    "riot-lol"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "opgg",
+   "games": [
+    "riot-lol"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "ugg",
+   "games": [
+    "riot-lol"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "lolalytics",
+   "games": [
+    "riot-lol"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "lol-wiki",
+   "games": [
+    "riot-lol"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "lolesports",
+   "games": [
+    "riot-lol"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "dota-official",
+   "games": [
+    "steam-570"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "dotabuff",
+   "games": [
+    "steam-570"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "opendota",
+   "games": [
+    "steam-570"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "stratz",
+   "games": [
+    "steam-570"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "liquipedia-dota",
+   "games": [
+    "steam-570"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "leetify",
+   "games": [
+    "steam-730"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "hltv",
+   "games": [
+    "steam-730"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "csstats",
+   "games": [
+    "steam-730"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "liquipedia-cs",
+   "games": [
+    "steam-730"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "val-official",
+   "games": [
+    "riot-valorant"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "tracker-val",
+   "games": [
+    "riot-valorant"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "vlr",
+   "games": [
+    "riot-valorant"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "apexstatus",
+   "games": [
+    "steam-1172470"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "tracker-apex",
+   "games": [
+    "steam-1172470"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "fortnite-official",
+   "games": [
+    "epic-fortnite"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "fortnitegg",
+   "games": [
+    "epic-fortnite"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "fortnitetracker",
+   "games": [
+    "epic-fortnite"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "ow-official",
+   "games": [
+    "bnet-overwatch2"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "overbuff",
+   "games": [
+    "bnet-overwatch2"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "liquipedia-ow",
+   "games": [
+    "bnet-overwatch2"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "r6tracker",
+   "games": [
+    "steam-359550"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "siegegg",
+   "games": [
+    "steam-359550"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "bungie-d2",
+   "games": [
+    "steam-1085660"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "dim",
+   "games": [
+    "steam-1085660"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "lightgg",
+   "games": [
+    "steam-1085660"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "raidreport",
+   "games": [
+    "steam-1085660"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "d2foundry",
+   "games": [
+    "steam-1085660"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "hsreplay",
+   "games": [
+    "bnet-hearthstone"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "hs-official",
+   "games": [
+    "bnet-hearthstone"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "warframe-official",
+   "games": [
+    "steam-230410"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "warframe-wiki",
+   "games": [
+    "steam-230410"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "warframe-market",
+   "games": [
+    "steam-230410"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "overframe",
+   "games": [
+    "steam-230410"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "elden-fextralife",
+   "games": [
+    "steam-1245620"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "elden-mapgenie",
+   "games": [
+    "steam-1245620"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "bg3-wiki",
+   "games": [
+    "steam-1086940"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "nexus-bg3",
+   "games": [
+    "steam-1086940"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "stardew-wiki",
+   "games": [
+    "steam-413150"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "terraria-wiki",
+   "games": [
+    "steam-105600"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "mc-wiki",
+   "games": [
+    "mojang-minecraft"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "modrinth",
+   "games": [
+    "mojang-minecraft"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "curseforge-mc",
+   "games": [
+    "mojang-minecraft"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "osrs-wiki",
+   "games": [
+    "jagex-osrs"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "osrs-official",
+   "games": [
+    "jagex-osrs"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "rustlabs",
+   "games": [
+    "steam-252490"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "battlemetrics-rust",
+   "games": [
+    "steam-252490"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "nexus-skyrimse",
+   "games": [
+    "steam-489830"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "uesp-skyrim",
+   "games": [
+    "steam-489830"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "nexus-fo4",
+   "games": [
+    "steam-377160"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "nexus-cp2077",
+   "games": [
+    "steam-1091500"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "nexus-witcher3",
+   "games": [
+    "steam-292030"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "factorio-wiki",
+   "games": [
+    "steam-427520"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "factorio-mods",
+   "games": [
+    "steam-427520"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "rimworld-wiki",
+   "games": [
+    "steam-294100"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "ffxiv-lodestone",
+   "games": [
+    "steam-39210"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "fflogs",
+   "games": [
+    "steam-39210"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "universalis",
+   "games": [
+    "steam-39210"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "garlandtools",
+   "games": [
+    "steam-39210"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "uesp-eso",
+   "games": [
+    "steam-306130"
+   ],
+   "shared": false
+  },
+  {
+   "resource": "esologs",
+   "games": [
+    "steam-306130"
+   ],
+   "shared": false
+  }
+ ]
+}
