@@ -1,1 +1,287 @@
-{}
+{
+ "apexstatus": {
+  "checked": "2026-12-10"
+ },
+ "battlemetrics-rust": {
+  "checked": "2026-12-10"
+ },
+ "bg3-wiki": {
+  "checked": "2026-12-10"
+ },
+ "bungie-d2": {
+  "checked": "2026-12-10"
+ },
+ "classic-logs": {
+  "checked": "2026-12-10"
+ },
+ "craftofexile": {
+  "checked": "2026-12-10"
+ },
+ "csstats": {
+  "checked": "2026-12-10"
+ },
+ "curseforge-mc": {
+  "checked": "2026-12-10"
+ },
+ "curseforge-wow": {
+  "checked": "2026-12-10"
+ },
+ "d2foundry": {
+  "checked": "2026-12-10"
+ },
+ "d4-official": {
+  "checked": "2026-12-10"
+ },
+ "d4builds": {
+  "checked": "2026-12-10"
+ },
+ "dim": {
+  "checked": "2026-12-10"
+ },
+ "dota-official": {
+  "checked": "2026-12-10"
+ },
+ "dotabuff": {
+  "checked": "2026-12-10"
+ },
+ "elden-fextralife": {
+  "checked": "2026-12-10"
+ },
+ "elden-mapgenie": {
+  "checked": "2026-12-10"
+ },
+ "esologs": {
+  "checked": "2026-12-10"
+ },
+ "factorio-mods": {
+  "checked": "2026-12-10"
+ },
+ "factorio-wiki": {
+  "checked": "2026-12-10"
+ },
+ "fflogs": {
+  "checked": "2026-12-10"
+ },
+ "ffxiv-lodestone": {
+  "checked": "2026-12-10"
+ },
+ "fortnite-official": {
+  "checked": "2026-12-10"
+ },
+ "fortnitegg": {
+  "checked": "2026-12-10"
+ },
+ "fortnitetracker": {
+  "checked": "2026-12-10"
+ },
+ "garlandtools": {
+  "checked": "2026-12-10"
+ },
+ "hltv": {
+  "checked": "2026-12-10"
+ },
+ "hs-official": {
+  "checked": "2026-12-10"
+ },
+ "hsreplay": {
+  "checked": "2026-12-10"
+ },
+ "icyveins-classic": {
+  "checked": "2026-12-10"
+ },
+ "icyveins-wow": {
+  "checked": "2026-12-10"
+ },
+ "leetify": {
+  "checked": "2026-12-10"
+ },
+ "lightgg": {
+  "checked": "2026-12-10"
+ },
+ "liquipedia-cs": {
+  "checked": "2026-12-10"
+ },
+ "liquipedia-dota": {
+  "checked": "2026-12-10"
+ },
+ "liquipedia-ow": {
+  "checked": "2026-12-10"
+ },
+ "lol-official": {
+  "checked": "2026-12-10"
+ },
+ "lol-wiki": {
+  "checked": "2026-12-10"
+ },
+ "lolalytics": {
+  "checked": "2026-12-10"
+ },
+ "lolesports": {
+  "checked": "2026-12-10"
+ },
+ "maxroll-d4": {
+  "checked": "2026-12-10"
+ },
+ "maxroll-poe2": {
+  "checked": "2026-12-10"
+ },
+ "mc-wiki": {
+  "checked": "2026-12-10"
+ },
+ "modrinth": {
+  "checked": "2026-12-10"
+ },
+ "murlok": {
+  "checked": "2026-12-10"
+ },
+ "nexus-bg3": {
+  "checked": "2026-12-10"
+ },
+ "nexus-cp2077": {
+  "checked": "2026-12-10"
+ },
+ "nexus-fo4": {
+  "checked": "2026-12-10"
+ },
+ "nexus-skyrimse": {
+  "checked": "2026-12-10"
+ },
+ "nexus-witcher3": {
+  "checked": "2026-12-10"
+ },
+ "opendota": {
+  "checked": "2026-12-10"
+ },
+ "opgg": {
+  "checked": "2026-12-10"
+ },
+ "osrs-official": {
+  "checked": "2026-12-10"
+ },
+ "osrs-wiki": {
+  "checked": "2026-12-10"
+ },
+ "overbuff": {
+  "checked": "2026-12-10"
+ },
+ "overframe": {
+  "checked": "2026-12-10"
+ },
+ "ow-official": {
+  "checked": "2026-12-10"
+ },
+ "pob": {
+  "checked": "2026-12-10"
+ },
+ "pob-poe2": {
+  "checked": "2026-12-10"
+ },
+ "poe-official": {
+  "checked": "2026-12-10"
+ },
+ "poe-trade": {
+  "checked": "2026-12-10"
+ },
+ "poe2-official": {
+  "checked": "2026-12-10"
+ },
+ "poe2-trade": {
+  "checked": "2026-12-10"
+ },
+ "poe2db": {
+  "checked": "2026-12-10"
+ },
+ "poedb": {
+  "checked": "2026-12-10"
+ },
+ "poeninja": {
+  "checked": "2026-12-10"
+ },
+ "poeninja-poe2": {
+  "checked": "2026-12-10"
+ },
+ "poewiki": {
+  "checked": "2026-12-10"
+ },
+ "r6tracker": {
+  "checked": "2026-12-10"
+ },
+ "raidbots": {
+  "checked": "2026-12-10"
+ },
+ "raiderio": {
+  "checked": "2026-12-10"
+ },
+ "raidreport": {
+  "checked": "2026-12-10"
+ },
+ "rimworld-wiki": {
+  "checked": "2026-12-10"
+ },
+ "rustlabs": {
+  "checked": "2026-12-10"
+ },
+ "siegegg": {
+  "checked": "2026-12-10"
+ },
+ "stardew-wiki": {
+  "checked": "2026-12-10"
+ },
+ "stratz": {
+  "checked": "2026-12-10"
+ },
+ "terraria-wiki": {
+  "checked": "2026-12-10"
+ },
+ "tracker-apex": {
+  "checked": "2026-12-10"
+ },
+ "tracker-val": {
+  "checked": "2026-12-10"
+ },
+ "uesp-eso": {
+  "checked": "2026-12-10"
+ },
+ "uesp-skyrim": {
+  "checked": "2026-12-10"
+ },
+ "ugg": {
+  "checked": "2026-12-10"
+ },
+ "universalis": {
+  "checked": "2026-12-10"
+ },
+ "val-official": {
+  "checked": "2026-12-10"
+ },
+ "vlr": {
+  "checked": "2026-12-10"
+ },
+ "wago": {
+  "checked": "2026-12-10"
+ },
+ "warcraftlogs": {
+  "checked": "2026-12-10"
+ },
+ "warframe-market": {
+  "checked": "2026-12-10"
+ },
+ "warframe-official": {
+  "checked": "2026-12-10"
+ },
+ "warframe-wiki": {
+  "checked": "2026-12-10"
+ },
+ "wow-forums": {
+  "checked": "2026-12-10"
+ },
+ "wow-official": {
+  "checked": "2026-12-10"
+ },
+ "wowhead": {
+  "checked": "2026-12-10"
+ },
+ "wowhead-classic": {
+  "checked": "2026-12-10"
+ }
+}
