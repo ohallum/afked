@@ -26,9 +26,9 @@ done
 card() { # game kind out
   [ -f "$cap/$1/card-$2.svg" ] && render "$cap/$1/card-$2.svg" "$out/$3" || echo "no $2 card for $1"
 }
-card riot-lol edge afked-league-of-legends-edge.png
-card epic-fortnite edge afked-fortnite-edge.png
-card steam-1938090 before-you-play afked-call-of-duty-before-you-play.png
+card riot-lol catch-up afked-league-of-legends-edge.png
+card epic-fortnite catch-up afked-fortnite-edge.png
+card steam-1938090 next-move afked-call-of-duty-before-you-play.png
 # Events and free rewards (founder, 2026-12-10: no patch notes twice on the
 # site): the first shooter with a live events card.
 for g in steam-1172470 bnet-overwatch2 steam-2767030 steam-1085660 steam-230410 steam-553850 steam-578080 steam-359550 steam-1938090 epic-fortnite riot-valorant steam-730; do

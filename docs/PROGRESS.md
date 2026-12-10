@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-10: v0.38.0 released
+- Founder: "lets see version now". Ships Intelligence 2.0 Phase 1 (catch-up, Next Move, depth), light mode, the approved tagline, the feedback page (local only until the endpoint exists) and the de-duplication fixes. Report: docs/releases/v0.38.0-cost.md.
+- Site: the old Edge/Before You Play card images are replaced by catch-up and Next Move captures (same file names; CI recaptures).
+
 ## 2026-12-10: Light mode (Settings › Overlay › Appearance)
 - Founder: "in the settings, add a light mode option, but keep it default dark". Settings › Overlay › Appearance: Dark (default) / Light, saved on this PC (`settings.appearance`).
 - How: the overlay is laid out as always, then every colour is mapped once (`layout.Lighten`). Design-token colours use designed light values from `design-tokens/tokens.json` "light" (generated into `lightPalette`; the logo becomes the brand's light lockup, action purple + midnight). Tints get their lightness inverted. Text on dark or purple fills (Time to Play, selected chips) stays white. Images are untouched. Scrollbar and window border follow.

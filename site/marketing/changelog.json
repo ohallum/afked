@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.38.0",
+  "date": "2026-12-10",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "The 30-second catch-up: the most important change first, then Your Next Move"
+   },
+   {
+    "kind": "new",
+    "text": "Pick how deep to go: Quick, Full or Sweaty"
+   },
+   {
+    "kind": "new",
+    "text": "Light mode in Settings (dark stays the default)"
+   },
+   {
+    "kind": "fix",
+    "text": "Each story shows once on the overview: no more repeats"
+   }
+  ]
+ },
+ {
   "version": "0.37.3",
   "date": "2026-12-09",
   "changes": [

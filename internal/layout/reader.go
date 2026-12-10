@@ -327,7 +327,8 @@ func IsVideo(s briefing.Story) bool {
 
 // CardSVG renders one Overview card on its own, exactly as the overlay
 // draws it (for marketing shots that don't depend on page offsets).
-// kind: "edge" | "before-you-play" | "events". "" when the card is empty.
+// kind: "catch-up" | "next-move" | "events" (and the older "edge",
+// "before-you-play"). "" when the card is empty.
 func CardSVG(b briefing.Briefing, st UIState, m Measurer, w float64, kind string, now time.Time) string {
 	var ops []Op
 	var h float64
@@ -344,6 +345,15 @@ func CardSVG(b briefing.Briefing, st UIState, m Measurer, w float64, kind string
 		ops, h, _ = bypCard(m, b, b.BeforeYouPlay, st, w)
 	case "events":
 		ops, h, _ = rewardsModule(m, b, st, w, now)
+	case "catch-up", "next-move":
+		// Intelligence 2.0: the Overview's top as the player sees it.
+		p := briefing.Compose(b, now)
+		if kind == "catch-up" && len(p.CatchUp) > 0 {
+			ops, h, _ = catchUpCard(m, p.CatchUp, st, w)
+		}
+		if kind == "next-move" && len(p.NextMove) > 0 {
+			ops, h, _ = nextMoveCard(m, p.NextMove, st, w, now)
+		}
 	}
 	if h <= 0 {
 		return ""

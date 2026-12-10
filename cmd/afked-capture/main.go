@@ -90,7 +90,7 @@ func main() {
 	if L := layout.Build(b, func() layout.UIState { v := st; v.Tab = videoTab(b); return v }(), m, 760, 720, now); videoTab(b) != 0 {
 		write(filepath.Join(dir, "window-videos-760x720.svg"), L.SVG(0))
 	}
-	for _, kind := range []string{"edge", "before-you-play", "events"} {
+	for _, kind := range []string{"catch-up", "next-move", "events"} {
 		if svg := layout.CardSVG(b, st, m, 430, kind, now); svg != "" {
 			write(filepath.Join(dir, "card-"+kind+".svg"), svg)
 		}
