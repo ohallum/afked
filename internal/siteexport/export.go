@@ -61,6 +61,29 @@ var (
 type game struct {
 	Name string `json:"name"`
 	Img  string `json:"img"`
+	Hud  string `json:"hud"`
+}
+
+// hudFor picks the made-up, wordless HUD the home page's game screen shows
+// behind a hero game (founder, 2026-12-10: "for COD it's a radar and gun").
+// Kinds: fps, moba, souls, horror, arpg, sport, mmo (default).
+func hudFor(name string) string {
+	n := strings.ToLower(name)
+	for _, k := range []struct{ hud, words string }{
+		{"moba", "league of legends|dota"},
+		{"horror", "dead by daylight"},
+		{"arpg", "path of exile|diablo|last epoch|torchlight"},
+		{"souls", "elden ring|dark souls|monster hunter|lies of p|black myth"},
+		{"sport", "rocket league|fc 2|nba 2k|forza|f1"},
+		{"fps", "call of duty|counter-strike|valorant|apex|overwatch|pubg|rainbow six|destiny|the finals|marvel rivals|helldivers|warframe|battlefield|escape from tarkov|halo|fortnite|deadlock|team fortress|arc raiders|delta force"},
+	} {
+		for _, w := range strings.Split(k.words, "|") {
+			if strings.Contains(n, w) {
+				return k.hud
+			}
+		}
+	}
+	return "mmo"
 }
 
 func route(file string) string {
@@ -148,7 +171,13 @@ func exportPage(name, s string, assets map[string]string) ([]byte, error) {
 	if len(lines) > 0 {
 		body = strings.Replace(body, `">{{line}}<`, `" id="afk-line">`+htmlEscape(lines[0])+`<`, 1)
 	}
+	for i := range games {
+		if games[i].Hud == "" {
+			games[i].Hud = hudFor(games[i].Name)
+		}
+	}
 	if len(games) > 0 {
+		body = strings.Replace(body, `data-hud="{{game.hud}}"`, `data-hud="`+games[0].Hud+`"`, -1)
 		body = strings.Replace(body, `src="{{game.img}}"`, `id="afk-game-img" src="`+games[0].Img+`"`, 1)
 		body = strings.Replace(body, `">{{game.name}}<`, `" data-afk-game>`+htmlEscape(games[0].Name)+`<`, -1)
 	}
@@ -207,7 +236,7 @@ func exportPage(name, s string, assets map[string]string) ([]byte, error) {
 	if len(lines) > 1 || len(games) > 1 {
 		lj, _ := json.Marshal(lines)
 		gj, _ := json.Marshal(games)
-		fmt.Fprintf(&o, "<script>(function(){var l=%s,g=%s,i=0,k=0;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var e=document.getElementById('afk-line');if(e&&l.length>1)setInterval(function(){i=(i+1)%%l.length;e.textContent=l[i]},2400);var im=document.getElementById('afk-game-img');if(im&&g.length>1)setInterval(function(){k=(k+1)%%g.length;im.src=g[k].img;document.querySelectorAll('[data-afk-game]').forEach(function(n){n.textContent=g[k].name})},12000)})();</script>\n", lj, gj)
+		fmt.Fprintf(&o, "<script>(function(){var l=%s,g=%s,i=0,k=0;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var e=document.getElementById('afk-line');if(e&&l.length>1)setInterval(function(){i=(i+1)%%l.length;e.textContent=l[i]},2400);var im=document.getElementById('afk-game-img');if(im&&g.length>1)setInterval(function(){k=(k+1)%%g.length;im.src=g[k].img;document.querySelectorAll('[data-afk-game]').forEach(function(n){n.textContent=g[k].name});document.querySelectorAll('[data-hud]').forEach(function(n){n.setAttribute('data-hud',g[k].hud)})},12000)})();</script>\n", lj, gj)
 	}
 	o.WriteString("</body>\n</html>\n")
 	return []byte(o.String()), nil

@@ -29,3 +29,17 @@ func TestLatestUpdateBlock(t *testing.T) {
 		t.Fatal("no block without a recent official update")
 	}
 }
+
+// TestHudFor: the home page's made-up game screen shows a HUD that fits
+// each hero game (founder, 2026-12-10: radar and gun for Call of Duty).
+func TestHudFor(t *testing.T) {
+	for name, want := range map[string]string{
+		"Call of Duty": "fps", "VALORANT": "fps", "Rainbow Six Siege": "fps", "Counter-Strike 2": "fps",
+		"League of Legends": "moba", "Elden Ring": "souls", "Dead by Daylight": "horror",
+		"Path of Exile 2": "arpg", "World of Warcraft": "mmo", "Rocket League": "sport",
+	} {
+		if got := hudFor(name); got != want {
+			t.Errorf("hudFor(%q) = %q, want %q", name, got, want)
+		}
+	}
+}
