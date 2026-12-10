@@ -265,8 +265,8 @@ type Briefing struct {
 	Art            string // game art URL (Steam header) when available
 	// Creators: this game's top creators and their links (Creators tab).
 	Creators []Creator
-	Hero           string // wide banner art (Steam library hero)
-	Logo           string // the game's official logo (transparent PNG)
+	Hero     string // wide banner art (Steam library hero)
+	Logo     string // the game's official logo (transparent PNG)
 	// Unrecognised: AFKed doesn't know which game this is (not in the
 	// catalog, no Steam identity, not picked by the player): the header
 	// offers "Not the right game?".
