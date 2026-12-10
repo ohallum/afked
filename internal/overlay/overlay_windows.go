@@ -1011,6 +1011,11 @@ func (o *Overlay) activate(h layout.Hit) {
 		if h.Index >= 0 && h.Index < len(o.b.MyGames) && o.CB.OpenGame != nil {
 			o.CB.OpenGame(o.b.MyGames[h.Index].Key)
 		}
+	case layout.ActDiscoverGame:
+		if h.URL != "" && o.CB.OpenGame != nil {
+			o.st.Page, o.st.Tab, o.st.Scroll = "", 0, 0
+			o.CB.OpenGame(h.URL)
+		}
 	case layout.ActMute:
 		o.st.ShowOff = !o.st.ShowOff
 		if o.CB.SetShow != nil {

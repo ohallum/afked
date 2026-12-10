@@ -1041,12 +1041,15 @@ func topVideos(in Input, shown []Story) []Story {
 		}
 		vs = append(vs, v{it, float64(it.Views) * math.Exp(-age/14)})
 	}
-	if len(vs) == 0 {
-		// No creator videos in two weeks: the most recent ones, marked older.
+	if len(vs) < 6 {
+		// Few creator videos in two weeks: top up with the most recent
+		// older ones (and official channels'), dated as older. Founder
+		// (2026-12-10): Watch showed only the creators list.
 		for _, it := range in.Items {
-			if it.Kind == "video" && (it.Role == "creator" || quietGame(in)) && it.Views > 0 && !seen[it.URL] && it.Published.After(in.Now.Add(-videoLookback(in))) && !dup(it) {
+			if it.Kind == "video" && (it.Role == "creator" || it.Role == "official" || quietGame(in)) && it.Views > 0 && !seen[it.URL] && it.Published.After(in.Now.Add(-videoLookback(in))) && !dup(it) {
 				seen[it.URL] = true
-				vs = append(vs, v{it, float64(it.Published.Unix())})
+				// Below every recent video, newest first.
+				vs = append(vs, v{it, -1 / float64(1+in.Now.Sub(it.Published).Hours())})
 			}
 		}
 	}
@@ -1589,7 +1592,7 @@ func (b Briefing) FooterStatus(now time.Time) (title, sub string, kind StatusKin
 	switch b.State {
 	case StateLoading, StateRefreshing:
 		if !b.Complete {
-			return "Checking for news…", saved, StatusRefreshing
+			return b.CheckingPhrase(now), saved, StatusRefreshing
 		}
 	case StateCached:
 		if b.NoNetwork {
@@ -1619,7 +1622,27 @@ func (b Briefing) FooterStatus(now time.Time) (title, sub string, kind StatusKin
 	if b.Complete {
 		return "Up to date", checked, StatusCurrent
 	}
-	return "Checking for news…", saved, StatusRefreshing
+	// Not checking right now (founder, 2026-12-10: "Checking for news…"
+	// sat next to "Saved 11m ago"). The funny lines are only for a check
+	// that is actually running; otherwise say what's on screen.
+	if n := b.NewsCount(); n > 0 {
+		if !b.AwayFrom.IsZero() {
+			return fmt.Sprintf("%d new since you last played", n), saved, StatusNew
+		}
+		return plural(n, "new update"), saved, StatusNew
+	}
+	return "Showing saved briefing", saved, StatusCached
+}
+
+// CheckingPhrase: while AFKed checks, the footer shows the game's own
+// loading lines (founder, 2026-12-10: "it needs to be the funny text in
+// the loading screen per game, no checking for news"), changing every few
+// seconds.
+func (b Briefing) CheckingPhrase(now time.Time) string {
+	if len(b.LoadingPhrases) == 0 {
+		return "Reading patch notes so you don't have to."
+	}
+	return b.LoadingPhrases[int(now.Unix()/4)%len(b.LoadingPhrases)]
 }
 
 // IsViewed: the player has looked at this story (or any story merged into

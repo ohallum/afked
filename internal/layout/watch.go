@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"net/url"
 	"sort"
 	"strings"
 	"time"
@@ -91,6 +92,8 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			y += 10
 		}
 		add(videoList(m, b, st, w, now, "", favs))
+		y += 10
+		add(moreToWatch(m, b, st, w))
 		if len(b.Creators) > 0 {
 			y += 10
 			add(creatorsList(m, b, st, w, now, favs))
@@ -123,6 +126,10 @@ func videoList(m Measurer, b briefing.Briefing, st UIState, w float64, now time.
 		if favs[briefing.CreatorKey(v.ChannelURL, v.Source)] {
 			sc *= 1.25
 		}
+		if v.Older {
+			// Older top-ups stay below this fortnight's videos, newest first.
+			sc = -now.Sub(v.Published).Hours()
+		}
 		rows = append(rows, row{v, base + k, sc})
 	}
 	if filter == "official" {
@@ -140,6 +147,14 @@ func videoList(m Measurer, b briefing.Briefing, st UIState, w float64, now time.
 	hd := map[string]string{"": "Top videos this week", "trending": "Trending right now", "guides": "Video guides", "official": "From the developer"}[filter]
 	if len(rows) == 0 {
 		return nil, 0, nil
+	}
+	if filter == "" {
+		for _, r := range rows {
+			if r.s.Older {
+				hd = "Latest videos" // not all from this week: say so
+				break
+			}
+		}
 	}
 	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: hd, Font: FontTitle, Color: T.Text})
 	y += lineH(FontTitle) + 10
@@ -324,4 +339,36 @@ func covers(f store.FavCreator, game string) bool {
 		}
 	}
 	return false
+}
+
+// moreToWatch: link-outs for more than AFKed's own list (guides and new
+// uploads on YouTube, streams on Twitch). Links only: AFKed reads no live
+// data, so it never says who is live.
+func moreToWatch(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, float64, []Hit) {
+	T := Theme
+	name := briefing.ShortName(b.GameName)
+	q := url.QueryEscape(b.GameName)
+	links := []struct{ label, u string }{
+		{name + " guides on YouTube", "https://www.youtube.com/results?search_query=" + url.QueryEscape(b.GameName+" guide")},
+		{"Newest " + name + " videos", "https://www.youtube.com/results?search_query=" + q + "&sp=CAI%253D"},
+		{"Find " + name + " streams on Twitch", "https://www.twitch.tv/search?term=" + q},
+	}
+	var ops []Op
+	var hits []Hit
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: 0, Text: "More to watch", Font: FontTitle, Color: T.Text})
+	y := lineH(FontTitle) + 8
+	x := 0.0
+	ch := 30.0
+	for _, l := range links {
+		lw := m.Width(l.label+" ↗", FontSmallB) + 24
+		if x > 0 && x+lw > w {
+			x = 0
+			y += ch + 8
+		}
+		ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y, W: lw, H: ch, Radius: 15, Fill: T.CardBg, Border: T.PanelBorder, HasBorder: true},
+			Op{Kind: OpText, X: x + 12, Y: y + (ch-lineH(FontSmallB))/2, Text: l.label + " ↗", Font: FontSmallB, Color: T.AccentSoft})
+		hits = append(hits, Hit{X: x, Y: y, W: lw, H: ch, Action: ActOpen, Index: -4, URL: l.u, Tip: "Opens in your browser"})
+		x += lw + 8
+	}
+	return ops, y + ch + 6, hits
 }

@@ -34,7 +34,7 @@ import (
 )
 
 var (
-	version = "0.40.0-dev"
+	version = "0.40.1-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -281,6 +281,12 @@ func main() {
 		return fixCandidates(ctx, cat, ss, q)
 	}
 	a.Family = func(key string) string { f, _ := cat.FamilyOf(key); return f }
+	a.CatalogGame = func(key string) (string, int, bool) {
+		if g := cat.LookupKey(key); g != nil {
+			return g.Name, g.SteamAppID, true
+		}
+		return "", 0, false
+	}
 	a.SteamAppFor = func(key, name string) int {
 		if g := cat.LookupKey(key); g != nil && g.SteamAppID != 0 {
 			return g.SteamAppID

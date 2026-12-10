@@ -99,6 +99,13 @@ func main() {
 		write("nav-watch-760.svg", layout.Build(crb, layout.UIState{Tab: layout.TabWatch, FavCreators: favs}, m, 760, 1400, now), 0)
 		write("nav-favorites-760.svg", layout.Build(crb, layout.UIState{Tab: layout.TabWatch, TabFilter: "fav", FavCreators: favs}, m, 760, 900, now), 0)
 		write("nav-favorites-empty-760.svg", layout.Build(crb, layout.UIState{Tab: layout.TabWatch, TabFilter: "fav"}, m, 760, 700, now), 0)
+		dsb := crb
+		dsb.MyGames = []briefing.GameRef{{Key: crb.GameKey, Name: crb.GameName, Current: true}, {Key: "bnet-wow@forever", Name: "WoW Forever", LastPlayed: now.AddDate(0, 0, -1)},
+			{Key: "steam-730", Name: "Counter-Strike 2", LastPlayed: now.AddDate(0, 0, -3)}, {Key: "steam-2623190", Name: "The Elder Scrolls IV: Oblivion Remastered", LastPlayed: now.AddDate(0, 0, -9)}}
+		write("discover-760.svg", layout.Build(dsb, layout.UIState{Page: layout.PageDiscover}, m, 760, 900, now), 0)
+		wb := crb
+		wb.TopVideos = wb.TopVideos[:min(2, len(wb.TopVideos))]
+		write("watch-few-760.svg", layout.Build(wb, layout.UIState{Tab: layout.TabWatch}, m, 760, 1100, now), 0)
 		write("nav-drawer-760.svg", layout.Build(crb, layout.UIState{DrawerT: 1}, m, 760, 900, now), 0)
 		write("nav-narrow-440.svg", layout.Build(crb, layout.UIState{Tab: layout.TabWatch, FavCreators: favs}, m, 440, 1100, now), 0)
 		write("resize-grip-760.svg", layout.Build(crb, layout.UIState{ResizeEdge: "left", Hover: layout.HoverKey{Action: layout.ActResize}}, m, 760, 700, now), 0)
@@ -130,6 +137,7 @@ func main() {
 			write("resources-filter-760.svg", layout.Build(wr, layout.UIState{Page: layout.PageResources, ResIntent: "analyze gameplay", Query: "logs", SearchFocus: true}, m, 760, 900, now), 0)
 			write("resources-light-760.svg", layout.Build(rb("steam-730", "Counter-Strike 2"), layout.UIState{Page: layout.PageResources, Light: true}, m, 760, 1100, now), 0)
 			write("nav-toolkit-760.svg", layout.Build(wr, layout.UIState{Tab: layout.TabToolkit, ResPrefs: fav}, m, 760, 1500, now), 0)
+			write("toolkit-forever-760.svg", layout.Build(rb("bnet-wow@forever", "WoW Forever"), layout.UIState{Tab: layout.TabToolkit}, m, 760, 1500, now), 0)
 			write("nav-toolkit-440.svg", layout.Build(wr, layout.UIState{Tab: layout.TabToolkit}, m, 440, 1300, now), 0)
 			write("resources-drawer-760.svg", layout.Build(wr, layout.UIState{Page: layout.PageResources, DrawerT: 1}, m, 760, 900, now), 0)
 		}

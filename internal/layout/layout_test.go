@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/intel"
 	"afked/internal/sources"
 	"afked/internal/store"
 )
@@ -742,5 +743,42 @@ func TestNarrowTabsScroll(t *testing.T) {
 	}
 	if L := Build(b, UIState{}, ApproxMeasurer{}, 900, 900, now); hasHit(L, ActTabScroll) || len(rows(L)) != 1 {
 		t.Fatal("wide: all tabs, no arrows")
+	}
+}
+
+// TestDiscoverOpensBriefings (founder, 2026-12-10: "discover games still
+// not working"): the page lists your games and suggestions, and every row
+// is a click target that opens that game's briefing.
+func TestDiscoverOpensBriefings(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	b := pulseBriefing()
+	b.MyGames = []briefing.GameRef{
+		{Key: b.GameKey, Name: b.GameName, Current: true},
+		{Key: "steam-730", Name: "Counter-Strike 2", LastPlayed: now.AddDate(0, 0, -3)},
+		{Key: "bnet-wow@forever", Name: "WoW Forever", LastPlayed: now.AddDate(0, 0, -1)},
+	}
+	b.Discover = []intel.Suggestion{{GameID: "steam-2623190", Name: "Oblivion Remastered", Reason: "Open-world RPG"}, {GameID: "steam-620", Name: "Portal 2"}}
+	for _, w := range []float64{440, 760} {
+		L := Build(b, UIState{Page: PageDiscover}, ApproxMeasurer{}, w, 1200, now)
+		games, sug := 0, 0
+		for _, h := range L.Hits {
+			switch {
+			case h.Action == ActGame && h.Index > 0:
+				games++
+			case h.Action == ActDiscoverGame && h.URL != "":
+				sug++
+			}
+		}
+		txt := allText(L)
+		if games != 2 || sug != 2 || !strings.Contains(txt, "Your games") || !strings.Contains(txt, "WoW Forever") {
+			t.Fatalf("w=%v: games=%d suggestions=%d\n%s", w, games, sug, txt)
+		}
+	}
+	found := false
+	for _, it := range navItems(b) {
+		found = found || it.id == NavDiscover
+	}
+	if !found {
+		t.Fatal("Discover games is in the drawer")
 	}
 }

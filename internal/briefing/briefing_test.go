@@ -464,8 +464,18 @@ func TestFooterStatus(t *testing.T) {
 		has  string
 	}{
 		{func() Briefing { b := base; b.State, b.CaughtUp, b.Complete = StateCaughtUp, true, true; return b }(), StatusCurrent, "You're caught up"},
-		{func() Briefing { b := base; b.State = StateRefreshing; return b }(), StatusRefreshing, "Checking"},
-		{func() Briefing { b := base; b.State = StateLoading; return b }(), StatusRefreshing, "Checking"},
+		{func() Briefing {
+			b := base
+			b.State = StateRefreshing
+			b.LoadingPhrases = []string{"Bribing the patch notes"}
+			return b
+		}(), StatusRefreshing, "Bribing the patch notes"},
+		{func() Briefing {
+			b := base
+			b.State = StateLoading
+			b.LoadingPhrases = []string{"Bribing the patch notes"}
+			return b
+		}(), StatusRefreshing, "Bribing the patch notes"},
 		{func() Briefing { b := base; b.State = StateCached; return b }(), StatusCached, "saved"},
 		{func() Briefing { b := base; b.State, b.NoNetwork = StateCached, true; return b }(), StatusOffline, "offline"},
 		{func() Briefing { b := base; b.State = StateUnavailable; return b }(), StatusUnavailable, "Couldn't check"},
@@ -636,5 +646,40 @@ func TestLastUpdateMonthsAgo(t *testing.T) {
 				t.Fatalf("%s: %q must be labelled Older", name, s.Title)
 			}
 		}
+	}
+}
+
+// TestFooterNeverClaimsAFakeCheck (founder, 2026-12-10): the game's funny
+// loading lines show only while a check runs; an incomplete briefing that
+// isn't checking says what's on screen, never "Checking for news…".
+func TestFooterNeverClaimsAFakeCheck(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	b := Briefing{State: StateFresh, CachedAt: now.Add(-11 * time.Minute), LoadingPhrases: []string{"Counting loot goblins"}}
+	title, _, kind := b.FooterStatus(now)
+	if strings.Contains(title, "Checking") || title == "Counting loot goblins" || kind == StatusRefreshing {
+		t.Fatalf("not checking, got %q (%v)", title, kind)
+	}
+	b.State = StateRefreshing
+	if title, _, _ := b.FooterStatus(now); title != "Counting loot goblins" {
+		t.Fatalf("a real refresh shows the game's line, got %q", title)
+	}
+}
+
+// TestWatchTopsUpVideos (founder, 2026-12-10: Watch showed only the
+// creators list): with few videos this fortnight, older ones fill the list
+// below the recent ones, dated as older.
+func TestWatchTopsUpVideos(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	var items []sources.Item
+	for i, d := range []int{2, 5, 30, 45, 60, 90, 120} {
+		items = append(items, sources.Item{ID: fmt.Sprintf("v%d", i), Title: fmt.Sprintf("Forever video %d", i), Kind: "video", Role: "creator",
+			Source: fmt.Sprintf("Creator%d", i), Views: 1000 * (i + 1), Published: now.AddDate(0, 0, -d), URL: fmt.Sprintf("https://youtu.be/v%d", i)})
+	}
+	b := Build(Input{GameKey: "bnet-wow@forever", GameName: "WoW Forever", Items: items, Now: now, CachedAt: now, Settings: store.DefaultSettings()})
+	if len(b.TopVideos) < 6 {
+		t.Fatalf("want at least 6 videos, got %d", len(b.TopVideos))
+	}
+	if b.TopVideos[0].Older || b.TopVideos[1].Older || !b.TopVideos[2].Older {
+		t.Fatalf("recent first, older after and dated: %v %v %v", b.TopVideos[0].Older, b.TopVideos[1].Older, b.TopVideos[2].Older)
 	}
 }

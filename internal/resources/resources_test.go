@@ -63,8 +63,14 @@ func TestEditionsAreSeparate(t *testing.T) {
 	if !classic["wowhead-classic"] || retail["wowhead-classic"] {
 		t.Fatal("Wowhead Classic belongs to Classic")
 	}
-	if !forever["wow-official"] || !unknown["wow-official"] || forever["curseforge-wow"] {
-		t.Fatal("WoW Forever / unknown edition: shared resources only")
+	// WoW Forever: its own verified tools (founder, 2026-12-10: the
+	// Forever toolkit was empty), never Retail or Classic sites.
+	if !forever["wow-official"] || !forever["wowhead-forever"] || !forever["icyveins-forever"] || !forever["curseforge-wow"] ||
+		forever["wowhead"] || forever["wowhead-classic"] || forever["warcraftlogs"] || forever["icyveins-classic"] {
+		t.Fatalf("WoW Forever toolkit: %v", forever)
+	}
+	if !unknown["wow-official"] || unknown["curseforge-wow"] || unknown["wowhead-forever"] {
+		t.Fatal("unknown edition: shared resources only")
 	}
 	if c1, c2 := ids(For("steam-238960", c, nil)), ids(For("ggg-poe2", c, nil)); c1["poe2db"] || c2["poe-trade"] || !c1["pob"] || !c2["pob-poe2"] {
 		t.Fatal("PoE 1 and PoE 2 must not mix")
@@ -166,7 +172,42 @@ func TestDiscordDoesNotDominate(t *testing.T) {
 			n++
 		}
 	}
-	if n > 2 {
-		t.Fatalf("%d Discord servers", n)
+	if n != 0 {
+		t.Fatalf("%d Discord servers in the Toolkit (they belong in Community)", n)
+	}
+	for _, x := range For("bnet-wow@forever", c, comms) {
+		if strings.Contains(x.URL, "reddit.com") {
+			t.Fatal("subreddits belong in Community, not the Toolkit")
+		}
+	}
+}
+
+// TestEveryEditionHasTools (founder, 2026-12-10): when a game's editions
+// have their own tools, no edition may be left with only the official
+// site and community links.
+func TestEveryEditionHasTools(t *testing.T) {
+	c := cat(t)
+	for _, g := range c.Games {
+		if len(g.Editions) == 0 {
+			continue
+		}
+		any := false
+		count := map[string]int{}
+		for _, e := range g.Editions {
+			for _, x := range For(g.ID+"@"+e.ID, c, nil) {
+				if x.Compat == "exact" && !has(x.Categories, "Community") && !has(x.Categories, "Official") {
+					count[e.ID]++
+					any = true
+				}
+			}
+		}
+		if !any {
+			continue
+		}
+		for _, e := range g.Editions {
+			if count[e.ID] < 3 {
+				t.Errorf("%s: edition %q has %d tools of its own", g.Name, e.Name, count[e.ID])
+			}
+		}
 	}
 }

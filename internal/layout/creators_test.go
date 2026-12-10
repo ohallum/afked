@@ -73,3 +73,23 @@ func TestGameDiscoveryOpensYourGames(t *testing.T) {
 		t.Fatalf("game buttons: %v (want 1 and 2 only)", got)
 	}
 }
+
+// TestWatchIsMoreThanCreators (founder, 2026-12-10): Watch always offers
+// videos to open, not only the creators list: AFKed's own videos when it
+// has them, and links out to YouTube guides, new uploads and Twitch.
+func TestWatchIsMoreThanCreators(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	b := briefing.Briefing{GameKey: "bnet-wow@forever", GameName: "WoW Forever", State: briefing.StateFresh,
+		Creators: []briefing.Creator{{Name: "Xaryu", Index: -1}}}
+	L := Build(b, UIState{Tab: TabWatch}, ApproxMeasurer{}, 760, 1400, now)
+	links := 0
+	for _, h := range L.Hits {
+		if h.Action == ActOpen && (strings.Contains(h.URL, "youtube.com/results") || strings.Contains(h.URL, "twitch.tv/search")) {
+			links++
+		}
+	}
+	txt := allText(L)
+	if links != 3 || !strings.Contains(txt, "More to watch") || strings.Contains(strings.ToLower(txt), "live now") {
+		t.Fatalf("links=%d\n%s", links, txt)
+	}
+}

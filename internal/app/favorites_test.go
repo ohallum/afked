@@ -47,3 +47,33 @@ func TestCreatorFavoritesAreGlobal(t *testing.T) {
 		t.Fatalf("after unfavoriting in another game: %+v", got)
 	}
 }
+
+// TestDiscoverOpensUninstalledGame: a suggested game from Discover opens
+// its briefing (look-only: no launch counted, not added to My Games).
+func TestDiscoverOpensUninstalledGame(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.CatalogGame = func(key string) (string, int, bool) {
+		if key == "steam-620" {
+			return "Portal 2", 620, true
+		}
+		return "", 0, false
+	}
+	if !a.ShowGame("steam-620") {
+		t.Fatal("a catalog game must open")
+	}
+	a.mu.Lock()
+	gs := a.state.Games["steam-620"]
+	mine := a.myGamesLocked()
+	a.mu.Unlock()
+	if gs == nil || !gs.LookOnly || gs.Launches != 0 {
+		t.Fatalf("look-only entry: %+v", gs)
+	}
+	for _, g := range mine {
+		if g.Key == "steam-620" && !g.Installed {
+			t.Fatal("a game only looked at is not one of My Games")
+		}
+	}
+	if a.ShowGame("nope-123") {
+		t.Fatal("unknown games don't open")
+	}
+}

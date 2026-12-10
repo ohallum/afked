@@ -53,3 +53,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | A CS2 commentary video ("Year of the Bot Farm") was listed as a guide | internal/intel:TestGuideTitles |
 | 2026-12-10 | Quiet games (Oblivion Remastered) showed no information: history older than 60 days was discarded | internal/briefing:TestQuietGameReachesBack |
 | 2026-12-10 | Quiet game: dated history hidden under 'All caught up', and a months-old patch badged NEW | internal/layout:TestQuietGameArchiveOnScreen |
+| 2026-12-10 | Footer said 'Checking for news…' while nothing was checking; refresh now shows the game's loading lines | internal/briefing:TestFooterNeverClaimsAFakeCheck |
+| 2026-12-10 | Discover games page had no click targets and didn't list your games | internal/layout:TestDiscoverOpensBriefings, internal/app:TestDiscoverOpensUninstalledGame |

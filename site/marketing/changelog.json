@@ -1,5 +1,31 @@
 [
  {
+  "version": "0.40.1",
+  "date": "2026-12-10",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Discover games lists your games and suggestions, and every one opens its briefing"
+   },
+   {
+    "kind": "fix",
+    "text": "WoW Forever gets its own toolkit: Wowhead, Icy Veins, Warcraft Tavern, Mobalytics, CurseForge and more"
+   },
+   {
+    "kind": "fix",
+    "text": "Discord and Reddit live in Community only, no longer repeated in Toolkit"
+   },
+   {
+    "kind": "new",
+    "text": "Watch tops up with recent videos and links to guides, new uploads and Twitch streams"
+   },
+   {
+    "kind": "fix",
+    "text": "The footer shows your game's loading lines while it checks, and never says it's checking when it isn't"
+   }
+  ]
+ },
+ {
   "version": "0.40.0",
   "date": "2026-12-10",
   "changes": [

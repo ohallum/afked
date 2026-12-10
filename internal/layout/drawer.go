@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/sources"
 )
 
 // Navigation drawer (UI & Animation Handoff §14): hidden by default, slides
@@ -56,7 +57,7 @@ func navItems(b briefing.Briefing) []navItem {
 			n++
 		}
 	}
-	if len(b.Discover) > 0 {
+	if len(b.Discover) > 0 || len(b.MyGames) > 1 {
 		items = append(items, navItem{id: NavDiscover, label: "Discover games"})
 	}
 	return append(items, navItem{id: NavFeedback, label: "Make AFKed Better"}, navItem{id: NavSettings, label: "Settings"}, navItem{id: NavAbout, label: "About AFKed"})
@@ -284,6 +285,9 @@ func buildGames(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 // buildDiscover: games like this one the player doesn't have yet (the
 // existing Game Discovery, as a page).
 func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
+	// Founder (2026-12-10): "game discovery needs to be games that I play
+	// and I click them and it takes me to that briefing". Your games come
+	// first, then suggestions; every row opens that game's briefing.
 	T := Theme
 	L := Layout{W: width}
 	pad := T.Pad + 4
@@ -293,19 +297,108 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	y += 16
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Discover games", Font: Font{Size: 22, Line: 28, Weight: 700}, Color: T.Text})
 	y += 30
-	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "If you like " + briefing.ShortName(b.GameName) + ", these are worth a look", Font: FontSmall, Color: T.Text2})
+	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Your games and a few worth a look. Click one to open its briefing.", Font: FontSmall, Color: T.Text2})
 	headerH := y + 28
-	ops, h := discoveryCard(m, b.Discover, inner, st)
-	for _, op := range ops {
-		op.X += pad
-		L.Content = append(L.Content, op)
+
+	var O []Op
+	cy := 0.0
+	rh := 60.0
+	thumbW := 96.0
+	cols := 1
+	if inner >= 600 {
+		cols = 2
 	}
-	L.ContentH = h + 16
+	colW := (inner - float64(cols-1)*10) / float64(cols)
+	section := func(title string) {
+		O = append(O, Op{Kind: OpText, X: pad, Y: cy, Text: title, Font: FontTitle, Color: T.Text})
+		cy += lineH(FontTitle) + 8
+	}
+	type row struct {
+		name, sub, art string
+		hit            Hit
+	}
+	grid := func(rows []row) {
+		for k, r := range rows {
+			x := pad + float64(k%cols)*(colW+10)
+			ry := cy + float64(k/cols)*(rh+10)
+			hit := r.hit
+			hov := st.Hover.Action == hit.Action && st.Hover.Index == hit.Index && st.Hover.Action != ActNone
+			fill := T.CardBg
+			if hov {
+				fill = T.CardHover
+			}
+			O = append(O, Op{Kind: OpRoundRect, X: x, Y: ry, W: colW, H: rh, Radius: T.CardRadius, Fill: fill})
+			tx := x + 12
+			if r.art != "" && st.img(r.art) {
+				O = append(O, Op{Kind: OpImage, X: x + 8, Y: ry + 8, W: thumbW, H: rh - 16, Radius: 6, Text: r.art})
+				tx = x + 8 + thumbW + 12
+			} else {
+				O = append(O, Op{Kind: OpRoundRect, X: x + 8, Y: ry + 8, W: 44, H: rh - 16, Radius: 6, Fill: T.CardHighlight})
+				letter := strings.ToUpper(string([]rune(r.name)[:1]))
+				lw := m.Width(letter, FontTitle)
+				O = append(O, Op{Kind: OpText, X: x + 8 + (44-lw)/2, Y: ry + (rh-lineH(FontTitle))/2, Text: letter, Font: FontTitle, Color: T.Text})
+				tx = x + 8 + 44 + 12
+			}
+			tw := x + colW - tx - 28
+			ty := ry + (rh-lineH(FontSmallB)-lineH(FontSmall))/2
+			O = append(O, Op{Kind: OpText, X: tx, Y: ty, Text: line1(m, r.name, FontSmallB, tw), Font: FontSmallB, Color: T.Text})
+			O = append(O, Op{Kind: OpText, X: tx, Y: ty + lineH(FontSmallB), Text: line1(m, r.sub, FontSmall, tw), Font: FontSmall, Color: T.Text2})
+			O = append(O, Op{Kind: OpText, X: x + colW - 22, Y: ry + (rh-lineH(FontBody))/2, Text: "›", Font: FontBody, Color: T.Text2})
+			hit.X, hit.Y, hit.W, hit.H, hit.InContent, hit.Key = x, ry, colW, rh, true, true
+			L.Hits = append(L.Hits, hit)
+		}
+		n := (len(rows) + cols - 1) / cols
+		cy += float64(n)*(rh+10) + 14
+	}
+
+	var mine []row
+	for i, g := range b.MyGames {
+		if g.Key == b.GameKey {
+			continue
+		}
+		sub := "Installed · not played with AFKed yet"
+		if !g.LastPlayed.IsZero() {
+			sub = briefing.LastPlayed(g.LastPlayed, now)
+		}
+		if g.Current {
+			sub = "Playing now"
+		}
+		art := g.Art
+		if art == "" {
+			art = g.Logo
+		}
+		mine = append(mine, row{g.Name, sub, art, Hit{Action: ActGame, Index: i, Tip: "Open the " + g.Name + " briefing"}})
+	}
+	if len(mine) > 0 {
+		section("Your games")
+		grid(mine)
+	}
+	var sug []row
+	for i, s := range b.Discover {
+		art := s.Image
+		if art == "" {
+			art = sources.SteamHeader(s.SteamAppID)
+		}
+		sub := s.Reason
+		if sub == "" {
+			sub = s.Blurb
+		}
+		sug = append(sug, row{s.Name, sub, art, Hit{Action: ActDiscoverGame, Index: i, URL: s.GameID, Tip: "Open the " + s.Name + " briefing"}})
+	}
+	if len(sug) > 0 {
+		section("Worth a look, if you like " + briefing.ShortName(b.GameName))
+		grid(sug)
+	}
+	if len(mine) == 0 && len(sug) == 0 {
+		O = append(O, Op{Kind: OpText, X: pad, Y: cy, Text: "Play a few games with AFKed running and they'll show up here.", Font: FontBody, Color: T.Text2})
+		cy += lineH(FontBody) + 12
+	}
+	L.Content = O
+	L.ContentH = cy + 8
 	total := math.Min(maxH, headerH+L.ContentH+8)
 	L.H, L.ViewY, L.ViewH = total, headerH, total-headerH
 	L.MaxScroll = math.Max(0, L.ContentH-L.ViewH)
 	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: width, H: total, Radius: T.Radius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
-	_ = now
 	return L
 }
 

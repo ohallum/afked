@@ -125,6 +125,9 @@ type App struct {
 	// SteamAppFor: the catalog's Steam app ID for a game launched
 	// elsewhere (0 = none), for its art in My Games.
 	SteamAppFor func(key, name string) int
+	// CatalogGame: a catalog game's name and Steam ID (Discover: open a
+	// suggested game's briefing even when it isn't installed).
+	CatalogGame func(key string) (name string, steamAppID int, ok bool)
 	// BrandLogo: official logo URL for games without Steam art.
 	BrandLogo func(key string) string
 	// EntityIcons: official icons by entity name for a game, cached.
@@ -802,6 +805,14 @@ func (a *App) ShowGame(key string) bool {
 				fresh = true
 				break
 			}
+		}
+	}
+	if gs == nil && a.CatalogGame != nil {
+		// A suggested game from Discover: look-only, nothing counted.
+		if name, id, ok := a.CatalogGame(key); ok {
+			gs = &store.GameState{Name: name, SteamAppID: id, FirstSeen: a.Now(), Shown: map[string]int64{}, LookOnly: true}
+			a.state.Games[key] = gs
+			fresh = true
 		}
 	}
 	a.mu.Unlock()

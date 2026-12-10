@@ -339,29 +339,10 @@ func universal(g *catalog.Game, comms []catalog.Community) []Resource {
 		u("auto-pcgw", "PCGamingWiki", fmt.Sprintf("https://www.pcgamingwiki.com/api/appid.php?appid=%d", id), "Fixes, settings and performance tweaks for PC.", []string{"Performance"}, []string{"optimize performance"}, "established", 0.75)
 		u("auto-steamdb", "SteamDB", fmt.Sprintf("https://steamdb.info/app/%d/", id), "Update history, player counts and price history.", []string{"Databases", "Progress"}, []string{"learn game"}, "established", 0.5)
 	}
-	for i, s := range g.Subreddits {
-		if i == 2 {
-			break
-		}
-		u("auto-reddit-"+strings.ToLower(s), "r/"+s, "https://www.reddit.com/r/"+s+"/", "The game's subreddit (opens on Reddit).", []string{"Community"}, []string{"find community"}, "community", 0.55)
-	}
-	// At most two Discord servers (founder screenshot, 2026-12-10: six
-	// Discords filled the toolkit). The old check skipped only the third.
-	added := 0
-	for i, c := range comms {
-		if added == 2 {
-			break
-		}
-		if c.Verified == "" {
-			continue
-		}
-		name := c.Name
-		if name == "" {
-			name = "Discord"
-		}
-		u("auto-discord-"+fmt.Sprint(i), name, c.URL, "Discord server, verified by AFKed's Discord check.", []string{"Community"}, []string{"find community"}, "community", 0.5)
-		added++
-	}
+	// Discord servers and subreddits live in the Community tab, not the
+	// Toolkit (founder, 2026-12-10: "community and tool kit showing
+	// discord too?"). The Toolkit is for tools.
+	_ = comms
 	return out
 }
 

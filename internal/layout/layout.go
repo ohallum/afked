@@ -63,49 +63,50 @@ const (
 	ActNone Action = iota
 	ActClose
 	ActDismiss
-	ActToggle      // expand/collapse a story
-	ActOpen        // open the story's original source in the browser
-	ActMute        // toggle "Show this when I launch <game>"
-	ActTab         // switch tab (Index = tab position; 0 = Overview)
-	ActApp         // open / close the full view ("Open AFKed")
-	ActMenu        // toggle the navigation drawer
-	ActNav         // drawer destination (Index = Nav*)
-	ActSettings    // settings menu
-	ActGame        // My Games: open that game's briefing (Index = position)
-	ActCommand     // Settings page: run app command Index
-	ActRefresh     // header: refresh this game's intelligence now
-	ActSearch      // header: open Quick Intel search
-	ActLock        // header: lock/unlock moving the overlay
-	ActSuggest     // search page: run a suggested search (URL = the query)
-	ActProfile     // header: open / close the profile menu
-	ActBack        // reader: back to the tab and scroll position you came from
-	ActSources     // reader: show / hide the sources list
-	ActBuild       // Meta V2: open a top pick's build in the Meta tab (Index = pick)
-	ActCopy        // Meta V2: copy a build as text (URL = the text)
-	ActClass       // Meta: expand / collapse a class build (Index = spec)
-	ActUrgentOK    // Events: dismiss the "ending soon" indicator (Index = story)
-	ActFix         // header: "Not the right game?" (opens PageFix)
-	ActFixPick     // PageFix: this is the game (Index = result)
-	ActUseful      // reader: "Was this useful?" (Index 1 = yes, 0 = no)
-	ActWhy         // reader: show / hide "Why you're seeing this"
-	ActPresenter   // header: the presenting partner's link (URL)
-	ActPulse       // header: "Make AFKed Better" (opens PageFeedback)
-	ActPulseCat    // feedback page: pick a category (Index = 1..4)
-	ActPulseText   // feedback page: focus the text box
-	ActPulseDiag   // feedback page: include technical details (toggle)
-	ActPulseSend   // feedback page: Send Feedback
-	ActDepth       // Overview: briefing depth (Index into Depths: Quick, Full, Sweaty)
-	ActResFilter   // Resources: category (Index 0..) / intent (Index 100+); -1 clears
-	ActResOpen     // Resources: open b.Resources[Index] in the browser
-	ActResStar     // Resources: star / unstar b.Resources[Index]
-	ActResSuggest  // Resources: suggest a resource (opens the feedback page)
-	ActTabFilter   // a tab's filter chip (Index into TabFilters)
-	ActTabSearch   // focus the search field inside a tab (Toolkit, My Favorites)
-	ActCreatorStar // favorite / unfavorite a creator (URL = key; Index = video story or -1)
-	ActFavScope    // My Favorites: All Games (0) / This Game (1)
-	ActResize      // drag the overlay's left edge to resize it
-	ActSize        // quick size (Index into OverlaySizes)
-	ActTabScroll   // narrow tab bar: Index = the first tab to show
+	ActToggle       // expand/collapse a story
+	ActOpen         // open the story's original source in the browser
+	ActMute         // toggle "Show this when I launch <game>"
+	ActTab          // switch tab (Index = tab position; 0 = Overview)
+	ActApp          // open / close the full view ("Open AFKed")
+	ActMenu         // toggle the navigation drawer
+	ActNav          // drawer destination (Index = Nav*)
+	ActSettings     // settings menu
+	ActGame         // My Games: open that game's briefing (Index = position)
+	ActCommand      // Settings page: run app command Index
+	ActRefresh      // header: refresh this game's intelligence now
+	ActSearch       // header: open Quick Intel search
+	ActLock         // header: lock/unlock moving the overlay
+	ActSuggest      // search page: run a suggested search (URL = the query)
+	ActProfile      // header: open / close the profile menu
+	ActBack         // reader: back to the tab and scroll position you came from
+	ActSources      // reader: show / hide the sources list
+	ActBuild        // Meta V2: open a top pick's build in the Meta tab (Index = pick)
+	ActCopy         // Meta V2: copy a build as text (URL = the text)
+	ActClass        // Meta: expand / collapse a class build (Index = spec)
+	ActUrgentOK     // Events: dismiss the "ending soon" indicator (Index = story)
+	ActFix          // header: "Not the right game?" (opens PageFix)
+	ActFixPick      // PageFix: this is the game (Index = result)
+	ActUseful       // reader: "Was this useful?" (Index 1 = yes, 0 = no)
+	ActWhy          // reader: show / hide "Why you're seeing this"
+	ActPresenter    // header: the presenting partner's link (URL)
+	ActPulse        // header: "Make AFKed Better" (opens PageFeedback)
+	ActPulseCat     // feedback page: pick a category (Index = 1..4)
+	ActPulseText    // feedback page: focus the text box
+	ActPulseDiag    // feedback page: include technical details (toggle)
+	ActPulseSend    // feedback page: Send Feedback
+	ActDepth        // Overview: briefing depth (Index into Depths: Quick, Full, Sweaty)
+	ActResFilter    // Resources: category (Index 0..) / intent (Index 100+); -1 clears
+	ActResOpen      // Resources: open b.Resources[Index] in the browser
+	ActResStar      // Resources: star / unstar b.Resources[Index]
+	ActResSuggest   // Resources: suggest a resource (opens the feedback page)
+	ActTabFilter    // a tab's filter chip (Index into TabFilters)
+	ActTabSearch    // focus the search field inside a tab (Toolkit, My Favorites)
+	ActCreatorStar  // favorite / unfavorite a creator (URL = key; Index = video story or -1)
+	ActFavScope     // My Favorites: All Games (0) / This Game (1)
+	ActResize       // drag the overlay's left edge to resize it
+	ActSize         // quick size (Index into OverlaySizes)
+	ActTabScroll    // narrow tab bar: Index = the first tab to show
+	ActDiscoverGame // Discover: open a suggested game's briefing (URL = game key)
 )
 
 // Hit is a clickable region.

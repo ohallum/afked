@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-10 — v0.40.1: Discover, WoW Forever toolkit, Community-only Discord, fuller Watch, honest footer
+
+Founder feedback on v0.40.0. Details: docs/releases/v0.40.1-cost.md.
+
 ## 2026-12-10 — v0.40.0: navigation, favorites, resize, quiet games, sharpness
 
 Seven tabs (Catch Up default, More removed), Watch with global creator favorites, Toolkit tab, About page, a single-row scrolling tab bar on narrow widths. Drag-to-resize edge plus quick sizes in the profile menu. Quiet games reach back up to 3 years with dated history. Guide detection needs teaching intent (CS2 "Bot Farm"). Discord capped at 2 in toolkits. Pixel-snapped rendering. Details and migration: docs/releases/v0.40.0-cost.md. Popularity handoff filed: docs/proposals/game-popularity-plan.md.
