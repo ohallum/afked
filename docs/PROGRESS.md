@@ -8,6 +8,12 @@
 
 
 
+## 2026-12-10: Light mode (Settings › Overlay › Appearance)
+- Founder: "in the settings, add a light mode option, but keep it default dark". Settings › Overlay › Appearance: Dark (default) / Light, saved on this PC (`settings.appearance`).
+- How: the overlay is laid out as always, then every colour is mapped once (`layout.Lighten`). Design-token colours use designed light values from `design-tokens/tokens.json` "light" (generated into `lightPalette`; the logo becomes the brand's light lockup, action purple + midnight). Tints get their lightness inverted. Text on dark or purple fills (Time to Play, selected chips) stays white. Images are untouched. Scrollbar and window border follow.
+- Covers the briefing, every page, the launch animation and Time to Play. Tests: `TestLightModeOptIn` (dark default; same layout; text contrast ≥ 4.5:1; white text on Time to Play).
+- Not yet seen on a real Windows PC.
+
 ## 2026-12-10: Intelligence Engine 2.0, Phase 1 (composition)
 - Founder handoff "AFKed Intelligence Engine 2.0". Audit and plan: `docs/proposals/intelligence-2.md` (most of the pipeline already existed: facts with before/after values, clustering, confidence, expiry, never-recycle).
 - Problem found in today's render: the Winter Solstice event appeared four times on the Overview, the patch twice, the recoil change twice, and nothing marked the top development.

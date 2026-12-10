@@ -127,7 +127,11 @@ func (L Layout) SVG(scroll float64) string {
 	}
 	b.WriteString(`</g>`)
 	if L.BarH > 0 {
-		fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="3" height="%.1f" rx="1.5" fill="#4A4A5E"/>`, L.ScrollbarX, L.ScrollbarY, L.BarH)
+		bar := "#4A4A5E"
+		if L.Light {
+			bar = "#B4B4C4"
+		}
+		fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="3" height="%.1f" rx="1.5" fill="%s"/>`, L.ScrollbarX, L.ScrollbarY, L.BarH, bar)
 	}
 	for _, op := range L.Footer {
 		emit(op, 0)

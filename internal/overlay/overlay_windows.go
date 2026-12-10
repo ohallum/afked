@@ -82,6 +82,8 @@ type Callbacks struct {
 	// Sweaty), remembered on this PC.
 	Depth    func() string
 	SetDepth func(string)
+	// Light: light mode is on (Settings › Appearance; dark is the default).
+	Light func() bool
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -152,6 +154,8 @@ type Overlay struct {
 	lastMaxH   float64
 	// pulseFrom: the view the player opened "Make AFKed Better" from.
 	pulseFrom layout.UIState
+	// borderLight: the window border was last set for light mode.
+	borderLight bool
 }
 
 var the *Overlay // single instance; the window procedure dispatches to it
@@ -304,6 +308,18 @@ func (o *Overlay) relayout() {
 	}
 	if o.CB.Depth != nil {
 		o.st.Depth = o.CB.Depth()
+	}
+	if o.CB.Light != nil {
+		o.st.Light = o.CB.Light()
+		if o.dwmRound && o.st.Light != o.borderLight {
+			// The window's own border follows the appearance.
+			o.borderLight = o.st.Light
+			border := layout.Theme.PanelBorder
+			if o.st.Light {
+				border = layout.LightColor(border)
+			}
+			winapi.TryDwmRoundCorners(o.hwnd, bgr(border))
+		}
 	}
 	o.L = layout.Build(o.b, o.st, o.m, width, maxH, time.Now())
 	if o.st.Scroll > o.L.MaxScroll {
@@ -1259,7 +1275,11 @@ func (o *Overlay) paintTo(mem uintptr, w, h int32) {
 	winapi.SetBkTransparent(mem)
 
 	if o.L.BarH > 0 {
-		g.FillRoundRect(o.L.ScrollbarX*S, o.L.ScrollbarY*S, 3*S, o.L.BarH*S, 1.5*S, 0x3A3550, 0, false)
+		bar := uint32(0x3A3550)
+		if o.L.Light {
+			bar = 0xB4B4C4
+		}
+		g.FillRoundRect(o.L.ScrollbarX*S, o.L.ScrollbarY*S, 3*S, o.L.BarH*S, 1.5*S, bar, 0, false)
 		g.Flush()
 	}
 	o.drawOps(mem, g, o.L.Footer, 0)

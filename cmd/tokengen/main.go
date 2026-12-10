@@ -28,6 +28,7 @@ type tokens struct {
 	Color    map[string]struct{ Value, Usage string } `json:"color"`
 	Category map[string]string                        `json:"category"`
 	Brand    map[string]string                        `json:"brand"`
+	Light    map[string]string                        `json:"light"`
 	Type     struct {
 		Family                                     struct{ Desktop, Web string } `json:"family"`
 		OverlayTitle, CardTitle, Body, Meta, Label typeTok
@@ -84,7 +85,43 @@ func main() {
 	for _, k := range keys(t.Brand) {
 		fmt.Fprintf(&g, "\tTokBrand%s Color = %s\n", title(k), hex(t.Brand[k]))
 	}
-	g.WriteString(")\n\n// Type scale (CSS px).\nvar (\n")
+	// Light mode: dark value -> light value (one entry per distinct dark
+	// colour; two tokens sharing a dark value must share a light one).
+	g.WriteString(")\n\n// Light mode palette: dark colour -> light colour.\nvar lightPalette = map[Color]Color{\n")
+	lp := map[string]string{}
+	var order []string
+	for _, k := range keys(t.Light) {
+		var dark string
+		switch {
+		case k == "white":
+			dark = "#FFFFFF"
+		case strings.HasPrefix(k, "cat-"):
+			dark = t.Category[strings.TrimPrefix(k, "cat-")]
+		case strings.HasPrefix(k, "brand-"):
+			dark = t.Brand[strings.TrimPrefix(k, "brand-")]
+		default:
+			dark = t.Color[k].Value
+		}
+		if dark == "" {
+			fmt.Fprintln(os.Stderr, "tokens.json: light."+k+" has no dark token")
+			os.Exit(1)
+		}
+		dh, lh := hex(dark), hex(t.Light[k])
+		if prev, ok := lp[dh]; ok {
+			if prev != lh {
+				fmt.Fprintf(os.Stderr, "tokens.json: light.%s: %s already maps to %s\n", k, dark, prev)
+				os.Exit(1)
+			}
+			continue
+		}
+		lp[dh] = lh
+		order = append(order, dh)
+	}
+	sort.Strings(order)
+	for _, dh := range order {
+		fmt.Fprintf(&g, "\t%s: %s,\n", dh, lp[dh])
+	}
+	g.WriteString("}\n\n// Type scale (CSS px).\nvar (\n")
 	for _, n := range []struct {
 		name string
 		v    typeTok

@@ -63,7 +63,7 @@ func buildExit(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	t := st.ExitT
 	base := st
 	base.Exiting, base.ExitT = false, 0
-	L := Build(b, base, m, width, maxH, now)
+	L := build(b, base, m, width, maxH, now)
 	L.Hits = nil // nothing is clickable mid-dismissal (no double triggers)
 	u := clamp01(t / ExitDur)
 

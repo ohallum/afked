@@ -76,6 +76,8 @@ const (
 	cmdResetPersonal
 	cmdSettingsAlt // reserved
 	cmdPulseReset  // AFKed Pulse: new random feedback ID
+	cmdThemeDark   // Appearance: dark (default)
+	cmdThemeLight  // Appearance: light
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
@@ -463,6 +465,9 @@ func main() {
 			st.Hotkey = map[uint32]string{cmdHotkeyDefault: "", cmdHotkeyCtrlShift: "ctrl+shift+a", cmdHotkeyCtrlAlt: "ctrl+alt+a", cmdHotkeyOff: "off"}[id]
 			save()
 			t.SetHotkey(st.Hotkey)
+		case cmdThemeDark, cmdThemeLight:
+			st.Appearance = map[uint32]string{cmdThemeDark: "", cmdThemeLight: "light"}[id]
+			save()
 		case cmdPulseReset:
 			if winapi.Confirm(appName, "Give this PC a new random feedback ID?\n\nFeedback you send later won't be linked to feedback you sent before.") {
 				pc.ob.ResetInstallID()
@@ -483,6 +488,7 @@ func main() {
 	ov.CB.FixSearch = func(key, q string) { a.FixSearch(context.Background(), key, q) }
 	ov.CB.Feedback = a.Feedback
 	ov.CB.Depth = func() string { return a.Settings().BriefDepth }
+	ov.CB.Light = func() bool { return a.Settings().Appearance == "light" }
 	ov.CB.SetDepth = func(d string) {
 		st := a.Settings()
 		st.BriefDepth = d
@@ -614,6 +620,7 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 		layout.SettingRow{Group: "Briefings", Label: "Show what's new and the reading time", Desc: "Under the game's name: \"5 new stories · 3 min read\".", Toggle: true, On: !st.HideReadTime, Cmd: cmdReadTime},
 		layout.SettingRow{Group: "Briefings", Label: "Mark stories that changed since you read them", Desc: "An UPDATED badge, and the story counts as unread again.", Toggle: true, On: !st.HideUpdated, Cmd: cmdUpdatedBadges},
 		corner, size,
+		layout.SettingRow{Group: "Overlay", Label: "Appearance", Choices: []layout.SettingChoice{{Label: "Dark", Cmd: cmdThemeDark, On: st.Appearance != "light"}, {Label: "Light", Cmd: cmdThemeLight, On: st.Appearance == "light"}}},
 		layout.SettingRow{Group: "Overlay", Label: "Larger text", Toggle: true, On: st.LargerText, Cmd: cmdLargerText},
 		layout.SettingRow{Group: "Overlay", Label: "Tell me at launch if a fullscreen game hides the briefing", Toggle: true, On: st.FullscreenNotice, Cmd: cmdFullscreenNotice},
 		layout.SettingRow{Group: "Personalization", Label: "Reset what AFKed has learned", Desc: "AFKed learns on this PC from what you open and your \"Was this useful?\" answers. Nothing leaves your computer.", Cmd: cmdResetPersonal},

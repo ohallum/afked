@@ -48,6 +48,7 @@ func main() {
 			ready bool
 		}{{"a", 0.9, 0, false}, {"b", 2.0, 0, false}, {"c", 3.6, 0.6, true}, {"d", 4.0, 1.0, true}, {"e", 4.3, 1.3, true}, {"f", 4.8, 1.8, true}} {
 			write("loading-"+f.name+".svg", layout.Build(lb, layout.UIState{AnimT: f.t, ReadyT: f.rt, Ready: f.ready}, m, 640, 900, now), 0)
+			write("light-loading-"+f.name+".svg", layout.Build(lb, layout.UIState{AnimT: f.t, ReadyT: f.rt, Ready: f.ready, Light: true}, m, 640, 900, now), 0)
 		}
 		db := b
 		db.Tags = []string{"shooter"}
@@ -73,6 +74,10 @@ func main() {
 		sb.Tags = []string{"shooter"}
 		write("overlay-search.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "recoil", SearchFocus: true}, m, 760, 800, now), 0)
 		write("overlay-search-empty.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "jetpack", SearchFocus: true}, m, 760, 600, now), 0)
+		// Light mode (Settings › Appearance).
+		write("light-overview-760.svg", layout.Build(db, layout.UIState{Light: true}, m, 760, 1600, now), 0)
+		write("light-overview-400.svg", layout.Build(db, layout.UIState{Light: true, Depth: layout.DepthQuick}, m, 400, 1200, now), 0)
+		write("light-settings-760.svg", layout.Build(db, layout.UIState{Light: true, Page: layout.PageSettings, Settings: srows}, m, 760, 900, now), 0)
 		// Intelligence 2.0: the Overview at each depth (same data).
 		write("overview-quick-760.svg", layout.Build(db, layout.UIState{Depth: layout.DepthQuick}, m, 760, 2000, now), 0)
 		write("overview-sweaty-760.svg", layout.Build(db, layout.UIState{Depth: layout.DepthSweaty}, m, 760, 1400, now), 0)

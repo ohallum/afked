@@ -45,7 +45,9 @@ type Settings struct {
 	HideReadTime bool `json:"hideReadTime,omitempty"`
 	// BriefDepth: Overview depth, "quick", "full" ("" = full) or "sweaty"
 	// (Intelligence 2.0). Local only.
-	BriefDepth         string `json:"briefDepth,omitempty"`
+	BriefDepth string `json:"briefDepth,omitempty"`
+	// Appearance: "light", or "" for dark (the default).
+	Appearance         string `json:"appearance,omitempty"`
 	HideUpdated        bool   `json:"hideUpdated,omitempty"`
 	FirstRunLookbackD  int    `json:"firstRunLookbackDays"`
 	RefreshIntervalMin int    `json:"refreshIntervalMinutes"`

@@ -191,6 +191,8 @@ type UIState struct {
 	ClassOpen int
 	// Pulse: the "Make AFKed Better" page (PageFeedback).
 	Pulse PulseUI
+	// Light: light mode (Settings › Appearance; dark is the default).
+	Light bool
 	// Depth: Overview depth, DepthQuick / DepthFull ("" = Full) /
 	// DepthSweaty. Remembered on this PC.
 	Depth string
@@ -212,12 +214,22 @@ type Layout struct {
 	Hits             []Hit
 	ScrollbarY, BarH float64 // thumb geometry in panel space (BarH 0 = no scrollbar)
 	ScrollbarX       float64
+	Light            bool // drawn for light mode (renderers pick the scrollbar colour)
 }
 
 // Build computes the layout for a briefing at a given width and maximum
 // height (logical px). Structure (master handoff §05): fixed header, one
 // scrolling column of story cards, fixed footer with Time to Play.
+// Build lays out the overlay (light mode applied last, when on).
 func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
+	L := build(b, st, m, width, maxH, now)
+	if st.Light {
+		L = Lighten(L)
+	}
+	return L
+}
+
+func build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
 	if st.Exiting {
 		return buildExit(b, st, m, width, maxH, now)
 	}

@@ -43,7 +43,7 @@ func buildReader(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	s, ok := ReaderStory(b, st)
 	if !ok {
 		st.Reader = 0
-		return Build(b, st, m, width, maxH, now)
+		return build(b, st, m, width, maxH, now)
 	}
 	d := briefing.DigestFor(b, s, now)
 
