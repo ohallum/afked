@@ -8,6 +8,12 @@
 
 
 
+## 2026-12-10: AFKed.ai homepage redesign and sharper screenshots
+- Founder: "update the site images? it looks super Claude-ie, improve the site." The old page used every template tell (mono "[ 01 ]" labels, grid backdrop, ticker, chips, identical cards, purple slab CTA), and its screenshots were rendered in DejaVu Sans because the Linux capture runner has no Segoe UI or Inter.
+- New homepage (`Main.dc.html`): original generated dusk landscape as "your screen", the real briefing animating into the top-right corner (loading, then briefing), four real feature captures each on a different crop of the scene, a list of 28 real game names linking to their pages (plus all 147), Launch. Scroll. Play., latest patch notes, FAQ (same Q&A, FAQ JSON-LD unchanged), and a closing "All caught up. Time to Play." on the same scene with no overlay. Archivo (OFL, self-hosted) for headings, Inter for body.
+- Screenshots: `marketing-images.yml` installs `fonts-inter`, so captures render in Inter instead of DejaVu Sans; the workflow was dispatched to recapture.
+- `scripts/site-notes.py` follows the new notes markup. Cost $0 (fonts OFL, image generated locally).
+
 ## 2026-12-10: site patch notes show only the latest release
 - Founder: "just show the latest patch notes on the marketing website." /whats-new/ now renders only the newest changelog entry (title and description updated); the home card already showed only the latest and no longer links to the patch notes page (founder: no link). The page stays reachable from the sitemap only. `changelog.json` keeps the full history. Guard: `TestWhatsNewListsCurrentRelease` fails if more than one release is on the page. Site-only change; app stays 0.37.3. Cost $0.
 

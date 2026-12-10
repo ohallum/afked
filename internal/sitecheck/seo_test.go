@@ -225,7 +225,7 @@ func TestSEOSelfHostedFonts(t *testing.T) {
 			t.Errorf("%s loads fonts from Google", name)
 		}
 	}
-	for _, f := range []string{"inter", "space-grotesk", "jetbrains-mono"} {
+	for _, f := range []string{"inter", "space-grotesk", "jetbrains-mono", "archivo"} {
 		for _, p := range []string{"../../site/public/fonts/" + f + ".woff2", "../../site/public/fonts/" + f + "-OFL.txt"} {
 			if _, err := os.Stat(p); err != nil {
 				t.Errorf("missing %s", p)

@@ -3,12 +3,12 @@
 - **Source:** `site/marketing/project/` (Design canvas format: `canvas.json` + `Main.dc.html`).
 - **Canvas (private until shared):** https://claude.ai/artifact/Jy9UbonRc4mSZhHug3TWza
 - **Audience:** PC gamers. The tone is confident and a little playful, and copy uses gamer language (buffs and nerfs, meta, queue, Time to Play).
-- **Look:** midnight background (#0C0C12), AFKed purple (#A78BFA, #6944CC action), Space Grotesk headings and Inter body text, matching `design-tokens/tokens.json`.
+- **Look (redesign 2026-12-10, founder: "it looks super Claude-ie"):** the page plays out like a session. The hero is an original dusk landscape (`img/afked-scene.png`, generated, no game art) with the real AFKed briefing in the top-right corner where it sits over a game; every feature screenshot sits on a crop of that scene; the page ends on the same scene with the overlay gone ("All caught up. Time to Play."). App colours from `design-tokens/tokens.json` (#101018, #A78BFA, #6944CC action). Headings in Archivo (wide, self-hosted, OFL), body in Inter like the app. Avoid: mono labels, numbered eyebrows, grid backdrops, tickers, tag chips, identical card grids, arrows on links.
 
 ## Rule: every app release updates the site (founder, 2026-12-07)
 For each release, before marking it done:
-1. Add a **What's new** entry for the new version and mark it `LATEST`. Remove `LATEST` from the previous entry, and keep at most the 3 most recent entries.
-2. Update the version in `data-site-version`, the announcement bar if relevant, and the download line, on both the home page and `/download` (`Download.dc.html`).
+1. Patch notes: `scripts/site-notes.py X.Y.Z "new:…" "fix:…"` replaces the home page's notes and version (only the latest release is shown; no link to older notes, founder 2026-12-10).
+2. Update the version in `data-site-version` and the download line ("Version X.Y.Z ·" in the closing section) on the home page, and on `/download` (`Download.dc.html`).
 3. Update feature copy, the overlay mockup, the FAQ and system requirements when the release changes any of them. The download size is the size of `dist/AFKed.exe`.
 4. Republish the canvas, and the live site once it's hosted.
 5. Screenshots: `.github/workflows/marketing-images.yml` recaptures them from the current app on every version or UI change and commits `site/public/img`, which redeploys the live site. Locally: `go run ./cmd/afked-capture -game <key> -out capture`, then `scripts/marketing-images.sh capture`. Re-upload them to the canvas when the UI changes.
@@ -20,7 +20,7 @@ For each release, before marking it done:
 - Never claim a feature the app doesn't ship, a user count, a rating or a testimonial we don't have.
 - **Showcase game:** World of Warcraft (WoW Forever), chosen by the founder, appears in the hero picture only. All other copy covers every game. Text only: no Blizzard logos or art. The example is labelled "changes shown are illustrative", and the footer carries the trademark notice. Swap in real lines from an actual AFKed WoW Forever briefing when available.
 - **Positioning (founder):** an overlay that pops up when you launch a game. No anti-cheat or FPS talk, no "do I need an account", and the FAQ covers only what the app does. Free means "it's free", with no explanation.
-- **Look:** game-HUD style (mono labels, grid backdrop, ticker, animated hero that plays the real launch sequence), not a generic SaaS page.
+- **Motion:** one moment only, the hero's real launch sequence (loading, then the briefing, in the corner). Respect reduced motion.
 - Placeholders still open: [DOWNLOAD LINK], [PRIVACY POLICY], [TERMS], [CONTACT], [PRESS KIT].
 
 ## Pages

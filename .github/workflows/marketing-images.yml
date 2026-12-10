@@ -26,7 +26,7 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: go.mod  # no go.sum (stdlib only): without this, setup-go skips its build cache
       - name: Tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin imagemagick python3-pil >/dev/null
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin imagemagick python3-pil fonts-inter >/dev/null
       - name: Capture genuine briefings
         run: |
           for g in bnet-wow@forever steam-1938090 riot-lol steam-271590 epic-fortnite steam-730 mojang-minecraft steam-1245620 steam-252490 jagex-osrs riot-valorant steam-2767030 steam-1172470 steam-570 bnet-overwatch2 steam-553850 steam-578080 steam-359550 steam-252950 steam-1085660 steam-230410 steam-381210 ggg-poe2 bnet-diablo4 steam-2246340 steam-1086940 steam-1623730 steam-2073850; do
