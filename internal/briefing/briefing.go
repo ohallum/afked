@@ -1242,6 +1242,9 @@ func beforeYouPlay(b Briefing, now time.Time) []Takeaway {
 		if s.Section == intel.Updates && (onlyFixes(s) || lineIsFix(s)) {
 			continue // minor fixes never lead the briefing (§5)
 		}
+		if isLatestPatch(b, s) {
+			continue // the Latest Patch card already shows it
+		}
 		cs = append(cs, cand{s, i})
 	}
 	base := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides]) + len(b.TopVideos)

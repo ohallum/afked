@@ -82,3 +82,29 @@ func TestEdgeOpportunitiesWarnings(t *testing.T) {
 	}
 	_ = intel.Meta
 }
+
+// TestLatestPatchNotRepeated: the Edge and Before You Play never repeat the
+// patch the Latest Patch card shows (founder, 2026-12-10: "showing patch
+// notes twice").
+func TestLatestPatchNotRepeated(t *testing.T) {
+	h := func(x int) time.Time { return now.Add(-time.Duration(x) * time.Hour) }
+	items := []sources.Item{
+		{ID: "p", Title: "League of Legends Patch 26.24 Notes", Category: sources.CatPatch, Official: true, Source: "League of Legends (Riot)", Published: h(20), URL: "https://x/p",
+			Highlights: []string{"Akshan: Damage 8 → 12", "Wall Damage 140 → 120", "Kai'Sa: Damage 40 → 35"}},
+		{ID: "m", Title: "Best Akshan build after the buff", Role: "site", Kind: "press", Source: "Mobalytics", Published: h(8), URL: "https://x/m", Engagement: 1500},
+	}
+	g := &store.GameState{Launches: 3, LastEnd: now.AddDate(0, 0, -7)}
+	b := Build(Input{GameName: "League of Legends", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	if b.LatestPatch == nil {
+		t.Fatal("fixture should have a latest patch")
+	}
+	same := func(st Story) bool { return st.URL == b.LatestPatch.URL }
+	if b.Edge != nil && same(b.Edge.Story) {
+		t.Fatalf("Edge repeats the Latest Patch card: %q", b.Edge.Headline)
+	}
+	for _, tk := range b.BeforeYouPlay {
+		if tk.Index >= 0 && tk.Index < len(b.Stories) && same(b.Stories[tk.Index]) {
+			t.Fatalf("Before You Play repeats the Latest Patch card: %q", tk.Text)
+		}
+	}
+}

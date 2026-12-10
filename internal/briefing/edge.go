@@ -125,6 +125,9 @@ func pickEdge(b Briefing, now time.Time) *Edge {
 		if s.Claim == intel.ClaimSpeculation || s.Claim == intel.ClaimDisputed {
 			continue
 		}
+		if isLatestPatch(b, s) {
+			continue // already the Latest Patch card: never show it twice (founder, 2026-12-10)
+		}
 		if s.Section == intel.Updates && !hasKind(s.Facts, "buff") {
 			continue // a patch is only an Edge when it creates an opportunity
 		}
@@ -552,4 +555,13 @@ func weakLine(s string) bool {
 		}
 	}
 	return false
+}
+
+// isLatestPatch reports whether s is the patch the Latest Patch card shows.
+func isLatestPatch(b Briefing, s Story) bool {
+	p := b.LatestPatch
+	if p == nil {
+		return false
+	}
+	return (s.URL != "" && s.URL == p.URL) || strings.EqualFold(strings.TrimSpace(s.Title), strings.TrimSpace(p.Title))
 }

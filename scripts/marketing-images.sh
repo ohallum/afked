@@ -29,6 +29,11 @@ card() { # game kind out
 card riot-lol edge afked-league-of-legends-edge.png
 card epic-fortnite edge afked-fortnite-edge.png
 card steam-1938090 before-you-play afked-call-of-duty-before-you-play.png
+# Events and free rewards (founder, 2026-12-10: no patch notes twice on the
+# site): the first shooter with a live events card.
+for g in steam-1172470 bnet-overwatch2 steam-2767030 steam-1085660 steam-230410 steam-553850 steam-578080 steam-359550 steam-1938090 epic-fortnite riot-valorant steam-730; do
+  if [ -f "$cap/$g/card-events.svg" ]; then render "$cap/$g/card-events.svg" "$out/afked-events.png"; echo "events card: $g"; break; fi
+done
 vsrc="$cap/bnet-wow-forever/window-videos-760x720.svg"; [ -f "$vsrc" ] || vsrc="$cap/bnet-wow-forever/tab-videos-760.svg"
 if [ -f "$vsrc" ]; then
   render "$vsrc" "$tmp/v.png"
