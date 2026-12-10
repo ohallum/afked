@@ -683,3 +683,27 @@ func TestWatchTopsUpVideos(t *testing.T) {
 		t.Fatalf("recent first, older after and dated: %v %v %v", b.TopVideos[0].Older, b.TopVideos[1].Older, b.TopVideos[2].Older)
 	}
 }
+
+// TestNothingNewShowsLastChanges (founder, 2026-12-10, Destiny 2): when
+// nothing is new for the player, the briefing still shows the last changes
+// the game published (dated, not counted as new), active game or quiet.
+func TestNothingNewShowsLastChanges(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	var items []sources.Item
+	seen := map[string]int64{}
+	titles := []string{"Update 9.5.0.2", "Hotfix 9.5.0.1", "This Week in Destiny", "Update 9.5.0", "Season pass rewards update", "Bungie Foundation charity event"}
+	for i, d := range []int{3, 10, 25, 40, 70, 95} {
+		id := fmt.Sprintf("d%d", i)
+		cat := sources.CatPatch
+		if i == 2 || i == 5 {
+			cat = sources.CatNews
+		}
+		items = append(items, sources.Item{ID: id, Title: titles[i], Category: cat, Official: true, Published: now.AddDate(0, 0, -d), URL: "https://www.bungie.net/7/en/News/Article/" + id, Source: "Bungie"})
+		seen[id] = now.AddDate(0, 0, -d+1).Unix()
+	}
+	b := Build(Input{GameKey: "steam-1085660", GameName: "Destiny 2", Items: items, Now: now, CachedAt: now, Settings: store.DefaultSettings(),
+		Game: &store.GameState{Launches: 40, LastEnd: now.Add(-20 * time.Hour), Shown: seen}})
+	if len(b.Stories) < 4 || b.CaughtUp && len(b.Stories) == 0 {
+		t.Fatalf("want the last published changes on screen: news=%d stories=%d (%q)", b.NewsCount(), len(b.Stories), b.Subtitle)
+	}
+}

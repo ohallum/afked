@@ -19,7 +19,10 @@ func TestCreatorsTop25(t *testing.T) {
 			ChannelURL: fmt.Sprintf("https://www.youtube.com/@creator%02d", i)})
 	}
 	items = append(items, sources.Item{ID: "x", Title: "Official", Kind: "video", Role: "official", Source: "Fortnite", Views: 1e9, Published: now})
-	cs := creators(Input{GameKey: "epic-fortnite", Items: items, Now: now}, Briefing{})
+	cs, days := creators(Input{GameKey: "epic-fortnite", Items: items, Now: now}, Briefing{})
+	if days != 30 {
+		t.Fatalf("plenty in 30 days: window %d", days)
+	}
 	if len(cs) != 25 {
 		t.Fatalf("want 25 creators, got %d", len(cs))
 	}
@@ -30,5 +33,21 @@ func TestCreatorsTop25(t *testing.T) {
 		if c.Name == "Fortnite" || len(c.Links) == 0 || c.Links[0][0] != "YouTube" {
 			t.Fatalf("bad entry %+v", c)
 		}
+	}
+}
+
+// TestCreatorsWidenWindow (founder, 2026-12-10: Call of Duty showed two
+// creators): fewer than 10 in 30 days widens to 90, and says so.
+func TestCreatorsWidenWindow(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	var items []sources.Item
+	for i := 0; i < 12; i++ {
+		items = append(items, sources.Item{ID: fmt.Sprint(i), Title: "CoD video", Kind: "video", Role: "creator",
+			Source: fmt.Sprintf("Creator %02d", i), Views: 1000, Published: now.AddDate(0, 0, -5*i-1),
+			ChannelURL: fmt.Sprintf("https://www.youtube.com/@creator%02d", i)})
+	}
+	cs, days := creators(Input{GameKey: "steam-1938090", Items: items, Now: now}, Briefing{})
+	if days != 90 || len(cs) != 12 {
+		t.Fatalf("want 12 creators over 90 days, got %d over %d", len(cs), days)
 	}
 }

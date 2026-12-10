@@ -271,6 +271,9 @@ type Briefing struct {
 	Art            string // game art URL (Steam header) when available
 	// Creators: this game's top creators and their links (Creators tab).
 	Creators []Creator
+	// CreatorDays: the window the creators list covers (30, or 90 when
+	// 30 days found fewer than 10).
+	CreatorDays int
 	// Resources: the game's toolkit (Resources page), filled by the app
 	// from the bundled registry and the catalog. No network.
 	Resources []resources.Resource
@@ -488,7 +491,6 @@ func Build(in Input) Briefing {
 		in.Items = kept
 	}
 	evergreen := in.Now.AddDate(0, 0, -30)
-	quiet := quietGame(in)
 	for _, it := range in.Items {
 		cut := cutoff
 		switch intel.Classify(it) {
@@ -501,7 +503,10 @@ func Build(in Input) Briefing {
 		}
 		if it.Published.Before(cut) || it.Published.After(in.Now.Add(24*time.Hour)) {
 			drop("outside the time away", it.Title)
-			if (it.Published.After(in.Now.AddDate(0, 0, -60)) || (quiet && it.Published.After(in.Now.Add(-archiveLookback)))) && !it.Published.After(in.Now.Add(24*time.Hour)) {
+			// Any game, not only quiet ones (founder, 2026-12-10: Destiny 2
+			// said there was nothing; "we need to see whats new from when…
+			// last changes it published"). backfill takes the newest first.
+			if it.Published.After(in.Now.Add(-archiveLookback)) && !it.Published.After(in.Now.Add(24*time.Hour)) {
 				earlierCands = append(earlierCands, it)
 			}
 			continue
@@ -511,7 +516,7 @@ func Build(in Input) Briefing {
 				drop("already seen", it.Title)
 				// Seen: three weeks at most, except a quiet game, whose
 				// history fills the screen (dated, never presented as new).
-				if it.Published.After(in.Now.AddDate(0, 0, -21)) || (quiet && it.Published.After(in.Now.Add(-archiveLookback))) {
+				if it.Published.After(in.Now.Add(-archiveLookback)) {
 					earlierCands = append(earlierCands, it)
 				}
 				continue
@@ -586,7 +591,7 @@ func Build(in Input) Briefing {
 		}
 		b.Stories = append(b.Stories[:pos], append([]Story{sp}, b.Stories[pos:]...)...)
 	}
-	b.Creators = creators(in, b) // after the sponsored slot: story indices are final
+	b.Creators, b.CreatorDays = creators(in, b) // after the sponsored slot: story indices are final
 	for s := range srcSet {
 		b.Sources = append(b.Sources, s)
 	}

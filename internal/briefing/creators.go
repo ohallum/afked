@@ -31,7 +31,20 @@ const creatorWindow = 30 * 24 * time.Hour
 
 // creators ranks this game's creators. Studios and official channels are
 // not creators.
-func creators(in Input, b Briefing) []Creator {
+// creators: up to 25, ranked by views over the last 30 days; when that
+// finds fewer than 10, the last 90 days (founder, 2026-12-10: "top 20 or
+// something"; the layout says which window was used).
+func creators(in Input, b Briefing) ([]Creator, int) {
+	out := creatorsWithin(in, b, creatorWindow)
+	if len(out) < 10 {
+		if more := creatorsWithin(in, b, 3*creatorWindow); len(more) > len(out) {
+			return more, 90
+		}
+	}
+	return out, 30
+}
+
+func creatorsWithin(in Input, b Briefing, window time.Duration) []Creator {
 	type agg struct {
 		Creator
 		handle, channel string
@@ -53,7 +66,7 @@ func creators(in Input, b Briefing) []Creator {
 		if it.Kind != "video" || it.Role != "creator" || it.Official || it.Source == "" {
 			continue
 		}
-		if age := in.Now.Sub(it.Published); age > creatorWindow || age < -24*time.Hour {
+		if age := in.Now.Sub(it.Published); age > window || age < -24*time.Hour {
 			continue
 		}
 		k := strings.ToLower(it.Source)

@@ -1,5 +1,31 @@
 [
  {
+  "version": "0.40.2",
+  "date": "2026-12-10",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Verified Discord servers for 114 games in the Community tab (up from 24)"
+   },
+   {
+    "kind": "new",
+    "text": "Hold Ctrl and drag to move the overlay while it stays locked"
+   },
+   {
+    "kind": "new",
+    "text": "Click the AFKed logo to refresh, just like the refresh button"
+   },
+   {
+    "kind": "fix",
+    "text": "When nothing is new, every game shows its last published changes, clearly dated"
+   },
+   {
+    "kind": "fix",
+    "text": "Top creators looks back 90 days when a game has fewer than 10 this month"
+   }
+  ]
+ },
+ {
   "version": "0.40.1",
   "date": "2026-12-10",
   "changes": [

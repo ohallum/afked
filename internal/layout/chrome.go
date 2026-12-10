@@ -67,7 +67,7 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	top := (c.HeaderH - c.Hit) / 2
 	inset := (c.Hit - c.Icon) / 2 // icons line up visually with the padding
 
-	// Left: menu, then the logo (returns to Home).
+	// Left: menu, then the logo (refreshes, back to Catch Up).
 	x := c.PadX - inset
 	iconButton(&L.Header, &L.Hits, st, x, top, c, ActMenu, 0, "Menu", st.DrawerT > 0, menuIcon)
 	x += c.Hit + 2 // logo's own hit area starts where the menu's ends
@@ -82,7 +82,13 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 		Op{Kind: OpPath, X: x + 2, Y: wy, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
 		Op{Kind: OpPath, X: x + 2, Y: wy, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
 		Op{Kind: OpPath, X: x + 2, Y: wy, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple})
-	L.Hits = append(L.Hits, Hit{X: x, Y: top, W: wmW + 4, H: c.Hit, Action: ActNav, Index: NavHome, Tip: "Home", Key: true})
+	// Founder (2026-12-10): the logo refreshes, like the refresh button
+	// (and returns to Catch Up). Index 1 = "from the logo".
+	logo := Hit{X: x, Y: top, W: wmW + 4, H: c.Hit, Action: ActRefresh, Index: 1, Tip: "Refresh", Key: true}
+	if (b.State == briefing.StateRefreshing && !b.Complete) || b.GameKey == "" || IsLoading(b) {
+		logo.Action, logo.Index, logo.Tip = ActNav, NavHome, "Home" // never a second refresh while one runs
+	}
+	L.Hits = append(L.Hits, logo)
 	x += 2
 	leftEnd := x + wmW + 4
 
@@ -164,7 +170,7 @@ func profileButton(L *Layout, b briefing.Briefing, st UIState, m Measurer, x, y 
 // it absorbs clicks on its own area; any click closes it (overlay).
 func profileMenu(L *Layout, b briefing.Briefing, st UIState, m Measurer, right, y float64, c Chrome) {
 	T := Theme
-	w := 236.0
+	w := 264.0
 	x := right - w
 	if x < 8 {
 		x = 8
@@ -181,7 +187,7 @@ func profileMenu(L *Layout, b briefing.Briefing, st UIState, m Measurer, right, 
 	}
 	lockLbl := "Lock overlay position"
 	if !st.Unlocked {
-		lockLbl = "Unlock to move overlay"
+		lockLbl = "Unlock to move (or Ctrl+drag)"
 	}
 	rows := []row{{lockLbl, ActLock, 0, true}}
 	if len(b.MyGames) > 0 {

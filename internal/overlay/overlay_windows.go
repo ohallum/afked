@@ -1004,7 +1004,14 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.Query, o.st.Scroll = h.URL, 0
 		o.relayout()
 	case layout.ActRefresh:
-		if o.CB.Refresh != nil && !o.loading {
+		if h.Index == 1 && o.b.GameKey != "" {
+			// The logo: back to Catch Up, then the same refresh.
+			o.closeSearch()
+			o.st.Page, o.st.Tab, o.st.Reader, o.st.Scroll = "", 0, 0, 0
+			o.drawerTo = 0
+			o.relayout()
+		}
+		if o.CB.Refresh != nil && !o.loading && o.b.GameKey != "" {
 			o.CB.Refresh(o.b.GameKey)
 		}
 	case layout.ActGame:
@@ -1063,6 +1070,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_NCHITTEST:
+		// Locked, with Ctrl held: drag from anywhere, and it stays locked
+		// (founder, 2026-12-10). Windows' own move; the spot is saved.
+		if !o.unlocked && o.visible && !o.resizing && winapi.CtrlHeld() {
+			return winapi.HTCAPTION
+		}
 		// Unlocked: the header's empty area (or the whole loading screen
 		// apart from ×) drags the overlay, using Windows' own window move.
 		if o.unlocked && o.visible {

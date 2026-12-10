@@ -87,10 +87,10 @@ func TestChromeHeaderContents(t *testing.T) {
 			t.Fatalf("header/footer should not show %q", bad)
 		}
 	}
-	// The logo returns Home.
+	// The logo returns Home (Catch Up) and refreshes (founder, 2026-12-10).
 	home := false
 	for _, h := range Build(b, UIState{}, m, 760, 800, now).Hits {
-		home = home || (h.Action == ActNav && h.Index == NavHome && h.Y < TokChromeHeaderHeight)
+		home = home || (((h.Action == ActNav && h.Index == NavHome) || (h.Action == ActRefresh && h.Index == 1)) && h.Y < TokChromeHeaderHeight)
 	}
 	if !home {
 		t.Fatal("logo returns to the home experience")
@@ -123,7 +123,7 @@ func TestFooterRefreshing(t *testing.T) {
 	dismiss := false
 	for _, h := range L.Hits {
 		if h.Action == ActRefresh {
-			t.Fatal("no second refresh while one runs")
+			t.Fatal("no second refresh while one runs (footer button or logo)")
 		}
 		dismiss = dismiss || h.Action == ActDismiss
 	}

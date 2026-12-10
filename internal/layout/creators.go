@@ -18,7 +18,11 @@ func creatorsPage(b briefing.Briefing, st UIState, m Measurer, w float64, now ti
 	y := 2.0
 	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: "Top creators for " + briefing.ShortName(b.GameName), Font: FontTitle, Color: T.Text})
 	y += lineH(FontTitle) + 2
-	for _, ln := range Wrap(m, "Ranked by views of their videos about this game in the last 30 days. Links open their pages.", FontSmall, w-4, 3) {
+	days := b.CreatorDays
+	if days == 0 {
+		days = 30
+	}
+	for _, ln := range Wrap(m, fmt.Sprintf("Ranked by views of their videos about this game in the last %d days. Links open their pages.", days), FontSmall, w-4, 3) {
 		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
 		y += lineH(FontSmall)
 	}
@@ -48,6 +52,9 @@ func creatorsPage(b briefing.Briefing, st UIState, m Measurer, w float64, now ti
 			hits = append(hits, sh)
 		}
 		stat := count(c.Videos, "video", "videos") + " this month"
+		if b.CreatorDays == 90 {
+			stat = count(c.Videos, "video", "videos") + " in 90 days"
+		}
 		if c.Views > 0 {
 			stat += " · " + compact(c.Views) + " views"
 		}

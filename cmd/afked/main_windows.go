@@ -34,7 +34,7 @@ import (
 )
 
 var (
-	version = "0.40.1-dev"
+	version = "0.40.2-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 

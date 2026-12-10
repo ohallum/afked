@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-10 — v0.40.2: Discord for 114 games, Ctrl+drag, logo refresh, last changes for every game, wider creators window
+
+Details: docs/releases/v0.40.2-cost.md.
+
 ## 2026-12-10 — v0.40.1: Discover, WoW Forever toolkit, Community-only Discord, fuller Watch, honest footer
 
 Founder feedback on v0.40.0. Details: docs/releases/v0.40.1-cost.md.

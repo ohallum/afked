@@ -433,7 +433,7 @@ func TestRetentionControls(t *testing.T) {
 	// window controls (lock, search, settings, close).
 	refresh := false
 	for _, h := range L.Hits {
-		if h.Action == ActRefresh {
+		if h.Action == ActRefresh && h.Index != 1 { // Index 1: the logo (founder, 2026-12-10)
 			if h.Y < 50 {
 				t.Fatal("refresh must not be among the header's window controls")
 			}
@@ -497,7 +497,7 @@ func TestLockButton(t *testing.T) {
 		t.Fatal("locked by default, with an unlock button in the header")
 	}
 	P := Build(b, UIState{ProfileOpen: true}, m, 760, 900, now)
-	if P.Hits[0].Action != ActLock || !strings.Contains(P.SVG(0), "Unlock to move overlay") {
+	if P.Hits[0].Action != ActLock || !strings.Contains(P.SVG(0), "Unlock to move (or Ctrl+drag)") {
 		t.Fatal("profile menu offers unlocking the overlay position")
 	}
 	U := Build(b, UIState{Unlocked: true}, m, 760, 900, now)
@@ -780,5 +780,19 @@ func TestDiscoverOpensBriefings(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("Discover games is in the drawer")
+	}
+}
+
+// TestLogoRefreshes (founder, 2026-12-10): clicking the AFKed logo
+// refreshes like the refresh button, except while a check already runs.
+func TestLogoRefreshes(t *testing.T) {
+	b := briefing.Demo(now)
+	L := Build(b, UIState{}, ApproxMeasurer{}, 760, 900, now)
+	logo := false
+	for _, h := range L.Hits {
+		logo = logo || (h.Action == ActRefresh && h.Index == 1 && h.Y < 50)
+	}
+	if !logo {
+		t.Fatal("the logo refreshes")
 	}
 }
