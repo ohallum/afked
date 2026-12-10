@@ -20,7 +20,7 @@ For each release, before marking it done:
 - Never claim a feature the app doesn't ship, a user count, a rating or a testimonial we don't have.
 - **Showcase game:** World of Warcraft (WoW Forever), chosen by the founder, appears in the hero picture only. All other copy covers every game. Text only: no Blizzard logos or art. The example is labelled "changes shown are illustrative", and the footer carries the trademark notice. Swap in real lines from an actual AFKed WoW Forever briefing when available.
 - **Positioning (founder):** an overlay that pops up when you launch a game. No anti-cheat or FPS talk, no "do I need an account", and the FAQ covers only what the app does. Free means "it's free", with no explanation.
-- **Motion:** one moment only, the hero's real launch sequence (loading, then the briefing, in the corner). Respect reduced motion.
+- **In a game (founder, 2026-12-10):** the hero is a game screen with an original, made-up HUD (no game's UI or art) so it reads as "AFKed over your game"; the caption must keep saying the game is made up and the briefing is real. Feature panels are small game screens where AFKed's card slides into the corner on a loop (founder asked for every image to be animated). Respect reduced motion.
 - Placeholders still open: [DOWNLOAD LINK], [PRIVACY POLICY], [TERMS], [CONTACT], [PRESS KIT].
 
 ## Pages
