@@ -77,6 +77,9 @@ type Item struct {
 	// Highlights are the concrete changes extracted from the full post
 	// ("Damage reduced from 38 to 34"), shown instead of the intro paragraph.
 	Highlights []string `json:"highlights,omitempty"`
+	// Groups: short grouped facts from the article ("Dreadful: Rogue,
+	// Mage, Warlock"), shown in the overlay with the source linked.
+	Groups []string `json:"groups,omitempty"`
 	// Intelligence signals (source profiles, community data).
 	Role       string `json:"role,omitempty"`       // official | dev | meta | guide | community | creator | press | tracker
 	Engagement int    `json:"engagement,omitempty"` // upvotes/score where the source provides it

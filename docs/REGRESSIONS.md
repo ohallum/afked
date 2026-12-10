@@ -58,3 +58,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | Destiny 2: nothing new for the player showed nothing; now shows the last published changes, dated | internal/briefing:TestNothingNewShowsLastChanges |
 | 2026-12-10 | Watch: Trending matched For This Game, Newest-videos link double-encoded, labels named the franchise (The Elder Scrolls) not the game | internal/layout:TestTrendingIsNotForThisGame, internal/briefing:TestShortNameKeepsTheGame |
 | 2026-12-10 | Light mode kept a dark window background on Windows 11 (renderer filled the dark theme colour, not the panel's) | internal/layout:TestLightPanelEverywhere |
+| 2026-12-10 | Passed "maintenance tonight" notice still shown as a Heads-up | internal/intel:TestStaleNotice, internal/briefing:TestFounderCatchUpReview |
+| 2026-12-10 | Tier-token article: grouped facts not shown in the dropdown; raid "drops" classified as a reward | internal/sources:TestExtractGroups, internal/intel:TestRaidDropsAreNotRewards, internal/briefing:TestFounderCatchUpReview |
+| 2026-12-10 | Caption-only official short ("Ditto, we were thinking…") took a catch-up slot | internal/intel:TestLowContextTitle, internal/briefing:TestFounderCatchUpReview |

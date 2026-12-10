@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.40.5",
+  "date": "2026-12-10",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Maintenance heads-ups disappear once the maintenance has passed, unless players are still affected"
+   },
+   {
+    "kind": "new",
+    "text": "Short grouped facts, like which classes share each tier token, show right in the catch-up, with the source linked"
+   },
+   {
+    "kind": "fix",
+    "text": "Videos whose caption doesn't say what they are no longer take a catch-up slot"
+   },
+   {
+    "kind": "fix",
+    "text": "Raid loot that \"drops\" is no longer mistaken for a Twitch Drops reward"
+   }
+  ]
+ },
+ {
   "version": "0.40.4",
   "date": "2026-12-10",
   "changes": [

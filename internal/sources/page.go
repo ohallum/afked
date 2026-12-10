@@ -170,6 +170,9 @@ func EnrichFromArticle(it *Item, html string) {
 		n = 12
 	}
 	it.Highlights = ExtractHighlights(body, n)
+	if g := ExtractGroups(body); len(g) > 0 {
+		it.Groups = g
+	}
 	if lo := ExtractLoadout(it.Title, body); lo != nil {
 		it.Loadout, it.LoadoutName = lo, LoadoutName(it.Title)
 	}

@@ -431,6 +431,7 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 			Kind:       fd.Kind,
 			Role:       fd.Role,
 			Highlights: ExtractHighlights(firstNonEmpty(full, desc), map[bool]int{true: 10, false: 4}[cat == CatPatch]),
+			Groups:     ExtractGroups(firstNonEmpty(full, desc)),
 			Image:      firstNonEmpty(img, FirstImage(full+" "+desc)),
 			Loadout:    ExtractLoadout(title, firstNonEmpty(full, desc)),
 			Talents:    ExtractTalents(firstNonEmpty(full, desc)),

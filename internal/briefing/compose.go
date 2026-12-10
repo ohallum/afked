@@ -98,7 +98,7 @@ func Compose(b Briefing, now time.Time) Plan {
 		if s.Sponsored || s.Section != intel.Health || s.Confidence < intel.Confirmed {
 			continue
 		}
-		if !reAlert.MatchString(s.Title+" "+strings.Join(s.Highlights, " ")) || (!s.Ends.IsZero() && s.Ends.Before(now)) {
+		if !reAlert.MatchString(s.Title+" "+strings.Join(s.Highlights, " ")) || (!s.Ends.IsZero() && s.Ends.Before(now)) || intel.StaleNotice(s.Title, s.Summary, s.Published, s.Ends, now) {
 			continue
 		}
 		r := CatchRow{Kind: "health", Text: s.Line(), Impact: ImpactUrgent, Label: "Heads-up", Source: articleSource(s), Article: s.IsArticle(), Index: i}
@@ -287,6 +287,10 @@ func catchable(b Briefing, s Story, now time.Time) bool {
 		return false
 	case s.Section == intel.Media:
 		return false // Worth Watching shows videos; a title alone isn't a takeaway
+	case s.Kind == "video" && intel.LowContextTitle(s.Title):
+		return false // a caption that doesn't say what the video is (Watch still has it)
+	case s.Section == intel.Health && intel.StaleNotice(s.Title, s.Summary, s.Published, s.Ends, now):
+		return false
 	case s.Section == intel.Updates && (onlyFixes(s) || lineIsFix(s)):
 		return false
 	case isLatestPatch(b, s):
@@ -460,7 +464,14 @@ func normKey(s string) string {
 // headline or excerpt was available. Never invented from a title.
 func fillDetail(b Briefing, r *CatchRow, s Story, now time.Time) {
 	if r.Article {
-		r.Detail = nil // the outlet's article is theirs to tell: link out
+		// The outlet's article is theirs to tell: link out. Except a small
+		// set of grouped facts (founder, 2026-12-10: "the 3 types of tier
+		// tokens could be listed in the dropdown along with what classes
+		// are on that token"): AFKed states them, the source stays linked.
+		r.Detail = nil
+		if len(s.Groups) >= 2 {
+			r.Detail = append(r.Detail, s.Groups[:min(4, len(s.Groups))]...)
+		}
 		return
 	}
 	if len(r.Detail) > 0 {

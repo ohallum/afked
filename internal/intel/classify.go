@@ -12,7 +12,7 @@ var (
 	reMeta      = regexp.MustCompile(`(?i)\b(meta|tier ?list|tier|best (loadouts?|builds?|class(es)?|weapons?|guns?|decks?|comps?|agents?|heroes?|champions?|legends?|specs?|smgs?|ars?|snipers?|rifles?|attachments?)|loadouts?|builds?|strongest|overpowered|\bop\b|top picks?|comp(osition)?s?|spec rankings?|dps rankings?|win ?rates?|pick ?rates?|counter(s|ing)?|nerf(s|ed)?|buff(s|ed)?|attachments?|class setup|ttk)\b`)
 	reGuide     = regexp.MustCompile(`(?i)\b(guide|how to|how-to|tips?|tricks?|how to farm|farm(ing)? (guide|route|spots?|method|locations?)|(xp|gold|currency|exp|rep|reputation) farm(ing)?|fastest way|fast(est)? (xp|leveling|level up|gold|currency)|level(ing)? (up|guide|fast)|(fast|easy|best) xp|xp (guide|fast)|(gold|currency) (guide|making)|walkthrough|explained|beginner|returning player|unlock(ing)?|settings|best settings|fps boost|cheat ?sheet|rotation|talents?|route|crafting|progression|mods?|modding|mod ?list|modpack|load order|widescreen|ultrawide|unofficial patch|compatibility|seeds?)\b`)
 	reDiscover  = regexp.MustCompile(`(?i)\b(secret|secrets|hidden|easter egg|found|discovered|discovery|rare|nobody knows|did you know|til|psa|unknown|mystery|new trick|overlooked|underrated|interaction|combo|shortcut|glitch spot)\b`)
-	reEvent     = regexp.MustCompile(`(?i)\b(event|events|rewards?|free|drops|twitch drops|giveaway|limited[- ]time|double xp|2xp|bonus|login reward|battle pass|holiday|celebration|tournament|ends? (on|soon|in)|available until|live now|weekend|claim|redeem|codes?|promo)\b`)
+	reEvent     = regexp.MustCompile(`(?i)\b(event|events|rewards?|free|twitch drops|drops (campaign|event|are live|now live)|giveaway|limited[- ]time|double xp|2xp|bonus|login reward|battle pass|holiday|celebration|tournament|ends? (on|soon|in)|available until|live now|weekend|claim|redeem|codes?|promo)\b`)
 	reComing    = regexp.MustCompile(`(?i)\b(roadmap|coming (soon|in|next)|upcoming|next season|season \d+ (reveal|trailer|roadmap)|reveal(s|ed)?|release date|launch(es)? (on|date)|teaser|trailer|preview|announc(e|es|ed|ement)|expansion|new (map|maps|hero|character|champion|agent|weapon|mode|season)|leak(s|ed)?|datamine(d)?)\b`)
 	reDevTalk   = regexp.MustCompile(`(?i)\b(dev(eloper)? (update|blog|response|diary|q&a|notes|comments?)|developers?|interview|ama|blue post|director|designer|community manager|statement|responds?|addressed|acknowledg(e|ed|es))\b`)
 	reHealth    = regexp.MustCompile(`(?i)\b(servers? (down|issues?|outage)|outage|down for|downtime|maintenance|crash(es|ing)?|known issues?|game[- ]breaking|bug|bugs|exploit|disconnect(s|ing)?|error code|stutter(ing)?|fps drops?|packet loss|lag|queue times?|login issues?|hotfix)\b`)
@@ -134,7 +134,7 @@ func IsOptimizeTitle(t string) bool { return reOptimize.MatchString(t) }
 var (
 	reEventWord = regexp.MustCompile(`(?i)\b(events?|tournaments?|festival|double xp|2xp|limited[- ]time (mode|event)|celebration|anniversary|competition|cup|championship|finals|race|raid week|community (goal|challenge)|challenges?|weekend)\b`)
 	reShopWord  = regexp.MustCompile(`(?i)\b(item shop|in the shop|store|shop|sale|\d+% off|discount|price|purchase|buy|bundle|starter pack|\$\d)`)
-	reFreeWord  = regexp.MustCompile(`(?i)\b(free|drops?|twitch drops|prime gaming|claim|redeem|codes?|giveaway|login reward|unlock)\b`)
+	reFreeWord  = regexp.MustCompile(`(?i)\b(free|twitch drops|drops (campaign|event|are live|now live)|prime gaming|claim|redeem|codes?|giveaway|login reward|unlock)\b`)
 )
 
 // OfferKind says what a Don't Miss Out item really is: "event" (a

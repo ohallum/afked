@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-10 — v0.40.5: catch-up quality from the founder's WoW: Forever review
+
+Stale maintenance dropped, grouped facts in the dropdown, caption-only shorts out of the catch-up, raid "drops" not rewards. Details: docs/releases/v0.40.5-cost.md.
+
 ## 2026-12-10 — v0.40.4: light mode background fixed on Windows 11
 
 Details: docs/releases/v0.40.4-cost.md.

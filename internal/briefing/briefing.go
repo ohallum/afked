@@ -864,6 +864,9 @@ func analyzeStats(items []sources.Item, in Input) ([]Story, intel.Stats) {
 	var out []Story
 	stories, stats := intel.AnalyzeStats(items, clicks, in.Now)
 	for _, st := range stories {
+		if st.Section == intel.Health && intel.StaleNotice(st.Lead.Title, st.Lead.Summary, st.Lead.Published, st.Ends, in.Now) {
+			continue // the maintenance has passed: no longer worth a heads-up
+		}
 		s := Story{Item: st.Lead, Score: st.Score, Section: st.Section, Confidence: st.Confidence,
 			Sources: st.Sources, Facts: st.Facts, Ends: st.Ends, MemberIDs: st.IDs(),
 			Claim: st.Claim, Value: st.Value, Velocity: st.Velocity, Evidence: st.Evidence}

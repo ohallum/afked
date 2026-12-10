@@ -7,6 +7,7 @@ import (
 
 	"afked/internal/intel"
 	"afked/internal/sources"
+	"afked/internal/store"
 )
 
 var composeNow = time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC)
@@ -186,5 +187,54 @@ func TestSourcesOnlyOnArticles(t *testing.T) {
 	}
 	if p.Alert != nil && p.Alert.Source != "" {
 		t.Fatal("official alert names a source")
+	}
+}
+
+// TestFounderCatchUpReview (founder, 2026-12-10, WoW: Forever 30-second
+// catch-up): passed maintenance is no heads-up; the tier-token article
+// lists its groups in the dropdown (source kept); a caption-only official
+// short takes no slot; the 300-items and reputation rows stay as they were.
+func TestFounderCatchUpReview(t *testing.T) {
+	now := time.Date(2026, 12, 10, 17, 0, 0, 0, time.UTC)
+	wh := func(id, title string, ageH int) sources.Item {
+		return sources.Item{ID: id, Title: title, URL: "https://www.wowhead.com/forever/news/" + id, Source: "Wowhead", Publisher: "Wowhead", Kind: "press", Role: "site", Category: sources.Classify(title, "", nil), Published: now.Add(-time.Duration(ageH) * time.Hour)}
+	}
+	maint := wh("m", "Blizzard has announced emergency WoW: Forever realm maintenance tonight to fix a critical issue", 22)
+	maint.Category = sources.CatMaintenance
+	tier := wh("t", "Tier Token Grouping The first tier of WoW: Forever drops tier tokens from across all three raids", 10)
+	tier.Groups = []string{"Venerated: Paladin, Priest, Shaman", "Zenith: Warrior, Hunter, Druid", "Dreadful: Rogue, Mage, Warlock"}
+	short := sources.Item{ID: "s", Title: "Ditto, we were thinking about playing WoW: Forever while writing this caption 😂", URL: "https://www.youtube.com/shorts/x", Source: "World of Warcraft", Kind: "video", Role: "official", Official: true, Category: sources.CatVideo, Published: now.Add(-6 * time.Hour), Views: 40000}
+	items := []sources.Item{maint, wh("i", "Over 300 new items were discovered yesterday from WoW: Forever's first raid tier and we're highlighting some of the coolest new items!", 12), tier, short,
+		wh("r", "Up until Friendly, players can farm reputation with The Watchers from trash, gaining between 5 and 40 reputation per trash mob", 8)}
+	b := Build(Input{GameKey: "bnet-wow@forever", GameName: "WoW Forever", Items: items, Now: now, CachedAt: now, Settings: store.DefaultSettings(),
+		Game: &store.GameState{Launches: 5, LastEnd: now.AddDate(0, 0, -2)}})
+	p := Compose(b, now)
+	if p.Alert != nil {
+		t.Fatalf("passed maintenance raised a heads-up: %q", p.Alert.Text)
+	}
+	for _, s := range b.Stories {
+		if strings.Contains(s.Title, "maintenance tonight") {
+			t.Fatal("passed maintenance should leave the briefing")
+		}
+	}
+	var tierRow *CatchRow
+	for i, r := range p.CatchUp {
+		if strings.Contains(r.Text, "caption") {
+			t.Fatal("a caption-only short took a catch-up slot")
+		}
+		if strings.Contains(r.Text, "Tier Token") {
+			tierRow = &p.CatchUp[i]
+		}
+	}
+	if tierRow == nil {
+		for _, r := range p.CatchUp {
+			t.Logf("row: %q", r.Text)
+		}
+		for _, s := range b.Stories {
+			t.Logf("story: %s | %s | earlier=%v", s.Section, s.Title, s.Earlier)
+		}
+	}
+	if tierRow == nil || len(tierRow.Detail) != 3 || tierRow.Detail[0] != "Venerated: Paladin, Priest, Shaman" || tierRow.Source == "" {
+		t.Fatalf("tier tokens: groups in the dropdown, Wowhead kept: %+v", tierRow)
 	}
 }

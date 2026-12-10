@@ -1,9 +1,11 @@
 package sources
 
 import (
+	"html"
 	"regexp"
 	"sort"
 	"strings"
+	"unicode"
 )
 
 // Deterministic "what actually changed" extraction (no AI; master handoff
@@ -167,4 +169,82 @@ func tidyLine(line string) string {
 		}
 	}
 	return line
+}
+
+var (
+	reGroupSep   = regexp.MustCompile(`^([A-Z][\p{L}'’\- ]{1,30}?)\s*(?::|–|—| - |\|)\s*(.+)$`)
+	reGroupParen = regexp.MustCompile(`^([A-Z][\p{L}'’\- ]{1,30}?)\s*\((.+)\)\s*:?$`)
+	reTagBreak   = regexp.MustCompile(`(?i)</?(li|br|p|tr|h[1-6]|div|ul|ol)\b[^>]*>`)
+	reTagCell    = regexp.MustCompile(`(?i)</t[dh]>`)
+	reAnyTag     = regexp.MustCompile(`<[^>]+>`)
+	reItemSplit  = regexp.MustCompile(`\s*(?:,\s*and\s+|,|\band\b|/|\|)\s*`)
+)
+
+// ExtractGroups finds short "group" facts in an article: lines that name
+// something and list what belongs to it ("Dreadful: Rogue, Mage,
+// Warlock"; "Zenith (Warrior, Hunter, Druid)"; a two-column table). At
+// least two such lines must appear together. Founder (2026-12-10, Wowhead
+// "Tier Token Grouping"): when an article's useful content is this small,
+// AFKed states it in the overlay (its own condensed facts, source kept)
+// so players don't have to leave. Returns "Name: A, B, C" lines.
+func ExtractGroups(raw string) []string {
+	if raw == "" {
+		return nil
+	}
+	s := reTagCell.ReplaceAllString(raw, " | ")
+	s = reTagBreak.ReplaceAllString(s, "\n")
+	s = html.UnescapeString(reAnyTag.ReplaceAllString(s, ""))
+	var out []string
+	seen := map[string]bool{}
+	for _, ln := range strings.Split(s, "\n") {
+		ln = strings.Trim(strings.Join(strings.Fields(ln), " "), " |•*-")
+		if ln == "" || len(ln) > 140 {
+			continue
+		}
+		m := reGroupParen.FindStringSubmatch(ln)
+		if m == nil {
+			m = reGroupSep.FindStringSubmatch(ln)
+		}
+		if m == nil {
+			continue
+		}
+		name := strings.TrimSpace(m[1])
+		if len(strings.Fields(name)) > 4 {
+			continue
+		}
+		var items []string
+		ok := true
+		for _, it := range reItemSplit.Split(strings.TrimSuffix(strings.TrimSpace(m[2]), "."), -1) {
+			it = strings.TrimSpace(it)
+			if it == "" {
+				continue
+			}
+			w := strings.Fields(it)
+			if len(w) > 3 || len(it) > 24 {
+				ok = false
+				break
+			}
+			for _, x := range w {
+				if r := []rune(x)[0]; !unicode.IsUpper(r) && !unicode.IsDigit(r) {
+					ok = false // "Fixed a crash" is a sentence, not a list
+				}
+			}
+			items = append(items, it)
+		}
+		if !ok || len(items) < 2 || len(items) > 6 {
+			continue
+		}
+		g := name + ": " + strings.Join(items, ", ")
+		if !seen[g] {
+			seen[g] = true
+			out = append(out, g)
+		}
+	}
+	if len(out) < 2 {
+		return nil
+	}
+	if len(out) > 6 {
+		out = out[:6]
+	}
+	return out
 }

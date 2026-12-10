@@ -21,7 +21,7 @@ var (
 	reContent      = regexp.MustCompile(`(?i)\b(new (maps?|modes?|weapons?|heroes|hero|characters?|operators?|events?|seasons?|quests?|zones?|dungeons?|raids?|items?|cards?)|added (a|an|the|new) )`)
 	reGameplayStat = regexp.MustCompile(`(?i)\b(damage|health|hp|armor|cooldown|recoil|fire rate|reload|range|speed|duration|ammo|spread|accuracy|dps|heal(ing)?|shield)\b`)
 	reFix          = regexp.MustCompile(`(?i)\b(fix(ed|es)?|resolved|addressed|no longer)\b`)
-	reReward       = regexp.MustCompile(`(?i)\b(free|rewards?|drops?|unlock|claim|bonus|double xp|2xp|cosmetic|skin|bundle|camo|mount|pet|transmog)\b`)
+	reReward       = regexp.MustCompile(`(?i)\b(free|rewards?|twitch drops|unlock|claim|bonus|double xp|2xp|cosmetic|skin|bundle|camo|mount|pet|transmog)\b`)
 	reUntil        = regexp.MustCompile(`(?i)\b(?:until|through|thru|ends?(?: on)?|ending|before|by)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})`)
 	reNum          = regexp.MustCompile(`\d`)
 	// Stats where less is better: reducing them is a buff.
