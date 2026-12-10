@@ -38,3 +38,11 @@ One digest per development: merge the articles about it, remove repeats, keep un
 ## Conflicts with earlier founder rules (decided 2026-12-07)
 1. **Reddit:** the Founder Cost Mandate says Reddit is link-out only (no Reddit requests or content) until an authorized agreement exists. This mandate asks for Reddit posts to be read in-app. **Decision:** Reddit stays link-out (no answer to change it).
 2. **Excerpt length:** CLAUDE.md and SOURCES.md limit third-party text to a headline plus a ≤260-character excerpt. In-app digests need more: AFKed's own condensed facts and takeaways, plus a few short attributed quotes. **Adopted by the founder:** AFKed-written condensation is unlimited; verbatim source text is capped at 3 short sentences (≤200 chars each) per source, with attribution and a link.
+
+## Update (founder, 2026-12-10): media articles go to the outlet
+
+"On other things dont show the sources unless its an article, let them go to the article if they want to. I dont want media companies thinking we are taking their traffic off of their websites."
+
+- Only media articles (press, guide and meta sites, trackers) name their source. Official posts, events, community threads and patch notes don't show a source line.
+- Opening a media article sends the player to the outlet's own page. AFKed doesn't summarize an article's contents in its rows or reader; it shows its own one-line takeaway and the headline, with "Read on <outlet>".
+- Official developer content (patch notes, announcements) still reads inside AFKed. Videos open on YouTube. Reddit stays link-out.

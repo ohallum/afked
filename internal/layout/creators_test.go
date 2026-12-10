@@ -1,0 +1,75 @@
+package layout
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"afked/internal/briefing"
+)
+
+// TestCreatorsTab: founder, 2026-12-10. A Creators tab lists the game's
+// top creators with link-out buttons (verified links only), each opening
+// the creator's own page.
+func TestCreatorsTab(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	b := briefing.Briefing{GameName: "Fortnite", Creators: []briefing.Creator{
+		{Name: "SypherPK", Videos: 6, Views: 4200000, Latest: now.Add(-5 * time.Hour), Index: -1,
+			Links: [][2]string{{"YouTube", "https://www.youtube.com/@SypherPK"}, {"Twitch", "https://www.twitch.tv/sypherpk"}, {"Discord", "https://discord.gg/SypherPK"}}},
+		{Name: "Lachlan", Videos: 2, Views: 900000, Index: -1, Pending: true, Links: [][2]string{{"YouTube", "https://www.youtube.com/@Lachlan"}}},
+	}}
+	found := false
+	for _, tb := range gameTabs(b) {
+		found = found || (tb.id == TabCreators && tb.label == "Creators")
+	}
+	if !found {
+		t.Fatal("no Creators tab")
+	}
+	L := Build(b, UIState{Tab: TabCreators}, ApproxMeasurer{}, 760, 1200, now)
+	txt := allText(L)
+	for _, want := range []string{"1. SypherPK", "2. Lachlan", "Twitch", "Discord", "6 videos this month"} {
+		if !strings.Contains(txt, want) {
+			t.Fatalf("missing %q", want)
+		}
+	}
+	urls := map[string]bool{}
+	for _, h := range L.Hits {
+		if h.Action == ActOpen && h.URL != "" {
+			if urls[h.URL] {
+				t.Fatalf("duplicate link hit %s", h.URL)
+			}
+			urls[h.URL] = true
+		}
+	}
+	if !urls["https://www.twitch.tv/sypherpk"] || !urls["https://discord.gg/SypherPK"] {
+		t.Fatalf("links: %v", urls)
+	}
+}
+
+// TestGameDiscoveryOpensYourGames: founder, 2026-12-10 ("game discovery
+// isn't working… games that I play and I click them and it takes me to
+// that briefing"). The card lists the other games you play, each a
+// keyboard-reachable button that opens its briefing.
+func TestGameDiscoveryOpensYourGames(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	b.MyGames = []briefing.GameRef{
+		{Key: b.GameKey, Name: b.GameName, Current: true},
+		{Key: "riot-lol", Name: "League of Legends", LastPlayed: now.Add(-48 * time.Hour)},
+		{Key: "epic-fortnite", Name: "Fortnite", LastPlayed: now.Add(-72 * time.Hour)},
+		{Key: "steam-1", Name: "Installed Only", Installed: true},
+	}
+	L := Build(b, UIState{}, ApproxMeasurer{}, 760, 1e5, now)
+	if !strings.Contains(allText(L), "Game Discovery") {
+		t.Fatal("no Game Discovery card")
+	}
+	got := map[int]bool{}
+	for _, h := range L.Hits {
+		if h.Action == ActGame && h.Key {
+			got[h.Index] = true
+		}
+	}
+	if !got[1] || !got[2] || got[0] || got[3] {
+		t.Fatalf("game buttons: %v (want 1 and 2 only)", got)
+	}
+}

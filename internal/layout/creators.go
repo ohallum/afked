@@ -1,0 +1,90 @@
+package layout
+
+import (
+	"fmt"
+	"time"
+
+	"afked/internal/briefing"
+)
+
+// creatorsPage: this game's top creators (founder, 2026-12-10), ranked by
+// views of their videos about the game this month. Every link opens the
+// creator's own page in the browser.
+func creatorsPage(b briefing.Briefing, st UIState, m Measurer, w float64, now time.Time) ([]Op, []Hit, float64) {
+	T := Theme
+	var ops []Op
+	var hits []Hit
+	y := 2.0
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: "Top creators for " + briefing.ShortName(b.GameName), Font: FontTitle, Color: T.Text})
+	y += lineH(FontTitle) + 2
+	for _, ln := range Wrap(m, "Ranked by views of their videos about this game in the last 30 days. Links open their pages.", FontSmall, w-4, 3) {
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
+		y += lineH(FontSmall)
+	}
+	y += 12
+	all := ops
+	for k, c := range b.Creators {
+		ops = nil
+		top := y
+		ip := 14.0
+		av := 40.0
+		ops = append(ops, monogramTile(m, c.Name, ip, y+ip, av, av)...)
+		tx := ip + av + 12
+		ops = append(ops, Op{Kind: OpText, X: tx, Y: y + ip, Text: fmt.Sprintf("%d. %s", k+1, c.Name), Font: FontHeadline, Color: T.Text})
+		stat := count(c.Videos, "video", "videos") + " this month"
+		if c.Views > 0 {
+			stat += " · " + compact(c.Views) + " views"
+		}
+		if !c.Latest.IsZero() {
+			stat += " · latest " + briefing.Ago(c.Latest, now)
+		}
+		ops = append(ops, Op{Kind: OpText, X: tx, Y: y + ip + lineH(FontHeadline), Text: Wrap(m, stat, FontSmall, w-tx-ip, 1)[0], Font: FontSmall, Color: T.Text2})
+		cy := y + ip + lineH(FontHeadline) + lineH(FontSmall) + 8
+		// Link chips, wrapping.
+		cx := tx
+		for j, l := range c.Links {
+			lw := m.Width(l[0], FontSmallB) + 22
+			if cx+lw > w-ip && cx > tx {
+				cx = tx
+				cy += 30
+			}
+			fill := Mix(TokBrandAfkPurple, T.CardBg, 0.14)
+			ops = append(ops, Op{Kind: OpRoundRect, X: cx, Y: cy, W: lw, H: 26, Radius: 13, Fill: fill},
+				Op{Kind: OpText, X: cx + 11, Y: cy + (26-lineH(FontSmallB))/2, Text: l[0], Font: FontSmallB, Color: T.Text})
+			hits = append(hits, Hit{X: cx, Y: cy, W: lw, H: 26, Action: ActOpen, Index: -1000 - k*10 - j, URL: l[1], Key: true, Tip: c.Name + " on " + l[0]})
+			cx += lw + 8
+		}
+		cy += 26
+		if c.Index >= 0 {
+			if s, ok := b.StoryAt(c.Index); ok {
+				ln := "Latest: " + s.Title
+				for _, t := range Wrap(m, ln, FontSmall, w-tx-ip, 2) {
+					ops = append(ops, Op{Kind: OpText, X: tx, Y: cy + 8, Text: t, Font: FontSmall, Color: T.AccentSoft})
+					cy += lineH(FontSmall)
+				}
+				hits = append(hits, Hit{X: tx, Y: cy - lineH(FontSmall)*2 + 4, W: w - tx - ip, H: lineH(FontSmall)*2 + 4, Action: ActOpen, Index: c.Index, Key: true, Tip: "Watch on YouTube"})
+				cy += 8
+			}
+		}
+		h := cy - top + ip
+		all = append(all, Op{Kind: OpRoundRect, X: 0, Y: top, W: w, H: h, Radius: T.CardRadius, Fill: T.CardBg})
+		all = append(all, ops...)
+		y = top + h + 10
+	}
+	ops = all
+	if hasPending(b.Creators) {
+		note := "More social links are added as AFKed verifies them."
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y + 2, Text: note, Font: FontSmall, Color: T.Text3})
+		y += lineH(FontSmall) + 8
+	}
+	return ops, hits, y
+}
+
+func hasPending(cs []briefing.Creator) bool {
+	for _, c := range cs {
+		if c.Pending {
+			return true
+		}
+	}
+	return false
+}

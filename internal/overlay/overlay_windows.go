@@ -669,9 +669,10 @@ func (o *Overlay) activate(h layout.Hit) {
 		if h.Index == -1 && o.b.LatestPatch != nil {
 			s, ok, o.st.Reader = *o.b.LatestPatch, true, layout.ReaderPatch // "Full patch notes →"
 		} else if s, ok = o.b.StoryAt(h.Index); ok {
-			if layout.IsVideo(s) {
+			if layout.IsVideo(s) || s.IsArticle() {
 				// Videos go straight to the creator's video on YouTube
-				// (founder, 2026-12-07).
+				// (founder, 2026-12-07); media articles to the outlet's own
+				// page (founder, 2026-12-10: their traffic stays theirs).
 				o.markViewed(briefing.ViewIDs(s)...)
 				if o.CB.Open != nil {
 					o.CB.Open(s)

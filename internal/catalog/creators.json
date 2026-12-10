@@ -1,0 +1,11 @@
+{
+ "_note": "Creator profile links for the Creators tab (founder, 2026-12-10). Link-out only: AFKed never calls these platforms. Add a link only with evidence (the creator's own page, or the platform's public channel page); record where it was checked. YouTube comes from the video feeds and needs no entry.",
+ "creators": [
+  {"youtube": "@SypherPK", "name": "SypherPK", "twitch": "sypherpk", "x": "sypherpk", "instagram": "sypherpk", "discord": "https://discord.gg/SypherPK", "checked": "2026-12-10 YouTube About page"},
+  {"youtube": "@Datto", "name": "Datto", "twitch": "datto", "checked": "2026-12-10 Twitch channel (twitchtracker.com/datto)"},
+  {"youtube": "@iiTzTimmy", "name": "iiTzTimmy", "twitch": "iitztimmy", "checked": "2026-12-10 Twitch channel (streamscharts.com/channels/iitztimmy)"},
+  {"youtube": "@tarik", "name": "tarik", "twitch": "tarik", "checked": "2026-12-10 Twitch channel (streamscharts.com/channels/tarik)"},
+  {"youtube": "@zackrawrr", "name": "Asmongold (zackrawrr)", "twitch": "zackrawrr", "checked": "2026-12-10 Twitch channel (dexerto, streamscharts)"},
+  {"youtube": "@Xaryu", "name": "Xaryu", "twitch": "xaryu", "checked": "2026-12-10 Twitch channel (twitchtracker.com/xaryu)"}
+ ]
+}

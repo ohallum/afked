@@ -8,6 +8,9 @@
 
 
 
+## 2026-12-10: v0.38.1 (founder feedback on v0.38.0)
+- Event labels (Reward/Shop), sources only on media articles (articles open on the outlet's site), Creators tab, Game Discovery = your games (opens their briefings), spacing under "since earlier today". Report: docs/releases/v0.38.1-cost.md.
+
 ## 2026-12-10: v0.38.0 released
 - Founder: "lets see version now". Ships Intelligence 2.0 Phase 1 (catch-up, Next Move, depth), light mode, the approved tagline, the feedback page (local only until the endpoint exists) and the de-duplication fixes. Report: docs/releases/v0.38.0-cost.md.
 - Site: the old Edge/Before You Play card images are replaced by catch-up and Next Move captures (same file names; CI recaptures).

@@ -100,7 +100,10 @@ func alertCard(m Measurer, r briefing.CatchRow, st UIState, w float64) ([]Op, fl
 	bg := Mix(T.Warning, T.CardBg, 0.08)
 	f := FontHeadline
 	lines := Wrap(m, r.Text, f, w-2*ip-90, 2)
-	h := float64(len(lines))*lineH(f) + lineH(FontSmall) + 2*ip + 4
+	h := float64(len(lines))*lineH(f) + 2*ip
+	if r.Source != "" {
+		h += lineH(FontSmall) + 4
+	}
 	ops := []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: h, Radius: 12, Fill: bg, Border: Mix(T.Warning, T.CardBg, 0.45), HasBorder: true},
 		{Kind: OpRoundRect, X: 0, Y: 10, W: 4, H: h - 20, Radius: 2, Fill: T.Warning}}
 	chip(&ops, m, r.Label, T.Warning, bg, ip+4, ip)
@@ -109,7 +112,9 @@ func alertCard(m Measurer, r briefing.CatchRow, st UIState, w float64) ([]Op, fl
 		ops = append(ops, Op{Kind: OpText, X: ip + 86, Y: y, Text: ln, Font: f, Color: T.Text})
 		y += lineH(f)
 	}
-	ops = append(ops, Op{Kind: OpText, X: ip + 86, Y: y + 4, Text: r.Source, Font: FontSmall, Color: T.Text2})
+	if r.Source != "" {
+		ops = append(ops, Op{Kind: OpText, X: ip + 86, Y: y + 4, Text: r.Source, Font: FontSmall, Color: T.Text2})
+	}
 	return ops, h, []Hit{{X: 0, Y: 0, W: w, H: h, Action: ActOpen, Index: r.Index, Key: true, Tip: "Read it in AFKed"}}
 }
 
@@ -202,17 +207,24 @@ func catchUpCard(m Measurer, rows []briefing.CatchRow, st UIState, w float64) ([
 				y += 4
 			}
 			lk := "Read it in AFKed →"
-			if r.Index == briefing.PatchIndex {
+			switch {
+			case r.Article && r.Source != "":
+				lk = "Read on " + strings.SplitN(r.Source, " + ", 2)[0] + " →" // the outlet's own page
+			case r.Index == briefing.PatchIndex:
 				lk = "Full patch notes →"
 			}
-			ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 4, Text: r.Source, Font: FontSmall, Color: T.Text2})
+			if r.Source != "" {
+				ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 4, Text: r.Source, Font: FontSmall, Color: T.Text2})
+			}
 			lw := m.Width(lk, FontSmallB)
 			ops = append(ops, Op{Kind: OpText, X: w - ip - lw, Y: y + 4, Text: lk, Font: FontSmallB, Color: T.AccentSoft})
 			hits = append(hits, Hit{X: w - ip - lw - 6, Y: y, W: lw + 12, H: 24, Action: ActOpen, Index: r.Index, Key: true, Tip: lk})
 			y += lineH(FontSmall) + 8
-		} else {
+		} else if r.Source != "" {
 			ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 2, Text: r.Source, Font: FontSmall, Color: T.Text3})
 			y += lineH(FontSmall) + 6
+		} else {
+			y += 6
 		}
 		tip := "Show details"
 		if open {

@@ -80,8 +80,10 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			add(ops, pad, top)
 			dy := top + h + 6
 			if subW > 0 && subW+dw+16 <= inner && h <= 56 {
-				dy = top + 24
-				cy = top + h + 14
+				// Below the "for 6 days" / "since earlier today" label with
+				// clear space (founder, 2026-12-10: too close).
+				dy = top + 36
+				cy = maxf(top+h, dy+28) + 14
 			} else {
 				cy = dy + 28 + 12
 			}

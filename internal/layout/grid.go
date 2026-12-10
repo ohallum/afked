@@ -303,11 +303,22 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			}
 			cyy += h + 12
 		}
-		if len(b.Discover) > 0 {
-			ops, h := discoveryCard(m, b.Discover, inner, st)
+		// Game Discovery = the games you play (founder, 2026-12-10): tap
+		// one to open its briefing.
+		if ops, h, hits := yourGamesCard(m, b, inner, st); h > 0 {
 			addOps(ops, pad, cyy)
+			for _, h2 := range hits {
+				addHit(h2, pad, cyy)
+			}
 			cyy += h + 12
 		}
+	case tab == TabCreators:
+		ops, hits, h := creatorsPage(b, st, m, inner, now)
+		addOps(ops, pad, cyy)
+		for _, h2 := range hits {
+			addHit(h2, pad, cyy)
+		}
+		cyy += h
 	case tab == TabPartners:
 		ops, hits, h := partnerPage(b, st, m, inner)
 		addOps(ops, pad, cyy)
@@ -1347,4 +1358,75 @@ func patchSummaryCard(m Measurer, b briefing.Briefing, st UIState, w float64, no
 	y += lineH(FontSmallB) + ip
 	bgOp := Op{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: bg, Border: Mix(TokAccent, bg, 0.45), HasBorder: true}
 	return append([]Op{bgOp}, ops...), y, []Hit{hit}
+}
+
+// yourGamesCard: "Game Discovery" on the Overview shows the other games you
+// play, most recent first; each opens that game's briefing (ActGame).
+func yourGamesCard(m Measurer, b briefing.Briefing, w float64, st UIState) ([]Op, float64, []Hit) {
+	T := Theme
+	var idx []int
+	for i, g := range b.MyGames {
+		if !g.Current && g.Key != b.GameKey && !g.Installed {
+			idx = append(idx, i)
+		}
+	}
+	if len(idx) == 0 {
+		return nil, 0, nil
+	}
+	if len(idx) > 6 {
+		idx = idx[:6]
+	}
+	ip := float64(TokOverlayCardPadding) + 2
+	var ops []Op
+	var hits []Hit
+	y := ip
+	ops = append(ops,
+		Op{Kind: OpRoundRect, X: ip, Y: y + 4, W: 4, H: 14, Radius: 2, Fill: T.AccentSoft},
+		Op{Kind: OpText, X: ip + 12, Y: y, Text: "Game Discovery", Font: FontTitle, Color: T.Text})
+	note := "Your games: tap one for its briefing"
+	if m.Width("Game Discovery", FontTitle)+m.Width(note, FontSmall)+ip*2+40 < w {
+		ops = append(ops, Op{Kind: OpText, X: w - ip - m.Width(note, FontSmall), Y: y + 3, Text: note, Font: FontSmall, Color: T.Text2})
+	}
+	y += lineH(FontTitle) + 10
+	cols := 3
+	if w < 520 {
+		cols = 2
+	}
+	colW := (w - 2*ip - float64(cols-1)*10) / float64(cols)
+	tileH := 64.0
+	for k, i := range idx {
+		g := b.MyGames[i]
+		x := ip + float64(k%cols)*(colW+10)
+		ty := y + float64(k/cols)*(tileH+10)
+		fill := Mix(0xFFFFFF, T.CardBg, 0.04)
+		if st.Hover.Action == ActGame && st.Hover.Index == i {
+			fill = T.CardHover
+		}
+		ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: ty, W: colW, H: tileH, Radius: 8, Fill: fill})
+		art := g.Art
+		if art == "" {
+			art = g.Logo
+		}
+		aw := tileH * 1.6
+		if art != "" && st.img(art) {
+			ops = append(ops, Op{Kind: OpImage, X: x + 6, Y: ty + 6, W: aw, H: tileH - 12, Radius: 6, Text: art})
+		} else {
+			ops = append(ops, monogramTile(m, g.Name, x+6, ty+6, aw, tileH-12)...)
+		}
+		tx := x + aw + 16
+		tw := colW - aw - 22
+		lines := Wrap(m, g.Name, FontSmallB, tw, 2)
+		ly := ty + (tileH-float64(len(lines))*lineH(FontSmallB)-lineH(FontSmall))/2
+		for _, ln := range lines {
+			ops = append(ops, Op{Kind: OpText, X: tx, Y: ly, Text: ln, Font: FontSmallB, Color: T.Text})
+			ly += lineH(FontSmallB)
+		}
+		if !g.LastPlayed.IsZero() {
+			ops = append(ops, Op{Kind: OpText, X: tx, Y: ly, Text: line1(m, "Played "+briefing.Ago(g.LastPlayed, time.Now()), FontSmall, tw), Font: FontSmall, Color: T.Text2})
+		}
+		hits = append(hits, Hit{X: x, Y: ty, W: colW, H: tileH, Action: ActGame, Index: i, InContent: true, Key: true, Tip: "Open the " + g.Name + " briefing"})
+	}
+	rows := (len(idx) + cols - 1) / cols
+	y += float64(rows)*(tileH+10) - 10 + ip
+	return append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: T.CardBg, Border: T.Divider, HasBorder: true}}, ops...), y, hits
 }

@@ -158,3 +158,33 @@ func TestComposeLeakLabelled(t *testing.T) {
 		t.Fatalf("got %+v", p.CatchUp)
 	}
 }
+
+// TestSourcesOnlyOnArticles: founder, 2026-12-10. Only media articles
+// name their source, and AFKed never summarizes an article's contents
+// (the player reads it on the outlet's own page).
+func TestSourcesOnlyOnArticles(t *testing.T) {
+	b := Demo(composeNow)
+	p := Compose(b, composeNow)
+	arts := 0
+	for _, r := range p.CatchUp {
+		if r.Article {
+			arts++
+			if r.Source == "" || len(r.Detail) != 0 {
+				t.Fatalf("article row: %+v", r)
+			}
+		} else if r.Source != "" {
+			t.Fatalf("non-article row names a source: %+v", r)
+		}
+	}
+	if arts == 0 {
+		t.Fatal("demo should include at least one press article")
+	}
+	for _, a := range p.NextMove {
+		if (a.Source != "") != a.Article {
+			t.Fatalf("next move source rule broken: %+v", a)
+		}
+	}
+	if p.Alert != nil && p.Alert.Source != "" {
+		t.Fatal("official alert names a source")
+	}
+}

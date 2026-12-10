@@ -74,6 +74,14 @@ func main() {
 		sb.Tags = []string{"shooter"}
 		write("overlay-search.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "recoil", SearchFocus: true}, m, 760, 800, now), 0)
 		write("overlay-search-empty.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "jetpack", SearchFocus: true}, m, 760, 600, now), 0)
+		// Creators tab (fictional creators; links shown as they'd appear).
+		crb := db
+		crb.Creators = []briefing.Creator{
+			{Name: "LoadoutLab", Videos: 6, Views: 4200000, Latest: now.Add(-5 * time.Hour), Index: -1, Links: [][2]string{{"YouTube", "https://www.youtube.com/@example"}, {"Twitch", "https://www.twitch.tv/example"}, {"X", "https://x.com/example"}, {"Discord", "https://discord.gg/example"}}},
+			{Name: "ArenaCoach", Videos: 3, Views: 1500000, Latest: now.Add(-30 * time.Hour), Index: -1, Pending: true, Links: [][2]string{{"YouTube", "https://www.youtube.com/@example2"}}},
+		}
+		write("creators-760.svg", layout.Build(crb, layout.UIState{Tab: layout.TabCreators}, m, 760, 900, now), 0)
+		write("creators-400.svg", layout.Build(crb, layout.UIState{Tab: layout.TabCreators}, m, 400, 900, now), 0)
 		// Light mode (Settings › Appearance).
 		write("light-overview-760.svg", layout.Build(db, layout.UIState{Light: true}, m, 760, 1600, now), 0)
 		write("light-overview-400.svg", layout.Build(db, layout.UIState{Light: true, Depth: layout.DepthQuick}, m, 400, 1200, now), 0)

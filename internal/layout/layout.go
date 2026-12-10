@@ -541,6 +541,16 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 			lbl = l
 		}
 	}
+	// EVENT only for real events: free items and drops are REWARD, store
+	// items SHOP (founder, 2026-12-10).
+	if lbl == "EVENT" {
+		switch intel.OfferKind(s.Title) {
+		case "reward":
+			lbl = "REWARD"
+		case "shop":
+			lbl, bc = "SHOP", BadgeColor(sources.CatSale)
+		}
+	}
 	bw := m.Width(lbl, FontBadge) + 12
 	ops = append(ops,
 		Op{Kind: OpRoundRect, X: x0, Y: y, W: bw, H: 20, Radius: 4, Fill: Mix(bc, bgCard, 0.16)},
@@ -704,12 +714,21 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text2})
 		open = "Learn more →"
 	} else {
-		attr := s.Source
-		if len(s.Sources) > 1 {
-			attr = s.Sources[0] + " + " + count(len(s.Sources)-1, "more source", "more sources")
+		// Only media articles name their source, and they open on the
+		// outlet's own page (founder, 2026-12-10).
+		ax := x0
+		if s.IsArticle() {
+			attr := s.Source
+			if len(s.Sources) > 1 {
+				attr = s.Sources[0] + " + " + count(len(s.Sources)-1, "more source", "more sources")
+			}
+			ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text2})
+			ax = x0 + m.Width(attr, FontSmall) + 6
+			open = "Read on " + s.Source + " →"
+			if m.Width(open, FontSmallB) > (w-2*ip)*0.42 {
+				open = "Read article →"
+			}
 		}
-		ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: attr, Font: FontSmall, Color: T.Text2})
-		ax := x0 + m.Width(attr, FontSmall) + 6
 		off := ProvenanceLabel(s.Item)
 		if s.Section != "" {
 			off = s.Claim.Label()

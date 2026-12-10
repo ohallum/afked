@@ -19,6 +19,7 @@ const (
 	TabEvents                // live/limited-time events (split from Rewards)
 	TabMore                  // the remaining sections, stacked
 	TabPartners              // the presenting partner: about + links (last)
+	TabCreators              // this game's top creators and their links
 )
 
 type gameProfile struct {
@@ -175,6 +176,9 @@ func gameTabs(b briefing.Briefing) []tabDef {
 		if n > 0 || p.always[k] {
 			tabs = append(tabs, tabDef{id, labels[k]})
 		}
+	}
+	if len(b.Creators) > 0 {
+		tabs = append(tabs, tabDef{TabCreators, "Creators"})
 	}
 	if b.Presenter != nil && b.Presenter.Tab {
 		tabs = append(tabs, tabDef{TabPartners, "Partners"})

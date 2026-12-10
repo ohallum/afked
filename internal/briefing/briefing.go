@@ -263,6 +263,8 @@ type Briefing struct {
 	LatestPatch    *Story
 	LatestPatchNew bool   // not shown to this player before
 	Art            string // game art URL (Steam header) when available
+	// Creators: this game's top creators and their links (Creators tab).
+	Creators []Creator
 	Hero           string // wide banner art (Steam library hero)
 	Logo           string // the game's official logo (transparent PNG)
 	// Unrecognised: AFKed doesn't know which game this is (not in the
@@ -572,6 +574,7 @@ func Build(in Input) Briefing {
 		}
 		b.Stories = append(b.Stories[:pos], append([]Story{sp}, b.Stories[pos:]...)...)
 	}
+	b.Creators = creators(in, b) // after the sponsored slot: story indices are final
 	for s := range srcSet {
 		b.Sources = append(b.Sources, s)
 	}

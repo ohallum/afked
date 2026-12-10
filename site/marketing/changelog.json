@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.38.1",
+  "date": "2026-12-10",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Creators tab: each game's top creators, with links to their YouTube, Twitch, socials and Discord"
+   },
+   {
+    "kind": "fix",
+    "text": "Game Discovery shows the games you play: tap one to open its briefing"
+   },
+   {
+    "kind": "fix",
+    "text": "Free items and drops are labelled Reward, not Event"
+   },
+   {
+    "kind": "fix",
+    "text": "Articles open on the publisher's own site"
+   }
+  ]
+ },
+ {
   "version": "0.38.0",
   "date": "2026-12-10",
   "changes": [

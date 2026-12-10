@@ -122,3 +122,26 @@ var reOptimize = regexp.MustCompile(`(?i)\b(best settings|settings guide|graphic
 
 // IsOptimizeTitle: the item is about settings, performance or hardware.
 func IsOptimizeTitle(t string) bool { return reOptimize.MatchString(t) }
+
+// Offer kinds (founder, 2026-12-10: "is purple campfire really an
+// event?"). A free cosmetic or drop isn't an event, and a store item is
+// neither.
+var (
+	reEventWord = regexp.MustCompile(`(?i)\b(events?|tournaments?|festival|double xp|2xp|limited[- ]time (mode|event)|celebration|anniversary|competition|cup|championship|finals|race|raid week|community (goal|challenge)|challenges?|weekend)\b`)
+	reShopWord  = regexp.MustCompile(`(?i)\b(item shop|in the shop|store|shop|sale|\d+% off|discount|price|purchase|buy|bundle|starter pack|\$\d)`)
+	reFreeWord  = regexp.MustCompile(`(?i)\b(free|drops?|twitch drops|prime gaming|claim|redeem|codes?|giveaway|login reward|unlock)\b`)
+)
+
+// OfferKind says what a Don't Miss Out item really is: "event" (a
+// time-limited activity), "reward" (a free item, drop or code), or "shop"
+// (something to buy). Unknown defaults to "event" only when the title says
+// so; otherwise "reward".
+func OfferKind(title string) string {
+	switch {
+	case reEventWord.MatchString(title):
+		return "event"
+	case reShopWord.MatchString(title) && !reFreeWord.MatchString(title):
+		return "shop"
+	}
+	return "reward"
+}

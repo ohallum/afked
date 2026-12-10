@@ -51,6 +51,9 @@ type CatchRow struct {
 	Source string
 	Index  int // story index (PatchIndex for the latest patch)
 	Detail []string
+	// Article: from a media outlet. It names its source and opens on the
+	// outlet's page; AFKed doesn't summarize its contents.
+	Article bool
 }
 
 // Action is one "Your Next Move" row.
@@ -61,6 +64,8 @@ type Action struct {
 	Source string
 	Ends   time.Time // verified end (zero = unknown: no countdown)
 	Index  int
+	// Article: see CatchRow.Article.
+	Article bool
 }
 
 // Plan is the composed top of the Overview.
@@ -96,7 +101,7 @@ func Compose(b Briefing, now time.Time) Plan {
 		if !reAlert.MatchString(s.Title+" "+strings.Join(s.Highlights, " ")) || (!s.Ends.IsZero() && s.Ends.Before(now)) {
 			continue
 		}
-		r := CatchRow{Kind: "health", Text: s.Line(), Impact: ImpactUrgent, Label: "Heads-up", Source: attribution(s), Index: i}
+		r := CatchRow{Kind: "health", Text: s.Line(), Impact: ImpactUrgent, Label: "Heads-up", Source: articleSource(s), Article: s.IsArticle(), Index: i}
 		p.Alert = &r
 		use(i)
 		break
@@ -118,7 +123,7 @@ func Compose(b Briefing, now time.Time) Plan {
 
 	// 3. The AFKed Edge (already the strongest single discovery).
 	if e := b.Edge; e != nil && !p.Used[e.Index] {
-		r := CatchRow{Kind: "edge", Text: e.Headline, Do: keepDo(e.Do), Source: attribution(e.Story), Index: e.Index}
+		r := CatchRow{Kind: "edge", Text: e.Headline, Do: keepDo(e.Do), Source: articleSource(e.Story), Article: e.Story.IsArticle(), Index: e.Index}
 		r.Impact, r.Label = impactOf(e.Story, now)
 		if e.What != "" && e.What != e.Headline {
 			r.Detail = append(r.Detail, e.What)
@@ -178,7 +183,7 @@ func Compose(b Briefing, now time.Time) Plan {
 			}
 			seen[k] = true
 			per[c.s.Section] = true
-			r := CatchRow{Kind: kindOf(c.s), Text: line, Do: doFor(c.s, now), Source: attribution(c.s), Index: c.idx}
+			r := CatchRow{Kind: kindOf(c.s), Text: line, Do: doFor(c.s, now), Source: articleSource(c.s), Article: c.s.IsArticle(), Index: c.idx}
 			r.Impact, r.Label = impactOf(c.s, now)
 			for _, f := range c.s.Facts {
 				if len(r.Detail) == 3 {
@@ -216,11 +221,19 @@ func Compose(b Briefing, now time.Time) Plan {
 		}
 		return time.Time{}
 	}
+	src := func(i int) (string, bool) {
+		if st, ok := b.StoryAt(i); ok && st.IsArticle() {
+			return articleSource(st), true
+		}
+		return "", false
+	}
 	for _, o := range b.Opportunities {
-		addMove(Action{Verb: o.Kind, Text: o.Text, Why: o.Why, Source: o.Source, Ends: ends(o.Index), Index: o.Index})
+		sn, art := src(o.Index)
+		addMove(Action{Verb: o.Kind, Text: o.Text, Why: o.Why, Source: sn, Article: art, Ends: ends(o.Index), Index: o.Index})
 	}
 	for _, t := range b.TryToday {
-		addMove(Action{Verb: t.Verb, Text: t.Text, Source: t.Source, Ends: ends(t.Index), Index: t.Index})
+		sn, art := src(t.Index)
+		addMove(Action{Verb: t.Verb, Text: t.Text, Source: sn, Article: art, Ends: ends(t.Index), Index: t.Index})
 	}
 	verbRank := map[string]int{"Claim": 0, "Try": 1, "Test": 2, "Farm": 3, "Explore": 4}
 	sort.SliceStable(moves, func(i, j int) bool {
@@ -243,6 +256,14 @@ func Compose(b Briefing, now time.Time) Plan {
 		return ra < rc
 	})
 	sort.SliceStable(moves, func(i, j int) bool { return !isDeal(moves[i].Text) && isDeal(moves[j].Text) })
+	// Something to buy isn't a move: shop items stay in Don't Miss Out.
+	keep := moves[:0]
+	for _, m := range moves {
+		if intel.OfferKind(m.Text) != "shop" {
+			keep = append(keep, m)
+		}
+	}
+	moves = keep
 	for _, m := range moves {
 		if len(p.NextMove) == moveMax {
 			break
@@ -402,7 +423,7 @@ func patchRow(b Briefing, now time.Time) (CatchRow, bool) {
 	} else {
 		text += "."
 	}
-	r := CatchRow{Kind: "patch", Text: text, Impact: ImpactConfirmed, Label: "New patch", Source: attribution(*pt), Index: PatchIndex}
+	r := CatchRow{Kind: "patch", Text: text, Impact: ImpactConfirmed, Label: "New patch", Source: articleSource(*pt), Article: pt.IsArticle(), Index: PatchIndex}
 	if pt.Official || pt.Confidence == intel.Official {
 		r.Label = "Official patch"
 	}
@@ -438,6 +459,10 @@ func normKey(s string) string {
 // condensed points (AFKed's words), and an honest note when only a
 // headline or excerpt was available. Never invented from a title.
 func fillDetail(b Briefing, r *CatchRow, s Story, now time.Time) {
+	if r.Article {
+		r.Detail = nil // the outlet's article is theirs to tell: link out
+		return
+	}
 	if len(r.Detail) > 0 {
 		return
 	}
@@ -456,4 +481,32 @@ func fillDetail(b Briefing, r *CatchRow, s Story, now time.Time) {
 	if d.Limited && d.LimitNote != "" {
 		r.Detail = append(r.Detail, d.LimitNote)
 	}
+}
+
+// IsArticle: a story from a media outlet or editorial site (press,
+// guides, meta sites, trackers), not the developer, the community or a
+// video. Founder, 2026-12-10: only articles name their source, and the
+// player goes to the outlet's own page to read them ("I don't want media
+// companies thinking we are taking their traffic").
+func (s Story) IsArticle() bool {
+	if s.Official || s.Sponsored {
+		return false
+	}
+	switch s.Kind {
+	case "official", "community", "video":
+		return false
+	}
+	switch s.Role {
+	case "official", "dev", "community", "creator":
+		return false
+	}
+	return s.URL != ""
+}
+
+// articleSource: the outlet's name for articles, "" otherwise.
+func articleSource(s Story) string {
+	if !s.IsArticle() {
+		return ""
+	}
+	return attribution(s)
 }

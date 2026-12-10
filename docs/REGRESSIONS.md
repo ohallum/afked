@@ -46,3 +46,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | Don't Miss Out listed an event and its trailer as two rows | internal/layout:TestRewardsNoDuplicateEvents |
 | 2026-12-10 | Feedback page crashed when the confirmation had no note under it | internal/layout:TestFeedbackSentWithoutNote |
 | 2026-12-10 | A leak was labelled Reported in the catch-up | internal/briefing:TestComposeLeakLabelled |
+| 2026-12-10 | "since earlier today" too close to the Quick/Full/Sweaty switch | internal/layout:TestAwayLabelClearOfDepthControl |
+| 2026-12-10 | A free item ("Purple Campfire") was labelled EVENT | internal/intel:TestOfferKind |
+| 2026-12-10 | Game Discovery tiles did nothing when clicked; should be your games | internal/layout:TestGameDiscoveryOpensYourGames |
