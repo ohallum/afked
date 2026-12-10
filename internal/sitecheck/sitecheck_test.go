@@ -112,7 +112,8 @@ func TestPublicSiteCurrent(t *testing.T) {
 }
 
 // TestWhatsNewListsCurrentRelease: /whats-new/ (from changelog.json) leads
-// with the app's version, and the home page links to it.
+// with the app's version, shows only that release, and the home page does
+// not link to it.
 func TestWhatsNewListsCurrentRelease(t *testing.T) {
 	v := appVersion(t)
 	b, err := os.ReadFile("../../site/public/whats-new/index.html")
@@ -128,9 +129,10 @@ func TestWhatsNewListsCurrentRelease(t *testing.T) {
 	if n := strings.Count(page, "<section id=\"v"); n != 1 {
 		t.Fatalf("/whats-new/ must show only the latest release, has %d", n)
 	}
+	// Founder, 2026-12-10: no link to the patch notes page from the home card.
 	home, _ := os.ReadFile("../../site/public/index.html")
-	if !strings.Contains(string(home), `href="/whats-new/"`) {
-		t.Fatal("home page must link to /whats-new/")
+	if strings.Contains(string(home), `href="/whats-new/"`) {
+		t.Fatal("home page must not link to /whats-new/")
 	}
 }
 

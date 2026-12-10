@@ -16,7 +16,7 @@ p = "site/marketing/project/Main.dc.html"
 s = open(p).read()
 tag = '<div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 15px">'
 i = s.index(tag) + len(tag)
-j = s.index('<a href="https://afked.ai/whats-new/"', i)
+j = s.index('</div>', i)  # the card ends after its notes (no link: founder, 2026-12-10)
 lines = "\n" + "".join(f'<span><b style="color: #34D399">{"✓" if c["kind"] == "fix" else "▲"}</b> {c["text"]}</span>\n' for c in changes)
 open(p, "w").write(s[:i] + lines + s[j:])
 print(f"v{v}: {len(changes)} notes")
