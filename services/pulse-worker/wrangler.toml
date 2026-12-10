@@ -1,0 +1,13 @@
+# AFKed Pulse Worker. Free plan only: no paid features are used, and the
+# account has no billing details (docs/proposals/pulse.md).
+name = "afked-pulse"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "afked-pulse"
+database_id = "REPLACE_AFTER_CREATE" # set by the deploy workflow's first run
+
+# Secrets (wrangler secret put): PULSE_ADMIN_TOKEN, RATE_SALT

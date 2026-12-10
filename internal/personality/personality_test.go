@@ -1,6 +1,7 @@
 package personality
 
 import (
+	"afked/internal/brand"
 	"math/rand"
 	"strings"
 	"testing"
@@ -76,5 +77,17 @@ func TestFirstLaunchDiscovery(t *testing.T) {
 func TestSeason(t *testing.T) {
 	if !inSeason("12-01..01-05", now) || inSeason("06-01..06-30", now) || !inSeason("", now) {
 		t.Fatal("season windows")
+	}
+}
+
+// TestTaglineInRotation: the company tagline is one of the loading lines,
+// word for word (brand messaging update, 2026-12-10).
+func TestTaglineInRotation(t *testing.T) {
+	found := false
+	for _, m := range Default().Messages {
+		found = found || (m.Scope == "universal" && m.Text == brand.Tagline)
+	}
+	if !found {
+		t.Fatal("tagline missing from the loading rotation")
 	}
 }

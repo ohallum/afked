@@ -105,6 +105,10 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 		}
 		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActLock, 1, lockTip, st.Unlocked, func(cx, cy float64, col Color) []Op { return lockIcon(cx, cy, col, st.Unlocked) })
 	}
+	// AFKed Pulse: "Make AFKed Better", left of the lock (handoff §2).
+	if !st.Unlocked {
+		rx = pulseButton(L, b, st, m, rx, leftEnd, top, c)
+	}
 
 	// Presenting partner (only when the briefing has one).
 	if !st.Unlocked {

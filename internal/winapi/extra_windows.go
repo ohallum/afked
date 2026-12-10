@@ -509,3 +509,18 @@ func WindowRect(h uintptr) RECT {
 	pGetWindowRect.Call(h, uintptr(unsafe.Pointer(&r)))
 	return r
 }
+
+// MonitorRectForWindow returns the full rectangle (physical px) of the
+// monitor showing hwnd, or the primary monitor if hwnd is 0.
+func MonitorRectForWindow(hwnd uintptr) RECT {
+	var mon uintptr
+	if hwnd != 0 {
+		mon, _, _ = pMonitorFromWindow.Call(hwnd, MONITOR_DEFAULTTONEAREST)
+	} else {
+		mon, _, _ = pMonitorFromPoint.Call(0, MONITOR_DEFAULTTOPRIMARY)
+	}
+	mi := MONITORINFO{}
+	mi.CbSize = uint32(unsafe.Sizeof(mi))
+	pGetMonitorInfoW2.Call(mon, uintptr(unsafe.Pointer(&mi)))
+	return mi.RcMonitor
+}

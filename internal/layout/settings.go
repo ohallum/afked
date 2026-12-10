@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"afked/internal/brand"
 	"math"
 	"strings"
 	"time"
@@ -123,6 +124,11 @@ func buildSettings(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 		L.Content = append(L.Content, Op{Kind: OpText, X: pad, Y: cy + 8, Text: "Settings are available from the AFKed icon in the notification area.", Font: FontSmall, Color: T.Text2})
 		cy += 40
 	}
+	// App information: the company tagline, quietly at the end.
+	cy += 10
+	L.Content = append(L.Content, Op{Kind: OpText, X: pad, Y: cy, Text: brand.Name + ". " + brand.Slogan, Font: FontSmallB, Color: T.Text2},
+		Op{Kind: OpText, X: pad, Y: cy + lineH(FontSmallB) + 2, Text: brand.Tagline, Font: FontSmall, Color: TokBrandAfkPurple})
+	cy += lineH(FontSmallB) + lineH(FontSmall) + 8
 	L.ContentH = cy + 12
 	total := math.Min(maxH, headerH+L.ContentH+8)
 	L.H, L.ViewY, L.ViewH = total, headerH, total-headerH

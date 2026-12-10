@@ -87,6 +87,11 @@ const (
 	ActUseful    // reader: "Was this useful?" (Index 1 = yes, 0 = no)
 	ActWhy       // reader: show / hide "Why you're seeing this"
 	ActPresenter // header: the presenting partner's link (URL)
+	ActPulse     // header: "Make AFKed Better" (opens PageFeedback)
+	ActPulseCat  // feedback page: pick a category (Index = 1..4)
+	ActPulseText // feedback page: focus the text box
+	ActPulseDiag // feedback page: include technical details (toggle)
+	ActPulseSend // feedback page: Send Feedback
 )
 
 // Hit is a clickable region.
@@ -183,6 +188,8 @@ type UIState struct {
 	Copied int
 	// ClassOpen: the expanded class build on the Meta tab (spec index+1).
 	ClassOpen int
+	// Pulse: the "Make AFKed Better" page (PageFeedback).
+	Pulse PulseUI
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
@@ -223,6 +230,8 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 		L = buildSearch(b, st, m, width, maxH, now)
 	case st.Page == PageFix:
 		L = buildFix(b, st, m, width, maxH, now)
+	case st.Page == PageFeedback:
+		L = buildFeedback(b, st, m, width, maxH, now)
 	case st.Page == PageSettings:
 		L = buildSettings(b, st, m, width, maxH, now)
 	case st.Page == PageDiscover:

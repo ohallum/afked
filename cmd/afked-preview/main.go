@@ -73,6 +73,13 @@ func main() {
 		sb.Tags = []string{"shooter"}
 		write("overlay-search.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "recoil", SearchFocus: true}, m, 760, 800, now), 0)
 		write("overlay-search-empty.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "jetpack", SearchFocus: true}, m, 760, 600, now), 0)
+		// AFKed Pulse: the "Make AFKed Better" page (empty, composing with
+		// technical details previewed, sent).
+		write("pulse-empty-440.svg", layout.Build(sb, layout.UIState{Page: layout.PageFeedback, SearchFocus: true}, m, 440, 900, now), 0)
+		write("pulse-compose-760.svg", layout.Build(sb, layout.UIState{Page: layout.PageFeedback, SearchFocus: true, Pulse: layout.PulseUI{Cat: 1, Diag: true,
+			Text:    "Give me a catch-up mode for when I've been away for months.\nSomething like the top 5 things that changed since I last played.",
+			Preview: "{\n  \"id\": \"5f0c…\",\n  \"category\": \"feature\",\n  \"text\": \"Give me a catch-up mode…\",\n  \"appVersion\": \"0.38.0\",\n  \"installId\": \"a1b2…\",\n  \"diagnostics\": {\n    \"gameId\": \"steam-1172470\",\n    \"section\": \"Overview\",\n    \"os\": \"Windows 11 (26100)\"\n  }\n}"}}, m, 760, 1100, now), 0)
+		write("pulse-sent-440.svg", layout.Build(sb, layout.UIState{Page: layout.PageFeedback, Pulse: layout.PulseUI{Sent: "Feedback received. XP earned."}}, m, 440, 700, now), 0)
 		write("overlay-tab-reddit-links.svg", layout.Build(db, layout.UIState{Tab: 5}, m, 760, 900, now), 0)
 		// Meta V2: Overview picks and the Meta tab with an expanded build.
 		for _, w := range []float64{760, 440} {

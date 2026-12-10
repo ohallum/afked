@@ -1,6 +1,6 @@
 # CLAUDE.md — working agreement for this repo
 
-**Product:** AFKed (AFKed.ai) — "You Were AFK. We Weren't." Free, local-first Windows app: launch a game, get one top-right briefing, Time to Play.
+**Product:** AFKed (AFKed.ai) — "You were AFK. We weren't." Tagline: "Built by sweaty no-lifers. For hardcore casuals." (constants in `internal/brand`) Free, local-first Windows app: launch a game, get one top-right briefing, Time to Play.
 
 **Governing specs (in order):** `docs/spec/master-handoff-v1.0.md` → `docs/spec/brand-afked.md` → earlier specs (history only). Approved visual: `docs/design/approved-overlay-reference.png` (direction, not literal: single column, no tabs).
 

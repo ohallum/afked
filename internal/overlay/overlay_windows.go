@@ -16,6 +16,7 @@ import (
 
 	"afked/internal/briefing"
 	"afked/internal/layout"
+	"afked/internal/pulse"
 	"afked/internal/store"
 	"afked/internal/winapi"
 )
@@ -27,6 +28,7 @@ const (
 	msgProgress
 	timerID = 1
 	animID  = 2 // loading bar + fade-in (30 ms, only while animating)
+	pulseID = 3 // AFKed Pulse: close the confirmation after a moment
 )
 
 // Callbacks are invoked on the UI thread.
@@ -70,6 +72,12 @@ type Callbacks struct {
 	FixGame   func(gameKey string, pick briefing.GameRef)
 	// Feedback: "Was this useful?" for the story in the reader.
 	Feedback func(gameKey, storyID string, useful bool)
+	// AFKed Pulse ("Make AFKed Better"). PulsePreview returns the exact
+	// JSON that would be sent; PulseSend queues it (diag is nil unless the
+	// player ticked "Include technical details") and returns the
+	// confirmation and the line under it.
+	PulsePreview func(cat pulse.Category, text string, diag *pulse.Diagnostics) string
+	PulseSend    func(cat pulse.Category, text string, diag *pulse.Diagnostics) (confirm, note string, err error)
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -138,6 +146,8 @@ type Overlay struct {
 	prevFG     uintptr // the window that had focus before search took the keyboard
 	lastW      float64 // last layout width / max height (animation frames reuse them)
 	lastMaxH   float64
+	// pulseFrom: the view the player opened "Make AFKed Better" from.
+	pulseFrom layout.UIState
 }
 
 var the *Overlay // single instance; the window procedure dispatches to it
@@ -462,7 +472,9 @@ func (o *Overlay) setDrawer(open bool) {
 func (o *Overlay) openSearch() { o.openTextPage(layout.PageSearch) }
 
 // textPage: a page with a text box (Quick Intel, "Which game is this?").
-func textPage(p string) bool { return p == layout.PageSearch || p == layout.PageFix }
+func textPage(p string) bool {
+	return p == layout.PageSearch || p == layout.PageFix || p == layout.PageFeedback
+}
 
 func (o *Overlay) openTextPage(page string) {
 	o.setDrawer(false)
@@ -762,6 +774,27 @@ func (o *Overlay) activate(h layout.Hit) {
 		if o.visible {
 			o.relayout()
 		}
+	case layout.ActPulse:
+		if o.st.Page == layout.PageFeedback {
+			o.closeSearch() // the button toggles the page
+			o.relayout()
+			break
+		}
+		o.st.Pulse.Sent, o.st.Pulse.Status = "", ""
+		o.pulseFrom = o.st // where the player was (diagnostics "section")
+		o.openTextPage(layout.PageFeedback)
+	case layout.ActPulseCat:
+		o.st.Pulse.Cat, o.st.Pulse.Status = h.Index, ""
+		o.pulsePreview()
+		o.relayout()
+	case layout.ActPulseText:
+		o.openTextPage(layout.PageFeedback) // takes the keyboard
+	case layout.ActPulseDiag:
+		o.st.Pulse.Diag = !o.st.Pulse.Diag
+		o.pulsePreview()
+		o.relayout()
+	case layout.ActPulseSend:
+		o.pulseSend()
 	case layout.ActLock:
 		o.unlocked = !o.unlocked
 		o.st.Unlocked = o.unlocked
@@ -896,6 +929,15 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		o.relayout()
 		return 0
 	case winapi.WM_TIMER:
+		if w == pulseID {
+			winapi.KillTimer(o.hwnd, pulseID)
+			if o.visible && o.st.Page == layout.PageFeedback && o.st.Pulse.Sent != "" {
+				o.closeSearch()
+				o.st.Pulse.Sent = ""
+				o.relayout()
+			}
+			return 0
+		}
 		if w == animID {
 			o.animate()
 			return 0
@@ -926,6 +968,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_CHAR:
+		if o.visible && o.st.Page == layout.PageFeedback && o.st.SearchFocus {
+			o.pulseChar(rune(w))
+			return 0
+		}
 		if o.visible && textPage(o.st.Page) && o.st.SearchFocus {
 			r := rune(w)
 			switch {
@@ -956,6 +1002,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			if o.CB.FixSearch != nil {
 				o.CB.FixSearch(o.b.GameKey, o.st.Query) // Enter searches
 			}
+			return 0
+		}
+		if w == 0x1B && o.visible && o.st.Page == layout.PageFeedback {
+			o.closeSearch() // the draft stays for next time
+			o.relayout()
 			return 0
 		}
 		if w == 0x1B && o.visible && textPage(o.st.Page) {
@@ -1400,4 +1451,77 @@ func spoken(b briefing.Briefing) (name, text string) {
 	}
 	parts = append(parts, "Alt+Shift+A closes it or brings it back.")
 	return name, strings.Join(parts, ". ")
+}
+
+// pulseChar types into the feedback box (Enter adds a line; Ctrl+V pastes).
+func (o *Overlay) pulseChar(r rune) {
+	p := &o.st.Pulse
+	if p.Sent != "" {
+		return
+	}
+	t := []rune(p.Text)
+	switch {
+	case r == 8: // backspace
+		if len(t) > 0 {
+			t = t[:len(t)-1]
+		}
+	case r == 13:
+		t = append(t, '\n')
+	case r == 22: // Ctrl+V
+		t = append(t, []rune(strings.ReplaceAll(winapi.ClipboardText(o.hwnd, pulse.MaxTextRunes), "\r", ""))...)
+	case r == 27 || r == 11: // Esc, Ctrl+K: handled as keys
+		return
+	case r >= 32 || r == 9:
+		t = append(t, r)
+	}
+	if len(t) > pulse.MaxTextRunes {
+		t = t[:pulse.MaxTextRunes]
+	}
+	p.Text, p.Status = string(t), ""
+	o.pulsePreview()
+	o.relayout()
+}
+
+func (o *Overlay) pulseCategory() pulse.Category {
+	if i := o.st.Pulse.Cat - 1; i >= 0 && i < len(pulse.Categories) {
+		return pulse.Categories[i].ID
+	}
+	return ""
+}
+
+func (o *Overlay) pulseDiag() *pulse.Diagnostics {
+	if !o.st.Pulse.Diag {
+		return nil
+	}
+	m := winapi.MonitorRectForWindow(o.gameWindow())
+	return pulseDiagnostics(o.b, o.pulseFrom, int(m.Right-m.Left), int(m.Bottom-m.Top), float64(winapi.DPI(o.hwnd))/96)
+}
+
+// pulsePreview refreshes the "exactly what will be sent" preview.
+func (o *Overlay) pulsePreview() {
+	o.st.Pulse.Preview = ""
+	if o.st.Pulse.Diag && o.CB.PulsePreview != nil {
+		o.st.Pulse.Preview = o.CB.PulsePreview(o.pulseCategory(), o.st.Pulse.Text, o.pulseDiag())
+	}
+}
+
+func (o *Overlay) pulseSend() {
+	p := &o.st.Pulse
+	if o.CB.PulseSend == nil || p.Sent != "" {
+		return
+	}
+	confirm, note, err := o.CB.PulseSend(o.pulseCategory(), p.Text, o.pulseDiag())
+	if err != nil {
+		p.Status = err.Error()
+		o.relayout()
+		return
+	}
+	*p = layout.PulseUI{Sent: confirm, SentNote: note}
+	o.st.SearchFocus = false
+	if o.prevFG != 0 && winapi.ForegroundWindow() == o.hwnd {
+		winapi.SetForegroundWindow(o.prevFG) // back to the game while the thanks shows
+	}
+	o.prevFG = 0
+	winapi.SetTimer(o.hwnd, pulseID, 2600)
+	o.relayout()
 }

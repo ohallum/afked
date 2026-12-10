@@ -1,8 +1,9 @@
-// AFKed for Windows — You Were AFK. We Weren't.
+// AFKed for Windows. You were AFK. We weren't.
 // Install once, launch a game, see what you missed, get back to playing.
 package main
 
 import (
+	"afked/internal/brand"
 	"afked/internal/images"
 	"afked/internal/intel"
 	"afked/internal/layout"
@@ -74,10 +75,12 @@ const (
 	cmdHotkeyOff
 	cmdResetPersonal
 	cmdSettingsAlt // reserved
+	cmdPulseReset  // AFKed Pulse: new random feedback ID
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
 	"• No account, no sign-in, no telemetry.\n" +
+	"• Nothing about you is sent. Feedback from Make AFKed Better leaves this PC only when you press Send, with technical details only if you tick the box (you see exactly what's sent first).\n" +
 	"• It reads launcher libraries and Windows' game list to recognise games, and the running process list. It never reads game memory, injects, captures your screen or automates anything.\n" +
 	"• News is fetched directly from official sources (Steam News) for the games you play.\n" +
 	"• Your settings, history and cached stories stay in your data folder and can be cleared from Settings."
@@ -374,6 +377,8 @@ func main() {
 			{ID: cmdQuit, Text: "Quit AFKed"},
 		}
 	}
+	// AFKed Pulse ("Make AFKed Better"): local outbox, sent only on Send.
+	pc := newPulse(dataDir, version, winapi.WindowsVersion(), func() bool { return cat.SourceDisabled("pulse") })
 	t.OnCmd = func(id uint32) {
 		st := a.Settings()
 		save := func() { a.SetSettings(st); watcher.DeepInspection = st.DeepDetection }
@@ -390,7 +395,7 @@ func main() {
 		case cmdDemo:
 			showDemo()
 		case cmdUpdates:
-			winapi.MessageBox(appName, "You're running AFKed "+version+".\n\nAutomatic, signed updates arrive with the public release. Until then, get new builds from the same place you got this one.")
+			winapi.MessageBox(appName, "You're running AFKed "+version+".\n"+brand.Slogan+"\n"+brand.Tagline+"\n\nAutomatic, signed updates arrive with the public release. Until then, get new builds from the same place you got this one.")
 		case cmdAutostart:
 			if packaged {
 				winapi.OpenURL("ms-settings:startupapps") // Store builds: Windows manages startup
@@ -458,6 +463,10 @@ func main() {
 			st.Hotkey = map[uint32]string{cmdHotkeyDefault: "", cmdHotkeyCtrlShift: "ctrl+shift+a", cmdHotkeyCtrlAlt: "ctrl+alt+a", cmdHotkeyOff: "off"}[id]
 			save()
 			t.SetHotkey(st.Hotkey)
+		case cmdPulseReset:
+			if winapi.Confirm(appName, "Give this PC a new random feedback ID?\n\nFeedback you send later won't be linked to feedback you sent before.") {
+				pc.ob.ResetInstallID()
+			}
 		case cmdResetPersonal:
 			if winapi.Confirm(appName, "Forget what AFKed has learned about what you like to see?\n\nYour games, saved items and settings are kept.") {
 				a.ResetPersonalization()
@@ -473,6 +482,9 @@ func main() {
 	// "Which game is this?": search runs in the app; a pick re-identifies.
 	ov.CB.FixSearch = func(key, q string) { a.FixSearch(context.Background(), key, q) }
 	ov.CB.Feedback = a.Feedback
+	ov.CB.PulsePreview = pc.Preview
+	ov.CB.PulseSend = pc.Send
+	go pc.Loop()
 	ov.CB.FixGame = func(key string, pick briefing.GameRef) { go a.FixGame(context.Background(), key, pick) }
 	ov.CB.HotkeyHint = func() string {
 		if t.ActiveHotkey == "" {
@@ -610,6 +622,7 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 		layout.SettingRow{Group: "Privacy & data", Label: "Privacy", Desc: "What AFKed stores and what it never does.", Cmd: cmdPrivacy},
 		layout.SettingRow{Group: "Privacy & data", Label: "Open data folder", Cmd: cmdData},
 		layout.SettingRow{Group: "Privacy & data", Label: "Save diagnostics for support", Desc: "A zip on your Desktop with AFKed's log, settings and what it detected. Nothing is sent: you choose whether to share it.", Cmd: cmdDiagnostics},
+		layout.SettingRow{Group: "Privacy & data", Label: "Reset feedback ID", Desc: "Make AFKed Better tags feedback with a random ID (never your name or hardware) so we can spot repeat reports. Reset it any time.", Cmd: cmdPulseReset},
 		layout.SettingRow{Group: "Privacy & data", Label: "Clear local data…", Cmd: cmdClearData},
 		layout.SettingRow{Group: "Privacy & data", Label: "Reset settings…", Cmd: cmdReset},
 	)

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"afked/internal/brand"
 	"io"
 	"os"
 	"path/filepath"
@@ -109,7 +110,7 @@ func registerUninstall(target string) {
 		"DisplayIcon":     target,
 		"InstallLocation": filepath.Dir(target),
 		"UninstallString": `"` + target + `" --uninstall`,
-		"Comments":        "You Were AFK. We Weren't.",
+		"Comments":        brand.Slogan + " " + brand.Tagline,
 	}, map[string]uint32{"NoModify": 1, "NoRepair": 1, "EstimatedSize": sizeKB})
 }
 

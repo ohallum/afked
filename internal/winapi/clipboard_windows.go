@@ -52,3 +52,37 @@ func SetClipboardText(hwnd uintptr, text string) bool {
 	}
 	return true // the clipboard owns h now
 }
+
+var (
+	pGetClipboardData = user32.NewProc("GetClipboardData")
+	pGlobalSize       = kernel32.NewProc("GlobalSize")
+)
+
+// ClipboardText reads text from the clipboard (at most max UTF-16 units).
+// Only when the player presses Ctrl+V in an AFKed text box.
+func ClipboardText(hwnd uintptr, max int) string {
+	if r, _, _ := pOpenClipboard.Call(hwnd); r == 0 {
+		return ""
+	}
+	defer pCloseClipboard.Call()
+	h, _, _ := pGetClipboardData.Call(cfUnicodeText)
+	if h == 0 {
+		return ""
+	}
+	p, _, _ := pGlobalLock.Call(h)
+	if p == 0 {
+		return ""
+	}
+	defer pGlobalUnlock.Call(h)
+	n, _, _ := pGlobalSize.Call(h)
+	units := int(n / 2)
+	if units > max {
+		units = max
+	}
+	if units <= 0 {
+		return ""
+	}
+	u := make([]uint16, units)
+	pRtlMoveMemory.Call(uintptr(unsafe.Pointer(&u[0])), p, uintptr(units*2))
+	return syscall.UTF16ToString(u)
+}

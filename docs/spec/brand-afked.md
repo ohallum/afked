@@ -12,7 +12,8 @@ Replace all previous GameIntel branding across the entire project, including the
 |---|---|
 | Brand | AFKed |
 | Website | AFKed.ai |
-| Primary slogan | You Were AFK. We Weren't. |
+| Primary slogan | You were AFK. We weren't. |
+| Company tagline | Built by sweaty no-lifers. For hardcore casuals. |
 | Brand promise | We keep up. You just play. |
 | Signature experience | While You Were AFK... |
 | Dream outcome | All Caught Up. Time to Play. |
@@ -42,7 +43,7 @@ The information comes to them.
 
 The entire product must communicate effortlessness.
 
-**You Were AFK. We Weren't.**
+**You were AFK. We weren't.**
 
 ## 3. What We Are Actually Selling
 
@@ -295,7 +296,7 @@ AFKed should make gaming feel easier, not more demanding.
 
 ### Campaign 1 — Core Brand
 
-**You Were AFK. We Weren't.**
+**You were AFK. We weren't.**
 
 Show gamers living their lives while their games continue changing.
 
@@ -351,7 +352,7 @@ The gamer scrolls through the briefing, clicks Time to Play and continues gaming
 
 End with:
 
-**You Were AFK. We Weren't.**
+**You were AFK. We weren't.**
 
 AFKed.ai
 
@@ -518,8 +519,19 @@ See what you missed.
 
 Get back to playing.
 
-**You Were AFK. We Weren't.**
+**You were AFK. We weren't.**
 
 **All Caught Up. Time to Play.**
 
 AFKed.ai
+
+## Brand messaging update (founder, 2026-12-10)
+
+Approved lines (exact wording, capitalization and punctuation; constants in `internal/brand`):
+
+- Primary slogan: **You were AFK. We weren't.** The dominant headline.
+- Company tagline: **Built by sweaty no-lifers. For hardcore casuals.** Smaller, secondary, purple accent where it fits.
+
+Audience: the hardcore casual, who loves gaming and wants to stay competitive but has a life outside it. We do the homework. They get to play. Voice: 90% premium product, 10% gamer humor; never make players feel inferior for having less time. Logo and colors are unchanged.
+
+Marketing video closing frame: AFKed. / You were AFK. We weren't. / Built by sweaty no-lifers. For hardcore casuals. / AFKed.ai

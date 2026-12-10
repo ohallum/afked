@@ -1,6 +1,6 @@
 # AFKed
 
-**You Were AFK. We Weren't.** Your automatic gaming briefing for Windows. [AFKed.ai](https://afked.ai)
+**You were AFK. We weren't.** Built by sweaty no-lifers. For hardcore casuals. Your automatic gaming briefing for Windows. [AFKed.ai](https://afked.ai)
 
 Install once. Just play. Launch a game and **While You Were AFK...** appears top-right with what you missed. Scroll, hit **Time to Play**, and get back to gaming. It closes on its own when the game exits.
 

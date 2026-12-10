@@ -1,6 +1,6 @@
 # AFKed — Technical Architecture
 
-_You Were AFK. We Weren't._ Governing spec: `docs/spec/master-handoff-v1.0.md` (brand: `docs/spec/brand-afked.md`). Design tokens: `design-tokens/tokens.json`.
+_You were AFK. We weren't._ Built by sweaty no-lifers. For hardcore casuals. Governing spec: `docs/spec/master-handoff-v1.0.md` (brand: `docs/spec/brand-afked.md`). Design tokens: `design-tokens/tokens.json`.
 
 _Status: Milestone 1 (Windows prototype). Last updated 2026-12-06._
 
