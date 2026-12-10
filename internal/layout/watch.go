@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"math"
 	"net/url"
 	"sort"
 	"strings"
@@ -20,7 +21,17 @@ import (
 
 func watchFilters(b briefing.Briefing, st UIState) []TabFilter {
 	fs := []TabFilter{{ID: "", Label: "For This Game"}, {ID: "fav", Label: "My Favorites"}}
-	if len(b.TopVideos) > 1 {
+	week := 0
+	at := b.Generated
+	if at.IsZero() {
+		at = time.Now()
+	}
+	for _, v := range b.TopVideos {
+		if !v.Older && at.Sub(v.Published) < 7*24*time.Hour {
+			week++
+		}
+	}
+	if week > 1 {
 		fs = append(fs, TabFilter{ID: "trending", Label: "Trending"})
 	}
 	for _, v := range b.TopVideos {
@@ -129,6 +140,15 @@ func videoList(m Measurer, b briefing.Briefing, st UIState, w float64, now time.
 		if v.Older {
 			// Older top-ups stay below this fortnight's videos, newest first.
 			sc = -now.Sub(v.Published).Hours()
+		}
+		if filter == "trending" {
+			// Trending: what's gaining views fastest this week (views per
+			// hour since upload), not the same list as For This Game.
+			age := now.Sub(v.Published).Hours()
+			if v.Older || age > 7*24 {
+				continue
+			}
+			sc = float64(v.Views) / math.Max(age, 2)
 		}
 		rows = append(rows, row{v, base + k, sc})
 	}
@@ -347,10 +367,10 @@ func covers(f store.FavCreator, game string) bool {
 func moreToWatch(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, float64, []Hit) {
 	T := Theme
 	name := briefing.ShortName(b.GameName)
-	q := url.QueryEscape(b.GameName)
+	q := url.QueryEscape(briefing.YouTubeQuery(b.GameName))
 	links := []struct{ label, u string }{
-		{name + " guides on YouTube", "https://www.youtube.com/results?search_query=" + url.QueryEscape(b.GameName+" guide")},
-		{"Newest " + name + " videos", "https://www.youtube.com/results?search_query=" + q + "&sp=CAI%253D"},
+		{name + " guides on YouTube", "https://www.youtube.com/results?search_query=" + url.QueryEscape(briefing.YouTubeQuery(b.GameName)+" guide")},
+		{"Newest " + name + " videos", "https://www.youtube.com/results?search_query=" + q + "&sp=CAI%3D"},
 		{"Find " + name + " streams on Twitch", "https://www.twitch.tv/search?term=" + q},
 	}
 	var ops []Op

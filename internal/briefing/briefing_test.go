@@ -707,3 +707,24 @@ func TestNothingNewShowsLastChanges(t *testing.T) {
 		t.Fatalf("want the last published changes on screen: news=%d stories=%d (%q)", b.NewsCount(), len(b.Stories), b.Subtitle)
 	}
 }
+
+// TestShortNameKeepsTheGame (founder, 2026-12-10: Oblivion Remastered's
+// YouTube link said "The Elder Scrolls").
+func TestShortNameKeepsTheGame(t *testing.T) {
+	for in, want := range map[string]string{
+		"The Elder Scrolls IV: Oblivion Remastered":   "Oblivion Remastered",
+		"Call of Duty: Black Ops 7":                   "Call of Duty: Black Ops 7",
+		"Marvel's Spider-Man Remastered":              "Spider-Man Remastered",
+		"Tom Clancy's Rainbow Six Siege":              "Rainbow Six Siege",
+		"Warhammer 40,000: Space Marine 2":            "Space Marine 2",
+		"The Elder Scrolls V: Skyrim Special Edition": "Skyrim Special Edition",
+		"Ghost of Tsushima DIRECTOR'S CUT":            "Ghost of Tsushima",
+		"World of Warcraft":                           "World of Warcraft",
+		"WoW Forever":                                 "WoW Forever",
+		"Counter-Strike 2":                            "Counter-Strike 2",
+	} {
+		if got := ShortName(in); got != want {
+			t.Errorf("ShortName(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

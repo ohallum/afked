@@ -1189,22 +1189,44 @@ func (b Briefing) StoryAt(i int) (Story, bool) {
 
 // ShortName is the game name for labels ("Call of Duty Meta").
 func ShortName(name string) string {
-	if len(name) <= 18 {
+	// Founder (2026-12-10): "Trending The Elder Scrolls videos" on
+	// Oblivion Remastered. Keep the part that names the game: the full
+	// name when it fits, else the subtitle after a colon ("Oblivion
+	// Remastered", "Space Marine 2"), never a cut at a hyphen (Spider-Man)
+	// or a publisher prefix alone ("Tom Clancy's").
+	name = strings.TrimSpace(name)
+	for _, suf := range []string{" DIRECTOR'S CUT", " Director's Cut", " Definitive Edition", " Game of the Year Edition", " GOTY Edition"} {
+		name = strings.TrimSuffix(name, suf)
+	}
+	const max = 28
+	if len(name) <= max {
 		return name
 	}
-	if i := strings.IndexAny(name, ":–-"); i > 3 && i <= 18 {
-		return strings.TrimSpace(name[:i])
+	for _, sep := range []string{": ", " – ", " - "} {
+		if k := strings.Index(name, sep); k > 0 {
+			pre, sub := strings.TrimSpace(name[:k]), strings.TrimSpace(name[k+len(sep):])
+			if len(strings.Fields(sub)) >= 2 && len(sub) <= max {
+				return sub
+			}
+			if len(pre) <= max {
+				return pre
+			}
+		}
 	}
-	w := strings.Fields(name)
+	for _, pfx := range []string{"Tom Clancy's ", "Sid Meier's ", "Marvel's "} {
+		if strings.HasPrefix(name, pfx) && len(name)-len(pfx) <= max {
+			return name[len(pfx):]
+		}
+	}
 	out := ""
-	for _, x := range w {
-		if len(out)+len(x)+1 > 18 {
+	for _, x := range strings.Fields(name) {
+		if len(out)+len(x)+1 > max {
 			break
 		}
 		out = strings.TrimSpace(out + " " + x)
 	}
 	if out == "" {
-		return name[:18]
+		return name[:max]
 	}
 	return out
 }
@@ -1406,7 +1428,16 @@ func YouTubeTrendingURL(game string) string {
 		return ""
 	}
 	// sp=CAMSAggD: sort by view count, upload date "this week".
-	return "https://www.youtube.com/results?search_query=" + url.QueryEscape(game) + "&sp=CAMSAggD"
+	return "https://www.youtube.com/results?search_query=" + url.QueryEscape(YouTubeQuery(game)) + "&sp=CAMSAggD"
+}
+
+// YouTubeQuery: the game's full name, plus "game" when the name is one
+// word ("Rust", "Palworld") so searches find the game, not namesakes.
+func YouTubeQuery(game string) string {
+	if len(strings.Fields(game)) == 1 {
+		return game + " game"
+	}
+	return game
 }
 
 // youtubeSearch: a YouTube results link (sp: sort/filter, e.g. by views this month).

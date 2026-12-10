@@ -56,3 +56,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | Footer said 'Checking for news…' while nothing was checking; refresh now shows the game's loading lines | internal/briefing:TestFooterNeverClaimsAFakeCheck |
 | 2026-12-10 | Discover games page had no click targets and didn't list your games | internal/layout:TestDiscoverOpensBriefings, internal/app:TestDiscoverOpensUninstalledGame |
 | 2026-12-10 | Destiny 2: nothing new for the player showed nothing; now shows the last published changes, dated | internal/briefing:TestNothingNewShowsLastChanges |
+| 2026-12-10 | Watch: Trending matched For This Game, Newest-videos link double-encoded, labels named the franchise (The Elder Scrolls) not the game | internal/layout:TestTrendingIsNotForThisGame, internal/briefing:TestShortNameKeepsTheGame |

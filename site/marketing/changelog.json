@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.40.3",
+  "date": "2026-12-10",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Watch: Trending now shows what's climbing fastest this week, not a copy of For This Game"
+   },
+   {
+    "kind": "fix",
+    "text": "YouTube links search for the right game (Oblivion Remastered, not The Elder Scrolls) and sort correctly"
+   },
+   {
+    "kind": "fix",
+    "text": "Shorter game names keep the part that names the game"
+   }
+  ]
+ },
+ {
   "version": "0.40.2",
   "date": "2026-12-10",
   "changes": [
