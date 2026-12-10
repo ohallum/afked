@@ -59,7 +59,8 @@ body{margin:0;background:#101018}
 .screen>.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 64%;animation:afk-drift 40s ease-in-out infinite alternate}
 .screen::after{content:"";position:absolute;inset:0;background:#05050A;z-index:5;pointer-events:none;animation:afk-launch 12s ease infinite}
 @keyframes afk-launch{0%{opacity:1}5%,96%{opacity:0}100%{opacity:1}}
-.ov{z-index:6}
+.ov{z-index:6;animation:afk-frame 12s ease infinite}
+@keyframes afk-frame{0%,87.5%{opacity:1}91%,100%{opacity:0}}
 .hs{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;pointer-events:none}
 .screen[data-hud="mmo"] .hs-mmo,.screen[data-hud="fps"] .hs-fps,.screen[data-hud="moba"] .hs-moba,.screen[data-hud="souls"] .hs-souls,.screen[data-hud="horror"] .hs-horror,.screen[data-hud="arpg"] .hs-arpg,.screen[data-hud="sport"] .hs-sport{opacity:1;visibility:visible}
 .screen>.scene{transition:filter .6s}
@@ -154,10 +155,15 @@ body{margin:0;background:#101018}
 .ov .load p{margin:0;font-size:1.1cqw;color:var(--muted)}.ov .load p b{color:var(--text);font-weight:600}
 .ov .load .msg{font-size:1.2cqw;color:var(--text);min-height:2.6em}
 .ov-cap{margin:14px 0 0;font-size:14px;color:var(--dim)}
+.cursor{position:absolute;z-index:7;width:2.2cqw;height:auto;left:var(--sx);top:var(--sy);pointer-events:none;filter:drop-shadow(0 .2cqw .4cqw rgba(0,0,0,.6));animation:afk-cursor 12s cubic-bezier(.4,0,.2,1) infinite}
+.screen{--sx:54%;--sy:60%;--bx:93.2%;--by:80.6%}
+@keyframes afk-cursor{0%,74%{opacity:0;left:var(--sx);top:var(--sy);transform:none}77%{opacity:1;left:var(--sx);top:var(--sy)}85%{left:var(--bx);top:var(--by);transform:none}86.5%{left:var(--bx);top:var(--by);transform:scale(.82)}88%{transform:none}91%{opacity:1;left:var(--bx);top:var(--by)}95%,100%{opacity:0;left:var(--bx);top:var(--by)}}
+.click{position:absolute;z-index:7;left:var(--bx);top:var(--by);width:4cqw;height:4cqw;margin:-1.2cqw 0 0 -1.6cqw;border-radius:50%;border:.25cqw solid rgba(255,255,255,.9);opacity:0;pointer-events:none;animation:afk-click 12s ease-out infinite}
+@keyframes afk-click{0%,86%{opacity:0;transform:scale(.3)}86.8%{opacity:1;transform:scale(.4)}90%,100%{opacity:0;transform:scale(1.4)}}
 @keyframes afk-drift{from{transform:scale(1.04) translateX(0)}to{transform:scale(1.04) translateX(-2%)}}
 @keyframes afk-spin{to{transform:rotate(360deg)}}
 @keyframes afk-load{0%,2%{opacity:0}5%,17%{opacity:1}22%,100%{opacity:0;visibility:hidden}}
-@keyframes afk-brief{0%,18%{opacity:0;transform:translateY(10px)}24%,93%{opacity:1;transform:none}98%,100%{opacity:0}}
+@keyframes afk-brief{0%,18%{opacity:0;transform:translateY(10px)}24%,87.5%{opacity:1;transform:none}91%,100%{opacity:0;transform:scale(.96)}}
 /* sections */
 .sec{padding:120px 0 0}
 .sec h2{font-size:clamp(36px,4.6vw,64px);line-height:.95}
@@ -172,7 +178,12 @@ body{margin:0;background:#101018}
 .shot img:not(.bg){animation:afk-card 10s cubic-bezier(.2,.8,.2,1) infinite;animation-delay:var(--d,0s)}
 .shot .pill{position:absolute;top:26px;right:26px;z-index:3;display:flex;align-items:center;gap:8px;background:#141420;border-radius:999px;padding:7px 14px 7px 10px;font-size:13px;color:var(--muted);box-shadow:0 0 0 1px rgba(167,139,250,.3);animation:afk-pill 10s ease infinite;animation-delay:var(--d,0s)}
 .shot .pill::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid rgba(167,139,250,.25);border-top-color:var(--accent);animation:afk-spin 1s linear infinite}
-.shot .mini{position:absolute;z-index:1;left:18px;bottom:16px;display:flex;gap:4px}.shot .mini.m-moba,.shot .mini.m-br,.shot .mini.m-fps{display:block;width:240px;height:134px}
+.shot .mini{position:absolute;z-index:1;left:18px;bottom:16px;display:flex;gap:4px}.shot .mini.m-apex,.shot .mini.m-moba,.shot .mini.m-br,.shot .mini.m-fps{display:block;width:240px;height:134px}
+.m-apex .ring{position:absolute;left:0;bottom:46px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#3D4A3A,#2A3328);box-shadow:0 0 0 2px rgba(255,255,255,.55);overflow:hidden}
+.m-apex .ring b{position:absolute;left:50%;top:50%;width:110%;height:110%;border-radius:50%;border:2px solid #FF6B5A;transform:translate(-50%,-50%);box-shadow:0 0 0 60px rgba(230,70,50,.3);animation:afk-storm 8s ease-in-out infinite}
+.m-apex .sh{position:absolute;left:0;bottom:16px;display:flex;gap:3px}.m-apex .sh b{width:44px;height:8px;background:#7FD2FF;transform:skewX(-20deg)}.m-apex .sh b.lo{background:rgba(127,210,255,.25)}
+.m-apex .hp{position:absolute;left:0;bottom:4px;width:140px;height:7px;background:linear-gradient(90deg,#F5F5FA 80%,rgba(0,0,0,.5) 80%);transform:skewX(-20deg)}
+.m-apex .ammo{position:absolute;left:160px;bottom:4px;display:flex;gap:2px;align-items:flex-end}.m-apex .ammo b{width:3px;height:12px;background:#F2C46B}.m-apex .ammo b.e{background:rgba(242,196,107,.25)}
 .m-moba .mm{position:absolute;left:0;bottom:0;width:70px;height:70px;border-radius:5px;background:linear-gradient(135deg,#1F3A2A,#2C4A35 50%,#1F3A2A);box-shadow:0 0 0 2px #C9B98F}
 .m-moba .mm::before{content:"";position:absolute;inset:8%;background:linear-gradient(45deg,transparent 46%,rgba(220,200,140,.5) 47% 53%,transparent 54%)}
 .m-moba .mm b{position:absolute;width:7px;height:7px;border-radius:50%}
@@ -187,7 +198,7 @@ body{margin:0;background:#101018}
 .m-fps .radar .sw{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(140,255,140,.45),transparent 25%);animation:afk-spin 3s linear infinite}
 .m-fps .radar .foe{position:absolute;width:6px;height:6px;border-radius:50%;background:#FF4D4D;box-shadow:0 0 6px #FF4D4D;animation:afk-ping 3s ease infinite}
 .m-fps .ammo{position:absolute;left:0;bottom:0;display:flex;gap:2px;align-items:flex-end}.m-fps .ammo b{width:3px;height:12px;background:#F2C46B;border-radius:1px 1px 0 0}.m-fps .ammo b.e{background:rgba(242,196,107,.25)}
-.shot .mini:not(.m-moba):not(.m-br):not(.m-fps) i{width:22px;height:22px;border-radius:4px;box-shadow:0 0 0 1px #C9B98F inset;background:radial-gradient(circle at 35% 30%,var(--c),#15121F 85%);opacity:.9}
+.shot .mini:not(.m-moba):not(.m-br):not(.m-fps):not(.m-apex) i{width:22px;height:22px;border-radius:4px;box-shadow:0 0 0 1px #C9B98F inset;background:radial-gradient(circle at 35% 30%,var(--c),#15121F 85%);opacity:.9}
 @keyframes afk-card{0%,14%{opacity:0;transform:translateX(30px)}22%,90%{opacity:1;transform:none}97%,100%{opacity:0;transform:translateX(30px)}}
 @keyframes afk-pill{0%{opacity:0}3%,13%{opacity:1}18%,100%{opacity:0}}
 .shot img{position:relative;width:min(78%,430px);height:auto;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(167,139,250,.25)}
@@ -223,7 +234,7 @@ footer.foot small{flex-basis:100%;font-size:12px}
 @media (max-width:900px){
 .row,.games,.notes,.faq{grid-template-columns:1fr;gap:22px}
 .steps{grid-template-columns:1fr;gap:28px}
-.screen{aspect-ratio:3/4;margin-top:36px;border-radius:12px}.screen>.scene{object-position:58% 64%}.hs{zoom:1.7}.ov{width:54%;top:2.5%;right:2.5%;border-radius:8px}.ov .ring{width:20cqw;height:20cqw}.ov .ring .wm{font-size:4.4cqw}.ov .load p,.ov .load .msg{font-size:3cqw}.ov .load{gap:2.4cqw}.hs-fps .xh{left:24%}.hs-fps .gun{right:22%}.hs-horror .check{left:24%}.hs-moba .panel{left:auto;right:2.5%;transform:none}.hs-moba .score{left:24%}.hs-arpg .skills{display:none}.hs-arpg .mana{left:auto;right:4%}.hs-mmo .chat{bottom:16%}.hs-mmo .fig{left:20%}.hs-souls .fig{left:22%}.hs-souls .boss{width:40cqw}.hs-sport .sb{left:24%}.hs-sport .ball{left:18%}
+.screen{aspect-ratio:3/4;margin-top:36px;border-radius:12px}.screen>.scene{object-position:58% 64%}.hs{zoom:1.7}.ov{width:54%;top:2.5%;right:2.5%;border-radius:8px}.ov .ring{width:20cqw;height:20cqw}.ov .ring .wm{font-size:4.4cqw}.ov .load p,.ov .load .msg{font-size:3cqw}.ov .load{gap:2.4cqw}.screen{--sx:30%;--sy:70%;--bx:88.2%;--by:67%}.cursor{width:5cqw}.click{width:8cqw;height:8cqw;margin:-2.4cqw 0 0 -3.2cqw}.hs-fps .xh{left:24%}.hs-fps .gun{right:22%}.hs-horror .check{left:24%}.hs-moba .panel{left:auto;right:2.5%;transform:none}.hs-moba .score{left:24%}.hs-arpg .skills{display:none}.hs-arpg .mana{left:auto;right:4%}.hs-mmo .chat{bottom:16%}.hs-mmo .fig{left:20%}.hs-souls .fig{left:22%}.hs-souls .boss{width:40cqw}.hs-sport .sb{left:24%}.hs-sport .ball{left:18%}
 .games>div:first-child,.notes>h2,.faq>h2{position:static}
 .top nav a:not(.btn){display:none}
 .shot{min-height:0;padding:18px}.shot img{width:88%}
@@ -286,6 +297,7 @@ footer.foot small{flex-basis:100%;font-size:12px}
 <p class="msg" id="afk-line">Reading patch notes so you don't have to.</p>
 </div>
 </div>
+<svg class="cursor" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 2l15 9.5-6.6 1.4 3.7 7.3-2.9 1.4-3.7-7.3L3 19z" fill="#fff" stroke="#0A0A10" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="click" aria-hidden="true"></span>
 </div>
 <p class="ov-cap"><span class="gamecap">The game and its HUD are made up. The briefing in the corner is real: </span>AFKed's briefing for <span class="gn" data-afk-game>League of Legends</span>, captured from live sources.</p>
 </div></section>
@@ -294,8 +306,8 @@ footer.foot small{flex-basis:100%;font-size:12px}
 <h2>Read this before you stand in the fire.</h2>
 <p class="intro">One briefing per game, sorted by what matters before your next match. Everything in these pictures is real AFKed output.</p>
 <div class="rows">
-<div class="row"><div><h3>Your main got nerfed. Find out before champ select.</h3><p>Buffs and nerfs with the real numbers, straight from the official patch notes. A new skin is never a buff.</p></div>
-<figure class="shot" style="margin:0;--d:-0.0s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini m-moba" aria-hidden="true"><i class="mm"><b style="left:18%;top:70%;background:#3B82F6"></b><b style="left:50%;top:48%;background:#5BD38A"></b><b style="left:74%;top:24%;background:#E0663F"></b></i><i class="ab"><b style="--c:#6AA8FF" class="cd"></b><b style="--c:#E0663F"></b><b style="--c:#8F79C9" class="cd"></b><b style="--c:#F2C46B"></b></i></span><img loading="lazy" decoding="async" width="2400" height="1350" class="bg" src="/img/afked-scene.webp" alt="" style="object-position:8% 70%"><img loading="lazy" decoding="async" width="860" height="432" src="/img/afked-league-of-legends-edge.webp" alt="AFKed's Edge card for League of Legends: the biggest change in the latest patch, with the old and new numbers"></figure></div>
+<div class="row"><div><h3>Free stuff expires. Don't be the last squad to know.</h3><p>Drops, double XP and limited modes, with the end date when there is one and a link to claim.</p></div>
+<figure class="shot" style="margin:0;--d:-0s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini m-apex" aria-hidden="true"><i class="ring"><b></b></i><i class="sh"><b></b><b></b><b class="lo"></b></i><i class="hp"></i><i class="ammo"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b></i></span><img loading="lazy" decoding="async" width="2400" height="1350" class="bg" src="/img/afked-scene.webp" alt="" style="object-position:8% 70%"><img loading="lazy" decoding="async" width="860" height="270" src="/img/afked-events.webp" alt="AFKed's Don't Miss Out list for Apex Legends: the current event, one row per event"></figure></div>
 <div class="row"><div><h3>Know what's broken before you drop.</h3><p>Current builds and tier lists, flagged when a guide predates the patch.</p></div>
 <figure class="shot" style="margin:0;--d:-2.5s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini m-br" aria-hidden="true"><i class="storm"><b></b></i><i class="hs2"><b class="sh"></b><b class="hp"></b></i><i class="wslots"><b style="--r:#9A9AA8"></b><b style="--r:#3FAE5E"></b><b style="--r:#3A8EE6"></b><b style="--r:#A15BE0" class="on"></b><b style="--r:#E6A23C"></b></i></span><img loading="lazy" decoding="async" width="2400" height="1350" class="bg" src="/img/afked-scene.webp" alt="" style="object-position:38% 76%"><img loading="lazy" decoding="async" width="860" height="624" src="/img/afked-fortnite-edge.webp" alt="AFKed's Edge card for Fortnite: the current meta, with the sources and videos behind it"></figure></div>
 <div class="row"><div><h3>Enemy UAV online. Yours, too.</h3><p>Before You Play pings the patch change and the event you'd regret missing, right at the top. Read two lines, then queue.</p></div>
@@ -303,7 +315,7 @@ footer.foot small{flex-basis:100%;font-size:12px}
 <div class="row"><div><h3>The good videos. Skip the 40-minute intro.</h3><p>This week's most-watched videos about your game, from creators who actually play it.</p></div>
 <figure class="shot" style="margin:0;--d:-7.5s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini" aria-hidden="true"><i style="--c:#E0663F"></i><i style="--c:#F2C46B"></i><i style="--c:#6AA8FF"></i><i style="--c:#8F79C9"></i><i style="--c:#5BD38A"></i><i style="--c:#C9B98F"></i></span><img loading="lazy" decoding="async" width="2400" height="1350" class="bg" src="/img/afked-scene.webp" alt="" style="object-position:96% 74%"><img loading="lazy" decoding="async" width="1520" height="1440" class="wide" src="/img/afked-videos-tab.webp" alt="AFKed's Videos tab for WoW Forever: this week's top videos with view counts, then more from creators who cover the game"></figure></div>
 </div>
-<p class="also"><b>Also in every briefing:</b> events ending soon, free rewards and how to claim them, new seasons and maps, the fixes that matter, and links to your game's community.</p>
+<p class="also"><b>Also in every briefing:</b> new seasons and maps, the fixes that matter, guides, and links to your game's community.</p>
 </div></section>
 
 <section id="games" class="sec"><div class="wrap games">

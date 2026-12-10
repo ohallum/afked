@@ -42,3 +42,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | Site patch notes showed every release; founder wants only the latest | internal/sitecheck:TestWhatsNewListsCurrentRelease |
 | 2026-12-10 | Site overlay pictures cut off the bottom bar and Time to Play | internal/layout:TestSiteWindowShowsTimeToPlay |
 | 2026-12-10 | Edge and Before You Play repeated the patch the Latest Patch card shows ("patch notes twice") | internal/briefing:TestLatestPatchNotRepeated |
+| 2026-12-10 | Edge picked the previous patch's notes after the Latest Patch card (patch notes twice) | internal/briefing:TestLatestPatchNotRepeated |
+| 2026-12-10 | Don't Miss Out listed an event and its trailer as two rows | internal/layout:TestRewardsNoDuplicateEvents |

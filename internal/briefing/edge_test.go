@@ -92,13 +92,15 @@ func TestLatestPatchNotRepeated(t *testing.T) {
 		{ID: "p", Title: "League of Legends Patch 26.24 Notes", Category: sources.CatPatch, Official: true, Source: "League of Legends (Riot)", Published: h(20), URL: "https://x/p",
 			Highlights: []string{"Akshan: Damage 8 → 12", "Wall Damage 140 → 120", "Kai'Sa: Damage 40 → 35"}},
 		{ID: "m", Title: "Best Akshan build after the buff", Role: "site", Kind: "press", Source: "Mobalytics", Published: h(8), URL: "https://x/m", Engagement: 1500},
+		{ID: "old", Title: "League of Legends Patch 26.23 Notes", Category: sources.CatPatch, Official: true, Source: "League of Legends (Riot)", Published: h(24 * 14), URL: "https://x/old",
+			Highlights: []string{"Annie: Tibbers Health 1150 → 1275", "Ahri: Damage 60 → 70"}},
 	}
 	g := &store.GameState{Launches: 3, LastEnd: now.AddDate(0, 0, -7)}
 	b := Build(Input{GameName: "League of Legends", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
 	if b.LatestPatch == nil {
 		t.Fatal("fixture should have a latest patch")
 	}
-	same := func(st Story) bool { return st.URL == b.LatestPatch.URL }
+	same := func(st Story) bool { return st.URL == b.LatestPatch.URL || st.URL == "https://x/old" }
 	if b.Edge != nil && same(b.Edge.Story) {
 		t.Fatalf("Edge repeats the Latest Patch card: %q", b.Edge.Headline)
 	}

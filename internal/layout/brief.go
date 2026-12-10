@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode"
 
 	"afked/internal/briefing"
 	"afked/internal/intel"
@@ -720,12 +721,48 @@ func videoModule(m Measurer, b briefing.Briefing, st UIState, w float64, now tim
 
 func rewardsList(b briefing.Briefing) []int {
 	var out []int
+	var keys []string
 	for i, s := range b.Stories {
-		if s.Section == intel.Events {
-			out = append(out, i)
+		if s.Section != intel.Events {
+			continue
 		}
+		// One row per event: "X Event" and "X Event Trailer" are the same
+		// thing (founder, 2026-12-10: no redundancy).
+		k := eventKey(s.Title)
+		dup := false
+		for _, o := range keys {
+			if k == o || (len(k) >= 10 && len(o) >= 10 && (strings.HasPrefix(k, o) || strings.HasPrefix(o, k))) {
+				dup = true
+				break
+			}
+		}
+		if dup {
+			continue
+		}
+		keys = append(keys, k)
+		out = append(out, i)
 	}
 	return out
+}
+
+// eventKey normalises an event title for duplicate detection: lower case,
+// letters and digits only, without trailer/announcement words.
+func eventKey(t string) string {
+	var b strings.Builder
+	for _, w := range strings.Fields(strings.ToLower(t)) {
+		w = strings.TrimFunc(w, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
+		switch w {
+		case "", "trailer", "official", "announcement", "announced", "reveal", "revealed", "now", "live", "is", "the", "event", "gameplay", "teaser":
+			continue
+		}
+		for _, r := range w {
+			if unicode.IsLetter(r) || unicode.IsDigit(r) {
+				b.WriteRune(r)
+			}
+		}
+		b.WriteByte(' ')
+	}
+	return strings.TrimSpace(b.String())
 }
 
 func rewardsModule(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {

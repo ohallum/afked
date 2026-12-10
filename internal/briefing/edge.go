@@ -557,11 +557,16 @@ func weakLine(s string) bool {
 	return false
 }
 
-// isLatestPatch reports whether s is the patch the Latest Patch card shows.
+// isLatestPatch reports whether s is the patch the Latest Patch card shows,
+// or an older patch it supersedes.
 func isLatestPatch(b Briefing, s Story) bool {
 	p := b.LatestPatch
 	if p == nil {
 		return false
 	}
-	return (s.URL != "" && s.URL == p.URL) || strings.EqualFold(strings.TrimSpace(s.Title), strings.TrimSpace(p.Title))
+	if (s.URL != "" && s.URL == p.URL) || strings.EqualFold(strings.TrimSpace(s.Title), strings.TrimSpace(p.Title)) {
+		return true
+	}
+	// An older patch's notes are superseded by the Latest Patch card.
+	return s.Category == sources.CatPatch && s.Published.Before(p.Published)
 }
