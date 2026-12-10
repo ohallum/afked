@@ -82,6 +82,9 @@ func main() {
 			{Name: "LoadoutLab", Videos: 6, Views: 4200000, Latest: now.Add(-5 * time.Hour), Index: -1, Links: [][2]string{{"YouTube", "https://www.youtube.com/@example"}, {"Twitch", "https://www.twitch.tv/example"}, {"X", "https://x.com/example"}, {"Discord", "https://discord.gg/example"}}},
 			{Name: "ArenaCoach", Videos: 3, Views: 1500000, Latest: now.Add(-30 * time.Hour), Index: -1, Pending: true, Links: [][2]string{{"YouTube", "https://www.youtube.com/@example2"}}},
 		}
+		for i := 3; i <= 25; i++ {
+			crb.Creators = append(crb.Creators, briefing.Creator{Name: fmt.Sprintf("Creator %d", i), Videos: 30 - i, Views: 1600000 - i*50000, Latest: now.Add(-time.Duration(i) * 7 * time.Hour), Index: -1, Pending: true, Links: [][2]string{{"YouTube", fmt.Sprintf("https://www.youtube.com/channel/example%d", i)}}})
+		}
 		write("creators-760.svg", layout.Build(crb, layout.UIState{Tab: layout.TabCreators}, m, 760, 900, now), 0)
 		write("creators-400.svg", layout.Build(crb, layout.UIState{Tab: layout.TabCreators}, m, 400, 900, now), 0)
 		// Resources: real registry and catalog, several games and editions.

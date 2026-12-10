@@ -39,7 +39,7 @@ if ! AFKED_GATE_DONE=1 git push -q origin HEAD:main; then
   # data (bots: screenshots, site data, Discord lists), the tested code is
   # unchanged: rebase onto it and push. Anything else needs a new run.
   git fetch -q origin main
-  other=$(git diff --name-only HEAD...origin/main | grep -vE '^(site/public/|site/marketing/latest\.json$|internal/catalog/communities\.json$|internal/resources/status\.json$)' || true)
+  other=$(git diff --name-only HEAD...origin/main | grep -vE '^(site/public/|site/marketing/latest\.json$|internal/catalog/communities\.json$|internal/resources/status\.json$|internal/catalog/top_creators\.json$)' || true)
   if [ -n "$other" ]; then
     echo "✗ main moved while CI ran with code changes ($other). Nothing was released: run ./scripts/release.sh again."
     exit 1

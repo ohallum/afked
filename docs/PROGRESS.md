@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-10: v0.39.0 Resources (universal toolkit) and top-25 creators
+- Founder handoff "AFKed Resources Engine": Resources page above Settings for every catalog game. It combines a curated, edition-aware registry (95 tools, 31 games, 95/95 links passed the CI check) with a universal layer from verified catalog data. All 147 games have a toolkit. Search, intents, categories, My Toolkit (local stars), Essentials. Weekly CI link check. Plan, coverage and unresolved items: docs/proposals/resources.md.
+- Founder: "for creators, give me a scroll down of say the top 25". The list is now compact and scrolling, capped at 25. A CI snapshot from the YouTube Data API's free quota is built but off until the founder adds a key.
+
 ## 2026-12-10: v0.38.1 (founder feedback on v0.38.0)
 - Event labels (Reward/Shop), sources only on media articles (articles open on the outlet's site), Creators tab, Game Discovery = your games (opens their briefings), spacing under "since earlier today". Report: docs/releases/v0.38.1-cost.md.
 

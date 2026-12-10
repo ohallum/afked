@@ -20,6 +20,8 @@ type Creator struct {
 	Index   int       // a story index of their newest video (-1 none)
 	Links   [][2]string
 	Pending bool // only the YouTube link is verified so far
+
+	fromSnap bool
 }
 
 const creatorWindow = 30 * 24 * time.Hour
@@ -33,6 +35,17 @@ func creators(in Input, b Briefing) []Creator {
 	}
 	by := map[string]*agg{}
 	var order []string
+	// The CI snapshot (last 30 days, any creator) first, then what AFKed's
+	// own creator feeds saw.
+	for _, t := range catalog.TopCreatorsFor(in.GameKey) {
+		k := strings.ToLower(t.Name)
+		if by[k] != nil || t.Name == "" {
+			continue
+		}
+		by[k] = &agg{Creator: Creator{Name: t.Name, Videos: t.Videos, Views: t.Views, Latest: t.Latest, Index: -1, fromSnap: true},
+			channel: "https://www.youtube.com/channel/" + t.Channel}
+		order = append(order, k)
+	}
 	for _, it := range in.Items {
 		if it.Kind != "video" || it.Role != "creator" || it.Official || it.Source == "" {
 			continue
@@ -47,8 +60,10 @@ func creators(in Input, b Briefing) []Creator {
 			by[k] = a
 			order = append(order, k)
 		}
-		a.Videos++
-		a.Views += it.Views
+		if !a.fromSnap { // the snapshot already counts these views
+			a.Videos++
+			a.Views += it.Views
+		}
 		if it.Published.After(a.Latest) {
 			a.Latest = it.Published
 			a.channel = it.ChannelURL
@@ -75,8 +90,8 @@ func creators(in Input, b Briefing) []Creator {
 			a.Pending = true
 		}
 		a.Links = p.Links()
-		if len(a.Links) == 0 && a.channel != "" {
-			a.Links = [][2]string{{"YouTube", a.channel}}
+		if a.channel != "" && (len(a.Links) == 0 || a.Links[0][0] != "YouTube") {
+			a.Links = append([][2]string{{"YouTube", a.channel}}, a.Links...)
 		}
 		if len(a.Links) == 0 {
 			continue
@@ -89,8 +104,8 @@ func creators(in Input, b Briefing) []Creator {
 		}
 		return out[i].Videos > out[j].Videos
 	})
-	if len(out) > 12 {
-		out = out[:12]
+	if len(out) > 25 { // founder: "a scroll down of say the top 25"
+		out = out[:25]
 	}
 	return out
 }

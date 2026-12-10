@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 	"sync"
+	"time"
 )
 
 //go:embed creators.json
@@ -72,4 +73,32 @@ func (c CreatorProfile) Links() [][2]string {
 	}
 	add("Discord", c.Discord)
 	return out
+}
+
+//go:embed top_creators.json
+var topCreatorsJSON []byte
+
+// TopCreator: one entry of a game's monthly top-creators snapshot.
+type TopCreator struct {
+	Name    string    `json:"name"`
+	Channel string    `json:"channel"` // YouTube channel ID
+	Views   int       `json:"views"`
+	Videos  int       `json:"videos"`
+	Latest  time.Time `json:"latest"`
+}
+
+var (
+	topOnce sync.Once
+	topBy   map[string][]TopCreator
+)
+
+// TopCreatorsFor: the game's snapshot (CI, last 30 days), most views first.
+func TopCreatorsFor(key string) []TopCreator {
+	topOnce.Do(func() {
+		var f struct{ Games map[string][]TopCreator }
+		_ = json.Unmarshal(topCreatorsJSON, &f)
+		topBy = f.Games
+	})
+	base, _ := SplitKey(key)
+	return topBy[base]
 }

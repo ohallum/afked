@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"afked/internal/briefing"
@@ -26,9 +27,17 @@ func creatorsPage(b briefing.Briefing, st UIState, m Measurer, w float64, now ti
 	for k, c := range b.Creators {
 		ops = nil
 		top := y
-		ip := 14.0
-		av := 40.0
-		ops = append(ops, monogramTile(m, c.Name, ip, y+ip, av, av)...)
+		ip := 12.0
+		av := 36.0
+		ini := strings.ToUpper(string([]rune(c.Name)[0]))
+		ops = append(ops, Op{Kind: OpRoundRect, X: ip, Y: y + ip, W: av, H: av, Radius: 8, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.22)},
+			Op{Kind: OpText, X: ip + (av-m.Width(ini, FontTitle))/2, Y: y + ip + (av-lineH(FontTitle))/2, Text: ini, Font: FontTitle, Color: T.Text})
+		// Wide: link buttons on the right of the same row (compact list).
+		chipsW := 0.0
+		for _, l := range c.Links {
+			chipsW += m.Width(l[0], FontSmallB) + 22 + 8
+		}
+		inline := w >= 600 && chipsW < w*0.45
 		tx := ip + av + 12
 		ops = append(ops, Op{Kind: OpText, X: tx, Y: y + ip, Text: fmt.Sprintf("%d. %s", k+1, c.Name), Font: FontHeadline, Color: T.Text})
 		stat := count(c.Videos, "video", "videos") + " this month"
@@ -38,10 +47,18 @@ func creatorsPage(b briefing.Briefing, st UIState, m Measurer, w float64, now ti
 		if !c.Latest.IsZero() {
 			stat += " · latest " + briefing.Ago(c.Latest, now)
 		}
-		ops = append(ops, Op{Kind: OpText, X: tx, Y: y + ip + lineH(FontHeadline), Text: Wrap(m, stat, FontSmall, w-tx-ip, 1)[0], Font: FontSmall, Color: T.Text2})
+		statW := w - tx - ip
+		if inline {
+			statW -= chipsW
+		}
+		ops = append(ops, Op{Kind: OpText, X: tx, Y: y + ip + lineH(FontHeadline), Text: line1(m, stat, FontSmall, statW), Font: FontSmall, Color: T.Text2})
 		cy := y + ip + lineH(FontHeadline) + lineH(FontSmall) + 8
-		// Link chips, wrapping.
+		// Link chips: inline on the right when wide, else wrapping below.
 		cx := tx
+		if inline {
+			cx = w - ip - chipsW + 8
+			cy = y + ip + (av-26)/2
+		}
 		for j, l := range c.Links {
 			lw := m.Width(l[0], FontSmallB) + 22
 			if cx+lw > w-ip && cx > tx {
@@ -55,6 +72,9 @@ func creatorsPage(b briefing.Briefing, st UIState, m Measurer, w float64, now ti
 			cx += lw + 8
 		}
 		cy += 26
+		if inline {
+			cy = y + ip + av
+		}
 		if c.Index >= 0 {
 			if s, ok := b.StoryAt(c.Index); ok {
 				ln := "Latest: " + s.Title

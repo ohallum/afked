@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.39.0",
+  "date": "2026-12-10",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Resources: a toolkit for every game you play, with the right sites and tools for your exact edition"
+   },
+   {
+    "kind": "new",
+    "text": "Star the tools you use most: My Toolkit keeps them on top"
+   },
+   {
+    "kind": "new",
+    "text": "Creators tab lists up to 25 top creators per game"
+   }
+  ]
+ },
+ {
   "version": "0.38.1",
   "date": "2026-12-10",
   "changes": [

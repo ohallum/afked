@@ -1,0 +1,25 @@
+name: top-creators
+# Top 25 YouTube creators per game (last 30 days), twice a week, from the
+# YouTube Data API's free quota. CI only; players never call the API.
+# Does nothing until the founder adds the YT_API_KEY secret (a key from a
+# Google Cloud project with NO billing account, so it can never be charged).
+on:
+  schedule: [{cron: "41 8 * * 1,4"}]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: go run ./cmd/creatorsnap
+        env: { YT_API_KEY: "${{ secrets.YT_API_KEY }}" }
+      - name: Commit results
+        run: |
+          git config user.name "afked-bot"
+          git config user.email "afked-bot@users.noreply.github.com"
+          git add internal/catalog/top_creators.json
+          git diff --cached --quiet || (git commit -m "Creators: top creators snapshot" && git push)
