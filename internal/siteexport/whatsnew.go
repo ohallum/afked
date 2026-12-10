@@ -32,18 +32,20 @@ func loadChangelog() []changelogEntry {
 	return out
 }
 
-// whatsNew renders /whats-new/: every release, newest first (SEO: a
-// linkable page per update stream; the home page shows only the latest).
+// whatsNew renders /whats-new/: the latest release's patch notes only
+// (founder, 2026-12-10: "just show the latest patch notes"). changelog.json
+// keeps the full history as data; only log[0] is published.
 func whatsNew(c chrome) (string, bool) {
 	log := loadChangelog()
 	if len(log) == 0 {
 		return "", false
 	}
+	log = log[:1]
 	var m strings.Builder
 	fmt.Fprintf(&m, "<main class=\"afk-g\" %s>\n", sMain)
 	fmt.Fprintf(&m, "<nav aria-label=\"Breadcrumb\"><p %s><a href=\"/\">AFKed</a> / What's new</p></nav>\n", sCrumb)
 	fmt.Fprintf(&m, "<h1 %s>AFKed patch notes</h1>\n", sH1)
-	fmt.Fprintf(&m, "<p %s>Every AFKed update, newest first. AFKed gets buffed too.</p>\n", sLead)
+	fmt.Fprintf(&m, "<p %s>What's new in the latest AFKed update. AFKed gets buffed too.</p>\n", sLead)
 	for _, e := range log {
 		fmt.Fprintf(&m, "<section id=\"v%s\" style=\"margin-top: 36px; border-top: 1px solid #2E2A44; padding-top: 20px\">\n<h2 style=\"margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px\">Version %s</h2>\n<p style=\"margin: 4px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8E8EA3\"><time datetime=\"%s\">%s</time></p>\n<ul style=\"margin: 12px 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.7; color: #E4E4EE\">\n",
 			strings.ReplaceAll(e.Version, ".", "-"), esc(e.Version), attr(e.Date), esc(e.Date))
@@ -57,8 +59,8 @@ func whatsNew(c chrome) (string, bool) {
 		m.WriteString("</ul>\n</section>\n")
 	}
 	fmt.Fprintf(&m, "<p %s><br><a href=\"/download/\">Get AFKed free for Windows</a> · <a href=\"/games/\">Games</a></p>\n</main>\n", sP)
-	meta := Meta{Route: "/whats-new/", Title: "AFKed patch notes: what's new in every update",
-		Desc:   fmt.Sprintf("Every AFKed update, newest first. Latest: version %s.", log[0].Version),
+	meta := Meta{Route: "/whats-new/", Title: "AFKed patch notes: what's new in the latest update",
+		Desc:   fmt.Sprintf("AFKed patch notes for version %s, the latest update.", log[0].Version),
 		JSONLD: []any{breadcrumbLD([2]string{"AFKed", "/"}, [2]string{"What's new", "/whats-new/"})}}
 	return c.page(meta, m.String()), true
 }

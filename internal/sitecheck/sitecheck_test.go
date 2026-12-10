@@ -124,6 +124,10 @@ func TestWhatsNewListsCurrentRelease(t *testing.T) {
 	if first < 0 || !strings.Contains(page[first:first+300], "Version "+v) {
 		t.Fatalf("/whats-new/ must start with Version %s", v)
 	}
+	// Founder, 2026-12-10: the site shows only the latest patch notes.
+	if n := strings.Count(page, "<section id=\"v"); n != 1 {
+		t.Fatalf("/whats-new/ must show only the latest release, has %d", n)
+	}
 	home, _ := os.ReadFile("../../site/public/index.html")
 	if !strings.Contains(string(home), `href="/whats-new/"`) {
 		t.Fatal("home page must link to /whats-new/")
