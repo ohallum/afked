@@ -45,3 +45,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | Edge picked the previous patch's notes after the Latest Patch card (patch notes twice) | internal/briefing:TestLatestPatchNotRepeated |
 | 2026-12-10 | Don't Miss Out listed an event and its trailer as two rows | internal/layout:TestRewardsNoDuplicateEvents |
 | 2026-12-10 | Feedback page crashed when the confirmation had no note under it | internal/layout:TestFeedbackSentWithoutNote |
+| 2026-12-10 | A leak was labelled Reported in the catch-up | internal/briefing:TestComposeLeakLabelled |

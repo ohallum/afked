@@ -28,7 +28,10 @@ card() { # game kind out
 }
 card riot-lol catch-up afked-league-of-legends-edge.png
 card epic-fortnite catch-up afked-fortnite-edge.png
-card steam-1938090 next-move afked-call-of-duty-before-you-play.png
+# Call of Duty: Your Next Move when the game has one today, else its
+# catch-up (never a card the app no longer shows).
+if [ -f "$cap/steam-1938090/card-next-move.svg" ]; then card steam-1938090 next-move afked-call-of-duty-before-you-play.png
+else card steam-1938090 catch-up afked-call-of-duty-before-you-play.png; fi
 # Events and free rewards (founder, 2026-12-10: no patch notes twice on the
 # site): the first shooter with a live events card.
 for g in steam-1172470 bnet-overwatch2 steam-2767030 steam-1085660 steam-230410 steam-553850 steam-578080 steam-359550 steam-1938090 epic-fortnite riot-valorant steam-730; do

@@ -305,6 +305,13 @@ func rank(s Story, now time.Time) float64 {
 }
 
 func impactOf(s Story, now time.Time) (Impact, string) {
+	// Leaks and disputed claims say so first, whatever the outlet.
+	switch s.Claim {
+	case intel.ClaimSpeculation:
+		return ImpactInfo, "Speculation"
+	case intel.ClaimDisputed:
+		return ImpactInfo, "Disputed"
+	}
 	if !s.Ends.IsZero() && s.Ends.After(now) && s.Ends.Sub(now) < urgentFor {
 		return ImpactUrgent, s.EndsIn(now)
 	}

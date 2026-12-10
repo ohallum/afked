@@ -146,3 +146,15 @@ func TestComposeIsPure(t *testing.T) {
 		t.Fatal("same input, different plan")
 	}
 }
+
+// TestComposeLeakLabelled: a leak is labelled Speculation, never Reported
+// or Confirmed (found on the v0.38.0 Fortnite capture).
+func TestComposeLeakLabelled(t *testing.T) {
+	b := eventBriefing(time.Time{}, intel.Confirmed, intel.ComingSoon, "Fortnite leak reveals a new collab")
+	b.Opportunities = nil
+	b.Stories[0].Claim = intel.ClaimSpeculation
+	p := Compose(b, composeNow)
+	if len(p.CatchUp) != 1 || p.CatchUp[0].Label != "Speculation" {
+		t.Fatalf("got %+v", p.CatchUp)
+	}
+}
