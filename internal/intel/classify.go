@@ -10,7 +10,7 @@ import (
 var (
 	reViral     = regexp.MustCompile(`(?i)\b(funny|meme|memes|humou?r|lol|lmao|clip|clips|highlight reel|fail|fails|wtf|insane|cursed|shitpost|when you|when the|pov|me when|bro|this guy|viral|moment|hits different|clutch|ace|outplay(ed)?|1v[2-5]|unreal|rip|nobody|average)\b`)
 	reMeta      = regexp.MustCompile(`(?i)\b(meta|tier ?list|tier|best (loadouts?|builds?|class(es)?|weapons?|guns?|decks?|comps?|agents?|heroes?|champions?|legends?|specs?|smgs?|ars?|snipers?|rifles?|attachments?)|loadouts?|builds?|strongest|overpowered|\bop\b|top picks?|comp(osition)?s?|spec rankings?|dps rankings?|win ?rates?|pick ?rates?|counter(s|ing)?|nerf(s|ed)?|buff(s|ed)?|attachments?|class setup|ttk)\b`)
-	reGuide     = regexp.MustCompile(`(?i)\b(guide|how to|how-to|tips?|tricks?|farm(ing)?|fastest way|fast(est)? (xp|leveling|level up|gold|currency)|level(ing)? (up|guide|fast)|xp|gold|currency|walkthrough|explained|beginner|returning player|unlock(ing)?|settings|best settings|fps boost|cheat ?sheet|rotation|talents?|route|crafting|progression|mods?|modding|mod ?list|modpack|load order|widescreen|ultrawide|unofficial patch|compatibility|seeds?)\b`)
+	reGuide     = regexp.MustCompile(`(?i)\b(guide|how to|how-to|tips?|tricks?|how to farm|farm(ing)? (guide|route|spots?|method|locations?)|(xp|gold|currency|exp|rep|reputation) farm(ing)?|fastest way|fast(est)? (xp|leveling|level up|gold|currency)|level(ing)? (up|guide|fast)|(fast|easy|best) xp|xp (guide|fast)|(gold|currency) (guide|making)|walkthrough|explained|beginner|returning player|unlock(ing)?|settings|best settings|fps boost|cheat ?sheet|rotation|talents?|route|crafting|progression|mods?|modding|mod ?list|modpack|load order|widescreen|ultrawide|unofficial patch|compatibility|seeds?)\b`)
 	reDiscover  = regexp.MustCompile(`(?i)\b(secret|secrets|hidden|easter egg|found|discovered|discovery|rare|nobody knows|did you know|til|psa|unknown|mystery|new trick|overlooked|underrated|interaction|combo|shortcut|glitch spot)\b`)
 	reEvent     = regexp.MustCompile(`(?i)\b(event|events|rewards?|free|drops|twitch drops|giveaway|limited[- ]time|double xp|2xp|bonus|login reward|battle pass|holiday|celebration|tournament|ends? (on|soon|in)|available until|live now|weekend|claim|redeem|codes?|promo)\b`)
 	reComing    = regexp.MustCompile(`(?i)\b(roadmap|coming (soon|in|next)|upcoming|next season|season \d+ (reveal|trailer|roadmap)|reveal(s|ed)?|release date|launch(es)? (on|date)|teaser|trailer|preview|announc(e|es|ed|ement)|expansion|new (map|maps|hero|character|champion|agent|weapon|mode|season)|leak(s|ed)?|datamine(d)?)\b`)
@@ -83,7 +83,7 @@ func Classify(it sources.Item) Section {
 		return Discoveries
 	case it.Category == sources.CatMeta || reMeta.MatchString(t):
 		return Meta
-	case it.Category == sources.CatGuide || role == "guide" || reGuide.MatchString(t):
+	case it.Category == sources.CatGuide || role == "guide" || (reGuide.MatchString(t) && reGuideIntent.MatchString(t)):
 		return Guides
 	case reComing.MatchString(t):
 		return ComingSoon
@@ -105,8 +105,13 @@ func Classify(it sources.Item) Section {
 // a how-to (used to surface creator videos in the Meta and Get Ahead tabs).
 func IsMetaTitle(t string) bool { return reMeta.MatchString(t) }
 func IsGuideTitle(t string) bool {
-	return (reGuide.MatchString(t) || reDiscover.MatchString(t)) && !reMeta.MatchString(t)
+	return reGuideIntent.MatchString(t) && !reMeta.MatchString(t)
 }
+
+// reGuideIntent: a title must say it teaches something to be shown as a
+// guide (founder, 2026-12-10: "CS2 2026 - Year of the Bot Farm" was listed
+// as a guide video because of "farm").
+var reGuideIntent = regexp.MustCompile(`(?i)\b(guides?|how to|how-to|tutorial|fastest way|fast(est)? (xp|level(ing)?|level up|gold|currency)|level(ing)? (guide|fast)|tips|tricks|explained|walkthrough|for beginners|beginners?'?s?|settings|fps boost|cheat ?sheet|crosshair|config|binds|line ?ups?|smokes?|nades|spray (control|pattern)|aim (training|routine)|rotations?|routes?|farming (guide|route|spots?)|how to farm|mod ?list|load order|step[- ]by[- ]step|everything you need to know|complete guide|master(ing|y)?|learn|improve|get better|unlock(ing)? (fast|guide)|crafting guide|progression guide|returning player|seeds?)\b`)
 
 // IsTestRealm: PTR/beta/datamined content (not live yet).
 func IsTestRealm(t string) bool { return reTestRealm.MatchString(t) }

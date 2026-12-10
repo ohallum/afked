@@ -177,9 +177,12 @@ type Metrics struct {
 
 // State is learned, mutable data.
 type State struct {
-	Version int                      `json:"version"`
-	Games   map[string]*GameState    `json:"games"`
-	Clicks  map[sources.Category]int `json:"clicks"` // local personalisation signal
+	Version int                   `json:"version"`
+	Games   map[string]*GameState `json:"games"`
+	// FavCreators: creators the player starred. Global on this PC (they
+	// follow the player across games), never sent anywhere.
+	FavCreators []FavCreator             `json:"favCreators,omitempty"`
+	Clicks      map[sources.Category]int `json:"clicks"` // local personalisation signal
 	// Useful: "Was this useful?" balance by category (+ more, - less).
 	Useful  map[sources.Category]int `json:"useful,omitempty"`
 	Metrics Metrics                  `json:"metrics"`
@@ -372,4 +375,22 @@ type GameAlias struct {
 	Key        string `json:"key"`
 	Name       string `json:"name"`
 	SteamAppID int    `json:"steamAppID,omitempty"`
+}
+
+// FavCreator is one favorite creator. Key is platform plus a stable
+// channel ID or handle ("youtube:@xaryu", "youtube:channel/UC…"), so the
+// same creator is stored once however they were starred.
+type FavCreator struct {
+	Key      string    `json:"key"`
+	Platform string    `json:"platform"`
+	Name     string    `json:"name"`
+	URL      string    `json:"url"`              // canonical profile
+	Avatar   string    `json:"avatar,omitempty"` // optional image reference
+	Games    []string  `json:"games,omitempty"`  // game names they were seen covering
+	Added    time.Time `json:"added"`
+	// Latest known video, from feeds AFKed already reads (never polled).
+	LatestTitle string    `json:"latestTitle,omitempty"`
+	LatestURL   string    `json:"latestUrl,omitempty"`
+	LatestAt    time.Time `json:"latestAt,omitempty"`
+	LatestGame  string    `json:"latestGame,omitempty"`
 }

@@ -27,6 +27,8 @@ const (
 	CompleteLabel    = "Update Complete." // brand amendment v1.1 §10: only after a successful check
 	SubtitleFirst    = "Found your game. We've got you."
 	SubtitleCaughtUp = "All caught up. Time to play."
+	// SubtitleArchive: a quiet game with nothing in the last two months.
+	SubtitleArchive  = "All caught up. Nothing new lately, so here's the latest from the archive."
 	SubtitleRecap    = "Nothing new since your last session. Here's where the game stands right now."
 	RecapStatus      = "No new updates · current state"
 	SubtitleLoading  = "Welcome back. Checking what you missed…"
@@ -238,6 +240,9 @@ type Briefing struct {
 	Subtitle  string
 	Stories   []Story
 	CaughtUp  bool
+	// Archive: everything shown is older history of a quiet game (founder,
+	// 2026-12-10: Oblivion Remastered said there was no information).
+	Archive   bool
 	Sources   []string
 	Generated time.Time
 	Offline   bool // content came from cache because refresh failed
@@ -483,6 +488,7 @@ func Build(in Input) Briefing {
 		in.Items = kept
 	}
 	evergreen := in.Now.AddDate(0, 0, -30)
+	quiet := quietGame(in)
 	for _, it := range in.Items {
 		cut := cutoff
 		switch intel.Classify(it) {
@@ -495,7 +501,7 @@ func Build(in Input) Briefing {
 		}
 		if it.Published.Before(cut) || it.Published.After(in.Now.Add(24*time.Hour)) {
 			drop("outside the time away", it.Title)
-			if it.Published.After(in.Now.AddDate(0, 0, -60)) && !it.Published.After(in.Now.Add(24*time.Hour)) {
+			if (it.Published.After(in.Now.AddDate(0, 0, -60)) || (quiet && it.Published.After(in.Now.Add(-archiveLookback)))) && !it.Published.After(in.Now.Add(24*time.Hour)) {
 				earlierCands = append(earlierCands, it)
 			}
 			continue
@@ -503,7 +509,9 @@ func Build(in Input) Briefing {
 		if in.Game != nil {
 			if _, shown := in.Game.Shown[it.ID]; shown {
 				drop("already seen", it.Title)
-				if it.Published.After(in.Now.AddDate(0, 0, -21)) { // seen: three weeks at most
+				// Seen: three weeks at most, except a quiet game, whose
+				// history fills the screen (dated, never presented as new).
+				if it.Published.After(in.Now.AddDate(0, 0, -21)) || (quiet && it.Published.After(in.Now.Add(-archiveLookback))) {
 					earlierCands = append(earlierCands, it)
 				}
 				continue
@@ -625,8 +633,21 @@ func Build(in Input) Briefing {
 		b.Stories = nil
 	}
 	b.CaughtUp = b.State == StateCaughtUp && !b.Recap
+	// A quiet game's history (nothing in the last two months): still
+	// honestly "all caught up", with the dated history below it.
+	archive := b.Recap && len(b.Stories) > 0
+	for _, st := range b.Stories {
+		archive = archive && st.Older
+	}
+	if archive {
+		b.Archive, b.CaughtUp = true, b.State == StateCaughtUp
+		b.LatestPatchNew = false // history, never NEW
+	}
 	if b.Recap {
 		b.Subtitle = SubtitleRecap
+		if archive {
+			b.Subtitle = SubtitleArchive
+		}
 		b.Status = RecapStatus
 		b.Complete = true
 		if in.Fetching {
@@ -921,6 +942,11 @@ func latestPatch(in Input) (*Story, bool) {
 	isNew := true
 	if in.Game != nil {
 		if _, seen := in.Game.Shown[best.ID]; seen {
+			isNew = false
+		}
+		// Released before the player's last session: not new to them,
+		// opened or not (a quiet game's months-old patch was badged NEW).
+		if !in.Game.LastEnd.IsZero() && best.Published.Before(in.Game.LastEnd) {
 			isNew = false
 		}
 	}
@@ -1419,8 +1445,20 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 		}
 	}
 	pool := analyze(recent, in)
-	if len(have)+len(pool) < 3 {
-		pool = analyze(items, in)
+	// Founder (2026-12-10, Oblivion Remastered): quiet games that post every
+	// few months showed "no information". Reach back step by step (two
+	// months, six months, a year, three years) until the screen has enough.
+	for _, days := range []int{60, 183, 365, int(archiveLookback / (24 * time.Hour))} {
+		if len(have)+len(pool) >= 5 {
+			break
+		}
+		var win []sources.Item
+		for _, it := range items {
+			if it.Published.After(in.Now.AddDate(0, 0, -days)) {
+				win = append(win, it)
+			}
+		}
+		pool = analyze(win, in)
 	}
 	var out []Story
 	for _, s := range pool {
@@ -1428,6 +1466,7 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 			continue // old issues are not news
 		}
 		s.Earlier = true
+		s.Older = s.Older || s.Published.Before(in.Now.AddDate(0, 0, -60))
 		out = append(out, s)
 		if len(have)+len(out) >= n {
 			break
@@ -1459,6 +1498,10 @@ func quietGame(in Input) bool {
 	}
 	return n < 4
 }
+
+// archiveLookback: how far a quiet game's briefing reaches back for
+// history when nothing recent exists.
+const archiveLookback = 3 * 365 * 24 * time.Hour
 
 func evergreenLookback(in Input) time.Duration {
 	if quietGame(in) {

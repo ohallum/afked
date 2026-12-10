@@ -38,39 +38,39 @@ func TestOverviewEachStoryOnce(t *testing.T) {
 	}
 }
 
-// TestOverviewDepths: Quick is the catch-up and next move only; Full adds
-// modules; Sweaty adds everything else. Same data, no fetch.
+// TestOverviewDepths: Catch Up's filters (navigation handoff): Important
+// is the catch-up and next move only; All adds everything; Since Last
+// Played leaves out older material. Same data, no fetch. Sweaty (retired)
+// opens as All.
 func TestOverviewDepths(t *testing.T) {
 	b := briefing.Demo(catchNow)
 	q := Build(b, UIState{Depth: DepthQuick}, ApproxMeasurer{}, 760, 1e5, catchNow)
 	f := Build(b, UIState{}, ApproxMeasurer{}, 760, 1e5, catchNow)
-	s := Build(b, UIState{Depth: DepthSweaty}, ApproxMeasurer{}, 760, 1e5, catchNow)
+	n := Build(b, UIState{Depth: DepthNew}, ApproxMeasurer{}, 760, 1e5, catchNow)
+	sw := Build(b, UIState{Depth: DepthSweaty}, ApproxMeasurer{}, 760, 1e5, catchNow)
 	for _, want := range []string{"the 30-second catch-up", "your next move"} {
 		if countIn(q, want) != 1 {
-			t.Fatalf("Quick is missing %q", want)
+			t.Fatalf("Important is missing %q", want)
 		}
 	}
 	if countIn(q, "top picks right now") != 0 || countIn(f, "top picks right now") != 1 {
-		t.Fatal("Top picks belong to Full, not Quick")
+		t.Fatal("Top picks belong to All, not Important")
 	}
 	if countIn(q, "everything else") != 0 || countIn(f, "everything else") != 1 {
-		t.Fatal("Full keeps everything open on launch (founder 2026-12-07); Quick trims it")
+		t.Fatal("All keeps everything open on launch (founder 2026-12-07); Important trims it")
 	}
-	if countIn(s, "full patch notes") != 1 || countIn(f, "full patch notes") != 0 {
-		t.Fatal("Sweaty opens every catch-up row")
+	if !(q.ContentH < f.ContentH && n.ContentH <= f.ContentH) || sw.ContentH != f.ContentH {
+		t.Fatalf("depths: important %v all %v new %v sweaty %v", q.ContentH, f.ContentH, n.ContentH, sw.ContentH)
 	}
-	if !(q.ContentH < f.ContentH && f.ContentH < s.ContentH) {
-		t.Fatalf("depths should grow: %v %v %v", q.ContentH, f.ContentH, s.ContentH)
-	}
-	// The control is there, keyboard-reachable, with the current depth.
-	n := 0
+	// The filters are there, keyboard-reachable.
+	k := 0
 	for _, h := range q.Hits {
-		if h.Action == ActDepth && h.Key {
-			n++
+		if h.Action == ActTabFilter && h.Key {
+			k++
 		}
 	}
-	if n != len(Depths) {
-		t.Fatalf("depth control has %d buttons", n)
+	if k != 3 {
+		t.Fatalf("Catch Up has %d filter chips", k)
 	}
 }
 
@@ -103,7 +103,7 @@ func TestAwayLabelClearOfDepthControl(t *testing.T) {
 			}
 		}
 		for _, h := range L.Hits {
-			if h.Action == ActDepth && (ctlTop < 0 || h.Y < ctlTop) {
+			if h.Action == ActTabFilter && (ctlTop < 0 || h.Y < ctlTop) {
 				ctlTop = h.Y
 			}
 		}

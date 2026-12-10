@@ -1,6 +1,7 @@
 package resources
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -148,5 +149,24 @@ func TestNoNetwork(t *testing.T) {
 	}
 	if d := time.Since(start); d > 2*time.Second {
 		t.Fatalf("too slow for a local lookup: %v", d)
+	}
+}
+
+// TestDiscordDoesNotDominate: founder screenshot (WoW Forever, 2026-12-10)
+// showed six Discord servers in the toolkit. At most two.
+func TestDiscordDoesNotDominate(t *testing.T) {
+	c := cat(t)
+	var comms []catalog.Community
+	for i := 0; i < 6; i++ {
+		comms = append(comms, catalog.Community{Name: fmt.Sprintf("Server %d", i), URL: fmt.Sprintf("https://discord.gg/x%d", i), Verified: "2026-12-01"})
+	}
+	n := 0
+	for _, x := range For("bnet-wow@forever", c, comms) {
+		if strings.Contains(x.URL, "discord.gg") {
+			n++
+		}
+	}
+	if n > 2 {
+		t.Fatalf("%d Discord servers", n)
 	}
 }

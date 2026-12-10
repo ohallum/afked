@@ -69,7 +69,7 @@ func TestOverviewStartsWithWhileYouWereAFK(t *testing.T) {
 			break
 		}
 	}
-	if first != "While you were AFK" {
+	if first != "While you were AFK." {
 		t.Fatalf("first content text = %q", first)
 	}
 	if !strings.Contains(L.SVG(0), "A new patch · ") {

@@ -1,6 +1,7 @@
 package briefing
 
 import (
+	"afked/internal/store"
 	"sort"
 	"strings"
 	"time"
@@ -13,6 +14,8 @@ import (
 // Discord). Ranked by the views of their videos about this game in the
 // last 30 days, from the creator feeds AFKed already reads. Link-out only.
 type Creator struct {
+	Key     string // stable identity (CreatorKey)
+	URL     string // profile link
 	Name    string
 	Videos  int       // videos about this game in the last 30 days
 	Views   int       // their total views
@@ -93,6 +96,13 @@ func creators(in Input, b Briefing) []Creator {
 		if a.channel != "" && (len(a.Links) == 0 || a.Links[0][0] != "YouTube") {
 			a.Links = append([][2]string{{"YouTube", a.channel}}, a.Links...)
 		}
+		a.Key = CreatorKey(a.channel, a.Name)
+		if a.handle != "" {
+			a.Key = "youtube:@" + strings.ToLower(a.handle)
+		}
+		if len(a.Links) > 0 {
+			a.URL = a.Links[0][1]
+		}
 		if len(a.Links) == 0 {
 			continue
 		}
@@ -108,4 +118,41 @@ func creators(in Input, b Briefing) []Creator {
 		out = out[:25]
 	}
 	return out
+}
+
+// CreatorKey: a stable identity for a creator from their channel link
+// ("youtube:@handle", "youtube:channel/ID"), falling back to the name.
+func CreatorKey(channelURL, name string) string {
+	u := strings.ToLower(channelURL)
+	if i := strings.Index(u, "/@"); i >= 0 {
+		h := strings.Trim(u[i+2:], "/")
+		if j := strings.IndexAny(h, "/?"); j >= 0 {
+			h = h[:j]
+		}
+		return "youtube:@" + h
+	}
+	if i := strings.Index(u, "/channel/"); i >= 0 {
+		id := strings.Trim(channelURL[i+9:], "/")
+		if j := strings.IndexAny(id, "/?"); j >= 0 {
+			id = id[:j]
+		}
+		return "youtube:channel/" + id
+	}
+	return "youtube:name/" + strings.ToLower(strings.TrimSpace(name))
+}
+
+// FavoriteFor builds the stored favorite for a creator seen in game.
+func FavoriteFor(c Creator, game string, now time.Time) store.FavCreator {
+	return store.FavCreator{Key: c.Key, Platform: "youtube", Name: c.Name, URL: c.URL, Games: []string{game}, Added: now}
+}
+
+// FavoriteForStory: the creator of a video story (a video card's star
+// favorites the creator, not the video).
+func FavoriteForStory(s Story, game string, now time.Time) store.FavCreator {
+	u := s.ChannelURL
+	if u == "" {
+		u = s.URL
+	}
+	return store.FavCreator{Key: CreatorKey(s.ChannelURL, s.Source), Platform: "youtube", Name: s.Source, URL: u, Games: []string{game}, Added: now,
+		LatestTitle: s.Title, LatestURL: s.URL, LatestAt: s.Published, LatestGame: game}
 }

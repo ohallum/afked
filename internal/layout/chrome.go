@@ -189,7 +189,8 @@ func profileMenu(L *Layout, b briefing.Briefing, st UIState, m Measurer, right, 
 	}
 	rows = append(rows, row{"Settings", ActSettings, 0, false})
 	rh := 36.0
-	h := 12 + lineH(FontSmallB) + lineH(FontSmall) + 12 + 1 + 4 + float64(len(rows))*rh + 4
+	sizeH := 8 + lineH(FontSmall) + 6 + 30 + 12 // "Overlay size" + Compact / Standard / Large
+	h := 12 + lineH(FontSmallB) + lineH(FontSmall) + 12 + 1 + 4 + float64(len(rows))*rh + 4 + 1 + sizeH
 	var O []Op
 	var hits []Hit
 	O = append(O, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 10, Fill: TokBrandGraphite, Border: T.PanelBorder, HasBorder: true})
@@ -219,6 +220,32 @@ func profileMenu(L *Layout, b briefing.Briefing, st UIState, m Measurer, right, 
 		O = append(O, Op{Kind: OpText, X: tx, Y: ty + (rh-lineH(FontBody))/2, Text: r.label, Font: FontBody, Color: T.Text})
 		hits = append(hits, Hit{X: x + 4, Y: ty, W: w - 8, H: rh, Action: r.act, Index: r.idx, Key: true})
 		ty += rh
+	}
+	// Overlay size: one click, no trip to Settings. Dragging the edge
+	// works too (the hint says so).
+	ty += 4
+	O = append(O, Op{Kind: OpLine, X: x, Y: ty, W: w, H: 1, Fill: T.Divider})
+	ty += 9
+	O = append(O, Op{Kind: OpText, X: x + 14, Y: ty, Text: "Overlay size · or drag the edge", Font: FontSmall, Color: T.Text2})
+	ty += lineH(FontSmall) + 6
+	cur := -1
+	if st.OverlayWidth > 0 {
+		cur = SizeIndex(st.OverlayWidth)
+	}
+	segW := (w - 28 - 8) / float64(len(OverlaySizes))
+	for i, sz := range OverlaySizes {
+		sx := x + 14 + float64(i)*(segW+4)
+		on := i == cur
+		fill, col := T.CardBg, T.Text
+		if on {
+			fill, col = TokBrandActionPurple, TokBrandCloudWhite
+		} else if st.Hover.Action == ActSize && st.Hover.Index == i {
+			fill = T.CardHover
+		}
+		O = append(O, Op{Kind: OpRoundRect, X: sx, Y: ty, W: segW, H: 30, Radius: 7, Fill: fill, Border: T.PanelBorder, HasBorder: !on})
+		lw := m.Width(sz.Label, FontSmallB)
+		O = append(O, Op{Kind: OpText, X: sx + (segW-lw)/2, Y: ty + (30-lineH(FontSmallB))/2, Text: sz.Label, Font: FontSmallB, Color: col})
+		hits = append(hits, Hit{X: sx, Y: ty, W: segW, H: 30, Action: ActSize, Index: i, Key: true, Tip: sz.Label + " overlay"})
 	}
 	hits = append(hits, Hit{X: x, Y: y, W: w, H: h, Action: ActNone})
 	L.Top = append(L.Top, O...)

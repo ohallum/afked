@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-10 — v0.40.0: navigation, favorites, resize, quiet games, sharpness
+
+Seven tabs (Catch Up default, More removed), Watch with global creator favorites, Toolkit tab, About page, a single-row scrolling tab bar on narrow widths. Drag-to-resize edge plus quick sizes in the profile menu. Quiet games reach back up to 3 years with dated history. Guide detection needs teaching intent (CS2 "Bot Farm"). Discord capped at 2 in toolkits. Pixel-snapped rendering. Details and migration: docs/releases/v0.40.0-cost.md. Popularity handoff filed: docs/proposals/game-popularity-plan.md.
+
 ## 2026-12-10: v0.39.0 Resources (universal toolkit) and top-25 creators
 - Founder handoff "AFKed Resources Engine": Resources page above Settings for every catalog game. It combines a curated, edition-aware registry (95 tools, 31 games, 95/95 links passed the CI check) with a universal layer from verified catalog data. All 147 games have a toolkit. Search, intents, categories, My Toolkit (local stars), Essentials. Weekly CI link check. Plan, coverage and unresolved items: docs/proposals/resources.md.
 - Founder: "for creators, give me a scroll down of say the top 25". The list is now compact and scrolling, capped at 25. A CI snapshot from the YouTube Data API's free quota is built but off until the founder adds a key.

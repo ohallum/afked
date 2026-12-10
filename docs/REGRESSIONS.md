@@ -15,7 +15,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-07 | Black Ops 7 showed as "cod25" with no sources | internal/detect:TestBlackOps7, internal/app:TestMyGamesHidesOldGuessOnceRecognised |
 | 2026-12-07 | Briefing kept reappearing in COD after closing it | internal/app:TestClosedBriefingStaysClosedOnRedetection, internal/app:TestFamilyHandOffKeepsClosedBriefingClosed, internal/detect:TestNoSwitchBackToFamilyHub |
 | 2026-12-07 | Warcraft Logs builds showed on a non-WoW game | internal/briefing:TestClassBuildsForExactEditionOnly |
-| 2026-12-07 | Tab order and indicators (approved spec) | internal/layout:TestContextualCategories, internal/layout:TestMoreTabLast, internal/layout:TestTabSignalsFromIntelligence, internal/layout:TestUpdatesCountClearsPerItem, internal/layout:TestQuietWhenNothingNew |
+| 2026-12-07 | Tab order and indicators (approved spec; More replaced by seven fixed tabs in v0.40.0) | internal/layout:TestContextualCategories, internal/layout:TestSevenTabsAndLegacyRoutes, internal/layout:TestTabSignalsFromIntelligence, internal/layout:TestUpdatesCountClearsPerItem, internal/layout:TestQuietWhenNothingNew |
 | 2026-12-07 | Official logos only for the exact edition | internal/briefing:TestBrandLogoExactEditionOnly |
 | 2026-12-08 | Self-test: diagnostics said retail WoW for WoW Forever (caught by the new gate on real Windows) | internal/detect:TestDiagnoseResolvesEditions |
 | 2026-12-08 | Finding all games: unknown games resolved on Steam | internal/sources:TestSteamSearchExactMatchOnly, internal/app:TestUnknownGameResolvedOnSteam |
@@ -49,3 +49,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | "since earlier today" too close to the Quick/Full/Sweaty switch | internal/layout:TestAwayLabelClearOfDepthControl |
 | 2026-12-10 | A free item ("Purple Campfire") was labelled EVENT | internal/intel:TestOfferKind |
 | 2026-12-10 | Game Discovery tiles did nothing when clicked; should be your games | internal/layout:TestGameDiscoveryOpensYourGames |
+| 2026-12-10 | Six Discord servers filled the WoW Forever toolkit (the limit skipped only the third) | internal/resources:TestDiscordDoesNotDominate |
+| 2026-12-10 | A CS2 commentary video ("Year of the Bot Farm") was listed as a guide | internal/intel:TestGuideTitles |
+| 2026-12-10 | Quiet games (Oblivion Remastered) showed no information: history older than 60 days was discarded | internal/briefing:TestQuietGameReachesBack |
+| 2026-12-10 | Quiet game: dated history hidden under 'All caught up', and a months-old patch badged NEW | internal/layout:TestQuietGameArchiveOnScreen |

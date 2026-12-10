@@ -21,12 +21,18 @@ func view(b *briefing.Briefing, ids ...string) {
 func TestTabSignalsFromIntelligence(t *testing.T) {
 	b := briefing.Demo(now)
 	sig := TabSignals(b, now)
-	upd, meta, guides, vids, comm := tabOf("updates"), tabOf("meta"), tabOf("guides"), tabOf("media"), tabOf("reddit")
-	if sig[0].Kind != SigSparkle || sig[upd].Kind != SigCount || sig[meta].Kind != SigTrend || sig[guides].Kind != SigDot || sig[vids].Kind != SigDot {
+	// Navigation handoff: badges land on the seven tabs (Guides folds into
+	// Meta, Videos into Watch; What's New counts patches, dev posts and
+	// health together).
+	upd, meta, comm := tabOf("updates"), tabOf("meta"), tabOf("reddit")
+	if sig[0].Kind != SigSparkle || sig[upd].Kind != SigCount || sig[meta].Kind != SigTrend || sig[TabWatch].Kind != SigDot {
 		t.Fatalf("demo signals: %+v", sig)
 	}
-	if sig[upd].Tip != "2 important updates since you last played." {
+	if !strings.HasSuffix(sig[upd].Tip, " important updates since you last played.") || sig[upd].Count < 2 {
 		t.Fatalf("updates tip: %q", sig[upd].Tip)
+	}
+	if _, ok := sig[TabToolkit]; ok {
+		t.Fatal("Toolkit is never badged")
 	}
 	if _, ok := sig[comm]; ok {
 		t.Fatal("no flame without real engagement velocity")
@@ -43,9 +49,10 @@ func TestTabSignalsFromIntelligence(t *testing.T) {
 func TestUpdatesCountClearsPerItem(t *testing.T) {
 	b := briefing.Demo(now)
 	upd := tabOf("updates")
+	before := TabSignals(b, now)[upd].Count
 	view(&b, briefing.ViewIDs(*b.LatestPatch)...)
-	if s := TabSignals(b, now)[upd]; s.Count != 1 || s.Tip != "1 important update since you last played." {
-		t.Fatalf("after viewing the patch: %+v", s)
+	if s := TabSignals(b, now)[upd]; s.Count != before-1 {
+		t.Fatalf("after viewing the patch: %+v (was %d)", s, before)
 	}
 	for _, i := range tabStories(b, GroupStories(b), upd) {
 		view(&b, briefing.ViewIDs(b.Stories[i])...)
@@ -53,7 +60,7 @@ func TestUpdatesCountClearsPerItem(t *testing.T) {
 	if _, ok := TabSignals(b, now)[upd]; ok {
 		t.Fatal("all updates viewed: no counter")
 	}
-	if TabSignals(b, now)[tabOf("guides")].Kind != SigDot {
+	if TabSignals(b, now)[TabWatch].Kind != SigDot {
 		t.Fatal("viewing updates must not clear other tabs")
 	}
 }
@@ -120,12 +127,12 @@ func TestMetaTrendNeedsVerifiedShift(t *testing.T) {
 	b := briefing.Demo(now)
 	meta := tabOf("meta")
 	view(&b, MetaMark(b))
-	if _, ok := TabSignals(b, now)[meta]; ok {
+	if TabSignals(b, now)[meta].Kind == SigTrend {
 		t.Fatal("seen shift: no trend")
 	}
 	b = briefing.Demo(now)
 	b.LatestPatchNew = false
-	if _, ok := TabSignals(b, now)[meta]; ok {
+	if TabSignals(b, now)[meta].Kind == SigTrend {
 		t.Fatal("no new official patch: no trend")
 	}
 }
@@ -160,13 +167,13 @@ func TestOverviewSparkleAndTabBar(t *testing.T) {
 	if sparkles(Build(b, UIState{Full: true}, m, 900, 1200, now)) != 0 {
 		t.Fatal("Overview open: no sparkle on it")
 	}
-	L := Build(b, UIState{Full: true, Tab: tabOf("guides")}, m, 900, 1200, now)
+	L := Build(b, UIState{Full: true, Tab: TabWatch}, m, 900, 1200, now)
 	if sparkles(L) != 1 {
 		t.Fatal("new briefing while on another tab: sparkle on Overview")
 	}
 	tips := 0
 	for _, h := range L.Hits {
-		if h.Action == ActTab && h.Index == tabOf("updates") && h.Tip == "2 important updates since you last played." {
+		if h.Action == ActTab && h.Index == tabOf("updates") && strings.HasSuffix(h.Tip, " important updates since you last played.") {
 			tips++
 		}
 	}
@@ -174,7 +181,7 @@ func TestOverviewSparkleAndTabBar(t *testing.T) {
 		t.Fatal("Updates tab tooltip / accessible label")
 	}
 	view(&b, OverviewMark(b))
-	if sparkles(Build(b, UIState{Full: true, Tab: tabOf("guides")}, m, 900, 1200, now)) != 0 {
+	if sparkles(Build(b, UIState{Full: true, Tab: TabWatch}, m, 900, 1200, now)) != 0 {
 		t.Fatal("seen Overview: no sparkle")
 	}
 }

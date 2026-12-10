@@ -17,6 +17,7 @@ import (
 const (
 	DepthQuick  = "quick"
 	DepthFull   = "full" // default ("" too)
+	DepthNew    = "new"  // Catch Up › Since Last Played: only what's new
 	DepthSweaty = "sweaty"
 )
 
@@ -28,7 +29,8 @@ var Depths = []struct{ ID, Label, Tip string }{
 }
 
 func depthOf(st UIState) string {
-	if st.Depth == "" {
+	switch st.Depth {
+	case "", DepthSweaty: // Sweaty was retired 2026-12-10: All with rows closed
 		return DepthFull
 	}
 	return st.Depth

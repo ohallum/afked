@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/sources"
+	"afked/internal/store"
 )
 
 var now = time.Date(2026, 12, 6, 20, 0, 0, 0, time.UTC)
@@ -323,16 +325,23 @@ func TestNavigationDrawer(t *testing.T) {
 	}
 	L = Build(b, UIState{DrawerT: 1}, m, 760, 900, now)
 	svg := L.SVG(0)
-	for _, want := range []string{"Home", "My Games", "Guides", "Videos", "Settings"} {
+	// Navigation handoff: the sidebar is for games, Discover, feedback,
+	// Settings and About; content lives in the tabs (no duplicates).
+	for _, want := range []string{"My Games", "Make AFKed Better", "Settings", "About AFKed"} {
 		if !strings.Contains(svg, ">"+want+"<") {
 			t.Fatalf("drawer item %q missing", want)
+		}
+	}
+	for _, gone := range []string{"Home", "Guides", "Videos", "Resources"} {
+		if strings.Contains(svg, ">"+gone+"<") {
+			t.Fatalf("drawer duplicates a tab: %q", gone)
 		}
 	}
 	if h, ok := L.HitTest(700, 500, 0); !ok || h.Action != ActMenu {
 		t.Fatalf("click outside closes the drawer: %+v", h)
 	}
-	if h, ok := L.HitTest(60, 76, 0); !ok || h.Action != ActNav || h.Index != NavHome {
-		t.Fatalf("first item is Home: %+v", h)
+	if h, ok := L.HitTest(60, 76, 0); !ok || h.Action != ActNav || h.Index != NavGames {
+		t.Fatalf("first item is My Games: %+v", h)
 	}
 	g := Build(b, UIState{Full: true, Page: PageGames}, m, 760, 900, now).SVG(0)
 	if !strings.Contains(g, "Starfall Arena") || !strings.Contains(g, "Playing now") {
@@ -363,7 +372,7 @@ func TestContextualCategories(t *testing.T) {
 	}
 	// Approved order (founder, 2026-12-07): the same for every kind of
 	// game; tabs with nothing are hidden without reordering the rest.
-	order := []string{"Overview", "Updates", "Meta", "Builds", "Events", "Guides", "Videos", "Community", "More"}
+	order := []string{"Catch Up", "What's New", "Meta", "Events", "Watch", "Community", "Toolkit"}
 	pos := map[string]int{}
 	for i, l := range order {
 		pos[l] = i
@@ -374,11 +383,14 @@ func TestContextualCategories(t *testing.T) {
 				t.Fatalf("tabs out of the approved order: %s", strings.Join(got, "|"))
 			}
 		}
-		if got[0] != "Overview" {
+		if len(got) != 7 {
+			t.Fatalf("seven tabs: %v", got)
+		}
+		if got[0] != "Catch Up" {
 			t.Fatalf("Overview first: %v", got)
 		}
 	}
-	if s := strings.Join(tabsOf([]string{"shooter"}), "|"); s != "Overview|Updates|Meta|Events|Guides|Videos|Community|More" {
+	if s := strings.Join(tabsOf([]string{"shooter"}), "|"); s != "Catch Up|What's New|Meta|Events|Watch|Community|Toolkit" {
 		t.Fatalf("shooter tabs: %s", s)
 	}
 }
@@ -515,8 +527,8 @@ func TestUpgradePhase1(t *testing.T) {
 	if strings.Contains(svg, ">100%<") {
 		t.Fatal("the completed bar + 100% belongs to the animation, not the footer")
 	}
-	if !strings.Contains(svg, ">Updates<") || strings.Contains(svg, ">Patches<") {
-		t.Fatal("Patches tab is now Updates")
+	if !(strings.Contains(svg, ">What's New<") || strings.Contains(svg, ">What&#39;s New<")) || strings.Contains(svg, ">Patches<") {
+		t.Fatal("Patches tab is now What's New")
 	}
 	up := Build(b, UIState{Tab: secIndex("updates") + 1}, m, 760, 9000, now).SVG(0)
 	if n := strings.Count(up, "Warden shield health"); n > 2 {
@@ -643,5 +655,92 @@ func TestReadTimeCanBeHidden(t *testing.T) {
 	b.HideReadTime = true
 	if strings.Contains(Build(b, UIState{Full: true}, ApproxMeasurer{}, 760, 900, now).SVG(0), "min read") {
 		t.Fatal("Settings: reading time off")
+	}
+}
+
+// TestQuickResize (founder, 2026-12-10): the overlay resizes without a
+// trip to Settings: a draggable inner edge and Compact / Standard / Large
+// in the avatar menu, with the current size marked.
+func TestQuickResize(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	b := pulseBriefing()
+	for _, edge := range []string{"left", "right"} {
+		L := Build(b, UIState{ResizeEdge: edge}, ApproxMeasurer{}, 760, 900, now)
+		h, ok := L.HitTest(map[string]float64{"left": 2, "right": 757}[edge], L.H/2, 0)
+		if !ok || h.Action != ActResize {
+			t.Fatalf("%s edge: got %+v", edge, h)
+		}
+	}
+	if L := Build(b, UIState{}, ApproxMeasurer{}, 760, 900, now); hasHit(L, ActResize) {
+		t.Fatal("no resize edge unless the overlay asks for one")
+	}
+	L := Build(b, UIState{ProfileOpen: true, OverlayWidth: 812}, ApproxMeasurer{}, 760, 900, now)
+	n := 0
+	for _, h := range L.Hits {
+		if h.Action == ActSize {
+			n++
+		}
+	}
+	if n != 3 || !strings.Contains(allText(L), "Standard") || !strings.Contains(allText(L), "drag the edge") {
+		t.Fatalf("quick sizes: %d", n)
+	}
+	if SizeIndex(812) != 1 || SizeIndex(380) != 0 || SizeIndex(1000) != 2 {
+		t.Fatal("dragged widths map to the nearest quick size")
+	}
+}
+
+// TestQuietGameArchiveOnScreen (founder, 2026-12-10, Oblivion Remastered):
+// a game with nothing new in months shows its dated history under the
+// caught-up message, with no NEW badge and no "new story" count.
+func TestQuietGameArchiveOnScreen(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	items := []sources.Item{
+		{ID: "q1", Title: "Update 1.4: stability and performance fixes", Category: sources.CatPatch, Official: true, Published: now.AddDate(0, -3, -12), URL: "https://example.com/q1", Source: "Steam News"},
+		{ID: "q2", Title: "Update 1.3 adds ultrawide support", Category: sources.CatPatch, Official: true, Published: now.AddDate(0, -5, 0), URL: "https://example.com/q2", Source: "Steam News"},
+		{ID: "q3", Title: "Hotfix for crashes on launch", Category: sources.CatPatch, Official: true, Published: now.AddDate(0, -9, 0), URL: "https://example.com/q3", Source: "Steam News"},
+	}
+	b := briefing.Build(briefing.Input{GameKey: "steam-2623190", GameName: "Oblivion Remastered", Items: items, Now: now, CachedAt: now,
+		Settings: store.DefaultSettings(), Game: &store.GameState{Launches: 8, LastEnd: now.AddDate(0, 0, -2)}})
+	txt := allText(Build(b, UIState{}, ApproxMeasurer{}, 760, 3000, now))
+	for _, want := range []string{briefing.SubtitleArchive, "Update 1.4", "ultrawide", "Hotfix for crashes"} {
+		if !strings.Contains(txt, want) {
+			t.Fatalf("missing %q:\n%s", want, txt)
+		}
+	}
+	for _, bad := range []string{"NEW", "new story", "new stories"} {
+		if strings.Contains(txt, bad) {
+			t.Fatalf("history presented as new (%q)", bad)
+		}
+	}
+}
+
+// TestNarrowTabsScroll (navigation handoff): narrow widths keep one row of
+// tabs that scrolls with ‹ ›; no wrapping, no More, active tab in view.
+func TestNarrowTabsScroll(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	b := pulseBriefing()
+	rows := func(L Layout) map[float64]bool {
+		ys := map[float64]bool{}
+		for _, h := range L.Hits {
+			if h.Action == ActTab {
+				ys[h.Y] = true
+			}
+		}
+		return ys
+	}
+	L := Build(b, UIState{}, ApproxMeasurer{}, 400, 900, now)
+	if len(rows(L)) != 1 || !hasHit(L, ActTabScroll) {
+		t.Fatalf("one scrolling row at 400px: rows=%d arrows=%v", len(rows(L)), hasHit(L, ActTabScroll))
+	}
+	L = Build(b, UIState{Tab: TabToolkit}, ApproxMeasurer{}, 400, 900, now)
+	found := false
+	for _, h := range L.Hits {
+		found = found || (h.Action == ActTab && h.Index == TabToolkit)
+	}
+	if !found {
+		t.Fatal("the active tab (Toolkit, last) must be in view")
+	}
+	if L := Build(b, UIState{}, ApproxMeasurer{}, 900, 900, now); hasHit(L, ActTabScroll) || len(rows(L)) != 1 {
+		t.Fatal("wide: all tabs, no arrows")
 	}
 }

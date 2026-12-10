@@ -19,6 +19,8 @@ import (
 	"afked/internal/briefing"
 	"afked/internal/images"
 	"afked/internal/layout"
+	"afked/internal/sources"
+	"afked/internal/store"
 )
 
 func main() {
@@ -87,6 +89,29 @@ func main() {
 		}
 		write("creators-760.svg", layout.Build(crb, layout.UIState{Tab: layout.TabCreators}, m, 760, 900, now), 0)
 		write("creators-400.svg", layout.Build(crb, layout.UIState{Tab: layout.TabCreators}, m, 400, 900, now), 0)
+		// Navigation handoff (v0.40.0): seven tabs, Watch, favorites, drawer,
+		// narrow widths, quick resize.
+		favs := []store.FavCreator{
+			{Key: "youtube:@loadoutlab", Platform: "youtube", Name: "LoadoutLab", URL: "https://www.youtube.com/@example", Games: []string{db.GameName, "Skyward Tactics"}, LatestTitle: "Best settings after the patch", LatestURL: "https://youtu.be/example", LatestAt: now.Add(-5 * time.Hour), LatestGame: db.GameName},
+			{Key: "youtube:@quietquests", Platform: "youtube", Name: "QuietQuests", URL: "https://www.youtube.com/@example3", Games: []string{"Oblivion Remastered"}, LatestTitle: "Every hidden quest you missed", LatestURL: "https://youtu.be/example3", LatestAt: now.Add(-50 * time.Hour), LatestGame: "Oblivion Remastered"},
+		}
+		write("nav-catchup-760.svg", layout.Build(crb, layout.UIState{FavCreators: favs}, m, 760, 1400, now), 0)
+		write("nav-watch-760.svg", layout.Build(crb, layout.UIState{Tab: layout.TabWatch, FavCreators: favs}, m, 760, 1400, now), 0)
+		write("nav-favorites-760.svg", layout.Build(crb, layout.UIState{Tab: layout.TabWatch, TabFilter: "fav", FavCreators: favs}, m, 760, 900, now), 0)
+		write("nav-favorites-empty-760.svg", layout.Build(crb, layout.UIState{Tab: layout.TabWatch, TabFilter: "fav"}, m, 760, 700, now), 0)
+		write("nav-drawer-760.svg", layout.Build(crb, layout.UIState{DrawerT: 1}, m, 760, 900, now), 0)
+		write("nav-narrow-440.svg", layout.Build(crb, layout.UIState{Tab: layout.TabWatch, FavCreators: favs}, m, 440, 1100, now), 0)
+		write("resize-grip-760.svg", layout.Build(crb, layout.UIState{ResizeEdge: "left", Hover: layout.HoverKey{Action: layout.ActResize}}, m, 760, 700, now), 0)
+		write("resize-menu-760.svg", layout.Build(crb, layout.UIState{ProfileOpen: true, OverlayWidth: 760, ResizeEdge: "left"}, m, 760, 700, now), 0)
+		// Quiet game: nothing new in months, history from the archive.
+		qi := []sources.Item{
+			{ID: "q1", Title: "Update 1.4: stability and performance fixes", Category: sources.CatPatch, Official: true, Published: now.AddDate(0, -3, -12), URL: "https://example.com/q1", Source: "Steam News", Highlights: []string{"Fixed save corruption on PC", "Improved frame pacing in the Imperial City"}},
+			{ID: "q2", Title: "Update 1.3 adds ultrawide support", Category: sources.CatPatch, Official: true, Published: now.AddDate(0, -5, 0), URL: "https://example.com/q2", Source: "Steam News"},
+			{ID: "q3", Title: "Hotfix for crashes on launch", Category: sources.CatPatch, Official: true, Published: now.AddDate(0, -9, 0), URL: "https://example.com/q3", Source: "Steam News"},
+		}
+		qb := briefing.Build(briefing.Input{GameKey: "steam-2623190", GameName: "The Elder Scrolls IV: Oblivion Remastered", Items: qi, Now: now, CachedAt: now, Settings: store.DefaultSettings(),
+			Game: &store.GameState{Launches: 8, LastEnd: now.AddDate(0, 0, -2)}})
+		write("quiet-archive-760.svg", layout.Build(qb, layout.UIState{}, m, 760, 1200, now), 0)
 		// Resources: real registry and catalog, several games and editions.
 		if rc, err := catalog.Load(); err == nil {
 			rb := func(key, name string) briefing.Briefing {
@@ -104,6 +129,8 @@ func main() {
 			write("resources-portal2-440.svg", layout.Build(rb("steam-620", "Portal 2"), layout.UIState{Page: layout.PageResources}, m, 440, 1100, now), 0)
 			write("resources-filter-760.svg", layout.Build(wr, layout.UIState{Page: layout.PageResources, ResIntent: "analyze gameplay", Query: "logs", SearchFocus: true}, m, 760, 900, now), 0)
 			write("resources-light-760.svg", layout.Build(rb("steam-730", "Counter-Strike 2"), layout.UIState{Page: layout.PageResources, Light: true}, m, 760, 1100, now), 0)
+			write("nav-toolkit-760.svg", layout.Build(wr, layout.UIState{Tab: layout.TabToolkit, ResPrefs: fav}, m, 760, 1500, now), 0)
+			write("nav-toolkit-440.svg", layout.Build(wr, layout.UIState{Tab: layout.TabToolkit}, m, 440, 1300, now), 0)
 			write("resources-drawer-760.svg", layout.Build(wr, layout.UIState{Page: layout.PageResources, DrawerT: 1}, m, 760, 900, now), 0)
 		}
 		// Light mode (Settings › Appearance).

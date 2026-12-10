@@ -51,6 +51,8 @@ var (
 	pDestroyMenu               = user32.NewProc("DestroyMenu")
 	pSetForegroundWindow       = user32.NewProc("SetForegroundWindow")
 	pGetCursorPos              = user32.NewProc("GetCursorPos")
+	pSetCapture                = user32.NewProc("SetCapture")
+	pReleaseCapture            = user32.NewProc("ReleaseCapture")
 	pCreateIconIndirect        = user32.NewProc("CreateIconIndirect")
 	pSetTimer                  = user32.NewProc("SetTimer")
 	pKillTimer                 = user32.NewProc("KillTimer")
@@ -114,25 +116,26 @@ var (
 
 // Window messages and constants.
 const (
-	WM_DESTROY       = 0x0002
-	WM_PAINT         = 0x000F
-	WM_CLOSE         = 0x0010
-	WM_ERASEBKGND    = 0x0014
-	WM_SETCURSOR     = 0x0020
-	WM_MOUSEACTIVATE = 0x0021
-	WM_TIMER         = 0x0113
-	WM_KEYDOWN       = 0x0100
-	WM_MOUSEMOVE     = 0x0200
-	WM_LBUTTONDOWN   = 0x0201
-	WM_LBUTTONUP     = 0x0202
-	WM_RBUTTONUP     = 0x0205
-	WM_MOUSEWHEEL    = 0x020A
-	WM_MOUSELEAVE    = 0x02A3
-	WM_DPICHANGED    = 0x02E0
-	WM_CONTEXTMENU   = 0x007B
-	WM_NULL          = 0x0000
-	WM_COMMAND       = 0x0111
-	WM_APP           = 0x8000
+	WM_DESTROY        = 0x0002
+	WM_PAINT          = 0x000F
+	WM_CLOSE          = 0x0010
+	WM_ERASEBKGND     = 0x0014
+	WM_SETCURSOR      = 0x0020
+	WM_MOUSEACTIVATE  = 0x0021
+	WM_TIMER          = 0x0113
+	WM_KEYDOWN        = 0x0100
+	WM_MOUSEMOVE      = 0x0200
+	WM_LBUTTONDOWN    = 0x0201
+	WM_CAPTURECHANGED = 0x0215
+	WM_LBUTTONUP      = 0x0202
+	WM_RBUTTONUP      = 0x0205
+	WM_MOUSEWHEEL     = 0x020A
+	WM_MOUSELEAVE     = 0x02A3
+	WM_DPICHANGED     = 0x02E0
+	WM_CONTEXTMENU    = 0x007B
+	WM_NULL           = 0x0000
+	WM_COMMAND        = 0x0111
+	WM_APP            = 0x8000
 
 	WS_POPUP         = 0x80000000
 	WS_EX_TOPMOST    = 0x00000008
@@ -153,6 +156,7 @@ const (
 	TME_LEAVE     = 0x00000002
 	IDC_ARROW     = 32512
 	IDC_HAND      = 32649
+	IDC_SIZEWE    = 32644
 	HTCLIENT      = 1
 
 	MONITOR_DEFAULTTONEAREST = 2
@@ -324,6 +328,8 @@ func PostMessage(h uintptr, msg uint32, w, l uintptr) { pPostMessageW.Call(h, ui
 func PostQuitMessage(code int)                        { pPostQuitMessage.Call(uintptr(code)) }
 func InvalidateRect(h uintptr)                        { pInvalidateRect.Call(h, 0, 0) }
 func SetCursor(c uintptr)                             { pSetCursor.Call(c) }
+func SetCapture(hwnd uintptr)                         { pSetCapture.Call(hwnd) }
+func ReleaseCapture()                                 { pReleaseCapture.Call() }
 func SetForegroundWindow(h uintptr)                   { pSetForegroundWindow.Call(h) }
 func IsWindowVisible(h uintptr) bool                  { r, _, _ := pIsWindowVisible.Call(h); return r != 0 }
 func SetTimer(h, id uintptr, ms uint32)               { pSetTimer.Call(h, id, uintptr(ms), 0) }
@@ -618,22 +624,43 @@ func (g *Graphics) roundPath(x, y, w, h, r float64) uintptr {
 
 // FillRoundRect fills (and optionally strokes) a rounded rectangle.
 func (g *Graphics) FillRoundRect(x, y, w, h, r float64, fill uint32, border uint32, hasBorder bool) {
+	// Sharpness (founder, 2026-12-10): edges on whole device pixels, and
+	// the 1px border on pixel centres, so it is one crisp pixel instead of
+	// two half-strength ones (most visible at 125% / 150% scaling).
+	x, y, w, h = Snap(x, y, w, h)
 	p := g.roundPath(x, y, w, h, r)
 	var br uintptr
 	pGdipCreateSolidFill.Call(argb(fill), ptr(&br))
 	pGdipFillPath.Call(g.g, br, p)
 	pGdipDeleteBrush.Call(br)
-	if hasBorder {
+	pGdipDeletePath.Call(p)
+	if hasBorder && w > 1 && h > 1 {
+		bp := g.roundPath(x+0.5, y+0.5, w-1, h-1, math.Max(0, r-0.5))
 		var pen uintptr
 		pGdipCreatePen1.Call(argb(border), F32(1), 2 /*UnitPixel*/, ptr(&pen))
-		pGdipDrawPath.Call(g.g, pen, p)
+		pGdipDrawPath.Call(g.g, pen, bp)
 		pGdipDeletePen.Call(pen)
+		pGdipDeletePath.Call(bp)
 	}
-	pGdipDeletePath.Call(p)
+}
+
+// Snap rounds a rectangle's edges to whole device pixels (keeping at least
+// one pixel), so fills and lines never land on half pixels.
+func Snap(x, y, w, h float64) (float64, float64, float64, float64) {
+	l, t := math.Round(x), math.Round(y)
+	r, b := math.Round(x+w), math.Round(y+h)
+	if r <= l {
+		r = l + 1
+	}
+	if b <= t {
+		b = t + 1
+	}
+	return l, t, r - l, b - t
 }
 
 // FillRect fills an axis-aligned rectangle.
 func (g *Graphics) FillRect(x, y, w, h float64, fill uint32) {
+	x, y, w, h = Snap(x, y, w, h)
 	var br uintptr
 	pGdipCreateSolidFill.Call(argb(fill), ptr(&br))
 	pGdipFillRectangle.Call(g.g, br, F32(x), F32(y), F32(w), F32(h))

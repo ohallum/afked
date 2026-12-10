@@ -81,8 +81,8 @@ func TestReturningAfterLongBreak(t *testing.T) {
 	g := &store.GameState{Launches: 4, LastEnd: now.AddDate(0, -5, 0), Shown: map[string]int64{}}
 	items := []sources.Item{item("4mo", sources.CatPatch, 24*120), item("8mo", sources.CatPatch, 24*240)}
 	b := Build(Input{Items: items, Game: g, Settings: store.DefaultSettings(), Now: now})
-	if len(b.Stories) != 1 || b.Stories[0].ID != "4mo" {
-		t.Fatalf("returning player sees what changed since last play: %+v", b.Stories)
+	if b.NewsCount() != 1 || b.Stories[0].ID != "4mo" || (len(b.Stories) > 1 && !b.Stories[1].Older) {
+		t.Fatalf("returning player sees what changed since last play (older history dated): %+v", b.Stories)
 	}
 }
 
@@ -263,7 +263,8 @@ func TestFirstBriefingCoversTimeSinceLauncherLastPlayed(t *testing.T) {
 	items := []sources.Item{item("old", sources.CatPatch, 24*75), item("ancient", sources.CatPatch, 24*500)}
 	b := Build(Input{Items: items, Settings: store.DefaultSettings(), Now: now, CachedAt: now,
 		LastPlayedHint: now.AddDate(0, -4, 0)})
-	if b.CaughtUp || len(b.Stories) != 1 || b.Stories[0].ID != "old" {
+	// Plus the older, dated history beneath it (never counted as new).
+	if b.CaughtUp || b.NewsCount() != 1 || b.Stories[0].ID != "old" || (len(b.Stories) > 1 && !b.Stories[1].Older) {
 		t.Fatalf("first briefing should cover news since the launcher's last-played time (max 1 year): %+v", b.Stories)
 	}
 	// No last-played info at all: recent lookback only.
@@ -307,8 +308,43 @@ func TestCaughtUpShowsWhatStillMatters(t *testing.T) {
 	old := it
 	old.Published = now.AddDate(0, 0, -40)
 	b = Build(Input{GameKey: "k", GameName: "CoD", Game: g, Items: []sources.Item{old}, Now: now, CachedAt: now, Settings: store.DefaultSettings()})
-	if b.Recap || !b.CaughtUp {
-		t.Fatal("nothing recent: honest all caught up")
+	// Nothing recent: still honestly all caught up, but the screen shows
+	// the dated history instead of nothing (founder, 2026-12-10).
+	if b.NewsCount() != 0 || len(b.Stories) != 1 || !b.Stories[0].Earlier {
+		t.Fatalf("nothing recent: the latest state, never counted new, got n=%d stories=%d", b.NewsCount(), len(b.Stories))
+	}
+	old.Published = now.AddDate(0, -8, 0)
+	b = Build(Input{GameKey: "k", GameName: "CoD", Game: g, Items: []sources.Item{old}, Now: now, CachedAt: now, Settings: store.DefaultSettings()})
+	if !b.CaughtUp || !b.Archive || b.NewsCount() != 0 || len(b.Stories) != 1 || !b.Stories[0].Older || b.Subtitle != SubtitleArchive {
+		t.Fatalf("months old: all caught up with dated history, got caughtUp=%v archive=%v n=%d stories=%d %q", b.CaughtUp, b.Archive, b.NewsCount(), len(b.Stories), b.Subtitle)
+	}
+}
+
+// TestQuietGameReachesBack: Oblivion Remastered (founder, 2026-12-10)
+// posts every few months and showed "no information". A quiet game's
+// briefing reaches back up to three years, dated and never counted new.
+func TestQuietGameReachesBack(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	var items []sources.Item
+	titles := []string{"Update 1.4: stability and performance fixes", "Update 1.3 adds ultrawide support", "Hotfix for save corruption on PC", "Update 1.2: new graphics options", "Patch 1.1 release notes"}
+	for i, months := range []int{14, 18, 22, 27, 31} { // all over a year old
+		items = append(items, sources.Item{ID: fmt.Sprintf("o%d", i), Title: titles[i], Category: sources.CatPatch, Official: true,
+			Published: now.AddDate(0, -months, 0), URL: fmt.Sprintf("https://x/o%d", i), Source: "Steam News"})
+	}
+	for _, g := range []*store.GameState{nil, {Launches: 3, LastEnd: now.Add(-24 * time.Hour)}} {
+		b := Build(Input{GameKey: "steam-2623190", GameName: "The Elder Scrolls IV: Oblivion Remastered", Game: g, Items: items, Now: now, CachedAt: now, Settings: store.DefaultSettings()})
+		if len(b.Stories) < 3 || b.NewsCount() != 0 {
+			var ts []string
+			for _, s := range b.Stories {
+				ts = append(ts, s.Title)
+			}
+			t.Fatalf("want history on screen, got %d stories %v patch=%v (dropped %v)", len(b.Stories), ts, b.LatestPatch != nil, b.Dropped)
+		}
+		for _, s := range b.Stories {
+			if !s.Older && s.Published.Before(now.AddDate(0, 0, -60)) {
+				t.Fatalf("old story not labelled Older: %q", s.Title)
+			}
+		}
 	}
 }
 
@@ -572,5 +608,33 @@ func TestTopVideosMixesCreators(t *testing.T) {
 	}
 	if len(b.TopVideos) != 12 {
 		t.Fatalf("still a full list: %d", len(b.TopVideos))
+	}
+}
+
+// TestLastUpdateMonthsAgo (founder, 2026-12-10): a game whose last update
+// was 3-4 months ago still fills the screen, first launch or not, seen or
+// not, dated and never counted as new.
+func TestLastUpdateMonthsAgo(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	items := []sources.Item{
+		{ID: "u3", Title: "Update 2.1: new quests and fixes", Category: sources.CatPatch, Official: true, Published: now.AddDate(0, -3, -10), URL: "https://x/u3", Source: "Steam News"},
+		{ID: "u4", Title: "Hotfix 2.0.1 for crashes on launch", Category: sources.CatPatch, Official: true, Published: now.AddDate(0, -4, 0), URL: "https://x/u4", Source: "Steam News"},
+		{ID: "u8", Title: "Update 2.0 adds photo mode", Category: sources.CatPatch, Official: true, Published: now.AddDate(0, -8, 0), URL: "https://x/u8", Source: "Steam News"},
+	}
+	seen := map[string]int64{"u3": now.AddDate(0, -3, 0).Unix(), "u4": now.AddDate(0, -3, 0).Unix(), "u8": now.AddDate(0, -7, 0).Unix()}
+	for name, g := range map[string]*store.GameState{
+		"first launch":        nil,
+		"played last week":    {Launches: 6, LastEnd: now.AddDate(0, 0, -7)},
+		"seen it all already": {Launches: 20, LastEnd: now.AddDate(0, 0, -1), Shown: seen},
+	} {
+		b := Build(Input{GameKey: "steam-1", GameName: "Quiet Game", Game: g, Items: items, Now: now, CachedAt: now, Settings: store.DefaultSettings()})
+		if len(b.Stories) == 0 || b.LatestPatch == nil || b.NewsCount() != 0 {
+			t.Fatalf("%s: want dated history and the latest patch, got %d stories (news %d) patch=%v %q", name, len(b.Stories), b.NewsCount(), b.LatestPatch != nil, b.Subtitle)
+		}
+		for _, s := range b.Stories {
+			if !s.Older {
+				t.Fatalf("%s: %q must be labelled Older", name, s.Title)
+			}
+		}
 	}
 }

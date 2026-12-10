@@ -24,27 +24,42 @@ const (
 	NavCommunity
 	NavRewards
 	NavSettings
-	NavResources
+	NavResources // legacy route: now the Toolkit tab
+	NavAbout
+	NavFeedback // Make AFKed Better
 )
 
 type navItem struct {
-	id    int
-	label string
-	count int // games tracked (My Games), shown as a quiet number
+	id     int
+	label  string
+	count  int  // games tracked (My Games), shown as a quiet number
+	game   int  // recent game: index into b.MyGames (+1); 0 = not a game
+	indent bool // shown under My Games
 }
 
 // navItems: the drawer is global navigation only (founder, 2026-12-07);
 // game categories live in the tab bar under the banner.
 func navItems(b briefing.Briefing) []navItem {
-	items := []navItem{{NavHome, "Home", 0}}
+	// Navigation handoff (2026-12-10): the sidebar is for switching games,
+	// recent games, Discover Games, feedback, Settings and About. The
+	// game's content lives in the tabs (Catch Up replaced Home, Toolkit
+	// replaced Resources), so nothing here duplicates a tab.
+	var items []navItem
 	if len(b.MyGames) > 0 {
-		items = append(items, navItem{NavGames, "My Games", len(b.MyGames)})
+		items = append(items, navItem{id: NavGames, label: "My Games", count: len(b.MyGames)})
+		n := 0
+		for i, g := range b.MyGames {
+			if g.Current || g.Key == b.GameKey || g.Installed || n == 3 {
+				continue
+			}
+			items = append(items, navItem{id: NavGames, label: g.Name, game: i + 1, indent: true})
+			n++
+		}
 	}
 	if len(b.Discover) > 0 {
-		items = append(items, navItem{NavDiscover, "Discover games", 0})
+		items = append(items, navItem{id: NavDiscover, label: "Discover games"})
 	}
-	// Resources sits right above Settings (Resources handoff §01).
-	return append(items, navItem{NavResources, "Resources", 0}, navItem{NavSettings, "Settings", 0})
+	return append(items, navItem{id: NavFeedback, label: "Make AFKed Better"}, navItem{id: NavSettings, label: "Settings"}, navItem{id: NavAbout, label: "About AFKed"})
 }
 
 // navActive is the destination for the current view.
@@ -56,8 +71,10 @@ func navActive(b briefing.Briefing, st UIState) int {
 		return NavGames
 	case PageDiscover:
 		return NavDiscover
-	case PageResources:
-		return NavResources
+	case PageAbout:
+		return NavAbout
+	case PageFeedback:
+		return NavFeedback
 	}
 	return NavHome
 }
@@ -68,8 +85,9 @@ const (
 	PageDiscover  = "discover"
 	PageSettings  = "settings"
 	PageSearch    = "search"
-	PageResources = "resources" // the game's toolkit
-	PageFix       = "fix"       // "Which game is this?" (player picks the identity)
+	PageResources = "resources" // legacy route: the Toolkit tab
+	PageAbout     = "about"
+	PageFix       = "fix" // "Which game is this?" (player picks the identity)
 )
 
 // headerBar draws the compact header (§15): menu, wordmark, "Your Gaming
@@ -122,7 +140,7 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 	active := navActive(b, st)
 	f := Font{Size: 14, Line: 20, Weight: 600}
 	for _, it := range navItems(b) {
-		if it.id == NavResources {
+		if it.id == NavFeedback {
 			O = append(O, Op{Kind: OpLine, X: x0 + 16, Y: y + 4, W: dw - 32, H: 1, Fill: T.Divider})
 			y += 10
 		}
@@ -134,6 +152,20 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 			fill, col = Mix(TokBrandAfkPurple, TokBrandGraphite, 0.16), T.Text
 		case st.Hover.Action == ActNav && st.Hover.Index == it.id:
 			fill, col = T.CardHover, T.Text
+		}
+		if it.game > 0 {
+			rh = 32
+			act := it.game - 1
+			hov := st.Hover.Action == ActGame && st.Hover.Index == act
+			gf, gc := Color(TokBrandGraphite), T.Text2
+			if hov {
+				gf, gc = T.CardHover, T.Text
+			}
+			O = append(O, Op{Kind: OpRoundRect, X: x0 + 22, Y: y, W: dw - 32, H: rh, Radius: 8, Fill: gf},
+				Op{Kind: OpText, X: x0 + 36, Y: y + (rh-lineH(FontSmallB))/2, Text: line1(m, it.label, FontSmallB, dw-60), Font: FontSmallB, Color: gc})
+			hits = append(hits, Hit{X: x0 + 22, Y: y, W: dw - 32, H: rh, Action: ActGame, Index: act, Key: true, Tip: "Open the " + it.label + " briefing"})
+			y += rh + 2
+			continue
 		}
 		O = append(O, Op{Kind: OpRoundRect, X: x0 + 10, Y: y, W: dw - 20, H: rh, Radius: 8, Fill: fill})
 		if it.id == active {

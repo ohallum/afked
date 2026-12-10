@@ -19,7 +19,9 @@ const (
 	TabEvents                // live/limited-time events (split from Rewards)
 	TabMore                  // the remaining sections, stacked
 	TabPartners              // the presenting partner: about + links (last)
-	TabCreators              // this game's top creators and their links
+	TabCreators              // this game's top creators and their links (now in Watch)
+	TabWatch                 // Watch: videos, creators and favorite creators
+	TabToolkit               // Toolkit: the game's resources
 )
 
 type gameProfile struct {
@@ -33,7 +35,13 @@ type gameProfile struct {
 // Events, Guides, Videos, Community, More. Builds and loadouts live in
 // Meta, rewards in Events, discoveries in More. Tabs a game has nothing
 // for are hidden without changing the order of the rest; More is last.
-var tabOrder = []string{"updates", "meta", "events", "guides", "media", "reddit", "more"}
+//
+// Navigation handoff (founder, 2026-12-10): Catch Up | What's New | Meta |
+// Events | Watch | Community | Toolkit, always in this order. Guides and
+// Optimize live in Meta, Videos and Creators in Watch, More's sections in
+// What's New and Community, Resources became Toolkit. Old tab IDs stay
+// valid routes (canonTab), so links and saved views keep working.
+var tabOrder = []string{"updates", "meta", "events", "watch", "reddit", "toolkit"}
 
 func profileOf(b briefing.Briefing) gameProfile {
 	has := map[string]bool{}
@@ -110,7 +118,8 @@ func tabStories(b briefing.Briefing, groups [][]int, id int) []int {
 	case id == TabLoadouts:
 		return loadoutStories(b)
 	case id == secIndex("meta")+1:
-		// Meta also carries builds/loadouts found in other sections.
+		// Meta: builds and tiers, plus loadouts found in other sections and
+		// written guides (Guides moved here, 2026-12-10).
 		out := append([]int(nil), groups[id-1]...)
 		in := map[int]bool{}
 		for _, i := range out {
@@ -119,7 +128,28 @@ func tabStories(b briefing.Briefing, groups [][]int, id int) []int {
 		for _, i := range loadoutStories(b) {
 			if i < len(b.Stories) && !in[i] {
 				out = append(out, i)
+				in[i] = true
 			}
+		}
+		for _, i := range groups[secIndex("guides")] {
+			if !in[i] {
+				out = append(out, i)
+			}
+		}
+		return out
+	case id == secIndex("updates")+1:
+		// What's New: patches and hotfixes, developer posts, roadmaps and
+		// game health (More's sections moved here).
+		var out []int
+		for _, k := range []string{"updates", "health", "dev", "coming"} {
+			out = append(out, groups[secIndex(k)]...)
+		}
+		return out
+	case id == secIndex("reddit")+1:
+		// Community: discussions, discoveries and gaming culture.
+		var out []int
+		for _, k := range []string{"reddit", "discoveries", "culture"} {
+			out = append(out, groups[secIndex(k)]...)
 		}
 		return out
 	case id > 0 && id <= len(Sections):
@@ -132,53 +162,11 @@ var moreSections = []string{"discoveries", "coming", "health", "dev", "culture"}
 
 // gameTabs lists this game's tabs in order.
 func gameTabs(b briefing.Briefing) []tabDef {
-	p := profileOf(b)
-	groups := GroupStories(b)
-	tabs := []tabDef{{0, "Overview"}}
-	key := map[string]int{"loadouts": TabLoadouts, "events": TabEvents, "more": TabMore}
-	labels := map[string]string{"meta": "Meta", "reddit": "Community", "media": "Videos", "guides": "Guides",
-		"rewards": "Rewards", "updates": "Updates", "discoveries": "Discoveries", "loadouts": "Loadouts", "events": "Events", "more": "More"}
-	if p.kind == "sandbox" {
-		labels["meta"], labels["updates"] = "Builds", "Updates"
-	}
-	inOrder := map[string]bool{}
-	for _, k := range p.order {
-		inOrder[k] = true
-	}
-	for _, k := range p.order {
-		id, ok := key[k]
-		if !ok {
-			id = secIndex(k) + 1
-		}
-		n := 0
-		switch k {
-		case "more":
-			for _, s := range moreSections {
-				if !inOrder[s] {
-					n += len(groups[secIndex(s)])
-				}
-			}
-		case "reddit":
-			n = len(tabStories(b, groups, id)) + len(b.RedditLinks) + len(b.Communities)
-		case "media":
-			n = len(tabStories(b, groups, id)) + len(b.TopVideos)
-			if b.YouTubeTrending != "" {
-				n++
-			}
-		case "updates":
-			n = len(tabStories(b, groups, id))
-			if b.LatestPatch != nil {
-				n++
-			}
-		default:
-			n = len(tabStories(b, groups, id))
-		}
-		if n > 0 || p.always[k] {
-			tabs = append(tabs, tabDef{id, labels[k]})
-		}
-	}
-	if len(b.Creators) > 0 {
-		tabs = append(tabs, tabDef{TabCreators, "Creators"})
+	// The seven tabs are always there, in the same order, so they never
+	// move; an empty one shows an honest empty state.
+	tabs := []tabDef{{0, "Catch Up"}}
+	for _, k := range tabOrder {
+		tabs = append(tabs, tabDef{tabID(k), tabLabels[k]})
 	}
 	if b.Presenter != nil && b.Presenter.Tab {
 		tabs = append(tabs, tabDef{TabPartners, "Partners"})
@@ -186,8 +174,52 @@ func gameTabs(b briefing.Briefing) []tabDef {
 	return tabs
 }
 
-// validTab returns st.Tab if this game has it, else Overview.
+var tabLabels = map[string]string{"updates": "What's New", "meta": "Meta", "events": "Events", "watch": "Watch", "reddit": "Community", "toolkit": "Toolkit"}
+
+func tabID(k string) int {
+	switch k {
+	case "events":
+		return TabEvents
+	case "watch":
+		return TabWatch
+	case "toolkit":
+		return TabToolkit
+	}
+	return secIndex(k) + 1
+}
+
+// canonTab maps every tab ID that ever existed to its place in the current
+// navigation (stable internal routes).
+func canonTab(id int) int {
+	switch id {
+	case TabMore:
+		return tabID("updates")
+	case TabCreators:
+		return TabWatch
+	case TabLoadouts:
+		return tabID("meta")
+	}
+	if id > 0 && id <= len(Sections) {
+		switch Sections[id-1].ID {
+		case "guides":
+			return tabID("meta")
+		case "media":
+			return TabWatch
+		case "rewards":
+			return TabEvents
+		case "discoveries", "culture":
+			return tabID("reddit")
+		case "dev", "coming", "health":
+			return tabID("updates")
+		}
+	}
+	return id
+}
+
+// validTab returns the current tab for st.Tab (legacy IDs mapped), else
+// Catch Up.
 func validTab(b briefing.Briefing, tab int) int {
+	tab = canonTab(tab)
 	for _, t := range gameTabs(b) {
 		if t.id == tab {
 			return tab

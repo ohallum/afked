@@ -649,6 +649,9 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 	if a.Resources != nil {
 		b.Resources = a.Resources(g.Key)
 	}
+	if a.touchFavoritesLocked(g.Name, items) {
+		go a.saveState()
+	}
 	if gs := a.state.Games[g.Key]; gs != nil {
 		// Read before and materially changed since: UPDATED, unread again
 		// (unless turned off in Settings).
@@ -2032,4 +2035,68 @@ func (a *App) ResourceOpened(key, id string) {
 	gs.ResOpened[id] = a.Now().Unix()
 	a.mu.Unlock()
 	a.saveState()
+}
+
+// FavCreators: the player's favorite creators across all games (newest
+// first). Local only.
+func (a *App) FavCreators() []store.FavCreator {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	out := append([]store.FavCreator(nil), a.state.FavCreators...)
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Added.After(out[j].Added) })
+	return out
+}
+
+// ToggleCreatorFavorite stars or unstars a creator (by Key), everywhere.
+func (a *App) ToggleCreatorFavorite(fc store.FavCreator) {
+	if fc.Key == "" {
+		return
+	}
+	a.mu.Lock()
+	out := a.state.FavCreators[:0]
+	found := false
+	for _, x := range a.state.FavCreators {
+		if x.Key == fc.Key {
+			found = true
+			continue
+		}
+		out = append(out, x)
+	}
+	if !found {
+		if fc.Added.IsZero() {
+			fc.Added = a.Now()
+		}
+		out = append(out, fc)
+	}
+	a.state.FavCreators = out
+	a.mu.Unlock()
+	a.saveState()
+}
+
+// touchFavoritesLocked: favorites seen in this game's already-fetched
+// creator videos get the game tag and their latest video. No extra
+// requests (no favorite polling). a.mu held.
+func (a *App) touchFavoritesLocked(game string, items []sources.Item) bool {
+	changed := false
+	for i := range a.state.FavCreators {
+		f := &a.state.FavCreators[i]
+		for _, it := range items {
+			if it.Kind != "video" || briefing.CreatorKey(it.ChannelURL, it.Source) != f.Key {
+				continue
+			}
+			has := false
+			for _, g := range f.Games {
+				has = has || g == game
+			}
+			if !has {
+				f.Games = append(f.Games, game)
+				changed = true
+			}
+			if it.Published.After(f.LatestAt) {
+				f.LatestTitle, f.LatestURL, f.LatestAt, f.LatestGame = it.Title, it.URL, it.Published, game
+				changed = true
+			}
+		}
+	}
+	return changed
 }

@@ -345,8 +345,14 @@ func universal(g *catalog.Game, comms []catalog.Community) []Resource {
 		}
 		u("auto-reddit-"+strings.ToLower(s), "r/"+s, "https://www.reddit.com/r/"+s+"/", "The game's subreddit (opens on Reddit).", []string{"Community"}, []string{"find community"}, "community", 0.55)
 	}
+	// At most two Discord servers (founder screenshot, 2026-12-10: six
+	// Discords filled the toolkit). The old check skipped only the third.
+	added := 0
 	for i, c := range comms {
-		if i == 2 || c.Verified == "" {
+		if added == 2 {
+			break
+		}
+		if c.Verified == "" {
 			continue
 		}
 		name := c.Name
@@ -354,6 +360,7 @@ func universal(g *catalog.Game, comms []catalog.Community) []Resource {
 			name = "Discord"
 		}
 		u("auto-discord-"+fmt.Sprint(i), name, c.URL, "Discord server, verified by AFKed's Discord check.", []string{"Community"}, []string{"find community"}, "community", 0.5)
+		added++
 	}
 	return out
 }

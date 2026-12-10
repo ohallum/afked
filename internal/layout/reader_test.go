@@ -86,17 +86,26 @@ func TestReaderSourcesCollapsed(t *testing.T) {
 	}
 }
 
-// Founder 2026-12-07: Community is the last tab.
-// Approved order (founder, 2026-12-07): More is always last, Community
-// just before it.
-func TestMoreTabLast(t *testing.T) {
+// Navigation handoff (2026-12-10): seven tabs in the approved order for
+// every kind of game, no More; old tab IDs still open their new home.
+func TestSevenTabsAndLegacyRoutes(t *testing.T) {
+	want := "Catch Up|What's New|Meta|Events|Watch|Community|Toolkit"
 	for _, tags := range [][]string{nil, {"shooter"}, {"rpg"}, {"sandbox"}} {
 		b := briefing.Demo(now)
 		b.Tags = tags
-		tabs := GameTabs(b)
-		n := len(tabs)
-		if n < 2 || tabs[n-1].Label != "More" || tabs[n-2].Label != "Community" {
-			t.Fatalf("tags %v: More last, Community before it: %+v", tags, tabs)
+		var got []string
+		for _, t := range GameTabs(b) {
+			got = append(got, t.Label)
+		}
+		if strings.Join(got, "|") != want {
+			t.Fatalf("tags %v: %v", tags, got)
+		}
+	}
+	b := briefing.Demo(now)
+	for old, home := range map[int]int{TabMore: tabOf("updates"), TabCreators: TabWatch, TabLoadouts: tabOf("meta"), tabOf("guides"): tabOf("meta"),
+		tabOf("media"): TabWatch, tabOf("rewards"): TabEvents, tabOf("culture"): tabOf("reddit"), tabOf("dev"): tabOf("updates")} {
+		if got := validTab(b, old); got != home {
+			t.Fatalf("legacy tab %d opens %d, want %d", old, got, home)
 		}
 	}
 }

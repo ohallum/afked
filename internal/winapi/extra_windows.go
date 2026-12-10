@@ -406,6 +406,7 @@ func (g *Graphics) DrawImage(bgra []byte, w, h int, x, y, dw, dh, radius float64
 	if w <= 0 || h <= 0 || len(bgra) < w*h*4 || dw <= 0 || dh <= 0 {
 		return
 	}
+	x, y, dw, dh = Snap(x, y, dw, dh) // whole pixels: crisp thumbnails and logos
 	var bmp uintptr
 	const pixelFormat32bppPARGB = 0x000E200B
 	if r, _, _ := pGdipCreateBitmapFromScan0.Call(uintptr(w), uintptr(h), uintptr(w*4), pixelFormat32bppPARGB,

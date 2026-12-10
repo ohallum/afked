@@ -107,7 +107,7 @@ func OverviewMark(b briefing.Briefing) string {
 
 // TabSignals computes the indicator for each tab (keyed by tab id). Tabs
 // without one are absent; More never has one.
-func TabSignals(b briefing.Briefing, now time.Time) map[int]TabSignal {
+func tabSignalsRaw(b briefing.Briefing, now time.Time) map[int]TabSignal {
 	out := map[int]TabSignal{}
 	if b.State == briefing.StateLoading {
 		return out
@@ -319,4 +319,30 @@ func unreadSummary(b briefing.Briefing) (int, int) {
 		add(s)
 	}
 	return len(list), briefing.ReadMinutes(list)
+}
+
+// sigRank: when two old tabs now share one tab, the stronger signal wins.
+var sigRank = map[SignalKind]int{SigNone: 0, SigDot: 1, SigFlame: 2, SigSparkle: 3, SigCount: 4, SigTrend: 5, SigUrgent: 6}
+
+// TabSignals: the badge for each current tab (legacy tabs folded into
+// their new home; Toolkit is never badged). Counts add up.
+func TabSignals(b briefing.Briefing, now time.Time) map[int]TabSignal {
+	out := map[int]TabSignal{}
+	for id, sig := range tabSignalsRaw(b, now) {
+		c := canonTab(id)
+		if c == TabToolkit {
+			continue
+		}
+		cur, ok := out[c]
+		switch {
+		case !ok:
+			out[c] = sig
+		case sig.Kind == SigCount && cur.Kind == SigCount:
+			cur.Count += sig.Count
+			out[c] = cur
+		case sigRank[sig.Kind] > sigRank[cur.Kind]:
+			out[c] = sig
+		}
+	}
+	return out
 }

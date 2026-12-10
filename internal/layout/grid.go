@@ -196,8 +196,16 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		h.InContent = true
 		L.Hits = append(L.Hits, h)
 	}
-	switch {
-	case b.NewsCount() == 0 && tab == 0:
+	// Every tab opens with its headline, subheading and filters.
+	if tab > 0 && tab != TabPartners {
+		ops, h, hits := tabIntroOps(m, b, st, tab, inner)
+		addOps(ops, pad, cyy)
+		for _, h2 := range hits {
+			addHit(h2, pad, cyy)
+		}
+		cyy += h
+	}
+	statusCard := func() {
 		// Caught up / loading / unavailable / no source: one clear message.
 		msg := b.Subtitle
 		lines := Wrap(m, msg, Font{Size: 16, Line: 24, Weight: 600}, inner-32, 3)
@@ -209,6 +217,19 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			ly += 24
 		}
 		cyy += h + 12
+	}
+	// Nothing new, but dated history to show (a quiet game's archive or
+	// the current state): the message, then the history in the grid
+	// (founder, 2026-12-10: Oblivion Remastered showed nothing).
+	history := false
+	if b.NewsCount() == 0 && tab == 0 {
+		for _, g := range excludeGroups(groups, st.Exclude) {
+			history = history || len(g) > 0
+		}
+	}
+	switch {
+	case b.NewsCount() == 0 && tab == 0 && !history:
+		statusCard()
 		if b.LatestPatch != nil {
 			ops, h, hits := latestPatchCard(m, b, st, inner, now)
 			addOps(ops, pad, cyy)
@@ -219,6 +240,9 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		}
 	case tab == 0:
 		// Overview's lower half: everything the curated top didn't show.
+		if history {
+			statusCard()
+		}
 		groups := excludeGroups(groups, st.Exclude)
 		if len(b.BeforeYouPlay) > 0 && !st.SkipTop {
 			ops, h, hits := beforeYouPlayCard(m, b, st, inner)
@@ -312,6 +336,20 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			}
 			cyy += h + 12
 		}
+	case tab == TabWatch:
+		ops, h, hits := watchTab(m, b, st, inner, now)
+		addOps(ops, pad, cyy)
+		for _, h2 := range hits {
+			addHit(h2, pad, cyy)
+		}
+		cyy += h
+	case tab == TabToolkit:
+		ops, h, hits := toolkitTab(m, b, st, inner, now)
+		addOps(ops, pad, cyy)
+		for _, h2 := range hits {
+			addHit(h2, pad, cyy)
+		}
+		cyy += h
 	case tab == TabCreators:
 		ops, hits, h := creatorsPage(b, st, m, inner, now)
 		addOps(ops, pad, cyy)
@@ -362,7 +400,8 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		if tab == TabEvents {
 			secTab = secIndex("rewards")
 		}
-		tabIdx := tabStories(b, groups, tab)
+		tabIdx := filterStories(b, tab, st.TabFilter, tabStories(b, groups, tab))
+		filtered := st.TabFilter != ""
 		if tab == TabEvents {
 			if sig := TabSignals(b, now)[TabEvents]; sig.Kind == SigUrgent {
 				ops, h, hits := urgentBanner(m, b.Stories[sig.Story], sig.Story, st, inner, now)
@@ -373,7 +412,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 				cyy += h + 12
 			}
 		}
-		if Sections[secTab].ID == "updates" && b.LatestPatch != nil {
+		if Sections[secTab].ID == "updates" && b.LatestPatch != nil && (!filtered || st.TabFilter == "patch") {
 			ops, h, hits := latestPatchCard(m, b, st, inner, now)
 			addOps(ops, pad, cyy)
 			for _, h2 := range hits {
@@ -382,7 +421,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			cyy += h + 10
 		}
 		id := Sections[secTab].ID
-		if id == "meta" && tab != TabEvents {
+		if id == "meta" && tab != TabEvents && (!filtered || st.TabFilter == "builds") {
 			if ops, h, hits := classBuildsSection(m, b, st, inner, now); h > 0 {
 				addOps(ops, pad, cyy)
 				for _, h2 := range hits {
@@ -397,7 +436,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			}
 			cyy += h
 		}
-		if id == "reddit" && len(b.RedditLinks)+len(b.Communities) > 0 {
+		if id == "reddit" && len(b.RedditLinks)+len(b.Communities) > 0 && !filtered {
 			ops, h, hits := redditHub(m, b, st, inner)
 			addOps(ops, pad, cyy)
 			for _, h2 := range hits {

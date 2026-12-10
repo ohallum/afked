@@ -1,5 +1,31 @@
 [
  {
+  "version": "0.40.0",
+  "date": "2026-12-10",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Seven clear tabs: Catch Up, What's New, Meta, Events, Watch, Community and Toolkit"
+   },
+   {
+    "kind": "new",
+    "text": "Watch: videos and top creators in one place. Star a creator and they follow you to every game"
+   },
+   {
+    "kind": "new",
+    "text": "Resize the overlay by dragging its edge, or pick Compact, Standard or Large from your profile menu"
+   },
+   {
+    "kind": "fix",
+    "text": "Quiet games with no recent news now show their latest updates from the archive, clearly dated"
+   },
+   {
+    "kind": "fix",
+    "text": "Sharper text, borders and thumbnails on high-DPI screens"
+   }
+  ]
+ },
+ {
   "version": "0.39.0",
   "date": "2026-12-10",
   "changes": [

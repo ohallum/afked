@@ -103,12 +103,21 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	y = cy + bh + 12
 
 	// Tab bar: text tabs; the active one is underlined in purple (filled
-	// purple is reserved for primary actions). Wraps on narrow widths.
+	// purple is reserved for primary actions). One row always: on narrow
+	// widths it scrolls sideways with ‹ › (navigation handoff: no "More",
+	// no wrapping), and the active tab is always in view.
 	c := ChromeFor(width)
 	tf := Font{Size: 13, Line: 18, Weight: 600}
-	tx := pad - 10
 	th := c.TabH
 	sigs := TabSignals(b, now)
+	type tabCell struct {
+		t      tabDef
+		sig    TabSignal
+		lw, tw float64
+		ind    []Op
+	}
+	var cells []tabCell
+	total, active := 0.0, 0
 	for _, t := range gameTabs(b) {
 		sig := sigs[t.id]
 		if t.id == 0 && tab == 0 {
@@ -120,10 +129,59 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		if iw > 0 {
 			tw += iw + 6
 		}
-		if tx+tw > width-pad+10 {
-			tx = pad - 10
-			y += th
+		if t.id == tab {
+			active = len(cells)
 		}
+		cells = append(cells, tabCell{t, sig, lw, tw, ind})
+		total += tw
+	}
+	left, right := pad-10, width-pad+10
+	first, last := 0, len(cells)-1
+	const arrowW = 26.0
+	if total > right-left && len(cells) > 1 {
+		viewW := right - left - 2*arrowW
+		fits := func(a, b int) bool {
+			w := 0.0
+			for k := a; k <= b; k++ {
+				w += cells[k].tw
+			}
+			return w <= viewW
+		}
+		first = 0
+		if st.TabFirstSet {
+			first = int(Clamp(float64(st.TabFirst), 0, float64(len(cells)-1)))
+		}
+		if active < first {
+			first = active
+		}
+		for first < active && !fits(first, active) {
+			first++ // the active tab is always in view
+		}
+		last = first
+		for last+1 < len(cells) && fits(first, last+1) {
+			last++
+		}
+		arrow := func(x float64, glyph string, to int, tip string) {
+			hov := st.Hover.Action == ActTabScroll && st.Hover.Index == to
+			if hov {
+				L.Header = append(L.Header, Op{Kind: OpRoundRect, X: x + 2, Y: y + 6, W: arrowW - 4, H: th - 12, Radius: 6, Fill: T.CardHover})
+			}
+			gw := m.Width(glyph, FontButton)
+			L.Header = append(L.Header, Op{Kind: OpText, X: x + (arrowW-gw)/2, Y: y + (th-lineH(FontButton))/2, Text: glyph, Font: FontButton, Color: T.Text})
+			L.Hits = append(L.Hits, Hit{X: x, Y: y, W: arrowW, H: th, Action: ActTabScroll, Index: to, Key: true, Tip: tip})
+		}
+		if first > 0 {
+			arrow(left, "‹", first-1, "More tabs")
+		}
+		if last < len(cells)-1 {
+			arrow(right-arrowW, "›", first+1, "More tabs")
+		}
+		left += arrowW
+	}
+	tx := left
+	for k := first; k <= last; k++ {
+		cl := cells[k]
+		t, tw := cl.t, cl.tw
 		col := T.Text2
 		switch {
 		case t.id == tab:
@@ -134,12 +192,12 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 			L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx + 2, Y: y + 4, W: tw - 4, H: th - 8, Radius: 6, Fill: T.CardHover})
 		}
 		L.Header = append(L.Header, Op{Kind: OpText, X: tx + 10, Y: y + (th-lineH(tf))/2, Text: t.label, Font: tf, Color: col})
-		for _, op := range ind {
-			op.X += tx + 10 + lw + 6
+		for _, op := range cl.ind {
+			op.X += tx + 10 + cl.lw + 6
 			op.Y += y + th/2
 			L.Header = append(L.Header, op)
 		}
-		L.Hits = append(L.Hits, Hit{X: tx, Y: y, W: tw, H: th, Action: ActTab, Index: t.id, Key: true, Tip: sig.Tip})
+		L.Hits = append(L.Hits, Hit{X: tx, Y: y, W: tw, H: th, Action: ActTab, Index: t.id, Key: true, Tip: cl.sig.Tip})
 		tx += tw
 	}
 	y += th

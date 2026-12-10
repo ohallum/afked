@@ -39,7 +39,14 @@ func creatorsPage(b briefing.Briefing, st UIState, m Measurer, w float64, now ti
 		}
 		inline := w >= 600 && chipsW < w*0.45
 		tx := ip + av + 12
-		ops = append(ops, Op{Kind: OpText, X: tx, Y: y + ip, Text: fmt.Sprintf("%d. %s", k+1, c.Name), Font: FontHeadline, Color: T.Text})
+		nm := fmt.Sprintf("%d. %s", k+1, c.Name)
+		ops = append(ops, Op{Kind: OpText, X: tx, Y: y + ip, Text: nm, Font: FontHeadline, Color: T.Text})
+		// Star: favorite this creator everywhere (global favorites).
+		if c.Key != "" {
+			sops, sh := starButton(tx+m.Width(nm, FontHeadline)+4, y+ip-3, favSet(st)[c.Key], c.Key, c.Name, -1)
+			ops = append(ops, sops...)
+			hits = append(hits, sh)
+		}
 		stat := count(c.Videos, "video", "videos") + " this month"
 		if c.Views > 0 {
 			stat += " · " + compact(c.Views) + " views"

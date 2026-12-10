@@ -67,30 +67,18 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		// Founder 2026-12-07: the very first thing is "While you were AFK".
 		{
 			ops, h := awayHeader(m, b, inner, now)
-			// The depth switch sits beside the one-line summary when it fits,
-			// else on its own row.
-			dops, dhits, dw := depthControl(m, st, 0, 0, inner)
-			subW := 0.0
-			for _, op := range ops {
-				if op.Kind == OpText && op.Font == FontBody {
-					subW = maxf(subW, op.X+m.Width(op.Text, FontBody))
-				}
+			add(ops, pad, cy)
+			cy += h + 10
+			// Catch Up filters (navigation handoff): All, Since Last
+			// Played, Important. Same cached data; no fetch.
+			fst := st
+			fst.Tab = 0
+			cops, chits, ch := chipBar(m, TabFilters(b, fst), depthOf(st), inner)
+			add(cops, pad, cy)
+			for _, x := range chits {
+				addHit(x, pad, cy)
 			}
-			top := cy
-			add(ops, pad, top)
-			dy := top + h + 6
-			if subW > 0 && subW+dw+16 <= inner && h <= 56 {
-				// Below the "for 6 days" / "since earlier today" label with
-				// clear space (founder, 2026-12-10: too close).
-				dy = top + 36
-				cy = maxf(top+h, dy+28) + 14
-			} else {
-				cy = dy + 28 + 12
-			}
-			add(dops, pad, dy)
-			for _, x := range dhits {
-				addHit(x, pad, dy)
-			}
+			cy += ch + 14
 		}
 		place1 := func(ops []Op, h float64, hits []Hit) {
 			add(ops, pad, cy)
@@ -111,6 +99,13 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		ex := map[int]bool{}
 		for i := range st.Exclude {
 			ex[i] = true
+		}
+		if depth == DepthNew {
+			for i, s := range b.Stories {
+				if s.Earlier || s.Older {
+					ex[i] = true
+				}
+			}
 		}
 		for i := range plan.Used {
 			ex[i] = true
@@ -163,7 +158,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	// Older or quiet games (little new): the existing evergreen library —
 	// established guides, builds, settings, mods — on the Overview, each
 	// dated "Older · date" and never counted as new.
-	if lib := append(append([]briefing.Story{}, b.Library[intel.Meta]...), b.Library[intel.Guides]...); b.NewsCount() < 3 && len(lib) > 0 {
+	if lib := append(append([]briefing.Story{}, b.Library[intel.Meta]...), b.Library[intel.Guides]...); b.NewsCount() < 3 && len(lib) > 0 && depthOf(st) != DepthNew {
 		hd := "Still useful for " + briefing.ShortName(b.GameName)
 		add([]Op{{Kind: OpText, X: 0, Y: 4, Text: hd, Font: Font{Size: 18, Line: 24, Weight: 700}, Color: T.Text},
 			{Kind: OpText, X: 0, Y: 30, Text: "Established guides and builds. Older material, not new: check the date on each.", Font: FontSmall, Color: T.Text2}}, pad, cy)
@@ -830,14 +825,14 @@ func minf(a, b float64) float64 {
 func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op, float64) {
 	T := Theme
 	title := Font{Size: 22, Line: 28, Weight: 700}
-	ops := []Op{{Kind: OpText, X: 2, Y: 0, Text: "While you were AFK", Font: title, Color: T.Text}}
+	ops := []Op{{Kind: OpText, X: 2, Y: 0, Text: "While you were AFK.", Font: title, Color: T.Text}}
 	if !b.AwayFrom.IsZero() {
 		away := "for " + briefing.AwayFor(b.AwayFrom, now)
 		if now.Sub(b.AwayFrom) < 24*time.Hour && b.AwayFrom.YearDay() == now.YearDay() {
 			away = "since earlier today"
 		}
 		aw := m.Width(away, FontSmallB)
-		if m.Width("While you were AFK", title)+aw+24 < w {
+		if m.Width("While you were AFK.", title)+aw+24 < w {
 			ops = append(ops, Op{Kind: OpText, X: w - aw - 2, Y: 8, Text: away, Font: FontSmallB, Color: T.Text2})
 		}
 	}
@@ -871,8 +866,18 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 		line = "Checking what changed…"
 	}
 	y := lineH(title) + 2
-	for _, ln := range Wrap(m, line, FontBody, w-4, 2) {
-		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: line1(m, "Everything worth knowing before you play.", FontSmall, w-4), Font: FontSmall, Color: T.Text2})
+	y += lineH(FontSmall) + 8
+	// Your session brief: what's new, and how long catching up takes.
+	if n := b.NewsCount(); n > 0 {
+		mins := briefing.ReadMinutes(b.Stories)
+		if mins < 1 {
+			mins = 1
+		}
+		line += fmt.Sprintf(". You're %s away from being caught up.", count(mins, "minute", "minutes"))
+	}
+	for _, ln := range Wrap(m, line, FontBody, w-4, 3) {
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text})
 		y += lineH(FontBody)
 	}
 	return ops, y

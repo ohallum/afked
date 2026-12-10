@@ -20,12 +20,12 @@ func TestCreatorsTab(t *testing.T) {
 	}}
 	found := false
 	for _, tb := range gameTabs(b) {
-		found = found || (tb.id == TabCreators && tb.label == "Creators")
+		found = found || (tb.id == TabWatch && tb.label == "Watch")
 	}
 	if !found {
-		t.Fatal("no Creators tab")
+		t.Fatal("no Watch tab")
 	}
-	L := Build(b, UIState{Tab: TabCreators}, ApproxMeasurer{}, 760, 1200, now)
+	L := Build(b, UIState{Tab: TabCreators}, ApproxMeasurer{}, 760, 3000, now) // legacy route: Watch
 	txt := allText(L)
 	for _, want := range []string{"1. SypherPK", "2. Lachlan", "Twitch", "Discord", "6 videos this month"} {
 		if !strings.Contains(txt, want) {

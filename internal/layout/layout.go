@@ -10,6 +10,7 @@ import (
 	"afked/internal/intel"
 	"afked/internal/resources"
 	"afked/internal/sources"
+	"afked/internal/store"
 )
 
 // Font describes a text style. Tracking is extra letter spacing in px.
@@ -62,42 +63,49 @@ const (
 	ActNone Action = iota
 	ActClose
 	ActDismiss
-	ActToggle     // expand/collapse a story
-	ActOpen       // open the story's original source in the browser
-	ActMute       // toggle "Show this when I launch <game>"
-	ActTab        // switch tab (Index = tab position; 0 = Overview)
-	ActApp        // open / close the full view ("Open AFKed")
-	ActMenu       // toggle the navigation drawer
-	ActNav        // drawer destination (Index = Nav*)
-	ActSettings   // settings menu
-	ActGame       // My Games: open that game's briefing (Index = position)
-	ActCommand    // Settings page: run app command Index
-	ActRefresh    // header: refresh this game's intelligence now
-	ActSearch     // header: open Quick Intel search
-	ActLock       // header: lock/unlock moving the overlay
-	ActSuggest    // search page: run a suggested search (URL = the query)
-	ActProfile    // header: open / close the profile menu
-	ActBack       // reader: back to the tab and scroll position you came from
-	ActSources    // reader: show / hide the sources list
-	ActBuild      // Meta V2: open a top pick's build in the Meta tab (Index = pick)
-	ActCopy       // Meta V2: copy a build as text (URL = the text)
-	ActClass      // Meta: expand / collapse a class build (Index = spec)
-	ActUrgentOK   // Events: dismiss the "ending soon" indicator (Index = story)
-	ActFix        // header: "Not the right game?" (opens PageFix)
-	ActFixPick    // PageFix: this is the game (Index = result)
-	ActUseful     // reader: "Was this useful?" (Index 1 = yes, 0 = no)
-	ActWhy        // reader: show / hide "Why you're seeing this"
-	ActPresenter  // header: the presenting partner's link (URL)
-	ActPulse      // header: "Make AFKed Better" (opens PageFeedback)
-	ActPulseCat   // feedback page: pick a category (Index = 1..4)
-	ActPulseText  // feedback page: focus the text box
-	ActPulseDiag  // feedback page: include technical details (toggle)
-	ActPulseSend  // feedback page: Send Feedback
-	ActDepth      // Overview: briefing depth (Index into Depths: Quick, Full, Sweaty)
-	ActResFilter  // Resources: category (Index 0..) / intent (Index 100+); -1 clears
-	ActResOpen    // Resources: open b.Resources[Index] in the browser
-	ActResStar    // Resources: star / unstar b.Resources[Index]
-	ActResSuggest // Resources: suggest a resource (opens the feedback page)
+	ActToggle      // expand/collapse a story
+	ActOpen        // open the story's original source in the browser
+	ActMute        // toggle "Show this when I launch <game>"
+	ActTab         // switch tab (Index = tab position; 0 = Overview)
+	ActApp         // open / close the full view ("Open AFKed")
+	ActMenu        // toggle the navigation drawer
+	ActNav         // drawer destination (Index = Nav*)
+	ActSettings    // settings menu
+	ActGame        // My Games: open that game's briefing (Index = position)
+	ActCommand     // Settings page: run app command Index
+	ActRefresh     // header: refresh this game's intelligence now
+	ActSearch      // header: open Quick Intel search
+	ActLock        // header: lock/unlock moving the overlay
+	ActSuggest     // search page: run a suggested search (URL = the query)
+	ActProfile     // header: open / close the profile menu
+	ActBack        // reader: back to the tab and scroll position you came from
+	ActSources     // reader: show / hide the sources list
+	ActBuild       // Meta V2: open a top pick's build in the Meta tab (Index = pick)
+	ActCopy        // Meta V2: copy a build as text (URL = the text)
+	ActClass       // Meta: expand / collapse a class build (Index = spec)
+	ActUrgentOK    // Events: dismiss the "ending soon" indicator (Index = story)
+	ActFix         // header: "Not the right game?" (opens PageFix)
+	ActFixPick     // PageFix: this is the game (Index = result)
+	ActUseful      // reader: "Was this useful?" (Index 1 = yes, 0 = no)
+	ActWhy         // reader: show / hide "Why you're seeing this"
+	ActPresenter   // header: the presenting partner's link (URL)
+	ActPulse       // header: "Make AFKed Better" (opens PageFeedback)
+	ActPulseCat    // feedback page: pick a category (Index = 1..4)
+	ActPulseText   // feedback page: focus the text box
+	ActPulseDiag   // feedback page: include technical details (toggle)
+	ActPulseSend   // feedback page: Send Feedback
+	ActDepth       // Overview: briefing depth (Index into Depths: Quick, Full, Sweaty)
+	ActResFilter   // Resources: category (Index 0..) / intent (Index 100+); -1 clears
+	ActResOpen     // Resources: open b.Resources[Index] in the browser
+	ActResStar     // Resources: star / unstar b.Resources[Index]
+	ActResSuggest  // Resources: suggest a resource (opens the feedback page)
+	ActTabFilter   // a tab's filter chip (Index into TabFilters)
+	ActTabSearch   // focus the search field inside a tab (Toolkit, My Favorites)
+	ActCreatorStar // favorite / unfavorite a creator (URL = key; Index = video story or -1)
+	ActFavScope    // My Favorites: All Games (0) / This Game (1)
+	ActResize      // drag the overlay's left edge to resize it
+	ActSize        // quick size (Index into OverlaySizes)
+	ActTabScroll   // narrow tab bar: Index = the first tab to show
 )
 
 // Hit is a clickable region.
@@ -124,11 +132,20 @@ type HoverKey struct {
 
 // UIState is the overlay's interactive state.
 type UIState struct {
-	Expanded map[int]bool
-	Hover    HoverKey
-	Scroll   float64
-	ShowOff  bool // player unticked "Show this when I launch <game>"
-	Tab      int  // wide layout: 0 = Overview, n = section tab
+	// ResizeEdge: "left" or "right", the edge that drags to resize ("" off).
+	ResizeEdge string
+	Resizing   bool // the edge is being dragged
+	// OverlayWidth: the saved width (the avatar menu's quick sizes).
+	OverlayWidth int
+	// TabFirst: the narrow tab bar's first visible tab, once the player
+	// scrolls it with ‹ › (otherwise it follows the active tab).
+	TabFirst    int
+	TabFirstSet bool
+	Expanded    map[int]bool
+	Hover       HoverKey
+	Scroll      float64
+	ShowOff     bool // player unticked "Show this when I launch <game>"
+	Tab         int  // wide layout: 0 = Overview, n = section tab
 	// HasImage reports whether an image URL is cached and drawable. Nil
 	// means no images (layout reserves no space for them).
 	HasImage func(url string) bool
@@ -200,6 +217,14 @@ type UIState struct {
 	// player's local favorites and recent opens.
 	ResCat, ResIntent string
 	ResPrefs          resources.Prefs
+	// TabFilter: the current tab's filter chip ID ("" = All).
+	TabFilter string
+	// FavCreators: favorite creators across all games (global, local).
+	FavCreators []store.FavCreator
+	// FavScope: My Favorites shows "" all games or "this" game only.
+	FavScope string
+	// AppVersion: shown on the About page.
+	AppVersion string
 	// Light: light mode (Settings › Appearance; dark is the default).
 	Light bool
 	// Depth: Overview depth, DepthQuick / DepthFull ("" = Full) /
@@ -258,7 +283,11 @@ func build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	case st.Page == PageFeedback:
 		L = buildFeedback(b, st, m, width, maxH, now)
 	case st.Page == PageResources:
-		L = buildResources(b, st, m, width, maxH, now)
+		// Legacy route: Resources is the Toolkit tab now.
+		st.Page, st.Tab = "", TabToolkit
+		L = buildGrid(b, st, m, width, maxH, now)
+	case st.Page == PageAbout:
+		L = buildAbout(b, st, m, width, maxH, now)
 	case st.Page == PageSettings:
 		L = buildSettings(b, st, m, width, maxH, now)
 	case st.Page == PageDiscover:
@@ -271,7 +300,59 @@ func build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	}
 	addDrawer(&L, b, st, m)
 	finishChrome(&L, st, m)
+	resizeEdge(&L, st)
 	return L
+}
+
+// OverlaySizes: the quick sizes (founder, 2026-12-10: "an easier way to
+// change the size of the overlay, not just going to settings"). Widths
+// match the tray's Size menu.
+var OverlaySizes = []struct {
+	Label string
+	Width int
+}{{"Compact", 400}, {"Standard", 760}, {"Large", 900}}
+
+// SizeIndex: which quick size a width is closest to (a dragged width
+// lands between them).
+func SizeIndex(w int) int {
+	best, bd := 0, 1<<30
+	for i, s := range OverlaySizes {
+		d := s.Width - w
+		if d < 0 {
+			d = -d
+		}
+		if d < bd {
+			best, bd = i, d
+		}
+	}
+	return best
+}
+
+// MinOverlayWidth: the narrowest a dragged overlay gets.
+const MinOverlayWidth = 360
+
+// ResizeGrip: how wide the draggable edge is.
+const ResizeGrip = 6.0
+
+// resizeEdge: the overlay's inner edge (left when it sits on the right of
+// the screen, right when it sits on the left) drags to resize. A thin
+// purple line shows while hovered or dragging.
+func resizeEdge(L *Layout, st UIState) {
+	if st.ResizeEdge == "" {
+		return
+	}
+	x := 0.0
+	if st.ResizeEdge == "right" {
+		x = L.W - ResizeGrip
+	}
+	if st.Hover.Action == ActResize || st.Resizing {
+		lx := x + 1
+		if st.ResizeEdge == "right" {
+			lx = L.W - 4
+		}
+		L.Top = append(L.Top, Op{Kind: OpRoundRect, X: lx, Y: 18, W: 3, H: L.H - 36, Radius: 1.5, Fill: TokBrandAfkPurple})
+	}
+	L.Hits = append([]Hit{{X: x, Y: 0, W: ResizeGrip, H: L.H, Action: ActResize, Tip: "Drag to resize"}}, L.Hits...)
 }
 
 // GridMinWidth is the width from which the sectioned briefing (approved

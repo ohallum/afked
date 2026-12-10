@@ -34,7 +34,7 @@ import (
 )
 
 var (
-	version = "0.39.0-dev"
+	version = "0.40.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -355,9 +355,9 @@ func main() {
 				{ID: cmdCornerBL, Text: "Bottom left", Checked: corner == "bottom-left"},
 			}},
 			{Text: "Size", Sub: []winapi.MenuItem{
-				{ID: cmdSize320, Text: "Compact (single column)", Checked: width <= 480},
-				{ID: cmdSize400, Text: "Standard (sections, default)", Checked: width == 760},
-				{ID: cmdSize480, Text: "Large (sections)", Checked: width == 900},
+				{ID: cmdSize320, Text: "Compact (single column)", Checked: layout.SizeIndex(width) == 0},
+				{ID: cmdSize400, Text: "Standard (sections, default)", Checked: layout.SizeIndex(width) == 1},
+				{ID: cmdSize480, Text: "Large (sections)", Checked: layout.SizeIndex(width) == 2},
 			}},
 			{ID: cmdLargerText, Text: "Larger text", Checked: st.LargerText},
 			{ID: cmdFullscreenNotice, Text: "Notify me at launch if a fullscreen game hides the briefing", Checked: st.FullscreenNotice},
@@ -498,6 +498,9 @@ func main() {
 	ov.CB.Feedback = a.Feedback
 	ov.CB.Depth = func() string { return a.Settings().BriefDepth }
 	ov.CB.Light = func() bool { return a.Settings().Appearance == "light" }
+	ov.CB.FavCreators = a.FavCreators
+	ov.CB.ToggleCreator = a.ToggleCreatorFavorite
+	ov.CB.AppVersion = func() string { return version }
 	ov.CB.ResourcePrefs = a.ResourcePrefs
 	ov.CB.ToggleResource = a.ToggleResourceFavorite
 	ov.CB.ResourceOpened = a.ResourceOpened
@@ -526,6 +529,11 @@ func main() {
 	// Alt+Shift+A: bring the briefing back (or close it), any time.
 	t.OnHotkey = func() { go a.ToggleLast() }
 	ov.CB.Covered = func() { a.Covered(t.Notify) }
+	ov.CB.SetWidth = func(w int) {
+		st := a.Settings()
+		st.Overlay.Width = w
+		a.SetSettings(st)
+	}
 	ov.CB.SavePosition = func(x, y int) {
 		st := a.Settings()
 		st.Overlay.Moved, st.Overlay.X, st.Overlay.Y = true, x, y
@@ -622,9 +630,9 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 		corner.Choices = append(corner.Choices, layout.SettingChoice{Label: c.l, Cmd: c.cmd, On: st.Overlay.Corner == c.v && !st.Overlay.Moved})
 	}
 	size := layout.SettingRow{Group: "Overlay", Label: "Size", Choices: []layout.SettingChoice{
-		{Label: "Compact", Cmd: cmdSize320, On: st.Overlay.Width <= 480},
-		{Label: "Standard", Cmd: cmdSize400, On: st.Overlay.Width == 760},
-		{Label: "Large", Cmd: cmdSize480, On: st.Overlay.Width == 900}}}
+		{Label: "Compact", Cmd: cmdSize320, On: layout.SizeIndex(st.Overlay.Width) == 0},
+		{Label: "Standard", Cmd: cmdSize400, On: layout.SizeIndex(st.Overlay.Width) == 1},
+		{Label: "Large", Cmd: cmdSize480, On: layout.SizeIndex(st.Overlay.Width) == 2}}}
 	relaunch := layout.SettingRow{Group: "Briefings", Label: "When I relaunch a game soon after", Desc: "Within 3 hours of the last briefing. The hotkey always opens it.", Choices: []layout.SettingChoice{
 		{Label: "Always show the briefing", Cmd: cmdRelaunchAlways, On: st.Relaunch != "quiet"},
 		{Label: "Only if something's new", Cmd: cmdRelaunchNew, On: st.Relaunch == "quiet"}}}

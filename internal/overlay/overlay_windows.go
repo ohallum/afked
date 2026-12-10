@@ -62,6 +62,8 @@ type Callbacks struct {
 	// SavePosition stores where the player dragged the unlocked overlay
 	// (logical px from the work area's top-left).
 	SavePosition func(x, y int)
+	// SetWidth saves the overlay width (dragged edge or a quick size).
+	SetWidth func(int)
 	// Metric counts a local, aggregate-only usage event (Meta V2 §10:
 	// Meta opens, build expansions, copies). Stays on this PC.
 	Metric func(name string)
@@ -87,6 +89,11 @@ type Callbacks struct {
 	Light func() bool
 	// Resources page: the player's local favorites/opens per game, star
 	// toggling and recording an open (the link itself opens via Open).
+	// Global creator favorites (Watch): the list and the toggle.
+	FavCreators   func() []store.FavCreator
+	ToggleCreator func(store.FavCreator)
+	// AppVersion for the About page.
+	AppVersion     func() string
 	ResourcePrefs  func(gameKey string) resources.Prefs
 	ToggleResource func(gameKey, id string)
 	ResourceOpened func(gameKey, id string)
@@ -143,8 +150,12 @@ type Overlay struct {
 	work     winapi.RECT
 	m        *measurer
 	tracking bool
-	drawerTo float64 // drawer slide target: 0 closed, 1 open
-	unlocked bool    // the overlay can be dragged (default locked, every start)
+	// Resize by dragging the inner edge (founder, 2026-12-10).
+	resizing   bool
+	dragW      float64 // live width while dragging (0: the saved width)
+	dragAnchor int32   // the fixed edge (screen px) or the centre when centred
+	drawerTo   float64 // drawer slide target: 0 closed, 1 open
+	unlocked   bool    // the overlay can be dragged (default locked, every start)
 	// kept: where the player was when the briefing was hidden, restored when
 	// the same briefing is reopened (hotkey) or after a manual refresh.
 	kept struct {
@@ -301,9 +312,21 @@ func (o *Overlay) relayout() {
 	}
 	o.st.Scroll = layout.Clamp(o.st.Scroll, 0, math.MaxFloat64)
 	width := float64(set.Width)
+	if o.dragW > 0 {
+		width = o.dragW
+	}
 	if ww := float64(o.work.Right-o.work.Left) / S * 0.62; width > ww && ww >= 320 {
 		width = ww // never cover more than ~60% of the screen
 	}
+	// The inner edge drags to resize: the left edge when the overlay sits
+	// on the right (default), the right edge when it sits on the left or
+	// was moved (its left edge then stays put).
+	o.st.ResizeEdge = "left"
+	if set.Moved || set.Corner == "top-left" || set.Corner == "bottom-left" {
+		o.st.ResizeEdge = "right"
+	}
+	o.st.Resizing = o.resizing
+	o.st.OverlayWidth = set.Width
 	o.lastW, o.lastMaxH = width, maxH
 	o.st.Unlocked = o.unlocked
 	if o.st.Page == layout.PageSettings && o.CB.SettingsRows != nil {
@@ -315,8 +338,14 @@ func (o *Overlay) relayout() {
 	if o.CB.Depth != nil {
 		o.st.Depth = o.CB.Depth()
 	}
-	if o.st.Page == layout.PageResources && o.CB.ResourcePrefs != nil {
-		o.st.ResPrefs = o.CB.ResourcePrefs(o.b.GameKey)
+	if o.CB.ResourcePrefs != nil {
+		o.st.ResPrefs = o.CB.ResourcePrefs(o.b.GameKey) // Toolkit favorites (per game)
+	}
+	if o.CB.FavCreators != nil {
+		o.st.FavCreators = o.CB.FavCreators() // global
+	}
+	if o.CB.AppVersion != nil {
+		o.st.AppVersion = o.CB.AppVersion()
 	}
 	if o.CB.Light != nil {
 		o.st.Light = o.CB.Light()
@@ -628,7 +657,7 @@ func (o *Overlay) closeReader() {
 
 // activate runs a control (mouse click, or Enter / Space with keyboard focus).
 func (o *Overlay) activate(h layout.Hit) {
-	if o.st.ProfileOpen && h.Action != layout.ActProfile {
+	if o.st.ProfileOpen && h.Action != layout.ActProfile && h.Action != layout.ActSize {
 		o.st.ProfileOpen = false // any choice closes the profile menu
 		if h.Action == layout.ActNone {
 			o.relayout()
@@ -768,6 +797,10 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.closeSearch()
 		o.st.Reader, o.readerReturnSet = 0, false
 		o.st.Page = "" // game tabs (bar under the banner, or a module's "View all")
+		if o.st.Tab != h.Index {
+			o.st.TabFilter, o.st.Query, o.st.FavScope = "", "", ""
+			o.st.SearchFocus = false
+		}
 		o.st.Tab = h.Index
 		o.st.Scroll = 0
 		o.st.Expanded = map[int]bool{}
@@ -791,8 +824,15 @@ func (o *Overlay) activate(h layout.Hit) {
 		case layout.NavDiscover:
 			o.st.Page, o.st.Scroll = layout.PageDiscover, 0
 		case layout.NavResources:
-			o.st.Query, o.st.ResCat, o.st.ResIntent = "", "", ""
-			o.st.Page, o.st.Scroll = layout.PageResources, 0
+			o.st.Query, o.st.TabFilter = "", ""
+			o.st.Page, o.st.Tab, o.st.Scroll = "", layout.TabToolkit, 0
+		case layout.NavAbout:
+			o.st.Page, o.st.Scroll = layout.PageAbout, 0
+		case layout.NavFeedback:
+			o.st.Pulse.Sent, o.st.Pulse.Status = "", ""
+			o.pulseFrom = o.st
+			o.openTextPage(layout.PageFeedback)
+			return
 		}
 		o.relayout()
 	case layout.ActSettings:
@@ -808,6 +848,48 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.CB.Command(h.Index)
 		}
 		if o.visible {
+			o.relayout()
+		}
+	case layout.ActTabFilter:
+		fs := layout.TabFilters(o.b, o.st)
+		if h.URL == "" && h.Index >= 0 && h.Index < len(fs) {
+			if layout.IsCatchUp(o.b, o.st) {
+				d := fs[h.Index].ID // Catch Up: All / Since Last Played / Important
+				o.st.Depth = d
+				if o.CB.SetDepth != nil {
+					o.CB.SetDepth(d)
+				}
+			} else {
+				o.st.TabFilter = fs[h.Index].ID
+				o.st.Query, o.st.SearchFocus = "", false
+			}
+			o.st.Scroll = 0
+			o.relayout()
+		}
+	case layout.ActFavScope:
+		o.st.FavScope = map[bool]string{true: "this", false: ""}[h.Index == 1]
+		o.relayout()
+	case layout.ActTabSearch:
+		o.st.SearchFocus = true // the player clicked the box: take the keyboard
+		if fg := winapi.ForegroundWindow(); fg != o.hwnd {
+			o.prevFG = fg
+			winapi.SetForegroundWindow(o.hwnd)
+		}
+		o.relayout()
+	case layout.ActCreatorStar:
+		if o.CB.ToggleCreator != nil && h.URL != "" {
+			fc := store.FavCreator{Key: h.URL}
+			found := false
+			for _, c := range o.b.Creators {
+				if c.Key == h.URL {
+					fc, found = briefing.FavoriteFor(c, o.b.GameName, time.Now()), true
+					break
+				}
+			}
+			if s, ok := o.b.StoryAt(h.Index); !found && ok {
+				fc = briefing.FavoriteForStory(s, o.b.GameName, time.Now())
+			}
+			o.CB.ToggleCreator(fc) // removal needs only the key
 			o.relayout()
 		}
 	case layout.ActResFilter:
@@ -882,6 +964,17 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.relayout()
 	case layout.ActPulseSend:
 		o.pulseSend()
+	case layout.ActSize:
+		if h.Index >= 0 && h.Index < len(layout.OverlaySizes) && o.CB.SetWidth != nil {
+			o.CB.SetWidth(layout.OverlaySizes[h.Index].Width)
+		}
+		o.st.Scroll = 0
+		o.relayout() // the menu stays open so the player sees the new size
+	case layout.ActTabScroll:
+		o.st.TabFirst, o.st.TabFirstSet = h.Index, true
+		o.relayout()
+	case layout.ActResize:
+		// Handled on mouse down (drag); a plain click does nothing.
 	case layout.ActLock:
 		o.unlocked = !o.unlocked
 		o.st.Unlocked = o.unlocked
@@ -988,7 +1081,23 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 	case winapi.WM_PAINT:
 		o.paint()
 		return 0
+	case winapi.WM_LBUTTONDOWN:
+		if x, y := o.point(l); o.visible {
+			if h, ok := o.L.HitTest(x, y, o.st.Scroll); ok && h.Action == layout.ActResize {
+				o.startResize()
+				return 0
+			}
+		}
+	case winapi.WM_CAPTURECHANGED:
+		if o.resizing {
+			o.endResize()
+		}
+		return 0
 	case winapi.WM_MOUSEMOVE:
+		if o.resizing {
+			o.dragResize()
+			return 0
+		}
 		if !o.tracking {
 			winapi.TrackMouseLeave(hwnd)
 			o.tracking = true
@@ -1003,11 +1112,19 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_SETCURSOR:
+		if uint32(l&0xFFFF) == winapi.HTCLIENT && (o.resizing || o.st.Hover.Action == layout.ActResize) {
+			winapi.SetCursor(winapi.LoadCursor(winapi.IDC_SIZEWE))
+			return 1
+		}
 		if uint32(l&0xFFFF) == winapi.HTCLIENT && o.st.Hover.Action != layout.ActNone {
 			winapi.SetCursor(winapi.LoadCursor(winapi.IDC_HAND))
 			return 1
 		}
 	case winapi.WM_LBUTTONUP:
+		if o.resizing {
+			winapi.ReleaseCapture() // WM_CAPTURECHANGED saves the width
+			return 0
+		}
 		o.click(o.point(l))
 		return 0
 	case winapi.WM_MOUSEWHEEL:
@@ -1059,7 +1176,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.pulseChar(rune(w))
 			return 0
 		}
-		if o.visible && textPage(o.st.Page) && o.st.SearchFocus {
+		if o.visible && (textPage(o.st.Page) || layout.TabHasSearch(o.b, o.st)) && o.st.SearchFocus {
 			r := rune(w)
 			switch {
 			case r == 8: // backspace
@@ -1093,6 +1210,19 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		if w == 0x1B && o.visible && o.st.Page == layout.PageFeedback {
 			o.closeSearch() // the draft stays for next time
+			o.relayout()
+			return 0
+		}
+		if w == 0x1B && o.visible && o.st.Page == "" && layout.TabHasSearch(o.b, o.st) && o.st.SearchFocus {
+			if o.st.Query != "" {
+				o.st.Query = ""
+			} else {
+				o.st.SearchFocus = false
+				if o.prevFG != 0 {
+					winapi.SetForegroundWindow(o.prevFG) // back to the game
+				}
+				o.prevFG = 0
+			}
 			o.relayout()
 			return 0
 		}
@@ -1614,5 +1744,57 @@ func (o *Overlay) pulseSend() {
 	}
 	o.prevFG = 0
 	winapi.SetTimer(o.hwnd, pulseID, 2600)
+	o.relayout()
+}
+
+// startResize: the inner edge was pressed. The opposite edge stays fixed
+// (or the centre, for a centred overlay) while the mouse moves.
+func (o *Overlay) startResize() {
+	r := winapi.WindowRect(o.hwnd)
+	set := o.Settings()
+	switch {
+	case set.Corner == "center" && !set.Moved:
+		o.dragAnchor = (r.Left + r.Right) / 2
+	case o.st.ResizeEdge == "right":
+		o.dragAnchor = r.Left
+	default:
+		o.dragAnchor = r.Right
+	}
+	o.resizing, o.dragW = true, o.lastW
+	winapi.SetCapture(o.hwnd)
+	o.relayout()
+}
+
+func (o *Overlay) dragResize() {
+	p := winapi.CursorPos()
+	set := o.Settings()
+	var px float64
+	switch {
+	case set.Corner == "center" && !set.Moved:
+		px = 2 * math.Abs(float64(o.dragAnchor-p.X))
+	case o.st.ResizeEdge == "right":
+		px = float64(p.X - o.dragAnchor)
+	default:
+		px = float64(o.dragAnchor - p.X)
+	}
+	w := math.Max(layout.MinOverlayWidth, math.Round(px/o.scale))
+	if ww := float64(o.work.Right-o.work.Left) / o.scale * 0.62; w > ww && ww >= 320 {
+		w = ww
+	}
+	if w != o.dragW {
+		o.dragW = w
+		o.relayout()
+	}
+}
+
+// endResize: save the dragged width (in Settings, so it survives restarts
+// and the tray's Size menu matches).
+func (o *Overlay) endResize() {
+	w := int(o.dragW)
+	o.resizing = false
+	if o.CB.SetWidth != nil && w > 0 {
+		o.CB.SetWidth(w)
+	}
+	o.dragW = 0
 	o.relayout()
 }
