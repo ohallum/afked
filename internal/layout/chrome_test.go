@@ -135,3 +135,22 @@ func TestFooterRefreshing(t *testing.T) {
 		t.Fatal("no progress bar once the check is done")
 	}
 }
+
+// TestSiteWindowShowsTimeToPlay: the marketing site's overlay pictures are
+// rendered at the real window size (440×750) so the bottom bar and Time to
+// Play are in them (founder, 2026-12-10: the site's pictures cut it off).
+func TestSiteWindowShowsTimeToPlay(t *testing.T) {
+	L := Build(briefing.Demo(now), UIState{}, ApproxMeasurer{}, 440, 750, now)
+	var d Hit
+	for _, h := range L.Hits {
+		if h.Action == ActDismiss {
+			d = h
+		}
+	}
+	if d.W == 0 || d.Y+d.H > 750 || d.Y < 650 {
+		t.Fatalf("Time to Play not in the 440×750 window's bottom bar: %+v", d)
+	}
+	if svg := L.SVG(0); !strings.Contains(svg, "Time to Play") {
+		t.Fatal("440×750 render has no Time to Play label")
+	}
+}

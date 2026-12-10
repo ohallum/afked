@@ -45,7 +45,9 @@ for row in "${games[@]}"; do
   # Only patches with real balance changes (buffs/nerfs), never fix-only or
   # announcement posts: the hero sells "what changed".
   grep -Eq "Buffed: |Nerfed: |[0-9]+ (buff|nerf)s?" "$svg" || continue
-  python3 "$here/blur-svg-images.py" "$svg" "$tmp/b.svg"
+  # Render the real-size window (bottom bar and Time to Play included).
+  win="$cap/$dir/window-440x750.svg"; [ -f "$win" ] || win="$svg"
+  python3 "$here/blur-svg-images.py" "$win" "$tmp/b.svg"
   rsvg-convert -z 2 "$tmp/b.svg" -o "$tmp/h.png"
   convert "$tmp/h.png" -crop 880x1500+0+0 +repage "$out/afked-$slug-whats-changed.png"
   [ $n -gt 0 ] && json+=","

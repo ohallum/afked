@@ -84,6 +84,12 @@ func main() {
 		L := layout.Build(b, st, m, w, 2400, now)
 		write(filepath.Join(dir, fmt.Sprintf("overview-%d.svg", int(w))), L.SVG(0))
 	}
+	// The overlay at its real window size, bottom bar and Time to Play
+	// included (founder, 2026-12-10: the site's pictures cut it off).
+	write(filepath.Join(dir, "window-440x750.svg"), layout.Build(b, st, m, 440, 750, now).SVG(0))
+	if L := layout.Build(b, func() layout.UIState { v := st; v.Tab = videoTab(b); return v }(), m, 760, 720, now); videoTab(b) != 0 {
+		write(filepath.Join(dir, "window-videos-760x720.svg"), L.SVG(0))
+	}
 	for _, kind := range []string{"edge", "before-you-play", "events"} {
 		if svg := layout.CardSVG(b, st, m, 430, kind, now); svg != "" {
 			write(filepath.Join(dir, "card-"+kind+".svg"), svg)
@@ -211,4 +217,14 @@ func write(p, s string) {
 func fail(err error) {
 	fmt.Fprintln(os.Stderr, err)
 	os.Exit(1)
+}
+
+// videoTab is the game's Videos tab ID, or 0.
+func videoTab(b briefing.Briefing) int {
+	for _, t := range layout.GameTabs(b) {
+		if strings.EqualFold(t.Label, "Videos") {
+			return int(t.ID)
+		}
+	}
+	return 0
 }

@@ -40,3 +40,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-09 | Call of Duty summary read "Multiplayer 3x→1.4x" (section label taken as the subject) | internal/intel:TestSectionLabelIsNotTheSubject |
 | 2026-12-09 | GTA 6 videos from Call of Duty creators in the Call of Duty briefing | internal/catalog:TestOffTopicCreatorVideos |
 | 2026-12-10 | Site patch notes showed every release; founder wants only the latest | internal/sitecheck:TestWhatsNewListsCurrentRelease |
+| 2026-12-10 | Site overlay pictures cut off the bottom bar and Time to Play | internal/layout:TestSiteWindowShowsTimeToPlay |

@@ -18,8 +18,9 @@ declare -A hero=(
   [steam-271590]=gta-v [epic-fortnite]=fortnite [steam-730]=counter-strike-2
   [mojang-minecraft]=minecraft [steam-1245620]=elden-ring [steam-252490]=rust [jagex-osrs]=old-school-runescape)
 for g in "${!hero[@]}"; do
-  [ -f "$cap/$g/overview-440.svg" ] || { echo "missing $g"; continue; }
-  render "$cap/$g/overview-440.svg" "$tmp/h.png"
+  src="$cap/$g/window-440x750.svg"; [ -f "$src" ] || src="$cap/$g/overview-440.svg"
+  [ -f "$src" ] || { echo "missing $g"; continue; }
+  render "$src" "$tmp/h.png"
   convert "$tmp/h.png" -crop 880x1500+0+0 +repage "$out/afked-${hero[$g]}-real-briefing.png"
 done
 card() { # game kind out
@@ -28,8 +29,9 @@ card() { # game kind out
 card riot-lol edge afked-league-of-legends-edge.png
 card epic-fortnite edge afked-fortnite-edge.png
 card steam-1938090 before-you-play afked-call-of-duty-before-you-play.png
-if [ -f "$cap/bnet-wow-forever/tab-videos-760.svg" ]; then
-  render "$cap/bnet-wow-forever/tab-videos-760.svg" "$tmp/v.png"
+vsrc="$cap/bnet-wow-forever/window-videos-760x720.svg"; [ -f "$vsrc" ] || vsrc="$cap/bnet-wow-forever/tab-videos-760.svg"
+if [ -f "$vsrc" ]; then
+  render "$vsrc" "$tmp/v.png"
   convert "$tmp/v.png" -crop 1520x1440+0+0 +repage "$out/afked-videos-tab.png"
 fi
 "$here/hero-changes.sh" "$cap" "$out" || echo "hero picker failed; hero unchanged"
