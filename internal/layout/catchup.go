@@ -1,0 +1,289 @@
+package layout
+
+import (
+	"strings"
+	"time"
+
+	"afked/internal/briefing"
+)
+
+// Intelligence Engine 2.0, Phase 1: the top of the Overview from
+// briefing.Compose. A critical alert (only when confirmed), the 30-second
+// catch-up (top development first, larger), and Your Next Move. Rows expand
+// in place: conclusion first, then details, what to do and the source.
+
+// Depth: how much of the briefing shows. Same cached data at every depth;
+// switching never fetches (Intelligence 2.0 §Discover).
+const (
+	DepthQuick  = "quick"
+	DepthFull   = "full" // default ("" too)
+	DepthSweaty = "sweaty"
+)
+
+// Depths in control order, with their labels.
+var Depths = []struct{ ID, Label, Tip string }{
+	{DepthQuick, "Quick", "Quick: the 30-second catch-up and your next move"},
+	{DepthFull, "Full", "Full: everything AFKed found, each story once"},
+	{DepthSweaty, "Sweaty", "Sweaty: every detail opened"},
+}
+
+func depthOf(st UIState) string {
+	if st.Depth == "" {
+		return DepthFull
+	}
+	return st.Depth
+}
+
+// impactColor: green favourable, red unfavourable, amber urgent, purple
+// confirmed (the design system's accent; no new colours), grey otherwise.
+// Every chip also carries a text label.
+func impactColor(i briefing.Impact) Color {
+	T := Theme
+	switch i {
+	case briefing.ImpactFavorable:
+		return T.Success
+	case briefing.ImpactUnfavorable:
+		return T.Danger
+	case briefing.ImpactUrgent:
+		return T.Warning
+	case briefing.ImpactConfirmed:
+		return T.AccentSoft
+	}
+	return T.Text2
+}
+
+// depthControl: Quick | Full | Sweaty, right-aligned ending at x+w.
+func depthControl(m Measurer, st UIState, x, y, w float64) ([]Op, []Hit, float64) {
+	T := Theme
+	f := FontSmallB
+	h := 28.0
+	var widths []float64
+	total := 4.0
+	for _, d := range Depths {
+		dw := m.Width(d.Label, f) + 22
+		widths = append(widths, dw)
+		total += dw
+	}
+	cx := x + w - total
+	ops := []Op{{Kind: OpRoundRect, X: cx, Y: y, W: total, H: h, Radius: h / 2, Fill: T.CardBg, Border: T.Divider, HasBorder: true}}
+	var hits []Hit
+	cur := depthOf(st)
+	px := cx + 2
+	for i, d := range Depths {
+		sel := d.ID == cur
+		col := T.Text2
+		if sel {
+			ops = append(ops, Op{Kind: OpRoundRect, X: px, Y: y + 2, W: widths[i], H: h - 4, Radius: (h - 4) / 2, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.45)})
+			col = T.Text
+		} else if st.Hover.Action == ActDepth && st.Hover.Index == i {
+			col = T.Text
+		}
+		ops = append(ops, Op{Kind: OpText, X: px + 11, Y: y + (h-lineH(f))/2, Text: d.Label, Font: f, Color: col})
+		hits = append(hits, Hit{X: px, Y: y, W: widths[i], H: h, Action: ActDepth, Index: i, Tip: d.Tip, Key: true})
+		px += widths[i]
+	}
+	return ops, hits, total
+}
+
+// chip draws an impact label; returns its width.
+func chip(ops *[]Op, m Measurer, label string, col Color, bg Color, x, y float64) float64 {
+	cw := m.Width(label, FontBadge) + 14
+	*ops = append(*ops, Op{Kind: OpRoundRect, X: x, Y: y, W: cw, H: 20, Radius: 10, Fill: Mix(col, bg, 0.18)},
+		Op{Kind: OpText, X: x + 7, Y: y + 2, Text: label, Font: FontBadge, Color: col})
+	return cw
+}
+
+// alertCard: a confirmed outage, maintenance or major issue.
+func alertCard(m Measurer, r briefing.CatchRow, st UIState, w float64) ([]Op, float64, []Hit) {
+	T := Theme
+	ip := 14.0
+	bg := Mix(T.Warning, T.CardBg, 0.08)
+	f := FontHeadline
+	lines := Wrap(m, r.Text, f, w-2*ip-90, 2)
+	h := float64(len(lines))*lineH(f) + lineH(FontSmall) + 2*ip + 4
+	ops := []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: h, Radius: 12, Fill: bg, Border: Mix(T.Warning, T.CardBg, 0.45), HasBorder: true},
+		{Kind: OpRoundRect, X: 0, Y: 10, W: 4, H: h - 20, Radius: 2, Fill: T.Warning}}
+	chip(&ops, m, r.Label, T.Warning, bg, ip+4, ip)
+	y := ip
+	for _, ln := range lines {
+		ops = append(ops, Op{Kind: OpText, X: ip + 86, Y: y, Text: ln, Font: f, Color: T.Text})
+		y += lineH(f)
+	}
+	ops = append(ops, Op{Kind: OpText, X: ip + 86, Y: y + 4, Text: r.Source, Font: FontSmall, Color: T.Text2})
+	return ops, h, []Hit{{X: 0, Y: 0, W: w, H: h, Action: ActOpen, Index: r.Index, Key: true, Tip: "Read it in AFKed"}}
+}
+
+// catchUpCard: "The 30-second catch-up". Row 1 is the top development
+// (larger type: unequal stories don't get equal prominence).
+func catchUpCard(m Measurer, rows []briefing.CatchRow, st UIState, w float64) ([]Op, float64, []Hit) {
+	T := Theme
+	ip := 16.0
+	var ops []Op
+	var hits []Hit
+	y := ip
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "The 30-second catch-up", Font: FontTitle, Color: T.Text})
+	y += lineH(FontTitle) + 10
+	for k, r := range rows {
+		if k > 0 {
+			ops = append(ops, Op{Kind: OpLine, X: ip, Y: y, W: w - 2*ip, H: 1, Fill: T.Divider})
+			y += 10
+		}
+		rowY := y
+		// Sweaty opens every row; a tap still closes it.
+		open := st.Expanded[r.Index] != (depthOf(st) == DepthSweaty)
+		col := impactColor(r.Impact)
+		cw := chip(&ops, m, r.Label, col, T.CardBg, ip, y)
+		f := FontHeadline
+		if k == 0 {
+			f = Font{Size: 17, Line: 23, Weight: 700}
+		}
+		tx := ip
+		tw := w - 2*ip - 24
+		if k == 0 || w < 440 {
+			y += 26 // label above, full width (the top development; narrow overlays)
+		} else {
+			tx = ip + cw + 10
+			tw = w - tx - ip - 24
+		}
+		maxL := 2
+		if open {
+			maxL = 4
+		}
+		for _, ln := range Wrap(m, r.Text, f, tw, maxL) {
+			ops = append(ops, Op{Kind: OpText, X: tx, Y: y, Text: ln, Font: f, Color: T.Text})
+			y += lineH(f)
+		}
+		if k > 0 && w >= 440 && y < rowY+22 {
+			y = rowY + 22
+		}
+		// The top development shows its "why" without a tap (ten seconds).
+		if k == 0 && !open && r.Why != "" {
+			wc := T.Text2
+			switch {
+			case strings.HasPrefix(r.Why, "Biggest buff"):
+				wc = T.Success
+			case strings.HasPrefix(r.Why, "Biggest nerf"):
+				wc = T.Danger
+			}
+			for _, ln := range Wrap(m, r.Why, FontBody, tw, 2) {
+				ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 2, Text: ln, Font: FontBody, Color: wc})
+				y += lineH(FontBody)
+			}
+			y += 2
+		}
+		// Chevron: expand / collapse.
+		cx, cyc := w-ip-6, rowY+10
+		if open {
+			ops = append(ops, Op{Kind: OpStroke, Pts: []float64{cx - 4, cyc + 2, cx, cyc - 2, cx + 4, cyc + 2}, Color: T.Text2, W: 1.6})
+		} else {
+			ops = append(ops, Op{Kind: OpStroke, Pts: []float64{cx - 4, cyc - 2, cx, cyc + 2, cx + 4, cyc - 2}, Color: T.Text2, W: 1.6})
+		}
+		if open {
+			y += 4
+			var more []string
+			if r.Why != "" {
+				more = append(more, r.Why)
+			}
+			more = append(more, r.Detail...)
+			for _, d := range more {
+				ls := Wrap(m, d, FontBody, w-tx-ip-14, 3)
+				ops = append(ops, Op{Kind: OpRoundRect, X: tx + 1, Y: y + 8, W: 4, H: 4, Radius: 2, Fill: col})
+				for _, ln := range ls {
+					ops = append(ops, Op{Kind: OpText, X: tx + 12, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+					y += lineH(FontBody)
+				}
+				y += 2
+			}
+			if r.Do != "" {
+				for _, ln := range Wrap(m, "Do: "+r.Do, FontSmallB, w-tx-ip, 2) {
+					ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 2, Text: ln, Font: FontSmallB, Color: T.Success})
+					y += lineH(FontSmallB)
+				}
+				y += 4
+			}
+			lk := "Read it in AFKed →"
+			if r.Index == briefing.PatchIndex {
+				lk = "Full patch notes →"
+			}
+			ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 4, Text: r.Source, Font: FontSmall, Color: T.Text2})
+			lw := m.Width(lk, FontSmallB)
+			ops = append(ops, Op{Kind: OpText, X: w - ip - lw, Y: y + 4, Text: lk, Font: FontSmallB, Color: T.AccentSoft})
+			hits = append(hits, Hit{X: w - ip - lw - 6, Y: y, W: lw + 12, H: 24, Action: ActOpen, Index: r.Index, Key: true, Tip: lk})
+			y += lineH(FontSmall) + 8
+		} else {
+			ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 2, Text: r.Source, Font: FontSmall, Color: T.Text3})
+			y += lineH(FontSmall) + 6
+		}
+		tip := "Show details"
+		if open {
+			tip = "Hide details"
+		}
+		hits = append(hits, Hit{X: 0, Y: rowY - 4, W: w, H: y - rowY + 4, Action: ActToggle, Index: r.Index, Key: true, Tip: tip})
+		y += 2
+	}
+	y += ip - 6
+	return append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: 12, Fill: T.CardBg, Border: T.Divider, HasBorder: true}}, ops...), y, hits
+}
+
+// nextMoveCard: "Your Next Move", ranked. A countdown only with a verified
+// end date.
+func nextMoveCard(m Measurer, moves []briefing.Action, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
+	T := Theme
+	ip := 16.0
+	var ops []Op
+	var hits []Hit
+	y := ip
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "Your Next Move", Font: FontTitle, Color: T.Text})
+	y += lineH(FontTitle) + 10
+	vw := 0.0
+	for _, a := range moves {
+		if x := m.Width(a.Verb, FontBadge) + 14; x > vw {
+			vw = x
+		}
+	}
+	for k, a := range moves {
+		rowY := y
+		hov := st.Hover.Action == ActOpen && st.Hover.Index == a.Index
+		if hov {
+			ops = append(ops, Op{Kind: OpRoundRect, X: 6, Y: y - 6, W: w - 12, H: 0, Radius: 8, Fill: T.CardHover}) // height set below
+		}
+		hovOp := len(ops) - 1
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y + 1, Text: string(rune('1' + k)), Font: FontSmallB, Color: T.Text3})
+		chip(&ops, m, a.Verb, T.Success, T.CardBg, ip+16, y)
+		tx := ip + 16 + vw + 10
+		when := ""
+		if !a.Ends.IsZero() && a.Ends.After(now) {
+			when = strings.TrimSpace(briefing.Story{Ends: a.Ends}.EndsIn(now))
+		}
+		ww := 0.0
+		narrow := w < 440
+		if when != "" && !narrow {
+			ww = m.Width(when, FontSmallB) + 12
+		}
+		for _, ln := range Wrap(m, a.Text, FontHeadline, w-tx-ip-ww, 2) {
+			ops = append(ops, Op{Kind: OpText, X: tx, Y: y, Text: ln, Font: FontHeadline, Color: T.Text})
+			y += lineH(FontHeadline)
+		}
+		if when != "" && !narrow {
+			ops = append(ops, Op{Kind: OpText, X: w - ip - ww + 12, Y: rowY + 1, Text: when, Font: FontSmallB, Color: T.Warning})
+		}
+		switch {
+		case when != "" && narrow:
+			ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 1, Text: when, Font: FontSmallB, Color: T.Warning})
+			if a.Source != "" {
+				ops = append(ops, Op{Kind: OpText, X: tx + m.Width(when, FontSmallB), Y: y + 1, Text: " · " + a.Source, Font: FontSmall, Color: T.Text3})
+			}
+			y += lineH(FontSmall) + 2
+		case a.Source != "":
+			ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 1, Text: a.Source, Font: FontSmall, Color: T.Text3})
+			y += lineH(FontSmall) + 2
+		}
+		if hov {
+			ops[hovOp].H = y - rowY + 10
+		}
+		hits = append(hits, Hit{X: 0, Y: rowY - 6, W: w, H: y - rowY + 10, Action: ActOpen, Index: a.Index, Key: true, Tip: "Read it in AFKed"})
+		y += 12
+	}
+	y += ip - 12
+	return append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: 12, Fill: T.CardBg, Border: T.Divider, HasBorder: true}}, ops...), y, hits
+}

@@ -1,0 +1,452 @@
+package briefing
+
+import (
+	"regexp"
+	"sort"
+	"strings"
+	"time"
+
+	"afked/internal/intel"
+)
+
+// Intelligence Engine 2.0, Phase 1 (docs/proposals/intelligence-2.md): one
+// plan for the top of the Overview, so a player sees the top development
+// in ten seconds and the essentials in thirty, and every story appears
+// once on the page.
+//
+//	Alert     a confirmed outage or major issue (only then)
+//	CatchUp   3–5 takeaways, the most important first
+//	NextMove  one ranked list of things to do (replaces Before You Play,
+//	          Opportunity Radar and What to Try Today at the top)
+//	Used      story indices already shown, for the modules below
+//
+// Built from the briefing already in memory: changing depth or redrawing
+// never fetches anything.
+
+// Impact is how a row is coloured and labelled (always with text, never
+// colour alone).
+type Impact string
+
+const (
+	ImpactFavorable   Impact = "favorable"   // a buff, a new reward
+	ImpactUnfavorable Impact = "unfavorable" // a nerf, something removed
+	ImpactUrgent      Impact = "urgent"      // ends soon, outage, maintenance
+	ImpactConfirmed   Impact = "confirmed"   // official or confirmed by 2+ outlets
+	ImpactInfo        Impact = "info"        // everything else
+)
+
+// PatchIndex is the CatchRow.Index of the latest patch (the reader's
+// "Full patch notes" index).
+const PatchIndex = -1
+
+// CatchRow is one 30-second catch-up row. Text leads with the conclusion;
+// Why and Do appear when the row is expanded (progressive disclosure).
+type CatchRow struct {
+	Kind   string // patch | meta | event | health | edge | coming | dev | guide | discovery | community | video
+	Text   string
+	Why    string
+	Do     string
+	Impact Impact
+	Label  string // text label for the impact ("Buff", "Ends in 2 days", "Official")
+	Source string
+	Index  int // story index (PatchIndex for the latest patch)
+	Detail []string
+}
+
+// Action is one "Your Next Move" row.
+type Action struct {
+	Verb   string // Claim | Try | Farm | Explore | Watch | Test
+	Text   string
+	Why    string
+	Source string
+	Ends   time.Time // verified end (zero = unknown: no countdown)
+	Index  int
+}
+
+// Plan is the composed top of the Overview.
+type Plan struct {
+	Alert    *CatchRow
+	CatchUp  []CatchRow
+	NextMove []Action
+	Used     map[int]bool // story indices shown above (PatchIndex included)
+}
+
+// Has reports whether index i is already on the page.
+func (p Plan) Has(i int) bool { return p.Used[i] }
+
+var reAlert = regexp.MustCompile(`(?i)\b(outage|servers? (are )?down|down for|maintenance|downtime|login (issues|problems)|can'?t (log ?in|connect)|disconnect(s|ing|ions)?|crash(es|ing)? on launch|game-?breaking|critical (bug|issue)|rollback|disabled|known issue)`)
+
+const (
+	catchMax  = 5
+	moveMax   = 3
+	urgentFor = 72 * time.Hour
+)
+
+// Compose builds the plan. Pure: same briefing and time, same plan.
+func Compose(b Briefing, now time.Time) Plan {
+	p := Plan{Used: map[int]bool{}}
+	use := func(i int) { p.Used[i] = true }
+
+	// 1. Critical alert: a confirmed (official or 2+ outlets) health story
+	// that's still current. A player report alone never raises an alert.
+	for i, s := range b.Stories {
+		if s.Sponsored || s.Section != intel.Health || s.Confidence < intel.Confirmed {
+			continue
+		}
+		if !reAlert.MatchString(s.Title+" "+strings.Join(s.Highlights, " ")) || (!s.Ends.IsZero() && s.Ends.Before(now)) {
+			continue
+		}
+		r := CatchRow{Kind: "health", Text: s.Line(), Impact: ImpactUrgent, Label: "Heads-up", Source: attribution(s), Index: i}
+		p.Alert = &r
+		use(i)
+		break
+	}
+
+	// 2. The latest patch, when it's new to this player: the conclusion
+	// (counts and the single biggest sized change), details on expand.
+	if b.LatestPatch != nil && b.LatestPatchNew {
+		if r, ok := patchRow(b, now); ok {
+			p.CatchUp = append(p.CatchUp, r)
+			use(PatchIndex)
+			for i, s := range b.Stories {
+				if isLatestPatch(b, s) {
+					use(i) // the same patch as a story: shown once
+				}
+			}
+		}
+	}
+
+	// 3. The AFKed Edge (already the strongest single discovery).
+	if e := b.Edge; e != nil && !p.Used[e.Index] {
+		r := CatchRow{Kind: "edge", Text: e.Headline, Do: keepDo(e.Do), Source: attribution(e.Story), Index: e.Index}
+		r.Impact, r.Label = impactOf(e.Story, now)
+		if e.What != "" && e.What != e.Headline {
+			r.Detail = append(r.Detail, e.What)
+		}
+		for _, kv := range e.Stats {
+			if len(r.Detail) < 3 && kv[0] != "" && kv[1] != "" {
+				r.Detail = append(r.Detail, kv[0]+": "+kv[1])
+			}
+		}
+		fillDetail(b, &r, e.Story, now)
+		p.CatchUp = append(p.CatchUp, r)
+		use(e.Index)
+	}
+
+	// 4. The rest, by score, one per section for variety, until 3–5 rows.
+	type cand struct {
+		s   Story
+		idx int
+	}
+	var cs []cand
+	for i, s := range b.Stories {
+		if p.Used[i] || !catchable(b, s, now) {
+			continue
+		}
+		cs = append(cs, cand{s, i})
+	}
+	sort.SliceStable(cs, func(i, j int) bool { return rank(cs[i].s, now) > rank(cs[j].s, now) })
+	per := map[intel.Section]bool{}
+	for _, r := range p.CatchUp {
+		if r.Kind == "edge" {
+			per[b.Stories[r.Index].Section] = true
+		}
+	}
+	seen := map[string]bool{}
+	// Two passes: one story per section first (variety), then the
+	// strongest remaining (a second meta shift beats a weaker section).
+	for pass := 0; pass < 2; pass++ {
+		for _, c := range cs {
+			if len(p.CatchUp) >= catchMax {
+				break
+			}
+			if p.Used[c.idx] || (pass == 0 && per[c.s.Section]) {
+				continue
+			}
+			if p.Used[PatchIndex] && b.Version != "" && strings.Contains(strings.ToLower(c.s.Title), strings.ToLower(b.Version)) && (c.s.Section == intel.Dev || c.s.Section == intel.Updates) {
+				continue // the patch row already says it
+			}
+			line := c.s.Line()
+			if c.s.Section == intel.Events {
+				if e := c.s.EndsIn(now); e != "" {
+					line = e + ": " + line
+				}
+			}
+			k := normKey(line)
+			if seen[k] {
+				continue
+			}
+			seen[k] = true
+			per[c.s.Section] = true
+			r := CatchRow{Kind: kindOf(c.s), Text: line, Do: doFor(c.s, now), Source: attribution(c.s), Index: c.idx}
+			r.Impact, r.Label = impactOf(c.s, now)
+			for _, f := range c.s.Facts {
+				if len(r.Detail) == 3 {
+					break
+				}
+				if f.Text != line && !strings.Contains(line, f.Text) {
+					r.Detail = append(r.Detail, f.Text)
+				}
+			}
+			fillDetail(b, &r, c.s, now)
+			p.CatchUp = append(p.CatchUp, r)
+			use(c.idx)
+		}
+	}
+
+	// 5. Your Next Move: verified deadlines first, then claim > try > farm
+	// > explore, then grounded ideas. Nothing already above.
+	var moves []Action
+	addMove := func(a Action) {
+		if a.Text == "" || p.Used[a.Index] {
+			return
+		}
+		k := normKey(a.Text)
+		for _, m := range moves {
+			if m.Index == a.Index || normKey(m.Text) == k {
+				return
+			}
+		}
+		moves = append(moves, a)
+	}
+	// A countdown only from the story's own verified end date.
+	ends := func(i int) time.Time {
+		if st, ok := b.StoryAt(i); ok {
+			return st.Ends
+		}
+		return time.Time{}
+	}
+	for _, o := range b.Opportunities {
+		addMove(Action{Verb: o.Kind, Text: o.Text, Why: o.Why, Source: o.Source, Ends: ends(o.Index), Index: o.Index})
+	}
+	for _, t := range b.TryToday {
+		addMove(Action{Verb: t.Verb, Text: t.Text, Source: t.Source, Ends: ends(t.Index), Index: t.Index})
+	}
+	verbRank := map[string]int{"Claim": 0, "Try": 1, "Test": 2, "Farm": 3, "Explore": 4}
+	sort.SliceStable(moves, func(i, j int) bool {
+		a, c := moves[i], moves[j]
+		ae, ce := !a.Ends.IsZero() && a.Ends.After(now), !c.Ends.IsZero() && c.Ends.After(now)
+		if ae != ce {
+			return ae
+		}
+		if ae && ce && !a.Ends.Equal(c.Ends) {
+			return a.Ends.Before(c.Ends)
+		}
+		ra, ok := verbRank[a.Verb]
+		if !ok {
+			ra = 5
+		}
+		rc, ok := verbRank[c.Verb]
+		if !ok {
+			rc = 5
+		}
+		return ra < rc
+	})
+	sort.SliceStable(moves, func(i, j int) bool { return !isDeal(moves[i].Text) && isDeal(moves[j].Text) })
+	for _, m := range moves {
+		if len(p.NextMove) == moveMax {
+			break
+		}
+		if !m.Ends.IsZero() && !m.Ends.After(now) {
+			continue // expired: never suggested
+		}
+		p.NextMove = append(p.NextMove, m)
+		use(m.Index)
+	}
+	return p
+}
+
+// catchable: stories that can lead the catch-up. Sponsored, culture,
+// plain discussion, bare videos and minor fixes never do.
+func catchable(b Briefing, s Story, now time.Time) bool {
+	switch {
+	case s.Sponsored, s.Earlier, s.Section == intel.Viral, s.Section == intel.Discovery:
+		return false
+	case s.Section == intel.Community && len(s.Facts) == 0:
+		return false
+	case s.Section == intel.Media:
+		return false // Worth Watching shows videos; a title alone isn't a takeaway
+	case s.Section == intel.Updates && (onlyFixes(s) || lineIsFix(s)):
+		return false
+	case isLatestPatch(b, s):
+		return false
+	case !s.Ends.IsZero() && s.Ends.Before(now):
+		return false // expired
+	case s.Section == intel.Events && (s.Ends.IsZero() || s.Ends.Sub(now) > urgentFor):
+		// Not urgent: an event belongs in Your Next Move (what to do),
+		// not in what changed.
+		return false
+	}
+	return true
+}
+
+// rank orders catch-up candidates: the engine's score, lifted by
+// gameplay impact (sized balance changes), urgency and confidence.
+func rank(s Story, now time.Time) float64 {
+	r := s.Score
+	for _, f := range s.Facts {
+		if f.Kind == "buff" || f.Kind == "nerf" {
+			if c := intel.Quantify(f); c.Numeric {
+				r += 0.3
+				break
+			}
+		}
+	}
+	if !s.Ends.IsZero() && s.Ends.Sub(now) < urgentFor {
+		r += 0.2
+	}
+	if s.Confidence >= intel.Confirmed {
+		r += 0.1
+	}
+	if s.Changed || s.Fresh {
+		r += 0.05
+	}
+	return r
+}
+
+func impactOf(s Story, now time.Time) (Impact, string) {
+	if !s.Ends.IsZero() && s.Ends.After(now) && s.Ends.Sub(now) < urgentFor {
+		return ImpactUrgent, s.EndsIn(now)
+	}
+	if s.Section == intel.Health {
+		return ImpactUrgent, "Heads-up"
+	}
+	for _, f := range s.Facts {
+		switch f.Kind {
+		case "buff":
+			return ImpactFavorable, "Buff"
+		case "nerf":
+			return ImpactUnfavorable, "Nerf"
+		}
+	}
+	switch s.Confidence {
+	case intel.Official:
+		return ImpactConfirmed, "Official"
+	case intel.Confirmed:
+		return ImpactConfirmed, "Confirmed"
+	case intel.PlayerReport:
+		return ImpactInfo, "Player report"
+	}
+	return ImpactInfo, "Reported"
+}
+
+func kindOf(s Story) string {
+	switch s.Section {
+	case intel.Updates:
+		return "patch"
+	case intel.Meta:
+		return "meta"
+	case intel.Events:
+		return "event"
+	case intel.Health:
+		return "health"
+	case intel.ComingSoon:
+		return "coming"
+	case intel.Dev:
+		return "dev"
+	case intel.Guides:
+		return "guide"
+	case intel.Discoveries:
+		return "discovery"
+	case intel.Media:
+		return "video"
+	}
+	return "community"
+}
+
+var reDeal = regexp.MustCompile(`(?i)\b(sale|\d+% off|discount|deal|bundle|price)\b`)
+
+// isDeal: a store offer. Still listed, but after things to do in the game.
+func isDeal(t string) bool { return reDeal.MatchString(t) }
+
+// keepDo drops generic nudges ("Try it in your next session").
+func keepDo(do string) string {
+	if specificDo(do) {
+		return do
+	}
+	return ""
+}
+
+// doFor: a specific action only (a deadline, a build to use); generic
+// nudges are left out (editorial rules: recommend only when useful).
+func doFor(s Story, now time.Time) string {
+	if s.Section == intel.Events && !s.Ends.IsZero() && s.Ends.After(now) {
+		return "Claim it before it ends (" + strings.ToLower(s.EndsIn(now)) + ")."
+	}
+	return ""
+}
+
+// patchRow: "Patch 3.2 is live: 3 buffs, 2 nerfs." plus the biggest sized
+// change. Only the patch's own numbers; no numbers, no sizes.
+func patchRow(b Briefing, now time.Time) (CatchRow, bool) {
+	pt := b.LatestPatch
+	tl := PatchTLDR(pt)
+	if len(tl) == 0 {
+		return CatchRow{}, false
+	}
+	name := b.Version
+	if name == "" {
+		name = "A new patch"
+	}
+	sum := intel.Summarize(pt.Facts)
+	text := name + " is live"
+	if c := countsLine(sum); c != "" {
+		text += ": " + c + "."
+	} else {
+		text += "."
+	}
+	r := CatchRow{Kind: "patch", Text: text, Impact: ImpactConfirmed, Label: "New patch", Source: attribution(*pt), Index: PatchIndex}
+	if pt.Official || pt.Confidence == intel.Official {
+		r.Label = "Official patch"
+	}
+	if len(sum.Biggest) > 0 {
+		c := sum.Biggest[0]
+		verb := "Biggest buff"
+		if c.Kind == "nerf" {
+			verb = "Biggest nerf"
+		}
+		r.Why = verb + ": " + c.Compact() + "."
+	}
+	// Details: the TL;DR lines after the counts.
+	for _, ln := range tl {
+		if strings.Contains(ln, " · ") || (r.Why != "" && strings.Contains(r.Why, strings.TrimPrefix(strings.TrimPrefix(ln, "Buffed: "), "Nerfed: "))) {
+			continue
+		}
+		r.Detail = append(r.Detail, ln)
+	}
+	return r, true
+}
+
+func normKey(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(s) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// fillDetail: when a row has no extracted facts, the reader's own
+// condensed points (AFKed's words), and an honest note when only a
+// headline or excerpt was available. Never invented from a title.
+func fillDetail(b Briefing, r *CatchRow, s Story, now time.Time) {
+	if len(r.Detail) > 0 {
+		return
+	}
+	d := DigestFor(b, s, now)
+	for _, kp := range d.KeyPoints {
+		if len(r.Detail) == 2 {
+			break
+		}
+		if kp.Text != "" && normKey(kp.Text) != normKey(r.Text) && !strings.Contains(normKey(r.Text), normKey(kp.Text)) {
+			r.Detail = append(r.Detail, kp.Text)
+		}
+	}
+	if r.Do == "" {
+		r.Do = keepDo(d.Do)
+	}
+	if d.Limited && d.LimitNote != "" {
+		r.Detail = append(r.Detail, d.LimitNote)
+	}
+}

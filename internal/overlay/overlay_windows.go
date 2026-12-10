@@ -78,6 +78,10 @@ type Callbacks struct {
 	// confirmation and the line under it.
 	PulsePreview func(cat pulse.Category, text string, diag *pulse.Diagnostics) string
 	PulseSend    func(cat pulse.Category, text string, diag *pulse.Diagnostics) (confirm, note string, err error)
+	// Depth / SetDepth: the Overview depth the player picked (Quick, Full,
+	// Sweaty), remembered on this PC.
+	Depth    func() string
+	SetDepth func(string)
 }
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
@@ -297,6 +301,9 @@ func (o *Overlay) relayout() {
 	}
 	if o.CB.HotkeyHint != nil {
 		o.st.HotkeyHint = o.CB.HotkeyHint()
+	}
+	if o.CB.Depth != nil {
+		o.st.Depth = o.CB.Depth()
 	}
 	o.L = layout.Build(o.b, o.st, o.m, width, maxH, time.Now())
 	if o.st.Scroll > o.L.MaxScroll {
@@ -772,6 +779,15 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.CB.Command(h.Index)
 		}
 		if o.visible {
+			o.relayout()
+		}
+	case layout.ActDepth:
+		if h.Index >= 0 && h.Index < len(layout.Depths) {
+			d := layout.Depths[h.Index].ID
+			o.st.Depth, o.st.Expanded = d, map[int]bool{}
+			if o.CB.SetDepth != nil {
+				o.CB.SetDepth(d)
+			}
 			o.relayout()
 		}
 	case layout.ActPulse:

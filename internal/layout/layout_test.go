@@ -219,11 +219,16 @@ func TestLaunchBriefing(t *testing.T) {
 		}
 	}
 	svg := Build(b, UIState{}, m, 760, 2000, now).SVG(0)
-	if n := strings.Count(svg, ">Before You Play<"); n != 1 {
-		t.Fatalf("one Before You Play panel, got %d", n)
+	// Intelligence 2.0: one 30-second catch-up and one Your Next Move
+	// replace Before You Play, the Edge card, Opportunity Radar and What to
+	// Try Today at the top.
+	for _, want := range []string{">The 30-second catch-up<", ">Your Next Move<"} {
+		if n := strings.Count(svg, want); n != 1 {
+			t.Fatalf("want one %s, got %d", want, n)
+		}
 	}
 	// Founder: everything is open on launch; no click on "Open AFKed".
-	for _, want := range []string{"What to Try Today", "Community", "Everything else for Starfall Arena", "THE AFKED EDGE"} {
+	for _, want := range []string{"Community", "Everything else for Starfall Arena", "Recoil changes reduced rifle recoil"} {
 		if !strings.Contains(svg, want) {
 			t.Fatalf("launch overlay should already show %q", want)
 		}
@@ -239,7 +244,7 @@ func TestLoadingScreen(t *testing.T) {
 	b.State, b.Complete = briefing.StateRefreshing, false
 	b.LoadingPhrases = []string{"Standing in Reddit. Not standing in fire.", "Doing your information dailies."}
 	// Zero-friction: cached intelligence being re-checked shows at once…
-	if IsLoading(b) || !strings.Contains(Build(b, UIState{}, m, 760, 900, now).SVG(0), "Before You Play") {
+	if IsLoading(b) || !strings.Contains(Build(b, UIState{}, m, 760, 900, now).SVG(0), "The 30-second catch-up") {
 		t.Fatal("a cached briefing being refreshed shows immediately, without the animation")
 	}
 	// …the animation is for a manual refresh (or a first look, StateLoading).

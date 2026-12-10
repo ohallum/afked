@@ -100,3 +100,13 @@ func TestPulseLinesKeepParagraphs(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+// TestFeedbackSentWithoutNote: a confirmation with no note under it must
+// not crash (found 2026-12-10 rendering previews: Wrap("")[0] panicked).
+func TestFeedbackSentWithoutNote(t *testing.T) {
+	st := UIState{Page: PageFeedback, Pulse: PulseUI{Sent: "Feedback received. XP earned."}}
+	L := Build(pulseBriefing(), st, ApproxMeasurer{}, 440, 700, time.Now())
+	if !strings.Contains(allText(L), "XP earned") {
+		t.Fatal("confirmation missing")
+	}
+}

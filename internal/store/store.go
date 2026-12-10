@@ -42,7 +42,10 @@ type Settings struct {
 	GameAliases map[string]GameAlias `json:"gameAliases,omitempty"`
 	// HideReadTime / HideUpdated: turn off the header's "N new · M min
 	// read" and the UPDATED badges (both on by default).
-	HideReadTime       bool   `json:"hideReadTime,omitempty"`
+	HideReadTime bool `json:"hideReadTime,omitempty"`
+	// BriefDepth: Overview depth, "quick", "full" ("" = full) or "sweaty"
+	// (Intelligence 2.0). Local only.
+	BriefDepth         string `json:"briefDepth,omitempty"`
 	HideUpdated        bool   `json:"hideUpdated,omitempty"`
 	FirstRunLookbackD  int    `json:"firstRunLookbackDays"`
 	RefreshIntervalMin int    `json:"refreshIntervalMinutes"`

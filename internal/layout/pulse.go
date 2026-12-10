@@ -123,8 +123,8 @@ func buildFeedback(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 		L.Content = append(L.Content, Op{Kind: OpRoundRect, X: pad, Y: cy, W: inner, H: h, Radius: T.CardRadius, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.12)})
 		L.Content = append(L.Content, Op{Kind: OpRoundRect, X: pad + 18, Y: cy + 22, W: 24, H: 24, Radius: 12, Fill: T.Success},
 			Op{Kind: OpCheck, X: pad + 24, Y: cy + 30, W: 12, H: 8, Color: 0xFFFFFF})
-		L.Content = append(L.Content, Op{Kind: OpText, X: pad + 56, Y: cy + 18, Text: Wrap(m, p.Sent, FontHeadline, inner-72, 1)[0], Font: FontHeadline, Color: T.Text})
-		L.Content = append(L.Content, Op{Kind: OpText, X: pad + 56, Y: cy + 42, Text: Wrap(m, p.SentNote, FontSmall, inner-72, 1)[0], Font: FontSmall, Color: T.Text2})
+		L.Content = append(L.Content, Op{Kind: OpText, X: pad + 56, Y: cy + 18, Text: line1(m, p.Sent, FontHeadline, inner-72), Font: FontHeadline, Color: T.Text})
+		L.Content = append(L.Content, Op{Kind: OpText, X: pad + 56, Y: cy + 42, Text: line1(m, p.SentNote, FontSmall, inner-72), Font: FontSmall, Color: T.Text2})
 		cy += h + 12
 		return finishTextPage(L, st, headerH, cy, width, maxH)
 	}
@@ -263,4 +263,13 @@ func buildFeedback(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	L.Content = append(L.Content, Op{Kind: OpText, X: pad + (inner-m.Width(brand.Tagline, FontSmallB))/2, Y: cy, Text: brand.Tagline, Font: FontSmallB, Color: TokBrandAfkPurple})
 	cy += lineH(FontSmallB) + 8
 	return finishTextPage(L, st, headerH, cy, width, maxH)
+}
+
+// line1 is the first wrapped line of s ("" for empty text; Wrap returns no
+// lines then).
+func line1(m Measurer, s string, f Font, w float64) string {
+	if ls := Wrap(m, s, f, w, 1); len(ls) > 0 {
+		return ls[0]
+	}
+	return ""
 }

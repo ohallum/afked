@@ -73,6 +73,10 @@ func main() {
 		sb.Tags = []string{"shooter"}
 		write("overlay-search.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "recoil", SearchFocus: true}, m, 760, 800, now), 0)
 		write("overlay-search-empty.svg", layout.Build(sb, layout.UIState{Page: layout.PageSearch, Query: "jetpack", SearchFocus: true}, m, 760, 600, now), 0)
+		// Intelligence 2.0: the Overview at each depth (same data).
+		write("overview-quick-760.svg", layout.Build(db, layout.UIState{Depth: layout.DepthQuick}, m, 760, 2000, now), 0)
+		write("overview-sweaty-760.svg", layout.Build(db, layout.UIState{Depth: layout.DepthSweaty}, m, 760, 1400, now), 0)
+		write("overview-quick-400.svg", layout.Build(db, layout.UIState{Depth: layout.DepthQuick}, m, 400, 2000, now), 0)
 		// AFKed Pulse: the "Make AFKed Better" page (empty, composing with
 		// technical details previewed, sent).
 		write("pulse-empty-440.svg", layout.Build(sb, layout.UIState{Page: layout.PageFeedback, SearchFocus: true}, m, 440, 900, now), 0)

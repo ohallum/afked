@@ -482,6 +482,12 @@ func main() {
 	// "Which game is this?": search runs in the app; a pick re-identifies.
 	ov.CB.FixSearch = func(key, q string) { a.FixSearch(context.Background(), key, q) }
 	ov.CB.Feedback = a.Feedback
+	ov.CB.Depth = func() string { return a.Settings().BriefDepth }
+	ov.CB.SetDepth = func(d string) {
+		st := a.Settings()
+		st.BriefDepth = d
+		a.SetSettings(st)
+	}
 	ov.CB.PulsePreview = pc.Preview
 	ov.CB.PulseSend = pc.Send
 	go pc.Loop()

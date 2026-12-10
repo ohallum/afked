@@ -61,112 +61,100 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		}
 		cy += h + 14
 	} else {
-		// Primary area and supporting modules. Wide: a two-column masonry
-		// (founder: less empty space). The Edge leads the wider left column,
-		// Before You Play the right; each module then goes into whichever
-		// column is shorter, at its natural height.
-		takeaways := briefTakeaways(b)
-		mods := pickModules(b, st)
+		// Intelligence 2.0 Phase 1: one plan for the top; each story once.
+		plan := briefing.Compose(b, now)
+		depth := depthOf(st)
 		// Founder 2026-12-07: the very first thing is "While you were AFK".
 		{
 			ops, h := awayHeader(m, b, inner, now)
-			add(ops, pad, cy)
-			cy += h + 12
+			// The depth switch sits beside the one-line summary when it fits,
+			// else on its own row.
+			dops, dhits, dw := depthControl(m, st, 0, 0, inner)
+			subW := 0.0
+			for _, op := range ops {
+				if op.Kind == OpText && op.Font == FontBody {
+					subW = maxf(subW, op.X+m.Width(op.Text, FontBody))
+				}
+			}
+			top := cy
+			add(ops, pad, top)
+			dy := top + h + 6
+			if subW > 0 && subW+dw+16 <= inner && h <= 56 {
+				dy = top + 24
+				cy = top + h + 14
+			} else {
+				cy = dy + 28 + 12
+			}
+			add(dops, pad, dy)
+			for _, x := range dhits {
+				addHit(x, pad, dy)
+			}
 		}
-		// A new official patch leads the Overview (founder, 2026-12-07).
-		if b.LatestPatch != nil && b.LatestPatchNew {
-			ops, h, hits := patchSummaryCard(m, b, st, inner, now)
+		place1 := func(ops []Op, h float64, hits []Hit) {
 			add(ops, pad, cy)
 			for _, x := range hits {
 				addHit(x, pad, cy)
 			}
 			cy += h + 12
 		}
-		// Meta V2 §03: top picks with real builds or statistics, each
-		// deep-linking to its build in the Meta tab.
-		if mb := briefing.MetaFor(b); hasActionablePicks(mb) {
-			ops, h, hits := topPicksModule(m, b, mb, st, inner, now)
-			add(ops, pad, cy)
-			for _, x := range hits {
-				addHit(x, pad, cy)
-			}
-			cy += h + 16
+		if plan.Alert != nil {
+			place1(alertCard(m, *plan.Alert, st, inner))
 		}
-		if wide {
-			gap := 12.0
-			lw := inner*0.58 - gap/2
-			if b.Edge == nil || len(takeaways) == 0 {
-				lw = (inner - gap) / 2
+		if len(plan.CatchUp) > 0 {
+			place1(catchUpCard(m, plan.CatchUp, st, inner))
+		}
+		if len(plan.NextMove) > 0 {
+			place1(nextMoveCard(m, plan.NextMove, st, inner, now))
+		}
+		ex := map[int]bool{}
+		for i := range st.Exclude {
+			ex[i] = true
+		}
+		for i := range plan.Used {
+			ex[i] = true
+		}
+		st.Exclude = ex
+		if depth != DepthQuick {
+			// What's Meta: top picks with real builds (Meta V2 §03).
+			if mb := briefing.MetaFor(b); hasActionablePicks(mb) {
+				ops, h, hits := topPicksModule(m, b, mb, st, inner, now)
+				place1(ops, h+4, hits)
 			}
-			rw := inner - lw - gap
-			colX := [2]float64{pad, pad + lw + gap}
-			colW := [2]float64{lw, rw}
-			colY := [2]float64{cy, cy}
-			place := func(k int, ops []Op, h float64, hits []Hit) {
-				add(ops, colX[k], colY[k])
-				for _, x := range hits {
-					addHit(x, colX[k], colY[k])
+			// Specialised modules, minus anything already shown above.
+			fb := b
+			fb.Warnings = nil
+			for _, wn := range b.Warnings {
+				if !plan.Has(wn.Index) {
+					fb.Warnings = append(fb.Warnings, wn)
 				}
-				colY[k] += h + gap
 			}
-			shorter := func() int {
-				if colY[1] < colY[0] {
-					return 1
-				}
-				return 0
-			}
-			if b.Edge != nil {
-				ops, h, hits := edgeCard(m, b, st, colW[0], now)
-				place(0, ops, h, hits)
-			}
-			if len(takeaways) > 0 {
-				k := 1
-				if b.Edge == nil {
-					k = 0
-				}
-				ops, h, hits := bypCard(m, b, takeaways, st, colW[k])
-				place(k, ops, h, hits)
-			}
-			for _, md := range mods {
-				k := shorter()
-				ops, h, hits := md(m, b, st, colW[k], now)
-				place(k, ops, h, hits)
-			}
-			cy = colY[0]
-			if colY[1] > cy {
-				cy = colY[1]
-			}
-			cy += 2
-		} else {
-			for _, card := range []func() ([]Op, float64, []Hit){
-				func() ([]Op, float64, []Hit) {
-					if b.Edge == nil {
-						return nil, 0, nil
+			mods := pickModules(fb, st)
+			if wide && len(mods) > 1 {
+				gap := 12.0
+				cw := (inner - gap) / 2
+				colX := [2]float64{pad, pad + cw + gap}
+				colY := [2]float64{cy, cy}
+				for _, md := range mods {
+					k := 0
+					if colY[1] < colY[0] {
+						k = 1
 					}
-					return edgeCard(m, b, st, inner, now)
-				},
-				func() ([]Op, float64, []Hit) {
-					if len(takeaways) == 0 {
-						return nil, 0, nil
-					}
-					return bypCard(m, b, takeaways, st, inner)
-				},
-			} {
-				if ops, h, hits := card(); len(ops) > 0 {
-					add(ops, pad, cy)
+					ops, h, hits := md(m, fb, st, cw, now)
+					add(ops, colX[k], colY[k])
 					for _, x := range hits {
-						addHit(x, pad, cy)
+						addHit(x, colX[k], colY[k])
 					}
-					cy += h + 12
+					colY[k] += h + gap
 				}
-			}
-			for _, md := range mods {
-				ops, h, hits := md(m, b, st, inner, now)
-				add(ops, pad, cy)
-				for _, x := range hits {
-					addHit(x, pad, cy)
+				cy = colY[0]
+				if colY[1] > cy {
+					cy = colY[1]
 				}
-				cy += h + 12
+				cy += 2
+			} else {
+				for _, md := range mods {
+					place1(md(m, fb, st, inner, now))
+				}
 			}
 		}
 	}
@@ -197,7 +185,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	}
 	// Everything else, already open (founder: no need to click "Open
 	// AFKed"): the full overview's sections follow the curated top.
-	if wide && (len(b.Stories) > 0 || b.LatestPatch != nil || len(b.TopVideos) > 0 || b.YouTubeTrending != "") {
+	if wide && depthOf(st) != DepthQuick && (len(b.Stories) > 0 || b.LatestPatch != nil || len(b.TopVideos) > 0 || b.YouTubeTrending != "") {
 		hd := "Everything else for " + briefing.ShortName(b.GameName)
 		add([]Op{{Kind: OpText, X: 0, Y: 4, Text: hd, Font: Font{Size: 18, Line: 24, Weight: 700}, Color: T.Text},
 			{Kind: OpLine, X: 0, Y: 36, W: inner, H: 1, Fill: T.Divider}}, pad, cy)
@@ -206,6 +194,11 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		gst.Full, gst.SkipTop, gst.Tab, gst.Scroll = true, true, 0, 0
 		// No duplicates: stories already in the curated top are left out below.
 		gst.Exclude = map[int]bool{}
+		for i := range st.Exclude {
+			if i >= 0 {
+				gst.Exclude[i] = true
+			}
+		}
 		for _, h := range L.Hits {
 			if h.InContent && (h.Action == ActOpen || h.Action == ActToggle) && h.Index >= 0 && h.Index < len(b.Stories) && h.URL == "" {
 				gst.Exclude[h.Index] = true
@@ -489,8 +482,8 @@ func pickModules(b briefing.Briefing, st UIState) []module {
 	// Community (links only) lives in its own tab, not the Overview
 	// (founder, 2026-12-07: "takes up too much room and is just links").
 	addIf(len(b.TopVideos) > 0 || b.YouTubeTrending != "", videoModule)
-	addIf(len(rewardsList(b)) > 0, rewardsModule)
-	addIf(len(b.Opportunities) > 0, opportunitiesModule)
+	addIf(len(rewardsShown(b, st)) > 0, rewardsModule)
+	// Opportunity Radar is now Your Next Move (Intelligence 2.0).
 	return mods
 }
 
@@ -769,7 +762,7 @@ func rewardsModule(m Measurer, b briefing.Briefing, st UIState, w float64, now t
 	T := Theme
 	ops, y, hits := moduleFrame(m, "Don't Miss Out", "View all →", w, tabOf("rewards"))
 	ip := 14.0
-	for k, i := range rewardsList(b) {
+	for k, i := range rewardsShown(b, st) {
 		if k == 3 {
 			break
 		}
@@ -881,4 +874,15 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 		y += lineH(FontBody)
 	}
 	return ops, y
+}
+
+// rewardsShown: Don't Miss Out without events already shown above.
+func rewardsShown(b briefing.Briefing, st UIState) []int {
+	var out []int
+	for _, i := range rewardsList(b) {
+		if !st.Exclude[i] {
+			out = append(out, i)
+		}
+	}
+	return out
 }

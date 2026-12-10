@@ -8,6 +8,15 @@
 
 
 
+## 2026-12-10: Intelligence Engine 2.0, Phase 1 (composition)
+- Founder handoff "AFKed Intelligence Engine 2.0". Audit and plan: `docs/proposals/intelligence-2.md` (most of the pipeline already existed: facts with before/after values, clustering, confidence, expiry, never-recycle).
+- Problem found in today's render: the Winter Solstice event appeared four times on the Overview, the patch twice, the recoil change twice, and nothing marked the top development.
+- New `briefing.Compose`: a confirmed critical alert (official or 2+ outlets only), **The 30-second catch-up** (3–5 rows, the top development first and larger, its biggest sized change shown without a tap), and **Your Next Move** (one ranked list; verified deadlines first; store deals after in-game actions; countdowns only from verified end dates). Every story appears once on the page. Rows expand in place: details, what to do, the source and "Read it in AFKed", or an honest note when only a headline was available.
+- Depth switch **Quick / Full / Sweaty**, saved on this PC (`settings.briefDepth`). Quick: alert, catch-up, next move. Full (default): everything, each story once (founder 2026-12-07: everything open on launch). Sweaty: every row opened. Same cached data; switching never fetches.
+- Replaced at the top: Before You Play, the Edge card, Opportunity Radar, What to Try Today (their data feeds the catch-up and Next Move).
+- Tests: `briefing` TestComposeEachStoryOnce, TopDevelopmentFirst, ExpiredRewardRemoved, UnknownExpiryNoCountdown, AlertNeedsConfirmation, NoRepeatOnRelaunch, IsPure; `layout` TestOverviewEachStoryOnce (400 and 760, Quick and Full), TestOverviewDepths, TestCatchUpExpands. Also fixed a crash in the unreleased feedback page (empty note) with `TestFeedbackSentWithoutNote`.
+- Not yet verified on Windows: performance baseline and 125%/150% screenshots.
+
 ## 2026-12-10: AFKed Pulse (Make AFKed Better) and the new tagline
 - Founder handoff "AFKed Pulse": Phase 1 built. Header button **Make AFKed Better** (left of the lock), feedback page with four categories, a 2,000-character box (Enter for new lines, Ctrl+V pastes), unchecked-by-default technical details with an exact preview, Send Feedback, rotating confirmations that auto-close. Local outbox with limits, de-dup and back-off; nothing is sent until the endpoint is set (`pulse.Endpoint` is empty), and the catalog kill switch `"pulse"` stops it. Settings › Privacy & data › Reset feedback ID. Privacy text updated.
 - Service: `services/pulse-worker` (Cloudflare Worker + D1 schema, allowlist validation, spam flags, hashed-address limits, token-protected export for the review session); manual deploy workflow. Waits on the founder's free Cloudflare account and secrets (docs/proposals/pulse.md).

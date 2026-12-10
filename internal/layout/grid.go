@@ -228,7 +228,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			}
 			cyy += h + 12
 		}
-		if len(b.TryToday) > 0 {
+		if len(b.TryToday) > 0 && !st.SkipTop { // under the Overview top, Your Next Move has these
 			ops, h, hits := tryTodayCard(m, b, st, inner)
 			addOps(ops, pad, cyy)
 			for _, h2 := range hits {

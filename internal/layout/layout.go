@@ -92,6 +92,7 @@ const (
 	ActPulseText // feedback page: focus the text box
 	ActPulseDiag // feedback page: include technical details (toggle)
 	ActPulseSend // feedback page: Send Feedback
+	ActDepth     // Overview: briefing depth (Index into Depths: Quick, Full, Sweaty)
 )
 
 // Hit is a clickable region.
@@ -190,6 +191,9 @@ type UIState struct {
 	ClassOpen int
 	// Pulse: the "Make AFKed Better" page (PageFeedback).
 	Pulse PulseUI
+	// Depth: Overview depth, DepthQuick / DepthFull ("" = Full) /
+	// DepthSweaty. Remembered on this PC.
+	Depth string
 }
 
 func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil && st.HasImage(url) }
