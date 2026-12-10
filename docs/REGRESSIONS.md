@@ -57,3 +57,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | Discover games page had no click targets and didn't list your games | internal/layout:TestDiscoverOpensBriefings, internal/app:TestDiscoverOpensUninstalledGame |
 | 2026-12-10 | Destiny 2: nothing new for the player showed nothing; now shows the last published changes, dated | internal/briefing:TestNothingNewShowsLastChanges |
 | 2026-12-10 | Watch: Trending matched For This Game, Newest-videos link double-encoded, labels named the franchise (The Elder Scrolls) not the game | internal/layout:TestTrendingIsNotForThisGame, internal/briefing:TestShortNameKeepsTheGame |
+| 2026-12-10 | Light mode kept a dark window background on Windows 11 (renderer filled the dark theme colour, not the panel's) | internal/layout:TestLightPanelEverywhere |

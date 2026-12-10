@@ -1458,10 +1458,17 @@ func (o *Overlay) paintTo(mem uintptr, w, h int32) {
 	T := layout.Theme
 
 	for _, op := range o.L.Panel {
+		// The panel's own fill, so light mode's background is light too
+		// (founder, 2026-12-10: "light mode not working - still showing
+		// dark background": this used the dark theme colour directly).
+		bg := uint32(op.Fill)
+		if op.Fill == 0 {
+			bg = uint32(T.PanelBg)
+		}
 		if o.dwmRound {
-			g.FillRect(0, 0, float64(w), float64(h), uint32(T.PanelBg)) // DWM draws corners + border
+			g.FillRect(0, 0, float64(w), float64(h), bg) // DWM draws corners + border
 		} else {
-			g.FillRect(0, 0, float64(w), float64(h), uint32(T.PanelBg))
+			g.FillRect(0, 0, float64(w), float64(h), bg)
 			g.FillRoundRect(0.5, 0.5, op.W*S-1, op.H*S-1, op.Radius*S, uint32(op.Fill), uint32(op.Border), true)
 		}
 	}

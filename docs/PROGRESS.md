@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-10 — v0.40.4: light mode background fixed on Windows 11
+
+Details: docs/releases/v0.40.4-cost.md.
+
 ## 2026-12-10 — v0.40.3: real Trending, correct YouTube links, better short names
 
 Details: docs/releases/v0.40.3-cost.md.

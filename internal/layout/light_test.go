@@ -50,3 +50,31 @@ func TestLightModeOptIn(t *testing.T) {
 		t.Fatal("no Time to Play")
 	}
 }
+
+// TestLightPanelEverywhere (founder, 2026-12-10: "light mode not working -
+// still showing dark background"): the Windows renderer paints the window
+// background from the layout's panel fill, so in light mode every page's
+// panel must be light.
+func TestLightPanelEverywhere(t *testing.T) {
+	b := briefing.Demo(now)
+	lum := func(c Color) float64 {
+		r, g, bl := float64((c>>16)&0xFF), float64((c>>8)&0xFF), float64(c&0xFF)
+		return 0.2126*r + 0.7152*g + 0.0722*bl
+	}
+	loading := b
+	loading.State = briefing.StateLoading
+	for name, st := range map[string]UIState{
+		"catch up": {}, "watch": {Tab: TabWatch}, "toolkit": {Tab: TabToolkit}, "settings": {Page: PageSettings},
+		"games": {Page: PageGames}, "discover": {Page: PageDiscover}, "about": {Page: PageAbout}, "feedback": {Page: PageFeedback},
+	} {
+		st.Light = true
+		L := Build(b, st, ApproxMeasurer{}, 760, 900, now)
+		if len(L.Panel) == 0 || lum(L.Panel[0].Fill) < 200 {
+			t.Errorf("%s: light-mode panel is dark", name)
+		}
+	}
+	L := Build(loading, UIState{Light: true}, ApproxMeasurer{}, 760, 700, now)
+	if len(L.Panel) == 0 || lum(L.Panel[0].Fill) < 200 {
+		t.Error("loading screen: light-mode panel is dark")
+	}
+}
