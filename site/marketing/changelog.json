@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.54.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Star games in My Games: the side menu shows your favorites"
+   },
+   {
+    "kind": "new",
+    "text": "Toolkit favorites follow you to every game"
+   },
+   {
+    "kind": "fix",
+    "text": "Game art shows for all your games"
+   }
+  ]
+ },
+ {
   "version": "0.53.2",
   "date": "2026-12-11",
   "changes": [

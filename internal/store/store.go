@@ -199,6 +199,11 @@ type State struct {
 	ArtLookup map[string]ArtLookup `json:"artLookup,omitempty"`
 	// FavGames: games the player starred (side menu), in starring order.
 	FavGames []string `json:"favGames,omitempty"`
+	// FavTools: Toolkit sites starred in any game, shown in every game
+	// (founder, 2026-12-11); PinTools: those on the minimized icon / under
+	// the top bar (max 3).
+	FavTools []FavTool `json:"favTools,omitempty"`
+	PinTools []string  `json:"pinTools,omitempty"`
 	// Notified: notification event IDs already announced (no repeat sound,
 	// even after a restart), and when the sound last played.
 	Notified  map[string]time.Time `json:"notified,omitempty"`
@@ -434,4 +439,14 @@ func (o *OverlaySettings) MovedTo(x, y int, fromMini bool) {
 type ArtLookup struct {
 	SteamAppID int       `json:"id,omitempty"`
 	Checked    time.Time `json:"checked"`
+}
+
+// FavTool is a starred Toolkit site, kept with enough to show it in any
+// game's Toolkit.
+type FavTool struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	URL      string `json:"url"`
+	Desc     string `json:"desc,omitempty"`
+	Category string `json:"category,omitempty"`
 }

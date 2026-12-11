@@ -11,6 +11,7 @@ import (
 
 	"afked/internal/briefing"
 	"afked/internal/detect"
+	"afked/internal/resources"
 	"afked/internal/sources"
 	"afked/internal/sponsor"
 	"afked/internal/store"
@@ -1372,5 +1373,59 @@ func TestNotifyWhileClosed(t *testing.T) {
 	defer ui.mu.Unlock()
 	if len(ui.notifies) != 1 {
 		t.Fatal("a game with briefings turned off never notifies")
+	}
+}
+
+type urlRecorder struct{ urls []string }
+
+func (r *urlRecorder) Prefetch(ctx context.Context, urls []string) int {
+	r.urls = append(r.urls, urls...)
+	return 0
+}
+
+// TestAllMyGamesArtIsFetched (founder, 2026-12-11: "still can't see game
+// logos"): other games' pictures are downloaded too, not only the one
+// being played.
+func TestAllMyGamesArtIsFetched(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	rec := &urlRecorder{}
+	a.Images = rec
+	a.state.Games["steam-24960"] = &store.GameState{Name: "Battlefield: Bad Company 2", SteamAppID: 24960, LastStart: t0}
+	a.prefetchImages("steam-730", 730, nil)
+	want := sources.SteamHeader(24960)
+	for _, u := range rec.urls {
+		if u == want {
+			return
+		}
+	}
+	t.Fatalf("My Games art not fetched: %v", rec.urls)
+}
+
+// TestToolkitFavoritesFollowYou (founder, 2026-12-11: "if I favorite wowhead
+// and go into COD, I can see it there"): a starred site shows in every
+// game's Toolkit, starred and pinnable; older per-game stars carry over.
+func TestToolkitFavoritesFollowYou(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.Resources = func(key string) []resources.Resource {
+		if key == "wow" {
+			return []resources.Resource{{ID: "wowhead", Name: "Wowhead", URL: "https://www.wowhead.com"}, {ID: "icy", Name: "Icy Veins", URL: "https://www.icy-veins.com"}}
+		}
+		return []resources.Resource{{ID: "wzstats", Name: "WZ Stats", URL: "https://wzstats.gg"}}
+	}
+	a.state.Games["wow"] = &store.GameState{Name: "WoW", ResFav: []string{"icy"}} // starred before this release
+	a.ToggleResourceFavorite("wow", "wowhead")
+	a.ToggleResourcePin("cod", "wowhead")
+	cod := a.ResourcesFor("cod")
+	p := a.ResourcePrefs("cod")
+	names := map[string]bool{}
+	for _, r := range cod {
+		names[r.ID] = true
+	}
+	if !names["wowhead"] || !names["icy"] || !names["wzstats"] || !p.Favorites["wowhead"] || !p.Favorites["icy"] || !p.Pinned["wowhead"] {
+		t.Fatalf("CoD's Toolkit should carry WoW favorites: %v %+v", names, p)
+	}
+	a.ToggleResourceFavorite("cod", "wowhead") // unstar from CoD
+	if p := a.ResourcePrefs("wow"); p.Favorites["wowhead"] || p.Pinned["wowhead"] {
+		t.Fatal("unstarring anywhere unstars everywhere (and unpins)")
 	}
 }

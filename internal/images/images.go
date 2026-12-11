@@ -8,6 +8,7 @@ import (
 	"context"
 	"crypto/sha1"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"image"
 	"image/draw"
@@ -172,9 +173,53 @@ func (c *Cache) fetch(ctx context.Context, url string) error {
 			if c.fetchURL(ctx, url, alt) == nil {
 				return nil
 			}
+			// Newest apps only serve hashed addresses: ask the store for it.
+			if id := steamHeaderApp(url); id != "" {
+				if h := c.steamHeaderImage(ctx, id); h != "" && c.fetchURL(ctx, url, h) == nil {
+					return nil
+				}
+			}
 		}
 	}
 	return err
+}
+
+// steamHeaderApp: the app ID of a legacy Steam header.jpg address.
+func steamHeaderApp(u string) string {
+	for _, legacy := range []string{"https://cdn.akamai.steamstatic.com/steam/apps/", "https://cdn.cloudflare.steamstatic.com/steam/apps/"} {
+		if rest := strings.TrimPrefix(u, legacy); rest != u && strings.HasSuffix(rest, "/header.jpg") {
+			return strings.TrimSuffix(rest, "/header.jpg")
+		}
+	}
+	return ""
+}
+
+// steamHeaderImage asks Steam's store for an app's current header image
+// address (store app details, the same store used for game identity).
+func (c *Cache) steamHeaderImage(ctx context.Context, id string) string {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://store.steampowered.com/api/appdetails?filters=basic&appids="+id, nil)
+	if err != nil {
+		return ""
+	}
+	req.Header.Set("User-Agent", "AFKed/0.9 (+https://afked.ai; game art)")
+	resp, err := c.Client.Do(req)
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	var out map[string]struct {
+		Success bool `json:"success"`
+		Data    struct {
+			Header string `json:"header_image"`
+		} `json:"data"`
+	}
+	if json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&out) != nil {
+		return ""
+	}
+	if d := out[id]; d.Success && strings.HasPrefix(d.Data.Header, "https://") && strings.Contains(d.Data.Header, "steamstatic.com/") {
+		return d.Data.Header
+	}
+	return ""
 }
 
 // SteamAssetAlt: the store_item_assets address of a legacy Steam art URL

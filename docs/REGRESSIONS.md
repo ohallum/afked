@@ -110,3 +110,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | A CoD season announcement was labelled "Buff" (founder) | internal/briefing:TestSeasonAnnouncementIsNotABuff |
 | 2026-12-11 | Wide Catch Up per the founder's mockup | internal/layout:TestWideCatchUp |
 | 2026-12-11 | Minimize / open / minimize quickly while loading froze the loading screen (founder) | internal/overlay:TestMinimizeWhileLoading |
+| 2026-12-11 | Game art missing: other games' pictures were never downloaded; newest Steam apps need the store's hashed address (founder) | internal/app:TestAllMyGamesArtIsFetched |
+| 2026-12-11 | Side menu: only favorites, Briefing first; clicking a favorite removed it (current game hidden) (founder) | internal/layout:TestFavoriteGamesInSideMenu |
+| 2026-12-11 | Toolkit favorites shared across games (founder) | internal/app:TestToolkitFavoritesFollowYou |

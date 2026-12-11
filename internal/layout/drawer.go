@@ -31,12 +31,13 @@ const (
 )
 
 type navItem struct {
-	id     int
-	label  string
-	count  int  // games tracked (My Games), shown as a quiet number
-	game   int  // recent game: index into b.MyGames (+1); 0 = not a game
-	indent bool // shown under My Games
-	fav    bool // a favorite game (star before its name)
+	id      int
+	label   string
+	count   int  // games tracked (My Games), shown as a quiet number
+	game    int  // recent game: index into b.MyGames (+1); 0 = not a game
+	indent  bool // shown under My Games
+	fav     bool // a favorite game (star before its name)
+	current bool // the game being viewed
 }
 
 // navItems: the drawer is global navigation only (founder, 2026-12-07);
@@ -47,26 +48,22 @@ func navItems(b briefing.Briefing) []navItem {
 	// game's content lives in the tabs (Catch Up replaced Home, Toolkit
 	// replaced Resources), so nothing here duplicates a tab.
 	var items []navItem
+	// Briefing: back to this game's Catch Up, checked, like the logo
+	// (founder, 2026-12-11).
+	if b.GameKey != "" {
+		items = append(items, navItem{id: NavHome, label: "Briefing"})
+	}
 	if len(b.MyGames) > 0 {
 		items = append(items, navItem{id: NavGames, label: "My Games", count: len(b.MyGames)})
-		// Favorites first (founder, 2026-12-11: "favorite the game and it
-		// will show you that on the side bar"), then up to 3 recent ones.
-		shown := map[int]bool{}
+		// Only the games the player starred (founder, 2026-12-11: "remove
+		// any games off side bar that aren't favorited"), the one being
+		// viewed included, so switching to it doesn't drop it.
 		f := 0
 		for i, g := range b.MyGames {
-			if g.Favorite && g.Key != b.GameKey && f < 6 {
-				items = append(items, navItem{id: NavGames, label: g.Name, game: i + 1, indent: true, fav: true})
-				shown[i] = true
+			if g.Favorite && f < 8 {
+				items = append(items, navItem{id: NavGames, label: g.Name, game: i + 1, indent: true, fav: true, current: g.Key == b.GameKey})
 				f++
 			}
-		}
-		n := 0
-		for i, g := range b.MyGames {
-			if shown[i] || g.Current || g.Key == b.GameKey || g.Installed || n == 3 {
-				continue
-			}
-			items = append(items, navItem{id: NavGames, label: g.Name, game: i + 1, indent: true})
-			n++
 		}
 	}
 	if len(b.Discover) > 0 || len(b.MyGames) > 1 {
@@ -171,6 +168,9 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 			act := it.game - 1
 			hov := st.Hover.Action == ActGame && st.Hover.Index == act
 			gf, gc := Color(TokBrandGraphite), T.Text2
+			if it.current {
+				gf, gc = Mix(TokBrandAfkPurple, TokBrandGraphite, 0.16), T.Text
+			}
 			if hov {
 				gf, gc = T.CardHover, T.Text
 			}
@@ -286,6 +286,18 @@ func buildGames(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			meta = "Playing now"
 		}
 		L.Content = append(L.Content, Op{Kind: OpText, X: tx, Y: cy + 40, Text: meta, Font: FontSmall, Color: T.Text2})
+		// Favorite star (founder, 2026-12-11: "favorite in my games"):
+		// favorites are what the side menu lists.
+		scol := T.Text3
+		if g.Favorite {
+			scol = T.Warning
+		}
+		L.Content = append(L.Content, starIcon(x+cw-24, cy+ch/2, 8, scol, g.Favorite)...)
+		ftip := "Favorite: keep " + g.Name + " in the side menu"
+		if g.Favorite {
+			ftip = "Remove " + g.Name + " from the side menu"
+		}
+		L.Hits = append(L.Hits, Hit{X: x + cw - 42, Y: cy, W: 38, H: ch, Action: ActGameFav, Index: i, InContent: true, Key: true, Tip: ftip})
 		L.Hits = append(L.Hits, Hit{X: x, Y: cy, W: cw, H: ch, Action: ActGame, Index: i, InContent: true})
 	}
 	if len(b.MyGames) > 0 {
