@@ -128,6 +128,9 @@ type App struct {
 	// CatalogGame: a catalog game's name and Steam ID (Discover: open a
 	// suggested game's briefing even when it isn't installed).
 	CatalogGame func(key string) (name string, steamAppID int, ok bool)
+	// CatalogAlias: a catalog game's real name when name is one of its
+	// aliases or launcher codes ("cod25" → "Call of Duty: Black Ops 7").
+	CatalogAlias func(name string) (realName string, ok bool)
 	// BrandLogo: official logo URL for games without Steam art.
 	BrandLogo func(key string) string
 	// EntityIcons: official icons by entity name for a game, cached.
@@ -717,6 +720,13 @@ func (a *App) myGamesLocked() []briefing.GameRef {
 			// Black Ops 7): hidden once the recognised entry exists.
 			if id := a.SteamAppFor(k, gs.Name); id != 0 && a.state.Games["steam-"+strconv.Itoa(id)] != nil {
 				continue
+			}
+		}
+		// Saved before detection knew the code (founder, 2026-12-11: the
+		// drawer still said "cod25"): show, and keep, the real name.
+		if a.CatalogAlias != nil && !strings.Contains(gs.Name, " ") {
+			if real, ok := a.CatalogAlias(gs.Name); ok && real != gs.Name {
+				gs.Name = real
 			}
 		}
 		r := briefing.GameRef{Key: k, Name: gs.Name, LastPlayed: gs.LastEnd}

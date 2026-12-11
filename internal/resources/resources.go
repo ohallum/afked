@@ -42,7 +42,7 @@ var statusJSON []byte
 var Categories = []string{"Official", "Databases", "Builds", "Performance", "Addons/Mods", "Guides", "Maps", "Economy", "Esports", "Community", "Progress", "Utilities"}
 
 // Intents: what the player wants to do.
-var Intents = []string{"improve build", "find gear", "make currency", "analyze gameplay", "customize UI", "find community", "explore map", "track progress", "learn game", "optimize performance"}
+var Intents = []string{"improve build", "find gear", "make currency", "analyze gameplay", "customize UI", "find community", "explore map", "track progress", "learn game", "optimize performance", "tier sets"}
 
 // Resource is one bookmarkable tool.
 type Resource struct {

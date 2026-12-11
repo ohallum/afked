@@ -67,6 +67,74 @@
     {
       "code": "wowcirclejerk",
       "expect": "wow"
+    },
+    {
+      "code": "weakauras",
+      "expect": "weakauras"
+    },
+    {
+      "code": "wago",
+      "expect": "wago"
+    },
+    {
+      "code": "raider",
+      "expect": "raider"
+    },
+    {
+      "code": "trueshotlodge",
+      "expect": "trueshot"
+    },
+    {
+      "code": "maelstrom",
+      "expect": "maelstrom"
+    },
+    {
+      "code": "wyrmrest",
+      "expect": "wyrmrest"
+    },
+    {
+      "code": "holymackerel",
+      "expect": "priest"
+    },
+    {
+      "code": "focusedwill",
+      "expect": "priest"
+    },
+    {
+      "code": "lazymacro",
+      "expect": "macro"
+    },
+    {
+      "code": "mythicdungeons",
+      "expect": "mythic"
+    },
+    {
+      "code": "wowtransmog",
+      "expect": "transmog"
+    },
+    {
+      "code": "wowgoldmaking",
+      "expect": "gold"
+    },
+    {
+      "code": "wowpets",
+      "expect": "pet"
+    },
+    {
+      "code": "wowmounts",
+      "expect": "mount"
+    },
+    {
+      "code": "warcrafttavern",
+      "expect": "tavern"
+    },
+    {
+      "code": "icyveins",
+      "expect": "icy veins"
+    },
+    {
+      "code": "wowheadforever",
+      "expect": "wowhead"
     }
   ],
   "bnet-wow@forever": [
@@ -100,6 +168,30 @@
     {
       "code": "skyhold",
       "expect": "skyhold"
+    },
+    {
+      "code": "foreverwow",
+      "expect": "forever"
+    },
+    {
+      "code": "wowheadforever",
+      "expect": "forever"
+    },
+    {
+      "code": "icyveins",
+      "expect": "icy veins"
+    },
+    {
+      "code": "warcrafttavern",
+      "expect": "tavern"
+    },
+    {
+      "code": "weakauras",
+      "expect": "weakauras"
+    },
+    {
+      "code": "wago",
+      "expect": "wago"
     }
   ],
   "steam-1938090": [

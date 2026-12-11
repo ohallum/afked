@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "_note": "AFKed Resources registry. Resource identity is separate from game mappings. A mapping lists exact game keys; 'game@edition' matches only that edition; shared=true means every edition of the listed base game. Status: seed (curated, awaiting link check) | verified | unavailable | quarantined. Per-game universal resources (official site, Steam hub, SteamDB, PCGamingWiki, subreddits, verified Discords) are derived automatically from the catalog.",
   "resources": [
     {
@@ -1895,6 +1895,66 @@
       "status": "seed",
       "checked": "",
       "evidence": "Dedicated WoW Forever section on the site, verified 2026-12-10 (founder: Forever toolkit was empty); awaiting CI link check"
+    },
+    {
+      "id": "wowhead-forever-sets",
+      "name": "Wowhead: Forever item sets",
+      "url": "https://www.wowhead.com/forever/item-sets",
+      "desc": "Every WoW Forever item set, filterable by class and raid tier.",
+      "categories": [
+        "Databases",
+        "Builds"
+      ],
+      "intents": [
+        "find gear",
+        "tier sets"
+      ],
+      "credibility": "established",
+      "usefulness": 0.85,
+      "pricing": "",
+      "status": "seed",
+      "checked": "",
+      "evidence": "Verified page, 2026-12-11 (founder: \"there should be a place to see all the tier sets, theyre on wowhead\"); awaiting CI link check"
+    },
+    {
+      "id": "icyveins-forever-tier1",
+      "name": "Icy Veins: Forever Tier 1 sets",
+      "url": "https://www.icy-veins.com/wow-forever/tier-1-sets",
+      "desc": "All Tier 1 class sets with their bonuses and where they drop.",
+      "categories": [
+        "Guides",
+        "Builds"
+      ],
+      "intents": [
+        "find gear",
+        "tier sets"
+      ],
+      "credibility": "established",
+      "usefulness": 0.8,
+      "pricing": "",
+      "status": "seed",
+      "checked": "",
+      "evidence": "Verified page, 2026-12-11 (founder: \"there should be a place to see all the tier sets, theyre on wowhead\"); awaiting CI link check"
+    },
+    {
+      "id": "wowhead-item-sets",
+      "name": "Wowhead: item sets",
+      "url": "https://www.wowhead.com/item-sets",
+      "desc": "Every Retail item set and tier set, filterable by class and tier.",
+      "categories": [
+        "Databases",
+        "Builds"
+      ],
+      "intents": [
+        "find gear",
+        "tier sets"
+      ],
+      "credibility": "established",
+      "usefulness": 0.8,
+      "pricing": "",
+      "status": "seed",
+      "checked": "",
+      "evidence": "Verified page, 2026-12-11 (founder: \"there should be a place to see all the tier sets, theyre on wowhead\"); awaiting CI link check"
     }
   ],
   "mappings": [
@@ -2612,6 +2672,27 @@
       "resource": "forums-forever",
       "games": [
         "bnet-wow@forever"
+      ],
+      "shared": false
+    },
+    {
+      "resource": "wowhead-forever-sets",
+      "games": [
+        "bnet-wow@forever"
+      ],
+      "shared": false
+    },
+    {
+      "resource": "icyveins-forever-tier1",
+      "games": [
+        "bnet-wow@forever"
+      ],
+      "shared": false
+    },
+    {
+      "resource": "wowhead-item-sets",
+      "games": [
+        "bnet-wow@retail"
       ],
       "shared": false
     }

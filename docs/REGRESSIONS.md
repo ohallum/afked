@@ -68,3 +68,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | CS2 Your Next Move: HLTV interviews labelled "Claim" | internal/intel:TestEsportsNewsIsNotAClaim |
 | 2026-12-10 | Text past the panel edge at 400px (Discover, Settings, Toolkit community note) | internal/layout:TestNoOverflowAnywhere |
 | 2026-12-10 | Site's video picture stale since the Videos → Watch rename (capture matched "Videos") | cmd/afked-capture videoTab (Watch) |
+| 2026-12-11 | Drawer still showed "cod25" for a game saved before the detection fix | internal/app:TestSavedAliasNameIsFixed |
+| 2026-12-11 | WoW Forever Meta: "Tier Lists" didn't help (no tier sets); nerf news and vlogs under "Top meta builds" | internal/layout:TestForeverTierSetsAndMetaVideos |

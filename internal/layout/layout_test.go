@@ -491,7 +491,7 @@ func TestLockButton(t *testing.T) {
 	L := Build(b, UIState{}, m, 760, 900, now)
 	inHeader := false
 	for _, h := range L.Hits {
-		inHeader = inHeader || (h.Action == ActLock && h.Y < TokChromeHeaderHeight && h.Tip == "Unlock to move the overlay")
+		inHeader = inHeader || (h.Action == ActLock && h.Y < TokChromeHeaderHeight && strings.HasPrefix(h.Tip, "Unlock to move the overlay"))
 	}
 	if !inHeader {
 		t.Fatal("locked by default, with an unlock button in the header")

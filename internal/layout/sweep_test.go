@@ -24,6 +24,8 @@ func TestNoOverflowAnywhere(t *testing.T) {
 		states["page-"+p] = UIState{Page: p}
 	}
 	states["profile"] = UIState{ProfileOpen: true}
+	states["discord-catchup"] = UIState{HasDiscord: true}
+	states["discord-watch"] = UIState{HasDiscord: true, Tab: TabWatch}
 	states["drawer"] = UIState{DrawerT: 1}
 	for name, st := range states {
 		for _, w := range []float64{400, 760, 900} {

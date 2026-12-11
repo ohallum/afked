@@ -468,7 +468,12 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		vbase := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
 		var vids []int
 		for k, v := range b.TopVideos {
-			if (id == "meta" && intel.IsMetaTitle(v.Title)) || (id == "guides" && intel.IsGuideTitle(v.Title)) {
+			// The video block follows the selected filter too (founder,
+			// 2026-12-11: the same videos showed under "Tier Lists").
+			if id == "meta" && filtered && !filterKeepsTitle(b, tab, st.TabFilter, v.Title) {
+				continue
+			}
+			if (id == "meta" && intel.IsMetaVideo(v.Title)) || (id == "guides" && intel.IsGuideTitle(v.Title)) {
 				vids = append(vids, k)
 			}
 		}
@@ -496,6 +501,18 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 				cyy += 64 + 8
 			}
 			cyy += 8
+		}
+		// Tier sets (MMOs): a way to see every set, wherever the stories are
+		// thin (founder, 2026-12-11: "there should be a place to see all
+		// the tier sets, theyre on wowhead").
+		if id == "meta" && (!filtered || st.TabFilter == "tiers") {
+			if ops, h, hits := tierSetLinks(m, b, st, inner); h > 0 {
+				addOps(ops, pad, cyy)
+				for _, h2 := range hits {
+					addHit(h2, pad, cyy)
+				}
+				cyy += h + 10
+			}
 		}
 		// Meta with no published builds: the creators' current meta loadout
 		// videos lead (the most useful meta there is), before older articles.

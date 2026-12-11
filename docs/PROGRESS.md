@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.43.0: tier sets, Discord button, smarter minimized icon, cod25 cleanup
+
+Details: docs/releases/v0.43.0-cost.md.
+
 ## 2026-12-10 — v0.42.0: content integrity, minimize, streamlined Settings, more videos, debug pass
 
 Details: docs/releases/v0.42.0-cost.md. Lessons: docs/INTEL-RULES.md.

@@ -90,10 +90,52 @@ func TestMinimize(t *testing.T) {
 		t.Fatal("header has a minimize button")
 	}
 	L := Build(b, UIState{Minimized: true}, ApproxMeasurer{}, 760, 900, now)
-	if L.W != MiniW || L.H != MiniH || len(L.Hits) != 1 || L.Hits[0].Action != ActMinimize || L.Hits[0].Index != 1 {
+	if L.W != MiniW || L.H != MiniH || !hasHit(L, ActMinimize) || !hasHit(L, ActRefresh) {
 		t.Fatalf("minimized pill: %vx%v hits %+v", L.W, L.H, L.Hits)
 	}
 	if n := b.NewsCount(); n > 0 && !strings.Contains(allText(L), fmt.Sprint(n)) {
 		t.Fatal("the pill shows how many new stories wait")
+	}
+}
+
+// TestMiniNewsGlow (founder, 2026-12-11): while minimized AFKed checks
+// for news; when the count rises, the pill lights up and its refresh
+// button opens a refreshed briefing.
+func TestMiniNewsGlow(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	n := b.NewsCount()
+	if n == 0 {
+		t.Skip("demo has no news")
+	}
+	calm := Build(b, UIState{Minimized: true, MiniSeen: n}, ApproxMeasurer{}, 760, 900, now)
+	lit := Build(b, UIState{Minimized: true, MiniSeen: n - 1}, ApproxMeasurer{}, 760, 900, now)
+	if calm.Panel[0].Border == lit.Panel[0].Border || lit.Panel[0].Border != TokBrandAfkPurple {
+		t.Fatal("new stories since minimizing light the pill")
+	}
+	ok := false
+	for _, h := range lit.Hits {
+		ok = ok || (h.Action == ActRefresh && h.Index == 1)
+	}
+	if !ok {
+		t.Fatal("the pill's refresh opens a refreshed briefing")
+	}
+}
+
+// TestDiscordButton (founder, 2026-12-11: "a button at the top of AFKed
+// that opens your discord… there too when it is minimized"): only when
+// Discord is installed; in the header and on the minimized icon.
+func TestDiscordButton(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	if hasHit(Build(b, UIState{}, ApproxMeasurer{}, 760, 900, now), ActOpenDiscord) {
+		t.Fatal("no Discord button when Discord isn't installed")
+	}
+	if !hasHit(Build(b, UIState{HasDiscord: true}, ApproxMeasurer{}, 760, 900, now), ActOpenDiscord) {
+		t.Fatal("header Discord button")
+	}
+	mini := Build(b, UIState{HasDiscord: true, Minimized: true}, ApproxMeasurer{}, 760, 900, now)
+	if !hasHit(mini, ActOpenDiscord) || !hasHit(mini, ActRefresh) || !hasHit(mini, ActMinimize) || mini.W != MiniW+MiniRefreshW {
+		t.Fatal("minimized icon: open, Discord and refresh")
 	}
 }

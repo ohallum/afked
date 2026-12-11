@@ -507,9 +507,10 @@ func KeyDown(vk int) bool {
 }
 
 const (
-	WM_NCHITTEST    = 0x0084
-	WM_EXITSIZEMOVE = 0x0232
-	HTCAPTION       = 2
+	WM_NCHITTEST     = 0x0084
+	WM_EXITSIZEMOVE  = 0x0232
+	WM_ENTERSIZEMOVE = 0x0231
+	HTCAPTION        = 2
 )
 
 // WindowRect returns a window's screen rectangle.

@@ -1,5 +1,31 @@
 [
  {
+  "version": "0.43.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "A Discord button in the header and on the minimized icon opens Discord, no Alt+Tab"
+   },
+   {
+    "kind": "new",
+    "text": "Minimized AFKed checks for news every 30 minutes and lights up when something new arrives; its refresh button opens a fresh briefing"
+   },
+   {
+    "kind": "new",
+    "text": "Drag the minimized icon anywhere and AFKed opens from there"
+   },
+   {
+    "kind": "new",
+    "text": "MMOs get a Tier Sets filter with links to every tier set (WoW Forever: Wowhead and Icy Veins)"
+   },
+   {
+    "kind": "fix",
+    "text": "Top meta builds only shows build videos, and Black Ops 7 shows its real name in your games list"
+   }
+  ]
+ },
+ {
   "version": "0.42.0",
   "date": "2026-12-10",
   "changes": [

@@ -110,6 +110,7 @@ const (
 	ActDiscoverGame     // Discover: open a suggested game's briefing (URL = game key)
 	ActSettingsAdvanced // Settings: show or hide the Advanced group
 	ActMinimize         // collapse the overlay to a small pill (restore: click it)
+	ActOpenDiscord      // open (or focus) the Discord app, no Alt+Tab
 )
 
 // Hit is a clickable region.
@@ -149,11 +150,17 @@ type UIState struct {
 	SettingsAdvanced bool
 	// Minimized: the overlay is collapsed to a pill in its corner.
 	Minimized bool
-	Expanded  map[int]bool
-	Hover     HoverKey
-	Scroll    float64
-	ShowOff   bool // player unticked "Show this when I launch <game>"
-	Tab       int  // wide layout: 0 = Overview, n = section tab
+	// HasDiscord: the Discord app is installed (its discord:// link is
+	// registered), so the header and the minimized icon offer it.
+	HasDiscord bool
+	// MiniSeen: the new-story count when it was minimized; a higher count
+	// later lights the pill up (something new came in).
+	MiniSeen int
+	Expanded map[int]bool
+	Hover    HoverKey
+	Scroll   float64
+	ShowOff  bool // player unticked "Show this when I launch <game>"
+	Tab      int  // wide layout: 0 = Overview, n = section tab
 	// HasImage reports whether an image URL is cached and drawable. Nil
 	// means no images (layout reserves no space for them).
 	HasImage func(url string) bool
@@ -1021,18 +1028,31 @@ func redditStats(s briefing.Story, sep string) string {
 	return out
 }
 
-// MiniW, MiniH: the minimized icon's size (logical px).
-const MiniW, MiniH = 124.0, 44.0
+// MiniW, MiniH: the minimized icon's size (logical px); MiniRefreshW is
+// its refresh button at the right end.
+const MiniW, MiniH, MiniRefreshW = 158.0, 44.0, 38.0
+
+// MiniWidth: the pill's width (wider with the Discord button).
+func MiniWidth(st UIState) float64 {
+	if st.HasDiscord {
+		return MiniW + MiniRefreshW
+	}
+	return MiniW
+}
+
+// MiniButtonsW: the width of the pill's buttons at its right end.
+func MiniButtonsW(st UIState) float64 { return MiniWidth(st) - (MiniW - MiniRefreshW) }
 
 // buildMini: the minimized overlay, a small pill with the wordmark and how
 // many new stories wait. One click opens the briefing (founder,
 // 2026-12-10: "you can just maximize it", no shortcut needed).
 func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 	T := Theme
-	L := Layout{W: MiniW, H: MiniH}
-	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: MiniW, H: MiniH, Radius: MiniH / 2, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
+	W := MiniWidth(st)
+	L := Layout{W: W, H: MiniH}
+	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: W, H: MiniH, Radius: MiniH / 2, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
 	if st.Hover.Action == ActMinimize {
-		L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 2, Y: 2, W: MiniW - 4, H: MiniH - 4, Radius: MiniH/2 - 2, Fill: T.CardHover})
+		L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 2, Y: 2, W: W - 4, H: MiniH - 4, Radius: MiniH/2 - 2, Fill: T.CardHover})
 	}
 	f := Font{Size: 17, Line: 22, Weight: 800}
 	L.Header = append(L.Header, Op{Kind: OpText, X: 16, Y: (MiniH - 22) / 2, Text: "afked.", Font: f, Color: TokBrandAfkPurple})
@@ -1043,11 +1063,47 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 			lbl = "99+"
 		}
 		bw := math.Max(24, m.Width(lbl, FontSmallB)+12)
-		bx := MiniW - 12 - bw
+		bx := W - MiniButtonsW(st) - 6 - bw
+		if n > st.MiniSeen {
+			// Something new since it was minimized: a soft glow ring.
+			L.Panel[0].Border = TokBrandAfkPurple
+			tip = fmt.Sprintf("Open AFKed · %d new (%d since you minimized)", n, n-st.MiniSeen)
+		}
 		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: bx, Y: (MiniH - 24) / 2, W: bw, H: 24, Radius: 12, Fill: actionPurple},
 			Op{Kind: OpText, X: bx + (bw-m.Width(lbl, FontSmallB))/2, Y: (MiniH - lineH(FontSmallB)) / 2, Text: lbl, Font: FontSmallB, Color: 0xFFFFFF})
-		tip = fmt.Sprintf("Open AFKed · %d new", n)
+		if n <= st.MiniSeen {
+			tip = fmt.Sprintf("Open AFKed · %d new", n)
+		}
 	}
-	L.Hits = []Hit{{X: 0, Y: 0, W: MiniW, H: MiniH, Action: ActMinimize, Index: 1, Key: true, Tip: tip}}
+	// Refresh (founder, 2026-12-11): opens a freshly checked Catch Up, not
+	// just where the player left off.
+	rx := W - MiniRefreshW
+	if st.Hover.Action == ActRefresh {
+		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: rx + 2, Y: 6, W: MiniRefreshW - 8, H: MiniH - 12, Radius: (MiniH - 12) / 2, Fill: T.CardHover})
+	}
+	L.Header = append(L.Header, Op{Kind: OpLine, X: rx, Y: 10, W: 1, H: MiniH - 20, Fill: T.Divider})
+	L.Header = append(L.Header, refreshIcon(rx+(MiniRefreshW-4)/2, MiniH/2, T.Text2)...)
+	L.Hits = []Hit{{X: rx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActRefresh, Index: 1, Key: true, Tip: "Open a refreshed briefing"}}
+	left := rx
+	if st.HasDiscord {
+		dx := rx - MiniRefreshW
+		if st.Hover.Action == ActOpenDiscord {
+			L.Header = append(L.Header, Op{Kind: OpRoundRect, X: dx + 2, Y: 6, W: MiniRefreshW - 8, H: MiniH - 12, Radius: (MiniH - 12) / 2, Fill: T.CardHover})
+		}
+		L.Header = append(L.Header, Op{Kind: OpLine, X: dx, Y: 10, W: 1, H: MiniH - 20, Fill: T.Divider})
+		L.Header = append(L.Header, discordIcon(dx+(MiniRefreshW-4)/2, MiniH/2, T.Text2)...)
+		L.Hits = append(L.Hits, Hit{X: dx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActOpenDiscord, Key: true, Tip: "Open Discord"})
+		left = dx
+	}
+	L.Hits = append(L.Hits, Hit{X: 0, Y: 0, W: left, H: MiniH, Action: ActMinimize, Index: 1, Key: true, Tip: tip})
 	return L
+}
+
+// discordIcon: a chat bubble (a generic glyph, not Discord's logo).
+func discordIcon(cx, cy float64, c Color) []Op {
+	return []Op{
+		{Kind: OpStroke, Pts: []float64{cx - 8, cy - 6, cx + 8, cy - 6, cx + 8, cy + 4, cx - 1, cy + 4, cx - 5, cy + 8, cx - 5, cy + 4, cx - 8, cy + 4, cx - 8, cy - 6}, Color: c, W: 1.8},
+		{Kind: OpRoundRect, X: cx - 4.5, Y: cy - 2.5, W: 3, H: 3, Radius: 1.5, Fill: c},
+		{Kind: OpRoundRect, X: cx + 1.5, Y: cy - 2.5, W: 3, H: 3, Radius: 1.5, Fill: c},
+	}
 }

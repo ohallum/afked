@@ -102,6 +102,12 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActMinimize, 0, "Minimize", false, minimizeIcon)
 		rx -= c.Hit + c.Gap
 	}
+	// Discord (founder, 2026-12-11): open the player's Discord without
+	// Alt+Tab. Only when Discord is installed; only where there's room.
+	if st.HasDiscord && width >= 560 {
+		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActOpenDiscord, 0, "Open Discord", false, discordIcon)
+		rx -= c.Hit + c.Gap
+	}
 	profileButton(L, b, st, m, rx, top, c)
 	rx -= c.Hit + c.Gap
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSettings, 0, "Settings", st.Page == PageSettings, gear)
@@ -111,7 +117,7 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	// Narrow overlays keep it in the profile menu only (no overlap).
 	if rx-(c.Hit+c.Gap) >= leftEnd+c.Gap {
 		rx -= c.Hit + c.Gap
-		lockTip := "Unlock to move the overlay"
+		lockTip := "Unlock to move the overlay (or hold Ctrl and drag it)"
 		if st.Unlocked {
 			lockTip = "Lock overlay position"
 		}

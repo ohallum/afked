@@ -1,7 +1,9 @@
 package layout
 
 import (
+	"math"
 	"regexp"
+	"strings"
 
 	"afked/internal/briefing"
 	"afked/internal/intel"
@@ -35,7 +37,9 @@ type TabFilter struct {
 var (
 	reHotfix = regexp.MustCompile(`(?i)\bhot ?fix(es)?\b`)
 	reTier   = regexp.MustCompile(`(?i)\btier ?lists?\b|\b[sa]-tier\b|\btier\b`)
-	reReset  = regexp.MustCompile(`(?i)\b(reset|weekly|daily)\b`)
+	// Tier sets (MMOs): raid sets, their bonuses and tokens.
+	reTierSet = regexp.MustCompile(`(?i)\btier ?(\d+ )?sets?\b|\bset bonus(es)?\b|\btier tokens?\b|\btier \d\b|\b\d[- ]?(piece|set)\b`)
+	reReset   = regexp.MustCompile(`(?i)\b(reset|weekly|daily)\b`)
 )
 
 func storyFilters(tab int) []TabFilter {
@@ -100,11 +104,24 @@ func TabFilters(b briefing.Briefing, st UIState) []TabFilter {
 			}
 		}
 	}
+	if UsesTierSets(b) {
+		// MMOs: "tier" means raid sets (founder, 2026-12-11).
+		for i := range fs {
+			if fs[i].ID == "tiers" {
+				fs[i].Label = "Tier Sets"
+				fs[i].keep = func(s briefing.Story) bool { return reTierSet.MatchString(s.Title) || reTier.MatchString(s.Title) }
+			}
+		}
+	}
 	if len(fs) == 0 {
 		return nil
 	}
 	idx := tabStories(b, GroupStories(b), tab)
 	for _, f := range fs {
+		if f.ID == "tiers" && UsesTierSets(b) && hasTierSetLinks(b) {
+			all = append(all, f) // the tier set pages are worth a chip on their own
+			continue
+		}
 		for _, i := range idx {
 			if s, ok := b.StoryAt(i); ok && f.keep(s) {
 				all = append(all, f)
@@ -112,7 +129,11 @@ func TabFilters(b briefing.Briefing, st UIState) []TabFilter {
 			}
 		}
 	}
-	if len(all) <= 2 {
+	tierLinks := false
+	for _, f := range all {
+		tierLinks = tierLinks || (f.ID == "tiers" && UsesTierSets(b) && hasTierSetLinks(b))
+	}
+	if len(all) <= 2 && !tierLinks {
 		return nil // one real filter is no choice at all
 	}
 	return all
@@ -253,4 +274,80 @@ func isOfficialVideo(s briefing.Story) bool {
 // depth, which is remembered).
 func IsCatchUp(b briefing.Briefing, st UIState) bool {
 	return st.Page == "" && st.Reader == 0 && validTab(b, st.Tab) == 0
+}
+
+// UsesTierSets: MMOs, where "tier" means raid gear sets.
+func UsesTierSets(b briefing.Briefing) bool {
+	for _, t := range b.Tags {
+		if strings.EqualFold(t, "mmo") || strings.EqualFold(t, "mmorpg") {
+			return true
+		}
+	}
+	return false
+}
+
+// filterKeepsTitle: whether the selected filter on a tab keeps a story or
+// video with this title (videos have no category, so the title decides).
+func filterKeepsTitle(b briefing.Briefing, tab int, filter, title string) bool {
+	for _, f := range TabFilters(b, UIState{Tab: tab}) {
+		if f.ID == filter && f.keep != nil {
+			return f.keep(briefing.Story{Item: sources.Item{Title: title}})
+		}
+	}
+	return true
+}
+
+// tierSetLinks: a "See every tier set" block from the game's toolkit
+// resources tagged for tier sets (verified pages, e.g. Wowhead's Forever
+// item sets and Icy Veins' Tier 1 sets).
+func tierSetLinks(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, float64, []Hit) {
+	if !UsesTierSets(b) {
+		return nil, 0, nil
+	}
+	T := Theme
+	var ops []Op
+	var hits []Hit
+	y := 0.0
+	n := 0
+	for i, r := range b.Resources {
+		tier := false
+		for _, it := range r.Intents {
+			tier = tier || it == "tier sets"
+		}
+		if !tier {
+			continue
+		}
+		if n == 0 {
+			ops = append(ops, Op{Kind: OpText, X: 2, Y: 0, Text: "See every tier set", Font: FontSmallB, Color: T.Text2})
+			y += lineH(FontSmallB) + 8
+		}
+		lbl := r.Name + " ↗"
+		lw := m.Width(lbl, FontSmallB) + 24
+		x := 0.0
+		if n%2 == 1 && w > 2*lw+10 {
+			x = w / 2
+		}
+		if x == 0 && n > 0 {
+			y += 38
+		}
+		ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y, W: math.Min(lw, w), H: 30, Radius: 15, Fill: T.CardBg, Border: T.PanelBorder, HasBorder: true},
+			Op{Kind: OpText, X: x + 12, Y: y + (30-lineH(FontSmallB))/2, Text: line1(m, lbl, FontSmallB, w-24), Font: FontSmallB, Color: T.AccentSoft})
+		hits = append(hits, Hit{X: x, Y: y, W: math.Min(lw, w), H: 30, Action: ActResOpen, Index: i, Key: true, Tip: r.Desc})
+		n++
+	}
+	if n == 0 {
+		return nil, 0, nil
+	}
+	return ops, y + 38, hits
+}
+
+func hasTierSetLinks(b briefing.Briefing) bool {
+	for _, r := range b.Resources {
+		for _, it := range r.Intents {
+			if it == "tier sets" {
+				return true
+			}
+		}
+	}
+	return false
 }

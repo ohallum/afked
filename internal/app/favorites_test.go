@@ -77,3 +77,31 @@ func TestDiscoverOpensUninstalledGame(t *testing.T) {
 		t.Fatal("unknown games don't open")
 	}
 }
+
+// TestSavedAliasNameIsFixed (founder, 2026-12-11: "still showing cod25"):
+// a game saved under a launcher code before detection knew it shows, and
+// keeps, its real name.
+func TestSavedAliasNameIsFixed(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.CatalogAlias = func(name string) (string, bool) {
+		if name == "cod25" {
+			return "Call of Duty: Black Ops 7", true
+		}
+		return "", false
+	}
+	a.mu.Lock()
+	a.state.Games["local-cod25"] = &store.GameState{Name: "cod25", Launches: 3, LastEnd: t0, Shown: map[string]int64{}}
+	mine := a.myGamesLocked()
+	name := a.state.Games["local-cod25"].Name
+	a.mu.Unlock()
+	found := false
+	for _, g := range mine {
+		found = found || g.Name == "Call of Duty: Black Ops 7"
+		if g.Name == "cod25" {
+			t.Fatal("still cod25")
+		}
+	}
+	if !found || name != "Call of Duty: Black Ops 7" {
+		t.Fatalf("saved name not fixed: %q %+v", name, mine)
+	}
+}

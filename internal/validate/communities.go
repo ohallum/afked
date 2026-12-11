@@ -143,9 +143,13 @@ func invite(ctx context.Context, client *http.Client, code string) (guild string
 // MinCommunityMembers is the smallest server listed.
 const MinCommunityMembers = 1000
 
+// MaxCommunities: the most verified servers kept per game.
+const MaxCommunities = 20
+
 // TopCommunities checks every candidate invite (discord_candidates.json plus
-// the catalog's own) and returns, per game key, up to 10 real servers about
-// that game, most members first (founder, 2026-12-07: "top 5-10").
+// the catalog's own) and returns, per game key, up to 20 real servers about
+// that game, most members first (founder, 2026-12-07: "top 5-10";
+// 2026-12-11: "top 20 discord communities for wow… and for other games").
 func TopCommunities(ctx context.Context, cat *catalog.Catalog, now time.Time) (map[string][]catalog.Community, []string) {
 	cands, err := catalog.DiscordCandidates()
 	if err != nil {
@@ -221,8 +225,8 @@ func TopCommunities(ctx context.Context, cat *catalog.Catalog, now time.Time) (m
 			list = append(list, catalog.Community{Name: r.guild, URL: "https://discord.gg/" + c.Code, Verified: now.Format("2006-01-02"), Members: r.members, Official: r.off})
 		}
 		sort.SliceStable(list, func(i, j int) bool { return list[i].Members > list[j].Members })
-		if len(list) > 10 {
-			list = list[:10]
+		if len(list) > MaxCommunities {
+			list = list[:MaxCommunities]
 		}
 		if len(list) > 0 {
 			out[key] = list

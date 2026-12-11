@@ -183,3 +183,12 @@ func IsClaimable(text string) bool {
 }
 
 var reClaimish = regexp.MustCompile(`(?i)\b(rewards?|double xp|2xp|bonus xp|login bonus|giveaway|log in to|limited[- ]time (mode|event|reward)s?)\b`)
+
+// reMetaVideo: a video is a "meta build" video only when its title is
+// about builds, tier lists or set-ups. Founder (2026-12-11, WoW Forever):
+// "WoW Forever Raids NERFED" and "Becoming Strongest Warrior EU" sat under
+// "Top meta builds" because "nerfed" and "strongest" counted.
+var reMetaVideo = regexp.MustCompile(`(?i)\b(tier ?lists?|[sa]-tier|best (loadouts?|builds?|class(es)?|specs?|weapons?|guns?|decks?|comps?|agents?|heroes?|champions?|legends?|talents?|gear|setup|settings)|builds?|loadouts?|bis|best in slot|spec rankings?|dps rankings?|talents?|rotations?|meta (build|spec|report|comp|loadout|deck)s?|(is|the) (new )?meta|top \d+ (builds?|loadouts?|specs?|classes|weapons|guns)|set bonus(es)?|tier sets?)\b`)
+
+// IsMetaVideo: the title is about builds, tier lists or set-ups.
+func IsMetaVideo(t string) bool { return reMetaVideo.MatchString(t) }

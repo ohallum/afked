@@ -30,7 +30,14 @@ const (
 	timerID = 1
 	animID  = 2 // loading bar + fade-in (30 ms, only while animating)
 	pulseID = 3 // AFKed Pulse: close the confirmation after a moment
+	miniID  = 4 // minimized: check for news every MiniRefresh
 )
+
+// MiniRefresh: how often a minimized AFKed checks for news (founder,
+// 2026-12-11: "refresh every 30 mins or hour… when it is minimized to show
+// you that there is something new"). Each check goes through the sources'
+// guard (TTL, backoff, caps), so it never hammers a source.
+const MiniRefresh = 30 * 60 * 1000
 
 // Callbacks are invoked on the UI thread.
 type Callbacks struct {
@@ -64,6 +71,9 @@ type Callbacks struct {
 	SavePosition func(x, y int)
 	// SetWidth saves the overlay width (dragged edge or a quick size).
 	SetWidth func(int)
+	// HasDiscord / OpenDiscord: the Discord app is installed; open it.
+	HasDiscord  func() bool
+	OpenDiscord func()
 	// Metric counts a local, aggregate-only usage event (Meta V2 §10:
 	// Meta opens, build expansions, copies). Stays on this PC.
 	Metric func(name string)
@@ -152,10 +162,11 @@ type Overlay struct {
 	tracking bool
 	// Resize by dragging the inner edge (founder, 2026-12-10).
 	resizing   bool
-	dragW      float64 // live width while dragging (0: the saved width)
-	dragAnchor int32   // the fixed edge (screen px) or the centre when centred
-	drawerTo   float64 // drawer slide target: 0 closed, 1 open
-	unlocked   bool    // the overlay can be dragged (default locked, every start)
+	moveStart  winapi.RECT // the pill's spot when a drag began (click vs drag)
+	dragW      float64     // live width while dragging (0: the saved width)
+	dragAnchor int32       // the fixed edge (screen px) or the centre when centred
+	drawerTo   float64     // drawer slide target: 0 closed, 1 open
+	unlocked   bool        // the overlay can be dragged (default locked, every start)
 	// kept: where the player was when the briefing was hidden, restored when
 	// the same briefing is reopened (hotkey) or after a manual refresh.
 	kept struct {
@@ -326,6 +337,7 @@ func (o *Overlay) relayout() {
 		o.st.ResizeEdge = "right"
 	}
 	o.st.Resizing = o.resizing
+	o.st.HasDiscord = o.CB.HasDiscord != nil && o.CB.HasDiscord()
 	o.st.OverlayWidth = set.Width
 	o.lastW, o.lastMaxH = width, maxH
 	o.st.Unlocked = o.unlocked
@@ -384,6 +396,17 @@ func (o *Overlay) relayout() {
 		// Where the player put it, kept fully on screen.
 		x = o.work.Left + int32(float64(set.X)*S)
 		y = o.work.Top + int32(float64(set.Y)*S)
+		if o.st.Minimized {
+			// The icon sits at the overlay's outer edge: right-aligned when
+			// the overlay is on the right half of the screen.
+			fullW := int32(float64(set.Width) * S)
+			if ww := int32(float64(o.work.Right-o.work.Left) * 0.62); fullW > ww {
+				fullW = ww
+			}
+			if x+fullW/2 > (o.work.Left+o.work.Right)/2 {
+				x = x + fullW - w
+			}
+		}
 		if x+w > o.work.Right {
 			x = o.work.Right - w
 		}
@@ -989,8 +1012,18 @@ func (o *Overlay) activate(h layout.Hit) {
 	case layout.ActMinimize:
 		// Index 0: the header's minimize button; 1: the pill (restore).
 		o.st.Minimized = h.Index == 0
+		if o.st.Minimized {
+			o.st.MiniSeen = o.b.NewsCount()
+			winapi.SetTimer(o.hwnd, miniID, MiniRefresh)
+		} else {
+			winapi.KillTimer(o.hwnd, miniID)
+		}
 		o.st.Hover = layout.HoverKey{}
 		o.relayout()
+	case layout.ActOpenDiscord:
+		if o.CB.OpenDiscord != nil {
+			o.CB.OpenDiscord()
+		}
 	case layout.ActSettingsAdvanced:
 		o.st.SettingsAdvanced = !o.st.SettingsAdvanced
 		o.relayout()
@@ -1029,7 +1062,9 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.relayout()
 	case layout.ActRefresh:
 		if h.Index == 1 && o.b.GameKey != "" {
-			// The logo: back to Catch Up, then the same refresh.
+			// The logo (or the minimized icon's refresh): back to Catch Up,
+			// opened in full, then the same refresh.
+			o.st.Minimized = false
 			o.closeSearch()
 			o.st.Page, o.st.Tab, o.st.Reader, o.st.Scroll = "", 0, 0, 0
 			o.drawerTo = 0
@@ -1104,6 +1139,16 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		if !o.unlocked && o.visible && !o.resizing && winapi.CtrlHeld() {
 			return winapi.HTCAPTION
 		}
+		// The minimized pill: drag it anywhere; a plain click opens AFKed
+		// (WM_EXITSIZEMOVE tells the two apart).
+		if o.st.Minimized && o.visible {
+			r := winapi.WindowRect(hwnd)
+			sx := int32(int16(l & 0xFFFF))
+			if float64(sx-r.Left)/o.scale < layout.MiniWidth(o.st)-layout.MiniButtonsW(o.st) {
+				return winapi.HTCAPTION
+			}
+			return winapi.HTCLIENT // the refresh button stays a button
+		}
 		// Unlocked: the header's empty area (or the whole loading screen
 		// apart from ×) drags the overlay, using Windows' own window move.
 		if o.unlocked && o.visible {
@@ -1114,9 +1159,36 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 				return winapi.HTCAPTION
 			}
 		}
+	case winapi.WM_ENTERSIZEMOVE:
+		o.moveStart = winapi.WindowRect(hwnd)
+		return 0
 	case winapi.WM_EXITSIZEMOVE:
+		r := winapi.WindowRect(hwnd)
+		if o.st.Minimized {
+			if abs32(r.Left-o.moveStart.Left)+abs32(r.Top-o.moveStart.Top) < 4 {
+				// A click, not a drag: open AFKed.
+				o.st.Minimized = false
+				o.relayout()
+				return 0
+			}
+			// Founder (2026-12-11): moving the minimized icon moves where
+			// AFKed opens. The full overlay lines up with the icon: its
+			// right edge on the right half of the screen, else its left.
+			if o.CB.SavePosition != nil {
+				S := o.scale
+				fullW := float64(o.Settings().Width) * S
+				if ww := float64(o.work.Right-o.work.Left) * 0.62; fullW > ww {
+					fullW = ww
+				}
+				x := float64(r.Left)
+				if (r.Left+r.Right)/2 > (o.work.Left+o.work.Right)/2 {
+					x = float64(r.Right) - fullW
+				}
+				o.CB.SavePosition(int((x-float64(o.work.Left))/S), int(float64(r.Top-o.work.Top)/S))
+			}
+			return 0
+		}
 		if o.CB.SavePosition != nil {
-			r := winapi.WindowRect(hwnd)
 			o.CB.SavePosition(int(float64(r.Left-o.work.Left)/o.scale), int(float64(r.Top-o.work.Top)/o.scale))
 		}
 		return 0
@@ -1179,6 +1251,14 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		o.relayout()
 		return 0
 	case winapi.WM_TIMER:
+		if w == miniID {
+			if o.st.Minimized && o.visible && o.CB.Refresh != nil && o.b.GameKey != "" && !o.loading {
+				o.CB.Refresh(o.b.GameKey) // a background update: stays minimized, the count updates
+			} else if !o.st.Minimized {
+				winapi.KillTimer(o.hwnd, miniID)
+			}
+			return 0
+		}
 		if w == pulseID {
 			winapi.KillTimer(o.hwnd, pulseID)
 			if o.visible && o.st.Page == layout.PageFeedback && o.st.Pulse.Sent != "" {
@@ -1850,4 +1930,11 @@ func (o *Overlay) endResize() {
 	}
 	o.dragW = 0
 	o.relayout()
+}
+
+func abs32(v int32) int32 {
+	if v < 0 {
+		return -v
+	}
+	return v
 }

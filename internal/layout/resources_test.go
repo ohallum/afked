@@ -8,6 +8,7 @@ import (
 	"afked/internal/briefing"
 	"afked/internal/catalog"
 	"afked/internal/resources"
+	"afked/internal/sources"
 )
 
 func resBriefing(t *testing.T, key, name string) briefing.Briefing {
@@ -88,6 +89,41 @@ func TestResourcesEmptyAndNarrow(t *testing.T) {
 			if op.Kind == OpText && op.X+(ApproxMeasurer{}).Width(op.Text, op.Font) > w+1 {
 				t.Fatalf("width %v: %q overflows", w, op.Text)
 			}
+		}
+	}
+}
+
+// TestForeverTierSetsAndMetaVideos (founder, 2026-12-11): WoW Forever's
+// Meta has "Tier Sets" with a way to see every set (Wowhead, Icy Veins);
+// nerf news and vlogs aren't "meta builds" videos.
+func TestForeverTierSetsAndMetaVideos(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := resBriefing(t, "bnet-wow@forever", "WoW Forever")
+	b.ApplyTags([]string{"mmo", "rpg"})
+	vid := func(id, title string) briefing.Story {
+		return briefing.Story{Item: sources.Item{ID: id, Title: title, Kind: "video", Role: "creator", Source: "C" + id, Views: 10000, Published: now.Add(-12 * time.Hour), URL: "https://youtu.be/" + id}}
+	}
+	b.TopVideos = []briefing.Story{vid("n", "WoW Forever Raids NERFED"), vid("s", "Becoming Strongest Warrior EU - I have no idea where to even start"), vid("t", "WoW Forever Tier List: Best DPS Specs for Raids")}
+	meta := tabID("meta")
+	chips := TabFilters(b, UIState{Tab: meta})
+	tierChip := false
+	for _, c := range chips {
+		tierChip = tierChip || (c.ID == "tiers" && c.Label == "Tier Sets")
+	}
+	if !tierChip {
+		t.Fatalf("MMO Meta: Tier Sets chip, got %+v", chips)
+	}
+	for _, f := range []string{"", "tiers"} {
+		L := Build(b, UIState{Tab: meta, TabFilter: f}, ApproxMeasurer{}, 760, 4000, now)
+		txt := allText(L)
+		if strings.Contains(txt, "Raids NERFED") || strings.Contains(txt, "Becoming Strongest") {
+			t.Fatalf("filter %q: nerf news / vlog shown as meta builds", f)
+		}
+		if !strings.Contains(txt, "See every tier set") || !strings.Contains(txt, "Wowhead: Forever item sets") {
+			t.Fatalf("filter %q: a way to see every tier set", f)
+		}
+		if !strings.Contains(txt, "Tier List: Best DPS") {
+			t.Fatalf("filter %q: the tier-list video belongs here", f)
 		}
 	}
 }

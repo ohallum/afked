@@ -34,7 +34,7 @@ import (
 )
 
 var (
-	version = "0.42.0-dev"
+	version = "0.43.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -292,6 +292,12 @@ func main() {
 		}
 		return "", 0, false
 	}
+	a.CatalogAlias = func(name string) (string, bool) {
+		if g := cat.ByName(name); g != nil {
+			return g.Name, true
+		}
+		return "", false
+	}
 	a.SteamAppFor = func(key, name string) int {
 		if g := cat.LookupKey(key); g != nil && g.SteamAppID != 0 {
 			return g.SteamAppID
@@ -543,6 +549,12 @@ func main() {
 	// Alt+Shift+A: bring the briefing back (or close it), any time.
 	t.OnHotkey = func() { go a.ToggleLast() }
 	ov.CB.Covered = func() { a.Covered(t.Notify) }
+	// Discord (founder, 2026-12-11): its desktop app registers discord://.
+	// Read-only registry check, once; opening only launches or focuses it.
+	hasDiscord := winapi.RegStr(syscall.HKEY_CURRENT_USER, `Software\Classes\discord\shell\open\command`, "") != "" ||
+		winapi.RegStr(syscall.HKEY_CLASSES_ROOT, `discord\shell\open\command`, "") != ""
+	ov.CB.HasDiscord = func() bool { return hasDiscord }
+	ov.CB.OpenDiscord = func() { _ = winapi.OpenURL("discord://-/channels/@me") }
 	ov.CB.SetWidth = func(w int) {
 		st := a.Settings()
 		st.Overlay.Width = w
