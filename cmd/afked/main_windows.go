@@ -40,7 +40,7 @@ import (
 )
 
 var (
-	version = "0.63.5-dev"
+	version = "0.64.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -94,6 +94,8 @@ const (
 	cmdPlayMinimize
 	cmdStartFull
 	cmdStartMini
+	cmdExitKeep
+	cmdExitMinimize
 	cmdPlayClose
 	cmdNotifyAll
 	cmdNotifyCustom
@@ -538,6 +540,9 @@ func main() {
 			if !st.Overlay.NotifySoundOff {
 				winapi.PlayWave(notify.Sound) // turning it on: a preview (founder); off stays silent
 			}
+		case cmdExitKeep, cmdExitMinimize:
+			st.Overlay.ExitMinimize = id == cmdExitMinimize
+			save()
 		case cmdStartFull, cmdStartMini:
 			st.Overlay.StartMini = id == cmdStartMini
 			save()
@@ -981,6 +986,9 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 	rows = append(rows, layout.SettingRow{Group: "General", Label: "When a game starts", Desc: "Start minimized: the small icon shows up with the count of what's new; click it for the briefing.", Choices: []layout.SettingChoice{
 		{Label: "Show the briefing", Cmd: cmdStartFull, On: !st.Overlay.StartMini},
 		{Label: "Start minimized", Cmd: cmdStartMini, On: st.Overlay.StartMini}}})
+	rows = append(rows, layout.SettingRow{Group: "General", Label: "When I exit a game", Desc: "AFKed keeps the last game's briefing; the next game you launch takes over.", Choices: []layout.SettingChoice{
+		{Label: "Keep AFKed open", Cmd: cmdExitKeep, On: !st.Overlay.ExitMinimize},
+		{Label: "Automatically minimize AFKed", Cmd: cmdExitMinimize, On: st.Overlay.ExitMinimize}}})
 	rows = append(rows, layout.SettingRow{Group: "General", Label: "When I click Time to Play", Desc: "Minimized, AFKed stays one click away in a corner.", Choices: []layout.SettingChoice{
 		{Label: "Minimize to the small icon", Cmd: cmdPlayMinimize, On: !st.Overlay.PlayCloses},
 		{Label: "Close AFKed", Cmd: cmdPlayClose, On: st.Overlay.PlayCloses}}})

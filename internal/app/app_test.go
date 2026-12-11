@@ -49,8 +49,11 @@ func (f *fakeUI) Hide() { f.mu.Lock(); f.hides++; f.mu.Unlock() }
 // miniUI is a UI that can start minimized.
 type miniUI struct {
 	fakeUI
-	minis []briefing.Briefing
+	minis     []briefing.Briefing
+	minimized int
 }
+
+func (f *miniUI) Minimize() { f.mu.Lock(); f.minimized++; f.mu.Unlock() }
 
 func (f *miniUI) ShowMinimized(b briefing.Briefing) {
 	f.mu.Lock()
@@ -154,11 +157,13 @@ func TestLaunchShowsThenRefreshesThenAutoCloses(t *testing.T) {
 	now.add(5 * time.Minute) // short session
 	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
 	a.Tick(ctx)
-	if ui.hides != 1 {
-		t.Fatal("overlay must close automatically when the game exits")
+	// Founder (2026-12-11, "When I exit a game"): AFKed stays open by
+	// default (TestExitGameSetting covers minimize).
+	if ui.hides != 0 {
+		t.Fatal("by default AFKed stays open when the game exits")
 	}
 	m := a.Metrics()
-	if m.GameLaunches != 1 || m.BriefingsShown != 1 || m.AutoClosed != 1 {
+	if m.GameLaunches != 1 || m.BriefingsShown != 1 || m.AutoClosed != 0 {
 		t.Fatalf("metrics = %+v", m)
 	}
 
@@ -1497,5 +1502,49 @@ func TestStartMinimizedSetting(t *testing.T) {
 	ui.mu.Unlock()
 	if shows != 1 {
 		t.Fatal("the shortcut / tray still opens the full briefing")
+	}
+}
+
+// Founder (2026-12-11): Settings › General › "When I exit a game": Keep
+// AFKed open (default) or Automatically minimize AFKed. Never closed by a
+// game exit; the last game's briefing stays for the shortcut; the next
+// launch switches to the new game.
+func TestExitGameSetting(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, _, p, now := newApp(t, f)
+	ui := &miniUI{}
+	a.UI = ui
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	now.add(time.Minute)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	if ui.hides != 0 || ui.minimized != 0 {
+		t.Fatalf("default: kept open (hides=%d minimized=%d)", ui.hides, ui.minimized)
+	}
+	if !a.ToggleLast() {
+		t.Fatal("the shortcut still works on the last game's briefing")
+	}
+	st := a.Settings()
+	st.Overlay.ExitMinimize = true
+	a.SetSettings(st)
+	if !a.Settings().Overlay.ExitMinimize {
+		t.Fatal("the preference is saved")
+	}
+	now.add(time.Minute)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	shows, hidesBefore := len(ui.shows), ui.hides
+	now.add(time.Minute)
+	p.queue = [][]detect.Event{{{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(ctx)
+	if ui.minimized != 1 || ui.hides != hidesBefore {
+		t.Fatalf("minimize: the existing small icon (minimized=%d hides=%d)", ui.minimized, ui.hides)
+	}
+	if shows == 0 {
+		t.Fatal("the next launch showed its briefing")
 	}
 }
