@@ -98,3 +98,7 @@ Every row marked ✅ has an entry in `internal/sources/registry.go` (terms URL, 
 - **How:** called from the player's PC, never from our servers. One lookup per unknown game, exact-name matches only, kept in local state (`steamChecked`); unmatched names are retried after 30 days. The player's own searches on "Which game is this?" are on demand. Kill switch ID `steamsearch`.
 - **Used for:** identity only. The game's news then comes from Steam News (already permitted) and its art from Steam's store CDN (already used).
 - **Limits:** delisted games (e.g. Battlefield: Bad Company 2) return nothing; the player can still pick from AFKed's catalog.
+
+## Site icons (Toolkit, 2026-12-11)
+
+Toolkit rows and tools pinned to the minimized icon show each site's own icon. AFKed asks **only that site** (its home page's `<link rel="icon">`/apple-touch-icon, then `/apple-touch-icon.png`, `/favicon.ico`), never a third-party icon service. Icons are cached on disk (max 128 px) and retried at most daily on failure. Reddit hosts are excluded (link-out only). Cost: $0; requests per user: about one per Toolkit site, once.

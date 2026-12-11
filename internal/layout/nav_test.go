@@ -7,7 +7,9 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/intel"
 	"afked/internal/resources"
+	"afked/internal/sources"
 )
 
 // TestBuildsNotLoadoutsForRPGs (founder, 2026-12-10: "why does it say
@@ -148,7 +150,7 @@ func TestMiniTools(t *testing.T) {
 	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
 	b := briefing.Demo(now)
 	b.Resources = []resources.Resource{{ID: "wowhead", Name: "Wowhead", URL: "https://www.wowhead.com"}, {ID: "icy", Name: "Icy Veins", URL: "https://www.icy-veins.com"}, {ID: "logs", Name: "Warcraft Logs"}, {ID: "x", Name: "X"}, {ID: "y", Name: "Y"}}
-	fav := resources.Prefs{Favorites: map[string]bool{"wowhead": true, "icy": true, "logs": true, "x": true}}
+	fav := resources.Prefs{Favorites: map[string]bool{"wowhead": true, "icy": true, "logs": true, "x": true, "y": true}, Pinned: map[string]bool{"wowhead": true, "icy": true, "logs": true, "x": true}}
 	L := Build(b, UIState{Minimized: true, ResPrefs: fav}, ApproxMeasurer{}, 760, 900, now)
 	n := 0
 	for _, h := range L.Hits {
@@ -161,5 +163,113 @@ func TestMiniTools(t *testing.T) {
 	}
 	if hasHit(Build(b, UIState{Minimized: true, ResPrefs: fav, HideMiniTools: true}, ApproxMeasurer{}, 760, 900, now), ActResOpen) {
 		t.Fatal("the setting turns them off")
+	}
+	// Starring alone doesn't pin (founder: "another option to add it to
+	// the minimized window"); starred rows in Toolkit offer the pin.
+	starOnly := resources.Prefs{Favorites: map[string]bool{"wowhead": true}}
+	if hasHit(Build(b, UIState{Minimized: true, ResPrefs: starOnly}, ApproxMeasurer{}, 760, 900, now), ActResOpen) {
+		t.Fatal("a star alone shouldn't put a site on the icon")
+	}
+	if !hasHit(Build(b, UIState{Tab: TabToolkit, ResPrefs: starOnly}, ApproxMeasurer{}, 760, 6000, now), ActResPin) {
+		t.Fatal("a starred Toolkit site offers 'add to the minimized icon'")
+	}
+}
+
+// TestRefreshFromIconShowsLoadingAtOnce: the icon's refresh opens straight
+// on the loading screen for the same game, never the old briefing.
+func TestRefreshFromIconShowsLoadingAtOnce(t *testing.T) {
+	b := briefing.Demo(time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC))
+	l := LoadingFor(b)
+	if !IsLoading(l) || l.GameKey != b.GameKey || l.GameName != b.GameName || len(l.Stories) != 0 {
+		t.Fatalf("refresh should open on the loading screen for %s: %+v", b.GameKey, l.State)
+	}
+}
+
+// TestHeaderIsGrouped (founder, 2026-12-11: "make that more orderly"):
+// tools | you | window, left to right.
+func TestHeaderIsGrouped(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	L := Build(briefing.Demo(now), UIState{HasDiscord: true}, ApproxMeasurer{}, 900, 900, now)
+	xs := map[Action]float64{}
+	for _, h := range L.Hits {
+		if _, ok := xs[h.Action]; !ok && h.Y < 60 {
+			xs[h.Action] = h.X
+		}
+	}
+	order := []Action{ActSearch, ActOpenDiscord, ActSettings, ActProfile, ActLock, ActMinimize, ActClose}
+	for i := 1; i < len(order); i++ {
+		a, b := xs[order[i-1]], xs[order[i]]
+		if a == 0 || b == 0 || a >= b {
+			t.Fatalf("header order wrong at %d: %v", i, xs)
+		}
+	}
+}
+
+// TestSearchFindsEverything (founder, 2026-12-11: "say priest… it should
+// come up with videos, builds, etc, everything"; "a button that takes me
+// out"): grouped results across videos, builds and Toolkit, and an ×.
+func TestSearchFindsEverything(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Briefing{GameKey: "bnet-wow@forever", GameName: "WoW Forever", State: briefing.StateFresh, Generated: now,
+		TopVideos: []briefing.Story{{Item: sources.Item{ID: "v1", Title: "Holy Priest raid healing guide", Kind: "video", URL: "https://www.youtube.com/watch?v=v1", Published: now.Add(-time.Hour)}}},
+		Library:   map[intel.Section][]briefing.Story{intel.Meta: {{Item: sources.Item{ID: "m1", Title: "Shadow Priest best build for Onyxia", URL: "https://example.com/sp", Published: now.Add(-2 * time.Hour)}, Section: intel.Meta}}},
+		Resources: []resources.Resource{{ID: "pd", Name: "Priest Discord", URL: "https://discord.gg/warcraftpriest", Desc: "Class community"}, {ID: "x", Name: "Wowhead", URL: "https://www.wowhead.com", Desc: "Database"}},
+	}
+	res := b.Search("priest")
+	var titles []string
+	for _, g := range GroupSearch(b, res) {
+		titles = append(titles, g.Title)
+	}
+	got := "|" + strings.Join(titles, "|") + "|"
+	for _, want := range []string{"Videos", "Builds & meta", "Toolkit"} {
+		if !strings.Contains(got, "|"+want+"|") {
+			t.Fatalf("search for priest should find %s, got %s", want, got)
+		}
+	}
+	L := Build(b, UIState{Page: PageSearch, Query: "priest"}, ApproxMeasurer{}, 760, 1200, now)
+	closeBtn := false
+	for _, h := range L.Hits {
+		closeBtn = closeBtn || (h.Action == ActSearch && h.Index == 2)
+	}
+	if !closeBtn {
+		t.Fatal("search needs a close button")
+	}
+}
+
+// TestNewWhileMinimized (founder, 2026-12-11): the icon pulses when a check
+// finds something new, and Catch Up opens with what arrived on top until
+// it's opened or dismissed.
+func TestNewWhileMinimized(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	if len(b.Stories) < 3 {
+		t.Skip("demo too small")
+	}
+	known := map[string]bool{}
+	for _, s := range b.Stories[1:] {
+		known[s.URL+"|"+s.Title] = true
+	}
+	fresh := FreshSince(b, known)
+	if len(fresh) != 1 || fresh[0] != 0 || FreshSince(b, nil) != nil {
+		t.Fatalf("only the story that arrived while minimized is fresh: %v", fresh)
+	}
+	L := Build(b, UIState{Fresh: fresh}, ApproxMeasurer{}, 760, 1400, now)
+	strip, dismiss := false, false
+	for _, op := range L.Content {
+		strip = strip || strings.HasPrefix(op.Text, "New while minimized")
+	}
+	for _, h := range L.Hits {
+		dismiss = dismiss || h.Action == ActDismissFresh
+	}
+	if !strip || !dismiss {
+		t.Fatal("Catch Up should lead with 'New while minimized' and a dismiss")
+	}
+	if strings.Contains(fmt.Sprint(Build(b, UIState{}, ApproxMeasurer{}, 760, 1400, now).Content), "New while minimized") {
+		t.Fatal("no strip without fresh stories")
+	}
+	calm := Build(b, UIState{Minimized: true}, ApproxMeasurer{}, 760, 900, now)
+	pulse := Build(b, UIState{Minimized: true, MiniPulse: 0.5}, ApproxMeasurer{}, 760, 900, now)
+	if len(pulse.Panel) <= len(calm.Panel) {
+		t.Fatal("the icon pulses when something new arrives")
 	}
 }

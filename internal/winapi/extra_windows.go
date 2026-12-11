@@ -540,3 +540,49 @@ func MonitorRectForWindow(hwnd uintptr) RECT {
 	pGetMonitorInfoW2.Call(mon, uintptr(unsafe.Pointer(&mi)))
 	return mi.RcMonitor
 }
+
+var (
+	pEnumWindows        = user32.NewProc("EnumWindows")
+	pGetWindow          = user32.NewProc("GetWindow")
+	pGetWindowTextW     = user32.NewProc("GetWindowTextW")
+	pIsIconic           = user32.NewProc("IsIconic")
+	pSwitchToThisWindow = user32.NewProc("SwitchToThisWindow")
+	enumCB              uintptr
+	enumOut             []TopWindow
+)
+
+// TopWindow is a top-level window (for raising the player's Discord).
+type TopWindow struct {
+	Handle  uintptr
+	PID     uint32
+	Title   string
+	Visible bool
+	Owned   bool
+}
+
+// TopWindows lists top-level windows (UI thread only: not reentrant).
+func TopWindows() []TopWindow {
+	if enumCB == 0 {
+		enumCB = syscall.NewCallback(func(h, _ uintptr) uintptr {
+			var buf [256]uint16
+			n, _, _ := pGetWindowTextW.Call(h, uintptr(unsafe.Pointer(&buf[0])), 256)
+			owner, _, _ := pGetWindow.Call(h, 4) // GW_OWNER
+			enumOut = append(enumOut, TopWindow{Handle: h, PID: WindowPID(h), Title: syscall.UTF16ToString(buf[:n]), Visible: IsWindowVisible(h), Owned: owner != 0})
+			return 1
+		})
+	}
+	enumOut = nil
+	pEnumWindows.Call(enumCB, 0)
+	out := enumOut
+	enumOut = nil
+	return out
+}
+
+// RaiseWindow restores a window if minimized and brings it to the front.
+func RaiseWindow(h uintptr) {
+	if r, _, _ := pIsIconic.Call(h); r != 0 {
+		ShowWindow(h, 9) // SW_RESTORE
+	}
+	SetForegroundWindow(h)
+	pSwitchToThisWindow.Call(h, 1) // Alt+Tab-style switch where focus rules refuse the above
+}

@@ -92,8 +92,16 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	x += 2
 	leftEnd := x + wmW + 4
 
-	// Right, from the edge inwards: close, profile, settings, search.
+	// Right, in three groups (founder, 2026-12-11: "make that more
+	// orderly"), from the edge inwards:
+	//   window: close, minimize, lock  |  you: profile, settings  |
+	//   tools: Discord, search  (then Make AFKed Better).
 	rx := width - c.PadX + inset - c.Hit
+	divider := func() {
+		gx := rx + c.Hit + c.Gap/2 + 3 // centred in the widened gap
+		L.Header = append(L.Header, Op{Kind: OpLine, X: gx, Y: top + c.Hit*0.25, W: 1, H: c.Hit * 0.5, Fill: T.Divider})
+		rx -= 6
+	}
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActClose, 0, "Close (Esc)", false, closeIcon)
 	rx -= c.Hit + c.Gap
 	// Minimize (founder, 2026-12-10): a small icon stays on screen; click
@@ -102,27 +110,29 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActMinimize, 0, "Minimize", false, minimizeIcon)
 		rx -= c.Hit + c.Gap
 	}
+	// Lock / unlock moving the overlay. Narrow overlays keep it in the
+	// profile menu only (no overlap).
+	if width >= 520 {
+		lockTip := "Unlock to move the overlay (or hold Ctrl and drag it)"
+		if st.Unlocked {
+			lockTip = "Lock overlay position"
+		}
+		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActLock, 1, lockTip, st.Unlocked, func(cx, cy float64, col Color) []Op { return lockIcon(cx, cy, col, st.Unlocked) })
+		rx -= c.Hit + c.Gap
+	}
+	divider()
+	profileButton(L, b, st, m, rx, top, c)
+	rx -= c.Hit + c.Gap
+	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSettings, 0, "Settings", st.Page == PageSettings, gear)
+	rx -= c.Hit + c.Gap
+	divider()
 	// Discord (founder, 2026-12-11): open the player's Discord without
 	// Alt+Tab. Only when Discord is installed; only where there's room.
 	if st.HasDiscord && width >= 560 {
 		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActOpenDiscord, 0, "Open Discord", false, discordIcon)
 		rx -= c.Hit + c.Gap
 	}
-	profileButton(L, b, st, m, rx, top, c)
-	rx -= c.Hit + c.Gap
-	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSettings, 0, "Settings", st.Page == PageSettings, gear)
-	rx -= c.Hit + c.Gap
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSearch, 0, "Search (Ctrl+K)", st.Page == PageSearch, searchIcon)
-	// Lock / unlock moving the overlay (founder: back in the header).
-	// Narrow overlays keep it in the profile menu only (no overlap).
-	if rx-(c.Hit+c.Gap) >= leftEnd+c.Gap {
-		rx -= c.Hit + c.Gap
-		lockTip := "Unlock to move the overlay (or hold Ctrl and drag it)"
-		if st.Unlocked {
-			lockTip = "Lock overlay position"
-		}
-		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActLock, 1, lockTip, st.Unlocked, func(cx, cy float64, col Color) []Op { return lockIcon(cx, cy, col, st.Unlocked) })
-	}
 	// AFKed Pulse: "Make AFKed Better", left of the lock (handoff §2).
 	if !st.Unlocked {
 		rx = pulseButton(L, b, st, m, rx, leftEnd, top, c)

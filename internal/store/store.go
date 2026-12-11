@@ -152,6 +152,7 @@ type GameState struct {
 	// Resources tab: starred resource IDs and when each was last opened
 	// (unix). Local only; never sent anywhere.
 	ResFav    []string         `json:"resFav,omitempty"`
+	ResPin    []string         `json:"resPin,omitempty"` // starred sites pinned to the minimized icon (max 3)
 	ResOpened map[string]int64 `json:"resOpened,omitempty"`
 }
 

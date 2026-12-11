@@ -349,6 +349,7 @@ func universal(g *catalog.Game, comms []catalog.Community) []Resource {
 // Prefs are the player's local signals (favorites and recent opens).
 type Prefs struct {
 	Favorites map[string]bool
+	Pinned    map[string]bool // on the minimized icon (founder, 2026-12-11)
 	Opened    map[string]time.Time
 }
 

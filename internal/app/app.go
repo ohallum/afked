@@ -20,6 +20,7 @@ import (
 
 	"afked/internal/briefing"
 	"afked/internal/detect"
+	"afked/internal/images"
 	"afked/internal/sources"
 	"afked/internal/store"
 )
@@ -1012,6 +1013,12 @@ func (a *App) prefetchImages(key string, appID int, items []sources.Item) {
 	if a.Discover != nil {
 		for _, d := range a.Discover(key) {
 			urls = append(urls, d.Image, sources.SteamHeader(d.SteamAppID))
+		}
+	}
+	// Toolkit site icons (founder, 2026-12-11), asked of each site itself.
+	for _, r := range a.Resources(key) {
+		if k := images.IconKey(r.URL); k != "" {
+			urls = append(urls, k)
 		}
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
@@ -2013,10 +2020,15 @@ func (a *App) resGameLocked(key string) *store.GameState {
 func (a *App) ResourcePrefs(key string) resources.Prefs {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	p := resources.Prefs{Favorites: map[string]bool{}, Opened: map[string]time.Time{}}
+	p := resources.Prefs{Favorites: map[string]bool{}, Pinned: map[string]bool{}, Opened: map[string]time.Time{}}
 	if gs := a.state.Games[key]; gs != nil {
 		for _, id := range gs.ResFav {
 			p.Favorites[id] = true
+		}
+		for _, id := range gs.ResPin {
+			if p.Favorites[id] {
+				p.Pinned[id] = true
+			}
 		}
 		for id, t := range gs.ResOpened {
 			p.Opened[id] = time.Unix(t, 0)
@@ -2042,8 +2054,41 @@ func (a *App) ToggleResourceFavorite(key, id string) {
 		out = append(out, id)
 	}
 	gs.ResFav = out
+	if found { // unstarred: off the minimized icon too
+		gs.ResPin = without(gs.ResPin, id)
+	}
 	a.mu.Unlock()
 	a.saveState()
+}
+
+// MaxPinned: starred sites that fit on the minimized icon.
+const MaxPinned = 3
+
+// ToggleResourcePin puts a starred site on the minimized icon, or takes it
+// off. A fourth pin replaces the oldest one.
+func (a *App) ToggleResourcePin(key, id string) {
+	a.mu.Lock()
+	gs := a.resGameLocked(key)
+	if len(without(gs.ResPin, id)) < len(gs.ResPin) {
+		gs.ResPin = without(gs.ResPin, id)
+	} else {
+		gs.ResPin = append(gs.ResPin, id)
+		if len(gs.ResPin) > MaxPinned {
+			gs.ResPin = gs.ResPin[len(gs.ResPin)-MaxPinned:]
+		}
+	}
+	a.mu.Unlock()
+	a.saveState()
+}
+
+func without(xs []string, id string) []string {
+	var out []string
+	for _, x := range xs {
+		if x != id {
+			out = append(out, x)
+		}
+	}
+	return out
 }
 
 // ResourceOpened records that the player opened a resource (recent list).

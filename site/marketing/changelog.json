@@ -1,5 +1,39 @@
 [
  {
+  "version": "0.45.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Search finds everything: builds, guides, videos, news, patch notes and Toolkit sites, grouped"
+   },
+   {
+    "kind": "new",
+    "text": "Toolkit shows each site's own icon; pin starred sites to the minimized icon"
+   },
+   {
+    "kind": "new",
+    "text": "The minimized icon pulses when something new arrives, and AFKed shows it first when you open it"
+   },
+   {
+    "kind": "new",
+    "text": "A tidier header: tools, you, window"
+   },
+   {
+    "kind": "fix",
+    "text": "The Discord button brings Discord forward even when it's minimized"
+   },
+   {
+    "kind": "fix",
+    "text": "Watch's See all now has Show less"
+   },
+   {
+    "kind": "fix",
+    "text": "Refreshing from the minimized icon goes straight to the loading screen"
+   }
+  ]
+ },
+ {
   "version": "0.44.0",
   "date": "2026-12-11",
   "changes": [

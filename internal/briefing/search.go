@@ -10,8 +10,9 @@ import (
 // SearchResult is one Quick Intel match. Index is a StoryAt index; Change
 // is set for a line of the latest patch notes (Index -1 = latest patch).
 type SearchResult struct {
-	Index  int
+	Index  int // story index (Stories, then Refs); -1 a patch-note line; -4 a Toolkit site
 	Change string
+	Res    int // Index -4: b.Resources[Res]
 	Score  float64
 }
 
@@ -120,9 +121,32 @@ func (b Briefing) Search(q string) []SearchResult {
 			}
 		}
 	}
+	// Toolkit sites (founder, 2026-12-11: "it should come up with videos,
+	// builds, etc, everything").
+	for k, r := range b.Resources {
+		total, hits := 0.0, 0
+		for _, alts := range terms {
+			got := 0.0
+			switch {
+			case match(r.Name, alts):
+				got = 3
+			case match(strings.Join(r.Intents, " ")+" "+strings.Join(r.Categories, " "), alts):
+				got = 2
+			case match(r.Desc, alts):
+				got = 1
+			}
+			if got > 0 {
+				hits++
+			}
+			total += got
+		}
+		if hits == len(terms) {
+			out = append(out, SearchResult{Index: -4, Res: k, Score: total * 0.9})
+		}
+	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Score > out[j].Score })
-	if len(out) > 25 {
-		out = out[:25]
+	if len(out) > 60 {
+		out = out[:60]
 	}
 	return out
 }

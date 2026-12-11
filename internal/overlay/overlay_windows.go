@@ -69,6 +69,7 @@ type Callbacks struct {
 	HotkeyHint func() string
 	// SavePosition stores where the player dragged the unlocked overlay
 	// (logical px from the work area's top-left).
+	PinResource  func(key, id string) // starred Toolkit site on/off the minimized icon
 	SavePosition func(x, y int, fromMini bool)
 	// SetHotkey saves a recorded custom shortcut; PauseHotkey lets the
 	// current one through while recording.
@@ -154,6 +155,8 @@ type Overlay struct {
 	fadeFrom     layout.Layout
 	fadeLen      time.Duration // this fade's length (fadeDur, or quick for the shortcut)
 	fadeOut      bool          // fading the briefing away, then hide
+	miniKnown    map[string]bool // stories on screen when minimized
+	pulseAt      time.Time       // the icon's new-content pulse started
 	recKey       bool          // Settings › Shortcut › Custom: waiting for keys
 	recMsg       string
 
@@ -512,6 +515,10 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 		winapi.SetTimer(o.hwnd, animID, 33)
 		return
 	}
+	if keepScroll && o.st.Minimized && o.visible && b.GameKey == o.b.GameKey && b.NewsCount() > o.b.NewsCount() && b.NewsCount() > o.st.MiniSeen && !winapi.ReduceMotion() {
+		o.pulseAt = time.Now() // something new arrived: pulse the icon
+		winapi.SetTimer(o.hwnd, animID, 33)
+	}
 	o.b = b
 	pd, pt := o.st.ProgDone, o.st.ProgTotal
 	if !keepScroll {
@@ -736,7 +743,13 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.CB.Expanded()
 		}
 		o.relayout()
+	case layout.ActDismissFresh:
+		o.st.Fresh = nil
+		o.relayout()
 	case layout.ActOpen:
+		if len(o.st.Fresh) > 0 && h.URL == "" {
+			o.st.Fresh = nil // opened one: the strip has done its job
+		}
 		// In-App Content Consumption Mandate: stories open in AFKed's own
 		// reader; only explicit links (original article, YouTube,
 		// community) open the browser.
@@ -903,6 +916,9 @@ func (o *Overlay) activate(h layout.Hit) {
 				o.st.Tab = layout.TabWatch
 			}
 			o.st.TabFilter = h.URL
+			if h.URL == layout.ShowLess {
+				o.st.TabFilter = ""
+			}
 			o.st.Query, o.st.SearchFocus = "", false
 			o.st.Scroll = 0
 			o.relayout()
@@ -985,6 +1001,11 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.CB.ToggleResource(o.b.GameKey, o.b.Resources[h.Index].ID)
 			o.relayout()
 		}
+	case layout.ActResPin:
+		if h.Index >= 0 && h.Index < len(o.b.Resources) && o.CB.PinResource != nil {
+			o.CB.PinResource(o.b.GameKey, o.b.Resources[h.Index].ID)
+			o.relayout()
+		}
 	case layout.ActResSuggest:
 		// Reuses the feedback page (Pulse): "Missing content", pre-filled.
 		o.st.Pulse = layout.PulseUI{Cat: 3, Text: "Resource for " + o.b.GameName + ": "}
@@ -1028,17 +1049,22 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.relayout() // the menu stays open so the player sees the new size
 	case layout.ActMinimize:
 		// Index 0: the header's minimize button; 1: the pill (restore).
-		o.st.Minimized = h.Index == 0
-		if o.st.Minimized {
+		if h.Index == 0 {
+			o.st.Minimized = true
 			o.st.MiniSeen = o.b.NewsCount()
+			o.st.Fresh = nil
+			o.rememberStories()
 			winapi.SetTimer(o.hwnd, miniID, MiniRefresh)
 		} else {
-			winapi.KillTimer(o.hwnd, miniID)
+			o.restoreFromMini()
 		}
 		o.st.Hover = layout.HoverKey{}
 		o.relayout()
 	case layout.ActOpenDiscord:
 		if o.CB.OpenDiscord != nil {
+			// The player clicked AFKed: take the foreground for a moment so
+			// Windows lets AFKed hand it to Discord.
+			winapi.SetForegroundWindow(o.hwnd)
 			o.CB.OpenDiscord()
 		}
 	case layout.ActSettingsAdvanced:
@@ -1054,6 +1080,15 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.Unlocked = o.unlocked
 		o.relayout()
 	case layout.ActSearch:
+		// The header's search icon (0) or the box's × (2) closes search
+		// when it's open (founder, 2026-12-11: "I have to click AFKed logo
+		// to get out of search").
+		if o.st.Page == layout.PageSearch && h.Index != 1 {
+			o.st.Query = ""
+			o.closeSearch()
+			o.relayout()
+			break
+		}
 		if o.st.Page == layout.PageFix || o.st.Page == layout.PageResources {
 			o.st.SearchFocus = true // the box on "Which game is this?"
 			o.relayout()
@@ -1078,16 +1113,18 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.Query, o.st.Scroll = h.URL, 0
 		o.relayout()
 	case layout.ActRefresh:
-		if h.Index == 1 && o.b.GameKey != "" {
-			// The logo (or the minimized icon's refresh): back to Catch Up,
-			// opened in full, then the same refresh.
+		refresh := o.CB.Refresh != nil && !o.loading && o.b.GameKey != ""
+		if h.Index == 1 && o.b.GameKey != "" && refresh {
+			// The logo (or the minimized icon's refresh): opened in full,
+			// straight on the loading screen (never the old briefing
+			// first), then Catch Up when the check is done.
 			o.st.Minimized = false
 			o.closeSearch()
-			o.st.Page, o.st.Tab, o.st.Reader, o.st.Scroll = "", 0, 0, 0
-			o.drawerTo = 0
-			o.relayout()
+			winapi.KillTimer(o.hwnd, miniID)
+			o.st.Tab, o.st.Page = 0, "" // lands on Catch Up
+			o.show(layout.LoadingFor(o.b), false)
 		}
-		if o.CB.Refresh != nil && !o.loading && o.b.GameKey != "" {
+		if refresh {
 			o.CB.Refresh(o.b.GameKey)
 		}
 	case layout.ActGame:
@@ -1188,7 +1225,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		if o.st.Minimized {
 			if abs32(r.Left-o.moveStart.Left)+abs32(r.Top-o.moveStart.Top) < 4 {
 				// A click, not a drag: open AFKed.
-				o.st.Minimized = false
+				o.restoreFromMini()
 				o.relayout()
 				return 0
 			}
@@ -1539,6 +1576,19 @@ func (o *Overlay) animate() {
 		winapi.InvalidateRect(o.hwnd)
 		return
 	}
+	if !o.loading && !o.pulseAt.IsZero() {
+		t := time.Since(o.pulseAt).Seconds() / 1.2
+		if t >= 1 || !o.st.Minimized {
+			o.pulseAt, o.st.MiniPulse = time.Time{}, 0
+		} else {
+			o.st.MiniPulse = math.Max(t, 0.001)
+		}
+		o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+		winapi.InvalidateRect(o.hwnd)
+		if !o.pulseAt.IsZero() {
+			return
+		}
+	}
 	if !o.loading {
 		// Drawer slide (~180 ms).
 		if o.st.DrawerT != o.drawerTo {
@@ -1695,6 +1745,10 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 		case layout.OpImage:
 			if px, ok := o.pixels(op.Text); ok {
 				x, y, w, h := op.X*S, (op.Y+dy)*S, op.W*S, op.H*S
+				if op.Plate {
+					p := op.PlatePad * S
+					g.FillRoundRect(x-p, y-p, w+2*p, h+2*p, op.Radius*S, uint32(op.Fill)&0xFFFFFF, 0, false)
+				}
 				if op.Contain && px.w > 0 && px.h > 0 {
 					// Fit inside, keep aspect, left-aligned and vertically centred.
 					sc := math.Min(w/float64(px.w), h/float64(px.h))
@@ -2065,4 +2119,27 @@ func (o *Overlay) stopRecording() {
 		winapi.SetForegroundWindow(o.prevFG)
 		o.prevFG = 0
 	}
+}
+
+func storyKey(st briefing.Story) string { return st.URL + "|" + st.Title }
+
+// rememberStories notes what was on screen when AFKed was minimized.
+func (o *Overlay) rememberStories() {
+	o.miniKnown = map[string]bool{}
+	for _, st := range o.b.Stories {
+		o.miniKnown[storyKey(st)] = true
+	}
+}
+
+// restoreFromMini opens AFKed from the icon, with what arrived meanwhile
+// at the top of Catch Up.
+func (o *Overlay) restoreFromMini() {
+	o.st.Minimized = false
+	o.pulseAt, o.st.MiniPulse = time.Time{}, 0
+	winapi.KillTimer(o.hwnd, miniID)
+	o.st.Fresh = layout.FreshSince(o.b, o.miniKnown)
+	if len(o.st.Fresh) > 0 {
+		o.st.Tab, o.st.Page, o.st.Reader, o.st.Scroll = 0, "", 0, 0
+	}
+	o.miniKnown = nil
 }

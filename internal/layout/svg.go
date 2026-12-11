@@ -3,6 +3,7 @@ package layout
 import (
 	"fmt"
 	"html"
+	"math"
 	"strings"
 )
 
@@ -76,7 +77,16 @@ func (L Layout) SVG(scroll float64) string {
 			imgN++
 			id := fmt.Sprintf("im%d", imgN)
 			fmt.Fprintf(&b, `<clipPath id="%s"><rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f"/></clipPath>`, id, op.X, op.Y+dy, op.W, op.H, op.Radius)
-			if uri := svgImage(op.Text); uri != "" {
+			uri := svgImage(op.Text)
+			if op.Plate {
+				// A site icon: nothing until it's cached (the letter shows),
+				// then a light plate under it, as on Windows.
+				if uri == "" {
+					return
+				}
+				fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="%s"/>`, op.X-op.PlatePad, op.Y+dy-op.PlatePad, op.W+2*op.PlatePad, op.H+2*op.PlatePad, op.Radius, hex(op.Fill))
+			}
+			if uri != "" {
 				par := "xMidYMid slice"
 				if op.Contain {
 					par = "xMinYMid meet"
@@ -104,7 +114,7 @@ func (L Layout) SVG(scroll float64) string {
 			fmt.Fprintf(&b, `<polyline points="%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
 				op.X, op.Y+dy+op.H*0.55, op.X+op.W*0.38, op.Y+dy+op.H, op.X+op.W, op.Y+dy, hex(op.Color))
 		case OpLine:
-			fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="%.1f" height="1" fill="%s"/>`, op.X, op.Y+dy, op.W, hex(op.Fill))
+			fmt.Fprintf(&b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s"/>`, op.X, op.Y+dy, op.W, math.Max(1, op.H), hex(op.Fill)) // vertical dividers use H, like the Windows renderer
 		case OpText:
 			ls := ""
 			if op.Font.Tracking > 0 {

@@ -69,6 +69,13 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			ops, h := awayHeader(m, b, inner, now)
 			add(ops, pad, cy)
 			cy += h + 10
+			if fops, fh, fhits := freshStrip(m, b, st, inner); fh > 0 {
+				add(fops, pad, cy)
+				for _, x := range fhits {
+					addHit(x, pad, cy)
+				}
+				cy += fh + 12
+			}
 			// Catch Up filters (navigation handoff): All, Since Last
 			// Played, Important. Same cached data; no fetch.
 			fst := st
@@ -892,6 +899,66 @@ func rewardsShown(b briefing.Briefing, st UIState) []int {
 	var out []int
 	for _, i := range rewardsList(b) {
 		if !st.Exclude[i] {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// freshStrip: "New while minimized", the stories that arrived while AFKed
+// sat minimized, at the top until opened or dismissed (founder,
+// 2026-12-11: "it'll kinda show it at the top until you click it").
+func freshStrip(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, float64, []Hit) {
+	if len(st.Fresh) == 0 {
+		return nil, 0, nil
+	}
+	T := Theme
+	var ops []Op
+	var hits []Hit
+	ip := 14.0
+	y := ip
+	ops = append(ops, Op{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: 0, Radius: T.CardRadius, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.16), Border: TokBrandAfkPurple, HasBorder: true})
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: fmt.Sprintf("New while minimized · %d", len(st.Fresh)), Font: FontSmallB, Color: T.AccentSoft})
+	ops = append(ops, closeIcon(w-ip-6, y+lineH(FontSmallB)/2, T.Text2)...)
+	hits = append(hits, Hit{X: w - ip - 24, Y: y - 8, W: 36, H: 36, Action: ActDismissFresh, Key: true, Tip: "Dismiss"})
+	y += lineH(FontSmallB) + 6
+	shown := 0
+	for _, i := range st.Fresh {
+		s, ok := b.StoryAt(i)
+		if !ok {
+			continue
+		}
+		if shown == 3 {
+			break
+		}
+		shown++
+		col := T.Text
+		if st.Hover.Action == ActOpen && st.Hover.Index == i {
+			col = T.AccentSoft
+		}
+		ln := line1(m, "• "+s.Line(), FontBody, w-2*ip)
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: col})
+		hits = append(hits, Hit{X: ip - 4, Y: y - 2, W: w - 2*ip - 30, H: lineH(FontBody) + 4, Action: ActOpen, Index: i, Key: true, Tip: "Open"})
+		y += lineH(FontBody) + 2
+	}
+	if more := len(st.Fresh) - shown; more > 0 {
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y + 2, Text: fmt.Sprintf("+%d more below", more), Font: FontSmall, Color: T.Text2})
+		y += lineH(FontSmall) + 4
+	}
+	h := y + ip - 2
+	ops[0].H = h
+	return ops, h, hits
+}
+
+// FreshSince: indexes of stories not among those known when minimized
+// (nil when nothing was remembered).
+func FreshSince(b briefing.Briefing, known map[string]bool) []int {
+	if known == nil {
+		return nil
+	}
+	var out []int
+	for i, s := range b.Stories {
+		if !known[s.URL+"|"+s.Title] {
 			out = append(out, i)
 		}
 	}

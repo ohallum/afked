@@ -74,3 +74,11 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Minimized icon snapped back to its chosen corner after a drag, so it felt locked (founder) | internal/store:TestPillDragKeepsSpot |
 | 2026-12-11 | Custom reopen shortcut: recorded keys save, read back and label alike; reserved combos (Alt+F4, Ctrl+C, Win+L) refused | internal/hotkey:TestCustomHotkey |
 | 2026-12-11 | Starred Toolkit sites on the minimized icon (max 3, setting hides them) | internal/layout:TestMiniTools |
+| 2026-12-11 | Minimized icon's refresh showed the old briefing for a second before the loading screen (founder) | internal/layout:TestRefreshFromIconShowsLoadingAtOnce |
+| 2026-12-11 | Watch "See all" had no way back: "Show less" at the top and bottom (founder) | internal/layout:TestWatchIsOrganized |
+| 2026-12-11 | Pinning to the minimized icon is its own option on starred Toolkit sites (founder) | internal/layout:TestMiniTools |
+| 2026-12-11 | Site icons for Toolkit and pinned tools: page icon links, apple-touch-icon, 32-bit/PNG ICO; never Reddit | internal/images:TestSiteIcons |
+| 2026-12-11 | Header grouped: tools, you, window (founder) | internal/layout:TestHeaderIsGrouped |
+| 2026-12-11 | Search missed Toolkit and buried videos/builds; no way out but the logo (founder) | internal/layout:TestSearchFindsEverything |
+| 2026-12-11 | New while minimized: icon pulse and a Catch Up strip until opened (founder) | internal/layout:TestNewWhileMinimized |
+| 2026-12-11 | Discord button didn't bring a minimized or background Discord forward (founder) | internal/discordapp:TestPickDiscordWindow |

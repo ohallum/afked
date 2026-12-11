@@ -1,11 +1,13 @@
 package layout
 
 import (
+	"math"
 	"net/url"
 	"strings"
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/images"
 	"afked/internal/resources"
 )
 
@@ -231,6 +233,7 @@ func toolCard(m Measurer, x resources.Resource, i int, st UIState, w float64) ([
 	ini := strings.ToUpper(string([]rune(strings.TrimPrefix(x.Name, "r/") + "?")[0]))
 	ops = append(ops, Op{Kind: OpRoundRect, X: ip, Y: ip, W: tile, H: tile, Radius: 8, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.22)},
 		Op{Kind: OpText, X: ip + (tile-m.Width(ini, FontTitle))/2, Y: ip + (tile-lineH(FontTitle))/2, Text: ini, Font: FontTitle, Color: T.Text})
+	ops = append(ops, siteIcon(x.URL, ip, ip, tile, 8))
 	tx := ip + tile + 12
 	tw := w - tx - 62
 	y := ip - 2
@@ -291,8 +294,41 @@ func toolCard(m Measurer, x resources.Resource, i int, st UIState, w float64) ([
 	if fav {
 		tip = "Remove " + x.Name + " from your favorites"
 	}
-	return ops, h, []Hit{
+	var pin []Hit
+	if fav {
+		// Starred sites can go on the minimized icon (founder, 2026-12-11).
+		on := st.ResPrefs.Pinned[x.ID]
+		pcol := T.Text3
+		ptip := "Add " + x.Name + " to the minimized icon"
+		if on {
+			pcol, ptip = T.Accent, "Remove "+x.Name+" from the minimized icon"
+		}
+		ops = append(ops, pinIcon(w-80, ip+10, pcol, on)...)
+		pin = []Hit{{X: w - 94, Y: 0, W: 28, H: 40, Action: ActResPin, Index: i, Key: true, Tip: ptip}}
+	}
+	return ops, h, append(pin, []Hit{
 		{X: w - 64, Y: 0, W: 30, H: 40, Action: ActResStar, Index: i, Key: true, Tip: tip},
 		{X: 0, Y: 0, W: w, H: h, Action: ActResOpen, Index: i, Key: true, Tip: "Open " + x.Name + " in your browser"},
+	}...)
+}
+
+// pinIcon: a push pin (filled when pinned to the minimized icon).
+func pinIcon(cx, cy float64, c Color, filled bool) []Op {
+	ops := []Op{
+		{Kind: OpStroke, Pts: []float64{cx - 4, cy - 7, cx + 4, cy - 7}, Color: c, W: 1.8},
+		{Kind: OpStroke, Pts: []float64{cx - 3, cy - 7, cx - 3, cy - 1, cx - 6, cy + 2, cx + 6, cy + 2, cx + 3, cy - 1, cx + 3, cy - 7}, Color: c, W: 1.6},
+		{Kind: OpStroke, Pts: []float64{cx, cy + 2, cx, cy + 8}, Color: c, W: 1.8},
 	}
+	if filled {
+		ops = append(ops, Op{Kind: OpRoundRect, X: cx - 3, Y: cy - 7, W: 6, H: 8, Radius: 1, Fill: c})
+	}
+	return ops
+}
+
+// siteIcon: the site's own icon on a light plate over its letter tile
+// (founder, 2026-12-11). Drawn only once cached; the letter shows until then.
+func siteIcon(site string, x, y, size, radius float64) Op {
+	pad := math.Round(size * 0.16)
+	return Op{Kind: OpImage, Text: images.IconKey(site), X: x + pad, Y: y + pad, W: size - 2*pad, H: size - 2*pad,
+		Contain: true, Center: true, Plate: true, PlatePad: pad, Radius: radius, Fill: Color(0xF4F4F8)}
 }

@@ -4,6 +4,7 @@ package main
 
 import (
 	"afked/internal/brand"
+	"afked/internal/discordapp"
 	"afked/internal/hotkey"
 	"afked/internal/images"
 	"afked/internal/intel"
@@ -35,7 +36,7 @@ import (
 )
 
 var (
-	version = "0.44.0-dev"
+	version = "0.45.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -531,6 +532,7 @@ func main() {
 	ov.CB.AppVersion = func() string { return version }
 	ov.CB.ResourcePrefs = a.ResourcePrefs
 	ov.CB.ToggleResource = a.ToggleResourceFavorite
+	ov.CB.PinResource = a.ToggleResourcePin
 	ov.CB.ResourceOpened = a.ResourceOpened
 	ov.CB.SetDepth = func(d string) {
 		st := a.Settings()
@@ -562,7 +564,23 @@ func main() {
 	hasDiscord := winapi.RegStr(syscall.HKEY_CURRENT_USER, `Software\Classes\discord\shell\open\command`, "") != "" ||
 		winapi.RegStr(syscall.HKEY_CLASSES_ROOT, `discord\shell\open\command`, "") != ""
 	ov.CB.HasDiscord = func() bool { return hasDiscord }
-	ov.CB.OpenDiscord = func() { _ = winapi.OpenURL("discord://-/channels/@me") }
+	ov.CB.OpenDiscord = func() {
+		// Running (even minimized): restore and raise its window. Not
+		// running or closed to the tray: the discord:// link starts or
+		// shows it. Only Discord's own window is touched.
+		var ws []discordapp.Window
+		for _, w := range winapi.TopWindows() {
+			if !strings.Contains(strings.ToLower(w.Title), "discord") {
+				continue // its window title always names Discord
+			}
+			ws = append(ws, discordapp.Window{Handle: w.Handle, Exe: winapi.ProcessPath(w.PID), Title: w.Title, Visible: w.Visible, Owned: w.Owned})
+		}
+		if h := discordapp.Pick(ws); h != 0 {
+			winapi.RaiseWindow(h)
+			return
+		}
+		_ = winapi.OpenURL("discord://-/channels/@me")
+	}
 	ov.CB.SetWidth = func(w int) {
 		st := a.Settings()
 		st.Overlay.Width = w
@@ -698,7 +716,7 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 			{Label: "Bottom right", Cmd: cmdMiniBR, On: st.Overlay.MiniCorner == "bottom-right"},
 			{Label: "Bottom left", Cmd: cmdMiniBL, On: st.Overlay.MiniCorner == "bottom-left"},
 			{Label: "Top left", Cmd: cmdMiniTL, On: st.Overlay.MiniCorner == "top-left"}}},
-		layout.SettingRow{Group: "Appearance", Label: "Starred tools on the minimized icon", Desc: "Up to three sites you starred in Toolkit, one click away.", Toggle: true, On: !st.Overlay.HideMiniTools, Cmd: cmdMiniTools},
+		layout.SettingRow{Group: "Appearance", Label: "Pinned tools on the minimized icon", Desc: "Star a site in Toolkit, then pin it: up to three, one click away.", Toggle: true, On: !st.Overlay.HideMiniTools, Cmd: cmdMiniTools},
 		layout.SettingRow{Group: "Appearance", Label: "Larger text", Toggle: true, On: st.LargerText, Cmd: cmdLargerText},
 		layout.SettingRow{Group: "Briefings", Label: "Tell me if a fullscreen game hides the briefing", Toggle: true, On: st.FullscreenNotice, Cmd: cmdFullscreenNotice},
 		layout.SettingRow{Group: "Advanced", Label: "Reset what AFKed has learned", Desc: "What you open and rate shapes your briefings, on this PC only.", Cmd: cmdResetPersonal},

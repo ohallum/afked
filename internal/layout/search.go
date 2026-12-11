@@ -3,9 +3,11 @@ package layout
 import (
 	"math"
 	"net/url"
+	"sort"
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/intel"
 )
 
 // buildSearch is Quick Intel (Ctrl+K / header search): a search box,
@@ -20,7 +22,21 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	y += 16
 	// The box.
-	y = searchBox(&L, st, m, pad, inner, y, "Search "+briefing.ShortName(b.GameName)+" builds, settings, patch notes, events…")
+	by := y
+	y = searchBox(&L, st, m, pad, inner, y, "Search "+briefing.ShortName(b.GameName)+" builds, videos, guides, tools, patch notes…")
+	// × closes search (the header's search icon does too).
+	cxx := pad + inner - 24
+	ccol := T.Text3
+	if st.Hover.Action == ActSearch && st.Hover.Index == 2 {
+		ccol = T.Text
+	}
+	L.Header = append(L.Header, closeIcon(cxx, by+22, ccol)...)
+	for k := range L.Hits {
+		if L.Hits[k].Action == ActSearch && L.Hits[k].Index == 1 {
+			L.Hits[k].W = cxx - 20 - L.Hits[k].X // the box stops short of ×
+		}
+	}
+	L.Hits = append(L.Hits, Hit{X: cxx - 18, Y: by + 4, W: 36, H: 36, Action: ActSearch, Index: 2, Key: true, Tip: "Close search (Esc)"})
 	// Suggestions (always available: one click runs them).
 	cx := pad
 	for _, s := range briefing.SearchSuggestions(b.Tags) {
@@ -59,27 +75,36 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	if st.Query != "" {
 		res := b.Search(st.Query)
 		n := len(res)
-		hd := count(n, "result", "results") + " in AFKed's intelligence for " + briefing.ShortName(b.GameName)
+		hd := count(n, "result", "results") + " in AFKed for " + briefing.ShortName(b.GameName)
 		add([]Op{{Kind: OpText, X: 2, Y: 0, Text: hd, Font: FontSmallB, Color: T.Text2}}, nil, lineH(FontSmallB))
-		for _, r := range res {
-			if r.Index == -1 {
-				// A line of the latest patch notes.
-				lines := Wrap(m, r.Change, FontBody, inner-32, 3)
-				h := float64(len(lines))*lineH(FontBody) + 44
-				ops := []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: inner, H: h, Radius: T.CardRadius, Fill: T.CardBg},
-					{Kind: OpText, X: 16, Y: 12, Text: "LATEST PATCH", Font: FontBadge, Color: T.AccentSoft}}
-				for k, ln := range lines {
-					ops = append(ops, Op{Kind: OpText, X: 16, Y: 32 + float64(k)*lineH(FontBody), Text: ln, Font: FontBody, Color: T.Text})
+		// Grouped by kind, best group first (founder, 2026-12-11: "videos,
+		// builds, etc, everything").
+		for _, g := range GroupSearch(b, res) {
+			add([]Op{{Kind: OpText, X: 2, Y: 0, Text: g.Title, Font: FontTitle, Color: T.Text}}, nil, lineH(FontTitle)-4)
+			for _, r := range g.Items {
+				switch {
+				case r.Index == -1:
+					// A line of the latest patch notes.
+					lines := Wrap(m, r.Change, FontBody, inner-32, 3)
+					h := float64(len(lines))*lineH(FontBody) + 44
+					ops := []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: inner, H: h, Radius: T.CardRadius, Fill: T.CardBg},
+						{Kind: OpText, X: 16, Y: 12, Text: "LATEST PATCH", Font: FontBadge, Color: T.AccentSoft}}
+					for k, ln := range lines {
+						ops = append(ops, Op{Kind: OpText, X: 16, Y: 32 + float64(k)*lineH(FontBody), Text: ln, Font: FontBody, Color: T.Text})
+					}
+					add(ops, []Hit{{X: 0, Y: 0, W: inner, H: h, Action: ActOpen, Index: -1}}, h)
+				case r.Index == -4:
+					ops, h, hits := resourceRow(m, b.Resources[r.Res], r.Res, st, inner)
+					add(ops, hits, h)
+				default:
+					s, ok := b.StoryAt(r.Index)
+					if !ok {
+						continue
+					}
+					ops, h, hits := card(m, s, r.Index, st, inner, now)
+					add(ops, hits, h)
 				}
-				add(ops, []Hit{{X: 0, Y: 0, W: inner, H: h, Action: ActOpen, Index: -1}}, h)
-				continue
 			}
-			s, ok := b.StoryAt(r.Index)
-			if !ok {
-				continue
-			}
-			ops, h, hits := card(m, s, r.Index, st, inner, now)
-			add(ops, hits, h)
 		}
 		if n == 0 {
 			msg := "Nothing in AFKed's intelligence for \"" + st.Query + "\" yet. AFKed won't guess: look further here."
@@ -155,6 +180,62 @@ func searchBox(L *Layout, st UIState, m Measurer, pad, inner, y float64, placeho
 	if st.SearchFocus {
 		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx + 1, Y: y + 12, W: 1.5, H: bh - 24, Fill: TokBrandAfkPurple})
 	}
-	L.Hits = append(L.Hits, Hit{X: pad, Y: y, W: inner, H: bh, Action: ActSearch})
+	L.Hits = append(L.Hits, Hit{X: pad, Y: y, W: inner, H: bh, Action: ActSearch, Index: 1}) // 1: focus the box
 	return y + bh + 12
+}
+
+// SearchGroup is one kind of search result.
+type SearchGroup struct {
+	Title string
+	Items []briefing.SearchResult
+}
+
+// GroupSearch sorts results into Builds & meta, Guides, Videos, News &
+// updates, Patch notes and Toolkit, best-scoring group first, at most 8
+// each.
+func GroupSearch(b briefing.Briefing, res []briefing.SearchResult) []SearchGroup {
+	order := []string{"Builds & meta", "Guides", "Videos", "News & updates", "Patch notes", "Toolkit"}
+	byTitle := map[string]*SearchGroup{}
+	best := map[string]float64{}
+	for _, r := range res {
+		t := "News & updates"
+		switch {
+		case r.Index == -1:
+			t = "Patch notes"
+		case r.Index == -4:
+			t = "Toolkit"
+		default:
+			s, ok := b.StoryAt(r.Index)
+			if !ok {
+				continue
+			}
+			switch {
+			case s.Kind == "video":
+				t = "Videos"
+			case s.Section == intel.Meta || len(s.Loadout) > 0:
+				t = "Builds & meta"
+			case s.Section == intel.Guides:
+				t = "Guides"
+			}
+		}
+		g := byTitle[t]
+		if g == nil {
+			g = &SearchGroup{Title: t}
+			byTitle[t] = g
+		}
+		if len(g.Items) < 8 {
+			g.Items = append(g.Items, r)
+		}
+		if r.Score > best[t] {
+			best[t] = r.Score
+		}
+	}
+	var out []SearchGroup
+	for _, t := range order {
+		if g := byTitle[t]; g != nil {
+			out = append(out, *g)
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return best[out[i].Title] > best[out[j].Title] })
+	return out
 }

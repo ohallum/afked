@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.45.0: search everything, site icons, pinned tools, grouped header, Discord raise, new-while-minimized
+
+Details: docs/releases/v0.45.0-cost.md.
+
 ## 2026-12-11 — v0.44.0: custom shortcut, quick fade, starred tools on the minimized icon, tab order, pill drag fix
 
 Details: docs/releases/v0.44.0-cost.md.

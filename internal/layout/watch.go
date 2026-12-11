@@ -232,8 +232,25 @@ func videoList(m Measurer, b briefing.Briefing, st UIState, w float64, now time.
 		msg := "Nothing here yet for " + briefing.ShortName(b.GameName) + "."
 		return []Op{{Kind: OpText, X: 2, Y: 0, Text: line1(m, msg, FontBody, w), Font: FontBody, Color: T.Text2}}, lineH(FontBody) + 10, nil
 	}
-	return videoSection(m, b, st, w, now, watchTitles[filter], "", rows, len(rows), favs)
+	ops, h, hits := videoSection(m, b, st, w, now, watchTitles[filter], "", rows, len(rows), favs)
+	// "Show less" (founder, 2026-12-11: "where it says see all, there
+	// needs to be a collapse that takes it back down"): beside the heading
+	// and under the list, back to the sections.
+	T := Theme
+	lk := "‹ Show less"
+	lw := m.Width(lk, FontSmallB)
+	ops = append(ops, Op{Kind: OpText, X: w - lw - 2, Y: (lineH(FontTitle) - lineH(FontSmallB)) / 2, Text: lk, Font: FontSmallB, Color: T.AccentSoft})
+	hits = append(hits, Hit{X: w - lw - 10, Y: -4, W: lw + 14, H: lineH(FontTitle) + 8, Action: ActTabFilter, Index: -1, URL: ShowLess, Key: true, Tip: "Back to all sections"})
+	if len(rows) > 4 {
+		ops = append(ops, Op{Kind: OpText, X: (w - lw) / 2, Y: h + 4, Text: lk, Font: FontSmallB, Color: T.AccentSoft})
+		hits = append(hits, Hit{X: (w-lw)/2 - 10, Y: h - 2, W: lw + 20, H: lineH(FontSmallB) + 12, Action: ActTabFilter, Index: -1, URL: ShowLess, Key: true, Tip: "Back to all sections"})
+		h += lineH(FontSmallB) + 16
+	}
+	return ops, h, hits
 }
+
+// ShowLess is the filter URL of Watch's "Show less": back to the sections.
+const ShowLess = "-"
 
 // videoSection: a heading (with "See all (N) ›" when more exist), then the
 // videos: rows, or a grid of cards for Shorts.

@@ -74,6 +74,11 @@ func main() {
 		urls = append(urls, mv.Image)
 	}
 	ictx, icancel := context.WithTimeout(context.Background(), 60*time.Second)
+	for _, r := range b.Resources { // Toolkit site icons, as the app fetches them
+		if k := images.IconKey(r.URL); k != "" {
+			urls = append(urls, k)
+		}
+	}
 	ic.Prefetch(ictx, urls)
 	icancel()
 	layout.SVGImage = func(u string) string {

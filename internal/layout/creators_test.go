@@ -192,6 +192,18 @@ func TestWatchIsOrganized(t *testing.T) {
 	if seeAll == 0 {
 		t.Fatal("See all when a section has more")
 	}
+	// See all opens the full list, and "Show less" (top and bottom) leads
+	// back to the sections (founder, 2026-12-11).
+	full := Build(b, UIState{Tab: TabWatch, TabFilter: "top"}, ApproxMeasurer{}, 760, 6000, now)
+	less := 0
+	for _, h := range full.Hits {
+		if h.Action == ActTabFilter && h.URL == ShowLess {
+			less++
+		}
+	}
+	if less != 2 {
+		t.Fatalf("the full list needs Show less at the top and bottom, got %d", less)
+	}
 	for _, f := range []string{"shorts", "guides", "trending"} {
 		ok := false
 		for _, c := range TabFilters(b, UIState{Tab: TabWatch}) {

@@ -54,6 +54,8 @@ type Op struct {
 	Alpha      float64 // fill opacity 0..1 for OpRoundRect (0 = opaque)
 	Contain    bool    // OpImage: fit inside (keep the whole image, left-aligned) instead of cover
 	Center     bool    // OpImage with Contain: centre horizontally instead of left-aligning
+	Plate      bool    // OpImage: when the image is there, first fill a Fill plate PlatePad around it (covers a fallback)
+	PlatePad   float64
 	Pts        []float64
 }
 
@@ -99,6 +101,8 @@ const (
 	ActResFilter        // Resources: category (Index 0..) / intent (Index 100+); -1 clears
 	ActResOpen          // Resources: open b.Resources[Index] in the browser
 	ActResStar          // Resources: star / unstar b.Resources[Index]
+	ActResPin           // Toolkit: pin a starred b.Resources[Index] to the minimized icon
+	ActDismissFresh     // Catch Up: dismiss "New while minimized"
 	ActResSuggest       // Resources: suggest a resource (opens the feedback page)
 	ActTabFilter        // a tab's filter chip (Index into TabFilters)
 	ActTabSearch        // focus the search field inside a tab (Toolkit, My Favorites)
@@ -158,6 +162,12 @@ type UIState struct {
 	// MiniSeen: the new-story count when it was minimized; a higher count
 	// later lights the pill up (something new came in).
 	MiniSeen int
+	// MiniPulse: 0..1 through the icon's short pulse when a background
+	// check finds something new (0: no pulse).
+	MiniPulse float64
+	// Fresh: stories that arrived while AFKed was minimized, shown at the
+	// top of Catch Up until opened or dismissed (founder, 2026-12-11).
+	Fresh    []int
 	Expanded map[int]bool
 	Hover    HoverKey
 	Scroll   float64
@@ -1043,7 +1053,7 @@ func MiniTools(b briefing.Briefing, st UIState) []int {
 	}
 	var out []int
 	for i, r := range b.Resources {
-		if st.ResPrefs.Favorites[r.ID] && len(out) < 3 {
+		if st.ResPrefs.Pinned[r.ID] && len(out) < 3 {
 			out = append(out, i)
 		}
 	}
@@ -1088,6 +1098,11 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 		if n > st.MiniSeen {
 			// Something new since it was minimized: a soft glow ring.
 			L.Panel[0].Border = TokBrandAfkPurple
+			if st.MiniPulse > 0 && st.MiniPulse < 1 {
+				// Three soft purple pulses (~1.2 s), then the steady ring.
+				a := 0.30 * math.Abs(math.Sin(st.MiniPulse*3*math.Pi))
+				L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 1, Y: 1, W: W - 2, H: MiniH - 2, Radius: MiniH/2 - 1, Fill: TokBrandAfkPurple, Alpha: math.Max(a, 0.01)})
+			}
 			tip = fmt.Sprintf("Open AFKed · %d new (%d since you minimized)", n, n-st.MiniSeen)
 		}
 		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: bx, Y: (MiniH - 24) / 2, W: bw, H: 24, Radius: 12, Fill: actionPurple},
@@ -1131,6 +1146,7 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 		letter := strings.ToUpper(string([]rune(r.Name)[:1]))
 		lw := m.Width(letter, FontSmallB)
 		L.Header = append(L.Header, Op{Kind: OpText, X: tx + (MiniRefreshW-lw)/2, Y: (MiniH - lineH(FontSmallB)) / 2, Text: letter, Font: FontSmallB, Color: T.Text})
+		L.Header = append(L.Header, siteIcon(r.URL, tx+(MiniRefreshW-24)/2, (MiniH-24)/2, 24, 6))
 		L.Hits = append(L.Hits, Hit{X: tx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActResOpen, Index: tools[k], Key: true, Tip: "Open " + r.Name})
 		left = tx
 	}

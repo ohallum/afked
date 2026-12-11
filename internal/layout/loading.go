@@ -342,3 +342,12 @@ func phraseAt(b briefing.Briefing, t float64, motion bool) (string, float64, flo
 	}
 	return lines[k], rv, rise, b.LoadingIntro != "" && k == 0
 }
+
+// LoadingFor is the loading screen for a refresh of b's game, shown at
+// once so the old briefing never flashes before it (founder, 2026-12-11:
+// "it opens the screen, shows it for a second, then goes the loading
+// screen").
+func LoadingFor(b briefing.Briefing) briefing.Briefing {
+	l := briefing.Briefing{GameKey: b.GameKey, GameName: b.GameName, State: briefing.StateLoading, Animate: true, MyGames: b.MyGames, Resources: b.Resources}
+	return l
+}
