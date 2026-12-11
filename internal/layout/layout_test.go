@@ -373,7 +373,7 @@ func TestContextualCategories(t *testing.T) {
 	}
 	// Approved order (founder, 2026-12-07): the same for every kind of
 	// game; tabs with nothing are hidden without reordering the rest.
-	order := []string{"Catch Up", "What's New", "Meta", "Events", "Watch", "Community", "Toolkit"}
+	order := []string{"Catch Up", "What's New", "Meta", "Watch", "Events", "Community", "Toolkit"}
 	pos := map[string]int{}
 	for i, l := range order {
 		pos[l] = i
@@ -391,7 +391,7 @@ func TestContextualCategories(t *testing.T) {
 			t.Fatalf("Overview first: %v", got)
 		}
 	}
-	if s := strings.Join(tabsOf([]string{"shooter"}), "|"); s != "Catch Up|What's New|Meta|Events|Watch|Community|Toolkit" {
+	if s := strings.Join(tabsOf([]string{"shooter"}), "|"); s != "Catch Up|What's New|Meta|Watch|Events|Community|Toolkit" {
 		t.Fatalf("shooter tabs: %s", s)
 	}
 }

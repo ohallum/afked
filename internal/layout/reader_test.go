@@ -89,7 +89,7 @@ func TestReaderSourcesCollapsed(t *testing.T) {
 // Navigation handoff (2026-12-10): seven tabs in the approved order for
 // every kind of game, no More; old tab IDs still open their new home.
 func TestSevenTabsAndLegacyRoutes(t *testing.T) {
-	want := "Catch Up|What's New|Meta|Events|Watch|Community|Toolkit"
+	want := "Catch Up|What's New|Meta|Watch|Events|Community|Toolkit"
 	for _, tags := range [][]string{nil, {"shooter"}, {"rpg"}, {"sandbox"}} {
 		b := briefing.Demo(now)
 		b.Tags = tags

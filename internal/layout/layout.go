@@ -150,6 +150,8 @@ type UIState struct {
 	SettingsAdvanced bool
 	// Minimized: the overlay is collapsed to a pill in its corner.
 	Minimized bool
+	// HideMiniTools: don't show starred Toolkit sites on the minimized icon.
+	HideMiniTools bool
 	// HasDiscord: the Discord app is installed (its discord:// link is
 	// registered), so the header and the minimized icon offer it.
 	HasDiscord bool
@@ -1032,23 +1034,42 @@ func redditStats(s briefing.Story, sep string) string {
 // its refresh button at the right end.
 const MiniW, MiniH, MiniRefreshW = 158.0, 44.0, 38.0
 
-// MiniWidth: the pill's width (wider with the Discord button).
-func MiniWidth(st UIState) float64 {
-	if st.HasDiscord {
-		return MiniW + MiniRefreshW
+// MiniTools: the game's starred Toolkit sites shown on the minimized icon
+// (founder, 2026-12-11: "links to the toolkit to get you there faster say
+// to wowhead"), up to three, in Toolkit order; none when turned off.
+func MiniTools(b briefing.Briefing, st UIState) []int {
+	if st.HideMiniTools {
+		return nil
 	}
-	return MiniW
+	var out []int
+	for i, r := range b.Resources {
+		if st.ResPrefs.Favorites[r.ID] && len(out) < 3 {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// MiniWidth: the pill's width (wider with the Discord and tool buttons).
+func MiniWidth(b briefing.Briefing, st UIState) float64 {
+	w := MiniW + float64(len(MiniTools(b, st)))*MiniRefreshW
+	if st.HasDiscord {
+		w += MiniRefreshW
+	}
+	return w
 }
 
 // MiniButtonsW: the width of the pill's buttons at its right end.
-func MiniButtonsW(st UIState) float64 { return MiniWidth(st) - (MiniW - MiniRefreshW) }
+func MiniButtonsW(b briefing.Briefing, st UIState) float64 {
+	return MiniWidth(b, st) - (MiniW - MiniRefreshW)
+}
 
 // buildMini: the minimized overlay, a small pill with the wordmark and how
 // many new stories wait. One click opens the briefing (founder,
 // 2026-12-10: "you can just maximize it", no shortcut needed).
 func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 	T := Theme
-	W := MiniWidth(st)
+	W := MiniWidth(b, st)
 	L := Layout{W: W, H: MiniH}
 	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: W, H: MiniH, Radius: MiniH / 2, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
 	if st.Hover.Action == ActMinimize {
@@ -1063,7 +1084,7 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 			lbl = "99+"
 		}
 		bw := math.Max(24, m.Width(lbl, FontSmallB)+12)
-		bx := W - MiniButtonsW(st) - 6 - bw
+		bx := W - MiniButtonsW(b, st) - 6 - bw
 		if n > st.MiniSeen {
 			// Something new since it was minimized: a soft glow ring.
 			L.Panel[0].Border = TokBrandAfkPurple
@@ -1094,6 +1115,24 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 		L.Header = append(L.Header, discordIcon(dx+(MiniRefreshW-4)/2, MiniH/2, T.Text2)...)
 		L.Hits = append(L.Hits, Hit{X: dx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActOpenDiscord, Key: true, Tip: "Open Discord"})
 		left = dx
+	}
+	// Starred Toolkit sites: a letter tile each, one click opens the site.
+	tools := MiniTools(b, st)
+	for k := len(tools) - 1; k >= 0; k-- {
+		r := b.Resources[tools[k]]
+		tx := left - MiniRefreshW
+		hov := st.Hover.Action == ActResOpen && st.Hover.Index == tools[k]
+		fill := T.CardHighlight
+		if hov {
+			fill = T.CardHover
+		}
+		L.Header = append(L.Header, Op{Kind: OpLine, X: left, Y: 10, W: 1, H: MiniH - 20, Fill: T.Divider})
+		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx + 6, Y: 8, W: MiniRefreshW - 12, H: MiniH - 16, Radius: 7, Fill: fill})
+		letter := strings.ToUpper(string([]rune(r.Name)[:1]))
+		lw := m.Width(letter, FontSmallB)
+		L.Header = append(L.Header, Op{Kind: OpText, X: tx + (MiniRefreshW-lw)/2, Y: (MiniH - lineH(FontSmallB)) / 2, Text: letter, Font: FontSmallB, Color: T.Text})
+		L.Hits = append(L.Hits, Hit{X: tx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActResOpen, Index: tools[k], Key: true, Tip: "Open " + r.Name})
+		left = tx
 	}
 	L.Hits = append(L.Hits, Hit{X: 0, Y: 0, W: left, H: MiniH, Action: ActMinimize, Index: 1, Key: true, Tip: tip})
 	return L

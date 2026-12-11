@@ -4,6 +4,7 @@ package main
 
 import (
 	"afked/internal/brand"
+	"afked/internal/hotkey"
 	"afked/internal/images"
 	"afked/internal/intel"
 	"afked/internal/layout"
@@ -34,7 +35,7 @@ import (
 )
 
 var (
-	version = "0.43.0-dev"
+	version = "0.44.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -74,6 +75,7 @@ const (
 	cmdHotkeyCtrlShift
 	cmdHotkeyCtrlAlt
 	cmdHotkeyOff
+	cmdHotkeyCustom // record a custom shortcut
 	cmdResetPersonal
 	cmdSettingsAlt // reserved
 	cmdPulseReset  // AFKed Pulse: new random feedback ID
@@ -84,6 +86,7 @@ const (
 	cmdMiniBR
 	cmdMiniBL
 	cmdMiniTL
+	cmdMiniTools // minimized icon: show starred Toolkit sites
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
@@ -447,6 +450,9 @@ func main() {
 			st.Overlay.Corner = map[uint32]string{cmdCornerTR: "top-right", cmdCornerTL: "top-left", cmdCornerBR: "bottom-right", cmdCornerBL: "bottom-left", cmdCornerCenter: "center"}[id]
 			st.Overlay.Moved = false // a corner replaces a dragged position
 			save()
+		case cmdMiniTools:
+			st.Overlay.HideMiniTools = !st.Overlay.HideMiniTools
+			save()
 		case cmdMiniSame, cmdMiniTR, cmdMiniBR, cmdMiniBL, cmdMiniTL:
 			st.Overlay.MiniCorner = map[uint32]string{cmdMiniSame: "", cmdMiniTR: "top-right", cmdMiniBR: "bottom-right", cmdMiniBL: "bottom-left", cmdMiniTL: "top-left"}[id]
 			save()
@@ -490,6 +496,8 @@ func main() {
 			if key, _ := a.CurrentGame(); key != "" {
 				a.SetGameShow(key, st.MutedGames[key])
 			}
+		case cmdHotkeyCustom:
+			ov.RecordHotkey()
 		case cmdHotkeyDefault, cmdHotkeyCtrlShift, cmdHotkeyCtrlAlt, cmdHotkeyOff:
 			st.Hotkey = map[uint32]string{cmdHotkeyDefault: "", cmdHotkeyCtrlShift: "ctrl+shift+a", cmdHotkeyCtrlAlt: "ctrl+alt+a", cmdHotkeyOff: "off"}[id]
 			save()
@@ -511,7 +519,7 @@ func main() {
 	}
 	// The in-overlay Settings page: the same commands as the tray menu.
 	ov.CB.Command = func(cmd int) { t.OnCmd(uint32(cmd)) }
-	ov.CB.SettingsRows = func() []layout.SettingRow { return settingsRows(a, t, packaged) }
+	ov.CB.SettingsRows = func() []layout.SettingRow { return settingsRows(a, t, ov, packaged) }
 	ov.CB.Refresh = func(key string) { go a.RefreshNow(context.Background(), key) }
 	// "Which game is this?": search runs in the app; a pick re-identifies.
 	ov.CB.FixSearch = func(key, q string) { a.FixSearch(context.Background(), key, q) }
@@ -560,11 +568,18 @@ func main() {
 		st.Overlay.Width = w
 		a.SetSettings(st)
 	}
-	ov.CB.SavePosition = func(x, y int) {
+	ov.CB.SavePosition = func(x, y int, fromMini bool) {
 		st := a.Settings()
-		st.Overlay.Moved, st.Overlay.X, st.Overlay.Y = true, x, y
+		st.Overlay.MovedTo(x, y, fromMini)
 		a.SetSettings(st)
 	}
+	ov.CB.SetHotkey = func(id string) {
+		st := a.Settings()
+		st.Hotkey = id
+		a.SetSettings(st)
+		t.SetHotkey(id)
+	}
+	ov.CB.PauseHotkey = t.PauseHotkey
 	ov.CB.Settings = func() { t.ShowSubmenu("Settings") } // fallback; the gear opens the Settings page
 	if err := t.Start(); err != nil {
 		logf("tray: %v", err)
@@ -625,7 +640,7 @@ func openLog(dir string) func(string, ...any) {
 
 // settingsRows builds the in-overlay Settings page from the same state and
 // commands as the tray menu.
-func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
+func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) []layout.SettingRow {
 	st := a.Settings()
 	var rows []layout.SettingRow
 	if key, name := a.CurrentGame(); key != "" {
@@ -640,12 +655,22 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 	}{{"", "Alt+Shift+A", cmdHotkeyDefault}, {"ctrl+shift+a", "Ctrl+Shift+A", cmdHotkeyCtrlShift}, {"ctrl+alt+a", "Ctrl+Alt+A", cmdHotkeyCtrlAlt}, {"off", "Off", cmdHotkeyOff}} {
 		hk.Choices = append(hk.Choices, layout.SettingChoice{Label: c.label, Cmd: c.cmd, On: st.Hotkey == c.id})
 	}
+	// Custom (founder, 2026-12-11): shows the recorded keys once set;
+	// clicking it records new ones.
+	custom := layout.SettingChoice{Label: "Custom…", Cmd: cmdHotkeyCustom}
+	if _, _, ok := hotkey.Parse(st.Hotkey); ok && st.Hotkey != "alt+shift+a" && st.Hotkey != "ctrl+shift+a" && st.Hotkey != "ctrl+alt+a" {
+		custom.Label, custom.On = hotkey.Label(st.Hotkey), true
+	}
+	hk.Choices = append(hk.Choices, custom)
 	if want := tray.HotkeyLabel(st.Hotkey); st.Hotkey != "off" && t.ActiveHotkey != want {
 		if t.ActiveHotkey != "" {
 			hk.Note = want + " is used by another app, so AFKed is using " + t.ActiveHotkey + "."
 		} else {
 			hk.Note = "Every shortcut is taken by other apps. Use the AFKed icon in the notification area."
 		}
+	}
+	if p := ov.HotkeyPrompt(); p != "" {
+		hk.Note = p
 	}
 	rows = append(rows, hk)
 	corner := layout.SettingRow{Group: "Appearance", Label: "Position", Desc: "Or hold Ctrl and drag the overlay anywhere."}
@@ -673,6 +698,7 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 			{Label: "Bottom right", Cmd: cmdMiniBR, On: st.Overlay.MiniCorner == "bottom-right"},
 			{Label: "Bottom left", Cmd: cmdMiniBL, On: st.Overlay.MiniCorner == "bottom-left"},
 			{Label: "Top left", Cmd: cmdMiniTL, On: st.Overlay.MiniCorner == "top-left"}}},
+		layout.SettingRow{Group: "Appearance", Label: "Starred tools on the minimized icon", Desc: "Up to three sites you starred in Toolkit, one click away.", Toggle: true, On: !st.Overlay.HideMiniTools, Cmd: cmdMiniTools},
 		layout.SettingRow{Group: "Appearance", Label: "Larger text", Toggle: true, On: st.LargerText, Cmd: cmdLargerText},
 		layout.SettingRow{Group: "Briefings", Label: "Tell me if a fullscreen game hides the briefing", Toggle: true, On: st.FullscreenNotice, Cmd: cmdFullscreenNotice},
 		layout.SettingRow{Group: "Advanced", Label: "Reset what AFKed has learned", Desc: "What you open and rate shapes your briefings, on this PC only.", Cmd: cmdResetPersonal},

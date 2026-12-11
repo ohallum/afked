@@ -488,6 +488,12 @@ const (
 	WM_KILLFOCUS = 0x0008
 	VK_CONTROL   = 0x11
 	VK_SHIFT     = 0x10
+	VK_MENU      = 0x12 // Alt
+	VK_LWIN      = 0x5B
+	VK_RWIN      = 0x5C
+	VK_ESCAPE    = 0x1B
+
+	WM_SYSKEYDOWN = 0x0104
 )
 
 var pGetKeyState = user32.NewProc("GetKeyState")

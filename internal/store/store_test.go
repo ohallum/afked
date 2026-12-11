@@ -100,3 +100,18 @@ func TestMigratesOldDefaultWidth(t *testing.T) {
 		t.Fatal("a width chosen after migration is kept")
 	}
 }
+
+// TestPillDragKeepsSpot: dragging the minimized icon keeps it where it was
+// dropped, even when a corner had been chosen for it.
+func TestPillDragKeepsSpot(t *testing.T) {
+	o := OverlaySettings{MiniCorner: "bottom-right"}
+	o.MovedTo(40, 300, true)
+	if !o.Moved || o.X != 40 || o.Y != 300 || o.MiniCorner != "" {
+		t.Fatalf("pill drag should move it and drop the corner: %+v", o)
+	}
+	o.MiniCorner = "top-left"
+	o.MovedTo(10, 10, false)
+	if o.MiniCorner != "top-left" {
+		t.Fatal("moving the full overlay keeps the icon's corner")
+	}
+}

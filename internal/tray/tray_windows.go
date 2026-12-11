@@ -4,6 +4,7 @@
 package tray
 
 import (
+	"afked/internal/hotkey"
 	"syscall"
 
 	"afked/internal/winapi"
@@ -80,6 +81,13 @@ func (t *Tray) SetHotkey(id string) {
 	if id == "" {
 		id = Hotkeys[0].ID
 	}
+	// A custom shortcut first; AFKed's own ones stay the fallback.
+	if mods, vk, ok := hotkey.Parse(id); ok && !builtIn(id) {
+		if winapi.RegisterHotKey(t.hwnd, 1, mods|winapi.MOD_NOREPEAT, vk) {
+			t.ActiveHotkey, t.HotkeyOK = hotkey.Label(id), true
+			return
+		}
+	}
 	order := []int{}
 	for i, h := range Hotkeys {
 		if h.ID == id {
@@ -100,10 +108,34 @@ func (t *Tray) SetHotkey(id string) {
 	}
 }
 
+func builtIn(id string) bool {
+	for _, h := range Hotkeys {
+		if h.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
+// PauseHotkey lets the shortcut through while a new one is being recorded
+// (pressing the current one would otherwise close AFKed).
+func (t *Tray) PauseHotkey(pause bool) {
+	if pause {
+		winapi.UnregisterHotKey(t.hwnd, 1)
+		return
+	}
+	t.SetHotkey(t.Hotkey)
+}
+
 // HotkeyLabel is the label of a hotkey ID.
 func HotkeyLabel(id string) string {
 	if id == "" {
 		id = Hotkeys[0].ID
+	}
+	if !builtIn(id) {
+		if _, _, ok := hotkey.Parse(id); ok {
+			return hotkey.Label(id)
+		}
 	}
 	for _, h := range Hotkeys {
 		if h.ID == id {

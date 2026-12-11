@@ -5,6 +5,7 @@
 package overlay
 
 import (
+	"afked/internal/hotkey"
 	"afked/internal/images"
 	"afked/internal/sources"
 	"image"
@@ -68,7 +69,11 @@ type Callbacks struct {
 	HotkeyHint func() string
 	// SavePosition stores where the player dragged the unlocked overlay
 	// (logical px from the work area's top-left).
-	SavePosition func(x, y int)
+	SavePosition func(x, y int, fromMini bool)
+	// SetHotkey saves a recorded custom shortcut; PauseHotkey lets the
+	// current one through while recording.
+	SetHotkey   func(id string)
+	PauseHotkey func(pause bool)
 	// SetWidth saves the overlay width (dragged edge or a quick size).
 	SetWidth func(int)
 	// HasDiscord / OpenDiscord: the Discord app is installed; open it.
@@ -147,6 +152,10 @@ type Overlay struct {
 	fading       bool
 	fadeStart    time.Time
 	fadeFrom     layout.Layout
+	fadeLen      time.Duration // this fade's length (fadeDur, or quick for the shortcut)
+	fadeOut      bool          // fading the briefing away, then hide
+	recKey       bool          // Settings › Shortcut › Custom: waiting for keys
+	recMsg       string
 
 	// UI-thread state
 	hwnd     uintptr
@@ -338,6 +347,7 @@ func (o *Overlay) relayout() {
 	}
 	o.st.Resizing = o.resizing
 	o.st.HasDiscord = o.CB.HasDiscord != nil && o.CB.HasDiscord()
+	o.st.HideMiniTools = set.HideMiniTools
 	o.st.OverlayWidth = set.Width
 	o.lastW, o.lastMaxH = width, maxH
 	o.st.Unlocked = o.unlocked
@@ -520,6 +530,12 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 	was := o.visible
 	o.visible = true
 	o.relayout()
+	if !was && !winapi.ReduceMotion() && !o.st.Minimized {
+		// Shown by the shortcut or tray (founder, 2026-12-11: "a quick fade
+		// in fade out with loading screen, not long"): a moment of the
+		// loading frame, crossfading into the briefing.
+		o.quickFade(false)
+	}
 	winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
 	if !was {
 		o.logOnScreen(b, "briefing")
@@ -591,6 +607,7 @@ func (o *Overlay) closeSearch() {
 }
 
 func (o *Overlay) hide() {
+	o.stopRecording()
 	o.closeSearch()
 	if !o.loading {
 		o.kept.key, o.kept.gen, o.kept.tab, o.kept.page, o.kept.scroll = o.b.GameKey, o.b.Generated, o.st.Tab, o.st.Page, o.st.Scroll
@@ -1122,6 +1139,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case msgHide:
+		if o.visible && !o.loading && !o.exiting && !winapi.ReduceMotion() && !o.st.Minimized {
+			o.quickFade(true) // hides when the fade ends
+			return 0
+		}
 		o.hide()
 		return 0
 	case msgProgress:
@@ -1144,7 +1165,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		if o.st.Minimized && o.visible {
 			r := winapi.WindowRect(hwnd)
 			sx := int32(int16(l & 0xFFFF))
-			if float64(sx-r.Left)/o.scale < layout.MiniWidth(o.st)-layout.MiniButtonsW(o.st) {
+			if float64(sx-r.Left)/o.scale < layout.MiniWidth(o.b, o.st)-layout.MiniButtonsW(o.b, o.st) {
 				return winapi.HTCAPTION
 			}
 			return winapi.HTCLIENT // the refresh button stays a button
@@ -1184,12 +1205,12 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 				if (r.Left+r.Right)/2 > (o.work.Left+o.work.Right)/2 {
 					x = float64(r.Right) - fullW
 				}
-				o.CB.SavePosition(int((x-float64(o.work.Left))/S), int(float64(r.Top-o.work.Top)/S))
+				o.CB.SavePosition(int((x-float64(o.work.Left))/S), int(float64(r.Top-o.work.Top)/S), true)
 			}
 			return 0
 		}
 		if o.CB.SavePosition != nil {
-			o.CB.SavePosition(int(float64(r.Left-o.work.Left)/o.scale), int(float64(r.Top-o.work.Top)/o.scale))
+			o.CB.SavePosition(int(float64(r.Left-o.work.Left)/o.scale), int(float64(r.Top-o.work.Top)/o.scale), false)
 		}
 		return 0
 	case winapi.WM_MOUSEACTIVATE:
@@ -1323,7 +1344,14 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.prevFG = 0
 			o.relayout()
 		}
-	case winapi.WM_KEYDOWN:
+	case winapi.WM_KEYDOWN, winapi.WM_SYSKEYDOWN:
+		if o.recKey {
+			o.recordKey(uint32(w))
+			return 0
+		}
+		if msg == winapi.WM_SYSKEYDOWN {
+			break
+		}
 		if w == 'K' && winapi.KeyDown(winapi.VK_CONTROL) && o.visible {
 			o.openSearch() // Ctrl+K while AFKed has the keyboard
 			return 0
@@ -1442,11 +1470,14 @@ func (o *Overlay) paint() {
 	o.paintTo(mem, w, h)
 	if o.fading {
 		// Crossfade: the loading frame underneath, the briefing over it.
-		t := float64(time.Since(o.fadeStart)) / float64(fadeDur)
+		t := float64(time.Since(o.fadeStart)) / float64(o.fadeLength())
 		if t > 1 {
 			t = 1
 		}
 		t = t * t * (3 - 2*t) // smoothstep: soft start and finish
+		if o.fadeOut {
+			t = 1 - t // the briefing fades back into the loading frame
+		}
 		mem2 := winapi.CreateCompatibleDC(dc)
 		bmp2 := winapi.CreateCompatibleBitmap(dc, w, h)
 		old2 := winapi.SelectObject(mem2, bmp2)
@@ -1495,9 +1526,14 @@ func (o *Overlay) animate() {
 		return
 	}
 	if o.fading {
-		if time.Since(o.fadeStart) >= fadeDur {
+		if time.Since(o.fadeStart) >= o.fadeLength() {
 			o.fading = false
 			winapi.KillTimer(o.hwnd, animID)
+			if o.fadeOut {
+				o.fadeOut = false
+				o.hide()
+				return
+			}
 			o.relayout() // now fit the window to the briefing
 		}
 		winapi.InvalidateRect(o.hwnd)
@@ -1546,7 +1582,7 @@ func (o *Overlay) animate() {
 		o.b = *o.readyPending
 		o.readyPending = nil
 		o.st = layout.UIState{Expanded: map[int]bool{}, Tab: o.restoreTab}
-		o.fading, o.fadeStart = true, time.Now()
+		o.fading, o.fadeStart, o.fadeLen, o.fadeOut = true, time.Now(), fadeDur, false
 		o.relayout()
 		return
 	}
@@ -1937,4 +1973,96 @@ func abs32(v int32) int32 {
 		return -v
 	}
 	return v
+}
+
+// quickFade: the shortcut's short crossfade with the loading frame, in
+// (frame → briefing) or out (briefing → frame, then hidden).
+const quickFadeIn, quickFadeOut = 220 * time.Millisecond, 180 * time.Millisecond
+
+func (o *Overlay) quickFade(out bool) {
+	lb := o.b
+	lb.State = briefing.StateLoading
+	frame := layout.Build(lb, layout.UIState{AnimT: 0.35, ReduceMotion: false}, o.m, o.lastW, o.lastMaxH, time.Now())
+	frame.H = o.L.H // same size: nothing jumps
+	o.fadeFrom = frame
+	o.fading, o.fadeStart, o.fadeOut = true, time.Now(), out
+	o.fadeLen = quickFadeIn
+	if out {
+		o.fadeLen = quickFadeOut
+	}
+	winapi.SetTimer(o.hwnd, animID, 16)
+}
+
+func (o *Overlay) fadeLength() time.Duration {
+	if o.fadeLen > 0 {
+		return o.fadeLen
+	}
+	return fadeDur
+}
+
+// RecordHotkey starts recording a custom shortcut (Settings › Shortcut ›
+// Custom): AFKed takes the keyboard until a usable combination or Esc.
+func (o *Overlay) RecordHotkey() {
+	o.recKey, o.recMsg = true, "Press the keys you want, like Ctrl+Alt+F9. Esc cancels."
+	if o.CB.PauseHotkey != nil {
+		o.CB.PauseHotkey(true)
+	}
+	if fg := winapi.ForegroundWindow(); fg != o.hwnd {
+		o.prevFG = fg
+		winapi.SetForegroundWindow(o.hwnd)
+	}
+	o.relayout()
+}
+
+// HotkeyPrompt is the Shortcut row's live note while recording ("" if not).
+func (o *Overlay) HotkeyPrompt() string {
+	if !o.recKey {
+		return ""
+	}
+	return o.recMsg
+}
+
+func (o *Overlay) recordKey(vk uint32) {
+	switch vk {
+	case winapi.VK_SHIFT, winapi.VK_CONTROL, winapi.VK_MENU, winapi.VK_LWIN, winapi.VK_RWIN, 0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5:
+		return // a modifier on its own: wait for the key
+	case winapi.VK_ESCAPE:
+		o.stopRecording()
+		o.relayout()
+		return
+	}
+	var mods uint32
+	for _, m := range []struct {
+		vk   int
+		flag uint32
+	}{{winapi.VK_CONTROL, hotkey.Ctrl}, {winapi.VK_MENU, hotkey.Alt}, {winapi.VK_SHIFT, hotkey.Shift}, {winapi.VK_LWIN, hotkey.Win}, {winapi.VK_RWIN, hotkey.Win}} {
+		if winapi.KeyDown(m.vk) {
+			mods |= m.flag
+		}
+	}
+	if err := hotkey.Valid(mods, vk); err != nil {
+		o.recMsg = "Can't use that: " + err.Error() + ". Try another, or Esc."
+		o.relayout()
+		return
+	}
+	id := hotkey.Format(mods, vk)
+	o.recKey = false // SetHotkey registers the new one, no unpause needed
+	if o.CB.SetHotkey != nil {
+		o.CB.SetHotkey(id)
+	}
+	o.stopRecording()
+	o.relayout()
+}
+
+func (o *Overlay) stopRecording() {
+	if o.recKey {
+		o.recKey = false
+		if o.CB.PauseHotkey != nil {
+			o.CB.PauseHotkey(false)
+		}
+	}
+	if o.prevFG != 0 && !textPage(o.st.Page) && winapi.ForegroundWindow() == o.hwnd {
+		winapi.SetForegroundWindow(o.prevFG)
+		o.prevFG = 0
+	}
 }

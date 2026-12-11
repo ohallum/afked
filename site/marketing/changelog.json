@@ -1,5 +1,31 @@
 [
  {
+  "version": "0.44.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Set your own reopen shortcut in Settings (Custom…)"
+   },
+   {
+    "kind": "new",
+    "text": "Star Toolkit sites like Wowhead and they sit on the minimized icon, one click away"
+   },
+   {
+    "kind": "new",
+    "text": "The shortcut now fades AFKed in and out quickly"
+   },
+   {
+    "kind": "new",
+    "text": "Tabs reordered: Watch sits next to Meta, Events after it"
+   },
+   {
+    "kind": "fix",
+    "text": "The minimized icon stays where you drag it"
+   }
+  ]
+ },
+ {
   "version": "0.43.0",
   "date": "2026-12-11",
   "changes": [

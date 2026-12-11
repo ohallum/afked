@@ -41,7 +41,7 @@ type gameProfile struct {
 // Optimize live in Meta, Videos and Creators in Watch, More's sections in
 // What's New and Community, Resources became Toolkit. Old tab IDs stay
 // valid routes (canonTab), so links and saved views keep working.
-var tabOrder = []string{"updates", "meta", "events", "watch", "reddit", "toolkit"}
+var tabOrder = []string{"updates", "meta", "watch", "events", "reddit", "toolkit"}
 
 func profileOf(b briefing.Briefing) gameProfile {
 	has := map[string]bool{}

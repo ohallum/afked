@@ -29,6 +29,8 @@ type OverlaySettings struct {
 	Moved bool `json:"moved,omitempty"`
 	X     int  `json:"x,omitempty"`
 	Y     int  `json:"y,omitempty"`
+	// HideMiniTools: no starred Toolkit sites on the minimized icon.
+	HideMiniTools bool `json:"hideMiniTools,omitempty"`
 	// MiniCorner: where the minimized icon sits ("" = the overlay's own
 	// corner or spot; founder, 2026-12-10).
 	MiniCorner string `json:"miniCorner,omitempty"`
@@ -396,4 +398,15 @@ type FavCreator struct {
 	LatestURL   string    `json:"latestUrl,omitempty"`
 	LatestAt    time.Time `json:"latestAt,omitempty"`
 	LatestGame  string    `json:"latestGame,omitempty"`
+}
+
+// MovedTo records where the player dragged AFKed. A drag of the minimized
+// icon also drops its fixed corner, or the icon would snap back there and
+// feel locked (founder, 2026-12-11: "if it's unlocked and minimized, the
+// little overlay is locked").
+func (o *OverlaySettings) MovedTo(x, y int, fromMini bool) {
+	o.Moved, o.X, o.Y = true, x, y
+	if fromMini {
+		o.MiniCorner = ""
+	}
 }

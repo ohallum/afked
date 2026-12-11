@@ -70,3 +70,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | Site's video picture stale since the Videos → Watch rename (capture matched "Videos") | cmd/afked-capture videoTab (Watch) |
 | 2026-12-11 | Drawer still showed "cod25" for a game saved before the detection fix | internal/app:TestSavedAliasNameIsFixed |
 | 2026-12-11 | WoW Forever Meta: "Tier Lists" didn't help (no tier sets); nerf news and vlogs under "Top meta builds" | internal/layout:TestForeverTierSetsAndMetaVideos |
+| 2026-12-11 | Tab order: Watch next to Meta, Events after (founder) | internal/layout:TestSevenTabsAndLegacyRoutes |
+| 2026-12-11 | Minimized icon snapped back to its chosen corner after a drag, so it felt locked (founder) | internal/store:TestPillDragKeepsSpot |
+| 2026-12-11 | Custom reopen shortcut: recorded keys save, read back and label alike; reserved combos (Alt+F4, Ctrl+C, Win+L) refused | internal/hotkey:TestCustomHotkey |
+| 2026-12-11 | Starred Toolkit sites on the minimized icon (max 3, setting hides them) | internal/layout:TestMiniTools |

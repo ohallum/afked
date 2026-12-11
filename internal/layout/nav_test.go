@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/resources"
 )
 
 // TestBuildsNotLoadoutsForRPGs (founder, 2026-12-10: "why does it say
@@ -137,5 +138,28 @@ func TestDiscordButton(t *testing.T) {
 	mini := Build(b, UIState{HasDiscord: true, Minimized: true}, ApproxMeasurer{}, 760, 900, now)
 	if !hasHit(mini, ActOpenDiscord) || !hasHit(mini, ActRefresh) || !hasHit(mini, ActMinimize) || mini.W != MiniW+MiniRefreshW {
 		t.Fatal("minimized icon: open, Discord and refresh")
+	}
+}
+
+// TestMiniTools (founder, 2026-12-11: "links to the toolkit to get you
+// there faster say to wowhead"): starred Toolkit sites sit on the
+// minimized icon (up to three), each opening its site.
+func TestMiniTools(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	b.Resources = []resources.Resource{{ID: "wowhead", Name: "Wowhead", URL: "https://www.wowhead.com"}, {ID: "icy", Name: "Icy Veins", URL: "https://www.icy-veins.com"}, {ID: "logs", Name: "Warcraft Logs"}, {ID: "x", Name: "X"}, {ID: "y", Name: "Y"}}
+	fav := resources.Prefs{Favorites: map[string]bool{"wowhead": true, "icy": true, "logs": true, "x": true}}
+	L := Build(b, UIState{Minimized: true, ResPrefs: fav}, ApproxMeasurer{}, 760, 900, now)
+	n := 0
+	for _, h := range L.Hits {
+		if h.Action == ActResOpen {
+			n++
+		}
+	}
+	if n != 3 || L.W != MiniW+3*MiniRefreshW {
+		t.Fatalf("three starred tools on the icon, got %d (w=%v)", n, L.W)
+	}
+	if hasHit(Build(b, UIState{Minimized: true, ResPrefs: fav, HideMiniTools: true}, ApproxMeasurer{}, 760, 900, now), ActResOpen) {
+		t.Fatal("the setting turns them off")
 	}
 }
