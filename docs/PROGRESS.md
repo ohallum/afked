@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.60.1: squarer small icon; logo click area
+
+- `layout.MiniRadius` = 10 for the small icon; the game logo/name refresh area is exactly what's drawn (`UIState.ImageSize`).
+
 ## 2026-12-11 — v0.60.0: Start minimized
 
 - Settings › General › When a game starts: Start minimized (`store.Overlay.StartMini`; `app.present` → `UI.ShowMinimized`; `overlay.showMini`). The launch result fills the count quietly; opening it early shows the loading screen.

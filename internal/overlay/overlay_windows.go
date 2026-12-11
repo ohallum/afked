@@ -375,6 +375,7 @@ func (o *Overlay) relayout() {
 	set := o.Settings()
 	if o.Images != nil {
 		o.st.HasImage = o.Images.Has
+		o.st.ImageSize = o.Images.Size
 	}
 	o.work = winapi.WorkAreaForWindow(o.gameWindow())
 	o.scale = float64(winapi.DPI(o.hwnd)) / 96

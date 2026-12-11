@@ -143,3 +143,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Text boxes: pointer maps to the right character and line (founder) | internal/layout:TestTextBoxMouseMapping |
 | 2026-12-11 | Overlay shortcut can't be turned off (founder) | internal/hotkey:TestNoOffShortcut |
 | 2026-12-11 | Start minimized: a launch opens the small icon; shortcut still opens the briefing (founder) | internal/app:TestStartMinimizedSetting |
+| 2026-12-11 | Small icon corners softly squared, not a full pill (founder) | internal/layout:TestMiniIconCorners |
+| 2026-12-11 | Clicking beside the game logo refreshed (founder) | internal/layout:TestGameLogoHitIsTheLogo |

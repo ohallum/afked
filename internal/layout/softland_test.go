@@ -164,3 +164,60 @@ func TestSoftLandingHitsAndWake(t *testing.T) {
 		t.Fatal("a teaser shows the icon awake")
 	}
 }
+
+// Founder (2026-12-11): "refresh button on logo above catch up is
+// refreshing in areas that aren't on the logo". The game logo's (or name's)
+// click area is exactly what's drawn.
+func TestGameLogoHitIsTheLogo(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := landBriefing()
+	b.Logo = "https://example.com/logo.png"
+	st := UIState{Expanded: map[int]bool{},
+		HasImage:  func(u string) bool { return u == b.Logo },
+		ImageSize: func(u string) (int, int, bool) { return 400, 100, u == b.Logo }}
+	L := Build(b, st, ApproxMeasurer{}, 760, 900, now)
+	var h Hit
+	for _, x := range L.Hits {
+		if x.Action == ActRefresh && x.Index == 1 && x.InContent == false && x.Y > 40 {
+			h = x
+		}
+		if x.Action == ActRefresh && x.Index == 1 && x.InContent {
+			h = x
+		}
+	}
+	if h.W == 0 {
+		t.Fatal("no logo refresh area")
+	}
+	// 400×100 fitted into at most 260×58 (or 44 high when narrow): never
+	// wider than the drawn logo.
+	if h.W > 232+0.5 || math.Abs(h.W/h.H-4) > 0.01 {
+		t.Fatalf("logo hit %vx%v, want the drawn 4:1 logo", h.W, h.H)
+	}
+	if got, ok := L.HitTest(h.X+h.W+20, h.Y+h.H/2, 0); ok && got.Action == ActRefresh && got.Index == 1 {
+		t.Fatal("right of the logo must not refresh")
+	}
+	if got, ok := L.HitTest(h.X+5, h.Y+h.H+6, 0); ok && got.Action == ActRefresh && got.Index == 1 {
+		t.Fatal("below the logo must not refresh")
+	}
+	// No logo: the name's own width.
+	b.Logo = ""
+	L = Build(b, UIState{Expanded: map[int]bool{}}, ApproxMeasurer{}, 760, 900, now)
+	for _, x := range L.Hits {
+		if x.Action == ActRefresh && x.Index == 1 && x.W > 300 && x.Y > 40 {
+			t.Fatalf("name hit %v wide, wider than the name", x.W)
+		}
+	}
+}
+
+// Founder (2026-12-11): the small icon's corners are softly squared, not a
+// full pill, in every state.
+func TestMiniIconCorners(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := landBriefing()
+	for _, st := range []UIState{{Minimized: true}, {Minimized: true, MiniLand: LandAt(LandTotalMs)}, {Minimized: true, Teaser: 1}, {Minimized: true, Hover: HoverKey{Action: ActMinimize, Index: 1}}} {
+		L := Build(b, st, ApproxMeasurer{}, 760, 900, now)
+		if r := L.Panel[0].Radius; r != MiniRadius || r >= MiniH/2 {
+			t.Fatalf("corner radius %v, want %v", r, MiniRadius)
+		}
+	}
+}

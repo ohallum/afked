@@ -196,6 +196,9 @@ type UIState struct {
 	// HasImage reports whether an image URL is cached and drawable. Nil
 	// means no images (layout reserves no space for them).
 	HasImage func(url string) bool
+	// ImageSize: a cached image's pixel size, to fit click areas to what
+	// is drawn (nil: unknown).
+	ImageSize func(url string) (w, h int, ok bool)
 	// PreviewAdSlot draws the reserved ad slot's outline (design previews
 	// only; the app never sets it).
 	PreviewAdSlot bool
@@ -1070,6 +1073,10 @@ func redditStats(s briefing.Story, sep string) string {
 // its refresh button at the right end.
 const MiniW, MiniH, MiniRefreshW = 158.0, 44.0, 38.0
 
+// MiniRadius: the small icon's corners: softly squared, not a full pill
+// (founder, 2026-12-11: "make it a little less rounded").
+const MiniRadius = 10.0
+
 // MiniTools: the game's starred Toolkit sites shown on the minimized icon
 // (founder, 2026-12-11: "links to the toolkit to get you there faster say
 // to wowhead"), up to three, in Toolkit order; none when turned off.
@@ -1127,9 +1134,9 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 	}
 	W := MiniWidth(b, st)
 	L := Layout{W: W, H: MiniH}
-	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: W, H: MiniH, Radius: MiniH / 2, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
+	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: W, H: MiniH, Radius: MiniRadius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
 	if st.Hover.Action == ActMinimize {
-		L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 2, Y: 2, W: W - 4, H: MiniH - 4, Radius: MiniH/2 - 2, Fill: T.CardHover})
+		L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 2, Y: 2, W: W - 4, H: MiniH - 4, Radius: MiniRadius - 2, Fill: T.CardHover})
 	}
 	// The real wordmark (founder, 2026-12-11: "logo colors are wrong in the
 	// minimized shortcut"): "afk" and the dot purple, "ed" white.
@@ -1154,7 +1161,7 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 			if st.MiniPulse > 0 && st.MiniPulse < 1 {
 				// Three soft purple pulses (~1.2 s), then the steady ring.
 				a := 0.30 * math.Abs(math.Sin(st.MiniPulse*3*math.Pi))
-				L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 1, Y: 1, W: W - 2, H: MiniH - 2, Radius: MiniH/2 - 1, Fill: TokBrandAfkPurple, Alpha: math.Max(a, 0.01)})
+				L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 1, Y: 1, W: W - 2, H: MiniH - 2, Radius: MiniRadius - 1, Fill: TokBrandAfkPurple, Alpha: math.Max(a, 0.01)})
 			}
 			tip = fmt.Sprintf("Open AFKed · %d new (%d since you minimized)", n, n-st.MiniSeen)
 		}
@@ -1214,7 +1221,7 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 		if s, ok := b.StoryAt(st.Teaser - 1); ok {
 			// The card grows a row: "New" and the headline; click to read.
 			L.H = MiniH + TeaserH
-			L.Panel[0].H, L.Panel[0].Radius = L.H, 18
+			L.Panel[0].H, L.Panel[0].Radius = L.H, MiniRadius
 			if len(L.Panel) > 1 {
 				L.Panel = L.Panel[:1]
 			}
