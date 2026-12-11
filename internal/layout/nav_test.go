@@ -590,3 +590,34 @@ func TestMenuLogoDoesNotRefresh(t *testing.T) {
 		t.Fatalf("menu logo: %+v", h)
 	}
 }
+
+// Founder (2026-12-11): arrow keys swap through the tabs (Catch Up, What's
+// New, …) in the bar's order and stop at the ends; Up/Down scroll.
+func TestArrowKeysWalkTheTabs(t *testing.T) {
+	b := briefing.Demo(catchNow)
+	tabs := GameTabs(b)
+	if len(tabs) < 3 {
+		t.Skip("demo has too few tabs")
+	}
+	st := UIState{Tab: tabs[0].ID}
+	if NextTab(b, st, -1) != tabs[0].ID {
+		t.Fatal("Left on the first tab stays")
+	}
+	for i := 0; i+1 < len(tabs); i++ {
+		st.Tab = tabs[i].ID
+		if got := NextTab(b, st, 1); got != tabs[i+1].ID {
+			t.Fatalf("Right from %s: got %d, want %s", tabs[i].Label, got, tabs[i+1].Label)
+		}
+		st.Tab = tabs[i+1].ID
+		if got := NextTab(b, st, -1); got != tabs[i].ID {
+			t.Fatalf("Left from %s", tabs[i+1].Label)
+		}
+	}
+	st.Tab = tabs[len(tabs)-1].ID
+	if NextTab(b, st, 1) != tabs[len(tabs)-1].ID {
+		t.Fatal("Right on the last tab stays")
+	}
+	if ArrowScroll < 40 {
+		t.Fatal("Up/Down scroll step")
+	}
+}

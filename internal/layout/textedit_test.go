@@ -102,3 +102,32 @@ func TestTextBoxMouseMapping(t *testing.T) {
 		t.Fatalf("starts %v", st)
 	}
 }
+
+// Founder (2026-12-11): a right-click menu in text boxes: Cut and Copy for
+// the highlighted text, Paste where you can type, Select all. Each item
+// does exactly what its shortcut does.
+func TestTextBoxRightClickMenu(t *testing.T) {
+	txt := "shadow priest"
+	items := TextMenu(txt, SelFrom(13, 7, 13), true)
+	if len(items) != 4 || items[0].Label != "Cut" || items[1].Label != "Copy" || items[2].Label != "Paste" || items[3].Label != "Select all" {
+		t.Fatalf("menu: %+v", items)
+	}
+	for _, it := range items {
+		if !it.Enabled {
+			t.Fatalf("%s should be on with a selection and a clipboard", it.Label)
+		}
+	}
+	if _, _, cp := EditText(txt, SelFrom(13, 7, 13), items[1].Key, nil, false, 60); cp != "priest" {
+		t.Fatal("Copy copies the highlighted text")
+	}
+	none := TextMenu(txt, TextSel{}, false)
+	if none[0].Enabled || none[1].Enabled || none[2].Enabled || !none[3].Enabled {
+		t.Fatalf("no selection, empty clipboard: only Select all: %+v", none)
+	}
+	if all := TextMenu(txt, SelectAllOf(txt), false); all[3].Enabled {
+		t.Fatal("Select all is off when everything is selected")
+	}
+	if s, _, _ := EditText("", TextSel{}, TextMenu("", TextSel{}, true)[2].Key, func() string { return "wowhead" }, false, 60); s != "wowhead" {
+		t.Fatal("Paste pastes into an empty box")
+	}
+}

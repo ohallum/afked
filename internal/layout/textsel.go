@@ -205,3 +205,28 @@ func IndexAt(m Measurer, lines []EditLine, x, y float64) int {
 	}
 	return l.Start + best
 }
+
+// TextMenuItem is one entry of a text box's right-click menu (founder,
+// 2026-12-11: "we need a right click for highlighted text too that copies
+// and pastes places where you can type"). Key is the control character
+// EditText applies for it.
+type TextMenuItem struct {
+	Label   string
+	Key     rune
+	Enabled bool
+}
+
+// TextMenu: Cut, Copy, Paste, Select all for a box's text and selection.
+// Cut and Copy need a selection, Paste something on the clipboard, Select
+// all some text.
+func TextMenu(text string, sel TextSel, canPaste bool) []TextMenuItem {
+	n := len([]rune(text))
+	lo, hi, _ := sel.Span(n)
+	has := hi > lo
+	return []TextMenuItem{
+		{"Cut", 24, has},
+		{"Copy", 3, has},
+		{"Paste", 22, canPaste},
+		{"Select all", 1, n > 0 && !(lo == 0 && hi == n)},
+	}
+}
