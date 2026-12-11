@@ -5,9 +5,9 @@
 package overlay
 
 import (
-	"afked/internal/notify"
 	"afked/internal/hotkey"
 	"afked/internal/images"
+	"afked/internal/notify"
 	"afked/internal/sources"
 	"image"
 	"math"
@@ -74,13 +74,13 @@ type Callbacks struct {
 	HotkeyHint func() string
 	// SavePosition stores where the player dragged the unlocked overlay
 	// (logical px from the work area's top-left).
-	PinResource    func(key, id string)   // starred Toolkit site on/off the minimized icon
-	ToggleLast     func() bool            // the shortcut's open/close when not switching to the icon
-	FocusSite      func(url string) bool  // a browser window already on this site: raise it
-	ToggleGameFav  func(key string)       // star a game for the side menu
-	FollowCreator  func(addr string) bool // follow a YouTube @handle / channel address
+	PinResource    func(key, id string)                                  // starred Toolkit site on/off the minimized icon
+	ToggleLast     func() bool                                           // the shortcut's open/close when not switching to the icon
+	FocusSite      func(url string) bool                                 // a browser window already on this site: raise it
+	ToggleGameFav  func(key string)                                      // star a game for the side menu
+	FollowCreator  func(addr string) bool                                // follow a YouTube @handle / channel address
 	NotifyDeliver  func(ids []string, p notify.Prefs, quietOS bool) bool // records a batch; true: play the sound
-	RefreshInPlace func(key string)       // a check that updates the briefing in place (no loading screen)
+	RefreshInPlace func(key string)                                      // a check that updates the briefing in place (no loading screen)
 	SavePosition   func(x, y int, fromMini bool)
 	// SetHotkey saves a recorded custom shortcut; PauseHotkey lets the
 	// current one through while recording.
