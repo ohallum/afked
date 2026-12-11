@@ -115,6 +115,9 @@ func buildFeedback(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	L.Content = append(L.Content, Op{Kind: OpText, X: pad + 26, Y: cy, Text: "Help us level up.", Font: hf, Color: T.Text})
 	cy += lineH(hf) + 4
 	text("Got an idea, found a bug, or wish AFKed did something better? Tell us.", FontBody, T.Text2, pad, inner, 3)
+	cy += 6
+	// The company line, in its secondary treatment (founder, 2026-12-11).
+	text(brand.Tagline, FontSmallB, T.AccentSoft, pad, inner, 2)
 	cy += 16
 
 	if p.Sent != "" {

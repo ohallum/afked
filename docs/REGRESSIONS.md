@@ -88,3 +88,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Empty Catch Up chip row left a gap under the summary | internal/layout:TestNoEmptyChipRow |
 | 2026-12-11 | Some Toolkit sites had no icon: 24-bit/paletted ICOs, subdomains without their own icon (founder) | internal/images:TestOlderIcons |
 | 2026-12-11 | Scrolling only worked with the wheel, not by holding it and dragging (founder) | internal/layout:TestMiddleDragScrolls |
+| 2026-12-11 | Toolkit links opened a new tab even when the site was already open in a browser window (founder) | internal/browserwin:TestReuseOpenSiteWindow |

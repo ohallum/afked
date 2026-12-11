@@ -28,6 +28,7 @@ const (
 	msgUpdate
 	msgHide
 	msgProgress
+	msgHotkey
 	timerID = 1
 	animID  = 2 // loading bar + fade-in (30 ms, only while animating)
 	pulseID = 3 // AFKed Pulse: close the confirmation after a moment
@@ -69,7 +70,9 @@ type Callbacks struct {
 	HotkeyHint func() string
 	// SavePosition stores where the player dragged the unlocked overlay
 	// (logical px from the work area's top-left).
-	PinResource  func(key, id string) // starred Toolkit site on/off the minimized icon
+	PinResource  func(key, id string)  // starred Toolkit site on/off the minimized icon
+	ToggleLast   func() bool           // the shortcut's open/close when not switching to the icon
+	FocusSite    func(url string) bool // a browser window already on this site: raise it
 	SavePosition func(x, y int, fromMini bool)
 	// SetHotkey saves a recorded custom shortcut; PauseHotkey lets the
 	// current one through while recording.
@@ -259,6 +262,9 @@ func (o *Overlay) Progress(gameKey string, done, total int) {
 
 // Hide implements app.UI.
 func (o *Overlay) Hide() { winapi.PostMessage(o.hwnd, msgHide, 0, 0) }
+
+// Hotkey: the reopen shortcut was pressed (any thread).
+func (o *Overlay) Hotkey() { winapi.PostMessage(o.hwnd, msgHotkey, 0, 0) }
 
 func bgr(c layout.Color) uint32 {
 	r, g, b := c.RGB()
@@ -997,7 +1003,12 @@ func (o *Overlay) activate(h layout.Hit) {
 		// a download (resources.SafeURL already applied).
 		if h.Index >= 0 && h.Index < len(o.b.Resources) {
 			x := o.b.Resources[h.Index]
-			if o.CB.Open != nil {
+			if o.CB.FocusSite != nil {
+				winapi.SetForegroundWindow(o.hwnd) // the player's click: allowed to hand focus on
+			}
+			if o.CB.FocusSite != nil && o.CB.FocusSite(x.URL) {
+				// Already open in a browser window: brought forward.
+			} else if o.CB.Open != nil {
 				o.CB.Open(briefing.Story{Item: sources.Item{URL: x.URL, Title: x.Name, Category: sources.CatVideo}})
 			}
 			if o.CB.ResourceOpened != nil {
@@ -1180,6 +1191,23 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 				o.st.Minimized = false
 			}
 			o.show(it.b, it.update)
+		}
+		return 0
+	case msgHotkey:
+		// With Time to Play set to minimize (the default), the shortcut
+		// switches between the full overlay and the small icon (founder,
+		// 2026-12-11); otherwise it opens or closes AFKed as before.
+		if o.visible && !o.loading && !o.exiting && o.b.GameKey != "" && !o.Settings().PlayCloses {
+			if o.st.Minimized {
+				o.restoreFromMini()
+			} else {
+				o.minimize()
+			}
+			o.relayout()
+			return 0
+		}
+		if o.CB.ToggleLast != nil {
+			go o.CB.ToggleLast()
 		}
 		return 0
 	case msgHide:

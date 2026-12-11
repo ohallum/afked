@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"afked/internal/brand"
 	"afked/internal/briefing"
 	"afked/internal/intel"
 	"afked/internal/resources"
@@ -299,5 +300,19 @@ func TestNoEmptyChipRow(t *testing.T) {
 func TestMiddleDragScrolls(t *testing.T) {
 	if DragScroll(30) <= 30 || DragScroll(-30) >= -30 {
 		t.Fatal("a middle-button drag scrolls with the pointer, a little faster")
+	}
+}
+
+// TestFeedbackCarriesTagline (founder, 2026-12-11): Make AFKed Better says
+// "Built by sweaty no-lifers. For hardcore casuals."
+func TestFeedbackCarriesTagline(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	L := Build(briefing.Demo(now), UIState{Page: PageFeedback}, ApproxMeasurer{}, 760, 900, now)
+	found := false
+	for _, op := range L.Content {
+		found = found || op.Text == brand.Tagline
+	}
+	if !found {
+		t.Fatal("the feedback page should carry the tagline")
 	}
 }
