@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 	"unicode"
@@ -99,7 +100,39 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		if plan.Alert != nil {
 			place1(alertCard(m, *plan.Alert, st, inner))
 		}
-		if len(plan.CatchUp) > 0 {
+		if inner >= WideCatchUp {
+			// Wide (founder's mockup, 2026-12-11): a stat strip, then Top
+			// updates and Worth watching side by side.
+			sops, sh := statStrip(m, b, plan, inner, now)
+			add(sops, pad, cy)
+			cy += sh + 14
+			leftW := math.Round(inner * 0.6)
+			rightW := inner - leftW - 14
+			lh, rh := 0.0, 0.0
+			if len(plan.CatchUp) > 0 {
+				ops, h, hits := catchUpCard(m, plan.CatchUp, st, leftW)
+				add(ops, pad, cy)
+				for _, x := range hits {
+					addHit(x, pad, cy)
+				}
+				lh = h
+			}
+			if rows := watchRows(b, "top", now, favSet(st)); len(rows) > 0 {
+				total := len(rows)
+				if len(rows) > 3 {
+					rows = rows[:3]
+				}
+				ops, h, hits := videoSection(m, b, st, rightW, now, "Worth watching", "top", rows, total, favSet(st))
+				add(ops, pad+leftW+14, cy)
+				for _, x := range hits {
+					addHit(x, pad+leftW+14, cy)
+				}
+				rh = h
+			}
+			if lh > 0 || rh > 0 {
+				cy += math.Max(lh, rh) + 12
+			}
+		} else if len(plan.CatchUp) > 0 {
 			place1(catchUpCard(m, plan.CatchUp, st, inner))
 		}
 		if len(plan.NextMove) > 0 {
@@ -965,4 +998,36 @@ func FreshSince(b briefing.Briefing, known map[string]bool) []int {
 		}
 	}
 	return out
+}
+
+// WideCatchUp: from this content width Catch Up uses the wide layout.
+const WideCatchUp = 1000.0
+
+// statStrip: four tiles with real counts (key updates, next moves, live
+// events, minutes to read).
+func statStrip(m Measurer, b briefing.Briefing, plan briefing.Plan, w float64, now time.Time) ([]Op, float64) {
+	T := Theme
+	events := 0
+	for _, s := range b.Stories {
+		if s.Category == sources.CatEvent && (s.Ends.IsZero() || s.Ends.After(now)) {
+			events++
+		}
+	}
+	_, mins := unreadSummary(b)
+	tiles := []struct {
+		n   int
+		lbl string
+	}{{len(plan.CatchUp), "Key updates"}, {len(plan.NextMove), "Next moves"}, {events, "Events"}, {mins, "Min read"}}
+	gap := 12.0
+	tw := (w - 3*gap) / 4
+	th := 78.0
+	big := Font{Size: 28, Line: 34, Weight: 700}
+	var ops []Op
+	for k, t := range tiles {
+		x := float64(k) * (tw + gap)
+		ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: 0, W: tw, H: th, Radius: T.CardRadius, Fill: T.CardBg},
+			Op{Kind: OpText, X: x + 18, Y: 12, Text: fmt.Sprint(t.n), Font: big, Color: T.Text},
+			Op{Kind: OpText, X: x + 18, Y: 12 + lineH(big), Text: t.lbl, Font: FontSmallB, Color: T.Text2})
+	}
+	return ops, th
 }

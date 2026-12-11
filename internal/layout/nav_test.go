@@ -421,3 +421,26 @@ func TestMinimizedTeaser(t *testing.T) {
 		t.Fatal("the teaser row opens the story; the icon keeps its buttons")
 	}
 }
+
+// TestWideCatchUp (founder's mockup, 2026-12-11): a wide overlay shows the
+// stat strip and Top updates beside Worth watching; narrow stays stacked.
+func TestWideCatchUp(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	wide := Build(b, UIState{}, ApproxMeasurer{}, 1180, 2000, now)
+	narrow := Build(b, UIState{}, ApproxMeasurer{}, 760, 2000, now)
+	has := func(L Layout, s string) bool {
+		for _, op := range L.Content {
+			if op.Text == s {
+				return true
+			}
+		}
+		return false
+	}
+	if !has(wide, "Key updates") || !has(wide, "Min read") || !has(wide, "Worth watching") {
+		t.Fatal("wide Catch Up: stat strip and Worth watching")
+	}
+	if has(narrow, "Key updates") {
+		t.Fatal("narrow Catch Up stays as it was")
+	}
+}

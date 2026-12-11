@@ -39,7 +39,7 @@ import (
 )
 
 var (
-	version = "0.52.0-dev"
+	version = "0.53.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -659,6 +659,7 @@ func main() {
 	// Alt+Shift+A: bring the briefing back (or close it), any time.
 	ov.CB.ToggleLast = a.ToggleLast
 	ov.CB.NotifyDeliver = a.NotifyDeliver
+	ov.CB.NotifyShown = a.NotifyShown
 	ov.CB.ToggleGameFav = a.ToggleGameFavorite
 	ov.CB.FocusSite = func(site string) bool {
 		// A site with a desktop app (CurseForge): the app when installed,
