@@ -68,6 +68,15 @@ func (c *Cache) Has(url string) bool {
 	return err == nil
 }
 
+// Size: a cached image's pixel size (decoding it once, as drawing would).
+func (c *Cache) Size(url string) (w, h int, ok bool) {
+	img, ok := c.Get(url)
+	if !ok || img == nil {
+		return 0, 0, false
+	}
+	return img.Bounds().Dx(), img.Bounds().Dy(), true
+}
+
 // Get returns the cached image (decoding from disk once).
 func (c *Cache) Get(url string) (*image.RGBA, bool) {
 	if c == nil || url == "" {

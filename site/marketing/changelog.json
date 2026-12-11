@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.60.1",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "The minimized icon has softly squared corners instead of a full pill."
+   },
+   {
+    "kind": "fix",
+    "text": "Clicking beside the game's logo above Catch Up no longer refreshes; only the logo (or name) itself does."
+   }
+  ]
+ },
+ {
   "version": "0.60.0",
   "date": "2026-12-11",
   "changes": [

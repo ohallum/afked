@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -93,25 +94,35 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		gf = Font{Size: 21, Line: 27, Weight: 700}
 	}
 	ty := 14.0
-	titleTop := ty
+	// The click area is exactly what's drawn (founder, 2026-12-11: "it's
+	// refreshing in areas that aren't on the logo").
+	var nameHit [4]float64 // x, y, w, h relative to the header's origin
 	if st.img(b.Logo) {
 		// The game's own logo (founder: show the game logo at the top).
 		lh := 58.0
 		if !wide {
 			lh = 44
 		}
-		add([]Op{{Kind: OpImage, X: 0, Y: ty - 4, W: minf(textW, 260), H: lh, Text: b.Logo, Contain: true}}, pad, cy)
+		bw := minf(textW, 260)
+		add([]Op{{Kind: OpImage, X: 0, Y: ty - 4, W: bw, H: lh, Text: b.Logo, Contain: true}}, pad, cy)
+		nameHit = [4]float64{0, ty - 4, bw, lh}
+		if fw, fh, ok := logoFit(st, b.Logo, bw, lh); ok { // Contain: left-aligned, centred vertically
+			nameHit = [4]float64{0, ty - 4 + (lh-fh)/2, fw, fh}
+		}
 		ty += lh + 2
 	} else {
+		top, wmax := ty, 0.0
 		for _, ln := range Wrap(m, b.GameName, gf, textW, 2) {
 			add([]Op{{Kind: OpText, X: 0, Y: ty, Text: ln, Font: gf, Color: T.Text}}, pad, cy)
+			wmax = math.Max(wmax, m.Width(ln, gf))
 			ty += lineH(gf)
 		}
+		nameHit = [4]float64{0, top, wmax, ty - top}
 	}
 	// The game's name or logo refreshes, like the AFKed logo (founder,
 	// 2026-12-11). Not while a check is already running.
-	if b.GameKey != "" && !IsLoading(b) && !(b.State == briefing.StateRefreshing && !b.Complete) {
-		L.Hits = append(L.Hits, Hit{X: pad, Y: cy + titleTop - 4, W: minf(textW, 420), H: ty - titleTop + 6, Action: ActRefresh, Index: 1, Key: true, Tip: "Refresh"})
+	if b.GameKey != "" && !IsLoading(b) && !(b.State == briefing.StateRefreshing && !b.Complete) && nameHit[2] > 0 {
+		L.Hits = append(L.Hits, Hit{X: pad + nameHit[0], Y: cy + nameHit[1], W: nameHit[2], H: nameHit[3], Action: ActRefresh, Index: 1, Key: true, Tip: "Refresh"})
 	}
 	var meta []string
 	if b.Version != "" {
@@ -265,4 +276,17 @@ func shortSiteName(n string) string {
 		}
 	}
 	return n
+}
+
+// logoFit: the size a Contain-fitted image is drawn at inside w×h.
+func logoFit(st UIState, url string, w, h float64) (float64, float64, bool) {
+	if st.ImageSize == nil {
+		return 0, 0, false
+	}
+	iw, ih, ok := st.ImageSize(url)
+	if !ok || iw <= 0 || ih <= 0 {
+		return 0, 0, false
+	}
+	sc := math.Min(w/float64(iw), h/float64(ih))
+	return float64(iw) * sc, float64(ih) * sc, true
 }
