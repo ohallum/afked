@@ -1429,3 +1429,22 @@ func TestToolkitFavoritesFollowYou(t *testing.T) {
 		t.Fatal("unstarring anywhere unstars everywhere (and unpins)")
 	}
 }
+
+// TestArtFallbacks: no Steam art → the official page's picture (logo kept
+// as the next fallback) and a Steam lookup is still queued.
+func TestArtFallbacks(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.BrandLogo = func(string) string { return "https://example.com/logo.svg" }
+	a.SteamResolve = func(context.Context, string) (int, string, error) { return 0, "", nil }
+	a.Resources = func(string) []resources.Resource {
+		return []resources.Resource{{ID: "off", Name: "Fortnite", URL: "https://www.fortnite.com", Credibility: "official"}}
+	}
+	a.state.Games["epic-fortnite"] = &store.GameState{Name: "Fortnite", LastStart: t0}
+	a.mu.Lock()
+	g := a.myGamesLocked()
+	queued := len(a.artQueue)
+	a.mu.Unlock()
+	if g[0].Art != "page:https://www.fortnite.com" || g[0].Logo == "" || queued != 1 {
+		t.Fatalf("art %q logo %q queued %d", g[0].Art, g[0].Logo, queued)
+	}
+}

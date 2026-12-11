@@ -171,3 +171,16 @@ func TestIconFallbackAddress(t *testing.T) {
 		t.Fatalf("fallback: %s", got)
 	}
 }
+
+// TestOfficialPageArt (founder, 2026-12-11: Fortnite / Fall Guys showed
+// letters): a game's official page's preview picture stands in for art.
+func TestOfficialPageArt(t *testing.T) {
+	page := []byte(`<head><meta name="twitter:image" content="https://cdn.example.com/tw.jpg"><meta property="og:image" content="/img/hero.jpg"><meta property="og:title" content="x"></head>`)
+	got := strings.Join(PreviewImages("https://www.fortnite.com/news", page), " ")
+	if got != "https://www.fortnite.com/img/hero.jpg https://cdn.example.com/tw.jpg" {
+		t.Fatalf("preview images: %s", got)
+	}
+	if PageArtKey("http://insecure.example") != "" || PageArtKey("https://www.fortnite.com") != "page:https://www.fortnite.com" {
+		t.Fatal("PageArtKey")
+	}
+}

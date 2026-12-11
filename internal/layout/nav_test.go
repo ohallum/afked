@@ -541,11 +541,11 @@ func TestCompactMiniIcon(t *testing.T) {
 	b := briefing.Demo(now)
 	full := Build(b, UIState{Minimized: true, MiniSeen: b.NewsCount()}, ApproxMeasurer{}, 760, 900, now)
 	chip := Build(b, UIState{Minimized: true, MiniCompact: true, MiniSeen: b.NewsCount()}, ApproxMeasurer{}, 760, 900, now)
-	if chip.H >= full.H || chip.H != MiniCompactH || !strings.Contains(fmt.Sprint(chip.Header), "powered by") {
-		t.Fatalf("compact chip %vx%v vs full %v", chip.W, chip.H, full.W)
+	if chip.W != full.W || chip.H != full.H || !strings.Contains(fmt.Sprint(chip.Header), "powered by") {
+		t.Fatalf("compact chip %vx%v must match the full icon %vx%v (a fade, not a jump)", chip.W, chip.H, full.W, full.H)
 	}
 	newer := Build(b, UIState{Minimized: true, MiniCompact: true, MiniSeen: 0}, ApproxMeasurer{}, 760, 900, now)
-	if newer.W <= chip.W {
+	if !strings.Contains(fmt.Sprint(newer.Header), fmt.Sprint(b.NewsCount())) {
 		t.Fatal("new items keep their count on the chip")
 	}
 	teasing := Build(b, UIState{Minimized: true, MiniCompact: true, Teaser: 1}, ApproxMeasurer{}, 760, 900, now)
@@ -581,6 +581,22 @@ func TestLightModeContrast(t *testing.T) {
 					t.Fatalf("low contrast %.2f:1 for %q (%06x on %06x)", r, op.Text, uint32(op.Color), uint32(bg))
 				}
 			}
+		}
+	}
+}
+
+// TestDiscordButtonLit (founder, 2026-12-11): the Discord button lights
+// while Discord is in front (header and small icon), and says it minimizes.
+func TestDiscordButtonLit(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	for _, st := range []UIState{{HasDiscord: true, DiscordUp: true}, {HasDiscord: true, DiscordUp: true, Minimized: true}} {
+		L := Build(briefing.Demo(now), st, ApproxMeasurer{}, 900, 900, now)
+		ok := false
+		for _, h := range L.Hits {
+			ok = ok || (h.Action == ActOpenDiscord && h.Tip == "Minimize Discord")
+		}
+		if !ok {
+			t.Fatalf("Discord in front: lit button that minimizes (minimized %v)", st.Minimized)
 		}
 	}
 }

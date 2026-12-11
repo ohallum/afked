@@ -84,6 +84,7 @@ type Callbacks struct {
 	FollowCreator  func(addr string) bool                                // follow a YouTube @handle / channel address
 	NotifyDeliver  func(ids []string, p notify.Prefs, quietOS bool) bool // records a batch; true: play the sound
 	NotifyShown    func(key string)                                      // the small icon came up for a notification while closed
+	DiscordUp      func() bool                                           // Discord's window is in front (its button lights)
 	RefreshInPlace func(key string)                                      // a check that updates the briefing in place (no loading screen)
 	SavePosition   func(x, y int, fromMini bool)
 	// SetHotkey saves a recorded custom shortcut; PauseHotkey lets the
@@ -1548,6 +1549,13 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.animate()
 			return 0
 		}
+		if o.visible && o.CB.DiscordUp != nil && o.st.HasDiscord {
+			// The Discord button lights while Discord is in front.
+			if up := o.CB.DiscordUp(); up != o.st.DiscordUp {
+				o.st.DiscordUp = up
+				o.relayout()
+			}
+		}
 		if o.visible {
 			// Keep above games that create their window after we appear,
 			// and follow the game to its monitor. Never activates.
@@ -2557,7 +2565,7 @@ func (o *Overlay) compactTick() {
 	case o.st.MiniCompact || o.veilOut || o.st.Teaser != 0 || !o.pulseAt.IsZero():
 	case o.outSince.IsZero():
 		o.outSince = time.Now()
-	case time.Since(o.outSince) >= 3*time.Second:
+	case time.Since(o.outSince) >= 10*time.Second: // founder: give it 10 seconds
 		o.startVeil(true) // fade the controls out, then rest as the chip
 	}
 }
@@ -2582,8 +2590,10 @@ func (o *Overlay) veilTick() {
 	if o.veilOut {
 		t := float64(time.Since(o.veilStart)) / float64(veilOutDur)
 		if t >= 1 {
-			winapi.KillTimer(o.hwnd, veilID)
-			o.veilOut, o.st.MiniVeil, o.st.MiniCompact = false, 0, true
+			// Controls gone: switch to the chip (same size) and fade its
+			// "powered by afked.ai" up out of the panel colour.
+			o.veilOut, o.st.MiniCompact = false, true
+			o.st.MiniVeil, o.veilStart = 1, time.Now()
 			o.relayout()
 			return
 		}

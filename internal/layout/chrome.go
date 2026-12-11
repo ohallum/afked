@@ -129,7 +129,11 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	// Discord (founder, 2026-12-11): open the player's Discord without
 	// Alt+Tab. Only when Discord is installed; only where there's room.
 	if st.HasDiscord && width >= 560 {
-		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActOpenDiscord, 0, "Open Discord", false, discordIcon)
+		dtip := "Open Discord"
+		if st.DiscordUp {
+			dtip = "Minimize Discord"
+		}
+		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActOpenDiscord, 0, dtip, st.DiscordUp, discordIcon) // lit while Discord is in front
 		rx -= c.Hit + c.Gap
 	}
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSearch, 0, "Search (Ctrl+K)", st.Page == PageSearch, searchIcon)

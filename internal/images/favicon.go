@@ -324,3 +324,69 @@ func (c *Cache) storeImage(key string, src image.Image) error {
 	f.Close()
 	return os.Rename(tmp, c.file(key))
 }
+
+// PagePrefix marks a game's official page whose preview picture (Open
+// Graph / Twitter card image) stands in for game art when Steam has none
+// (Fortnite, Epic-only games).
+const PagePrefix = "page:"
+
+// PageArtKey is the cache key for a page's preview picture.
+func PageArtKey(page string) string {
+	if !strings.HasPrefix(page, "https://") {
+		return ""
+	}
+	return PagePrefix + page
+}
+
+var reMeta = regexp.MustCompile(`(?is)<meta\b[^>]*>`)
+var reMetaAttr = regexp.MustCompile(`(?is)\b(property|name|content)\s*=\s*["']([^"']*)["']`)
+
+// PreviewImages: the page's og:image / twitter:image addresses, in order.
+func PreviewImages(base string, page []byte) []string {
+	b, _ := url.Parse(base)
+	var og, tw []string
+	for _, tag := range reMeta.FindAll(page, 200) {
+		var key, content string
+		for _, m := range reMetaAttr.FindAllSubmatch(tag, -1) {
+			switch strings.ToLower(string(m[1])) {
+			case "property", "name":
+				key = strings.ToLower(string(m[2]))
+			case "content":
+				content = strings.TrimSpace(string(m[2]))
+			}
+		}
+		if content == "" || b == nil {
+			continue
+		}
+		u, err := url.Parse(content)
+		if err != nil {
+			continue
+		}
+		abs := b.ResolveReference(u).String()
+		if !strings.HasPrefix(abs, "https://") {
+			continue
+		}
+		switch key {
+		case "og:image", "og:image:url", "og:image:secure_url":
+			og = append(og, abs)
+		case "twitter:image", "twitter:image:src":
+			tw = append(tw, abs)
+		}
+	}
+	return append(og, tw...)
+}
+
+// fetchPageArt stores a page's first decodable preview picture under key.
+func (c *Cache) fetchPageArt(ctx context.Context, key string) error {
+	page := strings.TrimPrefix(key, PagePrefix)
+	body, err := c.get(ctx, page, 512<<10)
+	if err != nil {
+		return err
+	}
+	for _, u := range PreviewImages(page, body) {
+		if c.fetchURL(ctx, key, u) == nil {
+			return nil
+		}
+	}
+	return fmt.Errorf("no usable preview picture on %s", page)
+}
