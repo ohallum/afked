@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.61.2",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "AFKed.exe now carries its publisher, description and version details, and every release is scanned with Microsoft Defender and ClamAV before it ships."
+   }
+  ]
+ },
+ {
   "version": "0.61.1",
   "date": "2026-12-11",
   "changes": [

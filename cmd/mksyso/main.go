@@ -1,8 +1,15 @@
-// mksyso writes a COFF resource object (.syso) embedding the AFKed icon so
-// AFKed.exe shows the brand icon in Explorer, the taskbar and Settings › Apps.
+// mksyso writes a COFF resource object (.syso) for AFKed.exe: the brand
+// icon (Explorer, taskbar, Settings › Apps), the version details Windows
+// shows in Properties › Details (publisher, description, version), and an
+// application manifest (runs as the signed-in user; never asks for admin).
+// Unsigned programs without version details or a manifest look anonymous
+// to antivirus heuristics (founder, 2026-12-11: a firewall flagged AFKed).
 // The Go linker picks up *_windows_amd64.syso files in the main package.
 //
 //	go run ./cmd/mksyso brand/icons/app/afked.ico cmd/afked/rsrc_windows_amd64.syso
+//
+// The version comes from cmd/afked/main_windows.go (const version), so the
+// file is reproducible from the repo; the release gate checks it's current.
 package main
 
 import (
@@ -10,6 +17,10 @@ import (
 	"encoding/binary"
 	"fmt"
 	"os"
+	"regexp"
+	"sort"
+	"strconv"
+	"unicode/utf16"
 )
 
 type icoEntry struct {
@@ -36,6 +47,11 @@ func readICO(b []byte) ([]icoEntry, error) {
 	return out, nil
 }
 
+func fail(err error) {
+	fmt.Fprintln(os.Stderr, err)
+	os.Exit(1)
+}
+
 func main() {
 	if len(os.Args) != 3 {
 		fmt.Fprintln(os.Stderr, "usage: mksyso <icon.ico> <out.syso>")
@@ -43,18 +59,153 @@ func main() {
 	}
 	raw, err := os.ReadFile(os.Args[1])
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		fail(err)
 	}
 	icons, err := readICO(raw)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		fail(err)
 	}
-	if err := os.WriteFile(os.Args[2], build(icons), 0o644); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+	src, err := os.ReadFile("cmd/afked/main_windows.go")
+	if err != nil {
+		fail(err)
 	}
+	ver, err := appVersion(string(src))
+	if err != nil {
+		fail(err)
+	}
+	if err := os.WriteFile(os.Args[2], Build(icons, ver), 0o644); err != nil {
+		fail(err)
+	}
+}
+
+var reVersion = regexp.MustCompile(`(?m)^\s*version\s*=\s*"(\d+)\.(\d+)\.(\d+)`)
+
+// appVersion: AFKed's version from main_windows.go ("0.61.1-dev" → 0.61.1.0).
+func appVersion(src string) ([4]uint16, error) {
+	m := reVersion.FindStringSubmatch(src)
+	if m == nil {
+		return [4]uint16{}, fmt.Errorf("no version constant in cmd/afked/main_windows.go")
+	}
+	var v [4]uint16
+	for i := 0; i < 3; i++ {
+		n, _ := strconv.Atoi(m[i+1])
+		v[i] = uint16(n)
+	}
+	return v, nil
+}
+
+// Resource types.
+const (
+	rtIcon      = 3
+	rtGroupIcon = 14
+	rtVersion   = 16
+	rtManifest  = 24
+)
+
+type resource struct {
+	typ, id uint32
+	data    []byte
+}
+
+// Manifest: run as the signed-in user (no elevation, no installer
+// detection). Nothing else: DPI and the rest stay as the code sets them.
+const Manifest = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity type="win32" name="AFKed.AFKed" version="1.0.0.0" processorArchitecture="amd64"/>
+  <description>AFKed: catch up on your games before you play</description>
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+</assembly>
+`
+
+// Build: the .syso for these icons and version.
+func Build(icons []icoEntry, ver [4]uint16) []byte {
+	var res []resource
+	for i, ic := range icons {
+		res = append(res, resource{rtIcon, uint32(i + 1), ic.data})
+	}
+	var grp bytes.Buffer
+	le(&grp, uint16(0), uint16(1), uint16(len(icons)))
+	for i, ic := range icons {
+		le(&grp, ic.w, ic.h, ic.colors, ic.reserved, ic.planes, ic.bits, uint32(len(ic.data)), uint16(i+1))
+	}
+	res = append(res, resource{rtGroupIcon, 1, grp.Bytes()})
+	res = append(res, resource{rtVersion, 1, VersionInfo(ver)})
+	res = append(res, resource{rtManifest, 1, []byte(Manifest)})
+	return coff(res)
+}
+
+// VersionStrings: what Windows shows in Properties › Details.
+func VersionStrings(ver [4]uint16) [][2]string {
+	v := fmt.Sprintf("%d.%d.%d", ver[0], ver[1], ver[2])
+	return [][2]string{
+		{"CompanyName", "AFKed"},
+		{"FileDescription", "AFKed - game briefings while you were AFK"},
+		{"FileVersion", v},
+		{"InternalName", "AFKed"},
+		{"LegalCopyright", "Copyright (c) AFKed. All rights reserved."},
+		{"OriginalFilename", "AFKed.exe"},
+		{"ProductName", "AFKed"},
+		{"ProductVersion", v},
+	}
+}
+
+// VersionInfo builds a VS_VERSIONINFO block (US English, Unicode).
+func VersionInfo(ver [4]uint16) []byte {
+	pad := func(b *bytes.Buffer) {
+		for b.Len()%4 != 0 {
+			b.WriteByte(0)
+		}
+	}
+	wstr := func(b *bytes.Buffer, s string) {
+		for _, u := range utf16.Encode([]rune(s)) {
+			le(b, u)
+		}
+		le(b, uint16(0))
+	}
+	// node writes one block: wLength, wValueLength, wType, szKey, padding,
+	// value, padding, children. valueLen is in the unit Windows expects
+	// (words for text, bytes for binary).
+	var node func(key string, value []byte, valueLen uint16, text bool, children ...[]byte) []byte
+	node = func(key string, value []byte, valueLen uint16, text bool, children ...[]byte) []byte {
+		var b bytes.Buffer
+		le(&b, uint16(0), valueLen, map[bool]uint16{true: 1, false: 0}[text])
+		wstr(&b, key)
+		pad(&b)
+		b.Write(value)
+		for _, c := range children {
+			pad(&b)
+			b.Write(c)
+		}
+		out := b.Bytes()
+		binary.LittleEndian.PutUint16(out, uint16(len(out)))
+		return out
+	}
+	var strs [][]byte
+	for _, kv := range VersionStrings(ver) {
+		var v bytes.Buffer
+		wstr(&v, kv[1])
+		strs = append(strs, node(kv[0], v.Bytes(), uint16(len(utf16.Encode([]rune(kv[1])))+1), true))
+	}
+	table := node("040904B0", nil, 0, true, strs...)
+	sfi := node("StringFileInfo", nil, 0, true, table)
+	var tr bytes.Buffer
+	le(&tr, uint16(0x0409), uint16(0x04B0))
+	vfi := node("VarFileInfo", nil, 0, true, node("Translation", tr.Bytes(), 4, false))
+	var fixed bytes.Buffer
+	ms := uint32(ver[0])<<16 | uint32(ver[1])
+	ls := uint32(ver[2])<<16 | uint32(ver[3])
+	le(&fixed, uint32(0xFEEF04BD), uint32(0x00010000), ms, ls, ms, ls,
+		uint32(0x3F), uint32(0), // flags mask, flags
+		uint32(0x00040004), // VOS_NT_WINDOWS32
+		uint32(1),          // VFT_APP
+		uint32(0), uint32(0), uint32(0))
+	return node("VS_VERSION_INFO", fixed.Bytes(), uint16(fixed.Len()), false, sfi, vfi)
 }
 
 func le(w *bytes.Buffer, v ...any) {
@@ -63,85 +214,78 @@ func le(w *bytes.Buffer, v ...any) {
 	}
 }
 
-// build lays out the .rsrc section:
-//
-//	root dir → {RT_ICON(3), RT_GROUP_ICON(14)}
-//	RT_ICON dir → id 1..n → lang dir → data entry
-//	RT_GROUP_ICON dir → id 1 → lang dir → data entry
-//	data entries, then the icon images and the group directory.
-//
-// Data entries hold RVAs, so each gets an IMAGE_REL_AMD64_ADDR32NB
-// relocation against the section symbol.
-func build(icons []icoEntry) []byte {
+// coff lays out the .rsrc section as a three-level directory (type → id →
+// language), entries sorted by id as Windows requires, then the data
+// entries and the payloads. Data entries hold RVAs, so each gets an
+// IMAGE_REL_AMD64_ADDR32NB relocation against the section symbol.
+func coff(res []resource) []byte {
 	const lang = 0x0409
-	n := len(icons)
+	const sub = 0x80000000
+	sort.SliceStable(res, func(i, j int) bool {
+		if res[i].typ != res[j].typ {
+			return res[i].typ < res[j].typ
+		}
+		return res[i].id < res[j].id
+	})
+	var types []uint32
+	byType := map[uint32][]int{}
+	for i, r := range res {
+		if len(byType[r.typ]) == 0 {
+			types = append(types, r.typ)
+		}
+		byType[r.typ] = append(byType[r.typ], i)
+	}
 	dir := func(ids int) int { return 16 + 8*ids }
-	// Offsets within the section.
-	rootOff := 0
-	iconTypeOff := rootOff + dir(2)
-	groupTypeOff := iconTypeOff + dir(n)
-	iconLangOff := groupTypeOff + dir(1) // n lang dirs, one entry each
-	groupLangOff := iconLangOff + n*dir(1)
-	dataEntOff := groupLangOff + dir(1) // n+1 data entries
-	dataOff := dataEntOff + 16*(n+1)
+	// Offsets: root, then each type's id dir, then one lang dir per
+	// resource, then data entries, then payloads.
+	off := dir(len(types))
+	typeOff := map[uint32]int{}
+	for _, t := range types {
+		typeOff[t] = off
+		off += dir(len(byType[t]))
+	}
+	langOff := make([]int, len(res))
+	for i := range res {
+		langOff[i] = off
+		off += dir(1)
+	}
+	dataEntOff := off
+	dataOff := dataEntOff + 16*len(res)
 
 	var sec bytes.Buffer
 	hdr := func(ids int) { le(&sec, uint32(0), uint32(0), uint16(0), uint16(0), uint16(0), uint16(ids)) }
-	const sub = 0x80000000
-	// Root.
-	hdr(2)
-	le(&sec, uint32(3), uint32(sub|iconTypeOff), uint32(14), uint32(sub|groupTypeOff))
-	// RT_ICON ids.
-	hdr(n)
-	for i := 0; i < n; i++ {
-		le(&sec, uint32(i+1), uint32(sub|(iconLangOff+i*dir(1))))
+	hdr(len(types))
+	for _, t := range types {
+		le(&sec, t, uint32(sub|typeOff[t]))
 	}
-	// RT_GROUP_ICON id 1.
-	hdr(1)
-	le(&sec, uint32(1), uint32(sub|groupLangOff))
-	// Language dirs.
-	for i := 0; i < n; i++ {
+	for _, t := range types {
+		hdr(len(byType[t]))
+		for _, i := range byType[t] {
+			le(&sec, res[i].id, uint32(sub|langOff[i]))
+		}
+	}
+	for i := range res {
 		hdr(1)
 		le(&sec, uint32(lang), uint32(dataEntOff+16*i))
 	}
-	hdr(1)
-	le(&sec, uint32(lang), uint32(dataEntOff+16*n))
-
-	// Payloads (8-byte aligned).
 	var payload bytes.Buffer
-	var offs, sizes []int
-	align := func() {
+	offs := make([]int, len(res))
+	for i, r := range res {
 		for (dataOff+payload.Len())%8 != 0 {
 			payload.WriteByte(0)
 		}
+		offs[i] = dataOff + payload.Len()
+		payload.Write(r.data)
 	}
-	for _, ic := range icons {
-		align()
-		offs = append(offs, dataOff+payload.Len())
-		sizes = append(sizes, len(ic.data))
-		payload.Write(ic.data)
-	}
-	align()
-	var grp bytes.Buffer
-	le(&grp, uint16(0), uint16(1), uint16(n))
-	for i, ic := range icons {
-		le(&grp, ic.w, ic.h, ic.colors, ic.reserved, ic.planes, ic.bits, uint32(len(ic.data)), uint16(i+1))
-	}
-	offs = append(offs, dataOff+payload.Len())
-	sizes = append(sizes, grp.Len())
-	payload.Write(grp.Bytes())
-
-	// Data entries (OffsetToData is relocated to an RVA).
-	for i := range offs {
-		le(&sec, uint32(offs[i]), uint32(sizes[i]), uint32(0), uint32(0))
+	for i, r := range res {
+		le(&sec, uint32(offs[i]), uint32(len(r.data)), uint32(0), uint32(0))
 	}
 	if sec.Len() != dataOff {
 		panic(fmt.Sprintf("layout mismatch: %d != %d", sec.Len(), dataOff))
 	}
 	sec.Write(payload.Bytes())
 
-	// COFF object: header, one section, raw data, relocations, symbols, strings.
-	nrel := n + 1
+	nrel := len(res)
 	rawOff := 20 + 40
 	relOff := rawOff + sec.Len()
 	symOff := relOff + 10*nrel

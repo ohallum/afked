@@ -28,6 +28,12 @@
 - Only sources in `internal/sources/registry.go` + `docs/SOURCES.md`. No scraping around limits. **Text rule (founder, 2026-12-07):** AFKed's own condensed facts and takeaways are unlimited. Verbatim source text is capped at 3 short sentences (≤200 chars each) per source, always attributed with a link to the original. Never republish whole articles.
 - Design values come from `design-tokens/tokens.json` → `go run ./cmd/tokengen`. Never hand-edit `internal/layout/tokens_gen.go` or `site/tokens.css`.
 - **Debug gate before every push (founder, 2026-12-08):** nothing is pushed unless `./scripts/predeploy.sh` passes. It runs gofmt, vet (Linux + Windows), tokens, siteexport freshness, all tests with `-race`, every regression in `docs/REGRESSIONS.md`, version/site/report sync, the Windows build and a secrets scan. The `.githooks/pre-push` hook runs it (`git config core.hooksPath .githooks` once per clone). Releases go through `./scripts/release.sh`: gate → push to `rc/vX.Y.Z` → wait for CI's real-Windows build and self-test (with the scenario replays) → only then main and the test kit. **Every reported bug gets a regression test** (and a real-Windows scenario in `cmd/afked/selftest_scenarios_windows.go` if it's detection), added to `docs/REGRESSIONS.md`, before the fix ships. Never `--no-verify` without founder approval.
+- **Cleaning sweep at every publish (founder, 2026-12-11):** "firewall said it detected virus somewhere, just do a cleaning sweep… I also want you to do that at every publish". `predeploy.sh` step 10 checks:
+  - no unexpected executables or scripts are tracked;
+  - the code uses the standard library only;
+  - AFKed.exe has its version details and manifest (`cmd/mksyso`; regenerate it after every version bump).
+
+  CI scans every build with Microsoft Defender (the build and the test-kit files) and ClamAV (the build and every tracked file), and runs govulncheck. Releases wait for CI, so a finding blocks the release. A detection on a player's PC: get the product, detection name and file, then check it against the CI scans before calling it a false positive.
 - **No PASS without evidence.** Real-Windows results go in `docs/TESTING.md` with hardware, method and numbers.
 - Don't restart working code without a documented reason (ADR).
 - Founder approval needed for: spending, credentials/accounts (GitHub, OAuth, signing, hosting), publishing, collecting personal data, irreversible actions.
