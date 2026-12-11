@@ -4,6 +4,7 @@ package main
 
 import (
 	"afked/internal/brand"
+	"afked/internal/browserwin"
 	"afked/internal/discordapp"
 	"afked/internal/hotkey"
 	"afked/internal/images"
@@ -36,7 +37,7 @@ import (
 )
 
 var (
-	version = "0.47.0-dev"
+	version = "0.48.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -565,7 +566,27 @@ func main() {
 		a.ShowLast()
 	}
 	// Alt+Shift+A: bring the briefing back (or close it), any time.
-	t.OnHotkey = func() { go a.ToggleLast() }
+	ov.CB.ToggleLast = a.ToggleLast
+	ov.CB.FocusSite = func(site string) bool {
+		var ws []discordapp.Window
+		words := browserwin.SiteWords(site)
+		for _, w := range winapi.TopWindows() {
+			lt := strings.ToLower(w.Title)
+			hit := false
+			for _, wd := range words {
+				hit = hit || strings.Contains(lt, wd)
+			}
+			if hit { // only windows naming the site get their process checked
+				ws = append(ws, discordapp.Window{Handle: w.Handle, Exe: winapi.ProcessPath(w.PID), Title: w.Title, Visible: w.Visible, Owned: w.Owned})
+			}
+		}
+		if h := browserwin.Pick(ws, site); h != 0 {
+			winapi.RaiseWindow(h)
+			return true
+		}
+		return false
+	}
+	t.OnHotkey = ov.Hotkey // full overlay ⇄ small icon, or open/close
 	ov.CB.Covered = func() { a.Covered(t.Notify) }
 	// Discord (founder, 2026-12-11): its desktop app registers discord://.
 	// Read-only registry check, once; opening only launches or focuses it.

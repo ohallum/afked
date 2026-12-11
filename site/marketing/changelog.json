@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.48.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "The shortcut switches between AFKed and its small icon"
+   },
+   {
+    "kind": "new",
+    "text": "Toolkit links bring an open browser window forward instead of opening a new tab"
+   }
+  ]
+ },
+ {
   "version": "0.47.0",
   "date": "2026-12-11",
   "changes": [
