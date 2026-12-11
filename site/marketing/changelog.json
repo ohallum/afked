@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.63.3",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "The Discord button brings Discord forward even after you've been using other apps."
+   }
+  ]
+ },
+ {
   "version": "0.63.2",
   "date": "2026-12-11",
   "changes": [

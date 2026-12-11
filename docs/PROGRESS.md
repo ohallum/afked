@@ -8,6 +8,8 @@
 
 
 
+## 2026-12-11 — v0.63.3: Discord button falls back to discord:// when Windows refuses focus
+
 ## 2026-12-11 — v0.63.2: count opens what's new; Discord helper windows; no flash
 
 - Mini count = button (Catch Up top). Discord: tool/cloaked/tiny windows ignored; topmost before minimize + game refocused; repaint-only lit state. Notification decisions logged.

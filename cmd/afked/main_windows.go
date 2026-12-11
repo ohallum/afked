@@ -40,7 +40,7 @@ import (
 )
 
 var (
-	version = "0.63.2-dev"
+	version = "0.63.3-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -822,10 +822,17 @@ func main() {
 		// shows it. Only Discord's own window is touched.
 		ws := windowStack(ov, discordTitle, true) // its window title always names Discord
 		if h := discordapp.Pick(ws); h != 0 {
-			a.Log("discord: bringing forward %q", titleOf(ws, h))
 			winapi.SetForegroundWindow(ov.Window()) // the player's click: allowed to hand focus on
 			winapi.RaiseWindow(h)
-			return
+			if winapi.ForegroundWindow() == h {
+				a.Log("discord: brought forward %q", titleOf(ws, h))
+				return
+			}
+			// Windows refused (focus-stealing protection, e.g. after the
+			// player used other apps: founder, 2026-12-11, "if I have been
+			// doing other things… the discord button doesn't work"): ask
+			// Discord to show itself through its own link.
+			a.Log("discord: Windows kept the focus; asking Discord through its link")
 		}
 		_ = winapi.OpenURL("discord://-/channels/@me")
 	}
