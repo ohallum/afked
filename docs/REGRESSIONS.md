@@ -151,3 +151,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Starring one video lit every video by that creator (founder) | internal/layout:TestVideoStarSavesOneVideo |
 | 2026-12-11 | New videos buried under older, bigger ones (founder, COD) | internal/layout:TestNewestVideosFirst |
 | 2026-12-11 | Top picks stuck on the most-viewed video for days (founder) | internal/briefing:TestTopPicksPreferNewestVideo |
+| 2026-12-11 | Discord/CurseForge button failed when the player opened the app themselves (founder) | internal/discordapp:TestOnTop |

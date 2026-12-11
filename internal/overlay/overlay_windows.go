@@ -2871,7 +2871,8 @@ func (o *Overlay) showMini(b briefing.Briefing) {
 // except just behind Discord while Discord is in front (yieldToDiscord).
 func (o *Overlay) zAfter() uintptr {
 	if yieldToDiscord(o.st.Minimized, o.visible, o.st.DiscordUp) {
-		if fg := winapi.ForegroundWindow(); fg != 0 && fg != o.hwnd {
+		// Only behind the window in front, and never behind the game.
+		if fg := winapi.ForegroundWindow(); fg != 0 && fg != o.hwnd && o.gameWindow() == 0 {
 			return fg // below Discord: no longer topmost
 		}
 	}
