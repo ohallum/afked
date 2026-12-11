@@ -902,7 +902,13 @@ func (a *App) present(b briefing.Briefing, first bool) {
 	}
 	if first {
 		a.setOnScreen(b.GameKey)
-		a.UI.Show(b)
+		// "Start minimized" (founder, 2026-12-11): a launch opens as the
+		// small icon; the check runs underneath and fills in its count.
+		if m, ok := a.UI.(interface{ ShowMinimized(briefing.Briefing) }); ok && a.Settings().Overlay.StartMini {
+			m.ShowMinimized(b)
+		} else {
+			a.UI.Show(b)
+		}
 	} else {
 		a.UI.Update(b)
 	}

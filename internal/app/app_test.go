@@ -46,6 +46,18 @@ func (f *fakeUI) Update(b briefing.Briefing) {
 }
 func (f *fakeUI) Hide() { f.mu.Lock(); f.hides++; f.mu.Unlock() }
 
+// miniUI is a UI that can start minimized.
+type miniUI struct {
+	fakeUI
+	minis []briefing.Briefing
+}
+
+func (f *miniUI) ShowMinimized(b briefing.Briefing) {
+	f.mu.Lock()
+	f.minis = append(f.minis, b)
+	f.mu.Unlock()
+}
+
 type fakePoller struct {
 	queue [][]detect.Event
 	lib   []detect.InstalledGame
@@ -1446,5 +1458,44 @@ func TestArtFallbacks(t *testing.T) {
 	a.mu.Unlock()
 	if g[0].Art != "page:https://www.fortnite.com" || g[0].Logo == "" || queued != 1 {
 		t.Fatalf("art %q logo %q queued %d", g[0].Art, g[0].Logo, queued)
+	}
+}
+
+// Founder (2026-12-11): "a setting to where you can have it start
+// minimized with the minimized overlay on the screen". With it on, a
+// launch opens the small icon (and keeps checking: the update follows);
+// the shortcut still opens the full briefing. Off: unchanged.
+func TestStartMinimizedSetting(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3), it("n", sources.CatNews, 10)}}
+	a, ui0, p, _ := newApp(t, f)
+	ui := &miniUI{}
+	a.UI = ui
+	_ = ui0
+	st := a.Settings()
+	st.Overlay.StartMini = true
+	a.SetSettings(st)
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(context.Background())
+	ui.mu.Lock()
+	minis, shows := len(ui.minis), len(ui.shows)
+	ui.mu.Unlock()
+	if minis != 1 || shows != 0 {
+		t.Fatalf("launch must open the small icon: minis=%d shows=%d", minis, shows)
+	}
+	a.Wait()
+	ui.mu.Lock()
+	upd := len(ui.updates)
+	ui.mu.Unlock()
+	if upd == 0 {
+		t.Fatal("the check still runs and updates the icon")
+	}
+	if !a.ShowLast() {
+		t.Fatal("ShowLast")
+	}
+	ui.mu.Lock()
+	shows = len(ui.shows)
+	ui.mu.Unlock()
+	if shows != 1 {
+		t.Fatal("the shortcut / tray still opens the full briefing")
 	}
 }

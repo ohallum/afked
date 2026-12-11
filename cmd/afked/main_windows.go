@@ -40,7 +40,7 @@ import (
 )
 
 var (
-	version = "0.59.0-dev"
+	version = "0.60.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -92,6 +92,8 @@ const (
 	cmdMiniTL
 	cmdMiniTools // minimized icon: show starred Toolkit sites
 	cmdPlayMinimize
+	cmdStartFull
+	cmdStartMini
 	cmdPlayClose
 	cmdNotifyAll
 	cmdNotifyCustom
@@ -536,6 +538,9 @@ func main() {
 			if !st.Overlay.NotifySoundOff {
 				winapi.PlayWave(notify.Sound) // turning it on: a preview (founder); off stays silent
 			}
+		case cmdStartFull, cmdStartMini:
+			st.Overlay.StartMini = id == cmdStartMini
+			save()
 		case cmdPlayMinimize, cmdPlayClose:
 			st.Overlay.PlayCloses = id == cmdPlayClose
 			save()
@@ -946,6 +951,9 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 		}
 	}
 	rows = append(rows, layout.SettingRow{Group: "Notifications", Label: "Notification sound", Desc: "Play a gentle sound when a new notification arrives.", Toggle: true, On: !st.Overlay.NotifySoundOff, Cmd: cmdNotifySound, Disabled: nm == notify.ModeOff})
+	rows = append(rows, layout.SettingRow{Group: "General", Label: "When a game starts", Desc: "Start minimized: the small icon shows up with the count of what's new; click it for the briefing.", Choices: []layout.SettingChoice{
+		{Label: "Show the briefing", Cmd: cmdStartFull, On: !st.Overlay.StartMini},
+		{Label: "Start minimized", Cmd: cmdStartMini, On: st.Overlay.StartMini}}})
 	rows = append(rows, layout.SettingRow{Group: "General", Label: "When I click Time to Play", Desc: "Minimized, AFKed stays one click away in a corner.", Choices: []layout.SettingChoice{
 		{Label: "Minimize to the small icon", Cmd: cmdPlayMinimize, On: !st.Overlay.PlayCloses},
 		{Label: "Close AFKed", Cmd: cmdPlayClose, On: st.Overlay.PlayCloses}}})

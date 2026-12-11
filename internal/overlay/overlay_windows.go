@@ -178,6 +178,7 @@ type Overlay struct {
 	sbDrag        bool               // dragging the scrollbar
 	miniScroll    float64            // scroll position when minimized
 	land          lander             // the small icon's Soft Landing state
+	miniLaunch    bool               // started minimized: the first result fills the count quietly
 	textDrag      bool               // selecting text with the mouse
 	textUp        bool               // the next button-up belongs to a text gesture
 	textAnchor    int                // where the drag selection started (rune)
@@ -262,11 +263,22 @@ func (o *Overlay) HWND() uintptr { return o.hwnd }
 type queued struct {
 	b      briefing.Briefing
 	update bool
+	mini   bool // a launch with "Start minimized" on
 }
 
 func (o *Overlay) Show(b briefing.Briefing) {
 	o.mu.Lock()
-	o.queue = append(o.queue, queued{b, false})
+	o.queue = append(o.queue, queued{b: b})
+	o.mu.Unlock()
+	winapi.PostMessage(o.hwnd, msgShow, 0, 0)
+}
+
+// ShowMinimized: a launch with "Start minimized" on (founder,
+// 2026-12-11): the small icon appears at once, never taking focus, and the
+// check fills in its count underneath.
+func (o *Overlay) ShowMinimized(b briefing.Briefing) {
+	o.mu.Lock()
+	o.queue = append(o.queue, queued{b: b, mini: true})
 	o.mu.Unlock()
 	winapi.PostMessage(o.hwnd, msgShow, 0, 0)
 }
@@ -274,7 +286,7 @@ func (o *Overlay) Show(b briefing.Briefing) {
 // Update implements app.UI.
 func (o *Overlay) Update(b briefing.Briefing) {
 	o.mu.Lock()
-	o.queue = append(o.queue, queued{b, true})
+	o.queue = append(o.queue, queued{b: b, update: true})
 	o.mu.Unlock()
 	winapi.PostMessage(o.hwnd, msgUpdate, 0, 0)
 }
@@ -587,10 +599,17 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 		winapi.SetTimer(o.hwnd, animID, 33)
 		return
 	}
-	if keepScroll && o.st.Minimized && o.visible && b.GameKey == o.b.GameKey && b.NewsCount() > o.b.NewsCount() && b.NewsCount() > o.st.MiniSeen {
+	if keepScroll && o.st.Minimized && o.visible && b.GameKey == o.b.GameKey && b.NewsCount() > o.b.NewsCount() && b.NewsCount() > o.st.MiniSeen && !o.miniLaunch {
 		o.notifyMinimized(b)
 	}
 	o.b = b
+	if o.miniLaunch && !layout.IsLoading(b) {
+		// Started minimized: the launch check's result is the briefing
+		// itself, not a notification (no pulse, teaser or sound). Later
+		// background finds notify as usual.
+		o.miniLaunch = false
+		o.rememberStories()
+	}
 	pd, pt := o.st.ProgDone, o.st.ProgTotal
 	if !keepScroll {
 		o.st = layout.UIState{Expanded: map[int]bool{}}
@@ -1281,10 +1300,15 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			if it.update && !o.visible {
 				continue
 			}
+			if it.mini {
+				o.showMini(it.b)
+				continue
+			}
 			if !it.update {
 				// A new briefing (launch, shortcut, tray) opens in full; a
 				// background update keeps a minimized icon minimized.
 				o.st.Minimized = false
+				o.miniLaunch = false
 			}
 			o.show(it.b, it.update)
 		}
@@ -1303,7 +1327,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		// switches between the full overlay and the small icon (founder,
 		// 2026-12-11); otherwise it opens or closes AFKed as before.
 		if o.visible && !o.loading && !o.exiting && o.b.GameKey != "" && !o.Settings().PlayCloses {
-			if o.st.Minimized {
+			if o.st.Minimized && layout.IsLoading(o.b) {
+				o.quickRestore() // started minimized, still checking: the loading screen
+				return 0
+			} else if o.st.Minimized {
 				o.restoreFromMini()
 			} else {
 				o.minimize()
@@ -2516,6 +2543,14 @@ func (o *Overlay) scrollToBar(y float64) {
 // and checks for news underneath, updating in place (founder, 2026-12-11:
 // "it doesn't need to go through the full refresh screen").
 func (o *Overlay) quickRestore() {
+	if layout.IsLoading(o.b) {
+		// Started minimized and still checking: open onto the loading
+		// screen, which completes into the briefing as usual.
+		o.restoreFromMini()
+		o.miniDX = 0
+		o.show(o.b, false)
+		return
+	}
 	hasNew := o.b.NewsCount() > o.st.MiniSeen
 	o.restoreFromMini()
 	o.miniDX = 0
@@ -2776,4 +2811,23 @@ func (o *Overlay) textDragTo(x, y float64) {
 		o.st.Sel = sel
 		o.relayout()
 	}
+}
+
+// showMini opens a launch as the small icon (Start minimized). Everything
+// in the briefing is new to the player, so the count shows with the
+// purple ring; opening it shows the full briefing.
+func (o *Overlay) showMini(b briefing.Briefing) {
+	winapi.KillTimer(o.hwnd, animID)
+	winapi.KillTimer(o.hwnd, timerID)
+	o.closeSearch()
+	o.loading, o.fading, o.fadeOut, o.readyPending, o.exiting = false, false, false, nil, false
+	o.b = b
+	o.st = layout.UIState{Expanded: map[int]bool{}, ReduceMotion: winapi.ReduceMotion()}
+	o.miniLaunch = layout.IsLoading(b)
+	o.visible = true
+	o.minimize()
+	o.st.MiniSeen = 0 // nothing seen yet
+	o.relayout()
+	winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
+	o.logOnScreen(b, "minimized")
 }
