@@ -15,7 +15,7 @@ func TestDiscordButtonFallsBackToItsLink(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := string(src)
+	s := strings.ReplaceAll(string(src), "\r\n", "\n") // Windows checkouts use CRLF
 	i := strings.Index(s, "showDiscord = func() {")
 	j := strings.Index(s[i:], "\n\t}\n")
 	if i < 0 || j < 0 {
