@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.61.2: cleaning sweep at every publish
+
+- AFKed.exe gains version details + manifest (`cmd/mksyso`); predeploy step 10 (local sweep); CI: Defender + ClamAV + govulncheck on every build.
+
 ## 2026-12-11 — v0.61.1: Discord/CurseForge "up" = showing over the game
 
 - `discordapp.OnTop` (front, or above the game in z-order); buttons minimize what the player opened themselves; log lines per press.

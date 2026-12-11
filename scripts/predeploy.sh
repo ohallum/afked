@@ -89,6 +89,18 @@ if [ -f "$pn" ]; then
   git diff --cached -U0 2>/dev/null | grep '^+' | grep -qiF -f "$pn" && bad "unannounced partner name in the staged change"
 fi
 
+step "10. Cleaning sweep (founder, 2026-12-11: at every publish)"
+# Local half: nothing executable sneaks into the repo, no third-party Go
+# code, AFKed.exe carries its version details and manifest (mksyso test).
+# CI half (.github/workflows/ci.yml): Microsoft Defender and ClamAV scan
+# the build and the test kit files, govulncheck checks the code; releases
+# wait for CI, so a finding blocks the release.
+allowed_exec='^(scripts/msix\.ps1|testkit/RUN-SELFTEST\.cmd|services/pulse-worker/(src|test)/[a-z.-]+\.js)$'
+unexpected=$(git ls-files | grep -iE '\.(exe|dll|msi|scr|com|bat|cmd|ps1|vbs|js|jar|lnk|hta|sys|bin)$' | grep -vE '^(site/|node_modules/)' | grep -vE "$allowed_exec" | head -5)
+if [ -z "$unexpected" ]; then ok "no unexpected executables or scripts tracked"; else bad "unexpected executable/script tracked: $unexpected"; fi
+if grep -qE '^\s*require' go.mod; then bad "go.mod requires third-party modules (review before shipping)"; else ok "standard library only (no third-party Go code)"; fi
+if go test ./cmd/mksyso >/dev/null 2>&1; then ok "AFKed.exe version details + manifest current"; else bad "resource stale: go run ./cmd/mksyso brand/icons/app/afked.ico cmd/afked/rsrc_windows_amd64.syso"; fi
+
 echo
 if [ ${#fails[@]} -eq 0 ]; then
   printf '\033[32m\033[1mGATE PASSED\033[0m: safe to push (Windows self-test + scenario replays run in CI on the pushed branch).\n'

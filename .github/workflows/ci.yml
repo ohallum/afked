@@ -22,6 +22,20 @@ jobs:
         run: go run ./cmd/tokengen -check
       - run: go vet ./...
       - run: go test -race ./...
+      # Cleaning sweep on every push and release (founder, 2026-12-11: "firewall
+      # said it detected virus somewhere, just do a cleaning sweep… at every
+      # publish"). ClamAV over the Windows build and every tracked file, and
+      # Go's vulnerability database over the code. A finding fails CI, and
+      # releases wait for CI.
+      - name: Antivirus sweep (ClamAV) and Go vulnerability check
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q clamav >/dev/null
+          sudo systemctl stop clamav-freshclam 2>/dev/null || true
+          sudo freshclam --quiet
+          GOOS=windows go build -trimpath -buildvcs=false -ldflags "-H windowsgui -s -w -buildid=" -o /tmp/sweep/AFKed.exe ./cmd/afked
+          git ls-files -z | xargs -0 clamscan --infected --no-summary --stdout /tmp/sweep/AFKed.exe
+          echo "ClamAV: no threats in AFKed.exe or the repository" >> "$GITHUB_STEP_SUMMARY"
+          go run golang.org/x/vuln/cmd/govulncheck@latest ./...
       - name: Flagship validation (live sources, directive v2 §37)
         continue-on-error: true
         run: |
@@ -57,6 +71,19 @@ jobs:
           $p = Start-Process -FilePath dist/AFKed.exe -ArgumentList '--selftest', "$PWD\selftest" -Wait -PassThru
           Get-Content selftest/report.txt
           if ($p.ExitCode -ne 0) { throw "self-test failed ($($p.ExitCode))" }
+      - name: Antivirus sweep (Microsoft Defender, as on players' PCs)
+        shell: pwsh
+        run: |
+          $mp = Join-Path $env:ProgramFiles "Windows Defender\MpCmdRun.exe"
+          & $mp -SignatureUpdate | Out-Null
+          foreach ($target in @("$PWD\dist\AFKed.exe", "$PWD\testkit")) {
+            & $mp -Scan -ScanType 3 -File $target -DisableRemediation
+            if ($LASTEXITCODE -ne 0) {
+              Get-MpThreatDetection | Format-List
+              throw "Microsoft Defender flagged $target (exit $LASTEXITCODE)"
+            }
+          }
+          "Microsoft Defender: no threats in AFKed.exe or the test kit files" >> $env:GITHUB_STEP_SUMMARY
       - name: Build Microsoft Store package (AFKed.msix)
         shell: pwsh
         run: |
