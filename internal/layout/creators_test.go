@@ -275,8 +275,8 @@ func TestVideoStarSavesOneVideo(t *testing.T) {
 			follows++
 		}
 	}
-	if saves != 3 || saved != 1 || follows != 3 {
-		t.Fatalf("each video: its own save star (3, 1 saved) and a Follow (3); got saves=%d saved=%d follows=%d", saves, saved, follows)
+	if saves != 3 || saved != 1 || follows != 0 {
+		t.Fatalf("each video: its own save star (3, 1 saved), no Follow button (founder); got saves=%d saved=%d follows=%d", saves, saved, follows)
 	}
 	var ids []string
 	for _, f := range watchFilters(b, st) {

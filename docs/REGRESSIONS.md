@@ -161,3 +161,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Minimized icon's count didn't open AFKed on what's new (founder) | internal/layout:TestMiniCountOpensWhatsNew |
 | 2026-12-11 | Discord button acted on a Discord pop-up window, nine presses (founder log) | internal/discordapp:TestOnTopIgnoresHelpers |
 | 2026-12-11 | Discord button failed after using other apps (focus-stealing protection) (founder) | cmd/afked:TestDiscordButtonFallsBackToItsLink |
+| 2026-12-11 | Follow pill on video rows removed (founder: not working, not needed) | internal/layout:TestVideoStarSavesOneVideo |

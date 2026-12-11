@@ -8,6 +8,8 @@
 
 
 
+## 2026-12-11 — v0.63.5: Follow pill removed from video rows (founder)
+
 ## 2026-12-11 — v0.63.4: Share copies https://afked.ai/download/
 
 ## 2026-12-11 — v0.63.3: Discord button falls back to discord:// when Windows refuses focus
