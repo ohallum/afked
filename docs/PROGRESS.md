@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.50.1: hotfix, launch froze in v0.50.0
+
+Details: docs/releases/v0.50.1-cost.md.
+
 ## 2026-12-11 — v0.50.0: Meta ranking videos, tailored search, follow creators, teaser, smooth scroll, both-edge resize, Share to Discord, CurseForge app
 
 Details: docs/releases/v0.50.0-cost.md.

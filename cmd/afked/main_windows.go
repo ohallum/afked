@@ -37,7 +37,7 @@ import (
 )
 
 var (
-	version = "0.50.0-dev"
+	version = "0.50.1-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -543,9 +543,9 @@ func main() {
 	// Favorite creators' own channels are read for the active game.
 	sources.FavoriteCreators = func() []sources.CreatorRef {
 		var out []sources.CreatorRef
-		for _, f := range a.FavCreators() {
-			if r, ok := sources.CreatorRefFromURL(f.URL); ok {
-				r.Name = f.Name
+		// Lock-free: this runs while the app builds a briefing under its lock.
+		for _, u := range a.FavCreatorURLs() {
+			if r, ok := sources.CreatorRefFromURL(u); ok {
 				out = append(out, r)
 			}
 		}

@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.50.1",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "AFKed no longer freezes when a game launches"
+   }
+  ]
+ },
+ {
   "version": "0.50.0",
   "date": "2026-12-11",
   "changes": [

@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"afked/internal/briefing"
@@ -53,8 +54,9 @@ type SponsorProvider interface {
 
 // App wires everything together.
 type App struct {
-	artQueue map[string]string // My Games entries awaiting a Steam art lookup (a.mu)
-	sawGame  bool              // a game was detected since AFKed started (a.mu)
+	favURLs  atomic.Pointer[[]string] // favorite creators' URLs, lock-free (see FavCreatorURLs)
+	artQueue map[string]string        // My Games entries awaiting a Steam art lookup (a.mu)
+	sawGame  bool                     // a game was detected since AFKed started (a.mu)
 	// WarmIdleCaches keeps recent games fresh with no game running. Off
 	// since 2026-12-11 (automatic refreshes follow the active game only).
 	WarmIdleCaches bool
@@ -173,7 +175,7 @@ type session struct {
 
 // New creates an App with production defaults.
 func New(st *store.Store, w Poller, ui UI, fetchers ...sources.Fetcher) *App {
-	return &App{
+	a := &App{
 		Store: st, Watcher: w, UI: ui, Fetchers: fetchers,
 		Now:            time.Now,
 		Log:            func(string, ...any) {},
@@ -192,6 +194,8 @@ func New(st *store.Store, w Poller, ui UI, fetchers ...sources.Fetcher) *App {
 		settings: st.LoadSettings(),
 		state:    st.LoadState(),
 	}
+	a.snapFavsLocked() // not shared yet: no lock needed
+	return a
 }
 
 // Settings returns a copy of the current settings.
@@ -1400,6 +1404,7 @@ func (a *App) Paused() bool {
 func (a *App) ClearData() error {
 	a.mu.Lock()
 	a.state = &store.State{Games: map[string]*store.GameState{}, Clicks: map[sources.Category]int{}, SponsorSeen: map[string]int64{}}
+	a.snapFavsLocked()
 	a.mu.Unlock()
 	if err := a.Store.ClearCache(); err != nil {
 		return err
@@ -2126,6 +2131,25 @@ func (a *App) ResourceOpened(key, id string) {
 
 // FavCreators: the player's favorite creators across all games (newest
 // first). Local only.
+// FavCreatorURLs: the favorite creators' profile addresses, read without
+// the app lock (the feed list asks for them while a briefing is built under
+// it; v0.50.0 froze at launch taking the lock twice).
+func (a *App) FavCreatorURLs() []string {
+	if p := a.favURLs.Load(); p != nil {
+		return *p
+	}
+	return nil
+}
+
+// snapFavsLocked refreshes the lock-free copy. a.mu held.
+func (a *App) snapFavsLocked() {
+	var urls []string
+	for _, f := range a.state.FavCreators {
+		urls = append(urls, f.URL)
+	}
+	a.favURLs.Store(&urls)
+}
+
 func (a *App) FavCreators() []store.FavCreator {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -2156,6 +2180,7 @@ func (a *App) ToggleCreatorFavorite(fc store.FavCreator) {
 		out = append(out, fc)
 	}
 	a.state.FavCreators = out
+	a.snapFavsLocked()
 	a.mu.Unlock()
 	a.saveState()
 }

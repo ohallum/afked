@@ -1282,3 +1282,56 @@ func TestMyGamesArtLookup(t *testing.T) {
 		t.Fatal("looked up once, not every time")
 	}
 }
+
+// coversViaFavorites asks the favorite-creators hook from Covers, like the
+// real feed fetcher (which lists favorites' channels for the game).
+type coversViaFavorites struct{ fakeFetcher }
+
+func (c *coversViaFavorites) Covers(string, int) bool {
+	if sources.FavoriteCreators != nil {
+		_ = sources.FavoriteCreators()
+	}
+	return true
+}
+
+// TestLaunchWithFavoritesDoesNotFreeze (founder, 2026-12-11: "this version
+// isn't working when I launch it"): building a briefing asks every fetcher
+// whether it covers the game while holding the app lock; the favorites hook
+// must not take that lock again.
+func TestLaunchWithFavoritesDoesNotFreeze(t *testing.T) {
+	ff := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, _ := newApp(t, ff)
+	a.Fetchers = append([]sources.Fetcher{&coversViaFavorites{}}, a.Fetchers...) // asked first, like the feed fetcher
+	a.ToggleCreatorFavorite(store.FavCreator{Key: "k", Name: "Xaryu", URL: "https://www.youtube.com/@Xaryu"})
+	old := sources.FavoriteCreators
+	sources.FavoriteCreators = func() []sources.CreatorRef {
+		var out []sources.CreatorRef
+		for _, u := range a.FavCreatorURLs() {
+			if r, ok := sources.CreatorRefFromURL(u); ok {
+				out = append(out, r)
+			}
+		}
+		return out
+	}
+	defer func() { sources.FavoriteCreators = old }()
+	done := make(chan struct{})
+	go func() {
+		p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+		a.Tick(context.Background())
+		a.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("launching a game with a favorite creator froze AFKed (lock taken twice)")
+	}
+	if got := a.FavCreatorURLs(); len(got) != 1 {
+		t.Fatalf("favorites snapshot: %v", got)
+	}
+	ui.mu.Lock()
+	defer ui.mu.Unlock()
+	if len(ui.shows) == 0 {
+		t.Fatal("the briefing should show")
+	}
+}
