@@ -29,6 +29,7 @@ import (
 	"afked/internal/images"
 	"afked/internal/intel"
 	"afked/internal/layout"
+	"afked/internal/resources"
 	"afked/internal/sources"
 	"afked/internal/validate"
 )
@@ -49,6 +50,12 @@ func main() {
 	// Marketing shots: no publisher logo or key art (their trademarks);
 	// the banner shows the game's name in AFKed's own type instead.
 	b.Logo, b.Hero, b.Art = "", "", ""
+	// The game's toolkit, as the app builds it (debug pass 2026-12-10: the
+	// site's Toolkit picture said "No verified resources").
+	b.Resources = resources.For(*game, cat, cat.CommunitiesFor(*game))
+	if g := cat.LookupKey(*game); g != nil {
+		b.ApplyTags(g.Tags)
+	}
 	dir := filepath.Join(*out, strings.NewReplacer("@", "-", "/", "-").Replace(*game))
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		fail(err)

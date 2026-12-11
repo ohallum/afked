@@ -41,7 +41,10 @@ for row in "${games[@]}"; do
   IFS='|' read -r dir slug name <<<"$row"
   # The Overview, which leads with a new official patch (v0.24.1).
   svg="$cap/$dir/overview-440.svg"
-  [ -f "$svg" ] && grep -q "LATEST PATCH" "$svg" || continue
+  # A new patch shows as the LATEST PATCH card or, since the Intelligence
+  # 2.0 catch-up, a "New patch" row (debug pass 2026-12-10: only matching
+  # the card kept the hero stale for several releases).
+  [ -f "$svg" ] && grep -Eq "LATEST PATCH|New patch|NEW PATCH" "$svg" || continue
   # Only patches with real balance changes (buffs/nerfs), never fix-only or
   # announcement posts: the hero sells "what changed".
   grep -Eq "Buffed: |Nerfed: |[0-9]+ (buff|nerf)s?" "$svg" || continue
