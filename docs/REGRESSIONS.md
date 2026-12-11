@@ -142,3 +142,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Text boxes: drag/partial selection, caret keys (founder) | internal/layout:TestTextBoxPartialSelection |
 | 2026-12-11 | Text boxes: pointer maps to the right character and line (founder) | internal/layout:TestTextBoxMouseMapping |
 | 2026-12-11 | Overlay shortcut can't be turned off (founder) | internal/hotkey:TestNoOffShortcut |
+| 2026-12-11 | Start minimized: a launch opens the small icon; shortcut still opens the briefing (founder) | internal/app:TestStartMinimizedSetting |

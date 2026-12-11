@@ -36,6 +36,10 @@ type OverlaySettings struct {
 	PlayCloses bool `json:"playCloses,omitempty"`
 	// MoveKey: held to drag the locked overlay: "" Ctrl, "alt", "shift".
 	MoveKey string `json:"moveKey,omitempty"`
+	// StartMini: a game launch opens AFKed as the small icon, checking
+	// in the background, instead of the full briefing (founder,
+	// 2026-12-11). The shortcut and the tray still open the briefing.
+	StartMini bool `json:"startMini,omitempty"`
 	// MiniFull: the small icon always shows its full controls (no compact
 	// "powered by afked.ai" resting state).
 	MiniFull bool `json:"miniFull,omitempty"`

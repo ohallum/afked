@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.60.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Start minimized: set a game launch to open AFKed as the small icon, with the count of what's new; click it for the full briefing."
+   }
+  ]
+ },
+ {
   "version": "0.59.0",
   "date": "2026-12-11",
   "changes": [

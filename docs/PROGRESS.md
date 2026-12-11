@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.60.0: Start minimized
+
+- Settings › General › When a game starts: Start minimized (`store.Overlay.StartMini`; `app.present` → `UI.ShowMinimized`; `overlay.showMini`). The launch result fills the count quietly; opening it early shows the loading screen.
+
 ## 2026-12-11 — v0.59.0: Soft Landing, text selection, shortcut always on
 
 - Soft Landing (handoff 09E, ADR-0019): `layout.MiniLand` pose + `LandAt` choreography; `overlay.lander` state machine; event-driven (client and non-client leave tracking), one inactivity timer, one frame timer; DND-aware; reduced motion supported.
