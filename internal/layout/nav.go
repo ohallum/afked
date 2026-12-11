@@ -53,7 +53,7 @@ func storyFilters(tab int) []TabFilter {
 		}
 	case tabID("meta"):
 		return []TabFilter{
-			{ID: "builds", Label: "Builds & Loadouts", keep: func(s briefing.Story) bool { return len(s.Loadout) > 0 || intel.IsMetaTitle(s.Title) }},
+			{ID: "builds", Label: "Builds", keep: func(s briefing.Story) bool { return len(s.Loadout) > 0 || intel.IsMetaTitle(s.Title) }},
 			{ID: "tiers", Label: "Tier Lists", keep: func(s briefing.Story) bool { return reTier.MatchString(s.Title) }},
 			{ID: "strategy", Label: "Strategies", keep: func(s briefing.Story) bool { return s.Section == intel.Guides }},
 			{ID: "optimize", Label: "Optimize", keep: func(s briefing.Story) bool { return intel.IsOptimizeTitle(s.Title) }},
@@ -91,6 +91,13 @@ func TabFilters(b briefing.Briefing, st UIState) []TabFilter {
 		return toolkitFilters(b, st)
 	}
 	fs := storyFilters(tab)
+	if briefing.UsesLoadouts(b.Tags) {
+		for i := range fs {
+			if fs[i].ID == "builds" {
+				fs[i].Label = "Loadouts" // shooters say loadouts; RPGs and MMOs say builds
+			}
+		}
+	}
 	if len(fs) == 0 {
 		return nil
 	}

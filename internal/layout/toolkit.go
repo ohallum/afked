@@ -195,6 +195,16 @@ func toolkitTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time
 			grid(ds)
 		}
 	}
+	// Join the community (founder, 2026-12-10: "community should be on the
+	// toolkit tab at the bottom"): the game's verified Discord servers and
+	// subreddits, the places to join, even when there are no tools yet.
+	// The Community tab keeps what people are talking about.
+	if len(b.RedditLinks)+len(b.Communities) > 0 && st.TabFilter == "" && strings.TrimSpace(st.Query) == "" {
+		y += 6
+		o, h, hs := redditHub(m, b, st, w)
+		push(o, h, hs, 0)
+		y += h + 14
+	}
 	// Suggest a resource (feedback page).
 	lbl := "Suggest a resource"
 	bw := m.Width(lbl, FontSmallB) + 28

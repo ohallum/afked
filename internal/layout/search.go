@@ -104,7 +104,7 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 			cy -= 4
 		}
 	} else {
-		tip := "Type to search everything AFKed has found for " + briefing.ShortName(b.GameName) + ": builds, loadouts, settings, patch notes, Reddit, videos, events and rewards. Ctrl+K opens search while AFKed is focused."
+		tip := "Type to search everything AFKed has found for " + briefing.ShortName(b.GameName) + ": " + b.BuildWord() + ", settings, patch notes, Reddit, videos, events and rewards. Ctrl+K opens search while AFKed is focused."
 		for _, ln := range Wrap(m, tip, FontBody, inner, 4) {
 			add([]Op{{Kind: OpText, X: 2, Y: 0, Text: ln, Font: FontBody, Color: T.Text2}}, nil, lineH(FontBody)-10)
 		}

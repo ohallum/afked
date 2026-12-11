@@ -172,7 +172,7 @@ func pickEdge(b Briefing, now time.Time) *Edge {
 	// What to do.
 	switch {
 	case len(s.Loadout) > 0:
-		e.Do = "Use this " + firstNonEmptyS(s.LoadoutName, "build") + " build in your next match"
+		e.Do = "Use this " + firstNonEmptyS(s.LoadoutName, "build") + " build next time you play"
 	case s.Section == intel.Events && !s.Ends.IsZero():
 		e.Do = "Claim it before " + s.Ends.Format("Mon Jan 2")
 	case s.Section == intel.Events:

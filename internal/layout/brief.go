@@ -519,7 +519,11 @@ func featuredLoadout(b briefing.Briefing) int {
 func loadoutModule(m Measurer, b briefing.Briefing, idx int, st UIState, w float64) ([]Op, float64, []Hit) {
 	T := Theme
 	s := b.Stories[idx]
-	ops, y, hits := moduleFrame(m, "Featured Loadout", "Open →", w, 0)
+	title := "Featured Build"
+	if b.BuildWord() == "loadouts" {
+		title = "Featured Loadout"
+	}
+	ops, y, hits := moduleFrame(m, title, "Open →", w, 0)
 	hits = nil
 	ip := 14.0
 	name := func() string {

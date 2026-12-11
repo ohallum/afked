@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.41.0",
+  "date": "2026-12-10",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Watch is organized: Top this week, Trending now, Shorts, Guides and Latest uploads, each with See all"
+   },
+   {
+    "kind": "new",
+    "text": "Meta shows guide videos for your game, with a link to all of them in Watch"
+   },
+   {
+    "kind": "new",
+    "text": "Discord servers and subreddits now sit at the bottom of Toolkit, under Join the community"
+   },
+   {
+    "kind": "fix",
+    "text": "RPGs and MMOs say builds, not loadouts"
+   }
+  ]
+ },
+ {
   "version": "0.40.5",
   "date": "2026-12-10",
   "changes": [

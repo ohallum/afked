@@ -436,13 +436,21 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			}
 			cyy += h
 		}
-		if id == "reddit" && len(b.RedditLinks)+len(b.Communities) > 0 && !filtered {
-			ops, h, hits := redditHub(m, b, st, inner)
-			addOps(ops, pad, cyy)
-			for _, h2 := range hits {
-				addHit(h2, pad, cyy)
+		if id == "reddit" && !filtered && len(b.RedditLinks)+len(b.Communities) > 0 {
+			// The places to join live at the bottom of Toolkit; here, what
+			// people are talking about, with a pointer there.
+			lk := "Discord servers & subreddits for " + briefing.ShortName(b.GameName) + " are in Toolkit ›"
+			if len(tabIdx) == 0 {
+				lk = "Nothing new being discussed. Join the community: Discord servers & subreddits are in Toolkit ›"
 			}
-			cyy += h + 10
+			lines := Wrap(m, lk, FontSmallB, inner-28, 2)
+			h := float64(len(lines))*lineH(FontSmallB) + 18
+			addOps([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: inner, H: h, Radius: 8, Fill: T.CardBg, Border: T.Divider, HasBorder: true}}, pad, cyy)
+			for k, ln := range lines {
+				addOps([]Op{{Kind: OpText, X: 14, Y: 9 + float64(k)*lineH(FontSmallB), Text: ln, Font: FontSmallB, Color: T.AccentSoft}}, pad, cyy)
+			}
+			addHit(Hit{X: 0, Y: 0, W: inner, H: h, Action: ActTab, Index: TabToolkit, Key: true, Tip: "Open Toolkit"}, pad, cyy)
+			cyy += h + 12
 			if len(tabIdx) == 0 {
 				break
 			}
@@ -493,7 +501,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		// videos lead (the most useful meta there is), before older articles.
 		vidsFirst := id == "meta" && len(vids) > 0 && !hasBuildPicks(briefing.MetaFor(b))
 		if vidsFirst {
-			drawVids("Top meta loadouts right now · from creators")
+			drawVids("Top meta " + b.BuildWord() + " right now · from creators")
 		}
 		// Meta and Guides: always a way in, even when sources are thin.
 		if u, lbl := map[string]string{"meta": b.YouTubeMeta, "guides": b.YouTubeGuides}[id], map[string]string{"meta": "▶  Best " + briefing.ShortName(b.GameName) + " builds & meta on YouTube →", "guides": "▶  " + briefing.ShortName(b.GameName) + " guides on YouTube →"}[id]; u != "" {
@@ -505,6 +513,18 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			}
 			addHit(Hit{X: 0, Y: 0, W: inner, H: h, Action: ActOpen, Index: -3, URL: u}, pad, cyy)
 			cyy += h + 12
+		}
+		// Meta (which holds Guides since the navigation handoff): guide
+		// videos too, with a way into Watch › Guides (founder, 2026-12-10:
+		// "on meta tab… if there are guide videos, maybe a link there").
+		if id == "meta" && tab != TabEvents && (!filtered || st.TabFilter == "strategy") {
+			if ops, h, hits := guideVideosBlock(m, b, st, inner, now); h > 0 {
+				addOps(ops, pad, cyy)
+				for _, h2 := range hits {
+					addHit(h2, pad, cyy)
+				}
+				cyy += h + 10
+			}
 		}
 		for _, idx := range tabIdx {
 			ops, h, hits := card(m, b.Stories[idx], idx, st, inner, now)

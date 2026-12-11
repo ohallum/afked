@@ -1434,6 +1434,36 @@ func YouTubeTrendingURL(game string) string {
 	return "https://www.youtube.com/results?search_query=" + url.QueryEscape(YouTubeQuery(game)) + "&sp=CAMSAggD"
 }
 
+// UsesLoadouts: shooters and looter-shooters talk about "loadouts";
+// RPGs and MMOs about builds, specs and talents (founder, 2026-12-10: "why
+// does it say loadouts on wow forever?").
+func UsesLoadouts(tags []string) bool {
+	for _, t := range tags {
+		switch strings.ToLower(t) {
+		case "shooter", "fps", "battle royale", "extraction", "looter shooter", "tactical", "hero shooter":
+			return true
+		}
+	}
+	return false
+}
+
+// BuildWord: "loadouts" for shooters, "builds" for everything else.
+func (b Briefing) BuildWord() string {
+	if UsesLoadouts(b.Tags) {
+		return "loadouts"
+	}
+	return "builds"
+}
+
+// ApplyTags sets the game's genre tags and the searches that depend on
+// them (shooters: "best loadout"; others: "best build").
+func (b *Briefing) ApplyTags(tags []string) {
+	b.Tags = tags
+	if b.GameName != "" && !UsesLoadouts(tags) {
+		b.YouTubeMeta = youtubeSearch(b.GameName+" best build meta guide", "CAMSAggE")
+	}
+}
+
 // YouTubeQuery: the game's full name, plus "game" when the name is one
 // word ("Rust", "Palworld") so searches find the game, not namesakes.
 func YouTubeQuery(game string) string {

@@ -852,6 +852,17 @@ func (o *Overlay) activate(h layout.Hit) {
 		}
 	case layout.ActTabFilter:
 		fs := layout.TabFilters(o.b, o.st)
+		if h.URL != "" {
+			// "See all ›" (Index -1) or Meta's guide link into Watch (-2).
+			if h.Index == -2 {
+				o.st.Tab = layout.TabWatch
+			}
+			o.st.TabFilter = h.URL
+			o.st.Query, o.st.SearchFocus = "", false
+			o.st.Scroll = 0
+			o.relayout()
+			return
+		}
 		if h.URL == "" && h.Index >= 0 && h.Index < len(fs) {
 			if layout.IsCatchUp(o.b, o.st) {
 				d := fs[h.Index].ID // Catch Up: All / Since Last Played / Important

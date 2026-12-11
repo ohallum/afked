@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -129,5 +130,103 @@ func TestTrendingIsNotForThisGame(t *testing.T) {
 	}
 	if txt := allText(L); strings.Contains(txt, "The Elder Scrolls videos") || strings.Contains(txt, "The Elder Scrolls guides") {
 		t.Fatal("links must name Oblivion Remastered, not the franchise")
+	}
+}
+
+// TestWatchIsOrganized (founder, 2026-12-10: "it's just a long list of
+// videos now… sorted better, maybe top, trending, shorts"): For This Game
+// is sections (Top this week, Trending now, Shorts, Guides, Latest
+// uploads), each video once, with "See all" when a section has more.
+// Meta shows guide videos with a link into Watch › Guides.
+func TestWatchIsOrganized(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	var vids []briefing.Story
+	add := func(id, title string, views int, age time.Duration, short bool) {
+		u := "https://www.youtube.com/watch?v=" + id
+		if short {
+			u = "https://www.youtube.com/shorts/" + id
+		}
+		vids = append(vids, briefing.Story{Item: sources.Item{ID: id, Title: title, Kind: "video", Role: "creator", Source: "C" + id, Views: views, Published: now.Add(-age), URL: u}})
+	}
+	for i := 0; i < 6; i++ {
+		add(fmt.Sprintf("t%d", i), fmt.Sprintf("Raid night recap %d", i), 100000-i*1000, time.Duration(20+i*10)*time.Hour, false)
+	}
+	for i := 0; i < 4; i++ {
+		add(fmt.Sprintf("s%d", i), fmt.Sprintf("Funny moment %d", i), 50000, 10*time.Hour, true)
+	}
+	for i := 0; i < 5; i++ {
+		add(fmt.Sprintf("g%d", i), fmt.Sprintf("Complete guide to raid boss %d", i), 8000, 3*24*time.Hour, false)
+	}
+	b := briefing.Briefing{GameKey: "bnet-wow@forever", GameName: "WoW Forever", State: briefing.StateFresh, Generated: now, TopVideos: vids}
+	L := Build(b, UIState{Tab: TabWatch}, ApproxMeasurer{}, 760, 6000, now)
+	var heads []string
+	for _, op := range L.Content {
+		if op.Kind == OpText && op.Font == FontTitle {
+			heads = append(heads, op.Text)
+		}
+	}
+	txt := strings.Join(heads, "|")
+	last := -1
+	for _, h := range []string{"Top this week", "Trending now", "Shorts", "Guides", "Latest uploads"} {
+		i := strings.Index(txt, h)
+		if i < 0 || i < last {
+			t.Fatalf("section %q missing or out of order: %s", h, txt)
+		}
+		last = i
+	}
+	seen := map[int]int{}
+	seeAll := 0
+	for _, h := range L.Hits {
+		if h.Action == ActOpen && h.Index >= 0 {
+			seen[h.Index]++
+		}
+		if h.Action == ActTabFilter && h.Index == -1 && h.URL != "" {
+			seeAll++
+		}
+	}
+	for idx, n := range seen {
+		if n > 1 {
+			t.Fatalf("video %d shown %d times", idx, n)
+		}
+	}
+	if seeAll == 0 {
+		t.Fatal("See all when a section has more")
+	}
+	for _, f := range []string{"shorts", "guides", "trending"} {
+		ok := false
+		for _, c := range TabFilters(b, UIState{Tab: TabWatch}) {
+			ok = ok || c.ID == f
+		}
+		if !ok {
+			t.Fatalf("filter %q", f)
+		}
+	}
+	M := Build(b, UIState{Tab: tabID("meta")}, ApproxMeasurer{}, 760, 6000, now)
+	link := false
+	for _, h := range M.Hits {
+		link = link || (h.Action == ActTabFilter && h.Index == -2 && h.URL == "guides")
+	}
+	if !link || !strings.Contains(allText(M), "Guide videos") {
+		t.Fatal("Meta: guide videos with a link into Watch › Guides")
+	}
+}
+
+// TestCommunityPlacesInToolkit (founder, 2026-12-10): Discord servers and
+// subreddits sit at the bottom of Toolkit; Community points there.
+func TestCommunityPlacesInToolkit(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	b := briefing.Briefing{GameKey: "bnet-wow@forever", GameName: "WoW Forever", State: briefing.StateFresh, Generated: now,
+		Communities: []briefing.Link{{Group: "Discord", Label: "WoW Forever Discord", URL: "https://discord.gg/x"}}}
+	T := Build(b, UIState{Tab: TabToolkit}, ApproxMeasurer{}, 760, 3000, now)
+	if !strings.Contains(allText(T), "WoW Forever Discord") {
+		t.Fatal("Toolkit lists the community")
+	}
+	C := Build(b, UIState{Tab: tabID("reddit")}, ApproxMeasurer{}, 760, 3000, now)
+	ptr := false
+	for _, h := range C.Hits {
+		ptr = ptr || (h.Action == ActTab && h.Index == TabToolkit && h.Y > 100)
+	}
+	if strings.Contains(allText(C), "WoW Forever Discord") || !ptr {
+		t.Fatal("Community points to Toolkit instead of repeating the links")
 	}
 }

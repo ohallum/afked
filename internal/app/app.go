@@ -689,7 +689,7 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 		}
 	}
 	if a.Tags != nil {
-		b.Tags = a.Tags(g.Key)
+		b.ApplyTags(a.Tags(g.Key))
 	}
 	b.MyGames = a.myGamesLocked()
 	if failed && a.NetworkUp != nil && !a.NetworkUp() {

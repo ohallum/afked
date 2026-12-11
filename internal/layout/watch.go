@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"fmt"
 	"math"
 	"net/url"
 	"sort"
@@ -33,6 +34,12 @@ func watchFilters(b briefing.Briefing, st UIState) []TabFilter {
 	}
 	if week > 1 {
 		fs = append(fs, TabFilter{ID: "trending", Label: "Trending"})
+	}
+	for _, v := range b.TopVideos {
+		if IsShort(v) {
+			fs = append(fs, TabFilter{ID: "shorts", Label: "Shorts"})
+			break
+		}
 	}
 	for _, v := range b.TopVideos {
 		if intel.IsGuideTitle(v.Title) {
@@ -93,17 +100,42 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 	switch st.TabFilter {
 	case "fav":
 		add(favoritesView(m, b, st, w, now, false))
-	case "trending", "guides", "official":
+	case "trending", "guides", "official", "shorts", "top", "latest":
 		add(videoList(m, b, st, w, now, st.TabFilter, favs))
 	default:
 		// For This Game: a compact My Favorites preview (it follows the
-		// player across games), then this game's videos and creators.
+		// player across games), then the videos in sections (founder,
+		// 2026-12-10: "it's just a long list of videos now… sorted better,
+		// maybe top, trending, shorts"), then creators.
 		if len(st.FavCreators) > 0 {
 			add(favoritesView(m, b, st, w, now, true))
 			y += 10
 		}
-		add(videoList(m, b, st, w, now, "", favs))
-		y += 10
+		used := map[int]bool{}
+		for _, sec := range []struct {
+			filter, title string
+			limit         int
+		}{{"top", "Top this week", 3}, {"trending", "Trending now", 3}, {"shorts", "Shorts", 6}, {"guides", "Guides", 3}, {"latest", "Latest uploads", 4}} {
+			rows := watchRows(b, sec.filter, now, favs)
+			var keep []vrow
+			for _, r := range rows {
+				if !used[r.idx] {
+					keep = append(keep, r)
+				}
+			}
+			if len(keep) == 0 {
+				continue
+			}
+			shown := keep
+			if len(shown) > sec.limit {
+				shown = shown[:sec.limit]
+			}
+			for _, r := range shown {
+				used[r.idx] = true
+			}
+			add(videoSection(m, b, st, w, now, sec.title, sec.filter, shown, len(keep), favs))
+			y += 6
+		}
 		add(moreToWatch(m, b, st, w))
 		if len(b.Creators) > 0 {
 			y += 10
@@ -117,74 +149,153 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 	return ops, y, hits
 }
 
-// videoList: this game's videos. Favorite creators get a gentle lift
-// without overriding relevance, freshness or quality (+25% of their own
-// score). Each row's star favorites the creator.
-func videoList(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time, filter string, favs map[string]bool) ([]Op, float64, []Hit) {
-	T := Theme
+// vrow: one video with its hit index and sort score.
+type vrow struct {
+	s     briefing.Story
+	idx   int
+	score float64
+}
+
+// IsShort: a YouTube Short (the feed links shorts as /shorts/ID).
+func IsShort(s briefing.Story) bool {
+	return strings.Contains(s.URL, "/shorts/")
+}
+
+// watchRows: this game's videos for one view, best first. Favorite
+// creators get a gentle lift (+25%) without overriding relevance.
+//
+//	top:      this fortnight's videos (not Shorts) by views
+//	trending: this week's (not Shorts) by views per hour since upload
+//	shorts:   Shorts, by views
+//	guides:   guide videos (teaching titles), by views
+//	latest:   everything, newest first
+//	official: the developer's own videos
+//	"":       all videos, recent by views then older, newest first
+func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[string]bool) []vrow {
 	base := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
-	type row struct {
-		s     briefing.Story
-		idx   int
-		score float64
-	}
-	var rows []row
-	for k, v := range b.TopVideos {
-		if filter == "guides" && !intel.IsGuideTitle(v.Title) {
-			continue
+	var rows []vrow
+	if filter == "official" {
+		for i, s := range b.Stories {
+			if isOfficialVideo(s) {
+				rows = append(rows, vrow{s, i, float64(s.Published.Unix())})
+			}
 		}
+	}
+	for k, v := range b.TopVideos {
+		if filter == "official" {
+			break
+		}
+		age := now.Sub(v.Published).Hours()
+		short := IsShort(v)
 		sc := float64(v.Views) + 1
 		if favs[briefing.CreatorKey(v.ChannelURL, v.Source)] {
 			sc *= 1.25
 		}
-		if v.Older {
-			// Older top-ups stay below this fortnight's videos, newest first.
-			sc = -now.Sub(v.Published).Hours()
-		}
-		if filter == "trending" {
-			// Trending: what's gaining views fastest this week (views per
-			// hour since upload), not the same list as For This Game.
-			age := now.Sub(v.Published).Hours()
-			if v.Older || age > 7*24 {
+		switch filter {
+		case "top":
+			if short || v.Older || age > 14*24 {
+				continue
+			}
+		case "trending":
+			if short || v.Older || age > 7*24 {
 				continue
 			}
 			sc = float64(v.Views) / math.Max(age, 2)
-		}
-		rows = append(rows, row{v, base + k, sc})
-	}
-	if filter == "official" {
-		rows = nil
-		for i, s := range b.Stories {
-			if isOfficialVideo(s) {
-				rows = append(rows, row{s, i, float64(s.Published.Unix())})
+		case "shorts":
+			if !short {
+				continue
+			}
+		case "guides":
+			if short || !intel.IsGuideTitle(v.Title) {
+				continue
+			}
+		case "latest":
+			sc = -age
+		default:
+			if v.Older {
+				sc = -age // older top-ups below this fortnight's, newest first
 			}
 		}
+		rows = append(rows, vrow{v, base + k, sc})
 	}
 	sort.SliceStable(rows, func(i, j int) bool { return rows[i].score > rows[j].score })
+	return rows
+}
+
+var watchTitles = map[string]string{"": "Videos", "top": "Top this week", "trending": "Trending now", "shorts": "Shorts", "guides": "Video guides", "latest": "Latest uploads", "official": "From the developer"}
+
+// videoList: one full view (a filter chip or "See all").
+func videoList(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time, filter string, favs map[string]bool) ([]Op, float64, []Hit) {
+	rows := watchRows(b, filter, now, favs)
+	if len(rows) == 0 {
+		T := Theme
+		msg := "Nothing here yet for " + briefing.ShortName(b.GameName) + "."
+		return []Op{{Kind: OpText, X: 2, Y: 0, Text: line1(m, msg, FontBody, w), Font: FontBody, Color: T.Text2}}, lineH(FontBody) + 10, nil
+	}
+	return videoSection(m, b, st, w, now, watchTitles[filter], "", rows, len(rows), favs)
+}
+
+// videoSection: a heading (with "See all (N) ›" when more exist), then the
+// videos: rows, or a grid of cards for Shorts.
+func videoSection(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time, title, seeAll string, rows []vrow, total int, favs map[string]bool) ([]Op, float64, []Hit) {
+	T := Theme
 	var ops []Op
 	var hits []Hit
 	y := 0.0
-	hd := map[string]string{"": "Top videos this week", "trending": "Trending right now", "guides": "Video guides", "official": "From the developer"}[filter]
-	if len(rows) == 0 {
-		return nil, 0, nil
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: title, Font: FontTitle, Color: T.Text})
+	if seeAll != "" && total > len(rows) {
+		lk := fmt.Sprintf("See all (%d) ›", total)
+		lw := m.Width(lk, FontSmallB)
+		ops = append(ops, Op{Kind: OpText, X: w - lw - 2, Y: y + (lineH(FontTitle)-lineH(FontSmallB))/2, Text: lk, Font: FontSmallB, Color: T.AccentSoft})
+		hits = append(hits, Hit{X: w - lw - 10, Y: y - 4, W: lw + 14, H: lineH(FontTitle) + 8, Action: ActTabFilter, Index: -1, URL: seeAll, Key: true, Tip: "See all " + strings.ToLower(title)})
 	}
-	if filter == "" {
-		for _, r := range rows {
-			if r.s.Older {
-				hd = "Latest videos" // not all from this week: say so
-				break
-			}
-		}
-	}
-	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: hd, Font: FontTitle, Color: T.Text})
 	y += lineH(FontTitle) + 10
+	if seeAll == "shorts" || (seeAll == "" && title == watchTitles["shorts"]) {
+		cols := 3
+		if w < 520 {
+			cols = 2
+		}
+		gap := 8.0
+		cw := (w - float64(cols-1)*gap) / float64(cols)
+		th := cw * 9 / 16
+		ch := th + 8 + 2*lineH(FontSmallB) + lineH(FontSmall) + 8
+		for k, r := range rows {
+			v := r.s
+			x := float64(k%cols) * (cw + gap)
+			cy := y + float64(k/cols)*(ch+gap)
+			fill := T.CardBg
+			if st.Hover.Action == ActOpen && st.Hover.Index == r.idx {
+				fill = T.CardHover
+			}
+			ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: cy, W: cw, H: ch, Radius: T.CardRadius, Fill: fill})
+			if st.img(v.Image) {
+				ops = append(ops, Op{Kind: OpImage, X: x + 4, Y: cy + 4, W: cw - 8, H: th - 4, Radius: 6, Text: v.Image})
+				ops = append(ops, playBadgeAt(x+cw/2, cy+th/2)...)
+			} else {
+				ops = append(ops, Op{Kind: OpRoundRect, X: x + 4, Y: cy + 4, W: cw - 8, H: th - 4, Radius: 6, Fill: T.CardHighlight})
+				ops = append(ops, playBadgeAt(x+cw/2, cy+th/2)...)
+			}
+			ty := cy + th + 6
+			for _, ln := range Wrap(m, v.Title, FontSmallB, cw-16, 2) {
+				ops = append(ops, Op{Kind: OpText, X: x + 8, Y: ty, Text: ln, Font: FontSmallB, Color: T.Text})
+				ty += lineH(FontSmallB)
+			}
+			meta := v.Source
+			if v.Views > 0 {
+				meta += " · " + views(v.Views)
+			}
+			ops = append(ops, Op{Kind: OpText, X: x + 8, Y: cy + ch - lineH(FontSmall) - 6, Text: line1(m, meta, FontSmall, cw-16), Font: FontSmall, Color: T.Text2})
+			hits = append(hits, Hit{X: x, Y: cy, W: cw, H: ch, Action: ActOpen, Index: r.idx, Key: true, Tip: "Watch on YouTube"})
+		}
+		n := (len(rows) + cols - 1) / cols
+		return ops, y + float64(n)*(ch+gap) + 4, hits
+	}
 	for _, r := range rows {
 		v := r.s
 		x := 0.0
 		rh := 70.0
-		hov := st.Hover.Action == ActOpen && st.Hover.Index == r.idx
 		fill := T.CardBg
-		if hov {
+		if st.Hover.Action == ActOpen && st.Hover.Index == r.idx {
 			fill = T.CardHover
 		}
 		ops = append(ops, Op{Kind: OpRoundRect, X: 0, Y: y, W: w, H: rh, Radius: T.CardRadius, Fill: fill})
@@ -210,6 +321,29 @@ func videoList(m Measurer, b briefing.Briefing, st UIState, w float64, now time.
 		y += rh + 8
 	}
 	return ops, y, hits
+}
+
+// guideVideosBlock: Meta's guide videos (top 3) with a way into Watch ›
+// Guides. Index -2 on ActTabFilter = switch to Watch with that filter.
+func guideVideosBlock(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
+	rows := watchRows(b, "guides", now, favSet(st))
+	if len(rows) == 0 {
+		return nil, 0, nil
+	}
+	total := len(rows)
+	if len(rows) > 3 {
+		rows = rows[:3]
+	}
+	ops, h, hits := videoSection(m, b, st, w, now, "Guide videos", "", rows, total, favSet(st))
+	T := Theme
+	lk := "See all guide videos in Watch ›"
+	if total > len(rows) {
+		lk = fmt.Sprintf("See all %d guide videos in Watch ›", total)
+	}
+	lw := m.Width(lk, FontSmallB)
+	ops = append(ops, Op{Kind: OpText, X: w - lw - 2, Y: 2, Text: lk, Font: FontSmallB, Color: T.AccentSoft})
+	hits = append(hits, Hit{X: w - lw - 10, Y: -2, W: lw + 14, H: lineH(FontTitle) + 6, Action: ActTabFilter, Index: -2, URL: "guides", Key: true, Tip: "Open Watch › Guides"})
+	return ops, h, hits
 }
 
 // playBadgeAt: a small play mark centred on (cx, cy).

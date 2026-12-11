@@ -61,3 +61,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | Passed "maintenance tonight" notice still shown as a Heads-up | internal/intel:TestStaleNotice, internal/briefing:TestFounderCatchUpReview |
 | 2026-12-10 | Tier-token article: grouped facts not shown in the dropdown; raid "drops" classified as a reward | internal/sources:TestExtractGroups, internal/intel:TestRaidDropsAreNotRewards, internal/briefing:TestFounderCatchUpReview |
 | 2026-12-10 | Caption-only official short ("Ditto, we were thinking…") took a catch-up slot | internal/intel:TestLowContextTitle, internal/briefing:TestFounderCatchUpReview |
+| 2026-12-10 | Watch was one long list; Meta had no guide videos; Discord/subreddits only in Community | internal/layout:TestWatchIsOrganized, TestCommunityPlacesInToolkit |
+| 2026-12-10 | "Loadouts" wording on WoW Forever (shooter term on an MMO) | internal/layout:TestBuildsNotLoadoutsForRPGs |
