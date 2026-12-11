@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.63.1",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Launching a game or pressing Refresh now checks every source right then, so a patch posted minutes ago shows up."
+   },
+   {
+    "kind": "fix",
+    "text": "While you play, official news and patch notes (including Wowhead news) are checked every 30 minutes."
+   }
+  ]
+ },
+ {
   "version": "0.63.0",
   "date": "2026-12-11",
   "changes": [

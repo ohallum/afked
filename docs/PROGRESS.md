@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.63.1: player refreshes read every source; patch notes every 30 min
+
+- `sources.reuseCached`: launch/Refresh bypass the 15-min share window and freshness hints (conditional GET; Retry-After respected). News + patch 30 min; Wowhead news = news; AutoCheck 10 min.
+
 ## 2026-12-11 — v0.63.0: right-click text menu; arrow keys walk tabs
 
 - `layout.TextMenu` + `winapi.ContextMenu`; `layout.NextTab`, `ArrowScroll`; a tab click takes the keyboard (not over exclusive fullscreen), Esc returns it.
