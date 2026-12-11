@@ -1047,10 +1047,10 @@ const MiniW, MiniH, MiniRefreshW = 158.0, 44.0, 38.0
 // MiniTools: the game's starred Toolkit sites shown on the minimized icon
 // (founder, 2026-12-11: "links to the toolkit to get you there faster say
 // to wowhead"), up to three, in Toolkit order; none when turned off.
-func MiniTools(b briefing.Briefing, st UIState) []int {
-	if st.HideMiniTools {
-		return nil
-	}
+// PinnedTools: the starred Toolkit sites the player pinned (up to 3), in
+// Toolkit order. Shown under the top bar and, unless turned off, on the
+// minimized icon.
+func PinnedTools(b briefing.Briefing, st UIState) []int {
 	var out []int
 	for i, r := range b.Resources {
 		if st.ResPrefs.Pinned[r.ID] && len(out) < 3 {
@@ -1058,6 +1058,13 @@ func MiniTools(b briefing.Briefing, st UIState) []int {
 		}
 	}
 	return out
+}
+
+func MiniTools(b briefing.Briefing, st UIState) []int {
+	if st.HideMiniTools {
+		return nil
+	}
+	return PinnedTools(b, st)
 }
 
 // MiniWidth: the pill's width (wider with the Discord and tool buttons).
@@ -1111,15 +1118,16 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 			tip = fmt.Sprintf("Open AFKed · %d new", n)
 		}
 	}
-	// Refresh (founder, 2026-12-11): opens a freshly checked Catch Up, not
-	// just where the player left off.
+	// Maximize (founder, 2026-12-11: "it needs to be a maximize button that
+	// will bring the window back up with the loading animation"): opens
+	// AFKed through the loading screen onto a freshly checked Catch Up.
 	rx := W - MiniRefreshW
 	if st.Hover.Action == ActRefresh {
 		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: rx + 2, Y: 6, W: MiniRefreshW - 8, H: MiniH - 12, Radius: (MiniH - 12) / 2, Fill: T.CardHover})
 	}
 	L.Header = append(L.Header, Op{Kind: OpLine, X: rx, Y: 10, W: 1, H: MiniH - 20, Fill: T.Divider})
-	L.Header = append(L.Header, refreshIcon(rx+(MiniRefreshW-4)/2, MiniH/2, T.Text2)...)
-	L.Hits = []Hit{{X: rx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActRefresh, Index: 1, Key: true, Tip: "Open a refreshed briefing"}}
+	L.Header = append(L.Header, maximizeIcon(rx+(MiniRefreshW-4)/2, MiniH/2, T.Text2)...)
+	L.Hits = []Hit{{X: rx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActRefresh, Index: 1, Key: true, Tip: "Maximize"}}
 	left := rx
 	if st.HasDiscord {
 		dx := rx - MiniRefreshW

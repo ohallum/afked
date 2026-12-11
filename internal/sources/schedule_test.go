@@ -1,0 +1,98 @@
+package sources
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+// TestAutoRefreshRules (founder, 2026-12-11): per-source intervals for
+// automatic refreshes, kept across restarts, staggered per install;
+// launches and manual refreshes aren't held back.
+func TestAutoRefreshRules(t *testing.T) {
+	for _, c := range []struct {
+		fd   Feed
+		want time.Duration
+	}{
+		{Feed{URL: "https://www.wowhead.com/news/rss/classic", Kind: "press"}, EveryMeta},
+		{Feed{URL: "https://www.icy-veins.com/wow/rss"}, EveryMeta},
+		{Feed{ID: "youtube", Kind: "video", Handle: "Xaryu"}, EveryVideo},
+		{Feed{ID: "reddit", Subreddit: "wow"}, EveryVideo},
+		{Feed{URL: "https://game8.co/games/x/feed"}, EveryGuides},
+		{Feed{URL: "https://news.blizzard.com/en-us/feed", Kind: "official"}, EveryNews},
+		{Feed{URL: "https://example.com/patch-notes.rss", Name: "Patch notes"}, EveryPatch},
+	} {
+		if got := AutoEvery(c.fd); got != c.want {
+			t.Fatalf("%s: %v, want %v", c.fd.URL+c.fd.Handle, got, c.want)
+		}
+	}
+
+	path := filepath.Join(t.TempDir(), "s.json")
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	s := &Schedule{Path: path}
+	if !s.Due("feed:x", EveryMeta, now) {
+		t.Fatal("never read: due")
+	}
+	s.Mark("feed:x", now)
+	again := &Schedule{Path: path} // AFKed restarted
+	if again.Due("feed:x", EveryMeta, now.Add(5*time.Hour)) {
+		t.Fatal("a restart must not reset the interval")
+	}
+	if !again.Due("feed:x", EveryMeta, now.Add(EveryMeta+EveryMeta/10+time.Second)) {
+		t.Fatal("due once the interval (and stagger) passed")
+	}
+	if again.Salt == "" || again.Salt != s.Salt {
+		t.Fatal("the stagger salt is per install and kept")
+	}
+	a, b := &Schedule{Salt: "pc-a"}, &Schedule{Salt: "pc-b"}
+	if a.stagger("feed:x", time.Hour) == b.stagger("feed:x", time.Hour) && a.stagger("feed:y", time.Hour) == b.stagger("feed:y", time.Hour) {
+		t.Fatal("installs should be staggered")
+	}
+
+	// A background read within the interval reuses the cache; a manual
+	// (foreground) one still fetches.
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		w.Write([]byte(`<rss><channel><item><title>Wowhead news</title><link>https://x/1</link></item></channel></rss>`))
+	}))
+	defer srv.Close()
+	old := DefaultSchedule
+	DefaultSchedule = &Schedule{Path: filepath.Join(t.TempDir(), "d.json")}
+	defer func() { DefaultSchedule = old }()
+	ff := &FeedFetcher{Client: srv.Client()}
+	fd := Feed{ID: "t", Name: "T", URL: srv.URL + "/feed"}
+	bg := WithBackground(context.Background())
+	if _, err := ff.fetchOne(bg, "g", fd); err != nil || hits != 1 {
+		t.Fatalf("first background read fetches (%v, %d)", err, hits)
+	}
+	ff.raw = nil // past the 15-minute share window
+	if _, err := ff.fetchOne(bg, "g", fd); err != nil || hits != 1 {
+		t.Fatalf("not due: background reuses the cache (%d requests)", hits)
+	}
+	if _, err := ff.fetchOne(context.Background(), "g", fd); err != nil || hits != 2 {
+		t.Fatalf("a manual refresh isn't held back by the automatic interval (%d)", hits)
+	}
+}
+
+// TestRefusedAccessSuspends: a 403 suspends automatic retrieval from that
+// site instead of retrying.
+func TestRefusedAccessSuspends(t *testing.T) {
+	old := DefaultSchedule
+	DefaultSchedule = &Schedule{}
+	defer func() { DefaultSchedule = old }()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusForbidden) }))
+	defer srv.Close()
+	p := &Polite{}
+	c := &http.Client{Transport: p}
+	resp, err := c.Get(srv.URL + "/feed")
+	if err == nil {
+		resp.Body.Close()
+	}
+	if !p.Cooling(srv.URL+"/feed") || !DefaultSchedule.Denied(hostOf(srv.URL), time.Now().Add(6*24*time.Hour)) {
+		t.Fatal("refused automated access: leave the site alone")
+	}
+}

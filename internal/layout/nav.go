@@ -203,6 +203,9 @@ func chipBar(m Measurer, fs []TabFilter, cur string, w float64) ([]Op, []Hit, fl
 	var hits []Hit
 	x, y := 0.0, 0.0
 	h := 28.0
+	if len(fs) == 0 {
+		return nil, nil, 0 // no chips: no empty row (Catch Up has none since v0.42)
+	}
 	for i, f := range fs {
 		cw := m.Width(f.Label, FontSmallB) + 24
 		if x > 0 && x+cw > w {

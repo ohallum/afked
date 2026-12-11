@@ -173,6 +173,18 @@ func TestMiniTools(t *testing.T) {
 	if !hasHit(Build(b, UIState{Tab: TabToolkit, ResPrefs: starOnly}, ApproxMeasurer{}, 760, 6000, now), ActResPin) {
 		t.Fatal("a starred Toolkit site offers 'add to the minimized icon'")
 	}
+	// Pinned sites also sit under the top bar of the full overlay (founder,
+	// 2026-12-11), even with the minimized-icon setting off.
+	full := Build(b, UIState{ResPrefs: fav, HideMiniTools: true}, ApproxMeasurer{}, 760, 1200, now)
+	top := 0
+	for _, h := range full.Hits {
+		if h.Action == ActResOpen && !h.InContent && h.Y < 120 {
+			top++
+		}
+	}
+	if top != 3 {
+		t.Fatalf("pinned tools under the top bar: got %d", top)
+	}
 }
 
 // TestRefreshFromIconShowsLoadingAtOnce: the icon's refresh opens straight
@@ -271,5 +283,13 @@ func TestNewWhileMinimized(t *testing.T) {
 	pulse := Build(b, UIState{Minimized: true, MiniPulse: 0.5}, ApproxMeasurer{}, 760, 900, now)
 	if len(pulse.Panel) <= len(calm.Panel) {
 		t.Fatal("the icon pulses when something new arrives")
+	}
+}
+
+// TestNoEmptyChipRow: Catch Up has no filter chips, so no empty row may
+// push the first card down (a 42 px gap under the summary).
+func TestNoEmptyChipRow(t *testing.T) {
+	if ops, hits, h := chipBar(ApproxMeasurer{}, nil, "", 600); h != 0 || ops != nil || hits != nil {
+		t.Fatalf("empty chip bar takes %v px", h)
 	}
 }

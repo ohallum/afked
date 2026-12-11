@@ -86,7 +86,7 @@ var Registry = map[string]SourceInfo{
 		TermsChecked:  "2026-12-07",
 		AllowedFields: []string{"hero name", "roles", "aggregate win rate and match count by rank bracket", "link to OpenDota"},
 		Attribution:   "OpenDota (public match statistics), linked",
-		TTL:           12 * time.Hour,
+		TTL:           6 * time.Hour, // meta sites: 6 h (founder, 2026-12-11)
 		MaxPerDay:     4,
 	},
 }

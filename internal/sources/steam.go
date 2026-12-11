@@ -65,7 +65,7 @@ type steamResp struct {
 }
 
 // Fetch implements Fetcher.
-func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Item, error) {
+func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) (_ []Item, retErr error) {
 	if appID == 0 {
 		return nil, nil
 	}
@@ -74,6 +74,16 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) ([]Ite
 			appID = m
 		}
 	}
+	// Automatic refresh: Steam news at most hourly (founder, 2026-12-11).
+	key := "steam:" + strconv.Itoa(appID)
+	if IsBackground(ctx) && !DefaultSchedule.Due(key, EveryNews, time.Now()) {
+		return nil, ErrNotModified // the stored news is current enough
+	}
+	defer func() {
+		if retErr == nil || retErr == ErrNotModified {
+			DefaultSchedule.Mark(key, time.Now())
+		}
+	}()
 	q := url.Values{}
 	q.Set("appid", strconv.Itoa(appID))
 	q.Set("count", strconv.Itoa(s.Count))

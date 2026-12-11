@@ -53,8 +53,12 @@ type SponsorProvider interface {
 
 // App wires everything together.
 type App struct {
-	last        briefing.Briefing // most recent briefing (for the hotkey after the game closed)
-	lastVisible bool
+	sawGame bool // a game was detected since AFKed started (a.mu)
+	// WarmIdleCaches keeps recent games fresh with no game running. Off
+	// since 2026-12-11 (automatic refreshes follow the active game only).
+	WarmIdleCaches bool
+	last           briefing.Briefing // most recent briefing (for the hotkey after the game closed)
+	lastVisible    bool
 	// onScreen: the game whose briefing the overlay is showing ("" when
 	// hidden). Another game can run in the background meanwhile.
 	onScreen string
@@ -358,7 +362,14 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	// ago (a quick relaunch): UI & Animation Handoff §4.
 	// Founder (2026-12-07): the launch animation plays on every launch while
 	// AFKed really checks the sources; the saved briefing is ready behind it.
-	needFetch := a.hasSource(g) && !(a.SkipLoading > 0 && cached != nil && now.Sub(cachedAt) < a.SkipLoading)
+	// The first game AFKed sees after starting (founder, 2026-12-11:
+	// "if I launch AFKed while a game is already running, I don't see the
+	// loading screen") always gets the loading screen and a real check.
+	a.mu.Lock()
+	firstSinceStart := !a.sawGame
+	a.sawGame = true
+	a.mu.Unlock()
+	needFetch := a.hasSource(g) && (firstSinceStart || !(a.SkipLoading > 0 && cached != nil && now.Sub(cachedAt) < a.SkipLoading))
 	_ = fresh
 	// Cached intelligence shows at once; the check runs underneath and
 	// updates in place. The animation is only for a first look at a game
@@ -367,14 +378,14 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	first.Animate = needFetch
 	// A quick relaunch with a saved briefing shows it straight away; the
 	// check runs underneath and updates it in place.
-	if hadRecent := base != nil && !base.LastStart.IsZero() && now.Sub(base.LastStart) < a.RelaunchWindow; hadRecent && len(cached) > 0 {
+	if hadRecent := base != nil && !base.LastStart.IsZero() && now.Sub(base.LastStart) < a.RelaunchWindow; hadRecent && len(cached) > 0 && !firstSinceStart {
 		first.Animate = false
 	}
 	hadCache := len(cached) > 0
 	// Evolution §21: relaunching a game briefed moments ago, with nothing
 	// new, doesn't interrupt again. The hotkey/tray still open it, and a
 	// background check that finds news brings it up.
-	if a.recentlyDismissed(g.Key, base, now) || a.familyHandOff(prevKey, prevVisible, g.Key) {
+	if !firstSinceStart && (a.recentlyDismissed(g.Key, base, now) || a.familyHandOff(prevKey, prevVisible, g.Key)) {
 		a.mu.Lock()
 		if a.active != nil {
 			a.active.held = true
@@ -383,7 +394,7 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 		a.mu.Unlock()
 		a.Log("%s detected again shortly after the player closed it: not reopening", g.Name)
 		a.saveState()
-	} else if a.quietRelaunch(base, first, now) {
+	} else if !firstSinceStart && a.quietRelaunch(base, first, now) {
 		a.mu.Lock()
 		if a.active != nil {
 			a.active.quiet = true
@@ -1067,7 +1078,15 @@ func (a *App) prefetchLoop(ctx context.Context) {
 			// SessionRefresh (feeds answer "not modified" when unchanged),
 			// updating the briefing in place, never popping it open.
 			a.sessionRefresh(ctx)
-			a.Sleep(ctx, 10*time.Minute)
+			// Every 30 minutes (plus a little jitter), only what's due is
+			// re-read (sources.AutoEvery; founder, 2026-12-11).
+			a.Sleep(ctx, sources.AutoCheck+time.Duration(rand.Int63n(int64(3*time.Minute))))
+			continue
+		}
+		// No game running: automatic refreshes stop (founder rules 3 and
+		// 10, 2026-12-11). Launching a game refreshes it as before.
+		if !a.WarmIdleCaches {
+			a.Sleep(ctx, sources.AutoCheck)
 			continue
 		}
 		for _, t := range a.PrefetchTargets() {
@@ -1100,8 +1119,8 @@ func (a *App) refreshEvery(t Target) time.Duration {
 	return 24 * time.Hour
 }
 
-// SessionRefresh: how often the game being played is re-checked.
-const SessionRefresh = 45 * time.Minute
+// SessionRefresh: how often AFKed looks for due sources while a game runs.
+const SessionRefresh = sources.AutoCheck
 
 // sessionRefresh re-checks the running game when its cache is older than
 // SessionRefresh. A visible briefing updates in place (scroll kept); a
@@ -1118,7 +1137,9 @@ func (a *App) sessionRefresh(ctx context.Context) {
 	if !a.hasSource(g) {
 		return
 	}
-	if c := a.Store.LoadNews(g.Key); c != nil && a.Now().Sub(c.FetchedAt) < SessionRefresh {
+	// Checked within the last check window (e.g. the launch refresh): wait.
+	// Otherwise each source decides whether it's due (sources.Schedule).
+	if c := a.Store.LoadNews(g.Key); c != nil && a.Now().Sub(c.FetchedAt) < SessionRefresh-5*time.Minute {
 		return
 	}
 	items, err := a.refresh(sources.WithBackground(ctx), g.Key, g.SteamAppID)

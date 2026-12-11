@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"regexp"
 	"sort"
 	"strings"
@@ -253,6 +254,15 @@ func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]
 	raw, cached := f.raw[fd.URL]
 	f.mu.Unlock()
 	now := time.Now()
+	key := "feed:" + fd.URL
+	if IsBackground(ctx) && (!DefaultSchedule.Due(key, AutoEvery(fd), now) || DefaultSchedule.Denied(hostOf(fd.URL), now)) {
+		// Automatic refresh: not due yet (or the site refused automated
+		// access): reuse what's cached; the briefing keeps its stored items.
+		if cached {
+			return f.filter(gameKey, fd, raw.items), nil
+		}
+		return nil, nil
+	}
 	if cached && (now.Sub(raw.at) < sharedTTL || now.Before(DefaultPolite.FreshUntil(fd.URL)) || DefaultPolite.Cooling(fd.URL)) {
 		// Shared for 15 min, longer when the source says it's still fresh,
 		// and kept while the site asks us to wait (stale-cache fallback).
@@ -264,6 +274,9 @@ func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]
 		all, err = f.fetchPage(ctx, fd)
 	} else {
 		all, err = f.fetchAll(ctx, fd)
+	}
+	if err == nil || err == ErrNotModified {
+		DefaultSchedule.Mark(key, now)
 	}
 	if err == ErrNotModified && cached {
 		// Not modified since the last read: the cached items are current
@@ -554,4 +567,11 @@ func (f *FeedFetcher) resolveHandle(ctx context.Context, handle string) (string,
 	f.handles[handle] = u
 	f.mu.Unlock()
 	return u, nil
+}
+
+func hostOf(u string) string {
+	if pu, err := url.Parse(u); err == nil {
+		return strings.ToLower(pu.Hostname())
+	}
+	return ""
 }

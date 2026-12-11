@@ -36,7 +36,7 @@ import (
 )
 
 var (
-	version = "0.45.0-dev"
+	version = "0.46.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -168,6 +168,9 @@ func main() {
 	watcher := detect.NewWatcher(winSystem{}, cat)
 	watcher.DeepInspection = st.LoadSettings().DeepDetection
 	ov := &overlay.Overlay{}
+	// Automatic refresh rules: when each source was last read, kept on
+	// disk so restarts don't reset the intervals.
+	sources.DefaultSchedule.Path = filepath.Join(st.Dir(), "refresh-schedule.json")
 	sn := sources.NewSteamNews()
 	sn.NewsApp = cat.NewsAppFor
 	steam := sources.NewGuard(sn, "steam-news")
@@ -720,7 +723,6 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 		layout.SettingRow{Group: "Appearance", Label: "Larger text", Toggle: true, On: st.LargerText, Cmd: cmdLargerText},
 		layout.SettingRow{Group: "Briefings", Label: "Tell me if a fullscreen game hides the briefing", Toggle: true, On: st.FullscreenNotice, Cmd: cmdFullscreenNotice},
 		layout.SettingRow{Group: "Advanced", Label: "Reset what AFKed has learned", Desc: "What you open and rate shapes your briefings, on this PC only.", Cmd: cmdResetPersonal},
-		layout.SettingRow{Group: "General", Label: "Pause all briefings", Toggle: true, On: a.Paused(), Cmd: cmdPause},
 		layout.SettingRow{Group: "General", Label: "Start with Windows", Toggle: !packaged, On: st.Autostart, Cmd: cmdAutostart},
 		layout.SettingRow{Group: "Advanced", Label: "Deep detection for unknown games", Desc: "Reads file names next to an unrecognized game. Off by default.", Toggle: true, On: st.DeepDetection, Cmd: cmdDeep},
 	)
@@ -734,6 +736,9 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 		layout.SettingRow{Group: "Advanced", Label: "Reset feedback ID", Desc: "Feedback carries a random ID, never your name.", Cmd: cmdPulseReset},
 		layout.SettingRow{Group: "Advanced", Label: "Clear local data…", Cmd: cmdClearData},
 		layout.SettingRow{Group: "Advanced", Label: "Reset settings…", Cmd: cmdReset},
+		// Founder (2026-12-11): last on the page; nobody should pause by
+		// accident. The tray menu still has it.
+		layout.SettingRow{Group: "Advanced", Label: "Pause all briefings", Desc: "No briefing for any game until you turn this off.", Toggle: true, On: a.Paused(), Cmd: cmdPause},
 	)
 	return rows
 }

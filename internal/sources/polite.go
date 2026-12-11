@@ -85,7 +85,15 @@ func (p *Polite) RoundTrip(req *http.Request) (*http.Response, error) {
 				hs.fails++
 				return resp, err
 			}
-		case resp.StatusCode >= 500 || resp.StatusCode == http.StatusForbidden:
+		case resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusUnavailableForLegalReasons:
+			// The site refuses automated access: leave it alone for a day
+			// (automatic refreshes skip it for a week) instead of retrying.
+			fail = true
+			hs.fails++
+			hs.until = now.Add(24 * time.Hour)
+			DefaultSchedule.Deny(host, now.Add(7*24*time.Hour))
+			return resp, err
+		case resp.StatusCode >= 500:
 			fail = true
 		case resp.StatusCode < 400:
 			if t := freshUntil(resp.Header, now); !t.IsZero() {

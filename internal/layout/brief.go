@@ -85,7 +85,9 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			for _, x := range chits {
 				addHit(x, pad, cy)
 			}
-			cy += ch + 14
+			if ch > 0 {
+				cy += ch + 14
+			}
 		}
 		place1 := func(ops []Op, h float64, hits []Hit) {
 			add(ops, pad, cy)

@@ -102,3 +102,20 @@ Every row marked ✅ has an entry in `internal/sources/registry.go` (terms URL, 
 ## Site icons (Toolkit, 2026-12-11)
 
 Toolkit rows and tools pinned to the minimized icon show each site's own icon. AFKed asks **only that site** (its home page's `<link rel="icon">`/apple-touch-icon, then `/apple-touch-icon.png`, `/favicon.ico`), never a third-party icon service. Icons are cached on disk (max 128 px) and retried at most daily on failure. Reddit hosts are excluded (link-out only). Cost: $0; requests per user: about one per Toolkit site, once.
+
+## Automatic refresh rules (founder, 2026-12-11)
+
+Background refreshes only; a game launch and the Refresh button fetch as before, within each source's limits. AFKed looks for due sources every 30 minutes, only for the game being played; with no game running, automatic refreshes stop. Intervals (`sources.AutoEvery`, kept on disk in `refresh-schedule.json`, so restarts don't reset them; a per-install offset of up to 10% staggers PCs):
+
+| Source | Interval |
+|---|---|
+| Official news, press, dedicated game sites, Steam News | 60 min |
+| Patch-note / hotfix feeds | 2 h |
+| YouTube (official channels and creators), Reddit (off: link-out only), Twitch (no source) | 2 h |
+| Event / reward feeds | 4 h |
+| Wowhead, Icy Veins, meta and loadout sites, OpenDota | 6 h |
+| Guide sites | 24 h |
+| Settings pages | 48 h |
+| Toolkit and Discord links | 7 days (verified in CI, shipped with the app; site icons fetched once) |
+
+Retry-After is honoured (up to 24 h). A 401/403/451 answer pauses that site for 24 h and its automatic refreshes for 7 days. Cache-Control freshness and each source's daily cap still apply and win when stricter. AFKed's own `afked-data` stays at 24 h (rebuilt weekly in CI).

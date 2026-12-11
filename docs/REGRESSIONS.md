@@ -82,3 +82,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Search missed Toolkit and buried videos/builds; no way out but the logo (founder) | internal/layout:TestSearchFindsEverything |
 | 2026-12-11 | New while minimized: icon pulse and a Catch Up strip until opened (founder) | internal/layout:TestNewWhileMinimized |
 | 2026-12-11 | Discord button didn't bring a minimized or background Discord forward (founder) | internal/discordapp:TestPickDiscordWindow |
+| 2026-12-11 | AFKed started with a game already running skipped the loading screen (founder) | internal/app:TestStartWithGameRunningShowsLoading |
+| 2026-12-11 | Automatic refresh rules: per-source intervals, kept across restarts, staggered; manual not held back | internal/sources:TestAutoRefreshRules |
+| 2026-12-11 | A site refusing automated access (401/403/451) is left alone, not retried | internal/sources:TestRefusedAccessSuspends |
+| 2026-12-11 | Empty Catch Up chip row left a gap under the summary | internal/layout:TestNoEmptyChipRow |

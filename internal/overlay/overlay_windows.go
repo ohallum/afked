@@ -156,6 +156,7 @@ type Overlay struct {
 	fadeLen      time.Duration   // this fade's length (fadeDur, or quick for the shortcut)
 	fadeOut      bool            // fading the briefing away, then hide
 	miniKnown    map[string]bool // stories on screen when minimized
+	freshKnown   map[string]bool // same, carried through the maximize loading screen
 	pulseAt      time.Time       // the icon's new-content pulse started
 	recKey       bool            // Settings › Shortcut › Custom: waiting for keys
 	recMsg       string
@@ -1054,7 +1055,6 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.st.MiniSeen = o.b.NewsCount()
 			o.st.Fresh = nil
 			o.rememberStories()
-			winapi.SetTimer(o.hwnd, miniID, MiniRefresh)
 		} else {
 			o.restoreFromMini()
 		}
@@ -1121,7 +1121,8 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.st.Minimized = false
 			o.closeSearch()
 			winapi.KillTimer(o.hwnd, miniID)
-			o.st.Tab, o.st.Page = 0, "" // lands on Catch Up
+			o.freshKnown, o.miniKnown = o.miniKnown, nil // "New while minimized" after loading
+			o.st.Tab, o.st.Page = 0, ""                  // lands on Catch Up
 			o.show(layout.LoadingFor(o.b), false)
 		}
 		if refresh {
@@ -1310,11 +1311,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		return 0
 	case winapi.WM_TIMER:
 		if w == miniID {
-			if o.st.Minimized && o.visible && o.CB.Refresh != nil && o.b.GameKey != "" && !o.loading {
-				o.CB.Refresh(o.b.GameKey) // a background update: stays minimized, the count updates
-			} else if !o.st.Minimized {
-				winapi.KillTimer(o.hwnd, miniID)
-			}
+			// Retired (2026-12-11): the app's automatic refresh (every 30
+			// min, only what's due) updates the minimized icon; a second
+			// fetch here would read the same sources twice.
+			winapi.KillTimer(o.hwnd, miniID)
 			return 0
 		}
 		if w == pulseID {
@@ -1632,6 +1632,7 @@ func (o *Overlay) animate() {
 		o.b = *o.readyPending
 		o.readyPending = nil
 		o.st = layout.UIState{Expanded: map[int]bool{}, Tab: o.restoreTab}
+		o.st.Fresh, o.freshKnown = layout.FreshSince(o.b, o.freshKnown), nil
 		o.fading, o.fadeStart, o.fadeLen, o.fadeOut = true, time.Now(), fadeDur, false
 		o.relayout()
 		return

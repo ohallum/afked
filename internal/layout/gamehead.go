@@ -47,6 +47,47 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	if !st.img(art) {
 		textW = inner
 	}
+	// Pinned Toolkit sites (founder, 2026-12-11: "when you pin a tool kit
+	// it also can show on the app… at the top below the top bar"): small
+	// chips at the banner's top right, one click to the site.
+	fullTextW := textW // lines below the chips can use the full width
+	pinsBottom := 0.0
+	if pins := PinnedTools(b, st); len(pins) > 0 && b.GameKey != "" {
+		pinsBottom = 12 + 30 + 4
+		const ch = 30.0
+		named := width >= 620
+		x := inner
+		var chips []Op
+		for k := len(pins) - 1; k >= 0; k-- {
+			r := b.Resources[pins[k]]
+			name := ""
+			if named {
+				name = line1(m, shortSiteName(r.Name), FontSmallB, 110)
+			}
+			cw := ch
+			if name != "" {
+				cw = 30 + m.Width(name, FontSmallB) + 12
+			}
+			x -= cw
+			fill := Mix(T.PanelBg, T.CardBg, 0.5)
+			if st.Hover.Action == ActResOpen && st.Hover.Index == pins[k] {
+				fill = T.CardHover
+			}
+			letter := strings.ToUpper(string([]rune(r.Name + "?")[:1]))
+			chips = append(chips, Op{Kind: OpRoundRect, X: x, Y: 12, W: cw, H: ch, Radius: ch / 2, Fill: fill, Alpha: 0.94, Border: T.Divider, HasBorder: true},
+				Op{Kind: OpText, X: x + 15 - m.Width(letter, FontSmallB)/2, Y: 12 + (ch-lineH(FontSmallB))/2, Text: letter, Font: FontSmallB, Color: T.Text})
+			chips = append(chips, siteIcon(r.URL, x+5, 17, 20, 5))
+			if name != "" {
+				chips = append(chips, Op{Kind: OpText, X: x + 30, Y: 12 + (ch-lineH(FontSmallB))/2, Text: name, Font: FontSmallB, Color: T.Text})
+			}
+			L.Hits = append(L.Hits, Hit{X: pad + x, Y: cy + 12, W: cw, H: ch, Action: ActResOpen, Index: pins[k], Key: true, Tip: "Open " + r.Name})
+			x -= 6
+		}
+		if tw := x - 12; tw < textW {
+			textW = tw
+		}
+		defer add(chips, pad, cy) // drawn over the art
+	}
 	gf := Font{Size: 26, Line: 32, Weight: 700}
 	if !wide {
 		gf = Font{Size: 21, Line: 27, Weight: 700}
@@ -78,7 +119,11 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		meta = append(meta, fmt.Sprintf("%s · %d min read", count(n, "new story", "new stories"), mins))
 	}
 	if len(meta) > 0 {
-		for _, ln := range Wrap(m, strings.Join(meta, " · "), FontSmall, textW, 2) {
+		mw := textW
+		if ty >= pinsBottom {
+			mw = fullTextW
+		}
+		for _, ln := range Wrap(m, strings.Join(meta, " · "), FontSmall, mw, 2) {
 			add([]Op{{Kind: OpText, X: 0, Y: ty + 2, Text: ln, Font: FontSmall, Color: T.Text2}}, pad, cy)
 			ty += lineH(FontSmall)
 		}
@@ -203,4 +248,15 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	y += th
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	return y + 1
+}
+
+// shortSiteName: "Wowhead (WoW Forever)" → "Wowhead"; "Icy Veins: Forever
+// Tier 1 sets" → "Icy Veins".
+func shortSiteName(n string) string {
+	for _, sep := range []string{" (", ": ", " - ", " — "} {
+		if i := strings.Index(n, sep); i > 0 {
+			n = n[:i]
+		}
+	}
+	return n
 }

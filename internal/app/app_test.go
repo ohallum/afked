@@ -1225,3 +1225,24 @@ func TestRefreshKeepsPartner(t *testing.T) {
 		}
 	}
 }
+
+// TestStartWithGameRunningShowsLoading (founder, 2026-12-11): AFKed started
+// while a game is already running (its last start minutes ago, a fresh
+// cache) still plays the loading screen and checks; a later quick relaunch
+// in the same AFKed session stays instant.
+func TestStartWithGameRunningShowsLoading(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, now := newApp(t, f)
+	a.state.Games[cs2.Key] = &store.GameState{Name: cs2.Name, SteamAppID: 730, LastStart: now.now().Add(-10 * time.Minute)}
+	_ = a.Store.SaveNews(cs2.Key, store.CachedNews{FetchedAt: now.now().Add(-5 * time.Minute), Items: f.items})
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	ui.mu.Lock()
+	n, anim := len(ui.shows), len(ui.shows) > 0 && ui.shows[0].Animate
+	ui.mu.Unlock()
+	if n != 1 || !anim {
+		t.Fatalf("first game after AFKed starts: loading screen expected (shows %d, animate %v)", n, anim)
+	}
+}
