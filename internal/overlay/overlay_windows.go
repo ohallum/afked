@@ -1769,7 +1769,9 @@ func (o *Overlay) animate() {
 	if o.fading {
 		if time.Since(o.fadeStart) >= o.fadeLength() {
 			o.fading = false
-			winapi.KillTimer(o.hwnd, animID)
+			if !fadeEndKeepsTimer(o.loading) {
+				winapi.KillTimer(o.hwnd, animID)
+			}
 			if o.fadeOut {
 				o.fadeOut = false
 				o.hide()
@@ -2247,6 +2249,9 @@ func abs32(v int32) int32 {
 const quickFadeIn, quickFadeOut = 220 * time.Millisecond, 180 * time.Millisecond
 
 func (o *Overlay) quickFade(out bool) {
+	if o.loading || o.exiting {
+		return // the loading screen owns the animation
+	}
 	lb := o.b
 	lb.State = briefing.StateLoading
 	frame := layout.Build(lb, layout.UIState{AnimT: 0.35, ReduceMotion: false}, o.m, o.lastW, o.lastMaxH, time.Now())
@@ -2409,10 +2414,11 @@ func (o *Overlay) quickRestore() {
 	o.restoreFromMini()
 	o.miniDX = 0
 	o.relayout()
-	if !winapi.ReduceMotion() {
+	fade, refresh := restorePlan(o.loading)
+	if fade && !winapi.ReduceMotion() {
 		o.quickFade(false)
 	}
-	if o.CB.RefreshInPlace != nil && o.b.GameKey != "" {
+	if refresh && o.CB.RefreshInPlace != nil && o.b.GameKey != "" {
 		key := o.b.GameKey
 		go o.CB.RefreshInPlace(key)
 	}

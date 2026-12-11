@@ -109,3 +109,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Notifications while AFKed is closed during play (handoff: closed counts as minimized) | internal/app:TestNotifyWhileClosed |
 | 2026-12-11 | A CoD season announcement was labelled "Buff" (founder) | internal/briefing:TestSeasonAnnouncementIsNotABuff |
 | 2026-12-11 | Wide Catch Up per the founder's mockup | internal/layout:TestWideCatchUp |
+| 2026-12-11 | Minimize / open / minimize quickly while loading froze the loading screen (founder) | internal/overlay:TestMinimizeWhileLoading |

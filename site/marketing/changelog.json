@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.53.1",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Minimizing and reopening quickly while AFKed loads no longer freezes it"
+   }
+  ]
+ },
+ {
   "version": "0.53.0",
   "date": "2026-12-11",
   "changes": [

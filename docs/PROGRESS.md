@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.53.1: hotfix, minimize/open during loading froze it
+
+Details: docs/releases/v0.53.1-cost.md.
+
 ## 2026-12-11 — v0.53.0: notifications while closed, wide Catch Up, Buff label fix
 
 Details: docs/releases/v0.53.0-cost.md.
