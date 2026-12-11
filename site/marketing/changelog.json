@@ -1,5 +1,31 @@
 [
  {
+  "version": "0.49.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Star your favorite games: they're listed first in the side menu"
+   },
+   {
+    "kind": "new",
+    "text": "Worth a look suggests up to 12 games like yours"
+   },
+   {
+    "kind": "new",
+    "text": "Watch filters are clearer: All videos, Trending, Shorts, Guides, Official, Favorite creators"
+   },
+   {
+    "kind": "fix",
+    "text": "Game art shows for many more games"
+   },
+   {
+    "kind": "fix",
+    "text": "Ctrl+A, Ctrl+C and Ctrl+V work in text boxes"
+   }
+  ]
+ },
+ {
   "version": "0.48.0",
   "date": "2026-12-11",
   "changes": [

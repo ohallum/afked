@@ -1563,6 +1563,7 @@ type GameRef struct {
 	Installed      bool   // in a launcher library, not played with AFKed yet
 	LastPlayed     time.Time
 	Current        bool // the game being played now
+	Favorite       bool // starred: listed first in the side menu
 }
 
 // quietGame: little has been published recently (an older or quieter

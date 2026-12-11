@@ -70,10 +70,11 @@ type Callbacks struct {
 	HotkeyHint func() string
 	// SavePosition stores where the player dragged the unlocked overlay
 	// (logical px from the work area's top-left).
-	PinResource  func(key, id string)  // starred Toolkit site on/off the minimized icon
-	ToggleLast   func() bool           // the shortcut's open/close when not switching to the icon
-	FocusSite    func(url string) bool // a browser window already on this site: raise it
-	SavePosition func(x, y int, fromMini bool)
+	PinResource   func(key, id string)  // starred Toolkit site on/off the minimized icon
+	ToggleLast    func() bool           // the shortcut's open/close when not switching to the icon
+	FocusSite     func(url string) bool // a browser window already on this site: raise it
+	ToggleGameFav func(key string)      // star a game for the side menu
+	SavePosition  func(x, y int, fromMini bool)
 	// SetHotkey saves a recorded custom shortcut; PauseHotkey lets the
 	// current one through while recording.
 	SetHotkey   func(id string)
@@ -758,6 +759,12 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.CB.Expanded()
 		}
 		o.relayout()
+	case layout.ActGameFav:
+		if h.Index >= 0 && h.Index < len(o.b.MyGames) && o.CB.ToggleGameFav != nil {
+			o.CB.ToggleGameFav(o.b.MyGames[h.Index].Key)
+			o.b.MyGames[h.Index].Favorite = !o.b.MyGames[h.Index].Favorite // shown at once
+			o.relayout()
+		}
 	case layout.ActDismissFresh:
 		o.st.Fresh = nil
 		o.relayout()
@@ -1422,16 +1429,15 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			return 0
 		}
 		if o.visible && (textPage(o.st.Page) || layout.TabHasSearch(o.b, o.st)) && o.st.SearchFocus {
-			r := rune(w)
-			switch {
-			case r == 8: // backspace
-				if q := []rune(o.st.Query); len(q) > 0 {
-					o.st.Query = string(q[:len(q)-1])
-				}
-			case r == 27 || r == 13 || r == 11: // Esc, Enter, Ctrl+K: handled as keys
-			case r >= 32 && len([]rune(o.st.Query)) < 60:
-				o.st.Query += string(r)
+			// Typing, Backspace, Ctrl+A/C/X/V (layout.EditText).
+			q, sel, cp := layout.EditText(o.st.Query, o.st.SelectAll, rune(w), func() string { return winapi.ClipboardText(o.hwnd, 200) }, false, 60)
+			if cp != "" {
+				winapi.SetClipboardText(o.hwnd, cp)
 			}
+			if q == o.st.Query && sel == o.st.SelectAll {
+				return 0 // copy or a key handled elsewhere: nothing to redraw
+			}
+			o.st.Query, o.st.SelectAll = q, sel
 			o.st.Scroll = 0
 			o.relayout()
 			return 0
@@ -1965,25 +1971,19 @@ func (o *Overlay) pulseChar(r rune) {
 	if p.Sent != "" {
 		return
 	}
-	t := []rune(p.Text)
-	switch {
-	case r == 8: // backspace
-		if len(t) > 0 {
-			t = t[:len(t)-1]
-		}
-	case r == 13:
-		t = append(t, '\n')
-	case r == 22: // Ctrl+V
-		t = append(t, []rune(strings.ReplaceAll(winapi.ClipboardText(o.hwnd, pulse.MaxTextRunes), "\r", ""))...)
-	case r == 27 || r == 11: // Esc, Ctrl+K: handled as keys
+	if r == 27 || r == 11 { // Esc, Ctrl+K: handled as keys
 		return
-	case r >= 32 || r == 9:
-		t = append(t, r)
 	}
-	if len(t) > pulse.MaxTextRunes {
-		t = t[:pulse.MaxTextRunes]
+	txt, sel, cp := layout.EditText(p.Text, o.st.SelectAll, r, func() string { return winapi.ClipboardText(o.hwnd, pulse.MaxTextRunes) }, true, pulse.MaxTextRunes)
+	if cp != "" {
+		winapi.SetClipboardText(o.hwnd, cp)
 	}
-	p.Text, p.Status = string(t), ""
+	o.st.SelectAll = sel
+	if txt == p.Text {
+		o.relayout() // selection shown or cleared
+		return
+	}
+	p.Text, p.Status = txt, ""
 	o.pulsePreview()
 	o.relayout()
 }

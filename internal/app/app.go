@@ -53,7 +53,8 @@ type SponsorProvider interface {
 
 // App wires everything together.
 type App struct {
-	sawGame bool // a game was detected since AFKed started (a.mu)
+	artQueue map[string]string // My Games entries awaiting a Steam art lookup (a.mu)
+	sawGame  bool              // a game was detected since AFKed started (a.mu)
 	// WarmIdleCaches keeps recent games fresh with no game running. Off
 	// since 2026-12-11 (automatic refreshes follow the active game only).
 	WarmIdleCaches bool
@@ -747,15 +748,8 @@ func (a *App) myGamesLocked() []briefing.GameRef {
 		}
 		// Launched outside Steam (EA app, Xbox, Battle.net): the catalog
 		// still knows the game's Steam art; else the official logo.
-		id := gs.SteamAppID
-		if id == 0 && a.SteamAppFor != nil {
-			id = a.SteamAppFor(k, gs.Name)
-		}
-		if id != 0 {
-			r.Art = sources.SteamHeader(id)
-		} else {
-			r.Logo = a.brandLogo(k)
-		}
+		a.setArtLocked(&r, gs.SteamAppID)
+		r.Favorite = a.favGameLocked(k)
 		r.Current = a.active != nil && a.active.game.Key == k
 		out = append(out, r)
 	}
@@ -788,15 +782,8 @@ func (a *App) installedLocked(played []briefing.GameRef) []briefing.GameRef {
 		}
 		have[lg.Key] = true
 		r := briefing.GameRef{Key: lg.Key, Name: lg.Name, SteamAppID: lg.SteamAppID, Installed: true}
-		id := lg.SteamAppID
-		if id == 0 && a.SteamAppFor != nil {
-			id = a.SteamAppFor(lg.Key, lg.Name)
-		}
-		if id != 0 {
-			r.Art = sources.SteamHeader(id)
-		} else {
-			r.Logo = a.brandLogo(lg.Key)
-		}
+		a.setArtLocked(&r, lg.SteamAppID)
+		r.Favorite = a.favGameLocked(lg.Key)
 		out = append(out, r)
 	}
 	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name) })
@@ -1037,6 +1024,7 @@ func (a *App) prefetchImages(key string, appID int, items []sources.Item) {
 	if n := a.Images.Prefetch(ctx, urls); n > 0 {
 		a.Log("images: cached %d for %s", n, key)
 	}
+	a.lookupArt(ctx) // My Games entries still without a picture
 }
 
 func mergeItems(fresh []sources.Item, cached *store.CachedNews) []sources.Item {
@@ -2186,4 +2174,103 @@ func (a *App) touchFavoritesLocked(game string, items []sources.Item) bool {
 		}
 	}
 	return changed
+}
+
+// setArtLocked gives a My Games entry its picture: the Steam art AFKed
+// knows (catalog, launcher, or an earlier store lookup), else the official
+// logo; with neither, a one-time Steam store lookup by exact name is
+// queued (founder, 2026-12-11: "all the logos are still messed up"). a.mu
+// held.
+func (a *App) setArtLocked(r *briefing.GameRef, known int) {
+	id := known
+	if id == 0 && a.SteamAppFor != nil {
+		id = a.SteamAppFor(r.Key, r.Name)
+	}
+	if id == 0 {
+		if l, ok := a.state.ArtLookup[r.Key]; ok {
+			id = l.SteamAppID
+		}
+	}
+	if id != 0 {
+		r.Art = sources.SteamHeader(id)
+		return
+	}
+	r.Logo = a.brandLogo(r.Key)
+	if r.Logo != "" || a.SteamResolve == nil {
+		return
+	}
+	if l, ok := a.state.ArtLookup[r.Key]; ok && a.Now().Sub(l.Checked) < steamRecheck {
+		return
+	}
+	if a.artQueue == nil {
+		a.artQueue = map[string]string{}
+	}
+	a.artQueue[r.Key] = r.Name
+}
+
+// ArtName: the name to look a game up by in the Steam store (test builds
+// and editions share the main game's art).
+func ArtName(name string) string {
+	n := strings.TrimSpace(name)
+	for _, suf := range []string{" - Insider", " Insider", " Technical Playtest", " Playtest", " Beta", " (Beta)", " Open Beta"} {
+		if strings.HasSuffix(strings.ToLower(n), strings.ToLower(suf)) {
+			n = strings.TrimSpace(n[:len(n)-len(suf)])
+		}
+	}
+	return n
+}
+
+// lookupArt runs queued Steam art lookups in the background (at most 5 per
+// run; the store search's daily cap still applies).
+func (a *App) lookupArt(ctx context.Context) {
+	a.mu.Lock()
+	q := a.artQueue
+	a.artQueue = nil
+	a.mu.Unlock()
+	n := 0
+	for key, name := range q {
+		if n == 5 || ctx.Err() != nil {
+			break
+		}
+		n++
+		c, cancel := context.WithTimeout(ctx, 15*time.Second)
+		id, _, err := a.SteamResolve(c, ArtName(name))
+		cancel()
+		if err != nil {
+			continue // try again another day
+		}
+		a.mu.Lock()
+		if a.state.ArtLookup == nil {
+			a.state.ArtLookup = map[string]store.ArtLookup{}
+		}
+		a.state.ArtLookup[key] = store.ArtLookup{SteamAppID: id, Checked: a.Now()}
+		a.mu.Unlock()
+		if id != 0 && a.Images != nil {
+			a.Images.Prefetch(ctx, []string{sources.SteamHeader(id)})
+		}
+	}
+	if n > 0 {
+		a.saveState()
+	}
+}
+
+func (a *App) favGameLocked(key string) bool {
+	for _, k := range a.state.FavGames {
+		if k == key {
+			return true
+		}
+	}
+	return false
+}
+
+// ToggleGameFavorite stars or unstars a game (side menu favorites; local).
+func (a *App) ToggleGameFavorite(key string) {
+	a.mu.Lock()
+	if a.favGameLocked(key) {
+		a.state.FavGames = without(a.state.FavGames, key)
+	} else {
+		a.state.FavGames = append(a.state.FavGames, key)
+	}
+	a.mu.Unlock()
+	a.saveState()
 }

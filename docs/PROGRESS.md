@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.49.0: game art fixed, 12 suggestions, favorite games, clearer Watch filters, Ctrl+A/C/V
+
+Details: docs/releases/v0.49.0-cost.md.
+
 ## 2026-12-11 — v0.48.0: shortcut switches to the icon, reuse open browser windows, tagline on feedback
 
 Details: docs/releases/v0.48.0-cost.md.

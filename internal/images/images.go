@@ -162,6 +162,35 @@ func (c *Cache) fetch(ctx context.Context, url string) error {
 	if !strings.HasPrefix(url, "https://") && !strings.HasPrefix(url, "http://") {
 		return fmt.Errorf("not http")
 	}
+	// Steam serves newer games' art from store_item_assets; the legacy
+	// address returns nothing for them (founder, 2026-12-11: letters
+	// instead of Black Ops 7's art). Same picture, cached under the
+	// original URL.
+	err := c.fetchURL(ctx, url, url)
+	if err != nil {
+		if alt := SteamAssetAlt(url); alt != "" {
+			if c.fetchURL(ctx, url, alt) == nil {
+				return nil
+			}
+		}
+	}
+	return err
+}
+
+// SteamAssetAlt: the store_item_assets address of a legacy Steam art URL
+// ("" for anything else).
+func SteamAssetAlt(u string) string {
+	for _, legacy := range []string{"https://cdn.akamai.steamstatic.com/steam/apps/", "https://cdn.cloudflare.steamstatic.com/steam/apps/", "https://steamcdn-a.akamaihd.net/steam/apps/"} {
+		if strings.HasPrefix(u, legacy) {
+			return "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + strings.TrimPrefix(u, legacy)
+		}
+	}
+	return ""
+}
+
+// fetchURL downloads from and stores under key.
+func (c *Cache) fetchURL(ctx context.Context, key, from string) error {
+	url := from
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return err
@@ -183,7 +212,7 @@ func (c *Cache) fetch(ctx context.Context, url string) error {
 	if len(data) > maxDownload {
 		return fmt.Errorf("too large")
 	}
-	return c.Store(url, data)
+	return c.Store(key, data)
 }
 
 // Store decodes, shrinks and saves image bytes for url.

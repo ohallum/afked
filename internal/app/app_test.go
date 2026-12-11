@@ -1246,3 +1246,39 @@ func TestStartWithGameRunningShowsLoading(t *testing.T) {
 		t.Fatalf("first game after AFKed starts: loading screen expected (shows %d, animate %v)", n, anim)
 	}
 }
+
+// TestMyGamesArtLookup (founder, 2026-12-11: letters instead of game art):
+// a game with no known Steam art or logo is looked up once by name (test
+// builds under the main game's name) and then shows that art.
+func TestMyGamesArtLookup(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	asked := []string{}
+	a.SteamResolve = func(ctx context.Context, name string) (int, string, error) {
+		asked = append(asked, name)
+		if name == "Halo Infinite" {
+			return 1240440, name, nil
+		}
+		return 0, "", nil
+	}
+	a.state.Games["xbox-halo-insider"] = &store.GameState{Name: "Halo Infinite - Insider", LastStart: t0}
+	a.mu.Lock()
+	g := a.myGamesLocked()
+	a.mu.Unlock()
+	if len(g) != 1 || g[0].Art != "" {
+		t.Fatalf("no art before the lookup: %+v", g)
+	}
+	a.lookupArt(context.Background())
+	if len(asked) != 1 || asked[0] != "Halo Infinite" {
+		t.Fatalf("looked up %v", asked)
+	}
+	a.mu.Lock()
+	g = a.myGamesLocked()
+	a.mu.Unlock()
+	if g[0].Art != sources.SteamHeader(1240440) {
+		t.Fatalf("art after lookup: %q", g[0].Art)
+	}
+	a.lookupArt(context.Background())
+	if len(asked) != 1 {
+		t.Fatal("looked up once, not every time")
+	}
+}

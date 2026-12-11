@@ -187,6 +187,9 @@ func buildFeedback(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 			shown = shown[len(shown)-vis:]
 		}
 		for k, ln := range shown {
+			if st.SelectAll && st.SearchFocus && ln != "" {
+				L.Content = append(L.Content, Op{Kind: OpRoundRect, X: pad + 12, Y: cy + 11 + float64(k)*lineH(f), W: m.Width(ln, f) + 4, H: lineH(f) + 2, Radius: 3, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.45)})
+			}
 			L.Content = append(L.Content, Op{Kind: OpText, X: pad + 14, Y: cy + 12 + float64(k)*lineH(f), Text: ln, Font: f, Color: T.Text})
 		}
 		if st.SearchFocus {

@@ -37,7 +37,7 @@ import (
 )
 
 var (
-	version = "0.48.0-dev"
+	version = "0.49.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -216,7 +216,8 @@ func main() {
 	}
 	// The fictional demo has no pictures: text cards, never placeholders.
 	showDemo := func() { ov.Show(briefing.Demo(time.Now())) }
-	// Game Discovery: similar catalog games the player doesn't have.
+	// Game Discovery: similar catalog games the player doesn't have
+	// (DiscoverCount; was 3).
 	a.Discover = func(key string) []intel.Suggestion {
 		owned := map[string]bool{}
 		for _, ig := range watcher.Library(time.Now()) {
@@ -224,7 +225,7 @@ func main() {
 				owned[g.ID] = true
 			}
 		}
-		return intel.Recommend(cat, key, owned, 3)
+		return intel.Recommend(cat, key, owned, DiscoverCount)
 	}
 	a.Log = logf
 	a.Opener = winapi.OpenURL
@@ -567,6 +568,7 @@ func main() {
 	}
 	// Alt+Shift+A: bring the briefing back (or close it), any time.
 	ov.CB.ToggleLast = a.ToggleLast
+	ov.CB.ToggleGameFav = a.ToggleGameFavorite
 	ov.CB.FocusSite = func(site string) bool {
 		var ws []discordapp.Window
 		words := browserwin.SiteWords(site)
@@ -807,3 +809,6 @@ func metaStatsFor(key string, od *sources.OpenDota) *briefing.MetaStats {
 	}
 	return ms
 }
+
+// DiscoverCount: "Worth a look" suggestions (founder, 2026-12-11).
+const DiscoverCount = 12

@@ -174,6 +174,9 @@ func searchBox(L *Layout, st UIState, m Measurer, pad, inner, y float64, placeho
 		L.Header = append(L.Header, Op{Kind: OpText, X: tx, Y: y + (bh-lineH(f))/2, Text: Wrap(m, placeholder, f, inner-60, 1)[0], Font: f, Color: T.Text3})
 	} else {
 		q := Wrap(m, st.Query, f, inner-60, 1)[0]
+		if st.SelectAll && st.SearchFocus {
+			L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx - 2, Y: y + (bh-lineH(f))/2 - 1, W: m.Width(q, f) + 4, H: lineH(f) + 2, Radius: 3, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.45)})
+		}
 		L.Header = append(L.Header, Op{Kind: OpText, X: tx, Y: y + (bh-lineH(f))/2, Text: q, Font: f, Color: T.Text})
 		tx += m.Width(q, f) + 1
 	}

@@ -103,6 +103,7 @@ const (
 	ActResStar          // Resources: star / unstar b.Resources[Index]
 	ActResPin           // Toolkit: pin a starred b.Resources[Index] to the minimized icon
 	ActDismissFresh     // Catch Up: dismiss "New while minimized"
+	ActGameFav          // Discover › Your games: star b.MyGames[Index]
 	ActResSuggest       // Resources: suggest a resource (opens the feedback page)
 	ActTabFilter        // a tab's filter chip (Index into TabFilters)
 	ActTabSearch        // focus the search field inside a tab (Toolkit, My Favorites)
@@ -167,12 +168,14 @@ type UIState struct {
 	MiniPulse float64
 	// Fresh: stories that arrived while AFKed was minimized, shown at the
 	// top of Catch Up until opened or dismissed (founder, 2026-12-11).
-	Fresh    []int
-	Expanded map[int]bool
-	Hover    HoverKey
-	Scroll   float64
-	ShowOff  bool // player unticked "Show this when I launch <game>"
-	Tab      int  // wide layout: 0 = Overview, n = section tab
+	Fresh []int
+	// SelectAll: the focused text box's text is selected (Ctrl+A).
+	SelectAll bool
+	Expanded  map[int]bool
+	Hover     HoverKey
+	Scroll    float64
+	ShowOff   bool // player unticked "Show this when I launch <game>"
+	Tab       int  // wide layout: 0 = Overview, n = section tab
 	// HasImage reports whether an image URL is cached and drawable. Nil
 	// means no images (layout reserves no space for them).
 	HasImage func(url string) bool

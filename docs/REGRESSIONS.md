@@ -89,3 +89,9 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Some Toolkit sites had no icon: 24-bit/paletted ICOs, subdomains without their own icon (founder) | internal/images:TestOlderIcons |
 | 2026-12-11 | Scrolling only worked with the wheel, not by holding it and dragging (founder) | internal/layout:TestMiddleDragScrolls |
 | 2026-12-11 | Toolkit links opened a new tab even when the site was already open in a browser window (founder) | internal/browserwin:TestReuseOpenSiteWindow |
+| 2026-12-11 | My Games showed letters: newer Steam games' art moved; EA/Epic/Xbox games not mapped to Steam (founder) | internal/app:TestMyGamesArtLookup |
+| 2026-12-11 | Newer Steam art served from store_item_assets | internal/images:TestSteamNewerArtAddress |
+| 2026-12-11 | Favorite games: star on Your games, listed first in the side menu (founder) | internal/layout:TestFavoriteGamesInSideMenu |
+| 2026-12-11 | Worth a look showed only 3 games (founder) | internal/intel:TestRecommendMore |
+| 2026-12-11 | Watch filters confusing (For This Game / My Favorites, empty view with chips and search) (founder) | internal/layout:TestWatchFiltersMakeSense |
+| 2026-12-11 | Ctrl+A, Ctrl+C, Ctrl+X and Ctrl+V didn't work in text boxes (founder) | internal/layout:TestTextBoxShortcuts |

@@ -55,7 +55,9 @@ func Recommend(cat *catalog.Catalog, current string, owned map[string]bool, n in
 				}
 			}
 		}
-		if len(c.shared) >= 2 || (len(c.shared) == 1 && c.shared[0] != "free-to-play" && c.score >= 4) {
+		// One real genre in common is enough (founder, 2026-12-11: "it
+		// needs to show a lot more games"); two-tag matches rank first.
+		if len(c.shared) >= 2 || (len(c.shared) == 1 && c.shared[0] != "free-to-play") {
 			cands = append(cands, c)
 			seenName[strings.ToLower(g.Name)] = true
 		}

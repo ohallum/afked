@@ -316,3 +316,42 @@ func TestFeedbackCarriesTagline(t *testing.T) {
 		t.Fatal("the feedback page should carry the tagline")
 	}
 }
+
+// TestFavoriteGamesInSideMenu (founder, 2026-12-11): a starred game is
+// listed first in the side menu, and Your games rows offer the star.
+func TestFavoriteGamesInSideMenu(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	b.MyGames = []briefing.GameRef{
+		{Key: "a", Name: "Recent One", LastPlayed: now.Add(-time.Hour)},
+		{Key: "b", Name: "Recent Two", LastPlayed: now.Add(-2 * time.Hour)},
+		{Key: "c", Name: "Old Favorite", LastPlayed: now.Add(-900 * time.Hour), Favorite: true},
+		{Key: "d", Name: "Installed Favorite", Installed: true, Favorite: true},
+	}
+	items := navItems(b)
+	if len(items) < 3 || items[1].label != "Old Favorite" || !items[1].fav || items[2].label != "Installed Favorite" {
+		t.Fatalf("favorites first: %+v", items)
+	}
+	L := Build(b, UIState{Page: PageDiscover}, ApproxMeasurer{}, 760, 1200, now)
+	if !hasHit(L, ActGameFav) {
+		t.Fatal("Your games rows need a favorite star")
+	}
+}
+
+// TestWatchFiltersMakeSense (founder, 2026-12-11: "I don't understand
+// this… needs to be reworked and re-ordered"): All videos first, Favorite
+// creators last, and an empty favorites view explains itself without
+// filters or a search box.
+func TestWatchFiltersMakeSense(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	fs := TabFilters(b, UIState{Tab: TabWatch})
+	if len(fs) < 2 || fs[0].Label != "All videos" || fs[len(fs)-1].Label != "Favorite creators" {
+		t.Fatalf("Watch filters: %+v", fs)
+	}
+	L := Build(b, UIState{Tab: TabWatch, TabFilter: "fav"}, ApproxMeasurer{}, 760, 1200, now)
+	txt := fmt.Sprint(L.Content)
+	if !strings.Contains(txt, "Follow the creators you like") || hasHit(L, ActFavScope) || hasHit(L, ActTabSearch) {
+		t.Fatal("empty favorites: an explanation, no scope chips or search box")
+	}
+}

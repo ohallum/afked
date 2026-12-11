@@ -154,3 +154,13 @@ func TestOlderIcons(t *testing.T) {
 		t.Fatalf("IconSites bare domain: %s", got)
 	}
 }
+
+// TestSteamNewerArtAddress: newer games' art lives under store_item_assets.
+func TestSteamNewerArtAddress(t *testing.T) {
+	if got := SteamAssetAlt("https://cdn.akamai.steamstatic.com/steam/apps/3606480/header.jpg"); got != "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3606480/header.jpg" {
+		t.Fatalf("alt: %s", got)
+	}
+	if SteamAssetAlt("https://example.com/a.jpg") != "" {
+		t.Fatal("only Steam art has an alternative")
+	}
+}

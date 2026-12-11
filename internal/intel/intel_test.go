@@ -1,6 +1,7 @@
 package intel
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -270,5 +271,23 @@ func TestFactsDedupNormalised(t *testing.T) {
 	fs := extractFacts([]sources.Item{it})
 	if len(fs) != 2 {
 		t.Fatalf("near-duplicates collapse: %+v", fs)
+	}
+}
+
+// TestRecommendMore (founder, 2026-12-11: "worth a look… needs to show a
+// lot more games"): a shooter player gets far more than 3 suggestions.
+func TestRecommendMore(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := Recommend(cat, "steam-1085660", nil, 12) // Destiny 2
+	if len(got) < 8 {
+		t.Fatalf("only %d suggestions for Destiny 2", len(got))
+	}
+	for _, s := range got {
+		if strings.Contains(strings.ToLower(s.Name), "destiny") {
+			t.Fatalf("same franchise suggested: %s", s.Name)
+		}
 	}
 }

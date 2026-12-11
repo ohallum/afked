@@ -188,6 +188,11 @@ type Metrics struct {
 type State struct {
 	Version int                   `json:"version"`
 	Games   map[string]*GameState `json:"games"`
+	// ArtLookup: Steam app found (0: none) for games AFKed shows in My
+	// Games without art, and when it looked (re-checked monthly).
+	ArtLookup map[string]ArtLookup `json:"artLookup,omitempty"`
+	// FavGames: games the player starred (side menu), in starring order.
+	FavGames []string `json:"favGames,omitempty"`
 	// FavCreators: creators the player starred. Global on this PC (they
 	// follow the player across games), never sent anywhere.
 	FavCreators []FavCreator             `json:"favCreators,omitempty"`
@@ -413,4 +418,10 @@ func (o *OverlaySettings) MovedTo(x, y int, fromMini bool) {
 	if fromMini {
 		o.MiniCorner = ""
 	}
+}
+
+// ArtLookup is one game's Steam art lookup.
+type ArtLookup struct {
+	SteamAppID int       `json:"id,omitempty"`
+	Checked    time.Time `json:"checked"`
 }

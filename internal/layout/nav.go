@@ -259,6 +259,9 @@ func contentSearch(m Measurer, st UIState, w float64, placeholder string) ([]Op,
 		ops = append(ops, Op{Kind: OpText, X: tx, Y: (bh - lineH(f)) / 2, Text: line1(m, placeholder, f, w-56), Font: f, Color: T.Text3})
 	} else {
 		q := line1(m, st.Query, f, w-56)
+		if st.SelectAll && st.SearchFocus {
+			ops = append(ops, Op{Kind: OpRoundRect, X: tx - 2, Y: (bh-lineH(f))/2 - 1, W: m.Width(q, f) + 4, H: lineH(f) + 2, Radius: 3, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.45)})
+		}
 		ops = append(ops, Op{Kind: OpText, X: tx, Y: (bh - lineH(f)) / 2, Text: q, Font: f, Color: T.Text})
 		tx += m.Width(q, f) + 1
 	}

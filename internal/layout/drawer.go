@@ -36,6 +36,7 @@ type navItem struct {
 	count  int  // games tracked (My Games), shown as a quiet number
 	game   int  // recent game: index into b.MyGames (+1); 0 = not a game
 	indent bool // shown under My Games
+	fav    bool // a favorite game (star before its name)
 }
 
 // navItems: the drawer is global navigation only (founder, 2026-12-07);
@@ -48,9 +49,20 @@ func navItems(b briefing.Briefing) []navItem {
 	var items []navItem
 	if len(b.MyGames) > 0 {
 		items = append(items, navItem{id: NavGames, label: "My Games", count: len(b.MyGames)})
+		// Favorites first (founder, 2026-12-11: "favorite the game and it
+		// will show you that on the side bar"), then up to 3 recent ones.
+		shown := map[int]bool{}
+		f := 0
+		for i, g := range b.MyGames {
+			if g.Favorite && g.Key != b.GameKey && f < 6 {
+				items = append(items, navItem{id: NavGames, label: g.Name, game: i + 1, indent: true, fav: true})
+				shown[i] = true
+				f++
+			}
+		}
 		n := 0
 		for i, g := range b.MyGames {
-			if g.Current || g.Key == b.GameKey || g.Installed || n == 3 {
+			if shown[i] || g.Current || g.Key == b.GameKey || g.Installed || n == 3 {
 				continue
 			}
 			items = append(items, navItem{id: NavGames, label: g.Name, game: i + 1, indent: true})
@@ -162,8 +174,13 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 			if hov {
 				gf, gc = T.CardHover, T.Text
 			}
-			O = append(O, Op{Kind: OpRoundRect, X: x0 + 22, Y: y, W: dw - 32, H: rh, Radius: 8, Fill: gf},
-				Op{Kind: OpText, X: x0 + 36, Y: y + (rh-lineH(FontSmallB))/2, Text: line1(m, it.label, FontSmallB, dw-60), Font: FontSmallB, Color: gc})
+			tx := x0 + 36.0
+			O = append(O, Op{Kind: OpRoundRect, X: x0 + 22, Y: y, W: dw - 32, H: rh, Radius: 8, Fill: gf})
+			if it.fav {
+				O = append(O, starIcon(x0+40, y+rh/2, 6, T.Warning, true)...)
+				tx = x0 + 52
+			}
+			O = append(O, Op{Kind: OpText, X: tx, Y: y + (rh-lineH(FontSmallB))/2, Text: line1(m, it.label, FontSmallB, dw-(tx-x0)-24), Font: FontSmallB, Color: gc})
 			hits = append(hits, Hit{X: x0 + 22, Y: y, W: dw - 32, H: rh, Action: ActGame, Index: act, Key: true, Tip: "Open the " + it.label + " briefing"})
 			y += rh + 2
 			continue
@@ -316,6 +333,8 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	type row struct {
 		name, sub, art string
 		hit            Hit
+		star           int // >=0: b.MyGames index with a favorite star
+		fav            bool
 	}
 	grid := func(rows []row) {
 		for k, r := range rows {
@@ -340,6 +359,19 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 				tx = x + 8 + 44 + 12
 			}
 			tw := x + colW - tx - 28
+			if r.star >= 0 {
+				tw -= 30
+				scol := T.Text3
+				if r.fav {
+					scol = T.Warning
+				}
+				O = append(O, starIcon(x+colW-48, ry+rh/2, 8, scol, r.fav)...)
+				tip := "Favorite: keep " + r.name + " in the side menu"
+				if r.fav {
+					tip = "Remove " + r.name + " from favorites"
+				}
+				L.Hits = append(L.Hits, Hit{X: x + colW - 64, Y: ry, W: 32, H: rh, Action: ActGameFav, Index: r.star, InContent: true, Key: true, Tip: tip})
+			}
 			ty := ry + (rh-lineH(FontSmallB)-lineH(FontSmall))/2
 			O = append(O, Op{Kind: OpText, X: tx, Y: ty, Text: line1(m, r.name, FontSmallB, tw), Font: FontSmallB, Color: T.Text})
 			O = append(O, Op{Kind: OpText, X: tx, Y: ty + lineH(FontSmallB), Text: line1(m, r.sub, FontSmall, tw), Font: FontSmall, Color: T.Text2})
@@ -367,7 +399,7 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 		if art == "" {
 			art = g.Logo
 		}
-		mine = append(mine, row{g.Name, sub, art, Hit{Action: ActGame, Index: i, Tip: "Open the " + g.Name + " briefing"}})
+		mine = append(mine, row{g.Name, sub, art, Hit{Action: ActGame, Index: i, Tip: "Open the " + g.Name + " briefing"}, i, g.Favorite})
 	}
 	if len(mine) > 0 {
 		section("Your games")
@@ -383,7 +415,7 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 		if sub == "" {
 			sub = s.Blurb
 		}
-		sug = append(sug, row{s.Name, sub, art, Hit{Action: ActDiscoverGame, Index: i, URL: s.GameID, Tip: "Open the " + s.Name + " briefing"}})
+		sug = append(sug, row{s.Name, sub, art, Hit{Action: ActDiscoverGame, Index: i, URL: s.GameID, Tip: "Open the " + s.Name + " briefing"}, -1, false})
 	}
 	if len(sug) > 0 {
 		section("Worth a look, if you like " + briefing.ShortName(b.GameName))

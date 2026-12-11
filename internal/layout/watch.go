@@ -21,7 +21,10 @@ import (
 // claims anyone is live.
 
 func watchFilters(b briefing.Briefing, st UIState) []TabFilter {
-	fs := []TabFilter{{ID: "", Label: "For This Game"}, {ID: "fav", Label: "My Favorites"}}
+	// Founder (2026-12-11): "for the game, my favorites, etc, needs to be
+	// reworked and re-ordered": All videos first, the kinds of video next,
+	// your favorite creators last.
+	fs := []TabFilter{{ID: "", Label: "All videos"}}
 	week := 0
 	at := b.Generated
 	if at.IsZero() {
@@ -53,6 +56,7 @@ func watchFilters(b briefing.Briefing, st UIState) []TabFilter {
 			break
 		}
 	}
+	fs = append(fs, TabFilter{ID: "fav", Label: "Favorite creators"})
 	return fs
 }
 
@@ -388,24 +392,29 @@ func favoritesView(m Measurer, b briefing.Briefing, st UIState, w float64, now t
 	var ops []Op
 	var hits []Hit
 	y := 0.0
-	title := "My Favorites"
-	note := "All games"
-	if st.FavScope == "this" && !compact {
-		note = briefing.ShortName(b.GameName) + " only"
+	title := "Favorite creators"
+	if !compact && len(st.FavCreators) == 0 {
+		// Nothing followed yet: say what this is and how to fill it, with
+		// no filters or search box around an empty list.
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: "Follow the creators you like", Font: FontTitle, Color: T.Text})
+		y += lineH(FontTitle) + 6
+		for _, ln := range Wrap(m, "Tap the star on any video to follow its creator. Their new videos then show up here and at the top of All videos, in every game you play.", FontBody, w, 4) {
+			ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+			y += lineH(FontBody)
+		}
+		return ops, y + 10, hits
 	}
 	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: title, Font: FontTitle, Color: T.Text})
-	tw := m.Width(title, FontTitle)
-	ops = append(ops, Op{Kind: OpText, X: tw + 10, Y: y + 2, Text: "· " + note, Font: FontSmallB, Color: T.Text2})
 	if compact && len(st.FavCreators) > 2 {
 		lk := "See all →"
 		lw := m.Width(lk, FontSmallB)
 		ops = append(ops, Op{Kind: OpText, X: w - lw, Y: y + 2, Text: lk, Font: FontSmallB, Color: T.AccentSoft})
-		hits = append(hits, Hit{X: w - lw - 6, Y: y - 4, W: lw + 12, H: 26, Action: ActTabFilter, Index: 1, Key: true, Tip: "All favorite creators"})
+		hits = append(hits, Hit{X: w - lw - 6, Y: y - 4, W: lw + 12, H: 26, Action: ActTabFilter, Index: -1, URL: "fav", Key: true, Tip: "All favorite creators"})
 	}
 	y += lineH(FontTitle) + 10
 	if !compact {
 		// All Games / This Game, then search.
-		scopes := []TabFilter{{ID: "", Label: "All Games"}, {ID: "this", Label: "This Game"}}
+		scopes := []TabFilter{{ID: "", Label: "Every game"}, {ID: "this", Label: "Only " + briefing.ShortName(b.GameName)}}
 		cops, chits, ch := chipBar(m, scopes, st.FavScope, w)
 		for _, op := range cops {
 			op.Y += y
@@ -417,16 +426,18 @@ func favoritesView(m Measurer, b briefing.Briefing, st UIState, w float64, now t
 			hits = append(hits, h)
 		}
 		y += ch + 10
-		sops, sh, shits := contentSearch(m, st, w, "Search your favorite creators")
-		for _, op := range sops {
-			op.Y += y
-			ops = append(ops, op)
+		if len(st.FavCreators) > 6 { // a search box only when there's a list to search
+			sops, sh, shits := contentSearch(m, st, w, "Search your favorite creators")
+			for _, op := range sops {
+				op.Y += y
+				ops = append(ops, op)
+			}
+			for _, h := range shits {
+				h.Y += y
+				hits = append(hits, h)
+			}
+			y += sh + 12
 		}
-		for _, h := range shits {
-			h.Y += y
-			hits = append(hits, h)
-		}
-		y += sh + 12
 	}
 	var list []store.FavCreator
 	q := strings.ToLower(strings.TrimSpace(st.Query))
@@ -445,7 +456,7 @@ func favoritesView(m Measurer, b briefing.Briefing, st UIState, w float64, now t
 	if len(list) == 0 {
 		msg := "Your favorite creators, wherever you play. Star a creator to add them here."
 		if len(st.FavCreators) > 0 {
-			msg = "No favorite creators match. Try All Games or another word."
+			msg = "None of your favorite creators cover this game yet. Choose Every game to see them all."
 		}
 		for _, ln := range Wrap(m, msg, FontBody, w, 3) {
 			ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
