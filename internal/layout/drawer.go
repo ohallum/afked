@@ -36,8 +36,9 @@ type navItem struct {
 	count   int  // games tracked (My Games), shown as a quiet number
 	game    int  // recent game: index into b.MyGames (+1); 0 = not a game
 	indent  bool // shown under My Games
-	fav     bool // a favorite game (star before its name)
+	fav     bool // a favorite game (thumbnail before its name)
 	current bool // the game being viewed
+	hint    bool // a quiet line of help, not clickable
 }
 
 // navItems: the drawer is global navigation only (founder, 2026-12-07);
@@ -64,6 +65,9 @@ func navItems(b briefing.Briefing) []navItem {
 				items = append(items, navItem{id: NavGames, label: g.Name, game: i + 1, indent: true, fav: true, current: g.Key == b.GameKey})
 				f++
 			}
+		}
+		if f == 0 {
+			items = append(items, navItem{label: "Star games in My Games to keep them here", hint: true})
 		}
 	}
 	if len(b.Discover) > 0 || len(b.MyGames) > 1 {
@@ -126,7 +130,7 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 	}
 	T := Theme
 	t := easeOut(st.DrawerT)
-	dw := math.Min(248, L.W*0.72)
+	dw := math.Min(276, L.W*0.72) // room for full game names (founder: "super messy")
 	x0 := -dw + dw*t
 	var O []Op
 	O = append(O, Op{Kind: OpRoundRect, X: 0, Y: 0, W: L.W, H: L.H, Radius: T.Radius, Fill: 0x000000, Alpha: 0.45 * t})
@@ -146,10 +150,22 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 		Op{Kind: OpPath, X: wx, Y: wb, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
 		Op{Kind: OpPath, X: wx, Y: wb, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
 		Op{Kind: OpPath, X: wx, Y: wb, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple})
+	// The menu's logo refreshes too (founder, 2026-12-11), like the header's.
+	if b.GameKey != "" && !IsLoading(b) {
+		hits = append(hits, Hit{X: wx - 2, Y: top, W: WordmarkWidth*wmScale + 6, H: c.Hit, Action: ActRefresh, Index: 1, Tip: "Refresh", Key: true})
+	}
 	y := c.HeaderH + 6
 	active := navActive(b, st)
 	f := Font{Size: 14, Line: 20, Weight: 600}
 	for _, it := range navItems(b) {
+		if it.hint {
+			for _, ln := range Wrap(m, it.label, FontSmall, dw-60, 2) {
+				O = append(O, Op{Kind: OpText, X: x0 + 36, Y: y + 4, Text: ln, Font: FontSmall, Color: T.Text3})
+				y += lineH(FontSmall)
+			}
+			y += 10
+			continue
+		}
 		if it.id == NavFeedback {
 			O = append(O, Op{Kind: OpLine, X: x0 + 16, Y: y + 4, W: dw - 32, H: 1, Fill: T.Divider})
 			y += 10
@@ -177,10 +193,22 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 			tx := x0 + 36.0
 			O = append(O, Op{Kind: OpRoundRect, X: x0 + 22, Y: y, W: dw - 32, H: rh, Radius: 8, Fill: gf})
 			if it.fav {
-				O = append(O, starIcon(x0+40, y+rh/2, 6, T.Warning, true)...)
-				tx = x0 + 52
+				// A small picture of the game (its art, else its logo,
+				// else a star), so the list reads at a glance.
+				g := b.MyGames[act]
+				art := g.Art
+				if !st.img(art) {
+					art = g.Logo
+				}
+				if st.img(art) {
+					O = append(O, Op{Kind: OpImage, X: x0 + 32, Y: y + (rh-18)/2, W: 32, H: 18, Radius: 4, Text: art, Contain: art == g.Logo, Center: true})
+					tx = x0 + 72
+				} else {
+					O = append(O, starIcon(x0+44, y+rh/2, 6, T.Warning, true)...)
+					tx = x0 + 58
+				}
 			}
-			O = append(O, Op{Kind: OpText, X: tx, Y: y + (rh-lineH(FontSmallB))/2, Text: line1(m, it.label, FontSmallB, dw-(tx-x0)-24), Font: FontSmallB, Color: gc})
+			O = append(O, Op{Kind: OpText, X: tx, Y: y + (rh-lineH(FontSmallB))/2, Text: line1(m, it.label, FontSmallB, dw-(tx-x0)-16), Font: FontSmallB, Color: gc})
 			hits = append(hits, Hit{X: x0 + 22, Y: y, W: dw - 32, H: rh, Action: ActGame, Index: act, Key: true, Tip: "Open the " + it.label + " briefing"})
 			y += rh + 2
 			continue

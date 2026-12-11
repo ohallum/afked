@@ -36,6 +36,9 @@ type OverlaySettings struct {
 	PlayCloses bool `json:"playCloses,omitempty"`
 	// MoveKey: held to drag the locked overlay: "" Ctrl, "alt", "shift".
 	MoveKey string `json:"moveKey,omitempty"`
+	// MiniFull: the small icon always shows its full controls (no compact
+	// "powered by afked.ai" resting state).
+	MiniFull bool `json:"miniFull,omitempty"`
 	// Notifications while minimized (handoff 2026-12-11): "" all,
 	// "custom", "off"; NotifyCats for custom (nil = the defaults, kept when
 	// switching modes); NotifySoundOff turns the signature sound off.

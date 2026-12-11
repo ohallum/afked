@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.56.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "The minimized icon rests as a tiny \"powered by afked.ai\" chip and opens when you hover"
+   },
+   {
+    "kind": "new",
+    "text": "A tidier side menu with your favorite games' pictures"
+   }
+  ]
+ },
+ {
   "version": "0.55.0",
   "date": "2026-12-11",
   "changes": [
