@@ -1,6 +1,8 @@
 package overlay
 
 import (
+	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -176,5 +178,25 @@ func TestFullOverlayStepsBehindDiscord(t *testing.T) {
 	}
 	if d, m := miniButtonCentre(1000, 1, true), miniButtonCentre(1000, 1, false); m-d != int32(layout.MiniRefreshW) {
 		t.Fatalf("Discord centre %d, maximize %d", d, m)
+	}
+}
+
+// Founder (2026-12-11): "share in discord button doesn't work either". It
+// reused the Discord button's toggle, which minimizes Discord when it's
+// up. Share must only ever bring Discord forward (CB.ShowDiscord).
+func TestShareBringsDiscordForward(t *testing.T) {
+	src, err := os.ReadFile("overlay_windows.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(src)
+	i := strings.Index(s, "case layout.ActShareDiscord:")
+	j := strings.Index(s[i+1:], "\n\tcase ")
+	if i < 0 || j < 0 {
+		t.Fatal("share handler not found")
+	}
+	block := s[i : i+1+j]
+	if !strings.Contains(block, "CB.ShowDiscord()") || strings.Contains(block, "CB.OpenDiscord()") {
+		t.Fatalf("share must call ShowDiscord, never the toggle:\n%s", block)
 	}
 }

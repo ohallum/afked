@@ -5,7 +5,7 @@
   "changes": [
    {
     "kind": "fix",
-    "text": "The Discord and CurseForge buttons minimize the app even when you opened it yourself, as long as it's showing over your game."
+    "text": "Share to Discord always brings Discord forward (it could minimize Discord when it was already open)."
    }
   ]
  },

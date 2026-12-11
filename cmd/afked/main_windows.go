@@ -781,6 +781,7 @@ func main() {
 	ov.CB.HasDiscord = func() bool { return hasDiscord }
 	isDiscord := func(w discordapp.Window) bool { return discordapp.IsDiscordExe(w.Exe) }
 	discordTitle := func(t string) bool { return strings.Contains(strings.ToLower(t), "discord") }
+	var showDiscord func()
 	ov.CB.DiscordUp = func() bool {
 		return discordapp.OnTop(windowStack(ov, discordTitle), winapi.ForegroundWindow(), isDiscord) != 0
 	}
@@ -794,7 +795,14 @@ func main() {
 			a.Log("discord button: minimized its window")
 			return
 		}
-		a.Log("discord button: bringing Discord forward")
+		showDiscord()
+	}
+	// Share to Discord: always forward (founder: share "doesn't work").
+	ov.CB.ShowDiscord = func() {
+		a.Log("share to discord: bringing Discord forward")
+		showDiscord()
+	}
+	showDiscord = func() {
 		// Running (even minimized): restore and raise its window. Not
 		// running or closed to the tray: the discord:// link starts or
 		// shows it. Only Discord's own window is touched.

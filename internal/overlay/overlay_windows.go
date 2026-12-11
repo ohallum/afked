@@ -97,6 +97,10 @@ type Callbacks struct {
 	// HasDiscord / OpenDiscord: the Discord app is installed; open it.
 	HasDiscord  func() bool
 	OpenDiscord func()
+	// ShowDiscord: bring Discord forward (or start it), never minimize it
+	// (Share to Discord: founder, 2026-12-11, "share in discord button
+	// doesn't work either": it toggled Discord away when it was up).
+	ShowDiscord func()
 	// Metric counts a local, aggregate-only usage event (Meta V2 §10:
 	// Meta opens, build expansions, copies). Stays on this PC.
 	Metric func(name string)
@@ -861,8 +865,8 @@ func (o *Overlay) activate(h layout.Hit) {
 			winapi.SetClipboardText(o.hwnd, layout.ShareText(s.Line(), h.URL))
 			o.st.Shared = true
 			winapi.SetTimer(o.hwnd, sharedID, 4000)
-			if o.CB.OpenDiscord != nil && o.st.HasDiscord {
-				o.CB.OpenDiscord()
+			if o.CB.ShowDiscord != nil && o.st.HasDiscord {
+				o.CB.ShowDiscord()
 				o.watchDiscord()
 			}
 			o.relayout()
