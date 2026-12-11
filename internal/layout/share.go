@@ -12,7 +12,9 @@ import (
 // the side menu, just above Settings, and the end of the briefing.
 
 // ShareURL is exactly what is copied.
-const ShareURL = "https://afked.ai/"
+// The download page (founder, 2026-12-11: "update the copy link to this
+// https://afked.ai/download/ for sharing it with friends").
+const ShareURL = "https://afked.ai/download/"
 
 // Approved copy.
 const (

@@ -10,8 +10,8 @@ import (
 // Organic sharing handoff (founder, 2026-12-11): acceptance criteria at
 // the layout level.
 func TestShareAFKed(t *testing.T) {
-	if ShareURL != "https://afked.ai/" {
-		t.Fatal("copies exactly https://afked.ai/ (no tracking, no referral code)")
+	if ShareURL != "https://afked.ai/download/" {
+		t.Fatal("copies exactly https://afked.ai/download/ (no tracking, no referral code)")
 	}
 	// Success state: ~180 ms in, held, back to the button at three seconds.
 	if ShareT(0) != 0 || ShareT(90) <= 0 || ShareT(90) >= 1 || ShareT(180) != 1 || ShareT(2999) != 1 || ShareT(3000+ShareFadeMs) != 0 || ShareT(3090) <= 0 {
