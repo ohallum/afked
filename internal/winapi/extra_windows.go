@@ -504,6 +504,12 @@ var pGetAsyncKeyState = user32.NewProc("GetAsyncKeyState")
 
 // CtrlHeld: Ctrl is down right now, whichever window has the keyboard
 // (the overlay never takes focus from the game, so GetKeyState would miss it).
+// KeyHeld: a key is down right now, whichever window has the keyboard.
+func KeyHeld(vk int) bool {
+	r, _, _ := pGetAsyncKeyState.Call(uintptr(vk))
+	return r&0x8000 != 0
+}
+
 func CtrlHeld() bool {
 	r, _, _ := pGetAsyncKeyState.Call(0x11) // VK_CONTROL
 	return r&0x8000 != 0

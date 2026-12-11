@@ -39,7 +39,7 @@ import (
 )
 
 var (
-	version = "0.54.0-dev"
+	version = "0.54.1-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -97,6 +97,9 @@ const (
 	cmdNotifyCustom
 	cmdNotifyOff
 	cmdNotifySound
+	cmdMoveCtrl
+	cmdMoveAlt
+	cmdMoveShift
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
@@ -514,6 +517,9 @@ func main() {
 		case cmdNotifyAll, cmdNotifyCustom, cmdNotifyOff:
 			st.Overlay.NotifyMode = map[uint32]string{cmdNotifyAll: notify.ModeAll, cmdNotifyCustom: notify.ModeCustom, cmdNotifyOff: notify.ModeOff}[id]
 			save()
+		case cmdMoveCtrl, cmdMoveAlt, cmdMoveShift:
+			st.Overlay.MoveKey = map[uint32]string{cmdMoveCtrl: "", cmdMoveAlt: "alt", cmdMoveShift: "shift"}[id]
+			save()
 		case cmdNotifySound:
 			st.Overlay.NotifySoundOff = !st.Overlay.NotifySoundOff
 			save()
@@ -848,7 +854,11 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 		hk.Note = p
 	}
 	rows = append(rows, hk)
-	corner := layout.SettingRow{Group: "Appearance", Label: "Position", Desc: "Or hold Ctrl and drag the overlay anywhere."}
+	corner := layout.SettingRow{Group: "Appearance", Label: "Position", Desc: "Or hold " + layout.MoveKeyLabel(st.Overlay.MoveKey) + " and drag the overlay anywhere."}
+	rows = append(rows, layout.SettingRow{Group: "Appearance", Label: "Hold to move the locked overlay", Desc: "Hold this key and drag AFKed anywhere, without unlocking it.", Choices: []layout.SettingChoice{
+		{Label: "Ctrl", Cmd: cmdMoveCtrl, On: st.Overlay.MoveKey == ""},
+		{Label: "Alt", Cmd: cmdMoveAlt, On: st.Overlay.MoveKey == "alt"},
+		{Label: "Shift", Cmd: cmdMoveShift, On: st.Overlay.MoveKey == "shift"}}})
 	for _, c := range []struct {
 		v, l string
 		cmd  int

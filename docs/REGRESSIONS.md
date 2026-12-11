@@ -113,3 +113,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Game art missing: other games' pictures were never downloaded; newest Steam apps need the store's hashed address (founder) | internal/app:TestAllMyGamesArtIsFetched |
 | 2026-12-11 | Side menu: only favorites, Briefing first; clicking a favorite removed it (current game hidden) (founder) | internal/layout:TestFavoriteGamesInSideMenu |
 | 2026-12-11 | Toolkit favorites shared across games (founder) | internal/app:TestToolkitFavoritesFollowYou |
+| 2026-12-11 | Minimize then reopen reset the scroll to the top / jumped to Catch Up (founder) | internal/overlay:TestReopenKeepsPlace |
+| 2026-12-11 | Custom key for moving the locked overlay (founder) | internal/layout:TestMoveKey |

@@ -113,7 +113,7 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	// Lock / unlock moving the overlay. Narrow overlays keep it in the
 	// profile menu only (no overlap).
 	if width >= 520 {
-		lockTip := "Unlock to move the overlay (or hold Ctrl and drag it)"
+		lockTip := "Unlock to move the overlay (or hold " + MoveKeyLabel(st.MoveKey) + " and drag it)"
 		if st.Unlocked {
 			lockTip = "Lock overlay position"
 		}
@@ -485,4 +485,26 @@ func personIcon(cx, cy float64, c Color) []Op {
 		body = append(body, cx+6*math.Cos(a), cy+8.5+5*math.Sin(a))
 	}
 	return []Op{{Kind: OpStroke, Pts: head, Color: c, W: 1.8}, {Kind: OpStroke, Pts: body, Color: c, W: 1.8}}
+}
+
+// MoveKeyVK / MoveKeyLabel: the key held to drag the locked overlay
+// (founder, 2026-12-11: "custom hotkey for locked move, default is ctrl").
+func MoveKeyVK(k string) int {
+	switch k {
+	case "alt":
+		return 0x12
+	case "shift":
+		return 0x10
+	}
+	return 0x11
+}
+
+func MoveKeyLabel(k string) string {
+	switch k {
+	case "alt":
+		return "Alt"
+	case "shift":
+		return "Shift"
+	}
+	return "Ctrl"
 }

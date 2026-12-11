@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.54.1",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Pick the key you hold to move the locked overlay (Ctrl, Alt or Shift)"
+   },
+   {
+    "kind": "fix",
+    "text": "Reopening from the small icon returns to exactly where you were"
+   }
+  ]
+ },
+ {
   "version": "0.54.0",
   "date": "2026-12-11",
   "changes": [

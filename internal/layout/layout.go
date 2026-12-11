@@ -175,6 +175,8 @@ type UIState struct {
 	// for a few seconds (founder, 2026-12-11: "a little notification
 	// slider").
 	Teaser int
+	// MoveKey: the key held to drag the locked overlay (lock tooltip).
+	MoveKey string
 	// SelectAll: the focused text box's text is selected (Ctrl+A).
 	SelectAll bool
 	Expanded  map[int]bool
