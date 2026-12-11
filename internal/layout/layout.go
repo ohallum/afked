@@ -1158,6 +1158,7 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 		{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkEd, Fill: T.Text}, // white on dark, dark on light
 		{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple}}
 	tip := "Open AFKed"
+	var badge Hit
 	if n := b.NewsCount(); n > 0 {
 		lbl := fmt.Sprint(n)
 		if n > 99 {
@@ -1180,6 +1181,10 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 		if n <= st.MiniSeen {
 			tip = fmt.Sprintf("Open AFKed · %d new", n)
 		}
+		// The count opens AFKed on what's new (founder, 2026-12-11: "when I
+		// click the… number of how many notifications, it should also
+		// maximize the app and take me into it").
+		badge = Hit{X: bx - 4, Y: 0, W: bw + 8, H: MiniH, Action: ActMinimize, Index: 2, Key: true, Tip: fmt.Sprintf("See the %d new", n)}
 	}
 	// Maximize (founder, 2026-12-11: "it needs to be a maximize button that
 	// will bring the window back up with the loading animation"): opens
@@ -1225,6 +1230,9 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 		L.Header = append(L.Header, siteIcon(r.URL, tx+(MiniRefreshW-24)/2, (MiniH-24)/2, 24, 6))
 		L.Hits = append(L.Hits, Hit{X: tx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActResOpen, Index: tools[k], Key: true, Tip: "Open " + r.Name})
 		left = tx
+	}
+	if badge.W > 0 {
+		L.Hits = append(L.Hits, badge)
 	}
 	L.Hits = append(L.Hits, Hit{X: 0, Y: 0, W: left, H: MiniH, Action: ActMinimize, Index: 1, Key: true, Tip: tip})
 	if st.Teaser > 0 {

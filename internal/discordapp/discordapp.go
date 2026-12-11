@@ -29,6 +29,16 @@ type Window struct {
 	Minimized bool
 	Game      bool // the running game's window
 	Self      bool // AFKed's own window
+	// Helper: a pop-up or toast (tool window), a window Windows has
+	// cloaked, or one too small to be an app's main window. Never the
+	// window the buttons act on (founder, 2026-12-11: pressing Discord
+	// nine times kept "minimizing" one of Discord's notification pop-ups).
+	Helper bool
+}
+
+// mainCandidate: could be an app's main window.
+func mainCandidate(w Window) bool {
+	return w.Visible && !w.Owned && !w.Helper && strings.TrimSpace(w.Title) != ""
 }
 
 // OnTop: the app's window that is up on screen, or 0. Up means the window
@@ -40,7 +50,7 @@ type Window struct {
 // back; fg is the foreground window.
 func OnTop(ws []Window, fg uintptr, isApp func(Window) bool) uintptr {
 	for _, w := range ws {
-		if w.Handle == fg && w.Visible && !w.Minimized && !w.Self && isApp(w) {
+		if w.Handle == fg && mainCandidate(w) && !w.Minimized && !w.Self && isApp(w) {
 			return w.Handle
 		}
 	}
@@ -48,7 +58,7 @@ func OnTop(ws []Window, fg uintptr, isApp func(Window) bool) uintptr {
 		if w.Game && w.Visible && !w.Minimized && !w.Owned {
 			return 0 // the game is above any of the app's windows
 		}
-		if !w.Visible || w.Owned || w.Self || strings.TrimSpace(w.Title) == "" {
+		if !mainCandidate(w) || w.Self {
 			continue
 		}
 		if isApp(w) && !w.Minimized {
@@ -63,7 +73,7 @@ func OnTop(ws []Window, fg uintptr, isApp func(Window) bool) uintptr {
 // visible, so the discord:// link shows it instead). 0 if none.
 func Pick(ws []Window) uintptr {
 	for _, w := range ws {
-		if w.Visible && !w.Owned && strings.TrimSpace(w.Title) != "" && IsDiscordExe(w.Exe) {
+		if mainCandidate(w) && IsDiscordExe(w.Exe) {
 			return w.Handle
 		}
 	}

@@ -1226,6 +1226,11 @@ func (o *Overlay) activate(h layout.Hit) {
 		if h.Index == 0 {
 			o.minimize()
 			break
+		} else if h.Index == 2 {
+			// The new-items count: open on Catch Up, at the top, where
+			// the new items are marked.
+			o.quickRestore()
+			o.st.Page, o.st.Reader, o.st.Tab, o.st.Scroll = "", 0, 0, 0
 		} else {
 			o.restoreFromMini()
 		}
@@ -1235,6 +1240,12 @@ func (o *Overlay) activate(h layout.Hit) {
 		if o.CB.OpenDiscord != nil {
 			// (Discord's own window decides open vs minimize; AFKed never
 			// takes the keyboard, so Discord stays in front when it was.)
+			if o.st.DiscordUp && !o.st.Minimized {
+				// About to minimize Discord: AFKed back on top first, so the
+				// window stack doesn't reshuffle through it (the "flash").
+				o.st.DiscordUp = false
+				winapi.SetWindowPos(o.hwnd, winapi.HWND_TOPMOST, 0, 0, 0, 0, winapi.SWP_NOMOVE|winapi.SWP_NOSIZE|winapi.SWP_NOACTIVATE)
+			}
 			o.CB.OpenDiscord()
 			o.watchDiscord()
 		}
@@ -1420,7 +1431,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			if float64(sy-r.Top)/o.scale >= layout.MiniH {
 				return winapi.HTCLIENT // the teaser row is a button
 			}
-			if float64(sx-r.Left)/o.scale < layout.MiniWidth(o.b, o.st)-layout.MiniButtonsW(o.b, o.st) {
+			cx, cy := float64(sx-r.Left)/o.scale, float64(sy-r.Top)/o.scale
+			if h, ok := o.L.HitTest(cx, cy, 0); ok && h.Action == layout.ActMinimize && h.Index == 2 {
+				return winapi.HTCLIENT // the new-items count is a button
+			}
+			if cx < layout.MiniWidth(o.b, o.st)-layout.MiniButtonsW(o.b, o.st) {
 				return winapi.HTCAPTION
 			}
 			return winapi.HTCLIENT // the refresh button stays a button
@@ -1717,7 +1732,8 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			// The Discord button lights while Discord is in front.
 			if up := o.CB.DiscordUp(); up != o.st.DiscordUp {
 				o.st.DiscordUp = up
-				o.relayout()
+				o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now()) // repaint only (no flash)
+				winapi.InvalidateRect(hwnd)
 				if yieldToDiscord(o.st.Minimized, o.visible, up) {
 					winapi.SetTimer(hwnd, discordID, 150) // follow it closely while behind it
 				}
@@ -2678,13 +2694,20 @@ func (o *Overlay) notifyMinimized(b briefing.Briefing) {
 		eligible = append(eligible, i)
 		stories = append(stories, s)
 	}
+	logf := func(f string, x ...any) {
+		if o.Logf != nil {
+			o.Logf(f, x...)
+		}
+	}
 	if len(eligible) == 0 {
+		logf("notify: %d new while minimized, none in the categories you chose", len(layout.FreshSince(b, o.miniKnown)))
 		return // nothing the player asked to hear about: the count still updates
 	}
 	quiet := winapi.QuietHours()
 	if quiet && !o.st.MiniLand.Zero() {
 		// Do Not Disturb / Focus Assist (Soft Landing handoff): a landed
 		// icon stays asleep and silent; the count still updates.
+		logf("notify: %d new, Windows quiet hours / Do Not Disturb: count only", len(eligible))
 		return
 	}
 	if !winapi.ReduceMotion() {
@@ -2697,9 +2720,11 @@ func (o *Overlay) notifyMinimized(b briefing.Briefing) {
 	o.st.Teaser = eligible[0] + 1 // the newest: a short teaser under the icon (always drawn awake)
 	winapi.SetTimer(o.hwnd, teaserID, 7000)
 	o.landSync()
+	played := false
 	if o.CB.NotifyDeliver != nil && o.CB.NotifyDeliver(notify.IDsOf(stories), p, quiet) {
-		winapi.PlayWave(notify.Sound)
+		played = winapi.PlayWave(notify.Sound)
 	}
+	logf("notify: %d new shown (pulse + teaser); sound %s", len(eligible), map[bool]string{true: "played", false: "not played (off, quiet, already announced, or within 30 s of the last)"}[played])
 }
 
 // notifyClosed: AFKed was closed during play and a background check found
@@ -2940,8 +2965,10 @@ func (o *Overlay) syncDiscordZ() {
 	}
 	if up := o.CB.DiscordUp(); up != o.st.DiscordUp {
 		o.st.DiscordUp = up
-		o.relayout() // its button lights; relayout places the window too
-		return
+		// Light the button with a repaint only: no window move or resize
+		// (a full relayout here made the window flash).
+		o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+		winapi.InvalidateRect(o.hwnd)
 	}
 	winapi.SetWindowPos(o.hwnd, o.zAfter(), 0, 0, 0, 0, winapi.SWP_NOMOVE|winapi.SWP_NOSIZE|winapi.SWP_NOACTIVATE)
 }

@@ -50,3 +50,22 @@ func TestOnTop(t *testing.T) {
 		t.Fatal("no game window, Discord showing: up")
 	}
 }
+
+// Founder (2026-12-11): pressing Discord nine times kept "minimizing" a
+// window (one of Discord's notification pop-ups, a tool window). Helper
+// windows never count as Discord being up, and aren't raised.
+func TestOnTopIgnoresHelpers(t *testing.T) {
+	isD := func(w Window) bool { return IsDiscordExe(w.Exe) }
+	toast := Window{Handle: 9, Exe: `C:\x\Discord\app-1\Discord.exe`, Title: "Discord", Visible: true, Helper: true}
+	main := Window{Handle: 2, Exe: `C:\x\Discord\app-1\Discord.exe`, Title: "#general - Discord", Visible: true, Minimized: true}
+	game := Window{Handle: 3, Visible: true, Game: true}
+	if OnTop([]Window{toast, game, main}, 3, isD) != 0 {
+		t.Fatal("a pop-up above the game is not Discord being up")
+	}
+	if OnTop([]Window{toast}, 9, isD) != 0 {
+		t.Fatal("not even when it's the window in front")
+	}
+	if Pick([]Window{toast, main}) != 2 {
+		t.Fatal("raise picks the main window (even minimized), never a pop-up")
+	}
+}

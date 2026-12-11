@@ -221,3 +221,35 @@ func TestMiniIconCorners(t *testing.T) {
 		}
 	}
 }
+
+// Founder (2026-12-11): "when I click the minimized update number of how
+// many notifications, it should also maximize the app and take me into
+// it". The count is its own button (opens on what's new), ahead of the
+// icon's general "open" area.
+func TestMiniCountOpensWhatsNew(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := landBriefing()
+	if b.NewsCount() == 0 {
+		t.Skip("demo has nothing new")
+	}
+	L := Build(b, UIState{Minimized: true, HasDiscord: true}, ApproxMeasurer{}, 760, 900, now)
+	var badge Hit
+	for _, h := range L.Hits {
+		if h.Action == ActMinimize && h.Index == 2 {
+			badge = h
+		}
+	}
+	if badge.W == 0 {
+		t.Fatal("the count must be a button")
+	}
+	if got, ok := L.HitTest(badge.X+badge.W/2, MiniH/2, 0); !ok || got.Index != 2 {
+		t.Fatalf("clicking the count hits %+v", got)
+	}
+	nothing := b
+	nothing.Stories = nil
+	for _, h := range Build(nothing, UIState{Minimized: true}, ApproxMeasurer{}, 760, 900, now).Hits {
+		if h.Action == ActMinimize && h.Index == 2 && nothing.NewsCount() == 0 {
+			t.Fatal("no count, no count button")
+		}
+	}
+}
