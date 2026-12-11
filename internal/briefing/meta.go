@@ -221,7 +221,11 @@ func MetaFor(b Briefing) MetaBrief {
 	// Creators' current picks: the weapons/classes their recent videos give
 	// their own chapters to ("12:36 Jackal Best Build"). Credited, linked to
 	// that moment in the video (§09: preserve creator traffic).
-	for _, v := range b.TopVideos {
+	// Newest creator videos first (founder, 2026-12-11: "youtube videos
+	// aren't updating": picks came from the most-viewed video for days).
+	vids := append([]Story(nil), b.TopVideos...)
+	sort.SliceStable(vids, func(i, j int) bool { return vids[i].Published.After(vids[j].Published) })
+	for _, v := range vids {
 		if len(mb.Picks) >= 6 {
 			break
 		}

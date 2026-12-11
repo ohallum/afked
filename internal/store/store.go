@@ -219,7 +219,11 @@ type State struct {
 	LastSound time.Time            `json:"lastSound,omitempty"`
 	// FavCreators: creators the player starred. Global on this PC (they
 	// follow the player across games), never sent anywhere.
-	FavCreators []FavCreator             `json:"favCreators,omitempty"`
+	FavCreators []FavCreator `json:"favCreators,omitempty"`
+	// SavedVideos: videos the player starred to keep (founder,
+	// 2026-12-11: a video's star saves that one video). Newest first;
+	// local only.
+	SavedVideos []SavedVideo             `json:"savedVideos,omitempty"`
 	Clicks      map[sources.Category]int `json:"clicks"` // local personalisation signal
 	// Useful: "Was this useful?" balance by category (+ more, - less).
 	Useful  map[sources.Category]int `json:"useful,omitempty"`
@@ -459,3 +463,18 @@ type FavTool struct {
 	Desc     string `json:"desc,omitempty"`
 	Category string `json:"category,omitempty"`
 }
+
+// SavedVideo is one video the player saved (Watch › Saved).
+type SavedVideo struct {
+	URL        string    `json:"url"`
+	Title      string    `json:"title"`
+	Creator    string    `json:"creator,omitempty"`
+	ChannelURL string    `json:"channelUrl,omitempty"`
+	Image      string    `json:"image,omitempty"`
+	Game       string    `json:"game,omitempty"`
+	Published  time.Time `json:"published,omitempty"`
+	Added      time.Time `json:"added"`
+}
+
+// MaxSavedVideos caps the Saved list (oldest saves drop off).
+const MaxSavedVideos = 200

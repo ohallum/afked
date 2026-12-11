@@ -152,3 +152,20 @@ func TestLatestPatchFromPressNotes(t *testing.T) {
 		t.Fatal("official wins over press on the same day")
 	}
 }
+
+// Founder (2026-12-11): "youtube videos aren't updating" (Top picks kept
+// coming from the most-viewed video for days). The newest creator video's
+// picks come first, even when an older one has far more views.
+func TestTopPicksPreferNewestVideo(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	mk := func(id string, age time.Duration, views int, weapon string) Story {
+		return Story{Item: sources.Item{Title: "TOP 10 META LOADOUTS " + id, URL: "https://www.youtube.com/watch?v=" + id, Source: "WhosImmortal",
+			Published: now.Add(-age), Views: views, Category: sources.CatVideo,
+			Chapters: []sources.Chapter{{At: 0, Title: "Intro"}, {At: 100, Title: weapon + " Best Build"}}}}
+	}
+	b := Briefing{Generated: now, TopVideos: []Story{mk("old", 8*24*time.Hour, 900000, "Mosin Nagant"), mk("new", 3*time.Hour, 4000, "Kar98k")}}
+	mb := MetaFor(b)
+	if len(mb.Picks) < 2 || mb.Picks[0].Name != "Kar98k" {
+		t.Fatalf("newest video's pick first, got %+v", mb.Picks)
+	}
+}

@@ -40,7 +40,7 @@ import (
 )
 
 var (
-	version = "0.60.4-dev"
+	version = "0.61.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -623,6 +623,8 @@ func main() {
 	ov.CB.Light = func() bool { return a.Settings().Appearance == "light" }
 	ov.CB.FavCreators = a.FavCreators
 	ov.CB.ToggleCreator = a.ToggleCreatorFavorite
+	ov.CB.SavedVideos = a.SavedVideos
+	ov.CB.ToggleSavedVideo = a.ToggleSavedVideo
 	// Favorite creators' own channels are read for the active game.
 	sources.FavoriteCreators = func() []sources.CreatorRef {
 		var out []sources.CreatorRef

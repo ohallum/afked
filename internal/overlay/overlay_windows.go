@@ -125,6 +125,9 @@ type Callbacks struct {
 	// Global creator favorites (Watch): the list and the toggle.
 	FavCreators   func() []store.FavCreator
 	ToggleCreator func(store.FavCreator)
+	// SavedVideos / ToggleSavedVideo: Watch › Saved (a video's star).
+	SavedVideos      func() []store.SavedVideo
+	ToggleSavedVideo func(store.SavedVideo)
 	// AppVersion for the About page.
 	AppVersion     func() string
 	ResourcePrefs  func(gameKey string) resources.Prefs
@@ -430,6 +433,9 @@ func (o *Overlay) relayout() {
 	}
 	if o.CB.FavCreators != nil {
 		o.st.FavCreators = o.CB.FavCreators() // global
+	}
+	if o.CB.SavedVideos != nil {
+		o.st.SavedVideos = o.CB.SavedVideos() // global
 	}
 	if o.CB.AppVersion != nil {
 		o.st.AppVersion = o.CB.AppVersion()
@@ -1080,6 +1086,16 @@ func (o *Overlay) activate(h layout.Hit) {
 			winapi.SetForegroundWindow(o.hwnd)
 		}
 		o.relayout()
+	case layout.ActSaveVideo:
+		// A video's star saves that one video (founder, 2026-12-11).
+		if o.CB.ToggleSavedVideo != nil && h.URL != "" {
+			sv := store.SavedVideo{URL: h.URL}
+			if s, ok := o.b.StoryAt(h.Index); ok && s.URL == h.URL {
+				sv = store.SavedVideo{URL: s.URL, Title: s.Title, Creator: s.Source, ChannelURL: s.ChannelURL, Image: s.Image, Game: o.b.GameName, Published: s.Published}
+			}
+			o.CB.ToggleSavedVideo(sv) // removal needs only the URL
+			o.relayout()
+		}
 	case layout.ActCreatorStar:
 		if o.CB.ToggleCreator != nil && h.URL != "" {
 			fc := store.FavCreator{Key: h.URL}
@@ -1584,7 +1600,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		return 0
 	case winapi.WM_MOUSEWHEEL:
 		delta := float64(int16((w >> 16) & 0xFFFF))
-		o.st.Scroll = layout.Clamp(o.st.Scroll-delta/120*60, 0, o.L.MaxScroll)
+		o.st.Scroll = layout.Clamp(o.st.Scroll-delta/120*layout.WheelStep, 0, o.L.MaxScroll)
 		o.relayout()
 		return 0
 	case winapi.WM_TIMER:

@@ -2272,6 +2272,42 @@ func (a *App) FavCreators() []store.FavCreator {
 	return out
 }
 
+// SavedVideos: the player's saved videos, newest save first.
+func (a *App) SavedVideos() []store.SavedVideo {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return append([]store.SavedVideo(nil), a.state.SavedVideos...)
+}
+
+// ToggleSavedVideo saves a video, or removes it if already saved (by URL).
+func (a *App) ToggleSavedVideo(v store.SavedVideo) {
+	if v.URL == "" {
+		return
+	}
+	a.mu.Lock()
+	var out []store.SavedVideo
+	found := false
+	for _, x := range a.state.SavedVideos {
+		if x.URL == v.URL {
+			found = true
+			continue
+		}
+		out = append(out, x)
+	}
+	if !found {
+		if v.Added.IsZero() {
+			v.Added = a.Now()
+		}
+		out = append([]store.SavedVideo{v}, out...)
+		if len(out) > store.MaxSavedVideos {
+			out = out[:store.MaxSavedVideos]
+		}
+	}
+	a.state.SavedVideos = out
+	a.mu.Unlock()
+	a.saveState()
+}
+
 // ToggleCreatorFavorite stars or unstars a creator (by Key), everywhere.
 func (a *App) ToggleCreatorFavorite(fc store.FavCreator) {
 	if fc.Key == "" {

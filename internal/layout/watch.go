@@ -25,6 +25,10 @@ func watchFilters(b briefing.Briefing, st UIState) []TabFilter {
 	// reworked and re-ordered": All videos first, the kinds of video next,
 	// your favorite creators last.
 	fs := []TabFilter{{ID: "", Label: "All videos"}}
+	if len(b.TopVideos) > 1 {
+		// Newest uploads first (founder, 2026-12-11: "can we have a newest").
+		fs = append(fs, TabFilter{ID: "latest", Label: "Newest"})
+	}
 	week := 0
 	at := b.Generated
 	if at.IsZero() {
@@ -55,6 +59,9 @@ func watchFilters(b briefing.Briefing, st UIState) []TabFilter {
 			fs = append(fs, TabFilter{ID: "official", Label: "Official"})
 			break
 		}
+	}
+	if len(st.SavedVideos) > 0 || st.TabFilter == "saved" {
+		fs = append(fs, TabFilter{ID: "saved", Label: fmt.Sprintf("Saved (%d)", len(st.SavedVideos))})
 	}
 	fs = append(fs, TabFilter{ID: "fav", Label: "Favorite creators"})
 	return fs
@@ -104,6 +111,8 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 	switch st.TabFilter {
 	case "fav":
 		add(favoritesView(m, b, st, w, now, false))
+	case "saved":
+		add(savedView(m, b, st, w, now))
 	case "trending", "guides", "official", "shorts", "top", "latest":
 		add(videoList(m, b, st, w, now, st.TabFilter, favs))
 	default:
@@ -119,7 +128,10 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 		for _, sec := range []struct {
 			filter, title string
 			limit         int
-		}{{"top", "Top this week", 4}, {"trending", "Trending now", 4}, {"shorts", "Shorts", 9}, {"guides", "Guides", 4}, {"latest", "Latest uploads", 6}} {
+		}{{"latest", "Newest", 4}, {"top", "Top this week", 4}, {"trending", "Trending now", 4}, {"shorts", "Shorts", 9}, {"guides", "Guides", 4}} {
+			// Newest first (founder, 2026-12-11: COD showed lots of new
+			// videos on YouTube but only older, bigger ones in AFKed: every
+			// section ranked by views, burying uploads from hours ago).
 			rows := watchRows(b, sec.filter, now, favs)
 			var keep []vrow
 			for _, r := range rows {
@@ -214,6 +226,9 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 				continue
 			}
 		case "latest":
+			if short {
+				continue // Shorts have their own section
+			}
 			sc = -age
 		default:
 			if v.Older {
@@ -222,9 +237,15 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 		}
 		rows = append(rows, vrow{v, base + k, sc})
 	}
-	// Favorite creators rank first in every list (founder, 2026-12-11:
-	// "favoriting… will just prioritize those higher up in your lists").
+	// What's new since you last looked comes first (founder, 2026-12-11:
+	// "when it says there is something new on videos, it should be at the
+	// top"), then favorite creators ("favoriting… will just prioritize
+	// those higher up in your lists"), then the list's own order.
 	sort.SliceStable(rows, func(i, j int) bool {
+		ni, nj := NewVideo(b, rows[i].s), NewVideo(b, rows[j].s)
+		if ni != nj {
+			return ni
+		}
 		fi, fj := favs[briefing.CreatorKey(rows[i].s.ChannelURL, rows[i].s.Source)], favs[briefing.CreatorKey(rows[j].s.ChannelURL, rows[j].s.Source)]
 		if fi != fj {
 			return fi
@@ -234,7 +255,7 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 	return rows
 }
 
-var watchTitles = map[string]string{"": "Videos", "top": "Top this week", "trending": "Trending now", "shorts": "Shorts", "guides": "Video guides", "latest": "Latest uploads", "official": "From the developer"}
+var watchTitles = map[string]string{"": "Videos", "top": "Top this week", "trending": "Trending now", "shorts": "Shorts", "guides": "Video guides", "latest": "Newest", "official": "From the developer"}
 
 // videoList: one full view (a filter chip or "See all").
 func videoList(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time, filter string, favs map[string]bool) ([]Op, float64, []Hit) {
@@ -335,7 +356,9 @@ func videoSection(m Measurer, b briefing.Briefing, st UIState, w float64, now ti
 		} else {
 			x = 14
 		}
-		tw := w - x - 44
+		key := briefing.CreatorKey(v.ChannelURL, v.Source)
+		fops, fw, fhit := followPill(m, w-40, y+rh/2, favs[key], key, v.Source, r.idx)
+		tw := w - x - 48 - fw
 		if NewVideo(b, v) { // new since last time: the dot the tab's count points to
 			ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y + 12 + lineH(FontSmallB)/2 - 3.5, W: 7, H: 7, Radius: 3.5, Fill: TokBrandAfkPurple})
 			x += 13
@@ -348,10 +371,13 @@ func videoSection(m Measurer, b briefing.Briefing, st UIState, w float64, now ti
 		}
 		meta += " · " + briefing.Ago(v.Published, now)
 		ops = append(ops, Op{Kind: OpText, X: x, Y: y + 12 + lineH(FontSmallB) + 2, Text: line1(m, meta, FontSmall, tw), Font: FontSmall, Color: T.Text2})
-		key := briefing.CreatorKey(v.ChannelURL, v.Source)
-		sops, sh := starButton(w-36, y+(rh-24)/2, favs[key], key, v.Source, r.idx)
+		// The star saves this video; Follow favorites its creator
+		// (founder, 2026-12-11: starring one video lit every video by the
+		// same creator).
+		sops, sh := saveButton(w-36, y+(rh-24)/2, savedSet(st)[v.URL], v.URL, r.idx)
 		ops = append(ops, sops...)
-		hits = append(hits, sh, Hit{X: 0, Y: y, W: w - 40, H: rh, Action: ActOpen, Index: r.idx, Key: true, Tip: "Watch on YouTube"})
+		ops = append(ops, fops...)
+		hits = append(hits, sh, fhit, Hit{X: 0, Y: y, W: w - 44 - fw, H: rh, Action: ActOpen, Index: r.idx, Key: true, Tip: "Watch on YouTube"})
 		y += rh + 8
 	}
 	return ops, y, hits
@@ -582,4 +608,86 @@ func moreToWatch(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, 
 		x += lw + 8
 	}
 	return ops, y + ch + 6, hits
+}
+
+// savedSet: saved video URLs.
+func savedSet(st UIState) map[string]bool {
+	m := map[string]bool{}
+	for _, v := range st.SavedVideos {
+		m[v.URL] = true
+	}
+	return m
+}
+
+// saveButton: the video's star: save it to Watch › Saved, or remove it.
+func saveButton(x, y float64, on bool, url string, idx int) ([]Op, Hit) {
+	T := Theme
+	col := T.Text3
+	tip := "Save this video"
+	if on {
+		col, tip = T.Warning, "Remove from saved videos"
+	}
+	return starIcon(x+12, y+12, 8, col, on), Hit{X: x, Y: y, W: 24, H: 24, Action: ActSaveVideo, Index: idx, URL: url, Key: true, Tip: tip}
+}
+
+// followPill: "Follow" / "Following" for the video's creator, right-aligned
+// to right, vertically centred on cy. Returns its ops, width and hit.
+func followPill(m Measurer, right, cy float64, on bool, key, name string, idx int) ([]Op, float64, Hit) {
+	T := Theme
+	lbl, tip := "Follow", "Favorite creator "+name+": their videos rank higher"
+	fill, col := T.CardHighlight, T.Text2
+	if on {
+		lbl, tip = "Following", "Remove "+name+" from favorite creators"
+		fill, col = Mix(TokBrandAfkPurple, T.CardBg, 0.22), TokBrandAfkPurple
+	}
+	pw := m.Width(lbl, FontSmallB) + 18
+	x := right - pw
+	ops := []Op{{Kind: OpRoundRect, X: x, Y: cy - 12, W: pw, H: 24, Radius: 12, Fill: fill},
+		{Kind: OpText, X: x + 9, Y: cy - lineH(FontSmallB)/2, Text: lbl, Font: FontSmallB, Color: col}}
+	return ops, pw, Hit{X: x, Y: cy - 12, W: pw, H: 24, Action: ActCreatorStar, Index: idx, URL: key, Key: true, Tip: tip}
+}
+
+// savedView: Watch › Saved: the videos the player starred, newest save
+// first, from any game. Each opens on YouTube; the star removes it.
+func savedView(m Measurer, b briefing.Briefing, st UIState, w float64, now time.Time) ([]Op, float64, []Hit) {
+	T := Theme
+	var ops []Op
+	var hits []Hit
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: 0, Text: "Saved videos", Font: FontTitle, Color: T.Text})
+	y := lineH(FontTitle) + 10
+	if len(st.SavedVideos) == 0 {
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: line1(m, "Star a video to keep it here.", FontBody, w), Font: FontBody, Color: T.Text2})
+		return ops, y + lineH(FontBody) + 10, hits
+	}
+	for k, v := range st.SavedVideos {
+		rh := 70.0
+		fill := T.CardBg
+		if st.Hover.Action == ActOpen && st.Hover.Index == -2-k {
+			fill = T.CardHover
+		}
+		ops = append(ops, Op{Kind: OpRoundRect, X: 0, Y: y, W: w, H: rh, Radius: T.CardRadius, Fill: fill})
+		x := 14.0
+		if st.img(v.Image) {
+			ops = append(ops, Op{Kind: OpImage, X: 6, Y: y + 6, W: 104, H: rh - 12, Radius: 6, Text: v.Image})
+			ops = append(ops, playBadgeAt(58, y+rh/2)...)
+			x = 118
+		}
+		tw := w - x - 44
+		ops = append(ops, Op{Kind: OpText, X: x, Y: y + 12, Text: line1(m, v.Title, FontSmallB, tw), Font: FontSmallB, Color: T.Text})
+		var meta []string
+		for _, p := range []string{v.Creator, v.Game} {
+			if p != "" {
+				meta = append(meta, p)
+			}
+		}
+		if !v.Added.IsZero() {
+			meta = append(meta, "saved "+briefing.Ago(v.Added, now))
+		}
+		ops = append(ops, Op{Kind: OpText, X: x, Y: y + 12 + lineH(FontSmallB) + 2, Text: line1(m, strings.Join(meta, " · "), FontSmall, tw), Font: FontSmall, Color: T.Text2})
+		sops, sh := saveButton(w-36, y+(rh-24)/2, true, v.URL, -1)
+		ops = append(ops, sops...)
+		hits = append(hits, sh, Hit{X: 0, Y: y, W: w - 40, H: rh, Action: ActOpen, Index: -2 - k, URL: v.URL, Key: true, Tip: "Watch on YouTube"})
+		y += rh + 8
+	}
+	return ops, y, hits
 }

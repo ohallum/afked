@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.61.0: saved videos, Follow, Newest first, faster wheel
+
+- Video star → save (Watch › Saved); Follow pill → favorite creator. Watch opens with Newest; new-since-last-played first everywhere; Top picks from newest videos; wheel 96 px/notch.
+
 ## 2026-12-11 — v0.60.4: light mode toned down
 
 - Light tokens: #D2D2DD behind, #F7F7FA cards, deeper borders and muted text (founder: "still too bright").

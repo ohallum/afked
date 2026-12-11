@@ -118,6 +118,7 @@ const (
 	ActSettingsAdvanced // Settings: show or hide the Advanced group
 	ActMinimize         // collapse the overlay to a small pill (restore: click it)
 	ActOpenDiscord      // open (or focus) the Discord app, no Alt+Tab
+	ActSaveVideo        // save / unsave a video (URL = video URL; Index = its story or -1)
 )
 
 // Hit is a clickable region.
@@ -273,6 +274,8 @@ type UIState struct {
 	TabFilter string
 	// FavCreators: favorite creators across all games (global, local).
 	FavCreators []store.FavCreator
+	// SavedVideos: videos the player saved (Watch › Saved), global.
+	SavedVideos []store.SavedVideo
 	// FavScope: My Favorites shows "" all games or "this" game only.
 	FavScope string
 	// AppVersion: shown on the About page.
@@ -1072,6 +1075,10 @@ func redditStats(s briefing.Story, sep string) string {
 // MiniW, MiniH: the minimized icon's size (logical px); MiniRefreshW is
 // its refresh button at the right end.
 const MiniW, MiniH, MiniRefreshW = 158.0, 44.0, 38.0
+
+// WheelStep: how far one mouse-wheel notch scrolls (founder, 2026-12-11:
+// "scroll speed sped up a bit": 60 → 96 px).
+const WheelStep = 96.0
 
 // MiniRadius: the small icon's corners: softly squared, not a full pill
 // (founder, 2026-12-11: "make it a little less rounded").

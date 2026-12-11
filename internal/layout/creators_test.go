@@ -8,6 +8,7 @@ import (
 
 	"afked/internal/briefing"
 	"afked/internal/sources"
+	"afked/internal/store"
 )
 
 // TestCreatorsTab: founder, 2026-12-10. A Creators tab lists the game's
@@ -119,8 +120,10 @@ func TestTrendingIsNotForThisGame(t *testing.T) {
 		}
 		return "big"
 	}
-	if first("") != "big" || first("trending") != "fresh" {
-		t.Fatalf("For This Game by views, Trending by momentum: got %s / %s", first(""), first("trending"))
+	// All videos now opens with Newest (founder, 2026-12-11), so "by
+	// views" is checked on Top this week.
+	if first("top") != "big" || first("trending") != "fresh" || first("latest") != "fresh" {
+		t.Fatalf("Top by views, Trending by momentum, Newest by age: got %s / %s / %s", first("top"), first("trending"), first("latest"))
 	}
 	L := Build(b, UIState{Tab: TabWatch}, ApproxMeasurer{}, 760, 1400, now)
 	for _, h := range L.Hits {
@@ -167,7 +170,7 @@ func TestWatchIsOrganized(t *testing.T) {
 	}
 	txt := strings.Join(heads, "|")
 	last := -1
-	for _, h := range []string{"Top this week", "Trending now", "Shorts", "Guides", "Latest uploads"} {
+	for _, h := range []string{"Newest", "Top this week", "Trending now", "Shorts", "Guides"} {
 		i := strings.Index(txt, h)
 		if i < 0 || i < last {
 			t.Fatalf("section %q missing or out of order: %s", h, txt)
@@ -240,5 +243,80 @@ func TestCommunityPlacesInToolkit(t *testing.T) {
 	}
 	if strings.Contains(allText(C), "WoW Forever Discord") || !ptr {
 		t.Fatal("Community points to Toolkit instead of repeating the links")
+	}
+}
+
+// Founder (2026-12-11): "when I star a video, it stars all of them"
+// (starring favorited the creator, lighting all their videos). The star
+// saves that one video; Follow favorites the creator. Saved videos have
+// their own Watch filter.
+func TestVideoStarSavesOneVideo(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	mk := func(id string, age time.Duration) briefing.Story {
+		return briefing.Story{Item: sources.Item{ID: id, Title: "Video " + id, Kind: "video", Role: "creator", Source: "WhosImmortal",
+			ChannelURL: "https://www.youtube.com/channel/UCx", Views: 1000, Published: now.Add(-age), URL: "https://www.youtube.com/watch?v=" + id}}
+	}
+	b := briefing.Briefing{GameKey: "cod", GameName: "Call of Duty", State: briefing.StateFresh, Generated: now,
+		TopVideos: []briefing.Story{mk("a", 2*time.Hour), mk("b", 20*time.Hour), mk("c", 40*time.Hour)}}
+	st := UIState{Tab: TabWatch, TabFilter: "latest", SavedVideos: []store.SavedVideo{{URL: "https://www.youtube.com/watch?v=a", Title: "Video a"}}}
+	L := Build(b, st, ApproxMeasurer{}, 760, 1400, now)
+	saved, saves, follows := 0, 0, 0
+	for _, h := range L.Hits {
+		switch h.Action {
+		case ActSaveVideo:
+			saves++
+			if strings.HasPrefix(h.Tip, "Remove") {
+				saved++
+				if !strings.HasSuffix(h.URL, "v=a") {
+					t.Fatalf("the saved one is video a, got %s", h.URL)
+				}
+			}
+		case ActCreatorStar:
+			follows++
+		}
+	}
+	if saves != 3 || saved != 1 || follows != 3 {
+		t.Fatalf("each video: its own save star (3, 1 saved) and a Follow (3); got saves=%d saved=%d follows=%d", saves, saved, follows)
+	}
+	var ids []string
+	for _, f := range watchFilters(b, st) {
+		ids = append(ids, f.ID)
+	}
+	if j := strings.Join(ids, ","); !strings.Contains(j, "latest") || !strings.Contains(j, "saved") || ids[len(ids)-1] != "fav" {
+		t.Fatalf("filters: %s", j)
+	}
+	st.TabFilter = "saved"
+	L = Build(b, st, ApproxMeasurer{}, 760, 1400, now)
+	opened := false
+	for _, h := range L.Hits {
+		opened = opened || (h.Action == ActOpen && strings.HasSuffix(h.URL, "v=a"))
+	}
+	if !opened || !strings.Contains(allText(L), "Saved videos") {
+		t.Fatal("Saved lists the saved video, opening it on YouTube")
+	}
+}
+
+// Founder (2026-12-11): COD had many new videos on YouTube, but AFKed
+// showed older, bigger ones. All videos opens with Newest, and what's new
+// since you last played ranks first in every list.
+func TestNewestVideosFirst(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	mk := func(id string, views int, age time.Duration) briefing.Story {
+		return briefing.Story{Item: sources.Item{ID: id, Title: "Clip " + id, Kind: "video", Role: "creator", Source: "C" + id, Views: views, Published: now.Add(-age), URL: "https://youtu.be/" + id}}
+	}
+	b := briefing.Briefing{GameKey: "cod", GameName: "Call of Duty", State: briefing.StateFresh, Generated: now,
+		AwayFrom:  now.Add(-6 * time.Hour),
+		TopVideos: []briefing.Story{mk("old", 900000, 3*24*time.Hour), mk("new", 3800, 2*time.Hour)}}
+	L := Build(b, UIState{Tab: TabWatch}, ApproxMeasurer{}, 760, 1400, now)
+	txt := allText(L)
+	if n := strings.Index(txt, "Newest"); n < 0 || (strings.Contains(txt, "Top this week") && n > strings.Index(txt, "Top this week")) || strings.Index(txt, "Clip new") > strings.Index(txt, "Clip old") {
+		t.Fatal("Newest section first, with the 2-hour-old video on top")
+	}
+	L = Build(b, UIState{Tab: TabWatch, TabFilter: "top"}, ApproxMeasurer{}, 760, 1400, now)
+	if txt := allText(L); NewVideo(b, b.TopVideos[1]) && strings.Index(txt, "Clip new") > strings.Index(txt, "Clip old") {
+		t.Fatal("new since you last played ranks first even in Top")
+	}
+	if WheelStep < 90 {
+		t.Fatal("wheel scroll sped up (founder)")
 	}
 }

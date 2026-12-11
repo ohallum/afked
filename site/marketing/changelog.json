@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.61.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Watch opens with the newest uploads, and videos that are new since you last played rank first everywhere. A Newest filter lists everything by upload time."
+   },
+   {
+    "kind": "new",
+    "text": "A video's star saves just that video (Watch › Saved); Follow favorites its creator."
+   },
+   {
+    "kind": "fix",
+    "text": "Top picks on Catch Up and Meta come from creators' newest videos, not the same most-viewed one for days."
+   },
+   {
+    "kind": "fix",
+    "text": "The mouse wheel scrolls faster."
+   }
+  ]
+ },
+ {
   "version": "0.60.4",
   "date": "2026-12-11",
   "changes": [
