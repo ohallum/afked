@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.58.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "The Discord button lights up while Discord is open in front"
+   },
+   {
+    "kind": "fix",
+    "text": "Pictures for games that aren't on Steam"
+   },
+   {
+    "kind": "fix",
+    "text": "The minimized icon fades smoothly between its full and compact looks"
+   }
+  ]
+ },
+ {
   "version": "0.57.0",
   "date": "2026-12-11",
   "changes": [

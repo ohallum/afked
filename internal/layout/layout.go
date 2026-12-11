@@ -180,6 +180,9 @@ type UIState struct {
 	// fades the full controls in and out.
 	MiniCompact bool
 	MiniVeil    float64
+	// DiscordUp: Discord's window is in front: its button is lit, and a
+	// click minimizes it (founder, 2026-12-11).
+	DiscordUp bool
 	// MoveKey: the key held to drag the locked overlay (lock tooltip).
 	MoveKey string
 	// SelectAll: the focused text box's text is selected (Ctrl+A).
@@ -1172,12 +1175,17 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 	left := rx
 	if st.HasDiscord {
 		dx := rx - MiniRefreshW
-		if st.Hover.Action == ActOpenDiscord {
+		dcol, dtip := T.Text2, "Open Discord"
+		switch {
+		case st.DiscordUp: // lit while Discord is in front, like Settings when open
+			L.Header = append(L.Header, Op{Kind: OpRoundRect, X: dx + 2, Y: 6, W: MiniRefreshW - 8, H: MiniH - 12, Radius: (MiniH - 12) / 2, Fill: Mix(TokBrandAfkPurple, T.PanelBg, 0.22)})
+			dcol, dtip = TokBrandAfkPurple, "Minimize Discord"
+		case st.Hover.Action == ActOpenDiscord:
 			L.Header = append(L.Header, Op{Kind: OpRoundRect, X: dx + 2, Y: 6, W: MiniRefreshW - 8, H: MiniH - 12, Radius: (MiniH - 12) / 2, Fill: T.CardHover})
 		}
 		L.Header = append(L.Header, Op{Kind: OpLine, X: dx, Y: 10, W: 1, H: MiniH - 20, Fill: T.Divider})
-		L.Header = append(L.Header, discordIcon(dx+(MiniRefreshW-4)/2, MiniH/2, T.Text2)...)
-		L.Hits = append(L.Hits, Hit{X: dx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActOpenDiscord, Key: true, Tip: "Open Discord"})
+		L.Header = append(L.Header, discordIcon(dx+(MiniRefreshW-4)/2, MiniH/2, dcol)...)
+		L.Hits = append(L.Hits, Hit{X: dx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActOpenDiscord, Key: true, Tip: dtip})
 		left = dx
 	}
 	// Starred Toolkit sites: a letter tile each, one click opens the site.
@@ -1270,57 +1278,62 @@ func ScrollForBar(y, viewY, viewH, barH, maxScroll float64) float64 {
 	return Clamp((y-viewY-barH/2)/track, 0, 1) * maxScroll
 }
 
-// MiniCompactH: the resting "powered by afked.ai" chip's height.
-const MiniCompactH = 30.0
-
 // buildMiniCompact: the small icon at rest: "powered by afked.ai", plus the
 // new-items count when something arrived. Hover opens the full controls;
 // a click opens AFKed.
 func buildMiniCompact(b briefing.Briefing, st UIState, m Measurer) Layout {
+	// Same size and place as the full icon (founder, 2026-12-11), so
+	// resting is a fade, not a jump: the full controls fade into "powered
+	// by afked.ai", centred, with the new-items count on the right.
 	T := Theme
+	W, H := MiniWidth(b, st), MiniH
 	pw := m.Width("powered by", FontSmall)
-	wmH := 12.0
+	wmH := 13.0
 	wmScale := wmH / (WordmarkBottom - WordmarkTop)
 	ww := WordmarkWidth * wmScale
 	aiW := m.Width("ai", FontSmallB)
-	W := 14 + pw + 6 + ww + aiW + 14
 	n := b.NewsCount()
 	lbl := fmt.Sprint(n)
 	if n > 99 {
 		lbl = "99+"
 	}
-	bw := math.Max(20, m.Width(lbl, FontBadge)+10)
+	bw := math.Max(22, m.Width(lbl, FontBadge)+12)
 	fresh := n > st.MiniSeen
-	if fresh {
-		W += bw + 6
-	}
-	L := Layout{W: W, H: MiniCompactH}
-	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: W, H: MiniCompactH, Radius: MiniCompactH / 2, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
+	L := Layout{W: W, H: H}
+	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: W, H: H, Radius: H / 2, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
 	if fresh {
 		L.Panel[0].Border = TokBrandAfkPurple
 	}
 	if st.Hover.Action == ActMinimize {
-		L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 2, Y: 2, W: W - 4, H: MiniCompactH - 4, Radius: MiniCompactH/2 - 2, Fill: T.CardHover})
+		L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 2, Y: 2, W: W - 4, H: H - 4, Radius: H/2 - 2, Fill: T.CardHover})
 	}
-	x := 14.0
-	L.Header = append(L.Header, Op{Kind: OpText, X: x, Y: (MiniCompactH - lineH(FontSmall)) / 2, Text: "powered by", Font: FontSmall, Color: T.Text2})
+	total := pw + 6 + ww + aiW
+	right := W
+	if fresh {
+		right = W - bw - 14
+	}
+	x := math.Max(14, (right-total)/2)
+	L.Header = append(L.Header, Op{Kind: OpText, X: x, Y: (H - lineH(FontSmall)) / 2, Text: "powered by", Font: FontSmall, Color: T.Text2})
 	x += pw + 6
-	wy := (MiniCompactH-wmH)/2 - WordmarkTop*wmScale
+	wy := (H-wmH)/2 - WordmarkTop*wmScale
 	L.Header = append(L.Header,
 		Op{Kind: OpPath, X: x, Y: wy, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
 		Op{Kind: OpPath, X: x, Y: wy, W: wmScale, Text: WordmarkEd, Fill: T.Text},
 		Op{Kind: OpPath, X: x, Y: wy, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple})
 	x += ww
-	L.Header = append(L.Header, Op{Kind: OpText, X: x, Y: (MiniCompactH-lineH(FontSmallB))/2 + 1, Text: "ai", Font: FontSmallB, Color: TokBrandAfkPurple})
+	L.Header = append(L.Header, Op{Kind: OpText, X: x, Y: (H-lineH(FontSmallB))/2 + 1, Text: "ai", Font: FontSmallB, Color: TokBrandAfkPurple})
 	if fresh {
 		bx := W - 10 - bw
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: bx, Y: (MiniCompactH - 18) / 2, W: bw, H: 18, Radius: 9, Fill: actionPurple},
-			Op{Kind: OpText, X: bx + (bw-m.Width(lbl, FontBadge))/2, Y: (MiniCompactH - lineH(FontBadge)) / 2, Text: lbl, Font: FontBadge, Color: 0xFFFFFF})
+		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: bx, Y: (H - 22) / 2, W: bw, H: 22, Radius: 11, Fill: actionPurple},
+			Op{Kind: OpText, X: bx + (bw-m.Width(lbl, FontBadge))/2, Y: (H - lineH(FontBadge)) / 2, Text: lbl, Font: FontBadge, Color: 0xFFFFFF})
 	}
 	tip := "Open AFKed"
 	if fresh {
 		tip = fmt.Sprintf("Open AFKed · %d new", n-st.MiniSeen)
 	}
-	L.Hits = []Hit{{X: 0, Y: 0, W: W, H: MiniCompactH, Action: ActMinimize, Index: 1, Key: true, Tip: tip}}
+	L.Hits = []Hit{{X: 0, Y: 0, W: W, H: H, Action: ActMinimize, Index: 1, Key: true, Tip: tip}}
+	if st.MiniVeil > 0 { // fading in from the full controls
+		L.Top = append(L.Top, Op{Kind: OpRoundRect, X: 1, Y: 1, W: W - 2, H: H - 2, Radius: H/2 - 1, Fill: T.PanelBg, Alpha: math.Min(st.MiniVeil, 0.99)})
+	}
 	return L
 }

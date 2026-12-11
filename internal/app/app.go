@@ -2341,7 +2341,21 @@ func (a *App) setArtLocked(r *briefing.GameRef, known int) {
 		return
 	}
 	r.Logo = a.brandLogo(r.Key)
-	if r.Logo != "" || a.SteamResolve == nil {
+	// No Steam art (Fortnite, Epic-only games): the picture the game's
+	// official site uses for link previews; the logo if that fails.
+	if a.Resources != nil {
+		for _, res := range a.Resources(r.Key) {
+			if res.Credibility == "official" || hasCat(res.Categories, "Official") {
+				if k := images.PageArtKey(res.URL); k != "" {
+					r.Art = k
+					break
+				}
+			}
+		}
+	}
+	// Still worth one Steam look even with a logo on file (founder: Fall
+	// Guys and Halo Infinite showed letters: their logos didn't load).
+	if a.SteamResolve == nil {
 		return
 	}
 	if l, ok := a.state.ArtLookup[r.Key]; ok && a.Now().Sub(l.Checked) < steamRecheck {
@@ -2446,4 +2460,13 @@ func (a *App) NotifyShown(key string) {
 	a.lastVisible = true
 	a.mu.Unlock()
 	a.setOnScreen(key)
+}
+
+func hasCat(cs []string, c string) bool {
+	for _, x := range cs {
+		if strings.EqualFold(x, c) {
+			return true
+		}
+	}
+	return false
 }

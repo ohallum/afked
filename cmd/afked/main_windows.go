@@ -40,7 +40,7 @@ import (
 )
 
 var (
-	version = "0.57.0-dev"
+	version = "0.58.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -745,6 +745,10 @@ func main() {
 	hasDiscord := winapi.RegStr(syscall.HKEY_CURRENT_USER, `Software\Classes\discord\shell\open\command`, "") != "" ||
 		winapi.RegStr(syscall.HKEY_CLASSES_ROOT, `discord\shell\open\command`, "") != ""
 	ov.CB.HasDiscord = func() bool { return hasDiscord }
+	ov.CB.DiscordUp = func() bool {
+		fg := winapi.ForegroundWindow()
+		return fg != 0 && discordapp.IsDiscordExe(winapi.ProcessPath(winapi.WindowPID(fg)))
+	}
 	ov.CB.OpenDiscord = func() {
 		// Discord already in front: the button minimizes it (founder,
 		// 2026-12-11: "click it again and it minimizes discord, not exits").

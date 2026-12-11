@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.58.0: same-size compact icon with crossfade, art for non-Steam games, Discord button lights
+
+Details: docs/releases/v0.58.0-cost.md.
+
 ## 2026-12-11 — v0.57.0: light mode polish, CurseForge launch fix
 
 Details: docs/releases/v0.57.0-cost.md.

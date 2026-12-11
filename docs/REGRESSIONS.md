@@ -123,3 +123,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Compact minimized icon: rests as "powered by afked.ai", opens on hover, fades back (founder) | internal/layout:TestCompactMiniIcon |
 | 2026-12-11 | Light mode too bright; pills, banners and the avatar had poor contrast (founder) | internal/layout:TestLightModeContrast |
 | 2026-12-11 | CurseForge didn't open: an empty curseforge:// link does nothing; launch its program (founder) | internal/browserwin:TestDesktopAppForSite |
+| 2026-12-11 | Compact chip must match the full icon's size (a fade, not a jump) (founder) | internal/layout:TestCompactMiniIcon |
+| 2026-12-11 | Installed games without Steam art showed letters (Fortnite, Fall Guys, Halo Insider) (founder) | internal/app:TestArtFallbacks |
+| 2026-12-11 | Official page preview picture as game art | internal/images:TestOfficialPageArt |
+| 2026-12-11 | Discord button lit while Discord is in front (founder) | internal/layout:TestDiscordButtonLit |
