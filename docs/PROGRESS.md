@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.64.0: When I exit a game (keep open / minimize)
+
+- `store.Overlay.ExitMinimize`; `app.onStop` keeps the overlay (a.last) or calls `UI.Minimize()`; ADR-0020.
+
 ## 2026-12-11 — v0.63.5: Follow pill removed from video rows (founder)
 
 ## 2026-12-11 — v0.63.4: Share copies https://afked.ai/download/

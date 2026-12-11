@@ -930,18 +930,25 @@ func (a *App) onStop(g detect.Game) {
 	}
 	wasVisible := a.active != nil && a.active.visible
 	if wasVisible {
-		a.state.Metrics.AutoClosed++
+		// The overlay stays with the last game's content (founder,
+		// 2026-12-11: "When I exit a game": keep AFKed open by default, or
+		// minimize it). The shortcut and tray still toggle it, and the next
+		// game's launch switches to that game.
+		a.last, a.lastVisible = a.active.current, true
 	}
 	a.active = nil
+	minimize := a.settings.Overlay.ExitMinimize
 	a.mu.Unlock()
-	if wasVisible {
-		a.Log("game stopped: %s (briefing was open: closed automatically)", g.Name)
-	} else {
+	switch {
+	case !wasVisible:
 		a.Log("game stopped: %s", g.Name)
-	}
-	if wasVisible {
-		a.setOnScreen("")
-		a.UI.Hide() // automatic closure when the game exits
+	case minimize:
+		a.Log("game stopped: %s (AFKed minimized, as set)", g.Name)
+		if m, ok := a.UI.(interface{ Minimize() }); ok {
+			m.Minimize() // the existing small icon (nothing if already minimized)
+		}
+	default:
+		a.Log("game stopped: %s (AFKed kept open, as set)", g.Name)
 	}
 	a.saveState()
 }

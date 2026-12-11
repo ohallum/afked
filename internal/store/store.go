@@ -36,6 +36,10 @@ type OverlaySettings struct {
 	PlayCloses bool `json:"playCloses,omitempty"`
 	// MoveKey: held to drag the locked overlay: "" Ctrl, "alt", "shift".
 	MoveKey string `json:"moveKey,omitempty"`
+	// ExitMinimize: when the game exits, AFKed minimizes to the small icon
+	// instead of staying open (founder, 2026-12-11: Settings › General ›
+	// "When I exit a game"; default: keep AFKed open).
+	ExitMinimize bool `json:"exitMinimize,omitempty"`
 	// StartMini: a game launch opens AFKed as the small icon, checking
 	// in the background, instead of the full briefing (founder,
 	// 2026-12-11). The shortcut and the tray still open the briefing.

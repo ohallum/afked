@@ -31,6 +31,7 @@ const (
 	msgProgress
 	msgHotkey
 	msgNotify
+	msgMinimize
 	timerID   = 1
 	animID    = 2  // loading bar + fade-in (30 ms, only while animating)
 	pulseID   = 3  // AFKed Pulse: close the confirmation after a moment
@@ -293,6 +294,11 @@ func (o *Overlay) ShowMinimized(b briefing.Briefing) {
 	o.mu.Unlock()
 	winapi.PostMessage(o.hwnd, msgShow, 0, 0)
 }
+
+// Minimize: the game exited with "Automatically minimize AFKed" set
+// (founder, 2026-12-11): the existing small icon, same content, tab and
+// scroll. Nothing if it's already small, closed, or still loading.
+func (o *Overlay) Minimize() { winapi.PostMessage(o.hwnd, msgMinimize, 0, 0) }
 
 // Update implements app.UI.
 func (o *Overlay) Update(b briefing.Briefing) {
@@ -1366,6 +1372,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 				o.miniLaunch = false
 			}
 			o.show(it.b, it.update)
+		}
+		return 0
+	case msgMinimize:
+		if o.visible && !o.st.Minimized && !o.loading && !o.exiting && o.b.GameKey != "" {
+			o.minimize()
 		}
 		return 0
 	case msgNotify:
