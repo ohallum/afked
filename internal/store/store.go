@@ -34,6 +34,8 @@ type OverlaySettings struct {
 	// PlayCloses: Time to Play closes AFKed instead of minimizing it to
 	// the small icon (the default since 2026-12-11).
 	PlayCloses bool `json:"playCloses,omitempty"`
+	// MoveKey: held to drag the locked overlay: "" Ctrl, "alt", "shift".
+	MoveKey string `json:"moveKey,omitempty"`
 	// Notifications while minimized (handoff 2026-12-11): "" all,
 	// "custom", "off"; NotifyCats for custom (nil = the defaults, kept when
 	// switching modes); NotifySoundOff turns the signature sound off.

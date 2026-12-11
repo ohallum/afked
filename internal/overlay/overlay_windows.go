@@ -173,6 +173,7 @@ type Overlay struct {
 	freshKnown    map[string]bool    // same, carried through the maximize loading screen
 	pulseAt       time.Time          // the icon's new-content pulse started
 	sbDrag        bool               // dragging the scrollbar
+	miniScroll    float64            // scroll position when minimized
 	miniDX        int32              // minimized: shift so maximize sits under the cursor
 	mdragV        float64            // autoscroll speed (DIPs per second)
 	quickLoad     bool               // a refresh of the briefed game: short completion
@@ -384,6 +385,7 @@ func (o *Overlay) relayout() {
 	}
 	o.st.Resizing = o.resizing
 	o.st.HasDiscord = o.CB.HasDiscord != nil && o.CB.HasDiscord()
+	o.st.MoveKey = set.MoveKey
 	o.st.HideMiniTools = set.HideMiniTools
 	o.st.OverlayWidth = set.Width
 	o.lastW, o.lastMaxH = width, maxH
@@ -1310,7 +1312,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 	case winapi.WM_NCHITTEST:
 		// Locked, with Ctrl held: drag from anywhere, and it stays locked
 		// (founder, 2026-12-10). Windows' own move; the spot is saved.
-		if !o.unlocked && o.visible && !o.resizing && winapi.CtrlHeld() {
+		if !o.unlocked && o.visible && !o.resizing && winapi.KeyHeld(layout.MoveKeyVK(o.Settings().MoveKey)) {
 			return winapi.HTCAPTION
 		}
 		// The minimized pill: drag it anywhere; a plain click opens AFKed
@@ -2353,14 +2355,10 @@ func (o *Overlay) rememberStories() {
 // restoreFromMini opens AFKed from the icon, with what arrived meanwhile
 // at the top of Catch Up.
 func (o *Overlay) restoreFromMini() {
-	o.st.Minimized = false
-	o.st.Teaser = 0
 	o.pulseAt, o.st.MiniPulse = time.Time{}, 0
 	winapi.KillTimer(o.hwnd, miniID)
-	o.st.Fresh = layout.FreshSince(o.b, o.miniKnown)
-	if len(o.st.Fresh) > 0 {
-		o.st.Tab, o.st.Page, o.st.Reader, o.st.Scroll = 0, "", 0, 0
-	}
+	// Back exactly where the player was (reopenState).
+	o.st = reopenState(o.st, o.miniScroll, layout.FreshSince(o.b, o.miniKnown))
 	o.miniKnown = nil
 }
 
@@ -2369,6 +2367,7 @@ func (o *Overlay) restoreFromMini() {
 // (founder, 2026-12-11: "it should be hovering over maximize, not the
 // discord button").
 func (o *Overlay) minimize() {
+	o.miniScroll = o.st.Scroll // reopening returns exactly here (founder, 2026-12-11)
 	o.closeSearch()
 	o.st.Minimized = true
 	o.st.MiniSeen = o.b.NewsCount()

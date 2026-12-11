@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.54.1: reopen keeps your place, custom move key
+
+Details: docs/releases/v0.54.1-cost.md.
+
 ## 2026-12-11 — v0.54.0: game art for all games, favorites-only side menu + Briefing, global Toolkit favorites, CurseForge toggle
 
 Details: docs/releases/v0.54.0-cost.md.

@@ -463,3 +463,18 @@ func TestWideCatchUp(t *testing.T) {
 		t.Fatal("narrow Catch Up stays as it was")
 	}
 }
+
+// TestMoveKey (founder, 2026-12-11): the locked-move key is the player's
+// choice, Ctrl by default, and the lock tooltip names it.
+func TestMoveKey(t *testing.T) {
+	if MoveKeyVK("") != 0x11 || MoveKeyVK("alt") != 0x12 || MoveKeyVK("shift") != 0x10 || MoveKeyLabel("alt") != "Alt" {
+		t.Fatal("move keys")
+	}
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	L := Build(briefing.Demo(now), UIState{MoveKey: "alt"}, ApproxMeasurer{}, 900, 900, now)
+	for _, h := range L.Hits {
+		if h.Action == ActLock && !strings.Contains(h.Tip, "hold Alt") {
+			t.Fatalf("lock tooltip: %q", h.Tip)
+		}
+	}
+}
