@@ -147,3 +147,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Clicking beside the game logo refreshed (founder) | internal/layout:TestGameLogoHitIsTheLogo |
 | 2026-12-11 | Discord opened/minimized hidden behind the full overlay (founder) | internal/overlay:TestFullOverlayStepsBehindDiscord |
 | 2026-12-11 | Discord must never minimize AFKed to the small icon (founder) | internal/overlay:TestFullOverlayStepsBehindDiscord |
+| 2026-12-11 | Light mode too bright: soft grey behind, cards stand out (founder) | internal/layout:TestLightModeOptIn |
