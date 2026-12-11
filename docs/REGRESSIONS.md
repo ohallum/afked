@@ -120,3 +120,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Catch Up card suggests similar games | internal/layout:TestCatchUpDiscovery |
 | 2026-12-11 | Game name refreshes; small icon's wordmark colours were wrong (founder) | internal/layout:TestBannerAndIconBranding |
 | 2026-12-11 | Make AFKed Better disappeared while unlocked (founder) | internal/layout:TestPulseButtonWhenUnlocked |
+| 2026-12-11 | Compact minimized icon: rests as "powered by afked.ai", opens on hover, fades back (founder) | internal/layout:TestCompactMiniIcon |

@@ -31,13 +31,15 @@ const (
 	msgProgress
 	msgHotkey
 	msgNotify
-	timerID  = 1
-	animID   = 2 // loading bar + fade-in (30 ms, only while animating)
-	pulseID  = 3 // AFKed Pulse: close the confirmation after a moment
-	miniID   = 4 // minimized: check for news every MiniRefresh
-	scrollID = 7 // middle-button autoscroll frames
-	sharedID = 9 // "Copied: paste it in Discord" fades back
-	teaserID = 8 // minimized: hide the new-content teaser
+	timerID   = 1
+	animID    = 2  // loading bar + fade-in (30 ms, only while animating)
+	pulseID   = 3  // AFKed Pulse: close the confirmation after a moment
+	miniID    = 4  // minimized: check for news every MiniRefresh
+	scrollID  = 7  // middle-button autoscroll frames
+	sharedID  = 9  // "Copied: paste it in Discord" fades back
+	compactID = 10 // minimized: watch the pointer to open / rest the compact icon
+	veilID    = 11 // minimized: fade frames for the compact icon
+	teaserID  = 8  // minimized: hide the new-content teaser
 )
 
 // MiniRefresh: how often a minimized AFKed checks for news (founder,
@@ -174,6 +176,9 @@ type Overlay struct {
 	pulseAt       time.Time          // the icon's new-content pulse started
 	sbDrag        bool               // dragging the scrollbar
 	miniScroll    float64            // scroll position when minimized
+	outSince      time.Time          // pointer left the small icon at
+	veilStart     time.Time          // compact fade started
+	veilOut       bool               // fading toward the compact chip
 	miniDX        int32              // minimized: shift so maximize sits under the cursor
 	mdragV        float64            // autoscroll speed (DIPs per second)
 	quickLoad     bool               // a refresh of the briefed game: short completion
@@ -1205,6 +1210,7 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.quickRestore()
 			break
 		}
+		o.drawerTo = 0 // from the menu's logo: the menu closes
 		if h.Index == 1 && o.b.GameKey != "" && refresh {
 			// The logo (or the minimized icon's refresh): opened in full,
 			// straight on the loading screen (never the old briefing
@@ -1317,6 +1323,9 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		// The minimized pill: drag it anywhere; a plain click opens AFKed
 		// (WM_EXITSIZEMOVE tells the two apart).
+		if o.st.Minimized && o.visible && o.st.MiniCompact && o.st.Teaser == 0 {
+			return winapi.HTCLIENT // the resting chip: hover opens it, a click opens AFKed
+		}
 		if o.st.Minimized && o.visible {
 			r := winapi.WindowRect(hwnd)
 			sx := int32(int16(l & 0xFFFF))
@@ -1487,6 +1496,14 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		o.relayout()
 		return 0
 	case winapi.WM_TIMER:
+		if w == compactID {
+			o.compactTick()
+			return 0
+		}
+		if w == veilID {
+			o.veilTick()
+			return 0
+		}
 		if w == teaserID {
 			winapi.KillTimer(hwnd, teaserID)
 			if o.st.Teaser != 0 && o.st.Hover.Action != layout.ActOpen { // not while the pointer is on it
@@ -2357,6 +2374,9 @@ func (o *Overlay) rememberStories() {
 func (o *Overlay) restoreFromMini() {
 	o.pulseAt, o.st.MiniPulse = time.Time{}, 0
 	winapi.KillTimer(o.hwnd, miniID)
+	winapi.KillTimer(o.hwnd, compactID)
+	winapi.KillTimer(o.hwnd, veilID)
+	o.st.MiniCompact, o.st.MiniVeil = false, 0
 	// Back exactly where the player was (reopenState).
 	o.st = reopenState(o.st, o.miniScroll, layout.FreshSince(o.b, o.miniKnown))
 	o.miniKnown = nil
@@ -2375,6 +2395,10 @@ func (o *Overlay) minimize() {
 	o.st.Hover = layout.HoverKey{}
 	o.rememberStories()
 	o.miniDX = 0
+	o.st.MiniCompact, o.st.MiniVeil, o.outSince = false, 0, time.Time{}
+	if !o.Settings().MiniFull {
+		winapi.SetTimer(o.hwnd, compactID, 400) // rests as "powered by afked.ai" once the pointer leaves
+	}
 	o.relayout()
 	p := winapi.CursorPos()
 	r := winapi.WindowRect(o.hwnd)
@@ -2456,7 +2480,8 @@ func (o *Overlay) notifyMinimized(b briefing.Briefing) {
 		o.pulseAt = time.Now()
 		winapi.SetTimer(o.hwnd, animID, 33)
 	}
-	o.st.Teaser = eligible[0] + 1 // the newest: a short teaser under the icon
+	o.st.MiniCompact, o.st.MiniVeil, o.outSince = false, 0, time.Time{} // open up for the teaser
+	o.st.Teaser = eligible[0] + 1                                       // the newest: a short teaser under the icon
 	winapi.SetTimer(o.hwnd, teaserID, 7000)
 	if o.CB.NotifyDeliver != nil && o.CB.NotifyDeliver(notify.IDsOf(stories), p, winapi.QuietHours()) {
 		winapi.PlayWave(notify.Sound)
@@ -2504,4 +2529,75 @@ func (o *Overlay) notifyClosed(b briefing.Briefing) {
 		o.CB.NotifyShown(b.GameKey)
 	}
 	o.notifyMinimized(b)
+}
+
+// compactTick watches the pointer while minimized (founder, 2026-12-11:
+// "powered by afked.ai… when I hover over it it appears and when I go away
+// it fades out after a few seconds"): over the icon it opens at once; away
+// for 3 s (and no teaser or pulse) it fades back to the chip.
+func (o *Overlay) compactTick() {
+	if !o.st.Minimized || !o.visible || o.Settings().MiniFull {
+		winapi.KillTimer(o.hwnd, compactID)
+		if o.st.MiniCompact {
+			o.st.MiniCompact = false
+			o.relayout()
+		}
+		return
+	}
+	p := winapi.CursorPos()
+	r := winapi.WindowRect(o.hwnd)
+	inside := p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom
+	switch {
+	case inside:
+		o.outSince = time.Time{}
+		if o.st.MiniCompact || o.veilOut {
+			o.st.MiniCompact, o.veilOut = false, false
+			o.startVeil(false) // fade the controls in
+		}
+	case o.st.MiniCompact || o.veilOut || o.st.Teaser != 0 || !o.pulseAt.IsZero():
+	case o.outSince.IsZero():
+		o.outSince = time.Now()
+	case time.Since(o.outSince) >= 3*time.Second:
+		o.startVeil(true) // fade the controls out, then rest as the chip
+	}
+}
+
+const veilIn, veilOutDur = 150 * time.Millisecond, 300 * time.Millisecond
+
+func (o *Overlay) startVeil(out bool) {
+	if winapi.ReduceMotion() {
+		o.st.MiniCompact, o.st.MiniVeil, o.veilOut = out, 0, false
+		o.relayout()
+		return
+	}
+	o.veilOut, o.veilStart = out, time.Now()
+	if !out {
+		o.st.MiniVeil = 1
+		o.relayout() // full size at once, covered, then revealed
+	}
+	winapi.SetTimer(o.hwnd, veilID, 16)
+}
+
+func (o *Overlay) veilTick() {
+	if o.veilOut {
+		t := float64(time.Since(o.veilStart)) / float64(veilOutDur)
+		if t >= 1 {
+			winapi.KillTimer(o.hwnd, veilID)
+			o.veilOut, o.st.MiniVeil, o.st.MiniCompact = false, 0, true
+			o.relayout()
+			return
+		}
+		o.st.MiniVeil = t
+	} else {
+		t := float64(time.Since(o.veilStart)) / float64(veilIn)
+		if t >= 1 {
+			winapi.KillTimer(o.hwnd, veilID)
+			o.st.MiniVeil = 0
+			o.relayout()
+			return
+		}
+		o.st.MiniVeil = 1 - t
+	}
+	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+	winapi.InvalidateRect(o.hwnd)
 }

@@ -175,6 +175,11 @@ type UIState struct {
 	// for a few seconds (founder, 2026-12-11: "a little notification
 	// slider").
 	Teaser int
+	// MiniCompact: the small icon rests as "powered by afked.ai" and opens
+	// to its full controls on hover (founder, 2026-12-11). MiniVeil 0..1
+	// fades the full controls in and out.
+	MiniCompact bool
+	MiniVeil    float64
 	// MoveKey: the key held to drag the locked overlay (lock tooltip).
 	MoveKey string
 	// SelectAll: the focused text box's text is selected (Ctrl+A).
@@ -1112,6 +1117,9 @@ func MiniButtonsW(b briefing.Briefing, st UIState) float64 {
 // 2026-12-10: "you can just maximize it", no shortcut needed).
 func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 	T := Theme
+	if st.MiniCompact && st.Teaser == 0 {
+		return buildMiniCompact(b, st, m)
+	}
 	W := MiniWidth(b, st)
 	L := Layout{W: W, H: MiniH}
 	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: W, H: MiniH, Radius: MiniH / 2, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
@@ -1212,6 +1220,9 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 			L.Hits = append([]Hit{{X: 0, Y: MiniH, W: W, H: TeaserH, Action: ActOpen, Index: st.Teaser - 1, Key: true, Tip: "Read it"}}, L.Hits...)
 		}
 	}
+	if st.MiniVeil > 0 { // fading the full controls in or out
+		L.Top = append(L.Top, Op{Kind: OpRoundRect, X: 1, Y: 1, W: L.W - 2, H: L.H - 2, Radius: L.Panel[0].Radius - 1, Fill: T.PanelBg, Alpha: math.Min(st.MiniVeil, 0.99)})
+	}
 	return L
 }
 
@@ -1257,4 +1268,59 @@ func ScrollForBar(y, viewY, viewH, barH, maxScroll float64) float64 {
 		return 0
 	}
 	return Clamp((y-viewY-barH/2)/track, 0, 1) * maxScroll
+}
+
+// MiniCompactH: the resting "powered by afked.ai" chip's height.
+const MiniCompactH = 30.0
+
+// buildMiniCompact: the small icon at rest: "powered by afked.ai", plus the
+// new-items count when something arrived. Hover opens the full controls;
+// a click opens AFKed.
+func buildMiniCompact(b briefing.Briefing, st UIState, m Measurer) Layout {
+	T := Theme
+	pw := m.Width("powered by", FontSmall)
+	wmH := 12.0
+	wmScale := wmH / (WordmarkBottom - WordmarkTop)
+	ww := WordmarkWidth * wmScale
+	aiW := m.Width("ai", FontSmallB)
+	W := 14 + pw + 6 + ww + aiW + 14
+	n := b.NewsCount()
+	lbl := fmt.Sprint(n)
+	if n > 99 {
+		lbl = "99+"
+	}
+	bw := math.Max(20, m.Width(lbl, FontBadge)+10)
+	fresh := n > st.MiniSeen
+	if fresh {
+		W += bw + 6
+	}
+	L := Layout{W: W, H: MiniCompactH}
+	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: W, H: MiniCompactH, Radius: MiniCompactH / 2, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
+	if fresh {
+		L.Panel[0].Border = TokBrandAfkPurple
+	}
+	if st.Hover.Action == ActMinimize {
+		L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 2, Y: 2, W: W - 4, H: MiniCompactH - 4, Radius: MiniCompactH/2 - 2, Fill: T.CardHover})
+	}
+	x := 14.0
+	L.Header = append(L.Header, Op{Kind: OpText, X: x, Y: (MiniCompactH - lineH(FontSmall)) / 2, Text: "powered by", Font: FontSmall, Color: T.Text2})
+	x += pw + 6
+	wy := (MiniCompactH-wmH)/2 - WordmarkTop*wmScale
+	L.Header = append(L.Header,
+		Op{Kind: OpPath, X: x, Y: wy, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
+		Op{Kind: OpPath, X: x, Y: wy, W: wmScale, Text: WordmarkEd, Fill: T.Text},
+		Op{Kind: OpPath, X: x, Y: wy, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple})
+	x += ww
+	L.Header = append(L.Header, Op{Kind: OpText, X: x, Y: (MiniCompactH-lineH(FontSmallB))/2 + 1, Text: "ai", Font: FontSmallB, Color: TokBrandAfkPurple})
+	if fresh {
+		bx := W - 10 - bw
+		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: bx, Y: (MiniCompactH - 18) / 2, W: bw, H: 18, Radius: 9, Fill: actionPurple},
+			Op{Kind: OpText, X: bx + (bw-m.Width(lbl, FontBadge))/2, Y: (MiniCompactH - lineH(FontBadge)) / 2, Text: lbl, Font: FontBadge, Color: 0xFFFFFF})
+	}
+	tip := "Open AFKed"
+	if fresh {
+		tip = fmt.Sprintf("Open AFKed · %d new", n-st.MiniSeen)
+	}
+	L.Hits = []Hit{{X: 0, Y: 0, W: W, H: MiniCompactH, Action: ActMinimize, Index: 1, Key: true, Tip: tip}}
+	return L
 }

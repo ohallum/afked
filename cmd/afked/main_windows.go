@@ -39,7 +39,7 @@ import (
 )
 
 var (
-	version = "0.55.0-dev"
+	version = "0.56.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -100,6 +100,7 @@ const (
 	cmdMoveCtrl
 	cmdMoveAlt
 	cmdMoveShift
+	cmdMiniCompact
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
@@ -517,6 +518,9 @@ func main() {
 		case cmdNotifyAll, cmdNotifyCustom, cmdNotifyOff:
 			st.Overlay.NotifyMode = map[uint32]string{cmdNotifyAll: notify.ModeAll, cmdNotifyCustom: notify.ModeCustom, cmdNotifyOff: notify.ModeOff}[id]
 			save()
+		case cmdMiniCompact:
+			st.Overlay.MiniFull = !st.Overlay.MiniFull
+			save()
 		case cmdMoveCtrl, cmdMoveAlt, cmdMoveShift:
 			st.Overlay.MoveKey = map[uint32]string{cmdMoveCtrl: "", cmdMoveAlt: "alt", cmdMoveShift: "shift"}[id]
 			save()
@@ -902,6 +906,7 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 			{Label: "Bottom right", Cmd: cmdMiniBR, On: st.Overlay.MiniCorner == "bottom-right"},
 			{Label: "Bottom left", Cmd: cmdMiniBL, On: st.Overlay.MiniCorner == "bottom-left"},
 			{Label: "Top left", Cmd: cmdMiniTL, On: st.Overlay.MiniCorner == "top-left"}}},
+		layout.SettingRow{Group: "Appearance", Label: "Compact minimized icon", Desc: "Rests as \"powered by afked.ai\"; hover to show its buttons.", Toggle: true, On: !st.Overlay.MiniFull, Cmd: cmdMiniCompact},
 		layout.SettingRow{Group: "Appearance", Label: "Pinned tools on the minimized icon", Desc: "Star a site in Toolkit, then pin it: up to three, one click away.", Toggle: true, On: !st.Overlay.HideMiniTools, Cmd: cmdMiniTools},
 		layout.SettingRow{Group: "Appearance", Label: "Larger text", Toggle: true, On: st.LargerText, Cmd: cmdLargerText},
 		layout.SettingRow{Group: "Briefings", Label: "Tell me if a fullscreen game hides the briefing", Toggle: true, On: st.FullscreenNotice, Cmd: cmdFullscreenNotice},

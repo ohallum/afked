@@ -533,3 +533,23 @@ func TestPulseButtonWhenUnlocked(t *testing.T) {
 		}
 	}
 }
+
+// TestCompactMiniIcon (founder, 2026-12-11): the small icon can rest as
+// "powered by afked.ai" (with the new-items count) and open on hover.
+func TestCompactMiniIcon(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	full := Build(b, UIState{Minimized: true, MiniSeen: b.NewsCount()}, ApproxMeasurer{}, 760, 900, now)
+	chip := Build(b, UIState{Minimized: true, MiniCompact: true, MiniSeen: b.NewsCount()}, ApproxMeasurer{}, 760, 900, now)
+	if chip.H >= full.H || chip.H != MiniCompactH || !strings.Contains(fmt.Sprint(chip.Header), "powered by") {
+		t.Fatalf("compact chip %vx%v vs full %v", chip.W, chip.H, full.W)
+	}
+	newer := Build(b, UIState{Minimized: true, MiniCompact: true, MiniSeen: 0}, ApproxMeasurer{}, 760, 900, now)
+	if newer.W <= chip.W {
+		t.Fatal("new items keep their count on the chip")
+	}
+	teasing := Build(b, UIState{Minimized: true, MiniCompact: true, Teaser: 1}, ApproxMeasurer{}, 760, 900, now)
+	if teasing.H != MiniH+TeaserH {
+		t.Fatal("a teaser opens the icon up")
+	}
+}
