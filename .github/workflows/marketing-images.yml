@@ -7,7 +7,7 @@ name: marketing-images
 on:
   push:
     branches: [main]
-    paths: ["cmd/afked/main_windows.go", "internal/layout/**", "cmd/afked-capture/**", "scripts/marketing-images.sh"]
+    paths: ["cmd/afked/main_windows.go", "internal/layout/**", "cmd/afked-capture/**", "scripts/marketing-images.sh", "scripts/hero-changes.sh"]
   schedule:
     - cron: "41 10 * * 3,6"   # twice a week: the hero follows new patches
   workflow_dispatch:
