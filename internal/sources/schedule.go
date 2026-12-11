@@ -13,11 +13,13 @@ import (
 )
 
 // Automatic refresh rules (founder, 2026-12-11). They apply to background
-// refreshes only: a launch or a click on Refresh fetches as before, within
-// each source's own limits (guard caps, Retry-After, backoff).
+// refreshes only: a launch or a click on Refresh reads every source again
+// (reuseCached), within each source's own limits (guard caps, Retry-After,
+// backoff).
 //
-//	official game news, Steam news   60 min
-//	patch notes and hotfixes          2 h
+//	official game news, Steam news   30 min (was 60; founder 2026-12-11)
+//	patch notes and hotfixes          30 min (was 2 h; founder 2026-12-11)
+//	a meta site's news feed           30 min (Wowhead news carries patch notes)
 //	Reddit, YouTube, creators, Twitch 2 h
 //	events and rewards                4 h
 //	Wowhead, Icy Veins, meta sites    6 h
@@ -25,16 +27,21 @@ import (
 //	recommended settings              48 h
 //	Toolkit, Discord links            7 days
 const (
-	EveryNews     = 60 * time.Minute
-	EveryPatch    = 2 * time.Hour
+	// Official news and patch notes: every 30 minutes (founder,
+	// 2026-12-11: "a big new wow update came out like 10 minutes ago, it
+	// should be skimming patch notes on games more frequent").
+	EveryNews     = 30 * time.Minute
+	EveryPatch    = 30 * time.Minute
 	EveryVideo    = 2 * time.Hour
 	EveryEvents   = 4 * time.Hour
 	EveryMeta     = 6 * time.Hour
 	EveryGuides   = 24 * time.Hour
 	EverySettings = 48 * time.Hour
 	EveryToolkit  = 7 * 24 * time.Hour
-	// AutoCheck: how often AFKed looks for anything due.
-	AutoCheck = 30 * time.Minute
+	// AutoCheck: how often AFKed looks for anything due (a local check;
+	// only due sources are fetched). 10 min so 30-minute sources aren't
+	// pushed to 60 by the per-install stagger.
+	AutoCheck = 10 * time.Minute
 )
 
 var metaHosts = []string{"wowhead.com", "icy-veins.com", "mobalytics.gg", "u.gg", "op.gg", "lolalytics.com", "dotabuff.com",
@@ -64,6 +71,13 @@ func AutoEvery(fd Feed) time.Duration {
 	switch {
 	case fd.Subreddit != "" || fd.ID == "reddit", fd.Kind == "video", fd.Handle != "", strings.Contains(host, "twitch.tv"):
 		return EveryVideo
+	case strings.Contains(u, "/news") || strings.Contains(u, "patch") || strings.Contains(u, "hotfix"):
+		// A meta site's news feed is news (Wowhead news carries WoW's
+		// patch notes and hotfixes first), not its 6-hour guides.
+		if strings.Contains(u, "patch") || strings.Contains(u, "hotfix") {
+			return EveryPatch
+		}
+		return EveryNews
 	case has(metaHosts):
 		return EveryMeta
 	case has(guideHosts) || strings.Contains(u, "guide"):

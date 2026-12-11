@@ -17,7 +17,8 @@ func TestAutoRefreshRules(t *testing.T) {
 		fd   Feed
 		want time.Duration
 	}{
-		{Feed{URL: "https://www.wowhead.com/news/rss/classic", Kind: "press"}, EveryMeta},
+		{Feed{URL: "https://www.wowhead.com/news/rss/classic", Kind: "press"}, EveryNews},
+		{Feed{URL: "https://www.wowhead.com/guides/rss", Kind: "press"}, EveryMeta},
 		{Feed{URL: "https://www.icy-veins.com/wow/rss"}, EveryMeta},
 		{Feed{ID: "youtube", Kind: "video", Handle: "Xaryu"}, EveryVideo},
 		{Feed{ID: "reddit", Subreddit: "wow"}, EveryVideo},
@@ -75,6 +76,46 @@ func TestAutoRefreshRules(t *testing.T) {
 	}
 	if _, err := ff.fetchOne(context.Background(), "g", fd); err != nil || hits != 2 {
 		t.Fatalf("a manual refresh isn't held back by the automatic interval (%d)", hits)
+	}
+}
+
+// Founder (2026-12-11): "a big new wow update came out like 10 minutes ago…
+// hitting refresh button should scan for you too or any time you launch
+// it". A feed read minutes ago (inside the old 15-minute share window) is
+// read again by a launch or the refresh button; background checks still
+// reuse it; a site asking AFKed to wait is always respected. Patch notes
+// and official news are checked every 30 minutes in the background.
+func TestPlayerRefreshReadsAgain(t *testing.T) {
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		w.Write([]byte(`<rss><channel><item><title>Patch notes</title><link>https://x/1</link></item></channel></rss>`))
+	}))
+	defer srv.Close()
+	old := DefaultSchedule
+	DefaultSchedule = &Schedule{Path: filepath.Join(t.TempDir(), "d.json")}
+	defer func() { DefaultSchedule = old }()
+	ff := &FeedFetcher{Client: srv.Client()}
+	fd := Feed{ID: "t", Name: "T", URL: srv.URL + "/feed"}
+	if _, err := ff.fetchOne(context.Background(), "g", fd); err != nil || hits != 1 {
+		t.Fatalf("launch reads (%v, %d)", err, hits)
+	}
+	// Ten minutes later (inside the old 15-minute window).
+	ff.raw[fd.URL] = rawFeed{at: time.Now().Add(-10 * time.Minute), items: ff.raw[fd.URL].items}
+	if _, err := ff.fetchOne(context.Background(), "g", fd); err != nil || hits != 2 {
+		t.Fatalf("the refresh button reads the site again (%d requests)", hits)
+	}
+	if !reuseCached(false, 5*time.Second, false, false) {
+		t.Fatal("within one refresh, a shared feed is read once")
+	}
+	if !reuseCached(true, 10*time.Minute, false, false) || reuseCached(false, 10*time.Minute, true, false) {
+		t.Fatal("background reuses within the window; the player's refresh doesn't")
+	}
+	if !reuseCached(false, time.Hour, false, true) {
+		t.Fatal("a site asking AFKed to wait is always respected")
+	}
+	if EveryPatch > 30*time.Minute || EveryNews > 30*time.Minute {
+		t.Fatal("patch notes and official news every 30 minutes")
 	}
 }
 

@@ -227,6 +227,29 @@ func (f *FeedFetcher) FetchRaw(ctx context.Context, fd Feed) ([]Item, error) {
 	return f.fetchAll(ctx, fd)
 }
 
+// reuseCached: whether a refresh reuses a feed already read instead of
+// asking the site again.
+//   - Always while the site asked AFKed to wait (rate limit / Retry-After).
+//   - Background checks: within the 15-minute share window, or while the
+//     site says its copy is still fresh.
+//   - A launch or the refresh button (founder, 2026-12-11: "hitting refresh
+//     should scan… or any time you launch it, the times it auto scans are
+//     different"): only within the same moment (one refresh reading a feed
+//     shared by several sources). Otherwise it asks the site again, with
+//     If-None-Match / If-Modified-Since, so an unchanged feed costs a 304.
+func reuseCached(background bool, age time.Duration, siteSaysFresh, cooling bool) bool {
+	switch {
+	case cooling:
+		return true
+	case background:
+		return age < sharedTTL || siteSaysFresh
+	}
+	return age < playerDedupe
+}
+
+// playerDedupe: a feed read moments ago in the same player refresh.
+const playerDedupe = 30 * time.Second
+
 // sharedTTL: a feed fetched for one game is reused for others within this
 // window (general sites cover every game: one request, filtered per game).
 const sharedTTL = 15 * time.Minute
@@ -263,9 +286,7 @@ func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]
 		}
 		return nil, nil
 	}
-	if cached && (now.Sub(raw.at) < sharedTTL || now.Before(DefaultPolite.FreshUntil(fd.URL)) || DefaultPolite.Cooling(fd.URL)) {
-		// Shared for 15 min, longer when the source says it's still fresh,
-		// and kept while the site asks us to wait (stale-cache fallback).
+	if cached && reuseCached(IsBackground(ctx), now.Sub(raw.at), now.Before(DefaultPolite.FreshUntil(fd.URL)), DefaultPolite.Cooling(fd.URL)) {
 		return f.filter(gameKey, fd, raw.items), nil
 	}
 	var all []Item

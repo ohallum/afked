@@ -157,3 +157,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Share AFKed: both placements, exact URL, copied state timing/size, honest caught-up (founder handoff) | internal/layout:TestShareAFKed |
 | 2026-12-11 | Right-click Cut/Copy/Paste/Select all in text boxes (founder) | internal/layout:TestTextBoxRightClickMenu |
 | 2026-12-11 | Arrow keys walk the tabs in order, stop at the ends (founder) | internal/layout:TestArrowKeysWalkTheTabs |
+| 2026-12-11 | Refresh/launch reused feeds read up to 15 min earlier; patch notes checked too rarely (founder, WoW Forever) | internal/sources:TestPlayerRefreshReadsAgain |
