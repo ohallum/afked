@@ -153,11 +153,11 @@ type Overlay struct {
 	fading       bool
 	fadeStart    time.Time
 	fadeFrom     layout.Layout
-	fadeLen      time.Duration // this fade's length (fadeDur, or quick for the shortcut)
-	fadeOut      bool          // fading the briefing away, then hide
+	fadeLen      time.Duration   // this fade's length (fadeDur, or quick for the shortcut)
+	fadeOut      bool            // fading the briefing away, then hide
 	miniKnown    map[string]bool // stories on screen when minimized
 	pulseAt      time.Time       // the icon's new-content pulse started
-	recKey       bool          // Settings › Shortcut › Custom: waiting for keys
+	recKey       bool            // Settings › Shortcut › Custom: waiting for keys
 	recMsg       string
 
 	// UI-thread state
