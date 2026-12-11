@@ -2325,3 +2325,6 @@ func (a *App) NotifyDeliver(ids []string, p notify.Prefs, quietOS bool) bool {
 	a.saveState()
 	return play
 }
+
+// Playing: a game is running now (updates wait for this to be false).
+func (a *App) Playing() bool { return a.gameRunning() }

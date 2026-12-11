@@ -13,6 +13,7 @@ import (
 	"afked/internal/notify"
 	"afked/internal/resources"
 	"afked/internal/sponsor"
+	"afked/internal/update"
 	"context"
 	"flag"
 	"fmt"
@@ -38,7 +39,7 @@ import (
 )
 
 var (
-	version = "0.51.0-dev"
+	version = "0.52.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -115,6 +116,7 @@ func main() {
 	portable := flag.Bool("portable", false, "run from the current folder without installing")
 	selfTest := flag.String("selftest", "", "run diagnostics, write screenshots + report to this folder, exit (installs nothing)")
 	_ = flag.Bool("installed", false, "internal: started by the installer")
+	afterUpdate := flag.Bool("after-update", false, "internal: started by an automatic update")
 	flag.Parse()
 	_ = background
 	if *showVersion {
@@ -137,6 +139,9 @@ func main() {
 	dataDir := filepath.Join(base, appName)
 	exe, _ := os.Executable()
 	packaged := winapi.IsPackaged() // Microsoft Store (MSIX) build
+	if *afterUpdate {
+		finishUpdate(exe) // the previous version exits; its file is removed
+	}
 	if *doUninstall {
 		if !packaged {
 			uninstall(exe, dataDir)
@@ -233,6 +238,11 @@ func main() {
 		return intel.Recommend(cat, key, owned, DiscoverCount)
 	}
 	a.Log = logf
+	// Automatic updates: off for Store builds and until the key is built in.
+	upd := &updater{exe: exe, logf: logf, idle: func() bool { return !a.Playing() && !winapi.IsWindowVisible(ov.Window()) }}
+	if !packaged && update.PublicKey != "" {
+		go upd.run(context.Background())
+	}
 	a.Opener = winapi.OpenURL
 	ov.Settings = func() store.OverlaySettings { return a.Settings().Overlay }
 	ov.TextScale = func() float64 {
@@ -418,7 +428,7 @@ func main() {
 			{ID: cmdDemo, Text: "Preview a sample briefing"},
 			{ID: cmdUpdates, Text: "Check for updates"},
 			{},
-			{ID: cmdQuit, Text: "Quit AFKed"},
+			{ID: cmdQuit, Text: "Exit AFKed"},
 		}
 	}
 	// AFKed Pulse ("Make AFKed Better"): local outbox, sent only on Send.
@@ -456,7 +466,28 @@ func main() {
 		case cmdDemo:
 			showDemo()
 		case cmdUpdates:
-			winapi.MessageBox(appName, "You're running AFKed "+version+".\n"+brand.Slogan+"\n"+brand.Tagline+"\n\nAutomatic, signed updates arrive with the public release. Until then, get new builds from the same place you got this one.")
+			go func() {
+				msg := "You're running AFKed " + version + ".\n" + brand.Slogan + "\n" + brand.Tagline + "\n\n"
+				switch {
+				case packaged:
+					msg += "The Microsoft Store keeps AFKed up to date."
+				case update.PublicKey == "":
+					msg += "Automatic updates are being set up. Until then, get new builds from the same place you got this one."
+				default:
+					ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+					v, err := upd.check(ctx)
+					cancel()
+					switch {
+					case err != nil:
+						msg += "Couldn't check for updates right now. AFKed will try again later."
+					case v == "":
+						msg += "You're up to date."
+					default:
+						msg += "AFKed " + v + " is downloaded and verified. It installs automatically the next time no game is running and AFKed is closed."
+					}
+				}
+				winapi.MessageBox(appName, msg)
+			}()
 		case cmdAutostart:
 			if packaged {
 				winapi.OpenURL("ms-settings:startupapps") // Store builds: Windows manages startup
@@ -868,6 +899,7 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 		layout.SettingRow{Group: "Advanced", Label: "Reset settings…", Cmd: cmdReset},
 		// Founder (2026-12-11): last on the page; nobody should pause by
 		// accident. The tray menu still has it.
+		layout.SettingRow{Group: "General", Label: "Exit AFKed", Desc: "Closes AFKed completely until you open it again.", Cmd: cmdQuit},
 		layout.SettingRow{Group: "Advanced", Label: "Pause all briefings", Desc: "No briefing for any game until you turn this off.", Toggle: true, On: a.Paused(), Cmd: cmdPause},
 	)
 	return rows

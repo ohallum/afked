@@ -18,6 +18,8 @@ Labels: **[measured]** from code/CI, **[published]** provider's price page or do
 | 9 | Microsoft Store (company account, distribution, MSIX signing) | Account in verification | $0: company registration free since May 2026 [published]; Store hosts and signs | None | Approved |
 | 10 | Cloudflare Pages (proposed static intel packs + site) | **Evaluated only** | $0: free plan, unlimited static requests and bandwidth [published] | None for static files; Functions/Workers must stay off or fail-closed | Needs a founder account |
 | 11 | Cloudflare R2 | Evaluated, **not recommended** | $0–~$60/month at 1M [published rates] | Usage-billed, no hard cap: violates §14 | Not to be activated |
+| 30 | GitHub Releases (signed automatic updates, v0.52.0) | Built; **off** until the founder adds `UPDATE_SIGNING_KEY` and `UPDATES_PUBLISH` (docs/UPDATES.md) | $0: public repo releases are free, no bandwidth bill [published] | None | Needs founder setup (secret + publishing) |
+| 31 | DuckDuckGo icon service (last-resort site icons, v0.50.0) | In use | $0, keyless | None | Reversible; flagged to founder |
 | 12 | Azure Artifact Signing | Not active | Price not shown on Microsoft's page (historically ~$10/month) [assumption] | Subscription | Only if distributing outside the Store; founder decision |
 | 13 | Domain afked.ai | Owned | Fixed business expense (excluded) | Annual renewal | Founder |
 | 14 | Go toolchain / standard library only | In use | $0 (no third-party modules) | None | — |

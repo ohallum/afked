@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.52.0: signed automatic updates (off until setup), Exit AFKed
+
+Details: docs/releases/v0.52.0-cost.md.
+
 ## 2026-12-11 — v0.51.0: signature notification sound, notification settings
 
 Details: docs/releases/v0.51.0-cost.md.

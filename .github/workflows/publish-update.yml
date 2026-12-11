@@ -1,0 +1,60 @@
+# Signed automatic updates (founder, 2026-12-11: "it needs to auto update").
+# When a new version reaches main, build AFKed.exe, sign its manifest with
+# the UPDATE_SIGNING_KEY secret and publish both as a GitHub Release, where
+# every installed AFKed finds it (internal/update, docs/UPDATES.md).
+#
+# Off until the founder turns it on: it needs the secret AND the repository
+# variable UPDATES_PUBLISH = true (publishing makes the build downloadable
+# from the public repo's Releases page). Free: GitHub Releases on a public
+# repository cost nothing.
+name: publish-update
+on:
+  push:
+    branches: [main]
+    paths: ["cmd/afked/main_windows.go"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-update
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: vars.UPDATES_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: go.mod
+      - name: Version
+        id: v
+        run: echo "version=$(grep -oE 'version *= *"[0-9]+\.[0-9]+\.[0-9]+' cmd/afked/main_windows.go | grep -oE '[0-9.]+$')" >> "$GITHUB_OUTPUT"
+      - name: Already published?
+        id: have
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Build
+        if: steps.have.outputs.skip == 'false'
+        run: ./scripts/build.sh
+      - name: Sign
+        if: steps.have.outputs.skip == 'false'
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          test -n "$UPDATE_SIGNING_KEY" || { echo "UPDATE_SIGNING_KEY secret missing: see docs/UPDATES.md"; exit 1; }
+          V="${{ steps.v.outputs.version }}"
+          go run ./cmd/updatesign -version "$V" -file dist/AFKed.exe \
+            -url "https://github.com/${{ github.repository }}/releases/download/v$V/AFKed.exe" \
+            -notes "AFKed $V" > dist/update.json
+          cat dist/update.json
+      - name: Publish
+        if: steps.have.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          gh release create "v$V" dist/AFKed.exe dist/update.json --title "AFKed $V" --notes "Signed automatic update. Notes: https://afked.ai/#whats-new" --latest
