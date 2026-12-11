@@ -148,7 +148,7 @@ func TestWatchIsOrganized(t *testing.T) {
 		}
 		vids = append(vids, briefing.Story{Item: sources.Item{ID: id, Title: title, Kind: "video", Role: "creator", Source: "C" + id, Views: views, Published: now.Add(-age), URL: u}})
 	}
-	for i := 0; i < 6; i++ {
+	for i := 0; i < 16; i++ {
 		add(fmt.Sprintf("t%d", i), fmt.Sprintf("Raid night recap %d", i), 100000-i*1000, time.Duration(20+i*10)*time.Hour, false)
 	}
 	for i := 0; i < 4; i++ {

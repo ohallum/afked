@@ -27,6 +27,7 @@ var detectScenarios = []detectScenario{
 	{"Epic Launcher program is not a game (2026-12-07)", `Epic Games\Launcher\Portal\Binaries\Win64\EpicHelperX.exe`, ""},
 	{"Riot Client helper is not a game (2026-12-07)", `Riot Games\Riot Client\RiotClientHelper.exe`, ""},
 	{"Black Ops 7 (cod25.exe) is recognised (2026-12-07)", `Call of Duty\_retail_\cod25\cod25.exe`, "steam-3606480"},
+	{"Black Ops 7 exe variant is recognised, not shown as cod25 (2026-12-10)", `Call of Duty\_retail_\cod25\cod25_ship.exe`, "steam-3606480"},
 	{"WoW Forever is recognised (2026-12-07)", `World of Warcraft\_forever_\Wow.exe`, "bnet-wow@forever"},
 	// Other stores' folder layouts (2026-12-08): their games are found,
 	// their own programs are not.

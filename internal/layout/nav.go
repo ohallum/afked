@@ -84,7 +84,9 @@ func TabFilters(b briefing.Briefing, st UIState) []TabFilter {
 	all := []TabFilter{{ID: "", Label: "All"}}
 	switch tab {
 	case 0:
-		return []TabFilter{{ID: DepthFull, Label: "All"}, {ID: DepthNew, Label: "Since Last Played"}, {ID: DepthQuick, Label: "Important"}}
+		// No chips on Catch Up (founder, 2026-12-10: "I dont think we need
+		// these"): it is already the curated briefing. Depth stays a setting.
+		return nil
 	case TabWatch:
 		return watchFilters(b, st)
 	case TabToolkit:

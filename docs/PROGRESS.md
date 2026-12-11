@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-10 — v0.42.0: content integrity, minimize, streamlined Settings, more videos, debug pass
+
+Details: docs/releases/v0.42.0-cost.md. Lessons: docs/INTEL-RULES.md.
+
 ## 2026-12-10 — v0.41.0: organized Watch, guide videos in Meta, community in Toolkit, builds vs loadouts
 
 Details: docs/releases/v0.41.0-cost.md.

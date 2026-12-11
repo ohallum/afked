@@ -1,0 +1,28 @@
+# Intelligence rules (lessons from founder reviews)
+
+These rules are enforced by tests. Read them before changing extraction, clustering, ranking or how a story is shown. Each rule names the review it came from and its regression test.
+
+## Content integrity
+
+1. **One article is one story.** Two different articles from the same publisher (different URLs) are never merged, however similar their titles. An outlet doesn't publish the same news twice. Only the same news from different outlets merges. *(2026-12-10: Wowhead "Tier Token Grouping" and "Tier Set Bonuses Updated" became one card; `intel:TestDifferentArticlesNeverMerge`)*
+2. **The game's name is not evidence.** Words in most of a game's headlines ("wow", "forever") are ignored when comparing titles. *(same review)*
+3. **What's under a headline comes from that headline's own article.** Highlights, grouped facts and summaries belong to the story's lead item. Never borrow lines from another item to fill a card.
+4. **Tables keep their labels.** A row whose label cell spans rows (rowspan) inherits the label above. "5 Set: …" under "Feral" reads "Feral: 5 Set: …". *(2026-12-10; `sources:TestTierBonusTable`)*
+5. **Text from adjacent HTML elements gets a space.** "sec.Barkskin" becomes "sec. Barkskin". Stray punctuation from removed boilerplate ("servers. .") is dropped. *(same test)*
+
+## Relevance and time
+
+6. **Passed maintenance is not news.** Maintenance and downtime notices expire: at their end time, 18 h after a "tonight/today" notice, 30 h otherwise. They stay only when they describe an ongoing gameplay problem. *(`intel:TestStaleNotice`)*
+7. **Never present old as new.** History fills a quiet screen dated "Older" and never counts as new. A months-old patch is never badged NEW. *(`briefing:TestQuietGameReachesBack`, `layout:TestQuietGameArchiveOnScreen`)*
+8. **Words mean what players mean.** Raid loot that "drops" is not a Twitch Drops reward. A video is a guide only when its title says it teaches. Shooters say loadouts; RPGs and MMOs say builds. *(`intel:TestRaidDropsAreNotRewards`, `intel:TestGuideTitles`, `layout:TestBuildsNotLoadoutsForRPGs`)*
+
+## Salience
+
+9. **If the useful part is small, say it in the overlay.** When an article's value is a short set of grouped facts (tokens and their classes), AFKed lists them in its own words, with the outlet credited and linked. Big articles keep a summary and a link. *(`briefing:TestFounderCatchUpReview`)*
+10. **A caption that says nothing doesn't take a catch-up slot.** The video stays in Watch. *(`intel:TestLowContextTitle`)*
+
+## How to check a change
+
+- Build the test from the real headlines in the screenshot or report, not invented ones.
+- Run the briefing end to end (`briefing.Build` → `Compose` → `layout.Build`), not only the unit.
+- Add the regression to `docs/REGRESSIONS.md` before the fix ships.

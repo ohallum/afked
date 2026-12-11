@@ -374,6 +374,11 @@ func (o *Overlay) relayout() {
 	}
 	mg := int32(float64(set.Margin) * S)
 	x, y := o.work.Right-w-mg, o.work.Top+mg
+	// Minimized: the icon sits in its own chosen corner, else where the
+	// overlay sits (its corner, or its dragged spot).
+	if o.st.Minimized && set.MiniCorner != "" {
+		set.Corner, set.Moved = set.MiniCorner, false
+	}
 	switch {
 	case set.Moved:
 		// Where the player put it, kept fully on screen.
@@ -981,6 +986,14 @@ func (o *Overlay) activate(h layout.Hit) {
 		}
 		o.st.Scroll = 0
 		o.relayout() // the menu stays open so the player sees the new size
+	case layout.ActMinimize:
+		// Index 0: the header's minimize button; 1: the pill (restore).
+		o.st.Minimized = h.Index == 0
+		o.st.Hover = layout.HoverKey{}
+		o.relayout()
+	case layout.ActSettingsAdvanced:
+		o.st.SettingsAdvanced = !o.st.SettingsAdvanced
+		o.relayout()
 	case layout.ActTabScroll:
 		o.st.TabFirst, o.st.TabFirstSet = h.Index, true
 		o.relayout()
@@ -1064,6 +1077,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		for _, it := range q {
 			if it.update && !o.visible {
 				continue
+			}
+			if !it.update {
+				// A new briefing (launch, shortcut, tray) opens in full; a
+				// background update keeps a minimized icon minimized.
+				o.st.Minimized = false
 			}
 			o.show(it.b, it.update)
 		}

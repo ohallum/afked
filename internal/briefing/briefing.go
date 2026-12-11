@@ -1014,7 +1014,12 @@ func (b Briefing) IsLatestPatch(s Story) bool {
 }
 
 // MaxVideosPerChannel caps one creator's share of Top Videos.
-const MaxVideosPerChannel = 3
+const MaxVideosPerChannel = 10
+
+// MaxVideos: the most videos Watch lists (founder, 2026-12-10: "a lot
+// more videos and a lot more shorts"); channels take turns, so variety
+// holds.
+const MaxVideos = 60
 
 // topVideos ranks creator videos from the last two weeks by views, with a
 // gentle recency discount (a 2-day-old 300k video beats a 12-day-old 400k).
@@ -1035,12 +1040,15 @@ func topVideos(in Input, shown []Story) []Story {
 		seen["t:"+normTitle(it.Title)] = true
 		return false
 	}
+	// Founder (2026-12-10): "we need to see a lot more videos and a lot
+	// more shorts". Creators and the official channel (where most Shorts
+	// come from), the last 30 days, up to MaxVideos.
 	for _, it := range in.Items {
-		if it.Kind != "video" || it.Role != "creator" || it.Views <= 0 {
+		if it.Kind != "video" || (it.Role != "creator" && it.Role != "official") || it.Views <= 0 {
 			continue
 		}
 		age := in.Now.Sub(it.Published).Hours() / 24
-		if age > 14 || age < -1 || seen[it.URL] || dup(it) {
+		if age > 30 || age < -1 || seen[it.URL] || dup(it) {
 			continue
 		}
 		seen[it.URL] = true
@@ -1049,8 +1057,8 @@ func topVideos(in Input, shown []Story) []Story {
 		}
 		vs = append(vs, v{it, float64(it.Views) * math.Exp(-age/14)})
 	}
-	if len(vs) < 6 {
-		// Few creator videos in two weeks: top up with the most recent
+	if len(vs) < 20 {
+		// Few videos in the last 30 days: top up with the most recent
 		// older ones (and official channels'), dated as older. Founder
 		// (2026-12-10): Watch showed only the creators list.
 		for _, it := range in.Items {
@@ -1069,10 +1077,10 @@ func topVideos(in Input, shown []Story) []Story {
 	var picked []v
 	used := map[string]int{}
 	took := make([]bool, len(vs))
-	for round := 0; round < MaxVideosPerChannel && len(picked) < 12; round++ {
+	for round := 0; round < MaxVideosPerChannel && len(picked) < MaxVideos; round++ {
 		for i, x := range vs {
 			ch := x.it.Source
-			if took[i] || used[ch] != round || len(picked) == 12 {
+			if took[i] || used[ch] != round || len(picked) == MaxVideos {
 				continue
 			}
 			took[i] = true
@@ -1083,7 +1091,7 @@ func topVideos(in Input, shown []Story) []Story {
 	vs = picked
 	var out []Story
 	for i, x := range vs {
-		if i == 12 {
+		if i == MaxVideos {
 			break
 		}
 		out = append(out, Story{Item: x.it, Score: x.score, Section: intel.Media, Confidence: intel.Reported,

@@ -96,6 +96,12 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	rx := width - c.PadX + inset - c.Hit
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActClose, 0, "Close (Esc)", false, closeIcon)
 	rx -= c.Hit + c.Gap
+	// Minimize (founder, 2026-12-10): a small icon stays on screen; click
+	// it to open the briefing again, no shortcut needed.
+	if b.GameKey != "" && width >= 380 { // narrower: no room (the tray and shortcut still work)
+		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActMinimize, 0, "Minimize", false, minimizeIcon)
+		rx -= c.Hit + c.Gap
+	}
 	profileButton(L, b, st, m, rx, top, c)
 	rx -= c.Hit + c.Gap
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSettings, 0, "Settings", st.Page == PageSettings, gear)
@@ -428,6 +434,10 @@ func menuIcon(cx, cy float64, c Color) []Op {
 		ops = append(ops, Op{Kind: OpStroke, Pts: []float64{cx - 7, y, cx + 7, y}, Color: c, W: 2})
 	}
 	return ops
+}
+
+func minimizeIcon(cx, cy float64, c Color) []Op {
+	return []Op{{Kind: OpStroke, Pts: []float64{cx - 6, cy + 1, cx + 6, cy + 1}, Color: c, W: 2}}
 }
 
 func closeIcon(cx, cy float64, c Color) []Op {

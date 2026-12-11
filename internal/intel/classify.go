@@ -74,6 +74,12 @@ func Classify(it sources.Item) Section {
 	if role == "community" && reViral.MatchString(t) && !reMeta.MatchString(t) && !reDiscover.MatchString(t) {
 		return Viral
 	}
+	// Esports news (interviews, rosters, results, tournament announcements)
+	// is not something a player claims or joins (founder, 2026-12-10, CS2:
+	// HLTV interviews were "Claim" in Your Next Move).
+	if IsEsportsNews(it) && !reFreeWord.MatchString(t) {
+		return Community
+	}
 	switch {
 	case reHealth.MatchString(t) && (role == "official" || role == "dev" || it.Engagement >= 1000 || role == "site"):
 		return Health
@@ -150,3 +156,30 @@ func OfferKind(title string) string {
 	}
 	return "reward"
 }
+
+var (
+	reEsports = regexp.MustCompile(`(?i)\b(esports?|playoffs?|qualifiers?|grand finals?|semi-?finals?|quarter-?finals?|group stage|roster|benched|parts ways|transfer window|in-?game leader|igl|pro team|vct|iem|esl pro|pgl|lck|lec|lpl|player of the (month|year)|top 20 players)\b`)
+	// `NertZ: "I think it's just easier…"`, `sycrone on MOUZ's season: "…"`
+	reQuoteHeadline = regexp.MustCompile(`^[\p{L}\p{N} .'’-]{2,40}(:| on [^:"]{2,40}:)\s*["“]`)
+	esportsHosts    = []string{"hltv.org", "liquipedia.net", "vlr.gg", "dotabuff.com/esports", "esports.gg", "lolesports.com", "dexerto.com/esports"}
+)
+
+// IsEsportsNews: a story about pro play, from an esports outlet or with
+// esports vocabulary or an interview-quote headline.
+func IsEsportsNews(it sources.Item) bool {
+	u := strings.ToLower(it.URL)
+	for _, h := range esportsHosts {
+		if strings.Contains(u, h) {
+			return true
+		}
+	}
+	return reQuoteHeadline.MatchString(it.Title) || (reEsports.MatchString(it.Title) && !reGuide.MatchString(it.Title))
+}
+
+// IsClaimable: the text offers something to claim, redeem or earn (free
+// items, drops, codes, rewards, double XP), not just news about an event.
+func IsClaimable(text string) bool {
+	return reFreeWord.MatchString(text) || reClaimish.MatchString(text)
+}
+
+var reClaimish = regexp.MustCompile(`(?i)\b(rewards?|double xp|2xp|bonus xp|login bonus|giveaway|log in to|limited[- ]time (mode|event|reward)s?)\b`)

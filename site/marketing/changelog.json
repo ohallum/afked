@@ -1,5 +1,31 @@
 [
  {
+  "version": "0.42.0",
+  "date": "2026-12-10",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Minimize AFKed to a small icon in the corner and click it to come back, no shortcut needed"
+   },
+   {
+    "kind": "new",
+    "text": "Settings, streamlined: General, Briefings, Appearance, Privacy and a tucked-away Advanced"
+   },
+   {
+    "kind": "new",
+    "text": "Watch shows many more videos and Shorts, from creators and the official channel"
+   },
+   {
+    "kind": "fix",
+    "text": "Each card shows only its own article's details (two articles were being merged)"
+   },
+   {
+    "kind": "fix",
+    "text": "Black Ops 7 shows its real name instead of cod25; esports interviews are no longer \"Claim\" moves"
+   }
+  ]
+ },
+ {
   "version": "0.41.0",
   "date": "2026-12-10",
   "changes": [

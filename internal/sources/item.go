@@ -227,8 +227,8 @@ func Excerpt(body string) string {
 		end := sentenceEnd(rest)
 		sent := strings.TrimSpace(rest[:end])
 		rest = strings.TrimSpace(rest[end:])
-		if sent == "" {
-			continue
+		if strings.Trim(sent, ".!?… ") == "" {
+			continue // a stray "." left by a removed "Continue reading" (". ." in the card)
 		}
 		if len([]rune(sent)) > ExcerptSentenceChars {
 			out = append(out, Truncate(sent, ExcerptSentenceChars))

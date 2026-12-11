@@ -42,6 +42,11 @@ if [ -f "$vsrc" ]; then
   render "$vsrc" "$tmp/v.png"
   convert "$tmp/v.png" -crop 1520x1440+0+0 +repage "$out/afked-videos-tab.png"
 fi
+tsrc="$cap/bnet-wow-forever/window-toolkit-760x720.svg"
+if [ -f "$tsrc" ]; then
+  render "$tsrc" "$tmp/t.png"
+  convert "$tmp/t.png" -crop 1520x1440+0+0 +repage "$out/afked-toolkit.png"
+fi
 "$here/hero-changes.sh" "$cap" "$out" || echo "hero picker failed; hero unchanged"
 python3 "$(dirname "$0")/site-graphics.py" "$(dirname "$out")" --webp-only
 echo "marketing images written to $out"

@@ -115,7 +115,7 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 		for _, sec := range []struct {
 			filter, title string
 			limit         int
-		}{{"top", "Top this week", 3}, {"trending", "Trending now", 3}, {"shorts", "Shorts", 6}, {"guides", "Guides", 3}, {"latest", "Latest uploads", 4}} {
+		}{{"top", "Top this week", 4}, {"trending", "Trending now", 4}, {"shorts", "Shorts", 9}, {"guides", "Guides", 4}, {"latest", "Latest uploads", 6}} {
 			rows := watchRows(b, sec.filter, now, favs)
 			var keep []vrow
 			for _, r := range rows {
@@ -193,7 +193,7 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 		}
 		switch filter {
 		case "top":
-			if short || v.Older || age > 14*24 {
+			if short || v.Older || age > 7*24 {
 				continue
 			}
 		case "trending":

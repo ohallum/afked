@@ -84,9 +84,31 @@ func cluster(items []sources.Item) [][]sources.Item {
 		items []sources.Item
 		toks  map[string]bool
 	}
+	// Background words: in a game's feed, words in most headlines (its
+	// name: "wow", "forever") say nothing about whether two headlines are
+	// the same story (founder, 2026-12-10: two different Wowhead tier
+	// articles were merged into one card).
+	df := map[string]int{}
+	for _, it := range sorted {
+		for w := range tokens(it.Title) {
+			df[w]++
+		}
+	}
+	background := func(tk map[string]bool) map[string]bool {
+		if len(sorted) < 5 {
+			return tk
+		}
+		out := map[string]bool{}
+		for w := range tk {
+			if float64(df[w]) <= 0.3*float64(len(sorted)) {
+				out[w] = true
+			}
+		}
+		return out
+	}
 	var groups []*group
 	for _, it := range sorted {
-		tk := tokens(it.Title)
+		tk := background(tokens(it.Title))
 		var best *group
 		bestSim := 0.0
 		for _, g := range groups {
@@ -96,6 +118,9 @@ func cluster(items []sources.Item) [][]sources.Item {
 			}
 			if len(tk) < 3 || len(g.toks) < 3 {
 				continue // too short to judge: never merge on two words
+			}
+			if samePublisherOtherArticle(g.items, it) {
+				continue // an outlet doesn't publish the same news twice
 			}
 			if s := similarity(tk, g.toks); s > bestSim {
 				best, bestSim = g, s
@@ -112,4 +137,26 @@ func cluster(items []sources.Item) [][]sources.Item {
 		out[i] = g.items
 	}
 	return out
+}
+
+// samePublisherOtherArticle: it comes from a publisher already in the
+// group, under a different URL: a different article, never the same story.
+func samePublisherOtherArticle(group []sources.Item, it sources.Item) bool {
+	pub := strings.ToLower(firstNonEmptyStr(it.Publisher, it.Source))
+	if pub == "" || it.URL == "" || it.Kind == "community" {
+		return false // Reddit threads from one subreddit can be the same story
+	}
+	for _, g := range group {
+		if strings.ToLower(firstNonEmptyStr(g.Publisher, g.Source)) == pub && g.URL != it.URL {
+			return true
+		}
+	}
+	return false
+}
+
+func firstNonEmptyStr(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
 }

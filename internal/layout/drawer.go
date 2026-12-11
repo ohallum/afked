@@ -297,7 +297,7 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	y += 16
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Discover games", Font: Font{Size: 22, Line: 28, Weight: 700}, Color: T.Text})
 	y += 30
-	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Your games and a few worth a look. Click one to open its briefing.", Font: FontSmall, Color: T.Text2})
+	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Click a game to open its briefing.", Font: FontSmall, Color: T.Text2})
 	headerH := y + 28
 
 	var O []Op

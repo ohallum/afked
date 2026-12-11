@@ -251,7 +251,9 @@ func opportunities(b Briefing, now time.Time) []Opportunity {
 			continue // patched out / no longer works: a warning, not an opportunity
 		}
 		switch {
-		case s.Section == intel.Events:
+		case s.Section == intel.Events && (intel.IsClaimable(s.Title+" "+strings.Join(s.Highlights, " ")) || !s.Ends.IsZero()):
+			// Only something a player can actually claim or join before a
+			// deadline (founder, 2026-12-10: "why should this be my next move?").
 			o = Opportunity{Kind: "Claim", Text: s.Title, Ends: s.Ends}
 		case s.Section == intel.Meta && (len(s.Loadout) > 0 || intel.IsRising(s.Title)):
 			o = Opportunity{Kind: "Try", Text: s.Line()}

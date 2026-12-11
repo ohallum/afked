@@ -372,8 +372,11 @@ func TestTopVideosByViews(t *testing.T) {
 	for _, v := range b.TopVideos {
 		ids = append(ids, v.ID)
 	}
-	if strings.Join(ids, ",") != "big,mid,small" {
-		t.Fatalf("creator videos from the last 2 weeks by views (seen included): %v", ids)
+	// Creators and the official channel, last 30 days, by views with a
+	// two-week decay; seen included (founder, 2026-12-10: "a lot more
+	// videos and a lot more shorts").
+	if strings.Join(ids, ",") != "official,old,big,mid,small" {
+		t.Fatalf("videos by views: %v", ids)
 	}
 }
 
@@ -616,8 +619,8 @@ func TestTopVideosMixesCreators(t *testing.T) {
 			t.Fatalf("%s has %d videos (max %d)", ch, n, MaxVideosPerChannel)
 		}
 	}
-	if len(b.TopVideos) != 12 {
-		t.Fatalf("still a full list: %d", len(b.TopVideos))
+	if len(b.TopVideos) < 30 {
+		t.Fatalf("a long list now (founder 2026-12-10): %d", len(b.TopVideos))
 	}
 }
 

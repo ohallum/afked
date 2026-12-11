@@ -193,7 +193,10 @@ func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 				// Hubs install several games in one folder (Call of Duty HQ:
 				// cod24 = Black Ops 6, cod25 = Black Ops 7): the catalog's exact
 				// exe match names the specific game.
-				if cg, hub := w.cat.ByExe(exe), w.cat.BySteamAppID(g.SteamAppID); cg != nil && hub != nil && cg.SteamAppID != 0 && cg.SteamAppID != g.SteamAppID && !hasExe(hub.Exe, exe) {
+				// The catalog's exact exe match also beats a non-Steam library
+				// entry (Battle.net lists Call of Duty HQ installs by product
+				// code: founder 2026-12-10, "why does this say COD 25?").
+				if cg, hub := w.cat.ByExe(exe), w.cat.BySteamAppID(g.SteamAppID); cg != nil && cg.SteamAppID != 0 && cg.SteamAppID != g.SteamAppID && (hub == nil || !hasExe(hub.Exe, exe)) && (hub != nil || (g.SteamAppID == 0 && w.cat.ByName(g.Name) != cg)) {
 					return &Game{Key: "steam-" + strconv.Itoa(cg.SteamAppID), Name: cg.Name, SteamAppID: cg.SteamAppID, PID: p.PID, Source: "library"}, nil
 				}
 				id := g.SteamAppID
@@ -217,8 +220,16 @@ func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 			return w.identify(p, now)
 		}
 	}
-	// 2. Curated catalog (exe names for launchers without readable libraries).
-	if cg := w.cat.ByExe(exe); cg != nil {
+	// 2. Curated catalog (exe names for launchers without readable
+	// libraries). A close variant ("cod25_ship.exe") matches by its stem
+	// against the catalog's names and aliases ("cod25" = Black Ops 7).
+	cg := w.cat.ByExe(exe)
+	if cg == nil {
+		if stem := exeStem(exe); len(stem) >= 4 {
+			cg = w.cat.ByName(stem)
+		}
+	}
+	if cg != nil {
 		g := &Game{Key: cg.ID, Name: cg.Name, SteamAppID: cg.SteamAppID, PID: p.PID, Source: "catalog"}
 		if cg.SteamAppID != 0 {
 			g.Key = "steam-" + strconv.Itoa(cg.SteamAppID)
@@ -239,6 +250,14 @@ func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 		}
 		if name == "" {
 			return nil
+		}
+		// A guessed name that is a catalog name or alias is that game.
+		if cg := w.cat.ByName(name); cg != nil {
+			g := &Game{Key: cg.ID, Name: cg.Name, SteamAppID: cg.SteamAppID, PID: p.PID, Source: source}
+			if cg.SteamAppID != 0 {
+				g.Key = "steam-" + strconv.Itoa(cg.SteamAppID)
+			}
+			return g
 		}
 		return &Game{Key: "local-" + Slug(name), Name: name, SteamAppID: w.steamIDFor(name), PID: p.PID, Source: source}
 	}
@@ -278,6 +297,11 @@ func (w *Watcher) displayName(g InstalledGame) string {
 		if cg := w.cat.BySteamAppID(g.SteamAppID); cg != nil {
 			return cg.Name
 		}
+	}
+	// A launcher's product code that is a catalog alias ("cod25") shows
+	// as the game's real name (Call of Duty: Black Ops 7).
+	if cg := w.cat.ByName(g.Name); cg != nil && !strings.EqualFold(cg.Name, g.Name) && len(strings.Fields(g.Name)) == 1 {
+		return cg.Name
 	}
 	return g.Name
 }
@@ -606,4 +630,14 @@ func (w *Watcher) identifyEdition(p Process, now time.Time) (*Game, *Game) {
 		}
 	}
 	return m, weak
+}
+
+// exeStem: an exe name without its extension and build suffix
+// ("cod25_ship.exe", "cod25-cod.exe" → "cod25").
+func exeStem(exe string) string {
+	e := strings.ToLower(strings.TrimSuffix(strings.ToLower(exe), ".exe"))
+	if i := strings.IndexAny(e, "_-. "); i > 0 {
+		e = e[:i]
+	}
+	return e
 }

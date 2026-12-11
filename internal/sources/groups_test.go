@@ -2,6 +2,7 @@ package sources
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -26,5 +27,24 @@ func TestExtractGroups(t *testing.T) {
 		if got := ExtractGroups(prose); got != nil {
 			t.Errorf("not a group list, got %q", got)
 		}
+	}
+}
+
+// TestTierBonusTable (founder screenshot, 2026-12-10): a set-bonus table
+// whose class cell spans two rows keeps the class on both bonuses, and
+// sentences from adjacent elements don't run together.
+func TestTierBonusTable(t *testing.T) {
+	raw := `<p>The bonuses for the upcoming WoW: Forever tier sets have been updated on live servers.</p>
+<table><tr><th>Spec</th><th>Bonus</th></tr>
+<tr><td rowspan="2">Feral</td><td>2 Set: Increases the damage of your Rake ability by 10%.</td></tr>
+<tr><td>5 Set: Reduces the cooldown of your Berserk ability by 15.0 sec.Barkskin ability by 20 sec</td></tr>
+<tr><td>Restoration</td><td>3 Set: Reduces the cooldown of your Barkskin spell by 10 sec.Increases the range of your Rebirth spell by 15 yards.</td></tr></table>`
+	hs := ExtractHighlights(raw, 6)
+	joined := strings.Join(hs, " | ")
+	if !strings.Contains(joined, "Feral: 5 Set") || strings.Contains(joined, "sec.Barkskin") || strings.Contains(joined, "sec.Increases") {
+		t.Fatalf("highlights: %q", hs)
+	}
+	if got := Excerpt("The bonuses were updated on live servers. . "); strings.Contains(got, ". .") {
+		t.Fatalf("stray period: %q", got)
 	}
 }

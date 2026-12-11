@@ -34,7 +34,7 @@ import (
 )
 
 var (
-	version = "0.41.0-dev"
+	version = "0.42.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -79,6 +79,11 @@ const (
 	cmdPulseReset  // AFKed Pulse: new random feedback ID
 	cmdThemeDark   // Appearance: dark (default)
 	cmdThemeLight  // Appearance: light
+	cmdMiniSame    // minimized icon: the overlay's own corner
+	cmdMiniTR
+	cmdMiniBR
+	cmdMiniBL
+	cmdMiniTL
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
@@ -436,6 +441,9 @@ func main() {
 			st.Overlay.Corner = map[uint32]string{cmdCornerTR: "top-right", cmdCornerTL: "top-left", cmdCornerBR: "bottom-right", cmdCornerBL: "bottom-left", cmdCornerCenter: "center"}[id]
 			st.Overlay.Moved = false // a corner replaces a dragged position
 			save()
+		case cmdMiniSame, cmdMiniTR, cmdMiniBR, cmdMiniBL, cmdMiniTL:
+			st.Overlay.MiniCorner = map[uint32]string{cmdMiniSame: "", cmdMiniTR: "top-right", cmdMiniBR: "bottom-right", cmdMiniBL: "bottom-left", cmdMiniTL: "top-left"}[id]
+			save()
 		case cmdReadTime:
 			st.HideReadTime = !st.HideReadTime
 			save()
@@ -609,11 +617,11 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 	st := a.Settings()
 	var rows []layout.SettingRow
 	if key, name := a.CurrentGame(); key != "" {
-		rows = append(rows, layout.SettingRow{Group: "This game", Label: "Automatic briefings for " + name,
+		rows = append(rows, layout.SettingRow{Group: "Briefings", Label: "Automatic briefings for " + name,
 			Desc:   "Show the briefing every time you launch it. Off: AFKed stays quiet, and the shortcut still opens it.",
 			Toggle: true, On: !st.MutedGames[key], Cmd: cmdGameBriefings})
 	}
-	hk := layout.SettingRow{Group: "Shortcut", Label: "Reopen or close AFKed", Desc: "A system-wide shortcut. AFKed only listens for this one combination."}
+	hk := layout.SettingRow{Group: "General", Label: "Shortcut to reopen or close AFKed", Desc: "Works anywhere, even in game."}
 	for _, c := range []struct {
 		id, label string
 		cmd       int
@@ -628,42 +636,48 @@ func settingsRows(a *app.App, t *tray.Tray, packaged bool) []layout.SettingRow {
 		}
 	}
 	rows = append(rows, hk)
-	corner := layout.SettingRow{Group: "Overlay", Label: "Position", Desc: "Or unlock the padlock at the top and drag the overlay anywhere."}
+	corner := layout.SettingRow{Group: "Appearance", Label: "Position", Desc: "Or hold Ctrl and drag the overlay anywhere."}
 	for _, c := range []struct {
 		v, l string
 		cmd  int
 	}{{"top-right", "Top right", cmdCornerTR}, {"center", "Center", cmdCornerCenter}, {"top-left", "Top left", cmdCornerTL}, {"bottom-right", "Bottom right", cmdCornerBR}, {"bottom-left", "Bottom left", cmdCornerBL}} {
 		corner.Choices = append(corner.Choices, layout.SettingChoice{Label: c.l, Cmd: c.cmd, On: st.Overlay.Corner == c.v && !st.Overlay.Moved})
 	}
-	size := layout.SettingRow{Group: "Overlay", Label: "Size", Choices: []layout.SettingChoice{
+	size := layout.SettingRow{Group: "Appearance", Label: "Size", Desc: "Or drag the overlay's inner edge.", Choices: []layout.SettingChoice{
 		{Label: "Compact", Cmd: cmdSize320, On: layout.SizeIndex(st.Overlay.Width) == 0},
 		{Label: "Standard", Cmd: cmdSize400, On: layout.SizeIndex(st.Overlay.Width) == 1},
 		{Label: "Large", Cmd: cmdSize480, On: layout.SizeIndex(st.Overlay.Width) == 2}}}
-	relaunch := layout.SettingRow{Group: "Briefings", Label: "When I relaunch a game soon after", Desc: "Within 3 hours of the last briefing. The hotkey always opens it.", Choices: []layout.SettingChoice{
+	relaunch := layout.SettingRow{Group: "Briefings", Label: "When I relaunch a game soon after", Desc: "Within 3 hours of your last briefing.", Choices: []layout.SettingChoice{
 		{Label: "Always show the briefing", Cmd: cmdRelaunchAlways, On: st.Relaunch != "quiet"},
 		{Label: "Only if something's new", Cmd: cmdRelaunchNew, On: st.Relaunch == "quiet"}}}
 	rows = append(rows, relaunch,
-		layout.SettingRow{Group: "Briefings", Label: "Show what's new and the reading time", Desc: "Under the game's name: \"5 new stories · 3 min read\".", Toggle: true, On: !st.HideReadTime, Cmd: cmdReadTime},
-		layout.SettingRow{Group: "Briefings", Label: "Mark stories that changed since you read them", Desc: "An UPDATED badge, and the story counts as unread again.", Toggle: true, On: !st.HideUpdated, Cmd: cmdUpdatedBadges},
+		layout.SettingRow{Group: "Briefings", Label: "Show new stories and reading time", Desc: "Under the game's name.", Toggle: true, On: !st.HideReadTime, Cmd: cmdReadTime},
+		layout.SettingRow{Group: "Briefings", Label: "Mark stories that changed since you read them", Toggle: true, On: !st.HideUpdated, Cmd: cmdUpdatedBadges},
 		corner, size,
-		layout.SettingRow{Group: "Overlay", Label: "Appearance", Choices: []layout.SettingChoice{{Label: "Dark", Cmd: cmdThemeDark, On: st.Appearance != "light"}, {Label: "Light", Cmd: cmdThemeLight, On: st.Appearance == "light"}}},
-		layout.SettingRow{Group: "Overlay", Label: "Larger text", Toggle: true, On: st.LargerText, Cmd: cmdLargerText},
-		layout.SettingRow{Group: "Overlay", Label: "Tell me at launch if a fullscreen game hides the briefing", Toggle: true, On: st.FullscreenNotice, Cmd: cmdFullscreenNotice},
-		layout.SettingRow{Group: "Personalization", Label: "Reset what AFKed has learned", Desc: "AFKed learns on this PC from what you open and your \"Was this useful?\" answers. Nothing leaves your computer.", Cmd: cmdResetPersonal},
-		layout.SettingRow{Group: "System", Label: "Pause all briefings", Toggle: true, On: a.Paused(), Cmd: cmdPause},
-		layout.SettingRow{Group: "System", Label: "Start with Windows", Toggle: !packaged, On: st.Autostart, Cmd: cmdAutostart},
-		layout.SettingRow{Group: "System", Label: "Deep detection for unknown games", Desc: "Reads file names next to a game you launch to recognize it. Off by default.", Toggle: true, On: st.DeepDetection, Cmd: cmdDeep},
+		layout.SettingRow{Group: "Appearance", Label: "Theme", Choices: []layout.SettingChoice{{Label: "Dark", Cmd: cmdThemeDark, On: st.Appearance != "light"}, {Label: "Light", Cmd: cmdThemeLight, On: st.Appearance == "light"}}},
+		layout.SettingRow{Group: "Appearance", Label: "When minimized", Desc: "Where the small AFKed icon sits. Click it to open the briefing.", Choices: []layout.SettingChoice{
+			{Label: "Same corner", Cmd: cmdMiniSame, On: st.Overlay.MiniCorner == ""},
+			{Label: "Top right", Cmd: cmdMiniTR, On: st.Overlay.MiniCorner == "top-right"},
+			{Label: "Bottom right", Cmd: cmdMiniBR, On: st.Overlay.MiniCorner == "bottom-right"},
+			{Label: "Bottom left", Cmd: cmdMiniBL, On: st.Overlay.MiniCorner == "bottom-left"},
+			{Label: "Top left", Cmd: cmdMiniTL, On: st.Overlay.MiniCorner == "top-left"}}},
+		layout.SettingRow{Group: "Appearance", Label: "Larger text", Toggle: true, On: st.LargerText, Cmd: cmdLargerText},
+		layout.SettingRow{Group: "Briefings", Label: "Tell me if a fullscreen game hides the briefing", Toggle: true, On: st.FullscreenNotice, Cmd: cmdFullscreenNotice},
+		layout.SettingRow{Group: "Advanced", Label: "Reset what AFKed has learned", Desc: "What you open and rate shapes your briefings, on this PC only.", Cmd: cmdResetPersonal},
+		layout.SettingRow{Group: "General", Label: "Pause all briefings", Toggle: true, On: a.Paused(), Cmd: cmdPause},
+		layout.SettingRow{Group: "General", Label: "Start with Windows", Toggle: !packaged, On: st.Autostart, Cmd: cmdAutostart},
+		layout.SettingRow{Group: "Advanced", Label: "Deep detection for unknown games", Desc: "Reads file names next to an unrecognized game. Off by default.", Toggle: true, On: st.DeepDetection, Cmd: cmdDeep},
 	)
 	if n := a.MutedCount(); n > 0 {
-		rows = append(rows, layout.SettingRow{Group: "System", Label: fmt.Sprintf("Turn automatic briefings back on for all games (%d off)", n), Cmd: cmdUnmute})
+		rows = append(rows, layout.SettingRow{Group: "Briefings", Label: fmt.Sprintf("Turn automatic briefings back on for all games (%d off)", n), Cmd: cmdUnmute})
 	}
 	rows = append(rows,
-		layout.SettingRow{Group: "Privacy & data", Label: "Privacy", Desc: "What AFKed stores and what it never does.", Cmd: cmdPrivacy},
+		layout.SettingRow{Group: "Privacy & data", Label: "Privacy", Desc: "What AFKed stores, and what it never does.", Cmd: cmdPrivacy},
 		layout.SettingRow{Group: "Privacy & data", Label: "Open data folder", Cmd: cmdData},
-		layout.SettingRow{Group: "Privacy & data", Label: "Save diagnostics for support", Desc: "A zip on your Desktop with AFKed's log, settings and what it detected. Nothing is sent: you choose whether to share it.", Cmd: cmdDiagnostics},
-		layout.SettingRow{Group: "Privacy & data", Label: "Reset feedback ID", Desc: "Make AFKed Better tags feedback with a random ID (never your name or hardware) so we can spot repeat reports. Reset it any time.", Cmd: cmdPulseReset},
-		layout.SettingRow{Group: "Privacy & data", Label: "Clear local data…", Cmd: cmdClearData},
-		layout.SettingRow{Group: "Privacy & data", Label: "Reset settings…", Cmd: cmdReset},
+		layout.SettingRow{Group: "Privacy & data", Label: "Save diagnostics for support", Desc: "A zip on your Desktop. Nothing is sent.", Cmd: cmdDiagnostics},
+		layout.SettingRow{Group: "Advanced", Label: "Reset feedback ID", Desc: "Feedback carries a random ID, never your name.", Cmd: cmdPulseReset},
+		layout.SettingRow{Group: "Advanced", Label: "Clear local data…", Cmd: cmdClearData},
+		layout.SettingRow{Group: "Advanced", Label: "Reset settings…", Cmd: cmdReset},
 	)
 	return rows
 }

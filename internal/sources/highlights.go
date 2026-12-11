@@ -53,6 +53,7 @@ func ExtractHighlights(raw string, max int) []string {
 	subject := "" // a short, specific heading ("Annie", "Kar98k") for context
 	// Lists and line breaks first; then prose paragraphs into sentences, so
 	// articles (not just patch-note lists) can be skimmed too.
+	raw = flattenTables(raw)
 	var parts []string
 	for _, p := range reListSplit.Split(raw, -1) {
 		if len(p) > 120 && !reHeading.MatchString(p) {
@@ -160,7 +161,13 @@ var (
 
 // tidyLine drops a glued leading date and turns glued headings into
 // "Heading: change", matching AFKed's "Subject: change" style.
+// reGluedSentence: "by 15.0 sec.Barkskin ability": two sentences from
+// adjacent HTML elements with no space between them (founder screenshot,
+// 2026-12-10). Decimals ("15.0") are untouched: a capital must follow.
+var reGluedSentence = regexp.MustCompile(`([a-z0-9\)])\.([A-Z][a-z])`)
+
 func tidyLine(line string) string {
+	line = reGluedSentence.ReplaceAllString(line, "$1. $2")
 	line = strings.TrimSpace(reLeadDate.ReplaceAllString(line, ""))
 	if m := reGluedHeader.FindStringSubmatchIndex(line); m != nil {
 		head := strings.TrimSpace(line[m[2]:m[3]])
@@ -245,6 +252,63 @@ func ExtractGroups(raw string) []string {
 	}
 	if len(out) > 6 {
 		out = out[:6]
+	}
+	return out
+}
+
+var (
+	reTable = regexp.MustCompile(`(?is)<table\b.*?</table>`)
+	reRow   = regexp.MustCompile(`(?is)<tr\b.*?</tr>`)
+	reCell  = regexp.MustCompile(`(?is)<t[dh]\b[^>]*>(.*?)</t[dh]>`)
+)
+
+// flattenTables turns each table row into one line, "Label: rest". A row
+// with fewer cells than the table's widest (its label cell spans several
+// rows, rowspan) carries the label from the row above, so "5 Set: …" under
+// a spanned "Feral" cell stays "Feral: 5 Set: …" (founder, 2026-12-10).
+func flattenTables(raw string) string {
+	return reTable.ReplaceAllStringFunc(raw, func(tbl string) string {
+		rows := reRow.FindAllString(tbl, -1)
+		width := 0
+		var cells [][]string
+		for _, r := range rows {
+			var cs []string
+			for _, m := range reCell.FindAllStringSubmatch(r, -1) {
+				cs = append(cs, strings.TrimSpace(CleanText(m[1])))
+			}
+			cells = append(cells, cs)
+			if len(cs) > width {
+				width = len(cs)
+			}
+		}
+		var b strings.Builder
+		label := ""
+		for _, cs := range cells {
+			if len(cs) == 0 {
+				continue
+			}
+			if len(cs) == width && width > 1 {
+				label = cs[0]
+				cs = cs[1:]
+			} else if label == "" || width < 2 {
+				label = ""
+			}
+			line := strings.Join(nonEmpty(cs), " · ")
+			if label != "" && line != "" {
+				line = label + ": " + line
+			}
+			b.WriteString("<li>" + line + "</li>")
+		}
+		return b.String()
+	})
+}
+
+func nonEmpty(xs []string) []string {
+	var out []string
+	for _, x := range xs {
+		if x != "" {
+			out = append(out, x)
+		}
 	}
 	return out
 }

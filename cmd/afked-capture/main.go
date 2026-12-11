@@ -90,6 +90,8 @@ func main() {
 	if L := layout.Build(b, func() layout.UIState { v := st; v.Tab = videoTab(b); return v }(), m, 760, 720, now); videoTab(b) != 0 {
 		write(filepath.Join(dir, "window-videos-760x720.svg"), L.SVG(0))
 	}
+	// The Toolkit tab (verified tools + the community to join).
+	write(filepath.Join(dir, "window-toolkit-760x720.svg"), layout.Build(b, func() layout.UIState { v := st; v.Tab = layout.TabToolkit; return v }(), m, 760, 720, now).SVG(0))
 	for _, kind := range []string{"catch-up", "next-move", "events"} {
 		if svg := layout.CardSVG(b, st, m, 430, kind, now); svg != "" {
 			write(filepath.Join(dir, "card-"+kind+".svg"), svg)
@@ -219,10 +221,12 @@ func fail(err error) {
 	os.Exit(1)
 }
 
-// videoTab is the game's Videos tab ID, or 0.
+// videoTab is the game's Watch tab ID (named Videos before v0.40.0), or
+// 0. Debug pass 2026-12-10: still matching "Videos" left the site's video
+// picture stale after the rename.
 func videoTab(b briefing.Briefing) int {
 	for _, t := range layout.GameTabs(b) {
-		if strings.EqualFold(t.Label, "Videos") {
+		if strings.EqualFold(t.Label, "Watch") || strings.EqualFold(t.Label, "Videos") {
 			return int(t.ID)
 		}
 	}

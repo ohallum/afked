@@ -794,3 +794,32 @@ func TestOtherStoresLayouts(t *testing.T) {
 		}
 	}
 }
+
+// TestCod25IsBlackOps7 (founder, 2026-12-10: "why does this say COD 25?"):
+// Black Ops 7 runs as cod25.exe inside Call of Duty HQ. A Battle.net
+// "Call of Duty" install, a product-code library name and an exe variant
+// all name the specific game.
+func TestCod25IsBlackOps7(t *testing.T) {
+	root := t.TempDir()
+	for name, tc := range map[string]struct {
+		lib InstalledGame
+		exe string
+	}{
+		"battle.net hub":       {InstalledGame{Key: "bnet-call-of-duty", Name: "Call of Duty", Launcher: "battlenet", InstallDir: NormPath(filepath.Join(root, "Call of Duty"))}, "cod25.exe"},
+		"product code library": {InstalledGame{Key: "bnet-cod25", Name: "cod25", Launcher: "battlenet", InstallDir: NormPath(filepath.Join(root, "Call of Duty"))}, "cod25.exe"},
+		"exe variant":          {InstalledGame{}, "cod25_ship.exe"},
+	} {
+		sys, _, _ := fixture(t)
+		if tc.lib.Key != "" {
+			sys.launch = []InstalledGame{tc.lib}
+		}
+		w := NewWatcher(sys, cat(t))
+		w.Confirm = 1
+		sys.procs = []Process{{PID: 25, Exe: tc.exe}}
+		sys.paths[25] = filepath.Join(root, "Call of Duty", "_retail_", tc.exe)
+		ev := w.Poll(time.Unix(1_765_000_000, 0))
+		if len(ev) != 1 || ev[0].Game.Name != "Call of Duty: Black Ops 7" {
+			t.Errorf("%s: got %+v", name, ev)
+		}
+	}
+}

@@ -63,13 +63,25 @@ func main() {
 		write("overlay-tab-videos.svg", layout.Build(db, layout.UIState{Tab: 6}, m, 760, 900, now), 0)
 		write("overlay-tab-events.svg", layout.Build(db, layout.UIState{Tab: layout.TabEvents}, m, 760, 900, now), 0)
 		srows := []layout.SettingRow{
-			{Group: "This game", Label: "Automatic briefings for Starfall Arena", Desc: "Show the briefing every time you launch it.", Toggle: true, On: true, Cmd: 1},
-			{Group: "Shortcut", Label: "Reopen or close AFKed", Desc: "A system-wide shortcut. AFKed only listens for this one combination.", Choices: []layout.SettingChoice{{Label: "Alt+Shift+A", Cmd: 2, On: true}, {Label: "Ctrl+Shift+A", Cmd: 3}, {Label: "Ctrl+Alt+A", Cmd: 4}, {Label: "Off", Cmd: 5}}},
-			{Group: "Overlay", Label: "Position", Choices: []layout.SettingChoice{{Label: "Top right", Cmd: 6, On: true}, {Label: "Top left", Cmd: 7}, {Label: "Bottom right", Cmd: 8}, {Label: "Bottom left", Cmd: 9}}},
-			{Group: "Overlay", Label: "Larger text", Toggle: true, Cmd: 10},
-			{Group: "Personalization", Label: "Reset what AFKed has learned", Desc: "AFKed learns on this PC from what you open. Nothing leaves your computer.", Cmd: 11},
+			{Group: "General", Label: "Pause all briefings", Toggle: true, Cmd: 20},
+			{Group: "General", Label: "Start with Windows", Toggle: true, On: true, Cmd: 21},
+			{Group: "General", Label: "Shortcut to reopen or close AFKed", Desc: "Works anywhere, even in game.", Choices: []layout.SettingChoice{{Label: "Alt+Shift+A", Cmd: 2, On: true}, {Label: "Ctrl+Shift+A", Cmd: 3}, {Label: "Ctrl+Alt+A", Cmd: 4}, {Label: "Off", Cmd: 5}}},
+			{Group: "Briefings", Label: "Automatic briefings for Starfall Arena", Toggle: true, On: true, Cmd: 1},
+			{Group: "Briefings", Label: "When I relaunch a game soon after", Desc: "Within 3 hours of your last briefing.", Choices: []layout.SettingChoice{{Label: "Always show the briefing", Cmd: 22, On: true}, {Label: "Only if something's new", Cmd: 23}}},
+			{Group: "Briefings", Label: "Show new stories and reading time", Desc: "Under the game's name.", Toggle: true, On: true, Cmd: 24},
+			{Group: "Briefings", Label: "Mark stories that changed since you read them", Toggle: true, On: true, Cmd: 25},
+			{Group: "Appearance", Label: "Theme", Choices: []layout.SettingChoice{{Label: "Dark", Cmd: 26, On: true}, {Label: "Light", Cmd: 27}}},
+			{Group: "Appearance", Label: "Size", Desc: "Or drag the overlay's inner edge.", Choices: []layout.SettingChoice{{Label: "Compact", Cmd: 28}, {Label: "Standard", Cmd: 29, On: true}, {Label: "Large", Cmd: 30}}},
+			{Group: "Appearance", Label: "Position", Desc: "Or hold Ctrl and drag the overlay anywhere.", Choices: []layout.SettingChoice{{Label: "Top right", Cmd: 6, On: true}, {Label: "Top left", Cmd: 7}, {Label: "Bottom right", Cmd: 8}, {Label: "Bottom left", Cmd: 9}}},
+			{Group: "Appearance", Label: "Larger text", Toggle: true, Cmd: 10},
+			{Group: "Privacy & data", Label: "Privacy", Desc: "What AFKed stores, and what it never does.", Cmd: 31},
+			{Group: "Privacy & data", Label: "Open data folder", Cmd: 32},
+			{Group: "Privacy & data", Label: "Save diagnostics for support", Desc: "A zip on your Desktop. Nothing is sent.", Cmd: 33},
+			{Group: "Advanced", Label: "Deep detection for unknown games", Toggle: true, Cmd: 34},
+			{Group: "Advanced", Label: "Reset what AFKed has learned", Cmd: 11},
 		}
-		write("overlay-settings.svg", layout.Build(db, layout.UIState{Page: layout.PageSettings, Settings: srows}, m, 760, 900, now), 0)
+		write("minimized.svg", layout.Build(db, layout.UIState{Minimized: true}, m, 760, 900, now), 0)
+		write("overlay-settings.svg", layout.Build(db, layout.UIState{Page: layout.PageSettings, Settings: srows}, m, 760, 1700, now), 0)
 		rb := db
 		rb.Note, rb.NoteKind = "Already caught up · checked just now", "caughtup"
 		write("overlay-refreshed.svg", layout.Build(rb, layout.UIState{HotkeyHint: "Alt+Shift+A reopens AFKed"}, m, 760, 700, now), 0)

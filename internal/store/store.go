@@ -29,6 +29,9 @@ type OverlaySettings struct {
 	Moved bool `json:"moved,omitempty"`
 	X     int  `json:"x,omitempty"`
 	Y     int  `json:"y,omitempty"`
+	// MiniCorner: where the minimized icon sits ("" = the overlay's own
+	// corner or spot; founder, 2026-12-10).
+	MiniCorner string `json:"miniCorner,omitempty"`
 }
 
 // Settings are user preferences. Edited from the tray menu or by hand.

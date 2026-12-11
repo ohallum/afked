@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -46,5 +47,53 @@ func TestBuildsNotLoadoutsForRPGs(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("shooters keep Loadouts")
+	}
+}
+
+// TestSettingsStreamlined (founder, 2026-12-10: "make it more streamlined,
+// seems a little busy"): groups in a fixed order; Advanced starts closed
+// and opens on click.
+func TestSettingsStreamlined(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	rows := []SettingRow{
+		{Group: "Advanced", Label: "Reset settings…", Cmd: 9},
+		{Group: "Appearance", Label: "Theme", Choices: []SettingChoice{{Label: "Dark", Cmd: 1, On: true}, {Label: "Light", Cmd: 2}}},
+		{Group: "General", Label: "Pause all briefings", Toggle: true, Cmd: 3},
+		{Group: "Briefings", Label: "Show new stories and reading time", Toggle: true, Cmd: 4},
+	}
+	b := briefing.Demo(now)
+	L := Build(b, UIState{Page: PageSettings, Settings: rows}, ApproxMeasurer{}, 760, 2000, now)
+	txt := allText(L)
+	last := -1
+	for _, g := range []string{"General", "Briefings", "Appearance", "Advanced"} {
+		i := strings.Index(txt, g)
+		if i < last {
+			t.Fatalf("group %q out of order", g)
+		}
+		last = i
+	}
+	if strings.Contains(txt, "Reset settings") || !hasHit(L, ActSettingsAdvanced) {
+		t.Fatal("Advanced starts closed, with a toggle")
+	}
+	if !strings.Contains(allText(Build(b, UIState{Page: PageSettings, Settings: rows, SettingsAdvanced: true}, ApproxMeasurer{}, 760, 2000, now)), "Reset settings") {
+		t.Fatal("Advanced opens")
+	}
+}
+
+// TestMinimize (founder, 2026-12-10: "add a minimize button instead of
+// just closing… you can just maximize it"): a header button collapses the
+// overlay to a small pill showing the new count; clicking it restores.
+func TestMinimize(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	if !hasHit(Build(b, UIState{}, ApproxMeasurer{}, 760, 900, now), ActMinimize) {
+		t.Fatal("header has a minimize button")
+	}
+	L := Build(b, UIState{Minimized: true}, ApproxMeasurer{}, 760, 900, now)
+	if L.W != MiniW || L.H != MiniH || len(L.Hits) != 1 || L.Hits[0].Action != ActMinimize || L.Hits[0].Index != 1 {
+		t.Fatalf("minimized pill: %vx%v hits %+v", L.W, L.H, L.Hits)
+	}
+	if n := b.NewsCount(); n > 0 && !strings.Contains(allText(L), fmt.Sprint(n)) {
+		t.Fatal("the pill shows how many new stories wait")
 	}
 }

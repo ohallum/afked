@@ -3,7 +3,6 @@ package layout
 import (
 	"afked/internal/brand"
 	"math"
-	"strings"
 	"time"
 
 	"afked/internal/briefing"
@@ -42,87 +41,135 @@ func buildSettings(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	y += 16
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Settings", Font: Font{Size: 22, Line: 28, Weight: 700}, Color: T.Text})
 	y += 30
-	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Saved on this PC. AFKed never changes your games or their settings.", Font: FontSmall, Color: T.Text2})
+	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Saved on this PC. Your games are never touched.", Font: FontSmall, Color: T.Text2})
 	headerH := y + 28
 	cy := 4.0
-	group := ""
+	// Founder (2026-12-10): "make it more streamlined, seems a little
+	// busy". Groups in a fixed order, each group one card with thin
+	// dividers between its rows; Advanced (rare, destructive) collapsed.
+	order := []string{"General", "Briefings", "Appearance", "Privacy & data", "Advanced"}
+	byGroup := map[string][]SettingRow{}
 	for _, r := range st.Settings {
-		if r.Group != group {
-			group = r.Group
-			L.Content = append(L.Content, Op{Kind: OpText, X: pad, Y: cy + 8, Text: strings.ToUpper(group), Font: FontBadge, Color: T.AccentSoft})
-			cy += 32
+		if byGroup[r.Group] == nil {
+			found := false
+			for _, g := range order {
+				found = found || g == r.Group
+			}
+			if !found {
+				order = append(order[:len(order)-1], r.Group, "Advanced")
+			}
 		}
+		byGroup[r.Group] = append(byGroup[r.Group], r)
+	}
+	rowH := func(r SettingRow) (float64, []string, []string, []string) {
 		textW := inner - 32
 		if r.Toggle {
 			textW -= 56
 		}
 		lines := Wrap(m, r.Label, FontSmallB, textW, 2)
-		desc := Wrap(m, r.Desc, FontSmall, textW, 3)
+		desc := Wrap(m, r.Desc, FontSmall, textW, 2)
 		note := Wrap(m, r.Note, FontSmall, textW, 2)
-		h := 16 + float64(len(lines))*lineH(FontSmallB) + float64(len(desc)+len(note))*lineH(FontSmall) + 14
-		var chipsH float64
+		h := 14 + float64(len(lines))*lineH(FontSmallB) + float64(len(desc)+len(note))*lineH(FontSmall) + 14
 		if len(r.Choices) > 0 {
-			chipsH = chipRows(m, r.Choices, inner-32) * 36
-			h += chipsH + 4
+			h += chipRows(m, r.Choices, inner-32)*36 + 2
 		}
-		hover := st.Hover.Action == ActCommand && st.Hover.Index == r.Cmd && r.Cmd != 0 && len(r.Choices) == 0
-		fill := T.CardBg
-		if hover {
-			fill = T.CardHover
+		return h, lines, desc, note
+	}
+	for _, g := range order {
+		rows := byGroup[g]
+		if len(rows) == 0 {
+			continue
 		}
-		L.Content = append(L.Content, Op{Kind: OpRoundRect, X: pad, Y: cy, W: inner, H: h, Radius: T.CardRadius, Fill: fill})
-		ty := cy + 14
-		for _, ln := range lines {
-			L.Content = append(L.Content, Op{Kind: OpText, X: pad + 16, Y: ty, Text: ln, Font: FontSmallB, Color: T.Text})
-			ty += lineH(FontSmallB)
-		}
-		for _, ln := range desc {
-			L.Content = append(L.Content, Op{Kind: OpText, X: pad + 16, Y: ty, Text: ln, Font: FontSmall, Color: T.Text2})
-			ty += lineH(FontSmall)
-		}
-		for _, ln := range note {
-			L.Content = append(L.Content, Op{Kind: OpText, X: pad + 16, Y: ty, Text: ln, Font: FontSmall, Color: T.Warning})
-			ty += lineH(FontSmall)
-		}
-		if r.Toggle {
-			sx, sy := pad+inner-16-44, cy+14
-			bg, knob := T.Divider, T.Text2
-			kx := sx + 3
-			if r.On {
-				bg, knob, kx = actionPurple, 0xFFFFFF, sx+44-21
-			}
-			L.Content = append(L.Content,
-				Op{Kind: OpRoundRect, X: sx, Y: sy, W: 44, H: 24, Radius: 12, Fill: bg},
-				Op{Kind: OpRoundRect, X: kx, Y: sy + 3, W: 18, H: 18, Radius: 9, Fill: knob})
-		}
-		if r.Cmd != 0 && len(r.Choices) == 0 {
-			L.Hits = append(L.Hits, Hit{X: pad, Y: cy, W: inner, H: h, Action: ActCommand, Index: r.Cmd, InContent: true})
-		}
-		if len(r.Choices) > 0 {
-			cx, cyy := pad+16, ty+6
-			for _, c := range r.Choices {
-				cw := m.Width(c.Label, FontSmallB) + 24
-				if cx+cw > pad+inner-16 {
-					cx, cyy = pad+16, cyy+36
-				}
-				f, col := T.PanelBg, T.Text2
-				switch {
-				case c.On:
-					f, col = actionPurple, 0xFFFFFF
-				case st.Hover.Action == ActCommand && st.Hover.Index == c.Cmd:
-					f, col = T.CardHover, T.Text
-				}
-				L.Content = append(L.Content, Op{Kind: OpRoundRect, X: cx, Y: cyy, W: cw, H: 30, Radius: 8, Fill: f},
-					Op{Kind: OpText, X: cx + 12, Y: cyy + (30-lineH(FontSmallB))/2, Text: c.Label, Font: FontSmallB, Color: col})
-				L.Hits = append(L.Hits, Hit{X: cx, Y: cyy, W: cw, H: 30, Action: ActCommand, Index: c.Cmd, InContent: true})
-				cx += cw + 8
+		open := g != "Advanced" || st.SettingsAdvanced
+		hd := g
+		if g == "Advanced" {
+			hd = "Advanced ›"
+			if open {
+				hd = "Advanced ⌄"
 			}
 		}
-		cy += h + 8
+		L.Content = append(L.Content, Op{Kind: OpText, X: pad + 2, Y: cy + 6, Text: hd, Font: FontSmallB, Color: T.Text2})
+		if g == "Advanced" {
+			hw := m.Width(hd, FontSmallB) + 16
+			L.Hits = append(L.Hits, Hit{X: pad, Y: cy, W: hw, H: 28, Action: ActSettingsAdvanced, InContent: true, Key: true, Tip: map[bool]string{true: "Hide advanced settings", false: "Show advanced settings"}[open]})
+		}
+		cy += 30
+		if !open {
+			continue
+		}
+		total := 0.0
+		for _, r := range rows {
+			h, _, _, _ := rowH(r)
+			total += h
+		}
+		L.Content = append(L.Content, Op{Kind: OpRoundRect, X: pad, Y: cy, W: inner, H: total, Radius: T.CardRadius, Fill: T.CardBg})
+		for k, r := range rows {
+			h, lines, desc, note := rowH(r)
+			if k > 0 {
+				L.Content = append(L.Content, Op{Kind: OpLine, X: pad + 16, Y: cy, W: inner - 32, H: 1, Fill: T.Divider})
+			}
+			if st.Hover.Action == ActCommand && st.Hover.Index == r.Cmd && r.Cmd != 0 && len(r.Choices) == 0 {
+				L.Content = append(L.Content, Op{Kind: OpRoundRect, X: pad + 2, Y: cy + 2, W: inner - 4, H: h - 4, Radius: T.CardRadius - 2, Fill: T.CardHover})
+			}
+			ty := cy + 14
+			for _, ln := range lines {
+				L.Content = append(L.Content, Op{Kind: OpText, X: pad + 16, Y: ty, Text: ln, Font: FontSmallB, Color: T.Text})
+				ty += lineH(FontSmallB)
+			}
+			for _, ln := range desc {
+				L.Content = append(L.Content, Op{Kind: OpText, X: pad + 16, Y: ty, Text: ln, Font: FontSmall, Color: T.Text2})
+				ty += lineH(FontSmall)
+			}
+			for _, ln := range note {
+				L.Content = append(L.Content, Op{Kind: OpText, X: pad + 16, Y: ty, Text: ln, Font: FontSmall, Color: T.Warning})
+				ty += lineH(FontSmall)
+			}
+			if r.Toggle {
+				sx, sy := pad+inner-16-44, cy+(h-24)/2
+				bg, knob := T.Divider, T.Text2
+				kx := sx + 3
+				if r.On {
+					bg, knob, kx = actionPurple, 0xFFFFFF, sx+44-21
+				}
+				L.Content = append(L.Content,
+					Op{Kind: OpRoundRect, X: sx, Y: sy, W: 44, H: 24, Radius: 12, Fill: bg},
+					Op{Kind: OpRoundRect, X: kx, Y: sy + 3, W: 18, H: 18, Radius: 9, Fill: knob})
+			} else if r.Cmd != 0 && len(r.Choices) == 0 {
+				L.Content = append(L.Content, Op{Kind: OpText, X: pad + inner - 26, Y: cy + (h-lineH(FontBody))/2, Text: "›", Font: FontBody, Color: T.Text2})
+			}
+			if r.Cmd != 0 && len(r.Choices) == 0 {
+				L.Hits = append(L.Hits, Hit{X: pad, Y: cy, W: inner, H: h, Action: ActCommand, Index: r.Cmd, InContent: true})
+			}
+			if len(r.Choices) > 0 {
+				cx, cyy := pad+16, ty+6
+				for _, c := range r.Choices {
+					cw := m.Width(c.Label, FontSmallB) + 24
+					if cx+cw > pad+inner-16 {
+						cx, cyy = pad+16, cyy+36
+					}
+					f, col := T.PanelBg, T.Text2
+					switch {
+					case c.On:
+						f, col = actionPurple, 0xFFFFFF
+					case st.Hover.Action == ActCommand && st.Hover.Index == c.Cmd:
+						f, col = T.CardHover, T.Text
+					}
+					L.Content = append(L.Content, Op{Kind: OpRoundRect, X: cx, Y: cyy, W: cw, H: 30, Radius: 8, Fill: f},
+						Op{Kind: OpText, X: cx + 12, Y: cyy + (30-lineH(FontSmallB))/2, Text: c.Label, Font: FontSmallB, Color: col})
+					L.Hits = append(L.Hits, Hit{X: cx, Y: cyy, W: cw, H: 30, Action: ActCommand, Index: c.Cmd, InContent: true})
+					cx += cw + 8
+				}
+			}
+			cy += h
+		}
+		cy += 18
 	}
 	if len(st.Settings) == 0 {
-		L.Content = append(L.Content, Op{Kind: OpText, X: pad, Y: cy + 8, Text: "Settings are available from the AFKed icon in the notification area.", Font: FontSmall, Color: T.Text2})
-		cy += 40
+		for _, ln := range Wrap(m, "Settings are available from the AFKed icon in the notification area.", FontSmall, inner, 3) {
+			L.Content = append(L.Content, Op{Kind: OpText, X: pad, Y: cy + 8, Text: ln, Font: FontSmall, Color: T.Text2})
+			cy += lineH(FontSmall)
+		}
+		cy += 24
 	}
 	// App information: the company tagline, quietly at the end.
 	cy += 10

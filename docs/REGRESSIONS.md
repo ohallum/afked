@@ -46,7 +46,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | Don't Miss Out listed an event and its trailer as two rows | internal/layout:TestRewardsNoDuplicateEvents |
 | 2026-12-10 | Feedback page crashed when the confirmation had no note under it | internal/layout:TestFeedbackSentWithoutNote |
 | 2026-12-10 | A leak was labelled Reported in the catch-up | internal/briefing:TestComposeLeakLabelled |
-| 2026-12-10 | "since earlier today" too close to the Quick/Full/Sweaty switch | internal/layout:TestAwayLabelClearOfDepthControl |
+| 2026-12-10 | "since earlier today" too close to the Quick/Full/Sweaty switch (switch removed in v0.42.0) | internal/layout:TestOverviewDepths |
 | 2026-12-10 | A free item ("Purple Campfire") was labelled EVENT | internal/intel:TestOfferKind |
 | 2026-12-10 | Game Discovery tiles did nothing when clicked; should be your games | internal/layout:TestGameDiscoveryOpensYourGames |
 | 2026-12-10 | Six Discord servers filled the WoW Forever toolkit (the limit skipped only the third) | internal/resources:TestDiscordDoesNotDominate |
@@ -63,3 +63,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-10 | Caption-only official short ("Ditto, we were thinking…") took a catch-up slot | internal/intel:TestLowContextTitle, internal/briefing:TestFounderCatchUpReview |
 | 2026-12-10 | Watch was one long list; Meta had no guide videos; Discord/subreddits only in Community | internal/layout:TestWatchIsOrganized, TestCommunityPlacesInToolkit |
 | 2026-12-10 | "Loadouts" wording on WoW Forever (shooter term on an MMO) | internal/layout:TestBuildsNotLoadoutsForRPGs |
+| 2026-12-10 | Black Ops 7 shown as "cod25" (launcher product code / exe variant beat the catalog; selftest scenario added) | internal/detect:TestCod25IsBlackOps7 |
+| 2026-12-10 | Different articles from one outlet merged (tier card bullets from another article); rowspan table lost class labels; glued sentences | internal/intel:TestDifferentArticlesNeverMerge, internal/sources:TestTierBonusTable |
+| 2026-12-10 | CS2 Your Next Move: HLTV interviews labelled "Claim" | internal/intel:TestEsportsNewsIsNotAClaim |
+| 2026-12-10 | Text past the panel edge at 400px (Discover, Settings, Toolkit community note) | internal/layout:TestNoOverflowAnywhere |
+| 2026-12-10 | Site's video picture stale since the Videos → Watch rename (capture matched "Videos") | cmd/afked-capture videoTab (Watch) |

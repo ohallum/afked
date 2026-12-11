@@ -1273,8 +1273,11 @@ func redditHub(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, fl
 	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: briefing.ShortName(b.GameName) + " community", Font: FontTitle, Color: T.Text})
 	y += lineH(FontTitle) + 2
 	note := "Opens Discord or Reddit in your browser. AFKed links to the community; it doesn't copy it."
-	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: note, Font: FontSmall, Color: T.Text2})
-	y += lineH(FontSmall) + 12
+	for _, ln := range Wrap(m, note, FontSmall, w-4, 3) {
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
+		y += lineH(FontSmall)
+	}
+	y += 12
 	group := ""
 	x := 0.0
 	rank := 0
