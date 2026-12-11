@@ -192,3 +192,8 @@ var reMetaVideo = regexp.MustCompile(`(?i)\b(tier ?lists?|[sa]-tier|best (loadou
 
 // IsMetaVideo: the title is about builds, tier lists or set-ups.
 func IsMetaVideo(t string) bool { return reMetaVideo.MatchString(t) }
+
+var reRanking = regexp.MustCompile(`(?i)\b(tier ?lists?|[sabcd]-tier|rankings?|ranked|ranking every|best (to|and) worst|top \d+|power rankings?|meta report)\b`)
+
+// IsRankingVideo: a tier list or ranking (leads Meta's videos).
+func IsRankingVideo(t string) bool { return reRanking.MatchString(t) }

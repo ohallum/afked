@@ -222,7 +222,15 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 		}
 		rows = append(rows, vrow{v, base + k, sc})
 	}
-	sort.SliceStable(rows, func(i, j int) bool { return rows[i].score > rows[j].score })
+	// Favorite creators rank first in every list (founder, 2026-12-11:
+	// "favoriting… will just prioritize those higher up in your lists").
+	sort.SliceStable(rows, func(i, j int) bool {
+		fi, fj := favs[briefing.CreatorKey(rows[i].s.ChannelURL, rows[i].s.Source)], favs[briefing.CreatorKey(rows[j].s.ChannelURL, rows[j].s.Source)]
+		if fi != fj {
+			return fi
+		}
+		return rows[i].score > rows[j].score
+	})
 	return rows
 }
 
@@ -328,6 +336,11 @@ func videoSection(m Measurer, b briefing.Briefing, st UIState, w float64, now ti
 			x = 14
 		}
 		tw := w - x - 44
+		if NewVideo(b, v) { // new since last time: the dot the tab's count points to
+			ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y + 12 + lineH(FontSmallB)/2 - 3.5, W: 7, H: 7, Radius: 3.5, Fill: TokBrandAfkPurple})
+			x += 13
+			tw -= 13
+		}
 		ops = append(ops, Op{Kind: OpText, X: x, Y: y + 12, Text: line1(m, v.Title, FontSmallB, tw), Font: FontSmallB, Color: T.Text})
 		meta := v.Source
 		if v.Views > 0 {
@@ -398,11 +411,21 @@ func favoritesView(m Measurer, b briefing.Briefing, st UIState, w float64, now t
 		// no filters or search box around an empty list.
 		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: "Follow the creators you like", Font: FontTitle, Color: T.Text})
 		y += lineH(FontTitle) + 6
-		for _, ln := range Wrap(m, "Tap the star on any video to follow its creator. Their new videos then show up here and at the top of All videos, in every game you play.", FontBody, w, 4) {
+		for _, ln := range Wrap(m, "Tap the star on any video or creator, or type a YouTube @handle below. Their new videos about this game then rank first in Watch, in every game you play.", FontBody, w, 4) {
 			ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
 			y += lineH(FontBody)
 		}
-		return ops, y + 10, hits
+		y += 10
+		sops, sh, shits := contentSearch(m, st, w, "Type a YouTube @handle and press Enter to follow")
+		for _, op := range sops {
+			op.Y += y
+			ops = append(ops, op)
+		}
+		for _, h := range shits {
+			h.Y += y
+			hits = append(hits, h)
+		}
+		return ops, y + sh + 10, hits
 	}
 	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: title, Font: FontTitle, Color: T.Text})
 	if compact && len(st.FavCreators) > 2 {
@@ -426,8 +449,8 @@ func favoritesView(m Measurer, b briefing.Briefing, st UIState, w float64, now t
 			hits = append(hits, h)
 		}
 		y += ch + 10
-		if len(st.FavCreators) > 6 { // a search box only when there's a list to search
-			sops, sh, shits := contentSearch(m, st, w, "Search your favorite creators")
+		{ // search the list, or follow someone new by @handle
+			sops, sh, shits := contentSearch(m, st, w, "Search favorites, or type a YouTube @handle to follow")
 			for _, op := range sops {
 				op.Y += y
 				ops = append(ops, op)
@@ -441,6 +464,12 @@ func favoritesView(m Measurer, b briefing.Briefing, st UIState, w float64, now t
 	}
 	var list []store.FavCreator
 	q := strings.ToLower(strings.TrimSpace(st.Query))
+	if !compact && strings.HasPrefix(q, "@") && len(q) > 2 {
+		lbl := "Press Enter to follow " + strings.TrimSpace(st.Query) + " on YouTube"
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: line1(m, lbl, FontSmallB, w), Font: FontSmallB, Color: T.AccentSoft})
+		y += lineH(FontSmallB) + 10
+		q = strings.TrimPrefix(q, "@")
+	}
 	for _, f := range st.FavCreators {
 		if !compact && st.FavScope == "this" && !covers(f, b.GameName) {
 			continue

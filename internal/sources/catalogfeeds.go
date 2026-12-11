@@ -73,6 +73,26 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 				})
 			}
 		}
+		// The player's favorite creators (global): their own channels, for
+		// this game only (founder refresh rules 2026-12-11: favorite
+		// creators every 2 h, the one exception to "active game only").
+		if FavoriteCreators != nil {
+			terms, other := GameTerms(cat, g)
+			have := map[string]bool{}
+			for _, h := range g.Creators {
+				have[strings.ToLower(strings.TrimPrefix(h, "@"))] = true
+			}
+			for _, c := range FavoriteCreators() {
+				switch {
+				case c.Handle != "" && !have[strings.ToLower(c.Handle)]:
+					have[strings.ToLower(c.Handle)] = true
+					out = append(out, Feed{ID: "youtube-creator", Name: "YouTube · @" + c.Handle, Kind: "video", Role: "creator", Max: 6, Handle: c.Handle, Relevant: terms, OffTopic: other})
+				case c.ChannelID != "":
+					out = append(out, Feed{ID: "youtube-creator", Name: "YouTube · " + c.Name, Kind: "video", Role: "creator", Max: 6,
+						URL: "https://www.youtube.com/feeds/videos.xml?channel_id=" + url.QueryEscape(c.ChannelID), Relevant: terms, OffTopic: other})
+				}
+			}
+		}
 		if g.SkipNewsSites {
 			return out
 		}
@@ -174,3 +194,39 @@ func AboutAnotherGame(it Item, terms, other []string) bool {
 // Reddit is reached through locally generated links instead. The adapter
 // is kept so authorized access can be switched on later.
 var RedditDataAuthorized = false
+
+// CreatorRef is a favorite creator's YouTube channel (by @handle or ID).
+type CreatorRef struct{ Handle, ChannelID, Name string }
+
+// FavoriteCreators, when set, lists the player's favorite creators.
+var FavoriteCreators func() []CreatorRef
+
+// CreatorRefFromURL reads a YouTube channel address ("@handle",
+// youtube.com/@handle, youtube.com/channel/UC…); ok false otherwise.
+func CreatorRefFromURL(s string) (CreatorRef, bool) {
+	s = strings.TrimSpace(s)
+	if strings.HasPrefix(s, "@") && len(s) > 2 && !strings.ContainsAny(s, " /") {
+		return CreatorRef{Handle: s[1:], Name: s[1:]}, true
+	}
+	u, err := url.Parse(s)
+	if err != nil || u.Host == "" {
+		if !strings.Contains(s, "youtube.com/") {
+			return CreatorRef{}, false
+		}
+		if u, err = url.Parse("https://" + s); err != nil {
+			return CreatorRef{}, false
+		}
+	}
+	h := strings.TrimPrefix(strings.ToLower(u.Hostname()), "www.")
+	if h != "youtube.com" && h != "m.youtube.com" {
+		return CreatorRef{}, false
+	}
+	parts := strings.Split(strings.Trim(u.Path, "/"), "/")
+	switch {
+	case len(parts) >= 1 && strings.HasPrefix(parts[0], "@") && len(parts[0]) > 2:
+		return CreatorRef{Handle: parts[0][1:], Name: parts[0][1:]}, true
+	case len(parts) >= 2 && parts[0] == "channel" && strings.HasPrefix(parts[1], "UC"):
+		return CreatorRef{ChannelID: parts[1], Name: parts[1]}, true
+	}
+	return CreatorRef{}, false
+}

@@ -96,3 +96,22 @@ func TestRefusedAccessSuspends(t *testing.T) {
 		t.Fatal("refused automated access: leave the site alone")
 	}
 }
+
+// TestFavoriteCreatorFeeds: a favorite creator's channel is read for the
+// active game, filtered to it; addresses parse from @handles and URLs.
+func TestFavoriteCreatorFeeds(t *testing.T) {
+	for in, want := range map[string]CreatorRef{
+		"@Xaryu":                              {Handle: "Xaryu", Name: "Xaryu"},
+		"https://www.youtube.com/@MrGM":       {Handle: "MrGM", Name: "MrGM"},
+		"youtube.com/channel/UC123abc/videos": {ChannelID: "UC123abc", Name: "UC123abc"},
+	} {
+		if got, ok := CreatorRefFromURL(in); !ok || got != want {
+			t.Fatalf("%s: %+v %v", in, got, ok)
+		}
+	}
+	for _, bad := range []string{"Xaryu", "@", "https://twitch.tv/xaryu", "@two words"} {
+		if _, ok := CreatorRefFromURL(bad); ok {
+			t.Fatalf("%q should not parse", bad)
+		}
+	}
+}

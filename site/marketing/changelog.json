@@ -1,5 +1,39 @@
 [
  {
+  "version": "0.50.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Meta leads with the top build and loadout videos for every game"
+   },
+   {
+    "kind": "new",
+    "text": "Search suggestions made for your game"
+   },
+   {
+    "kind": "new",
+    "text": "Follow any YouTube creator by @handle; favorites rank first in Watch"
+   },
+   {
+    "kind": "new",
+    "text": "A new-story teaser slides out from the minimized icon"
+   },
+   {
+    "kind": "new",
+    "text": "Share to Discord from any story"
+   },
+   {
+    "kind": "new",
+    "text": "Smooth wheel-drag scrolling, a draggable scrollbar, and resizing from both edges"
+   },
+   {
+    "kind": "fix",
+    "text": "Opening from the minimized icon is instant"
+   }
+  ]
+ },
+ {
   "version": "0.49.0",
   "date": "2026-12-11",
   "changes": [

@@ -104,6 +104,7 @@ const (
 	ActResPin           // Toolkit: pin a starred b.Resources[Index] to the minimized icon
 	ActDismissFresh     // Catch Up: dismiss "New while minimized"
 	ActGameFav          // Discover › Your games: star b.MyGames[Index]
+	ActShareDiscord     // reader: copy the story's headline + link and bring Discord forward
 	ActResSuggest       // Resources: suggest a resource (opens the feedback page)
 	ActTabFilter        // a tab's filter chip (Index into TabFilters)
 	ActTabSearch        // focus the search field inside a tab (Toolkit, My Favorites)
@@ -143,8 +144,9 @@ type HoverKey struct {
 // UIState is the overlay's interactive state.
 type UIState struct {
 	// ResizeEdge: "left" or "right", the edge that drags to resize ("" off).
-	ResizeEdge string
-	Resizing   bool // the edge is being dragged
+	ResizeEdge  string
+	ResizeOuter bool // dragging the outer edge
+	Resizing    bool // the edge is being dragged
 	// OverlayWidth: the saved width (the avatar menu's quick sizes).
 	OverlayWidth int
 	// TabFirst: the narrow tab bar's first visible tab, once the player
@@ -169,6 +171,10 @@ type UIState struct {
 	// Fresh: stories that arrived while AFKed was minimized, shown at the
 	// top of Catch Up until opened or dismissed (founder, 2026-12-11).
 	Fresh []int
+	// Teaser: minimized, a new story (index+1) slides out under the icon
+	// for a few seconds (founder, 2026-12-11: "a little notification
+	// slider").
+	Teaser int
 	// SelectAll: the focused text box's text is selected (Ctrl+A).
 	SelectAll bool
 	Expanded  map[int]bool
@@ -239,6 +245,8 @@ type UIState struct {
 	BuildOpen int
 	// Copied: a build was just copied (pick index+1), for the confirmation.
 	Copied int
+	// Shared: "Share to Discord" just copied the story (confirmation).
+	Shared bool
 	// ClassOpen: the expanded class build on the Meta tab (spec index+1).
 	ClassOpen int
 	// Pulse: the "Make AFKed Better" page (PageFeedback).
@@ -376,18 +384,22 @@ func resizeEdge(L *Layout, st UIState) {
 	if st.ResizeEdge == "" {
 		return
 	}
-	x := 0.0
+	// Both edges resize (founder, 2026-12-11: "on both sides if you
+	// want"): Index 0 the inner edge, 1 the outer one.
+	inner, outer := 0.0, L.W-ResizeGrip
 	if st.ResizeEdge == "right" {
-		x = L.W - ResizeGrip
+		inner, outer = L.W-ResizeGrip, 0
 	}
-	if st.Hover.Action == ActResize || st.Resizing {
-		lx := x + 1
-		if st.ResizeEdge == "right" {
-			lx = L.W - 4
+	for k, x := range []float64{inner, outer} {
+		if (st.Hover.Action == ActResize && st.Hover.Index == k) || (st.Resizing && st.ResizeOuter == (k == 1)) {
+			lx := x + 1
+			if x > 0 {
+				lx = L.W - 4
+			}
+			L.Top = append(L.Top, Op{Kind: OpRoundRect, X: lx, Y: 18, W: 3, H: L.H - 36, Radius: 1.5, Fill: TokBrandAfkPurple})
 		}
-		L.Top = append(L.Top, Op{Kind: OpRoundRect, X: lx, Y: 18, W: 3, H: L.H - 36, Radius: 1.5, Fill: TokBrandAfkPurple})
+		L.Hits = append([]Hit{{X: x, Y: 0, W: ResizeGrip, H: L.H, Action: ActResize, Index: k, Tip: "Drag to resize"}}, L.Hits...)
 	}
-	L.Hits = append([]Hit{{X: x, Y: 0, W: ResizeGrip, H: L.H, Action: ActResize, Tip: "Drag to resize"}}, L.Hits...)
 }
 
 // GridMinWidth is the width from which the sectioned briefing (approved
@@ -1072,6 +1084,15 @@ func MiniTools(b briefing.Briefing, st UIState) []int {
 
 // MiniWidth: the pill's width (wider with the Discord and tool buttons).
 func MiniWidth(b briefing.Briefing, st UIState) float64 {
+	if st.Teaser > 0 {
+		if w := miniBaseWidth(b, st); w < MiniTeaserW {
+			return MiniTeaserW
+		}
+	}
+	return miniBaseWidth(b, st)
+}
+
+func miniBaseWidth(b briefing.Briefing, st UIState) float64 {
 	w := MiniW + float64(len(MiniTools(b, st)))*MiniRefreshW
 	if st.HasDiscord {
 		w += MiniRefreshW
@@ -1081,7 +1102,7 @@ func MiniWidth(b briefing.Briefing, st UIState) float64 {
 
 // MiniButtonsW: the width of the pill's buttons at its right end.
 func MiniButtonsW(b briefing.Briefing, st UIState) float64 {
-	return MiniWidth(b, st) - (MiniW - MiniRefreshW)
+	return miniBaseWidth(b, st) - (MiniW - MiniRefreshW) // the buttons, not the teaser's extra width
 }
 
 // buildMini: the minimized overlay, a small pill with the wordmark and how
@@ -1130,7 +1151,7 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 	}
 	L.Header = append(L.Header, Op{Kind: OpLine, X: rx, Y: 10, W: 1, H: MiniH - 20, Fill: T.Divider})
 	L.Header = append(L.Header, maximizeIcon(rx+(MiniRefreshW-4)/2, MiniH/2, T.Text2)...)
-	L.Hits = []Hit{{X: rx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActRefresh, Index: 1, Key: true, Tip: "Maximize"}}
+	L.Hits = []Hit{{X: rx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActRefresh, Index: 1, Key: true, Tip: "Open AFKed"}}
 	left := rx
 	if st.HasDiscord {
 		dx := rx - MiniRefreshW
@@ -1162,8 +1183,34 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 		left = tx
 	}
 	L.Hits = append(L.Hits, Hit{X: 0, Y: 0, W: left, H: MiniH, Action: ActMinimize, Index: 1, Key: true, Tip: tip})
+	if st.Teaser > 0 {
+		if s, ok := b.StoryAt(st.Teaser - 1); ok {
+			// The card grows a row: "New" and the headline; click to read.
+			L.H = MiniH + TeaserH
+			L.Panel[0].H, L.Panel[0].Radius = L.H, 18
+			if len(L.Panel) > 1 {
+				L.Panel = L.Panel[:1]
+			}
+			L.Panel = append(L.Panel, Op{Kind: OpLine, X: 14, Y: MiniH, W: W - 28, H: 1, Fill: T.Divider})
+			if st.Hover.Action == ActOpen && st.Hover.Index == st.Teaser-1 {
+				L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 4, Y: MiniH + 3, W: W - 8, H: TeaserH - 7, Radius: 14, Fill: T.CardHover})
+			}
+			bw := m.Width("New", FontBadge) + 14
+			ty := MiniH + (TeaserH-lineH(FontSmallB))/2
+			L.Header = append(L.Header, Op{Kind: OpRoundRect, X: 14, Y: MiniH + (TeaserH-18)/2, W: bw, H: 18, Radius: 9, Fill: TokBrandAfkPurple},
+				Op{Kind: OpText, X: 21, Y: MiniH + (TeaserH-lineH(FontBadge))/2, Text: "New", Font: FontBadge, Color: TokBrandCloudWhite},
+				Op{Kind: OpText, X: 14 + bw + 8, Y: ty, Text: line1(m, s.Line(), FontSmallB, W-bw-40), Font: FontSmallB, Color: T.Text})
+			L.Hits = append([]Hit{{X: 0, Y: MiniH, W: W, H: TeaserH, Action: ActOpen, Index: st.Teaser - 1, Key: true, Tip: "Read it"}}, L.Hits...)
+		}
+	}
 	return L
 }
+
+// TeaserH: the minimized icon's new-story row.
+const TeaserH = 46.0
+
+// MiniTeaserW: the icon widens to fit a headline while the teaser shows.
+const MiniTeaserW = 340.0
 
 // discordIcon: a chat bubble (a generic glyph, not Discord's logo).
 func discordIcon(cx, cy float64, c Color) []Op {
@@ -1174,7 +1221,31 @@ func discordIcon(cx, cy float64, c Color) []Op {
 	}
 }
 
-// DragScroll: how far a middle-button drag of dy pixels scrolls. Dragging
-// down moves through the content (like a browser's wheel drag), a little
-// faster than the pointer so long pages don't need many passes.
-func DragScroll(dy float64) float64 { return dy * 2 }
+// AutoScrollSpeed: middle-button autoscroll speed (DIPs/second) for a
+// pointer dy DIPs from where the wheel was pressed: a small dead zone, then
+// faster the further away, like a browser.
+func AutoScrollSpeed(dy float64) float64 {
+	const dead = 8.0
+	a := math.Abs(dy)
+	if a <= dead {
+		return 0
+	}
+	v := (a - dead) * 9
+	if v > 4000 {
+		v = 4000
+	}
+	if dy < 0 {
+		return -v
+	}
+	return v
+}
+
+// ScrollForBar: the scroll position that puts the scrollbar thumb's centre
+// at pointer y (DIPs) in a view starting at viewY of height viewH.
+func ScrollForBar(y, viewY, viewH, barH, maxScroll float64) float64 {
+	track := viewH - barH
+	if track <= 0 || maxScroll <= 0 {
+		return 0
+	}
+	return Clamp((y-viewY-barH/2)/track, 0, 1) * maxScroll
+}

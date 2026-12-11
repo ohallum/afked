@@ -39,7 +39,7 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	L.Hits = append(L.Hits, Hit{X: cxx - 18, Y: by + 4, W: 36, H: 36, Action: ActSearch, Index: 2, Key: true, Tip: "Close search (Esc)"})
 	// Suggestions (always available: one click runs them).
 	cx := pad
-	for _, s := range briefing.SearchSuggestions(b.Tags) {
+	for _, s := range briefing.SuggestionsFor(b) {
 		cw := m.Width(s, FontSmallB) + 22
 		if cx+cw > pad+inner {
 			break

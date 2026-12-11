@@ -298,8 +298,14 @@ func TestNoEmptyChipRow(t *testing.T) {
 // TestMiddleDragScrolls (founder, 2026-12-11: "it should work when clicking
 // mouse wheel and dragging"): dragging down moves through the content.
 func TestMiddleDragScrolls(t *testing.T) {
-	if DragScroll(30) <= 30 || DragScroll(-30) >= -30 {
-		t.Fatal("a middle-button drag scrolls with the pointer, a little faster")
+	// Smooth autoscroll: still near the press point, then faster the
+	// further the pointer goes, both ways.
+	if AutoScrollSpeed(5) != 0 || AutoScrollSpeed(40) <= 0 || AutoScrollSpeed(120) <= AutoScrollSpeed(40) || AutoScrollSpeed(-40) >= 0 {
+		t.Fatal("autoscroll speed")
+	}
+	// Dragging the scrollbar: top of the track is the top, bottom the end.
+	if ScrollForBar(100, 100, 500, 50, 1000) != 0 || ScrollForBar(600, 100, 500, 50, 1000) != 1000 || ScrollForBar(350, 100, 500, 50, 1000) != 500 {
+		t.Fatal("scrollbar drag position")
 	}
 }
 
@@ -351,7 +357,67 @@ func TestWatchFiltersMakeSense(t *testing.T) {
 	}
 	L := Build(b, UIState{Tab: TabWatch, TabFilter: "fav"}, ApproxMeasurer{}, 760, 1200, now)
 	txt := fmt.Sprint(L.Content)
-	if !strings.Contains(txt, "Follow the creators you like") || hasHit(L, ActFavScope) || hasHit(L, ActTabSearch) {
-		t.Fatal("empty favorites: an explanation, no scope chips or search box")
+	if !strings.Contains(txt, "Follow the creators you like") || hasHit(L, ActFavScope) || !hasHit(L, ActTabSearch) {
+		t.Fatal("empty favorites: an explanation and a box to follow by @handle, no scope chips")
+	}
+}
+
+// TestMetaLeadsWithRankingVideos (founder, 2026-12-11): every game's Meta
+// tab leads with a few ranking / build videos, tier lists first.
+func TestMetaLeadsWithRankingVideos(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	v := func(id, title string, views int) briefing.Story {
+		return briefing.Story{Item: sources.Item{ID: id, Title: title, Kind: "video", Views: views, URL: "https://www.youtube.com/watch?v=" + id, Published: now.Add(-time.Hour), Source: "C"}}
+	}
+	b := briefing.Briefing{GameKey: "steam-1938090", GameName: "Call of Duty", State: briefing.StateFresh, Generated: now, Tags: []string{"shooter"},
+		TopVideos: []briefing.Story{v("a", "Best SMG loadout after the patch", 90000), v("b", "Funny moments", 500000), v("c", "Assault rifle tier list season 1", 20000), v("d", "Best sniper loadout", 40000), v("e", "Best AR loadout", 30000), v("f", "Best LMG loadout", 10000)}}
+	L := Build(b, UIState{Tab: secIndex("meta") + 1}, ApproxMeasurer{}, 760, 3000, now)
+	var texts []string
+	for _, op := range L.Content {
+		if op.Kind == OpText {
+			texts = append(texts, op.Text)
+		}
+	}
+	all := strings.Join(texts, "|")
+	i := strings.Index(all, "Top meta loadouts videos right now")
+	if i < 0 {
+		t.Fatalf("Meta should lead with ranking videos: %s", all)
+	}
+	rest := all[i:]
+	if strings.Index(rest, "Assault rifle tier list") > strings.Index(rest, "Best SMG loadout") || strings.Contains(rest[:strings.Index(rest, "Best AR loadout")+20], "Funny moments") || strings.Contains(rest, "Best LMG loadout") {
+		t.Fatalf("tier list first, top 4 build videos, no off-topic: %s", rest)
+	}
+}
+
+// TestShareToDiscord (founder, 2026-12-11): the reader offers Share to
+// Discord, which copies a headline with its link.
+func TestShareToDiscord(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	L := Build(b, UIState{Reader: 1, HasDiscord: true}, ApproxMeasurer{}, 760, 2000, now)
+	if !hasHit(L, ActShareDiscord) {
+		t.Fatal("the reader needs a Share to Discord button")
+	}
+	if got := ShareText(" Patch 3.2 is live ", "https://x/p"); got != "**Patch 3.2 is live**\nhttps://x/p\n(found with AFKed · afked.ai)" {
+		t.Fatalf("share text: %q", got)
+	}
+}
+
+// TestMinimizedTeaser (founder, 2026-12-11): a new story slides out under
+// the minimized icon; clicking it opens that story.
+func TestMinimizedTeaser(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	calm := Build(b, UIState{Minimized: true}, ApproxMeasurer{}, 760, 900, now)
+	L := Build(b, UIState{Minimized: true, Teaser: 1}, ApproxMeasurer{}, 760, 900, now)
+	if L.H != MiniH+TeaserH || L.W < MiniTeaserW || calm.H != MiniH {
+		t.Fatalf("teaser grows the icon: %vx%v", L.W, L.H)
+	}
+	open := false
+	for _, h := range L.Hits {
+		open = open || (h.Action == ActOpen && h.Index == 0 && h.Y >= MiniH)
+	}
+	if !open || !hasHit(L, ActRefresh) {
+		t.Fatal("the teaser row opens the story; the icon keeps its buttons")
 	}
 }

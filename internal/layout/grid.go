@@ -3,6 +3,7 @@ package layout
 import (
 	"fmt"
 	"math"
+	"sort"
 	"strings"
 	"time"
 
@@ -516,9 +517,23 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		}
 		// Meta with no published builds: the creators' current meta loadout
 		// videos lead (the most useful meta there is), before older articles.
-		vidsFirst := id == "meta" && len(vids) > 0 && !hasBuildPicks(briefing.MetaFor(b))
+		// Founder (2026-12-11): "META should also show a few ranking videos…
+		// meta builds for all games, loadouts for COD". Every game's Meta
+		// leads with up to 4 creator videos: tier lists and rankings first,
+		// then the most-watched build/loadout videos.
+		vidsFirst := id == "meta" && len(vids) > 0
 		if vidsFirst {
-			drawVids("Top meta " + b.BuildWord() + " right now · from creators")
+			sort.SliceStable(vids, func(i, j int) bool {
+				ri, rj := intel.IsRankingVideo(b.TopVideos[vids[i]].Title), intel.IsRankingVideo(b.TopVideos[vids[j]].Title)
+				if ri != rj {
+					return ri
+				}
+				return b.TopVideos[vids[i]].Views > b.TopVideos[vids[j]].Views
+			})
+			if len(vids) > 4 {
+				vids = vids[:4]
+			}
+			drawVids("Top meta " + b.BuildWord() + " videos right now")
 		}
 		// Meta and Guides: always a way in, even when sources are thin.
 		if u, lbl := map[string]string{"meta": b.YouTubeMeta, "guides": b.YouTubeGuides}[id], map[string]string{"meta": "▶  Best " + briefing.ShortName(b.GameName) + " builds & meta on YouTube →", "guides": "▶  " + briefing.ShortName(b.GameName) + " guides on YouTube →"}[id]; u != "" {

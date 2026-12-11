@@ -25,7 +25,7 @@ func TestTabSignalsFromIntelligence(t *testing.T) {
 	// Meta, Videos into Watch; What's New counts patches, dev posts and
 	// health together).
 	upd, meta, comm := tabOf("updates"), tabOf("meta"), tabOf("reddit")
-	if sig[0].Kind != SigSparkle || sig[upd].Kind != SigCount || sig[meta].Kind != SigTrend || sig[TabWatch].Kind != SigDot {
+	if sig[0].Kind != SigSparkle || sig[upd].Kind != SigCount || sig[meta].Kind != SigTrend || sig[TabWatch].Kind != SigCount || sig[TabWatch].Count == 0 {
 		t.Fatalf("demo signals: %+v", sig)
 	}
 	if !strings.HasSuffix(sig[upd].Tip, " important updates since you last played.") || sig[upd].Count < 2 {
@@ -60,7 +60,7 @@ func TestUpdatesCountClearsPerItem(t *testing.T) {
 	if _, ok := TabSignals(b, now)[upd]; ok {
 		t.Fatal("all updates viewed: no counter")
 	}
-	if TabSignals(b, now)[TabWatch].Kind != SigDot {
+	if TabSignals(b, now)[TabWatch].Kind != SigCount {
 		t.Fatal("viewing updates must not clear other tabs")
 	}
 }

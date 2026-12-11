@@ -27,3 +27,18 @@ func TestReuseOpenSiteWindow(t *testing.T) {
 		t.Fatal("short domains are too ambiguous to match")
 	}
 }
+
+// TestDesktopAppForSite: CurseForge links open its app when installed.
+func TestDesktopAppForSite(t *testing.T) {
+	a, ok := AppFor("https://www.curseforge.com/wow")
+	if !ok || a.Scheme != "curseforge" {
+		t.Fatal("CurseForge has a desktop app")
+	}
+	if _, ok := AppFor("https://www.wowhead.com"); ok {
+		t.Fatal("Wowhead has no app")
+	}
+	ws := []discordapp.Window{{Handle: 7, Exe: `C:\Users\a\AppData\Local\Programs\CurseForge Windows\CurseForge.exe`, Title: "CurseForge", Visible: true}}
+	if PickApp(ws, a.Exe) != 7 {
+		t.Fatal("running app window")
+	}
+}

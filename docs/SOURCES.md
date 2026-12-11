@@ -101,7 +101,7 @@ Every row marked ✅ has an entry in `internal/sources/registry.go` (terms URL, 
 
 ## Site icons (Toolkit, 2026-12-11)
 
-Toolkit rows and tools pinned to the minimized icon show each site's own icon. AFKed asks **only that site** (its home page's `<link rel="icon">`/apple-touch-icon, then `/apple-touch-icon.png`, `/favicon.ico`), never a third-party icon service. Icons are cached on disk (max 128 px) and retried at most daily on failure. Reddit hosts are excluded (link-out only). Cost: $0; requests per user: about one per Toolkit site, once.
+Toolkit rows and tools pinned to the minimized icon show each site's own icon. AFKed asks **only that site** (its home page's `<link rel="icon">`/apple-touch-icon, then `/apple-touch-icon.png`, `/favicon.ico`), never a third-party icon service. Icons are cached on disk (max 128 px) and retried at most daily on failure. Reddit hosts are excluded (link-out only). **Fallback (2026-12-11):** when the site itself refuses (bot protection, e.g. CurseForge), AFKed asks DuckDuckGo's public icon service (`icons.duckduckgo.com/ip3/<host>.ico`): free, no key, only the host name is sent. Remove `images.IconFallback` to drop it. Cost: $0; requests per user: about one per Toolkit site, once.
 
 ## Automatic refresh rules (founder, 2026-12-11)
 

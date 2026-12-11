@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.50.0: Meta ranking videos, tailored search, follow creators, teaser, smooth scroll, both-edge resize, Share to Discord, CurseForge app
+
+Details: docs/releases/v0.50.0-cost.md.
+
 ## 2026-12-11 — v0.49.0: game art fixed, 12 suggestions, favorite games, clearer Watch filters, Ctrl+A/C/V
 
 Details: docs/releases/v0.49.0-cost.md.

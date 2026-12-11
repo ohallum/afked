@@ -97,6 +97,13 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width, maxH float
 	cx0 := width - 14 - cs
 	H = append(H, Op{Kind: OpText, X: cx0 + (cs-m.Width("×", FontClose))/2, Y: 10 + (cs-lineH(FontClose))/2 - 1, Text: "×", Font: FontClose, Color: Mix(T.Text2, bg, 0.7)})
 	L.Hits = append(L.Hits, Hit{X: cx0, Y: 10, W: cs, H: cs, Action: ActClose})
+	// Minimize beside × (founder, 2026-12-11): the check carries on and
+	// the small icon lights up when it's done.
+	if b.GameKey != "" {
+		mx := cx0 - cs - 4
+		H = append(H, minimizeIcon(mx+cs/2, 10+cs/2, Mix(T.Text2, bg, 0.7))...)
+		L.Hits = append(L.Hits, Hit{X: mx, Y: 10, W: cs, H: cs, Action: ActMinimize, Index: 0, Tip: "Minimize"})
+	}
 
 	// The animation block (rings to progress bar, ~330 px) sits centred.
 	cx, cy := width/2, (height-330)/2+125

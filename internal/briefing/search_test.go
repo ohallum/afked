@@ -1,6 +1,11 @@
 package briefing
 
-import "testing"
+import (
+	"strings"
+	"testing"
+
+	"afked/internal/sources"
+)
 
 // Retention P1: Quick Intel search over what AFKed already knows; no
 // invented answers.
@@ -28,5 +33,22 @@ func TestSearch(t *testing.T) {
 	}
 	if len(SearchSuggestions([]string{"shooter"})) == 0 {
 		t.Fatal("suggestions")
+	}
+}
+
+// TestSuggestionsForGame (founder, 2026-12-11): search ideas come from the
+// game's own news and videos.
+func TestSuggestionsForGame(t *testing.T) {
+	st := func(title string) Story { return Story{Item: sources.Item{Title: title, URL: "https://x/" + title}} }
+	b := Briefing{GameName: "WoW Forever", Tags: []string{"mmo"}, Stories: []Story{
+		st("Onyxia raid opens next week"), st("Arcane Mage rotation for Onyxia"), st("How to play Arcane Mage in Forever"),
+		st("Patch notes: hotfixes"), st("Onyxia attunement guide")}}
+	got := SuggestionsFor(b)
+	j := strings.Join(got, "|")
+	if !strings.Contains(j, "onyxia") || !strings.Contains(j, "arcane mage") || strings.Contains(j, "forever") || strings.Contains(j, "patch|") {
+		t.Fatalf("tailored suggestions: %v", got)
+	}
+	if len(got) < 4 {
+		t.Fatalf("genre searches fill in: %v", got)
 	}
 }

@@ -95,3 +95,11 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Worth a look showed only 3 games (founder) | internal/intel:TestRecommendMore |
 | 2026-12-11 | Watch filters confusing (For This Game / My Favorites, empty view with chips and search) (founder) | internal/layout:TestWatchFiltersMakeSense |
 | 2026-12-11 | Ctrl+A, Ctrl+C, Ctrl+X and Ctrl+V didn't work in text boxes (founder) | internal/layout:TestTextBoxShortcuts |
+| 2026-12-11 | Meta had few or no build/ranking videos for most games (founder) | internal/layout:TestMetaLeadsWithRankingVideos |
+| 2026-12-11 | Search suggestions were generic, not tailored to the game (founder) | internal/briefing:TestSuggestionsForGame |
+| 2026-12-11 | Wheel-drag scrolling was clunky; scrollbar couldn't be dragged (founder) | internal/layout:TestMiddleDragScrolls |
+| 2026-12-11 | Favorite creators' channels read for the active game; follow by @handle (founder) | internal/sources:TestFavoriteCreatorFeeds |
+| 2026-12-11 | CurseForge links open its desktop app when installed (founder) | internal/browserwin:TestDesktopAppForSite |
+| 2026-12-11 | Sites blocking automated requests had no icon (CurseForge) | internal/images:TestIconFallbackAddress |
+| 2026-12-11 | New-story teaser under the minimized icon (founder) | internal/layout:TestMinimizedTeaser |
+| 2026-12-11 | Share to Discord from the reader (founder) | internal/layout:TestShareToDiscord |

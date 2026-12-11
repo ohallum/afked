@@ -1495,7 +1495,15 @@ func (a *App) profile() briefing.Profile {
 // the player was on, new items highlighted. One refresh per game at a time;
 // a failure keeps what was there and says so; a dismissed overlay is never
 // reopened by it.
-func (a *App) RefreshNow(ctx context.Context, key string) bool {
+func (a *App) RefreshNow(ctx context.Context, key string) bool { return a.refreshNow(ctx, key, true) }
+
+// RefreshInPlace is a manual check without the loading screen: the
+// briefing updates where it is (opening AFKed from its small icon).
+func (a *App) RefreshInPlace(ctx context.Context, key string) bool {
+	return a.refreshNow(ctx, key, false)
+}
+
+func (a *App) refreshNow(ctx context.Context, key string, animate bool) bool {
 	a.mu.Lock()
 	if a.refreshing == nil {
 		a.refreshing = map[string]bool{}
@@ -1545,7 +1553,9 @@ func (a *App) RefreshNow(ctx context.Context, key string) bool {
 		lb.LoadingIntro, lb.LoadingPhrases, lb.Animate = "", cp.Phrases, true
 		b.Note, b.NoteKind = "Already up to date · checked moments ago", "caughtup"
 		if a.visibleFor(key) {
-			a.UI.Update(lb) // founder: the refresh button always shows the animation
+			if animate {
+				a.UI.Update(lb) // founder: the refresh button always shows the animation
+			}
 			a.UI.Update(b)
 		}
 		return true
@@ -1557,7 +1567,9 @@ func (a *App) RefreshNow(ctx context.Context, key string) bool {
 	if !a.visibleFor(key) {
 		return false
 	}
-	a.UI.Update(lb)
+	if animate {
+		a.UI.Update(lb)
+	}
 
 	items, err := a.refresh(ctx, key, g.SteamAppID)
 	a.mu.Lock()

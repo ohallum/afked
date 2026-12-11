@@ -37,7 +37,7 @@ import (
 )
 
 var (
-	version = "0.49.0-dev"
+	version = "0.50.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -532,6 +532,7 @@ func main() {
 	ov.CB.Command = func(cmd int) { t.OnCmd(uint32(cmd)) }
 	ov.CB.SettingsRows = func() []layout.SettingRow { return settingsRows(a, t, ov, packaged) }
 	ov.CB.Refresh = func(key string) { go a.RefreshNow(context.Background(), key) }
+	ov.CB.RefreshInPlace = func(key string) { a.RefreshInPlace(context.Background(), key) }
 	// "Which game is this?": search runs in the app; a pick re-identifies.
 	ov.CB.FixSearch = func(key, q string) { a.FixSearch(context.Background(), key, q) }
 	ov.CB.Feedback = a.Feedback
@@ -539,6 +540,36 @@ func main() {
 	ov.CB.Light = func() bool { return a.Settings().Appearance == "light" }
 	ov.CB.FavCreators = a.FavCreators
 	ov.CB.ToggleCreator = a.ToggleCreatorFavorite
+	// Favorite creators' own channels are read for the active game.
+	sources.FavoriteCreators = func() []sources.CreatorRef {
+		var out []sources.CreatorRef
+		for _, f := range a.FavCreators() {
+			if r, ok := sources.CreatorRefFromURL(f.URL); ok {
+				r.Name = f.Name
+				out = append(out, r)
+			}
+		}
+		return out
+	}
+	// Follow a creator by @handle or channel address (Watch › Favorite
+	// creators): their videos arrive with the next check.
+	ov.CB.FollowCreator = func(addr string) bool {
+		r, ok := sources.CreatorRefFromURL(addr)
+		if !ok {
+			return false
+		}
+		u := "https://www.youtube.com/@" + r.Handle
+		if r.Handle == "" {
+			u = "https://www.youtube.com/channel/" + r.ChannelID
+		}
+		for _, f := range a.FavCreators() {
+			if strings.EqualFold(f.URL, u) {
+				return true // already followed
+			}
+		}
+		a.ToggleCreatorFavorite(store.FavCreator{Key: briefing.CreatorKey(u, r.Name), Platform: "youtube", Name: r.Name, URL: u, Added: time.Now()})
+		return true
+	}
 	ov.CB.AppVersion = func() string { return version }
 	ov.CB.ResourcePrefs = a.ResourcePrefs
 	ov.CB.ToggleResource = a.ToggleResourceFavorite
@@ -570,6 +601,22 @@ func main() {
 	ov.CB.ToggleLast = a.ToggleLast
 	ov.CB.ToggleGameFav = a.ToggleGameFavorite
 	ov.CB.FocusSite = func(site string) bool {
+		// A site with a desktop app (CurseForge): the app when installed,
+		// brought forward if running; else the website as usual.
+		if app, ok := browserwin.AppFor(site); ok && (winapi.RegStr(syscall.HKEY_CURRENT_USER, `Software\Classes\`+app.Scheme+`\shell\open\command`, "") != "" ||
+			winapi.RegStr(syscall.HKEY_CLASSES_ROOT, app.Scheme+`\shell\open\command`, "") != "") {
+			var all []discordapp.Window
+			for _, w := range winapi.TopWindows() {
+				if strings.TrimSpace(w.Title) != "" && w.Visible {
+					all = append(all, discordapp.Window{Handle: w.Handle, Exe: winapi.ProcessPath(w.PID), Title: w.Title, Visible: w.Visible, Owned: w.Owned})
+				}
+			}
+			if h := browserwin.PickApp(all, app.Exe); h != 0 {
+				winapi.RaiseWindow(h)
+				return true
+			}
+			return winapi.OpenURL(app.Scheme+"://") == nil
+		}
 		var ws []discordapp.Window
 		words := browserwin.SiteWords(site)
 		for _, w := range winapi.TopWindows() {
@@ -596,6 +643,12 @@ func main() {
 		winapi.RegStr(syscall.HKEY_CLASSES_ROOT, `discord\shell\open\command`, "") != ""
 	ov.CB.HasDiscord = func() bool { return hasDiscord }
 	ov.CB.OpenDiscord = func() {
+		// Discord already in front: the button minimizes it (founder,
+		// 2026-12-11: "click it again and it minimizes discord, not exits").
+		if fg := winapi.ForegroundWindow(); fg != 0 && discordapp.IsDiscordExe(winapi.ProcessPath(winapi.WindowPID(fg))) {
+			winapi.ShowWindow(fg, 6) // SW_MINIMIZE
+			return
+		}
 		// Running (even minimized): restore and raise its window. Not
 		// running or closed to the tray: the discord:// link starts or
 		// shows it. Only Discord's own window is touched.
@@ -607,6 +660,7 @@ func main() {
 			ws = append(ws, discordapp.Window{Handle: w.Handle, Exe: winapi.ProcessPath(w.PID), Title: w.Title, Visible: w.Visible, Owned: w.Owned})
 		}
 		if h := discordapp.Pick(ws); h != 0 {
+			winapi.SetForegroundWindow(ov.Window()) // the player's click: allowed to hand focus on
 			winapi.RaiseWindow(h)
 			return
 		}

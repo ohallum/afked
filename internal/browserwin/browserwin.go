@@ -66,3 +66,36 @@ func Pick(ws []discordapp.Window, site string) uintptr {
 	}
 	return 0
 }
+
+// DesktopApp is a site's desktop app: opened instead of the website when
+// it's installed (founder, 2026-12-11: "for curse forge, I want it to open
+// the app… if I don't have the app, it opens the website").
+type DesktopApp struct {
+	Scheme string // its registered link protocol ("curseforge" → curseforge://)
+	Exe    string // its window's process, to bring a running app forward
+}
+
+var desktopApps = map[string]DesktopApp{
+	"curseforge.com": {Scheme: "curseforge", Exe: "curseforge.exe"},
+}
+
+// AppFor: the desktop app for a site, if AFKed knows one.
+func AppFor(site string) (DesktopApp, bool) {
+	u, err := url.Parse(site)
+	if err != nil {
+		return DesktopApp{}, false
+	}
+	h := strings.TrimPrefix(strings.ToLower(u.Hostname()), "www.")
+	a, ok := desktopApps[h]
+	return a, ok
+}
+
+// PickApp: the app's main window among top-level windows; 0 if none.
+func PickApp(ws []discordapp.Window, exe string) uintptr {
+	for _, w := range ws {
+		if w.Visible && !w.Owned && strings.TrimSpace(w.Title) != "" && strings.EqualFold(filepath.Base(strings.ReplaceAll(w.Exe, `\`, "/")), exe) {
+			return w.Handle
+		}
+	}
+	return 0
+}

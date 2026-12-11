@@ -132,7 +132,22 @@ func (c *Cache) fetchIcon(ctx context.Context, key string) error {
 			}
 		}
 	}
+	// Last resort, for sites that block automated requests (CurseForge):
+	// DuckDuckGo's public icon service, asked only for the host name.
+	if u, err := url.Parse(base); err == nil && u.Hostname() != "" {
+		if data, err := c.get(ctx, IconFallback(u.Hostname()), 256<<10); err == nil {
+			if img, err := DecodeIcon(data); err == nil {
+				return c.storeImage(key, img)
+			}
+		}
+	}
 	return fmt.Errorf("no usable icon for %s", base)
+}
+
+// IconFallback: the public icon service used when a site refuses (free,
+// no key; only the host name is sent). docs/SOURCES.md "Site icons".
+func IconFallback(host string) string {
+	return "https://icons.duckduckgo.com/ip3/" + url.PathEscape(strings.TrimPrefix(strings.ToLower(host), "www.")) + ".ico"
 }
 
 // IconSites: where to look for a site's icon, most specific first.

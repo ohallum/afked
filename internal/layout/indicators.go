@@ -180,21 +180,23 @@ func tabSignalsRaw(b briefing.Briefing, now time.Time) map[int]TabSignal {
 	}
 
 	// Guides: a new relevant guide not yet viewed.
+	// Founder (2026-12-11): a number, not just a dot; inside the tab the
+	// new items carry the dot.
 	if g := secIndex("guides") + 1; len(unread(g, nil)) > 0 {
-		out[g] = TabSignal{Kind: SigDot, Tip: "New guides relevant to your game."}
+		n := len(unread(g, nil))
+		out[g] = TabSignal{Kind: SigCount, Count: n, Tip: count(n, "new guide", "new guides") + " relevant to your game."}
 	}
 
 	// Videos: new creator content since the player was last here.
 	med := secIndex("media") + 1
-	newVid := len(unread(med, nil)) > 0
+	nv := len(unread(med, nil))
 	for _, v := range b.TopVideos {
-		if newVid {
-			break
+		if NewVideo(b, v) {
+			nv++
 		}
-		newVid = isNewIntel(v) && !b.AwayFrom.IsZero() && v.Published.After(b.AwayFrom) && !b.IsViewed(v)
 	}
-	if newVid {
-		out[med] = TabSignal{Kind: SigDot, Tip: "New content from relevant creators."}
+	if nv > 0 {
+		out[med] = TabSignal{Kind: SigCount, Count: nv, Tip: count(nv, "new video", "new videos") + " from relevant creators."}
 	}
 
 	// Community: a discussion with real, recent engagement velocity.
@@ -345,4 +347,10 @@ func TabSignals(b briefing.Briefing, now time.Time) map[int]TabSignal {
 		}
 	}
 	return out
+}
+
+// NewVideo: a creator video published since the player was last here and
+// not yet opened (the dot on its row in Watch).
+func NewVideo(b briefing.Briefing, v briefing.Story) bool {
+	return isNewIntel(v) && !b.AwayFrom.IsZero() && v.Published.After(b.AwayFrom) && !b.IsViewed(v)
 }

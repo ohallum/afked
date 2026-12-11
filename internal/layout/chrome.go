@@ -452,9 +452,15 @@ func menuIcon(cx, cy float64, c Color) []Op {
 	return ops
 }
 
-// maximizeIcon: a window square, as in Windows' own title bars.
+// maximizeIcon: "open full size": two arrows pointing out to opposite
+// corners (founder, 2026-12-11: "a better maximize button… with an arrow").
 func maximizeIcon(cx, cy float64, c Color) []Op {
-	return []Op{{Kind: OpStroke, Pts: []float64{cx - 6, cy - 6, cx + 6, cy - 6, cx + 6, cy + 6, cx - 6, cy + 6, cx - 6, cy - 6}, Color: c, W: 1.8}}
+	return []Op{
+		{Kind: OpStroke, Pts: []float64{cx + 1.5, cy - 1.5, cx + 6.5, cy - 6.5}, Color: c, W: 2},
+		{Kind: OpStroke, Pts: []float64{cx + 1.5, cy - 6.5, cx + 6.5, cy - 6.5, cx + 6.5, cy - 1.5}, Color: c, W: 2},
+		{Kind: OpStroke, Pts: []float64{cx - 1.5, cy + 1.5, cx - 6.5, cy + 6.5}, Color: c, W: 2},
+		{Kind: OpStroke, Pts: []float64{cx - 1.5, cy + 6.5, cx - 6.5, cy + 6.5, cx - 6.5, cy + 1.5}, Color: c, W: 2},
+	}
 }
 
 func minimizeIcon(cx, cy float64, c Color) []Op {

@@ -258,6 +258,31 @@ func buildReader(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 			srcs = append(srcs, a)
 		}
 	}
+	// Share to Discord (founder, 2026-12-11): Discord has no way for apps to
+	// post, so AFKed copies the headline and link and brings Discord
+	// forward; the player pastes it in any server or message.
+	if url := shareURL(d, s); url != "" {
+		lbl, done := "Share to Discord", "Copied: paste it in Discord"
+		if !st.HasDiscord {
+			lbl, done = "Copy link to share", "Copied: paste it anywhere"
+		}
+		if st.Shared {
+			lbl = done
+		}
+		bw := m.Width(lbl, FontSmallB) + 40
+		bx := pad + inner - bw
+		bf := Mix(actionPurple, T.CardBg, 0.22)
+		if st.Hover.Action == ActShareDiscord {
+			bf = Mix(actionPurple, T.CardBg, 0.4)
+		}
+		C = append(C, Op{Kind: OpRoundRect, X: bx, Y: cy - 6, W: bw, H: 32, Radius: 8, Fill: bf})
+		C = append(C, discordIcon(bx+16, cy+10, T.Text)...)
+		C = append(C, Op{Kind: OpText, X: bx + 30, Y: cy + 2, Text: lbl, Font: FontSmallB, Color: T.Text})
+		hit(Hit{X: bx, Y: cy - 6, W: bw, H: 32, Action: ActShareDiscord, Index: st.Reader - 1, URL: url, Tip: "Copies the headline and link, then opens Discord", Key: true})
+		if len(srcs) == 0 {
+			cy += 40
+		}
+	}
 	if len(srcs) > 0 {
 		arrow := "▸"
 		if st.ReaderSources {
@@ -401,4 +426,21 @@ func whyRows(b briefing.Briefing, s briefing.Story, now time.Time) [][2]string {
 		rows = append(rows, [2]string{"Your rating", map[bool]string{true: "Useful", false: "Not useful"}[r > 0]})
 	}
 	return rows
+}
+
+// shareURL: the link a shared story points to (its original, else its first
+// source).
+func shareURL(d briefing.Digest, s briefing.Story) string {
+	if d.Original.URL != "" {
+		return d.Original.URL
+	}
+	if s.URL != "" {
+		return s.URL
+	}
+	return ""
+}
+
+// ShareText: what "Share to Discord" puts on the clipboard.
+func ShareText(title, url string) string {
+	return "**" + strings.TrimSpace(title) + "**\n" + url + "\n(found with AFKed · afked.ai)"
 }

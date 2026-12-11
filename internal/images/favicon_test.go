@@ -164,3 +164,10 @@ func TestSteamNewerArtAddress(t *testing.T) {
 		t.Fatal("only Steam art has an alternative")
 	}
 }
+
+// TestIconFallbackAddress: only the host name goes to the fallback.
+func TestIconFallbackAddress(t *testing.T) {
+	if got := IconFallback("www.CurseForge.com"); got != "https://icons.duckduckgo.com/ip3/curseforge.com.ico" {
+		t.Fatalf("fallback: %s", got)
+	}
+}

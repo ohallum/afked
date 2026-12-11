@@ -167,3 +167,100 @@ func SearchSuggestions(tags []string) []string {
 	}
 	return []string{"patch notes", "guides", "events", "rewards", "settings"}
 }
+
+// SuggestionsFor: search ideas tailored to this game (founder, 2026-12-11:
+// "the search needs to be tailored to each game"): names its own news and
+// videos keep mentioning (classes, bosses, weapons, modes), then a couple of
+// genre searches.
+func SuggestionsFor(b Briefing) []string {
+	skip := map[string]bool{}
+	for _, w := range strings.Fields(strings.ToLower(b.GameName)) {
+		skip[strings.Trim(w, ":-'")] = true
+	}
+	common := map[string]bool{"patch": true, "update": true, "updates": true, "notes": true, "new": true, "best": true, "guide": true, "guides": true,
+		"the": true, "this": true, "that": true, "with": true, "from": true, "your": true, "what": true, "when": true, "how": true, "why": true,
+		"season": true, "week": true, "today": true, "news": true, "official": true, "full": true, "every": true, "after": true, "before": true,
+		"here": true, "just": true, "more": true, "most": true, "game": true, "games": true, "video": true, "videos": true, "live": true,
+		"tier": true, "list": true, "build": true, "builds": true, "loadout": true, "loadouts": true, "meta": true, "top": true, "now": true,
+		"world": true, "warcraft": true, "call": true, "duty": true, "edition": true, "release": true, "trailer": true, "first": true, "still": true}
+	count := map[string]int{}
+	shown := map[string]string{}
+	add := func(title string) {
+		seen := map[string]bool{}
+		words := strings.FieldsFunc(title, func(r rune) bool {
+			return !(r == '-' || r == '\'' || r >= '0' && r <= '9' || r >= 'A' && r <= 'Z' || r >= 'a' && r <= 'z')
+		})
+		for i, w := range words {
+			lw := strings.ToLower(strings.Trim(w, "-'"))
+			if len(lw) < 4 || skip[lw] || common[lw] || stop[lw] || w[0] < 'A' || w[0] > 'Z' || strings.ToUpper(w) == w && len(w) > 4 {
+				continue
+			}
+			term := lw
+			// Two capitalised words together read as one name ("Arcane Mage").
+			if i+1 < len(words) {
+				n := words[i+1]
+				ln := strings.ToLower(n)
+				if len(n) >= 3 && n[0] >= 'A' && n[0] <= 'Z' && !common[ln] && !skip[ln] && !stop[ln] {
+					term = lw + " " + ln
+				}
+			}
+			if !seen[term] {
+				seen[term] = true
+				count[term]++
+				if _, ok := shown[term]; !ok {
+					shown[term] = term
+				}
+			}
+		}
+	}
+	for _, st := range b.Stories {
+		add(st.Title)
+	}
+	for _, st := range b.Refs() {
+		add(st.Title)
+	}
+	type tc struct {
+		t string
+		n int
+	}
+	var ts []tc
+	for t, n := range count {
+		if n >= 2 {
+			ts = append(ts, tc{t, n})
+		}
+	}
+	sort.Slice(ts, func(i, j int) bool {
+		if ts[i].n != ts[j].n {
+			return ts[i].n > ts[j].n
+		}
+		return ts[i].t < ts[j].t
+	})
+	var out []string
+	used := map[string]bool{}
+	for _, x := range ts {
+		// "arcane" and "arcane mage": keep the more specific one.
+		dup := false
+		for u := range used {
+			if strings.Contains(u, x.t) || strings.Contains(x.t, u) {
+				dup = true
+			}
+		}
+		if dup {
+			continue
+		}
+		used[x.t] = true
+		out = append(out, x.t)
+		if len(out) == 4 {
+			break
+		}
+	}
+	for _, g := range SearchSuggestions(b.Tags) {
+		if len(out) >= 7 {
+			break
+		}
+		if !used[g] {
+			out = append(out, g)
+		}
+	}
+	return out
+}

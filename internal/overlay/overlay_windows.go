@@ -29,10 +29,13 @@ const (
 	msgHide
 	msgProgress
 	msgHotkey
-	timerID = 1
-	animID  = 2 // loading bar + fade-in (30 ms, only while animating)
-	pulseID = 3 // AFKed Pulse: close the confirmation after a moment
-	miniID  = 4 // minimized: check for news every MiniRefresh
+	timerID  = 1
+	animID   = 2 // loading bar + fade-in (30 ms, only while animating)
+	pulseID  = 3 // AFKed Pulse: close the confirmation after a moment
+	miniID   = 4 // minimized: check for news every MiniRefresh
+	scrollID = 7 // middle-button autoscroll frames
+	sharedID = 9 // "Copied: paste it in Discord" fades back
+	teaserID = 8 // minimized: hide the new-content teaser
 )
 
 // MiniRefresh: how often a minimized AFKed checks for news (founder,
@@ -70,11 +73,13 @@ type Callbacks struct {
 	HotkeyHint func() string
 	// SavePosition stores where the player dragged the unlocked overlay
 	// (logical px from the work area's top-left).
-	PinResource   func(key, id string)  // starred Toolkit site on/off the minimized icon
-	ToggleLast    func() bool           // the shortcut's open/close when not switching to the icon
-	FocusSite     func(url string) bool // a browser window already on this site: raise it
-	ToggleGameFav func(key string)      // star a game for the side menu
-	SavePosition  func(x, y int, fromMini bool)
+	PinResource    func(key, id string)   // starred Toolkit site on/off the minimized icon
+	ToggleLast     func() bool            // the shortcut's open/close when not switching to the icon
+	FocusSite      func(url string) bool  // a browser window already on this site: raise it
+	ToggleGameFav  func(key string)       // star a game for the side menu
+	FollowCreator  func(addr string) bool // follow a YouTube @handle / channel address
+	RefreshInPlace func(key string)       // a check that updates the briefing in place (no loading screen)
+	SavePosition   func(x, y int, fromMini bool)
 	// SetHotkey saves a recorded custom shortcut; PauseHotkey lets the
 	// current one through while recording.
 	SetHotkey   func(id string)
@@ -162,6 +167,10 @@ type Overlay struct {
 	miniKnown    map[string]bool // stories on screen when minimized
 	freshKnown   map[string]bool // same, carried through the maximize loading screen
 	pulseAt      time.Time       // the icon's new-content pulse started
+	sbDrag       bool            // dragging the scrollbar
+	miniDX       int32           // minimized: shift so maximize sits under the cursor
+	mdragV       float64         // autoscroll speed (DIPs per second)
+	quickLoad    bool            // a refresh of the briefed game: short completion
 	mdrag        bool            // middle button held: drag to scroll
 	mdragY       float64         // last pointer y while middle-dragging (DIPs)
 	recKey       bool            // Settings › Shortcut › Custom: waiting for keys
@@ -184,6 +193,7 @@ type Overlay struct {
 	moveStart  winapi.RECT // the pill's spot when a drag began (click vs drag)
 	dragW      float64     // live width while dragging (0: the saved width)
 	dragAnchor int32       // the fixed edge (screen px) or the centre when centred
+	dragOuter  bool        // resizing from the outer edge (the window moves)
 	drawerTo   float64     // drawer slide target: 0 closed, 1 open
 	unlocked   bool        // the overlay can be dragged (default locked, every start)
 	// kept: where the player was when the briefing was hidden, restored when
@@ -455,6 +465,23 @@ func (o *Overlay) relayout() {
 	case corner == "bottom-left":
 		x, y = o.work.Left+mg, o.work.Bottom-h-mg
 	}
+	if o.resizing && o.dragOuter && !(set.Corner == "center" && !set.Moved) {
+		// The anchor edge stays put; the dragged one follows the mouse.
+		if (o.st.ResizeEdge == "right") != o.dragOuter {
+			x = o.dragAnchor
+		} else {
+			x = o.dragAnchor - w
+		}
+	}
+	if o.miniDX != 0 && o.st.Minimized {
+		x += o.miniDX // the icon's maximize under the cursor (see minimize)
+		if x+w > o.work.Right {
+			x = o.work.Right - w
+		}
+		if x < o.work.Left {
+			x = o.work.Left
+		}
+	}
 	flags := uint32(winapi.SWP_NOACTIVATE)
 	if o.visible {
 		flags |= winapi.SWP_SHOWWINDOW
@@ -485,8 +512,13 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 	if layout.IsLoading(b) {
 		if !o.loading || !o.visible {
 			o.restoreTab = 0
-			if o.visible && o.b.GameKey == b.GameKey {
+			o.quickLoad = false
+			if o.visible && o.b.GameKey == b.GameKey && !layout.IsLoading(o.b) {
 				o.restoreTab = o.st.Tab // a manual refresh returns to this tab
+				// Already briefed: a short check, not the full launch
+				// sequence (founder, 2026-12-11: "shouldn't take long after
+				// it's already been launched").
+				o.quickLoad = true
 			}
 			o.loading, o.loadShownAt, o.loadFrac, o.readyPending = true, time.Now(), 0, nil
 			o.st = layout.UIState{Expanded: map[int]bool{}, ReduceMotion: winapi.ReduceMotion()}
@@ -507,6 +539,9 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 		bb := b
 		if o.readyPending == nil {
 			o.readyAt = time.Now() // completion sequence starts now
+			if o.quickLoad {
+				o.readyAt = o.readyAt.Add(-time.Duration(layout.TransitionStart * float64(time.Second)))
+			}
 		}
 		o.readyPending = &bb
 		return
@@ -528,6 +563,10 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 	if keepScroll && o.st.Minimized && o.visible && b.GameKey == o.b.GameKey && b.NewsCount() > o.b.NewsCount() && b.NewsCount() > o.st.MiniSeen && !winapi.ReduceMotion() {
 		o.pulseAt = time.Now() // something new arrived: pulse the icon
 		winapi.SetTimer(o.hwnd, animID, 33)
+		if f := layout.FreshSince(b, o.miniKnown); len(f) > 0 {
+			o.st.Teaser = f[0] + 1 // the newest: a short teaser under the icon
+			winapi.SetTimer(o.hwnd, teaserID, 7000)
+		}
 	}
 	o.b = b
 	pd, pt := o.st.ProgDone, o.st.ProgTotal
@@ -759,6 +798,16 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.CB.Expanded()
 		}
 		o.relayout()
+	case layout.ActShareDiscord:
+		if s, ok := o.b.StoryAt(h.Index); ok && h.URL != "" {
+			winapi.SetClipboardText(o.hwnd, layout.ShareText(s.Line(), h.URL))
+			o.st.Shared = true
+			winapi.SetTimer(o.hwnd, sharedID, 4000)
+			if o.CB.OpenDiscord != nil && o.st.HasDiscord {
+				o.CB.OpenDiscord()
+			}
+			o.relayout()
+		}
 	case layout.ActGameFav:
 		if h.Index >= 0 && h.Index < len(o.b.MyGames) && o.CB.ToggleGameFav != nil {
 			o.CB.ToggleGameFav(o.b.MyGames[h.Index].Key)
@@ -769,6 +818,9 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.Fresh = nil
 		o.relayout()
 	case layout.ActOpen:
+		if o.st.Minimized { // the teaser: open AFKed on that story
+			o.restoreFromMini()
+		}
 		if len(o.st.Fresh) > 0 && h.URL == "" {
 			o.st.Fresh = nil // opened one: the strip has done its job
 		}
@@ -1086,9 +1138,8 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.relayout()
 	case layout.ActOpenDiscord:
 		if o.CB.OpenDiscord != nil {
-			// The player clicked AFKed: take the foreground for a moment so
-			// Windows lets AFKed hand it to Discord.
-			winapi.SetForegroundWindow(o.hwnd)
+			// (Discord's own window decides open vs minimize; AFKed never
+			// takes the keyboard, so Discord stays in front when it was.)
 			o.CB.OpenDiscord()
 		}
 	case layout.ActSettingsAdvanced:
@@ -1138,6 +1189,10 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.relayout()
 	case layout.ActRefresh:
 		refresh := o.CB.Refresh != nil && !o.loading && o.b.GameKey != ""
+		if h.Index == 1 && o.st.Minimized {
+			o.quickRestore()
+			break
+		}
 		if h.Index == 1 && o.b.GameKey != "" && refresh {
 			// The logo (or the minimized icon's refresh): opened in full,
 			// straight on the loading screen (never the old briefing
@@ -1244,6 +1299,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		if o.st.Minimized && o.visible {
 			r := winapi.WindowRect(hwnd)
 			sx := int32(int16(l & 0xFFFF))
+			sy := int32(int16((l >> 16) & 0xFFFF))
+			if float64(sy-r.Top)/o.scale >= layout.MiniH {
+				return winapi.HTCLIENT // the teaser row is a button
+			}
 			if float64(sx-r.Left)/o.scale < layout.MiniWidth(o.b, o.st)-layout.MiniButtonsW(o.b, o.st) {
 				return winapi.HTCAPTION
 			}
@@ -1266,11 +1325,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		r := winapi.WindowRect(hwnd)
 		if o.st.Minimized {
 			if abs32(r.Left-o.moveStart.Left)+abs32(r.Top-o.moveStart.Top) < 4 {
-				// A click, not a drag: open AFKed.
-				o.restoreFromMini()
-				o.relayout()
+				// A click, not a drag: open AFKed, like maximize.
+				o.quickRestore()
 				return 0
 			}
+			o.miniDX = 0 // the drag decides where it sits now
 			// Founder (2026-12-11): moving the minimized icon moves where
 			// AFKed opens. The full overlay lines up with the icon: its
 			// right edge on the right half of the screen, else its left.
@@ -1302,27 +1361,49 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 	case winapi.WM_LBUTTONDOWN:
 		if x, y := o.point(l); o.visible {
 			if h, ok := o.L.HitTest(x, y, o.st.Scroll); ok && h.Action == layout.ActResize {
+				o.dragOuter = h.Index == 1
 				o.startResize()
+				return 0
+			}
+			// The scrollbar's thumb or track drags the content (founder,
+			// 2026-12-11: "click and drag the scroll bar").
+			if o.L.MaxScroll > 0 && x >= o.L.W-14 && y >= o.L.ViewY && y < o.L.ViewY+o.L.ViewH {
+				o.sbDrag = true
+				o.scrollToBar(y)
+				winapi.SetCapture(hwnd)
 				return 0
 			}
 		}
 	case winapi.WM_MBUTTONDOWN:
 		// Hold the wheel and drag to scroll (founder, 2026-12-11).
 		if o.visible && !o.st.Minimized && o.L.MaxScroll > 0 {
+			// Smooth autoscroll (founder, 2026-12-11: "super clunky"):
+			// the further the pointer is from where the wheel was pressed,
+			// the faster the content glides, frame by frame.
 			_, y := o.point(l)
-			o.mdrag, o.mdragY = true, y
+			o.mdrag, o.mdragY, o.mdragV = true, y, 0
 			winapi.SetCapture(hwnd)
 			winapi.SetCursor(winapi.LoadCursor(winapi.IDC_SIZENS))
+			winapi.SetTimer(hwnd, scrollID, 16)
 		}
 		return 0
 	case winapi.WM_MBUTTONUP:
 		if o.mdrag {
 			o.mdrag = false
+			winapi.KillTimer(hwnd, scrollID)
 			winapi.ReleaseCapture()
+			o.relayout()
 		}
 		return 0
 	case winapi.WM_CAPTURECHANGED:
+		if o.mdrag {
+			winapi.KillTimer(hwnd, scrollID)
+		}
 		o.mdrag = false
+		if o.sbDrag {
+			o.sbDrag = false
+			o.relayout()
+		}
 		if o.resizing {
 			o.endResize()
 		}
@@ -1334,9 +1415,12 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		if o.mdrag {
 			_, y := o.point(l)
-			o.st.Scroll = layout.Clamp(o.st.Scroll+layout.DragScroll(y-o.mdragY), 0, o.L.MaxScroll)
-			o.mdragY = y
-			o.relayout()
+			o.mdragV = layout.AutoScrollSpeed(y - o.mdragY)
+			return 0
+		}
+		if o.sbDrag {
+			_, y := o.point(l)
+			o.scrollToBar(y)
 			return 0
 		}
 		if !o.tracking {
@@ -1366,6 +1450,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			return 1
 		}
 	case winapi.WM_LBUTTONUP:
+		if o.sbDrag {
+			winapi.ReleaseCapture() // WM_CAPTURECHANGED ends the drag
+			return 0
+		}
 		if o.resizing {
 			winapi.ReleaseCapture() // WM_CAPTURECHANGED saves the width
 			return 0
@@ -1378,6 +1466,30 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		o.relayout()
 		return 0
 	case winapi.WM_TIMER:
+		if w == teaserID {
+			winapi.KillTimer(hwnd, teaserID)
+			if o.st.Teaser != 0 && o.st.Hover.Action != layout.ActOpen { // not while the pointer is on it
+				o.st.Teaser = 0
+				o.relayout()
+			} else if o.st.Teaser != 0 {
+				winapi.SetTimer(hwnd, teaserID, 2000)
+			}
+			return 0
+		}
+		if w == sharedID {
+			winapi.KillTimer(hwnd, sharedID)
+			o.st.Shared = false
+			o.relayout()
+			return 0
+		}
+		if w == scrollID {
+			if !o.mdrag {
+				winapi.KillTimer(hwnd, scrollID)
+			} else if o.mdragV != 0 {
+				o.setScroll(o.st.Scroll + o.mdragV*0.016)
+			}
+			return 0
+		}
 		if w == miniID {
 			// Retired (2026-12-11): the app's automatic refresh (every 30
 			// min, only what's due) updates the minimized icon; a second
@@ -1458,6 +1570,13 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		if w == 'K' && winapi.KeyDown(winapi.VK_CONTROL) && o.visible {
 			o.openSearch() // Ctrl+K while AFKed has the keyboard
+			return 0
+		}
+		if w == 0x0D && o.visible && o.st.Page == "" && o.st.TabFilter == "fav" && o.st.SearchFocus && o.CB.FollowCreator != nil {
+			if o.CB.FollowCreator(o.st.Query) {
+				o.st.Query, o.st.SelectAll = "", false
+				o.relayout()
+			}
 			return 0
 		}
 		if w == 0x0D && o.visible && o.st.Page == layout.PageFix && o.st.SearchFocus {
@@ -1685,9 +1804,9 @@ func (o *Overlay) animate() {
 	}
 	// The orbit is always seen for a moment before completing (founder:
 	// launch and refresh show the animation), even when the answer is instant.
-	o.st.Ready = o.readyPending != nil && (o.st.AnimT >= minOrbit || o.st.ReduceMotion || o.st.TransitionTo != "")
+	o.st.Ready = o.readyPending != nil && (o.st.AnimT >= minOrbit || o.st.ReduceMotion || o.st.TransitionTo != "" || o.quickLoad)
 	if o.st.Ready {
-		if o.st.AnimT >= minOrbit && o.readyAt.Before(o.loadShownAt.Add(time.Duration(minOrbit*float64(time.Second)))) && o.st.TransitionTo == "" {
+		if o.st.AnimT >= minOrbit && o.readyAt.Before(o.loadShownAt.Add(time.Duration(minOrbit*float64(time.Second)))) && o.st.TransitionTo == "" && !o.quickLoad {
 			// ready before the minimum orbit: completion starts now
 			o.readyAt = o.loadShownAt.Add(time.Duration(minOrbit * float64(time.Second)))
 		}
@@ -1698,8 +1817,15 @@ func (o *Overlay) animate() {
 		o.loading = false
 		o.b = *o.readyPending
 		o.readyPending = nil
+		wasMin, seen := o.st.Minimized, o.st.MiniSeen
 		o.st = layout.UIState{Expanded: map[int]bool{}, Tab: o.restoreTab}
 		o.st.Fresh, o.freshKnown = layout.FreshSince(o.b, o.freshKnown), nil
+		if wasMin { // minimized during the check: stay small, light up
+			o.st.Minimized, o.st.MiniSeen = true, seen
+			o.rememberStories()
+			o.relayout()
+			return
+		}
 		o.fading, o.fadeStart, o.fadeLen, o.fadeOut = true, time.Now(), fadeDur, false
 		o.relayout()
 		return
@@ -2040,12 +2166,13 @@ func (o *Overlay) startResize() {
 	switch {
 	case set.Corner == "center" && !set.Moved:
 		o.dragAnchor = (r.Left + r.Right) / 2
-	case o.st.ResizeEdge == "right":
+	case (o.st.ResizeEdge == "right") != o.dragOuter: // dragging the right edge
 		o.dragAnchor = r.Left
 	default:
 		o.dragAnchor = r.Right
 	}
 	o.resizing, o.dragW = true, o.lastW
+	o.st.ResizeOuter = o.dragOuter
 	winapi.SetCapture(o.hwnd)
 	o.relayout()
 }
@@ -2057,7 +2184,7 @@ func (o *Overlay) dragResize() {
 	switch {
 	case set.Corner == "center" && !set.Moved:
 		px = 2 * math.Abs(float64(o.dragAnchor-p.X))
-	case o.st.ResizeEdge == "right":
+	case (o.st.ResizeEdge == "right") != o.dragOuter:
 		px = float64(p.X - o.dragAnchor)
 	default:
 		px = float64(o.dragAnchor - p.X)
@@ -2076,6 +2203,12 @@ func (o *Overlay) dragResize() {
 // and the tray's Size menu matches).
 func (o *Overlay) endResize() {
 	w := int(o.dragW)
+	if o.dragOuter && o.CB.SavePosition != nil {
+		// The outer edge moved the window: keep it where it now sits.
+		r := winapi.WindowRect(o.hwnd)
+		o.CB.SavePosition(int(float64(r.Left-o.work.Left)/o.scale), int(float64(r.Top-o.work.Top)/o.scale), false)
+	}
+	o.dragOuter, o.st.ResizeOuter = false, false
 	o.resizing = false
 	if o.CB.SetWidth != nil && w > 0 {
 		o.CB.SetWidth(w)
@@ -2197,6 +2330,7 @@ func (o *Overlay) rememberStories() {
 // at the top of Catch Up.
 func (o *Overlay) restoreFromMini() {
 	o.st.Minimized = false
+	o.st.Teaser = 0
 	o.pulseAt, o.st.MiniPulse = time.Time{}, 0
 	winapi.KillTimer(o.hwnd, miniID)
 	o.st.Fresh = layout.FreshSince(o.b, o.miniKnown)
@@ -2207,6 +2341,9 @@ func (o *Overlay) restoreFromMini() {
 }
 
 // minimize shrinks AFKed to the small icon (header button, Time to Play).
+// The icon shifts sideways so its open button lands under the pointer
+// (founder, 2026-12-11: "it should be hovering over maximize, not the
+// discord button").
 func (o *Overlay) minimize() {
 	o.closeSearch()
 	o.st.Minimized = true
@@ -2214,5 +2351,54 @@ func (o *Overlay) minimize() {
 	o.st.Fresh = nil
 	o.st.Hover = layout.HoverKey{}
 	o.rememberStories()
+	o.miniDX = 0
 	o.relayout()
+	p := winapi.CursorPos()
+	r := winapi.WindowRect(o.hwnd)
+	if p.Y >= r.Top-40 && p.Y <= r.Bottom+40 && p.X >= r.Left-200 && p.X <= r.Right+200 {
+		// Centre of the open button (the icon's last one) onto the pointer.
+		btn := r.Right - int32(layout.MiniRefreshW*o.scale/2)
+		if d := p.X - btn; d != 0 {
+			o.miniDX = d
+			o.relayout()
+		}
+	}
 }
+
+// setScroll moves the content without rebuilding the layout (smooth
+// scrolling): only the scrollbar is recomputed.
+func (o *Overlay) setScroll(v float64) {
+	v = layout.Clamp(v, 0, o.L.MaxScroll)
+	if v == o.st.Scroll {
+		return
+	}
+	o.st.Scroll = v
+	if o.L.MaxScroll > 0 && o.L.ViewH > 0 {
+		o.L.ScrollbarY = o.L.ViewY + (o.L.ViewH-o.L.BarH)*(v/o.L.MaxScroll)
+	}
+	winapi.InvalidateRect(o.hwnd)
+}
+
+// scrollToBar centres the scrollbar thumb on pointer y (DIPs).
+func (o *Overlay) scrollToBar(y float64) {
+	o.setScroll(layout.ScrollForBar(y, o.L.ViewY, o.L.ViewH, o.L.BarH, o.L.MaxScroll))
+}
+
+// quickRestore opens AFKed from the small icon at once, with a short fade,
+// and checks for news underneath, updating in place (founder, 2026-12-11:
+// "it doesn't need to go through the full refresh screen").
+func (o *Overlay) quickRestore() {
+	o.restoreFromMini()
+	o.miniDX = 0
+	o.relayout()
+	if !winapi.ReduceMotion() {
+		o.quickFade(false)
+	}
+	if o.CB.RefreshInPlace != nil && o.b.GameKey != "" {
+		key := o.b.GameKey
+		go o.CB.RefreshInPlace(key)
+	}
+}
+
+// Window: the overlay's window handle (for handing focus to another app).
+func (o *Overlay) Window() uintptr { return o.hwnd }
