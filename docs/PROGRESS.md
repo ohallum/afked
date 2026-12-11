@@ -8,6 +8,13 @@
 
 
 
+## 2026-12-11 — v0.58.2: CurseForge (Overwolf edition) + Discord on the resting icon
+
+- CurseForge opens via its Start menu shortcut / registered command with arguments (founder's is the Overwolf edition); toggles minimize by program or title; shows a tray-hidden window.
+- The resting "powered by" chip passes clicks to the control underneath; hover opens it immediately.
+- Tests: TestCurseForgeOverwolfEdition, TestCommandArgsKeepAppID, TestRestingIconClickReachesDiscord.
+- Also checked on the founder's PC (read-only): YouTube channel feeds were last read at 13:45 local, so videos are refreshing; the stale "Top picks" come from how picks are chosen (views-weighted, chapters only), not the schedule.
+
 ## 2026-12-11 — v0.58.1: menu logo closes the menu (no refresh)
 
 Details: docs/releases/v0.58.1-cost.md.

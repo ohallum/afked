@@ -1,6 +1,8 @@
 package browserwin
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"afked/internal/discordapp"
@@ -50,5 +52,63 @@ func TestDesktopAppForSite(t *testing.T) {
 	}
 	if got := CommandExe(`C:\Apps\cf.exe --url=%1`); got != `C:\Apps\cf.exe` {
 		t.Fatalf("CommandExe unquoted: %q", got)
+	}
+}
+
+// Founder (2026-12-11): "for some reason the curse forge opened overwolf".
+// His CurseForge is the Overwolf edition: no CurseForge.exe, its window is
+// Overwolf's, titled "CurseForge". It's found by its Start menu shortcut,
+// recognised by title, and minimized when it's the window in front.
+func TestCurseForgeOverwolfEdition(t *testing.T) {
+	app, ok := AppFor("https://www.curseforge.com/wow")
+	if !ok || app.Shortcut == "" {
+		t.Fatal("CurseForge needs a Start menu shortcut name")
+	}
+	root := t.TempDir()
+	dir := filepath.Join(root, "Overwolf")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	lnk := filepath.Join(dir, "CurseForge.lnk")
+	if err := os.WriteFile(lnk, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := FindShortcut([]string{"", filepath.Join(root, "missing"), root}, app.Shortcut); got != lnk {
+		t.Fatalf("shortcut: got %q, want %q", got, lnk)
+	}
+	if got := FindShortcut([]string{root}, "Nothing"); got != "" {
+		t.Fatalf("no shortcut: got %q", got)
+	}
+	ow := `C:\Users\p\AppData\Local\Overwolf\OverwolfBrowser.exe`
+	if !IsApp(ow, "CurseForge", app) || IsApp(ow, "Overwolf", app) {
+		t.Fatal("the Overwolf-hosted window is CurseForge by its title only")
+	}
+	ws := []discordapp.Window{
+		{Handle: 1, Exe: ow, Title: "Overwolf", Visible: true},
+		{Handle: 2, Exe: ow, Title: "CurseForge", Visible: true},
+	}
+	if got := PickApp(ws, app); got != 2 {
+		t.Fatalf("running: got %d", got)
+	}
+	hidden := []discordapp.Window{{Handle: 7, Exe: `C:\x\CurseForge.exe`, Title: "CurseForge", Visible: false}}
+	if PickApp(hidden, app) != 0 || PickHidden(hidden, app) != 7 {
+		t.Fatal("closed to the tray: shown again, not launched twice")
+	}
+}
+
+func TestCommandArgsKeepAppID(t *testing.T) {
+	cmd := `"C:\Program Files (x86)\Overwolf\OverwolfLauncher.exe" -launchapp cchhcaiapeikjbdbpfplgmpobbcdkdaphclbmkbj -from-protocol "%1"`
+	got := CommandArgs(cmd)
+	want := []string{"-launchapp", "cchhcaiapeikjbdbpfplgmpobbcdkdaphclbmkbj", "-from-protocol"}
+	if len(got) != len(want) {
+		t.Fatalf("got %q", got)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("got %q", got)
+		}
+	}
+	if a := CommandArgs(`"C:\x\CurseForge.exe" "%1"`); len(a) != 0 {
+		t.Fatalf("plain: got %q", a)
 	}
 }

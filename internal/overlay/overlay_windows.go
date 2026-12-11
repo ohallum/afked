@@ -715,6 +715,10 @@ func (o *Overlay) hover(x, y float64) {
 
 func (o *Overlay) click(x, y float64) {
 	h, ok := o.L.HitTest(x, y, o.st.Scroll)
+	if o.st.Minimized && o.st.Teaser == 0 && (o.st.MiniCompact || o.st.MiniVeil > 0) {
+		// Resting or fading: the click goes to the control under it.
+		h, ok = layout.Build(o.b, layout.MiniOpen(o.st), o.m, o.lastW, o.lastMaxH, time.Now()).HitTest(x, y, 0)
+	}
 	o.st.FocusOn = false // the mouse took over; hide the keyboard focus ring
 	if !ok {
 		if o.st.ProfileOpen {
@@ -1457,6 +1461,9 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		if !o.tracking {
 			winapi.TrackMouseLeave(hwnd)
 			o.tracking = true
+		}
+		if o.st.Minimized && (o.st.MiniCompact || o.veilOut) {
+			o.compactTick() // the pointer is on it: open the controls now, not on the next tick
 		}
 		o.hover(o.point(l))
 		return 0

@@ -128,3 +128,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Official page preview picture as game art | internal/images:TestOfficialPageArt |
 | 2026-12-11 | Discord button lit while Discord is in front (founder) | internal/layout:TestDiscordButtonLit |
 | 2026-12-11 | The slide-out menu's logo refreshed the briefing (founder didn't want it) | internal/layout:TestMenuLogoDoesNotRefresh |
+| 2026-12-11 | CurseForge (Overwolf edition) opened Overwolf alone and didn't minimize (founder) | internal/browserwin:TestCurseForgeOverwolfEdition |
+| 2026-12-11 | Registered launch command lost the app's arguments | internal/browserwin:TestCommandArgsKeepAppID |
+| 2026-12-11 | Discord button dead on the minimized icon after it rested (founder) | internal/layout:TestRestingIconClickReachesDiscord |

@@ -7,6 +7,7 @@ package browserwin
 
 import (
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -75,11 +76,17 @@ type DesktopApp struct {
 	Exe    string   // its program file, to find a running window and to launch
 	Title  string   // its window title (when it runs inside another host)
 	Paths  []string // usual install places, under %LOCALAPPDATA%
+	// Shortcut: its Start menu shortcut's name. Founder's PC (2026-12-11):
+	// CurseForge was the Overwolf edition, with no CurseForge.exe; the
+	// shortcut (Overwolf's launcher plus the app's id) is the one way that
+	// opens it exactly as the player does, so it's tried first.
+	Shortcut string
 }
 
 var desktopApps = map[string]DesktopApp{
 	"curseforge.com": {Scheme: "curseforge", Exe: "curseforge.exe", Title: "CurseForge",
-		Paths: []string{`Programs\CurseForge Windows\CurseForge.exe`, `Programs\CurseForge\CurseForge.exe`}},
+		Paths:    []string{`Programs\CurseForge Windows\CurseForge.exe`, `Programs\CurseForge\CurseForge.exe`},
+		Shortcut: "CurseForge"},
 }
 
 // CommandExe: the program in a registered protocol's open command
@@ -109,17 +116,114 @@ func AppFor(site string) (DesktopApp, bool) {
 	return a, ok
 }
 
-// PickApp: the app's main window among top-level windows (by its program,
-// or its exact title when it runs inside a host such as Overwolf); 0 if
-// none.
+// IsApp: a window belongs to the app (its program, or its exact title when
+// it runs inside a host such as Overwolf).
+func IsApp(exe, title string, app DesktopApp) bool {
+	if strings.EqualFold(filepath.Base(strings.ReplaceAll(exe, `\`, "/")), app.Exe) {
+		return true
+	}
+	return app.Title != "" && strings.EqualFold(strings.TrimSpace(title), app.Title)
+}
+
+// PickApp: the app's main window among top-level windows; 0 if none.
 func PickApp(ws []discordapp.Window, app DesktopApp) uintptr {
 	for _, w := range ws {
 		if !w.Visible || w.Owned || strings.TrimSpace(w.Title) == "" {
 			continue
 		}
-		if strings.EqualFold(filepath.Base(strings.ReplaceAll(w.Exe, `\`, "/")), app.Exe) || (app.Title != "" && strings.EqualFold(strings.TrimSpace(w.Title), app.Title)) {
+		if IsApp(w.Exe, w.Title, app) {
 			return w.Handle
 		}
 	}
 	return 0
+}
+
+// PickHidden: the app's main window while it's closed to the tray (hidden,
+// still running), so it can be shown instead of launched a second time.
+func PickHidden(ws []discordapp.Window, app DesktopApp) uintptr {
+	for _, w := range ws {
+		if w.Visible || w.Owned || strings.TrimSpace(w.Title) == "" {
+			continue
+		}
+		if strings.EqualFold(filepath.Base(strings.ReplaceAll(w.Exe, `\`, "/")), app.Exe) {
+			return w.Handle
+		}
+	}
+	return 0
+}
+
+// FindShortcut: "<name>.lnk" in the Start menu folders (each root and up to
+// two folders down, e.g. Programs\Overwolf\CurseForge.lnk); "" if none.
+func FindShortcut(roots []string, name string) string {
+	want := strings.ToLower(name) + ".lnk"
+	var walk func(dir string, depth int) string
+	walk = func(dir string, depth int) string {
+		es, err := os.ReadDir(dir)
+		if err != nil {
+			return ""
+		}
+		for _, e := range es {
+			if !e.IsDir() && strings.ToLower(e.Name()) == want {
+				return filepath.Join(dir, e.Name())
+			}
+		}
+		if depth == 0 {
+			return ""
+		}
+		for _, e := range es {
+			if e.IsDir() {
+				if p := walk(filepath.Join(dir, e.Name()), depth-1); p != "" {
+					return p
+				}
+			}
+		}
+		return ""
+	}
+	for _, r := range roots {
+		if r == "" {
+			continue
+		}
+		if p := walk(r, 2); p != "" {
+			return p
+		}
+	}
+	return ""
+}
+
+// CommandArgs: the arguments after the program in a registered open
+// command, without the link placeholder ("%1"). Overwolf's CurseForge
+// needs its "-launchapp <id>": started bare, Overwolf opened on its own.
+func CommandArgs(cmd string) []string {
+	cmd = strings.TrimSpace(cmd)
+	exe := CommandExe(cmd)
+	if exe == "" {
+		return nil
+	}
+	rest := cmd[strings.Index(cmd, exe)+len(exe):]
+	rest = strings.TrimPrefix(rest, `"`)
+	var out []string
+	for _, f := range splitArgs(rest) {
+		if f != "" && !strings.Contains(f, "%1") && !strings.Contains(f, "%L") {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+func splitArgs(s string) []string {
+	var out []string
+	var cur strings.Builder
+	quoted := false
+	for _, r := range s {
+		switch {
+		case r == '"':
+			quoted = !quoted
+		case (r == ' ' || r == '\t') && !quoted:
+			out = append(out, cur.String())
+			cur.Reset()
+		default:
+			cur.WriteRune(r)
+		}
+	}
+	return append(out, cur.String())
 }

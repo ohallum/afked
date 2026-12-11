@@ -1278,6 +1278,15 @@ func ScrollForBar(y, viewY, viewH, barH, maxScroll float64) float64 {
 	return Clamp((y-viewY-barH/2)/track, 0, 1) * maxScroll
 }
 
+// MiniOpen: the state with the small icon's full controls showing. A click
+// on the resting chip (or mid-fade) lands on the button under the pointer
+// (founder, 2026-12-11: "when minimize overlay fades and you hover back
+// over it, discord button isn't working").
+func MiniOpen(st UIState) UIState {
+	st.MiniCompact, st.MiniVeil = false, 0
+	return st
+}
+
 // buildMiniCompact: the small icon at rest: "powered by afked.ai", plus the
 // new-items count when something arrived. Hover opens the full controls;
 // a click opens AFKed.

@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.58.2",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "CurseForge opens the app you have, including the Overwolf edition (through its Start menu shortcut); clicking again while it's in front minimizes it."
+   },
+   {
+    "kind": "fix",
+    "text": "The minimized icon's Discord button works straight after it wakes from \"powered by afked.ai\"."
+   }
+  ]
+ },
+ {
   "version": "0.58.1",
   "date": "2026-12-11",
   "changes": [

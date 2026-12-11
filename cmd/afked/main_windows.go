@@ -40,7 +40,7 @@ import (
 )
 
 var (
-	version = "0.58.1-dev"
+	version = "0.58.2-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -680,31 +680,55 @@ func main() {
 		// brought forward if running; else the website as usual.
 		if app, ok := browserwin.AppFor(site); ok {
 			// Running: bring it forward, or minimize it when it's already in
-			// front (like the Discord button).
+			// front (like the Discord button). Its window may be another
+			// program's (Overwolf hosts CurseForge), so it's matched by
+			// program or title, the front one included.
 			var all []discordapp.Window
+			fg := winapi.ForegroundWindow()
 			for _, w := range winapi.TopWindows() {
-				if strings.TrimSpace(w.Title) != "" && w.Visible {
-					all = append(all, discordapp.Window{Handle: w.Handle, Exe: winapi.ProcessPath(w.PID), Title: w.Title, Visible: w.Visible, Owned: w.Owned})
+				if strings.TrimSpace(w.Title) == "" {
+					continue
 				}
-			}
-			if h := browserwin.PickApp(all, app); h != 0 {
-				if winapi.ForegroundWindow() == h {
-					winapi.ShowWindow(h, 6) // SW_MINIMIZE
+				dw := discordapp.Window{Handle: w.Handle, Exe: winapi.ProcessPath(w.PID), Title: w.Title, Visible: w.Visible, Owned: w.Owned}
+				if w.Handle == fg && w.Visible && browserwin.IsApp(dw.Exe, dw.Title, app) {
+					winapi.ShowWindow(fg, 6) // SW_MINIMIZE (founder, 2026-12-11)
 					return true
 				}
+				all = append(all, dw)
+			}
+			if h := browserwin.PickApp(all, app); h != 0 {
 				winapi.SetForegroundWindow(ov.Window()) // the player's click: allowed to hand focus on
 				winapi.RaiseWindow(h)
 				return true
 			}
-			// Installed, not running: start its program (the registered
-			// protocol names it; else its usual install place). An empty
-			// curseforge:// link did nothing (founder, 2026-12-11).
-			exe := browserwin.CommandExe(winapi.RegStr(syscall.HKEY_CURRENT_USER, `Software\Classes\`+app.Scheme+`\shell\open\command`, ""))
-			if exe == "" {
-				exe = browserwin.CommandExe(winapi.RegStr(syscall.HKEY_CLASSES_ROOT, app.Scheme+`\shell\open\command`, ""))
+			if h := browserwin.PickHidden(all, app); h != 0 { // closed to the tray
+				winapi.ShowWindow(h, 5) // SW_SHOW
+				winapi.SetForegroundWindow(ov.Window())
+				winapi.RaiseWindow(h)
+				return true
 			}
-			if exe == "" || !strings.EqualFold(filepath.Base(exe), app.Exe) {
-				exe = ""
+			// Installed, not running: its Start menu shortcut first (founder,
+			// 2026-12-11: "the curse forge opened overwolf": the Overwolf
+			// edition has no CurseForge.exe; its shortcut names the app).
+			lnk := browserwin.FindShortcut([]string{
+				filepath.Join(os.Getenv("APPDATA"), `Microsoft\Windows\Start Menu\Programs`),
+				filepath.Join(os.Getenv("ProgramData"), `Microsoft\Windows\Start Menu\Programs`),
+				filepath.Join(os.Getenv("USERPROFILE"), "Desktop"),
+			}, app.Shortcut)
+			if lnk != "" && winapi.OpenURL(lnk) == nil {
+				return true
+			}
+			// Else the standalone app's own program: the one its link
+			// protocol names, or its usual install place. Never another
+			// program started without the app's arguments.
+			reg := winapi.RegStr(syscall.HKEY_CURRENT_USER, `Software\Classes\`+app.Scheme+`\shell\open\command`, "")
+			if reg == "" {
+				reg = winapi.RegStr(syscall.HKEY_CLASSES_ROOT, app.Scheme+`\shell\open\command`, "")
+			}
+			exe, args := browserwin.CommandExe(reg), browserwin.CommandArgs(reg)
+			// A host's launcher (Overwolf) only with the app's own arguments.
+			if exe == "" || (!strings.EqualFold(filepath.Base(exe), app.Exe) && len(args) == 0) {
+				exe, args = "", nil
 				for _, p := range app.Paths {
 					if c := filepath.Join(os.Getenv("LOCALAPPDATA"), p); fileExists(c) {
 						exe = c
@@ -713,7 +737,9 @@ func main() {
 				}
 			}
 			if exe != "" && fileExists(exe) {
-				if err := exec.Command(exe).Start(); err == nil {
+				cmd := exec.Command(exe, args...)
+				cmd.Dir = filepath.Dir(exe)
+				if err := cmd.Start(); err == nil {
 					return true
 				}
 			}

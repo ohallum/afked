@@ -610,3 +610,35 @@ func TestMenuLogoDoesNotRefresh(t *testing.T) {
 		t.Fatalf("menu logo: %+v", h)
 	}
 }
+
+// Founder (2026-12-11): "when minimize overlay fades and you hover back over
+// it, discord button isn't working". A click on the resting chip, or while
+// it fades, reaches the button under the pointer in the full controls.
+func TestRestingIconClickReachesDiscord(t *testing.T) {
+	now := time.Now()
+	b := briefing.Demo(now)
+	open := Build(b, UIState{Minimized: true, HasDiscord: true}, ApproxMeasurer{}, 760, 900, now)
+	var d Hit
+	for _, h := range open.Hits {
+		if h.Action == ActOpenDiscord {
+			d = h
+		}
+	}
+	if d.Action != ActOpenDiscord {
+		t.Fatal("no Discord button on the small icon")
+	}
+	x, y := d.X+d.W/2, d.Y+d.H/2
+	for _, st := range []UIState{
+		{Minimized: true, HasDiscord: true, MiniCompact: true},
+		{Minimized: true, HasDiscord: true, MiniVeil: 0.6},
+	} {
+		chip := Build(b, st, ApproxMeasurer{}, 760, 900, now)
+		if chip.W != open.W {
+			t.Fatalf("chip width %v != icon width %v", chip.W, open.W)
+		}
+		h, ok := Build(b, MiniOpen(st), ApproxMeasurer{}, 760, 900, now).HitTest(x, y, 0)
+		if !ok || h.Action != ActOpenDiscord {
+			t.Fatalf("state %+v: click on Discord's spot gave %v", st, h.Action)
+		}
+	}
+}
