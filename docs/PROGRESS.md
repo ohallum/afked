@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.61.1: Discord/CurseForge "up" = showing over the game
+
+- `discordapp.OnTop` (front, or above the game in z-order); buttons minimize what the player opened themselves; log lines per press.
+
 ## 2026-12-11 — v0.61.0: saved videos, Follow, Newest first, faster wheel
 
 - Video star → save (Watch › Saved); Follow pill → favorite creator. Watch opens with Newest; new-since-last-played first everywhere; Top picks from newest videos; wheel 96 px/notch.

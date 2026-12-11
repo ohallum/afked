@@ -40,7 +40,7 @@ import (
 )
 
 var (
-	version = "0.61.0-dev"
+	version = "0.61.1-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -695,18 +695,14 @@ func main() {
 			// front (like the Discord button). Its window may be another
 			// program's (Overwolf hosts CurseForge), so it's matched by
 			// program or title, the front one included.
-			var all []discordapp.Window
-			fg := winapi.ForegroundWindow()
-			for _, w := range winapi.TopWindows() {
-				if strings.TrimSpace(w.Title) == "" {
-					continue
-				}
-				dw := discordapp.Window{Handle: w.Handle, Exe: winapi.ProcessPath(w.PID), Title: w.Title, Visible: w.Visible, Owned: w.Owned}
-				if w.Handle == fg && w.Visible && browserwin.IsApp(dw.Exe, dw.Title, app) {
-					winapi.ShowWindow(fg, 6) // SW_MINIMIZE (founder, 2026-12-11)
-					return true
-				}
-				all = append(all, dw)
+			all := windowStack(ov, func(string) bool { return true })
+			isApp := func(w discordapp.Window) bool { return browserwin.IsApp(w.Exe, w.Title, app) }
+			if h := discordapp.OnTop(all, winapi.ForegroundWindow(), isApp); h != 0 {
+				// Up on screen, even if the player opened it themselves
+				// (founder, 2026-12-11): minimize it, like Discord.
+				winapi.ShowWindow(h, 6) // SW_MINIMIZE
+				a.Log("%s button: minimized its window", app.Title)
+				return true
 			}
 			if h := browserwin.PickApp(all, app); h != 0 {
 				winapi.SetForegroundWindow(ov.Window()) // the player's click: allowed to hand focus on
@@ -783,17 +779,22 @@ func main() {
 	hasDiscord := winapi.RegStr(syscall.HKEY_CURRENT_USER, `Software\Classes\discord\shell\open\command`, "") != "" ||
 		winapi.RegStr(syscall.HKEY_CLASSES_ROOT, `discord\shell\open\command`, "") != ""
 	ov.CB.HasDiscord = func() bool { return hasDiscord }
+	isDiscord := func(w discordapp.Window) bool { return discordapp.IsDiscordExe(w.Exe) }
+	discordTitle := func(t string) bool { return strings.Contains(strings.ToLower(t), "discord") }
 	ov.CB.DiscordUp = func() bool {
-		fg := winapi.ForegroundWindow()
-		return fg != 0 && discordapp.IsDiscordExe(winapi.ProcessPath(winapi.WindowPID(fg)))
+		return discordapp.OnTop(windowStack(ov, discordTitle), winapi.ForegroundWindow(), isDiscord) != 0
 	}
 	ov.CB.OpenDiscord = func() {
-		// Discord already in front: the button minimizes it (founder,
-		// 2026-12-11: "click it again and it minimizes discord, not exits").
-		if fg := winapi.ForegroundWindow(); fg != 0 && discordapp.IsDiscordExe(winapi.ProcessPath(winapi.WindowPID(fg))) {
-			winapi.ShowWindow(fg, 6) // SW_MINIMIZE
+		// Discord up on screen (in front, or showing above the game even
+		// if the player opened it themselves): the button minimizes it
+		// (founder, 2026-12-11: "click it again and it minimizes discord,
+		// not exits"; "if I pull discord up myself… won't work").
+		if h := discordapp.OnTop(windowStack(ov, discordTitle), winapi.ForegroundWindow(), isDiscord); h != 0 {
+			winapi.ShowWindow(h, 6) // SW_MINIMIZE
+			a.Log("discord button: minimized its window")
 			return
 		}
+		a.Log("discord button: bringing Discord forward")
 		// Running (even minimized): restore and raise its window. Not
 		// running or closed to the tray: the discord:// link starts or
 		// shows it. Only Discord's own window is touched.
@@ -1039,3 +1040,27 @@ const DiscoverCount = 12
 const cmdNotifyCat0 = 900
 
 func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
+
+// windowStack: top-level windows front to back for discordapp.OnTop, with
+// the game's and AFKed's own marked. Only windows want() accepts by title
+// get their program looked up (cheap enough for the 1 s Discord check).
+func windowStack(ov *overlay.Overlay, want func(title string) bool) []discordapp.Window {
+	var gp uint32
+	if ov.GamePID != nil {
+		gp = ov.GamePID()
+	}
+	self := uint32(os.Getpid())
+	var out []discordapp.Window
+	for _, w := range winapi.TopWindows() {
+		game := gp != 0 && w.PID == gp
+		if strings.TrimSpace(w.Title) == "" && !game {
+			continue
+		}
+		dw := discordapp.Window{Handle: w.Handle, Title: w.Title, Visible: w.Visible, Owned: w.Owned, Minimized: w.Minimized, Game: game, Self: w.PID == self}
+		if want(w.Title) && !game {
+			dw.Exe = winapi.ProcessPath(w.PID)
+		}
+		out = append(out, dw)
+	}
+	return out
+}

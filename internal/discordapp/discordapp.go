@@ -25,6 +25,37 @@ type Window struct {
 	Title   string
 	Visible bool
 	Owned   bool // has an owner (popups, notifications)
+	// Minimized and Game: for OnTop (the list is front to back).
+	Minimized bool
+	Game      bool // the running game's window
+	Self      bool // AFKed's own window
+}
+
+// OnTop: the app's window that is up on screen, or 0. Up means the window
+// in front, or visible, not minimized and above the game in the window
+// stack (founder, 2026-12-11: "if I pull discord up myself then press the
+// discord button, won't work": opening Discord from its taskbar and then
+// clicking into AFKed or the game left it visible but not "in front", so
+// the button tried to raise it instead of minimizing it). ws is front to
+// back; fg is the foreground window.
+func OnTop(ws []Window, fg uintptr, isApp func(Window) bool) uintptr {
+	for _, w := range ws {
+		if w.Handle == fg && w.Visible && !w.Minimized && !w.Self && isApp(w) {
+			return w.Handle
+		}
+	}
+	for _, w := range ws {
+		if w.Game && w.Visible && !w.Minimized && !w.Owned {
+			return 0 // the game is above any of the app's windows
+		}
+		if !w.Visible || w.Owned || w.Self || strings.TrimSpace(w.Title) == "" {
+			continue
+		}
+		if isApp(w) && !w.Minimized {
+			return w.Handle
+		}
+	}
+	return 0
 }
 
 // Pick returns Discord's main window: visible, unowned and titled

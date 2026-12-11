@@ -563,21 +563,24 @@ var (
 
 // TopWindow is a top-level window (for raising the player's Discord).
 type TopWindow struct {
-	Handle  uintptr
-	PID     uint32
-	Title   string
-	Visible bool
-	Owned   bool
+	Handle    uintptr
+	PID       uint32
+	Title     string
+	Visible   bool
+	Owned     bool
+	Minimized bool
 }
 
-// TopWindows lists top-level windows (UI thread only: not reentrant).
+// TopWindows lists top-level windows, front to back (Windows' z-order),
+// (UI thread only: not reentrant).
 func TopWindows() []TopWindow {
 	if enumCB == 0 {
 		enumCB = syscall.NewCallback(func(h, _ uintptr) uintptr {
 			var buf [256]uint16
 			n, _, _ := pGetWindowTextW.Call(h, uintptr(unsafe.Pointer(&buf[0])), 256)
 			owner, _, _ := pGetWindow.Call(h, 4) // GW_OWNER
-			enumOut = append(enumOut, TopWindow{Handle: h, PID: WindowPID(h), Title: syscall.UTF16ToString(buf[:n]), Visible: IsWindowVisible(h), Owned: owner != 0})
+			ic, _, _ := pIsIconic.Call(h)
+			enumOut = append(enumOut, TopWindow{Handle: h, PID: WindowPID(h), Title: syscall.UTF16ToString(buf[:n]), Visible: IsWindowVisible(h), Owned: owner != 0, Minimized: ic != 0})
 			return 1
 		})
 	}
