@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.53.0: notifications while closed, wide Catch Up, Buff label fix
+
+Details: docs/releases/v0.53.0-cost.md.
+
 ## 2026-12-11 — v0.52.0: signed automatic updates (off until setup), Exit AFKed
 
 Details: docs/releases/v0.52.0-cost.md.

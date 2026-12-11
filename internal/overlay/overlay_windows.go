@@ -30,6 +30,7 @@ const (
 	msgHide
 	msgProgress
 	msgHotkey
+	msgNotify
 	timerID  = 1
 	animID   = 2 // loading bar + fade-in (30 ms, only while animating)
 	pulseID  = 3 // AFKed Pulse: close the confirmation after a moment
@@ -80,6 +81,7 @@ type Callbacks struct {
 	ToggleGameFav  func(key string)                                      // star a game for the side menu
 	FollowCreator  func(addr string) bool                                // follow a YouTube @handle / channel address
 	NotifyDeliver  func(ids []string, p notify.Prefs, quietOS bool) bool // records a batch; true: play the sound
+	NotifyShown    func(key string)                                      // the small icon came up for a notification while closed
 	RefreshInPlace func(key string)                                      // a check that updates the briefing in place (no loading screen)
 	SavePosition   func(x, y int, fromMini bool)
 	// SetHotkey saves a recorded custom shortcut; PauseHotkey lets the
@@ -156,27 +158,28 @@ type Overlay struct {
 	prog    [2]int // loading bar: sources checked / total (set off-thread)
 	progKey string
 	// Loading screen and fade-in (UI thread only).
-	loading      bool
-	loadShownAt  time.Time
-	readyAt      time.Time
-	loadFrac     float64
-	readyPending *briefing.Briefing
-	fading       bool
-	fadeStart    time.Time
-	fadeFrom     layout.Layout
-	fadeLen      time.Duration   // this fade's length (fadeDur, or quick for the shortcut)
-	fadeOut      bool            // fading the briefing away, then hide
-	miniKnown    map[string]bool // stories on screen when minimized
-	freshKnown   map[string]bool // same, carried through the maximize loading screen
-	pulseAt      time.Time       // the icon's new-content pulse started
-	sbDrag       bool            // dragging the scrollbar
-	miniDX       int32           // minimized: shift so maximize sits under the cursor
-	mdragV       float64         // autoscroll speed (DIPs per second)
-	quickLoad    bool            // a refresh of the briefed game: short completion
-	mdrag        bool            // middle button held: drag to scroll
-	mdragY       float64         // last pointer y while middle-dragging (DIPs)
-	recKey       bool            // Settings › Shortcut › Custom: waiting for keys
-	recMsg       string
+	loading       bool
+	loadShownAt   time.Time
+	readyAt       time.Time
+	loadFrac      float64
+	readyPending  *briefing.Briefing
+	fading        bool
+	fadeStart     time.Time
+	fadeFrom      layout.Layout
+	fadeLen       time.Duration      // this fade's length (fadeDur, or quick for the shortcut)
+	fadeOut       bool               // fading the briefing away, then hide
+	miniKnown     map[string]bool    // stories on screen when minimized
+	pendingNotify *briefing.Briefing // from Notify (o.mu)
+	freshKnown    map[string]bool    // same, carried through the maximize loading screen
+	pulseAt       time.Time          // the icon's new-content pulse started
+	sbDrag        bool               // dragging the scrollbar
+	miniDX        int32              // minimized: shift so maximize sits under the cursor
+	mdragV        float64            // autoscroll speed (DIPs per second)
+	quickLoad     bool               // a refresh of the briefed game: short completion
+	mdrag         bool               // middle button held: drag to scroll
+	mdragY        float64            // last pointer y while middle-dragging (DIPs)
+	recKey        bool               // Settings › Shortcut › Custom: waiting for keys
+	recMsg        string
 
 	// UI-thread state
 	hwnd     uintptr
@@ -275,6 +278,15 @@ func (o *Overlay) Progress(gameKey string, done, total int) {
 
 // Hide implements app.UI.
 func (o *Overlay) Hide() { winapi.PostMessage(o.hwnd, msgHide, 0, 0) }
+
+// Notify: a background check found new stories while AFKed is closed
+// during play (any thread). See notifyClosed.
+func (o *Overlay) Notify(b briefing.Briefing) {
+	o.mu.Lock()
+	o.pendingNotify = &b
+	o.mu.Unlock()
+	winapi.PostMessage(o.hwnd, msgNotify, 0, 0)
+}
 
 // Hotkey: the reopen shortcut was pressed (any thread).
 func (o *Overlay) Hotkey() { winapi.PostMessage(o.hwnd, msgHotkey, 0, 0) }
@@ -1250,6 +1262,15 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 				o.st.Minimized = false
 			}
 			o.show(it.b, it.update)
+		}
+		return 0
+	case msgNotify:
+		o.mu.Lock()
+		b := o.pendingNotify
+		o.pendingNotify = nil
+		o.mu.Unlock()
+		if b != nil {
+			o.notifyClosed(*b)
 		}
 		return 0
 	case msgHotkey:
@@ -2433,4 +2454,47 @@ func (o *Overlay) notifyMinimized(b briefing.Briefing) {
 	if o.CB.NotifyDeliver != nil && o.CB.NotifyDeliver(notify.IDsOf(stories), p, winapi.QuietHours()) {
 		winapi.PlayWave(notify.Sound)
 	}
+}
+
+// notifyClosed: AFKed was closed during play and a background check found
+// stories. If the player's choices allow any of them, the small icon comes
+// up (never taking focus) with the pulse, teaser and sound; otherwise
+// nothing appears (handoff 2026-12-11: closed counts as minimized).
+func (o *Overlay) notifyClosed(b briefing.Briefing) {
+	if o.visible || o.loading || o.b.GameKey != b.GameKey {
+		return // open (updates in place), or another game
+	}
+	known := map[string]bool{}
+	for _, s := range o.b.Stories {
+		known[storyKey(s)] = true
+	}
+	set := o.Settings()
+	p := notify.Prefs{Mode: set.NotifyMode, Cats: set.NotifyCats, SoundOff: set.NotifySoundOff}
+	favs := map[string]bool{}
+	if o.CB.FavCreators != nil {
+		for _, f := range o.CB.FavCreators() {
+			favs[f.Key] = true
+		}
+	}
+	any := false
+	for _, i := range layout.FreshSince(b, known) {
+		if s, ok := b.StoryAt(i); ok && p.Allows(notify.CategoryOf(s, favs[briefing.CreatorKey(s.ChannelURL, s.Source)])) {
+			any = true
+			break
+		}
+	}
+	if !any {
+		return
+	}
+	prevCount := o.b.NewsCount()
+	o.b = b
+	o.st = layout.UIState{Expanded: map[int]bool{}, Minimized: true, MiniSeen: prevCount}
+	o.miniKnown = known
+	o.visible = true
+	o.relayout()
+	winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
+	if o.CB.NotifyShown != nil {
+		o.CB.NotifyShown(b.GameKey)
+	}
+	o.notifyMinimized(b)
 }

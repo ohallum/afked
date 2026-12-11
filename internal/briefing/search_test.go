@@ -3,6 +3,9 @@ package briefing
 import (
 	"strings"
 	"testing"
+	"time"
+
+	"afked/internal/intel"
 
 	"afked/internal/sources"
 )
@@ -50,5 +53,19 @@ func TestSuggestionsForGame(t *testing.T) {
 	}
 	if len(got) < 4 {
 		t.Fatalf("genre searches fill in: %v", got)
+	}
+}
+
+// TestSeasonAnnouncementIsNotABuff (founder): one buff line inside a season
+// announcement doesn't label the story "Buff"; a balance story keeps it.
+func TestSeasonAnnouncementIsNotABuff(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	season := Story{Item: sources.Item{Title: "Black Ops 7 Season 1 Reloaded: everything coming"}, Confidence: intel.Official, Facts: []intel.Fact{{Kind: "buff", Text: "SMG damage up"}}}
+	if _, lbl := impactOf(season, now); lbl == "Buff" {
+		t.Fatal("a season announcement isn't a Buff")
+	}
+	balance := Story{Item: sources.Item{Title: "Weapon balance changes: SMG buffs"}, Facts: []intel.Fact{{Kind: "buff", Text: "SMG damage up"}}}
+	if _, lbl := impactOf(balance, now); lbl != "Buff" {
+		t.Fatalf("a balance story keeps Buff, got %q", lbl)
 	}
 }

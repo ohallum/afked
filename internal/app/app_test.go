@@ -17,14 +17,20 @@ import (
 )
 
 type fakeUI struct {
-	mu      sync.Mutex
-	shows   []briefing.Briefing
-	updates []briefing.Briefing
-	hides   int
-	upd     chan struct{}
+	mu       sync.Mutex
+	shows    []briefing.Briefing
+	updates  []briefing.Briefing
+	hides    int
+	notifies []briefing.Briefing
+	upd      chan struct{}
 }
 
 func (f *fakeUI) Show(b briefing.Briefing) { f.mu.Lock(); f.shows = append(f.shows, b); f.mu.Unlock() }
+func (f *fakeUI) Notify(b briefing.Briefing) {
+	f.mu.Lock()
+	f.notifies = append(f.notifies, b)
+	f.mu.Unlock()
+}
 func (f *fakeUI) Update(b briefing.Briefing) {
 	f.mu.Lock()
 	f.updates = append(f.updates, b)
@@ -1333,5 +1339,38 @@ func TestLaunchWithFavoritesDoesNotFreeze(t *testing.T) {
 	defer ui.mu.Unlock()
 	if len(ui.shows) == 0 {
 		t.Fatal("the briefing should show")
+	}
+}
+
+// TestNotifyWhileClosed (handoff 2026-12-11: closed counts as minimized):
+// a background check during play that finds new stories while AFKed is
+// closed hands them to the overlay's notification path; nothing when muted.
+func TestNotifyWhileClosed(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("a", sources.CatNews, 1)}}
+	a, ui, p, c := newApp(t, f)
+	ctx := context.Background()
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}}
+	a.Tick(ctx)
+	a.Wait()
+	a.Dismiss() // the player closed AFKed and kept playing
+	c.add(SessionRefresh + time.Minute)
+	f.items = append(f.items, it("b", sources.CatPatch, 3))
+	a.sessionRefresh(ctx)
+	ui.mu.Lock()
+	n := len(ui.notifies)
+	ui.mu.Unlock()
+	if n != 1 {
+		t.Fatalf("closed during play: one notification hand-off, got %d", n)
+	}
+	a.mu.Lock()
+	a.settings.MutedGames = map[string]bool{cs2.Key: true}
+	a.mu.Unlock()
+	c.add(SessionRefresh + time.Minute)
+	f.items = append(f.items, it("c", sources.CatPatch, 3))
+	a.sessionRefresh(ctx)
+	ui.mu.Lock()
+	defer ui.mu.Unlock()
+	if len(ui.notifies) != 1 {
+		t.Fatal("a game with briefings turned off never notifies")
 	}
 }

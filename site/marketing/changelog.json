@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.53.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Widen AFKed for a dashboard-style Catch Up: key numbers, top updates and videos side by side"
+   },
+   {
+    "kind": "new",
+    "text": "New items can reach you while AFKed is closed and you're playing (your notification settings decide)"
+   },
+   {
+    "kind": "fix",
+    "text": "Season announcements are no longer labelled as buffs"
+   }
+  ]
+ },
+ {
   "version": "0.52.0",
   "date": "2026-12-11",
   "changes": [

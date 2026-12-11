@@ -106,3 +106,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | v0.50.0 froze at launch: the favorite-creators feed hook took the app lock while a briefing was built under it (founder) | internal/app:TestLaunchWithFavoritesDoesNotFreeze |
 | 2026-12-11 | Notification sound: supplied asset untouched and quiet; modes, categories, once per new batch, 30 s apart, silent when off or in Focus assist | internal/notify:TestNotificationRules |
 | 2026-12-11 | Signed automatic updates: only AFKed-signed builds from its releases page, checksum-verified | internal/update:TestSignedUpdates |
+| 2026-12-11 | Notifications while AFKed is closed during play (handoff: closed counts as minimized) | internal/app:TestNotifyWhileClosed |
+| 2026-12-11 | A CoD season announcement was labelled "Buff" (founder) | internal/briefing:TestSeasonAnnouncementIsNotABuff |
+| 2026-12-11 | Wide Catch Up per the founder's mockup | internal/layout:TestWideCatchUp |

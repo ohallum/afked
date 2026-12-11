@@ -343,12 +343,17 @@ func impactOf(s Story, now time.Time) (Impact, string) {
 	if s.Section == intel.Health {
 		return ImpactUrgent, "Heads-up"
 	}
-	for _, f := range s.Facts {
-		switch f.Kind {
-		case "buff":
-			return ImpactFavorable, "Buff"
-		case "nerf":
-			return ImpactUnfavorable, "Nerf"
+	// Buff / Nerf only for a story that is about balance (founder: a CoD
+	// season announcement was labelled "Buff" because one line in it
+	// mentioned a buff).
+	if reBalanceTitle.MatchString(s.Title) {
+		for _, f := range s.Facts {
+			switch f.Kind {
+			case "buff":
+				return ImpactFavorable, "Buff"
+			case "nerf":
+				return ImpactUnfavorable, "Nerf"
+			}
 		}
 	}
 	switch s.Confidence {
@@ -521,3 +526,5 @@ func articleSource(s Story) string {
 	}
 	return attribution(s)
 }
+
+var reBalanceTitle = regexp.MustCompile(`(?i)\b(buffs?|buffed|nerfs?|nerfed|balance|balancing|tuning|hotfix(es)?|patch notes?|adjustments?|changes to|weapon changes)\b`)

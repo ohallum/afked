@@ -1143,12 +1143,26 @@ func (a *App) sessionRefresh(ctx context.Context) {
 	a.mu.Lock()
 	same := a.active != nil && a.active.game.Key == g.Key
 	visible := same && a.active.visible
+	var prev briefing.Briefing
+	if same {
+		prev = a.active.current
+	}
 	if same && !visible {
 		a.last = nb
+		a.active.current = nb
 	}
+	muted := a.paused || a.settings.MutedGames[g.Key]
 	a.mu.Unlock()
 	if visible {
 		a.present(nb, false)
+	} else if same && !muted {
+		// Closed while playing: the handoff counts this as minimized. New
+		// stories the player opted into bring up the small icon with its
+		// teaser (the overlay decides, by the notification choices; it
+		// never takes focus).
+		if n, ok := a.UI.(interface{ Notify(briefing.Briefing) }); ok && prev.GameKey == g.Key && len(prev.Stories) > 0 {
+			n.Notify(nb)
+		}
 	}
 	a.Log("refreshed %s during play (%d items)", g.Name, len(items))
 }
@@ -2328,3 +2342,15 @@ func (a *App) NotifyDeliver(ids []string, p notify.Prefs, quietOS bool) bool {
 
 // Playing: a game is running now (updates wait for this to be false).
 func (a *App) Playing() bool { return a.gameRunning() }
+
+// NotifyShown: the overlay brought up its small icon for a notification
+// while closed; it's on screen again (Esc/× close it as usual).
+func (a *App) NotifyShown(key string) {
+	a.mu.Lock()
+	if a.active != nil && a.active.game.Key == key {
+		a.active.visible = true
+	}
+	a.lastVisible = true
+	a.mu.Unlock()
+	a.setOnScreen(key)
+}
