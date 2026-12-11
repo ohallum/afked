@@ -259,6 +259,15 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		}
 		cy += g.ContentH
 	}
+	// The end of the briefing: caught up, then share (founder handoff,
+	// 2026-12-11).
+	if eo, eh, eh2 := shareEnd(m, b, st, inner); eh > 0 {
+		add(eo, pad, cy)
+		for _, h := range eh2 {
+			addHit(h, pad, cy)
+		}
+		cy += eh
+	}
 	L.Content = C
 	L.ContentH = cy + 4
 

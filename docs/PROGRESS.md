@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.62.0: Share AFKed (organic sharing handoff)
+
+- `layout/share.go`: side menu above Settings + end of briefing; copies https://afked.ai/; 180 ms copied state for 3 s; no network, no sound.
+
 ## 2026-12-11 — v0.61.2: cleaning sweep at every publish
 
 - AFKed.exe gains version details + manifest (`cmd/mksyso`); predeploy step 10 (local sweep); CI: Defender + ClamAV + govulncheck on every build.
