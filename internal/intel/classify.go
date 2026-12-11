@@ -91,6 +91,12 @@ func Classify(it sources.Item) Section {
 		return Meta
 	case it.Category == sources.CatGuide || role == "guide" || (reGuide.MatchString(t) && reGuideIntent.MatchString(t)):
 		return Guides
+	case reLiveChange.MatchString(t) && role != "community" && role != "creator" && !reComing.MatchString(t):
+		// A gameplay change described in plain words ("Adjustments to WoW:
+		// Forever Consumables Now Live - Duration Increases and Reductions
+		// to Herb Costs") is a change, not a community chat: founder,
+		// 2026-12-11 (it fell through to Community and was dropped).
+		return Updates
 	case reComing.MatchString(t):
 		return ComingSoon
 	case reDevTalk.MatchString(t) || role == "official" || role == "dev" || it.Category == sources.CatUpdate:
@@ -197,3 +203,6 @@ var reRanking = regexp.MustCompile(`(?i)\b(tier ?lists?|[sabcd]-tier|rankings?|r
 
 // IsRankingVideo: a tier list or ranking (leads Meta's videos).
 func IsRankingVideo(t string) bool { return reRanking.MatchString(t) }
+
+// reLiveChange: a headline describing a change to the game in plain words.
+var reLiveChange = regexp.MustCompile(`(?i)\b(now live|live now|went live|goes live|adjust(ment|ments|ed|s)|reduc(e|ed|es|tion|tions)|increas(e|ed|es)|lower(ed|s)?|raised|cheaper|costs? (cut|reduced|lowered|changes?)|duration|cooldowns?|tuning|rebalanc(e|ed|es|ing)|changes? to|rework(s|ed)?|hotfix(es)?)\b`)

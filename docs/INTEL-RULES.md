@@ -16,6 +16,8 @@ These rules are enforced by tests. Read them before changing extraction, cluster
 7. **Never present old as new.** History fills a quiet screen dated "Older" and never counts as new. A months-old patch is never badged NEW. *(`briefing:TestQuietGameReachesBack`, `layout:TestQuietGameArchiveOnScreen`)*
 8. **Words mean what players mean.** Raid loot that "drops" is not a Twitch Drops reward. A video is a guide only when its title says it teaches. Shooters say loadouts; RPGs and MMOs say builds. *(`intel:TestRaidDropsAreNotRewards`, `intel:TestGuideTitles`, `layout:TestBuildsNotLoadoutsForRPGs`)*
 
+11. **A change in plain words is still a change.** "Adjustments to WoW: Forever Consumables Now Live - Duration Increases and Reductions to Herb Costs" is What Actually Changed, even without "patch" or "hotfix" in it. Never let a press headline fall through to Community, where single-source press is dropped. *(2026-12-11; `intel:TestPlainWordsGameChangeIsAnUpdate`, `briefing:TestLiveChangeArticleReachesTheBriefing`)*
+
 ## Salience
 
 9. **If the useful part is small, say it in the overlay.** When an article's value is a short set of grouped facts (tokens and their classes), AFKed lists them in its own words, with the outlet credited and linked. Big articles keep a summary and a link. *(`briefing:TestFounderCatchUpReview`)*

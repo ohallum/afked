@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.64.1: plain-words game changes reach the briefing
+
+- `intel.reLiveChange`: "…Now Live / adjustments / reductions…" from press = Updates (was Community → dropped). Verified on the founder's real cache.
+
 ## 2026-12-11 — v0.64.0: When I exit a game (keep open / minimize)
 
 - `store.Overlay.ExitMinimize`; `app.onStop` keeps the overlay (a.last) or calls `UI.Minimize()`; ADR-0020.

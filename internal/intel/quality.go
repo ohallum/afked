@@ -58,7 +58,7 @@ func useful(st Story) bool {
 		}
 	case "press", "site":
 		// A press headline must carry a player angle or a concrete fact.
-		if len(st.Facts) == 0 && !reGameAngle.MatchString(t) && len(st.Sources) < 2 {
+		if len(st.Facts) == 0 && !reGameAngle.MatchString(t) && !reLiveChange.MatchString(t) && len(st.Sources) < 2 {
 			return false
 		}
 		// "Trending on Reddit" from press alone is just a headline.

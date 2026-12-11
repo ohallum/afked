@@ -1,6 +1,12 @@
 package intel
 
-import "testing"
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"afked/internal/sources"
+)
 
 // TestOfferKind: founder, 2026-12-10 ("is purple campfire really an
 // event?"). Cosmetics and drops are rewards; shop items aren't events.
@@ -36,5 +42,52 @@ func TestGuideTitles(t *testing.T) {
 		if got := IsGuideTitle(title); got != want {
 			t.Errorf("%q: got %v, want %v", title, got, want)
 		}
+	}
+}
+
+// Founder (2026-12-11, WoW Forever): Wowhead's "Adjustments to WoW: Forever
+// Consumables Now Live - Duration Increases and Reductions to Herb Costs"
+// (posted about an hour before) wasn't in the overlay. It matched no
+// pattern, fell through to Community, and the junk filter drops
+// single-source press in Community. A plain-words gameplay change is an
+// update; community chatter stays community.
+func TestPlainWordsGameChangeIsAnUpdate(t *testing.T) {
+	// The real items from the founder's cache (title and summary as fetched).
+	summaries := map[string]string{
+		"Adjustments to WoW: Forever Consumables Now Live - Duration Increases and Reductions to Herb Costs": "Blizzard has announced adjustments to WoW: Forever consumables, which increase the duration of some Elixirs and reduce the herb cost of many recipes.",
+		"Josh Greenfield Announces Significant Reduction to Consumable Cost Coming in WoW: Forever":          "Josh Greenfield has announced on social media that the resource costs of many consumables will be significantly reduced soon in WoW: Forever.",
+	}
+	highlights := []string{
+		"Blizzard has announced adjustments to WoW: Forever consumables, which increase the duration of some Elixirs and reduce the herb cost of…",
+		"Over the first 48 hours of raids and the adjustments that we made to encounters yesterday, we’ve been keeping a close eye on raid…",
+		"Rewards Damaged Undermine Supply Crate Now provides significantly increased yields across the crate’s material pool, with stronger…",
+		"No longer rewards Raw Winter Squid, Stonescale Eel, Devilsaur Leather, or Huge Emerald",
+	}
+	press := func(title string) sources.Item {
+		it := sources.Item{Title: title, Summary: summaries[title], Source: "Wowhead", Publisher: "Wowhead", Kind: "press", Role: "site", Category: sources.CatNews, URL: "https://www.wowhead.com/news=1/x",
+			Published: time.Date(2026, 12, 11, 22, 16, 0, 0, time.UTC)} // as posted (16:16 CST)
+		if strings.Contains(title, "Now Live") {
+			it.Highlights = highlights
+		}
+		return it
+	}
+	for _, title := range []string{
+		"Adjustments to WoW: Forever Consumables Now Live - Duration Increases and Reductions to Herb Costs",
+		"Josh Greenfield Announces Significant Reduction to Consumable Cost Coming in WoW: Forever",
+	} {
+		it := press(title)
+		if Classify(it) == Community {
+			t.Fatalf("%q classified as Community", title)
+		}
+		stories, stats := AnalyzeStats([]sources.Item{it}, nil, time.Date(2026, 12, 11, 23, 0, 0, 0, time.UTC))
+		if len(stories) != 1 {
+			t.Fatalf("%q dropped: %v", title, stats.Examples)
+		}
+	}
+	if got := Classify(press("Adjustments to WoW: Forever Consumables Now Live - Duration Increases and Reductions to Herb Costs")); got != Updates {
+		t.Fatalf("a change that's live is What Actually Changed, got %s", got)
+	}
+	if got := Classify(sources.Item{Title: "Anyone else think the herb cost reduction is too small?", Source: "r/wow", Kind: "community", Category: sources.CatNews}); got == Updates {
+		t.Fatal("community chatter about a change stays community")
 	}
 }
