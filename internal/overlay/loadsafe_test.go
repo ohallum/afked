@@ -10,11 +10,14 @@ import (
 // during loading neither fades nor refreshes again, and a fade ending
 // during loading keeps the loading animation running.
 func TestMinimizeWhileLoading(t *testing.T) {
-	if f, r := restorePlan(true); f || r {
+	if f, r := restorePlan(true, true); f || r {
 		t.Fatal("while loading: just show the window")
 	}
-	if f, r := restorePlan(false); !f || !r {
-		t.Fatal("after loading: quick fade and an in-place check")
+	if f, r := restorePlan(false, false); f || !r {
+		t.Fatal("nothing new: no loading-screen flash, just the quiet check")
+	}
+	if f, r := restorePlan(false, true); !f || !r {
+		t.Fatal("something new: the quick fade, then the check")
 	}
 	if !fadeEndKeepsTimer(true) || fadeEndKeepsTimer(false) {
 		t.Fatal("the loading animation's timer must survive a fade")

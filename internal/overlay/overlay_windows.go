@@ -2411,10 +2411,11 @@ func (o *Overlay) scrollToBar(y float64) {
 // and checks for news underneath, updating in place (founder, 2026-12-11:
 // "it doesn't need to go through the full refresh screen").
 func (o *Overlay) quickRestore() {
+	hasNew := o.b.NewsCount() > o.st.MiniSeen
 	o.restoreFromMini()
 	o.miniDX = 0
 	o.relayout()
-	fade, refresh := restorePlan(o.loading)
+	fade, refresh := restorePlan(o.loading, hasNew)
 	if fade && !winapi.ReduceMotion() {
 		o.quickFade(false)
 	}

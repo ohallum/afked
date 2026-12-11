@@ -1118,8 +1118,15 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 	if st.Hover.Action == ActMinimize {
 		L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 2, Y: 2, W: W - 4, H: MiniH - 4, Radius: MiniH/2 - 2, Fill: T.CardHover})
 	}
-	f := Font{Size: 17, Line: 22, Weight: 800}
-	L.Header = append(L.Header, Op{Kind: OpText, X: 16, Y: (MiniH - 22) / 2, Text: "afked.", Font: f, Color: TokBrandAfkPurple})
+	// The real wordmark (founder, 2026-12-11: "logo colors are wrong in the
+	// minimized shortcut"): "afk" and the dot purple, "ed" white.
+	wmH := 17.0
+	wmScale := wmH / (WordmarkBottom - WordmarkTop)
+	wy := (MiniH-wmH)/2 - WordmarkTop*wmScale
+	L.Header = append(L.Header,
+		Op{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
+		Op{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkEd, Fill: T.Text}, // white on dark, dark on light
+		Op{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple})
 	tip := "Open AFKed"
 	if n := b.NewsCount(); n > 0 {
 		lbl := fmt.Sprint(n)

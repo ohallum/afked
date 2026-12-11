@@ -8,12 +8,15 @@ import "afked/internal/layout"
 // fade and no second refresh, because the loading screen is already
 // checking, and a fade that ends must never stop the loading animation.
 
-// restorePlan: what opening from the icon does.
-func restorePlan(loading bool) (fade, refresh bool) {
+// restorePlan: what opening from the icon does. The quick loading-screen
+// fade only when something new arrived while minimized (founder,
+// 2026-12-11: "I don't like that I see the loading screen for a split
+// second… only if there's a new update"); the quiet in-place check always.
+func restorePlan(loading, hasNew bool) (fade, refresh bool) {
 	if loading {
 		return false, false
 	}
-	return true, true
+	return hasNew, true
 }
 
 // fadeEndKeepsTimer: the animation timer keeps running after a fade when

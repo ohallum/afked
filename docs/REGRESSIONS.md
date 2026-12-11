@@ -115,3 +115,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Toolkit favorites shared across games (founder) | internal/app:TestToolkitFavoritesFollowYou |
 | 2026-12-11 | Minimize then reopen reset the scroll to the top / jumped to Catch Up (founder) | internal/overlay:TestReopenKeepsPlace |
 | 2026-12-11 | Custom key for moving the locked overlay (founder) | internal/layout:TestMoveKey |
+| 2026-12-11 | Reopening from the icon flashed the loading screen with nothing new (founder) | internal/overlay:TestMinimizeWhileLoading |
+| 2026-12-11 | Discovery empty for games AFKed knows little about; Catch Up card had no suggestions (founder) | internal/intel:TestRecommendForUnknownGame |
+| 2026-12-11 | Catch Up card suggests similar games | internal/layout:TestCatchUpDiscovery |
+| 2026-12-11 | Game name refreshes; small icon's wordmark colours were wrong (founder) | internal/layout:TestBannerAndIconBranding |
+| 2026-12-11 | Make AFKed Better disappeared while unlocked (founder) | internal/layout:TestPulseButtonWhenUnlocked |

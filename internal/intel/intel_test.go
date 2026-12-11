@@ -291,3 +291,26 @@ func TestRecommendMore(t *testing.T) {
 		}
 	}
 }
+
+// TestRecommendForUnknownGame (founder, 2026-12-11: Star Wars Battlefront
+// showed nothing): a game AFKed knows little about gets suggestions from
+// the player's own library.
+func TestRecommendForUnknownGame(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	owned := map[string]bool{"steam-1938090": true, "steam-730": true} // CoD, CS2
+	got := Recommend(cat, "local-some-new-indie-shooter-xyz", owned, 12)
+	if len(got) < 4 {
+		t.Fatalf("only %d suggestions for an unknown game", len(got))
+	}
+	for _, s := range got {
+		if !strings.HasPrefix(s.Reason, "Like games you play") {
+			t.Fatalf("reason should point at the library: %q", s.Reason)
+		}
+	}
+	if Recommend(cat, "local-unknown", nil, 12) != nil {
+		t.Fatal("nothing known at all: no made-up suggestions")
+	}
+}

@@ -1464,7 +1464,7 @@ func yourGamesCard(m Measurer, b briefing.Briefing, w float64, st UIState) ([]Op
 			idx = append(idx, i)
 		}
 	}
-	if len(idx) == 0 {
+	if len(idx) == 0 && len(b.Discover) == 0 {
 		return nil, 0, nil
 	}
 	if len(idx) > 6 {
@@ -1520,7 +1520,41 @@ func yourGamesCard(m Measurer, b briefing.Briefing, w float64, st UIState) ([]Op
 		}
 		hits = append(hits, Hit{X: x, Y: ty, W: colW, H: tileH, Action: ActGame, Index: i, InContent: true, Key: true, Tip: "Open the " + g.Name + " briefing"})
 	}
-	rows := (len(idx) + cols - 1) / cols
-	y += float64(rows)*(tileH+10) - 10 + ip
+	if rows := (len(idx) + cols - 1) / cols; rows > 0 {
+		y += float64(rows)*(tileH+10) - 10 + ip
+	}
+	// Worth a look (founder, 2026-12-11: discovery "doing a really bad
+	// job"): similar games, with their art, after the player's own.
+	if n := len(b.Discover); n > 0 {
+		if n > cols {
+			n = cols
+		}
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "Worth a look", Font: FontSmallB, Color: T.Text2})
+		y += lineH(FontSmallB) + 8
+		for k := 0; k < n; k++ {
+			s := b.Discover[k]
+			x := ip + float64(k)*(colW+10)
+			fill := Mix(0xFFFFFF, T.CardBg, 0.04)
+			if st.Hover.Action == ActDiscoverGame && st.Hover.Index == k {
+				fill = T.CardHover
+			}
+			ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y, W: colW, H: tileH, Radius: 8, Fill: fill})
+			art := s.Image
+			if art == "" {
+				art = sources.SteamHeader(s.SteamAppID)
+			}
+			aw := tileH * 1.6
+			if art != "" && st.img(art) {
+				ops = append(ops, Op{Kind: OpImage, X: x + 6, Y: y + 6, W: aw, H: tileH - 12, Radius: 6, Text: art})
+			} else {
+				ops = append(ops, monogramTile(m, s.Name, x+6, y+6, aw, tileH-12)...)
+			}
+			tx, tw := x+aw+16, colW-aw-22
+			ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 14, Text: line1(m, s.Name, FontSmallB, tw), Font: FontSmallB, Color: T.Text},
+				Op{Kind: OpText, X: tx, Y: y + 14 + lineH(FontSmallB), Text: line1(m, s.Reason, FontSmall, tw), Font: FontSmall, Color: T.Text2})
+			hits = append(hits, Hit{X: x, Y: y, W: colW, H: tileH, Action: ActDiscoverGame, Index: k, URL: s.GameID, InContent: true, Key: true, Tip: "Open the " + s.Name + " briefing"})
+		}
+		y += tileH + ip
+	}
 	return append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: T.CardBg, Border: T.Divider, HasBorder: true}}, ops...), y, hits
 }

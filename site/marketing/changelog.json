@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.55.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Click the game's name to refresh its briefing"
+   },
+   {
+    "kind": "new",
+    "text": "Catch Up suggests similar games worth a look"
+   },
+   {
+    "kind": "fix",
+    "text": "Reopening from the small icon is instant (no loading flash unless something's new)"
+   },
+   {
+    "kind": "fix",
+    "text": "Make AFKed Better stays in the header when unlocked"
+   }
+  ]
+ },
+ {
   "version": "0.54.1",
   "date": "2026-12-11",
   "changes": [

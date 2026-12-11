@@ -19,20 +19,33 @@ type Suggestion struct {
 // tags, weighted toward the current game. No tracking, no server.
 func Recommend(cat *catalog.Catalog, current string, owned map[string]bool, n int) []Suggestion {
 	cur := cat.LookupKey(current)
-	if cur == nil || len(cur.Tags) == 0 {
-		return nil
-	}
+	curID, curName := "", ""
 	// Tags from everything they play, the current game counting most.
 	weightT := map[string]float64{}
-	for _, t := range cur.Tags {
-		weightT[t] += 3
+	if cur != nil {
+		curID, curName = cur.ID, cur.Name
+		for _, t := range cur.Tags {
+			weightT[t] += 3
+		}
 	}
 	for k := range owned {
-		if g := cat.LookupKey(k); g != nil && g.ID != cur.ID {
+		if g := cat.LookupKey(k); g != nil && g.ID != curID {
 			for _, t := range g.Tags {
 				weightT[t] += 0.5
 			}
 		}
+	}
+	// A game AFKed knows little about (founder, 2026-12-11: "lots of games
+	// there is nothing there, like star wars battlefront"): suggest from the
+	// player's own library instead.
+	fromLibrary := cur == nil || len(cur.Tags) == 0
+	if fromLibrary {
+		for t := range weightT {
+			weightT[t] *= 6
+		}
+	}
+	if len(weightT) == 0 {
+		return nil
 	}
 	type cand struct {
 		g      *catalog.Game
@@ -40,10 +53,13 @@ func Recommend(cat *catalog.Catalog, current string, owned map[string]bool, n in
 		shared []string
 	}
 	var cands []cand
-	seenName := map[string]bool{strings.ToLower(cur.Name): true}
+	seenName := map[string]bool{}
+	if curName != "" {
+		seenName[strings.ToLower(curName)] = true
+	}
 	for i := range cat.Games {
 		g := &cat.Games[i]
-		if g.ID == cur.ID || owned[g.ID] || seenName[strings.ToLower(g.Name)] || len(g.Tags) == 0 || sameFranchise(g.Name, cur.Name) {
+		if g.ID == curID || owned[g.ID] || seenName[strings.ToLower(g.Name)] || len(g.Tags) == 0 || (curName != "" && sameFranchise(g.Name, curName)) {
 			continue
 		}
 		c := cand{g: g}
@@ -74,7 +90,7 @@ func Recommend(cat *catalog.Catalog, current string, owned map[string]bool, n in
 		}
 		out = append(out, Suggestion{
 			GameID: c.g.ID, Name: c.g.Name, Blurb: c.g.Blurb, SteamAppID: c.g.SteamAppID,
-			Reason: "Like " + cur.Name + ": " + strings.Join(shared, ", "),
+			Reason: reasonFor(curName, fromLibrary, shared),
 		})
 	}
 	return out
@@ -94,4 +110,11 @@ func sameFranchise(a, b string) bool {
 		return s
 	}
 	return cut(a) == cut(b)
+}
+
+func reasonFor(cur string, fromLibrary bool, shared []string) string {
+	if fromLibrary || cur == "" {
+		return "Like games you play: " + strings.Join(shared, ", ")
+	}
+	return "Like " + cur + ": " + strings.Join(shared, ", ")
 }

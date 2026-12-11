@@ -93,6 +93,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		gf = Font{Size: 21, Line: 27, Weight: 700}
 	}
 	ty := 14.0
+	titleTop := ty
 	if st.img(b.Logo) {
 		// The game's own logo (founder: show the game logo at the top).
 		lh := 58.0
@@ -106,6 +107,11 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 			add([]Op{{Kind: OpText, X: 0, Y: ty, Text: ln, Font: gf, Color: T.Text}}, pad, cy)
 			ty += lineH(gf)
 		}
+	}
+	// The game's name or logo refreshes, like the AFKed logo (founder,
+	// 2026-12-11). Not while a check is already running.
+	if b.GameKey != "" && !IsLoading(b) && !(b.State == briefing.StateRefreshing && !b.Complete) {
+		L.Hits = append(L.Hits, Hit{X: pad, Y: cy + titleTop - 4, W: minf(textW, 420), H: ty - titleTop + 6, Action: ActRefresh, Index: 1, Key: true, Tip: "Refresh"})
 	}
 	var meta []string
 	if b.Version != "" {

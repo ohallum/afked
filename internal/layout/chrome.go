@@ -134,9 +134,9 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	}
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSearch, 0, "Search (Ctrl+K)", st.Page == PageSearch, searchIcon)
 	// AFKed Pulse: "Make AFKed Better", left of the lock (handoff §2).
-	if !st.Unlocked {
-		rx = pulseButton(L, b, st, m, rx, leftEnd, top, c)
-	}
+	// Always shown, locked or not (founder, 2026-12-11: it disappeared
+	// while unlocked).
+	rx = pulseButton(L, b, st, m, rx, leftEnd, top, c)
 
 	// Presenting partner (only when the briefing has one).
 	if !st.Unlocked {

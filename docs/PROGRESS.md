@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.55.0: no loading flash on reopen, game name refreshes, wordmark on the icon, Pulse button when unlocked, better discovery
+
+Details: docs/releases/v0.55.0-cost.md.
+
 ## 2026-12-11 — v0.54.1: reopen keeps your place, custom move key
 
 Details: docs/releases/v0.54.1-cost.md.

@@ -478,3 +478,58 @@ func TestMoveKey(t *testing.T) {
 		}
 	}
 }
+
+// TestCatchUpDiscovery (founder, 2026-12-11): the card at the bottom of
+// Catch Up also suggests similar games, even with no other games played.
+func TestCatchUpDiscovery(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	b.MyGames = nil
+	b.Discover = []intel.Suggestion{{GameID: "steam-1", Name: "Halo Infinite", Reason: "Like games you play: shooter", SteamAppID: 1240440}}
+	if ops, h, hits := yourGamesCard(ApproxMeasurer{}, b, 700, UIState{}); h == 0 || len(hits) != 1 || hits[0].Action != ActDiscoverGame || len(ops) == 0 {
+		t.Fatal("Worth a look in the Catch Up card")
+	}
+}
+
+// TestBannerAndIconBranding (founder, 2026-12-11): the game's name in the
+// banner refreshes; the small icon shows the two-tone wordmark.
+func TestBannerAndIconBranding(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	L := Build(b, UIState{}, ApproxMeasurer{}, 760, 900, now)
+	n := 0
+	for _, h := range L.Hits {
+		if h.Action == ActRefresh && h.Index == 1 && h.Y > 50 && h.Y < 140 {
+			n++ // below the top bar: the game's name
+		}
+	}
+	if n == 0 {
+		t.Fatal("clicking the game's name should refresh")
+	}
+	mini := Build(b, UIState{Minimized: true}, ApproxMeasurer{}, 760, 900, now)
+	paths := 0
+	for _, op := range mini.Header {
+		if op.Kind == OpPath {
+			paths++
+		}
+	}
+	if paths < 3 {
+		t.Fatal("the small icon should use the wordmark (afk · ed · dot)")
+	}
+}
+
+// TestPulseButtonWhenUnlocked (founder, 2026-12-11): Make AFKed Better stays
+// in the header when the overlay is unlocked.
+func TestPulseButtonWhenUnlocked(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	for _, unlocked := range []bool{false, true} {
+		L := Build(briefing.Demo(now), UIState{Unlocked: unlocked}, ApproxMeasurer{}, 900, 900, now)
+		found := false
+		for _, op := range L.Header {
+			found = found || op.Text == "Make AFKed Better"
+		}
+		if !found {
+			t.Fatalf("Make AFKed Better missing (unlocked %v)", unlocked)
+		}
+	}
+}
