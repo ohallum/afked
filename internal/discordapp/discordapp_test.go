@@ -22,3 +22,31 @@ func TestPickDiscordWindow(t *testing.T) {
 		t.Fatal("IsDiscordExe")
 	}
 }
+
+// Founder (2026-12-11): "if I pull discord up myself then press the
+// discord button, won't work… prob the same for curse forge". An app the
+// player opened is "up" when it's in front, or showing above the game,
+// even if the game or AFKed has the focus; then the button minimizes it.
+func TestOnTop(t *testing.T) {
+	isD := func(w Window) bool { return IsDiscordExe(w.Exe) }
+	d := Window{Handle: 2, Exe: `C:\x\Discord\app-1\Discord.exe`, Title: "#general - Discord", Visible: true}
+	game := Window{Handle: 3, Exe: `C:\g\cod.exe`, Title: "", Visible: true, Game: true}
+	afk := Window{Handle: 1, Exe: `C:\a\AFKed.exe`, Title: "AFKed", Visible: true, Self: true}
+	if OnTop([]Window{afk, d, game}, 3, isD) != 2 {
+		t.Fatal("Discord showing above the game (focus in the game): it's up")
+	}
+	if OnTop([]Window{afk, d, game}, 2, isD) != 2 {
+		t.Fatal("Discord in front: it's up")
+	}
+	if OnTop([]Window{afk, game, d}, 3, isD) != 0 {
+		t.Fatal("Discord behind the game (even an untitled game window): not up")
+	}
+	md := d
+	md.Minimized = true
+	if OnTop([]Window{afk, md, game}, 3, isD) != 0 {
+		t.Fatal("minimized: not up")
+	}
+	if OnTop([]Window{afk, d}, 1, isD) != 2 {
+		t.Fatal("no game window, Discord showing: up")
+	}
+}
