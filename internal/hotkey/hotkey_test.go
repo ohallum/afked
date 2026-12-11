@@ -1,6 +1,9 @@
 package hotkey
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // TestCustomHotkey: a recorded combination saves, reads back and labels
 // the same; unusable and reserved combinations are refused.
@@ -36,5 +39,18 @@ func TestCustomHotkey(t *testing.T) {
 		if _, _, ok := Parse(bad); ok {
 			t.Fatalf("Parse(%q) should fail", bad)
 		}
+	}
+}
+
+// Founder (2026-12-11): "in settings, don't give an option for off on
+// overlay shortcut"; an earlier "off" goes back to the default.
+func TestNoOffShortcut(t *testing.T) {
+	for _, p := range Presets {
+		if strings.EqualFold(p.Label, "off") || p.ID == "off" {
+			t.Fatal("Settings must not offer Off")
+		}
+	}
+	if Normalize("off") != "" || Normalize("ctrl+alt+a") != "ctrl+alt+a" {
+		t.Fatal("normalize")
 	}
 }

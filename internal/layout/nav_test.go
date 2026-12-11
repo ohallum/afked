@@ -534,26 +534,6 @@ func TestPulseButtonWhenUnlocked(t *testing.T) {
 	}
 }
 
-// TestCompactMiniIcon (founder, 2026-12-11): the small icon can rest as
-// "powered by afked.ai" (with the new-items count) and open on hover.
-func TestCompactMiniIcon(t *testing.T) {
-	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
-	b := briefing.Demo(now)
-	full := Build(b, UIState{Minimized: true, MiniSeen: b.NewsCount()}, ApproxMeasurer{}, 760, 900, now)
-	chip := Build(b, UIState{Minimized: true, MiniCompact: true, MiniSeen: b.NewsCount()}, ApproxMeasurer{}, 760, 900, now)
-	if chip.W != full.W || chip.H != full.H || !strings.Contains(fmt.Sprint(chip.Header), "powered by") {
-		t.Fatalf("compact chip %vx%v must match the full icon %vx%v (a fade, not a jump)", chip.W, chip.H, full.W, full.H)
-	}
-	newer := Build(b, UIState{Minimized: true, MiniCompact: true, MiniSeen: 0}, ApproxMeasurer{}, 760, 900, now)
-	if !strings.Contains(fmt.Sprint(newer.Header), fmt.Sprint(b.NewsCount())) {
-		t.Fatal("new items keep their count on the chip")
-	}
-	teasing := Build(b, UIState{Minimized: true, MiniCompact: true, Teaser: 1}, ApproxMeasurer{}, 760, 900, now)
-	if teasing.H != MiniH+TeaserH {
-		t.Fatal("a teaser opens the icon up")
-	}
-}
-
 // TestLightModeContrast (founder, 2026-12-11: "light mode… too bright and
 // pills / buttons and contrast isn't good"): every piece of text in a
 // light-mode briefing and Settings meets 3:1 against the fill under it.
@@ -608,37 +588,5 @@ func TestMenuLogoDoesNotRefresh(t *testing.T) {
 	L := Build(briefing.Demo(now), UIState{DrawerT: 1}, ApproxMeasurer{}, 760, 900, now)
 	if h, ok := L.HitTest(80, 26, 0); !ok || h.Action == ActRefresh {
 		t.Fatalf("menu logo: %+v", h)
-	}
-}
-
-// Founder (2026-12-11): "when minimize overlay fades and you hover back over
-// it, discord button isn't working". A click on the resting chip, or while
-// it fades, reaches the button under the pointer in the full controls.
-func TestRestingIconClickReachesDiscord(t *testing.T) {
-	now := time.Now()
-	b := briefing.Demo(now)
-	open := Build(b, UIState{Minimized: true, HasDiscord: true}, ApproxMeasurer{}, 760, 900, now)
-	var d Hit
-	for _, h := range open.Hits {
-		if h.Action == ActOpenDiscord {
-			d = h
-		}
-	}
-	if d.Action != ActOpenDiscord {
-		t.Fatal("no Discord button on the small icon")
-	}
-	x, y := d.X+d.W/2, d.Y+d.H/2
-	for _, st := range []UIState{
-		{Minimized: true, HasDiscord: true, MiniCompact: true},
-		{Minimized: true, HasDiscord: true, MiniVeil: 0.6},
-	} {
-		chip := Build(b, st, ApproxMeasurer{}, 760, 900, now)
-		if chip.W != open.W {
-			t.Fatalf("chip width %v != icon width %v", chip.W, open.W)
-		}
-		h, ok := Build(b, MiniOpen(st), ApproxMeasurer{}, 760, 900, now).HitTest(x, y, 0)
-		if !ok || h.Action != ActOpenDiscord {
-			t.Fatalf("state %+v: click on Discord's spot gave %v", st, h.Action)
-		}
 	}
 }

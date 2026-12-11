@@ -8,6 +8,13 @@
 
 
 
+## 2026-12-11 — v0.59.0: Soft Landing, text selection, shortcut always on
+
+- Soft Landing (handoff 09E, ADR-0019): `layout.MiniLand` pose + `LandAt` choreography; `overlay.lander` state machine; event-driven (client and non-client leave tracking), one inactivity timer, one frame timer; DND-aware; reduced motion supported.
+- Text boxes: `layout.TextSel` caret and selection; mouse placement and drag (OpEdit markers map the pointer to characters), double-click selects all, caret keys.
+- Overlay shortcut: no Off (`hotkey.Presets`, `hotkey.Normalize`).
+- Before/after recording rendered at 60 fps from the layout code.
+
 ## 2026-12-11 — v0.58.2: CurseForge (Overwolf edition) + Discord on the resting icon
 
 - CurseForge opens via its Start menu shortcut / registered command with arguments (founder's is the Overwolf edition); toggles minimize by program or title; shows a tray-hidden window.

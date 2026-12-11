@@ -40,7 +40,7 @@ import (
 )
 
 var (
-	version = "0.58.2-dev"
+	version = "0.59.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -79,7 +79,6 @@ const (
 	cmdHotkeyDefault
 	cmdHotkeyCtrlShift
 	cmdHotkeyCtrlAlt
-	cmdHotkeyOff
 	cmdHotkeyCustom // record a custom shortcut
 	cmdResetPersonal
 	cmdSettingsAlt // reserved
@@ -372,6 +371,12 @@ func main() {
 		_ = winapi.SetAutostart("GameIntel", "", false) // remove pre-rebrand prototype entry, if any
 	}
 
+	// No "Off" any more (founder, 2026-12-11): an earlier "off" goes back
+	// to the default shortcut, saved so Settings shows it.
+	if st := a.Settings(); st.Hotkey != hotkey.Normalize(st.Hotkey) {
+		st.Hotkey = hotkey.Normalize(st.Hotkey)
+		a.SetSettings(st)
+	}
 	t := &tray.Tray{Tip: "AFKed — watching for games", QuitMsg: msgTrayQuit, Hotkey: a.Settings().Hotkey}
 	var mutedKey atomic.Value // game named by the last "briefings are off" notice
 	mutedKey.Store("")
@@ -582,8 +587,8 @@ func main() {
 			}
 		case cmdHotkeyCustom:
 			ov.RecordHotkey()
-		case cmdHotkeyDefault, cmdHotkeyCtrlShift, cmdHotkeyCtrlAlt, cmdHotkeyOff:
-			st.Hotkey = map[uint32]string{cmdHotkeyDefault: "", cmdHotkeyCtrlShift: "ctrl+shift+a", cmdHotkeyCtrlAlt: "ctrl+alt+a", cmdHotkeyOff: "off"}[id]
+		case cmdHotkeyDefault, cmdHotkeyCtrlShift, cmdHotkeyCtrlAlt:
+			st.Hotkey = map[uint32]string{cmdHotkeyDefault: "", cmdHotkeyCtrlShift: "ctrl+shift+a", cmdHotkeyCtrlAlt: "ctrl+alt+a"}[id]
 			save()
 			t.SetHotkey(st.Hotkey)
 		case cmdThemeDark, cmdThemeLight:
@@ -885,11 +890,9 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 			Toggle: true, On: !st.MutedGames[key], Cmd: cmdGameBriefings})
 	}
 	hk := layout.SettingRow{Group: "General", Label: "Shortcut to reopen or close AFKed", Desc: "Works anywhere, even in game."}
-	for _, c := range []struct {
-		id, label string
-		cmd       int
-	}{{"", "Alt+Shift+A", cmdHotkeyDefault}, {"ctrl+shift+a", "Ctrl+Shift+A", cmdHotkeyCtrlShift}, {"ctrl+alt+a", "Ctrl+Alt+A", cmdHotkeyCtrlAlt}, {"off", "Off", cmdHotkeyOff}} {
-		hk.Choices = append(hk.Choices, layout.SettingChoice{Label: c.label, Cmd: c.cmd, On: st.Hotkey == c.id})
+	presetCmd := map[string]int{"": cmdHotkeyDefault, "ctrl+shift+a": cmdHotkeyCtrlShift, "ctrl+alt+a": cmdHotkeyCtrlAlt}
+	for _, p := range hotkey.Presets { // no Off (founder, 2026-12-11)
+		hk.Choices = append(hk.Choices, layout.SettingChoice{Label: p.Label, Cmd: presetCmd[p.ID], On: hotkey.Normalize(st.Hotkey) == p.ID})
 	}
 	// Custom (founder, 2026-12-11): shows the recorded keys once set;
 	// clicking it records new ones.
@@ -898,7 +901,7 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 		custom.Label, custom.On = hotkey.Label(st.Hotkey), true
 	}
 	hk.Choices = append(hk.Choices, custom)
-	if want := tray.HotkeyLabel(st.Hotkey); st.Hotkey != "off" && t.ActiveHotkey != want {
+	if want := tray.HotkeyLabel(st.Hotkey); t.ActiveHotkey != want {
 		if t.ActiveHotkey != "" {
 			hk.Note = want + " is used by another app, so AFKed is using " + t.ActiveHotkey + "."
 		} else {

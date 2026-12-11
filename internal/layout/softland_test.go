@@ -1,0 +1,166 @@
+package layout
+
+import (
+	"fmt"
+	"math"
+	"strings"
+	"testing"
+	"time"
+
+	"afked/internal/briefing"
+)
+
+// Soft Landing (approved 09E at 0.4x, founder 2026-12-11): handoff timing
+// table and acceptance criteria 6 and 8 at the layout level.
+
+func TestSoftLandingTimingTable(t *testing.T) {
+	if LandEase(0) != 0 || LandEase(1) != 1 {
+		t.Fatal("ease endpoints")
+	}
+	prev := 0.0
+	for i := 1; i <= 100; i++ {
+		v := LandEase(float64(i) / 100)
+		if v < prev-1e-9 {
+			t.Fatalf("ease not monotonic at %d", i)
+		}
+		prev = v
+	}
+	// cubic-bezier(.12,.8,.15,1) front-loads the motion: past 85% by mid-time.
+	if v := LandEase(0.5); v < 0.85 || v > 0.99 {
+		t.Fatalf("ease(0.5) = %v", v)
+	}
+	if !LandAt(0).Zero() {
+		t.Fatal("t=0 must be the full controls")
+	}
+	if !LandAt(LandTotalMs).Standby() || LandAt(LandTotalMs-1).Standby() {
+		t.Fatal("settles at exactly 1625 ms")
+	}
+	at := func(ms float64) MiniLand { return LandAt(ms) }
+	if at(519.9).Tools >= 1 || at(520).Tools != 1 {
+		t.Fatal("icons and badge: 0–520 ms")
+	}
+	if at(81.25).Logo != 0 || at(81.3).Logo <= 0 || at(1494.9).Logo >= 1 || at(1495).Logo != 1 {
+		t.Fatal("logo: 81.25–1495 ms")
+	}
+	if at(650).Label != 0 || at(651).Label <= 0 || at(1625).Label != 1 {
+		t.Fatal("label: 650–1625 ms")
+	}
+	if at(926.25).Suffix != 0 || at(927).Suffix <= 0 || at(1495).Suffix != 1 {
+		t.Fatal("suffix: 926.25–1495 ms")
+	}
+}
+
+func landBriefing() briefing.Briefing {
+	return briefing.Demo(time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC))
+}
+
+func logoOp(L Layout) Op {
+	for _, o := range L.Header {
+		if o.Kind == OpPath && o.Text == WordmarkAfk {
+			return o
+		}
+	}
+	return Op{}
+}
+
+// TestSoftLandingContainerAndMotion: same size every frame, everything
+// drawn inside it, the wordmark glides without a jump, and the final
+// lockup is centred with "powered by … ai" and no hidden controls.
+func TestSoftLandingContainerAndMotion(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := landBriefing()
+	for _, st := range []UIState{
+		{Minimized: true, MiniSeen: b.NewsCount()},
+		{Minimized: true, HasDiscord: true, MiniSeen: 0}, // with the count badge
+	} {
+		full := Build(b, st, ApproxMeasurer{}, 760, 900, now)
+		prevX, prevW := logoOp(full).X, logoOp(full).W
+		// The curve starts at 0.8/0.12 ≈ 6.7× linear speed: a frame's step
+		// can't exceed that share of the glide (plus rounding).
+		st.MiniLand = LandAt(LandTotalMs)
+		dist := logoOp(Build(b, st, ApproxMeasurer{}, 760, 900, now)).X - prevX
+		maxStep := dist*(0.8/0.12)*(1000.0/60)/1413.75*1.05 + 0.5
+		for ms := 0.0; ms <= LandTotalMs+16; ms += 1000.0 / 60 {
+			st.MiniLand = LandAt(ms)
+			L := Build(b, st, ApproxMeasurer{}, 760, 900, now)
+			if L.W != full.W || L.H != full.H {
+				t.Fatalf("%v ms: container %vx%v, want %vx%v", ms, L.W, L.H, full.W, full.H)
+			}
+			for _, o := range L.Header {
+				if o.Kind == OpRoundRect || o.Kind == OpText {
+					if o.X < 0 || o.Y < 0 || o.X+o.W > L.W+0.5 || o.Y+o.H > L.H+0.5 {
+						t.Fatalf("%v ms: %v drawn outside the icon: %+v", ms, o.Kind, o)
+					}
+				}
+			}
+			lg := logoOp(L)
+			if lg.X < prevX-0.01 || lg.X-prevX > maxStep || lg.W > prevW+1e-9 {
+				t.Fatalf("%v ms: wordmark jumped (x %v→%v, scale %v→%v)", ms, prevX, lg.X, prevW, lg.W)
+			}
+			prevX, prevW = lg.X, lg.W
+		}
+		st.MiniLand = LandAt(LandTotalMs)
+		L := Build(b, st, ApproxMeasurer{}, 760, 900, now)
+		txt := fmt.Sprint(L.Header)
+		if !strings.Contains(txt, "powered by") || !strings.Contains(txt, " ai ") && !strings.Contains(txt, "{ai") && !strings.Contains(txt, "ai ") {
+			t.Fatal("standby shows powered by … ai")
+		}
+		if strings.Contains(txt, fmt.Sprint(" ", b.NewsCount(), " ")) {
+			t.Fatal("the badge fades away with the controls")
+		}
+		// Centred: equal space either side of "powered by … ai".
+		m := ApproxMeasurer{}
+		pw, aiW := m.Width("powered by", FontSmall), m.Width("ai", FontSmallB)
+		ww := WordmarkWidth * 13 / (WordmarkBottom - WordmarkTop)
+		left := 0.0
+		for _, o := range L.Header {
+			if o.Kind == OpText && o.Text == "powered by" {
+				left = o.X
+			}
+		}
+		right := L.W - (left + pw + 6 + ww + aiW)
+		if math.Abs(left-right) > 1 {
+			t.Fatalf("lockup off-centre: %v left, %v right", left, right)
+		}
+		if len(L.Hits) != 1 || L.Hits[0].Action != ActMinimize || L.Hits[0].W != L.W {
+			t.Fatalf("standby: only the whole icon (open AFKed) is clickable, got %+v", L.Hits)
+		}
+	}
+}
+
+// TestSoftLandingHitsAndWake: controls stay clickable while they're still
+// showing (a click on Discord right after waking works: founder,
+// 2026-12-11), hidden ones are not; a wake starts from the current pose;
+// a teaser always shows awake.
+func TestSoftLandingHitsAndWake(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	b := landBriefing()
+	st := UIState{Minimized: true, HasDiscord: true, MiniSeen: b.NewsCount()}
+	has := func(L Layout, a Action) bool {
+		for _, h := range L.Hits {
+			if h.Action == a {
+				return true
+			}
+		}
+		return false
+	}
+	st.MiniLand = LandAt(300) // icons half gone
+	if !has(Build(b, st, ApproxMeasurer{}, 760, 900, now), ActOpenDiscord) {
+		t.Fatal("visible Discord button must stay clickable")
+	}
+	st.MiniLand = LandAt(LandTotalMs)
+	if has(Build(b, st, ApproxMeasurer{}, 760, 900, now), ActOpenDiscord) {
+		t.Fatal("hidden Discord button must not be clickable")
+	}
+	// Waking reverses from the current pose: its first frame is that pose.
+	mid := LandAt(800)
+	if mid.Lerp(MiniLand{}, WakeEase(0)) != mid || !mid.Lerp(MiniLand{}, WakeEase(1)).Zero() {
+		t.Fatal("wake must start where the landing was and end fully awake")
+	}
+	st.MiniLand = mid
+	st.Teaser = 1
+	L := Build(b, st, ApproxMeasurer{}, 760, 900, now)
+	if L.H != MiniH+TeaserH || strings.Contains(fmt.Sprint(L.Header), "powered by") {
+		t.Fatal("a teaser shows the icon awake")
+	}
+}

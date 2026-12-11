@@ -183,19 +183,12 @@ func buildFeedback(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 		}
 	} else {
 		shown := lines
+		starts := lineStarts(p.Text, lines)
 		if len(shown) > vis {
 			shown = shown[len(shown)-vis:]
+			starts = starts[len(starts)-vis:]
 		}
-		for k, ln := range shown {
-			if st.SelectAll && st.SearchFocus && ln != "" {
-				L.Content = append(L.Content, Op{Kind: OpRoundRect, X: pad + 12, Y: cy + 11 + float64(k)*lineH(f), W: m.Width(ln, f) + 4, H: lineH(f) + 2, Radius: 3, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.45)})
-			}
-			L.Content = append(L.Content, Op{Kind: OpText, X: pad + 14, Y: cy + 12 + float64(k)*lineH(f), Text: ln, Font: f, Color: T.Text})
-		}
-		if st.SearchFocus {
-			last := shown[len(shown)-1]
-			L.Content = append(L.Content, Op{Kind: OpRoundRect, X: pad + 15 + m.Width(last, f), Y: cy + 14 + float64(len(shown)-1)*lineH(f), W: 1.5, H: lineH(f) - 4, Fill: TokBrandAfkPurple})
-		}
+		L.Content = append(L.Content, editLines(m, p.Text, shown, starts, pad+14, cy+12, f, st.Sel, st.SearchFocus, T.CardBg)...)
 	}
 	L.Hits = append(L.Hits, Hit{X: pad, Y: cy, W: inner, H: bh, Action: ActPulseText, InContent: true, Tip: "Type your feedback"})
 	cy += bh + 6

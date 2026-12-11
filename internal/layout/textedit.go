@@ -2,23 +2,49 @@ package layout
 
 import "strings"
 
-// EditText applies one typed character to a text box (founder, 2026-12-11:
-// "ctrl a doesn't work… copy paste needs to work"). The boxes have no
-// cursor, so selection is all-or-nothing: Ctrl+A selects everything, Ctrl+C
-// copies the whole text, Ctrl+X cuts it, Ctrl+V pastes (replacing a
-// selection), and typing or Backspace replaces or clears a selection.
+// EditText applies one typed character to a text box at its caret and
+// selection (TextSel): Ctrl+A selects everything, Ctrl+C copies the
+// selection (everything when nothing is selected), Ctrl+X cuts likewise,
+// Ctrl+V pastes over the selection, and typing, Backspace and Enter
+// (multiline) replace the selection or work at the caret.
 // multiline keeps line breaks (feedback); max caps the length in runes.
-// It returns the new text, whether everything is selected, and text to put
-// on the clipboard ("" for none).
-func EditText(text string, selAll bool, r rune, paste func() string, multiline bool, max int) (string, bool, string) {
+// It returns the new text and selection, and text to put on the clipboard
+// ("" for none).
+func EditText(text string, sel TextSel, r rune, paste func() string, multiline bool, max int) (string, TextSel, string) {
 	t := []rune(text)
+	n := len(t)
+	lo, hi, c := sel.Span(n)
+	if lo == hi {
+		lo, hi = c, c
+	}
+	insert := func(ins []rune) (string, TextSel, string) {
+		out := append(append(append([]rune{}, t[:lo]...), ins...), t[hi:]...)
+		if max > 0 && len(out) > max {
+			keep := max - (len(out) - len(ins))
+			if keep < 0 {
+				keep = 0
+			}
+			ins = ins[:keep]
+			out = append(append(append([]rune{}, t[:lo]...), ins...), t[hi:]...)
+		}
+		at := lo + len(ins)
+		return string(out), SelFrom(len(out), at, at), ""
+	}
 	switch {
 	case r == 1: // Ctrl+A
-		return text, len(t) > 0, ""
+		return text, SelectAllOf(text), ""
 	case r == 3: // Ctrl+C
-		return text, selAll, text
+		if lo < hi {
+			return text, sel, string(t[lo:hi])
+		}
+		return text, sel, text
 	case r == 24: // Ctrl+X
-		return "", false, text
+		if lo < hi {
+			cut := string(t[lo:hi])
+			s, ns, _ := insert(nil)
+			return s, ns, cut
+		}
+		return "", TextSel{}, text
 	case r == 22: // Ctrl+V
 		p := ""
 		if paste != nil {
@@ -27,33 +53,22 @@ func EditText(text string, selAll bool, r rune, paste func() string, multiline b
 		if !multiline {
 			p = strings.Join(strings.Fields(strings.ReplaceAll(p, "\n", " ")), " ")
 		}
-		if selAll {
-			t = nil
-		}
-		t = append(t, []rune(p)...)
+		return insert([]rune(p))
 	case r == 8: // Backspace
-		if selAll {
-			t = nil
-		} else if len(t) > 0 {
-			t = t[:len(t)-1]
+		if lo < hi {
+			return insert(nil)
 		}
+		if lo == 0 {
+			return text, sel, ""
+		}
+		lo--
+		return insert(nil)
 	case r == 13 && multiline:
-		if selAll {
-			t = nil
-		}
-		t = append(t, '\n')
+		return insert([]rune{'\n'})
 	case r == 27 || r == 13 || r == 11: // Esc, Enter, Ctrl+K: handled as keys
-		return text, selAll, ""
+		return text, sel, ""
 	case r >= 32 || (r == 9 && multiline):
-		if selAll {
-			t = nil
-		}
-		t = append(t, r)
-	default:
-		return text, selAll, ""
+		return insert([]rune{r})
 	}
-	if max > 0 && len(t) > max {
-		t = t[:max]
-	}
-	return string(t), false, ""
+	return text, sel, ""
 }

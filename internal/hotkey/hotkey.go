@@ -123,3 +123,20 @@ func Label(id string) string {
 	}
 	return strings.Join(parts, "+")
 }
+
+// Preset: a ready-made shortcut offered in Settings.
+type Preset struct{ ID, Label string }
+
+// Presets: the shortcuts Settings offers before "Custom…". There is no Off
+// (founder, 2026-12-11: "don't give an option for off on overlay
+// shortcut"): the shortcut is how a player gets AFKed back mid-game.
+var Presets = []Preset{{"", "Alt+Shift+A"}, {"ctrl+shift+a", "Ctrl+Shift+A"}, {"ctrl+alt+a", "Ctrl+Alt+A"}}
+
+// Normalize: a saved choice AFKed still offers ("off" from earlier
+// versions goes back to the default).
+func Normalize(id string) string {
+	if strings.EqualFold(strings.TrimSpace(id), "off") {
+		return ""
+	}
+	return id
+}

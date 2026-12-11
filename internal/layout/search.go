@@ -174,13 +174,9 @@ func searchBox(L *Layout, st UIState, m Measurer, pad, inner, y float64, placeho
 		L.Header = append(L.Header, Op{Kind: OpText, X: tx, Y: y + (bh-lineH(f))/2, Text: Wrap(m, placeholder, f, inner-60, 1)[0], Font: f, Color: T.Text3})
 	} else {
 		q := Wrap(m, st.Query, f, inner-60, 1)[0]
-		if st.SelectAll && st.SearchFocus {
-			L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx - 2, Y: y + (bh-lineH(f))/2 - 1, W: m.Width(q, f) + 4, H: lineH(f) + 2, Radius: 3, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.45)})
-		}
-		L.Header = append(L.Header, Op{Kind: OpText, X: tx, Y: y + (bh-lineH(f))/2, Text: q, Font: f, Color: T.Text})
-		tx += m.Width(q, f) + 1
+		L.Header = append(L.Header, editLines(m, st.Query, []string{q}, []int{0}, tx, y+(bh-lineH(f))/2, f, st.Sel, st.SearchFocus, T.CardBg)...)
 	}
-	if st.SearchFocus {
+	if st.SearchFocus && st.Query == "" {
 		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx + 1, Y: y + 12, W: 1.5, H: bh - 24, Fill: TokBrandAfkPurple})
 	}
 	L.Hits = append(L.Hits, Hit{X: pad, Y: y, W: inner, H: bh, Action: ActSearch, Index: 1}) // 1: focus the box

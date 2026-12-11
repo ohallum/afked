@@ -38,6 +38,7 @@ const (
 	OpPath                    // vector path Text (SVG d) at X,Y scaled by W, filled with Fill
 	OpImage                   // cached image Text (URL) cover-fitted into X,Y,W,H with corner Radius
 	OpStroke                  // open polyline Pts (x,y pairs, offset by X,Y) stroked in Color, width W, opacity Alpha
+	OpEdit                    // not drawn: a text box line (X,Y origin, Text, Font; W = its first rune index) for mouse selection
 )
 
 // Op is one drawing instruction in logical px.
@@ -175,23 +176,23 @@ type UIState struct {
 	// for a few seconds (founder, 2026-12-11: "a little notification
 	// slider").
 	Teaser int
-	// MiniCompact: the small icon rests as "powered by afked.ai" and opens
-	// to its full controls on hover (founder, 2026-12-11). MiniVeil 0..1
-	// fades the full controls in and out.
-	MiniCompact bool
-	MiniVeil    float64
+	// MiniLand: how far the small icon has gone through Soft Landing
+	// (founder-approved 09E, 2026-12-11): zero = full controls, Standby =
+	// "powered by afked.ai". The overlay drives it; layout only draws it.
+	MiniLand MiniLand
 	// DiscordUp: Discord's window is in front: its button is lit, and a
 	// click minimizes it (founder, 2026-12-11).
 	DiscordUp bool
 	// MoveKey: the key held to drag the locked overlay (lock tooltip).
 	MoveKey string
-	// SelectAll: the focused text box's text is selected (Ctrl+A).
-	SelectAll bool
-	Expanded  map[int]bool
-	Hover     HoverKey
-	Scroll    float64
-	ShowOff   bool // player unticked "Show this when I launch <game>"
-	Tab       int  // wide layout: 0 = Overview, n = section tab
+	// Sel: the focused text box's caret and selection (zero: caret at the
+	// end, nothing selected).
+	Sel      TextSel
+	Expanded map[int]bool
+	Hover    HoverKey
+	Scroll   float64
+	ShowOff  bool // player unticked "Show this when I launch <game>"
+	Tab      int  // wide layout: 0 = Overview, n = section tab
 	// HasImage reports whether an image URL is cached and drawable. Nil
 	// means no images (layout reserves no space for them).
 	HasImage func(url string) bool
@@ -1120,8 +1121,9 @@ func MiniButtonsW(b briefing.Briefing, st UIState) float64 {
 // 2026-12-10: "you can just maximize it", no shortcut needed).
 func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 	T := Theme
-	if st.MiniCompact && st.Teaser == 0 {
-		return buildMiniCompact(b, st, m)
+	land := st.MiniLand
+	if st.Teaser > 0 {
+		land = MiniLand{} // a teaser is always shown awake
 	}
 	W := MiniWidth(b, st)
 	L := Layout{W: W, H: MiniH}
@@ -1134,10 +1136,10 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 	wmH := 17.0
 	wmScale := wmH / (WordmarkBottom - WordmarkTop)
 	wy := (MiniH-wmH)/2 - WordmarkTop*wmScale
-	L.Header = append(L.Header,
-		Op{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
-		Op{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkEd, Fill: T.Text}, // white on dark, dark on light
-		Op{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple})
+	logo := []Op{
+		{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
+		{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkEd, Fill: T.Text}, // white on dark, dark on light
+		{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple}}
 	tip := "Open AFKed"
 	if n := b.NewsCount(); n > 0 {
 		lbl := fmt.Sprint(n)
@@ -1228,8 +1230,114 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 			L.Hits = append([]Hit{{X: 0, Y: MiniH, W: W, H: TeaserH, Action: ActOpen, Index: st.Teaser - 1, Key: true, Tip: "Read it"}}, L.Hits...)
 		}
 	}
-	if st.MiniVeil > 0 { // fading the full controls in or out
-		L.Top = append(L.Top, Op{Kind: OpRoundRect, X: 1, Y: 1, W: L.W - 2, H: L.H - 2, Radius: L.Panel[0].Radius - 1, Fill: T.PanelBg, Alpha: math.Min(st.MiniVeil, 0.99)})
+	if land.Zero() {
+		L.Header = append(logo, L.Header...)
+		return L
+	}
+	return softLand(L, logo, land, W, tip, st, m)
+}
+
+// softLand draws the small icon part-way through (or at the end of) Soft
+// Landing. The pill is one solid colour, so a part's opacity is drawn by
+// mixing its own colours toward the pill's: nothing is laid over a
+// neighbour, and text and icons keep their crisp rendering. Order: the
+// "powered by" reveal (its mask only ever covers empty pill), ".ai", the
+// fading controls, then the wordmark above everything. The container
+// never changes.
+func softLand(L Layout, logo []Op, land MiniLand, W float64, tip string, st UIState, m Measurer) Layout {
+	T := Theme
+	H := MiniH
+	bg := T.PanelBg
+	if st.Hover.Action == ActMinimize {
+		bg = T.CardHover
+	}
+	fade := func(c Color, op float64) Color { return Mix(c, bg, op) } // op: opacity 0..1
+	var out []Op
+	// Standby geometry: "powered by" + wordmark + "ai", centred.
+	pw := m.Width("powered by", FontSmall)
+	wmH := 13.0
+	s2 := wmH / (WordmarkBottom - WordmarkTop)
+	ww := WordmarkWidth * s2
+	aiW := m.Width("ai", FontSmallB)
+	x0 := math.Max(4, (W-(pw+6+ww+aiW))/2) // centred on the real measurements
+	logoX2 := x0 + pw + 6
+	// 1. "powered by": revealed right to left through a mask, 12 px in,
+	// opacity 0 → 1.
+	if e := land.Label; e > 0 {
+		lx := x0 + 12*(1-e)
+		ty := (H - lineH(FontSmall)) / 2
+		out = append(out, Op{Kind: OpText, X: lx, Y: ty, Text: "powered by", Font: FontSmall, Color: fade(T.Text2, e)})
+		if e < 1 {
+			out = append(out, Op{Kind: OpRoundRect, X: lx - 2, Y: ty - 2, W: (1-e)*pw + 2, H: lineH(FontSmall) + 4, Fill: bg}) // the mask
+		}
+	}
+	// 2. ".ai": opacity 0 → 1 from 3 px left.
+	if e := land.Suffix; e > 0 {
+		out = append(out, Op{Kind: OpText, X: logoX2 + ww - 3*(1-e), Y: (H-lineH(FontSmallB))/2 + 1, Text: "ai", Font: FontSmallB, Color: fade(TokBrandAfkPurple, e)})
+	}
+	// 3. Utility icons and badge: opacity 1 → 0, 5 px right, scale .94.
+	if tools := L.Header; len(tools) > 0 && land.Tools < 1 {
+		minX := W
+		for _, o := range tools {
+			if o.Kind == OpStroke { // points are absolute, offset by X
+				for k := 0; k+1 < len(o.Pts); k += 2 {
+					minX = math.Min(minX, o.X+o.Pts[k])
+				}
+				continue
+			}
+			minX = math.Min(minX, o.X)
+		}
+		e := land.Tools
+		op := 1 - e
+		moved := make([]Op, len(tools))
+		copy(moved, tools)
+		for i := range moved {
+			moved[i].Pts = append([]float64(nil), moved[i].Pts...)
+		}
+		scaleOps(moved, (minX+W)/2, H/2, 1-0.06*e, 5*e)
+		for _, o := range moved {
+			switch o.Kind {
+			case OpText:
+				o.Color = fade(o.Color, op)
+			case OpStroke, OpCheck:
+				o.Color = fade(o.Color, op)
+			case OpImage: // pictures: a veil over just the picture
+				if o.Plate {
+					o.Fill = fade(o.Fill, op)
+				}
+				out = append(out, o)
+				if e > 0.001 {
+					a := e
+					if a >= 0.999 {
+						a = 0 // opaque
+					}
+					out = append(out, Op{Kind: OpRoundRect, X: o.X - 0.5, Y: o.Y - 0.5, W: o.W + 1, H: o.H + 1, Radius: o.Radius, Fill: bg, Alpha: a})
+				}
+				continue
+			default:
+				o.Fill = fade(o.Fill, op)
+				if o.HasBorder {
+					o.Border = fade(o.Border, op)
+				}
+			}
+			out = append(out, o)
+		}
+	}
+	// 4. The wordmark: one continuous glide and scale, on top.
+	e := land.Logo
+	s1 := logo[0].W
+	sc := s1 + (s2-s1)*e
+	x := logo[0].X + (logoX2-logo[0].X)*e
+	y := (H-(WordmarkBottom-WordmarkTop)*sc)/2 - WordmarkTop*sc
+	for _, o := range logo {
+		o.X, o.Y, o.W = x, y, sc
+		out = append(out, o)
+	}
+	L.Header = out
+	// Hidden controls can't be clicked: once they're gone, the whole icon
+	// opens AFKed (and the pointer arriving wakes it first).
+	if land.Tools >= 1 {
+		L.Hits = []Hit{{X: 0, Y: 0, W: W, H: H, Action: ActMinimize, Index: 1, Key: true, Tip: tip}}
 	}
 	return L
 }
@@ -1276,73 +1384,4 @@ func ScrollForBar(y, viewY, viewH, barH, maxScroll float64) float64 {
 		return 0
 	}
 	return Clamp((y-viewY-barH/2)/track, 0, 1) * maxScroll
-}
-
-// MiniOpen: the state with the small icon's full controls showing. A click
-// on the resting chip (or mid-fade) lands on the button under the pointer
-// (founder, 2026-12-11: "when minimize overlay fades and you hover back
-// over it, discord button isn't working").
-func MiniOpen(st UIState) UIState {
-	st.MiniCompact, st.MiniVeil = false, 0
-	return st
-}
-
-// buildMiniCompact: the small icon at rest: "powered by afked.ai", plus the
-// new-items count when something arrived. Hover opens the full controls;
-// a click opens AFKed.
-func buildMiniCompact(b briefing.Briefing, st UIState, m Measurer) Layout {
-	// Same size and place as the full icon (founder, 2026-12-11), so
-	// resting is a fade, not a jump: the full controls fade into "powered
-	// by afked.ai", centred, with the new-items count on the right.
-	T := Theme
-	W, H := MiniWidth(b, st), MiniH
-	pw := m.Width("powered by", FontSmall)
-	wmH := 13.0
-	wmScale := wmH / (WordmarkBottom - WordmarkTop)
-	ww := WordmarkWidth * wmScale
-	aiW := m.Width("ai", FontSmallB)
-	n := b.NewsCount()
-	lbl := fmt.Sprint(n)
-	if n > 99 {
-		lbl = "99+"
-	}
-	bw := math.Max(22, m.Width(lbl, FontBadge)+12)
-	fresh := n > st.MiniSeen
-	L := Layout{W: W, H: H}
-	L.Panel = []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: W, H: H, Radius: H / 2, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}
-	if fresh {
-		L.Panel[0].Border = TokBrandAfkPurple
-	}
-	if st.Hover.Action == ActMinimize {
-		L.Panel = append(L.Panel, Op{Kind: OpRoundRect, X: 2, Y: 2, W: W - 4, H: H - 4, Radius: H/2 - 2, Fill: T.CardHover})
-	}
-	total := pw + 6 + ww + aiW
-	right := W
-	if fresh {
-		right = W - bw - 14
-	}
-	x := math.Max(14, (right-total)/2)
-	L.Header = append(L.Header, Op{Kind: OpText, X: x, Y: (H - lineH(FontSmall)) / 2, Text: "powered by", Font: FontSmall, Color: T.Text2})
-	x += pw + 6
-	wy := (H-wmH)/2 - WordmarkTop*wmScale
-	L.Header = append(L.Header,
-		Op{Kind: OpPath, X: x, Y: wy, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
-		Op{Kind: OpPath, X: x, Y: wy, W: wmScale, Text: WordmarkEd, Fill: T.Text},
-		Op{Kind: OpPath, X: x, Y: wy, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple})
-	x += ww
-	L.Header = append(L.Header, Op{Kind: OpText, X: x, Y: (H-lineH(FontSmallB))/2 + 1, Text: "ai", Font: FontSmallB, Color: TokBrandAfkPurple})
-	if fresh {
-		bx := W - 10 - bw
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: bx, Y: (H - 22) / 2, W: bw, H: 22, Radius: 11, Fill: actionPurple},
-			Op{Kind: OpText, X: bx + (bw-m.Width(lbl, FontBadge))/2, Y: (H - lineH(FontBadge)) / 2, Text: lbl, Font: FontBadge, Color: 0xFFFFFF})
-	}
-	tip := "Open AFKed"
-	if fresh {
-		tip = fmt.Sprintf("Open AFKed · %d new", n-st.MiniSeen)
-	}
-	L.Hits = []Hit{{X: 0, Y: 0, W: W, H: H, Action: ActMinimize, Index: 1, Key: true, Tip: tip}}
-	if st.MiniVeil > 0 { // fading in from the full controls
-		L.Top = append(L.Top, Op{Kind: OpRoundRect, X: 1, Y: 1, W: W - 2, H: H - 2, Radius: H/2 - 1, Fill: T.PanelBg, Alpha: math.Min(st.MiniVeil, 0.99)})
-	}
-	return L
 }

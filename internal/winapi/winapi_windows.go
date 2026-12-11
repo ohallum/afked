@@ -360,6 +360,21 @@ func BeginPaint(h uintptr, ps *PAINTSTRUCT) uintptr {
 }
 func EndPaint(h uintptr, ps *PAINTSTRUCT) { pEndPaint.Call(h, ptr(ps)) }
 
+// TrackMouseLeaveNC asks for WM_NCMOUSELEAVE when the pointer leaves the
+// window's non-client part (a drag area that answers HTCAPTION).
+func TrackMouseLeaveNC(h uintptr) {
+	t := TRACKMOUSEEVENT{DwFlags: TME_LEAVE | 0x10 /* TME_NONCLIENT */, HwndTrack: h}
+	t.CbSize = uint32(unsafe.Sizeof(t))
+	pTrackMouseEvent.Call(ptr(&t))
+}
+
+// WM_NCMOUSEMOVE / WM_NCMOUSELEAVE: the pointer over / leaving a window's
+// non-client (drag) area.
+const (
+	WM_NCMOUSEMOVE  = 0x00A0
+	WM_NCMOUSELEAVE = 0x02A2
+)
+
 func TrackMouseLeave(h uintptr) {
 	t := TRACKMOUSEEVENT{DwFlags: TME_LEAVE, HwndTrack: h}
 	t.CbSize = uint32(unsafe.Sizeof(t))

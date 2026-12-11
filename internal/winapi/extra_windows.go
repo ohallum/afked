@@ -2,6 +2,7 @@ package winapi
 
 import (
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -623,4 +624,18 @@ func QuietHours() bool {
 	}
 	const qunsPresentationMode, qunsQuietTime = 4, 6
 	return st == qunsPresentationMode || st == qunsQuietTime
+}
+
+var pGetDoubleClickTime = syscall.NewLazyDLL("user32.dll").NewProc("GetDoubleClickTime")
+
+// DoubleClickTime: the player's double-click speed (Windows setting).
+func DoubleClickTime() time.Duration {
+	if pGetDoubleClickTime.Find() != nil {
+		return 500 * time.Millisecond
+	}
+	ms, _, _ := pGetDoubleClickTime.Call()
+	if ms == 0 {
+		ms = 500
+	}
+	return time.Duration(ms) * time.Millisecond
 }

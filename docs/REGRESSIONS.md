@@ -120,14 +120,25 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Catch Up card suggests similar games | internal/layout:TestCatchUpDiscovery |
 | 2026-12-11 | Game name refreshes; small icon's wordmark colours were wrong (founder) | internal/layout:TestBannerAndIconBranding |
 | 2026-12-11 | Make AFKed Better disappeared while unlocked (founder) | internal/layout:TestPulseButtonWhenUnlocked |
-| 2026-12-11 | Compact minimized icon: rests as "powered by afked.ai", opens on hover, fades back (founder) | internal/layout:TestCompactMiniIcon |
+| 2026-12-11 | Compact minimized icon: rests as "powered by afked.ai", opens on hover, fades back (founder) | internal/layout:TestSoftLandingContainerAndMotion |
 | 2026-12-11 | Light mode too bright; pills, banners and the avatar had poor contrast (founder) | internal/layout:TestLightModeContrast |
 | 2026-12-11 | CurseForge didn't open: an empty curseforge:// link does nothing; launch its program (founder) | internal/browserwin:TestDesktopAppForSite |
-| 2026-12-11 | Compact chip must match the full icon's size (a fade, not a jump) (founder) | internal/layout:TestCompactMiniIcon |
+| 2026-12-11 | Compact chip must match the full icon's size (a fade, not a jump) (founder) | internal/layout:TestSoftLandingContainerAndMotion |
 | 2026-12-11 | Installed games without Steam art showed letters (Fortnite, Fall Guys, Halo Insider) (founder) | internal/app:TestArtFallbacks |
 | 2026-12-11 | Official page preview picture as game art | internal/images:TestOfficialPageArt |
 | 2026-12-11 | Discord button lit while Discord is in front (founder) | internal/layout:TestDiscordButtonLit |
 | 2026-12-11 | The slide-out menu's logo refreshed the briefing (founder didn't want it) | internal/layout:TestMenuLogoDoesNotRefresh |
 | 2026-12-11 | CurseForge (Overwolf edition) opened Overwolf alone and didn't minimize (founder) | internal/browserwin:TestCurseForgeOverwolfEdition |
 | 2026-12-11 | Registered launch command lost the app's arguments | internal/browserwin:TestCommandArgsKeepAppID |
-| 2026-12-11 | Discord button dead on the minimized icon after it rested (founder) | internal/layout:TestRestingIconClickReachesDiscord |
+| 2026-12-11 | Discord button dead on the minimized icon after it rested (founder) | internal/layout:TestSoftLandingHitsAndWake |
+| 2026-12-11 | Soft Landing choreography timings (approved 09E) | internal/layout:TestSoftLandingTimingTable |
+| 2026-12-11 | Soft Landing: same container every frame, no wordmark jump, centred lockup, hidden controls not clickable | internal/layout:TestSoftLandingContainerAndMotion |
+| 2026-12-11 | Soft Landing: visible controls clickable (Discord), wake from current pose, teaser awake | internal/layout:TestSoftLandingHitsAndWake |
+| 2026-12-11 | Soft Landing starts at 6,000 ms and settles at 7,625 ms | internal/overlay:TestSoftLandingStartsAtSixSeconds |
+| 2026-12-11 | Soft Landing: hover in any phase wakes without a jump; never lands while hovered | internal/overlay:TestSoftLandingHoverWakesFromCurrentPose |
+| 2026-12-11 | Soft Landing: notification wakes and holds 10 s from the latest | internal/overlay:TestSoftLandingNotificationHold |
+| 2026-12-11 | Soft Landing: repeated events settle, no stuck state | internal/overlay:TestSoftLandingRepeatedEvents |
+| 2026-12-11 | Soft Landing: reduced motion changes state at once | internal/overlay:TestSoftLandingReducedMotion |
+| 2026-12-11 | Text boxes: drag/partial selection, caret keys (founder) | internal/layout:TestTextBoxPartialSelection |
+| 2026-12-11 | Text boxes: pointer maps to the right character and line (founder) | internal/layout:TestTextBoxMouseMapping |
+| 2026-12-11 | Overlay shortcut can't be turned off (founder) | internal/hotkey:TestNoOffShortcut |

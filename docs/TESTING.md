@@ -198,3 +198,21 @@ Real Windows (GitHub windows-latest, CI run 48349699929), self-test: `[PASS] scr
 
 - **Asset (measured):** afked-nudge.wav as supplied, SHA-256 7c90c340…fa36, mono 16-bit 48 kHz, 235 ms; peak −25.1 dBFS, RMS −39.7 dBFS over the file. Bundled byte for byte (`notify.TestBundledSoundUntouched`); played with PlaySound at the OS mixer level, no gain.
 - **Comparison with Discord's chat notification:** NOT VERIFIED. Discord's audio isn't available here to measure, and the check must happen on the same device and mixer settings (handoff §05). Method for the founder's PC: play a Discord message ping and AFKed's sound (Settings › Notification sound, then a new item while minimized) at the same system volume; record both with a loopback recorder (e.g. Audacity WASAPI loopback) and compare short-event peak and RMS. Pass: AFKed at least ~2 dB quieter in both. Result: pending.
+
+## Soft Landing (v0.59.0, 2026-12-11)
+
+Acceptance criteria from the approved 09E handoff, with where each is checked:
+
+| # | Criterion | Evidence | Status |
+|---|---|---|---|
+| 1 | Expanded through 5,999 ms, starts at 6,000 ms, settled at 7,625 ms | `overlay.TestSoftLandingStartsAtSixSeconds` (simulated clock) | PASS (logic) |
+| 2 | Hover in any phase: no jump, awake within 250 ms, never lands while hovered | `overlay.TestSoftLandingHoverWakesFromCurrentPose` (every 100 ms of the landing) | PASS (logic) |
+| 3 | Eligible notification wakes at once and holds 10 s from the latest | `overlay.TestSoftLandingNotificationHold` | PASS (logic) |
+| 4 | Filtered or DND events don't wake; unread unchanged | code path: filters, then `QuietHours()` return before any wake; the wake never touches `MiniSeen` | Reviewed; NOT VERIFIED on Windows |
+| 5 | Repeated events: no duplicate timers or stuck controls | `overlay.TestSoftLandingRepeatedEvents`; timers re-set by id (one each) | PASS (logic) |
+| 6 | Same bounds and anchor; final lockup centred | `layout.TestSoftLandingContainerAndMotion` (every 60 fps frame, with and without Discord and the badge) | PASS (layout) |
+| 7 | Silent, no focus theft, no idle animation, no network | No sound call on either path; `WS_EX_NOACTIVATE` + `MA_NOACTIVATE` unchanged; the frame timer stops when settled; no network code | Reviewed; NOT VERIFIED on Windows |
+| 8 | Keyboard, reduced motion, cleanup, hidden hit targets | `overlay.TestSoftLandingReducedMotion`; `layout.TestSoftLandingHitsAndWake`; timers killed in `hide`/`restoreFromMini` | PASS (logic) |
+
+- **Recording:** `AFKed-soft-landing-before-after.mp4`, 60 fps at real speed, rendered from the real layout code (v0.58.2 vs v0.59.0) with the SVG renderer, not captured from Windows.
+- **Real-Windows feel** (GDI+ frame pacing on the founder's PC, drag area hover, Focus Assist): NOT VERIFIED.

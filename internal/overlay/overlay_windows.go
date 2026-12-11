@@ -37,8 +37,8 @@ const (
 	miniID    = 4  // minimized: check for news every MiniRefresh
 	scrollID  = 7  // middle-button autoscroll frames
 	sharedID  = 9  // "Copied: paste it in Discord" fades back
-	compactID = 10 // minimized: watch the pointer to open / rest the compact icon
-	veilID    = 11 // minimized: fade frames for the compact icon
+	compactID = 10 // minimized: the one Soft Landing inactivity timer (one-shot)
+	veilID    = 11 // minimized: Soft Landing frames, only while it moves
 	teaserID  = 8  // minimized: hide the new-content teaser
 )
 
@@ -177,15 +177,20 @@ type Overlay struct {
 	pulseAt       time.Time          // the icon's new-content pulse started
 	sbDrag        bool               // dragging the scrollbar
 	miniScroll    float64            // scroll position when minimized
-	outSince      time.Time          // pointer left the small icon at
-	veilStart     time.Time          // compact fade started
-	veilOut       bool               // fading toward the compact chip
-	miniDX        int32              // minimized: shift so maximize sits under the cursor
-	mdragV        float64            // autoscroll speed (DIPs per second)
-	quickLoad     bool               // a refresh of the briefed game: short completion
-	mdrag         bool               // middle button held: drag to scroll
-	mdragY        float64            // last pointer y while middle-dragging (DIPs)
-	recKey        bool               // Settings › Shortcut › Custom: waiting for keys
+	land          lander             // the small icon's Soft Landing state
+	textDrag      bool               // selecting text with the mouse
+	textUp        bool               // the next button-up belongs to a text gesture
+	textAnchor    int                // where the drag selection started (rune)
+	lastDown      time.Time          // previous button-down, for double-click
+	lastDownX     float64
+	lastDownY     float64
+	ncTracking    bool    // WM_NCMOUSELEAVE requested (drag area)
+	miniDX        int32   // minimized: shift so maximize sits under the cursor
+	mdragV        float64 // autoscroll speed (DIPs per second)
+	quickLoad     bool    // a refresh of the briefed game: short completion
+	mdrag         bool    // middle button held: drag to scroll
+	mdragY        float64 // last pointer y while middle-dragging (DIPs)
+	recKey        bool    // Settings › Shortcut › Custom: waiting for keys
 	recMsg        string
 
 	// UI-thread state
@@ -656,6 +661,9 @@ func textPage(p string) bool {
 
 func (o *Overlay) openTextPage(page string) {
 	o.setDrawer(false)
+	if o.st.Page != page || !o.st.SearchFocus {
+		o.st.Sel = layout.TextSel{} // caret at the end, nothing selected
+	}
 	if o.st.Page != page {
 		o.st.Page, o.st.Scroll = page, 0
 	}
@@ -673,6 +681,7 @@ func (o *Overlay) closeSearch() {
 		o.st.Page = ""
 	}
 	o.st.SearchFocus = false
+	o.st.Sel = layout.TextSel{}
 	if o.prevFG != 0 && winapi.ForegroundWindow() == o.hwnd {
 		winapi.SetForegroundWindow(o.prevFG)
 	}
@@ -691,6 +700,9 @@ func (o *Overlay) hide() {
 	o.loading, o.fading, o.readyPending = false, false, nil
 	winapi.KillTimer(o.hwnd, animID)
 	winapi.KillTimer(o.hwnd, timerID)
+	winapi.KillTimer(o.hwnd, compactID) // Soft Landing: nothing runs while hidden
+	winapi.KillTimer(o.hwnd, veilID)
+	o.land, o.st.MiniLand = lander{}, layout.MiniLand{}
 	winapi.ShowWindow(o.hwnd, winapi.SW_HIDE)
 	o.st = layout.UIState{Expanded: map[int]bool{}}
 }
@@ -715,10 +727,6 @@ func (o *Overlay) hover(x, y float64) {
 
 func (o *Overlay) click(x, y float64) {
 	h, ok := o.L.HitTest(x, y, o.st.Scroll)
-	if o.st.Minimized && o.st.Teaser == 0 && (o.st.MiniCompact || o.st.MiniVeil > 0) {
-		// Resting or fading: the click goes to the control under it.
-		h, ok = layout.Build(o.b, layout.MiniOpen(o.st), o.m, o.lastW, o.lastMaxH, time.Now()).HitTest(x, y, 0)
-	}
 	o.st.FocusOn = false // the mouse took over; hide the keyboard focus ring
 	if !ok {
 		if o.st.ProfileOpen {
@@ -1039,6 +1047,9 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.FavScope = map[bool]string{true: "this", false: ""}[h.Index == 1]
 		o.relayout()
 	case layout.ActTabSearch:
+		if !o.st.SearchFocus {
+			o.st.Sel = layout.TextSel{}
+		}
 		o.st.SearchFocus = true // the player clicked the box: take the keyboard
 		if fg := winapi.ForegroundWindow(); fg != o.hwnd {
 			o.prevFG = fg
@@ -1328,8 +1339,8 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		// The minimized pill: drag it anywhere; a plain click opens AFKed
 		// (WM_EXITSIZEMOVE tells the two apart).
-		if o.st.Minimized && o.visible && o.st.MiniCompact && o.st.Teaser == 0 {
-			return winapi.HTCLIENT // the resting chip: hover opens it, a click opens AFKed
+		if o.st.Minimized && o.visible && o.st.MiniLand.Tools >= 1 && o.st.Teaser == 0 {
+			return winapi.HTCLIENT // landed: the pointer wakes it, a click opens AFKed
 		}
 		if o.st.Minimized && o.visible {
 			r := winapi.WindowRect(hwnd)
@@ -1355,10 +1366,20 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 	case winapi.WM_ENTERSIZEMOVE:
 		o.moveStart = winapi.WindowRect(hwnd)
+		if o.st.Minimized { // dragging the icon: never lands mid-drag
+			o.land.enter(time.Now())
+			o.landSync()
+		}
 		return 0
 	case winapi.WM_EXITSIZEMOVE:
 		r := winapi.WindowRect(hwnd)
 		if o.st.Minimized {
+			// The move loop ate the pointer tracking: ask again (a leave
+			// arrives at once if the pointer is already off the icon).
+			o.land.interact(time.Now())
+			winapi.TrackMouseLeave(hwnd)
+			winapi.TrackMouseLeaveNC(hwnd)
+			o.tracking, o.ncTracking = true, true
 			if abs32(r.Left-o.moveStart.Left)+abs32(r.Top-o.moveStart.Top) < 4 {
 				// A click, not a drag: open AFKed, like maximize.
 				o.quickRestore()
@@ -1395,9 +1416,13 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		return 0
 	case winapi.WM_LBUTTONDOWN:
 		if x, y := o.point(l); o.visible {
-			if h, ok := o.L.HitTest(x, y, o.st.Scroll); ok && h.Action == layout.ActResize {
+			h, ok := o.L.HitTest(x, y, o.st.Scroll)
+			if ok && h.Action == layout.ActResize {
 				o.dragOuter = h.Index == 1
 				o.startResize()
+				return 0
+			}
+			if o.textMouseDown(h, ok, x, y) {
 				return 0
 			}
 			// The scrollbar's thumb or track drags the content (founder,
@@ -1431,6 +1456,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_CAPTURECHANGED:
+		o.textDrag = false
 		if o.mdrag {
 			winapi.KillTimer(hwnd, scrollID)
 		}
@@ -1444,6 +1470,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_MOUSEMOVE:
+		if o.textDrag {
+			x, y := o.point(l)
+			o.textDragTo(x, y)
+			return 0
+		}
 		if o.resizing {
 			o.dragResize()
 			return 0
@@ -1462,13 +1493,25 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			winapi.TrackMouseLeave(hwnd)
 			o.tracking = true
 		}
-		if o.st.Minimized && (o.st.MiniCompact || o.veilOut) {
-			o.compactTick() // the pointer is on it: open the controls now, not on the next tick
-		}
+		o.landEnter()
 		o.hover(o.point(l))
+		return 0
+	case winapi.WM_NCMOUSEMOVE:
+		// The small icon's drag area: it counts as being on the icon.
+		if o.st.Minimized && o.visible {
+			if !o.ncTracking {
+				winapi.TrackMouseLeaveNC(hwnd)
+				o.ncTracking = true
+			}
+			o.landEnter()
+		}
+	case winapi.WM_NCMOUSELEAVE:
+		o.ncTracking = false
+		o.landLeave()
 		return 0
 	case winapi.WM_MOUSELEAVE:
 		o.tracking = false
+		o.landLeave()
 		if o.st.Hover != (layout.HoverKey{Index: -1}) {
 			o.st.Hover = layout.HoverKey{Index: -1}
 			o.relayout()
@@ -1488,6 +1531,14 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			return 1
 		}
 	case winapi.WM_LBUTTONUP:
+		if o.textDrag || o.textUp {
+			// A caret placed, a drag or a double-click in a text box: not a click.
+			o.textUp = false
+			if o.textDrag {
+				winapi.ReleaseCapture()
+			}
+			return 0
+		}
 		if o.sbDrag {
 			winapi.ReleaseCapture() // WM_CAPTURECHANGED ends the drag
 			return 0
@@ -1504,12 +1555,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		o.relayout()
 		return 0
 	case winapi.WM_TIMER:
-		if w == compactID {
-			o.compactTick()
-			return 0
-		}
-		if w == veilID {
-			o.veilTick()
+		if w == compactID || w == veilID {
+			if w == compactID {
+				winapi.KillTimer(hwnd, compactID) // one-shot; landSync re-arms if needed
+			}
+			o.landSync()
 			return 0
 		}
 		if w == teaserID {
@@ -1595,14 +1645,14 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		if o.visible && (textPage(o.st.Page) || layout.TabHasSearch(o.b, o.st)) && o.st.SearchFocus {
 			// Typing, Backspace, Ctrl+A/C/X/V (layout.EditText).
-			q, sel, cp := layout.EditText(o.st.Query, o.st.SelectAll, rune(w), func() string { return winapi.ClipboardText(o.hwnd, 200) }, false, 60)
+			q, sel, cp := layout.EditText(o.st.Query, o.st.Sel, rune(w), func() string { return winapi.ClipboardText(o.hwnd, 200) }, false, 60)
 			if cp != "" {
 				winapi.SetClipboardText(o.hwnd, cp)
 			}
-			if q == o.st.Query && sel == o.st.SelectAll {
+			if q == o.st.Query && sel == o.st.Sel {
 				return 0 // copy or a key handled elsewhere: nothing to redraw
 			}
-			o.st.Query, o.st.SelectAll = q, sel
+			o.st.Query, o.st.Sel = q, sel
 			o.st.Scroll = 0
 			o.relayout()
 			return 0
@@ -1621,13 +1671,20 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		if msg == winapi.WM_SYSKEYDOWN {
 			break
 		}
+		if text, ok := o.editText(); ok {
+			// Caret keys in a text box: arrows, Home, End (Shift selects), Delete.
+			if t, sel, handled := layout.EditKey(text, o.st.Sel, uint32(w), winapi.KeyDown(winapi.VK_SHIFT)); handled {
+				o.setEditText(t, sel)
+				return 0
+			}
+		}
 		if w == 'K' && winapi.KeyDown(winapi.VK_CONTROL) && o.visible {
 			o.openSearch() // Ctrl+K while AFKed has the keyboard
 			return 0
 		}
 		if w == 0x0D && o.visible && o.st.Page == "" && o.st.TabFilter == "fav" && o.st.SearchFocus && o.CB.FollowCreator != nil {
 			if o.CB.FollowCreator(o.st.Query) {
-				o.st.Query, o.st.SelectAll = "", false
+				o.st.Query, o.st.Sel = "", layout.TextSel{}
 				o.relayout()
 			}
 			return 0
@@ -2155,11 +2212,11 @@ func (o *Overlay) pulseChar(r rune) {
 	if r == 27 || r == 11 { // Esc, Ctrl+K: handled as keys
 		return
 	}
-	txt, sel, cp := layout.EditText(p.Text, o.st.SelectAll, r, func() string { return winapi.ClipboardText(o.hwnd, pulse.MaxTextRunes) }, true, pulse.MaxTextRunes)
+	txt, sel, cp := layout.EditText(p.Text, o.st.Sel, r, func() string { return winapi.ClipboardText(o.hwnd, pulse.MaxTextRunes) }, true, pulse.MaxTextRunes)
 	if cp != "" {
 		winapi.SetClipboardText(o.hwnd, cp)
 	}
-	o.st.SelectAll = sel
+	o.st.Sel = sel
 	if txt == p.Text {
 		o.relayout() // selection shown or cleared
 		return
@@ -2205,6 +2262,7 @@ func (o *Overlay) pulseSend() {
 	}
 	*p = layout.PulseUI{Sent: confirm, SentNote: note}
 	o.st.SearchFocus = false
+	o.st.Sel = layout.TextSel{}
 	if o.prevFG != 0 && winapi.ForegroundWindow() == o.hwnd {
 		winapi.SetForegroundWindow(o.prevFG) // back to the game while the thanks shows
 	}
@@ -2391,7 +2449,8 @@ func (o *Overlay) restoreFromMini() {
 	winapi.KillTimer(o.hwnd, miniID)
 	winapi.KillTimer(o.hwnd, compactID)
 	winapi.KillTimer(o.hwnd, veilID)
-	o.st.MiniCompact, o.st.MiniVeil = false, 0
+	o.land = lander{}
+	o.st.MiniLand = layout.MiniLand{}
 	// Back exactly where the player was (reopenState).
 	o.st = reopenState(o.st, o.miniScroll, layout.FreshSince(o.b, o.miniKnown))
 	o.miniKnown = nil
@@ -2410,10 +2469,8 @@ func (o *Overlay) minimize() {
 	o.st.Hover = layout.HoverKey{}
 	o.rememberStories()
 	o.miniDX = 0
-	o.st.MiniCompact, o.st.MiniVeil, o.outSince = false, 0, time.Time{}
-	if !o.Settings().MiniFull {
-		winapi.SetTimer(o.hwnd, compactID, 400) // rests as "powered by afked.ai" once the pointer leaves
-	}
+	o.st.MiniLand = layout.MiniLand{}
+	o.land = newLander(time.Now(), winapi.ReduceMotion())
 	o.relayout()
 	p := winapi.CursorPos()
 	r := winapi.WindowRect(o.hwnd)
@@ -2425,6 +2482,15 @@ func (o *Overlay) minimize() {
 			o.relayout()
 		}
 	}
+	// Track the pointer from here: on the icon it holds; off it (a leave
+	// arrives at once), the six seconds start now.
+	winapi.TrackMouseLeave(o.hwnd)
+	winapi.TrackMouseLeaveNC(o.hwnd)
+	o.tracking, o.ncTracking = true, true
+	r = winapi.WindowRect(o.hwnd)
+	p = winapi.CursorPos()
+	o.land.hovered = p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom
+	o.landSync()
 }
 
 // setScroll moves the content without rebuilding the layout (smooth
@@ -2491,14 +2557,23 @@ func (o *Overlay) notifyMinimized(b briefing.Briefing) {
 	if len(eligible) == 0 {
 		return // nothing the player asked to hear about: the count still updates
 	}
+	quiet := winapi.QuietHours()
+	if quiet && !o.st.MiniLand.Zero() {
+		// Do Not Disturb / Focus Assist (Soft Landing handoff): a landed
+		// icon stays asleep and silent; the count still updates.
+		return
+	}
 	if !winapi.ReduceMotion() {
 		o.pulseAt = time.Now()
 		winapi.SetTimer(o.hwnd, animID, 33)
 	}
-	o.st.MiniCompact, o.st.MiniVeil, o.outSince = false, 0, time.Time{} // open up for the teaser
-	o.st.Teaser = eligible[0] + 1                                       // the newest: a short teaser under the icon
+	if !quiet {
+		o.land.notify(time.Now()) // wake now; awake 10 s from the latest one
+	}
+	o.st.Teaser = eligible[0] + 1 // the newest: a short teaser under the icon (always drawn awake)
 	winapi.SetTimer(o.hwnd, teaserID, 7000)
-	if o.CB.NotifyDeliver != nil && o.CB.NotifyDeliver(notify.IDsOf(stories), p, winapi.QuietHours()) {
+	o.landSync()
+	if o.CB.NotifyDeliver != nil && o.CB.NotifyDeliver(notify.IDsOf(stories), p, quiet) {
 		winapi.PlayWave(notify.Sound)
 	}
 }
@@ -2540,81 +2615,165 @@ func (o *Overlay) notifyClosed(b briefing.Briefing) {
 	o.visible = true
 	o.relayout()
 	winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
+	o.land = newLander(time.Now(), winapi.ReduceMotion())
 	if o.CB.NotifyShown != nil {
 		o.CB.NotifyShown(b.GameKey)
 	}
 	o.notifyMinimized(b)
 }
 
-// compactTick watches the pointer while minimized (founder, 2026-12-11:
-// "powered by afked.ai… when I hover over it it appears and when I go away
-// it fades out after a few seconds"): over the icon it opens at once; away
-// for 3 s (and no teaser or pulse) it fades back to the chip.
-func (o *Overlay) compactTick() {
+// Soft Landing (approved 09E at 0.4x, founder 2026-12-11). The small icon
+// lands to "powered by afked.ai" 6 s after the last interaction (1,625 ms)
+// and wakes in 250 ms on the pointer, a drag, a click or an eligible
+// notification. Driven by events: one one-shot inactivity timer and one
+// frame timer that runs only while it moves. No sound, no focus, no network.
+
+// landSync applies the current state: pose, frames, next landing.
+func (o *Overlay) landSync() {
 	if !o.st.Minimized || !o.visible || o.Settings().MiniFull {
 		winapi.KillTimer(o.hwnd, compactID)
-		if o.st.MiniCompact {
-			o.st.MiniCompact = false
+		winapi.KillTimer(o.hwnd, veilID)
+		if !o.st.MiniLand.Zero() {
+			o.st.MiniLand = layout.MiniLand{}
 			o.relayout()
 		}
 		return
 	}
-	p := winapi.CursorPos()
-	r := winapi.WindowRect(o.hwnd)
-	inside := p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom
-	switch {
-	case inside:
-		o.outSince = time.Time{}
-		if o.st.MiniCompact || o.veilOut {
-			o.st.MiniCompact, o.veilOut = false, false
-			o.startVeil(false) // fade the controls in
-		}
-	case o.st.MiniCompact || o.veilOut || o.st.Teaser != 0 || !o.pulseAt.IsZero():
-	case o.outSince.IsZero():
-		o.outSince = time.Now()
-	case time.Since(o.outSince) >= 10*time.Second: // founder: give it 10 seconds
-		o.startVeil(true) // fade the controls out, then rest as the chip
-	}
-}
-
-const veilIn, veilOutDur = 150 * time.Millisecond, 300 * time.Millisecond
-
-func (o *Overlay) startVeil(out bool) {
-	if winapi.ReduceMotion() {
-		o.st.MiniCompact, o.st.MiniVeil, o.veilOut = out, 0, false
-		o.relayout()
-		return
-	}
-	o.veilOut, o.veilStart = out, time.Now()
-	if !out {
-		o.st.MiniVeil = 1
-		o.relayout() // full size at once, covered, then revealed
-	}
-	winapi.SetTimer(o.hwnd, veilID, 16)
-}
-
-func (o *Overlay) veilTick() {
-	if o.veilOut {
-		t := float64(time.Since(o.veilStart)) / float64(veilOutDur)
-		if t >= 1 {
-			// Controls gone: switch to the chip (same size) and fade its
-			// "powered by afked.ai" up out of the panel colour.
-			o.veilOut, o.st.MiniCompact = false, true
-			o.st.MiniVeil, o.veilStart = 1, time.Now()
-			o.relayout()
-			return
-		}
-		o.st.MiniVeil = t
+	now := time.Now()
+	pose, moving := o.land.step(now)
+	if moving {
+		winapi.SetTimer(o.hwnd, veilID, 16) // same id: replaces, never stacks
 	} else {
-		t := float64(time.Since(o.veilStart)) / float64(veilIn)
-		if t >= 1 {
-			winapi.KillTimer(o.hwnd, veilID)
-			o.st.MiniVeil = 0
-			o.relayout()
-			return
-		}
-		o.st.MiniVeil = 1 - t
+		winapi.KillTimer(o.hwnd, veilID)
 	}
-	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+	if d := o.land.due(); o.land.phase == landExpanded && !d.IsZero() {
+		ms := d.Sub(now).Milliseconds()
+		if ms < 1 {
+			ms = 1
+		}
+		winapi.SetTimer(o.hwnd, compactID, uint32(ms))
+	} else {
+		winapi.KillTimer(o.hwnd, compactID)
+	}
+	if pose == o.st.MiniLand {
+		return
+	}
+	o.st.MiniLand = pose
+	// Same container every frame: rebuild and repaint, no window change.
+	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, now)
 	winapi.InvalidateRect(o.hwnd)
+}
+
+// landEnter: the pointer is on the small icon.
+func (o *Overlay) landEnter() {
+	if o.st.Minimized && o.visible && !o.land.hovered {
+		o.land.enter(time.Now())
+		o.landSync()
+	}
+}
+
+// landLeave: the pointer left the client or drag part. Still over the
+// icon (moved between the two parts) is not leaving.
+func (o *Overlay) landLeave() {
+	if !o.st.Minimized || !o.visible || !o.land.hovered {
+		return
+	}
+	p, r := winapi.CursorPos(), winapi.WindowRect(o.hwnd)
+	if p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom {
+		return
+	}
+	o.land.leave(time.Now())
+	o.landSync()
+}
+
+// editText: the focused text box's text (feedback, or the search/query
+// box), if one has the keyboard.
+func (o *Overlay) editText() (string, bool) {
+	if !o.visible || !o.st.SearchFocus {
+		return "", false
+	}
+	if o.st.Page == layout.PageFeedback {
+		if o.st.Pulse.Sent != "" {
+			return "", false
+		}
+		return o.st.Pulse.Text, true
+	}
+	if textPage(o.st.Page) || layout.TabHasSearch(o.b, o.st) {
+		return o.st.Query, true
+	}
+	return "", false
+}
+
+func (o *Overlay) setEditText(t string, sel layout.TextSel) {
+	changed := false
+	if o.st.Page == layout.PageFeedback {
+		changed = o.st.Pulse.Text != t
+		o.st.Pulse.Text = t
+	} else {
+		changed = o.st.Query != t
+		o.st.Query = t
+	}
+	o.st.Sel = sel
+	if changed && o.st.Page == layout.PageFeedback {
+		o.st.Pulse.Status = ""
+		o.pulsePreview()
+	}
+	o.relayout()
+}
+
+// textMouseDown: a button-down on the focused text box places the caret
+// and starts a drag selection; a second one within the double-click time
+// selects everything (founder, 2026-12-11). Reports whether it was one.
+func (o *Overlay) textMouseDown(h layout.Hit, ok bool, x, y float64) bool {
+	now := time.Now()
+	dbl := now.Sub(o.lastDown) <= winapi.DoubleClickTime() && math.Abs(x-o.lastDownX) < 5 && math.Abs(y-o.lastDownY) < 5
+	o.lastDown, o.lastDownX, o.lastDownY = now, x, y
+	if !ok || !(h.Action == layout.ActTabSearch || h.Action == layout.ActPulseText || (h.Action == layout.ActSearch && h.Index == 1)) {
+		return false
+	}
+	text, focused := o.editText()
+	if !focused {
+		return false // the click focuses it (on button-up), caret at the end
+	}
+	n := len([]rune(text))
+	if dbl {
+		o.st.Sel = layout.SelectAllOf(text)
+		o.lastDown = time.Time{} // a third click starts again
+		o.textUp = true
+		o.relayout()
+		return true
+	}
+	i, okIdx := o.textIndex(x, y)
+	if !okIdx {
+		return false
+	}
+	o.st.Sel = layout.SelFrom(n, i, i)
+	o.textAnchor, o.textDrag, o.textUp = i, true, true
+	winapi.SetCapture(o.hwnd)
+	o.relayout()
+	return true
+}
+
+func (o *Overlay) textIndex(x, y float64) (int, bool) {
+	lines, inContent := layout.EditLines(o.L)
+	if len(lines) == 0 {
+		return 0, false
+	}
+	if inContent {
+		y = y - o.L.ViewY + o.st.Scroll
+	}
+	return layout.IndexAt(o.m, lines, x, y), true
+}
+
+func (o *Overlay) textDragTo(x, y float64) {
+	text, ok := o.editText()
+	i, okIdx := o.textIndex(x, y)
+	if !ok || !okIdx {
+		return
+	}
+	sel := layout.SelFrom(len([]rune(text)), o.textAnchor, i)
+	if sel != o.st.Sel {
+		o.st.Sel = sel
+		o.relayout()
+	}
 }

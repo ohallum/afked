@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.59.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Soft Landing: six seconds after you leave it, the minimized icon glides into a quiet \"powered by afked.ai\" badge, and wakes instantly when your pointer comes back."
+   },
+   {
+    "kind": "new",
+    "text": "Text boxes: click to place the cursor, drag to highlight, double-click to select everything; arrow keys, Home, End and Delete work."
+   },
+   {
+    "kind": "fix",
+    "text": "The reopen shortcut can no longer be turned off."
+   }
+  ]
+ },
+ {
   "version": "0.58.2",
   "date": "2026-12-11",
   "changes": [

@@ -259,13 +259,9 @@ func contentSearch(m Measurer, st UIState, w float64, placeholder string) ([]Op,
 		ops = append(ops, Op{Kind: OpText, X: tx, Y: (bh - lineH(f)) / 2, Text: line1(m, placeholder, f, w-56), Font: f, Color: T.Text3})
 	} else {
 		q := line1(m, st.Query, f, w-56)
-		if st.SelectAll && st.SearchFocus {
-			ops = append(ops, Op{Kind: OpRoundRect, X: tx - 2, Y: (bh-lineH(f))/2 - 1, W: m.Width(q, f) + 4, H: lineH(f) + 2, Radius: 3, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.45)})
-		}
-		ops = append(ops, Op{Kind: OpText, X: tx, Y: (bh - lineH(f)) / 2, Text: q, Font: f, Color: T.Text})
-		tx += m.Width(q, f) + 1
+		ops = append(ops, editLines(m, st.Query, []string{q}, []int{0}, tx, (bh-lineH(f))/2, f, st.Sel, st.SearchFocus, T.CardBg)...)
 	}
-	if st.SearchFocus {
+	if st.SearchFocus && st.Query == "" {
 		ops = append(ops, Op{Kind: OpRoundRect, X: tx + 1, Y: 11, W: 1.5, H: bh - 22, Fill: TokBrandAfkPurple})
 	}
 	return ops, bh, []Hit{{X: 0, Y: 0, W: w, H: bh, Action: ActTabSearch, Key: true, Tip: placeholder}}
