@@ -959,7 +959,9 @@ func (o *Overlay) activate(h layout.Hit) {
 		case layout.NavSettings:
 			o.st.Page, o.st.Scroll = layout.PageSettings, 0
 		case layout.NavHome:
-			o.st.Page, o.st.Tab, o.st.Scroll = "", 0, 0 // this game's Overview
+			// "Briefing": exactly like the logo: Catch Up, freshly checked.
+			o.activate(layout.Hit{Action: layout.ActRefresh, Index: 1})
+			return
 		case layout.NavGames:
 			o.st.Page, o.st.Scroll = layout.PageGames, 0
 		case layout.NavDiscover:
@@ -1071,9 +1073,8 @@ func (o *Overlay) activate(h layout.Hit) {
 		// a download (resources.SafeURL already applied).
 		if h.Index >= 0 && h.Index < len(o.b.Resources) {
 			x := o.b.Resources[h.Index]
-			if o.CB.FocusSite != nil {
-				winapi.SetForegroundWindow(o.hwnd) // the player's click: allowed to hand focus on
-			}
+			// (FocusSite takes the foreground itself when it raises a window,
+			// after checking what's in front: AFKed never takes focus first.)
 			if o.CB.FocusSite != nil && o.CB.FocusSite(x.URL) {
 				// Already open in a browser window: brought forward.
 			} else if o.CB.Open != nil {

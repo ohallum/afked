@@ -39,7 +39,7 @@ import (
 )
 
 var (
-	version = "0.53.2-dev"
+	version = "0.54.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -676,10 +676,17 @@ func main() {
 				}
 			}
 			if h := browserwin.PickApp(all, app.Exe); h != 0 {
+				// Already in front: the button minimizes it (founder,
+				// 2026-12-11, like the Discord button).
+				if fg := winapi.ForegroundWindow(); fg == h {
+					winapi.ShowWindow(h, 6) // SW_MINIMIZE
+					return true
+				}
+				winapi.SetForegroundWindow(ov.Window()) // the player's click: allowed to hand focus on
 				winapi.RaiseWindow(h)
 				return true
 			}
-			return winapi.OpenURL(app.Scheme+"://") == nil
+			return winapi.OpenURL(app.Scheme+"://") == nil // installed, not running: launch it
 		}
 		var ws []discordapp.Window
 		words := browserwin.SiteWords(site)
@@ -694,6 +701,7 @@ func main() {
 			}
 		}
 		if h := browserwin.Pick(ws, site); h != 0 {
+			winapi.SetForegroundWindow(ov.Window())
 			winapi.RaiseWindow(h)
 			return true
 		}

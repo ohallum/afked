@@ -335,8 +335,27 @@ func TestFavoriteGamesInSideMenu(t *testing.T) {
 		{Key: "d", Name: "Installed Favorite", Installed: true, Favorite: true},
 	}
 	items := navItems(b)
-	if len(items) < 3 || items[1].label != "Old Favorite" || !items[1].fav || items[2].label != "Installed Favorite" {
-		t.Fatalf("favorites first: %+v", items)
+	var games []string
+	for _, it := range items {
+		if it.game > 0 {
+			games = append(games, it.label)
+		}
+	}
+	if items[0].label != "Briefing" || strings.Join(games, "|") != "Old Favorite|Installed Favorite" {
+		t.Fatalf("side menu: Briefing first, then only favorites: %+v", items)
+	}
+	// The favorite being viewed stays listed (founder bug: clicking it
+	// from the side menu removed it).
+	b.GameKey = "c"
+	found := false
+	for _, it := range navItems(b) {
+		found = found || (it.label == "Old Favorite" && it.current)
+	}
+	if !found {
+		t.Fatal("the current favorite must stay in the side menu")
+	}
+	if !hasHit(Build(b, UIState{Page: PageGames}, ApproxMeasurer{}, 760, 1200, now), ActGameFav) {
+		t.Fatal("My Games tiles need a favorite star")
 	}
 	L := Build(b, UIState{Page: PageDiscover}, ApproxMeasurer{}, 760, 1200, now)
 	if !hasHit(L, ActGameFav) {

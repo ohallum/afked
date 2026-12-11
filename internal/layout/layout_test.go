@@ -341,8 +341,8 @@ func TestNavigationDrawer(t *testing.T) {
 	if h, ok := L.HitTest(700, 500, 0); !ok || h.Action != ActMenu {
 		t.Fatalf("click outside closes the drawer: %+v", h)
 	}
-	if h, ok := L.HitTest(60, 76, 0); !ok || h.Action != ActNav || h.Index != NavGames {
-		t.Fatalf("first item is My Games: %+v", h)
+	if h, ok := L.HitTest(60, 76, 0); !ok || h.Action != ActNav || h.Index != NavHome {
+		t.Fatalf("first item is Briefing (like the logo): %+v", h)
 	}
 	g := Build(b, UIState{Full: true, Page: PageGames}, m, 760, 900, now).SVG(0)
 	if !strings.Contains(g, "Starfall Arena") || !strings.Contains(g, "Playing now") {

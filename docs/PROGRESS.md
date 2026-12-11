@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.54.0: game art for all games, favorites-only side menu + Briefing, global Toolkit favorites, CurseForge toggle
+
+Details: docs/releases/v0.54.0-cost.md.
+
 ## 2026-12-11 — v0.53.2: sound preview, Customize defaults to all, Exit row removed from Settings
 
 Details: docs/releases/v0.53.2-cost.md.
