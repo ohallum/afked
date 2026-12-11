@@ -41,6 +41,7 @@ const (
 	veilID    = 11 // minimized: Soft Landing frames, only while it moves
 	teaserID  = 8  // minimized: hide the new-content teaser
 	discordID = 12 // after the Discord button: quick checks while Discord comes forward
+	shareID   = 13 // Share AFKed: the copied state's frames (only while it changes)
 )
 
 // MiniRefresh: how often a minimized AFKed checks for news (founder,
@@ -187,6 +188,7 @@ type Overlay struct {
 	miniScroll    float64            // scroll position when minimized
 	land          lander             // the small icon's Soft Landing state
 	discordChecks int                // watchDiscord: quick checks left
+	shareAt       time.Time          // Share AFKed: when the link was copied
 	miniLaunch    bool               // started minimized: the first result fills the count quietly
 	textDrag      bool               // selecting text with the mouse
 	textUp        bool               // the next button-up belongs to a text gesture
@@ -735,6 +737,7 @@ func (o *Overlay) hide() {
 	winapi.KillTimer(o.hwnd, compactID) // Soft Landing: nothing runs while hidden
 	winapi.KillTimer(o.hwnd, veilID)
 	winapi.KillTimer(o.hwnd, discordID)
+	winapi.KillTimer(o.hwnd, shareID)
 	o.land, o.st.MiniLand = lander{}, layout.MiniLand{}
 	winapi.ShowWindow(o.hwnd, winapi.SW_HIDE)
 	o.st = layout.UIState{Expanded: map[int]bool{}}
@@ -1090,6 +1093,15 @@ func (o *Overlay) activate(h layout.Hit) {
 			winapi.SetForegroundWindow(o.hwnd)
 		}
 		o.relayout()
+	case layout.ActShareAFKed:
+		// Copy AFKed's address; show "Link copied" only if it worked
+		// (founder handoff, 2026-12-11). No sound, no window, no tracking.
+		if winapi.SetClipboardText(o.hwnd, layout.ShareURL) {
+			o.shareAt = time.Now()
+			winapi.SetTimer(o.hwnd, shareID, 16)
+		} else if o.Logf != nil {
+			o.Logf("share: the clipboard was busy; nothing copied")
+		}
 	case layout.ActSaveVideo:
 		// A video's star saves that one video (founder, 2026-12-11).
 		if o.CB.ToggleSavedVideo != nil && h.URL != "" {
@@ -1657,6 +1669,20 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		if w == animID {
 			o.animate()
+			return 0
+		}
+		if w == shareID {
+			ms := float64(time.Since(o.shareAt)) / float64(time.Millisecond)
+			t := layout.ShareT(ms)
+			if ms >= layout.ShareHoldMs+layout.ShareFadeMs {
+				winapi.KillTimer(hwnd, shareID)
+				t = 0
+			} else if t == o.st.ShareT {
+				return 0 // holding: nothing to redraw
+			}
+			o.st.ShareT = t
+			o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+			winapi.InvalidateRect(hwnd)
 			return 0
 		}
 		if w == discordID {

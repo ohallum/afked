@@ -116,7 +116,9 @@ func TestExpandGrowsCard(t *testing.T) {
 func TestCaughtUpIsCompact(t *testing.T) {
 	m := ApproxMeasurer{}
 	L := Build(briefing.DemoCaughtUp(now), UIState{}, m, 760, 900, now)
-	if L.H > 520 || L.MaxScroll != 0 {
+	// Compact: no scrolling. (The end-of-briefing share block, founder
+	// handoff 2026-12-11, adds its ~120 px.)
+	if L.H > 660 || L.MaxScroll != 0 {
 		t.Fatalf("caught-up should be compact: H=%v", L.H)
 	}
 	svg := L.SVG(0)

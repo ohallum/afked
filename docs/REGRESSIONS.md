@@ -154,3 +154,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Discord/CurseForge button failed when the player opened the app themselves (founder) | internal/discordapp:TestOnTop |
 | 2026-12-11 | Share to Discord minimized Discord when it was up (founder) | internal/overlay:TestShareBringsDiscordForward |
 | 2026-12-11 | AFKed.exe had no version details/manifest (antivirus heuristics; founder) | cmd/mksyso:TestResourceIsCurrentAndComplete |
+| 2026-12-11 | Share AFKed: both placements, exact URL, copied state timing/size, honest caught-up (founder handoff) | internal/layout:TestShareAFKed |

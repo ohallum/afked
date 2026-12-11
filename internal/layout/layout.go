@@ -119,6 +119,7 @@ const (
 	ActMinimize         // collapse the overlay to a small pill (restore: click it)
 	ActOpenDiscord      // open (or focus) the Discord app, no Alt+Tab
 	ActSaveVideo        // save / unsave a video (URL = video URL; Index = its story or -1)
+	ActShareAFKed       // copy AFKed's address to share with friends (layout.ShareURL)
 )
 
 // Hit is a clickable region.
@@ -274,6 +275,8 @@ type UIState struct {
 	TabFilter string
 	// FavCreators: favorite creators across all games (global, local).
 	FavCreators []store.FavCreator
+	// ShareT: the share button's copied state, 0..1 (layout.ShareT).
+	ShareT float64
 	// SavedVideos: videos the player saved (Watch › Saved), global.
 	SavedVideos []store.SavedVideo
 	// FavScope: My Favorites shows "" all games or "this" game only.

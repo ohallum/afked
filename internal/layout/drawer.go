@@ -169,6 +169,16 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 			O = append(O, Op{Kind: OpLine, X: x0 + 16, Y: y + 4, W: dw - 32, H: 1, Fill: T.Divider})
 			y += 10
 		}
+		if it.id == NavSettings {
+			// Share, just above Settings (founder handoff, 2026-12-11).
+			y += 6
+			O = append(O, Op{Kind: OpText, X: x0 + 16, Y: y, Text: line1(m, ShareHeadline, FontSmall, dw-32), Font: FontSmall, Color: T.Text2})
+			y += lineH(FontSmall) + 6
+			so, sh := shareButton(m, x0+12, y, dw-24, ShareSidebarLabel, false, TokBrandGraphite, st)
+			O = append(O, so...)
+			hits = append(hits, sh)
+			y += 36 + 10
+		}
 		rh := 38.0
 		fill := Color(TokBrandGraphite)
 		col := T.Text2
