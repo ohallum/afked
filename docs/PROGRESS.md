@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.47.0: Time to Play minimizes, more site icons, middle-drag scrolling
+
+Details: docs/releases/v0.47.0-cost.md.
+
 ## 2026-12-11 — v0.46.0: automatic refresh rules, startup loading fix, maximize button, pins under the top bar
 
 Details: docs/releases/v0.46.0-cost.md.

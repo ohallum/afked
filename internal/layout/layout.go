@@ -1170,3 +1170,8 @@ func discordIcon(cx, cy float64, c Color) []Op {
 		{Kind: OpRoundRect, X: cx + 1.5, Y: cy - 2.5, W: 3, H: 3, Radius: 1.5, Fill: c},
 	}
 }
+
+// DragScroll: how far a middle-button drag of dy pixels scrolls. Dragging
+// down moves through the content (like a browser's wheel drag), a little
+// faster than the pointer so long pages don't need many passes.
+func DragScroll(dy float64) float64 { return dy * 2 }

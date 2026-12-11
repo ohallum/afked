@@ -31,6 +31,9 @@ type OverlaySettings struct {
 	Y     int  `json:"y,omitempty"`
 	// HideMiniTools: no starred Toolkit sites on the minimized icon.
 	HideMiniTools bool `json:"hideMiniTools,omitempty"`
+	// PlayCloses: Time to Play closes AFKed instead of minimizing it to
+	// the small icon (the default since 2026-12-11).
+	PlayCloses bool `json:"playCloses,omitempty"`
 	// MiniCorner: where the minimized icon sits ("" = the overlay's own
 	// corner or spot; founder, 2026-12-10).
 	MiniCorner string `json:"miniCorner,omitempty"`

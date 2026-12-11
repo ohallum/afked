@@ -36,7 +36,7 @@ import (
 )
 
 var (
-	version = "0.46.0-dev"
+	version = "0.47.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -88,6 +88,8 @@ const (
 	cmdMiniBL
 	cmdMiniTL
 	cmdMiniTools // minimized icon: show starred Toolkit sites
+	cmdPlayMinimize
+	cmdPlayClose
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
@@ -454,6 +456,9 @@ func main() {
 			st.Overlay.Corner = map[uint32]string{cmdCornerTR: "top-right", cmdCornerTL: "top-left", cmdCornerBR: "bottom-right", cmdCornerBL: "bottom-left", cmdCornerCenter: "center"}[id]
 			st.Overlay.Moved = false // a corner replaces a dragged position
 			save()
+		case cmdPlayMinimize, cmdPlayClose:
+			st.Overlay.PlayCloses = id == cmdPlayClose
+			save()
 		case cmdMiniTools:
 			st.Overlay.HideMiniTools = !st.Overlay.HideMiniTools
 			save()
@@ -708,6 +713,9 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 	relaunch := layout.SettingRow{Group: "Briefings", Label: "When I relaunch a game soon after", Desc: "Within 3 hours of your last briefing.", Choices: []layout.SettingChoice{
 		{Label: "Always show the briefing", Cmd: cmdRelaunchAlways, On: st.Relaunch != "quiet"},
 		{Label: "Only if something's new", Cmd: cmdRelaunchNew, On: st.Relaunch == "quiet"}}}
+	rows = append(rows, layout.SettingRow{Group: "General", Label: "When I click Time to Play", Desc: "Minimized, AFKed stays one click away in a corner.", Choices: []layout.SettingChoice{
+		{Label: "Minimize to the small icon", Cmd: cmdPlayMinimize, On: !st.Overlay.PlayCloses},
+		{Label: "Close AFKed", Cmd: cmdPlayClose, On: st.Overlay.PlayCloses}}})
 	rows = append(rows, relaunch,
 		layout.SettingRow{Group: "Briefings", Label: "Show new stories and reading time", Desc: "Under the game's name.", Toggle: true, On: !st.HideReadTime, Cmd: cmdReadTime},
 		layout.SettingRow{Group: "Briefings", Label: "Mark stories that changed since you read them", Toggle: true, On: !st.HideUpdated, Cmd: cmdUpdatedBadges},

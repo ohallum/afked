@@ -86,3 +86,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Automatic refresh rules: per-source intervals, kept across restarts, staggered; manual not held back | internal/sources:TestAutoRefreshRules |
 | 2026-12-11 | A site refusing automated access (401/403/451) is left alone, not retried | internal/sources:TestRefusedAccessSuspends |
 | 2026-12-11 | Empty Catch Up chip row left a gap under the summary | internal/layout:TestNoEmptyChipRow |
+| 2026-12-11 | Some Toolkit sites had no icon: 24-bit/paletted ICOs, subdomains without their own icon (founder) | internal/images:TestOlderIcons |
+| 2026-12-11 | Scrolling only worked with the wheel, not by holding it and dragging (founder) | internal/layout:TestMiddleDragScrolls |

@@ -83,3 +83,74 @@ func TestSiteIcons(t *testing.T) {
 		t.Fatal("24 px icon should be cached")
 	}
 }
+
+// icoBMP builds a one-entry ICO with a bpp-bit bitmap (palette of red and
+// blue for paletted depths), plus its transparency mask.
+func icoBMP(w, bpp int) []byte {
+	var dib bytes.Buffer
+	le := func(b *bytes.Buffer, v any) { _ = binary.Write(b, binary.LittleEndian, v) }
+	le(&dib, uint32(40))
+	le(&dib, int32(w))
+	le(&dib, int32(2*w))
+	le(&dib, uint16(1))
+	le(&dib, uint16(bpp))
+	dib.Write(make([]byte, 24))
+	if bpp <= 8 {
+		dib.Write([]byte{0, 0, 0xFF, 0}) // index 0: red
+		dib.Write([]byte{0xFF, 0, 0, 0}) // index 1: blue
+		for i := 2; i < 1<<bpp; i++ {
+			dib.Write([]byte{0, 0, 0, 0})
+		}
+	}
+	stride := ((w*bpp + 31) / 32) * 4
+	for y := 0; y < w; y++ {
+		row := make([]byte, stride)
+		if bpp == 24 {
+			for x := 0; x < w; x++ {
+				row[x*3], row[x*3+1], row[x*3+2] = 0x10, 0x20, 0x30
+			}
+		} // paletted: all index 0 (red)
+		dib.Write(row)
+	}
+	dib.Write(make([]byte, ((w+31)/32)*4*w)) // mask: all opaque
+	var b bytes.Buffer
+	le(&b, uint16(0))
+	le(&b, uint16(1))
+	le(&b, uint16(1))
+	b.Write([]byte{byte(w), byte(w), 0, 0})
+	le(&b, uint16(1))
+	le(&b, uint16(bpp))
+	le(&b, uint32(dib.Len()))
+	le(&b, uint32(22))
+	b.Write(dib.Bytes())
+	return b.Bytes()
+}
+
+// TestOlderIcons (founder, 2026-12-11: "missing favicon / logo on some"):
+// 24-bit and paletted ICOs decode, and subdomains fall back to the main
+// domain.
+func TestOlderIcons(t *testing.T) {
+	img, err := DecodeIcon(icoBMP(32, 24))
+	if err != nil {
+		t.Fatalf("24-bit ico: %v", err)
+	}
+	if r, g, b, a := img.At(2, 2).RGBA(); r>>8 != 0x30 || g>>8 != 0x20 || b>>8 != 0x10 || a>>8 != 0xFF {
+		t.Fatalf("24-bit colours: %x %x %x %x", r>>8, g>>8, b>>8, a>>8)
+	}
+	for _, bpp := range []int{8, 4, 1} {
+		img, err := DecodeIcon(icoBMP(16, bpp))
+		if err != nil {
+			t.Fatalf("%d-bit ico: %v", bpp, err)
+		}
+		if r, _, b, _ := img.At(3, 3).RGBA(); r>>8 != 0xFF || b>>8 != 0 {
+			t.Fatalf("%d-bit palette colour wrong", bpp)
+		}
+	}
+	got := strings.Join(IconSites("https://us.forums.blizzard.com"), " ")
+	if got != "https://us.forums.blizzard.com https://www.blizzard.com https://blizzard.com" {
+		t.Fatalf("IconSites: %s", got)
+	}
+	if got := strings.Join(IconSites("https://icy-veins.com"), " "); got != "https://icy-veins.com https://www.icy-veins.com" {
+		t.Fatalf("IconSites bare domain: %s", got)
+	}
+}

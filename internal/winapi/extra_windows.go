@@ -493,7 +493,10 @@ const (
 	VK_RWIN      = 0x5C
 	VK_ESCAPE    = 0x1B
 
-	WM_SYSKEYDOWN = 0x0104
+	WM_SYSKEYDOWN  = 0x0104
+	WM_MBUTTONDOWN = 0x0207
+	WM_MBUTTONUP   = 0x0208
+	IDC_SIZENS     = 32645
 )
 
 var pGetKeyState = user32.NewProc("GetKeyState")

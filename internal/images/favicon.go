@@ -103,6 +103,7 @@ func (c *Cache) get(ctx context.Context, u string, limit int64) ([]byte, error) 
 		return nil, err
 	}
 	req.Header.Set("User-Agent", "AFKed/0.9 (+https://afked.ai; site icon)")
+	req.Header.Set("Accept", "text/html,image/png,image/x-icon,image/*;q=0.9,*/*;q=0.5")
 	resp, err := c.Client.Do(req)
 	if err != nil {
 		return nil, err
@@ -117,17 +118,46 @@ func (c *Cache) get(ctx context.Context, u string, limit int64) ([]byte, error) 
 // fetchIcon finds and stores a site's icon.
 func (c *Cache) fetchIcon(ctx context.Context, key string) error {
 	base := strings.TrimPrefix(key, IconPrefix)
-	page, _ := c.get(ctx, base+"/", 256<<10) // only the head matters
-	for _, u := range IconCandidates(base, page) {
-		data, err := c.get(ctx, u, 512<<10)
-		if err != nil {
-			continue
-		}
-		if img, err := DecodeIcon(data); err == nil {
-			return c.storeImage(key, img)
+	// The site itself, then its main domain (us.forums.blizzard.com →
+	// blizzard.com): subdomains often have no icon of their own.
+	for _, site := range IconSites(base) {
+		page, _ := c.get(ctx, site+"/", 256<<10) // only the head matters
+		for _, u := range IconCandidates(site, page) {
+			data, err := c.get(ctx, u, 512<<10)
+			if err != nil {
+				continue
+			}
+			if img, err := DecodeIcon(data); err == nil {
+				return c.storeImage(key, img)
+			}
 		}
 	}
 	return fmt.Errorf("no usable icon for %s", base)
+}
+
+// IconSites: where to look for a site's icon, most specific first.
+func IconSites(base string) []string {
+	out := []string{base}
+	u, err := url.Parse(base)
+	if err != nil {
+		return out
+	}
+	host := u.Hostname()
+	parts := strings.Split(host, ".")
+	if len(parts) > 2 {
+		root := strings.Join(parts[len(parts)-2:], ".")
+		if len(parts[len(parts)-1]) == 2 && len(parts[len(parts)-2]) <= 3 && len(parts) > 3 { // example.co.uk
+			root = strings.Join(parts[len(parts)-3:], ".")
+		}
+		for _, h := range []string{"www." + root, root} {
+			if h != host {
+				out = append(out, u.Scheme+"://"+h)
+			}
+		}
+	} else {
+		out = append(out, u.Scheme+"://www."+host)
+	}
+	return out
 }
 
 // DecodeIcon reads a PNG, JPEG, GIF or ICO (PNG or 32-bit entries, the
@@ -148,47 +178,116 @@ func DecodeIcon(data []byte) (image.Image, error) {
 
 func decodeICO(data []byte) (image.Image, error) {
 	n := int(binary.LittleEndian.Uint16(data[4:]))
-	best, bestW := -1, 0
+	type entry struct{ w, bpp, size, off int }
+	var es []entry
 	for i := 0; i < n && 6+16*(i+1) <= len(data); i++ {
 		e := data[6+16*i:]
 		w := int(e[0])
 		if w == 0 {
 			w = 256
 		}
-		if w > bestW {
-			best, bestW = i, w
+		es = append(es, entry{w, int(binary.LittleEndian.Uint16(e[6:])), int(binary.LittleEndian.Uint32(e[8:])), int(binary.LittleEndian.Uint32(e[12:]))})
+	}
+	// Largest first; at equal size, more colours first.
+	for i := 1; i < len(es); i++ {
+		for j := i; j > 0 && (es[j].w > es[j-1].w || es[j].w == es[j-1].w && es[j].bpp > es[j-1].bpp); j-- {
+			es[j], es[j-1] = es[j-1], es[j]
 		}
 	}
-	if best < 0 {
-		return nil, fmt.Errorf("empty ico")
+	for _, e := range es {
+		if e.off < 0 || e.size <= 0 || e.off+e.size > len(data) {
+			continue
+		}
+		body := data[e.off : e.off+e.size]
+		if bytes.HasPrefix(body, []byte("\x89PNG")) {
+			if img, err := png.Decode(bytes.NewReader(body)); err == nil {
+				return img, nil
+			}
+			continue
+		}
+		if img, err := decodeDIB(body); err == nil && img.Bounds().Dx() >= 16 {
+			return img, nil
+		}
 	}
-	e := data[6+16*best:]
-	size := int(binary.LittleEndian.Uint32(e[8:]))
-	off := int(binary.LittleEndian.Uint32(e[12:]))
-	if off < 0 || size <= 0 || off+size > len(data) {
-		return nil, fmt.Errorf("bad ico entry")
-	}
-	body := data[off : off+size]
-	if bytes.HasPrefix(body, []byte("\x89PNG")) {
-		return png.Decode(bytes.NewReader(body))
-	}
-	// BITMAPINFOHEADER, 32 bits per pixel, bottom-up BGRA (height doubled).
-	if len(body) < 40 || binary.LittleEndian.Uint16(body[14:]) != 32 {
-		return nil, fmt.Errorf("unsupported ico bitmap")
+	return nil, fmt.Errorf("no usable ico entry")
+}
+
+// decodeDIB reads an ICO bitmap entry: BITMAPINFOHEADER, bottom-up, height
+// doubled (colour rows, then a 1-bit transparency mask). 32-bit BGRA,
+// 24-bit BGR and 8/4/1-bit palettes.
+func decodeDIB(body []byte) (image.Image, error) {
+	if len(body) < 40 {
+		return nil, fmt.Errorf("short bitmap")
 	}
 	hdr := int(binary.LittleEndian.Uint32(body[0:]))
 	w := int(int32(binary.LittleEndian.Uint32(body[4:])))
 	h := int(int32(binary.LittleEndian.Uint32(body[8:]))) / 2
-	if w < 16 || h < 16 || w > 256 || h > 256 || hdr+w*h*4 > len(body) {
-		return nil, fmt.Errorf("bad ico bitmap")
+	bpp := int(binary.LittleEndian.Uint16(body[14:]))
+	if w < 1 || h < 1 || w > 256 || h > 256 || hdr < 40 || hdr > len(body) {
+		return nil, fmt.Errorf("bad bitmap")
 	}
+	var pal []color.NRGBA
+	off := hdr
+	if bpp <= 8 {
+		nc := int(binary.LittleEndian.Uint32(body[32:]))
+		if nc == 0 {
+			nc = 1 << bpp
+		}
+		if off+nc*4 > len(body) {
+			return nil, fmt.Errorf("bad palette")
+		}
+		for i := 0; i < nc; i++ {
+			p := body[off+i*4:]
+			pal = append(pal, color.NRGBA{R: p[2], G: p[1], B: p[0], A: 255})
+		}
+		off += nc * 4
+	}
+	stride := ((w*bpp + 31) / 32) * 4
+	maskStride := ((w + 31) / 32) * 4
+	if off+stride*h > len(body) {
+		return nil, fmt.Errorf("short pixels")
+	}
+	hasMask := off+stride*h+maskStride*h <= len(body)
 	img := image.NewNRGBA(image.Rect(0, 0, w, h))
-	px := body[hdr:]
+	anyAlpha := false
 	for y := 0; y < h; y++ {
-		row := px[(h-1-y)*w*4:]
+		row := body[off+(h-1-y)*stride:]
 		for x := 0; x < w; x++ {
-			p := row[x*4:]
-			img.SetNRGBA(x, y, color.NRGBA{R: p[2], G: p[1], B: p[0], A: p[3]})
+			var c color.NRGBA
+			switch bpp {
+			case 32:
+				p := row[x*4:]
+				c = color.NRGBA{R: p[2], G: p[1], B: p[0], A: p[3]}
+				anyAlpha = anyAlpha || p[3] != 0
+			case 24:
+				p := row[x*3:]
+				c = color.NRGBA{R: p[2], G: p[1], B: p[0], A: 255}
+			case 8, 4, 1:
+				bit := x * bpp
+				v := int(row[bit/8]>>(8-bpp-bit%8)) & (1<<bpp - 1)
+				if v >= len(pal) {
+					return nil, fmt.Errorf("bad index")
+				}
+				c = pal[v]
+			default:
+				return nil, fmt.Errorf("unsupported %d-bit bitmap", bpp)
+			}
+			img.SetNRGBA(x, y, c)
+		}
+	}
+	// The AND mask makes pixels transparent (32-bit icons with real alpha
+	// already carry it).
+	if hasMask && !(bpp == 32 && anyAlpha) {
+		m := body[off+stride*h:]
+		for y := 0; y < h; y++ {
+			row := m[(h-1-y)*maskStride:]
+			for x := 0; x < w; x++ {
+				if row[x/8]&(0x80>>(x%8)) != 0 {
+					c := img.NRGBAAt(x, y)
+					c.A = 0
+					img.SetNRGBA(x, y, c)
+				}
+			}
 		}
 	}
 	return img, nil

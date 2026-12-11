@@ -293,3 +293,11 @@ func TestNoEmptyChipRow(t *testing.T) {
 		t.Fatalf("empty chip bar takes %v px", h)
 	}
 }
+
+// TestMiddleDragScrolls (founder, 2026-12-11: "it should work when clicking
+// mouse wheel and dragging"): dragging down moves through the content.
+func TestMiddleDragScrolls(t *testing.T) {
+	if DragScroll(30) <= 30 || DragScroll(-30) >= -30 {
+		t.Fatal("a middle-button drag scrolls with the pointer, a little faster")
+	}
+}

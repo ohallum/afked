@@ -158,6 +158,8 @@ type Overlay struct {
 	miniKnown    map[string]bool // stories on screen when minimized
 	freshKnown   map[string]bool // same, carried through the maximize loading screen
 	pulseAt      time.Time       // the icon's new-content pulse started
+	mdrag        bool            // middle button held: drag to scroll
+	mdragY       float64         // last pointer y while middle-dragging (DIPs)
 	recKey       bool            // Settings › Shortcut › Custom: waiting for keys
 	recMsg       string
 
@@ -721,7 +723,13 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.ProfileOpen = !o.st.ProfileOpen
 		o.relayout()
 	case layout.ActDismiss:
-		o.startExit() // Time to Play: Orbital Collapse, then hide
+		// Time to Play (founder, 2026-12-11): minimizes to the small icon,
+		// so AFKed is one click away; Settings can make it close instead.
+		if !o.Settings().PlayCloses && o.b.GameKey != "" && !o.loading {
+			o.minimize()
+			break
+		}
+		o.startExit() // Orbital Collapse, then hide
 	case layout.ActPresenter:
 		if o.CB.Presenter != nil && h.URL != "" {
 			o.CB.Presenter(h.URL)
@@ -1051,10 +1059,8 @@ func (o *Overlay) activate(h layout.Hit) {
 	case layout.ActMinimize:
 		// Index 0: the header's minimize button; 1: the pill (restore).
 		if h.Index == 0 {
-			o.st.Minimized = true
-			o.st.MiniSeen = o.b.NewsCount()
-			o.st.Fresh = nil
-			o.rememberStories()
+			o.minimize()
+			break
 		} else {
 			o.restoreFromMini()
 		}
@@ -1265,7 +1271,23 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 				return 0
 			}
 		}
+	case winapi.WM_MBUTTONDOWN:
+		// Hold the wheel and drag to scroll (founder, 2026-12-11).
+		if o.visible && !o.st.Minimized && o.L.MaxScroll > 0 {
+			_, y := o.point(l)
+			o.mdrag, o.mdragY = true, y
+			winapi.SetCapture(hwnd)
+			winapi.SetCursor(winapi.LoadCursor(winapi.IDC_SIZENS))
+		}
+		return 0
+	case winapi.WM_MBUTTONUP:
+		if o.mdrag {
+			o.mdrag = false
+			winapi.ReleaseCapture()
+		}
+		return 0
 	case winapi.WM_CAPTURECHANGED:
+		o.mdrag = false
 		if o.resizing {
 			o.endResize()
 		}
@@ -1273,6 +1295,13 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 	case winapi.WM_MOUSEMOVE:
 		if o.resizing {
 			o.dragResize()
+			return 0
+		}
+		if o.mdrag {
+			_, y := o.point(l)
+			o.st.Scroll = layout.Clamp(o.st.Scroll+layout.DragScroll(y-o.mdragY), 0, o.L.MaxScroll)
+			o.mdragY = y
+			o.relayout()
 			return 0
 		}
 		if !o.tracking {
@@ -1289,6 +1318,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_SETCURSOR:
+		if o.mdrag {
+			winapi.SetCursor(winapi.LoadCursor(winapi.IDC_SIZENS))
+			return 1
+		}
 		if uint32(l&0xFFFF) == winapi.HTCLIENT && (o.resizing || o.st.Hover.Action == layout.ActResize) {
 			winapi.SetCursor(winapi.LoadCursor(winapi.IDC_SIZEWE))
 			return 1
@@ -2143,4 +2176,15 @@ func (o *Overlay) restoreFromMini() {
 		o.st.Tab, o.st.Page, o.st.Reader, o.st.Scroll = 0, "", 0, 0
 	}
 	o.miniKnown = nil
+}
+
+// minimize shrinks AFKed to the small icon (header button, Time to Play).
+func (o *Overlay) minimize() {
+	o.closeSearch()
+	o.st.Minimized = true
+	o.st.MiniSeen = o.b.NewsCount()
+	o.st.Fresh = nil
+	o.st.Hover = layout.HoverKey{}
+	o.rememberStories()
+	o.relayout()
 }
