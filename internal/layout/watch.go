@@ -356,9 +356,7 @@ func videoSection(m Measurer, b briefing.Briefing, st UIState, w float64, now ti
 		} else {
 			x = 14
 		}
-		key := briefing.CreatorKey(v.ChannelURL, v.Source)
-		fops, fw, fhit := followPill(m, w-40, y+rh/2, favs[key], key, v.Source, r.idx)
-		tw := w - x - 48 - fw
+		tw := w - x - 44
 		if NewVideo(b, v) { // new since last time: the dot the tab's count points to
 			ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y + 12 + lineH(FontSmallB)/2 - 3.5, W: 7, H: 7, Radius: 3.5, Fill: TokBrandAfkPurple})
 			x += 13
@@ -371,13 +369,13 @@ func videoSection(m Measurer, b briefing.Briefing, st UIState, w float64, now ti
 		}
 		meta += " · " + briefing.Ago(v.Published, now)
 		ops = append(ops, Op{Kind: OpText, X: x, Y: y + 12 + lineH(FontSmallB) + 2, Text: line1(m, meta, FontSmall, tw), Font: FontSmall, Color: T.Text2})
-		// The star saves this video; Follow favorites its creator
-		// (founder, 2026-12-11: starring one video lit every video by the
-		// same creator).
+		// The star saves this video (founder, 2026-12-11: starring one
+		// video lit every video by the same creator). No Follow button on
+		// rows (founder: "follow and following isn't working, not sure we
+		// need that"): creators are favorited in Watch's creators list.
 		sops, sh := saveButton(w-36, y+(rh-24)/2, savedSet(st)[v.URL], v.URL, r.idx)
 		ops = append(ops, sops...)
-		ops = append(ops, fops...)
-		hits = append(hits, sh, fhit, Hit{X: 0, Y: y, W: w - 44 - fw, H: rh, Action: ActOpen, Index: r.idx, Key: true, Tip: "Watch on YouTube"})
+		hits = append(hits, sh, Hit{X: 0, Y: y, W: w - 40, H: rh, Action: ActOpen, Index: r.idx, Key: true, Tip: "Watch on YouTube"})
 		y += rh + 8
 	}
 	return ops, y, hits
@@ -628,23 +626,6 @@ func saveButton(x, y float64, on bool, url string, idx int) ([]Op, Hit) {
 		col, tip = T.Warning, "Remove from saved videos"
 	}
 	return starIcon(x+12, y+12, 8, col, on), Hit{X: x, Y: y, W: 24, H: 24, Action: ActSaveVideo, Index: idx, URL: url, Key: true, Tip: tip}
-}
-
-// followPill: "Follow" / "Following" for the video's creator, right-aligned
-// to right, vertically centred on cy. Returns its ops, width and hit.
-func followPill(m Measurer, right, cy float64, on bool, key, name string, idx int) ([]Op, float64, Hit) {
-	T := Theme
-	lbl, tip := "Follow", "Favorite creator "+name+": their videos rank higher"
-	fill, col := T.CardHighlight, T.Text2
-	if on {
-		lbl, tip = "Following", "Remove "+name+" from favorite creators"
-		fill, col = Mix(TokBrandAfkPurple, T.CardBg, 0.22), TokBrandAfkPurple
-	}
-	pw := m.Width(lbl, FontSmallB) + 18
-	x := right - pw
-	ops := []Op{{Kind: OpRoundRect, X: x, Y: cy - 12, W: pw, H: 24, Radius: 12, Fill: fill},
-		{Kind: OpText, X: x + 9, Y: cy - lineH(FontSmallB)/2, Text: lbl, Font: FontSmallB, Color: col}}
-	return ops, pw, Hit{X: x, Y: cy - 12, W: pw, H: 24, Action: ActCreatorStar, Index: idx, URL: key, Key: true, Tip: tip}
 }
 
 // savedView: Watch › Saved: the videos the player starred, newest save
