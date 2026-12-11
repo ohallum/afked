@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.53.2",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Turning the notification sound on plays a short preview"
+   }
+  ]
+ },
+ {
   "version": "0.53.1",
   "date": "2026-12-11",
   "changes": [

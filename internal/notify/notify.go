@@ -38,8 +38,9 @@ var Categories = []struct{ ID, Label string }{
 	{"news", "General gaming news"},
 }
 
-// DefaultCustom: what Customize starts with.
-var DefaultCustom = map[string]bool{"patch": true, "meta": true, "creators": true, "events": true}
+// DefaultCustom: what Customize starts with: everything on (founder,
+// 2026-12-11), then the player turns off what they don't want.
+var DefaultCustom = map[string]bool{"patch": true, "meta": true, "creators": true, "events": true, "community": true, "guides": true, "news": true}
 
 // CategoryOf maps a story to its notification category (existing story
 // types; no new sources).

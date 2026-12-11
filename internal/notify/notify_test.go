@@ -37,8 +37,12 @@ func TestBundledSoundUntouched(t *testing.T) {
 func TestNotificationRules(t *testing.T) {
 	all, off := Prefs{}, Prefs{Mode: ModeOff}
 	custom := Prefs{Mode: ModeCustom}
-	if !all.Allows("news") || off.Allows("patch") || !custom.Allows("patch") || custom.Allows("news") {
-		t.Fatal("mode filtering")
+	if !all.Allows("news") || off.Allows("patch") || !custom.Allows("patch") || !custom.Allows("news") {
+		t.Fatal("mode filtering (Customize starts with every category on)")
+	}
+	picked := Prefs{Mode: ModeCustom, Cats: map[string]bool{"patch": true}}
+	if !picked.Allows("patch") || picked.Allows("news") {
+		t.Fatal("Customize follows the player's choices")
 	}
 	if CategoryOf(briefing.Story{Item: sources.Item{Category: sources.CatPatch}}, false) != "patch" ||
 		CategoryOf(briefing.Story{Item: sources.Item{Kind: "video", Category: sources.CatVideo}}, true) != "creators" {

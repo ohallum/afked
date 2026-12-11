@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.53.2: sound preview, Customize defaults to all, Exit row removed from Settings
+
+Details: docs/releases/v0.53.2-cost.md.
+
 ## 2026-12-11 — v0.53.1: hotfix, minimize/open during loading froze it
 
 Details: docs/releases/v0.53.1-cost.md.

@@ -39,7 +39,7 @@ import (
 )
 
 var (
-	version = "0.53.1-dev"
+	version = "0.53.2-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -517,6 +517,9 @@ func main() {
 		case cmdNotifySound:
 			st.Overlay.NotifySoundOff = !st.Overlay.NotifySoundOff
 			save()
+			if !st.Overlay.NotifySoundOff {
+				winapi.PlayWave(notify.Sound) // turning it on: a preview (founder); off stays silent
+			}
 		case cmdPlayMinimize, cmdPlayClose:
 			st.Overlay.PlayCloses = id == cmdPlayClose
 			save()
@@ -900,7 +903,6 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 		layout.SettingRow{Group: "Advanced", Label: "Reset settings…", Cmd: cmdReset},
 		// Founder (2026-12-11): last on the page; nobody should pause by
 		// accident. The tray menu still has it.
-		layout.SettingRow{Group: "General", Label: "Exit AFKed", Desc: "Closes AFKed completely until you open it again.", Cmd: cmdQuit},
 		layout.SettingRow{Group: "Advanced", Label: "Pause all briefings", Desc: "No briefing for any game until you turn this off.", Toggle: true, On: a.Paused(), Cmd: cmdPause},
 	)
 	return rows
