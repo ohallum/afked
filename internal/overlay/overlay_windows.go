@@ -40,6 +40,7 @@ const (
 	compactID = 10 // minimized: the one Soft Landing inactivity timer (one-shot)
 	veilID    = 11 // minimized: Soft Landing frames, only while it moves
 	teaserID  = 8  // minimized: hide the new-content teaser
+	discordID = 12 // after the Discord button: quick checks while Discord comes forward
 )
 
 // MiniRefresh: how often a minimized AFKed checks for news (founder,
@@ -161,39 +162,39 @@ type Overlay struct {
 	prog    [2]int // loading bar: sources checked / total (set off-thread)
 	progKey string
 	// Loading screen and fade-in (UI thread only).
-	loading          bool
-	loadShownAt      time.Time
-	readyAt          time.Time
-	loadFrac         float64
-	readyPending     *briefing.Briefing
-	fading           bool
-	fadeStart        time.Time
-	fadeFrom         layout.Layout
-	fadeLen          time.Duration      // this fade's length (fadeDur, or quick for the shortcut)
-	fadeOut          bool               // fading the briefing away, then hide
-	miniKnown        map[string]bool    // stories on screen when minimized
-	pendingNotify    *briefing.Briefing // from Notify (o.mu)
-	freshKnown       map[string]bool    // same, carried through the maximize loading screen
-	pulseAt          time.Time          // the icon's new-content pulse started
-	sbDrag           bool               // dragging the scrollbar
-	miniScroll       float64            // scroll position when minimized
-	land             lander             // the small icon's Soft Landing state
-	miniAlignDiscord bool               // minimize: land the Discord button under the pointer
-	miniLaunch       bool               // started minimized: the first result fills the count quietly
-	textDrag         bool               // selecting text with the mouse
-	textUp           bool               // the next button-up belongs to a text gesture
-	textAnchor       int                // where the drag selection started (rune)
-	lastDown         time.Time          // previous button-down, for double-click
-	lastDownX        float64
-	lastDownY        float64
-	ncTracking       bool    // WM_NCMOUSELEAVE requested (drag area)
-	miniDX           int32   // minimized: shift so maximize sits under the cursor
-	mdragV           float64 // autoscroll speed (DIPs per second)
-	quickLoad        bool    // a refresh of the briefed game: short completion
-	mdrag            bool    // middle button held: drag to scroll
-	mdragY           float64 // last pointer y while middle-dragging (DIPs)
-	recKey           bool    // Settings › Shortcut › Custom: waiting for keys
-	recMsg           string
+	loading       bool
+	loadShownAt   time.Time
+	readyAt       time.Time
+	loadFrac      float64
+	readyPending  *briefing.Briefing
+	fading        bool
+	fadeStart     time.Time
+	fadeFrom      layout.Layout
+	fadeLen       time.Duration      // this fade's length (fadeDur, or quick for the shortcut)
+	fadeOut       bool               // fading the briefing away, then hide
+	miniKnown     map[string]bool    // stories on screen when minimized
+	pendingNotify *briefing.Briefing // from Notify (o.mu)
+	freshKnown    map[string]bool    // same, carried through the maximize loading screen
+	pulseAt       time.Time          // the icon's new-content pulse started
+	sbDrag        bool               // dragging the scrollbar
+	miniScroll    float64            // scroll position when minimized
+	land          lander             // the small icon's Soft Landing state
+	discordChecks int                // watchDiscord: quick checks left
+	miniLaunch    bool               // started minimized: the first result fills the count quietly
+	textDrag      bool               // selecting text with the mouse
+	textUp        bool               // the next button-up belongs to a text gesture
+	textAnchor    int                // where the drag selection started (rune)
+	lastDown      time.Time          // previous button-down, for double-click
+	lastDownX     float64
+	lastDownY     float64
+	ncTracking    bool    // WM_NCMOUSELEAVE requested (drag area)
+	miniDX        int32   // minimized: shift so maximize sits under the cursor
+	mdragV        float64 // autoscroll speed (DIPs per second)
+	quickLoad     bool    // a refresh of the briefed game: short completion
+	mdrag         bool    // middle button held: drag to scroll
+	mdragY        float64 // last pointer y while middle-dragging (DIPs)
+	recKey        bool    // Settings › Shortcut › Custom: waiting for keys
+	recMsg        string
 
 	// UI-thread state
 	hwnd     uintptr
@@ -527,7 +528,7 @@ func (o *Overlay) relayout() {
 	if o.visible {
 		flags |= winapi.SWP_SHOWWINDOW
 	}
-	winapi.SetWindowPos(o.hwnd, winapi.HWND_TOPMOST, x, y, w, h, flags)
+	winapi.SetWindowPos(o.hwnd, o.zAfter(), x, y, w, h, flags)
 	if (w != o.size[0] || h != o.size[1]) && !o.dwmRound {
 		winapi.SetRoundRegion(o.hwnd, w, h, int32(layout.Theme.Radius*S))
 	}
@@ -723,6 +724,7 @@ func (o *Overlay) hide() {
 	winapi.KillTimer(o.hwnd, timerID)
 	winapi.KillTimer(o.hwnd, compactID) // Soft Landing: nothing runs while hidden
 	winapi.KillTimer(o.hwnd, veilID)
+	winapi.KillTimer(o.hwnd, discordID)
 	o.land, o.st.MiniLand = lander{}, layout.MiniLand{}
 	winapi.ShowWindow(o.hwnd, winapi.SW_HIDE)
 	o.st = layout.UIState{Expanded: map[int]bool{}}
@@ -854,9 +856,8 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.st.Shared = true
 			winapi.SetTimer(o.hwnd, sharedID, 4000)
 			if o.CB.OpenDiscord != nil && o.st.HasDiscord {
-				up := o.CB.DiscordUp != nil && o.CB.DiscordUp()
 				o.CB.OpenDiscord()
-				o.tuckForDiscord(up)
+				o.watchDiscord()
 			}
 			o.relayout()
 		}
@@ -1196,9 +1197,8 @@ func (o *Overlay) activate(h layout.Hit) {
 		if o.CB.OpenDiscord != nil {
 			// (Discord's own window decides open vs minimize; AFKed never
 			// takes the keyboard, so Discord stays in front when it was.)
-			up := o.CB.DiscordUp != nil && o.CB.DiscordUp()
 			o.CB.OpenDiscord()
-			o.tuckForDiscord(up)
+			o.watchDiscord()
 		}
 	case layout.ActSettingsAdvanced:
 		o.st.SettingsAdvanced = !o.st.SettingsAdvanced
@@ -1639,11 +1639,24 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.animate()
 			return 0
 		}
+		if w == discordID {
+			o.discordChecks--
+			o.syncDiscordZ()
+			// Keep checking while AFKed is behind Discord, so it's back on
+			// top the moment the game (or anything else) is in front.
+			if o.discordChecks <= 0 && !yieldToDiscord(o.st.Minimized, o.visible, o.st.DiscordUp) {
+				winapi.KillTimer(hwnd, discordID)
+			}
+			return 0
+		}
 		if o.visible && o.CB.DiscordUp != nil && o.st.HasDiscord {
 			// The Discord button lights while Discord is in front.
 			if up := o.CB.DiscordUp(); up != o.st.DiscordUp {
 				o.st.DiscordUp = up
 				o.relayout()
+				if yieldToDiscord(o.st.Minimized, o.visible, up) {
+					winapi.SetTimer(hwnd, discordID, 150) // follow it closely while behind it
+				}
 			}
 		}
 		if o.visible {
@@ -1661,7 +1674,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			if wa != o.work {
 				o.relayout()
 			} else {
-				winapi.SetWindowPos(o.hwnd, winapi.HWND_TOPMOST, 0, 0, 0, 0,
+				winapi.SetWindowPos(o.hwnd, o.zAfter(), 0, 0, 0, 0,
 					winapi.SWP_NOMOVE|winapi.SWP_NOSIZE|winapi.SWP_NOACTIVATE)
 			}
 		}
@@ -2509,7 +2522,7 @@ func (o *Overlay) minimize() {
 	r := winapi.WindowRect(o.hwnd)
 	if p.Y >= r.Top-40 && p.Y <= r.Bottom+40 && p.X >= r.Left-200 && p.X <= r.Right+200 {
 		// Centre of the open button (the icon's last one) onto the pointer.
-		btn := miniButtonCentre(r.Right, o.scale, o.miniAlignDiscord && o.st.HasDiscord)
+		btn := miniButtonCentre(r.Right, o.scale, false)
 		if d := p.X - btn; d != 0 {
 			o.miniDX = d
 			o.relayout()
@@ -2838,14 +2851,33 @@ func (o *Overlay) showMini(b briefing.Briefing) {
 	o.logOnScreen(b, "minimized")
 }
 
-// tuckForDiscord: Discord just came forward from the full overlay: AFKed
-// becomes the small icon so Discord isn't hidden behind it, with the
-// icon's Discord button under the pointer (see loadsafe.go).
-func (o *Overlay) tuckForDiscord(discordWasInFront bool) {
-	if !tuckForDiscord(o.st.Minimized, o.loading, o.b.GameKey, discordWasInFront) {
+// zAfter: where AFKed sits in the window stack: on top of everything,
+// except just behind Discord while Discord is in front (yieldToDiscord).
+func (o *Overlay) zAfter() uintptr {
+	if yieldToDiscord(o.st.Minimized, o.visible, o.st.DiscordUp) {
+		if fg := winapi.ForegroundWindow(); fg != 0 && fg != o.hwnd {
+			return fg // below Discord: no longer topmost
+		}
+	}
+	return winapi.HWND_TOPMOST
+}
+
+// syncDiscordZ re-reads whether Discord is in front and places AFKed.
+func (o *Overlay) syncDiscordZ() {
+	if !o.visible || o.CB.DiscordUp == nil || !o.st.HasDiscord {
 		return
 	}
-	o.miniAlignDiscord = true
-	o.minimize()
-	o.miniAlignDiscord = false
+	if up := o.CB.DiscordUp(); up != o.st.DiscordUp {
+		o.st.DiscordUp = up
+		o.relayout() // its button lights; relayout places the window too
+		return
+	}
+	winapi.SetWindowPos(o.hwnd, o.zAfter(), 0, 0, 0, 0, winapi.SWP_NOMOVE|winapi.SWP_NOSIZE|winapi.SWP_NOACTIVATE)
+}
+
+// watchDiscord: after the Discord button, follow Discord coming forward
+// (or going away) quickly rather than on the next 1 s tick.
+func (o *Overlay) watchDiscord() {
+	o.discordChecks = 12 // ~1.8 s
+	winapi.SetTimer(o.hwnd, discordID, 150)
 }

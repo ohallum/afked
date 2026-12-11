@@ -145,4 +145,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Start minimized: a launch opens the small icon; shortcut still opens the briefing (founder) | internal/app:TestStartMinimizedSetting |
 | 2026-12-11 | Small icon corners softly squared, not a full pill (founder) | internal/layout:TestMiniIconCorners |
 | 2026-12-11 | Clicking beside the game logo refreshed (founder) | internal/layout:TestGameLogoHitIsTheLogo |
-| 2026-12-11 | Discord opened/minimized hidden behind the full overlay (founder) | internal/overlay:TestDiscordTucksTheFullOverlay |
+| 2026-12-11 | Discord opened/minimized hidden behind the full overlay (founder) | internal/overlay:TestFullOverlayStepsBehindDiscord |
+| 2026-12-11 | Discord must never minimize AFKed to the small icon (founder) | internal/overlay:TestFullOverlayStepsBehindDiscord |

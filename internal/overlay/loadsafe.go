@@ -34,16 +34,16 @@ func reopenState(st layout.UIState, savedScroll float64, fresh []int) layout.UIS
 	return st
 }
 
-// tuckForDiscord: opening Discord from the full overlay tucks AFKed into
-// its small icon (founder, 2026-12-11: "discord isn't working on minimize /
-// maximize in main overlay, but it's working in the minimized overlay").
-// AFKed stays on top of everything so it can sit over the game, which
-// means Discord opened or minimized behind the big panel and nothing
-// seemed to happen. The small icon covers almost nothing, and its own
-// Discord button then minimizes Discord again. Not when the click will
-// minimize Discord (already in front), nor while loading or already small.
-func tuckForDiscord(minimized, loading bool, gameKey string, discordInFront bool) bool {
-	return !minimized && !loading && gameKey != "" && !discordInFront
+// yieldToDiscord: while Discord is the window in front, the full overlay
+// steps behind it (founder, 2026-12-11: "discord isn't working on minimize
+// / maximize in main overlay", and "discord should never minimize to the
+// minimized overlay"). AFKed stays on top of everything so it can sit over
+// the game, which hid Discord opening and minimizing behind its panel.
+// Back in the game (or Discord minimized), AFKed is on top again. The
+// small icon stays on top: it covers almost nothing and its Discord button
+// must stay reachable.
+func yieldToDiscord(minimized, visible, discordInFront bool) bool {
+	return visible && !minimized && discordInFront
 }
 
 // miniButtonCentre: where a small-icon button's centre sits, from the

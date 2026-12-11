@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.60.3: full overlay steps behind Discord (no tuck)
+
+- Founder: Discord must never minimize AFKed. `yieldToDiscord`/`zAfter`: the full overlay sits just below Discord while it's in front; topmost again otherwise.
+
 ## 2026-12-11 — v0.60.2: Discord from the full overlay tucks AFKed
 
 - Topmost AFKed hid Discord's open/minimize behind its panel; opening Discord (or sharing) from the full overlay now minimizes AFKed to the icon, Discord button under the pointer (`tuckForDiscord`, `miniButtonCentre`).

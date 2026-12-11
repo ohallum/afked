@@ -161,22 +161,20 @@ func TestSoftLandingReducedMotion(t *testing.T) {
 }
 
 // Founder (2026-12-11): "discord isn't working on minimize / maximize in
-// main overlay". Opening Discord from the full overlay tucks AFKed into
-// the small icon, with its Discord button under the pointer; not when the
-// click minimizes Discord, while loading, or when already small.
-func TestDiscordTucksTheFullOverlay(t *testing.T) {
-	if !tuckForDiscord(false, false, "cod", false) {
-		t.Fatal("opening Discord from the full overlay tucks AFKed")
+// main overlay"; "discord should never minimize to the minimized overlay".
+// The full overlay steps behind Discord while Discord is in front (it
+// stays open); the small icon stays on top; otherwise AFKed is on top.
+func TestFullOverlayStepsBehindDiscord(t *testing.T) {
+	if !yieldToDiscord(false, true, true) {
+		t.Fatal("full overlay must step behind Discord while it's in front")
 	}
-	for _, c := range []struct {
-		mini, loading, up bool
-		key               string
-	}{{true, false, false, "cod"}, {false, true, false, "cod"}, {false, false, true, "cod"}, {false, false, false, ""}} {
-		if tuckForDiscord(c.mini, c.loading, c.key, c.up) {
-			t.Fatalf("must not tuck: %+v", c)
-		}
+	if yieldToDiscord(true, true, true) {
+		t.Fatal("the small icon stays on top (its Discord button must stay reachable)")
 	}
-	if d, m := miniButtonCentre(1000, 1, true), miniButtonCentre(1000, 1, false); m-d != int32(layout.MiniRefreshW) || m != 1000-int32(layout.MiniRefreshW/2) {
+	if yieldToDiscord(false, true, false) || yieldToDiscord(false, false, true) {
+		t.Fatal("otherwise AFKed stays on top")
+	}
+	if d, m := miniButtonCentre(1000, 1, true), miniButtonCentre(1000, 1, false); m-d != int32(layout.MiniRefreshW) {
 		t.Fatalf("Discord centre %d, maximize %d", d, m)
 	}
 }

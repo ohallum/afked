@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.60.3",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "The Discord button never shrinks AFKed: while Discord is in front, the full overlay steps behind it, and comes back on top when you return to your game."
+   }
+  ]
+ },
+ {
   "version": "0.60.2",
   "date": "2026-12-11",
   "changes": [
