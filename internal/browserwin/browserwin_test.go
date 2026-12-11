@@ -38,7 +38,17 @@ func TestDesktopAppForSite(t *testing.T) {
 		t.Fatal("Wowhead has no app")
 	}
 	ws := []discordapp.Window{{Handle: 7, Exe: `C:\Users\a\AppData\Local\Programs\CurseForge Windows\CurseForge.exe`, Title: "CurseForge", Visible: true}}
-	if PickApp(ws, a.Exe) != 7 {
+	if PickApp(ws, a) != 7 {
 		t.Fatal("running app window")
+	}
+	overwolf := []discordapp.Window{{Handle: 9, Exe: `C:\Program Files (x86)\Overwolf\Overwolf.exe`, Title: "CurseForge", Visible: true}}
+	if PickApp(overwolf, a) != 9 {
+		t.Fatal("CurseForge inside Overwolf, found by its title")
+	}
+	if got := CommandExe(`"C:\Users\a\AppData\Local\Programs\CurseForge Windows\CurseForge.exe" "%1"`); got != `C:\Users\a\AppData\Local\Programs\CurseForge Windows\CurseForge.exe` {
+		t.Fatalf("CommandExe: %q", got)
+	}
+	if got := CommandExe(`C:\Apps\cf.exe --url=%1`); got != `C:\Apps\cf.exe` {
+		t.Fatalf("CommandExe unquoted: %q", got)
 	}
 }

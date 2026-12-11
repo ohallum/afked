@@ -66,10 +66,16 @@ func lightOps(in []Op, under []Op) []Op {
 				// On a dark or saturated fill, keep light text.
 				if bg, ok := fillUnder(out[:i], under, op); ok && luminance(bg) < 0.22 && luminance(orig.Color) > 0.5 {
 					op.Color = 0xFFFFFF
+				} else if ok && luminance(bg) > 0.5 && luminance(op.Color) > 0.7 {
+					// White text that landed on a light (pastel) fill: a deep
+					// shade of the fill's own colour instead, so it reads.
+					r, g, bl := bg.RGB()
+					h, sat, _ := rgbToHSL(float64(r)/255, float64(g)/255, float64(bl)/255)
+					op.Color = hslColor(h, math.Max(sat, 0.45), 0.24)
 				}
 			}
 		default:
-			op.Fill = lightColor(op.Fill)
+			op.Fill = lightFill(op.Fill)
 			op.Color = lightColor(op.Color)
 			if op.HasBorder {
 				op.Border = lightColor(op.Border)
@@ -157,4 +163,31 @@ func hslColor(h, s, l float64) Color {
 		return uint32(math.Round(v * 255))
 	}
 	return Color(f(h+1.0/3)<<16 | f(h)<<8 | f(h-1.0/3))
+}
+
+// lightFill maps a fill (cards, pills, chips, banners) to light mode
+// (founder, 2026-12-11: "too bright… pills / buttons and contrast isn't
+// good"). Token colours use their designed values. A dark tint of a colour
+// (a Heads-up banner, a "Confirmed" pill) becomes a clean pastel of that
+// colour instead of an inverted grey-brown: high lightness, its own hue,
+// a little more saturation, so pills read against white cards.
+func lightFill(c Color) Color {
+	if l, ok := lightPalette[c]; ok {
+		return l
+	}
+	r, g, b := c.RGB()
+	h, s, l := rgbToHSL(float64(r)/255, float64(g)/255, float64(b)/255)
+	if s < 0.08 {
+		// Neutral greys (hover and raised surfaces): a soft grey step
+		// below white, never pure white.
+		return hslColor(h, s, math.Max(0.82, math.Min(0.95, 0.97-l*0.35)))
+	}
+	if s > 0.4 && l > 0.3 && l < 0.7 {
+		// A solid colour (an avatar, a badge, a button): stays strong so
+		// its white text keeps its contrast.
+		return hslColor(h, s, math.Max(0.42, math.Min(0.52, l)))
+	}
+	l2 := math.Max(0.80, math.Min(0.93, 0.95-l*0.30))
+	s2 := math.Min(1, math.Max(s*1.2, 0.35))
+	return hslColor(h, s2, l2)
 }

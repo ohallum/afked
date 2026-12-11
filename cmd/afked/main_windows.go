@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -39,7 +40,7 @@ import (
 )
 
 var (
-	version = "0.56.0-dev"
+	version = "0.57.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -677,18 +678,17 @@ func main() {
 	ov.CB.FocusSite = func(site string) bool {
 		// A site with a desktop app (CurseForge): the app when installed,
 		// brought forward if running; else the website as usual.
-		if app, ok := browserwin.AppFor(site); ok && (winapi.RegStr(syscall.HKEY_CURRENT_USER, `Software\Classes\`+app.Scheme+`\shell\open\command`, "") != "" ||
-			winapi.RegStr(syscall.HKEY_CLASSES_ROOT, app.Scheme+`\shell\open\command`, "") != "") {
+		if app, ok := browserwin.AppFor(site); ok {
+			// Running: bring it forward, or minimize it when it's already in
+			// front (like the Discord button).
 			var all []discordapp.Window
 			for _, w := range winapi.TopWindows() {
 				if strings.TrimSpace(w.Title) != "" && w.Visible {
 					all = append(all, discordapp.Window{Handle: w.Handle, Exe: winapi.ProcessPath(w.PID), Title: w.Title, Visible: w.Visible, Owned: w.Owned})
 				}
 			}
-			if h := browserwin.PickApp(all, app.Exe); h != 0 {
-				// Already in front: the button minimizes it (founder,
-				// 2026-12-11, like the Discord button).
-				if fg := winapi.ForegroundWindow(); fg == h {
+			if h := browserwin.PickApp(all, app); h != 0 {
+				if winapi.ForegroundWindow() == h {
 					winapi.ShowWindow(h, 6) // SW_MINIMIZE
 					return true
 				}
@@ -696,7 +696,28 @@ func main() {
 				winapi.RaiseWindow(h)
 				return true
 			}
-			return winapi.OpenURL(app.Scheme+"://") == nil // installed, not running: launch it
+			// Installed, not running: start its program (the registered
+			// protocol names it; else its usual install place). An empty
+			// curseforge:// link did nothing (founder, 2026-12-11).
+			exe := browserwin.CommandExe(winapi.RegStr(syscall.HKEY_CURRENT_USER, `Software\Classes\`+app.Scheme+`\shell\open\command`, ""))
+			if exe == "" {
+				exe = browserwin.CommandExe(winapi.RegStr(syscall.HKEY_CLASSES_ROOT, app.Scheme+`\shell\open\command`, ""))
+			}
+			if exe == "" || !strings.EqualFold(filepath.Base(exe), app.Exe) {
+				exe = ""
+				for _, p := range app.Paths {
+					if c := filepath.Join(os.Getenv("LOCALAPPDATA"), p); fileExists(c) {
+						exe = c
+						break
+					}
+				}
+			}
+			if exe != "" && fileExists(exe) {
+				if err := exec.Command(exe).Start(); err == nil {
+					return true
+				}
+			}
+			// Not on this PC: the website, as usual.
 		}
 		var ws []discordapp.Window
 		words := browserwin.SiteWords(site)
@@ -973,3 +994,5 @@ const DiscoverCount = 12
 // cmdNotifyCat0: Settings › Notifications › Customize, one command per
 // notify.Categories entry (its own range: no clash with the menu IDs).
 const cmdNotifyCat0 = 900
+
+func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }

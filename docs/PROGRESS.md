@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.57.0: light mode polish, CurseForge launch fix
+
+Details: docs/releases/v0.57.0-cost.md.
+
 ## 2026-12-11 — v0.56.0: compact "powered by afked.ai" icon, polished side menu
 
 Details: docs/releases/v0.56.0-cost.md.

@@ -71,12 +71,31 @@ func Pick(ws []discordapp.Window, site string) uintptr {
 // it's installed (founder, 2026-12-11: "for curse forge, I want it to open
 // the app… if I don't have the app, it opens the website").
 type DesktopApp struct {
-	Scheme string // its registered link protocol ("curseforge" → curseforge://)
-	Exe    string // its window's process, to bring a running app forward
+	Scheme string   // its registered link protocol (the registry names its program)
+	Exe    string   // its program file, to find a running window and to launch
+	Title  string   // its window title (when it runs inside another host)
+	Paths  []string // usual install places, under %LOCALAPPDATA%
 }
 
 var desktopApps = map[string]DesktopApp{
-	"curseforge.com": {Scheme: "curseforge", Exe: "curseforge.exe"},
+	"curseforge.com": {Scheme: "curseforge", Exe: "curseforge.exe", Title: "CurseForge",
+		Paths: []string{`Programs\CurseForge Windows\CurseForge.exe`, `Programs\CurseForge\CurseForge.exe`}},
+}
+
+// CommandExe: the program in a registered protocol's open command
+// ("\"C:\…\CurseForge.exe\" \"%1\"" → C:\…\CurseForge.exe).
+func CommandExe(cmd string) string {
+	cmd = strings.TrimSpace(cmd)
+	if strings.HasPrefix(cmd, `"`) {
+		if i := strings.Index(cmd[1:], `"`); i > 0 {
+			return cmd[1 : i+1]
+		}
+		return ""
+	}
+	if i := strings.Index(strings.ToLower(cmd), ".exe"); i > 0 {
+		return cmd[:i+4]
+	}
+	return ""
 }
 
 // AppFor: the desktop app for a site, if AFKed knows one.
@@ -90,10 +109,15 @@ func AppFor(site string) (DesktopApp, bool) {
 	return a, ok
 }
 
-// PickApp: the app's main window among top-level windows; 0 if none.
-func PickApp(ws []discordapp.Window, exe string) uintptr {
+// PickApp: the app's main window among top-level windows (by its program,
+// or its exact title when it runs inside a host such as Overwolf); 0 if
+// none.
+func PickApp(ws []discordapp.Window, app DesktopApp) uintptr {
 	for _, w := range ws {
-		if w.Visible && !w.Owned && strings.TrimSpace(w.Title) != "" && strings.EqualFold(filepath.Base(strings.ReplaceAll(w.Exe, `\`, "/")), exe) {
+		if !w.Visible || w.Owned || strings.TrimSpace(w.Title) == "" {
+			continue
+		}
+		if strings.EqualFold(filepath.Base(strings.ReplaceAll(w.Exe, `\`, "/")), app.Exe) || (app.Title != "" && strings.EqualFold(strings.TrimSpace(w.Title), app.Title)) {
 			return w.Handle
 		}
 	}

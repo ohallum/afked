@@ -553,3 +553,34 @@ func TestCompactMiniIcon(t *testing.T) {
 		t.Fatal("a teaser opens the icon up")
 	}
 }
+
+// TestLightModeContrast (founder, 2026-12-11: "light mode… too bright and
+// pills / buttons and contrast isn't good"): every piece of text in a
+// light-mode briefing and Settings meets 3:1 against the fill under it.
+func TestLightModeContrast(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	ratio := func(a, b Color) float64 {
+		la, lb := luminance(a)+0.05, luminance(b)+0.05
+		if la < lb {
+			la, lb = lb, la
+		}
+		return la / lb
+	}
+	for _, st := range []UIState{{}, {Page: PageSettings, Settings: []SettingRow{{Group: "General", Label: "Start with Windows", Toggle: true, On: true}}}, {Tab: TabWatch}} {
+		L := Lighten(Build(briefing.Demo(now), st, ApproxMeasurer{}, 760, 1400, now))
+		for _, part := range [][]Op{L.Header, L.Content} {
+			for i, op := range part {
+				if op.Kind != OpText || strings.TrimSpace(op.Text) == "" {
+					continue
+				}
+				bg, ok := fillUnder(part[:i], L.Panel, op)
+				if !ok {
+					bg = L.Panel[0].Fill
+				}
+				if r := ratio(op.Color, bg); r < 3 {
+					t.Fatalf("low contrast %.2f:1 for %q (%06x on %06x)", r, op.Text, uint32(op.Color), uint32(bg))
+				}
+			}
+		}
+	}
+}
