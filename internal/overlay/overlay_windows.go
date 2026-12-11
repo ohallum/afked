@@ -992,7 +992,12 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.relayout()
 		}
 	case layout.ActTab:
+		// Leave any text box without handing the keyboard back to the game
+		// (takeKeys below keeps it for the arrow keys; no focus flicker).
+		keep := o.prevFG
+		o.prevFG = 0
 		o.closeSearch()
+		o.prevFG = keep
 		o.st.Reader, o.readerReturnSet = 0, false
 		o.st.Page = "" // game tabs (bar under the banner, or a module's "View all")
 		if o.st.Tab != h.Index {
@@ -1007,6 +1012,7 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.CB.Metric("metaOpen")
 		}
 		o.relayout()
+		o.takeKeys() // arrow keys now walk the tabs (founder, 2026-12-11)
 	case layout.ActMenu:
 		o.setDrawer(o.drawerTo == 0)
 	case layout.ActNav:
@@ -1520,6 +1526,18 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.relayout()
 		}
 		return 0
+	case winapi.WM_RBUTTONUP:
+		// Right-click in a text box: Cut, Copy, Paste, Select all (founder,
+		// 2026-12-11). An unfocused box is focused first.
+		if x, y := o.point(l); o.visible {
+			if h, ok := o.L.HitTest(x, y, o.st.Scroll); ok && isTextBox(h) {
+				if _, focused := o.editText(); !focused {
+					o.activate(h)
+				}
+				o.textMenu()
+				return 0
+			}
+		}
 	case winapi.WM_CAPTURECHANGED:
 		o.textDrag = false
 		if o.mdrag {
@@ -1750,6 +1768,9 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			return 0
 		}
 	case winapi.WM_KILLFOCUS:
+		if !o.st.SearchFocus && !o.recKey {
+			o.prevFG = 0 // the player clicked away: nothing to hand back
+		}
 		if o.st.SearchFocus {
 			o.st.SearchFocus = false // the player clicked back into the game
 			o.prevFG = 0
@@ -1769,6 +1790,9 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 				o.setEditText(t, sel)
 				return 0
 			}
+		}
+		if o.arrowKey(uint32(w)) {
+			return 0
 		}
 		if w == 'K' && winapi.KeyDown(winapi.VK_CONTROL) && o.visible {
 			o.openSearch() // Ctrl+K while AFKed has the keyboard
@@ -2828,7 +2852,7 @@ func (o *Overlay) textMouseDown(h layout.Hit, ok bool, x, y float64) bool {
 	now := time.Now()
 	dbl := now.Sub(o.lastDown) <= winapi.DoubleClickTime() && math.Abs(x-o.lastDownX) < 5 && math.Abs(y-o.lastDownY) < 5
 	o.lastDown, o.lastDownX, o.lastDownY = now, x, y
-	if !ok || !(h.Action == layout.ActTabSearch || h.Action == layout.ActPulseText || (h.Action == layout.ActSearch && h.Index == 1)) {
+	if !ok || !isTextBox(h) {
 		return false
 	}
 	text, focused := o.editText()
@@ -2927,4 +2951,85 @@ func (o *Overlay) syncDiscordZ() {
 func (o *Overlay) watchDiscord() {
 	o.discordChecks = 12 // ~1.8 s
 	winapi.SetTimer(o.hwnd, discordID, 150)
+}
+
+// isTextBox: a hit that focuses one of AFKed's text boxes.
+func isTextBox(h layout.Hit) bool {
+	return h.Action == layout.ActTabSearch || h.Action == layout.ActPulseText || (h.Action == layout.ActSearch && h.Index == 1)
+}
+
+// textMenu: the focused text box's right-click menu. Each item sends the
+// same key as its shortcut (Ctrl+X/C/V/A), so menu and keys never differ.
+func (o *Overlay) textMenu() {
+	text, ok := o.editText()
+	if !ok {
+		return
+	}
+	items := layout.TextMenu(text, o.st.Sel, winapi.ClipboardText(o.hwnd, 200) != "")
+	var menu []winapi.MenuItem
+	for i, it := range items {
+		menu = append(menu, winapi.MenuItem{ID: uint32(i + 1), Text: it.Label, Grayed: !it.Enabled})
+	}
+	if id := int(winapi.ContextMenu(o.hwnd, menu)); id >= 1 && id <= len(items) && items[id-1].Enabled {
+		winapi.PostMessage(o.hwnd, winapi.WM_CHAR, uintptr(items[id-1].Key), 0)
+	}
+}
+
+// takeKeys: after the player clicks a tab, AFKed takes the keyboard so the
+// arrow keys can walk the tabs and scroll (founder, 2026-12-11). Never
+// over an exclusive-fullscreen game (taking focus can minimize it). Esc,
+// or clicking back into the game, gives the keyboard back.
+func (o *Overlay) takeKeys() {
+	if !o.visible || o.st.Minimized || winapi.ExclusiveFullscreen() {
+		return
+	}
+	if fg := winapi.ForegroundWindow(); fg != o.hwnd {
+		o.prevFG = fg
+		winapi.SetForegroundWindow(o.hwnd)
+	}
+}
+
+// arrowKey: Left/Right switch tabs; Up/Down, Page Up/Down, Home and End
+// scroll; Esc hands the keyboard back to the game. Only in the tab view
+// with no text box typing (text boxes use the arrows for the cursor).
+func (o *Overlay) arrowKey(vk uint32) bool {
+	if !o.visible || o.st.Minimized || o.loading || o.st.Page != "" || o.st.Reader != 0 {
+		return false
+	}
+	if _, typing := o.editText(); typing {
+		return false
+	}
+	switch vk {
+	case 0x25, 0x27: // Left, Right
+		dir := -1
+		if vk == 0x27 {
+			dir = 1
+		}
+		if t := layout.NextTab(o.b, o.st, dir); t != o.st.Tab {
+			o.activate(layout.Hit{Action: layout.ActTab, Index: t})
+		}
+	case 0x26: // Up
+		o.setScroll(o.st.Scroll - layout.ArrowScroll)
+	case 0x28: // Down
+		o.setScroll(o.st.Scroll + layout.ArrowScroll)
+	case 0x21: // Page Up
+		o.setScroll(o.st.Scroll - o.L.ViewH*0.9)
+	case 0x22: // Page Down
+		o.setScroll(o.st.Scroll + o.L.ViewH*0.9)
+	case 0x24: // Home
+		o.setScroll(0)
+	case 0x23: // End
+		o.setScroll(o.L.MaxScroll)
+	case 0x1B: // Esc: back to the game
+		if o.prevFG == 0 {
+			return false
+		}
+		if winapi.ForegroundWindow() == o.hwnd {
+			winapi.SetForegroundWindow(o.prevFG)
+		}
+		o.prevFG = 0
+	default:
+		return false
+	}
+	return true
 }

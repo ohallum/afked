@@ -243,3 +243,27 @@ func GameTabs(b briefing.Briefing) []TabInfo {
 	}
 	return out
 }
+
+// NextTab: the tab dir steps (−1 left, +1 right) from the current one, in
+// the bar's order, stopping at the ends (founder, 2026-12-11: "arrow keys
+// to be able to swap through the tabs at the top").
+func NextTab(b briefing.Briefing, st UIState, dir int) int {
+	tabs := gameTabs(b)
+	cur := validTab(b, st.Tab)
+	for i, t := range tabs {
+		if t.id == cur {
+			j := i + dir
+			if j < 0 {
+				j = 0
+			}
+			if j >= len(tabs) {
+				j = len(tabs) - 1
+			}
+			return tabs[j].id
+		}
+	}
+	return cur
+}
+
+// ArrowScroll: how far Up/Down scroll a tab.
+const ArrowScroll = 64.0

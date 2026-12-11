@@ -493,6 +493,17 @@ func PopupMenu(owner uintptr, items []MenuItem) uint32 {
 	return uint32(r)
 }
 
+// ContextMenu shows a right-click menu with its top-left at the cursor
+// (owner already has the keyboard) and returns the chosen ID, 0 if none.
+func ContextMenu(owner uintptr, items []MenuItem) uint32 {
+	m := buildMenu(items)
+	defer pDestroyMenu.Call(m)
+	p := CursorPos()
+	r, _, _ := pTrackPopupMenu.Call(m, TPM_RETURNCMD|TPM_RIGHTBUTTON, uintptr(p.X), uintptr(p.Y), 0, owner, 0)
+	PostMessage(owner, WM_NULL, 0, 0)
+	return uint32(r)
+}
+
 func RegisterWindowMessage(name string) uint32 {
 	r, _, _ := pRegisterWindowMessageW.Call(uintptr(unsafe.Pointer(U16(name))))
 	return uint32(r)

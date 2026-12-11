@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.63.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Right-click in any text box for Cut, Copy, Paste and Select all."
+   },
+   {
+    "kind": "new",
+    "text": "Arrow keys: after clicking a tab, Left and Right switch tabs and Up, Down, Page Up/Down, Home and End scroll. Esc hands the keyboard back to your game."
+   }
+  ]
+ },
+ {
   "version": "0.62.0",
   "date": "2026-12-11",
   "changes": [

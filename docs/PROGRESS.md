@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.63.0: right-click text menu; arrow keys walk tabs
+
+- `layout.TextMenu` + `winapi.ContextMenu`; `layout.NextTab`, `ArrowScroll`; a tab click takes the keyboard (not over exclusive fullscreen), Esc returns it.
+
 ## 2026-12-11 — v0.62.0: Share AFKed (organic sharing handoff)
 
 - `layout/share.go`: side menu above Settings + end of briefing; copies https://afked.ai/; 180 ms copied state for 3 s; no network, no sound.
