@@ -104,3 +104,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | New-story teaser under the minimized icon (founder) | internal/layout:TestMinimizedTeaser |
 | 2026-12-11 | Share to Discord from the reader (founder) | internal/layout:TestShareToDiscord |
 | 2026-12-11 | v0.50.0 froze at launch: the favorite-creators feed hook took the app lock while a briefing was built under it (founder) | internal/app:TestLaunchWithFavoritesDoesNotFreeze |
+| 2026-12-11 | Notification sound: supplied asset untouched and quiet; modes, categories, once per new batch, 30 s apart, silent when off or in Focus assist | internal/notify:TestNotificationRules |

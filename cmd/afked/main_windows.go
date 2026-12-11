@@ -10,6 +10,7 @@ import (
 	"afked/internal/images"
 	"afked/internal/intel"
 	"afked/internal/layout"
+	"afked/internal/notify"
 	"afked/internal/resources"
 	"afked/internal/sponsor"
 	"context"
@@ -37,7 +38,7 @@ import (
 )
 
 var (
-	version = "0.50.1-dev"
+	version = "0.51.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -91,6 +92,10 @@ const (
 	cmdMiniTools // minimized icon: show starred Toolkit sites
 	cmdPlayMinimize
 	cmdPlayClose
+	cmdNotifyAll
+	cmdNotifyCustom
+	cmdNotifyOff
+	cmdNotifySound
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
@@ -421,6 +426,23 @@ func main() {
 	t.OnCmd = func(id uint32) {
 		st := a.Settings()
 		save := func() { a.SetSettings(st); watcher.DeepInspection = st.DeepDetection }
+		if id >= cmdNotifyCat0 && id < cmdNotifyCat0+uint32(len(notify.Categories)) {
+			// Customize: one category on/off; the choice is kept when the
+			// mode changes.
+			c := notify.Categories[id-cmdNotifyCat0].ID
+			cats := map[string]bool{}
+			src := st.Overlay.NotifyCats
+			if src == nil {
+				src = notify.DefaultCustom
+			}
+			for k, v := range src {
+				cats[k] = v
+			}
+			cats[c] = !cats[c]
+			st.Overlay.NotifyCats = cats
+			save()
+			return
+		}
 		switch id {
 		case cmdShow:
 			a.ShowLast()
@@ -457,6 +479,12 @@ func main() {
 		case cmdCornerTR, cmdCornerTL, cmdCornerBR, cmdCornerBL, cmdCornerCenter:
 			st.Overlay.Corner = map[uint32]string{cmdCornerTR: "top-right", cmdCornerTL: "top-left", cmdCornerBR: "bottom-right", cmdCornerBL: "bottom-left", cmdCornerCenter: "center"}[id]
 			st.Overlay.Moved = false // a corner replaces a dragged position
+			save()
+		case cmdNotifyAll, cmdNotifyCustom, cmdNotifyOff:
+			st.Overlay.NotifyMode = map[uint32]string{cmdNotifyAll: notify.ModeAll, cmdNotifyCustom: notify.ModeCustom, cmdNotifyOff: notify.ModeOff}[id]
+			save()
+		case cmdNotifySound:
+			st.Overlay.NotifySoundOff = !st.Overlay.NotifySoundOff
 			save()
 		case cmdPlayMinimize, cmdPlayClose:
 			st.Overlay.PlayCloses = id == cmdPlayClose
@@ -599,6 +627,7 @@ func main() {
 	}
 	// Alt+Shift+A: bring the briefing back (or close it), any time.
 	ov.CB.ToggleLast = a.ToggleLast
+	ov.CB.NotifyDeliver = a.NotifyDeliver
 	ov.CB.ToggleGameFav = a.ToggleGameFavorite
 	ov.CB.FocusSite = func(site string) bool {
 		// A site with a desktop app (CurseForge): the app when installed,
@@ -790,6 +819,22 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 	relaunch := layout.SettingRow{Group: "Briefings", Label: "When I relaunch a game soon after", Desc: "Within 3 hours of your last briefing.", Choices: []layout.SettingChoice{
 		{Label: "Always show the briefing", Cmd: cmdRelaunchAlways, On: st.Relaunch != "quiet"},
 		{Label: "Only if something's new", Cmd: cmdRelaunchNew, On: st.Relaunch == "quiet"}}}
+	// Notifications while minimized (handoff 2026-12-11).
+	nm := st.Overlay.NotifyMode
+	rows = append(rows, layout.SettingRow{Group: "Notifications", Label: "Notifications while minimized", Desc: "Choose what AFKed notifies you about while you play.", Choices: []layout.SettingChoice{
+		{Label: "All notifications", Cmd: cmdNotifyAll, On: nm == notify.ModeAll},
+		{Label: "Customize notifications", Cmd: cmdNotifyCustom, On: nm == notify.ModeCustom},
+		{Label: "Off", Cmd: cmdNotifyOff, On: nm == notify.ModeOff}}})
+	if nm == notify.ModeCustom {
+		cats := st.Overlay.NotifyCats
+		if cats == nil {
+			cats = notify.DefaultCustom
+		}
+		for i, c := range notify.Categories {
+			rows = append(rows, layout.SettingRow{Group: "Notifications", Label: c.Label, Toggle: true, On: cats[c.ID], Cmd: cmdNotifyCat0 + i})
+		}
+	}
+	rows = append(rows, layout.SettingRow{Group: "Notifications", Label: "Notification sound", Desc: "Play a gentle sound when a new notification arrives.", Toggle: true, On: !st.Overlay.NotifySoundOff, Cmd: cmdNotifySound, Disabled: nm == notify.ModeOff})
 	rows = append(rows, layout.SettingRow{Group: "General", Label: "When I click Time to Play", Desc: "Minimized, AFKed stays one click away in a corner.", Choices: []layout.SettingChoice{
 		{Label: "Minimize to the small icon", Cmd: cmdPlayMinimize, On: !st.Overlay.PlayCloses},
 		{Label: "Close AFKed", Cmd: cmdPlayClose, On: st.Overlay.PlayCloses}}})
@@ -866,3 +911,7 @@ func metaStatsFor(key string, od *sources.OpenDota) *briefing.MetaStats {
 
 // DiscoverCount: "Worth a look" suggestions (founder, 2026-12-11).
 const DiscoverCount = 12
+
+// cmdNotifyCat0: Settings › Notifications › Customize, one command per
+// notify.Categories entry (its own range: no clash with the menu IDs).
+const cmdNotifyCat0 = 900

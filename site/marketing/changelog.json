@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.51.0",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "A gentle notification sound for new items while minimized (on/off in Settings)"
+   },
+   {
+    "kind": "new",
+    "text": "Choose what you're notified about: everything, chosen categories, or nothing"
+   }
+  ]
+ },
+ {
   "version": "0.50.1",
   "date": "2026-12-11",
   "changes": [

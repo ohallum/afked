@@ -5,6 +5,7 @@ package app
 
 import (
 	"afked/internal/intel"
+	"afked/internal/notify"
 	"afked/internal/personality"
 	"afked/internal/resources"
 	"afked/internal/sponsor"
@@ -2310,4 +2311,17 @@ func (a *App) ToggleGameFavorite(key string) {
 	}
 	a.mu.Unlock()
 	a.saveState()
+}
+
+// NotifyDeliver records a batch of notifications shown while minimized and
+// reports whether the signature sound plays for it (notify.Gate: new IDs
+// only, one per batch, 30 s apart; remembered across restarts).
+func (a *App) NotifyDeliver(ids []string, p notify.Prefs, quietOS bool) bool {
+	a.mu.Lock()
+	g := notify.Gate{Seen: a.state.Notified, Last: a.state.LastSound}
+	play := g.Deliver(ids, p, quietOS, a.Now())
+	a.state.Notified, a.state.LastSound = g.Seen, g.Last
+	a.mu.Unlock()
+	a.saveState()
+	return play
 }
