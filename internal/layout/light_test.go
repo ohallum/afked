@@ -15,8 +15,14 @@ func TestLightModeOptIn(t *testing.T) {
 		t.Fatal("dark must stay the default")
 	}
 	light := Build(b, UIState{Light: true}, ApproxMeasurer{}, 760, 1600, catchNow)
-	if !light.Light || luminance(light.Panel[0].Fill) < 0.85 {
-		t.Fatalf("light panel should be light: %06X", uint32(light.Panel[0].Fill))
+	// Light, but not glaring (founder, 2026-12-11: "light mode is still too
+	// bright, give it more contrast behind"): a soft grey behind, and the
+	// cards clearly lighter than it.
+	if pl := luminance(light.Panel[0].Fill); !light.Light || pl < 0.6 || pl > 0.8 {
+		t.Fatalf("light panel should be a soft light grey: %06X (luminance %.2f)", uint32(light.Panel[0].Fill), pl)
+	}
+	if card := lightColor(Theme.CardBg); (luminance(card)+0.05)/(luminance(light.Panel[0].Fill)+0.05) < 1.25 {
+		t.Fatalf("cards %06X must stand out from the background %06X", uint32(card), uint32(light.Panel[0].Fill))
 	}
 	// Same layout, only colours change.
 	if len(light.Content) != len(dark.Content) || light.ContentH != dark.ContentH {

@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.60.4: light mode toned down
+
+- Light tokens: #D2D2DD behind, #F7F7FA cards, deeper borders and muted text (founder: "still too bright").
+
 ## 2026-12-11 — v0.60.3: full overlay steps behind Discord (no tuck)
 
 - Founder: Discord must never minimize AFKed. `yieldToDiscord`/`zAfter`: the full overlay sits just below Discord while it's in front; topmost again otherwise.
