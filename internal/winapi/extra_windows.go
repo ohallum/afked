@@ -569,6 +569,28 @@ type TopWindow struct {
 	Visible   bool
 	Owned     bool
 	Minimized bool
+	Tool      bool // WS_EX_TOOLWINDOW: pop-ups, toasts (not an app's main window)
+	Cloaked   bool // hidden by Windows (another desktop, suspended app)
+	W, H      int32
+}
+
+var (
+	pGetWindowLongPtrW     = user32.NewProc("GetWindowLongPtrW")
+	pDwmGetWindowAttribute = syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmGetWindowAttribute")
+)
+
+func windowExtras(h uintptr) (tool, cloaked bool, w, hh int32) {
+	gwlExStyle := -20
+	ex, _, _ := pGetWindowLongPtrW.Call(h, uintptr(gwlExStyle))
+	tool = ex&0x80 != 0 // WS_EX_TOOLWINDOW
+	if pDwmGetWindowAttribute.Find() == nil {
+		var c uint32
+		if r, _, _ := pDwmGetWindowAttribute.Call(h, 14 /* DWMWA_CLOAKED */, uintptr(unsafe.Pointer(&c)), 4); r == 0 {
+			cloaked = c != 0
+		}
+	}
+	r := WindowRect(h)
+	return tool, cloaked, r.Right - r.Left, r.Bottom - r.Top
 }
 
 // TopWindows lists top-level windows, front to back (Windows' z-order),
@@ -580,7 +602,12 @@ func TopWindows() []TopWindow {
 			n, _, _ := pGetWindowTextW.Call(h, uintptr(unsafe.Pointer(&buf[0])), 256)
 			owner, _, _ := pGetWindow.Call(h, 4) // GW_OWNER
 			ic, _, _ := pIsIconic.Call(h)
-			enumOut = append(enumOut, TopWindow{Handle: h, PID: WindowPID(h), Title: syscall.UTF16ToString(buf[:n]), Visible: IsWindowVisible(h), Owned: owner != 0, Minimized: ic != 0})
+			vis := IsWindowVisible(h)
+			tw := TopWindow{Handle: h, PID: WindowPID(h), Title: syscall.UTF16ToString(buf[:n]), Visible: vis, Owned: owner != 0, Minimized: ic != 0}
+			if vis {
+				tw.Tool, tw.Cloaked, tw.W, tw.H = windowExtras(h)
+			}
+			enumOut = append(enumOut, tw)
 			return 1
 		})
 	}

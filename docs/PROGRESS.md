@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.63.2: count opens what's new; Discord helper windows; no flash
+
+- Mini count = button (Catch Up top). Discord: tool/cloaked/tiny windows ignored; topmost before minimize + game refocused; repaint-only lit state. Notification decisions logged.
+
 ## 2026-12-11 — v0.63.1: player refreshes read every source; patch notes every 30 min
 
 - `sources.reuseCached`: launch/Refresh bypass the 15-min share window and freshness hints (conditional GET; Retry-After respected). News + patch 30 min; Wowhead news = news; AutoCheck 10 min.

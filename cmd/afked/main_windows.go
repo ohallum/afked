@@ -40,7 +40,7 @@ import (
 )
 
 var (
-	version = "0.63.1-dev"
+	version = "0.63.2-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -695,7 +695,7 @@ func main() {
 			// front (like the Discord button). Its window may be another
 			// program's (Overwolf hosts CurseForge), so it's matched by
 			// program or title, the front one included.
-			all := windowStack(ov, func(string) bool { return true })
+			all := windowStack(ov, func(string) bool { return true }, false)
 			isApp := func(w discordapp.Window) bool { return browserwin.IsApp(w.Exe, w.Title, app) }
 			if h := discordapp.OnTop(all, winapi.ForegroundWindow(), isApp); h != 0 {
 				// Up on screen, even if the player opened it themselves
@@ -783,16 +783,30 @@ func main() {
 	discordTitle := func(t string) bool { return strings.Contains(strings.ToLower(t), "discord") }
 	var showDiscord func()
 	ov.CB.DiscordUp = func() bool {
-		return discordapp.OnTop(windowStack(ov, discordTitle), winapi.ForegroundWindow(), isDiscord) != 0
+		return discordapp.OnTop(windowStack(ov, discordTitle, true), winapi.ForegroundWindow(), isDiscord) != 0
 	}
 	ov.CB.OpenDiscord = func() {
 		// Discord up on screen (in front, or showing above the game even
 		// if the player opened it themselves): the button minimizes it
 		// (founder, 2026-12-11: "click it again and it minimizes discord,
 		// not exits"; "if I pull discord up myself… won't work").
-		if h := discordapp.OnTop(windowStack(ov, discordTitle), winapi.ForegroundWindow(), isDiscord); h != 0 {
+		ws := windowStack(ov, discordTitle, true)
+		if h := discordapp.OnTop(ws, winapi.ForegroundWindow(), isDiscord); h != 0 {
 			winapi.ShowWindow(h, 6) // SW_MINIMIZE
-			a.Log("discord button: minimized its window")
+			// Hand the keyboard straight back to the game, so Windows
+			// doesn't pass it to AFKed's window (founder, 2026-12-11: AFKed
+			// "flashes for a second" from the full overlay's button).
+			gw := uintptr(0)
+			for _, w := range ws {
+				if w.Game && w.Visible && !w.Minimized {
+					gw = w.Handle
+					break
+				}
+			}
+			if gw != 0 {
+				winapi.SetForegroundWindow(gw)
+			}
+			a.Log("discord button: minimized %q (game focused: %v)", titleOf(ws, h), gw != 0)
 			return
 		}
 		showDiscord()
@@ -806,14 +820,9 @@ func main() {
 		// Running (even minimized): restore and raise its window. Not
 		// running or closed to the tray: the discord:// link starts or
 		// shows it. Only Discord's own window is touched.
-		var ws []discordapp.Window
-		for _, w := range winapi.TopWindows() {
-			if !strings.Contains(strings.ToLower(w.Title), "discord") {
-				continue // its window title always names Discord
-			}
-			ws = append(ws, discordapp.Window{Handle: w.Handle, Exe: winapi.ProcessPath(w.PID), Title: w.Title, Visible: w.Visible, Owned: w.Owned})
-		}
+		ws := windowStack(ov, discordTitle, true) // its window title always names Discord
 		if h := discordapp.Pick(ws); h != 0 {
+			a.Log("discord: bringing forward %q", titleOf(ws, h))
 			winapi.SetForegroundWindow(ov.Window()) // the player's click: allowed to hand focus on
 			winapi.RaiseWindow(h)
 			return
@@ -1052,7 +1061,7 @@ func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
 // windowStack: top-level windows front to back for discordapp.OnTop, with
 // the game's and AFKed's own marked. Only windows want() accepts by title
 // get their program looked up (cheap enough for the 1 s Discord check).
-func windowStack(ov *overlay.Overlay, want func(title string) bool) []discordapp.Window {
+func windowStack(ov *overlay.Overlay, want func(title string) bool, toolsAreHelpers bool) []discordapp.Window {
 	var gp uint32
 	if ov.GamePID != nil {
 		gp = ov.GamePID()
@@ -1064,11 +1073,24 @@ func windowStack(ov *overlay.Overlay, want func(title string) bool) []discordapp
 		if strings.TrimSpace(w.Title) == "" && !game {
 			continue
 		}
-		dw := discordapp.Window{Handle: w.Handle, Title: w.Title, Visible: w.Visible, Owned: w.Owned, Minimized: w.Minimized, Game: game, Self: w.PID == self}
+		dw := discordapp.Window{Handle: w.Handle, Title: w.Title, Visible: w.Visible, Owned: w.Owned, Minimized: w.Minimized, Game: game, Self: w.PID == self,
+			// Pop-ups and toasts aren't a main window (Discord's notification
+			// pop-ups are tool windows; Overwolf's apps can be, so not there).
+			Helper: (toolsAreHelpers && w.Tool) || w.Cloaked || (!w.Minimized && (w.W < 200 || w.H < 120))}
 		if want(w.Title) && !game {
 			dw.Exe = winapi.ProcessPath(w.PID)
 		}
 		out = append(out, dw)
 	}
 	return out
+}
+
+// titleOf: a window's title in a stack (for the log).
+func titleOf(ws []discordapp.Window, h uintptr) string {
+	for _, w := range ws {
+		if w.Handle == h {
+			return w.Title
+		}
+	}
+	return ""
 }
