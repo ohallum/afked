@@ -34,6 +34,12 @@ type OverlaySettings struct {
 	// PlayCloses: Time to Play closes AFKed instead of minimizing it to
 	// the small icon (the default since 2026-12-11).
 	PlayCloses bool `json:"playCloses,omitempty"`
+	// Notifications while minimized (handoff 2026-12-11): "" all,
+	// "custom", "off"; NotifyCats for custom (nil = the defaults, kept when
+	// switching modes); NotifySoundOff turns the signature sound off.
+	NotifyMode     string          `json:"notifyMode,omitempty"`
+	NotifyCats     map[string]bool `json:"notifyCats,omitempty"`
+	NotifySoundOff bool            `json:"notifySoundOff,omitempty"`
 	// MiniCorner: where the minimized icon sits ("" = the overlay's own
 	// corner or spot; founder, 2026-12-10).
 	MiniCorner string `json:"miniCorner,omitempty"`
@@ -193,6 +199,10 @@ type State struct {
 	ArtLookup map[string]ArtLookup `json:"artLookup,omitempty"`
 	// FavGames: games the player starred (side menu), in starring order.
 	FavGames []string `json:"favGames,omitempty"`
+	// Notified: notification event IDs already announced (no repeat sound,
+	// even after a restart), and when the sound last played.
+	Notified  map[string]time.Time `json:"notified,omitempty"`
+	LastSound time.Time            `json:"lastSound,omitempty"`
 	// FavCreators: creators the player starred. Global on this PC (they
 	// follow the player across games), never sent anywhere.
 	FavCreators []FavCreator             `json:"favCreators,omitempty"`

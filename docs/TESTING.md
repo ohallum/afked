@@ -193,3 +193,8 @@ Releases wait on the longer job: ~20 s saved per run.
 ## Screen-reader provider (2026-12-09, v0.37.0)
 Real Windows (GitHub windows-latest, CI run 48349699929), self-test: `[PASS] screen reader (UI Automation) provider answers Name="AFKed briefing: Self-test", announce err=<nil>` (52 checks, 0 failed). Proves the COM vtable answers a client's QueryInterface + GetPropertyValue. Not yet heard with Narrator/NVDA by a person.
 
+
+## Notification sound loudness vs Discord (v0.51.0, 2026-12-11)
+
+- **Asset (measured):** afked-nudge.wav as supplied, SHA-256 7c90c340…fa36, mono 16-bit 48 kHz, 235 ms; peak −25.1 dBFS, RMS −39.7 dBFS over the file. Bundled byte for byte (`notify.TestBundledSoundUntouched`); played with PlaySound at the OS mixer level, no gain.
+- **Comparison with Discord's chat notification:** NOT VERIFIED. Discord's audio isn't available here to measure, and the check must happen on the same device and mixer settings (handoff §05). Method for the founder's PC: play a Discord message ping and AFKed's sound (Settings › Notification sound, then a new item while minimized) at the same system volume; record both with a loopback recorder (e.g. Audacity WASAPI loopback) and compare short-event peak and RMS. Pass: AFKed at least ~2 dB quieter in both. Result: pending.

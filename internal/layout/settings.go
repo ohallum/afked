@@ -20,6 +20,9 @@ type SettingRow struct {
 	On      bool
 	Cmd     int // command for a toggle or a single action ("Open data folder")
 	Choices []SettingChoice
+	// Disabled: shown greyed out with its saved value, not clickable
+	// (e.g. the notification sound while notifications are off).
+	Disabled bool
 }
 
 // SettingChoice is one option of a multiple-choice row.
@@ -47,7 +50,7 @@ func buildSettings(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	// Founder (2026-12-10): "make it more streamlined, seems a little
 	// busy". Groups in a fixed order, each group one card with thin
 	// dividers between its rows; Advanced (rare, destructive) collapsed.
-	order := []string{"General", "Briefings", "Appearance", "Privacy & data", "Advanced"}
+	order := []string{"General", "Notifications", "Briefings", "Appearance", "Privacy & data", "Advanced"}
 	byGroup := map[string][]SettingRow{}
 	for _, r := range st.Settings {
 		if byGroup[r.Group] == nil {
@@ -131,13 +134,16 @@ func buildSettings(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 				if r.On {
 					bg, knob, kx = actionPurple, 0xFFFFFF, sx+44-21
 				}
+				if r.Disabled {
+					bg, knob = Mix(bg, T.CardBg, 0.6), Mix(knob, T.CardBg, 0.5)
+				}
 				L.Content = append(L.Content,
 					Op{Kind: OpRoundRect, X: sx, Y: sy, W: 44, H: 24, Radius: 12, Fill: bg},
 					Op{Kind: OpRoundRect, X: kx, Y: sy + 3, W: 18, H: 18, Radius: 9, Fill: knob})
 			} else if r.Cmd != 0 && len(r.Choices) == 0 {
 				L.Content = append(L.Content, Op{Kind: OpText, X: pad + inner - 26, Y: cy + (h-lineH(FontBody))/2, Text: "›", Font: FontBody, Color: T.Text2})
 			}
-			if r.Cmd != 0 && len(r.Choices) == 0 {
+			if r.Cmd != 0 && len(r.Choices) == 0 && !r.Disabled {
 				L.Hits = append(L.Hits, Hit{X: pad, Y: cy, W: inner, H: h, Action: ActCommand, Index: r.Cmd, InContent: true})
 			}
 			if len(r.Choices) > 0 {

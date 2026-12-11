@@ -589,3 +589,32 @@ func RaiseWindow(h uintptr) {
 	SetForegroundWindow(h)
 	pSwitchToThisWindow.Call(h, 1) // Alt+Tab-style switch where focus rules refuse the above
 }
+
+var pPlaySoundW = syscall.NewLazyDLL("winmm.dll").NewProc("PlaySoundW")
+
+// PlayWave plays an in-memory WAV once, asynchronously, through the default
+// device at the OS mixer's level (no gain applied; no fallback beep).
+// wav must stay alive while it plays (package-level data).
+func PlayWave(wav []byte) bool {
+	if len(wav) == 0 || pPlaySoundW.Find() != nil {
+		return false
+	}
+	const sndAsync, sndNoDefault, sndMemory = 0x0001, 0x0002, 0x0004
+	r, _, _ := pPlaySoundW.Call(uintptr(unsafe.Pointer(&wav[0])), 0, sndAsync|sndNoDefault|sndMemory)
+	return r != 0
+}
+
+// QuietHours: Windows Focus assist / Do not disturb or presentation mode is
+// on, so notifications stay silent. (A full-screen game alone doesn't count:
+// that's where AFKed is meant to help.)
+func QuietHours() bool {
+	if pSHQueryUserNotificationState.Find() != nil {
+		return false
+	}
+	var st int32
+	if r, _, _ := pSHQueryUserNotificationState.Call(uintptr(unsafe.Pointer(&st))); r != 0 {
+		return false
+	}
+	const qunsPresentationMode, qunsQuietTime = 4, 6
+	return st == qunsPresentationMode || st == qunsQuietTime
+}

@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.51.0: signature notification sound, notification settings
+
+Details: docs/releases/v0.51.0-cost.md.
+
 ## 2026-12-11 — v0.50.1: hotfix, launch froze in v0.50.0
 
 Details: docs/releases/v0.50.1-cost.md.

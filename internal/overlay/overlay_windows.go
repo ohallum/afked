@@ -5,6 +5,7 @@
 package overlay
 
 import (
+	"afked/internal/notify"
 	"afked/internal/hotkey"
 	"afked/internal/images"
 	"afked/internal/sources"
@@ -78,6 +79,7 @@ type Callbacks struct {
 	FocusSite      func(url string) bool  // a browser window already on this site: raise it
 	ToggleGameFav  func(key string)       // star a game for the side menu
 	FollowCreator  func(addr string) bool // follow a YouTube @handle / channel address
+	NotifyDeliver  func(ids []string, p notify.Prefs, quietOS bool) bool // records a batch; true: play the sound
 	RefreshInPlace func(key string)       // a check that updates the briefing in place (no loading screen)
 	SavePosition   func(x, y int, fromMini bool)
 	// SetHotkey saves a recorded custom shortcut; PauseHotkey lets the
@@ -560,13 +562,8 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 		winapi.SetTimer(o.hwnd, animID, 33)
 		return
 	}
-	if keepScroll && o.st.Minimized && o.visible && b.GameKey == o.b.GameKey && b.NewsCount() > o.b.NewsCount() && b.NewsCount() > o.st.MiniSeen && !winapi.ReduceMotion() {
-		o.pulseAt = time.Now() // something new arrived: pulse the icon
-		winapi.SetTimer(o.hwnd, animID, 33)
-		if f := layout.FreshSince(b, o.miniKnown); len(f) > 0 {
-			o.st.Teaser = f[0] + 1 // the newest: a short teaser under the icon
-			winapi.SetTimer(o.hwnd, teaserID, 7000)
-		}
+	if keepScroll && o.st.Minimized && o.visible && b.GameKey == o.b.GameKey && b.NewsCount() > o.b.NewsCount() && b.NewsCount() > o.st.MiniSeen {
+		o.notifyMinimized(b)
 	}
 	o.b = b
 	pd, pt := o.st.ProgDone, o.st.ProgTotal
@@ -2402,3 +2399,38 @@ func (o *Overlay) quickRestore() {
 
 // Window: the overlay's window handle (for handing focus to another app).
 func (o *Overlay) Window() uintptr { return o.hwnd }
+
+// notifyMinimized: a background check brought new stories while AFKed is
+// minimized. Those the player's notification choices allow get the pulse,
+// the teaser and, for a genuinely new batch, the signature sound (handoff
+// 2026-12-11). Nothing else in AFKed makes a sound.
+func (o *Overlay) notifyMinimized(b briefing.Briefing) {
+	set := o.Settings()
+	p := notify.Prefs{Mode: set.NotifyMode, Cats: set.NotifyCats, SoundOff: set.NotifySoundOff}
+	favs := map[string]bool{}
+	for _, f := range o.st.FavCreators {
+		favs[f.Key] = true
+	}
+	var eligible []int
+	var stories []briefing.Story
+	for _, i := range layout.FreshSince(b, o.miniKnown) {
+		s, ok := b.StoryAt(i)
+		if !ok || !p.Allows(notify.CategoryOf(s, favs[briefing.CreatorKey(s.ChannelURL, s.Source)])) {
+			continue
+		}
+		eligible = append(eligible, i)
+		stories = append(stories, s)
+	}
+	if len(eligible) == 0 {
+		return // nothing the player asked to hear about: the count still updates
+	}
+	if !winapi.ReduceMotion() {
+		o.pulseAt = time.Now()
+		winapi.SetTimer(o.hwnd, animID, 33)
+	}
+	o.st.Teaser = eligible[0] + 1 // the newest: a short teaser under the icon
+	winapi.SetTimer(o.hwnd, teaserID, 7000)
+	if o.CB.NotifyDeliver != nil && o.CB.NotifyDeliver(notify.IDsOf(stories), p, winapi.QuietHours()) {
+		winapi.PlayWave(notify.Sound)
+	}
+}
