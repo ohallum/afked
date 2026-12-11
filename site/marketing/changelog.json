@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.60.2",
+  "date": "2026-12-11",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Opening Discord from the full overlay (or sharing a story to it) tucks AFKed into its small icon so Discord is in view; click the icon's Discord button to minimize Discord again."
+   }
+  ]
+ },
+ {
   "version": "0.60.1",
   "date": "2026-12-11",
   "changes": [

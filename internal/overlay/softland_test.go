@@ -159,3 +159,24 @@ func TestSoftLandingReducedMotion(t *testing.T) {
 		t.Fatal("reduced motion: wakes at once")
 	}
 }
+
+// Founder (2026-12-11): "discord isn't working on minimize / maximize in
+// main overlay". Opening Discord from the full overlay tucks AFKed into
+// the small icon, with its Discord button under the pointer; not when the
+// click minimizes Discord, while loading, or when already small.
+func TestDiscordTucksTheFullOverlay(t *testing.T) {
+	if !tuckForDiscord(false, false, "cod", false) {
+		t.Fatal("opening Discord from the full overlay tucks AFKed")
+	}
+	for _, c := range []struct {
+		mini, loading, up bool
+		key               string
+	}{{true, false, false, "cod"}, {false, true, false, "cod"}, {false, false, true, "cod"}, {false, false, false, ""}} {
+		if tuckForDiscord(c.mini, c.loading, c.key, c.up) {
+			t.Fatalf("must not tuck: %+v", c)
+		}
+	}
+	if d, m := miniButtonCentre(1000, 1, true), miniButtonCentre(1000, 1, false); m-d != int32(layout.MiniRefreshW) || m != 1000-int32(layout.MiniRefreshW/2) {
+		t.Fatalf("Discord centre %d, maximize %d", d, m)
+	}
+}

@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.60.2: Discord from the full overlay tucks AFKed
+
+- Topmost AFKed hid Discord's open/minimize behind its panel; opening Discord (or sharing) from the full overlay now minimizes AFKed to the icon, Discord button under the pointer (`tuckForDiscord`, `miniButtonCentre`).
+
 ## 2026-12-11 — v0.60.1: squarer small icon; logo click area
 
 - `layout.MiniRadius` = 10 for the small icon; the game logo/name refresh area is exactly what's drawn (`UIState.ImageSize`).

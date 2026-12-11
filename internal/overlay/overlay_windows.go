@@ -161,38 +161,39 @@ type Overlay struct {
 	prog    [2]int // loading bar: sources checked / total (set off-thread)
 	progKey string
 	// Loading screen and fade-in (UI thread only).
-	loading       bool
-	loadShownAt   time.Time
-	readyAt       time.Time
-	loadFrac      float64
-	readyPending  *briefing.Briefing
-	fading        bool
-	fadeStart     time.Time
-	fadeFrom      layout.Layout
-	fadeLen       time.Duration      // this fade's length (fadeDur, or quick for the shortcut)
-	fadeOut       bool               // fading the briefing away, then hide
-	miniKnown     map[string]bool    // stories on screen when minimized
-	pendingNotify *briefing.Briefing // from Notify (o.mu)
-	freshKnown    map[string]bool    // same, carried through the maximize loading screen
-	pulseAt       time.Time          // the icon's new-content pulse started
-	sbDrag        bool               // dragging the scrollbar
-	miniScroll    float64            // scroll position when minimized
-	land          lander             // the small icon's Soft Landing state
-	miniLaunch    bool               // started minimized: the first result fills the count quietly
-	textDrag      bool               // selecting text with the mouse
-	textUp        bool               // the next button-up belongs to a text gesture
-	textAnchor    int                // where the drag selection started (rune)
-	lastDown      time.Time          // previous button-down, for double-click
-	lastDownX     float64
-	lastDownY     float64
-	ncTracking    bool    // WM_NCMOUSELEAVE requested (drag area)
-	miniDX        int32   // minimized: shift so maximize sits under the cursor
-	mdragV        float64 // autoscroll speed (DIPs per second)
-	quickLoad     bool    // a refresh of the briefed game: short completion
-	mdrag         bool    // middle button held: drag to scroll
-	mdragY        float64 // last pointer y while middle-dragging (DIPs)
-	recKey        bool    // Settings › Shortcut › Custom: waiting for keys
-	recMsg        string
+	loading          bool
+	loadShownAt      time.Time
+	readyAt          time.Time
+	loadFrac         float64
+	readyPending     *briefing.Briefing
+	fading           bool
+	fadeStart        time.Time
+	fadeFrom         layout.Layout
+	fadeLen          time.Duration      // this fade's length (fadeDur, or quick for the shortcut)
+	fadeOut          bool               // fading the briefing away, then hide
+	miniKnown        map[string]bool    // stories on screen when minimized
+	pendingNotify    *briefing.Briefing // from Notify (o.mu)
+	freshKnown       map[string]bool    // same, carried through the maximize loading screen
+	pulseAt          time.Time          // the icon's new-content pulse started
+	sbDrag           bool               // dragging the scrollbar
+	miniScroll       float64            // scroll position when minimized
+	land             lander             // the small icon's Soft Landing state
+	miniAlignDiscord bool               // minimize: land the Discord button under the pointer
+	miniLaunch       bool               // started minimized: the first result fills the count quietly
+	textDrag         bool               // selecting text with the mouse
+	textUp           bool               // the next button-up belongs to a text gesture
+	textAnchor       int                // where the drag selection started (rune)
+	lastDown         time.Time          // previous button-down, for double-click
+	lastDownX        float64
+	lastDownY        float64
+	ncTracking       bool    // WM_NCMOUSELEAVE requested (drag area)
+	miniDX           int32   // minimized: shift so maximize sits under the cursor
+	mdragV           float64 // autoscroll speed (DIPs per second)
+	quickLoad        bool    // a refresh of the briefed game: short completion
+	mdrag            bool    // middle button held: drag to scroll
+	mdragY           float64 // last pointer y while middle-dragging (DIPs)
+	recKey           bool    // Settings › Shortcut › Custom: waiting for keys
+	recMsg           string
 
 	// UI-thread state
 	hwnd     uintptr
@@ -853,7 +854,9 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.st.Shared = true
 			winapi.SetTimer(o.hwnd, sharedID, 4000)
 			if o.CB.OpenDiscord != nil && o.st.HasDiscord {
+				up := o.CB.DiscordUp != nil && o.CB.DiscordUp()
 				o.CB.OpenDiscord()
+				o.tuckForDiscord(up)
 			}
 			o.relayout()
 		}
@@ -1193,7 +1196,9 @@ func (o *Overlay) activate(h layout.Hit) {
 		if o.CB.OpenDiscord != nil {
 			// (Discord's own window decides open vs minimize; AFKed never
 			// takes the keyboard, so Discord stays in front when it was.)
+			up := o.CB.DiscordUp != nil && o.CB.DiscordUp()
 			o.CB.OpenDiscord()
+			o.tuckForDiscord(up)
 		}
 	case layout.ActSettingsAdvanced:
 		o.st.SettingsAdvanced = !o.st.SettingsAdvanced
@@ -2504,7 +2509,7 @@ func (o *Overlay) minimize() {
 	r := winapi.WindowRect(o.hwnd)
 	if p.Y >= r.Top-40 && p.Y <= r.Bottom+40 && p.X >= r.Left-200 && p.X <= r.Right+200 {
 		// Centre of the open button (the icon's last one) onto the pointer.
-		btn := r.Right - int32(layout.MiniRefreshW*o.scale/2)
+		btn := miniButtonCentre(r.Right, o.scale, o.miniAlignDiscord && o.st.HasDiscord)
 		if d := p.X - btn; d != 0 {
 			o.miniDX = d
 			o.relayout()
@@ -2831,4 +2836,16 @@ func (o *Overlay) showMini(b briefing.Briefing) {
 	o.relayout()
 	winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
 	o.logOnScreen(b, "minimized")
+}
+
+// tuckForDiscord: Discord just came forward from the full overlay: AFKed
+// becomes the small icon so Discord isn't hidden behind it, with the
+// icon's Discord button under the pointer (see loadsafe.go).
+func (o *Overlay) tuckForDiscord(discordWasInFront bool) {
+	if !tuckForDiscord(o.st.Minimized, o.loading, o.b.GameKey, discordWasInFront) {
+		return
+	}
+	o.miniAlignDiscord = true
+	o.minimize()
+	o.miniAlignDiscord = false
 }
