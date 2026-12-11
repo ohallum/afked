@@ -600,3 +600,13 @@ func TestDiscordButtonLit(t *testing.T) {
 		}
 	}
 }
+
+// TestMenuLogoDoesNotRefresh (founder, 2026-12-11): the slide-out menu's
+// logo closes the menu; it doesn't refresh.
+func TestMenuLogoDoesNotRefresh(t *testing.T) {
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	L := Build(briefing.Demo(now), UIState{DrawerT: 1}, ApproxMeasurer{}, 760, 900, now)
+	if h, ok := L.HitTest(80, 26, 0); !ok || h.Action == ActRefresh {
+		t.Fatalf("menu logo: %+v", h)
+	}
+}

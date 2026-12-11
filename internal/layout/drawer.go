@@ -150,10 +150,9 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 		Op{Kind: OpPath, X: wx, Y: wb, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
 		Op{Kind: OpPath, X: wx, Y: wb, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
 		Op{Kind: OpPath, X: wx, Y: wb, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple})
-	// The menu's logo refreshes too (founder, 2026-12-11), like the header's.
-	if b.GameKey != "" && !IsLoading(b) {
-		hits = append(hits, Hit{X: wx - 2, Y: top, W: WordmarkWidth*wmScale + 6, H: c.Hit, Action: ActRefresh, Index: 1, Tip: "Refresh", Key: true})
-	}
+	// The menu's logo doesn't refresh (founder, 2026-12-11: "I don't like
+	// afked click refreshes it in the slide"): it closes the menu.
+	hits = append(hits, Hit{X: wx - 2, Y: top, W: WordmarkWidth*wmScale + 6, H: c.Hit, Action: ActMenu, Tip: "Close menu", Key: true})
 	y := c.HeaderH + 6
 	active := navActive(b, st)
 	f := Font{Size: 14, Line: 20, Weight: 600}
