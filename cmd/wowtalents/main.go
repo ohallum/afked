@@ -26,6 +26,7 @@ var client = &http.Client{Timeout: 30 * time.Second}
 
 func main() {
 	probe := flag.Bool("probe", false, "write a structure report instead of the data file")
+	nsProbe := flag.Bool("probe-ns", false, "report which namespaces have talent data (Forever / Classic)")
 	out := flag.String("out", "wow-talents.json", "output file")
 	region := flag.String("region", "us", "API region")
 	flag.Parse()
@@ -37,6 +38,10 @@ func main() {
 	tok, err := token(id, secret)
 	if err != nil {
 		fail(err)
+	}
+	if *nsProbe {
+		probeNamespaces(tok, *region)
+		return
 	}
 	api := fmt.Sprintf("https://%s.api.blizzard.com", *region)
 	ns := "static-" + *region
@@ -159,4 +164,48 @@ func write(p, s string) {
 func fail(err error) {
 	fmt.Fprintln(os.Stderr, "wowtalents:", err)
 	os.Exit(1)
+}
+
+// probeNamespaces: which static namespaces answer which talent endpoints
+// (status and top-level keys only; no data is printed or stored).
+func probeNamespaces(tok, region string) {
+	nss := []string{"static-forever-" + region, "static-classic1x-" + region, "static-classic-" + region, "static-" + region}
+	paths := []string{"/data/wow/talent/index", "/data/wow/talent-tree/index", "/data/wow/talent/130437", "/data/wow/talent/141297", "/data/wow/playable-class/index", "/data/wow/playable-specialization/index", "/data/wow/spell/130437"}
+	for _, ns := range nss {
+		for _, p := range paths {
+			u := fmt.Sprintf("https://%s.api.blizzard.com%s?namespace=%s&locale=en_US", region, p, ns)
+			req, _ := http.NewRequest("GET", u, nil)
+			req.Header.Set("Authorization", "Bearer "+tok)
+			resp, err := client.Do(req)
+			if err != nil {
+				fmt.Printf("%s %s: %v\n", ns, p, err)
+				continue
+			}
+			b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+			resp.Body.Close()
+			var m map[string]any
+			json.Unmarshal(b, &m)
+			var ks []string
+			for k, v := range m {
+				switch x := v.(type) {
+				case []any:
+					ks = append(ks, fmt.Sprintf("%s[%d]", k, len(x)))
+				case string:
+					if k == "name" || k == "description" {
+						if len(x) > 60 {
+							x = x[:60]
+						}
+						ks = append(ks, k+"="+x)
+					} else {
+						ks = append(ks, k)
+					}
+				default:
+					ks = append(ks, k)
+				}
+			}
+			sort.Strings(ks)
+			fmt.Printf("%s %s: HTTP %d %s\n", ns, p, resp.StatusCode, strings.Join(ks, " "))
+			time.Sleep(80 * time.Millisecond)
+		}
+	}
 }

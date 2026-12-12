@@ -78,6 +78,10 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	wmScale := wmH / (WordmarkBottom - WordmarkTop)
 	wmW := WordmarkWidth * wmScale
 	wy := (c.HeaderH-wmH)/2 - WordmarkTop*wmScale
+	// Level 100's AFKed Inferno: flames behind the wordmark (FireT clock).
+	if st.XP != nil && st.XP.Enabled && st.XP.EquippedIn("logo") == "logo:inferno" {
+		L.Header = append(L.Header, InfernoOps(x+2, (c.HeaderH-wmH)/2, wmW, wmH, st.FireT)...)
+	}
 	L.Header = append(L.Header,
 		Op{Kind: OpPath, X: x + 2, Y: wy, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
 		Op{Kind: OpPath, X: x + 2, Y: wy, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},

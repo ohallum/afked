@@ -423,5 +423,34 @@ func BarOps(x, y, w, h, p float64, id string) []Op {
 			ops = append(ops, Op{Kind: OpRoundRect, X: x + 2, Y: y + 1, W: math.Max(fw-4, 1), H: h * 0.35, Radius: h / 4, Fill: Mix(Color(c[2]), Color(c[0]), 0.5)})
 		}
 	}
+	// Each bar's own mark over the fill (so no two bars look alike).
+	dot := func(cx, d float64, col Color) {
+		ops = append(ops, Op{Kind: OpRoundRect, X: cx - d/2, Y: y + h/2 - d/2, W: d, H: d, Radius: d / 2, Fill: col})
+	}
+	switch r.ID {
+	case "bar:spark": // sparks riding the fill
+		for xx := h; xx < fw-h/2; xx += h * 3 {
+			dot(x+xx, math.Max(h*0.45, 2), Color(c[2]))
+		}
+		dot(x+fw-h/2, math.Max(h*0.8, 3), 0xFFFFFF) // the leading spark
+	case "bar:operator": // tactical ticks
+		for xx := w / 10; xx < w; xx += w / 10 {
+			ops = append(ops, Op{Kind: OpRoundRect, X: x + xx, Y: y, W: 1, H: h, Fill: Mix(Color(c[1]), Color(c[0]), 0.6)})
+		}
+	case "bar:velocity": // redline: the last fifth glows
+		ops = append(ops, Op{Kind: OpRoundRect, X: x + w*0.8, Y: y - 1, W: w * 0.2, H: h + 2, Radius: (h + 2) / 2, Fill: Mix(Color(c[0]), T.PanelBg, 0.35)})
+	case "bar:evergreen": // vine leaves
+		for xx := h * 2; xx < fw-h; xx += h * 4 {
+			ops = append(ops, Op{Kind: OpPath, X: 0, Y: 0, W: 1, Text: pathOf(poly(x+xx, y+h/2, math.Max(h*0.6, 2.5), 4, 0.6, 0)), Fill: Color(c[2])})
+		}
+	case "bar:animated": // living current: diagonal stripes
+		for xx := 0.0; xx < fw-h; xx += h * 1.6 {
+			ops = append(ops, Op{Kind: OpStroke, X: 0, Y: 0, W: math.Max(h*0.3, 1.2), Color: Color(c[2]), Alpha: 0.7, Pts: []float64{x + xx, y + h, x + xx + h*0.8, y}})
+		}
+	case "bar:ascendant": // starlight
+		for xx := h; xx < fw-h/2; xx += h * 2.5 {
+			ops = append(ops, Op{Kind: OpPath, X: 0, Y: 0, W: 1, Text: pathOf(poly(x+xx, y+h/2, math.Max(h*0.5, 2.5), 4, 0, math.Max(h*0.18, 1))), Fill: Color(c[2])})
+		}
+	}
 	return ops
 }

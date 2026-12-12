@@ -241,6 +241,8 @@ type UIState struct {
 	Celebration  *xp.Celebration
 	CelebrateT   float64
 	CelebrateOut float64 // 0..1 fade-out of the notice
+	// FireT: clock (seconds) for the AFKed Inferno logo flames.
+	FireT float64
 	// SkipVideos: the curated top already showed Worth Watching, so the
 	// sections below don't repeat it.
 	SkipVideos bool

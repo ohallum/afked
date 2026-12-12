@@ -195,3 +195,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Level-up notice fades on its own (5 s, 7 s with Equip now) and the next one shows | internal/overlay:TestXPNoticeFades |
 | 2026-12-12 | Game topic tabs show names only, no counts | internal/layout:TestIntelTabsHaveNoCounts |
 | 2026-12-12 | Specific topics of broad kinds match their own words only ("How to get your Battle.net 30-year recap" isn't Ranked Play) | internal/catalog:TestSpecificTopicsDontBorrowCatchAlls |
+| 2026-12-12 | Every XP item, equipped, changes what's drawn (backgrounds, effects, themes, bars all render); every item has a Locker preview; the level 100 AFKed Inferno flames move | internal/layout:TestEveryItemShows |
+| 2026-12-12 | WoW Forever gear progression: pre-raid BiS / BiS / PvP BiS per spec, items linked to Wowhead Forever, saved with the build; PvP has no invented list | internal/layout:TestForeverGearProgression |

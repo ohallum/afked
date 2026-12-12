@@ -46,6 +46,7 @@ const (
 	discordID = 12 // after the Discord button: quick checks while Discord comes forward
 	shareID   = 13 // Share AFKed: the copied state's frames (only while it changes)
 	xpID      = 14 // AFKed XP: "+XP" float and celebration frames (only while they move)
+	fireID    = 15 // AFKed Inferno logo flames: ~12 fps, only while shown in front
 )
 
 // MiniRefresh: how often a minimized AFKed checks for news (founder,
@@ -157,9 +158,11 @@ type Callbacks struct {
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
 type Overlay struct {
-	CB  Callbacks
-	Lab LabCallbacks
-	xpu xpUI
+	fireOn    bool      // AFKed Inferno flames running
+	fireStart time.Time // their clock
+	CB        Callbacks
+	Lab       LabCallbacks
+	xpu       xpUI
 	// Logf records when the window really reaches the screen (founder
 	// debug 2026-12-09: the log must answer "did it come up?"). nil = off.
 	Logf func(format string, args ...any)
@@ -1836,6 +1839,12 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			}
 			return 0
 		}
+		if w == fireID {
+			if !o.fireFrame() {
+				winapi.KillTimer(hwnd, fireID)
+			}
+			return 0
+		}
 		if w == shareID {
 			ms := float64(time.Since(o.shareAt)) / float64(time.Millisecond)
 			t := layout.ShareT(ms)
@@ -3230,6 +3239,7 @@ func (o *Overlay) syncXP() {
 		o.st.XP = nil
 	}
 	o.st.ShareXPEligible = s.Enabled && s.ShareEligible(time.Now())
+	o.fireSync(s)
 	now := time.Now()
 	if o.CB.XPGain != nil {
 		n, at := o.CB.XPGain()
@@ -3265,5 +3275,32 @@ func (o *Overlay) xpFrames() bool {
 		tick = 200 // a notice sitting still: just wait for its fade
 	}
 	winapi.SetTimer(o.hwnd, xpID, tick)
+	return true
+}
+
+// fireSync starts the AFKed Inferno flames when the level 100 logo effect
+// is equipped and AFKed is in front (reduced motion: still flames).
+func (o *Overlay) fireSync(s xp.State) {
+	on := s.Enabled && s.EquippedIn("logo") == "logo:inferno" && o.visible && !o.st.Minimized
+	if !on || winapi.ReduceMotion() {
+		o.fireOn = false
+		o.st.FireT = 0.6
+		return
+	}
+	if !o.fireOn {
+		o.fireOn, o.fireStart = true, time.Now()
+		winapi.SetTimer(o.hwnd, fireID, 83)
+	}
+}
+
+// fireFrame: one flame frame; false stops the timer.
+func (o *Overlay) fireFrame() bool {
+	if !o.fireOn || !o.visible || o.st.Minimized {
+		o.fireOn = false
+		return false
+	}
+	o.st.FireT = time.Since(o.fireStart).Seconds()
+	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+	winapi.InvalidateRect(o.hwnd)
 	return true
 }

@@ -39,9 +39,10 @@ func xpPill(L *Layout, st UIState, m Measurer, right, top float64, c Chrome) flo
 	w := 6 + 24 + 6 + barW + 10
 	x := right - w
 	hover := st.Hover.Action == ActJourney && st.Hover.Index == -1
-	fill := Mix(TokBrandAfkPurple, T.PanelBg, 0.10)
+	acc, _ := themeColor(*s) // the equipped theme tints the pill
+	fill := Mix(acc, T.PanelBg, 0.12)
 	if hover || st.Page == PageJourney {
-		fill = Mix(TokBrandAfkPurple, T.PanelBg, 0.22)
+		fill = Mix(acc, T.PanelBg, 0.24)
 	}
 	L.Header = append(L.Header, Op{Kind: OpRoundRect, X: x, Y: top, W: w, H: h, Radius: c.BtnR, Fill: fill})
 	L.Header = append(L.Header, EmblemOps(x+5, top+(h-26)/2, 26, s.Level, s.Prestige)...)
@@ -207,6 +208,7 @@ func journeyOverview(m Measurer, s xp.State, st UIState, pad, w float64, now tim
 	// Hero card with the equipped calling card as its banner.
 	heroH := 200.0
 	O = append(O, xcard(pad, y, w, heroH, Mix(deep, T.CardBg, 0.55), Mix(acc, T.CardBg, 0.45)))
+	O = append(O, BackgroundOps(pad, y+64, w, heroH-64, s.EquippedIn("background"))...)
 	banner := CardOps(m, pad+1, y+1, w-2, 64, s.EquippedIn("card"))
 	if k := len(banner) - 1; k > 0 { // the card's name goes right, clear of the portrait
 		nm := banner[k]
@@ -400,6 +402,16 @@ func previewOps(m Measurer, r xp.Reward, x, y, size float64) []Op {
 		ops = append(ops, Op{Kind: OpRoundRect, X: x + size*0.12, Y: y + size*0.38, W: size * 0.76, H: size * 0.24, Radius: 4, Fill: Color(r.Colors[0])},
 			Op{Kind: OpRoundRect, X: x + size*0.2, Y: y + size*0.46, W: size * 0.6, H: size * 0.08, Radius: 2, Fill: Color(r.Colors[2])},
 			Op{Kind: OpPath, X: x, Y: y, W: size / 100, Text: pathOf(poly(50, 32, 9, 4, 0, 0)), Fill: Color(r.Colors[2])})
+	case "logo":
+		sc := (size - 16) / WordmarkWidth
+		wh := (WordmarkBottom - WordmarkTop) * sc
+		wy := y + size/2 + wh/2 - WordmarkBottom*sc
+		if r.ID == "logo:inferno" {
+			ops = append(ops, InfernoOps(x+8, y+size/2-wh/2, size-16, wh, 0.6)...)
+		}
+		ops = append(ops, Op{Kind: OpPath, X: x + 8, Y: wy, W: sc, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
+			Op{Kind: OpPath, X: x + 8, Y: wy, W: sc, Text: WordmarkEd, Fill: TokBrandCloudWhite},
+			Op{Kind: OpPath, X: x + 8, Y: wy, W: sc, Text: WordmarkDot, Fill: TokBrandAfkPurple})
 	case "badge":
 		if strings.HasPrefix(r.ID, "insignia:") {
 			n := 0
@@ -650,6 +662,7 @@ func passportView(m Measurer, b briefing.Briefing, s xp.State, st UIState, pad, 
 	y := 0.0
 	// Passport cover.
 	O = append(O, xcard(pad, y, w, 150, Mix(deep, T.CardBg, 0.4), Mix(acc, T.CardBg, 0.5)))
+	O = append(O, BackgroundOps(pad, y, w, 150, s.EquippedIn("background"))...)
 	O = append(O, Op{Kind: OpText, X: pad + 18, Y: y + 16, Text: "GAMING PASSPORT", Font: Font{Size: 12, Line: 16, Weight: 800, Tracking: 2}, Color: Mix(acc, 0xFFFFFF, 0.4)})
 	O = append(O, FrameOps(pad+18, y+42, 84, s.EquippedIn("frame"))...)
 	O = append(O, Op{Kind: OpRoundRect, X: pad + 25, Y: y + 49, W: 70, H: 70, Radius: 35, Fill: 0x0B0B12})
@@ -806,6 +819,8 @@ func celebrate(L *Layout, m Measurer, s xp.State, c xp.Celebration, st UIState, 
 	var O []Op
 	O = append(O, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 14, Fill: Mix(deep, T.CardBg, 0.25), Border: Mix(acc, T.CardBg, 0.55), HasBorder: true})
 	ix, iy := x+12, y+(h-icon)/2
+	// The equipped level-up effect plays around the icon.
+	O = append(O, EffectOps(ix+icon/2, iy+icon/2, icon/2+2, s.EquippedIn("effect"), in)...)
 	switch {
 	case reward != nil:
 		O = append(O, previewOps(m, *reward, ix, iy, icon)...)
