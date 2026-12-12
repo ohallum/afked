@@ -1127,7 +1127,6 @@ func TestVideosRefreshDuringPlay(t *testing.T) {
 	}
 }
 
-
 // TestPresentingPartner: a presenting partner appears only in preview mode,
 // counts one qualified impression per briefing session (refreshes don't
 // add more), and clicks are counted locally. Public config: nothing.
