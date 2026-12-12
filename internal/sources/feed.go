@@ -464,7 +464,7 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 			Official:   fd.Kind == "official",
 			Kind:       fd.Kind,
 			Role:       fd.Role,
-			Highlights: ExtractHighlights(firstNonEmpty(full, desc), map[bool]int{true: 10, false: 4}[cat == CatPatch]),
+			Highlights: ExtractHighlights(firstNonEmpty(full, desc), HighlightLimit(cat, title)),
 			Groups:     ExtractGroups(firstNonEmpty(full, desc)),
 			Image:      firstNonEmpty(img, FirstImage(full+" "+desc)),
 			Loadout:    ExtractLoadout(title, firstNonEmpty(full, desc)),
@@ -595,4 +595,19 @@ func hostOf(u string) string {
 		return strings.ToLower(pu.Hostname())
 	}
 	return ""
+}
+
+// reChangeList: a headline announcing a list of changes (hotfixes,
+// buffs and nerfs, balance or tuning changes), whatever its category.
+var reChangeList = regexp.MustCompile(`(?i)\b(hotfix(es)?|patch notes?|buffs?|buffed|nerfs?|nerfed|balance (changes?|update)|changes|adjustments|tuning|reworks?|reworked)\b`)
+
+// HighlightLimit: how many lines to keep from an article. A list of
+// changes keeps up to 10 like patch notes, so no change is cut off
+// (founder, 2026-12-11: "Mage and Priest Shields Buffed in Latest
+// Hotfixes" lost Warlock Drain Life at the 4-line limit for news).
+func HighlightLimit(cat Category, title string) int {
+	if cat == CatPatch || reChangeList.MatchString(title) {
+		return 10
+	}
+	return 4
 }

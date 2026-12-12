@@ -118,4 +118,6 @@ Background refreshes only. **A game launch and the Refresh button read every sou
 | Settings pages | 48 h |
 | Toolkit and Discord links | 7 days (verified in CI, shipped with the app; site icons fetched once) |
 
+Only the game you're in refreshes automatically, never other games (founder, 2026-12-11). With no game running nothing refreshes; launching a game, opening one, or pressing refresh reads that game alone (`app:TestAutoRefreshOnlyTheGameYouAreIn`).
+
 Retry-After is honoured (up to 24 h). A 401/403/451 answer pauses that site for 24 h and its automatic refreshes for 7 days. For background refreshes, Cache-Control freshness and each source's daily cap still apply and win when stricter; a player's refresh revalidates instead (conditional request). AFKed's own `afked-data` stays at 24 h (rebuilt weekly in CI).

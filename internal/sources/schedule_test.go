@@ -156,3 +156,23 @@ func TestFavoriteCreatorFeeds(t *testing.T) {
 		}
 	}
 }
+
+// Founder (2026-12-11): a hotfix article filed as news kept only 4 lines,
+// cutting changes off. Any change-list headline keeps up to 10 lines.
+func TestChangeListsKeepAllChanges(t *testing.T) {
+	for _, c := range []struct {
+		cat   Category
+		title string
+		want  int
+	}{
+		{CatNews, "Mage and Priest Shields Buffed in Latest Hotfixes for WoW: Forever", 10},
+		{CatNews, "Valorant 9.04 balance changes: Jett nerfed, Sova buffed", 10},
+		{CatNews, "Weapon adjustments coming to Warzone next week", 10},
+		{CatPatch, "Patch 3.2", 10},
+		{CatNews, "Blizzard announces new cinematic", 4},
+	} {
+		if got := HighlightLimit(c.cat, c.title); got != c.want {
+			t.Fatalf("%q: %d lines, want %d", c.title, got, c.want)
+		}
+	}
+}

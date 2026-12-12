@@ -251,21 +251,6 @@ func TestDismissMuteAndOpen(t *testing.T) {
 	}
 }
 
-func TestPrefetchTargets(t *testing.T) {
-	a, _, p, _ := newApp(t, &fakeFetcher{})
-	p.lib = []detect.InstalledGame{
-		{Key: "steam-1", SteamAppID: 1, LastPlayed: t0.Add(-24 * time.Hour)},
-		{Key: "steam-2", SteamAppID: 2, LastPlayed: t0.Add(-90 * 24 * time.Hour)}, // too old
-		{Key: "epic-x", LastPlayed: t0},                                           // no source
-		{Key: "steam-3", SteamAppID: 3},                                           // never played
-	}
-	a.state.Games["steam-9"] = &store.GameState{SteamAppID: 9, LastStart: t0.Add(-time.Hour)}
-	got := a.PrefetchTargets()
-	if len(got) != 2 || got[0].Key != "steam-9" || got[1].Key != "steam-1" {
-		t.Fatalf("targets = %+v", got)
-	}
-}
-
 type fakeSponsors struct{ item *sources.Item }
 
 func (f fakeSponsors) Pick(string, int, time.Time) *sources.Item { return f.item }
@@ -367,18 +352,6 @@ func TestPauseClearAndReset(t *testing.T) {
 	a.ResetSettings()
 	if a.Settings().Overlay.Corner != "top-right" {
 		t.Fatal("reset restores defaults")
-	}
-}
-
-func TestPrefetchSkipsTools(t *testing.T) {
-	a, _, p, _ := newApp(t, &fakeFetcher{})
-	p.lib = []detect.InstalledGame{
-		{Key: "steam-228980", Name: "Steamworks Common Redistributables", SteamAppID: 228980, LastPlayed: t0, Tool: true},
-		{Key: "steam-1", SteamAppID: 1, LastPlayed: t0},
-	}
-	got := a.PrefetchTargets()
-	if len(got) != 1 || got[0].Key != "steam-1" {
-		t.Fatalf("tools must not be prefetched: %+v", got)
 	}
 }
 
@@ -1152,25 +1125,8 @@ func TestVideosRefreshDuringPlay(t *testing.T) {
 	if len(ui.shows) != shows {
 		t.Fatal("a closed briefing must never be reopened by a refresh")
 	}
-
-	// Background: a Battle.net game (no Steam ID) is a prefetch target.
-	a.Fetchers = append(a.Fetchers, bnetFetcher{})
-	a.state.Games["bnet-wow"] = &store.GameState{Name: "World of Warcraft", LastStart: c.now().Add(-time.Hour)}
-	found := false
-	for _, tg := range a.PrefetchTargets() {
-		found = found || tg.Key == "bnet-wow"
-	}
-	if !found {
-		t.Fatal("non-Steam games with sources must be refreshed in the background")
-	}
 }
 
-// bnetFetcher covers a non-Steam game, like the catalog feeds do.
-type bnetFetcher struct{}
-
-func (bnetFetcher) Name() string                                               { return "bnet" }
-func (bnetFetcher) Covers(key string, _ int) bool                              { return key == "bnet-wow" }
-func (bnetFetcher) Fetch(context.Context, string, int) ([]sources.Item, error) { return nil, nil }
 
 // TestPresentingPartner: a presenting partner appears only in preview mode,
 // counts one qualified impression per briefing session (refreshes don't
@@ -1546,5 +1502,30 @@ func TestExitGameSetting(t *testing.T) {
 	}
 	if shows == 0 {
 		t.Fatal("the next launch showed its briefing")
+	}
+}
+
+// TestBriefingLogoMatchesMyGames (founder, 2026-12-11: "no logo showing
+// here but showing in discover and game browser, make sure logos showing
+// everywhere"): the briefing takes its pictures from the same Steam app as
+// My Games and Discover, including one found by the store lookup, and keeps
+// the official brand logo as a fallback when Steam has no logo image.
+func TestBriefingLogoMatchesMyGames(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.BrandLogo = func(string) string { return "https://example.com/brand.png" }
+	a.state.ArtLookup = map[string]store.ArtLookup{"xbox-halo": {SteamAppID: 1240440}}
+	b := a.build(detect.Game{Key: "xbox-halo", Name: "Halo Infinite"}, nil, time.Time{}, false, false)
+	if b.Logo != sources.SteamLogo(1240440) || b.Art != sources.SteamHeader(1240440) {
+		t.Fatalf("briefing pictures not from the looked-up Steam app: logo %q art %q", b.Logo, b.Art)
+	}
+	if b.LogoAlt != "https://example.com/brand.png" {
+		t.Fatalf("brand logo fallback: %q", b.LogoAlt)
+	}
+	found := false
+	for _, u := range b.ImageURLs() {
+		found = found || u == b.LogoAlt
+	}
+	if !found {
+		t.Fatal("the fallback logo is never fetched")
 	}
 }

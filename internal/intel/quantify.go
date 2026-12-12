@@ -198,3 +198,27 @@ func stripSectionLabel(s string) string {
 	}
 	return s
 }
+
+// reChangeVerb: where a change line's subject ends ("Mage Ice Barrier
+// shield | increased by 10%").
+var reChangeVerb = regexp.MustCompile(`(?i)\s+(?:has been |have been |is |are |was |were |now )?(increased|decreased|reduced|raised|lowered|buffed|nerfed|changed|adjusted|improved|removed|no longer|now (deals?|does|has|grants?|lasts?)|from \d)`)
+
+// ChangeSubject: what a balance line changes, in the line's own words
+// ("Priest Power Word: Shield shield increased by 6.9%…" → "Priest Power
+// Word: Shield"). "" when there's no clear, short subject.
+func ChangeSubject(text string) string {
+	loc := reChangeVerb.FindStringIndex(text)
+	if loc == nil || loc[0] == 0 {
+		return ""
+	}
+	subj := strings.TrimSpace(strings.Trim(text[:loc[0]], " -–—:,."))
+	w := strings.Fields(subj)
+	if n := len(w); n >= 2 && strings.EqualFold(strings.TrimRight(w[n-1], "s:"), strings.TrimRight(w[n-2], "s:")) {
+		w = w[:n-1] // "Power Word: Shield shield" → "Power Word: Shield"
+	}
+	subj = strings.Join(w, " ")
+	if len(w) == 0 || len(w) > 7 || len(subj) > 48 {
+		return "" // a sentence, not a name
+	}
+	return subj
+}

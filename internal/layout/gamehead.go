@@ -97,16 +97,20 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	// The click area is exactly what's drawn (founder, 2026-12-11: "it's
 	// refreshing in areas that aren't on the logo").
 	var nameHit [4]float64 // x, y, w, h relative to the header's origin
-	if st.img(b.Logo) {
+	logo := b.Logo
+	if !st.img(logo) && st.img(b.LogoAlt) {
+		logo = b.LogoAlt // Steam has no logo image for this game
+	}
+	if st.img(logo) {
 		// The game's own logo (founder: show the game logo at the top).
 		lh := 58.0
 		if !wide {
 			lh = 44
 		}
 		bw := minf(textW, 260)
-		add([]Op{{Kind: OpImage, X: 0, Y: ty - 4, W: bw, H: lh, Text: b.Logo, Contain: true}}, pad, cy)
+		add([]Op{{Kind: OpImage, X: 0, Y: ty - 4, W: bw, H: lh, Text: logo, Contain: true}}, pad, cy)
 		nameHit = [4]float64{0, ty - 4, bw, lh}
-		if fw, fh, ok := logoFit(st, b.Logo, bw, lh); ok { // Contain: left-aligned, centred vertically
+		if fw, fh, ok := logoFit(st, logo, bw, lh); ok { // Contain: left-aligned, centred vertically
 			nameHit = [4]float64{0, ty - 4 + (lh-fh)/2, fw, fh}
 		}
 		ty += lh + 2

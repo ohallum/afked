@@ -55,14 +55,11 @@ type SponsorProvider interface {
 
 // App wires everything together.
 type App struct {
-	favURLs  atomic.Pointer[[]string] // favorite creators' URLs, lock-free (see FavCreatorURLs)
-	artQueue map[string]string        // My Games entries awaiting a Steam art lookup (a.mu)
-	sawGame  bool                     // a game was detected since AFKed started (a.mu)
-	// WarmIdleCaches keeps recent games fresh with no game running. Off
-	// since 2026-12-11 (automatic refreshes follow the active game only).
-	WarmIdleCaches bool
-	last           briefing.Briefing // most recent briefing (for the hotkey after the game closed)
-	lastVisible    bool
+	favURLs     atomic.Pointer[[]string] // favorite creators' URLs, lock-free (see FavCreatorURLs)
+	artQueue    map[string]string        // My Games entries awaiting a Steam art lookup (a.mu)
+	sawGame     bool                     // a game was detected since AFKed started (a.mu)
+	last        briefing.Briefing        // most recent briefing (for the hotkey after the game closed)
+	lastVisible bool
 	// onScreen: the game whose briefing the overlay is showing ("" when
 	// hidden). Another game can run in the background meanwhile.
 	onScreen string
@@ -659,7 +656,7 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 		cp, newGame = a.active.copy, a.active.newGame
 	}
 	b := briefing.Build(briefing.Input{
-		Discover: disc, SteamAppID: g.SteamAppID, Profile: a.profile(),
+		Discover: disc, SteamAppID: a.steamIDLocked(g.Key, g.Name, g.SteamAppID), Profile: a.profile(),
 		GameKey: g.Key, GameName: g.Name, Items: items, Game: base,
 		Settings: a.settings, Clicks: a.preferencesLocked(), LastPlayedHint: hint,
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
@@ -1101,40 +1098,12 @@ func (a *App) prefetchLoop(ctx context.Context) {
 			a.Sleep(ctx, sources.AutoCheck+time.Duration(rand.Int63n(int64(3*time.Minute))))
 			continue
 		}
-		// No game running: automatic refreshes stop (founder rules 3 and
-		// 10, 2026-12-11). Launching a game refreshes it as before.
-		if !a.WarmIdleCaches {
-			a.Sleep(ctx, sources.AutoCheck)
-			continue
-		}
-		for _, t := range a.PrefetchTargets() {
-			if ctx.Err() != nil || a.gameRunning() {
-				break
-			}
-			if c := a.Store.LoadNews(t.Key); c != nil && a.Now().Sub(c.FetchedAt) < a.refreshEvery(t) {
-				continue
-			}
-			a.refresh(sources.WithBackground(ctx), t.Key, t.SteamAppID)
-			a.Sleep(ctx, time.Duration(5+rand.Intn(25))*time.Second)
-		}
-		a.Sleep(ctx, time.Hour+time.Duration(rand.Int63n(int64(15*time.Minute))))
+		// No game running: nothing refreshes automatically, and no other
+		// game ever does (founder, 2026-12-11: "it should only auto refresh
+		// the one game you are in, never all the games at once"). Launching
+		// a game, opening one, or pressing refresh reads that game alone.
+		a.Sleep(ctx, sources.AutoCheck)
 	}
-}
-
-// refreshEvery: adaptive background interval (Founder Cost Mandate §12):
-// a game played in the last 3 days follows the player's refresh setting
-// (default 3 h; was a fixed 6 h until 2026-12-09); others daily.
-func (a *App) refreshEvery(t Target) time.Duration {
-	if a.Now().Sub(t.last) < 72*time.Hour {
-		a.mu.Lock()
-		m := a.settings.RefreshIntervalMin
-		a.mu.Unlock()
-		if m < 60 {
-			m = 180
-		}
-		return time.Duration(m) * time.Minute
-	}
-	return 24 * time.Hour
 }
 
 // SessionRefresh: how often AFKed looks for due sources while a game runs.
@@ -1196,55 +1165,6 @@ func (a *App) gameRunning() bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	return a.active != nil
-}
-
-// Target is a game worth keeping fresh.
-type Target struct {
-	Key        string
-	SteamAppID int
-	last       time.Time
-	launches   int
-}
-
-// PrefetchTargets returns the 4 games most worth keeping ready: played
-// recently and often (COST-MODEL §5: fewer background requests).
-func (a *App) PrefetchTargets() []Target {
-	now := a.Now()
-	seen := map[string]*Target{}
-	a.mu.Lock()
-	for k, g := range a.state.Games {
-		// Any game with a source, not only Steam ones (2026-12-09: WoW's
-		// videos never refreshed in the background).
-		if now.Sub(g.LastStart) < 60*24*time.Hour && !a.settings.MutedGames[k] && a.hasSource(detect.Game{Key: k, SteamAppID: g.SteamAppID}) {
-			seen[k] = &Target{Key: k, SteamAppID: g.SteamAppID, last: g.LastStart, launches: g.Launches}
-		}
-	}
-	muted := a.settings.MutedGames
-	a.mu.Unlock()
-	for _, lg := range a.Watcher.Library(now) {
-		if lg.Tool || lg.SteamAppID == 0 || lg.LastPlayed.IsZero() || now.Sub(lg.LastPlayed) > 30*24*time.Hour || muted[lg.Key] {
-			continue
-		}
-		if t, ok := seen[lg.Key]; !ok {
-			seen[lg.Key] = &Target{Key: lg.Key, SteamAppID: lg.SteamAppID, last: lg.LastPlayed}
-		} else if lg.LastPlayed.After(t.last) {
-			t.last = lg.LastPlayed
-		}
-	}
-	out := make([]Target, 0, len(seen))
-	for _, t := range seen {
-		out = append(out, *t)
-	}
-	// Frequently and recently played first: launches weighted by recency.
-	score := func(t Target) float64 {
-		days := now.Sub(t.last).Hours() / 24
-		return float64(t.launches+1) / (1 + days)
-	}
-	sort.Slice(out, func(i, j int) bool { return score(out[i]) > score(out[j]) })
-	if len(out) > 4 {
-		out = out[:4]
-	}
-	return out
 }
 
 // ---- UI callbacks (called from the UI thread) ---------------------------
@@ -1730,6 +1650,24 @@ func (a *App) quietRelaunch(base *store.GameState, b briefing.Briefing, now time
 		return false
 	}
 	return (b.Recap || b.NewsCount() == 0) && !b.LatestPatchNew
+}
+
+// steamIDLocked: the Steam app a game's pictures come from: the one AFKed
+// knows (catalog, launcher), else the store lookup. Every screen uses this,
+// so a logo that shows in Discover and the game browser also shows in the
+// briefing (founder, 2026-12-11: "make sure logos showing everywhere").
+// a.mu held.
+func (a *App) steamIDLocked(key, name string, known int) int {
+	id := known
+	if id == 0 && a.SteamAppFor != nil {
+		id = a.SteamAppFor(key, name)
+	}
+	if id == 0 {
+		if l, ok := a.state.ArtLookup[key]; ok {
+			id = l.SteamAppID
+		}
+	}
+	return id
 }
 
 func (a *App) brandLogo(key string) string {
@@ -2376,16 +2314,7 @@ func (a *App) touchFavoritesLocked(game string, items []sources.Item) bool {
 // queued (founder, 2026-12-11: "all the logos are still messed up"). a.mu
 // held.
 func (a *App) setArtLocked(r *briefing.GameRef, known int) {
-	id := known
-	if id == 0 && a.SteamAppFor != nil {
-		id = a.SteamAppFor(r.Key, r.Name)
-	}
-	if id == 0 {
-		if l, ok := a.state.ArtLookup[r.Key]; ok {
-			id = l.SteamAppID
-		}
-	}
-	if id != 0 {
+	if id := a.steamIDLocked(r.Key, r.Name, known); id != 0 {
 		r.Art = sources.SteamHeader(id)
 		return
 	}

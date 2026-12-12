@@ -165,7 +165,7 @@ func EnrichFromArticle(it *Item, html string) {
 	if m := reArticle.FindStringSubmatch(body); m != nil {
 		body = m[2]
 	}
-	n := 4
+	n := HighlightLimit(it.Category, it.Title)
 	if it.Category == CatPatch {
 		n = 12
 	}

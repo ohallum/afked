@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-11 — v0.65.0: headlines name every change, ended items aren't opportunities, logos everywhere, one-game auto refresh
+
+- `briefing.ChangeSummary` + `intel.ChangeSubject`: 2+ balance changes → "Buffed: A, B and C". `sources.HighlightLimit`: change-list headlines keep 10 lines. `intel.IsOver`: removed/ended → Updates, never Events or "Join". Briefing logo from the same Steam app as My Games (`steamIDLocked`), brand logo fallback (`LogoAlt`). Idle background prefetch of other games removed. INTEL-RULES 12–13.
+
 ## 2026-12-11 — v0.64.1: plain-words game changes reach the briefing
 
 - `intel.reLiveChange`: "…Now Live / adjustments / reductions…" from press = Updates (was Community → dropped). Verified on the founder's real cache.

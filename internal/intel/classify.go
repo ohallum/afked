@@ -80,6 +80,12 @@ func Classify(it sources.Item) Section {
 	if IsEsportsNews(it) && !reFreeWord.MatchString(t) {
 		return Community
 	}
+	// Something that's gone is a change, never an opportunity (founder,
+	// 2026-12-11: "Purple Campfire Toy Removed from Players - WoW: Forever
+	// Launch Celebration Over" sat in Don't Miss Out and Your Next Move).
+	if IsOver(t) && role != "community" && role != "creator" {
+		return Updates
+	}
 	switch {
 	case reHealth.MatchString(t) && (role == "official" || role == "dev" || it.Engagement >= 1000 || role == "site"):
 		return Health
@@ -206,3 +212,10 @@ func IsRankingVideo(t string) bool { return reRanking.MatchString(t) }
 
 // reLiveChange: a headline describing a change to the game in plain words.
 var reLiveChange = regexp.MustCompile(`(?i)\b(now live|live now|went live|goes live|adjust(ment|ments|ed|s)|reduc(e|ed|es|tion|tions)|increas(e|ed|es)|lower(ed|s)?|raised|cheaper|costs? (cut|reduced|lowered|changes?)|duration|cooldowns?|tuning|rebalanc(e|ed|es|ing)|changes? to|rework(s|ed)?|hotfix(es)?)\b`)
+
+// reOver: a headline saying something has ended or is gone.
+var reOver = regexp.MustCompile(`(?i)(\b(removed from|(has been|have been|was|were|got|gets|being) removed|is over|now over|are over|has ended|have ended|ended|no longer (available|obtainable|works?|active)|expired|discontinued|retired|taken out|gone for good|last chance (was|has passed))\b|\bover\s*[!.]?\s*$)`)
+
+// IsOver: the headline says the thing (event, item, offer) has ended or
+// was removed, so it can't be joined or claimed any more.
+func IsOver(title string) bool { return reOver.MatchString(title) }

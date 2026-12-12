@@ -768,7 +768,7 @@ func rewardsList(b briefing.Briefing) []int {
 	var out []int
 	var keys []string
 	for i, s := range b.Stories {
-		if s.Section != intel.Events {
+		if s.Section != intel.Events || intel.IsOver(s.Title) { // what's over can't be missed
 			continue
 		}
 		// One row per event: "X Event" and "X Event Trailer" are the same

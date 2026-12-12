@@ -165,3 +165,9 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Game exit: keep AFKed open (default) or minimize; never closed (founder) | internal/app:TestExitGameSetting |
 | 2026-12-11 | Wowhead "Consumables Now Live" change dropped as Community junk (founder, WoW Forever) | internal/intel:TestPlainWordsGameChangeIsAnUpdate |
 | 2026-12-11 | Live change article reaches the briefing, new, at the top (end to end) | internal/briefing:TestLiveChangeArticleReachesTheBriefing |
+| 2026-12-11 | Multi-change article headline named one change, dropped the rest (founder, WoW Forever shields) | internal/briefing:TestMultiChangeHeadlineNamesEverything |
+| 2026-12-11 | Change-list news kept only 4 lines, cutting changes off (Warlock Drain Life) | internal/sources:TestChangeListsKeepAllChanges |
+| 2026-12-11 | Removed/ended item shown in Don't Miss Out and "Join" (founder, Purple Campfire) | internal/briefing:TestOverIsNeverAnOpportunity |
+| 2026-12-11 | Briefing header missing the logo that Discover and the game browser show (founder) | internal/app:TestBriefingLogoMatchesMyGames |
+| 2026-12-11 | Header falls back to the brand logo when Steam has no logo image | internal/layout:TestHeaderUsesBrandLogoWhenSteamHasNone |
+| 2026-12-11 | Auto refresh touches only the game you're in, never all games (founder) | internal/app:TestAutoRefreshOnlyTheGameYouAreIn |

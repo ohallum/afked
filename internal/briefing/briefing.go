@@ -181,6 +181,13 @@ type TryIdea struct {
 
 // Line is the most useful one-line takeaway (a fact, else the headline).
 func (s Story) Line() string {
+	// An article changing several things is about all of them (founder,
+	// 2026-12-11: "Mage Ice Barrier shield increased…" as the headline of
+	// "Mage and Priest Shields Buffed…" dropped the priest and warlock
+	// changes). Name what changed; the details list each change.
+	if sum := ChangeSummary(s.Facts); sum != "" {
+		return sum
+	}
 	// Most consequential first: balance changes, then other changes; a fix
 	// only when the story has nothing else.
 	for _, want := range []string{"buff", "nerf", "change", "reward", "fix"} {
@@ -279,6 +286,7 @@ type Briefing struct {
 	Resources []resources.Resource
 	Hero      string // wide banner art (Steam library hero)
 	Logo      string // the game's official logo (transparent PNG)
+	LogoAlt   string // the official brand logo, if Steam has no logo image
 	// Unrecognised: AFKed doesn't know which game this is (not in the
 	// catalog, no Steam identity, not picked by the player): the header
 	// offers "Not the right game?".
@@ -552,9 +560,9 @@ func Build(in Input) Briefing {
 	b.Discover = in.Discover
 	b.Art = sources.SteamHeader(in.SteamAppID)
 	b.Hero = sources.SteamHero(in.SteamAppID)
-	b.Logo = sources.SteamLogo(in.SteamAppID)
+	b.Logo, b.LogoAlt = sources.SteamLogo(in.SteamAppID), in.BrandLogo
 	if b.Logo == "" {
-		b.Logo = in.BrandLogo
+		b.Logo, b.LogoAlt = in.BrandLogo, ""
 	}
 	b.YouTubeTrending = YouTubeTrendingURL(in.GameName)
 	b.YouTubeGuides = youtubeSearch(in.GameName+" guide", "CAMSAggE")
@@ -971,6 +979,7 @@ func (b Briefing) ImageURLs() []string {
 		}
 	}
 	add(b.Logo)
+	add(b.LogoAlt)
 	add(b.Hero)
 	add(b.Art)
 	add(b.Profile.Avatar)
@@ -1415,7 +1424,7 @@ func tryToday(b Briefing, now time.Time) []TryIdea {
 	}
 	// 5. A running event.
 	for i, s := range b.Stories {
-		if s.Section == intel.Events {
+		if s.Section == intel.Events && !intel.IsOver(s.Title) { // never "join" what's over
 			add("Join", s.Title, attribution(s), i)
 			break
 		}
@@ -1814,4 +1823,48 @@ type Presenter struct {
 	Loading       bool
 	ClosingOn     bool
 	Tab           bool
+}
+
+// ChangeSummary: for two or more balance changes to different things,
+// "Buffed: A, B and C" (and "Nerfed: …"), naming at most three per side
+// plus "N more", in the article's own words. "" otherwise.
+func ChangeSummary(facts []intel.Fact) string {
+	var buffs, nerfs []string
+	seen := map[string]bool{}
+	for _, f := range facts {
+		if f.Kind != "buff" && f.Kind != "nerf" {
+			continue
+		}
+		subj := intel.ChangeSubject(f.Text)
+		k := strings.ToLower(subj)
+		if subj == "" || seen[k] {
+			continue
+		}
+		seen[k] = true
+		if f.Kind == "buff" {
+			buffs = append(buffs, subj)
+		} else {
+			nerfs = append(nerfs, subj)
+		}
+	}
+	if len(buffs)+len(nerfs) < 2 {
+		return ""
+	}
+	list := func(xs []string) string {
+		if len(xs) > 3 {
+			return strings.Join(xs[:3], ", ") + fmt.Sprintf(" and %d more", len(xs)-3)
+		}
+		if len(xs) == 1 {
+			return xs[0]
+		}
+		return strings.Join(xs[:len(xs)-1], ", ") + " and " + xs[len(xs)-1]
+	}
+	var parts []string
+	if len(buffs) > 0 {
+		parts = append(parts, "Buffed: "+list(buffs))
+	}
+	if len(nerfs) > 0 {
+		parts = append(parts, "Nerfed: "+list(nerfs))
+	}
+	return strings.Join(parts, " · ")
 }
