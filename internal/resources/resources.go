@@ -261,8 +261,11 @@ func For(key string, cat *catalog.Catalog, communities []catalog.Community) []Re
 			continue
 		}
 		for _, g := range m.Games {
+			// Mappings name games by their saved keys (steam-3606480 for
+			// Black Ops 7): resolve them to the hub title (v0.71 P0.2).
+			g = cat.Canonical(g)
 			gb, ge := catalog.SplitKey(g)
-			if gb != cg.ID {
+			if gb != cg.ID && gb != cat.KeyOf(cg) {
 				continue
 			}
 			switch {
@@ -273,8 +276,8 @@ func For(key string, cat *catalog.Catalog, communities []catalog.Community) []Re
 				}
 			case ge != "" && ge == ed:
 				x.Compat = "exact"
-			case ge == "" && !hasEditions:
-				x.Compat = "exact"
+			case ge == "" && (!hasEditions || cg.Hub):
+				x.Compat = "exact" // a hub's own tools serve every title
 			default:
 				continue // another edition, or an unknown edition
 			}

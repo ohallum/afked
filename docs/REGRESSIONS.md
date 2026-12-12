@@ -215,3 +215,11 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | An XP rule change never lowers a level (property test) | internal/xp:TestRuleChangeNeverLowersLevel |
 | 2026-12-12 | A briefing day keeps the streak (not only challenge days) | internal/xp:TestBriefingDayKeepsStreak |
 | 2026-12-12 | Fixtures from a real PC carry no URLs, video IDs, game list or partner data | internal/store:TestFixturesHaveNoReadingHistory |
+| 2026-12-12 | One identity per game: local-cod25 / steam-3606480 → steam-1938090@bo7, BO6 → @bo6, bnet-wowclassic → bnet-wow@classic; launcher keys stay as saved | internal/catalog:TestResolveGameKey |
+| 2026-12-12 | Playtests, servers, benchmarks and raw Epic IDs are not games | internal/catalog:TestNotAGame |
+| 2026-12-12 | Black Ops 7 detected as the CoD hub's title by exe, Steam flag (hub or own app) and library; BO6 likewise; no duplicates in the library | internal/detect:TestOneIdentityPerGame |
+| 2026-12-12 | Black Ops 7 shows only Black Ops 7 stories (50 labelled headlines, no MW4) | internal/sources:TestBO7TitleScope |
+| 2026-12-12 | The title filter runs on every source, Steam News included | internal/app:TestTitleScopeAppliesToEverySource |
+| 2026-12-12 | My Games: Call of Duty and Black Ops 7 are one entry | internal/app:TestMyGamesOneEntryPerHub |
+| 2026-12-12 | Saved CoD identities merge once (games, favorites, mastery 165+215=380, unlocks, badges, builds.json with backup) | internal/store:TestMigrateCanonicalIDs |
+| 2026-12-12 | A hub's titles keep every hub Toolkit tool | internal/resources:TestHubTitlesShareTools |

@@ -114,7 +114,28 @@ func (w *Watcher) Library(now time.Time) []InstalledGame {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.ensureLibrary(now, false)
-	return append([]InstalledGame(nil), w.library...)
+	// One identity per game (v0.71 P0.2): canonical keys, no duplicates,
+	// no playtests or servers. The scan itself keeps launcher keys (it
+	// matches install folders).
+	out := make([]InstalledGame, 0, len(w.library))
+	seen := map[string]bool{}
+	for _, g := range w.library {
+		if w.cat.NotAGame(g.Key, g.Name) {
+			continue
+		}
+		if ck := w.cat.Canonical(g.Key); ck != g.Key {
+			g.Key = ck
+			if n := w.cat.NameFor(ck); n != "" {
+				g.Name = n
+			}
+		}
+		if seen[g.Key] {
+			continue
+		}
+		seen[g.Key] = true
+		out = append(out, g)
+	}
+	return out
 }
 
 func (w *Watcher) ensureLibrary(now time.Time, force bool) {
@@ -364,10 +385,13 @@ func (w *Watcher) Poll(now time.Time) []Event {
 		w.staleSteamID = 0 // Steam cleared (or changed) its flag
 	}
 	if id := sid; id != 0 && !w.cat.IgnoredSteamApp(id) && id != w.staleSteamID {
-		key := "steam-" + strconv.Itoa(id)
+		key := w.cat.Canonical("steam-" + strconv.Itoa(id))
+		kb, _ := catalog.SplitKey(key)
 		has := false
 		for _, g := range found {
-			if g.Key == key {
+			// The running title already names it (Steam flags the hub app
+			// while Black Ops 7 runs inside it).
+			if gb, _ := catalog.SplitKey(g.Key); g.Key == key || gb == kb {
 				has = true
 				break
 			}
@@ -378,6 +402,9 @@ func (w *Watcher) Poll(now time.Time) []Event {
 				name = w.displayName(lg)
 			} else if cg := w.cat.BySteamAppID(id); cg != nil {
 				name = cg.Name
+			}
+			if n := w.cat.NameFor(key); n != "" {
+				name = n
 			}
 			found = append([]*Game{{Key: key, Name: name, SteamAppID: id, Source: "steam-flag"}}, found...)
 		}
@@ -619,7 +646,11 @@ func (w *Watcher) handOffToHub(from, to string) bool {
 // and Diagnose both use it, so diagnostics match what the app detects.
 func (w *Watcher) identifyEdition(p Process, now time.Time) (*Game, *Game) {
 	m, weak := w.identify(p, now)
+	m, weak = w.canonical(m), w.canonical(weak)
 	if m != nil {
+		if _, ed := catalog.SplitKey(m.Key); ed != "" {
+			return m, weak // the title is already known (Black Ops 7's exe)
+		}
 		if cg := w.cat.LookupKey(m.Key); cg != nil && len(cg.Editions) > 0 {
 			path := w.sys.ProcessPath(p.PID)
 			if ed := cg.EditionForPath(path + "/" + p.Exe); ed != nil {
@@ -630,6 +661,33 @@ func (w *Watcher) identifyEdition(p Process, now time.Time) (*Game, *Game) {
 		}
 	}
 	return m, weak
+}
+
+// canonical: one identity per game (v0.71 P0.2). A key the catalog knows
+// (by ID, Steam app, name, alias or exe) becomes its canonical key, so a
+// title of a hub is never a game of its own (cod25 → steam-1938090@bo7)
+// and "local-…" is only for games the catalog doesn't know. Launcher
+// entries that aren't games (playtests, servers, Epic IDs) are dropped.
+func (w *Watcher) canonical(g *Game) *Game {
+	if g == nil {
+		return nil
+	}
+	if w.cat.NotAGame(g.Key, g.Name) {
+		return nil
+	}
+	ck := w.cat.Canonical(g.Key)
+	if ck == g.Key {
+		return g
+	}
+	n := *g
+	n.Key = ck
+	if name := w.cat.NameFor(ck); name != "" {
+		n.Name = name
+	}
+	if cg := w.cat.LookupKey(ck); cg != nil && cg.SteamAppID != 0 {
+		n.SteamAppID = cg.SteamAppID
+	}
+	return &n
 }
 
 // exeStem: an exe name without its extension and build suffix

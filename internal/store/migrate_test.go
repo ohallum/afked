@@ -60,6 +60,16 @@ func unlockedOf(t *testing.T, raw []byte) map[string]int64 {
 	return st.XP.Unlocked
 }
 
+// canonUnlock: an unlock ID after migration 002 (mastery keys move to the
+// game's canonical / hub key).
+func canonUnlock(id string) string {
+	if !strings.HasPrefix(id, "mastery:") {
+		return id
+	}
+	i := strings.LastIndexByte(id, ':')
+	return "mastery:" + canonicalCatalog().MasteryKey(id[len("mastery:"):i]) + id[i:]
+}
+
 func noLevelDown(t *testing.T, st *State, before int) {
 	t.Helper()
 	restored := 0
@@ -105,7 +115,7 @@ func TestMigrateV070ObieFixture(t *testing.T) {
 		t.Errorf("streak %+v, want 4/4", x.Streak)
 	}
 	for id := range unlockedOf(t, raw) {
-		if _, ok := x.Unlocked[id]; !ok {
+		if _, ok := x.Unlocked[canonUnlock(id)]; !ok {
 			t.Errorf("unlock %s lost", id)
 		}
 	}
@@ -114,14 +124,14 @@ func TestMigrateV070ObieFixture(t *testing.T) {
 	}
 	noLevelDown(t, st, 15)
 	m := st.Metrics.Migrations
-	if len(m) != 1 || !m[0].OK || m[0].RestoredLevel != 15 || m[0].FromCarry != need || m[0].From != 0 || m[0].To != 2 {
+	if len(m) != 2 || !m[0].OK || m[0].RestoredLevel != 15 || m[0].FromCarry != need || m[0].From != 0 || m[0].To != 2 || m[1].To != 3 {
 		t.Errorf("metrics.migrations %+v", m)
 	}
 	// Second launch: a no-op, byte for byte.
 	b1, _ := os.ReadFile(filepath.Join(s.Dir(), "state.json"))
 	st2 := s.LoadState()
 	b2, _ := os.ReadFile(filepath.Join(s.Dir(), "state.json"))
-	if !bytes.Equal(b1, b2) || st2.XP.Level != 15 || len(st2.Metrics.Migrations) != 1 {
+	if !bytes.Equal(b1, b2) || st2.XP.Level != 15 || len(st2.Metrics.Migrations) != 2 {
 		t.Error("second load changed the state")
 	}
 }
@@ -164,7 +174,7 @@ func TestMigrateV067Fixture(t *testing.T) {
 		t.Errorf("best streak %d < 3", x.Streak.Best)
 	}
 	for id := range unlockedOf(t, raw) {
-		if _, ok := x.Unlocked[id]; !ok {
+		if _, ok := x.Unlocked[canonUnlock(id)]; !ok {
 			t.Errorf("unlock %s lost", id)
 		}
 	}
@@ -273,5 +283,97 @@ func TestFixturesHaveNoReadingHistory(t *testing.T) {
 				t.Errorf("%s contains %q", f, bad)
 			}
 		}
+	}
+}
+
+// TestMigrateCanonicalIDs (v0.71 P0.2): the founder's three Call of Duty
+// identities (steam-1938090, local-cod25, steam-3606480) become the hub and
+// its Black Ops 7 title everywhere, once.
+func TestMigrateCanonicalIDs(t *testing.T) {
+	s, raw := fixtureStore(t, "state-v070-obie.json", false)
+	var doc map[string]any
+	_ = json.Unmarshal(raw, &doc)
+	t0 := "2026-12-07T17:40:00Z"
+	if x, ok := doc["xp"].(map[string]any); ok {
+		x["recent"] = []any{"discover:local-cod25", "tool:ttk|local-cod25"} // the founder's real file had these
+	}
+	doc["games"] = map[string]any{
+		"local-cod25":    map[string]any{"name": "cod25", "launches": 5, "firstSeen": t0, "lastStart": "2026-12-12T07:30:00Z", "shown": map[string]any{"a": 1}},
+		"steam-3606480":  map[string]any{"name": "Call of Duty: Black Ops 7", "launches": 2, "firstSeen": "2026-12-10T10:00:00Z", "shown": map[string]any{"b": 2}},
+		"steam-1938090":  map[string]any{"name": "Call of Duty", "launches": 1, "firstSeen": "2026-12-11T16:03:04Z"},
+		"local-my-indie": map[string]any{"name": "My Indie", "launches": 1},
+	}
+	b, _ := json.Marshal(doc)
+	_ = os.WriteFile(filepath.Join(s.Dir(), "state.json"), b, 0o644)
+	builds := `{"version":1,"builds":[{"id":"x","game":"local-cod25","tool":"ttk","extra":"kept"}],"used":{"ttk|local-cod25":true,"loadout|steam-1938090":true}}`
+	_ = os.WriteFile(filepath.Join(s.Dir(), "builds.json"), []byte(builds), 0o644)
+
+	st := s.LoadState()
+	g := st.Games["steam-1938090@bo7"]
+	if g == nil || g.Launches != 7 || g.Name != "Call of Duty: Black Ops 7" || len(g.Shown) != 2 || g.FirstSeen.Format(time.RFC3339) != t0 {
+		t.Fatalf("Black Ops 7 merged: %+v", g)
+	}
+	if st.Games["steam-1938090"] == nil || st.Games["local-my-indie"] == nil {
+		t.Error("the hub and an uncatalogued game stay")
+	}
+	for _, k := range []string{"local-cod25", "steam-3606480"} {
+		if st.Games[k] != nil {
+			t.Errorf("%s still a game", k)
+		}
+	}
+	x := st.XP
+	if x.Mastery["steam-1938090"] != 380 || x.Mastery["local-cod25"] != 0 {
+		t.Errorf("mastery %v, want CoD 165+215 = 380", x.Mastery)
+	}
+	if _, ok := x.Unlocked["mastery:steam-1938090:1"]; !ok {
+		t.Error("mastery tier lost")
+	}
+	for id := range x.Unlocked {
+		if strings.Contains(id, "local-cod25") {
+			t.Errorf("unlock %s not moved", id)
+		}
+	}
+	if strings.Contains(x.Equipped["badge"], "local-cod25") || strings.Count(x.Equipped["badge"], "mastery:steam-1938090:1") != 1 {
+		t.Errorf("badge %q", x.Equipped["badge"])
+	}
+	for k := range x.Seen {
+		if strings.Contains(k, "local-cod25") {
+			t.Errorf("seen %s not moved", k)
+		}
+	}
+	all, _ := json.Marshal(st)
+	if strings.Contains(string(all), "local-cod25") || strings.Contains(string(all), "steam-3606480") {
+		t.Error("an old CoD key is left in state.json")
+	}
+	if n := st.Metrics.Migrations[1].Merged; n != 2 {
+		t.Errorf("merged %d, want 2", n)
+	}
+	nb, _ := os.ReadFile(filepath.Join(s.Dir(), "builds.json"))
+	if strings.Contains(string(nb), "local-cod25") || !strings.Contains(string(nb), `"steam-1938090@bo7"`) || !strings.Contains(string(nb), `"kept"`) {
+		t.Errorf("builds.json: %s", nb)
+	}
+	ents, _ := os.ReadDir(s.Dir())
+	bk := false
+	for _, e := range ents {
+		bk = bk || strings.HasPrefix(e.Name(), "builds.json.bak-")
+	}
+	if !bk {
+		t.Error("builds.json backup missing")
+	}
+	// Idempotent: running 002 again changes nothing.
+	once, _ := json.Marshal(st)
+	st.SchemaVersion = 2
+	st.Metrics.Migrations = st.Metrics.Migrations[:1]
+	s.migrateState(st, []byte("{}"), fixtureNow)
+	st.Metrics.Migrations[1].At, st.Metrics.Migrations[1].Backup = fixtureNow.Unix(), ""
+	var a1, a2 State
+	_ = json.Unmarshal(once, &a1)
+	twice, _ := json.Marshal(st)
+	_ = json.Unmarshal(twice, &a2)
+	a1.Metrics.Migrations, a2.Metrics.Migrations = nil, nil
+	j1, _ := json.Marshal(a1)
+	j2, _ := json.Marshal(a2)
+	if !bytes.Equal(j1, j2) {
+		t.Error("second run of 002 changed the state")
 	}
 }

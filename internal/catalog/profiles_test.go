@@ -19,7 +19,11 @@ func TestEveryGameHasAProfile(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, g := range c.Games {
-		if ps[g.ID] == nil {
+		id := g.ID
+		if g.Canonical != "" {
+			id = g.Canonical // a title of a hub: steam-1938090@bo7 (v0.71 P0.2)
+		}
+		if ps[id] == nil {
 			t.Errorf("%s (%s) has no intelligence profile", g.ID, g.Name)
 		}
 	}

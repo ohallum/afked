@@ -1528,3 +1528,46 @@ func TestBriefingLogoMatchesMyGames(t *testing.T) {
 		t.Fatal("the fallback logo is never fetched")
 	}
 }
+
+// TestMyGamesOneEntryPerHub (v0.71 P0.2): Call of Duty and Black Ops 7
+// were two My Games entries; a hub and its titles are one, the one played
+// last, and a favorite on either shows on it.
+func TestMyGamesOneEntryPerHub(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.GroupKey = func(k string) string {
+		if strings.HasPrefix(k, "steam-1938090") {
+			return "steam-1938090"
+		}
+		return k
+	}
+	a.state.Games["steam-1938090"] = &store.GameState{Name: "Call of Duty", LastStart: t0}
+	a.state.Games["steam-1938090@bo7"] = &store.GameState{Name: "Call of Duty: Black Ops 7", LastStart: t0.Add(time.Hour)}
+	a.state.Games["steam-730"] = &store.GameState{Name: "Counter-Strike 2", LastStart: t0.Add(-time.Hour)}
+	a.state.FavGames = []string{"steam-1938090"}
+	a.mu.Lock()
+	got := a.myGamesLocked()
+	a.mu.Unlock()
+	var keys []string
+	for _, r := range got {
+		if !r.Installed {
+			keys = append(keys, r.Key)
+		}
+	}
+	if len(keys) != 2 || keys[0] != "steam-1938090@bo7" || keys[1] != "steam-730" || !got[0].Favorite {
+		t.Fatalf("My Games: %v (favorite %v)", keys, got[0].Favorite)
+	}
+}
+
+// TestTitleScopeAppliesToEverySource (v0.71 P0.2): the briefing's filter
+// runs InScope on every item (Steam News included), not only on videos.
+func TestTitleScopeAppliesToEverySource(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.InScope = func(key string, it sources.Item) bool { return !strings.Contains(it.Title, "MW4") }
+	got := a.onTopic("steam-1938090@bo7", []sources.Item{
+		{Title: "Black Ops 7 patch notes", Source: "steam-news"},
+		{Title: "MW4 beta dates", Source: "steam-news"},
+	})
+	if len(got) != 1 || got[0].Title != "Black Ops 7 patch notes" {
+		t.Fatalf("%+v", got)
+	}
+}

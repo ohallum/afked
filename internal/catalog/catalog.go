@@ -107,12 +107,18 @@ type Game struct {
 	// it isn't its own (DLC-style entries such as Black Ops 7).
 	NewsSteamAppID int  `json:"newsSteamAppID,omitempty"`
 	Hub            bool `json:"hub,omitempty"`
+	// Canonical: the key this entry resolves to when it is a title or
+	// edition of another game (v0.71 P0.2: Black Ops 7 → steam-1938090@bo7,
+	// WoW Classic's own exe → bnet-wow@classic). Kept as an entry for its
+	// exe names, its site page and its profile.
+	Canonical string `json:"canonical,omitempty"`
 }
 
 // FamilyOf returns a game's family ("" = none) and whether it is the hub.
 func (c *Catalog) FamilyOf(key string) (string, bool) {
 	if g := c.LookupKey(key); g != nil {
-		return g.Family, g.Hub
+		_, ed := SplitKey(key)
+		return g.Family, g.Hub && ed == "" // a hub's title is not the hub
 	}
 	return "", false
 }
@@ -303,6 +309,11 @@ type Edition struct {
 	Path    []string `json:"path"`
 	Include []string `json:"include,omitempty"`
 	Exclude []string `json:"exclude,omitempty"`
+	// Strict: every item must name this title (an Include term), and an
+	// Exclude term in a headline that doesn't name it drops the item (v0.71
+	// P0.2: Black Ops 7 showed Modern Warfare 4 news). Applied to every
+	// source, Steam News included.
+	Strict bool `json:"strict,omitempty"`
 }
 
 // SplitKey separates "bnet-wow@forever" into the game key and edition ID.

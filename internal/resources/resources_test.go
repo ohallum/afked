@@ -188,8 +188,8 @@ func TestDiscordDoesNotDominate(t *testing.T) {
 func TestEveryEditionHasTools(t *testing.T) {
 	c := cat(t)
 	for _, g := range c.Games {
-		if len(g.Editions) == 0 {
-			continue
+		if len(g.Editions) == 0 || g.Hub {
+			continue // a hub's titles share the hub's tools (TestHubTitlesShareTools)
 		}
 		any := false
 		count := map[string]int{}
@@ -207,6 +207,34 @@ func TestEveryEditionHasTools(t *testing.T) {
 		for _, e := range g.Editions {
 			if count[e.ID] < 3 {
 				t.Errorf("%s: edition %q has %d tools of its own", g.Name, e.Name, count[e.ID])
+			}
+		}
+	}
+}
+
+// TestHubTitlesShareTools (v0.71 P0.2): Black Ops 7 became a title of the
+// Call of Duty hub; it keeps every tool the hub has (it had none of its
+// own before) and nothing is lost from the hub.
+func TestHubTitlesShareTools(t *testing.T) {
+	c := cat(t)
+	names := func(key string) map[string]bool {
+		m := map[string]bool{}
+		for _, x := range For(key, c, nil) {
+			if x.Compat == "exact" {
+				m[x.Name] = true
+			}
+		}
+		return m
+	}
+	hub := names("steam-1938090")
+	if len(hub) < 3 {
+		t.Fatalf("hub tools: %v", hub)
+	}
+	for _, title := range []string{"steam-1938090@bo7", "steam-1938090@bo6"} {
+		got := names(title)
+		for n := range hub {
+			if !got[n] {
+				t.Errorf("%s lost %s", title, n)
 			}
 		}
 	}

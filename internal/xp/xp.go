@@ -615,10 +615,17 @@ func (s *State) grant(xp int, game string, everyday bool, now time.Time, res *Re
 	return pay
 }
 
+// MasteryKey maps a game key to the key its mastery adds up under (set
+// from the catalog: Call of Duty's titles share the hub's). nil: the key.
+var MasteryKey func(string) string
+
 // give applies paid XP.
 func (s *State) give(xp int, game string, now time.Time, res *Result) {
 	if xp <= 0 {
 		return
+	}
+	if MasteryKey != nil && game != "" {
+		game = MasteryKey(game)
 	}
 	s.Lifetime += xp
 	if game != "" {

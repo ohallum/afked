@@ -417,7 +417,8 @@
     },
     {
       "id": "steam-1938090",
-      "family": "cod", "hub": true,
+      "family": "cod",
+      "hub": true,
       "name": "Call of Duty",
       "steamAppID": 1938090,
       "exe": [
@@ -486,6 +487,50 @@
         {
           "name": "Call of Duty Discord",
           "url": "https://discord.gg/callofduty"
+        }
+      ],
+      "editions": [
+        {
+          "id": "bo7",
+          "name": "Call of Duty: Black Ops 7",
+          "path": [
+            "/cod25/",
+            "cod25"
+          ],
+          "strict": true,
+          "include": [
+            "Black Ops 7",
+            "BO7",
+            "Black Ops VII"
+          ],
+          "exclude": [
+            "Modern Warfare 4",
+            "MW4",
+            "Black Ops 6",
+            "BO6",
+            "Modern Warfare III",
+            "MW3"
+          ]
+        },
+        {
+          "id": "bo6",
+          "name": "Call of Duty: Black Ops 6",
+          "path": [
+            "/cod24/",
+            "cod24",
+            "blackops6"
+          ],
+          "strict": true,
+          "include": [
+            "Black Ops 6",
+            "BO6"
+          ],
+          "exclude": [
+            "Modern Warfare 4",
+            "MW4",
+            "Black Ops 7",
+            "BO7"
+          ]
         }
       ]
     },
@@ -1348,7 +1393,8 @@
         "raiding"
       ],
       "blurb": "Classic-era fantasy MMORPG",
-      "feeds": []
+      "feeds": [],
+      "canonical": "bnet-wow@classic"
     },
     {
       "id": "riot-lor",
@@ -2040,11 +2086,8 @@
         }
       ],
       "keywords": [
-        "Call of Duty",
-        "Warzone",
-        "Black Ops",
-        "Modern Warfare",
-        "COD"
+        "Black Ops 6",
+        "BO6"
       ],
       "tags": [
         "shooter",
@@ -2058,7 +2101,8 @@
         "WhosImmortal",
         "TrueGameData",
         "IceManIsaac"
-      ]
+      ],
+      "canonical": "steam-1938090@bo6"
     },
     {
       "id": "steam-3606480",
@@ -2106,11 +2150,8 @@
         }
       ],
       "keywords": [
-        "Call of Duty",
-        "Warzone",
         "Black Ops 7",
-        "Black Ops",
-        "COD"
+        "BO7"
       ],
       "tags": [
         "shooter",
@@ -2124,7 +2165,8 @@
         "WhosImmortal",
         "TrueGameData",
         "IceManIsaac"
-      ]
+      ],
+      "canonical": "steam-1938090@bo7"
     },
     {
       "id": "steam-1817070",
@@ -3185,7 +3227,9 @@
         "strategy"
       ],
       "blurb": "City building",
-      "creators": ["CitiesSkylines"],
+      "creators": [
+        "CitiesSkylines"
+      ],
       "feeds": []
     },
     {
@@ -3201,7 +3245,9 @@
         "strategy"
       ],
       "blurb": "City building, next generation",
-      "creators": ["CitiesSkylines"],
+      "creators": [
+        "CitiesSkylines"
+      ],
       "feeds": []
     },
     {
@@ -3215,7 +3261,9 @@
         "strategy"
       ],
       "blurb": "WW2 grand strategy",
-      "creators": ["ParadoxInteractive"],
+      "creators": [
+        "ParadoxInteractive"
+      ],
       "feeds": []
     },
     {
@@ -3229,7 +3277,9 @@
         "strategy"
       ],
       "blurb": "Empire-building grand strategy",
-      "creators": ["ParadoxInteractive"],
+      "creators": [
+        "ParadoxInteractive"
+      ],
       "feeds": []
     },
     {
@@ -3244,7 +3294,9 @@
         "rpg"
       ],
       "blurb": "Medieval dynasty strategy",
-      "youtube": ["@CrusaderKings"],
+      "youtube": [
+        "@CrusaderKings"
+      ],
       "feeds": []
     },
     {
@@ -3258,7 +3310,9 @@
         "strategy"
       ],
       "blurb": "Fantasy total war",
-      "creators": ["TotalWar"],
+      "creators": [
+        "TotalWar"
+      ],
       "feeds": []
     },
     {
@@ -3273,7 +3327,9 @@
         "multiplayer"
       ],
       "blurb": "Classic real-time strategy",
-      "creators": ["AgeofEmpires"],
+      "creators": [
+        "AgeofEmpires"
+      ],
       "feeds": []
     },
     {
@@ -3288,7 +3344,9 @@
         "multiplayer"
       ],
       "blurb": "Historical real-time strategy",
-      "creators": ["AgeofEmpires"],
+      "creators": [
+        "AgeofEmpires"
+      ],
       "feeds": []
     },
     {
@@ -3319,7 +3377,9 @@
         "multiplayer"
       ],
       "blurb": "Zombie apocalypse survival",
-      "youtube": ["@TheIndieStone"],
+      "youtube": [
+        "@TheIndieStone"
+      ],
       "feeds": []
     },
     {
@@ -3335,7 +3395,9 @@
         "multiplayer"
       ],
       "blurb": "Open-world survival shooter",
-      "creators": ["BohemiaInteractive"],
+      "creators": [
+        "BohemiaInteractive"
+      ],
       "feeds": []
     },
     {
@@ -3351,7 +3413,9 @@
         "simulation"
       ],
       "blurb": "Military sandbox",
-      "creators": ["BohemiaInteractive"],
+      "creators": [
+        "BohemiaInteractive"
+      ],
       "feeds": []
     },
     {
@@ -3380,7 +3444,9 @@
         "co-op"
       ],
       "blurb": "Co-op zombie shooter",
-      "creators": ["valve"],
+      "creators": [
+        "valve"
+      ],
       "feeds": []
     },
     {
@@ -3396,7 +3462,9 @@
         "story"
       ],
       "blurb": "Puzzle classic",
-      "creators": ["valve"],
+      "creators": [
+        "valve"
+      ],
       "feeds": []
     },
     {
@@ -3411,7 +3479,9 @@
         "action"
       ],
       "blurb": "Hand-drawn metroidvania",
-      "creators": ["TeamCherry"],
+      "creators": [
+        "TeamCherry"
+      ],
       "feeds": []
     },
     {
@@ -3426,7 +3496,9 @@
         "indie"
       ],
       "blurb": "Precision platformer",
-      "youtube": ["@celestegame"],
+      "youtube": [
+        "@celestegame"
+      ],
       "feeds": []
     },
     {
@@ -3469,7 +3541,9 @@
         "co-op"
       ],
       "blurb": "Co-op dwarven mining shooter",
-      "creators": ["GhostShipGames"],
+      "creators": [
+        "GhostShipGames"
+      ],
       "feeds": []
     },
     {
@@ -3485,7 +3559,9 @@
         "shooter"
       ],
       "blurb": "Co-op roguelike shooter",
-      "creators": ["GearboxOfficial"],
+      "creators": [
+        "GearboxOfficial"
+      ],
       "feeds": []
     },
     {
@@ -3500,7 +3576,9 @@
         "indie"
       ],
       "blurb": "Bullet-heaven roguelite",
-      "creators": ["poncle_games"],
+      "creators": [
+        "poncle_games"
+      ],
       "feeds": []
     },
     {
@@ -3572,7 +3650,9 @@
         "co-op"
       ],
       "blurb": "Co-op 40K action",
-      "creators": ["FatsharkGames"],
+      "creators": [
+        "FatsharkGames"
+      ],
       "feeds": []
     },
     {
@@ -3587,7 +3667,9 @@
         "story"
       ],
       "blurb": "Open-world samurai action",
-      "creators": ["PlayStation"],
+      "creators": [
+        "PlayStation"
+      ],
       "feeds": []
     },
     {
@@ -3602,7 +3684,9 @@
         "story"
       ],
       "blurb": "Norse mythology action",
-      "creators": ["SantaMonicaStudio"],
+      "creators": [
+        "SantaMonicaStudio"
+      ],
       "feeds": []
     },
     {
@@ -3617,7 +3701,9 @@
         "story"
       ],
       "blurb": "Norse saga continues",
-      "creators": ["SantaMonicaStudio"],
+      "creators": [
+        "SantaMonicaStudio"
+      ],
       "feeds": []
     },
     {
@@ -3633,7 +3719,9 @@
         "horror"
       ],
       "blurb": "Post-apocalyptic story",
-      "creators": ["NaughtyDog"],
+      "creators": [
+        "NaughtyDog"
+      ],
       "feeds": []
     },
     {
@@ -3662,7 +3750,9 @@
         "building"
       ],
       "blurb": "Medieval city builder",
-      "creators": ["HoodedHorse"],
+      "creators": [
+        "HoodedHorse"
+      ],
       "feeds": []
     },
     {
@@ -3678,7 +3768,9 @@
         "building"
       ],
       "blurb": "Frozen society survival",
-      "creators": ["11bitstudios"],
+      "creators": [
+        "11bitstudios"
+      ],
       "feeds": []
     },
     {
@@ -3707,7 +3799,9 @@
         "looter"
       ],
       "blurb": "Dark fantasy action RPG",
-      "creators": ["CrateEntertainment"],
+      "creators": [
+        "CrateEntertainment"
+      ],
       "feeds": []
     },
     {
@@ -3738,7 +3832,9 @@
         "multiplayer"
       ],
       "blurb": "Large-scale tactical shooter",
-      "youtube": ["@JoinSquad"],
+      "youtube": [
+        "@JoinSquad"
+      ],
       "feeds": []
     },
     {
@@ -3754,7 +3850,9 @@
         "multiplayer"
       ],
       "blurb": "WW2 50v50 combat",
-      "youtube": ["@HellLetLoose"],
+      "youtube": [
+        "@HellLetLoose"
+      ],
       "feeds": []
     },
     {
@@ -3784,7 +3882,9 @@
         "story"
       ],
       "blurb": "Dark Pinocchio soulslike",
-      "creators": ["NEOWIZ"],
+      "creators": [
+        "NEOWIZ"
+      ],
       "feeds": []
     },
     {
@@ -3800,7 +3900,9 @@
         "shooter"
       ],
       "blurb": "Brutal 40K action",
-      "youtube": ["@SpaceMarineGame"],
+      "youtube": [
+        "@SpaceMarineGame"
+      ],
       "feeds": []
     },
     {

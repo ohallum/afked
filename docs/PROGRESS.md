@@ -13,6 +13,7 @@
 - One-time repair: proven level restored from carry (founder: Lv 15), `xp.grandfathered`, one "Progress restored" notice; streak from briefing days or challenges (founder file 4/4).
 - Rule changes never lower a level (`xp.HoldLevel`, property test). Fixtures: v0.67 (synthetic), v0.69 and v0.70 (founder's real file, personal data removed).
 - Dry run on the founder's real state.json: Lv 15, 3,165 XP from carry (4,830 left), streak 4/4, backup written, games and unlocks unchanged.
+- PR-2 (P0.2): one identity per game. Call of Duty is a hub with titles as editions (`steam-1938090@bo7`, `@bo6`, the WoW model); detection, the Steam flag and the library all resolve to it; playtests/servers/Epic IDs dropped; strict title filter on every source (50-headline fixture, 100%); My Games shows one CoD entry; migration 002 merges saved keys (founder's mastery 380) and rewrites builds.json; hub Toolkit tools serve each title. ADR 0025.
 - Decisions (founder, 2026-12-12): XP curve "faster start, year to 100" (PR-4); restore Lv 15 paid from carry; streak = briefing day or challenge done; §2C as the $0 static edge (PR-6c, needs a Cloudflare account and DNS from the founder).
 
 ## 2026-12-12 — v0.70.0: full-width progression strip, Forever talent icons and rank texts

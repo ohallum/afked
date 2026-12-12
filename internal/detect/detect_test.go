@@ -714,7 +714,7 @@ func TestBlackOps7(t *testing.T) {
 	sys.procs = []Process{{PID: 50, Exe: "cod25.exe"}}
 	sys.paths[50] = `C:\Program Files (x86)\Call of Duty\_retail_\cod25\cod25.exe`
 	ev := w.Poll(now)
-	if len(ev) != 1 || ev[0].Game.Key != "steam-3606480" || ev[0].Game.Name != "Call of Duty: Black Ops 7" {
+	if len(ev) != 1 || ev[0].Game.Key != "steam-1938090@bo7" || ev[0].Game.Name != "Call of Duty: Black Ops 7" {
 		t.Fatalf("Battle.net install: %+v", ev)
 	}
 	// Steam: inside the Call of Duty HQ folder, still Black Ops 7.
@@ -725,7 +725,7 @@ func TestBlackOps7(t *testing.T) {
 	sys2.procs = []Process{{PID: 51, Exe: "cod25.exe"}}
 	sys2.paths[51] = filepath.Join(steam, "steamapps", "common", "Call of Duty HQ", "cod25.exe")
 	ev = w2.Poll(now)
-	if len(ev) != 1 || ev[0].Game.Key != "steam-3606480" {
+	if len(ev) != 1 || ev[0].Game.Key != "steam-1938090@bo7" {
 		t.Fatalf("Steam HQ install: %+v", ev)
 	}
 }
@@ -740,7 +740,7 @@ func TestNoSwitchBackToFamilyHub(t *testing.T) {
 	sys.paths[50] = `C:\Program Files (x86)\Call of Duty\_retail_\cod25\cod25.exe`
 	sys.paths[51] = `C:\Program Files (x86)\Call of Duty\_retail_\cod.exe`
 	sys.fullPID = 50
-	if ev := w.Poll(now); len(ev) != 1 || ev[0].Game.Key != "steam-3606480" {
+	if ev := w.Poll(now); len(ev) != 1 || ev[0].Game.Key != "steam-1938090@bo7" {
 		t.Fatalf("Black Ops 7 on screen: %+v", ev)
 	}
 	sys.fullPID = 51 // the HQ shell takes the screen for a moment
@@ -821,5 +821,56 @@ func TestCod25IsBlackOps7(t *testing.T) {
 		if len(ev) != 1 || ev[0].Game.Name != "Call of Duty: Black Ops 7" {
 			t.Errorf("%s: got %+v", name, ev)
 		}
+	}
+}
+
+// TestOneIdentityPerGame (v0.71 P0.2): Black Ops 7 is a title of the Call
+// of Duty hub, whichever way it's seen; launcher entries that aren't games
+// stay out of My Games.
+func TestOneIdentityPerGame(t *testing.T) {
+	sys, _, _ := fixture(t)
+	now := time.Unix(1_765_000_000, 0)
+	// Steam flags the hub app while Black Ops 7 runs: one game, the title.
+	w := NewWatcher(sys, cat(t))
+	w.Confirm = 1
+	sys.procs = []Process{{PID: 50, Exe: "cod25.exe"}}
+	sys.paths[50] = `C:\Games\Call of Duty\_retail_\cod25\cod25.exe`
+	sys.steamApp = 1938090
+	if ev := w.Poll(now); len(ev) != 1 || ev[0].Game.Key != "steam-1938090@bo7" {
+		t.Fatalf("hub flag + BO7: %+v", ev)
+	}
+	// Steam flags Black Ops 7's own app with nothing else seen: still the title.
+	sys.procs, sys.steamApp = nil, 3606480
+	w2 := NewWatcher(sys, cat(t))
+	w2.Confirm = 1
+	if ev := w2.Poll(now); len(ev) != 1 || ev[0].Game.Key != "steam-1938090@bo7" || ev[0].Game.Name != "Call of Duty: Black Ops 7" {
+		t.Fatalf("BO7 app flag: %+v", ev)
+	}
+	// Black Ops 6 inside the HQ folder is the hub's other title.
+	sys.steamApp = 0
+	sys.procs = []Process{{PID: 52, Exe: "cod24-cod.exe"}}
+	sys.paths[52] = `C:\Games\Call of Duty\_retail_\cod24\cod24-cod.exe`
+	w3 := NewWatcher(sys, cat(t))
+	w3.Confirm = 1
+	if ev := w3.Poll(now); len(ev) != 1 || ev[0].Game.Key != "steam-1938090@bo6" {
+		t.Fatalf("BO6: %+v", ev)
+	}
+	// Library: canonical keys, no playtests or raw Epic IDs, no duplicates.
+	sys.procs = nil
+	sys.launch = []InstalledGame{
+		{Key: "steam-3606480", Name: "Call of Duty: Black Ops 7", InstallDir: "c:/a", Launcher: "steam", SteamAppID: 3606480},
+		{Key: "bnet-cod25", Name: "Black Ops 7", InstallDir: "c:/b"},
+		{Key: "ea-battlefield-2042-technical-playtest", Name: "Battlefield 2042 Technical Playtest", InstallDir: "c:/c"},
+		{Key: "epic-0a2d9f6403244d12969e11da6713137b", Name: "0a2d9f6403244d12969e11da6713137b", InstallDir: "c:/d"},
+	}
+	w4 := NewWatcher(sys, cat(t))
+	var keys []string
+	for _, g := range w4.Library(now) {
+		if g.InstallDir >= "c:/a" && g.InstallDir <= "c:/d" {
+			keys = append(keys, g.Key)
+		}
+	}
+	if len(keys) != 1 || keys[0] != "steam-1938090@bo7" {
+		t.Errorf("library: %v", keys)
 	}
 }

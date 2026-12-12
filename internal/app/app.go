@@ -91,6 +91,12 @@ type App struct {
 	// OffTopic reports a creator video clearly about another game (catalog;
 	// nil = keep everything).
 	OffTopic func(key, title string) bool
+	// InScope keeps a hub title's own stories (v0.71 P0.2: Black Ops 7
+	// never shows Modern Warfare 4 news). nil: everything is in scope.
+	InScope func(key string, it sources.Item) bool
+	// GroupKey: the game a key belongs to in My Games (a hub's titles are
+	// one entry: v0.71 P0.2). nil: the key itself.
+	GroupKey func(key string) string
 	// GameTags returns a game's catalog tags (category sponsorships).
 	GameTags func(key string) []string
 	// Discover suggests similar games (local catalog; nil = off).
@@ -798,7 +804,28 @@ func (a *App) myGamesLocked() []briefing.GameRef {
 		}
 		return out[i].LastPlayed.After(out[j].LastPlayed)
 	})
+	out = a.oneEntryPerGame(out)
 	return append(out, a.installedLocked(out)...)
+}
+
+// oneEntryPerGame keeps the first (current, else most recent) entry of
+// each game: Call of Duty and Black Ops 7 are one entry (v0.71 P0.2).
+func (a *App) oneEntryPerGame(in []briefing.GameRef) []briefing.GameRef {
+	if a.GroupKey == nil {
+		return in
+	}
+	seen := map[string]bool{}
+	out := in[:0]
+	for _, r := range in {
+		k := a.GroupKey(r.Key)
+		if seen[k] {
+			continue
+		}
+		seen[k] = true
+		r.Favorite = r.Favorite || a.favGameLocked(k)
+		out = append(out, r)
+	}
+	return out
 }
 
 // installedLocked: games in the player's launcher libraries not played with
@@ -807,19 +834,25 @@ func (a *App) installedLocked(played []briefing.GameRef) []briefing.GameRef {
 	if a.Watcher == nil {
 		return nil
 	}
+	group := func(k string) string {
+		if a.GroupKey != nil {
+			return a.GroupKey(k)
+		}
+		return k
+	}
 	have := map[string]bool{}
 	for _, g := range played {
-		have[g.Key] = true
+		have[group(g.Key)] = true
 	}
 	var out []briefing.GameRef
 	for _, lg := range a.Watcher.Library(a.Now()) {
-		if lg.Tool || lg.Key == "" || have[lg.Key] || detect.LauncherName(lg.Name) {
+		if lg.Tool || lg.Key == "" || have[group(lg.Key)] || detect.LauncherName(lg.Name) {
 			continue
 		}
 		if _, aliased := a.settings.GameAliases[lg.Key]; aliased {
 			continue
 		}
-		have[lg.Key] = true
+		have[group(lg.Key)] = true
 		r := briefing.GameRef{Key: lg.Key, Name: lg.Name, SteamAppID: lg.SteamAppID, Installed: true}
 		a.setArtLocked(&r, lg.SteamAppID)
 		r.Favorite = a.favGameLocked(lg.Key)
@@ -2070,12 +2103,15 @@ func showKind(b briefing.Briefing) string {
 // (founder 2026-12-09: GTA 6 videos from Call of Duty creators showed in the
 // Call of Duty briefing). Official and press items are never filtered here.
 func (a *App) onTopic(key string, items []sources.Item) []sources.Item {
-	if a.OffTopic == nil {
+	if a.OffTopic == nil && a.InScope == nil {
 		return items
 	}
 	out := items[:0:0]
 	for _, it := range items {
-		if it.Kind == "video" && it.Role == "creator" && a.OffTopic(key, it.Title) {
+		if a.OffTopic != nil && it.Kind == "video" && it.Role == "creator" && a.OffTopic(key, it.Title) {
+			continue
+		}
+		if a.InScope != nil && !a.InScope(key, it) {
 			continue
 		}
 		out = append(out, it)

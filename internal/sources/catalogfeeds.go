@@ -21,7 +21,9 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 		ed := g.EditionOf(gameKey)
 		defer func() {
 			// Edition scoping: every source keeps only this edition's items.
-			if ed == nil {
+			// Strict titles (Call of Duty's) are scoped later, on every
+			// source at once (InScope), Steam News included.
+			if ed == nil || ed.Strict {
 				return
 			}
 			for i := range out {
