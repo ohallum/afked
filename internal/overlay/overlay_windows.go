@@ -132,9 +132,9 @@ type Callbacks struct {
 	FavCreators   func() []store.FavCreator
 	ToggleCreator func(store.FavCreator)
 	// SavedVideos / ToggleSavedVideo: Watch › Saved (a video's star).
-	SavedVideos      func() []store.SavedVideo
+	SavedVideos func() []store.SavedVideo
 	// IntelPrefs: save a game's intelligence choices (mode, topic, opens).
-	IntelPrefs func(key string, p store.IntelPrefs)
+	IntelPrefs       func(key string, p store.IntelPrefs)
 	ToggleSavedVideo func(store.SavedVideo)
 	// AppVersion for the About page.
 	AppVersion     func() string
