@@ -45,13 +45,17 @@ func main() {
 		if !strings.HasPrefix(u, "http") {
 			u = api + path
 		}
-		if !strings.Contains(u, "namespace=") {
-			sep := "?"
-			if strings.Contains(u, "?") {
-				sep = "&"
+		add := func(k, v string) {
+			if !strings.Contains(u, k+"=") {
+				sep := "?"
+				if strings.Contains(u, "?") {
+					sep = "&"
+				}
+				u += sep + k + "=" + v
 			}
-			u += sep + "namespace=" + ns + "&locale=en_US"
 		}
+		add("namespace", ns)
+		add("locale", "en_US")
 		req, _ := http.NewRequest("GET", u, nil)
 		req.Header.Set("Authorization", "Bearer "+tok)
 		resp, err := client.Do(req)
@@ -96,7 +100,13 @@ func main() {
 		write(*out, md.String())
 		return
 	}
-	fail(fmt.Errorf("data build not implemented until the probe is reviewed"))
+	data, err := build(index, get)
+	if err != nil {
+		fail(err)
+	}
+	b, _ := json.Marshal(data)
+	write(*out, string(b))
+	fmt.Fprintf(os.Stderr, "wowtalents: %d specs, %d nodes, %d bytes\n", len(data.Specs), len(data.Nodes), len(b))
 }
 
 func keys(md *strings.Builder, v any, depth int) {

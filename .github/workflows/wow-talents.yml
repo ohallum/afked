@@ -1,27 +1,34 @@
 # WoW Retail talent data from Blizzard's official Game Data API (ADR-0023).
-# CI only; players' PCs never call Blizzard. Weekly (terms: refresh at least
-# every 30 days). Probe runs on probe/** branches for structure review.
+# CI only; players' PCs never call Blizzard. pages.yml builds the file into
+# each deploy (never committed: Blizzard's terms cap stored data at 30 days).
+# This workflow is the manual/probe check of the data build.
 name: wow-talents
 on:
   workflow_dispatch:
   push:
     branches: ["probe/**"]
-    paths: ["cmd/wowtalents/**", ".github/workflows/wow-talents.yml"]
+    paths: ["cmd/wowtalents/**", "internal/buildlab/retail.go", ".github/workflows/wow-talents.yml"]
 permissions:
   contents: read
 jobs:
-  probe:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with: { go-version-file: go.mod, cache-dependency-path: go.mod }
-      - name: Probe
+      - name: Build talent data
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
         run: |
-          go run ./cmd/wowtalents -probe -out wow-talents-probe.md
-          head -c 40000 wow-talents-probe.md
-      - uses: actions/upload-artifact@v4
-        with: { name: wow-talents-probe, path: wow-talents-probe.md, retention-days: 7 }
+          go run ./cmd/wowtalents -out wow-talents.json
+          ls -l wow-talents.json
+          jq -r '.specs[] | "\(.class) \(.name): class \(.class_nodes|length) spec \(.spec_nodes|length) hero \([.hero[].name]|join("/")) gates \(.gates|length)"' wow-talents.json
+          jq -r '[.nodes[] | select(.opts|length==0)] | "nodes without text: \(length)"' wow-talents.json
+          jq -r '[.nodes[] | select(.type=="CHOICE")] | "choice nodes: \(length); with 2 options: \([.[]|select(.opts|length==2)]|length)"' wow-talents.json
+          jq -r '[.nodes[] | select(.free>0)] | "granted nodes: \(length)"' wow-talents.json
+      - name: Probe copy (probe branches only, for the developer's fixture)
+        if: startsWith(github.ref, 'refs/heads/probe/')
+        run: |
+          echo "=====BEGIN====="; gzip -9c wow-talents.json | base64 -w0; echo; echo "=====END====="
