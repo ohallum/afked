@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.70.0",
+  "date": "2026-12-12",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Your XP and level get their own full-width bar under the toolbar"
+   },
+   {
+    "kind": "new",
+    "text": "WoW Forever talents show their icons and what every rank does"
+   },
+   {
+    "kind": "fix",
+    "text": "The Finish a briefing challenge completes when you hit Time to Play"
+   }
+  ]
+ },
+ {
   "version": "0.69.0",
   "date": "2026-12-12",
   "changes": [

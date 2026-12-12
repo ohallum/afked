@@ -8,6 +8,11 @@
 
 
 
+## 2026-12-12 — v0.70.0: full-width progression strip, Forever talent icons and rank texts
+- XP moves into its own row under the toolbar (`xpStrip`); panel lists cosmetic unlocks.
+- Forever talents: detail card (current/next rank, needs), icons from Blizzard's image server (≤30-day cache).
+- "Finish a briefing" challenge completes on Time to Play.
+
 ## 2026-12-12 — v0.69.0: daily challenges and day streaks
 - Three daily challenges (pool of 12), all-three bonus, day streaks with milestone cosmetics (`internal/xp/daily.go`); panel, Journey and XP bar show them (`internal/layout/daily.go`).
 - Activity signals from the overlay (minimize, reopen, search, Build Lab, Meta) and video opens.

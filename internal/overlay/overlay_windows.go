@@ -13,6 +13,7 @@ import (
 	"math"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -161,12 +162,13 @@ type Callbacks struct {
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
 type Overlay struct {
-	xpBar     barAnim   // the XP bar's fill animation
-	fireOn    bool      // AFKed Inferno flames running
-	fireStart time.Time // their clock
-	CB        Callbacks
-	Lab       LabCallbacks
-	xpu       xpUI
+	xpBar        barAnim     // the XP bar's fill animation
+	iconsLoading atomic.Bool // talent icons being fetched
+	fireOn       bool        // AFKed Inferno flames running
+	fireStart    time.Time   // their clock
+	CB           Callbacks
+	Lab          LabCallbacks
+	xpu          xpUI
 	// Logf records when the window really reaches the screen (founder
 	// debug 2026-12-09: the log must answer "did it come up?"). nil = off.
 	Logf func(format string, args ...any)

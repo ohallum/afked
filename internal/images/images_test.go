@@ -8,8 +8,10 @@ import (
 	"image/jpeg"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func jpg(w, h int) []byte {
@@ -51,5 +53,28 @@ func TestPrefetchShrinksAndCaches(t *testing.T) {
 	c.Prefetch(context.Background(), []string{srv.URL + "/big.jpg", srv.URL + "/x.webp"})
 	if hits.Load() != before {
 		t.Fatal("cached and failed images are not refetched")
+	}
+}
+
+// Blizzard talent icons are kept no longer than 30 days (terms 2.18).
+func TestBlizzardIconsExpire(t *testing.T) {
+	now := time.Now()
+	u := "https://render.worldofwarcraft.com/us/icons/56/spell_frost_frostbolt02.jpg"
+	if expired(u, now.Add(-29*24*time.Hour), now) || !expired(u, now.Add(-31*24*time.Hour), now) {
+		t.Fatal("30-day limit")
+	}
+	if expired("https://cdn.cloudflare.steamstatic.com/x.jpg", now.Add(-365*24*time.Hour), now) {
+		t.Fatal("other images keep the size-based pruning")
+	}
+	dir := t.TempDir()
+	c := New(dir)
+	os.WriteFile(c.file(u), []byte("x"), 0o644)
+	old := now.Add(-40 * 24 * time.Hour)
+	os.Chtimes(c.file(u), old, old)
+	if c.Has(u) {
+		t.Fatal("a stale icon isn't served")
+	}
+	if _, err := os.Stat(c.file(u)); err == nil {
+		t.Fatal("a stale icon is deleted")
 	}
 }

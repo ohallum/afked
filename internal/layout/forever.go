@@ -63,6 +63,15 @@ func labForever(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, [
 	}
 	chip(pad+w-m.Width(ml, FontSmallB)-20, y, ml, "talmode", s.TalRemove, FontSmallB)
 	y += 36
+	// The talent under the pointer (or last clicked): what it does at each
+	// rank and what it needs.
+	focus := s.TalFocus
+	if st.Hover.Action == ActLab && d.Nodes[st.Hover.Index] != nil {
+		focus = st.Hover.Index
+	}
+	do, dh := talentDetail(m, d, cl, a, focus, pad, y, w)
+	O = append(O, do...)
+	y += dh + 10
 	// Three trees side by side.
 	// Rows are shared; columns are per tree (the API numbers them across
 	// the whole window).
@@ -131,9 +140,29 @@ func labForever(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, [
 				fill, border, txt = Mix(0xFFFFFF, T.CardBg, 0.06), Mix(0x22C55E, T.CardBg, 0.6), T.Text
 			}
 			nx, ny := cx-node/2, cy-node/2
-			O = append(O, Op{Kind: OpRoundRect, X: nx, Y: ny, W: node, H: node, Radius: 7, Fill: fill, Border: border, HasBorder: true})
-			lbl := initials(nodeLabel(n))
-			O = append(O, Op{Kind: OpText, X: cx - m.Width(lbl, FontBadge)/2, Y: cy - lineH(FontBadge)/2, Text: lbl, Font: FontBadge, Color: txt})
+			icon := ""
+			if len(n.Opts) > 0 {
+				icon = n.Opts[0].Icon
+			}
+			hov := st.Hover.Action == ActLab && st.Hover.Index == id
+			if hov || id == focus {
+				border = 0xFFFFFF
+			}
+			if st.img(icon) {
+				// The talent's icon (Blizzard's image server, cached ≤30
+				// days); dimmed while out of reach, framed by its state.
+				O = append(O, Op{Kind: OpRoundRect, X: nx - 1, Y: ny - 1, W: node + 2, H: node + 2, Radius: 8, Fill: border},
+					Op{Kind: OpImage, X: nx + 1.5, Y: ny + 1.5, W: node - 3, H: node - 3, Radius: 6, Text: icon})
+				if r == 0 && !open {
+					O = append(O, Op{Kind: OpRoundRect, X: nx + 1.5, Y: ny + 1.5, W: node - 3, H: node - 3, Radius: 6, Fill: 0x000000, Alpha: 0.6})
+				} else if r == 0 {
+					O = append(O, Op{Kind: OpRoundRect, X: nx + 1.5, Y: ny + 1.5, W: node - 3, H: node - 3, Radius: 6, Fill: 0x000000, Alpha: 0.25})
+				}
+			} else {
+				O = append(O, Op{Kind: OpRoundRect, X: nx, Y: ny, W: node, H: node, Radius: 7, Fill: fill, Border: border, HasBorder: true})
+				lbl := initials(nodeLabel(n))
+				O = append(O, Op{Kind: OpText, X: cx - m.Width(lbl, FontBadge)/2, Y: cy - lineH(FontBadge)/2, Text: lbl, Font: FontBadge, Color: txt})
+			}
 			rl := fmt.Sprintf("%d/%d", r, n.Max)
 			rw := m.Width(rl, FontBadge) + 8
 			O = append(O, Op{Kind: OpRoundRect, X: nx + node - rw + 6, Y: ny + node - 8, W: rw, H: 14, Radius: 7, Fill: T.CardBg, Border: border, HasBorder: true},
@@ -146,7 +175,7 @@ func labForever(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, [
 			if !open {
 				tip += fmt.Sprintf(" Needs %d points in %s.", need, t.Name)
 			}
-			H = append(H, Hit{X: nx, Y: ny, W: node, H: node, Action: ActLab, URL: "ftal:" + strconv.Itoa(id), Key: true, Tip: tip})
+			H = append(H, Hit{X: nx, Y: ny, W: node, H: node, Action: ActLab, Index: id, URL: "ftal:" + strconv.Itoa(id), Key: true, Tip: tip})
 		}
 	}
 	y += treeH + 10
@@ -159,6 +188,81 @@ func labForever(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, [
 		}
 		y += 8
 	}
-	O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: trimTo(m, "Hover a talent for what it does. Share the build as a link with Share below. "+buildlab.ForeverSource+". Not affiliated with or endorsed by Blizzard.", FontBadge, w), Font: FontBadge, Color: T.Text3})
+	O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: trimTo(m, "Share the build as a link with Share below. "+buildlab.ForeverSource+", icons included. Not affiliated with or endorsed by Blizzard.", FontBadge, w), Font: FontBadge, Color: T.Text3})
 	return O, H, y + lineH(FontBadge) + 8
+}
+
+// talentDetail: the focused talent's card (fixed height, so the trees
+// don't jump): name and rank, what the current rank does, what the next
+// rank does, and what it still needs.
+func talentDetail(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a buildlab.CAlloc, id int, x, y, w float64) ([]Op, float64) {
+	T := Theme
+	const h = 112.0
+	O := []Op{{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 12, Fill: Mix(0x000000, T.CardBg, 0.2), Border: T.Divider, HasBorder: true}}
+	n := d.Nodes[id]
+	if n == nil || len(n.Opts) == 0 {
+		O = append(O, Op{Kind: OpText, X: x + 14, Y: y + (h-lineH(FontSmall))/2, Text: "Point at a talent to see what it does at each rank. Click to add a point.", Font: FontSmall, Color: T.Text3})
+		return O, h
+	}
+	op := n.Opts[0]
+	r := a.Rank[id]
+	ix := x + 14
+	O = append(O, Op{Kind: OpText, X: ix, Y: y + 10, Text: op.Name, Font: FontBodyB(), Color: T.Text})
+	rk := fmt.Sprintf("Rank %d/%d", r, n.Max)
+	if op.Cast != "" {
+		rk = op.Cast + " · " + rk
+	}
+	O = append(O, Op{Kind: OpText, X: x + w - 14 - m.Width(rk, FontSmallB), Y: y + 12, Text: rk, Font: FontSmallB, Color: map[bool]Color{true: 0xF59E0B, false: T.Text2}[r >= n.Max]})
+	ty := y + 34
+	line := func(label, text string, col Color, lines int) {
+		if text == "" {
+			text = "No description in Blizzard's data for this rank."
+		}
+		lw := m.Width(label, FontSmallB)
+		O = append(O, Op{Kind: OpText, X: ix, Y: ty, Text: label, Font: FontSmallB, Color: col})
+		for i, ln := range Wrap(m, text, FontSmall, w-28-lw-6, lines) {
+			O = append(O, Op{Kind: OpText, X: ix + lw + 6, Y: ty, Text: ln, Font: FontSmall, Color: T.Text2})
+			if i < lines-1 {
+				ty += lineH(FontSmall)
+			}
+		}
+		ty += lineH(FontSmall) + 4
+	}
+	desc := func(rank int) string {
+		if rank < 1 || rank > len(op.Desc) {
+			return ""
+		}
+		return op.Desc[rank-1]
+	}
+	switch {
+	case r == 0:
+		line("Rank 1:", desc(1), T.Text, 2)
+	case r < n.Max:
+		line("Now:", desc(r), 0x86EFAC, 1)
+		line(fmt.Sprintf("Rank %d:", r+1), desc(r+1), T.Text, 1)
+	default:
+		line("Maxed:", desc(r), 0xF59E0B, 2)
+	}
+	// What it still needs.
+	var tree buildlab.CTree
+	for _, t := range cl.Trees {
+		for _, nid := range t.Nodes {
+			if nid == id {
+				tree = t
+			}
+		}
+	}
+	var need []string
+	if got, want := d.TreeSpent(tree, a, n.Row), d.RowNeed(tree, n.Row); got < want {
+		need = append(need, fmt.Sprintf("%d more points in %s", want-got, tree.Name))
+	}
+	for _, p := range n.After {
+		if pn := d.Nodes[p]; pn != nil && a.Rank[p] < pn.Max {
+			need = append(need, nodeLabel(pn)+" maxed")
+		}
+	}
+	if len(need) > 0 && r < n.Max {
+		O = append(O, Op{Kind: OpText, X: ix, Y: y + h - 22, Text: trimTo(m, "Needs "+strings.Join(need, " and "), FontSmall, w-28), Font: FontSmall, Color: 0xFCA5A5})
+	}
+	return O, h
 }

@@ -64,8 +64,21 @@ func (c *Cache) Has(url string) bool {
 	if ok {
 		return true
 	}
-	_, err := os.Stat(c.file(url))
+	info, err := os.Stat(c.file(url))
+	if err == nil && expired(url, info.ModTime(), time.Now()) {
+		_ = os.Remove(c.file(url)) // re-fetched from the source when next needed
+		return false
+	}
 	return err == nil
+}
+
+// BlizzardMaxAge: Blizzard API data (talent icons served by Blizzard's
+// image server) is kept no longer than 30 days (Developer API Terms 2.18).
+const BlizzardMaxAge = 30 * 24 * time.Hour
+
+// expired: a cached image past its source's limit.
+func expired(url string, mod, now time.Time) bool {
+	return strings.HasPrefix(url, "https://render.worldofwarcraft.com/") && now.Sub(mod) > BlizzardMaxAge
 }
 
 // Size: a cached image's pixel size (decoding it once, as drawing would).

@@ -52,6 +52,9 @@ type LabState struct {
 	TalClass  string
 	// Gear progression: the class picker's open class.
 	GearClass string
+	// TalFocus: the WoW Forever talent last clicked (its details show when
+	// nothing is hovered).
+	TalFocus int
 }
 
 // Effect: what the overlay must do after a command.
@@ -534,6 +537,9 @@ func (s *LabState) forever(name, arg string) {
 		s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
 	}
 	id, _ := strconv.Atoi(arg)
+	if name == "ftal" {
+		s.TalFocus = id
+	}
 	switch name {
 	case "fclass":
 		if id != a.Class {

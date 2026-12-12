@@ -2,9 +2,11 @@ package overlay
 
 import (
 	"bytes"
+	"context"
 	"image"
 	"image/png"
 	"strings"
+	"time"
 
 	"afked/internal/buildlab"
 	"afked/internal/layout"
@@ -153,6 +155,7 @@ func (o *Overlay) labCommand(cmd string) {
 		}
 	}
 	eff := s.Do(cmd, lib)
+	o.prefetchTalentIcons()
 	cur := s.Draft
 	switch {
 	case eff.UseTool && o.Lab.UseTool != nil:
@@ -253,4 +256,40 @@ func (o *Overlay) shareImage(b buildlab.Build) []byte {
 		return nil
 	}
 	return buf.Bytes()
+}
+
+// prefetchTalentIcons: the open WoW Forever class's talent icons, from
+// Blizzard's image server into the local cache (≤30 days), then a redraw.
+// Only the class on screen; nothing in the background otherwise.
+func (o *Overlay) prefetchTalentIcons() {
+	s := o.st.Lab
+	if s == nil || o.Images == nil || s.Tool != buildlab.ForeverTalentToolID {
+		return
+	}
+	d := buildlab.Classic()
+	if d == nil {
+		return
+	}
+	cl := d.Class(buildlab.ReadCAlloc(s.Draft.Config).Class)
+	if cl == nil {
+		return
+	}
+	var urls []string
+	for _, t := range cl.Trees {
+		for _, id := range t.Nodes {
+			if n := d.Nodes[id]; n != nil && len(n.Opts) > 0 && n.Opts[0].Icon != "" && !o.Images.Has(n.Opts[0].Icon) {
+				urls = append(urls, n.Opts[0].Icon)
+			}
+		}
+	}
+	if len(urls) == 0 || !o.iconsLoading.CompareAndSwap(false, true) {
+		return
+	}
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		o.Images.Prefetch(ctx, urls)
+		o.iconsLoading.Store(false)
+		winapi.PostMessage(o.hwnd, msgXP, 0, 0) // redraw with the icons
+	}()
 }

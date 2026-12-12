@@ -321,6 +321,29 @@ func TestForeverTalentCalculator(t *testing.T) {
 	if buildlab.ReadCAlloc(s.Draft.Config).Rank[first] != 2 {
 		t.Fatal("remove mode")
 	}
+	// What each rank does (founder, 2026-12-12): the clicked or hovered
+	// talent's card shows the current and next rank's text and what it
+	// needs; icons draw when cached.
+	n := d.Nodes[first]
+	n.Opts[0].Desc = []string{"Does one thing.", "Does two things.", "Does three things.", "Does four things.", "Does five things."}
+	n.Opts[0].Icon = "https://render.worldofwarcraft.com/us/icons/56/spell_x.jpg"
+	D := Build(b, UIState{Page: PageBuildLab, Lab: s, HasImage: func(u string) bool { return u == n.Opts[0].Icon }}, ApproxMeasurer{}, 760, 1600, labNow)
+	dt := texts(D)
+	if !strings.Contains(dt, "Now:") || !strings.Contains(dt, "Does two things.") || !strings.Contains(dt, "Rank 3:") || !strings.Contains(dt, "Does three things.") {
+		t.Fatalf("rank texts missing")
+	}
+	img := false
+	for _, o := range D.Content {
+		img = img || (o.Kind == OpImage && o.Text == n.Opts[0].Icon)
+	}
+	if !img {
+		t.Fatal("the talent's icon draws when cached")
+	}
+	locked = cl.Trees[0].Nodes[6] // row 3
+	H := Build(b, UIState{Page: PageBuildLab, Lab: s, Hover: HoverKey{Action: ActLab, Index: locked}}, ApproxMeasurer{}, 760, 1600, labNow)
+	if !strings.Contains(texts(H), "Needs") || !strings.Contains(texts(H), "Rank 1:") {
+		t.Fatal("hovering a locked talent says what it needs")
+	}
 	// Share as a link; the link imports back as the same build.
 	p := buildlab.PayloadOf(s.Draft)
 	link, err := buildlab.Link(p)
