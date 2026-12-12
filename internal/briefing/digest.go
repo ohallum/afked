@@ -210,6 +210,11 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 		skip := func(f intel.Fact) bool { return fresh > 0 && isChangeFact(f) && said(f.Text) }
 		add := func(kind, text string) {
 			text = intel.StripSectionLabel(strings.TrimSpace(text))
+			if t, ok := Sanitize(text); ok {
+				text = t
+			} else {
+				return
+			}
 			if keyPointOK(text) && !seen[strings.ToLower(text)] {
 				seen[strings.ToLower(text)] = true
 				d.KeyPoints = append(d.KeyPoints, DigestPoint{kind, text})
@@ -259,6 +264,11 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 	}
 	addQuote := func(text, src string) {
 		text = strings.TrimSpace(intel.StripSectionLabel(text))
+		if t, ok := Sanitize(text); ok {
+			text = t
+		} else {
+			return
+		}
 		if factText[norm(text)] || intel.JunkLine(text) {
 			return // already a key point (or page furniture): nothing repeats
 		}
@@ -391,9 +401,11 @@ func CardPoints(b Briefing, s Story, now time.Time) []DigestPoint {
 			continue
 		}
 		k.Text = strings.TrimSpace(reCardLabel.ReplaceAllString(reDateLead.ReplaceAllString(k.Text, ""), "$2: "))
-		if !cardLineOK(k.Text, game) {
+		t, ok := Sanitize(k.Text)
+		if !ok || !cardLineOK(t, game) || genericSized(t) {
 			continue
 		}
+		k.Text = t
 		out = append(out, k)
 	}
 	if len(out) == 0 && s.Kind != "video" {
@@ -473,3 +485,19 @@ func CardTakeaway(s Story) string {
 	}
 	return ""
 }
+
+// genericSized: a sized balance line that doesn't say what it's about
+// ("Fire rate 6.5 → 7 (+7.7%)", "Wall penetration Medium → High"; tester
+// audit rule 3): a number needs its weapon, hero or ability.
+func genericSized(t string) bool {
+	if !strings.HasSuffix(t, "%)") && !strings.Contains(t, " → ") {
+		return false
+	}
+	subj := strings.TrimSpace(reSizedTail.ReplaceAllString(t, ""))
+	return subj == "" || intel.GenericStat(subj) || reGenericStatLocal.MatchString(subj)
+}
+
+var (
+	reSizedTail        = regexp.MustCompile(`\s*(\S+\s*→.*|\(([+−-][^)]*)\)\s*)$`)
+	reGenericStatLocal = regexp.MustCompile(`(?i)^(wall |bullet )?(penetration|fire rate|rate of fire|damage|range|reload( speed| time)?|ads( speed| time)?|recoil|spread|mobility|movement speed|health|armor|cooldown|duration|magazine( size)?|ammo|headshot multiplier)$`)
+)

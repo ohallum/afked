@@ -286,3 +286,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Build stats beside the trees from Blizzard's talent text; compare with a saved build | internal/layout:TestForeverBuildStats |
 | 2026-12-12 | Talent text → signed stat lines (clauses, "its", typos, procs excluded) | internal/buildlab:TestTalentStats |
 | 2026-12-12 | Tabs showed pasted article text; cards now condense like the catch-up (founder) | internal/layout:TestTabsCondenseLikeCatchUp |
+| 2026-12-12 | Tester audit: timestamps, ISO dates, feed labels, ". .", cut-off fragments on every surface | internal/briefing:TestSanitizer |
+| 2026-12-12 | Tester audit: "Fire rate 6.5 → 7" / "Wall penetration Medium → High" without the weapon | internal/briefing:TestBalanceLinesNameTheirSubject |
+| 2026-12-12 | Tester audit: Mystery Box, Twitch Drops, free costume unlock, Sticker Shop, Battle.net recap in Catch Up/Meta | internal/briefing:TestPromoAndPlatformNewsAreAsides |
+| 2026-12-12 | Tester audit: cumulative Dec 9/10/11 hotfix cards repeat changes | internal/briefing:TestCardsSayEachChangeOnce |

@@ -678,7 +678,7 @@ var (
 func Importance(s Story) int {
 	t := s.Title
 	switch {
-	case reAside.MatchString(t):
+	case reAside.MatchString(t), rePromo.MatchString(t):
 		return ImportanceAside
 	case reFuturePatch.MatchString(t):
 		return ImportanceContent // coming soon: worth knowing, after what's live
@@ -746,6 +746,14 @@ func bareUpdateLine(s Story, pins ...string) string {
 // Retail line about Undermine crates; "The Dawn Waker Secret has been
 // Solved" showed "WoW Secret Finding Discord Completing the final step…").
 func CatchLine(s Story, pins ...string) string {
+	l := catchLine(s, pins...)
+	if t, ok := Sanitize(l); ok {
+		return t
+	}
+	return strings.TrimSpace(s.Title)
+}
+
+func catchLine(s Story, pins ...string) string {
 	// A headline that only says "an update" ("Counter-Strike 2 Update",
 	// "Patch Notes"): name its most important change.
 	if reBareUpdate.MatchString(s.Title) {
@@ -940,3 +948,9 @@ func importanceIn(b Briefing, s Story) int {
 	}
 	return ImportanceUseful
 }
+
+// rePromo: store promos, unlock padding and cosmetics (tester audit
+// 2026-12-12: Major Sticker Shop, PoE 2 Mystery Box / Twitch Drops /
+// Discord avatar, a free holiday costume, a purple campfire toy). Kept in
+// What's New; never in Catch Up or Meta.
+var rePromo = regexp.MustCompile(`(?i)\b(sticker (shop|capsule)|mystery box|twitch drops?|prime gaming|discord (nitro|avatar|quest)|avatar decoration|unlock .{0,30}(costume|skin) for free|store (update|refresh)|item shop|bundle|supporter packs?|toy\b|mount (sale|bundle)|battle\.net (turns?|turned|recap|anniversary|30))`)
