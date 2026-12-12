@@ -2,6 +2,9 @@ package app
 
 import (
 	"context"
+
+	"afked/internal/catalog"
+	"afked/internal/detect"
 	"errors"
 	"strings"
 	"testing"
@@ -118,4 +121,29 @@ func hasTitle(items []sources.Item, s string) bool {
 		}
 	}
 	return false
+}
+
+// The titles a Call of Duty player chooses decide the hub's news (founder,
+// 2026-12-12).
+func TestHubTitleChoiceFiltersNews(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("Call of Duty: Modern Warfare 4 Season 1 Reloaded", sources.CatNews, 1), it("Black Ops 7 patch notes", sources.CatPatch, 2)}}
+	a, _, _, _ := newApp(t, f)
+	key := "steam-1938090"
+	a.IntelProfile = func(k string) *catalog.IntelProfile { return catalog.ProfileFor(k) }
+	base := &store.GameState{Name: "Call of Duty", Intel: store.IntelPrefs{Pins: []string{"Black Ops 7"}}}
+	b := a.buildCore(detect.Game{Key: key, Name: "Call of Duty"}, base, f.items, a.Now(), false, false)
+	for _, s := range b.Stories {
+		if strings.Contains(s.Title, "Modern Warfare 4") {
+			t.Fatal("MW4 shown to a Black Ops 7-only player")
+		}
+	}
+	base.Intel.Pins = nil
+	b = a.buildCore(detect.Game{Key: key, Name: "Call of Duty"}, base, f.items, a.Now(), false, false)
+	found := false
+	for _, s := range b.Stories {
+		found = found || strings.Contains(s.Title, "Modern Warfare 4")
+	}
+	if !found {
+		t.Fatal("nothing chosen: every title shows")
+	}
 }

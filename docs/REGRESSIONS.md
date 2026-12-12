@@ -293,3 +293,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Tester audit: "Buffed:/Nerfed:" labels and balance summaries without numbers | internal/briefing:TestMultiChangeHeadlineNamesEverything |
 | 2026-12-12 | Tester audit: Creator Picks leaked "At 9:05 in …" timestamps and cut-off titles | internal/briefing:TestMetaForCreatorAndGuidePicks |
 | 2026-12-12 | Tester audit: Catch Up repeated What's New's cards; now "N more in What's New ›" (handoff §3.7) | internal/layout:TestOverviewDepths |
+| 2026-12-12 | Tester audit M2: Call of Duty showed Modern Warfare 4 to players who don't play it; players choose their titles | internal/catalog:TestHubTitles |
+| 2026-12-12 | The chosen Call of Duty titles decide the hub's news; nothing chosen shows all | internal/app:TestHubTitleChoiceFiltersNews |

@@ -325,11 +325,17 @@ func pinControl(m Measurer, b briefing.Briefing, st UIState, x, y, w float64) ([
 	if len(b.IntelPrefs.Pins) > 0 {
 		lbl = "Pinned: " + strings.Join(b.IntelPrefs.Pins, ", ")
 	}
+	if ps.Filter { // a hub's titles: what shows, not what comes first
+		lbl = "Your " + strings.ToLower(ps.Label) + ": all"
+		if len(b.IntelPrefs.Pins) > 0 {
+			lbl = "Your " + strings.ToLower(ps.Label) + ": " + strings.Join(b.IntelPrefs.Pins, ", ")
+		}
+	}
 	lbl = line1(m, lbl, FontSmallB, w*0.5)
 	lw := m.Width(lbl, FontSmallB)
 	ly := y + (lineH(FontTitle)-lineH(FontSmallB))/2
 	ops := []Op{{Kind: OpText, X: x + w - lw, Y: ly, Text: lbl, Font: FontSmallB, Color: T.AccentSoft}}
-	hits := []Hit{{X: x + w - lw - 6, Y: ly - 4, W: lw + 12, H: lineH(FontSmallB) + 8, Action: ActIntelPinMenu, Key: true, Tip: "Pin " + strings.ToLower(ps.Label) + " to see their changes first"}}
+	hits := []Hit{{X: x + w - lw - 6, Y: ly - 4, W: lw + 12, H: lineH(FontSmallB) + 8, Action: ActIntelPinMenu, Key: true, Tip: map[bool]string{false: "Pin " + strings.ToLower(ps.Label) + " to see their changes first", true: "Choose the " + strings.ToLower(ps.Label) + " you play"}[ps.Filter]}}
 	if !st.PinOpen {
 		return ops, 0, hits
 	}
@@ -352,6 +358,12 @@ func pinControl(m Measurer, b briefing.Briefing, st UIState, x, y, w float64) ([
 		tip := "Pin " + v + ": its changes come first"
 		if on {
 			tip = "Unpin " + v
+		}
+		if ps.Filter {
+			tip = "Show news for " + v
+			if on {
+				tip = "Stop showing " + v + " news"
+			}
 		}
 		hits = append(hits, Hit{X: cx, Y: cy, W: cw, H: h, Action: ActIntelPin, URL: v, Key: true, Tip: tip})
 		cx += cw + 6

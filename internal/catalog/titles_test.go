@@ -1,0 +1,32 @@
+package catalog
+
+import "testing"
+
+// TestHubTitles (founder, 2026-12-12: "I have them all, but some people
+// only play a few"): Call of Duty players choose their titles; headlines
+// naming only titles they don't play are left out; general news stays;
+// nothing chosen shows everything.
+func TestHubTitles(t *testing.T) {
+	p := ProfileFor("steam-1938090")
+	if p == nil || p.Pins == nil || !p.Pins.Filter || len(p.Pins.Values) != 4 {
+		t.Fatalf("CoD hub titles: %+v", p)
+	}
+	ps := p.Pins
+	mine := []string{"Black Ops 7", "Warzone"}
+	for title, want := range map[string]bool{
+		"Call of Duty: Modern Warfare 4 Season 1 Reloaded":                  false,
+		"Real footage to be removed from Modern Warfare 4 after backlash":   false,
+		"All weapon buffs and nerfs in Modern Warfare 4 & Warzone Season 1": true,
+		"Black Ops 7 Season 1 patch notes":                                  true,
+		"Best BO6 loadouts":                                                 false,
+		"Call of Duty League 2027 schedule":                                 true,
+		"BO70 is not a title":                                               true,
+	} {
+		if got := ps.Keeps(mine, title); got != want {
+			t.Errorf("%q: kept %v, want %v", title, got, want)
+		}
+	}
+	if !ps.Keeps(nil, "Call of Duty: Modern Warfare 4 Season 1 Reloaded") {
+		t.Error("nothing chosen shows everything")
+	}
+}

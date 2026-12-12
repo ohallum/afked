@@ -1413,7 +1413,38 @@
    }
   ],
   "assets": "Weapon images: Activision permission needed; until then cards show the weapon name and class.",
-  "limits": "Statistical loadout rankings (WZStats) are link-out; in-app loadouts come from permitted articles that publish complete attachment lists."
+  "limits": "Statistical loadout rankings (WZStats) are link-out; in-app loadouts come from permitted articles that publish complete attachment lists.",
+  "pins": {
+   "label": "Titles",
+   "filter": true,
+   "values": [
+    "Black Ops 7",
+    "Black Ops 6",
+    "Modern Warfare 4",
+    "Warzone"
+   ],
+   "terms": {
+    "Black Ops 7": [
+     "Black Ops 7",
+     "BO7",
+     "Black Ops VII"
+    ],
+    "Black Ops 6": [
+     "Black Ops 6",
+     "BO6"
+    ],
+    "Modern Warfare 4": [
+     "Modern Warfare 4",
+     "MW4"
+    ],
+    "Warzone": [
+     "Warzone",
+     "WZ",
+     "Verdansk",
+     "Resurgence"
+    ]
+   }
+  }
  },
  {
   "game": "steam-230410",

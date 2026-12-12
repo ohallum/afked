@@ -695,6 +695,20 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 
 func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.Item, cachedAt time.Time, fetching, failed bool) briefing.Briefing {
 	items = a.onTopic(g.Key, items)
+	// The titles the player plays (a hub like Call of Duty; founder,
+	// 2026-12-12: "some people only play a few"): headlines naming only
+	// titles they didn't choose are left out. Nothing chosen: all.
+	if a.IntelProfile != nil && base != nil {
+		if p := a.IntelProfile(g.Key); p != nil && p.Pins != nil && p.Pins.Filter && len(base.Intel.Pins) > 0 {
+			kept := items[:0:0]
+			for _, it := range items {
+				if p.Pins.Keeps(base.Intel.Pins, it.Title) {
+					kept = append(kept, it)
+				}
+			}
+			items = kept
+		}
+	}
 	var hint time.Time
 	if base == nil {
 		hint = a.launcherLastPlayed(g.Key, a.Now())
@@ -1508,11 +1522,20 @@ func (a *App) SetIntelPrefs(key string, p store.IntelPrefs) {
 		a.mu.Unlock()
 		return
 	}
+	filterChanged := !sameStrings(gs.Intel.Pins, p.Pins)
 	gs.Intel = p
 	if a.last.GameKey == key {
 		a.last.IntelPrefs = p
 	}
 	a.mu.Unlock()
+	if filterChanged && a.IntelProfile != nil {
+		if pr := a.IntelProfile(key); pr != nil && pr.Pins != nil && pr.Pins.Filter {
+			defer func() {
+				a.bg.Add(1)
+				go func() { defer a.bg.Done(); a.ShowGame(key) }() // rebuilt with the chosen titles
+			}()
+		}
+	}
 	a.saveState()
 }
 
@@ -2881,4 +2904,16 @@ func (a *App) MarkTrayHintKnown() {
 	}
 	a.mu.Unlock()
 	a.saveState()
+}
+
+func sameStrings(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
 }

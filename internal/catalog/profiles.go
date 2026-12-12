@@ -310,4 +310,69 @@ func (c *Catalog) ProfileForKey(key string) *IntelProfile {
 type PinSet struct {
 	Label  string   `json:"label"`
 	Values []string `json:"values"`
+	// Filter: the chosen values decide what shows (a hub's titles: "I
+	// only play Black Ops 7 and Warzone"; founder 2026-12-12), instead of
+	// only coming first. Terms: how each value is named in headlines.
+	Filter bool                `json:"filter,omitempty"`
+	Terms  map[string][]string `json:"terms,omitempty"`
+}
+
+// Keeps: with a filter pin set and the player's choices, whether a
+// headline stays. Nothing chosen keeps everything; a headline naming a
+// chosen title stays; one naming only titles not chosen goes; one naming
+// no title (general news) stays.
+func (p *PinSet) Keeps(chosen []string, title string) bool {
+	if p == nil || !p.Filter || len(chosen) == 0 {
+		return true
+	}
+	on := map[string]bool{}
+	for _, c := range chosen {
+		on[strings.ToLower(c)] = true
+	}
+	lt := " " + strings.ToLower(title) + " "
+	names := func(v string) bool {
+		terms := p.Terms[v]
+		if len(terms) == 0 {
+			terms = []string{v}
+		}
+		for _, t := range terms {
+			if strings.Contains(lt, strings.ToLower(t)) && wordAt(lt, strings.ToLower(t)) {
+				return true
+			}
+		}
+		return false
+	}
+	other := false
+	for _, v := range p.Values {
+		if names(v) {
+			if on[strings.ToLower(v)] {
+				return true
+			}
+			other = true
+		}
+	}
+	return !other
+}
+
+// wordAt: t occurs in s as whole words ("BO7", not "BO70").
+func wordAt(s, t string) bool {
+	for i := strings.Index(s, t); i >= 0; {
+		before, after := s[max(i-1, 0)], byte(' ')
+		if i+len(t) < len(s) {
+			after = s[i+len(t)]
+		}
+		if (i == 0 || !isAlnum(before)) && !isAlnum(after) {
+			return true
+		}
+		j := strings.Index(s[i+1:], t)
+		if j < 0 {
+			break
+		}
+		i += j + 1
+	}
+	return false
+}
+
+func isAlnum(c byte) bool {
+	return c >= 'a' && c <= 'z' || c >= '0' && c <= '9'
 }
