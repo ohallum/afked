@@ -197,3 +197,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Specific topics of broad kinds match their own words only ("How to get your Battle.net 30-year recap" isn't Ranked Play) | internal/catalog:TestSpecificTopicsDontBorrowCatchAlls |
 | 2026-12-12 | Every XP item, equipped, changes what's drawn (backgrounds, effects, themes, bars all render); every item has a Locker preview; the level 100 AFKed Inferno flames move | internal/layout:TestEveryItemShows |
 | 2026-12-12 | WoW Forever gear progression: pre-raid BiS / BiS / PvP BiS per spec, items linked to Wowhead Forever, saved with the build; PvP has no invented list | internal/layout:TestForeverGearProgression |
+| 2026-12-12 | WoW Forever talent rules: 51 points, 5 per row in the same tree, arrows need their talent maxed, orphan-safe removal, link round trip, 30-day limit | internal/buildlab:TestForeverTalentRules |
+| 2026-12-12 | WoW Forever talent calculator: class picker, three trees side by side (63 clickable talents in test data), refusals say why, remove mode, a pasted link imports the build | internal/layout:TestForeverTalentCalculator |

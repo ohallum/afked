@@ -81,6 +81,26 @@ func CheckClassic(d *ClassicData) error {
 	return nil
 }
 
+// Normalize: trees in the game's left-to-right order (the API's columns run
+// across the whole talent window: 1-4, 7-10, 14-17). Idempotent.
+func (d *ClassicData) Normalize() {
+	for ci := range d.Classes {
+		ts := d.Classes[ci].Trees
+		sort.SliceStable(ts, func(i, j int) bool { return d.MinCol(ts[i]) < d.MinCol(ts[j]) })
+	}
+}
+
+// MinCol: a tree's leftmost column.
+func (d *ClassicData) MinCol(t CTree) int {
+	m := 1 << 30
+	for _, id := range t.Nodes {
+		if n := d.Nodes[id]; n != nil && n.Col < m {
+			m = n.Col
+		}
+	}
+	return m
+}
+
 // Fresh: under Blizzard's 30-day limit.
 func (d *ClassicData) Fresh(now time.Time) bool {
 	t, err := time.Parse(time.RFC3339, d.Fetched)
@@ -360,6 +380,9 @@ func SetClassic(d *ClassicData) {
 	defer classicMu.Unlock()
 	if d != nil && (CheckClassic(d) != nil || !d.Fresh(retailNow())) {
 		d = nil
+	}
+	if d != nil {
+		d.Normalize()
 	}
 	classicDat = d
 }

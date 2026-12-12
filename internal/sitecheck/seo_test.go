@@ -45,6 +45,11 @@ func pages(out map[string][]byte) map[string]string {
 	return p
 }
 
+// utilityPages: pages that are deliberately not indexed. The 404, and
+// /build/ (2026-12-12), an empty shell that shows a build shared in its
+// link's fragment: indexing it would only add a thin page.
+var utilityPages = map[string]bool{"404.html": true, "build/index.html": true}
+
 func TestSEOMetadata(t *testing.T) {
 	out := site(t)
 	titles, descs := map[string]string{}, map[string]string{}
@@ -82,7 +87,7 @@ func TestSEOMetadata(t *testing.T) {
 		}
 		noindex := reNoindex.MatchString(h)
 		if noindex {
-			if p != "404.html" {
+			if !utilityPages[p] {
 				t.Errorf("%s: noindex on a public page", p)
 			}
 			continue
@@ -108,7 +113,7 @@ func TestSEOMetadata(t *testing.T) {
 func TestSEOStructuredData(t *testing.T) {
 	for p, h := range pages(site(t)) {
 		lds := reLD.FindAllStringSubmatch(h, -1)
-		if p != "404.html" && len(lds) == 0 {
+		if !utilityPages[p] && len(lds) == 0 {
 			t.Errorf("%s: no JSON-LD", p)
 		}
 		for _, m := range lds {

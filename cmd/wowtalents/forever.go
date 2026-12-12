@@ -42,9 +42,9 @@ func buildForever(index map[string]any, get func(string, any) error) (*buildlab.
 		c.Trees = append(c.Trees, tr)
 	}
 	for _, c := range byClass {
-		sort.Slice(c.Trees, func(i, j int) bool { return c.Trees[i].Spec < c.Trees[j].Spec })
 		d.Classes = append(d.Classes, *c)
 	}
+	d.Normalize() // trees left to right, as in the game
 	sort.Slice(d.Classes, func(i, j int) bool { return d.Classes[i].Name < d.Classes[j].Name })
 	if err := buildlab.CheckClassic(d); err != nil {
 		return nil, err

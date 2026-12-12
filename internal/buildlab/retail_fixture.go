@@ -49,3 +49,39 @@ func SyntheticRetail(now time.Time) *RetailData {
 	}
 	return d
 }
+
+// SyntheticClassic: Forever-shaped test data (tests only): 9 classes, three
+// 4x7 trees each; tree 0 has an arrow from (row 1, col 1) to (row 3, col 1).
+func SyntheticClassic(now time.Time) *ClassicData {
+	d := &ClassicData{Source: ForeverSource, Fetched: now.Add(-24 * time.Hour).UTC().Format(time.RFC3339), Nodes: map[int]*RNode{}}
+	id := 5000
+	for c := 0; c < 9; c++ {
+		cl := CClass{ID: c + 1, Name: []string{"Druid", "Hunter", "Mage", "Paladin", "Priest", "Rogue", "Shaman", "Warlock", "Warrior"}[c]}
+		for t := 0; t < 3; t++ {
+			tr := CTree{ID: 100*c + t, Name: cl.Name + " Tree " + string(rune('A'+t)), Spec: 10*c + t}
+			var arrowFrom int
+			for row := 1; row <= 7; row++ {
+				for col := 1; col <= 3; col++ {
+					id++
+					max := 5
+					if row == 7 || col == 3 {
+						max = 1
+					}
+					n := &RNode{ID: id, Row: row, Col: col, Max: max, Type: "PASSIVE", Opts: []ROpt{{Name: "Talent " + string(rune('A'+row)) + string(rune('a'+col))}}}
+					if t == 0 && row == 1 && col == 1 {
+						arrowFrom = id
+					}
+					if t == 0 && row == 3 && col == 1 {
+						n.After = []int{arrowFrom}
+						d.Nodes[arrowFrom].Unlocks = append(d.Nodes[arrowFrom].Unlocks, id)
+					}
+					d.Nodes[id] = n
+					tr.Nodes = append(tr.Nodes, id)
+				}
+			}
+			cl.Trees = append(cl.Trees, tr)
+		}
+		d.Classes = append(d.Classes, cl)
+	}
+	return d
+}

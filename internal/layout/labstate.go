@@ -161,8 +161,16 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 		}
 		return buildlab.Build{}, false
 	}
+	if name == "talmode" { // remove mode: both talent calculators
+		s.TalRemove = !s.TalRemove
+		return Effect{}
+	}
 	if strings.HasPrefix(name, "tal") {
 		s.talent(name, arg)
+		return Effect{}
+	}
+	if name == "fclass" || name == "ftal" {
+		s.forever(name, arg)
 		return Effect{}
 	}
 	if strings.HasPrefix(name, "gear") {
@@ -508,4 +516,44 @@ func (s *LabState) gear(name, arg string) {
 		s.Draft.Name = buildlab.SpecName(spec) + " " + class + " " + label + " gear"
 	}
 	s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
+}
+
+// forever: the WoW Forever talent calculator's commands: fclass:<id>
+// (a new class starts clean), ftal:<node> (add a rank, or take one back
+// in remove mode; refusals say why).
+func (s *LabState) forever(name, arg string) {
+	d := buildlab.Classic()
+	if d == nil {
+		s.Notice = "Talent data isn't available right now."
+		return
+	}
+	a := buildlab.ReadCAlloc(s.Draft.Config)
+	apply := func(b buildlab.CAlloc) {
+		before := s.Draft.Config.Clone()
+		b.Write(s.Draft.Config)
+		s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
+	}
+	id, _ := strconv.Atoi(arg)
+	switch name {
+	case "fclass":
+		if id != a.Class {
+			apply(buildlab.CAlloc{Class: id, Rank: map[int]int{}})
+			if c := d.Class(id); c != nil && (s.Draft.Name == "" || strings.HasPrefix(s.Draft.Name, "My ") || strings.HasSuffix(s.Draft.Name, " talents")) {
+				s.Draft.Name = c.Name + " talents"
+			}
+		}
+	case "ftal":
+		var b buildlab.CAlloc
+		var err error
+		if s.TalRemove {
+			b, err = d.CRemove(a, id)
+		} else {
+			b, err = d.CAdd(a, id)
+		}
+		if err != nil {
+			s.Notice = strings.ToUpper(err.Error()[:1]) + err.Error()[1:] + "."
+			return
+		}
+		apply(b)
+	}
 }

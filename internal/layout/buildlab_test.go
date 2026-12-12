@@ -271,3 +271,68 @@ func TestForeverGearProgression(t *testing.T) {
 		t.Fatal("PvP: a Wowhead link, no invented list")
 	}
 }
+
+// WoW Forever talent calculator (founder, 2026-12-12: "see the actual
+// talent points and click them in… copy and paste links"): class picker,
+// three trees side by side, clicks spend points, refusals say why, remove
+// mode, and the build shares as a link that imports back.
+func TestForeverTalentCalculator(t *testing.T) {
+	d := buildlab.SyntheticClassic(time.Now())
+	buildlab.SetClassic(d)
+	defer buildlab.SetClassic(nil)
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+buildlab.ForeverKey, nil)
+	if s.Tool != buildlab.ForeverTalentToolID {
+		t.Fatalf("Forever opens on %s, want the talent calculator", s.Tool)
+	}
+	cl := d.Classes[0]
+	s.Do("fclass:"+strconv.Itoa(cl.ID), nil)
+	b := briefing.Demo(labNow)
+	L := Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 760, 1600, labNow)
+	tx := texts(L)
+	for _, tr := range cl.Trees {
+		if !strings.Contains(tx, tr.Name) {
+			t.Fatalf("tree %s not shown", tr.Name)
+		}
+	}
+	taps := 0
+	for _, h := range L.Hits {
+		if h.Action == ActLab && strings.HasPrefix(h.URL, "ftal:") {
+			taps++
+		}
+	}
+	if taps != 63 {
+		t.Fatalf("%d clickable talents, want 63", taps)
+	}
+	first := cl.Trees[0].Nodes[0]
+	locked := cl.Trees[0].Nodes[4] // row 2
+	s.Do("ftal:"+strconv.Itoa(locked), nil)
+	if s.Notice == "" || !strings.Contains(s.Notice, "5 more points") {
+		t.Fatalf("locked row: %q", s.Notice)
+	}
+	for i := 0; i < 3; i++ {
+		s.Do("ftal:"+strconv.Itoa(first), nil)
+	}
+	if buildlab.ReadCAlloc(s.Draft.Config).Rank[first] != 3 || !strings.Contains(texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 760, 1600, labNow)), "3/0/0 · 3 of 51 points") {
+		t.Fatal("clicks spend points and the header counts them")
+	}
+	s.Do("talmode", nil)
+	s.Do("ftal:"+strconv.Itoa(first), nil)
+	if buildlab.ReadCAlloc(s.Draft.Config).Rank[first] != 2 {
+		t.Fatal("remove mode")
+	}
+	// Share as a link; the link imports back as the same build.
+	p := buildlab.PayloadOf(s.Draft)
+	link, err := buildlab.Link(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s2 := &LabState{Games: labGames(), View: "import", ImportText: "check this out " + link}
+	s2.Do("doimport", nil)
+	if s2.Preview == nil || buildlab.ReadCAlloc(s2.Preview.Config).Rank[first] != 2 {
+		t.Fatal("a pasted link imports the build")
+	}
+	if rows := importRows(s2.Preview); len(rows) == 0 {
+		t.Fatal("import preview")
+	}
+}

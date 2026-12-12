@@ -255,6 +255,7 @@ func Build(root string) (map[string][]byte, error) {
 		out[p] = b
 	}
 	out["404.html"] = []byte(notFound(chrome))
+	out["build/index.html"] = []byte(buildPage(chrome))
 	if p, ok := whatsNew(chrome); ok {
 		out["whats-new/index.html"] = []byte(p)
 	}

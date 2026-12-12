@@ -231,7 +231,7 @@ func labWorkspace(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []
 		y += ph + 12
 	}
 	// Two columns when wide: editor left, results right.
-	wide := w >= 640 && t.ID != buildlab.RetailToolID && t.ID != buildlab.GearToolID
+	wide := w >= 640 && t.ID != buildlab.RetailToolID && t.ID != buildlab.GearToolID && t.ID != buildlab.ForeverTalentToolID
 	ew := w
 	if wide {
 		ew = w*0.62 - 8
@@ -260,7 +260,12 @@ func labWorkspace(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []
 		}
 		ey += 36
 	}
-	if t.ID == buildlab.GearToolID {
+	if t.ID == buildlab.ForeverTalentToolID {
+		to, th, ny := labForever(m, s, st, pad, ey, ew)
+		O = append(O, to...)
+		H = append(H, th...)
+		ey = ny
+	} else if t.ID == buildlab.GearToolID {
 		to, th, ny := labGear(m, s, st, pad, ey, ew)
 		O = append(O, to...)
 		H = append(H, th...)
@@ -892,6 +897,21 @@ func labCreators(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []H
 func importRows(p *buildlab.Payload) []string {
 	var out []string
 	used := map[string]bool{}
+	if p.Tool == buildlab.ForeverTalentToolID {
+		if d := buildlab.Classic(); d != nil {
+			a := buildlab.ReadCAlloc(p.Config)
+			if c := d.Class(a.Class); c != nil {
+				out = append(out, fmt.Sprintf("Class: %s · %s (%d points)", c.Name, d.TreeSplit(a), d.Spent(a)))
+			}
+			if names := d.TalentNames(a); len(names) > 0 {
+				out = append(out, "Talents: "+strings.Join(names, ", "))
+			}
+			if bad := d.CheckCAlloc(a); len(bad) > 0 {
+				out = append(out, "Problems: "+bad[0])
+			}
+			return out
+		}
+	}
 	if p.Tool == buildlab.RetailToolID {
 		if d := buildlab.Retail(); d != nil {
 			a := buildlab.ReadAlloc(p.Config)
