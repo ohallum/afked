@@ -237,11 +237,16 @@ type State struct {
 	ArtLookup map[string]ArtLookup `json:"artLookup,omitempty"`
 	// FavGames: games the player starred (side menu), in starring order.
 	FavGames []string `json:"favGames,omitempty"`
-	// FavTools: Toolkit sites starred in any game, shown in every game
-	// (founder, 2026-12-11); PinTools: those on the minimized icon / under
-	// the top bar (max 3).
+	// FavTools / PinTools: the v0.70 global lists. Since schema 4 (v0.71
+	// P0.5) they hold only what migration 003 couldn't place on a game
+	// (kept, never shown); older builds still read them as arrays.
 	FavTools []FavTool `json:"favTools,omitempty"`
 	PinTools []string  `json:"pinTools,omitempty"`
+	// FavToolsByGame / PinToolsByGame: Toolkit stars and pins per game key
+	// (P0.5: the CurseForge pin showed on CoD, CS2 and Fall Guys). New JSON
+	// names, so a downgrade never fails to read state.json.
+	FavToolsByGame map[string][]FavTool `json:"favToolsByGame,omitempty"`
+	PinToolsByGame map[string][]string  `json:"pinToolsByGame,omitempty"`
 	// Notified: notification event IDs already announced (no repeat sound,
 	// even after a restart), and when the sound last played.
 	Notified  map[string]time.Time `json:"notified,omitempty"`

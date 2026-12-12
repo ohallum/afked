@@ -344,6 +344,15 @@ func main() {
 		}
 		return resources.For(key, cat, comms)
 	}
+	a.ToolServes = func(id, key string) bool { return resources.ServesKey(id, key, cat) }
+	a.ToolEditions = func(id, key string) (string, []string) {
+		keys := resources.EditionKeys(id, key, cat)
+		fam := ""
+		if g := cat.LookupKey(key); g != nil {
+			fam = resources.ShortFamily(g.Name)
+		}
+		return fam, keys
+	}
 	a.Communities = func(key string) []briefing.Link {
 		var out []briefing.Link // top servers, verified in CI, most members first
 		for _, c := range cat.CommunitiesFor(key) {
@@ -734,6 +743,7 @@ func main() {
 	ov.CB.ResourcePrefs = a.ResourcePrefs
 	ov.CB.ToggleResource = a.ToggleResourceFavorite
 	ov.CB.PinResource = a.ToggleResourcePin
+	ov.CB.PinResourceAll = a.ToggleResourcePinAll
 	ov.CB.ResourceOpened = a.ResourceOpened
 	ov.CB.SetDepth = func(d string) {
 		st := a.Settings()

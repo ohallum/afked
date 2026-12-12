@@ -239,3 +239,45 @@ func TestHubTitlesShareTools(t *testing.T) {
 		}
 	}
 }
+
+// TestPinScope (v0.71 P0.5): the CurseForge (WoW addons) pin serves WoW's
+// editions only; "all WoW editions" lists exactly those; 20 other games
+// never qualify.
+func TestPinScope(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ServesKey("curseforge-wow", "bnet-wow@forever", cat) || !ServesKey("curseforge-wow", "bnet-wow@classic", cat) {
+		t.Error("CurseForge serves WoW editions")
+	}
+	n := 0
+	for i := range cat.Games {
+		k := cat.KeyOf(&cat.Games[i])
+		if strings.HasPrefix(k, "bnet-wow") || n >= 20 {
+			continue
+		}
+		n++
+		if ServesKey("curseforge-wow", k, cat) || ServesKey("curseforge-wow", k+"@x", cat) {
+			t.Errorf("CurseForge (WoW) serves %s", k)
+		}
+	}
+	if n < 20 {
+		t.Fatalf("only %d games checked", n)
+	}
+	eds := EditionKeys("curseforge-wow", "bnet-wow@forever", cat)
+	if len(eds) != 3 {
+		t.Errorf("editions %v", eds)
+	}
+	for _, k := range eds {
+		if !strings.HasPrefix(k, "bnet-wow@") {
+			t.Errorf("edition %s", k)
+		}
+	}
+	if EditionKeys("curseforge-wow", "steam-730", cat) != nil {
+		t.Error("no editions outside WoW")
+	}
+	if ShortFamily("World of Warcraft") != "WoW" || ShortFamily("Call of Duty") != "CoD" || ShortFamily("Fortnite") != "Fortnite" {
+		t.Error("ShortFamily")
+	}
+}

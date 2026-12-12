@@ -107,7 +107,7 @@ func toolkitTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time
 		var cards [][]Op
 		var cardHits [][]Hit
 		for _, x := range xs {
-			o, h, hs := toolCard(m, x, idxOf[x.ID], st, cw)
+			o, h, hs := toolCard(m, x, idxOf[x.ID], st, cw, briefing.ShortName(b.GameName))
 			cards = append(cards, o)
 			cardHits = append(cardHits, hs)
 			rowH = append(rowH, h)
@@ -221,7 +221,7 @@ func toolkitTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time
 
 // toolCard: icon, name, purpose, domain, category and compatibility, star
 // and an external-link mark.
-func toolCard(m Measurer, x resources.Resource, i int, st UIState, w float64) ([]Op, float64, []Hit) {
+func toolCard(m Measurer, x resources.Resource, i int, st UIState, w float64, game string) ([]Op, float64, []Hit) {
 	T := Theme
 	ip := 14.0
 	fill := T.CardBg
@@ -265,6 +265,23 @@ func toolCard(m Measurer, x resources.Resource, i int, st UIState, w float64) ([
 	}
 	lx := tx
 	y += 6
+	// "Pin for all WoW editions" (v0.71 P0.5): only on a pinned site that
+	// serves more than one edition of this game.
+	var scopeHit []Hit
+	if fam := st.ResPrefs.Share[x.ID]; fam != "" && st.ResPrefs.Pinned[x.ID] {
+		l := "Pin for all " + fam + " editions"
+		tip := "Pin " + x.Name + " for every " + fam + " edition"
+		if st.ResPrefs.AllEditions[x.ID] {
+			l, tip = "Pinned for all "+fam+" editions", "Pin "+x.Name+" for this edition only"
+		}
+		lw := m.Width(l, FontBadge) + 12
+		if lw <= w-tx-ip {
+			ops = append(ops, Op{Kind: OpRoundRect, X: tx, Y: y, W: lw, H: 18, Radius: 9, Fill: Mix(T.Accent, T.CardBg, 0.16)},
+				Op{Kind: OpText, X: tx + 6, Y: y + 1, Text: l, Font: FontBadge, Color: T.Accent})
+			scopeHit = []Hit{{X: tx, Y: y, W: lw, H: 18, Action: ActResPinAll, Index: i, Key: true, Tip: tip}}
+			y += 24
+		}
+	}
 	for _, l := range labels {
 		lw := m.Width(l, FontBadge) + 12
 		if lx+lw > w-ip {
@@ -299,13 +316,14 @@ func toolCard(m Measurer, x resources.Resource, i int, st UIState, w float64) ([
 		// Starred sites can go on the minimized icon (founder, 2026-12-11).
 		on := st.ResPrefs.Pinned[x.ID]
 		pcol := T.Text3
-		ptip := "Add " + x.Name + " to the minimized icon"
+		ptip := "Pin " + x.Name + " for " + game + " (minimized icon)"
 		if on {
-			pcol, ptip = T.Accent, "Remove "+x.Name+" from the minimized icon"
+			pcol, ptip = T.Accent, "Unpin "+x.Name+" from "+game
 		}
 		ops = append(ops, pinIcon(w-80, ip+10, pcol, on)...)
 		pin = []Hit{{X: w - 94, Y: 0, W: 28, H: 40, Action: ActResPin, Index: i, Key: true, Tip: ptip}}
 	}
+	pin = append(scopeHit, pin...)
 	return ops, h, append(pin, []Hit{
 		{X: w - 64, Y: 0, W: 30, H: 40, Action: ActResStar, Index: i, Key: true, Tip: tip},
 		{X: 0, Y: 0, W: w, H: h, Action: ActResOpen, Index: i, Key: true, Tip: "Open " + x.Name + " in your browser"},

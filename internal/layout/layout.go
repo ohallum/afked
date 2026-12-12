@@ -105,6 +105,7 @@ const (
 	ActResOpen          // Resources: open b.Resources[Index] in the browser
 	ActResStar          // Resources: star / unstar b.Resources[Index]
 	ActResPin           // Toolkit: pin a starred b.Resources[Index] to the minimized icon
+	ActResPinAll        // Toolkit: pin b.Resources[Index] for every edition it serves, or this one only (P0.5)
 	ActDismissFresh     // Catch Up: dismiss "New while minimized"
 	ActGameFav          // Discover › Your games: star b.MyGames[Index]
 	ActShareDiscord     // reader: copy the story's headline + link and bring Discord forward

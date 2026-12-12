@@ -124,14 +124,14 @@ func TestMigrateV070ObieFixture(t *testing.T) {
 	}
 	noLevelDown(t, st, 15)
 	m := st.Metrics.Migrations
-	if len(m) != 2 || !m[0].OK || m[0].RestoredLevel != 15 || m[0].FromCarry != need || m[0].From != 0 || m[0].To != 2 || m[1].To != 3 {
+	if len(m) != 3 || !m[0].OK || m[0].RestoredLevel != 15 || m[0].FromCarry != need || m[0].From != 0 || m[0].To != 2 || m[1].To != 3 || m[2].To != 4 {
 		t.Errorf("metrics.migrations %+v", m)
 	}
 	// Second launch: a no-op, byte for byte.
 	b1, _ := os.ReadFile(filepath.Join(s.Dir(), "state.json"))
 	st2 := s.LoadState()
 	b2, _ := os.ReadFile(filepath.Join(s.Dir(), "state.json"))
-	if !bytes.Equal(b1, b2) || st2.XP.Level != 15 || len(st2.Metrics.Migrations) != 2 {
+	if !bytes.Equal(b1, b2) || st2.XP.Level != 15 || len(st2.Metrics.Migrations) != 3 {
 		t.Error("second load changed the state")
 	}
 }

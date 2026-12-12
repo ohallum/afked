@@ -1376,32 +1376,76 @@ func TestAllMyGamesArtIsFetched(t *testing.T) {
 	t.Fatalf("My Games art not fetched: %v", rec.urls)
 }
 
-// TestToolkitFavoritesFollowYou (founder, 2026-12-11: "if I favorite wowhead
-// and go into COD, I can see it there"): a starred site shows in every
-// game's Toolkit, starred and pinnable; older per-game stars carry over.
-func TestToolkitFavoritesFollowYou(t *testing.T) {
+// TestToolkitPinsStayWithTheGame (v0.71 P0.5; replaces the v0.70 global
+// favorites of 2026-12-11): the CurseForge pin showed on CoD, CS2 and Fall
+// Guys. Stars and pins belong to the game they were made on; "all WoW
+// editions" is the only wider scope, and never crosses families.
+func TestToolkitPinsStayWithTheGame(t *testing.T) {
 	a, _, _, _ := newApp(t, &fakeFetcher{})
+	wow := []string{"bnet-wow@forever", "bnet-wow@classic", "bnet-wow@retail"}
 	a.Resources = func(key string) []resources.Resource {
-		if key == "wow" {
-			return []resources.Resource{{ID: "wowhead", Name: "Wowhead", URL: "https://www.wowhead.com"}, {ID: "icy", Name: "Icy Veins", URL: "https://www.icy-veins.com"}}
+		if strings.HasPrefix(key, "bnet-wow") {
+			return []resources.Resource{{ID: "curseforge-wow", Name: "CurseForge", URL: "https://www.curseforge.com/wow"}, {ID: "icy", Name: "Icy Veins", URL: "https://www.icy-veins.com"}}
 		}
 		return []resources.Resource{{ID: "wzstats", Name: "WZ Stats", URL: "https://wzstats.gg"}}
 	}
-	a.state.Games["wow"] = &store.GameState{Name: "WoW", ResFav: []string{"icy"}} // starred before this release
-	a.ToggleResourceFavorite("wow", "wowhead")
-	a.ToggleResourcePin("cod", "wowhead")
-	cod := a.ResourcesFor("cod")
-	p := a.ResourcePrefs("cod")
-	names := map[string]bool{}
-	for _, r := range cod {
-		names[r.ID] = true
+	a.ToolServes = func(id, key string) bool { return id != "curseforge-wow" || strings.HasPrefix(key, "bnet-wow") }
+	a.ToolEditions = func(id, key string) (string, []string) {
+		if id == "curseforge-wow" && strings.HasPrefix(key, "bnet-wow") {
+			return "WoW", wow
+		}
+		return "", nil
 	}
-	if !names["wowhead"] || !names["icy"] || !names["wzstats"] || !p.Favorites["wowhead"] || !p.Favorites["icy"] || !p.Pinned["wowhead"] {
-		t.Fatalf("CoD's Toolkit should carry WoW favorites: %v %+v", names, p)
+	a.state.Games["bnet-wow@forever"] = &store.GameState{Name: "WoW Forever", ResFav: []string{"icy"}} // starred before v0.70
+	a.ToggleResourceFavorite("bnet-wow@forever", "curseforge-wow")
+	a.ToggleResourcePin("bnet-wow@forever", "curseforge-wow")
+	p := a.ResourcePrefs("bnet-wow@forever")
+	if !p.Pinned["curseforge-wow"] || !p.Favorites["icy"] || p.Share["curseforge-wow"] != "WoW" || p.AllEditions["curseforge-wow"] {
+		t.Fatalf("forever prefs %+v", p)
 	}
-	a.ToggleResourceFavorite("cod", "wowhead") // unstar from CoD
-	if p := a.ResourcePrefs("wow"); p.Favorites["wowhead"] || p.Pinned["wowhead"] {
-		t.Fatal("unstarring anywhere unstars everywhere (and unpins)")
+	// 20 other games: never there.
+	others := []string{"steam-1938090@bo7", "steam-730", "steam-1097150", "bnet-wow@retail", "bnet-wow@classic"}
+	for i := 0; i < 15; i++ {
+		others = append(others, fmt.Sprintf("steam-%d", 100+i))
+	}
+	for _, k := range others {
+		p := a.ResourcePrefs(k)
+		ids := map[string]bool{}
+		for _, r := range a.ResourcesFor(k) {
+			ids[r.ID] = true
+		}
+		if p.Pinned["curseforge-wow"] || p.Favorites["curseforge-wow"] || (!strings.HasPrefix(k, "bnet-wow") && ids["curseforge-wow"]) || p.Favorites["icy"] {
+			t.Errorf("%s shows another game's star or pin: %+v", k, p)
+		}
+	}
+	// "Pin for all WoW editions": Retail and Classic too, CoD still never.
+	a.ToggleResourcePinAll("bnet-wow@forever", "curseforge-wow")
+	for _, k := range wow {
+		if p := a.ResourcePrefs(k); !p.Pinned["curseforge-wow"] || !p.AllEditions["curseforge-wow"] {
+			t.Errorf("%s not pinned for all editions: %+v", k, p)
+		}
+	}
+	a.ToggleResourcePinAll("steam-1938090@bo7", "curseforge-wow")
+	if a.ResourcePrefs("steam-1938090@bo7").Pinned["curseforge-wow"] {
+		t.Error("cross-family pin")
+	}
+	// Back to this edition only.
+	a.ToggleResourcePinAll("bnet-wow@forever", "curseforge-wow")
+	if !a.ResourcePrefs("bnet-wow@forever").Pinned["curseforge-wow"] || a.ResourcePrefs("bnet-wow@retail").Pinned["curseforge-wow"] {
+		t.Error("this edition only")
+	}
+	// The render guard: a star saved on the wrong game (old global data) is dropped.
+	a.mu.Lock()
+	a.state.FavToolsByGame["steam-730"] = []store.FavTool{{ID: "curseforge-wow", Name: "CurseForge", URL: "https://www.curseforge.com/wow"}}
+	a.state.PinToolsByGame["steam-730"] = []string{"curseforge-wow"}
+	a.mu.Unlock()
+	for _, r := range a.ResourcesFor("steam-730") {
+		if r.ID == "curseforge-wow" {
+			t.Error("guard let a WoW tool onto CS2")
+		}
+	}
+	if a.ResourcePrefs("steam-730").Pinned["curseforge-wow"] {
+		t.Error("guard let a WoW pin onto CS2")
 	}
 }
 

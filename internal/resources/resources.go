@@ -362,7 +362,11 @@ func universal(g *catalog.Game, comms []catalog.Community) []Resource {
 type Prefs struct {
 	Favorites map[string]bool
 	Pinned    map[string]bool // on the minimized icon (founder, 2026-12-11)
-	Opened    map[string]time.Time
+	// AllEditions: pinned for every edition this resource serves; Share:
+	// the editions' family name when that option exists ("WoW").
+	AllEditions map[string]bool
+	Share       map[string]string
+	Opened      map[string]time.Time
 }
 
 // Score: exact compatibility 35%, usefulness 25%, credibility 20%,
@@ -530,4 +534,109 @@ func ProfileResources(p *catalog.IntelProfile) []Resource {
 		out = append(out, x)
 	}
 	return out
+}
+
+// MappedKeys: the canonical game keys a registry resource is mapped to
+// (v0.71 P0.5). A shared mapping covers the base game and every edition.
+// Nil for resources outside the registry (universal and profile links,
+// which are built per game).
+func MappedKeys(id string, cat *catalog.Catalog) []string {
+	r, err := Load()
+	if err != nil || cat == nil {
+		return nil
+	}
+	seen := map[string]bool{}
+	var out []string
+	add := func(k string) {
+		if !seen[k] {
+			seen[k] = true
+			out = append(out, k)
+		}
+	}
+	for _, m := range r.Mappings {
+		if m.Resource != id {
+			continue
+		}
+		for _, g := range m.Games {
+			g = cat.Canonical(g)
+			add(g)
+			if b, e := catalog.SplitKey(g); e == "" && m.Shared {
+				if cg := cat.LookupKey(b); cg != nil {
+					for _, ed := range cg.Editions {
+						add(cat.Canonical(b + "@" + ed.ID))
+					}
+				}
+			}
+		}
+	}
+	return out
+}
+
+// ServesKey: whether a pinned or starred resource may show on this game
+// (P0.5: no cross-family pins). Registry resources must be mapped to the
+// key (or its hub); anything else was saved from this game's own Toolkit.
+func ServesKey(id, key string, cat *catalog.Catalog) bool {
+	keys := MappedKeys(id, cat)
+	if len(keys) == 0 {
+		return true
+	}
+	base, _ := catalog.SplitKey(key)
+	for _, k := range keys {
+		if k == key || k == base {
+			return true
+		}
+	}
+	return false
+}
+
+// EditionKeys: the editions of key's game that this resource serves, when
+// it serves more than one (the "Pin for all WoW editions" option). Nil
+// when the game has no editions or the resource serves only this one.
+func EditionKeys(id, key string, cat *catalog.Catalog) []string {
+	if cat == nil {
+		return nil
+	}
+	base, ed := catalog.SplitKey(key)
+	cg := cat.LookupKey(base)
+	if cg == nil || len(cg.Editions) < 2 || ed == "" {
+		return nil
+	}
+	var out []string
+	for _, e := range cg.Editions {
+		k := cat.Canonical(base + "@" + e.ID)
+		for _, x := range For(k, cat, nil) {
+			if x.ID == id {
+				out = append(out, k)
+				break
+			}
+		}
+	}
+	if len(out) < 2 {
+		return nil
+	}
+	return out
+}
+
+// ByID: a registry resource by its ID.
+func ByID(id string) (Resource, bool) {
+	r, err := Load()
+	if err != nil {
+		return Resource{}, false
+	}
+	x, ok := r.byID[id]
+	return x, ok
+}
+
+// ShortFamily: how players name a game family ("World of Warcraft" →
+// "WoW", "Call of Duty" → "CoD"); short names stay as they are.
+func ShortFamily(name string) string {
+	w := strings.Fields(name)
+	if len(w) < 3 {
+		return name
+	}
+	var b strings.Builder
+	for _, x := range w {
+		b.WriteRune([]rune(x)[0]) // "of" keeps its case: WoW, CoD
+	}
+	return b.String()
 }

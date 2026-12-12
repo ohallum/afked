@@ -19,7 +19,7 @@ import (
 // is written atomically, and running them again changes nothing.
 
 // SchemaVersion: the state.json schema this build writes.
-const SchemaVersion = 3
+const SchemaVersion = 4
 
 // MigrationRecord: one migration that ran on this PC (metrics.migrations).
 type MigrationRecord struct {
@@ -34,6 +34,8 @@ type MigrationRecord struct {
 	Granted       int    `json:"granted,omitempty"`
 	Streak        int    `json:"streak,omitempty"`
 	Merged        int    `json:"merged,omitempty"` // game keys merged into their canonical key
+	Scoped        int    `json:"scoped,omitempty"` // tool stars/pins placed on games (003)
+	Unplaced      int    `json:"unplaced,omitempty"`
 }
 
 type migration struct {
@@ -47,6 +49,7 @@ type migration struct {
 var migrations = []migration{
 	{2, "001_xp_repair_v071", migrateXPRepair},
 	{3, "002_canonical_game_ids", migrateCanonicalIDs},
+	{4, "003_scoped_tools", migrateScopedTools},
 }
 
 // migrateXPRepair: the v0.67→v0.69 level loss (P0.1). The level goes back

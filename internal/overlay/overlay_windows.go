@@ -86,6 +86,7 @@ type Callbacks struct {
 	// SavePosition stores where the player dragged the unlocked overlay
 	// (logical px from the work area's top-left).
 	PinResource    func(key, id string)                                  // starred Toolkit site on/off the minimized icon
+	PinResourceAll func(key, id string)                                  // pin for every edition it serves, or this one only (P0.5)
 	ToggleLast     func() bool                                           // the shortcut's open/close when not switching to the icon
 	FocusSite      func(url string) bool                                 // a browser window already on this site: raise it
 	ToggleGameFav  func(key string)                                      // star a game for the side menu
@@ -1333,6 +1334,11 @@ func (o *Overlay) activate(h layout.Hit) {
 	case layout.ActResStar:
 		if h.Index >= 0 && h.Index < len(o.b.Resources) && o.CB.ToggleResource != nil {
 			o.CB.ToggleResource(o.b.GameKey, o.b.Resources[h.Index].ID)
+			o.relayout()
+		}
+	case layout.ActResPinAll:
+		if h.Index >= 0 && h.Index < len(o.b.Resources) && o.CB.PinResourceAll != nil {
+			o.CB.PinResourceAll(o.b.GameKey, o.b.Resources[h.Index].ID)
 			o.relayout()
 		}
 	case layout.ActResPin:

@@ -174,6 +174,16 @@ func TestMiniTools(t *testing.T) {
 	if !hasHit(Build(b, UIState{Tab: TabToolkit, ResPrefs: starOnly}, ApproxMeasurer{}, 760, 6000, now), ActResPin) {
 		t.Fatal("a starred Toolkit site offers 'add to the minimized icon'")
 	}
+	// v0.71 P0.5: "Pin for all WoW editions" only on a pinned site that
+	// serves several editions.
+	if hasHit(Build(b, UIState{Tab: TabToolkit, ResPrefs: fav}, ApproxMeasurer{}, 760, 6000, now), ActResPinAll) {
+		t.Fatal("no edition option without editions")
+	}
+	share := fav
+	share.Share = map[string]string{"wowhead": "WoW"}
+	if !hasHit(Build(b, UIState{Tab: TabToolkit, ResPrefs: share}, ApproxMeasurer{}, 760, 6000, now), ActResPinAll) {
+		t.Fatal("a pinned site that serves every WoW edition offers 'all WoW editions'")
+	}
 	// Pinned sites also sit under the top bar of the full overlay (founder,
 	// 2026-12-11), even with the minimized-icon setting off.
 	full := Build(b, UIState{ResPrefs: fav, HideMiniTools: true}, ApproxMeasurer{}, 760, 1200, now)

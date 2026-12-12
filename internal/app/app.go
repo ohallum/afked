@@ -131,6 +131,13 @@ type App struct {
 	Communities func(key string) []briefing.Link
 	// Resources: the toolkit for a game key ("game" or "game@edition").
 	Resources func(key string) []resources.Resource
+	// ToolServes: whether a starred or pinned resource may show on a game
+	// (P0.5: no cross-family pins; nil: always). ToolEditions: the edition
+	// keys a resource serves when it can be pinned for all of them, and
+	// their family name ("WoW").
+	ToolServes   func(id, key string) bool
+	toolWarned   map[string]bool // guard warnings already logged (a.mu)
+	ToolEditions func(id, key string) (family string, keys []string)
 	// MetaStats: permitted statistics for a game (Meta V2), cached.
 	MetaStats func(key string) *briefing.MetaStats
 	// Family: a game's family in the catalog ("cod"), "" = none.
@@ -755,7 +762,7 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 	}
 	b.HideReadTime = a.settings.HideReadTime
 	if a.Resources != nil {
-		b.Resources = mergeFavTools(a.Resources(g.Key), a.state.FavTools) // a.mu held: no ResourcesFor (it locks)
+		b.Resources = a.mergeFavToolsLocked(g.Key, a.Resources(g.Key)) // a.mu held: no ResourcesFor (it locks)
 	}
 	if a.touchFavoritesLocked(g.Name, items) {
 		go a.saveState()
@@ -2193,19 +2200,34 @@ func (a *App) resGameLocked(key string) *store.GameState {
 	return gs
 }
 
-// ResourcePrefs: the player's starred and recently opened resources for a
-// game (Resources tab; local only).
+// ResourcePrefs: the player's starred, pinned and recently opened
+// resources for a game (Toolkit; local only). Stars and pins belong to
+// the game they were made on (v0.71 P0.5).
 func (a *App) ResourcePrefs(key string) resources.Prefs {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	p := resources.Prefs{Favorites: map[string]bool{}, Pinned: map[string]bool{}, Opened: map[string]time.Time{}}
+	p := resources.Prefs{Favorites: map[string]bool{}, Pinned: map[string]bool{}, Opened: map[string]time.Time{},
+		AllEditions: map[string]bool{}, Share: map[string]string{}}
 	a.migrateToolsLocked(key)
-	for _, f := range a.state.FavTools {
-		p.Favorites[f.ID] = true
+	for _, f := range a.state.FavToolsByGame[key] {
+		if a.servesLocked(f.ID, key) {
+			p.Favorites[f.ID] = true
+		}
 	}
-	for _, id := range a.state.PinTools {
-		if p.Favorites[id] {
-			p.Pinned[id] = true
+	for _, id := range a.state.PinToolsByGame[key] {
+		if !p.Favorites[id] {
+			continue
+		}
+		p.Pinned[id] = true
+		if a.ToolEditions != nil {
+			if fam, keys := a.ToolEditions(id, key); len(keys) > 1 {
+				p.Share[id] = fam
+				all := true
+				for _, k := range keys {
+					all = all && contains(a.state.PinToolsByGame[k], id)
+				}
+				p.AllEditions[id] = all
+			}
 		}
 	}
 	if gs := a.state.Games[key]; gs != nil {
@@ -2216,10 +2238,24 @@ func (a *App) ResourcePrefs(key string) resources.Prefs {
 	return p
 }
 
-// ToggleResourceFavorite stars or unstars a resource for a game.
+// servesLocked: the render guard (P0.5). A star or pin for a resource not
+// mapped to this game is dropped from the page and logged.
+func (a *App) servesLocked(id, key string) bool {
+	if a.ToolServes == nil || a.ToolServes(id, key) {
+		return true
+	}
+	if a.toolWarned == nil {
+		a.toolWarned = map[string]bool{}
+	}
+	if !a.toolWarned[id+" "+key] && a.Log != nil {
+		a.toolWarned[id+" "+key] = true
+		a.Log("toolkit: %s is not mapped to %s; not shown", id, key)
+	}
+	return false
+}
+
+// ToggleResourceFavorite stars or unstars a resource on this game.
 func (a *App) ToggleResourceFavorite(key, id string) {
-	// Global (founder, 2026-12-11: "if I favorite wowhead and go into COD,
-	// I can see it there").
 	var info *resources.Resource
 	if a.Resources != nil {
 		for _, r := range a.Resources(key) {
@@ -2231,9 +2267,12 @@ func (a *App) ToggleResourceFavorite(key, id string) {
 	}
 	a.mu.Lock()
 	a.migrateToolsLocked(key)
+	if a.state.FavToolsByGame == nil {
+		a.state.FavToolsByGame = map[string][]store.FavTool{}
+	}
 	found := false
 	var out []store.FavTool
-	for _, f := range a.state.FavTools {
+	for _, f := range a.state.FavToolsByGame[key] {
 		if f.ID == id {
 			found = true
 			continue
@@ -2241,83 +2280,181 @@ func (a *App) ToggleResourceFavorite(key, id string) {
 		out = append(out, f)
 	}
 	if !found && info != nil {
-		cat := ""
-		if len(info.Categories) > 0 {
-			cat = info.Categories[0]
-		}
-		out = append(out, store.FavTool{ID: info.ID, Name: info.Name, URL: info.URL, Desc: info.Desc, Category: cat})
+		out = append(out, favOf(*info))
 	}
-	a.state.FavTools = out
+	setFavs(a.state, key, out)
 	if found { // unstarred: off the minimized icon too
-		a.state.PinTools = without(a.state.PinTools, id)
+		setPins(a.state, key, without(a.state.PinToolsByGame[key], id))
 	}
 	a.mu.Unlock()
 	a.saveState()
 }
 
-// MaxPinned: starred sites that fit on the minimized icon.
+func favOf(r resources.Resource) store.FavTool {
+	cat := ""
+	if len(r.Categories) > 0 {
+		cat = r.Categories[0]
+	}
+	return store.FavTool{ID: r.ID, Name: r.Name, URL: r.URL, Desc: r.Desc, Category: cat}
+}
+
+func setFavs(st *store.State, key string, fs []store.FavTool) {
+	if len(fs) == 0 {
+		delete(st.FavToolsByGame, key)
+		return
+	}
+	if st.FavToolsByGame == nil {
+		st.FavToolsByGame = map[string][]store.FavTool{}
+	}
+	st.FavToolsByGame[key] = fs
+}
+
+func setPins(st *store.State, key string, ids []string) {
+	if len(ids) == 0 {
+		delete(st.PinToolsByGame, key)
+		return
+	}
+	if st.PinToolsByGame == nil {
+		st.PinToolsByGame = map[string][]string{}
+	}
+	st.PinToolsByGame[key] = ids
+}
+
+func contains(xs []string, s string) bool {
+	for _, x := range xs {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}
+
+// MaxPinned: starred sites that fit on the minimized icon (per game).
 const MaxPinned = 3
 
-// ToggleResourcePin puts a starred site on the minimized icon, or takes it
-// off. A fourth pin replaces the oldest one.
+// ToggleResourcePin puts a starred site on this game's minimized icon, or
+// takes it off. A fourth pin replaces the oldest one.
 func (a *App) ToggleResourcePin(key, id string) {
 	a.mu.Lock()
 	a.migrateToolsLocked(key)
-	if len(without(a.state.PinTools, id)) < len(a.state.PinTools) {
-		a.state.PinTools = without(a.state.PinTools, id)
-	} else {
-		a.state.PinTools = append(a.state.PinTools, id)
-		if len(a.state.PinTools) > MaxPinned {
-			a.state.PinTools = a.state.PinTools[len(a.state.PinTools)-MaxPinned:]
+	a.pinLocked(key, id, !contains(a.state.PinToolsByGame[key], id))
+	a.mu.Unlock()
+	a.saveState()
+}
+
+// pinLocked pins or unpins one game's site (starring it there if needed).
+func (a *App) pinLocked(key, id string, on bool) {
+	pins := without(a.state.PinToolsByGame[key], id)
+	if on {
+		if !hasFavTool(a.state.FavToolsByGame[key], id) {
+			fav, ok := a.favFromLocked(key, id)
+			if !ok {
+				return
+			}
+			setFavs(a.state, key, append(a.state.FavToolsByGame[key], fav))
 		}
+		pins = append(pins, id)
+		if len(pins) > MaxPinned {
+			pins = pins[len(pins)-MaxPinned:]
+		}
+	}
+	setPins(a.state, key, pins)
+}
+
+// favFromLocked: a star for id, from any game's stars or this game's Toolkit.
+func (a *App) favFromLocked(key, id string) (store.FavTool, bool) {
+	for _, fs := range a.state.FavToolsByGame {
+		for _, f := range fs {
+			if f.ID == id {
+				return f, true
+			}
+		}
+	}
+	if a.Resources != nil {
+		for _, r := range a.Resources(key) {
+			if r.ID == id {
+				return favOf(r), true
+			}
+		}
+	}
+	return store.FavTool{}, false
+}
+
+func hasFavTool(xs []store.FavTool, id string) bool {
+	for _, x := range xs {
+		if x.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
+// ToggleResourcePinAll: "Pin for all WoW editions" (P0.5). Pins the site on
+// every edition it serves, or, when it already is, keeps it on this one
+// only. Never across families: ToolEditions lists one game's editions.
+func (a *App) ToggleResourcePinAll(key, id string) {
+	if a.ToolEditions == nil {
+		return
+	}
+	_, keys := a.ToolEditions(id, key)
+	if len(keys) < 2 {
+		return
+	}
+	a.mu.Lock()
+	all := true
+	for _, k := range keys {
+		all = all && contains(a.state.PinToolsByGame[k], id)
+	}
+	for _, k := range keys {
+		a.pinLocked(k, id, !all || k == key)
 	}
 	a.mu.Unlock()
 	a.saveState()
 }
 
-// migrateToolsLocked moves a game's older per-game stars and pins into the
-// global lists (once; the game's own resources supply names and links).
-// a.mu held.
+// migrateToolsLocked moves a game's pre-v0.70 per-game stars and pins into
+// that game's lists (once). a.mu held.
 func (a *App) migrateToolsLocked(key string) {
 	gs := a.state.Games[key]
 	if gs == nil || (len(gs.ResFav) == 0 && len(gs.ResPin) == 0) || a.Resources == nil {
 		return
 	}
-	have := map[string]bool{}
-	for _, f := range a.state.FavTools {
-		have[f.ID] = true
-	}
 	for _, r := range a.Resources(key) {
 		for _, id := range gs.ResFav {
-			if r.ID == id && !have[id] {
-				cat := ""
-				if len(r.Categories) > 0 {
-					cat = r.Categories[0]
-				}
-				a.state.FavTools = append(a.state.FavTools, store.FavTool{ID: r.ID, Name: r.Name, URL: r.URL, Desc: r.Desc, Category: cat})
-				have[id] = true
+			if r.ID == id && !hasFavTool(a.state.FavToolsByGame[key], id) {
+				setFavs(a.state, key, append(a.state.FavToolsByGame[key], favOf(r)))
 			}
 		}
 	}
 	for _, id := range gs.ResPin {
-		if have[id] && len(without(a.state.PinTools, id)) == len(a.state.PinTools) && len(a.state.PinTools) < MaxPinned {
-			a.state.PinTools = append(a.state.PinTools, id)
+		pins := a.state.PinToolsByGame[key]
+		if hasFavTool(a.state.FavToolsByGame[key], id) && !contains(pins, id) && len(pins) < MaxPinned {
+			setPins(a.state, key, append(pins, id))
 		}
 	}
 	gs.ResFav, gs.ResPin = nil, nil
 }
 
-// ResourcesFor: a game's Toolkit plus the player's starred sites from other
-// games, so favorites follow them everywhere.
+// ResourcesFor: a game's Toolkit plus the sites starred on this game that
+// the Toolkit doesn't list.
 func (a *App) ResourcesFor(key string) []resources.Resource {
 	var out []resources.Resource
 	if a.Resources != nil {
 		out = a.Resources(key)
 	}
 	a.mu.Lock()
-	favs := append([]store.FavTool(nil), a.state.FavTools...)
-	a.mu.Unlock()
-	return mergeFavTools(out, favs)
+	defer a.mu.Unlock()
+	return a.mergeFavToolsLocked(key, out)
+}
+
+func (a *App) mergeFavToolsLocked(key string, res []resources.Resource) []resources.Resource {
+	var favs []store.FavTool
+	for _, f := range a.state.FavToolsByGame[key] {
+		if a.servesLocked(f.ID, key) {
+			favs = append(favs, f)
+		}
+	}
+	return mergeFavTools(res, favs)
 }
 
 // mergeFavTools appends starred sites the game's Toolkit doesn't list.

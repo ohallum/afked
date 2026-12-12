@@ -112,7 +112,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Minimize / open / minimize quickly while loading froze the loading screen (founder) | internal/overlay:TestMinimizeWhileLoading |
 | 2026-12-11 | Game art missing: other games' pictures were never downloaded; newest Steam apps need the store's hashed address (founder) | internal/app:TestAllMyGamesArtIsFetched |
 | 2026-12-11 | Side menu: only favorites, Briefing first; clicking a favorite removed it (current game hidden) (founder) | internal/layout:TestFavoriteGamesInSideMenu |
-| 2026-12-11 | Toolkit favorites shared across games (founder) | internal/app:TestToolkitFavoritesFollowYou |
+| 2026-12-11 | Toolkit favorites (founder); scoped per game since v0.71 P0.5 (ADR 0027) | internal/app:TestToolkitPinsStayWithTheGame |
 | 2026-12-11 | Minimize then reopen reset the scroll to the top / jumped to Catch Up (founder) | internal/overlay:TestReopenKeepsPlace |
 | 2026-12-11 | Custom key for moving the locked overlay (founder) | internal/layout:TestMoveKey |
 | 2026-12-11 | Reopening from the icon flashed the loading screen with nothing new (founder) | internal/overlay:TestMinimizeWhileLoading |
@@ -261,3 +261,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | A viral video for the game is on the first tab | internal/layout:TestViralVideoOnFirstTab |
 | 2026-12-12 | Reader mangled names ("Power Word (+30%)"), kept labels, link titles, cut-off and headline quotes | internal/briefing:TestReaderLines |
 | 2026-12-12 | Reader of a cumulative hotfix post repeated earlier days' changes (Lacerate, Maelstrom) | internal/briefing:TestReaderSaysEachChangeOnce |
+| 2026-12-12 | CurseForge (WoW) pin showed on CoD, CS2 and Fall Guys (v0.71 P0.5) | internal/app:TestToolkitPinsStayWithTheGame |
+| 2026-12-12 | Migration 003: global pinTools become the founder's WoW Forever pin, nothing lost | internal/store:TestMigrateScopedTools |
+| 2026-12-12 | Migration 003 keeps stars and pins it can't place | internal/store:TestMigrateScopedToolsKeepsUnplaced |
+| 2026-12-12 | Pin scope: a WoW tool serves WoW editions only, never 20 other games | internal/resources:TestPinScope |
