@@ -285,3 +285,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | WoW Forever talents look and hover like the game (tooltip: rank, gold text, Next rank, Requires, Click to learn) | internal/layout:TestForeverTalentCalculator |
 | 2026-12-12 | Build stats beside the trees from Blizzard's talent text; compare with a saved build | internal/layout:TestForeverBuildStats |
 | 2026-12-12 | Talent text → signed stat lines (clauses, "its", typos, procs excluded) | internal/buildlab:TestTalentStats |
+| 2026-12-12 | Tabs showed pasted article text; cards now condense like the catch-up (founder) | internal/layout:TestTabsCondenseLikeCatchUp |

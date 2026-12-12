@@ -1,0 +1,43 @@
+package layout
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"afked/internal/briefing"
+	"afked/internal/intel"
+	"afked/internal/sources"
+)
+
+// TestTabsCondenseLikeCatchUp (founder, 2026-12-12: "condense other things
+// on different tabs the same way, anything that are articles"): a story
+// card on any tab shows AFKed's condensed points (sized, labels removed,
+// each change once), never the article's pasted text, signposting or
+// cut-off sentences.
+func TestTabsCondenseLikeCatchUp(t *testing.T) {
+	now := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
+	long := "World of Warcraft: Forever has plenty of ways for players to improve their characters outside traditional questing and dungeons, and the community keeps finding more of them every single week."
+	hot := briefing.Story{Item: sources.Item{Title: "Hotfixes - December 11", Source: "Blizzard", URL: "https://example.com/h", Category: sources.CatPatch, Kind: "official", Published: now.Add(-3 * time.Hour), Summary: long},
+		Facts: []intel.Fact{{Kind: "buff", Text: "ADJUSTMENTS: Ice Barrier base points of Ranks 1 and 2 increased by 20%"}, {Kind: "change", Text: "Listen to the full podcast episode on our channel!"}}}
+	art := briefing.Story{Item: sources.Item{Title: "Darkmoon Faire returns", Source: "Game Rant", URL: "https://example.com/d", Category: sources.CatNews, Kind: "press", Published: now.Add(-5 * time.Hour), Summary: long + " Here are the best rewards to buy first."}}
+	b := briefing.Briefing{GameName: "WoW Forever", GameKey: "bnet-wow@forever", Stories: []briefing.Story{hot, art}}
+	for i, s := range b.Stories {
+		ops, _, _ := card(ApproxMeasurer{}, s, i, UIState{brief: &b}, 700, now)
+		var tx []string
+		for _, o := range ops {
+			if o.Kind == OpText {
+				tx = append(tx, o.Text)
+			}
+		}
+		got := strings.Join(tx, "\n")
+		for _, bad := range []string{"plenty of ways", "ADJUSTMENTS", "Listen to", "Here are the best", "Ranks 1"} {
+			if strings.Contains(got, bad) {
+				t.Errorf("card %d shows %q:\n%s", i, bad, got)
+			}
+		}
+		if i == 0 && !strings.Contains(got, "Ice Barrier (+20%)") {
+			t.Errorf("card 0 lost the sized change:\n%s", got)
+		}
+	}
+}

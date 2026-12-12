@@ -93,6 +93,9 @@ var (
 )
 
 func joinsNext(p, next string) bool {
+	if next != "" && next[0] != ' ' && next[0] != '\n' {
+		return true // "Battle.net", "v1.2": a dot inside a word
+	}
 	p = strings.TrimSpace(p)
 	return reAbbrevEnd.MatchString(p) || (reDigitEnd.MatchString(p) && reDigitHead.MatchString(next))
 }
@@ -374,3 +377,99 @@ func specificDo(do string) bool {
 // reISODate: a machine timestamp is not a sentence ("Game Updates
 // 2026-12-11T04:00:00.").
 var reISODate = regexp.MustCompile(`\d{4}-\d\d-\d\dT\d\d:\d\d`)
+
+// CardPoints: a story's condensed lines for its card on any tab (founder,
+// 2026-12-12: condense the other tabs the way the 30-second catch-up
+// does). The reader's key points: AFKed's own words, sized, labels and
+// junk removed, each change said once across the briefing. Source counts
+// and "Reported by" lines are the reader's, not the card's.
+func CardPoints(b Briefing, s Story, now time.Time) []DigestPoint {
+	var out []DigestPoint
+	game := gamePrefixes(b.GameName)
+	for _, k := range DigestFor(b, s, now).KeyPoints {
+		if k.Kind == "point" {
+			continue
+		}
+		k.Text = strings.TrimSpace(reCardLabel.ReplaceAllString(reDateLead.ReplaceAllString(k.Text, ""), "$2: "))
+		if !cardLineOK(k.Text, game) {
+			continue
+		}
+		out = append(out, k)
+	}
+	if len(out) == 0 && s.Kind != "video" {
+		if t := CardTakeaway(s); t != "" && cardLineOK(t, game) {
+			out = append(out, DigestPoint{Kind: "", Text: t})
+		}
+	}
+	return out
+}
+
+var (
+	// reCardLabel: a patch note's section path glued to its line
+	// ("Classes Paladin Holy Shock…", "Professions Alchemy All…").
+	reCardLabel = regexp.MustCompile(`^(Classes|Professions|Talents|Items|Dungeons and Raids|Raids|Dungeons|PvP)\s+((?:Death Knight|Demon Hunter|[A-Z][a-z]+))\s+`)
+	// reNarrative: an article's storytelling, not a point.
+	reNarrative = regexp.MustCompile(`(?i)^(according to|in (the|a|this) (video|post|article|interview)|with (the changes above|three|over|more than|new|recent)|while |find out|over the (first|past|last)|compared to|here's|here are|if you're|whether you|as (we|you) |now,? |listen to|watch (the|our)|check out|get a (first )?look|we('re| are) (thrilled|excited|happy)|join (us|the fight)|don't miss|stay tuned|click |for comparison|read the full|read more|today's update to|learn more)`)
+	reExclaimOK = regexp.MustCompile(`(?i)\d|\b(added|removed|now (live|available)|launch(es|ed)?|live|increased|reduced|fixed|returns?|ends?|starts?)\b`)
+	reDateLead  = regexp.MustCompile(`^(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\s+(Classes\s+|General\s+|Items\s+)?`)
+	reWord      = regexp.MustCompile(`[A-Za-z]{2,}`)
+	reGlued     = regexp.MustCompile(`[a-z]\.[A-Z][a-z]`) // "…by 15.0 sec.Barkskin": two lines run together
+)
+
+// cardLineOK: a card line says one thing on its own, in a few words.
+func cardLineOK(t string, game []string) bool {
+	r := []rune(t)
+	sized := strings.HasSuffix(t, "%)") || strings.Contains(t, " → ")
+	switch {
+	case len(r) < 8, reNarrative.MatchString(t), reGlued.MatchString(t):
+		return false
+	case strings.HasSuffix(t, "?"), strings.HasSuffix(t, "\""), strings.HasSuffix(t, "”"):
+		return false // a question or a pull-quote, not a point
+	case strings.HasSuffix(t, "!") && !reExclaimOK.MatchString(t):
+		return false // flavour copy ("Winter has officially arrived!")
+	case len(reWord.FindAllString(t, -1)) < 4 && !sized:
+		return false // "Main Event - Wave 1": a heading
+	case strings.HasSuffix(t, "…") && !sized:
+		return false // a sentence cut off is not a point
+	case len(r) > 120 && !sized:
+		return false
+	case strings.Contains(t, "…") && sized && strings.Index(t, "…") < strings.Index(t, "("):
+		return false // "Holy Shock base healing (before… (+100%)": the subject is cut
+	}
+	// "World of Warcraft: Forever has plenty of ways…": about the game,
+	// not a change in it.
+	lt := strings.ToLower(strings.ReplaceAll(strings.Trim(t, "\"'“”"), ":", ""))
+	for _, g := range game {
+		if g != "" && strings.HasPrefix(lt, g+" ") {
+			return false
+		}
+	}
+	return true
+}
+
+// gamePrefixes: how articles start a sentence about the game itself
+// ("World of Warcraft: Forever has…", "WoW: Forever is now…").
+func gamePrefixes(name string) []string {
+	n := strings.ToLower(strings.ReplaceAll(name, ":", ""))
+	out := []string{n}
+	if strings.HasPrefix(n, "wow ") {
+		out = append(out, "world of warcraft "+strings.TrimPrefix(n, "wow "))
+	}
+	return out
+}
+
+// CardTakeaway: one line for a story with no stated changes: its own
+// catch-up line when that says more than the headline, else the first
+// sentence of its summary (the text rule's first sentence), else "".
+func CardTakeaway(s Story) string {
+	if l := CatchLine(s); l != "" && !strings.EqualFold(strings.TrimSpace(l), strings.TrimSpace(s.Title)) {
+		return l
+	}
+	for _, m := range sentences(s.Summary) {
+		m = strings.TrimSpace(intel.StripSectionLabel(m))
+		if keyPointOK(m) && quoteOK(m, s.Title) && len([]rune(m)) >= 30 {
+			return m
+		}
+	}
+	return ""
+}

@@ -316,6 +316,9 @@ type UIState struct {
 	FocusOn bool
 	// FixedH: every page takes the full session height (P0.6).
 	FixedH bool
+	// brief: the briefing being drawn (set by Build), so a card can say
+	// each change once across it.
+	brief *briefing.Briefing
 	// NoTip: tooltips hidden until the pointer moves again (v0.71 P0.6:
 	// they stuck after scroll, Esc and clicks).
 	NoTip bool
@@ -389,6 +392,7 @@ type Layout struct {
 // Build lays out the overlay (light mode applied last, when on).
 func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
 	st.Now = now
+	st.brief = &b // cards condense against the whole briefing
 	var L Layout
 	if st.Minimized && b.GameKey != "" {
 		L = buildMini(b, st, m)
@@ -946,7 +950,33 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		}
 		y += 4
 	}
-	if len(s.Highlights) > 0 || len(s.Facts) > 0 {
+	// Condensed like the 30-second catch-up (founder, 2026-12-12): the
+	// story's key points in AFKed's words, sized, each change once across
+	// the briefing; no pasted article text.
+	var pts []briefing.DigestPoint
+	if st.brief != nil {
+		pts = briefing.CardPoints(*st.brief, s, now)
+	}
+	if st.brief != nil {
+		y += 2
+		if !expanded && len(pts) > 3 {
+			pts = pts[:3]
+		}
+		if expanded && len(pts) > 8 {
+			pts = pts[:8]
+		}
+		bw := m.Width("▲  ", FontBody)
+		for _, p := range pts {
+			mk, mc := factMark(p.Kind)
+			for j, ln := range Wrap(m, p.Text, FontBody, tw-bw, map[bool]int{false: 2, true: 4}[expanded]) {
+				if j == 0 {
+					ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: mk, Font: FontBody, Color: mc})
+				}
+				ops = append(ops, Op{Kind: OpText, X: x0 + bw, Y: y, Text: ln, Font: FontBody, Color: T.Text})
+				y += lineH(FontBody)
+			}
+		}
+	} else if len(s.Highlights) > 0 || len(s.Facts) > 0 {
 		// Concrete changes first (founder: "real changes, not PR").
 		y += 2
 		hl := s.Highlights
