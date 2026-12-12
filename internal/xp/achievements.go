@@ -266,7 +266,9 @@ func (s *State) checkAchievements(res *Result, now time.Time) {
 			s.Pending = append(s.Pending, c)
 			if a.XP > 0 {
 				res.Bonus += a.XP
-				s.grant(a.XP, "", false, now, res)
+				if paid := s.grant(a.XP, "", false, now, res); paid > 0 {
+					s.remember(Gain{Kind: "achievement", XP: paid, At: now.Unix(), Note: a.Name})
+				}
 			}
 			got = true
 		}

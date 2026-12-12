@@ -136,3 +136,8 @@ Blizzard Developer API Terms (read 2026-12-12) and how AFKed meets them:
 - **Rate limits (36,000/hour, §2.17).** About 55 calls per build, 60 ms apart.
 - **Not covered:** game art and icons (§9 reserves everything not granted). The calculator draws its own node faces (initials) and uses no Blizzard images.
 - **Classic-era and Forever:** the API has no talent-tree endpoints for them. The text-only Talent Calculator (save, compare and share talent strings) stays until there is a permitted source.
+
+## 2026-12-12: WoW Forever talents and gear
+- **Blizzard Game Data API, `static-forever-us`:** WoW Forever talent trees (9 classes, 27 trees, 467 talents). Same client, terms and handling as Retail: built in CI at each deploy, never committed, credited, and never older than 30 days in the app.
+- **Warcraft Logs (existing source):** the weekly job also reads Forever raid zones (discovered from expansion 3001) for raid BiS. It keeps a frozen pre-raid snapshot from dungeon logs dated before 2026-12-09. Gear lists are published once a spec has at least 3 players, and the count is shown.
+- **Wowhead (link-out only):** item links `https://www.wowhead.com/forever/item=ID`, plus a PvP gear search link. Nothing from Wowhead is fetched or copied.

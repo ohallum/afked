@@ -20,55 +20,6 @@ const PageJourney = "journey"
 // Journey tabs.
 var JourneyTabs = []string{"Overview", "Locker", "Achievements", "Passport"}
 
-// xpPill: emblem, level and a thin bar in the header (right group). It
-// returns the width used (0 when XP is off or there's no room).
-func xpPill(L *Layout, st UIState, m Measurer, right, top float64, c Chrome) float64 {
-	s := st.XP
-	if s == nil || !s.Enabled {
-		return 0
-	}
-	T := Theme
-	h := c.Hit
-	lvl := fmt.Sprintf("Lv %d", s.Level)
-	if s.Prestige > xp.PrestigeMax {
-		lvl = fmt.Sprintf("PM %d", s.MasterLevel)
-	}
-	f := FontSmallB
-	tw := m.Width(lvl, f)
-	barW := math.Max(tw, 44)
-	w := 6 + 24 + 6 + barW + 10
-	x := right - w
-	hover := st.Hover.Action == ActJourney && st.Hover.Index == -1
-	acc, _ := themeColor(*s) // the equipped theme tints the pill
-	fill := Mix(acc, T.PanelBg, 0.12)
-	if hover || st.Page == PageJourney {
-		fill = Mix(acc, T.PanelBg, 0.24)
-	}
-	L.Header = append(L.Header, Op{Kind: OpRoundRect, X: x, Y: top, W: w, H: h, Radius: c.BtnR, Fill: fill})
-	L.Header = append(L.Header, EmblemOps(x+5, top+(h-26)/2, 26, s.Level, s.Prestige)...)
-	tx := x + 6 + 24 + 6
-	L.Header = append(L.Header, Op{Kind: OpText, X: tx, Y: top + 4, Text: lvl, Font: f, Color: T.Text})
-	have, need := s.Progress()
-	p := 1.0
-	if need > 0 {
-		p = float64(have) / float64(need)
-	}
-	L.Header = append(L.Header, BarOps(tx, top+h-11, barW, 4, p, s.EquippedIn("bar"))...)
-	// "+XP" float (coalesced by the app; fades out).
-	if st.XPGain > 0 && st.XPGainT > 0 {
-		g := fmt.Sprintf("+%d XP", st.XPGain)
-		gw := m.Width(g, FontBadge) + 12
-		a := st.XPGainT
-		gy := top + h + 4 - 8*(1-a)
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: x + (w-gw)/2, Y: gy, W: gw, H: 18, Radius: 9, Fill: Mix(T.Success, T.PanelBg, 0.25*a+0.05)},
-			Op{Kind: OpText, X: x + (w-gw)/2 + 6, Y: gy + 1, Text: g, Font: FontBadge, Color: Mix(0xFFFFFF, T.PanelBg, a)})
-	}
-	tip := xpTip(*s)
-	L.Hits = append(L.Hits, Hit{X: x, Y: top, W: w, H: h, Action: ActJourney, Index: -1, Tip: tip, Key: true})
-	L.XPPill = [4]float64{x, top, w, h}
-	return w
-}
-
 // xpTip: exact progress on hover or keyboard focus.
 func xpTip(s xp.State) string {
 	have, need := s.Progress()

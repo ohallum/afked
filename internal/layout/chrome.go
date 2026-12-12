@@ -95,6 +95,10 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	L.Hits = append(L.Hits, logo)
 	x += 2
 	leftEnd := x + wmW + 4
+	// Search sits next to the logo (XP bar handoff: logo → search → XP
+	// bar → controls → avatar → window controls).
+	iconButton(&L.Header, &L.Hits, st, leftEnd+c.Gap, top, c, ActSearch, 0, "Search (Ctrl+K)", st.Page == PageSearch, searchIcon)
+	leftEnd += c.Gap + c.Hit
 
 	// Right, in three groups (founder, 2026-12-11: "make that more
 	// orderly"), from the edge inwards:
@@ -116,7 +120,10 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	}
 	// Lock / unlock moving the overlay. Narrow overlays keep it in the
 	// profile menu only (no overlap).
-	if width >= 520 {
+	// With the XP bar on, the lock moves into the profile menu below 600
+	// px so the bar keeps its room (XP bar handoff: the bar outranks
+	// nonessential toolbar items).
+	if width >= 520 && !(width < 600 && st.XP != nil && st.XP.Enabled) {
 		lockTip := "Unlock to move the overlay (or hold " + MoveKeyLabel(st.MoveKey) + " and drag it)"
 		if st.Unlocked {
 			lockTip = "Lock overlay position"
@@ -127,15 +134,8 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	divider()
 	profileButton(L, b, st, m, rx, top, c)
 	rx -= c.Hit + c.Gap
-	// AFKed XP: emblem, level and bar next to the profile (ADR-0022).
-	if width >= 440 {
-		if w := xpPill(L, st, m, rx+c.Hit, top, c); w > 0 {
-			rx -= w + c.Gap
-		}
-	}
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSettings, 0, "Settings", st.Page == PageSettings, gear)
 	rx -= c.Hit + c.Gap
-	divider()
 	// Discord (founder, 2026-12-11): open the player's Discord without
 	// Alt+Tab. Only when Discord is installed; only where there's room.
 	if st.HasDiscord && width >= 560 {
@@ -146,10 +146,42 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActOpenDiscord, 0, dtip, st.DiscordUp, discordIcon) // lit while Discord is in front
 		rx -= c.Hit + c.Gap
 	}
-	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSearch, 0, "Search (Ctrl+K)", st.Page == PageSearch, searchIcon)
-	// AFKed Pulse: "Make AFKed Better", left of the lock (handoff §2).
-	// Always shown, locked or not (founder, 2026-12-11: it disappeared
-	// while unlocked).
+	// The XP bar (handoff 2026-12-12): the big progression component,
+	// right-aligned before the controls. It has priority over everything
+	// else in the middle: it takes up to XPBarMaxW of the free space,
+	// keeping room for the Make AFKed Better icon only when that fits.
+	if st.XP != nil && st.XP.Enabled {
+		free := rx + c.Hit - (leftEnd + c.Gap)
+		// Room the middle's other parts need: the Make AFKed Better icon,
+		// the presenting partner's mark, the "Drag to move" hint. The XP
+		// bar keeps at least XPBarMinW; if that doesn't leave enough, the
+		// bar wins over the partner mark and the hint (never overlapping).
+		reserve := c.Hit + c.Gap
+		if b.Presenter != nil && b.Presenter.Header && !st.Unlocked {
+			reserve += presenterWidth(b.Presenter, st, m, 20) + 30
+		}
+		if st.Unlocked {
+			reserve += m.Width("Drag to move", FontSmallB) + 34 + c.Gap
+		}
+		bw := math.Min(XPBarMaxW, free-reserve)
+		if bw < XPBarMinW {
+			bw = math.Min(XPBarMaxW, free-(c.Hit+c.Gap))
+		}
+		if bw < XPBarMinW+6 {
+			bw = math.Min(XPBarMaxW, free) // the bar outranks the Pulse icon
+		}
+		if bw >= XPBarMinW+40 { // roomy: a divider before the bar
+			divider()
+			bw -= 6
+		}
+		if bw >= XPBarMinW {
+			if w := xpBar(L, st, m, rx+c.Hit-bw, (c.HeaderH-XPBarH)/2, bw); w > 0 {
+				rx -= w + c.Gap
+			}
+		}
+	}
+	// AFKed Pulse: "Make AFKed Better" (handoff §2). Always shown when it
+	// fits, locked or not (founder, 2026-12-11).
 	rx = pulseButton(L, b, st, m, rx, leftEnd, top, c)
 
 	// Presenting partner (only when the briefing has one).

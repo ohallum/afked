@@ -27,7 +27,10 @@ func TestPresenterPlacements(t *testing.T) {
 	with := plain
 	with.Presenter = &briefing.Presenter{ID: "p", Name: "Example Partner", URL: "https://example.com", Label: "Presented by", Closing: "AFKed × Example Partner", Header: true, Loading: true, ClosingOn: true}
 
-	a, b := Build(plain, UIState{}, m, 760, 900, now), Build(with, UIState{}, m, 760, 900, now)
+	// 900 px: the header's middle has room for the partner's mark (search
+	// sits by the logo since the XP bar handoff, 2026-12-12; narrower
+	// overlays drop the mark, never squeeze it).
+	a, b := Build(plain, UIState{}, m, 900, 900, now), Build(with, UIState{}, m, 900, 900, now)
 	if strings.Contains(opsText(a.Header), "Presented by") {
 		t.Fatal("no partner without a presenter")
 	}

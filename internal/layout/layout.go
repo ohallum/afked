@@ -128,6 +128,7 @@ const (
 	ActUnequip          // Locker: restore default / remove a badge (URL = "slot|id")
 	ActPrestige         // Journey: prestige (Index 0 = ask, 1 = confirmed)
 	ActCelebrate        // celebration card: 0 = later / close, 1 = equip now
+	ActXPPanel          // XP bar: 0 = toggle the panel, 1 = close (outside click), 2 = view all rewards, 3 = inside (nothing)
 	ActLab              // Build Lab: a command (URL; see LabState.Do)
 	ActLabField         // Build Lab: focus a text field (URL = field id)
 	ActIntelTopic       // game intelligence: show a topic (URL = topic id)
@@ -243,6 +244,17 @@ type UIState struct {
 	CelebrateOut float64 // 0..1 fade-out of the notice
 	// FireT: clock (seconds) for the AFKed Inferno logo flames.
 	FireT float64
+	// The XP bar: XPPanel = the progression panel is open; while XPAnim,
+	// the bar draws XPShownLevel at XPShownFrac (filling to the new
+	// value, or to the end and over into the next level). XPGlow 0..1:
+	// level-up illumination; XPEdge 0..1: the leading edge's highlight
+	// while XP lands.
+	XPPanel      bool
+	XPAnim       bool
+	XPShownLevel int
+	XPShownFrac  float64
+	XPGlow       float64
+	XPEdge       float64
 	// SkipVideos: the curated top already showed Worth Watching, so the
 	// sections below don't repeat it.
 	SkipVideos bool
@@ -414,6 +426,7 @@ func build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	addDrawer(&L, b, st, m)
 	finishChrome(&L, st, m)
 	resizeEdge(&L, st)
+	xpPanel(&L, st, m, width, L.H, now)
 	if st.Celebration != nil && st.XP != nil {
 		celebrate(&L, m, *st.XP, *st.Celebration, st, width, L.H)
 	}

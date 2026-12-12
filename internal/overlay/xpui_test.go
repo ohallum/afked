@@ -58,3 +58,41 @@ func TestXPNoticeFades(t *testing.T) {
 		t.Fatal("then fades")
 	}
 }
+
+// XP bar animation (handoff 2026-12-12): slides to the new value; a
+// level-up fills to the end, then carries the overflow, with a glow;
+// reduced motion jumps.
+func TestXPBarAnimation(t *testing.T) {
+	var b barAnim
+	t0 := time.Unix(2000, 0)
+	b.observe(5, 0.2, t0)
+	if l, f, _, _, act := b.frame(t0); l != 5 || f != 0.2 || act {
+		t.Fatal("resting")
+	}
+	b.observe(5, 0.6, t0)
+	if _, f, _, _, act := b.frame(t0.Add(100 * time.Millisecond)); !act || f <= 0.2 || f >= 0.6 {
+		t.Fatalf("slides: %v", f)
+	}
+	if _, f, _, _, _ := b.frame(t0.Add(2 * time.Second)); f != 0.6 {
+		t.Fatal("lands")
+	}
+	t1 := t0.Add(3 * time.Second)
+	b.observe(6, 0.25, t1)
+	l, f, g, _, _ := b.frame(t1.Add(120 * time.Millisecond))
+	if l != 5 || f <= 0.6 || g <= 0 {
+		t.Fatalf("level-up fills the old level first: L%d %.2f glow %.2f", l, f, g)
+	}
+	l, f, _, _, _ = b.frame(t1.Add(450 * time.Millisecond))
+	if l != 6 || f > 0.25 {
+		t.Fatalf("then the overflow in the new level: L%d %.2f", l, f)
+	}
+	if l, f, g, _, act := b.frame(t1.Add(2 * time.Second)); l != 6 || f != 0.25 || g != 0 || act {
+		t.Fatal("rests at the new value")
+	}
+	r := barAnim{reduce: true}
+	r.observe(5, 0.2, t0)
+	r.observe(6, 0.1, t0)
+	if _, _, _, _, act := r.frame(t0); act {
+		t.Fatal("reduced motion: no animation")
+	}
+}

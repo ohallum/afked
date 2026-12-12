@@ -19,7 +19,7 @@ func TestJourneyAndHeader(t *testing.T) {
 	L := Build(b, UIState{XP: &s}, ApproxMeasurer{}, 760, 600, now)
 	found := false
 	for _, h := range L.Hits {
-		if h.Action == ActJourney && h.Index == -1 && strings.Contains(h.Tip, "Level 27") {
+		if h.Action == ActXPPanel && h.Index == 0 && strings.Contains(h.Tip, "Level 27") {
 			found = true
 		}
 	}

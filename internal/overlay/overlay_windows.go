@@ -158,6 +158,7 @@ type Callbacks struct {
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
 type Overlay struct {
+	xpBar     barAnim   // the XP bar's fill animation
 	fireOn    bool      // AFKed Inferno flames running
 	fireStart time.Time // their clock
 	CB        Callbacks
@@ -1198,6 +1199,17 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.CB.XPPrestige()
 		}
 		o.relayout()
+	case layout.ActXPPanel:
+		switch h.Index {
+		case 0:
+			o.st.XPPanel = !o.st.XPPanel
+		case 1:
+			o.st.XPPanel = false
+		case 2: // view all rewards: Your Journey's Locker
+			o.st.XPPanel = false
+			o.st.Page, o.st.JourneyTab, o.st.Scroll = layout.PageJourney, 1, 0
+		}
+		o.relayout()
 	case layout.ActCelebrate:
 		if c := o.xpu.showing; c != nil && h.Index == 1 && o.CB.XPEquip != nil {
 			for _, id := range c.Reward {
@@ -2034,6 +2046,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		if w == 0x1B && o.visible && o.st.Reader != 0 {
 			o.closeReader() // Escape steps back out of the reader first
+			return 0
+		}
+		if w == 0x1B && o.visible && o.st.XPPanel {
+			o.st.XPPanel = false // Escape closes the progression panel first
+			o.relayout()
 			return 0
 		}
 		if w == 0x1B && o.visible && o.st.ProfileOpen {
@@ -3240,6 +3257,26 @@ func (o *Overlay) syncXP() {
 	}
 	o.st.ShareXPEligible = s.Enabled && s.ShareEligible(time.Now())
 	o.fireSync(s)
+	// The XP bar's animation: slide to the new value, or fill and carry
+	// over on a level-up.
+	if s.Enabled {
+		have, need := s.Progress()
+		frac, lvl := 1.0, s.Level
+		if need > 0 {
+			frac = float64(have) / float64(need)
+		}
+		if s.Prestige > xp.PrestigeMax {
+			lvl = s.MasterLevel
+		}
+		now := time.Now()
+		o.xpBar.reduce = winapi.ReduceMotion()
+		o.xpBar.observe(lvl, frac, now)
+		l, f, g, e, act := o.xpBar.frame(now)
+		o.st.XPAnim, o.st.XPShownLevel, o.st.XPShownFrac, o.st.XPGlow, o.st.XPEdge = act, l, f, g, e
+		if act {
+			winapi.SetTimer(o.hwnd, xpID, 16)
+		}
+	}
 	now := time.Now()
 	if o.CB.XPGain != nil {
 		n, at := o.CB.XPGain()
@@ -3263,7 +3300,7 @@ func (o *Overlay) syncXP() {
 func (o *Overlay) xpFrames() bool {
 	now := time.Now()
 	// A notice keeps the timer alive until it has faded on its own.
-	moving := (o.st.XPGainT > 0) || o.xpu.showing != nil
+	moving := (o.st.XPGainT > 0) || o.xpu.showing != nil || o.st.XPAnim
 	if !moving {
 		return false
 	}
@@ -3271,7 +3308,7 @@ func (o *Overlay) xpFrames() bool {
 	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, now)
 	winapi.InvalidateRect(o.hwnd)
 	tick := uint32(33)
-	if o.st.XPGainT == 0 && o.st.CelebrateT >= 1 && o.st.CelebrateOut == 0 {
+	if o.st.XPGainT == 0 && o.st.CelebrateT >= 1 && o.st.CelebrateOut == 0 && !o.st.XPAnim {
 		tick = 200 // a notice sitting still: just wait for its fade
 	}
 	winapi.SetTimer(o.hwnd, xpID, tick)

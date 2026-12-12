@@ -1,5 +1,39 @@
 [
  {
+  "version": "0.68.0",
+  "date": "2026-12-12",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "WoW Forever talent calculator: click talents in across all three trees, share builds as links"
+   },
+   {
+    "kind": "new",
+    "text": "WoW Forever gear progression: pre-raid BiS, BiS and PvP BiS per spec, linked to Wowhead"
+   },
+   {
+    "kind": "new",
+    "text": "A bigger XP bar in the header, with a progression panel when you click it"
+   },
+   {
+    "kind": "new",
+    "text": "Level-up notices drop down under your level and fade on their own"
+   },
+   {
+    "kind": "new",
+    "text": "Level 100 unlocks AFKed Inferno: the logo on fire"
+   },
+   {
+    "kind": "fix",
+    "text": "Leveling is slower: level 100 now takes about a year"
+   },
+   {
+    "kind": "fix",
+    "text": "Every XP cosmetic now shows when equipped; topic tabs no longer show counts"
+   }
+  ]
+ },
+ {
   "version": "0.67.0",
   "date": "2026-12-12",
   "changes": [

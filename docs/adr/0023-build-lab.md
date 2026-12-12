@@ -41,3 +41,19 @@ The Build Lab handoff asks for a sidebar tab where players make, save, compare a
 - The calculator uses no Blizzard art. Node faces show the talent's initials, with the full name and description in the tooltip.
 - 41 of 2,895 nodes come back from the API with no talent text. These are other specs' starter nodes, and they are hidden.
 - Risk: the data file is publicly reachable on afked.ai. It is meant for the app, and the site doesn't render it.
+
+## Update 2026-12-12: WoW Forever
+- **Talents.** Blizzard's Game Data API has a WoW Forever namespace (`static-forever-us`): 9 classes, 27 trees, 467 talents. CI builds `afked.ai/data/wow-talents-forever.json` the same way as Retail (built at each deploy, never committed, 30-day limit). Rules (`buildlab/classic.go`):
+  - 51 points;
+  - a row opens after 5 points per row above it in that tree;
+  - an arrow's talent needs its prerequisite maxed;
+  - removals that would orphan other talents are refused.
+
+  The point total and row rule match Forever guides; Blizzard's API doesn't state them. The API numbers columns across the whole talent window (1–4, 7–10, 14–17), so the three trees are ordered and drawn by their own columns.
+- **Gear progression.** Taken from AFKed's weekly Warcraft Logs job:
+  - Pre-raid BiS: dungeon logs from before raids opened on Dec 9, kept as a frozen snapshot.
+  - BiS: raid logs. Raid zones are discovered from the Forever expansion.
+  - PvP BiS: Warcraft Logs has no PvP data, so this links to a Wowhead search.
+
+  Every list shows how many players it's based on. Items link to `wowhead.com/forever/item=ID` (a link, no content copied).
+- **Share links.** `afked.ai/build/` decodes a link's fragment in the browser and draws Forever and Retail talent builds from AFKed's data files. The page isn't indexed (an empty shell otherwise).

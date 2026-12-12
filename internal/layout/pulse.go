@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -51,6 +52,9 @@ func pulseButton(L *Layout, b briefing.Briefing, st UIState, m Measurer, rx, lef
 	reserve := 120.0
 	if p := b.Presenter; p != nil && p.Header && p.Name != "" {
 		reserve = presenterWidth(p, st, m, presenterHeaderH) + 2*14 + 1
+	}
+	if st.Unlocked { // the "Drag to move" hint comes first while unlocked
+		reserve = math.Max(reserve, m.Width("Drag to move", FontSmallB)+34+2*c.Gap)
 	}
 	lbl := "Make AFKed Better"
 	pw := m.Width(lbl, FontSmallB) + 38

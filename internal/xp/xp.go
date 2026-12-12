@@ -180,6 +180,44 @@ type State struct {
 	LastActive string            `json:"lastActive"` // local date
 	// Pending celebrations, shown when AFKed is in front.
 	Pending []Celebration `json:"pending,omitempty"`
+	// History: the last few XP awards, newest first (the progression
+	// panel's "Recent XP earned"; display only).
+	History []Gain `json:"history,omitempty"`
+}
+
+// Gain is one XP award as the panel lists it.
+type Gain struct {
+	Kind Kind   `json:"kind"`
+	XP   int    `json:"xp"`
+	At   int64  `json:"at"`
+	Note string `json:"note,omitempty"` // achievement name, when it's one
+}
+
+// HistoryMax: awards the panel remembers.
+const HistoryMax = 8
+
+// KindLabels: how the panel names each award.
+var KindLabels = map[Kind]string{
+	AppLaunch: "Daily check-in", GameLaunch: "Launched a game", BriefDone: "Finished a briefing", TimeToPlay: "Time to Play",
+	ContentView: "Read a story", LinkClick: "Opened a source", Save: "Saved something", FavCreator: "Followed a creator",
+	DiscoverGame: "Discovered a game", FirstLaunch: "First launch of a game", Share: "Shared AFKed",
+	BuildTool: "Tried a Build Lab tool", BuildValid: "Finished a build", BuildImport: "Imported a build",
+	BuildCustomize: "Customized a build", BuildCompare: "Compared builds", BuildShare: "Shared a build",
+}
+
+func (s *State) remember(g Gain) {
+	if g.XP <= 0 {
+		return
+	}
+	if len(s.History) > 0 && s.History[0].Kind == g.Kind && s.History[0].Note == g.Note && g.At-s.History[0].At < 60 {
+		s.History[0].XP += g.XP // closely timed awards of one kind read as one
+		s.History[0].At = g.At
+		return
+	}
+	s.History = append([]Gain{g}, s.History...)
+	if len(s.History) > HistoryMax {
+		s.History = s.History[:HistoryMax]
+	}
 }
 
 // Celebration: a level-up, unlock or achievement to show.
@@ -402,6 +440,7 @@ func (s *State) Apply(e Event, now time.Time) Result {
 	}
 	paid := s.grant(xp, e.Game, r.Repeatable, now, &res)
 	res.XP, res.Carried = paid, xp-paid
+	s.remember(Gain{Kind: e.Kind, XP: paid, At: now.Unix()})
 	s.track(e, &res, now)
 	s.payCarry(now, &res) // carried XP fills what this event left
 	return res

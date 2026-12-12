@@ -8,6 +8,13 @@
 
 
 
+## 2026-12-12 — v0.68.0: XP bar redesign, WoW Forever talents + gear, slower leveling, every cosmetic working
+- XP bar handoff: large header component + progression panel + fill/level-up animations (`internal/layout/xpbar.go`, `overlay/xpui.go` barAnim).
+- WoW Forever talent calculator on Blizzard's Forever data (`buildlab/classic.go`, `layout/forever.go`), share links open on `afked.ai/build/`.
+- WoW Forever gear progression from the Warcraft Logs job (pre-raid snapshot, raid zones, PvP link-out).
+- Leveling: a year to level 100 (rule version 2, carry, migration). Notices drop down and fade. Every cosmetic renders; AFKed Inferno at level 100.
+- No counts on topic tabs; specific topics don't borrow catch-all kind words.
+
 ## 2026-12-12 — v0.67.0: AFKed XP, Build Lab, WoW talent calculator, Personality Engine V2 (+ v0.66.0 Discover)
 - AFKed XP (ADR-0022), Build Lab (ADR-0023) with the WoW Retail talent calculator on Blizzard's Game Data API (CI builds the file at each deploy; never committed; 30-day limit enforced in the app).
 - Personality Engine V2: game-aware end-of-brief and share copy (`internal/personality/footer.json`); share XP is +50 once per local day.
