@@ -759,7 +759,7 @@ func celebrate(L *Layout, m Measurer, s xp.State, c xp.Celebration, st UIState, 
 	ease := 1 - math.Pow(1-in, 3)
 	a := ease * (1 - st.CelebrateOut)
 	y -= 14*(1-ease) + 10*st.CelebrateOut
-	head := map[string]string{"level": "Level up", "milestone": "New reward", "achievement": "Achievement unlocked", "prestige": "Prestige", "mastery": "Game mastery", "challenge": "Challenge complete", "streak": "Streak"}[c.Kind]
+	head := map[string]string{"level": "Level up", "milestone": "New reward", "achievement": "Achievement unlocked", "prestige": "Prestige", "mastery": "Game mastery", "challenge": "Challenge complete", "streak": "Streak", xp.RestoredKind: "Progress restored"}[c.Kind]
 	title := c.Title
 	detail := c.Detail
 	var reward *xp.Reward
@@ -796,6 +796,9 @@ func celebrate(L *Layout, m Measurer, s xp.State, c xp.Celebration, st UIState, 
 	line := head + " · " + title
 	if strings.HasPrefix(title, "Level ") && c.Kind == "level" {
 		line = title // "Level 13" says it
+	}
+	if c.Kind == xp.RestoredKind {
+		line = title // "Progress restored" says it; never a level-down
 	}
 	O = append(O, Op{Kind: OpText, X: tx, Y: y + 10, Text: trimTo(m, line, FontSmallB, tw), Font: FontSmallB, Color: T.Text},
 		Op{Kind: OpText, X: tx, Y: y + 32, Text: trimTo(m, detail, FontSmall, tw), Font: FontSmall, Color: Mix(acc, T.Text2, 0.35)})

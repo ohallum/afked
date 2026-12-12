@@ -182,6 +182,7 @@ func main() {
 		return
 	}
 	logf := openLog(dataDir)
+	st.AppVersion, st.Logf = version, logf // state migrations (v0.71 P0.1)
 	_, statErr := os.Stat(filepath.Join(dataDir, "settings.json"))
 	firstRun := os.IsNotExist(statErr)
 

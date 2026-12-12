@@ -208,3 +208,10 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | "Finish a briefing" daily challenge completes on Time to Play, never on the same day as "Hit Time to Play twice" | internal/xp:TestFinishBriefingIsTimeToPlay |
 | 2026-12-12 | WoW Forever talents: the clicked or hovered talent's card shows the current and next rank's text and what it still needs; icons draw when cached | internal/layout:TestForeverTalentCalculator |
 | 2026-12-12 | Blizzard talent icons are kept no longer than 30 days; stale ones are deleted and fetched again | internal/images:TestBlizzardIconsExpire |
+| 2026-12-12 | v0.67→v0.69 level loss repaired once: the proven level (ach:level-N or afked.log) comes back, paid from carry; streak from briefing days (founder file: Lv 15, 4/4) | internal/store:TestMigrateV070ObieFixture |
+| 2026-12-12 | Same repair from the v0.69 state; the v0.67 (rule version 1) state keeps Lv 15 and its unlocks | internal/store:TestMigrateV067Fixture |
+| 2026-12-12 | Migrations run once: a second run changes nothing; backup first (5 kept); atomic tmp→fsync→rename write | internal/store:TestMigrationIdempotent |
+| 2026-12-12 | A crash mid-write never corrupts state.json | internal/store:TestAtomicWrite |
+| 2026-12-12 | An XP rule change never lowers a level (property test) | internal/xp:TestRuleChangeNeverLowersLevel |
+| 2026-12-12 | A briefing day keeps the streak (not only challenge days) | internal/xp:TestBriefingDayKeepsStreak |
+| 2026-12-12 | Fixtures from a real PC carry no URLs, video IDs, game list or partner data | internal/store:TestFixturesHaveNoReadingHistory |

@@ -352,7 +352,9 @@ func TestMigrateSlowerPace(t *testing.T) {
 	life := s.Lifetime
 	s.RuleVersion = 1
 	s.norm()
-	if s.Level > 4 || s.Lifetime+s.Carry != life || s.RuleVersion != 2 {
+	// v0.71 P0.1: the pace changes, the level never drops. The XP the
+	// slower pace queued pays the held level back; none is gained or lost.
+	if s.Level != 30 || s.Lifetime+s.Carry != life || s.RuleVersion != 2 || s.Grandfathered == nil {
 		t.Fatalf("migrated: level %d, lifetime %d + carry %d (was %d)", s.Level, s.Lifetime, s.Carry, life)
 	}
 }

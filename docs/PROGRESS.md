@@ -8,6 +8,13 @@
 
 
 
+## 2026-12-12 — v0.71.0 in progress: PR-1 (P0.1) state migrations and XP repair
+- `schemaVersion` 2, migration runner with backups and atomic writes (ADR 0024); every store write is tmp → fsync → rename.
+- One-time repair: proven level restored from carry (founder: Lv 15), `xp.grandfathered`, one "Progress restored" notice; streak from briefing days or challenges (founder file 4/4).
+- Rule changes never lower a level (`xp.HoldLevel`, property test). Fixtures: v0.67 (synthetic), v0.69 and v0.70 (founder's real file, personal data removed).
+- Dry run on the founder's real state.json: Lv 15, 3,165 XP from carry (4,830 left), streak 4/4, backup written, games and unlocks unchanged.
+- Decisions (founder, 2026-12-12): XP curve "faster start, year to 100" (PR-4); restore Lv 15 paid from carry; streak = briefing day or challenge done; §2C as the $0 static edge (PR-6c, needs a Cloudflare account and DNS from the founder).
+
 ## 2026-12-12 — v0.70.0: full-width progression strip, Forever talent icons and rank texts
 - XP moves into its own row under the toolbar (`xpStrip`); panel lists cosmetic unlocks.
 - Forever talents: detail card (current/next rank, needs), icons from Blizzard's image server (≤30-day cache).

@@ -585,15 +585,23 @@ func (a *App) sponsorStats(id string, now time.Time) *store.SponsorStats {
 }
 
 // markActiveDay notes that AFKed briefed the player today (a.mu held).
-func (a *App) markActiveDay(now time.Time) {
+// Returns true when XP changed (a streak milestone), for the overlay.
+func (a *App) markActiveDay(now time.Time) bool {
 	d := now.Format("2006-01-02")
 	if n := len(a.state.ActiveDays); n > 0 && a.state.ActiveDays[n-1] == d {
-		return
+		return false
 	}
 	a.state.ActiveDays = append(a.state.ActiveDays, d)
 	if n := len(a.state.ActiveDays); n > 400 {
 		a.state.ActiveDays = a.state.ActiveDays[n-400:]
 	}
+	// A briefing day keeps the streak alive (founder, 2026-12-12: a
+	// briefing day or a challenge done both count).
+	if a.state.XP.Version != 0 {
+		r := a.state.XP.MarkActiveDay(now)
+		return r.XP+r.Bonus > 0 || len(r.Unlocked) > 0
+	}
+	return false
 }
 
 // ClosingShown: the overlay played Time to Play with the partner line.
@@ -921,9 +929,10 @@ func (a *App) present(b briefing.Briefing, first bool) {
 			a.state.Metrics.SponsoredShown++
 		}
 	}
+	xpChanged := false
 	if first {
 		a.state.Metrics.BriefingsShown++
-		a.markActiveDay(a.Now())
+		xpChanged = a.markActiveDay(a.Now())
 	}
 	a.countSponsor(s, b, a.Now())
 	a.mu.Unlock()
@@ -943,6 +952,9 @@ func (a *App) present(b briefing.Briefing, first bool) {
 		a.UI.Update(b)
 	}
 	a.saveState()
+	if u, ok := a.UI.(XPUI); ok && xpChanged {
+		u.XPChanged()
+	}
 }
 
 func (a *App) onStop(g detect.Game) {

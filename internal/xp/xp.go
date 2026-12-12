@@ -199,6 +199,8 @@ type State struct {
 	// Daily challenges and the day streak (daily.go).
 	Daily  Daily  `json:"daily"`
 	Streak Streak `json:"streak"`
+	// Grandfathered: a level kept across an XP rule change (v0.71 P0.1).
+	Grandfathered *Grandfathered `json:"grandfathered,omitempty"`
 }
 
 // Gain is one XP award as the panel lists it.
@@ -311,10 +313,14 @@ func (s *State) norm() {
 // player who earned faster under version 1 keeps every XP point, but only
 // what version 2 allows for their active days counts now; the rest is
 // carried and paid on the next days. Unlocked rewards stay unlocked.
+// v0.71 (P0.1): a rule change never lowers the level, so the old level is
+// held, paid from that carry (HoldLevel).
 func (s *State) migrate() {
 	if s.RuleVersion >= 2 {
 		return
 	}
+	prev := s.Level
+	defer func() { s.HoldLevel(prev, clock()) }()
 	s.RuleVersion = 2
 	if s.Prestige > 0 || s.Lifetime == 0 {
 		return
@@ -334,6 +340,7 @@ func (s *State) migrate() {
 	}
 	s.DayXP, s.DayExtra = min(s.DayXP, DailyCap), ExtraCap // today's extra room went to the old pace
 	s.Pending = nil                                        // old level-up notices no longer match
+	s.Cycle = max(s.Cycle, 0)
 }
 
 // dayOf: the local calendar day. Clock rollback: a date earlier than the

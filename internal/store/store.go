@@ -213,12 +213,19 @@ type Metrics struct {
 	BuildExpands  int `json:"buildExpands,omitempty"`
 	BuildCopies   int `json:"buildCopies,omitempty"`
 	PickDeepLinks int `json:"pickDeepLinks,omitempty"` // Overview pick -> Meta
+	// Migrations: state migrations that ran on this PC (v0.71 P0.1).
+	Migrations []MigrationRecord `json:"migrations,omitempty"`
 }
 
 // State is learned, mutable data.
 type State struct {
-	Version int                   `json:"version"`
-	Games   map[string]*GameState `json:"games"`
+	Version int `json:"version"`
+	// SchemaVersion: the state.json schema (v0.71 P0.1; migrate.go). The
+	// root Version stays 1 for older builds reading the file.
+	SchemaVersion int `json:"schemaVersion"`
+	// AppVersionLastRun: the AFKed version that last loaded this file.
+	AppVersionLastRun string                `json:"appVersionLastRun,omitempty"`
+	Games             map[string]*GameState `json:"games"`
 	// XP: AFKed XP progression (ADR-0022; local, versioned).
 	XP xp.State `json:"xp"`
 	// ArtLookup: Steam app found (0: none) for games AFKed shows in My
@@ -283,6 +290,12 @@ type CachedNews struct {
 type Store struct {
 	dir string
 	mu  sync.Mutex
+	// AppVersion: this build's version (backup names, appVersionLastRun).
+	AppVersion string
+	// Logf: optional log (migrations are logged).
+	Logf func(string, ...any)
+	// Now: the clock (tests); nil means time.Now.
+	Now func() time.Time
 }
 
 // Open creates the data directory if needed.
@@ -309,12 +322,7 @@ func (s *Store) writeJSON(name string, v any) error {
 	if err != nil {
 		return err
 	}
-	p := filepath.Join(s.dir, name)
-	tmp := p + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, p)
+	return atomicWrite(filepath.Join(s.dir, name), b)
 }
 
 // LoadSettings returns saved settings merged over defaults. A missing or
@@ -358,9 +366,14 @@ func (s *Store) LoadState() *State {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	st := &State{}
-	if err := s.readJSON("state.json", st); err != nil && !errors.Is(err, os.ErrNotExist) {
-		_ = os.Rename(filepath.Join(s.dir, "state.json"), filepath.Join(s.dir, "state.json.bad"))
-		st = &State{}
+	raw, err := os.ReadFile(filepath.Join(s.dir, "state.json"))
+	if err == nil {
+		if err := json.Unmarshal(raw, st); err != nil {
+			_ = os.Rename(filepath.Join(s.dir, "state.json"), filepath.Join(s.dir, "state.json.bad"))
+			st, raw = &State{}, nil
+		}
+	} else {
+		raw = nil
 	}
 	st.Version = 1
 	if st.Games == nil {
@@ -375,6 +388,19 @@ func (s *Store) LoadState() *State {
 	for _, g := range st.Games {
 		if g.Shown == nil {
 			g.Shown = map[string]int64{}
+		}
+	}
+	now := time.Now()
+	if s.Now != nil {
+		now = s.Now()
+	}
+	dirty := s.migrateState(st, raw, now)
+	if s.AppVersion != "" && st.AppVersionLastRun != s.AppVersion {
+		st.AppVersionLastRun, dirty = s.AppVersion, true
+	}
+	if dirty && raw != nil {
+		if b, err := marshalState(st); err == nil {
+			_ = atomicWrite(filepath.Join(s.dir, "state.json"), b)
 		}
 	}
 	return st
