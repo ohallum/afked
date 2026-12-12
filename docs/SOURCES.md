@@ -121,3 +121,18 @@ Background refreshes only. **A game launch and the Refresh button read every sou
 Only the game you're in refreshes automatically, never other games (founder, 2026-12-11). With no game running nothing refreshes; launching a game, opening one, or pressing refresh reads that game alone (`app:TestAutoRefreshOnlyTheGameYouAreIn`).
 
 Retry-After is honoured (up to 24 h). A 401/403/451 answer pauses that site for 24 h and its automatic refreshes for 7 days. For background refreshes, Cache-Control freshness and each source's daily cap still apply and win when stricter; a player's refresh revalidates instead (conditional request). AFKed's own `afked-data` stays at 24 h (rebuilt weekly in CI).
+
+## 2026-12-12: Blizzard Game Data API (WoW Retail talent trees)
+| Source | Status | Notes |
+|---|---|---|
+| Blizzard Game Data API, `talent-tree` endpoints (`static-us` namespace) | ✅ 40 specs, 2,895 nodes (build 12.1.7) | CI only (`cmd/wowtalents`, run by `pages.yml` at each deploy and at least weekly). Players' PCs read `afked.ai/data/wow-talents.json`, never Blizzard. Founder's free Battle.net developer client; secrets `BLIZZARD_CLIENT_ID` / `BLIZZARD_CLIENT_SECRET` in GitHub Actions only. |
+
+Blizzard Developer API Terms (read 2026-12-12) and how AFKed meets them:
+- **Refresh within 30 days, keep no longer than 30 days (§2.18).** The file is built at each deploy (weekly at least) and never committed to git. The app refuses a copy older than 30 days and deletes it (`buildlab.RetailMaxAge`, `RetailStale`).
+- **Credit Blizzard as the source, without implying endorsement (§2.13).** Every talent screen says "Talent data: Blizzard Entertainment (World of Warcraft Game Data API). Not affiliated with or endorsed by Blizzard."
+- **Personal use through the app (§2.2(3)).** The data powers the in-app calculator only. The marketing site doesn't render it.
+- **No advertising or promotion with the data (§2.8).** No sponsor placement on Build Lab screens that show Blizzard data, and no talent-calculator pictures on the marketing site. **Founder: re-check before any sponsorship near Build Lab.**
+- **No premium versions or paywalls (§2.2(2)).** AFKed is free.
+- **Rate limits (36,000/hour, §2.17).** About 55 calls per build, 60 ms apart.
+- **Not covered:** game art and icons (§9 reserves everything not granted). The calculator draws its own node faces (initials) and uses no Blizzard images.
+- **Classic-era and Forever:** the API has no talent-tree endpoints for them. The text-only Talent Calculator (save, compare and share talent strings) stays until there is a permitted source.

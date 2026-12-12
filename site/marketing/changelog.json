@@ -1,15 +1,23 @@
 [
  {
-  "version": "0.66.0",
+  "version": "0.67.0",
   "date": "2026-12-12",
   "changes": [
    {
     "kind": "new",
-    "text": "Catch Up is built for your game: its own categories, in its own words, for all 153 games"
+    "text": "Build Lab: make, save, compare and share builds as a code, link, file or picture"
    },
    {
     "kind": "new",
-    "text": "Mode switch where advice doesn't mix (Warzone, Multiplayer, Zombies and more)"
+    "text": "World of Warcraft talent calculator with every rule enforced (Retail, talent data from Blizzard)"
+   },
+   {
+    "kind": "new",
+    "text": "AFKed XP: levels, cosmetics and achievements for using AFKed, kept on your PC"
+   },
+   {
+    "kind": "new",
+    "text": "Catch Up is built for your game: its own categories, in its own words, for all 153 games"
    },
    {
     "kind": "new",
@@ -17,11 +25,7 @@
    },
    {
     "kind": "new",
-    "text": "Story games hide possible spoilers until you open them"
-   },
-   {
-    "kind": "new",
-    "text": "Each game's trusted sites join its Toolkit"
+    "text": "The end of each briefing speaks your game's language, with a share button for your squad"
    },
    {
     "kind": "fix",

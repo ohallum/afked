@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -125,4 +126,72 @@ func mustDecode(t *testing.T, s string) buildlab.Payload {
 		t.Fatal(err)
 	}
 	return p
+}
+
+// Retail talent calculator (Blizzard data, ADR-0023): pick class and
+// spec, spend points by tapping nodes, rules refuse illegal taps with a
+// reason, remove mode, hero tree tab, Blizzard credited, undo works.
+func TestTalentCalculatorFlow(t *testing.T) {
+	d := buildlab.SyntheticRetail(time.Now())
+	buildlab.SetRetail(d)
+	defer buildlab.SetRetail(nil)
+	gs := labGames()
+	s := &LabState{Games: gs}
+	s.Game = LabGame{Key: buildlab.RetailGame, Name: "World of Warcraft"}
+	s.Ensure()
+	found := false
+	for _, tl := range s.Tools() {
+		found = found || tl.ID == buildlab.RetailToolID
+		if tl.ID == "wow-talents" {
+			t.Fatal("text-only tool hidden while live data exists")
+		}
+	}
+	if !found {
+		t.Fatal("Retail gets the live calculator")
+	}
+	s.Do("tool:"+buildlab.RetailToolID, nil)
+	b := briefing.Demo(labNow)
+	m := ApproxMeasurer{}
+	L := Build(b, UIState{Page: PageBuildLab, Lab: s}, m, 760, 1400, labNow)
+	if !strings.Contains(texts(L), "Testclass") {
+		t.Fatal("class picker")
+	}
+	sp := d.Specs[0]
+	s.Do("talspec:"+strconv.Itoa(sp.ID), nil)
+	c := sp.ClassNodes
+	s.Do("tal:"+strconv.Itoa(c[1])+":0", nil) // not reachable yet
+	if s.Notice == "" || buildlab.ReadAlloc(s.Draft.Config).Rank[c[1]] != 0 {
+		t.Fatal("an illegal tap is refused with a reason")
+	}
+	s.Do("tal:"+strconv.Itoa(c[0])+":0", nil)
+	s.Do("tal:"+strconv.Itoa(c[1])+":0", nil)
+	if a := buildlab.ReadAlloc(s.Draft.Config); a.Rank[c[0]] != 1 || a.Rank[c[1]] != 1 {
+		t.Fatal("taps spend points")
+	}
+	s.Do("talmode", nil)
+	s.Do("tal:"+strconv.Itoa(c[1])+":0", nil)
+	if buildlab.ReadAlloc(s.Draft.Config).Rank[c[1]] != 0 {
+		t.Fatal("remove mode")
+	}
+	s.Do("undo", nil)
+	if buildlab.ReadAlloc(s.Draft.Config).Rank[c[1]] != 1 {
+		t.Fatal("undo restores the point")
+	}
+	s.Do("talhero:"+strconv.Itoa(sp.Hero[0].ID), nil)
+	L = Build(b, UIState{Page: PageBuildLab, Lab: s}, m, 760, 1600, labNow)
+	txt := texts(L)
+	for _, want := range []string{"Hero A", buildlab.RetailSource, "Testclass"} {
+		if !strings.Contains(txt, want) {
+			t.Fatalf("missing %q", want)
+		}
+	}
+	taps := 0
+	for _, h := range L.Hits {
+		if h.Action == ActLab && strings.HasPrefix(h.URL, "tal:") {
+			taps++
+		}
+	}
+	if taps == 0 {
+		t.Fatal("hero tree nodes are tappable")
+	}
 }

@@ -435,9 +435,19 @@ func runSelfTest(outDir string) int {
 		if rp.Older {
 			need = 1
 		}
-		check("flagship "+rp.Game, rp.Working() >= need && rp.Useful > 0,
-			"%d source families, %d stories, %d useful items in total, %.0f%% non-Steam, %d duplicates merged, built in %d ms",
-			rp.Working(), rp.Stories, rp.Useful, rp.NonSteamPct, rp.Merged, rp.GenMS)
+		// A shortfall fully explained by upstream outages (HTTP 5xx,
+		// timeouts, circuit breakers on CI's network) passes with the
+		// outage named; a family that silently returns nothing still fails.
+		ok := rp.Working() >= need && rp.Useful > 0
+		note := ""
+		if !ok {
+			if out, why := rp.Outage(need); out {
+				ok, note = true, " ("+why+")"
+			}
+		}
+		check("flagship "+rp.Game, ok,
+			"%d source families, %d stories, %d useful items in total, %.0f%% non-Steam, %d duplicates merged, built in %d ms%s",
+			rp.Working(), rp.Stories, rp.Useful, rp.NonSteamPct, rp.Merged, rp.GenMS, note)
 	}
 	return writeReport(outDir, r, start)
 }

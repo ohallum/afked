@@ -1,6 +1,7 @@
 package buildlab
 
 import (
+	"encoding/json"
 	"fmt"
 	"strconv"
 	"strings"
@@ -25,11 +26,49 @@ func SetRetail(d *RetailData) {
 	if d != nil && (CheckRetail(d) != nil || !d.Fresh(retailNow())) {
 		d = nil
 	}
+	if d != nil {
+		d.Normalize()
+	}
 	retailDat = d
+}
+
+// RetailSource: where the app's copy comes from (the downloaded file's
+// bytes; nil = none). Parsed again only when the bytes change.
+var (
+	retailSrc  func() []byte
+	retailSeen []byte
+	// RetailStale is called when the stored copy passed 30 days, so the
+	// app can delete it (Blizzard terms: keep data no longer than 30 days).
+	RetailStale func()
+)
+
+// SetRetailSource installs the loader (the app's data file).
+func SetRetailSource(src func() []byte) {
+	retailMu.Lock()
+	retailSrc, retailSeen = src, nil
+	retailMu.Unlock()
 }
 
 // Retail: the current talent data, if fresh.
 func Retail() *RetailData {
+	retailMu.RLock()
+	src, seen := retailSrc, retailSeen
+	retailMu.RUnlock()
+	if src != nil {
+		if b := src(); len(b) > 0 && (len(b) != len(seen) || &b[0] != &seen[0]) {
+			var d RetailData
+			ok := json.Unmarshal(b, &d) == nil
+			retailMu.Lock()
+			retailSeen = b
+			retailMu.Unlock()
+			if ok {
+				SetRetail(&d)
+				if !d.Fresh(retailNow()) && RetailStale != nil {
+					RetailStale()
+				}
+			}
+		}
+	}
 	retailMu.RLock()
 	defer retailMu.RUnlock()
 	if retailDat == nil || !retailDat.Fresh(retailNow()) {

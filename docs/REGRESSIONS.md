@@ -179,3 +179,12 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | AFKed XP prestige keeps rewards and lifetime XP; banked XP applied once | internal/xp:TestLevelsAndPrestige |
 | 2026-12-12 | XP header pill, Your Journey tabs, celebration on top, prestige confirm, nothing when off | internal/layout:TestJourneyAndHeader |
 | 2026-12-12 | XP celebrations queue one at a time, only in front, reduced motion | internal/overlay:TestXPCelebrationQueue |
+| 2026-12-12 | Build Lab share code/link/file round-trip; bounded, previewed imports | internal/buildlab:TestShareRoundTrip |
+| 2026-12-12 | Build Lab library: versions kept, duplicate, delete, import always a new build | internal/buildlab:TestLibrary |
+| 2026-12-12 | Build Lab calculators match public formulas (OSRS XP, TTK, ratios) | internal/buildlab:TestCalculators |
+| 2026-12-12 | Build Lab flow: tools, save, share, import preview, compare, delete confirm | internal/layout:TestBuildLabFlow |
+| 2026-12-12 | WoW Retail talents: prerequisites, gates (restricted_row is the last row before the gate), budgets, choice swaps, orphan-safe removal, 30-day data limit | internal/buildlab:TestRetailTalents |
+| 2026-12-12 | Talent calculator UI: illegal taps refused with a reason, remove mode, undo, hero tab, Blizzard credit | internal/layout:TestTalentCalculatorFlow |
+| 2026-12-12 | Personality Engine V2: 20 seed games resolve by exact ID; genre/universal fallback; every button names AFKed; stable copy; +50 XP only while eligible; failure is recoverable | internal/layout:TestFooterPersonality |
+| 2026-12-12 | Share XP: +50 on the first successful copy per local day; repeats/restarts nothing; next day pays | internal/xp:TestShareXPDaily |
+| 2026-12-12 | CI flagship gate: a shortfall fully explained by upstream outages (5xx, timeouts, circuit breakers) passes with the outage named; silent empty families still fail | internal/validate:TestFlagshipOutage |

@@ -8,7 +8,13 @@
 
 
 
-## 2026-12-12 — v0.66.0: Discover built for every game (founder brief)
+## 2026-12-12 — v0.67.0: AFKed XP, Build Lab, WoW talent calculator, Personality Engine V2 (+ v0.66.0 Discover)
+- AFKed XP (ADR-0022), Build Lab (ADR-0023) with the WoW Retail talent calculator on Blizzard's Game Data API (CI builds the file at each deploy; never committed; 30-day limit enforced in the app).
+- Personality Engine V2: game-aware end-of-brief and share copy (`internal/personality/footer.json`); share XP is +50 once per local day.
+- CI flagship gate tolerates shortfalls fully explained by upstream outages (`TestFlagshipOutage`).
+- v0.66.0 never shipped (upstream outages on CI); its Discover work is in this release.
+
+## 2026-12-12 — v0.66.0 (folded into v0.67.0): Discover built for every game (founder brief)
 
 - 156 intelligence profiles (153 games + WoW editions) in `internal/catalog/profiles.json`; `briefing.tagIntel`/`IntelTopics`; `layout.intelModule` on Catch Up (topic chips, mode switch, answers first, trusted sources); guides claimed from catch-up/Next Move; spoiler masking; profile sources in Toolkit + CI link check; Discover gallery + measured coverage workflow. Six games added. ADR-0021, docs/GAME-PROFILES.md.
 

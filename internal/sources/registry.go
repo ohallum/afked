@@ -51,7 +51,7 @@ var Registry = map[string]SourceInfo{
 		Name:          "AFKed data (afked.ai)",
 		TermsURL:      "https://afked.ai/terms/",
 		TermsChecked:  "2026-12-07",
-		AllowedFields: []string{"class/spec build shares, sample sizes, most-used gear and enchants, top-log links (from Warcraft Logs, attributed)"},
+		AllowedFields: []string{"class/spec build shares, sample sizes, most-used gear and enchants, top-log links (from Warcraft Logs, attributed)", "WoW Retail talent trees (Blizzard Game Data API via CI, credited to Blizzard, never older than 30 days, never in ads)"},
 		Attribution:   "Warcraft Logs (via AFKed's weekly summary), linked",
 		TTL:           24 * time.Hour,
 		MaxPerDay:     4,

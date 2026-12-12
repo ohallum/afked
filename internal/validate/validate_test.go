@@ -1,0 +1,27 @@
+package validate
+
+import (
+	"strings"
+	"testing"
+)
+
+// CI flagship gate (2026-12-12): YouTube 503s and a cooling Dot Esports
+// feed on GitHub's runners blocked releases for hours. A shortfall fully
+// explained by upstream outages passes (named); a family that returned
+// nothing without such an error still fails.
+func TestFlagshipOutage(t *testing.T) {
+	r := GameReport{Families: map[string]int{"Steam News": 3, "YouTube creators": 0, "Press": 0}, Useful: 3,
+		FamilyErrors: map[string]string{"YouTube creators": "YouTube · X: HTTP 503", "Press": `Get "https://dotesports.com/x": source cooling down (Retry-After / circuit breaker)`}}
+	if ok, why := r.Outage(2); !ok || !strings.Contains(why, "Press") {
+		t.Fatalf("outage: %v %q", ok, why)
+	}
+	r.FamilyErrors["Press"] = "parse: no items in feed"
+	if ok, _ := r.Outage(2); ok {
+		t.Fatal("a non-upstream failure must still fail")
+	}
+	r.Families["Steam News"] = 0
+	r.FamilyErrors = map[string]string{"YouTube creators": "HTTP 503"}
+	if ok, _ := r.Outage(2); ok {
+		t.Fatal("nothing delivered: fail")
+	}
+}

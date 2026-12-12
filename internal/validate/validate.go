@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -455,4 +456,34 @@ func liveEntityIcons(id string) map[string]string {
 		time.Sleep(500 * time.Millisecond)
 	}
 	return nil
+}
+
+// upstreamErr: an error that says the source's server or the network was
+// unavailable (not that AFKed failed to read what it returned).
+var upstreamErr = regexp.MustCompile(`(?i)HTTP 5\d\d|HTTP 429|cooling down|circuit breaker|context deadline exceeded|timeout|connection reset|no such host|i/o timeout`)
+
+// Outage reports whether the shortfall below need is fully explained by
+// upstream outages: at least one family delivered, the briefing has useful
+// items, and every family that delivered nothing failed with a server or
+// network error. Code bugs (a parse that silently returns nothing) still
+// fail, because they don't produce such errors.
+func (r GameReport) Outage(need int) (bool, string) {
+	if r.Working() >= need || r.Working() == 0 || r.Useful == 0 {
+		return false, ""
+	}
+	var why []string
+	for f, e := range r.FamilyErrors {
+		if r.Families[f] > 0 {
+			continue
+		}
+		if !upstreamErr.MatchString(e) {
+			return false, ""
+		}
+		why = append(why, f)
+	}
+	if len(why) == 0 {
+		return false, ""
+	}
+	sort.Strings(why)
+	return true, "upstream outage: " + strings.Join(why, ", ")
 }

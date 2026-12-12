@@ -14,6 +14,10 @@ on:
     workflows: [marketing-images, discord-communities, wcl-builds, brand-assets, site-latest]
     types: [completed]
   workflow_dispatch:
+  # Weekly at least, so the WoW talent data (built into each deploy) is
+  # never older than Blizzard's 30-day limit.
+  schedule:
+    - cron: "41 9 * * 3"
 permissions:
   contents: write
 concurrency:
@@ -34,6 +38,21 @@ jobs:
         run: go run ./cmd/siteexport -check
       - name: SEO regression tests (block the deploy on failure)
         run: go test ./internal/sitecheck
+      - name: WoW talent data (Blizzard Game Data API; built per deploy, never committed; ADR-0023)
+        continue-on-error: true
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+        run: |
+          mkdir -p site/public/data
+          if go run ./cmd/wowtalents -out /tmp/wow-talents.json; then
+            cp /tmp/wow-talents.json site/public/data/wow-talents.json
+          else
+            # Keep the live copy only while it's under 25 days old.
+            curl -fsS https://afked.ai/data/wow-talents.json -o /tmp/live.json || exit 0
+            age=$(( ($(date +%s) - $(date -d "$(jq -r .fetched /tmp/live.json)" +%s)) / 86400 ))
+            [ "$age" -lt 25 ] && cp /tmp/live.json site/public/data/wow-talents.json || echo "live copy too old: not republished"
+          fi
       - name: Push site/public to gh-pages
         run: |
           cp -r site/public /tmp/site && touch /tmp/site/.nojekyll

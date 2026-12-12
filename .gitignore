@@ -2,3 +2,4 @@ dist/
 *.tmp
 internal/sponsor/partner-preview.json
 internal/sponsor/partner-logo.png
+site/public/data/wow-talents.json

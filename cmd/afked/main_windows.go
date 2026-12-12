@@ -43,7 +43,7 @@ import (
 )
 
 var (
-	version = "0.66.0-dev"
+	version = "0.67.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -390,6 +390,11 @@ func main() {
 	// WoW class builds: one static file on afked.ai, refreshed daily.
 	wb := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-builds.json", Path: filepath.Join(st.Dir(), "wow-builds.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
 	a.ClassBuilds = func(key string) *briefing.ClassBuilds { return briefing.ClassBuildsFor(wb.Bytes(), key) }
+	// WoW Retail talent data (Blizzard Game Data API, built in CI; ADR-0023).
+	// Refreshed daily; a copy older than 30 days is deleted (Blizzard terms).
+	wt := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-talents.json", Path: filepath.Join(st.Dir(), "wow-talents.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
+	buildlab.SetRetailSource(wt.Bytes)
+	buildlab.RetailStale = func() { _ = os.Remove(wt.Path) }
 	a.NetworkUp = networkUp
 	a.Tags = func(key string) []string {
 		if g := cat.LookupKey(key); g != nil {

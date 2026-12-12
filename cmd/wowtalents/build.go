@@ -88,6 +88,7 @@ func build(index map[string]any, get func(string, any) error) (*buildlab.RetailD
 			}
 		}
 	}
+	d.Normalize() // hero nodes out of the spec lists; hero entry nodes granted
 	if err := buildlab.CheckRetail(d); err != nil {
 		return nil, err
 	}

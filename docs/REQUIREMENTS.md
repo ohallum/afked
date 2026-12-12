@@ -111,3 +111,12 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Debug gate before every push; regression registry | Implemented (2026-12-08) | `scripts/predeploy.sh`, `docs/REGRESSIONS.md` |
 | Screen-reader support (UI Automation / MSAA) | **Deferred**: needs a UIA provider for the self-drawn overlay; tooltips show on keyboard focus today | — |
 | Verified on real Windows | **Pending** (v0.8.0 test kit) | — |
+
+## v0.67.0 additions (2026-12-12)
+| Requirement | Status | Evidence |
+|---|---|---|
+| AFKed XP: universal progression, local, can be switched off | Implemented | internal/xp tests (curve, caps, prestige, mastery, achievements, simulation); TestJourneyAndHeader |
+| Build Lab: save, favorite, duplicate, compare, edit, import (previewed), share as code, link, file and image | Implemented | TestShareRoundTrip, TestLibrary, TestBuildLabFlow |
+| WoW Retail talent calculator on permitted data (Blizzard Game Data API) | Implemented; real-Windows pass pending | TestRetailTalents, TestTalentCalculatorFlow; CI build: 40 specs, 2,895 nodes |
+| WoW Classic and Forever talent trees | Blocked: no permitted data source | Text-only tool in place |
+| Personality Engine V2 footer and share copy; +50 share XP once per local day | Implemented; real-Windows clipboard pass pending | TestFooterPersonality, TestShareXPDaily |

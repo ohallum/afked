@@ -59,7 +59,9 @@ type RHero struct {
 	Nodes []int  `json:"nodes"`
 }
 
-// RGate: placing a node at Row or below needs Points spent above it.
+// RGate: placing a node below Row needs Points spent in Row and above
+// (Blizzard's restricted_row is the last row before the gate: with the
+// inclusive reading, real trees can't pass their first gate).
 type RGate struct {
 	Tree   string `json:"tree"`
 	Row    int    `json:"row"`
@@ -107,6 +109,51 @@ func CheckRetail(d *RetailData) error {
 		}
 	}
 	return nil
+}
+
+// Normalize applies what the API leaves implicit: a hero tree's entry
+// node is granted when the tree is chosen (13 points fill the other 13 of
+// 14 nodes at level 90). Idempotent.
+func (d *RetailData) Normalize() {
+	for si := range d.Specs {
+		s := &d.Specs[si]
+		// The API lists hero nodes inside spec_talent_nodes too: they
+		// belong to their hero tree only (budgets, gates, layout).
+		hero := map[int]bool{}
+		for _, h := range s.Hero {
+			for _, id := range h.Nodes {
+				hero[id] = true
+			}
+		}
+		spec := s.SpecNodes[:0:0]
+		for _, id := range s.SpecNodes {
+			if !hero[id] {
+				spec = append(spec, id)
+			}
+		}
+		s.SpecNodes = spec
+		for _, h := range s.Hero {
+			in := map[int]bool{}
+			for _, id := range h.Nodes {
+				in[id] = true
+			}
+			for _, id := range h.Nodes {
+				n := d.Nodes[id]
+				if n == nil {
+					continue
+				}
+				root := true
+				for _, p := range n.After {
+					if in[p] {
+						root = false
+					}
+				}
+				if root && n.Free == 0 {
+					n.Free = n.Max
+				}
+			}
+		}
+	}
 }
 
 // Fresh: usable under Blizzard's 30-day limit.
@@ -287,12 +334,12 @@ func (t RTree) reachable(n *RNode, a RAlloc) bool {
 	return inTree == 0
 }
 
-// gateOK: the points spent above the node's row meet every gate at or
-// above it.
+// gateOK: the points spent at or above each gate's row meet it, for
+// every gate above the node.
 func (t RTree) gateOK(n *RNode, a RAlloc) (bool, string) {
 	for _, g := range t.Gates {
-		if n.Row >= g.Row {
-			if got := t.Spent(a, g.Row); got < g.Points {
+		if n.Row > g.Row {
+			if got := t.Spent(a, g.Row+1); got < g.Points {
 				return false, fmt.Sprintf("Spend %d more %s points above this row first", g.Points-got, t.Kind)
 			}
 		}
@@ -382,6 +429,9 @@ func (d *RetailData) Add(a RAlloc, id, opt int) (RAlloc, error) {
 			continue
 		}
 		n := d.Nodes[id]
+		if len(n.Opts) == 0 {
+			return a, fmt.Errorf("that talent isn't available to this specialization")
+		}
 		b := a.clone()
 		if n.Type == "CHOICE" && b.Rank[id] > 0 {
 			if opt == b.Choice[id] {

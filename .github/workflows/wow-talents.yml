@@ -28,7 +28,3 @@ jobs:
           jq -r '[.nodes[] | select(.opts|length==0)] | "nodes without text: \(length)"' wow-talents.json
           jq -r '[.nodes[] | select(.type=="CHOICE")] | "choice nodes: \(length); with 2 options: \([.[]|select(.opts|length==2)]|length)"' wow-talents.json
           jq -r '[.nodes[] | select(.free>0)] | "granted nodes: \(length)"' wow-talents.json
-      - name: Probe copy (probe branches only, for the developer's fixture)
-        if: startsWith(github.ref, 'refs/heads/probe/')
-        run: |
-          echo "=====BEGIN====="; gzip -9c wow-talents.json | base64 -w 4000; echo "=====END====="

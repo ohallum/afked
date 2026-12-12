@@ -156,6 +156,16 @@ func talentTree(m Measurer, t buildlab.RTree, a buildlab.RAlloc, x0, y0, w float
 		return O, H, 0
 	}
 	minC, maxC, minR, maxR := math.MaxInt32, -1, math.MaxInt32, -1
+	var shown []*buildlab.RNode
+	for _, n := range t.Nodes {
+		if len(n.Opts) > 0 { // nodes with no talent text belong to other specs
+			shown = append(shown, n)
+		}
+	}
+	t.Nodes = shown
+	if len(t.Nodes) == 0 {
+		return O, H, 0
+	}
 	for _, n := range t.Nodes {
 		minC, maxC = min(minC, n.Col), max(maxC, n.Col)
 		minR, maxR = min(minR, n.Row), max(maxR, n.Row)
@@ -165,8 +175,19 @@ func talentTree(m Measurer, t buildlab.RTree, a buildlab.RAlloc, x0, y0, w float
 	node := math.Min(36, cell*0.72)
 	rowH := math.Max(cell, 50)
 	ox := x0 + (w-cols*cell)/2
+	// Rows below a gate get extra room for the gate's label.
+	const gateGap = 24.0
+	rowTop := func(row int) float64 {
+		y := y0 + 16 + float64(row-minR)*rowH
+		for _, g := range t.Gates {
+			if g.Row >= minR && g.Row < maxR && row > g.Row {
+				y += gateGap
+			}
+		}
+		return y
+	}
 	pos := func(n *buildlab.RNode) (float64, float64) {
-		return ox + (float64(n.Col-minC)+0.5)*cell, y0 + 16 + (float64(n.Row-minR)+0.5)*rowH
+		return ox + (float64(n.Col-minC)+0.5)*cell, rowTop(n.Row) + rowH/2
 	}
 	byID := map[int]*buildlab.RNode{}
 	for _, n := range t.Nodes {
@@ -185,15 +206,15 @@ func talentTree(m Measurer, t buildlab.RTree, a buildlab.RAlloc, x0, y0, w float
 		}
 		return in == 0
 	}
-	h := 16 + float64(maxR-minR+1)*rowH + 8
+	h := rowTop(maxR) + rowH + 8 - y0
 	O = append(O, Op{Kind: OpRoundRect, X: x0, Y: y0, W: w, H: h, Radius: 14, Fill: Mix(0x000000, T.CardBg, 0.25), Border: T.Divider, HasBorder: true})
 	// Gates: a dashed rule above the gated row with the points needed.
 	for _, g := range t.Gates {
-		if g.Row <= minR || g.Row > maxR {
+		if g.Row < minR || g.Row >= maxR {
 			continue
 		}
-		gy := y0 + 16 + float64(g.Row-minR)*rowH
-		got := t.Spent(a, g.Row)
+		gy := rowTop(g.Row+1) - gateGap/2 - 2
+		got := t.Spent(a, g.Row+1)
 		c := T.Text3
 		if got >= g.Points {
 			c = T.Success
@@ -203,8 +224,8 @@ func talentTree(m Measurer, t buildlab.RTree, a buildlab.RAlloc, x0, y0, w float
 		}
 		lbl := fmt.Sprintf("%d / %d points to unlock", min(got, g.Points), g.Points)
 		lw := m.Width(lbl, FontBadge) + 12
-		O = append(O, Op{Kind: OpRoundRect, X: x0 + w - lw - 14, Y: gy - 9, W: lw, H: 18, Radius: 9, Fill: T.CardBg},
-			Op{Kind: OpText, X: x0 + w - lw - 8, Y: gy - 9 + (18-lineH(FontBadge))/2, Text: lbl, Font: FontBadge, Color: c})
+		O = append(O, Op{Kind: OpRoundRect, X: x0 + (w-lw)/2, Y: gy - 9, W: lw, H: 18, Radius: 9, Fill: T.CardBg, Border: Mix(c, T.CardBg, 0.5), HasBorder: true},
+			Op{Kind: OpText, X: x0 + (w-lw)/2 + 6, Y: gy - 9 + (18-lineH(FontBadge))/2, Text: lbl, Font: FontBadge, Color: c})
 	}
 	// Edges.
 	for _, n := range t.Nodes {
@@ -231,7 +252,7 @@ func talentTree(m Measurer, t buildlab.RTree, a buildlab.RAlloc, x0, y0, w float
 		avail := reach(n) && r < n.Max
 		gateOK := true
 		for _, g := range t.Gates {
-			if n.Row >= g.Row && t.Spent(a, g.Row) < g.Points {
+			if n.Row > g.Row && t.Spent(a, g.Row+1) < g.Points {
 				gateOK = false
 			}
 		}

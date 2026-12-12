@@ -445,6 +445,15 @@ func Compare(a, b Build) []Diff {
 			out = append(out, Diff{Field: f.ID, Label: f.Label, A: show(va), B: show(vb)})
 		}
 	}
+	if a.Tool == RetailToolID {
+		if d := Retail(); d != nil {
+			na, nb := d.TalentNames(ReadAlloc(a.Config)), d.TalentNames(ReadAlloc(b.Config))
+			onlyA, onlyB := minus(na, nb), minus(nb, na)
+			if len(onlyA)+len(onlyB) > 0 {
+				out = append(out, Diff{Field: "talents", Label: "Different talents", A: show(strings.Join(onlyA, ", ")), B: show(strings.Join(onlyB, ", "))})
+			}
+		}
+	}
 	ra, rb := t.Results(a.Game, a.Config), t.Results(b.Game, b.Config)
 	for i := range ra {
 		if i < len(rb) && ra[i].Value != rb[i].Value {
@@ -459,4 +468,19 @@ func show(v string) string {
 		return "—"
 	}
 	return v
+}
+
+// minus: items of a not in b.
+func minus(a, b []string) []string {
+	in := map[string]bool{}
+	for _, x := range b {
+		in[x] = true
+	}
+	var out []string
+	for _, x := range a {
+		if !in[x] {
+			out = append(out, x)
+		}
+	}
+	return out
 }
