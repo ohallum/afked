@@ -439,3 +439,31 @@ func TestDailyChallengesAndStreaks(t *testing.T) {
 		t.Fatal("minimize and bring back up")
 	}
 }
+
+// "Finish a briefing" is completed by hitting Time to Play (founder,
+// 2026-12-12), and never shares a day with "Hit Time to Play twice".
+func TestFinishBriefingIsTimeToPlay(t *testing.T) {
+	c, _ := ChallengeByID("brief1")
+	if c.Kind != TimeToPlay {
+		t.Fatal("brief1 counts Time to Play")
+	}
+	d0 := time.Date(2026, 12, 12, 9, 0, 0, 0, time.Local)
+	for i := 0; i < 200; i++ {
+		ids := pickDaily(d0.AddDate(0, 0, i).Format("2006-01-02"), "seed")
+		n := 0
+		for _, id := range ids {
+			if id == "ttp2" || id == "brief1" {
+				n++
+			}
+		}
+		if n != 1 || len(ids) != 3 {
+			t.Fatalf("day %d: %v", i, ids)
+		}
+	}
+	s := New(d0)
+	s.Daily = Daily{Day: d0.Format("2006-01-02"), IDs: []string{"brief1", "read3", "meta"}, Prog: map[string]int{}}
+	s.Apply(Event{ID: "t1", Kind: TimeToPlay, Content: "tp1"}, d0)
+	if !s.dailyDone("brief1") {
+		t.Fatal("Time to Play finishes the briefing challenge")
+	}
+}

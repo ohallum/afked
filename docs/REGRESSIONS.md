@@ -205,3 +205,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Daily challenges and the streak show in the progression panel, Your Journey and the XP bar; challenge notice | internal/layout:TestDailyChallengesShow |
 | 2026-12-12 | Warcraft Logs samples file names are valid on Windows (a ":" broke CI's Windows checkout) | cmd/afked-wcl:TestSamplesPathsWindowsSafe |
 | 2026-12-12 | Every tracked file name can be checked out on Windows | internal/repocheck:TestTrackedFileNamesWindowsSafe |
+| 2026-12-12 | "Finish a briefing" daily challenge completes on Time to Play, never on the same day as "Hit Time to Play twice" | internal/xp:TestFinishBriefingIsTimeToPlay |
