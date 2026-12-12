@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-12 — v0.69.0: daily challenges and day streaks
+- Three daily challenges (pool of 12), all-three bonus, day streaks with milestone cosmetics (`internal/xp/daily.go`); panel, Journey and XP bar show them (`internal/layout/daily.go`).
+- Activity signals from the overlay (minimize, reopen, search, Build Lab, Meta) and video opens.
+
 ## 2026-12-12 — v0.68.0: XP bar redesign, WoW Forever talents + gear, slower leveling, every cosmetic working
 - XP bar handoff: large header component + progression panel + fill/level-up animations (`internal/layout/xpbar.go`, `overlay/xpui.go` barAnim).
 - WoW Forever talent calculator on Blizzard's Forever data (`buildlab/classic.go`, `layout/forever.go`), share links open on `afked.ai/build/`.

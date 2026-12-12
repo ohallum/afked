@@ -202,6 +202,7 @@ func (a *App) storyEvent(s briefing.Story) {
 	game := gameIDOf(key)
 	if strings.Contains(s.URL, "youtube.com") || s.Section == intel.Media {
 		a.Award(xp.Event{ID: "link:" + s.ID, Kind: xp.LinkClick, Game: game, Content: "story:" + s.ID})
+		a.Award(xp.Event{ID: "video:" + s.ID, Kind: xp.VideoWatch, Game: game}) // daily challenge "Watch 2 videos"
 		return
 	}
 	if kind == "" {
@@ -245,4 +246,14 @@ func (a *App) ShareXPEligible() bool {
 // BriefRead: the player saw a fresh briefing's catch-up (once per brief).
 func (a *App) briefReadLocked(key, sig string) {
 	a.awardLocked(xp.Event{ID: "brief:" + key + ":" + sig, Kind: xp.BriefDone, Game: key, Content: "brief:" + key + ":" + sig})
+}
+
+// Activity: a challenge-counted action from the overlay (minimize,
+// restore, search, buildlab, meta). No XP of its own; each one counts once.
+func (a *App) Activity(kind string) {
+	k := map[string]xp.Kind{"minimize": xp.Minimize, "restore": xp.Restore, "search": xp.SearchUsed, "buildlab": xp.BuildLabUse, "meta": xp.MetaView}[kind]
+	if k == "" {
+		return
+	}
+	a.Award(xp.Event{ID: fmt.Sprintf("%s:%d", kind, a.Now().UnixNano()), Kind: k})
 }

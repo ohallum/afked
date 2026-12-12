@@ -249,7 +249,9 @@ type UIState struct {
 	// value, or to the end and over into the next level). XPGlow 0..1:
 	// level-up illumination; XPEdge 0..1: the leading edge's highlight
 	// while XP lands.
-	XPPanel      bool
+	XPPanel bool
+	// Now: the frame's clock (Build sets it; the header's streak reads it).
+	Now          time.Time
 	XPAnim       bool
 	XPShownLevel int
 	XPShownFrac  float64
@@ -372,6 +374,7 @@ type Layout struct {
 // scrolling column of story cards, fixed footer with Time to Play.
 // Build lays out the overlay (light mode applied last, when on).
 func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
+	st.Now = now
 	var L Layout
 	if st.Minimized && b.GameKey != "" {
 		L = buildMini(b, st, m)

@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.69.0",
+  "date": "2026-12-12",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Daily challenges: three a day, like hitting Time to Play or watching videos, each with XP"
+   },
+   {
+    "kind": "new",
+    "text": "Day streaks: finish a challenge every day, with rewards at 3, 7, 14, 30, 60, 100 and 365 days"
+   },
+   {
+    "kind": "new",
+    "text": "WoW Forever raid BiS lists from the first raid logs"
+   }
+  ]
+ },
+ {
   "version": "0.68.0",
   "date": "2026-12-12",
   "changes": [

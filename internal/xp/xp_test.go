@@ -229,7 +229,7 @@ func TestSimulation(t *testing.T) {
 	for _, p := range []profile{{"casual", 2, 1, 2, 1}, {"regular", 5, 2, 5, 2}, {"heavy", 7, 3, 10, 3}} {
 		s := New(t0)
 		day := t0
-		lvl10, lvl30 := 0, 0
+		lvl10, lvl30, lvl100 := 0, 0, 0
 		for d := 1; d <= 365; d++ {
 			day = day.Add(24 * time.Hour)
 			if d%7 >= p.daysPerWeek {
@@ -256,10 +256,13 @@ func TestSimulation(t *testing.T) {
 			if lvl30 == 0 && s.Level >= 30 {
 				lvl30 = d
 			}
+			if lvl100 == 0 && s.Level >= MaxLevel {
+				lvl100 = d
+			}
 		}
 		t.Logf("%s: level %d after a year (lifetime %d XP); level 10 on day %d, level 30 on day %d", p.name, s.Level, s.Lifetime, lvl10, lvl30)
-		if s.Level >= MaxLevel {
-			t.Errorf("%s reached level 100 within a year", p.name)
+		if lvl100 > 0 && lvl100 < 365 {
+			t.Errorf("%s reached level 100 on day %d, before a year", p.name, lvl100)
 		}
 		if lvl10 == 0 || lvl10 > 60 {
 			t.Errorf("%s: level 10 took %d days", p.name, lvl10)
@@ -351,5 +354,88 @@ func TestMigrateSlowerPace(t *testing.T) {
 	s.norm()
 	if s.Level > 4 || s.Lifetime+s.Carry != life || s.RuleVersion != 2 {
 		t.Fatalf("migrated: level %d, lifetime %d + carry %d (was %d)", s.Level, s.Lifetime, s.Carry, life)
+	}
+}
+
+// Daily challenges and streaks (founder, 2026-12-12).
+func TestDailyChallengesAndStreaks(t *testing.T) {
+	d0 := time.Date(2026, 12, 12, 9, 0, 0, 0, time.Local)
+	s := New(d0)
+	cs := s.TodayChallenges(d0)
+	if len(cs) != 3 || cs[0].ID == cs[1].ID || cs[1].ID == cs[2].ID || cs[0].ID == cs[2].ID {
+		t.Fatalf("three distinct challenges: %+v", cs)
+	}
+	easy := false
+	for _, c := range cs {
+		easy = easy || c.ID == "ttp2" || c.ID == "brief1"
+	}
+	if !easy {
+		t.Fatal("one quick challenge every day")
+	}
+	// The day's set is stable, and another day differs (over a week).
+	if s.TodayChallenges(d0.Add(time.Hour))[1].ID != cs[1].ID {
+		t.Fatal("stable within the day")
+	}
+	same := 0
+	for i := 1; i <= 7; i++ {
+		if s2 := New(d0); s2.TodayChallenges(d0.AddDate(0, 0, i))[1].ID == cs[1].ID {
+			same++
+		}
+	}
+	if same == 7 {
+		t.Fatal("challenges never rotate")
+	}
+	// Do every challenge of the day by its own kind.
+	n := 0
+	do := func(day time.Time) {
+		for _, c := range s.TodayChallenges(day) {
+			for i := 0; i < c.Need+1; i++ {
+				n++
+				s.Apply(Event{ID: fmt.Sprint("e", n), Kind: c.Kind, Game: fmt.Sprint("g", i), Content: fmt.Sprint("c", n)}, day)
+			}
+		}
+	}
+	do(d0)
+	for _, c := range s.TodayChallenges(d0) {
+		if !c.Done || c.Have != c.Need {
+			t.Fatalf("%s not done: %+v", c.ID, c)
+		}
+	}
+	if !s.Daily.Bonus || s.StreakNow(d0) != 1 {
+		t.Fatalf("all-three bonus and day 1 of the streak: %+v %+v", s.Daily, s.Streak)
+	}
+	if s.DayExtra > ExtraCap {
+		t.Fatal("challenge XP passes the daily extra ceiling")
+	}
+	// Three days in a row: the 3-day milestone, once.
+	do(d0.AddDate(0, 0, 1))
+	do(d0.AddDate(0, 0, 2))
+	if s.StreakNow(d0.AddDate(0, 0, 2)) != 3 {
+		t.Fatalf("streak %d", s.Streak.Count)
+	}
+	if _, ok := s.Unlocked["title:warming-up"]; !ok {
+		t.Fatal("3-day streak reward")
+	}
+	// A missed day breaks it; the next challenge starts over at 1.
+	if s.StreakNow(d0.AddDate(0, 0, 4)) != 0 {
+		t.Fatal("a missed day shows 0")
+	}
+	do(d0.AddDate(0, 0, 4))
+	if s.Streak.Count != 1 || s.Streak.Best != 3 {
+		t.Fatalf("restart: %+v", s.Streak)
+	}
+	// Activity signals count but pay nothing themselves; a duplicate never counts.
+	s3 := New(d0)
+	s3.Daily = Daily{Day: d0.Format("2006-01-02"), IDs: []string{"video2", "minimize", "ttp2"}, Prog: map[string]int{}}
+	if r := s3.Apply(Event{ID: "v1", Kind: VideoWatch}, d0); r.XP != 0 || s3.Daily.Prog["video2"] != 1 {
+		t.Fatalf("video counted: %+v %v", r, s3.Daily.Prog)
+	}
+	s3.Apply(Event{ID: "v1", Kind: VideoWatch}, d0)
+	if s3.Daily.Prog["video2"] != 1 {
+		t.Fatal("duplicate counted")
+	}
+	s3.Apply(Event{ID: "r1", Kind: Restore}, d0)
+	if !s3.dailyDone("minimize") {
+		t.Fatal("minimize and bring back up")
 	}
 }

@@ -91,6 +91,13 @@ func xpBar(L *Layout, st UIState, m Measurer, x, top, w float64) float64 {
 	}
 	L.Header = append(L.Header, Op{Kind: OpText, X: cx, Y: y + 3, Text: lv, Font: lf, Color: 0xFFFFFF})
 	tx := cx + m.Width(lv, lf) + 8
+	// Day streak: a small flame and the count.
+	if n := s.StreakNow(st.Now); n > 1 && w >= 250 {
+		L.Header = append(L.Header, flameIcon(tx+5, y+13, 14)...)
+		sn := fmt.Sprint(n)
+		L.Header = append(L.Header, Op{Kind: OpText, X: tx + 14, Y: y + 6, Text: sn, Font: FontSmallB, Color: 0xFDBA74})
+		tx += 14 + m.Width(sn, FontSmallB) + 8
+	}
 	if s.Prestige > 0 && s.Prestige <= xp.PrestigeMax && w >= 230 {
 		pc := "Prestige " + xp.Roman(s.Prestige)
 		pw := m.Width(pc, FontBadge) + 12
@@ -266,6 +273,12 @@ func xpPanel(L *Layout, st UIState, m Measurer, width, total float64, now time.T
 			cy += 14
 		}
 	}
+	// Daily challenges and the streak.
+	do, dh := dailyOps(m, *s, x+pad, cy, w-2*pad, now)
+	O = append(O, do...)
+	cy += dh + 10
+	O = append(O, Op{Kind: OpLine, X: x + pad, Y: cy, W: w - 2*pad, H: 1, Fill: T.Divider})
+	cy += 14
 	// Recent XP earned.
 	O = append(O, Op{Kind: OpText, X: x + pad, Y: cy, Text: "Recent XP earned", Font: FontSmallB, Color: T.Text})
 	cy += lineH(FontSmallB) + 6
@@ -278,7 +291,10 @@ func xpPanel(L *Layout, st UIState, m Measurer, width, total float64, now time.T
 			break
 		}
 		lbl := xp.KindLabels[g.Kind]
-		if g.Note != "" {
+		switch {
+		case g.Kind == "challenge" || g.Kind == "streak":
+			lbl = g.Note
+		case g.Note != "":
 			lbl = "Achievement: " + g.Note
 		}
 		if lbl == "" {

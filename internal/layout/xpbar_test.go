@@ -102,3 +102,30 @@ func TestXPBarRedesign(t *testing.T) {
 		t.Fatal("animation frames draw the shown level and fill")
 	}
 }
+
+// Daily challenges and the streak show in the panel, Your Journey and the
+// bar (founder, 2026-12-12).
+func TestDailyChallengesShow(t *testing.T) {
+	now := catchNow
+	b := briefing.Demo(now)
+	m := ApproxMeasurer{}
+	s := xp.Sample(12, 0, now)
+	cs := s.TodayChallenges(now)
+	s.Streak = xp.Streak{Count: 5, Best: 9, Last: now.Format("2006-01-02")}
+	P := opsText(Build(b, UIState{Expanded: map[int]bool{}, XP: &s, XPPanel: true}, m, 1000, 1100, now).Top)
+	J := opsText(Build(b, UIState{XP: &s, Page: PageJourney}, m, 1000, 1600, now).Content)
+	for _, tx := range []string{P, J} {
+		for _, want := range []string{"Daily challenges · 0 of 3", cs[0].Title, "5-day streak · best 9", "Day 7: +100 XP and Hot Streak"} {
+			if !strings.Contains(tx, want) {
+				t.Fatalf("missing %q", want)
+			}
+		}
+	}
+	if !strings.Contains(opsText(Build(b, UIState{Expanded: map[int]bool{}, XP: &s}, m, 1000, 700, now).Header), "5") {
+		t.Fatal("streak count in the XP bar")
+	}
+	c := xp.Celebration{Kind: "challenge", Title: "Hit Time to Play twice", Detail: "+40 XP"}
+	if !strings.Contains(texts(Build(b, UIState{Expanded: map[int]bool{}, XP: &s, Celebration: &c, CelebrateT: 1}, m, 1000, 700, now)), "Challenge complete") {
+		t.Fatal("challenge notice")
+	}
+}

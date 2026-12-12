@@ -43,7 +43,7 @@ import (
 )
 
 var (
-	version = "0.68.0-dev"
+	version = "0.69.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -271,7 +271,7 @@ func main() {
 	}
 	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Presenter: a.OpenPresenter, Closing: a.ClosingShown, Expanded: a.Expanded, Open: a.OpenStory, Read: a.ReadStory, Metric: a.Metric, Viewed: a.Viewed, SetShow: a.SetGameShow,
 		OpenGame: func(key string) { go a.ShowGame(key) }, IntelPrefs: a.SetIntelPrefs,
-		XP: a.XPState, XPGain: a.XPGain, XPEquip: a.XPEquip, XPUnequip: a.XPUnequip, XPPrestige: a.XPPrestige, XPCelebrations: a.XPCelebrations, Shared: a.Shared}
+		XP: a.XPState, XPGain: a.XPGain, XPEquip: a.XPEquip, XPUnequip: a.XPUnequip, XPPrestige: a.XPPrestige, XPCelebrations: a.XPCelebrations, Shared: a.Shared, Activity: a.Activity}
 	// Build Lab (ADR-0023).
 	var labAll []app.LabGameInfo
 	for _, g := range cat.Games {

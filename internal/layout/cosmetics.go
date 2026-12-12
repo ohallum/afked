@@ -183,3 +183,18 @@ func InfernoOps(x, y, w, h, t float64) []Op {
 	}
 	return O
 }
+
+// flameIcon: a small flame (streaks), centered at cx, cy, height h.
+func flameIcon(cx, cy, h float64) []Op {
+	shape := func(k float64, col Color) Op {
+		hh, w := h*k, h*0.36*k
+		base := cy + h/2
+		d := fmt.Sprintf("M%.1f %.1f C%.1f %.1f %.1f %.1f %.1f %.1f C%.1f %.1f %.1f %.1f %.1f %.1f C%.1f %.1f %.1f %.1f %.1f %.1f Z",
+			cx, base,
+			cx-w*1.3, base, cx-w*1.1, base-hh*0.55, cx-w*0.2, base-hh,
+			cx+w*0.2, base-hh*0.62, cx+w*0.9, base-hh*0.7, cx+w*0.75, base-hh*0.38,
+			cx+w*1.35, base-hh*0.25, cx+w*1.1, base, cx, base)
+		return Op{Kind: OpPath, W: 1, Text: d, Fill: col}
+	}
+	return []Op{shape(1, 0xEA580C), shape(0.62, 0xFBBF24)}
+}

@@ -77,6 +77,13 @@ const (
 	BuildCustomize Kind = "build_customize" // Build Lab: an imported build changed and saved
 	BuildCompare   Kind = "build_compare"   // Build Lab: two builds compared
 	BuildShare     Kind = "build_share"     // Build Lab: a build shared
+	// Activity signals (no XP of their own; daily challenges count them).
+	VideoWatch  Kind = "video_watch" // a video opened (YouTube)
+	Minimize    Kind = "minimize"    // AFKed minimized to its small icon
+	Restore     Kind = "restore"     // brought back up from the small icon
+	SearchUsed  Kind = "search"      // a search run
+	BuildLabUse Kind = "buildlab"    // Build Lab opened
+	MetaView    Kind = "meta_view"   // a game's Meta tab opened
 )
 
 // Rule: XP for one event and how often it may pay.
@@ -108,6 +115,12 @@ var Rules = map[Kind]Rule{
 	FirstLaunch:    {XP: 100, Once: true},
 	Share:          {XP: ShareXP, DayMax: 1}, // first successful copy per local day (Personality Engine V2)
 	Return:         {XP: 0, Unique: true},
+	VideoWatch:     {XP: 0},
+	Minimize:       {XP: 0},
+	Restore:        {XP: 0},
+	SearchUsed:     {XP: 0},
+	BuildLabUse:    {XP: 0},
+	MetaView:       {XP: 0},
 	BuildTool:      {XP: 100, Unique: true},
 	BuildValid:     {XP: 25, DayMax: 3, Unique: true, Repeatable: true},
 	BuildImport:    {XP: 15, DayMax: 2, Unique: true, Repeatable: true},
@@ -183,6 +196,9 @@ type State struct {
 	// History: the last few XP awards, newest first (the progression
 	// panel's "Recent XP earned"; display only).
 	History []Gain `json:"history,omitempty"`
+	// Daily challenges and the day streak (daily.go).
+	Daily  Daily  `json:"daily"`
+	Streak Streak `json:"streak"`
 }
 
 // Gain is one XP award as the panel lists it.
@@ -395,6 +411,13 @@ func (s *State) Apply(e Event, now time.Time) Result {
 			return res
 		}
 		s.DayCount[k]++
+	}
+	// Daily challenges count every event that counts at all (also past
+	// a daily XP limit: the 4th read still counts toward "Read 3").
+	s.progressDaily(e, now, &res)
+	if r.XP == 0 && !r.Unique { // activity signals: counted, nothing to pay
+		s.track(e, &res, now)
+		return res
 	}
 	if r.DayMax > 0 && s.DayCount[string(e.Kind)] >= r.DayMax {
 		res.Reason = "daily limit"

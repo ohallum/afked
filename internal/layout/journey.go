@@ -205,6 +205,13 @@ func journeyOverview(m Measurer, s xp.State, st UIState, pad, w float64, now tim
 		O = append(O, Op{Kind: OpText, X: pad + w - 18 - m.Width(t, FontSmall), Y: y + 160, Text: t, Font: FontSmall, Color: T.Text2})
 	}
 	y += heroH + 12
+	// Daily challenges and the streak (2026-12-12).
+	{
+		do, dh := dailyOps(m, s, pad+14, y+14, w-28, now)
+		O = append(O, xcard(pad, y, w, dh+28, T.CardBg, T.Divider))
+		O = append(O, do...)
+		y += dh + 28 + 12
+	}
 	// Next unlock.
 	if id, lvl := nextUnlock(s); id != "" {
 		r, _ := xp.RewardByID(id)
@@ -752,7 +759,7 @@ func celebrate(L *Layout, m Measurer, s xp.State, c xp.Celebration, st UIState, 
 	ease := 1 - math.Pow(1-in, 3)
 	a := ease * (1 - st.CelebrateOut)
 	y -= 14*(1-ease) + 10*st.CelebrateOut
-	head := map[string]string{"level": "Level up", "milestone": "New reward", "achievement": "Achievement unlocked", "prestige": "Prestige", "mastery": "Game mastery"}[c.Kind]
+	head := map[string]string{"level": "Level up", "milestone": "New reward", "achievement": "Achievement unlocked", "prestige": "Prestige", "mastery": "Game mastery", "challenge": "Challenge complete", "streak": "Streak"}[c.Kind]
 	title := c.Title
 	detail := c.Detail
 	var reward *xp.Reward

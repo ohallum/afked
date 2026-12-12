@@ -121,6 +121,14 @@ func init() {
 	rew("background:original", "background", "Midnight", "original", "Common", "Level 1", palOriginal)
 	rew("card:original", "card", "You Were AFK", "original", "Common", "Level 1", palOriginal)
 	rew("logo:original", "logo", "Classic", "original", "Common", "Level 1", palOriginal)
+	// Day-streak rewards (daily.go StreakRewards).
+	rew("title:warming-up", "title", "Warming Up", "streak", "Uncommon", "3-day streak", palInferno)
+	rew("bar:streak", "bar", "Hot Streak", "streak", "Rare", "7-day streak", palInferno)
+	rew("frame:streak", "frame", "Ember Ring", "streak", "Epic", "14-day streak", palInferno)
+	rew("title:daily-driver", "title", "Daily Driver", "streak", "Epic", "30-day streak", palInferno)
+	rew("effect:streak", "effect", "Afterburner", "streak", "Legendary", "60-day streak", palInferno)
+	rew("card:streak", "card", "Century Run", "streak", "Mythic", "100-day streak", palInferno)
+	rew("title:365-club", "title", "365 Club", "streak", "Exotic", "365-day streak", palInferno)
 	levelRewards[1] = []string{"theme:original", "title:fresh-spawn", "frame:original", "bar:original", "effect:original", "background:original", "card:original", "logo:original"}
 
 	type lv struct {

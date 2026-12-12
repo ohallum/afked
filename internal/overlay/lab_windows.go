@@ -36,6 +36,7 @@ type LabCallbacks struct {
 // OpenBuildLab opens Build Lab with a build ready to customize (from
 // Discover's "Open in Build Lab"). Any thread.
 func (o *Overlay) openLab(game string) {
+	o.activity("buildlab")
 	if o.st.Lab == nil {
 		o.st.Lab = &layout.LabState{}
 	}

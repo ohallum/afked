@@ -267,3 +267,7 @@ func NextTab(b briefing.Briefing, st UIState, dir int) int {
 
 // ArrowScroll: how far Up/Down scroll a tab.
 const ArrowScroll = 64.0
+
+// IsMetaTab: the tab index is the game's Meta tab (daily challenge "Check
+// a game's Meta tab").
+func IsMetaTab(i int) bool { return canonTab(i) == tabID("meta") }

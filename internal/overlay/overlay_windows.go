@@ -149,6 +149,9 @@ type Callbacks struct {
 	XPPrestige     func() error
 	XPCelebrations func() []xp.Celebration
 	Shared         func() bool // AFKed XP: true when this copy earned today's +50
+	// Activity: things daily challenges count (minimize, restore, search,
+	// buildlab, meta). No XP of their own.
+	Activity func(kind string)
 	// AppVersion for the About page.
 	AppVersion     func() string
 	ResourcePrefs  func(gameKey string) resources.Prefs
@@ -737,7 +740,18 @@ func (o *Overlay) openTextPage(page string) {
 }
 
 // closeSearch leaves search and gives the keyboard back to the game.
+// activity reports a challenge-counted action to the app (off the UI
+// thread: the app takes its lock).
+func (o *Overlay) activity(kind string) {
+	if o.CB.Activity != nil {
+		go o.CB.Activity(kind)
+	}
+}
+
 func (o *Overlay) closeSearch() {
+	if textPage(o.st.Page) && o.st.Page == layout.PageSearch && strings.TrimSpace(o.st.Query) != "" {
+		o.activity("search")
+	}
 	if textPage(o.st.Page) {
 		o.st.Page = ""
 	}
@@ -1043,6 +1057,9 @@ func (o *Overlay) activate(h layout.Hit) {
 		}
 		o.st.Tab = h.Index
 		o.st.Scroll = 0
+		if layout.IsMetaTab(h.Index) {
+			o.activity("meta")
+		}
 		o.st.Expanded = map[int]bool{}
 		o.st.BuildOpen, o.st.Copied = 0, 0
 		if h.Index == layout.MetaTabIndex() && o.CB.Metric != nil {
@@ -2735,6 +2752,9 @@ func (o *Overlay) rememberStories() {
 // restoreFromMini opens AFKed from the icon, with what arrived meanwhile
 // at the top of Catch Up.
 func (o *Overlay) restoreFromMini() {
+	if o.st.Minimized {
+		o.activity("restore")
+	}
 	o.pulseAt, o.st.MiniPulse = time.Time{}, 0
 	winapi.KillTimer(o.hwnd, miniID)
 	winapi.KillTimer(o.hwnd, compactID)
@@ -2751,6 +2771,7 @@ func (o *Overlay) restoreFromMini() {
 // (founder, 2026-12-11: "it should be hovering over maximize, not the
 // discord button").
 func (o *Overlay) minimize() {
+	o.activity("minimize")
 	o.miniScroll = o.st.Scroll // reopening returns exactly here (founder, 2026-12-11)
 	o.closeSearch()
 	o.st.Minimized = true
