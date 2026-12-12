@@ -8,7 +8,7 @@
 
 
 
-## 2026-12-12 — v0.72 in progress: Build Lab (founder: build, compare and share)
+## 2026-12-12 — v0.72.0 (released 2026-12-12): Build Lab (founder: build, compare and share)
 - Build Lab, Call of Duty: the loadout builder is now a Gunsmith. The weapon across the middle with its ten attachment slots above and below, attachment pips (5, more needs Gunfighter), a Close/Mid/Long range read (the source's own word first, else the attachment names; no weapon stats bundled), "Top loadouts right now" ranked by AFKed (sources naming the weapon, patch buffs/nerfs, recency) with Use and Compare (slot by slot, range verdict). Outreach drafts for WZStats and sym.gg in docs/proposals/COD-DATA-OUTREACH.md (not sent).
 - WoW Forever talents look and behave like the game's talent frame: square icons with the rank in the corner (green learnable, gold maxed, dark out of reach), bent gold arrows, and the game's hover tooltip (rank, gold text, "Next rank:", red requirements, "Click to learn").
 - Build stats beside the trees: what each held rank adds, read from Blizzard's talent text, added up by stat; compare with any saved build of the same class (Yours / Theirs, the better value green).

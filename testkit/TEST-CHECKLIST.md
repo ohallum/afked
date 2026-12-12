@@ -147,3 +147,13 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 9. **P0.8:** play a fullscreen or borderless game with AFKed minimized and a refresh bringing news. No pulse or sound over the game; the count updates. Settings › Notifications: Quiet hours and "Max alerts per hour" are there.
 10. **P0.9:** open `settings.json`. It has `"schemaVersion": 2`, `"onClose": "tray"` and `"maxHeightPct": 80`, with every setting written out. Settings › Privacy & data has "Show sponsored picks".
 11. **Intelligence:** WoW Forever Catch Up has 3–7 lines, no change said twice. Open the Dec 11 hotfix: "Power Word: Shield (+30%)", with no Dec 8 changes repeated.
+
+## N. v0.72.0 (condensed tabs, Build Lab: WoW Forever and Call of Duty)
+1. **Condensed tabs:** open any game. Every story card on every tab shows 3 short key points (up to 8 expanded). No "At 1:23 in …", no timestamps, no "Blizzard News" labels, no bare headings. Launch shows "N more in What's New" instead of a grid.
+2. **No "All caught up" beside new stories:** a game with new news shows the news count, never "All caught up" in the same header.
+3. **What's New:** newest first; Game Discovery is at the end.
+4. **Patch lines:** a patch with an "Adjustments:" list or bold weapon names: each line names its hero or weapon ("Tracer: … ▲").
+5. **CoD titles:** Call of Duty › Catch Up › the titles control: choose only Black Ops 7. Modern Warfare 4 stories disappear; choose "all" and they return.
+6. **WoW Forever talents:** Build Lab › WoW Forever Talent Calculator: hover a talent: the game-style tooltip (Rank, Next rank, Requires…, Click to learn). Spend points: the Build stats panel on the right fills in. Save a second build of the same class, then pick it under "Compare with": both columns show.
+7. **WoW Forever character panel:** click "Character". 17 slots (left, right, weapons below). Click Head: a list of items with icons; click one: it equips with its quality colour, hover shows the item tooltip, Build stats adds its stats. Ctrl+Z undoes.
+8. **Gunsmith:** Call of Duty › Build Lab › Loadout Builder. The weapon sits in the middle with ten slots. "Top loadouts right now" lists ranked loadouts (if your sources have any). Use #1: it fills the bench. Compare #2: both side by side with a range verdict. Save and share as before.

@@ -1,5 +1,39 @@
 [
  {
+  "version": "0.72.0",
+  "date": "2026-12-12",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Every tab now reads like the 30-second catch-up: each article shows its key points in a few short lines, said once across the whole briefing."
+   },
+   {
+    "kind": "new",
+    "text": "Build Lab, WoW Forever: the talent tree looks and works like the game's, with hover tooltips, a build stats panel and compare with another build."
+   },
+   {
+    "kind": "new",
+    "text": "Build Lab, WoW Forever: a character panel. Equip gear slot by slot, and the stats panel adds talents plus gear."
+   },
+   {
+    "kind": "new",
+    "text": "Build Lab, Call of Duty: a Gunsmith-style loadout builder, today's top loadouts ranked, and a slot-by-slot compare with a close, mid or long range read."
+   },
+   {
+    "kind": "new",
+    "text": "Call of Duty: choose the titles you play (Black Ops 7, Black Ops 6, Modern Warfare 4, Warzone) and see only their news."
+   },
+   {
+    "kind": "fix",
+    "text": "Patch lines keep their hero or weapon, store promos and platform news sit lower, and What's New lists the newest first."
+   },
+   {
+    "kind": "fix",
+    "text": "No more \"All caught up\" beside new stories."
+   }
+  ]
+ },
+ {
   "version": "0.71.0",
   "date": "2026-12-12",
   "changes": [
