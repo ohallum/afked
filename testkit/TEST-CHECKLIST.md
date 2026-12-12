@@ -133,3 +133,17 @@ For each: launch → overlay appears within ~4 s of the game process starting, t
 16. (v0.31.0) Open a story (Read): at the end, "Why you're seeing this" expands into the ranking table; "Was this useful?" Yes highlights and says thanks. Header shows "N new stories · M min read".
 17. (v0.33.0) Settings › Briefings: turn off "Show what's new and the reading time": the header line disappears. After a self-test run, open feeds-cloud-blocked.txt and send it to Claude (which cloud-blocked sources your PC reaches).
 18. (v0.34.0) Tray › Settings › "Save diagnostics for support…": a zip appears on the Desktop, selected in Explorer, with afked.log, settings.json and summary.txt.
+
+## M. v0.71.0 (handoff P0.1–P0.9)
+Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its own backups too).
+1. **P0.1:** first launch on your v0.70 data: Lv 15 or higher, never lower; one "Progress restored" notice; streak 4 or more. `state.json.bak-v…` and `settings.json.bak-v…` exist next to the files.
+2. **P0.2:** Black Ops 7 (Steam or Battle.net): one "Call of Duty" entry in My Games; no Modern Warfare 4 story in BO7's briefing.
+3. **P0.5:** WoW Forever › Toolkit: CurseForge is starred and pinned. Open CoD or CS2: CurseForge is nowhere. On a pinned WoW site, "Pin for all WoW editions" pins it on Retail and Classic too.
+4. **P0.6 Esc:** open Settings, press Esc: Settings closes, the overlay stays. Esc again: the small icon. Same with the XP panel, the side menu and an expanded card. Click inside a card, press Esc: it still works.
+5. **P0.6 small icon:** collapse with "-", then with Time to Play, then with the hotkey. The icon lands in the same place each time. Click twice quickly where "-" was: AFKed opens, Discord never toggles.
+6. **P0.6 height:** switch through all tabs. Time to Play doesn't move. Time to Play collapses smoothly (about 0.7 s).
+7. **P0.6 XP panel:** click the XP bar. The panel sits under the tabs and the page moves down. "Next reward" is the next level's reward.
+8. **P0.7 close:** click X. AFKed disappears and a tray tip says it's still running (once ever). Settings › "When I close AFKed (X)": try Keep the small icon and Quit AFKed. The tray menu's last item reads "Quit AFKed".
+9. **P0.8:** play a fullscreen or borderless game with AFKed minimized and a refresh bringing news. No pulse or sound over the game; the count updates. Settings › Notifications: Quiet hours and "Max alerts per hour" are there.
+10. **P0.9:** open `settings.json`. It has `"schemaVersion": 2`, `"onClose": "tray"` and `"maxHeightPct": 80`, with every setting written out. Settings › Privacy & data has "Show sponsored picks".
+11. **Intelligence:** WoW Forever Catch Up has 3–7 lines, no change said twice. Open the Dec 11 hotfix: "Power Word: Shield (+30%)", with no Dec 8 changes repeated.
