@@ -29,7 +29,8 @@ func main() {
 	out := flag.String("out", "wow-talents.json", "output file")
 	region := flag.String("region", "us", "API region")
 	flag.Parse()
-	id, secret := os.Getenv("BLIZZARD_CLIENT_ID"), os.Getenv("BLIZZARD_CLIENT_SECRET")
+	// Trim: values pasted into GitHub secrets often carry a trailing newline.
+	id, secret := strings.TrimSpace(os.Getenv("BLIZZARD_CLIENT_ID")), strings.TrimSpace(os.Getenv("BLIZZARD_CLIENT_SECRET"))
 	if id == "" || secret == "" {
 		fail(fmt.Errorf("BLIZZARD_CLIENT_ID / BLIZZARD_CLIENT_SECRET not set"))
 	}
