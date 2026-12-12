@@ -119,6 +119,7 @@ const (
 	cmdAlertsNone
 	cmdSponsored
 	cmdResetTips
+	cmdEdge // v0.71 PR-6c (beta)
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
@@ -346,6 +347,7 @@ func main() {
 		}
 		return nil
 	}
+	a.Edge = sources.NewEdgeFetcher("AFKed/" + version + " (windows)")
 	// Resources: bundled registry + universal links from the catalog.
 	a.Resources = func(key string) []resources.Resource {
 		var comms []catalog.Community
@@ -658,6 +660,14 @@ func main() {
 			save()
 		case cmdResetTips:
 			a.ResetTips()
+		case cmdEdge:
+			fl := map[string]bool{}
+			for k, v := range st.Flags {
+				fl[k] = v
+			}
+			fl["edge"] = !fl["edge"]
+			st.Flags = fl
+			save()
 		case cmdMiniTools:
 			st.Overlay.HideMiniTools = !st.Overlay.HideMiniTools
 			save()
@@ -1170,6 +1180,7 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 		layout.SettingRow{Group: "Privacy & data", Label: "Save diagnostics for support", Desc: "A zip on your Desktop. Nothing is sent.", Cmd: cmdDiagnostics},
 		layout.SettingRow{Group: "Advanced", Label: "Reset feedback ID", Desc: "Feedback carries a random ID, never your name.", Cmd: cmdPulseReset},
 		layout.SettingRow{Group: "Advanced", Label: "Reset tips", Desc: "Show one-time tips again, like where AFKed goes when you close it.", Cmd: cmdResetTips},
+		layout.SettingRow{Group: "Advanced", Label: "Read news through AFKed's edge (beta)", Desc: "One shared copy of every source, updated every 2 hours, instead of each PC reading every site. Falls back to the sites if the edge is down.", Toggle: true, On: st.Flags["edge"], Cmd: cmdEdge},
 		layout.SettingRow{Group: "Advanced", Label: "Clear local data…", Cmd: cmdClearData},
 		layout.SettingRow{Group: "Advanced", Label: "Reset settings…", Cmd: cmdReset},
 		// Founder (2026-12-11): last on the page; nobody should pause by

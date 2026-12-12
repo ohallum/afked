@@ -279,3 +279,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Quiet hours and the hourly cap applied by the app | internal/app:TestNotifyGateSettings |
 | 2026-12-12 | settings.json defaults implied by code; schema 2 writes every key (v0.71 P0.9) | internal/store:TestSettingsV2Migration |
 | 2026-12-12 | "No account, no ads" while sponsored picks were on | internal/layout:TestPrivacyCopyMatchesSponsorSetting |
+| 2026-12-12 | Edge: conditional GET, stale/empty/down edges fall back (v0.71 PR-6c) | internal/sources:TestEdgeFetcher |
+| 2026-12-12 | Edge on: no publisher read; edge down: direct sources; off: never read | internal/app:TestEdgeFirstWithFallback |
+| 2026-12-12 | Edge publishes only what the app may show (no Reddit, text rule, Blizzard ≤ 30 days) | cmd/afkedge:TestEdgePublishingRules |

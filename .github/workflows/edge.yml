@@ -1,0 +1,56 @@
+# AFKed's $0 static edge (v0.71 PR-6c, ADR 0029; founder decision
+# 2026-12-12): read every catalog source once, server-side, and publish one
+# JSON file per game to Cloudflare Pages (project afked-api, free plan).
+# The app reads it only with Settings › Advanced › "Read news through
+# AFKed's edge (beta)" on, and falls back to the sources if it fails.
+#
+# Budget: the free plan allows 500 deploys a month. Every 2 hours is
+# 12 a day, ~372 a month, leaving room for manual runs. $0: GitHub Actions
+# is free on a public repo; Cloudflare's free plan never bills (over the
+# limit, a deploy is refused, nothing is charged).
+#
+# Secrets (set by the founder): CLOUDFLARE_API_TOKEN (Pages edit only),
+# CLOUDFLARE_ACCOUNT_ID. Without them the job builds the files and stops.
+name: edge
+on:
+  schedule: [{cron: "23 */2 * * *"}]
+  workflow_dispatch:
+  push:  # a changed generator publishes at once
+    branches: [main, v0.71]
+    paths: [cmd/afkedge/**, internal/sources/edge.go, .github/workflows/edge.yml]
+permissions:
+  contents: read
+concurrency:
+  group: edge
+  cancel-in-progress: false
+jobs:
+  edge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.mod
+      - name: Read every source once
+        run: go run ./cmd/afkedge -out edge-out -limit 40m | tail -40
+      - name: Guard (never replace the edge with an empty one)
+        id: guard
+        run: |
+          n=$(grep -c '"etag"' edge-out/v1/manifest.json || true)
+          echo "games=$n" >> "$GITHUB_OUTPUT"
+          echo "Games written: $n" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$n" -lt 20 ]; then echo "Too few games ($n): not deploying." >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "No Cloudflare secrets: built, not deployed." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npx --yes wrangler@3 pages project create afked-api --production-branch main >/dev/null 2>&1 || true
+          npx --yes wrangler@3 pages deploy edge-out --project-name afked-api --branch main --commit-dirty=true
+          echo "Deployed to https://afked-api.pages.dev/v1/manifest.json" >> "$GITHUB_STEP_SUMMARY"

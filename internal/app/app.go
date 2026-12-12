@@ -131,6 +131,9 @@ type App struct {
 	Communities func(key string) []briefing.Link
 	// Resources: the toolkit for a game key ("game" or "game@edition").
 	Resources func(key string) []resources.Resource
+	// Edge: AFKed's static edge (v0.71 PR-6c), read first when the
+	// "edge" flag is on; any failure falls back to the direct sources.
+	Edge sources.Fetcher
 	// ToolServes: whether a starred or pinned resource may show on a game
 	// (P0.5: no cross-family pins; nil: always). ToolEditions: the edition
 	// keys a resource serves when it can be pinned for all of them, and
@@ -1101,7 +1104,23 @@ func (a *App) refresh(ctx context.Context, key string, appID int) ([]sources.Ite
 	var lastErr error
 	ok := false
 	prog := sources.ProgressFrom(ctx)
+	a.mu.Lock()
+	useEdge := a.Edge != nil && a.settings.Flags["edge"]
+	a.mu.Unlock()
+	if useEdge {
+		prog.Add(1)
+		items, err := a.Edge.Fetch(ctx, key, appID)
+		prog.Step()
+		if err == nil && len(items) > 0 {
+			ok, all = true, items
+		} else if err != nil {
+			a.Log("edge for %s: %v (reading the sources directly)", key, err)
+		}
+	}
 	for _, f := range a.Fetchers {
+		if ok && useEdge {
+			break // the edge answered: no direct reads
+		}
 		if !sources.Covers(f, key, appID) {
 			continue
 		}

@@ -90,11 +90,14 @@ type Settings struct {
 	OnTimeToPlay string `json:"onTimeToPlay"`
 	// QuietHours and AlertsPerHour (P0.8): the notification gate's user
 	// controls. AlertsPerHour: 2 low, 4 normal, 0 no limit.
-	QuietHours    QuietHours                `json:"quietHours"`
-	AlertsPerHour int                       `json:"alertsPerHour"`
-	Overlay       OverlaySettings           `json:"overlay"`
-	Categories    map[sources.Category]bool `json:"categories"` // false = hide category
-	MutedGames    map[string]bool           `json:"mutedGames"`
+	QuietHours    QuietHours `json:"quietHours"`
+	AlertsPerHour int        `json:"alertsPerHour"`
+	// Flags: opt-in features in testing ("edge": read news through
+	// AFKed's edge, v0.71 PR-6c).
+	Flags      map[string]bool           `json:"flags"`
+	Overlay    OverlaySettings           `json:"overlay"`
+	Categories map[sources.Category]bool `json:"categories"` // false = hide category
+	MutedGames map[string]bool           `json:"mutedGames"`
 	// GameAliases: games the player identified ("Not the right game?"):
 	// detected key -> the game it really is. Local to this PC.
 	GameAliases map[string]GameAlias `json:"gameAliases"`
@@ -193,6 +196,9 @@ func (s *Settings) normalise() {
 	}
 	if s.AlertsPerHour < 0 || s.AlertsPerHour > 60 {
 		s.AlertsPerHour = d.AlertsPerHour
+	}
+	if s.Flags == nil {
+		s.Flags = map[string]bool{}
 	}
 }
 

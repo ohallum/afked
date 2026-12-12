@@ -1,9 +1,13 @@
 package app
 
 import (
+	"context"
+	"errors"
+	"strings"
 	"testing"
 	"time"
 
+	"afked/internal/sources"
 	"afked/internal/store"
 )
 
@@ -68,4 +72,50 @@ func TestNotifyGateSettings(t *testing.T) {
 	if ok, why := a.NotifyGate(false, false); ok || why != "your quiet hours" {
 		t.Fatalf("quiet hours: %v %q", ok, why)
 	}
+}
+
+type edgeStub struct {
+	items []sources.Item
+	err   error
+	n     int
+}
+
+func (e *edgeStub) Name() string { return "edge" }
+func (e *edgeStub) Fetch(context.Context, string, int) ([]sources.Item, error) {
+	e.n++
+	return e.items, e.err
+}
+
+// v0.71 PR-6c: with the edge flag on, a refresh reads the edge and no
+// publisher; when the edge fails it reads the sources directly; off, the
+// edge is never read.
+func TestEdgeFirstWithFallback(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("direct", sources.CatNews, 1)}}
+	a, _, _, _ := newApp(t, f)
+	e := &edgeStub{items: []sources.Item{it("edge", sources.CatNews, 1)}}
+	a.Edge = e
+	key := "steam-730"
+	if items, _ := a.refresh(context.Background(), key, 730); e.n != 0 || !hasTitle(items, "direct") {
+		t.Fatal("flag off: direct only")
+	}
+	st := a.Settings()
+	st.Flags = map[string]bool{"edge": true}
+	a.SetSettings(st)
+	calls := f.calls
+	if items, _ := a.refresh(context.Background(), key, 730); e.n != 1 || f.calls != calls || !hasTitle(items, "edge") {
+		t.Fatalf("flag on: edge only (edge %d, direct %d→%d)", e.n, calls, f.calls)
+	}
+	e.err, e.items = errors.New("down"), nil
+	if _, _ = a.refresh(context.Background(), key, 730); f.calls == calls {
+		t.Fatal("edge down: direct sources")
+	}
+}
+
+func hasTitle(items []sources.Item, s string) bool {
+	for _, x := range items {
+		if strings.Contains(x.Title, s) {
+			return true
+		}
+	}
+	return false
 }
