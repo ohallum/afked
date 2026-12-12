@@ -1,6 +1,6 @@
 # ADR 0029: the $0 static edge on Cloudflare Pages
 
-Date: 2026-12-12 · Status: accepted, client switch in beta (v0.71.0, PR-6c)
+Date: 2026-12-12 · Status: built; publishing waits for the founder (v0.71.0, PR-6c)
 
 ## Context
 Every AFKed install reads every publisher directly (handoff §2C): at
@@ -18,9 +18,18 @@ server, no database, no bill.
   Pages project `afked-api` with the founder's Pages-only token. The free
   plan allows 500 deploys a month: 12 a day is ~372. A run that read fewer
   than 20 games never replaces the edge.
-- Publishing rules: only what the app may show. Summaries cut to the text
-  rule (3 short sentences), no Reddit content or requests, no discussion
-  lines, Blizzard-sourced items at most 30 days old.
+- Publishing rules: only what the app may show **and may redistribute**.
+  Serving a source from our own host is redistribution (COST-REGISTRY's
+  licensing blocker), so the edge carries official items only (Steam News
+  under the Steam Web API terms, publishers' own feeds and channels);
+  press sites stay direct-from-PC until the founder confirms their terms.
+  Summaries cut to the text rule, no Reddit, no discussion lines,
+  Blizzard-sourced items at most 30 days old.
+- **Nothing is published until the founder says so**: the workflow deploys
+  only when the repository variable `EDGE_PUBLISH` is `yes`. Until then each
+  run builds and reports the files. (A first test run built 151 of 155
+  games; its deploy was cancelled before publishing when the registry's
+  licensing note was found.)
 - `sources.EdgeFetcher` reads a game's file with a conditional GET. The app
   uses it only with Settings › Advanced › "Read news through AFKed's edge
   (beta)" on; any failure, a file older than 5 hours or an empty one falls

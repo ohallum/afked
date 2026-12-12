@@ -9,15 +9,16 @@
 # is free on a public repo; Cloudflare's free plan never bills (over the
 # limit, a deploy is refused, nothing is charged).
 #
-# Secret (set by the founder): CLOUDFLARE_API_TOKEN (Pages edit only).
-# Without it the job builds the files and stops.
+# Publishing needs the founder (COST-REGISTRY: serving sources from our own
+# host is redistribution): it deploys only when the repository variable
+# EDGE_PUBLISH is "yes". Until then every run builds the files, reports
+# them, and publishes nothing. Official items only (Steam News, publishers'
+# own feeds); press sites stay direct-from-PC.
+# Secret: CLOUDFLARE_API_TOKEN (Pages edit only).
 name: edge
 on:
   schedule: [{cron: "23 */2 * * *"}]
   workflow_dispatch:
-  push:  # a changed generator publishes at once
-    branches: [main, v0.71]
-    paths: [cmd/afkedge/**, internal/sources/edge.go, .github/workflows/edge.yml]
 permissions:
   contents: read
 concurrency:
@@ -48,7 +49,12 @@ jobs:
           # The account ID isn't a secret (it's in every dashboard URL); the
           # secret wins when set.
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || 'afe44c2588b3534198a510cdc6530c21' }}
+          PUBLISH: ${{ vars.EDGE_PUBLISH }}
         run: |
+          if [ "$PUBLISH" != "yes" ]; then
+            echo "EDGE_PUBLISH is not yes: built, not published (founder approval)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "No Cloudflare secrets: built, not deployed." >> "$GITHUB_STEP_SUMMARY"
             exit 0

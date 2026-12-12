@@ -111,6 +111,12 @@ Owner cost on the free plan: **$0 at every scale** [published limits]. Third-par
 - legal confirmation of redistribution per source;
 - the start of the pack job.
 
+## v0.71.0: the static edge is built, not published (ADR 0029)
+- `cmd/afkedge` + `.github/workflows/edge.yml` (every 2 h; ≤ 372 deploys/month of Cloudflare Pages' free 500). $0: GitHub Actions on a public repo; the Pages free plan never bills.
+- Official items only (Steam News, publishers' own feeds); press stays direct-from-PC.
+- **Publishing is off** until the founder sets the repository variable `EDGE_PUBLISH=yes` after confirming redistribution terms. The app's switch (Settings › Advanced, beta) is off by default and falls back to direct sources.
+- Cloudflare account and Pages-only token: done by the founder (2026-12-12). DNS for api.afked.ai: not yet.
+
 ## Release checklist (every release)
 1. Update the table above if anything changed.
 2. Write `docs/releases/vX.Y.Z-cost.md` from the template.

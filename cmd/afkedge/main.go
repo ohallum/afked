@@ -8,6 +8,11 @@
 // The files carry what the app itself may show (the text rule: at most
 // three short sentences of a source's own words, always linked), never
 // Reddit content, and Blizzard-sourced items for at most 30 days.
+//
+// Serving a source from AFKed's own host is redistribution (COST-REGISTRY:
+// licensing blocker). Until the founder confirms the terms per source, the
+// edge carries only official items: Steam News (Steam Web API terms) and
+// publishers' own feeds and channels. Press sites stay direct-from-PC.
 package main
 
 import (
@@ -147,6 +152,9 @@ func Clean(items []sources.Item, now time.Time) []sources.Item {
 		host := strings.ToLower(it.URL)
 		if strings.Contains(host, "reddit.com") || seen[it.URL+"|"+it.Title] {
 			continue
+		}
+		if it.Kind != "official" && it.Role != "official" && it.Role != "dev" {
+			continue // press and community: redistribution not confirmed
 		}
 		blizzard := strings.Contains(host, "blizzard.com") || strings.Contains(host, "worldofwarcraft.com")
 		if blizzard && now.Sub(it.Published) > 30*24*time.Hour {
