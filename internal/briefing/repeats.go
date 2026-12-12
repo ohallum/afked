@@ -1,0 +1,216 @@
+package briefing
+
+import (
+	"regexp"
+	"sort"
+	"strings"
+
+	"afked/internal/intel"
+)
+
+// Say it once (founder, 2026-12-12: "for the mage shields, it needs to
+// make sure it doesnt say things multiple times on the same articles,
+// checking if it's being repetitive across all the platform"). Blizzard's
+// Dec 11 hotfixes, Wowhead's hotfix roundup and Wowhead's "Mage and Priest
+// Shields Buffed" listed the same shield changes; all three showed.
+//
+// foldRepeats compares what stories changed (their buff / nerf / change
+// lines), not their headlines:
+//   - a story whose changes another story already covers (≥ 80%) is the
+//     same news: from another outlet it joins that story as a source; from
+//     the same outlet it is dropped (one article is one story, INTEL-RULES 1,
+//     and the same outlet never needs to say it twice);
+//   - a story that also adds changes keeps only what it adds (Wowhead's
+//     roundup keeps Anara Chillwind, drops the shields).
+//
+// The lead is the most trusted telling: official first, then the one
+// with more changes, then the higher score. The latest patch counts as
+// already said (its card lists its changes).
+func foldRepeats(stories []Story, latest *Story) []Story {
+	type told struct {
+		keys [][]string
+	}
+	order := make([]int, len(stories))
+	for i := range order {
+		order[i] = i
+	}
+	trust := func(s Story) int {
+		switch {
+		case s.Official || s.Confidence >= intel.Official:
+			return 2
+		case s.Confidence >= intel.Confirmed:
+			return 1
+		}
+		return 0
+	}
+	sort.SliceStable(order, func(a, b int) bool {
+		x, y := stories[order[a]], stories[order[b]]
+		if tx, ty := trust(x), trust(y); tx != ty {
+			return tx > ty
+		}
+		if nx, ny := len(changeKeys(x.Facts)), len(changeKeys(y.Facts)); nx != ny {
+			return nx > ny
+		}
+		return x.Score > y.Score
+	})
+	gone := make([]bool, len(stories))
+	var leads []int
+	var latestKeys [][]string
+	if latest != nil {
+		latestKeys = changeKeys(latest.Facts)
+	}
+	for _, i := range order {
+		s := stories[i]
+		keys := changeKeys(s.Facts)
+		if len(keys) == 0 || s.Sponsored {
+			leads = append(leads, i)
+			continue
+		}
+		covered := make([]bool, len(keys))
+		lead := -1
+		for _, j := range leads {
+			lk := changeKeys(stories[j].Facts)
+			hit := false
+			for k, key := range keys {
+				if !covered[k] && matchesAny(key, lk) {
+					covered[k], hit = true, true
+				}
+			}
+			if hit && lead < 0 {
+				lead = j
+			}
+		}
+		if latest != nil && !isLatestPatchStory(*latest, s) {
+			for k, key := range keys {
+				if !covered[k] && matchesAny(key, latestKeys) {
+					covered[k] = true
+				}
+			}
+		}
+		n := 0
+		for _, c := range covered {
+			if c {
+				n++
+			}
+		}
+		switch {
+		case n == 0:
+			leads = append(leads, i)
+		case float64(n) >= 0.8*float64(len(keys)):
+			// The same news. Another outlet's telling joins the lead as a
+			// source; the outlet's own repeat is simply not said again.
+			if lead >= 0 && stories[lead].Source != s.Source {
+				m := &stories[lead]
+				m.Sources = uniq(append(m.Sources, s.Sources...))
+				m.MemberIDs = append(m.MemberIDs, s.MemberIDs...)
+				if len(m.Sources) >= 2 && m.Confidence < intel.Confirmed {
+					m.Confidence = intel.Confirmed
+				}
+			}
+			gone[i] = true
+		default:
+			// Adds something: keep only what's new.
+			var facts []intel.Fact
+			k := 0
+			for _, f := range s.Facts {
+				if isChangeFact(f) {
+					if covered[k] {
+						k++
+						continue
+					}
+					k++
+				}
+				facts = append(facts, f)
+			}
+			stories[i].Facts = facts
+			leads = append(leads, i)
+		}
+	}
+	var out []Story
+	for i, s := range stories {
+		if !gone[i] {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func isLatestPatchStory(p, s Story) bool {
+	return (s.URL != "" && s.URL == p.URL) || (s.ID != "" && s.ID == p.ID)
+}
+
+func isChangeFact(f intel.Fact) bool {
+	return f.Kind == "buff" || f.Kind == "nerf" || f.Kind == "change"
+}
+
+// changeKeys: what each change line is about, as a few telling words
+// ("Ice Barrier base points of Ranks 1 and 2 increased by 20%" → ice,
+// barrier), one per change line in order.
+func changeKeys(facts []intel.Fact) [][]string {
+	var out [][]string
+	for _, f := range facts {
+		if !isChangeFact(f) {
+			continue
+		}
+		out = append(out, changeKey(f.Text))
+	}
+	return out
+}
+
+var (
+	reChangeVerbAt = regexp.MustCompile(`(?i)\b(increased?|decreased?|reduced|raised|lowered|buffed|nerfed|changed|adjusted|now|no longer|removed|added|fixed|will)\b`)
+	reKeyWord      = regexp.MustCompile(`[\p{L}][\p{L}'’-]+`)
+	keyStop        = map[string]bool{"base": true, "points": true, "point": true, "rank": true, "ranks": true, "of": true, "the": true, "and": true, "to": true, "by": true, "for": true,
+		"at": true, "lower": true, "max": true, "all": true, "on": true, "in": true, "a": true, "an": true, "with": true, "is": true, "are": true, "its": true, "their": true, "has": true, "have": true, "been": true}
+)
+
+func changeKey(text string) []string {
+	text = StripLabel(text)
+	if loc := reChangeVerbAt.FindStringIndex(text); loc != nil && loc[0] > 0 {
+		text = text[:loc[0]]
+	}
+	var out []string
+	seen := map[string]bool{}
+	for _, w := range reKeyWord.FindAllString(strings.ToLower(text), -1) {
+		w = strings.TrimSuffix(strings.Trim(w, "'’-"), "s")
+		if len(w) < 2 || keyStop[w] || seen[w] {
+			continue
+		}
+		seen[w] = true
+		out = append(out, w)
+	}
+	return out
+}
+
+// StripLabel drops a generic section label ("Hotfixes: …").
+func StripLabel(s string) string { return intel.StripSectionLabel(s) }
+
+// matchesAny: the change is about the same thing as one already told
+// (the smaller key's words, at least two of them, all in the other).
+func matchesAny(key []string, told [][]string) bool {
+	for _, t := range told {
+		if sameChange(key, t) {
+			return true
+		}
+	}
+	return false
+}
+
+func sameChange(a, b []string) bool {
+	if len(a) > len(b) {
+		a, b = b, a
+	}
+	if len(a) < 2 {
+		return false
+	}
+	in := map[string]bool{}
+	for _, w := range b {
+		in[w] = true
+	}
+	for _, w := range a {
+		if !in[w] {
+			return false
+		}
+	}
+	return true
+}

@@ -7,6 +7,7 @@ import (
 
 	"afked/internal/briefing"
 	"afked/internal/catalog"
+	"afked/internal/intel"
 )
 
 // Game intelligence module (ADR-0021; founder brief 2026-12-12): the game's
@@ -276,7 +277,7 @@ func intelRow(m Measurer, b briefing.Briefing, mb briefing.MetaBrief, r briefing
 				for _, p := range parts {
 					dup = dup || p == h
 				}
-				if !dup && h != text {
+				if !dup && h != text && !intel.JunkLine(h) {
 					parts = append(parts, "• "+h)
 					marks = append(marks, "")
 				}

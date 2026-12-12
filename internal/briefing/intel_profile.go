@@ -162,7 +162,19 @@ func (b Briefing) IntelTopics(skip map[int]bool, mode string, now time.Time) []I
 		if len(it.Rows) == 0 {
 			continue
 		}
-		sort.SliceStable(it.Rows, func(i, j int) bool { return it.Rows[i].Score > it.Rows[j].Score })
+		sort.SliceStable(it.Rows, func(i, j int) bool {
+			// Patch topics: what's live and changed before what's coming
+			// (a future zone announcement led "Patch Notes & Hotfixes").
+			if t.Kind == "patch" {
+				a, c := it.Rows[i], it.Rows[j]
+				if a.Story != nil && c.Story != nil {
+					if ia, ic := Importance(*a.Story), Importance(*c.Story); ia != ic {
+						return ia > ic
+					}
+				}
+			}
+			return it.Rows[i].Score > it.Rows[j].Score
+		})
 		out = append(out, it)
 	}
 	// New patch notes lead as soon as they're found (founder brief §4, §13):

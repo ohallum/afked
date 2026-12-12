@@ -228,4 +228,10 @@ func ChangeSubject(text string) string {
 
 // reNotASubject: words that start a sentence, never the name of what
 // changed (an editor's correction note parsed as a change).
-var reNotASubject = regexp.MustCompile(`(?i)^(this|that|these|those|it|its|we|they|you|our|their|he|she|there|here|note|editor|update|correction|edit)\b`)
+var reNotASubject = regexp.MustCompile(`(?i)^(this|that|these|those|it|its|we|they|you|our|their|he|she|there|here|note|editor|update|correction|edit|with|after|as|following|in|on|for|from|since|when|while|once|if)\b`)
+
+var reGenericStat = regexp.MustCompile(`(?i)^(fire rate|rate of fire|damage|base damage|headshot damage|cooldown|health|hp|reload( speed| time)?|recoil|magazine( size)?|mag size|ammo|reserve ammo|duration|range|cost|spread|speed|movement speed|ads( speed| time)?|draw time|first draw( time)?|equip time|shield|armor|radius)$`)
+
+// GenericStat: a subject that names a stat, not what it belongs to ("Fire
+// rate 6.5 → 7": which gun? Valorant, founder review 2026-12-12).
+func GenericStat(subject string) bool { return reGenericStat.MatchString(strings.TrimSpace(subject)) }

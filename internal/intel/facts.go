@@ -56,6 +56,9 @@ func extractFactsN(c []sources.Item, max int) []Fact {
 	}
 	for _, it := range c {
 		for _, h := range it.Highlights {
+			if JunkLine(h) {
+				continue
+			}
 			dir := arrowDirection(h)
 			bad := reBadStat.MatchString(h)
 			switch {
@@ -211,4 +214,18 @@ func StripSectionLabel(s string) string {
 		return strings.ToUpper(t[:1]) + t[1:]
 	}
 	return s
+}
+
+// reJunkLine: lines that are page furniture, not information: a social
+// post's byline glued to its text ("Kris ZierhutIt's for level 60s"), an
+// editor's correction.
+var (
+	reGluedByline = regexp.MustCompile(`^\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+\p{Lu}\p{Ll}`)
+	reEditorNote  = regexp.MustCompile(`(?i)^(this article|editor[’']?s note|update:|correction:|an update to .* has been released|the update will be applied|the (major )?changes include|security and stability improvements|patch notes for|we('|’)ve (just )?released an update)`)
+)
+
+// JunkLine reports a highlight that isn't information.
+func JunkLine(s string) bool {
+	s = strings.TrimSpace(s)
+	return reGluedByline.MatchString(s) || reEditorNote.MatchString(s)
 }

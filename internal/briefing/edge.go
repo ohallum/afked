@@ -250,6 +250,9 @@ func opportunities(b Briefing, now time.Time) []Opportunity {
 		if intel.IsBrokenTitle(s.Title) {
 			continue // patched out / no longer works: a warning, not an opportunity
 		}
+		if reFuturePatch.MatchString(s.Title) || Importance(s) == ImportanceAside {
+			continue // nothing to try before it's live; asides aren't moves (founder review 2026-12-12)
+		}
 		switch {
 		case s.Section == intel.Events && (intel.IsClaimable(s.Title+" "+strings.Join(s.Highlights, " ")) || !s.Ends.IsZero()):
 			// Only something a player can actually claim or join before a
@@ -277,7 +280,7 @@ func opportunities(b Briefing, now time.Time) []Opportunity {
 	// Buffs in the latest patch are opportunities too.
 	if p := b.LatestPatch; p != nil {
 		for _, c := range intel.Summarize(p.Facts).Biggest {
-			if c.Kind == "buff" && c.Subject != "" {
+			if c.Kind == "buff" && c.Subject != "" && !intel.GenericStat(c.Subject) {
 				cs = append(cs, cand{Opportunity{Kind: "Try", Text: "Buffed: " + c.Compact(), Why: "Changed in " + firstNonEmptyS(VersionOf(b), "the latest patch"), Source: p.Source, Index: -1}, 70})
 			}
 		}

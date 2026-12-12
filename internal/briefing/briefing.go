@@ -195,7 +195,11 @@ type TryIdea struct {
 }
 
 // Line is the most useful one-line takeaway (a fact, else the headline).
-func (s Story) Line() string {
+func (s Story) Line() string { return CatchLine(s) }
+
+// factLine: the story's most consequential stated change (balance first,
+// then other changes, rewards, fixes), else its first highlight.
+func (s Story) factLine() string {
 	// An article changing several things is about all of them (founder,
 	// 2026-12-11: "Mage Ice Barrier shield increased…" as the headline of
 	// "Mage and Priest Shields Buffed…" dropped the priest and warlock
@@ -602,6 +606,7 @@ func Build(in Input) Briefing {
 		b.SincePatches = sincePatches(in, b.AwayFrom)
 	}
 	b.Stories = mergeRelated(b.Stories, in.GameName)
+	b.Stories = foldRepeats(b.Stories, b.LatestPatch) // the same change is said once
 	for i := range b.Stories {
 		linkRelated(&b.Stories[i], in.Items, in.GameName)
 	}
@@ -964,28 +969,40 @@ func (s Story) EndsIn(now time.Time) string {
 // cached (seen or not, up to a year old): official first, else a dedicated
 // site's write-up with concrete changes.
 // reNotesTitle: a press article that is the patch notes themselves.
+// reSiteNotes: a site's write-up that is the patch notes themselves
+// ("New Trinkets from Season 3 Raids in Patch 12.2" is not).
+var reSiteNotes = regexp.MustCompile(`(?i)\bpatch notes\b|\bhotfix(es)?\b`)
+
+// reLeadingVersion: a headline that is the patch ("Patch 1.2 …", "Update 44.2").
+var reLeadingVersion = regexp.MustCompile(`(?i)^(patch|update|version) \d`)
+
 var reNotesTitle = regexp.MustCompile(`(?i)\bpatch notes\b|\bhotfix(es)?\b|\b(update|patch) \d+(\.\d+)*\b`)
 
 // reFuturePatch: an article about a patch that isn't live yet (founder
 // review 2026-12-12: "New Level 60 Only Zone Content Coming in Future
 // Patch" was shown as WoW Forever's latest patch).
-var reFuturePatch = regexp.MustCompile(`(?i)\b(coming|upcoming|future|next week|next patch|planned|will (be|add|bring)|preview|datamined|incoming)\b`)
+var reFuturePatch = regexp.MustCompile(`(?i)\b(coming|upcoming|future|next week|next patch|planned|will (be|add|bring)|preview|datamined|incoming|dungeon journal|journal|ptr|beta)\b`)
+
+// reNotAPatch: posts in a patch feed that aren't a patch (anti-cheat
+// reports, security notices; founder review 2026-12-12: Apex's "latest
+// patch" was "An Update from the Anti-Cheat Team").
+var reNotAPatch = regexp.MustCompile(`(?i)\b(anti-?cheat|security|penalt(y|ies)|bans?|rmt|violations?)\b`)
 
 func latestPatch(in Input) (*Story, bool) {
 	var best *sources.Item
 	bestTrust := -1
 	for i := range in.Items {
 		it := &in.Items[i]
-		if it.Category != sources.CatPatch || intel.IsTestRealm(it.Title) || reFuturePatch.MatchString(it.Title) || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || it.Published.After(in.Now.Add(24*time.Hour)) {
+		if it.Category != sources.CatPatch || intel.IsTestRealm(it.Title) || reFuturePatch.MatchString(it.Title) || reNotAPatch.MatchString(it.Title) || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || it.Published.After(in.Now.Add(24*time.Hour)) {
 			continue // a patch that isn't live yet is never "the latest patch"
 		}
 		tr := 0
 		switch {
 		case it.Official || it.Role == "official" || it.Kind == "official" || it.Kind == "":
 			tr = 2
-		case it.Role == "site" && len(it.Highlights) >= 2:
-			tr = 1
-		case reNotesTitle.MatchString(it.Title) && len(it.Highlights) >= 4:
+		case it.Role == "site" && len(it.Highlights) >= 2 && reSiteNotes.MatchString(it.Title):
+			tr = 1 // a site's write-up that is patch notes ("Patch 12.2 Dungeon Journal…" isn't)
+		case (reSiteNotes.MatchString(it.Title) || reLeadingVersion.MatchString(it.Title)) && len(it.Highlights) >= 4:
 			// Press write-up of the full patch notes (games whose developer
 			// has no feed AFKed may read): last resort, lowest trust.
 			tr = 0
@@ -1439,6 +1456,9 @@ func tryToday(b Briefing, now time.Time) []TryIdea {
 	var out []TryIdea
 	used := map[int]bool{}
 	add := func(verb, text, src string, idx int) {
+		if s, ok := b.StoryAt(idx); ok && (Importance(s) == ImportanceAside || reFuturePatch.MatchString(s.Title)) {
+			return // asides and things not live yet are never a move (founder review 2026-12-12)
+		}
 		if len(out) < 3 && !used[idx] && text != "" {
 			used[idx] = true
 			out = append(out, TryIdea{Verb: verb, Text: text, Source: src, Index: idx})
@@ -1453,7 +1473,7 @@ func tryToday(b Briefing, now time.Time) []TryIdea {
 	}
 	// 2. A build or loadout the community/creators recommend.
 	for i, s := range b.Stories {
-		if s.Section == intel.Meta {
+		if s.Section == intel.Meta && !reFuturePatch.MatchString(s.Title) && Importance(s) != ImportanceAside {
 			add("Try", s.Line(), attribution(s), i)
 			break
 		}
@@ -1461,7 +1481,7 @@ func tryToday(b Briefing, now time.Time) []TryIdea {
 	// 3. The biggest buff in the latest patch.
 	if p := b.LatestPatch; p != nil {
 		for _, c := range intel.Summarize(p.Facts).Biggest {
-			if c.Kind == "buff" && c.Subject != "" {
+			if c.Kind == "buff" && c.Subject != "" && !intel.GenericStat(c.Subject) {
 				add("Test", "the buffed "+c.Subject+" ("+c.PctLabel()+")", p.Source, -1)
 				break
 			}

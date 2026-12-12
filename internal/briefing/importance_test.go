@@ -1,6 +1,7 @@
 package briefing
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -122,5 +123,133 @@ func TestFuturePatchIsNeverTheLatest(t *testing.T) {
 	p, _ := latestPatch(Input{Items: items, Now: impNow})
 	if p == nil || p.ID != "a" {
 		t.Fatalf("latest patch: %+v", p)
+	}
+}
+
+// TestSameChangeSaidOnce (founder, 12:36: "for the mage shields… make
+// sure it doesnt say things multiple times… across all the platform").
+func TestSameChangeSaidOnce(t *testing.T) {
+	buff := func(s string) intel.Fact { return intel.Fact{Kind: "buff", Text: s} }
+	nerf := func(s string) intel.Fact { return intel.Fact{Kind: "nerf", Text: s} }
+	official := st(0, "WoW: Forever Hotfixes - December 11, 2026", intel.Updates, 134, "official", []intel.Fact{
+		buff("Hotfixes: Ice Barrier base points of Ranks 1 and 2 increased by 20% and Rank 3 by 10%"),
+		buff("Hotfixes: Mana Shield base points of Ranks 1-4 increased by 20% and Rank 5 by 8%"),
+		buff("Hotfixes: Fire Ward and Frost Ward base points of Ranks 1-3 increased by 30%"),
+		buff("Hotfixes: Lacerate weapon damage per stack increased to 20% (was 10%)")})
+	official.Official, official.Source, official.Sources = true, "Blizzard", []string{"Blizzard"}
+	shields := st(1, "Mage and Priest Shields Buffed in Latest Hotfixes for WoW: Forever", intel.Meta, 120, "press", []intel.Fact{
+		buff("Mage Ice Barrier shield increased by 10% to 20% at lower ranks"),
+		buff("Fire Ward and Frost Ward shields increased by 15% to 30% at lower ranks"),
+		buff("Mana Shield shield increased by 8% to 20% at lower ranks")})
+	shields.Sources = []string{"Wowhead"}
+	roundup := st(2, "More Changes to Anara Chillwind in Hyjal Summit - WoW: Forever Hotfixes", intel.Updates, 110, "press", []intel.Fact{
+		buff("Mage Ice Barrier base points of Ranks 1 and 2 increased by 20%"),
+		buff("Mana Shield base points of Ranks 1-4 increased by 20%"),
+		nerf("Hyjal Summit Anara Chillwind Singularity damage reduced by 35%")})
+	roundup.Sources = []string{"Wowhead"}
+	out := foldRepeats([]Story{shields, roundup, official}, nil)
+	var titles []string
+	for _, s := range out {
+		titles = append(titles, s.Title)
+	}
+	if len(out) != 2 {
+		t.Fatalf("stories: %v", titles)
+	}
+	for _, s := range out {
+		switch {
+		case s.Title == official.Title:
+			if len(s.Sources) != 2 {
+				t.Errorf("the official post should credit Wowhead too: %v", s.Sources)
+			}
+		case s.Title == roundup.Title:
+			if len(s.Facts) != 1 || !strings.Contains(s.Facts[0].Text, "Anara") {
+				t.Errorf("the roundup keeps only what it adds: %+v", s.Facts)
+			}
+		default:
+			t.Errorf("unexpected story %q", s.Title)
+		}
+	}
+}
+
+// TestNotTheLatestPatch: a trinket article, a dungeon journal preview or
+// an anti-cheat report is never the latest patch.
+func TestNotTheLatestPatch(t *testing.T) {
+	hl := []string{"a", "b", "c", "d", "e"}
+	for _, title := range []string{"New Trinkets from Season 3 Raids in Patch 12.2", "Patch 12.2 Dungeon Journal for The Worldcore Raid & The Gearhold Lair", "An Update from the Anti-Cheat Team - 11/19/2026"} {
+		role, kind := "site", "press"
+		if strings.Contains(title, "Anti-Cheat") {
+			role, kind = "official", "official"
+		}
+		p, _ := latestPatch(Input{Items: []sources.Item{{ID: "x", Title: title, Category: sources.CatPatch, Role: role, Kind: kind, Published: impNow.Add(-time.Hour), Highlights: hl}}, Now: impNow})
+		if p != nil {
+			t.Errorf("%q became the latest patch", title)
+		}
+	}
+}
+
+// TestPatchRowSaysSomething: boilerplate-only patches take no slot; a
+// patch that starts a season says so.
+func TestPatchRowSaysSomething(t *testing.T) {
+	tf2 := &Story{Item: sources.Item{Title: "Team Fortress 2 Update Released", Official: true}, Facts: []intel.Fact{
+		{Kind: "change", Text: "An update to Team Fortress 2 has been released"},
+		{Kind: "change", Text: "The update will be applied automatically when you restart Team Fortress 2"},
+		{Kind: "fix", Text: "Updated the Celestial Aegis Unusual effects to fix position and jittering issues"}}}
+	if _, ok := patchRow(Briefing{LatestPatch: tf2, LatestPatchNew: true}, impNow); ok {
+		t.Error("TF2's boilerplate update took a catch-up row")
+	}
+	mr := &Story{Item: sources.Item{Title: "Marvel Rivals Version 20261211 Patch Notes - Season 11.5 Begins!", Official: true}, Facts: []intel.Fact{{Kind: "fix", Text: "Fixed a bug"}}}
+	r, ok := patchRow(Briefing{LatestPatch: mr, LatestPatchNew: true, Version: "Season 11"}, impNow)
+	if !ok || !strings.Contains(r.Text, "Season 11.5 Begins") {
+		t.Errorf("season patch row: %q", r.Text)
+	}
+}
+
+// TestNoDatedLeftoversOrRepeats: past cups, tests and windows; daily
+// posts said once; tag-only titles; spoilers stay out.
+func TestNoDatedLeftoversOrRepeats(t *testing.T) {
+	now := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
+	for title, want := range map[string]bool{
+		"How to compete in the $100,000 November Fortnite PlayStation Cup": true,
+		"Upcoming Matchmaking Test - 12/01/2026":                           true,
+		"Available from November 27 to November 29, 2026":                  true,
+		"Starlight Celebration Begins December 17!":                        false,
+		"Hunters fall in huge new World of Warcraft Forever patch notes":   false,
+	} {
+		if staleByDate(title, now) != want {
+			t.Errorf("staleByDate(%q) = %v", title, !want)
+		}
+	}
+	for title, want := range map[string]bool{"Competition": true, "Fiction, Waypoint Chronicles": true, "Games, Halo: Campaign Evolved": true, "Halo Fest Showcase | Halo Infinite Playlist": false, "Tennobaum 2026": false} {
+		if tagTitle(title) != want {
+			t.Errorf("tagTitle(%q) = %v", title, !want)
+		}
+	}
+	var ss []Story
+	for d := 5; d >= 1; d-- {
+		ss = append(ss, st(5-d, fmt.Sprintf("PGC 2026: Survival Stage Day %d is LIVE!", d), intel.Events, float64(100-d), "official", nil))
+	}
+	ss[0].Ends = now.Add(5 * time.Hour)
+	for i := range ss {
+		ss[i].Ends = now.Add(5 * time.Hour)
+	}
+	got := rowTexts(Compose(Briefing{GameName: "PUBG", Stories: ss}, now))
+	if strings.Count(got, "Survival Stage") != 1 {
+		t.Errorf("daily posts:\n%s", got)
+	}
+}
+
+// TestNoMovesFromAsidesOrWhatsComing: Your Next Move never suggests
+// trying a change that isn't live, an aside, or a stat with no subject.
+func TestNoMovesFromAsidesOrWhatsComing(t *testing.T) {
+	b := Briefing{GameName: "Halo Infinite", Stories: []Story{
+		st(0, "The games featured in Secret Level Season 2 have been announced", intel.Discoveries, 100, "press", nil),
+		st(1, "Holy Paladin, Restoration Shaman and Warrior Buffs Coming Next Week", intel.Meta, 99, "press", []intel.Fact{{Kind: "buff", Text: "Oath of Light bonus to Holy Shock increased by 10%"}}),
+	}}
+	b.LatestPatch = &Story{Item: sources.Item{Title: "VALORANT Patch Notes 13.11", Official: true}, Facts: []intel.Fact{{Kind: "buff", Text: "Fire rate increased from 6.5 to 7"}}}
+	for _, ti := range tryToday(b, impNow) {
+		t.Errorf("try today: %+v", ti)
+	}
+	for _, o := range opportunities(b, impNow) {
+		t.Errorf("opportunity: %+v", o)
 	}
 }

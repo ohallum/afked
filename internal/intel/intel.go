@@ -178,6 +178,9 @@ func PatchFacts(it sources.Item, n int) []Fact {
 		have[x.Text] = true
 	}
 	for _, h := range it.Highlights {
+		if JunkLine(h) {
+			continue
+		}
 		if len(f) >= n {
 			break
 		}

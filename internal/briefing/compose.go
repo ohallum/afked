@@ -3,6 +3,7 @@ package briefing
 import (
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -122,7 +123,7 @@ func Compose(b Briefing, now time.Time) Plan {
 	}
 
 	// 3. The AFKed Edge (already the strongest single discovery).
-	if e := b.Edge; e != nil && !p.Used[e.Index] && !b.IntelClaims(e.Story) {
+	if e := b.Edge; e != nil && !p.Used[e.Index] && !b.IntelClaims(e.Story) && catchOK(e.Story, now) {
 		r := CatchRow{Kind: "edge", Text: e.Headline, Do: keepDo(e.Do), Source: articleSource(e.Story), Article: e.Story.IsArticle(), Index: e.Index}
 		r.Impact, r.Label = impactOf(e.Story, now)
 		if e.What != "" && e.What != e.Headline {
@@ -168,6 +169,7 @@ func Compose(b Briefing, now time.Time) Plan {
 		}
 	}
 	seen := map[string]bool{}
+	seenSkel := map[string]bool{}
 	nSec := map[intel.Section]int{}
 	for _, r := range p.CatchUp {
 		if r.Index >= 0 && r.Index < len(b.Stories) {
@@ -185,8 +187,16 @@ func Compose(b Briefing, now time.Time) Plan {
 			if p.Used[c.idx] || (pass == 0 && nSec[c.s.Section] >= 2) {
 				continue
 			}
-			if Importance(c.s) == ImportanceAside && len(p.CatchUp) >= 2 {
-				continue
+			if Importance(c.s) == ImportanceAside {
+				continue // asides never take a catch-up slot (an empty catch-up beats filler)
+			}
+			if !catchOK(c.s, now) {
+				continue // a hidden spoiler, a title that says nothing, or a date already passed
+			}
+			if sk := skeleton(c.s.Title); seenSkel[sk] {
+				continue // "PGC 2026: Survival Stage Day 4 is LIVE!" after Day 5
+			} else {
+				seenSkel[sk] = true
 			}
 			if p.Used[PatchIndex] && b.Version != "" && strings.Contains(strings.ToLower(c.s.Title), strings.ToLower(b.Version)) && (c.s.Section == intel.Dev || c.s.Section == intel.Updates) {
 				continue // the patch row already says it
@@ -325,7 +335,7 @@ func catchable(b Briefing, s Story, now time.Time) bool {
 		return false
 	case otherInSeries(b.GameName, s.Title):
 		return false // "Path of Exile 1: …" in Path of Exile 2's briefing
-	case isLatestPatch(b, s) && (samePatch(b, s) || onlyFixes(s) || lineIsFix(s)):
+	case isLatestPatch(b, s) && (samePatch(b, s) || onlyFixes(s) || lineIsFix(s) || b.LatestPatch.Published.Sub(s.Published) > 10*24*time.Hour):
 		// The latest patch has its own row; an older one that only fixed
 		// things is superseded. An older patch with real changes still
 		// counts (CS2: every post is "Counter-Strike 2 Update", and the
@@ -459,6 +469,21 @@ func patchRow(b Briefing, now time.Time) (CatchRow, bool) {
 		return CatchRow{}, false
 	}
 	sum := intel.Summarize(pt.Facts)
+	if sum.Buffs+sum.Nerfs == 0 && bareUpdateLine(*pt) == "" && !reNewContent.MatchString(pt.Title) {
+		return CatchRow{}, false // "Team Fortress 2 Update Released: 1 fix." isn't worth a slot
+	}
+	if reNewContent.MatchString(pt.Title) {
+		// "Version 20261211 Patch Notes - Season 11.5 Begins!" said
+		// "Season 11 is live: 6 fixes." The headline says what matters.
+		r := CatchRow{Kind: "patch", Text: strings.TrimSpace(pt.Title), Impact: ImpactConfirmed, Label: "New patch", Source: articleSource(*pt), Article: pt.IsArticle(), Index: PatchIndex}
+		if pt.Official || pt.Confidence == intel.Official {
+			r.Label = "Official patch"
+		}
+		if c := countsLine(sum); c != "" {
+			r.Detail = append(r.Detail, c)
+		}
+		return r, true
+	}
 	// Named by its version, else by its own headline ("A new patch is
 	// live." said nothing: founder review 2026-12-12).
 	text := b.Version + " is live"
@@ -576,8 +601,8 @@ const (
 
 var (
 	reGameplayChange = regexp.MustCompile(`(?i)\b(buffs?|buffed|nerfs?|nerfed|hotfix(es)?|patch notes?|tuning|balanc(e|ing)|rework(ed)?|adjust(ed|ments?)|increased?|reduc(ed|tions?)|removed|changes? to|weapon changes|class changes)\b`)
-	reNewContent     = regexp.MustCompile(`(?i)\b(new (game )?mode|gets [\w\s]{0,20}\bmode|new (map|raid|dungeon|zone|season|hero|champion|agent|operator|class|expansion)|(raids?|season|mode|map|expansion|update|dungeon|zone) (is |are )?(now )?(live|out now|available)|now live|launch(es|ed)?\b|returns?\b)`)
-	reAside          = regexp.MustCompile(`(?i)\b(recap|apologi[sz](e|es|ed)|backlash|controvers(y|ial)|lawsuit|legal (trouble|action)|layoffs?|earnings|stock|interview|podcast|short story|anniversary|awards?|charity|merch(andise)?|caption|tragedy)\b`)
+	reNewContent     = regexp.MustCompile(`(?i)\b(new (game )?mode|gets [\w\s]{0,20}\bmode|new (map|raid|dungeon|zone|season|hero|champion|agent|operator|class|expansion)|(raids?|season|mode|map|expansion|update|dungeon|zone) (is |are )?(now )?(live|out now|available)|now live|launch(es|ed)?\b|returns?\b|begins?\b|starts?\b|joins( the roster)?\b|arrives?\b)`)
+	reAside          = regexp.MustCompile(`(?i)\b(recap|apologi[sz](e|es|ed)|backlash|controvers(y|ial)|lawsuit|legal (trouble|action)|layoffs?|earnings|stock|interview|podcast|short story|anniversary|awards?|charity|merch(andise)?|caption|tragedy|audio drama|omnibus|novels?|comics?|tv (show|series)|animated series|soundtrack|vinyl|penalt(y|ies)|ban waves?|banned|anti-?cheat|rmt|violations?|secret level|competitive integrity|modified (consoles?|playstation)|bans? notice|weekly bans|ban list|online store|benchmark|end of .{0,30}support|system requirements|macos)\b`)
 )
 
 // Importance: how much a story matters to someone about to play.
@@ -609,7 +634,7 @@ func Importance(s Story) int {
 		return ImportanceChange
 	}
 	switch s.Section {
-	case intel.Events, intel.Updates, intel.Health, intel.Dev:
+	case intel.Events, intel.Updates, intel.Health, intel.Dev, intel.ComingSoon:
 		return ImportanceUseful
 	}
 	if !reActionable.MatchString(t) {
@@ -621,7 +646,7 @@ func Importance(s Story) int {
 }
 
 // reActionable: a story a player can use (learn, play, claim, watch).
-var reActionable = regexp.MustCompile(`(?i)\b(how to|guides?|best|tier ?list|builds?|loadouts?|tips?|tricks?|secrets?|solved|found|discover(ed|y)?|farm(ing)?|explained|everything (we know|you need)|what (to|you need to) know|rewards?|drops?|events?|esports|majors?|finals|tournament|playoffs|championship|league|ranked|seasons?|maps?|modes?|weapons?|heroes|hero|class(es)?|meta|patch|update|fix(es|ed)?|bugs?|exploits?|servers?|maintenance|sale|free|raids?|dungeons?|gear|tier|nerf|buff|changes?)\b`)
+var reActionable = regexp.MustCompile(`(?i)\b(how to|guides?|best|tier ?list|builds?|loadouts?|tips?|tricks?|secrets?|solved|found|discover(ed|y)?|farm(ing)?|explained|everything (we know|you need)|what (to|you need to) know|rewards?|drops?|events?|esports|majors?|finals|tournament|playoffs|championship|league|ranked|seasons?|maps?|modes?|weapons?|heroes|hero|class(es)?|meta|patch|update|fix(es|ed)?|bugs?|exploits?|servers?|maintenance|sale|free|raids?|dungeons?|gear|tier|nerf|buff|changes?|leaks?|collabs?|collaboration|reveal(s|ed)?|announc(e|es|ed|ement)|trailer|coming|new|launch(es|ed)?|release(s|d)?)\b`)
 
 // reTechnical: an engine or tooling line, not something a player notices.
 var reTechnical = regexp.MustCompile(`(?i)\b(avx\d*|shaders?|dx1[12]|directx|vulkan|vk|render(ing|er)?|api|exports?|precache|instance\.|console commands?|sdk|drivers?|memory|cpu|gpu|crash(es|ed)?|stability|localiz(ed|ation)|workshop tools?|telemetry)\b`)
@@ -633,8 +658,9 @@ func bareUpdateLine(s Story) string {
 	}
 	for _, want := range []string{"buff", "nerf", "change", "reward"} {
 		for _, f := range s.Facts {
-			if f.Kind == want && !reFixLine.MatchString(f.Text) && !reTechnical.MatchString(f.Text) {
-				return f.Text
+			if f.Kind == want && !reFixLine.MatchString(f.Text) && !reTechnical.MatchString(f.Text) && !intel.JunkLine(f.Text) &&
+				(want != "change" || reChangeVerbAt.MatchString(f.Text)) && !intel.GenericStat(reParens.ReplaceAllString(intel.ChangeSubject(f.Text), "")) {
+				return f.Text // a change says what changed ("Drop into the cold zone in style" doesn't)
 			}
 		}
 	}
@@ -679,7 +705,7 @@ func CatchLine(s Story) string {
 	if t := strings.TrimSpace(s.Title); t != "" {
 		return t
 	}
-	return s.Line()
+	return s.factLine()
 }
 
 // samePatch: the story is the latest patch itself (same post).
@@ -688,8 +714,11 @@ func samePatch(b Briefing, s Story) bool {
 	return p != nil && ((s.URL != "" && s.URL == p.URL) || (s.ID != "" && s.ID == p.ID))
 }
 
-// reBareUpdate: a headline that says only "there's an update".
-var reBareUpdate = regexp.MustCompile(`(?i)^[\w\s:'’.-]{0,40}\b(update|patch( notes)?|hotfix(es)?|release notes)\b[\s\d.,:–-]*((jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.? \d{1,2},? \d{4})?$`)
+// reBareUpdate: a headline that says only "there's an update": a
+// capitalised name, the update words, maybe a date ("Counter-Strike 2
+// Update", "Apex Legends: Latest Update - 12/09/2026", "Team Fortress 2
+// Update Released"). "Best SMG loadout after Patch 2.1" says more.
+var reBareUpdate = regexp.MustCompile(`^(?:(?:[\p{Lu}\d][\w'’.&-]*:?|of|the|and|[|–-])\s+){0,6}(?i:update|patch(?: notes)?|hotfix(?:es)?|release notes)(?i:\s+(?:released|is live|now live|notes))?[\s\d./,:|–-]*(?i:notes)?[\s\d./,:|–-]*(?i:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.? \d{1,2},? \d{4})?$`)
 
 // reFixLine: a line that only fixes something.
 var reFixLine = regexp.MustCompile(`(?i)^(fixed|fixes|resolved|addressed)\b`)
@@ -715,3 +744,77 @@ func otherInSeries(game, title string) bool {
 	}
 	return false
 }
+
+var (
+	reSkelDigits = regexp.MustCompile(`\d+`)
+	reMonthName  = regexp.MustCompile(`(?i)\b(january|february|march|april|may|june|july|august|september|october|november|december)\b`)
+	reNumDate    = regexp.MustCompile(`\b(\d{1,2})/(\d{1,2})/(\d{4})\b`)
+	reDatedThing = regexp.MustCompile(`(?i)\b(cup|tournament|event|test|playtest|available from|until|weekend|stream|showcase|sale|beta|livestream|devstream|celebration)\b`)
+)
+
+// skeleton: a headline with its numbers taken out (repeated daily posts).
+func skeleton(t string) string { return normKey(reSkelDigits.ReplaceAllString(t, "#")) }
+
+// staleByDate: a dated thing (a cup, test, event, sale) whose date in the
+// headline has passed ("How to compete in the November Fortnite
+// PlayStation Cup" in December; "Upcoming Matchmaking Test - 12/01/2026";
+// "Available from November 27 to November 29, 2026"; founder review
+// 2026-12-12). Changes and news aren't dated things.
+func staleByDate(t string, now time.Time) bool {
+	if !reDatedThing.MatchString(t) {
+		return false
+	}
+	if m := reNumDate.FindAllStringSubmatch(t, -1); len(m) > 0 {
+		last := m[len(m)-1]
+		mo, _ := strconv.Atoi(last[1])
+		d, _ := strconv.Atoi(last[2])
+		y, _ := strconv.Atoi(last[3])
+		if at := time.Date(y, time.Month(mo), d, 23, 59, 0, 0, now.Location()); mo >= 1 && mo <= 12 && at.Before(now) {
+			return true
+		}
+	}
+	ms := reMonthName.FindAllString(t, -1)
+	if len(ms) == 0 {
+		return false
+	}
+	last, err := time.Parse("January", strings.Title(strings.ToLower(ms[len(ms)-1])))
+	if err != nil {
+		return false
+	}
+	// A month before this one (this year or the turn of the year) has passed.
+	diff := (int(now.Month()) - int(last.Month()) + 12) % 12
+	return diff >= 1 && diff <= 3
+}
+
+// tagTitle: a headline that is only a category or a list of tags
+// ("Competition", "Fiction, Waypoint Chronicles"; Halo Waypoint's feed,
+// founder review 2026-12-12).
+func tagTitle(t string) bool {
+	f := strings.Fields(t)
+	if len(f) < 2 {
+		return true
+	}
+	parts := strings.Split(t, ", ")
+	if len(parts) < 2 {
+		return false
+	}
+	for _, p := range parts {
+		w := strings.Fields(p)
+		if len(w) == 0 || len(w) > 3 {
+			return false
+		}
+		for _, x := range w {
+			if r := []rune(x); len(r) > 0 && r[0] >= 'a' && r[0] <= 'z' {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// catchOK: the filters every catch-up row passes, the lead included.
+func catchOK(s Story, now time.Time) bool {
+	return Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now)
+}
+
+var reParens = regexp.MustCompile(`\s*\([^)]*\)`)

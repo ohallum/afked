@@ -246,3 +246,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | A numbered sibling game's news stays out (PoE1 in PoE2) | internal/briefing:TestOtherGameInSeriesStaysOut |
 | 2026-12-12 | A coming / future patch is never the latest patch | internal/briefing:TestFuturePatchIsNeverTheLatest |
 | 2026-12-12 | Correction notes aren't change subjects; "Hotfixes:" labels are stripped | internal/intel:TestNotASubjectAndSectionLabels |
+| 2026-12-12 | The same change is said once across the briefing (Mage shields: official hotfix leads, Wowhead credited, the roundup keeps only Anara Chillwind) | internal/briefing:TestSameChangeSaidOnce |
+| 2026-12-12 | Trinket articles, dungeon journals and anti-cheat reports are never the latest patch | internal/briefing:TestNotTheLatestPatch |
+| 2026-12-12 | Boilerplate-only patches take no catch-up row; a season patch says it begins | internal/briefing:TestPatchRowSaysSomething |
+| 2026-12-12 | Past-dated cups/tests/windows, repeated daily posts and tag-only titles stay out | internal/briefing:TestNoDatedLeftoversOrRepeats |
+| 2026-12-12 | Your Next Move: nothing upcoming, no asides, no subjectless stats | internal/briefing:TestNoMovesFromAsidesOrWhatsComing |
