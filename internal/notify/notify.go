@@ -88,14 +88,14 @@ func (p Prefs) Allows(cat string) bool {
 
 // Gate enforces the sound rules: once per genuinely new event (by stable
 // ID, remembered across restarts by the caller), one sound per batch, at
-// least 30 s apart, never queued.
+// least 15 min apart, never queued.
 type Gate struct {
 	Seen map[string]time.Time // event ID -> when it was notified
 	Last time.Time            // last sound
 }
 
-// MinInterval between sounds.
-const MinInterval = 30 * time.Second
+// MinInterval between sounds (v0.71 P0.8: at most one per 15 min).
+const MinInterval = 15 * time.Minute
 
 // Keep: how long notified IDs are remembered.
 const Keep = 30 * 24 * time.Hour
@@ -142,4 +142,71 @@ func IDsOf(ss []briefing.Story) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// ---- The notification gate (v0.71 P0.8) ---------------------------------
+//
+// AFKed is a guest in the player's game: every pulse, teaser and sound
+// passes Decide. Denied ones become the small icon's count (never dropped,
+// never shown over a game).
+
+// InQuiet: whether now (local) is inside quiet hours from–to ("22:00",
+// "08:00"); the window may cross midnight.
+func InQuiet(enabled bool, from, to string, now time.Time) bool {
+	if !enabled {
+		return false
+	}
+	f, err1 := time.Parse("15:04", from)
+	t, err2 := time.Parse("15:04", to)
+	if err1 != nil || err2 != nil || from == to {
+		return false
+	}
+	m := now.Hour()*60 + now.Minute()
+	fm, tm := f.Hour()*60+f.Minute(), t.Hour()*60+t.Minute()
+	if fm < tm {
+		return m >= fm && m < tm
+	}
+	return m >= fm || m < tm
+}
+
+// PulseGap: a pulse re-animates at most once per 10 min (the count still
+// updates).
+const PulseGap = 10 * time.Minute
+
+// Pulses: when the small icon last pulsed (per-hour cap).
+type Pulses struct{ At []time.Time }
+
+// Allow reports whether a pulse may show now under perHour (0: no limit)
+// and records it when it may.
+func (p *Pulses) Allow(now time.Time, perHour int) bool {
+	var keep []time.Time
+	for _, t := range p.At {
+		if now.Sub(t) < time.Hour {
+			keep = append(keep, t)
+		}
+	}
+	p.At = keep
+	if n := len(keep); n > 0 && now.Sub(keep[n-1]) < PulseGap {
+		return false
+	}
+	if perHour > 0 && len(keep) >= perHour {
+		return false
+	}
+	p.At = append(p.At, now)
+	return true
+}
+
+// Decide: whether a notification may show now, and why not. fullscreen:
+// a game (or anything) covers the screen in front; osQuiet: Focus Assist,
+// Do Not Disturb or presentation mode; userQuiet: AFKed's quiet hours.
+func Decide(fullscreen, osQuiet, userQuiet bool) (bool, string) {
+	switch {
+	case fullscreen:
+		return false, "a fullscreen game is in front"
+	case osQuiet:
+		return false, "Windows Do Not Disturb / Focus Assist"
+	case userQuiet:
+		return false, "your quiet hours"
+	}
+	return true, ""
 }

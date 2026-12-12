@@ -28,56 +28,85 @@ type OverlaySettings struct {
 	Margin       int    `json:"margin"`       // logical px from the screen edges
 	// Moved: the player unlocked the overlay and dragged it; X/Y are logical
 	// px from the work area's top-left. Choosing a corner clears it.
-	Moved bool `json:"moved,omitempty"`
-	X     int  `json:"x,omitempty"`
-	Y     int  `json:"y,omitempty"`
+	Moved bool `json:"moved"`
+	X     int  `json:"x"`
+	Y     int  `json:"y"`
 	// HideMiniTools: no starred Toolkit sites on the minimized icon.
-	HideMiniTools bool `json:"hideMiniTools,omitempty"`
+	HideMiniTools bool `json:"hideMiniTools"`
 	// PlayCloses: Time to Play closes AFKed instead of minimizing it to
 	// the small icon (the default since 2026-12-11).
-	PlayCloses bool `json:"playCloses,omitempty"`
+	PlayCloses bool `json:"playCloses"`
 	// MoveKey: held to drag the locked overlay: "" Ctrl, "alt", "shift".
-	MoveKey string `json:"moveKey,omitempty"`
+	MoveKey string `json:"moveKey"`
 	// ExitMinimize: when the game exits, AFKed minimizes to the small icon
 	// instead of staying open (founder, 2026-12-11: Settings › General ›
 	// "When I exit a game"; default: keep AFKed open).
-	ExitMinimize bool `json:"exitMinimize,omitempty"`
+	ExitMinimize bool `json:"exitMinimize"`
 	// StartMini: a game launch opens AFKed as the small icon, checking
 	// in the background, instead of the full briefing (founder,
 	// 2026-12-11). The shortcut and the tray still open the briefing.
-	StartMini bool `json:"startMini,omitempty"`
+	StartMini bool `json:"startMini"`
 	// MiniFull: the small icon always shows its full controls (no compact
 	// "powered by afked.ai" resting state).
-	MiniFull bool `json:"miniFull,omitempty"`
+	MiniFull bool `json:"miniFull"`
 	// Notifications while minimized (handoff 2026-12-11): "" all,
 	// "custom", "off"; NotifyCats for custom (nil = the defaults, kept when
 	// switching modes); NotifySoundOff turns the signature sound off.
-	NotifyMode     string          `json:"notifyMode,omitempty"`
-	NotifyCats     map[string]bool `json:"notifyCats,omitempty"`
-	NotifySoundOff bool            `json:"notifySoundOff,omitempty"`
+	NotifyMode     string          `json:"notifyMode"`
+	NotifyCats     map[string]bool `json:"notifyCats"`
+	NotifySoundOff bool            `json:"notifySoundOff"`
 	// MiniCorner: where the minimized icon sits ("" = the overlay's own
 	// corner or spot; founder, 2026-12-10).
-	MiniCorner string `json:"miniCorner,omitempty"`
+	MiniCorner string `json:"miniCorner"`
+}
+
+// SettingsSchema: the settings.json schema this build writes (v0.71 P0.9).
+// Since 2, every key is written explicitly, so a future build can't
+// silently flip a choice by changing a default in code.
+const SettingsSchema = 2
+
+// Lifecycle choices (v0.71 P0.7): what X and Time to Play do.
+const (
+	CloseTray = "tray" // hide; AFKed keeps running in the tray
+	ClosePill = "pill" // collapse to the small icon
+	CloseQuit = "quit" // the process exits
+)
+
+// QuietHours: no pulses, teasers or sounds in this window (local time;
+// may cross midnight).
+type QuietHours struct {
+	Enabled bool   `json:"enabled"`
+	From    string `json:"from"` // "22:00"
+	To      string `json:"to"`   // "08:00"
 }
 
 // Settings are user preferences. Edited from the tray menu or by hand.
 type Settings struct {
-	Autostart  bool                      `json:"autostart"`
-	Overlay    OverlaySettings           `json:"overlay"`
-	Categories map[sources.Category]bool `json:"categories"` // false = hide category
-	MutedGames map[string]bool           `json:"mutedGames"`
+	SchemaVersion int  `json:"schemaVersion"`
+	Autostart     bool `json:"autostart"`
+	// OnClose: the header X / Alt+F4 / taskbar close (tray, pill, quit);
+	// OnTimeToPlay: Time to Play (pill, tray, quit).
+	OnClose      string `json:"onClose"`
+	OnTimeToPlay string `json:"onTimeToPlay"`
+	// QuietHours and AlertsPerHour (P0.8): the notification gate's user
+	// controls. AlertsPerHour: 2 low, 4 normal, 0 no limit.
+	QuietHours    QuietHours                `json:"quietHours"`
+	AlertsPerHour int                       `json:"alertsPerHour"`
+	Overlay       OverlaySettings           `json:"overlay"`
+	Categories    map[sources.Category]bool `json:"categories"` // false = hide category
+	MutedGames    map[string]bool           `json:"mutedGames"`
 	// GameAliases: games the player identified ("Not the right game?"):
 	// detected key -> the game it really is. Local to this PC.
-	GameAliases map[string]GameAlias `json:"gameAliases,omitempty"`
+	GameAliases map[string]GameAlias `json:"gameAliases"`
 	// HideReadTime / HideUpdated: turn off the header's "N new · M min
 	// read" and the UPDATED badges (both on by default).
-	HideReadTime bool `json:"hideReadTime,omitempty"`
+	HideReadTime bool `json:"hideReadTime"`
 	// BriefDepth: Overview depth, "quick", "full" ("" = full) or "sweaty"
 	// (Intelligence 2.0). Local only.
-	BriefDepth string `json:"briefDepth,omitempty"`
+	BriefDepth string `json:"briefDepth"`
 	// Appearance: "light", or "" for dark (the default).
-	Appearance         string `json:"appearance,omitempty"`
-	HideUpdated        bool   `json:"hideUpdated,omitempty"`
+	Appearance         string `json:"appearance"`
+	HideUpdated        bool   `json:"hideUpdated"`
 	FirstRunLookbackD  int    `json:"firstRunLookbackDays"`
 	RefreshIntervalMin int    `json:"refreshIntervalMinutes"`
 	DeepDetection      bool   `json:"deepDetection"`    // opt-in: read file names next to unknown exes
@@ -85,11 +114,11 @@ type Settings struct {
 	FullscreenNotice   bool   `json:"fullscreenNotice"` // one notification at launch when a fullscreen game hides the briefing
 	ShowSponsored      bool   `json:"showSponsored"`    // one labelled sponsored card per briefing, when available
 	LayoutRev          int    `json:"layoutRev"`        // settings migrations (2 = wide sectioned default)
-	Hotkey             string `json:"hotkey,omitempty"` // reopen shortcut: "" = Alt+Shift+A, "ctrl+shift+a", "ctrl+alt+a", "off"
+	Hotkey             string `json:"hotkey"`           // reopen shortcut: "" = Alt+Shift+A, "ctrl+shift+a", "ctrl+alt+a", "off"
 	// Relaunch: "" = every launch shows the briefing (founder, 2026-12-07);
 	// "quiet" = a relaunch within a few hours opens only if something is new
 	// (Evolution §21, opt-in).
-	Relaunch string `json:"relaunch,omitempty"`
+	Relaunch string `json:"relaunch"`
 }
 
 // DefaultSettings returns the install-and-forget defaults.
@@ -100,7 +129,12 @@ func DefaultSettings() Settings {
 	}
 	return Settings{
 		Autostart:          true,
-		Overlay:            OverlaySettings{Width: 760, MaxHeightPct: 90, Corner: "top-right", Margin: 16}, // founder: wide sectioned briefing (2026-12-06)
+		SchemaVersion:      SettingsSchema,
+		OnClose:            CloseTray,
+		OnTimeToPlay:       ClosePill,
+		QuietHours:         QuietHours{From: "22:00", To: "08:00"},
+		AlertsPerHour:      4,
+		Overlay:            OverlaySettings{Width: 760, MaxHeightPct: 80, Corner: "top-right", Margin: 16}, // founder: wide sectioned briefing (2026-12-06); 80% cap (v0.71 P0.6)
 		Categories:         cats,
 		MutedGames:         map[string]bool{},
 		FirstRunLookbackD:  30,
@@ -143,6 +177,47 @@ func (s *Settings) normalise() {
 	if s.RefreshIntervalMin < 30 {
 		s.RefreshIntervalMin = d.RefreshIntervalMin
 	}
+	switch s.OnClose {
+	case CloseTray, ClosePill, CloseQuit:
+	default:
+		s.OnClose = d.OnClose
+	}
+	switch s.OnTimeToPlay {
+	case CloseTray, ClosePill, CloseQuit:
+	default:
+		s.OnTimeToPlay = d.OnTimeToPlay
+	}
+	s.Overlay.PlayCloses = s.OnTimeToPlay != ClosePill // older builds read this
+	if !validClock(s.QuietHours.From) || !validClock(s.QuietHours.To) {
+		s.QuietHours.From, s.QuietHours.To = d.QuietHours.From, d.QuietHours.To
+	}
+	if s.AlertsPerHour < 0 || s.AlertsPerHour > 60 {
+		s.AlertsPerHour = d.AlertsPerHour
+	}
+}
+
+// validClock: "HH:MM", 24 h.
+func validClock(c string) bool {
+	t, err := time.Parse("15:04", c)
+	return err == nil && t.Format("15:04") == c
+}
+
+// migrateSettings (v0.71 P0.9): schema 1 → 2. Every key gets written; the
+// height cap moves to 80%; the fullscreen reminder turns on (off hid the
+// failure); X minimizes to the tray; Time to Play keeps its choice.
+func migrateSettings(st *Settings) {
+	if st.Overlay.MaxHeightPct > 80 {
+		st.Overlay.MaxHeightPct = 80
+	}
+	st.FullscreenNotice = true
+	st.OnClose = CloseTray
+	st.OnTimeToPlay = ClosePill
+	if st.Overlay.PlayCloses {
+		st.OnTimeToPlay = CloseTray // "Close AFKed" hid it: the tray
+	}
+	st.QuietHours = QuietHours{From: "22:00", To: "08:00"}
+	st.AlertsPerHour = 4
+	st.SchemaVersion = SettingsSchema
 }
 
 // GameState is what we remember about one game.
@@ -246,7 +321,10 @@ type State struct {
 	// (P0.5: the CurseForge pin showed on CoD, CS2 and Fall Guys). New JSON
 	// names, so a downgrade never fails to read state.json.
 	FavToolsByGame map[string][]FavTool `json:"favToolsByGame,omitempty"`
-	PinToolsByGame map[string][]string  `json:"pinToolsByGame,omitempty"`
+	// Hints: one-time UX state (v0.71 P0.8), kept out of settings.json so
+	// resetting settings doesn't replay them. Only "Reset tips" clears it.
+	Hints          Hints               `json:"hints"`
+	PinToolsByGame map[string][]string `json:"pinToolsByGame,omitempty"`
 	// Notified: notification event IDs already announced (no repeat sound,
 	// even after a restart), and when the sound last played.
 	Notified  map[string]time.Time `json:"notified,omitempty"`
@@ -340,12 +418,26 @@ func (s *Store) LoadSettings() Settings {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	st := DefaultSettings()
-	st.LayoutRev = 0
+	st.LayoutRev, st.SchemaVersion = 0, 0
+	existed := true
 	if err := s.readJSON("settings.json", &st); err != nil {
+		existed = false
 		if !errors.Is(err, os.ErrNotExist) {
 			_ = os.Rename(filepath.Join(s.dir, "settings.json"), filepath.Join(s.dir, "settings.json.bad"))
-			st = DefaultSettings()
 		}
+		st = DefaultSettings()
+		st.LayoutRev = 0
+	}
+	write := false
+	if st.SchemaVersion < SettingsSchema {
+		if existed {
+			if raw, err := os.ReadFile(filepath.Join(s.dir, "settings.json")); err == nil {
+				s.backup("settings.json", raw, s.AppVersion, s.clock())
+			}
+			migrateSettings(&st)
+		}
+		st.SchemaVersion = SettingsSchema
+		write = true
 	}
 	if st.LayoutRev < 2 {
 		// v0.7.0: the old 400 px default becomes the wide sectioned briefing
@@ -359,6 +451,11 @@ func (s *Store) LoadSettings() Settings {
 		st.LayoutRev = 2
 	}
 	st.normalise()
+	if write { // write-through: every key on disk (P0.9)
+		if b, err := json.MarshalIndent(st, "", "  "); err == nil {
+			_ = atomicWrite(filepath.Join(s.dir, "settings.json"), b)
+		}
+	}
 	return st
 }
 
@@ -562,4 +659,20 @@ func (s *Store) InstallSalt() []byte {
 		return nil
 	}
 	return b
+}
+
+// clock: the store's time (tests set Now).
+func (s *Store) clock() time.Time {
+	if s.Now != nil {
+		return s.Now()
+	}
+	return time.Now()
+}
+
+// Hints: one-time tips already shown.
+type Hints struct {
+	// TrayMinimizeShownAt: "AFKed is still running in the tray" was shown
+	// (unix seconds; 0 = not yet). Deferrals: times it waited for a game.
+	TrayMinimizeShownAt   int64 `json:"trayMinimizeShownAt"`
+	TrayMinimizeDeferrals int   `json:"trayMinimizeDeferrals"`
 }

@@ -137,6 +137,7 @@ type App struct {
 	// their family name ("WoW").
 	ToolServes   func(id, key string) bool
 	toolWarned   map[string]bool // guard warnings already logged (a.mu)
+	pulses       notify.Pulses   // small-icon pulses this hour (a.mu; P0.8 cap)
 	ToolEditions func(id, key string) (family string, keys []string)
 	// MetaStats: permitted statistics for a game (Meta V2), cached.
 	MetaStats func(key string) *briefing.MetaStats
@@ -2795,4 +2796,70 @@ func (a *App) gameStatus(key string) *catalog.GameStatus {
 		return nil
 	}
 	return a.GameStatus(key)
+}
+
+// Lifecycle: what the header X and Time to Play do (v0.71 P0.7).
+func (a *App) Lifecycle() (onClose, onTimeToPlay string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.settings.OnClose, a.settings.OnTimeToPlay
+}
+
+// NotifyGate (v0.71 P0.8): whether the small icon may pulse now. The
+// overlay supplies what Windows says (a fullscreen or borderless window
+// in front, Focus Assist / Do Not Disturb); the player's quiet hours and
+// the hourly cap are applied here.
+func (a *App) NotifyGate(fullscreen, osQuiet bool) (bool, string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	now := a.Now()
+	q := a.settings.QuietHours
+	if ok, why := notify.Decide(fullscreen, osQuiet, notify.InQuiet(q.Enabled, q.From, q.To, now)); !ok {
+		return false, why
+	}
+	if !a.pulses.Allow(now, a.settings.AlertsPerHour) {
+		return false, "the hourly limit (or one pulse per 10 min)"
+	}
+	return true, ""
+}
+
+// TrayHintDue (v0.71 P0.8, N1): the first time AFKed goes to the tray by
+// the player's action, "AFKed is still running" shows once ever, never
+// over a game (it waits for the next time instead). True: show it now.
+func (a *App) TrayHintDue(gateOpen bool) bool {
+	a.mu.Lock()
+	h := &a.state.Hints
+	if h.TrayMinimizeShownAt != 0 {
+		a.mu.Unlock()
+		return false
+	}
+	if !gateOpen {
+		h.TrayMinimizeDeferrals++
+		a.mu.Unlock()
+		a.saveState()
+		return false
+	}
+	h.TrayMinimizeShownAt = a.Now().Unix()
+	a.mu.Unlock()
+	a.saveState()
+	return true
+}
+
+// ResetTips: the one-time tips show again (Settings › Reset tips).
+func (a *App) ResetTips() {
+	a.mu.Lock()
+	a.state.Hints = store.Hints{}
+	a.mu.Unlock()
+	a.saveState()
+}
+
+// MarkTrayHintKnown: the player chose the tray themselves in Settings, so
+// they know where AFKed goes (P0.8 skip condition).
+func (a *App) MarkTrayHintKnown() {
+	a.mu.Lock()
+	if a.state.Hints.TrayMinimizeShownAt == 0 {
+		a.state.Hints.TrayMinimizeShownAt = a.Now().Unix()
+	}
+	a.mu.Unlock()
+	a.saveState()
 }

@@ -62,9 +62,63 @@ func TestNotificationRules(t *testing.T) {
 	g2 := Gate{}
 	g2.Deliver([]string{"x"}, all, false, now)
 	if g2.Deliver([]string{"y"}, all, false, now.Add(10*time.Second)) {
-		t.Fatal("30 s minimum between sounds, not queued")
+		t.Fatal("15 min minimum between sounds, not queued")
 	}
 	if g2.Deliver([]string{"z"}, Prefs{SoundOff: true}, false, now.Add(time.Hour)) || g2.Deliver([]string{"w"}, all, true, now.Add(2*time.Hour)) {
 		t.Fatal("sound off or Focus assist: silent")
+	}
+}
+
+// v0.71 P0.8: the gate. Quiet hours cross midnight (America/Chicago, DST
+// day included); caps per hour; nothing over a fullscreen game.
+func TestNotificationGate(t *testing.T) {
+	chi, err := time.LoadLocation("America/Chicago")
+	if err != nil {
+		t.Skip("no tzdata")
+	}
+	for _, c := range []struct {
+		at   time.Time
+		want bool
+	}{
+		{time.Date(2026, 12, 12, 23, 30, 0, 0, chi), true},
+		{time.Date(2026, 12, 13, 7, 59, 0, 0, chi), true},
+		{time.Date(2026, 12, 13, 8, 1, 0, 0, chi), false},
+		{time.Date(2026, 3, 8, 7, 59, 0, 0, chi), true}, // DST starts that night
+		{time.Date(2026, 3, 8, 8, 1, 0, 0, chi), false},
+		{time.Date(2026, 12, 12, 21, 59, 0, 0, chi), false},
+	} {
+		if got := InQuiet(true, "22:00", "08:00", c.at); got != c.want {
+			t.Errorf("%v: quiet %v", c.at, got)
+		}
+	}
+	if InQuiet(false, "22:00", "08:00", time.Date(2026, 12, 12, 23, 0, 0, 0, chi)) {
+		t.Error("off means off")
+	}
+	t0 := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
+	for _, c := range []struct{ perHour, want int }{{4, 4}, {2, 2}, {0, 5}} {
+		var p Pulses
+		n := 0
+		for i := 0; i < 20; i++ { // 20 pulses in an hour, every 3 min (one per 10 min at most)
+			if p.Allow(t0.Add(time.Duration(i)*3*time.Minute), c.perHour) {
+				n++
+			}
+		}
+		if n != c.want {
+			t.Errorf("per hour %d: %d shown, want %d", c.perHour, n, c.want)
+		}
+	}
+	for _, env := range [][3]bool{{true, false, false}, {false, true, false}, {false, false, true}} {
+		if ok, why := Decide(env[0], env[1], env[2]); ok || why == "" {
+			t.Errorf("%v: allowed", env)
+		}
+	}
+	if ok, _ := Decide(false, false, false); !ok {
+		t.Error("open gate")
+	}
+	g := Gate{}
+	all := Prefs{}
+	g.Deliver([]string{"x"}, all, false, t0)
+	if g.Deliver([]string{"y"}, all, false, t0.Add(14*time.Minute)) || !g.Deliver([]string{"z"}, all, false, t0.Add(16*time.Minute)) {
+		t.Error("sound at most once per 15 min")
 	}
 }

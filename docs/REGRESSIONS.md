@@ -274,3 +274,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Tooltips stuck after scroll / Esc / click | internal/layout:TestChromeHeaderContents |
 | 2026-12-12 | Copy typo "since you lest played" | internal/layout:TestNoCopyTypos |
 | 2026-12-12 | Same feeds re-read every ~11 min: opening from the icon forced every source; no backoff on unchanged feeds | internal/sources:TestSessionFetchBudget |
+| 2026-12-12 | Header X hid AFKed silently, no hint; tray hint shows once ever, never over a game (v0.71 P0.7/P0.8) | internal/app:TestTrayHintOnce |
+| 2026-12-12 | Notifications over fullscreen games, no quiet hours or caps (v0.71 P0.8) | internal/notify:TestNotificationGate |
+| 2026-12-12 | Quiet hours and the hourly cap applied by the app | internal/app:TestNotifyGateSettings |
+| 2026-12-12 | settings.json defaults implied by code; schema 2 writes every key (v0.71 P0.9) | internal/store:TestSettingsV2Migration |
+| 2026-12-12 | "No account, no ads" while sponsored picks were on | internal/layout:TestPrivacyCopyMatchesSponsorSetting |

@@ -1,0 +1,32 @@
+{
+  "autostart": true,
+  "overlay": {
+    "width": 773,
+    "maxHeightPct": 90,
+    "corner": "top-right",
+    "margin": 16,
+    "moved": true,
+    "x": 1751,
+    "y": 69
+  },
+  "categories": {
+    "event": true,
+    "guide": true,
+    "maintenance": true,
+    "meta": true,
+    "news": true,
+    "patch": true,
+    "sale": true,
+    "update": true,
+    "video": true
+  },
+  "mutedGames": {},
+  "briefDepth": "full",
+  "firstRunLookbackDays": 30,
+  "refreshIntervalMinutes": 180,
+  "deepDetection": false,
+  "largerText": false,
+  "fullscreenNotice": false,
+  "showSponsored": true,
+  "layoutRev": 2
+}

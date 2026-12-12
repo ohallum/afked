@@ -11,6 +11,7 @@ import (
 	"afked/internal/sources"
 	"image"
 	"math"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -87,6 +88,10 @@ type Callbacks struct {
 	// (logical px from the work area's top-left).
 	PinResource    func(key, id string)                                  // starred Toolkit site on/off the minimized icon
 	PinResourceAll func(key, id string)                                  // pin for every edition it serves, or this one only (P0.5)
+	Lifecycle      func() (onClose, onTimeToPlay string)                 // Settings: what X and Time to Play do (P0.7)
+	TrayHidden     func()                                                // AFKed went to the tray (the one-time hint)
+	Quit           func()                                                // Quit AFKed
+	NotifyGate     func(fullscreen, osQuiet bool) (bool, string)         // P0.8: may a pulse show now, and why not
 	ToggleLast     func() bool                                           // the shortcut's open/close when not switching to the icon
 	FocusSite      func(url string) bool                                 // a browser window already on this site: raise it
 	ToggleGameFav  func(key string)                                      // star a game for the side menu
@@ -848,6 +853,45 @@ func (o *Overlay) startExit() {
 	winapi.SetTimer(o.hwnd, animID, 16) // ~60 fps for 720 ms
 }
 
+// lifecycle: Settings › what X and Time to Play do (v0.71 P0.7).
+func (o *Overlay) lifecycle() (onClose, onTimeToPlay string) {
+	onClose, onTimeToPlay = store.CloseTray, store.ClosePill
+	if o.CB.Lifecycle != nil {
+		onClose, onTimeToPlay = o.CB.Lifecycle()
+	}
+	return
+}
+
+// leave carries out a close choice: the small icon, the tray (AFKed keeps
+// running; the one-time hint explains where it went) or Quit.
+func (o *Overlay) leave(choice string) {
+	switch choice {
+	case store.ClosePill:
+		if o.b.GameKey != "" && !o.loading {
+			o.minimize()
+			return
+		}
+		fallthrough
+	case store.CloseTray:
+		if o.st.Minimized || o.loading || o.st.ReduceMotion || winapi.ReduceMotion() {
+			if o.CB.Dismiss != nil {
+				o.CB.Dismiss()
+			} else {
+				o.hide()
+			}
+		} else {
+			o.startExit()
+		}
+		if o.CB.TrayHidden != nil {
+			o.CB.TrayHidden()
+		}
+	case store.CloseQuit:
+		if o.CB.Quit != nil {
+			o.CB.Quit()
+		}
+	}
+}
+
 // cacheMinus remembers where "-" is on the full overlay (the small icon's
 // open button lands there).
 func (o *Overlay) cacheMinus() {
@@ -912,8 +956,14 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.relayout()
 	case layout.ActDismiss:
 		// Time to Play (founder, 2026-12-11): minimizes to the small icon,
-		// so AFKed is one click away; Settings can make it close instead.
-		if !o.Settings().PlayCloses && o.b.GameKey != "" && !o.loading {
+		// so AFKed is one click away; Settings can choose the tray or Quit
+		// (v0.71 P0.7).
+		_, ttp := o.lifecycle()
+		if ttp != store.ClosePill {
+			o.leave(ttp)
+			break
+		}
+		if o.b.GameKey != "" && !o.loading {
 			// I1 (v0.71 P0.6): a ~0.7 s collapse into the small icon,
 			// instant with reduced motion.
 			if o.st.ReduceMotion || winapi.ReduceMotion() {
@@ -931,9 +981,9 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.CB.Presenter(h.URL)
 		}
 	case layout.ActClose:
-		if o.CB.Dismiss != nil {
-			o.CB.Dismiss()
-		}
+		// The header X follows Settings › When I close AFKed (P0.7).
+		onClose, _ := o.lifecycle()
+		o.leave(onClose)
 	case layout.ActUrgentOK:
 		if s, ok := o.b.StoryAt(h.Index); ok {
 			o.markViewed(layout.DismissMark(s))
@@ -1600,7 +1650,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		// With Time to Play set to minimize (the default), the shortcut
 		// switches between the full overlay and the small icon (founder,
 		// 2026-12-11); otherwise it opens or closes AFKed as before.
-		if o.visible && !o.loading && !o.exiting && o.b.GameKey != "" && !o.Settings().PlayCloses {
+		if o.visible && !o.loading && !o.exiting && o.b.GameKey != "" {
 			if o.st.Minimized && layout.IsLoading(o.b) {
 				o.quickRestore() // started minimized, still checking: the loading screen
 				return 0
@@ -2154,14 +2204,21 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			case layout.EscPage:
 				o.st.Page, o.st.Scroll = "", 0
 			case layout.EscCollapse:
-				o.activate(layout.Hit{Action: layout.ActDismiss})
+				// Nothing open: like "-", the small icon. Never quits (P0.7).
+				if o.b.GameKey != "" && !o.loading {
+					o.minimize()
+				} else if o.CB.Dismiss != nil {
+					o.CB.Dismiss()
+				}
 				return 0
 			}
 			o.relayout()
 			return 0
 		}
 	case winapi.WM_CLOSE:
-		o.hide()
+		// Alt+F4 or the taskbar's Close window: same as the header X.
+		onClose, _ := o.lifecycle()
+		o.leave(onClose)
 		return 0
 	}
 	return winapi.DefWindowProc(hwnd, uint32(msg), w, l)
@@ -2963,11 +3020,18 @@ func (o *Overlay) notifyMinimized(b briefing.Briefing) {
 		logf("notify: %d new while minimized, none in the categories you chose", len(layout.FreshSince(b, o.miniKnown)))
 		return // nothing the player asked to hear about: the count still updates
 	}
+	// The notification gate (v0.71 P0.8): never over a fullscreen or
+	// borderless game, Focus Assist / Do Not Disturb, the player's quiet
+	// hours or past the hourly cap. Held back means the count only.
 	quiet := winapi.QuietHours()
-	if quiet && !o.st.MiniLand.Zero() {
-		// Do Not Disturb / Focus Assist (Soft Landing handoff): a landed
-		// icon stays asleep and silent; the count still updates.
-		logf("notify: %d new, Windows quiet hours / Do Not Disturb: count only", len(eligible))
+	pid := winapi.ForegroundFullscreenPID()
+	fullscreen := pid != 0 && pid != uint32(os.Getpid())
+	allow, why := notify.Decide(fullscreen, quiet, false)
+	if o.CB.NotifyGate != nil {
+		allow, why = o.CB.NotifyGate(fullscreen, quiet)
+	}
+	if !allow {
+		logf("notify: %d new held back (%s): count only", len(eligible), why)
 		return
 	}
 	if !winapi.ReduceMotion() {

@@ -124,3 +124,12 @@ func TestNoCopyTypos(t *testing.T) {
 		}
 	}
 }
+
+// v0.71 P0.9: the privacy copy matches the sponsor setting (no "no ads"
+// while sponsored picks exist).
+func TestPrivacyCopyMatchesSponsorSetting(t *testing.T) {
+	b, _ := os.ReadFile("about.go")
+	if strings.Contains(strings.ToLower(string(b)), "no ads") || !strings.Contains(string(b), "Sponsored picks are always labeled") {
+		t.Fatal("About copy must say sponsored picks are labeled and can be turned off")
+	}
+}

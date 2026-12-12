@@ -109,6 +109,16 @@ const (
 	cmdMoveAlt
 	cmdMoveShift
 	cmdMiniCompact
+	cmdCloseTray // v0.71 P0.7: the header X
+	cmdClosePill
+	cmdCloseQuit
+	cmdPlayQuit
+	cmdQuietHours // v0.71 P0.8
+	cmdAlertsLow
+	cmdAlertsNormal
+	cmdAlertsNone
+	cmdSponsored
+	cmdResetTips
 )
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
@@ -519,7 +529,7 @@ func main() {
 			{ID: cmdDemo, Text: "Preview a sample briefing"},
 			{ID: cmdUpdates, Text: "Check for updates"},
 			{},
-			{ID: cmdQuit, Text: "Exit AFKed"},
+			{ID: cmdQuit, Text: "Quit AFKed"},
 		}
 	}
 	// AFKed Pulse ("Make AFKed Better"): local outbox, sent only on Send.
@@ -625,9 +635,29 @@ func main() {
 		case cmdStartFull, cmdStartMini:
 			st.Overlay.StartMini = id == cmdStartMini
 			save()
-		case cmdPlayMinimize, cmdPlayClose:
-			st.Overlay.PlayCloses = id == cmdPlayClose
+		case cmdPlayMinimize, cmdPlayClose, cmdPlayQuit:
+			st.OnTimeToPlay = map[uint32]string{cmdPlayMinimize: store.ClosePill, cmdPlayClose: store.CloseTray, cmdPlayQuit: store.CloseQuit}[id]
 			save()
+			if id == cmdPlayClose {
+				a.MarkTrayHintKnown() // they chose the tray: they know where AFKed goes
+			}
+		case cmdCloseTray, cmdClosePill, cmdCloseQuit:
+			st.OnClose = map[uint32]string{cmdCloseTray: store.CloseTray, cmdClosePill: store.ClosePill, cmdCloseQuit: store.CloseQuit}[id]
+			save()
+			if id == cmdCloseTray {
+				a.MarkTrayHintKnown()
+			}
+		case cmdQuietHours:
+			st.QuietHours.Enabled = !st.QuietHours.Enabled
+			save()
+		case cmdAlertsLow, cmdAlertsNormal, cmdAlertsNone:
+			st.AlertsPerHour = map[uint32]int{cmdAlertsLow: 2, cmdAlertsNormal: 4, cmdAlertsNone: 0}[id]
+			save()
+		case cmdSponsored:
+			st.ShowSponsored = !st.ShowSponsored
+			save()
+		case cmdResetTips:
+			a.ResetTips()
 		case cmdMiniTools:
 			st.Overlay.HideMiniTools = !st.Overlay.HideMiniTools
 			save()
@@ -693,6 +723,18 @@ func main() {
 			}
 		case cmdQuit:
 			winapi.PostQuitMessage(0)
+		}
+	}
+	// Close, Time to Play and notifications (v0.71 P0.7, P0.8).
+	ov.CB.Lifecycle = a.Lifecycle
+	ov.CB.Quit = func() { winapi.PostQuitMessage(0) }
+	ov.CB.NotifyGate = a.NotifyGate
+	ov.CB.TrayHidden = func() {
+		pid := winapi.ForegroundFullscreenPID()
+		open := (pid == 0 || pid == uint32(os.Getpid())) && !winapi.QuietHours()
+		if a.TrayHintDue(open) {
+			logf("hint: AFKed is still running in the tray (shown once)")
+			t.Notify("AFKed is still running", "It's in your system tray, watching for your games. Click the icon to open it. If you can't see it, drag it out of the ^ menu. Settings › When I close AFKed changes this.")
 		}
 	}
 	// The in-overlay Settings page: the same commands as the tray menu.
@@ -1009,6 +1051,13 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 			Desc:   "Show the briefing every time you launch it. Off: AFKed stays quiet, and the shortcut still opens it.",
 			Toggle: true, On: !st.MutedGames[key], Cmd: cmdGameBriefings})
 	}
+	// Status (v0.71 P0.7): always an in-app answer to "is it still running?".
+	status := "Watching for games"
+	if a.Paused() {
+		status = "Briefings paused"
+	}
+	rows = append([]layout.SettingRow{{Group: "General", Label: "AFKed is running in the tray", Desc: "v" + version + " · " + status + ". Closing the overlay keeps it running; Quit stops it.", Choices: []layout.SettingChoice{
+		{Label: "Quit AFKed", Cmd: cmdQuit}}}}, rows...)
 	hk := layout.SettingRow{Group: "General", Label: "Shortcut to reopen or close AFKed", Desc: "Works anywhere, even in game."}
 	presetCmd := map[string]int{"": cmdHotkeyDefault, "ctrl+shift+a": cmdHotkeyCtrlShift, "ctrl+alt+a": cmdHotkeyCtrlAlt}
 	for _, p := range hotkey.Presets { // no Off (founder, 2026-12-11)
@@ -1065,7 +1114,13 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 			rows = append(rows, layout.SettingRow{Group: "Notifications", Label: c.Label, Toggle: true, On: cats[c.ID], Cmd: cmdNotifyCat0 + i})
 		}
 	}
-	rows = append(rows, layout.SettingRow{Group: "Notifications", Label: "Notification sound", Desc: "Play a gentle sound when a new notification arrives.", Toggle: true, On: !st.Overlay.NotifySoundOff, Cmd: cmdNotifySound, Disabled: nm == notify.ModeOff})
+	rows = append(rows, layout.SettingRow{Group: "Notifications", Label: "Notification sound", Desc: "A gentle sound with a new notification, at most once every 15 minutes.", Toggle: true, On: !st.Overlay.NotifySoundOff, Cmd: cmdNotifySound, Disabled: nm == notify.ModeOff})
+	rows = append(rows, layout.SettingRow{Group: "Notifications", Label: "Never interrupt a fullscreen game", Desc: "Always on. AFKed never pops up over a fullscreen or borderless game; anything it holds back waits on the small icon's count.", Toggle: true, On: true, Disabled: true})
+	rows = append(rows, layout.SettingRow{Group: "Notifications", Label: "Quiet hours", Desc: "No pulses or sounds from " + st.QuietHours.From + " to " + st.QuietHours.To + ". The count still updates.", Toggle: true, On: st.QuietHours.Enabled, Cmd: cmdQuietHours, Disabled: nm == notify.ModeOff})
+	rows = append(rows, layout.SettingRow{Group: "Notifications", Label: "Max alerts per hour", Choices: []layout.SettingChoice{
+		{Label: "Low (2)", Cmd: cmdAlertsLow, On: st.AlertsPerHour == 2},
+		{Label: "Normal (4)", Cmd: cmdAlertsNormal, On: st.AlertsPerHour == 4},
+		{Label: "No limit", Cmd: cmdAlertsNone, On: st.AlertsPerHour == 0}}, Disabled: nm == notify.ModeOff})
 	rows = append(rows, layout.SettingRow{Group: "General", Label: "When a game starts", Desc: "Start minimized: the small icon shows up with the count of what's new; click it for the briefing.", Choices: []layout.SettingChoice{
 		{Label: "Show the briefing", Cmd: cmdStartFull, On: !st.Overlay.StartMini},
 		{Label: "Start minimized", Cmd: cmdStartMini, On: st.Overlay.StartMini}}})
@@ -1073,9 +1128,19 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 	rows = append(rows, layout.SettingRow{Group: "General", Label: "When I exit a game", Desc: "AFKed keeps the last game's briefing; the next game you launch takes over.", Choices: []layout.SettingChoice{
 		{Label: "Keep AFKed open", Cmd: cmdExitKeep, On: !st.Overlay.ExitMinimize},
 		{Label: "Automatically minimize AFKed", Cmd: cmdExitMinimize, On: st.Overlay.ExitMinimize}}})
-	rows = append(rows, layout.SettingRow{Group: "General", Label: "When I click Time to Play", Desc: "Minimized, AFKed stays one click away in a corner.", Choices: []layout.SettingChoice{
-		{Label: "Minimize to the small icon", Cmd: cmdPlayMinimize, On: !st.Overlay.PlayCloses},
-		{Label: "Close AFKed", Cmd: cmdPlayClose, On: st.Overlay.PlayCloses}}})
+	// Outcome-first labels; small icon, tray and Quit each mean one thing
+	// (v0.71 P0.7 glossary).
+	closeDesc := map[string]string{store.CloseTray: "AFKed hides and keeps running in the tray, watching for your games.",
+		store.ClosePill: "The small icon stays in a corner, one click from the briefing.",
+		store.CloseQuit: "AFKed stops. Nothing watches for games until you open it again."}
+	rows = append(rows, layout.SettingRow{Group: "General", Label: "When I close AFKed (X)", Desc: closeDesc[st.OnClose], Choices: []layout.SettingChoice{
+		{Label: "Minimize to tray", Cmd: cmdCloseTray, On: st.OnClose == store.CloseTray},
+		{Label: "Keep the small icon", Cmd: cmdClosePill, On: st.OnClose == store.ClosePill},
+		{Label: "Quit AFKed", Cmd: cmdCloseQuit, On: st.OnClose == store.CloseQuit}}})
+	rows = append(rows, layout.SettingRow{Group: "General", Label: "When I click Time to Play", Desc: closeDesc[st.OnTimeToPlay], Choices: []layout.SettingChoice{
+		{Label: "Keep the small icon", Cmd: cmdPlayMinimize, On: st.OnTimeToPlay == store.ClosePill},
+		{Label: "Minimize to tray", Cmd: cmdPlayClose, On: st.OnTimeToPlay == store.CloseTray},
+		{Label: "Quit AFKed", Cmd: cmdPlayQuit, On: st.OnTimeToPlay == store.CloseQuit}}})
 	rows = append(rows, relaunch,
 		layout.SettingRow{Group: "Briefings", Label: "Show new stories and reading time", Desc: "Under the game's name.", Toggle: true, On: !st.HideReadTime, Cmd: cmdReadTime},
 		layout.SettingRow{Group: "Briefings", Label: "Mark stories that changed since you read them", Toggle: true, On: !st.HideUpdated, Cmd: cmdUpdatedBadges},
@@ -1100,9 +1165,11 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 	}
 	rows = append(rows,
 		layout.SettingRow{Group: "Privacy & data", Label: "Privacy", Desc: "What AFKed stores, and what it never does.", Cmd: cmdPrivacy},
+		layout.SettingRow{Group: "Privacy & data", Label: "Show sponsored picks", Desc: "At most one per briefing, always labeled Sponsored.", Toggle: true, On: st.ShowSponsored, Cmd: cmdSponsored},
 		layout.SettingRow{Group: "Privacy & data", Label: "Open data folder", Cmd: cmdData},
 		layout.SettingRow{Group: "Privacy & data", Label: "Save diagnostics for support", Desc: "A zip on your Desktop. Nothing is sent.", Cmd: cmdDiagnostics},
 		layout.SettingRow{Group: "Advanced", Label: "Reset feedback ID", Desc: "Feedback carries a random ID, never your name.", Cmd: cmdPulseReset},
+		layout.SettingRow{Group: "Advanced", Label: "Reset tips", Desc: "Show one-time tips again, like where AFKed goes when you close it.", Cmd: cmdResetTips},
 		layout.SettingRow{Group: "Advanced", Label: "Clear local data…", Cmd: cmdClearData},
 		layout.SettingRow{Group: "Advanced", Label: "Reset settings…", Cmd: cmdReset},
 		// Founder (2026-12-11): last on the page; nobody should pause by

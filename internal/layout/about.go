@@ -33,7 +33,7 @@ func buildAbout(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	text(brand.Slogan, FontHeadline, T.Text)
 	text(brand.Tagline, FontSmallB, TokBrandAfkPurple)
 	cy += 14
-	text("AFKed is free and runs on this PC. It reads public game news, patch notes and creator feeds, and briefs you when you launch a game. No account, no ads, and nothing about you leaves this PC unless you send feedback.", FontBody, T.Text2)
+	text("AFKed is free and runs on this PC. It reads public game news, patch notes and creator feeds, and briefs you when you launch a game. No account. Sponsored picks are always labeled, and you can turn them off in Settings. Nothing about you leaves this PC unless you send feedback.", FontBody, T.Text2)
 	cy += 16
 	links := [][2]string{{"AFKed.ai", "https://afked.ai/"}, {"What's new", "https://afked.ai/whats-new/"}, {"Privacy", "https://afked.ai/privacy/"}, {"Terms", "https://afked.ai/terms/"}}
 	cx := pad
