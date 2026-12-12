@@ -167,13 +167,39 @@ func (p *IntelProfile) Matcher(t Topic) *regexp.Regexp {
 	if r, ok := topicRe.Load(key); ok {
 		return r.(*regexp.Regexp)
 	}
-	alts := []string{Kinds[t.Kind]}
+	var alts []string
+	if borrowsKind(t) {
+		alts = append(alts, Kinds[t.Kind])
+	}
 	for _, m := range t.Match {
 		alts = append(alts, regexp.QuoteMeta(strings.ToLower(m)))
 	}
 	r := regexp.MustCompile(`(?i)\b(` + strings.Join(alts, "|") + `)\b`)
 	topicRe.Store(key, r)
 	return r
+}
+
+// broadKinds: kinds whose words are catch-alls ("tips", "how to get",
+// "free", "rewards", "found", "story"). A topic of one of these kinds
+// borrows them only when its own name is about the kind ("Beginner Tips",
+// "Events"); a specific topic ("Ranked Play", "Item Shop & Collabs",
+// "Collectibles") matches its own words only. Founder, 2026-12-12: "How to
+// get your Battle.net 30-year recap" landed under CoD's Ranked Play.
+var broadKinds = map[string]bool{"progression": true, "discovery": true, "event": true, "story": true}
+
+var kindLabelRe sync.Map // kind -> *regexp.Regexp
+
+// borrowsKind: whether a topic's matcher includes its kind's words.
+func borrowsKind(t Topic) bool {
+	if !broadKinds[t.Kind] || len(t.Match) == 0 {
+		return true
+	}
+	r, ok := kindLabelRe.Load(t.Kind)
+	if !ok {
+		r = regexp.MustCompile(`(?i)\b(` + Kinds[t.Kind] + `)\b`)
+		kindLabelRe.Store(t.Kind, r)
+	}
+	return r.(*regexp.Regexp).MatchString(t.Label)
 }
 
 // TopicOf: the first topic (primary first, in order) whose words the text

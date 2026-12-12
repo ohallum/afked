@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -116,4 +117,43 @@ func TestSpoilersHiddenByDefault(t *testing.T) {
 	if strings.Contains(tx, "who dies") {
 		t.Fatal("spoiler shown in the intelligence module")
 	}
+}
+
+// Founder, 2026-12-12: the game's topic tabs show names only, no counts
+// (they read like unread badges).
+func TestIntelTabsHaveNoCounts(t *testing.T) {
+	re := regexp.MustCompile(`\s\d+$`)
+	for _, o := range intelChipTexts(t) {
+		if re.MatchString(o) {
+			t.Fatalf("tab with a count: %q", o)
+		}
+	}
+}
+
+func intelChipTexts(t *testing.T) []string {
+	b := intelBrief(t, "steam-1938090", "Call of Duty", store.IntelPrefs{},
+		item("a", "Best Warzone long range loadout after the Reloaded update", "Dexerto", sources.CatGuide, 3*time.Hour, "The meta long range build."),
+		item("a2", "Best SMG loadout for close range", "Dexerto", sources.CatGuide, 4*time.Hour),
+		item("c", "Double XP weekend is live across Black Ops 7 and Warzone", "Call of Duty", sources.CatEvent, 2*time.Hour),
+		item("d", "Black Ops 7 and Warzone patch notes: SMG nerfs and AR buffs", "Call of Duty", sources.CatPatch, 1*time.Hour))
+	L := Build(b, UIState{Expanded: map[int]bool{}}, ApproxMeasurer{}, 760, 3000, catchNow)
+	var out []string
+	for _, h := range L.Hits {
+		if h.Action == ActIntelTopic {
+			out = append(out, h.Tip)
+		}
+	}
+	for _, o := range L.Content {
+		if o.Kind == OpText {
+			for _, tp := range b.IntelTopics(nil, "", catchNow) {
+				if strings.HasPrefix(o.Text, tp.Topic.Label) {
+					out = append(out, o.Text)
+				}
+			}
+		}
+	}
+	if len(out) == 0 {
+		t.Fatal("no topic tabs drawn")
+	}
+	return out
 }

@@ -42,8 +42,32 @@ func TestJourneyAndHeader(t *testing.T) {
 	if len(L.Hits) == 0 || L.Hits[0].Action != ActCelebrate {
 		t.Fatal("celebration buttons aren't on top")
 	}
-	if !strings.Contains(texts(L), "Equip now") {
-		t.Fatal("no Equip now")
+	if !strings.Contains(texts(L), "Equip now") || !strings.Contains(texts(L), "You got:") {
+		t.Fatal("the notice says what you got and offers Equip now")
+	}
+	// Founder, 2026-12-12: a small notice that drops down beneath the
+	// level pill, nothing dimmed, no click needed (it fades on its own).
+	pill := L.XPPill
+	var card *Op
+	for i := range L.Top {
+		if L.Top[i].Kind == OpRoundRect && L.Top[i].W > 200 {
+			card = &L.Top[i]
+			break
+		}
+	}
+	if card == nil || card.H > 80 || card.Y < pill[1]+pill[3] || card.Y > pill[1]+pill[3]+20 || card.X+card.W < pill[0]+pill[2]-1 || card.X+card.W > 760 {
+		t.Fatalf("notice not a small drop-down under the pill: %+v pill %v", card, pill)
+	}
+	for _, o := range L.Top {
+		if o.Kind == OpRoundRect && o.W >= 700 {
+			t.Fatal("no full-screen backdrop")
+		}
+	}
+	// A plain level-up has no button; clicking it only dismisses.
+	lv := xp.Celebration{Kind: "level", Level: 12, Title: "Level 12", Detail: "Squad Up"}
+	L = Build(b, UIState{XP: &s, Celebration: &lv, CelebrateT: 1}, ApproxMeasurer{}, 760, 700, now)
+	if strings.Contains(texts(L), "Equip now") || L.Hits[0].Action != ActCelebrate || L.Hits[0].Index != 0 {
+		t.Fatal("plain level-up: no button, click dismisses")
 	}
 	// At level 100: the prestige card and a confirm step.
 	top := xp.Sample(100, 0, now)

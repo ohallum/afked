@@ -15,13 +15,25 @@ import (
 )
 
 // RuleVersion: bump when XP values change (stored with the state).
-const RuleVersion = 1
+// 2 (2026-12-12): one daily ceiling on all XP; level 100 takes a year.
+const RuleVersion = 2
 
 // MaxLevel: base levels; prestige unlocks at MaxLevel.
 const MaxLevel = 100
 
-// DailyCap: repeatable XP per local day (one-time awards are separate).
-const DailyCap = 400
+// Daily ceilings (founder, 2026-12-12: "it would take 365 days to get lvl
+// 100"). TotalTo(100) = 169,400 XP; DailyCap + ExtraCap = 465 a day, so
+// earning the most possible every single day reaches level 100 on day 365.
+//   - DailyCap: everyday actions (launches, briefings, reads…); over it
+//     they pay nothing.
+//   - ExtraCap: one-time rewards, sharing, Build Lab firsts and
+//     achievements; over it they're carried (Carry) and paid on the next
+//     days, never lost and never faster. Two budgets so a big unlock never
+//     crowds out the day's everyday XP.
+const (
+	DailyCap = 365
+	ExtraCap = 100
+)
 
 // Need: XP to advance from level L (handoff §02): round to the nearest 25
 // of 100 + 25(L−1) + 0.12(L−1)².
@@ -149,7 +161,10 @@ type State struct {
 	Counters map[string]int    `json:"counters,omitempty"`
 	// Day / week buckets (local calendar).
 	Day      string         `json:"day"`
-	DayXP    int            `json:"dayXP"`
+	DayXP    int            `json:"dayXP"`              // everyday XP paid today (≤ DailyCap)
+	DayExtra int            `json:"dayExtra,omitempty"` // other XP paid today (≤ ExtraCap)
+	// Carry: one-time XP over the daily ceiling, paid on the next days.
+	Carry int `json:"carry,omitempty"`
 	DayCount map[string]int `json:"dayCount,omitempty"`
 	Week     string         `json:"week"`
 	WeekCnt  map[string]int `json:"weekCount,omitempty"`
@@ -179,7 +194,8 @@ type Celebration struct {
 
 // Result: what one event did.
 type Result struct {
-	XP           int    // from the event itself
+	XP           int    // from the event itself, paid now
+	Carried      int    // over today's ceiling: paid on the next days
 	Bonus        int    // from achievements it unlocked
 	Reason       string // why it paid or didn't ("daily cap", "duplicate"…)
 	LevelsGained int
@@ -234,6 +250,36 @@ func (s *State) norm() {
 	if s.Names == nil {
 		s.Names = map[string]string{}
 	}
+	s.migrate()
+}
+
+// migrate: rule version 2 slowed leveling to a year for level 100. A
+// player who earned faster under version 1 keeps every XP point, but only
+// what version 2 allows for their active days counts now; the rest is
+// carried and paid on the next days. Unlocked rewards stay unlocked.
+func (s *State) migrate() {
+	if s.RuleVersion >= 2 {
+		return
+	}
+	s.RuleVersion = 2
+	if s.Prestige > 0 || s.Lifetime == 0 {
+		return
+	}
+	allowed := (DailyCap + ExtraCap) * max(s.ActiveDays, 1)
+	if s.Lifetime <= allowed {
+		return
+	}
+	s.Carry += s.Lifetime - allowed
+	s.Lifetime, s.Level, s.Cycle, s.Banked = allowed, 1, allowed, 0
+	for s.Level < MaxLevel && s.Cycle >= Need(s.Level) {
+		s.Cycle -= Need(s.Level)
+		s.Level++
+	}
+	if s.Level >= MaxLevel {
+		s.Banked, s.Cycle = s.Cycle, 0
+	}
+	s.DayXP, s.DayExtra = min(s.DayXP, DailyCap), ExtraCap // today's extra room went to the old pace
+	s.Pending = nil // old level-up notices no longer match
 }
 
 // dayOf: the local calendar day. Clock rollback: a date earlier than the
@@ -244,7 +290,7 @@ func (s *State) roll(now time.Time) {
 	y, w := now.ISOWeek()
 	week := fmt.Sprintf("%d-W%02d", y, w)
 	if s.Day == "" || day > s.Day {
-		s.Day, s.DayXP, s.DayCount = day, 0, map[string]int{}
+		s.Day, s.DayXP, s.DayExtra, s.DayCount = day, 0, 0, map[string]int{}
 	}
 	if s.Week == "" || week > s.Week {
 		s.Week, s.WeekCnt = week, map[string]int{}
@@ -338,7 +384,6 @@ func (s *State) Apply(e Event, now time.Time) Result {
 		if xp > left {
 			xp = left
 		}
-		s.DayXP += xp
 	}
 	// Bonuses (one-time, outside the cap).
 	if e.Kind == BuildValid && s.Counters["builds_valid"] == 0 {
@@ -355,10 +400,22 @@ func (s *State) Apply(e Event, now time.Time) Result {
 	if r.WeekMax > 0 {
 		s.WeekCnt[string(e.Kind)]++
 	}
-	res.XP = xp
-	s.grant(xp, e.Game, now, &res)
+	paid := s.grant(xp, e.Game, r.Repeatable, now, &res)
+	res.XP, res.Carried = paid, xp-paid
 	s.track(e, &res, now)
+	s.payCarry(now, &res) // carried XP fills what this event left
 	return res
+}
+
+// payCarry: carried XP fills what's left of today's extra ceiling.
+func (s *State) payCarry(now time.Time, res *Result) {
+	if s.Carry <= 0 || s.DayExtra >= ExtraCap {
+		return
+	}
+	p := min(s.Carry, ExtraCap-s.DayExtra)
+	s.Carry -= p
+	s.DayExtra += p
+	s.give(p, "", now, res)
 }
 
 // track: counters and achievements (paid or not: reading the 51st guide
@@ -469,7 +526,28 @@ func (s *State) track(e Event, res *Result, now time.Time) {
 
 // grant adds XP: lifetime, level progress (with overflow), banked XP at
 // the top, Prestige Master levels after Prestige IX, and game mastery.
-func (s *State) grant(xp int, game string, now time.Time, res *Result) {
+//
+// Every award passes the daily ceiling here: what fits is paid now, the
+// rest is carried. Returns the XP paid now.
+func (s *State) grant(xp int, game string, everyday bool, now time.Time, res *Result) int {
+	if xp <= 0 {
+		return 0
+	}
+	if everyday { // already clipped to DailyCap by Apply
+		pay := max(min(xp, DailyCap-s.DayXP), 0)
+		s.DayXP += pay
+		s.give(pay, game, now, res)
+		return pay
+	}
+	pay := max(min(xp, ExtraCap-s.DayExtra), 0)
+	s.Carry += xp - pay
+	s.DayExtra += pay
+	s.give(pay, game, now, res)
+	return pay
+}
+
+// give applies paid XP.
+func (s *State) give(xp int, game string, now time.Time, res *Result) {
 	if xp <= 0 {
 		return
 	}
@@ -571,8 +649,9 @@ func (s *State) DoPrestige(now time.Time) (Result, error) {
 	}
 	if bank > 0 {
 		// Banked XP is applied once, without counting as lifetime again.
+		// It passed the daily ceiling when it was earned.
 		s.Lifetime -= bank
-		s.grant(bank, "", now, &res)
+		s.give(bank, "", now, &res)
 	}
 	s.checkAchievements(&res, now)
 	return res, nil
@@ -653,11 +732,11 @@ func Sample(level, prestige int, now time.Time) State {
 	s := New(now)
 	res := Result{}
 	for p := 0; p < prestige; p++ {
-		s.grant(TotalTo(MaxLevel), "", now, &res)
+		s.give(TotalTo(MaxLevel), "", now, &res)
 		s.DoPrestige(now)
 	}
 	if level > 1 {
-		s.grant(TotalTo(level)+Need(level)/3, "", now, &res)
+		s.give(TotalTo(level)+Need(level)/3, "", now, &res)
 	}
 	s.Pending = nil
 	return s

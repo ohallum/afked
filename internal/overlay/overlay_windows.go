@@ -3240,23 +3240,30 @@ func (o *Overlay) syncXP() {
 		if cs := o.CB.XPCelebrations(); len(cs) > 0 {
 			o.xpu.push(cs)
 		}
+		o.xpu.expire(now)
 		o.xpu.next(now)
 	}
 	o.st.Celebration = o.xpu.showing
 	o.st.CelebrateT = o.xpu.celebrateT(now)
+	o.st.CelebrateOut = o.xpu.outT(now)
 }
 
 // xpFrames redraws while the "+XP" float or a celebration's entrance
 // moves; reports whether more frames are needed.
 func (o *Overlay) xpFrames() bool {
 	now := time.Now()
-	moving := (o.st.XPGainT > 0) || (o.xpu.showing != nil && o.xpu.celebrateT(now) < 1)
+	// A notice keeps the timer alive until it has faded on its own.
+	moving := (o.st.XPGainT > 0) || o.xpu.showing != nil
 	if !moving {
 		return false
 	}
 	o.syncXP()
 	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, now)
 	winapi.InvalidateRect(o.hwnd)
-	winapi.SetTimer(o.hwnd, xpID, 33)
+	tick := uint32(33)
+	if o.st.XPGainT == 0 && o.st.CelebrateT >= 1 && o.st.CelebrateOut == 0 {
+		tick = 200 // a notice sitting still: just wait for its fade
+	}
+	winapi.SetTimer(o.hwnd, xpID, tick)
 	return true
 }

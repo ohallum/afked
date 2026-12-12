@@ -70,11 +70,9 @@ func intelModule(m Measurer, b briefing.Briefing, st UIState, skip map[int]bool,
 	x := ip
 	ch := 28.0
 	for i, t := range ts {
+		// No counts on the tabs (founder, 2026-12-12: they read like
+		// unread badges).
 		label := t.Topic.Label
-		n := len(t.Rows)
-		if n > 0 {
-			label = fmt.Sprintf("%s  %d", label, n)
-		}
 		cw := m.Width(label, FontSmallB) + 22
 		if x+cw > w-ip && x > ip {
 			x = ip

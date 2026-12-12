@@ -189,3 +189,9 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Share XP: +50 on the first successful copy per local day; repeats/restarts nothing; next day pays | internal/xp:TestShareXPDaily |
 | 2026-12-12 | CI flagship gate: a shortfall fully explained by upstream outages (5xx, timeouts, circuit breakers) passes with the outage named; silent empty families still fail | internal/validate:TestFlagshipOutage |
 | 2026-12-12 | Build import preview shows field labels in tool order and the game by name, never raw keys | internal/layout:TestImportPreviewLabels |
+| 2026-12-12 | XP: level 100 takes 365 days at the most possible pace (365 everyday + 100 extra a day; extra over the ceiling carried) | internal/xp:TestYearToLevel100 |
+| 2026-12-12 | XP v2 migration: progress earned faster is limited to the new pace, the rest carried, nothing lost | internal/xp:TestMigrateSlowerPace |
+| 2026-12-12 | Level-up notice: small drop-down under the level pill, no backdrop, says what you got, Equip now only with a reward | internal/layout:TestJourneyAndHeader |
+| 2026-12-12 | Level-up notice fades on its own (5 s, 7 s with Equip now) and the next one shows | internal/overlay:TestXPNoticeFades |
+| 2026-12-12 | Game topic tabs show names only, no counts | internal/layout:TestIntelTabsHaveNoCounts |
+| 2026-12-12 | Specific topics of broad kinds match their own words only ("How to get your Battle.net 30-year recap" isn't Ranked Play) | internal/catalog:TestSpecificTopicsDontBorrowCatchAlls |

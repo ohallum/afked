@@ -1,6 +1,7 @@
 package overlay
 
 import (
+	"math"
 	"time"
 
 	"afked/internal/xp"
@@ -12,7 +13,12 @@ import (
 
 const (
 	xpGainMs      = 1800.0 // "+XP" float
-	xpCelebrateMs = 450.0  // celebration entrance
+	xpCelebrateMs = 350.0  // notice drop-down
+	// The notice fades on its own (founder, 2026-12-12: no clicking out):
+	// 5 s, 7 s when it offers "Equip now", then a 300 ms fade.
+	xpShowMs       = 5000.0
+	xpShowRewardMs = 7000.0
+	xpFadeMs       = 300.0
 )
 
 type xpUI struct {
@@ -57,6 +63,30 @@ func (u *xpUI) celebrateT(now time.Time) float64 {
 		t = 1
 	}
 	return t
+}
+
+// outT: 0..1 fade-out once the notice's time is up.
+func (u *xpUI) outT(now time.Time) float64 {
+	if u.showing == nil {
+		return 0
+	}
+	life := xpShowMs
+	if len(u.showing.Reward) > 0 {
+		life = xpShowRewardMs
+	}
+	t := (float64(now.Sub(u.shownAt))/float64(time.Millisecond) - life) / xpFadeMs
+	return math.Max(0, math.Min(t, 1))
+}
+
+// expire closes a notice whose fade has finished and shows the next.
+// Reports whether anything changed.
+func (u *xpUI) expire(now time.Time) bool {
+	if u.showing == nil || u.outT(now) < 1 {
+		return false
+	}
+	u.close()
+	u.next(now)
+	return true
 }
 
 // gainT: 1 → 0 over the float's life (0 = gone).

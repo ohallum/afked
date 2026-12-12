@@ -90,14 +90,14 @@ func TestClockRollback(t *testing.T) {
 func TestLevelsAndPrestige(t *testing.T) {
 	s := New(t0)
 	res := Result{}
-	s.grant(TotalTo(10)+30, "", t0, &res)
+	s.give(TotalTo(10)+30, "", t0, &res)
 	if s.Level != 10 || s.Cycle != 30 {
 		t.Fatalf("level %d cycle %d", s.Level, s.Cycle)
 	}
 	if _, ok := s.Unlocked["frame:operator"]; !ok {
 		t.Fatal("level 10 reward not unlocked")
 	}
-	s.grant(TotalTo(100)+5000, "", t0, &res)
+	s.give(TotalTo(100)+5000, "", t0, &res)
 	if s.Level != 100 || s.Banked < 5000 {
 		t.Fatalf("at 100: level %d banked %d", s.Level, s.Banked)
 	}
@@ -122,12 +122,12 @@ func TestLevelsAndPrestige(t *testing.T) {
 	}
 	// Prestige IX, then Prestige Master with uncapped levels.
 	for s.Prestige < PrestigeMax {
-		s.grant(TotalTo(100), "", t0, &res)
+		s.give(TotalTo(100), "", t0, &res)
 		if _, err := s.DoPrestige(t0); err != nil {
 			t.Fatal(err)
 		}
 	}
-	s.grant(TotalTo(100)+12000, "", t0, &res)
+	s.give(TotalTo(100)+12000, "", t0, &res)
 	if !s.EnterMaster(t0) || s.MasterLevel < 2 {
 		t.Fatalf("Prestige Master: %d", s.MasterLevel)
 	}
@@ -258,10 +258,10 @@ func TestSimulation(t *testing.T) {
 			}
 		}
 		t.Logf("%s: level %d after a year (lifetime %d XP); level 10 on day %d, level 30 on day %d", p.name, s.Level, s.Lifetime, lvl10, lvl30)
-		if p.name != "heavy" && s.Level >= MaxLevel {
+		if s.Level >= MaxLevel {
 			t.Errorf("%s reached level 100 within a year", p.name)
 		}
-		if lvl10 == 0 || lvl10 > 45 {
+		if lvl10 == 0 || lvl10 > 60 {
 			t.Errorf("%s: level 10 took %d days", p.name, lvl10)
 		}
 	}
@@ -295,5 +295,61 @@ func TestShareXPDaily(t *testing.T) {
 	}
 	if r := s.Apply(ev(d2), d2); r.XP != 50 {
 		t.Fatal("next day pays again")
+	}
+}
+
+// Founder, 2026-12-12: level 100 takes 365 days. A player who maxes every
+// everyday action every day, discovers every game on day one, launches
+// games for the first time and unlocks achievements, can't beat a year;
+// one-time XP over the ceiling is carried, not lost.
+func TestYearToLevel100(t *testing.T) {
+	if (DailyCap+ExtraCap)*364 >= TotalTo(MaxLevel) || (DailyCap+ExtraCap)*365 < TotalTo(MaxLevel) {
+		t.Fatalf("ceilings %d+%d don't make level 100 a 365-day climb (%d XP)", DailyCap, ExtraCap, TotalTo(MaxLevel))
+	}
+	s := New(t0)
+	day := t0
+	reached := 0
+	for d := 1; d <= 400 && reached == 0; d++ {
+		day = day.Add(24 * time.Hour)
+		if d == 1 {
+			for g := 0; g < 153; g++ { // a burst of one-time awards
+				s.Apply(ev(DiscoverGame, fmt.Sprint("dg", g), fmt.Sprint("g", g), "", day), day)
+				s.Apply(ev(FirstLaunch, fmt.Sprint("fl", g), fmt.Sprint("g", g), "", day), day)
+			}
+		}
+		s.Apply(ev(AppLaunch, fmt.Sprint("a", d), "", "", day), day)
+		for i := 0; i < 40; i++ {
+			for _, k := range []Kind{GameLaunch, BriefDone, TimeToPlay, ContentView, LinkClick, Save, FavCreator, BuildValid, Share} {
+				s.Apply(ev(k, fmt.Sprint(k, d, i), fmt.Sprint("g", i%5), fmt.Sprint(k, d, i), day), day)
+			}
+		}
+		if s.DayXP > DailyCap || s.DayExtra > ExtraCap {
+			t.Fatalf("day %d: %d + %d XP", d, s.DayXP, s.DayExtra)
+		}
+		if d == 1 && s.Level > 5 {
+			t.Fatalf("day one reached level %d", s.Level)
+		}
+		if s.Level >= MaxLevel {
+			reached = d
+		}
+	}
+	t.Logf("level 100 on day %d (carry left %d)", reached, s.Carry)
+	if reached < 365 || reached > 380 {
+		t.Fatalf("level 100 on day %d, want about a year", reached)
+	}
+}
+
+// Rule version 2 migration: progress earned faster under version 1 is
+// limited to what the new pace allows for the active days; the rest is
+// carried, nothing is lost.
+func TestMigrateSlowerPace(t *testing.T) {
+	s := New(t0)
+	s.ActiveDays = 1
+	s.give(TotalTo(30), "", t0, &Result{})
+	life := s.Lifetime
+	s.RuleVersion = 1
+	s.norm()
+	if s.Level > 4 || s.Lifetime+s.Carry != life || s.RuleVersion != 2 {
+		t.Fatalf("migrated: level %d, lifetime %d + carry %d (was %d)", s.Level, s.Lifetime, s.Carry, life)
 	}
 }

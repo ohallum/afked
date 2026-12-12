@@ -64,6 +64,7 @@ func xpPill(L *Layout, st UIState, m Measurer, right, top float64, c Chrome) flo
 	}
 	tip := xpTip(*s)
 	L.Hits = append(L.Hits, Hit{X: x, Y: top, W: w, H: h, Action: ActJourney, Index: -1, Tip: tip, Key: true})
+	L.XPPill = [4]float64{x, top, w, h}
 	return w
 }
 
@@ -330,7 +331,7 @@ func journeyOverview(m Measurer, s xp.State, st UIState, pad, w float64, now tim
 			Op{Kind: OpText, X: pad + w - 14 - m.Width(r[1], FontSmall), Y: cy, Text: r[1], Font: FontSmall, Color: T.Text2})
 		cy += lineH(FontSmall) + 6
 	}
-	note := "Everyday XP stops at 400 a day so AFKed never competes with your games. Nothing is ever locked behind a level."
+	note := fmt.Sprintf("Everyday XP stops at %d a day, and unlocks add up to %d more, so level 100 takes about a year and AFKed never competes with your games. Nothing is ever locked behind a level.", xp.DailyCap, xp.ExtraCap)
 	for _, ln := range Wrap(m, note, FontSmall, w-28, 2) {
 		O = append(O, Op{Kind: OpText, X: pad + 14, Y: cy + 4, Text: ln, Font: FontSmall, Color: Mix(acc, T.Text2, 0.5)})
 		cy += lineH(FontSmall)
@@ -762,88 +763,90 @@ func passportView(m Measurer, b briefing.Briefing, s xp.State, st UIState, pad, 
 	return O, nil, y + 24
 }
 
-// celebrate: a level-up / unlock / achievement / prestige card over the
-// page, never stealing focus (shown only while AFKed is in front).
+// celebrate: a level-up, unlock or achievement as a small notice that drops
+// down beneath the header's level pill (founder, 2026-12-12: small, no
+// clicking out). It says what you got; a reward gets "Equip now". It fades
+// on its own (st.CelebrateT: 0..1 entrance, CelebrateOut: 0..1 exit);
+// clicking it elsewhere dismisses it. Nothing behind it is dimmed.
 func celebrate(L *Layout, m Measurer, s xp.State, c xp.Celebration, st UIState, width, total float64) {
 	T := Theme
 	acc, deep := themeColor(s)
-	w := math.Min(width-40, 440)
-	big := c.Kind == "prestige" || c.Kind == "milestone"
-	h := 274.0
+	w := math.Min(width-24, 340)
+	px, py, pw, ph := L.XPPill[0], L.XPPill[1], L.XPPill[2], L.XPPill[3]
+	x := width - 12 - w
+	if pw > 0 {
+		x = math.Min(math.Max(px+pw-w, 12), width-12-w) // right edge under the pill
+	}
+	y := py + ph + 8
+	if pw == 0 {
+		y = 56
+	}
+	in := st.CelebrateT
+	if in <= 0 {
+		in = 1
+	}
+	ease := 1 - math.Pow(1-in, 3)
+	a := ease * (1 - st.CelebrateOut)
+	y -= 14*(1-ease) + 10*st.CelebrateOut
+	head := map[string]string{"level": "Level up", "milestone": "New reward", "achievement": "Achievement unlocked", "prestige": "Prestige", "mastery": "Game mastery"}[c.Kind]
+	title := c.Title
+	detail := c.Detail
+	var reward *xp.Reward
 	if len(c.Reward) > 0 {
-		h += 84
-	}
-	x := (width - w) / 2
-	y := math.Max(70, (total-h)/2)
-	t := st.CelebrateT // 0..1 entrance
-	if t <= 0 {
-		t = 1
-	}
-	ease := 1 - math.Pow(1-t, 3)
-	var O []Op
-	O = append(O, Op{Kind: OpRoundRect, X: 0, Y: 0, W: width, H: total, Radius: T.Radius, Fill: 0x000000, Alpha: 0.55 * ease})
-	O = append(O, xcard(x, y, w, h, Mix(deep, T.CardBg, 0.35), Mix(acc, T.CardBg, 0.3)))
-	// Rays (the equipped level-up effect's colors).
-	er, _ := xp.RewardByID(s.EquippedIn("effect"))
-	cx, cy := x+w/2, y+80
-	rays := 12
-	if big {
-		rays = 20
-	}
-	for i := 0; i < rays; i++ {
-		a := float64(i)*2*math.Pi/float64(rays) + (1-ease)*0.8
-		r1, r2 := 52.0, 52+30*ease
-		O = append(O, Op{Kind: OpStroke, X: cx, Y: cy, Pts: []float64{r1 * math.Cos(a), r1 * math.Sin(a), r2 * math.Cos(a), r2 * math.Sin(a)}, Color: Color(er.Colors[i%2*2]), W: 3, Alpha: 0.85 * ease})
-	}
-	es := 92 * (0.7 + 0.3*ease)
-	if c.Kind == "prestige" {
-		n := s.Prestige
-		O = append(O, InsigniaOps(cx-es/2, cy-es/2, es, n)...)
-	} else {
-		O = append(O, EmblemOps(cx-es/2, cy-es/2, es, max(s.Level, c.Level), s.Prestige)...)
-	}
-	head := map[string]string{"level": "LEVEL UP", "milestone": "NEW RANK REWARD", "achievement": "ACHIEVEMENT UNLOCKED", "prestige": "PRESTIGE", "mastery": "GAME MASTERY"}[c.Kind]
-	hf := Font{Size: 12, Line: 16, Weight: 800, Tracking: 2}
-	O = append(O, Op{Kind: OpText, X: cx - m.Width(head, hf)/2, Y: y + 140, Text: head, Font: hf, Color: Mix(acc, 0xFFFFFF, 0.4)})
-	tf := Font{Size: 24, Line: 30, Weight: 800}
-	O = append(O, Op{Kind: OpText, X: cx - m.Width(c.Title, tf)/2, Y: y + 160, Text: c.Title, Font: tf, Color: T.Text})
-	if c.Detail != "" {
-		d := trimTo(m, c.Detail, FontSmall, w-40)
-		O = append(O, Op{Kind: OpText, X: cx - m.Width(d, FontSmall)/2, Y: y + 196, Text: d, Font: FontSmall, Color: T.Text2})
-	}
-	by := y + 222
-	if len(c.Reward) > 0 {
-		n := min(len(c.Reward), 3)
-		cellW := 120.0
-		rx := cx - float64(n)*cellW/2
-		for _, id := range c.Reward[:n] {
-			r, ok := xp.RewardByID(id)
-			if ok {
-				O = append(O, previewOps(m, r, rx+(cellW-50)/2, by, 50)...)
-				nm := trimTo(m, r.Name, FontBadge, cellW-8)
-				O = append(O, Op{Kind: OpText, X: rx + (cellW-m.Width(nm, FontBadge))/2, Y: by + 56, Text: nm, Font: FontBadge, Color: rarityColor(r.Rarity)})
+		if r, ok := xp.RewardByID(c.Reward[0]); ok {
+			reward = &r
+			detail = "You got: " + r.Name
+			if n := len(c.Reward) - 1; n > 0 {
+				detail += fmt.Sprintf(" +%d more", n)
 			}
-			rx += cellW
 		}
-		by += 84
 	}
+	h := 64.0
+	icon := 40.0
+	var O []Op
+	O = append(O, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 14, Fill: Mix(deep, T.CardBg, 0.25), Border: Mix(acc, T.CardBg, 0.55), HasBorder: true})
+	ix, iy := x+12, y+(h-icon)/2
+	switch {
+	case reward != nil:
+		O = append(O, previewOps(m, *reward, ix, iy, icon)...)
+	case c.Kind == "prestige":
+		O = append(O, InsigniaOps(ix, iy, icon, s.Prestige)...)
+	default:
+		O = append(O, EmblemOps(ix, iy, icon, max(s.Level, c.Level), s.Prestige)...)
+	}
+	tx := ix + icon + 10
+	btnW := 0.0
+	if reward != nil {
+		btnW = m.Width("Equip now", FontSmallB) + 22
+	}
+	tw := x + w - tx - 12 - btnW - 6
+	line := head + " · " + title
+	if strings.HasPrefix(title, "Level ") && c.Kind == "level" {
+		line = title // "Level 13" says it
+	}
+	O = append(O, Op{Kind: OpText, X: tx, Y: y + 10, Text: trimTo(m, line, FontSmallB, tw), Font: FontSmallB, Color: T.Text},
+		Op{Kind: OpText, X: tx, Y: y + 32, Text: trimTo(m, detail, FontSmall, tw), Font: FontSmall, Color: Mix(acc, T.Text2, 0.35)})
 	var hits []Hit
-	btn := func(label string, bx, bw float64, primary bool, idx int) {
-		fill, col := Mix(0xFFFFFF, T.CardBg, 0.06), T.Text
-		if primary {
-			fill = TokBrandAfkPurple
-		}
-		O = append(O, Op{Kind: OpRoundRect, X: bx, Y: by, W: bw, H: 32, Radius: 16, Fill: fill},
-			Op{Kind: OpText, X: bx + (bw-m.Width(label, FontSmallB))/2, Y: by + (32-lineH(FontSmallB))/2, Text: label, Font: FontSmallB, Color: col})
-		hits = append(hits, Hit{X: bx, Y: by, W: bw, H: 32, Action: ActCelebrate, Index: idx, Key: true, Tip: label})
+	if reward != nil {
+		bx, by := x+w-12-btnW, y+(h-28)/2
+		O = append(O, Op{Kind: OpRoundRect, X: bx, Y: by, W: btnW, H: 28, Radius: 14, Fill: TokBrandAfkPurple},
+			Op{Kind: OpText, X: bx + 11, Y: by + (28-lineH(FontSmallB))/2, Text: "Equip now", Font: FontSmallB, Color: TokBrandCloudWhite})
+		hits = append(hits, Hit{X: bx, Y: by, W: btnW, H: 28, Action: ActCelebrate, Index: 1, Key: true, Tip: "Equip " + reward.Name})
 	}
-	if len(c.Reward) > 0 {
-		btn("Equip now", cx-128, 120, true, 1)
-		btn("Later", cx+8, 120, false, 0)
-	} else {
-		btn("Nice", cx-60, 120, true, 0)
+	hits = append(hits, Hit{X: x, Y: y, W: w, H: h, Action: ActCelebrate, Index: 0, Tip: head + ": " + title})
+	if a < 1 { // text has no opacity: fade by mixing toward the panel
+		fade := func(c *Color) {
+			if *c != 0 { // 0 = none
+				*c = Mix(*c, T.PanelBg, a)
+			}
+		}
+		for i := range O {
+			fade(&O[i].Color)
+			fade(&O[i].Fill)
+			fade(&O[i].Border)
+		}
 	}
 	L.Top = append(L.Top, O...)
-	// Celebration hits come first (they sit on top).
+	// The notice's hits come first (it sits on top).
 	L.Hits = append(hits, L.Hits...)
 }

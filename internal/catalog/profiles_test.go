@@ -105,3 +105,29 @@ func TestProfilesSortRealHeadlines(t *testing.T) {
 		t.Fatal("empty")
 	}
 }
+
+// Founder, 2026-12-12 (screenshot): "How to get your Battle.net 30-year
+// recap" sat under Call of Duty's Ranked Play tab. A specific topic of a
+// broad kind matches its own words only; generic topics keep the kind's.
+func TestSpecificTopicsDontBorrowCatchAlls(t *testing.T) {
+	ps, err := Profiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cod := ps["steam-1938090"]
+	if cod == nil {
+		t.Fatal("no CoD profile")
+	}
+	if got := cod.TopicOf("How to get your Battle.net 30-year recap"); got == "ranked" {
+		t.Fatal("Battle.net recap filed under Ranked Play")
+	}
+	if got := cod.TopicOf("Ranked Play returns with new skill divisions"); got != "ranked" {
+		t.Fatalf("real ranked story: %q", got)
+	}
+	// A topic named for its kind still borrows the kind's words.
+	if !borrowsKind(Topic{Kind: "progression", Label: "Beginner Tips", Match: []string{"x"}}) ||
+		borrowsKind(Topic{Kind: "progression", Label: "Ranked Play", Match: []string{"ranked"}}) ||
+		!borrowsKind(Topic{Kind: "patch", Label: "Balance Updates", Match: []string{"x"}}) {
+		t.Fatal("borrowsKind rule")
+	}
+}

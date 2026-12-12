@@ -229,17 +229,18 @@ type UIState struct {
 	// tab and Locker slot, the prestige confirmation, and a celebration
 	// to show (CelebrateT 0 → 1 entrance).
 	// Build Lab (ADR-0023): its state, My Builds, approved creator builds.
-	Lab         *LabState
-	LabLibrary  []buildlab.Build
-	LabCreators []buildlab.Build
-	XP          *xp.State
-	XPGain      int
-	XPGainT     float64
-	JourneyTab  int
-	LockerSlot  string
-	PrestigeAsk bool
-	Celebration *xp.Celebration
-	CelebrateT  float64
+	Lab          *LabState
+	LabLibrary   []buildlab.Build
+	LabCreators  []buildlab.Build
+	XP           *xp.State
+	XPGain       int
+	XPGainT      float64
+	JourneyTab   int
+	LockerSlot   string
+	PrestigeAsk  bool
+	Celebration  *xp.Celebration
+	CelebrateT   float64
+	CelebrateOut float64 // 0..1 fade-out of the notice
 	// SkipVideos: the curated top already showed Worth Watching, so the
 	// sections below don't repeat it.
 	SkipVideos bool
@@ -347,6 +348,9 @@ type Layout struct {
 	ScrollbarY, BarH float64 // thumb geometry in panel space (BarH 0 = no scrollbar)
 	ScrollbarX       float64
 	Light            bool // drawn for light mode (renderers pick the scrollbar colour)
+	// XPPill: the header's level pill (x, y, w, h; w 0 = none); level-up
+	// notices drop down beneath it.
+	XPPill [4]float64
 }
 
 // Build computes the layout for a briefing at a given width and maximum
