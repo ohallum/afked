@@ -195,3 +195,19 @@ func TestTalentCalculatorFlow(t *testing.T) {
 		t.Fatal("hero tree nodes are tappable")
 	}
 }
+
+// Import preview (2026-12-12 screenshot review): fields show by their
+// labels in the tool's order, and the game by name, never raw keys.
+func TestImportPreviewLabels(t *testing.T) {
+	p := &buildlab.Payload{V: 1, Name: "MCW", Game: "steam-1938090", Tool: "loadout",
+		Config: buildlab.Config{"weapon": "MCW", "att.1": "Monolithic Suppressor", "lethal": "Semtex"}}
+	rows := importRows(p)
+	if len(rows) < 3 || rows[0] != "Weapon: MCW" {
+		t.Fatalf("rows: %q", rows)
+	}
+	for _, r := range rows {
+		if strings.HasPrefix(r, "att.") || strings.HasPrefix(r, "weapon:") {
+			t.Fatalf("raw key shown: %q", r)
+		}
+	}
+}

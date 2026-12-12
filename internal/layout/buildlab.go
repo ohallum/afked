@@ -3,6 +3,7 @@ package layout
 import (
 	"fmt"
 	"math"
+	"sort"
 	"strings"
 	"time"
 
@@ -814,20 +815,24 @@ func labImport(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []Hit
 		}
 		O = append(O, Op{Kind: OpText, X: pad + 14, Y: cy, Text: trimTo(m, p.Name, FontTitle, w-28), Font: FontTitle, Color: T.Text})
 		cy += 28
-		O = append(O, Op{Kind: OpText, X: pad + 14, Y: cy, Text: p.Game + " · " + tn + " · " + fmt.Sprintf("%d fields", len(p.Config)), Font: FontSmall, Color: T.Text2})
+		gname := p.Game
+		for _, g := range s.Games {
+			if g.Key == p.Game {
+				gname = g.Name
+			}
+		}
+		O = append(O, Op{Kind: OpText, X: pad + 14, Y: cy, Text: gname + " · " + tn, Font: FontSmall, Color: T.Text2})
 		cy += 22
 		if p.Source != nil && p.Source.Creator != "" {
 			O = append(O, Op{Kind: OpText, X: pad + 14, Y: cy, Text: "Credited to " + p.Source.Creator + " (as written in the build; not verified)", Font: FontSmall, Color: T.AccentSoft})
 			cy += 22
 		}
-		n := 0
-		for k, v := range p.Config {
-			if n == 8 {
+		for i, ln := range importRows(p) {
+			if i == 10 {
 				break
 			}
-			O = append(O, Op{Kind: OpText, X: pad + 14, Y: cy, Text: trimTo(m, k+": "+v, FontSmall, w-28), Font: FontSmall, Color: T.Text})
+			O = append(O, Op{Kind: OpText, X: pad + 14, Y: cy, Text: trimTo(m, ln, FontSmall, w-28), Font: FontSmall, Color: T.Text})
 			cy += lineH(FontSmall) + 2
-			n++
 		}
 		cy += 10
 		O[ci].H = cy - y
@@ -874,4 +879,57 @@ func labCreators(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []H
 		y += 82
 	}
 	return O, H, y
+}
+
+// importRows: what an import preview lists, in the tool's field order with
+// its labels (talent builds: the spec and talents by name). Unknown keys
+// follow, sorted, so nothing in the code is hidden.
+func importRows(p *buildlab.Payload) []string {
+	var out []string
+	used := map[string]bool{}
+	if p.Tool == buildlab.RetailToolID {
+		if d := buildlab.Retail(); d != nil {
+			a := buildlab.ReadAlloc(p.Config)
+			if sp := d.Spec(a.Spec); sp != nil {
+				out = append(out, "Specialization: "+sp.Name+" "+sp.Class)
+			}
+			if names := d.TalentNames(a); len(names) > 0 {
+				out = append(out, fmt.Sprintf("Talents (%d): %s", len(names), strings.Join(names, ", ")))
+			}
+			if bad := d.RetailCheck(a); len(bad) > 0 {
+				out = append(out, "Problems: "+bad[0])
+			}
+			return out
+		}
+	}
+	if t := buildlab.Tools[p.Tool]; t != nil {
+		for _, f := range t.Fields(p.Game, p.Config) {
+			if f.Kind == "multi" {
+				var picks []string
+				for i := 1; i <= int(f.Max); i++ {
+					k := fmt.Sprintf("%s.%d", f.ID, i)
+					used[k] = true
+					if v := p.Config[k]; v != "" {
+						picks = append(picks, v)
+					}
+				}
+				if len(picks) > 0 {
+					out = append(out, f.Label+": "+strings.Join(picks, ", "))
+				}
+				continue
+			}
+			used[f.ID] = true
+			if v := strings.TrimSpace(p.Config[f.ID]); v != "" {
+				out = append(out, f.Label+": "+v)
+			}
+		}
+	}
+	var rest []string
+	for k, v := range p.Config {
+		if !used[k] && strings.TrimSpace(v) != "" {
+			rest = append(rest, k+": "+v)
+		}
+	}
+	sort.Strings(rest)
+	return append(out, rest...)
 }

@@ -188,3 +188,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Personality Engine V2: 20 seed games resolve by exact ID; genre/universal fallback; every button names AFKed; stable copy; +50 XP only while eligible; failure is recoverable | internal/layout:TestFooterPersonality |
 | 2026-12-12 | Share XP: +50 on the first successful copy per local day; repeats/restarts nothing; next day pays | internal/xp:TestShareXPDaily |
 | 2026-12-12 | CI flagship gate: a shortfall fully explained by upstream outages (5xx, timeouts, circuit breakers) passes with the outage named; silent empty families still fail | internal/validate:TestFlagshipOutage |
+| 2026-12-12 | Build import preview shows field labels in tool order and the game by name, never raw keys | internal/layout:TestImportPreviewLabels |
