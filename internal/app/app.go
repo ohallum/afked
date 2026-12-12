@@ -709,6 +709,14 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	b.Footer = a.footerLocked(g.Key)
 	b.Unrecognised = g.SteamAppID == 0 && !a.hasSource(g)
+	if a.CatalogGame != nil {
+		// A game the catalog knows is never "Not the right game?" (v0.71
+		// P0.3: Fall Guys, whose Steam app was retired, has official news
+		// but no feed AFKed may read): it shows E4 and its Toolkit.
+		if _, _, ok := a.CatalogGame(g.Key); ok {
+			b.Unrecognised = false
+		}
+	}
 	b.HideReadTime = a.settings.HideReadTime
 	if a.Resources != nil {
 		b.Resources = mergeFavTools(a.Resources(g.Key), a.state.FavTools) // a.mu held: no ResourcesFor (it locks)
@@ -918,9 +926,22 @@ func (a *App) ShowGame(key string) bool {
 	if c := a.Store.LoadNews(key); c != nil {
 		items, at = c.Items, c.FetchedAt
 	}
+	// Stale-while-revalidate (v0.71 P0.3): the saved briefing shows at
+	// once; one older than StaleAfter is checked in the background and
+	// updates in place (Fortnite opened with a 23 h cache never refreshed).
+	stale := !fresh && (at.IsZero() || a.Now().Sub(at) > StaleAfter)
+	if stale {
+		defer func() {
+			a.bg.Add(1)
+			go func() {
+				defer a.bg.Done()
+				a.RefreshInPlace(context.Background(), key)
+			}()
+		}()
+	}
 	g := detect.Game{Key: key, Name: gs.Name, SteamAppID: gs.SteamAppID}
 	a.mu.Lock()
-	b := a.buildLocked(g, cloneGame(gs), items, at, false, false)
+	b := a.buildLocked(g, cloneGame(gs), items, at, stale || fresh, false)
 	a.last, a.lastVisible = b, true
 	a.mu.Unlock()
 	a.setOnScreen(b.GameKey)
@@ -1561,6 +1582,10 @@ func (a *App) profile() briefing.Profile {
 // a failure keeps what was there and says so; a dismissed overlay is never
 // reopened by it.
 func (a *App) RefreshNow(ctx context.Context, key string) bool { return a.refreshNow(ctx, key, true) }
+
+// StaleAfter: a saved briefing older than this is checked again in the
+// background when the player opens it (v0.71 P0.3, default 3 h).
+const StaleAfter = 3 * time.Hour
 
 // RefreshInPlace is a manual check without the loading screen: the
 // briefing updates where it is (opening AFKed from its small icon).

@@ -323,6 +323,14 @@ func gameFooter(b briefing.Briefing, st UIState, m Measurer, width, pad float64,
 
 	title, sub, kind := b.FooterStatus(now)
 	busy := kind == briefing.StatusRefreshing
+	if !busy && b.NoteKind == "" {
+		// A manual refresh's own result ("1 new", "Couldn't refresh") still
+		// shows; it is feedback on the click, not the state.
+		// v0.71 P0.3: the footer never repeats the briefing's state (the
+		// body says it, once); it says when it was updated. The dot keeps
+		// the state's colour.
+		title, sub = briefing.UpdatedLabel(b.CachedAt, now), ""
+	}
 	rx := btnX - c.Gap - c.Hit
 	ry := (fh - c.Hit) / 2
 	var rh []Hit

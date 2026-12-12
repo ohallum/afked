@@ -220,7 +220,7 @@ func TestDismissMuteAndOpen(t *testing.T) {
 	val := detect.Game{Key: "riot-valorant", Name: "VALORANT", Source: "catalog"}
 	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: val}}}
 	a.Tick(ctx)
-	if len(ui.shows) != 1 || !ui.shows[0].NoSources || ui.shows[0].Subtitle != briefing.SubtitleNoSource {
+	if len(ui.shows) != 1 || !ui.shows[0].NoSources || !strings.HasPrefix(ui.shows[0].Subtitle, "No briefing sources for VALORANT yet.") {
 		t.Fatalf("game without sources still gets an honest briefing: %+v", ui.shows)
 	}
 	if f.n() != 0 {
@@ -576,6 +576,7 @@ func TestRefreshWorksForGameOpenedFromMyGames(t *testing.T) {
 	if !a.ShowGame(other) {
 		t.Fatal("My Games opens the other game")
 	}
+	a.bg.Wait() // v0.71 P0.3: a game with no saved briefing is checked at once
 	// A background refresh for the running game arrives meanwhile.
 	now.add(5 * time.Minute)
 	if _, err := a.refresh(ctx, cs2.Key, 730); err != nil {
@@ -1569,5 +1570,60 @@ func TestTitleScopeAppliesToEverySource(t *testing.T) {
 	})
 	if len(got) != 1 || got[0].Title != "Black Ops 7 patch notes" {
 		t.Fatalf("%+v", got)
+	}
+}
+
+// TestStaleBriefingRefreshesOnOpen (v0.71 P0.3): Fortnite opened from My
+// Games with a 23 h-old saved briefing showed it and never checked again.
+// It shows at once, marked as checking, and refreshes in the background.
+func TestStaleBriefingRefreshesOnOpen(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{{ID: "n1", Title: "Fresh news", Published: t0, Source: "steam-news"}}}
+	a, ui, _, now := newApp(t, f)
+	key := "steam-730"
+	a.state.Games[key] = &store.GameState{Name: "Counter-Strike 2", SteamAppID: 730, Shown: map[string]int64{}, LastEnd: t0.Add(-48 * time.Hour)}
+	_ = a.Store.SaveNews(key, store.CachedNews{FetchedAt: now.now().Add(-23 * time.Hour)})
+	if !a.ShowGame(key) {
+		t.Fatal("opens")
+	}
+	ui.mu.Lock()
+	shown := ui.shows[len(ui.shows)-1]
+	ui.mu.Unlock()
+	if shown.State != briefing.StateLoading && shown.State != briefing.StateRefreshing {
+		t.Errorf("shown as state %d, want checking", shown.State)
+	}
+	a.bg.Wait()
+	if f.n() == 0 {
+		t.Fatal("no background check for a 23 h-old briefing")
+	}
+	if c := a.Store.LoadNews(key); c == nil || now.now().Sub(c.FetchedAt) > time.Minute {
+		t.Error("the saved briefing's time didn't update")
+	}
+	// Opened again right away: fresh, no second check.
+	n := f.n()
+	a.ShowGame(key)
+	a.bg.Wait()
+	if f.n() != n {
+		t.Error("a fresh briefing was checked again")
+	}
+}
+
+// TestCatalogGameIsRecognised (v0.71 P0.3): Fall Guys has no Steam app and
+// no readable feed; it's still the right game, so no "Not the right game?".
+func TestCatalogGameIsRecognised(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.CatalogGame = func(key string) (string, int, bool) { return "Fall Guys", 0, key == "epic-fallguys" }
+	g := detect.Game{Key: "epic-fallguys", Name: "Fall Guys", Source: "catalog"}
+	a.mu.Lock()
+	b := a.buildLocked(g, nil, nil, time.Time{}, false, false)
+	a.mu.Unlock()
+	if b.Unrecognised {
+		t.Error("Fall Guys shown as an unrecognised game")
+	}
+	g2 := detect.Game{Key: "local-some-tool", Name: "Some Tool", Source: "engine"}
+	a.mu.Lock()
+	b2 := a.buildLocked(g2, nil, nil, time.Time{}, false, false)
+	a.mu.Unlock()
+	if !b2.Unrecognised {
+		t.Error("an unknown game should still offer \"Not the right game?\"")
 	}
 }

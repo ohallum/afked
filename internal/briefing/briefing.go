@@ -30,15 +30,19 @@ const (
 	SubtitleFirst    = "Found your game. We've got you."
 	SubtitleCaughtUp = "All caught up. Time to play."
 	// SubtitleArchive: a quiet game with nothing in the last two months.
-	SubtitleArchive  = "All caught up. Nothing new lately, so here's the latest from the archive."
-	SubtitleRecap    = "Nothing new since your last session. Here's where the game stands right now."
-	RecapStatus      = "No new updates · current state"
-	SubtitleLoading  = "Welcome back. Checking what you missed…"
-	SubtitleFailed   = "Couldn't check for updates right now."
+	SubtitleArchive = "All caught up. Nothing new lately, so here's the latest from the archive."
+	SubtitleRecap   = "Nothing new since your last session. Here's where the game stands right now."
+	RecapStatus     = "No new updates · current state"
+	SubtitleLoading = "Welcome back. Checking what you missed…"
+	SubtitleFailed  = "Couldn't check for updates right now."
+	// SubtitleStale: the one banner over a saved briefing (v0.71 P0.3 E7).
+	SubtitleStale    = "Couldn't check right now. Showing your saved briefing from %s."
 	SubtitleNoSource = "No briefing sources for this game yet. Game on."
-	OfflineNote      = "Couldn't check for updates right now."
-	DismissLabel     = "Time to Play"
-	MaxStories       = 60 // every section tab lists all of its stories
+	// SubtitleNoSourceFor (v0.71 P0.3 E4): what's below is the Toolkit.
+	SubtitleNoSourceFor = "No briefing sources for %s yet. Here's what we've got:"
+	OfflineNote         = "Couldn't check for updates right now."
+	DismissLabel        = "Time to Play"
+	MaxStories          = 60 // every section tab lists all of its stories
 	// SponsorSlot is where the single sponsored card goes: after the most
 	// important stories, never first (docs/adr/0006-monetization-slot.md).
 	SponsorSlot = 2
@@ -636,7 +640,9 @@ func Build(in Input) Briefing {
 	// Founder (2026-12-06): "I need to know relevant info now". When nothing
 	// is new since the last session, show what still matters (recent, still
 	// relevant, even if already seen) instead of an empty "all caught up".
-	if news == 0 && haveData && !in.Offline && !in.NoSources {
+	// Offline with a saved briefing: show it (v0.71 P0.3 READY_STALE), with
+	// one banner saying it's saved; never an empty "Couldn't check".
+	if news == 0 && haveData && !in.NoSources {
 		b.Stories = recap(in)
 		b.Stories = append(b.Stories, backfill(in, earlierCands, b.Stories, 8)...)
 		if len(b.Stories) > 0 {
@@ -648,6 +654,8 @@ func Build(in Input) Briefing {
 		b.BigPicture = append(b.BigPicture, t.Text)
 	}
 	switch {
+	case b.Recap && in.Offline:
+		b.State = StateCached // saved briefing; the check failed
 	case b.Recap && in.Fetching:
 		b.State = StateRefreshing // cached current state, shown at once while checking
 	case b.Recap:
@@ -662,8 +670,12 @@ func Build(in Input) Briefing {
 		b.State = StateFresh
 	case in.Fetching:
 		b.State = StateLoading
-	case in.Offline || !haveData:
-		b.State = StateUnavailable
+	case in.Offline:
+		b.State = StateUnavailable // every source failed and nothing is saved
+	case !haveData:
+		// Not checked yet (v0.71 P0.3: "Couldn't check" flashed on a cold
+		// start before the first fetch began): checking, never an error.
+		b.State = StateLoading
 	default:
 		b.State = StateCaughtUp
 	}
@@ -687,6 +699,11 @@ func Build(in Input) Briefing {
 		if archive {
 			b.Subtitle = SubtitleArchive
 		}
+		if b.State == StateCached {
+			b.Subtitle = fmt.Sprintf(SubtitleStale, Ago(in.CachedAt, in.Now))
+			b.Status, b.Complete = "", false
+			return b
+		}
 		b.Status = RecapStatus
 		b.Complete = true
 		if in.Fetching {
@@ -697,7 +714,11 @@ func Build(in Input) Briefing {
 	}
 	switch b.State {
 	case StateNoSource:
-		b.Subtitle = SubtitleNoSource
+		name := ShortName(in.GameName)
+		if name == "" {
+			name = "this game"
+		}
+		b.Subtitle = fmt.Sprintf(SubtitleNoSourceFor, name)
 	case StateCaughtUp:
 		b.Subtitle = SubtitleCaughtUp
 		b.Complete = true
@@ -1658,6 +1679,18 @@ func CheckedLabel(at, now time.Time) string {
 		return "Checked just now"
 	}
 	return "Checked " + Ago(at, now)
+}
+
+// UpdatedLabel is the footer's only text when no check is running (v0.71
+// P0.3: the footer never repeats the briefing's state): "Updated 4m ago".
+func UpdatedLabel(at, now time.Time) string {
+	switch {
+	case at.IsZero():
+		return "Not updated yet"
+	case now.Sub(at) < time.Minute:
+		return "Updated just now"
+	}
+	return "Updated " + Ago(at, now)
 }
 
 // StatusKind is the footer's freshness state (layout refinement 2026-12-07).

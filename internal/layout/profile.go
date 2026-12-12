@@ -162,11 +162,15 @@ var moreSections = []string{"discoveries", "coming", "health", "dev", "culture"}
 
 // gameTabs lists this game's tabs in order.
 func gameTabs(b briefing.Briefing) []tabDef {
-	// The seven tabs are always there, in the same order, so they never
-	// move; an empty one shows an honest empty state.
+	// Always in the same order. v0.71 P0.3 (L1): a tab shows only when it
+	// has something (an item or a data module); the bar closes up, no gaps
+	// and no "nothing here" pages. Catch Up is always there.
 	tabs := []tabDef{{0, "Catch Up"}}
+	groups := GroupStories(b)
 	for _, k := range tabOrder {
-		tabs = append(tabs, tabDef{tabID(k), tabLabels[k]})
+		if id := tabID(k); tabHasContent(b, groups, id) {
+			tabs = append(tabs, tabDef{id, tabLabels[k]})
+		}
 	}
 	if b.Presenter != nil && b.Presenter.Tab {
 		tabs = append(tabs, tabDef{TabPartners, "Partners"})
@@ -271,3 +275,18 @@ const ArrowScroll = 64.0
 // IsMetaTab: the tab index is the game's Meta tab (daily challenge "Check
 // a game's Meta tab").
 func IsMetaTab(i int) bool { return canonTab(i) == tabID("meta") }
+
+// tabHasContent (L1): whether a tab has anything to show. Catch Up,
+// Watch (video searches and creators for every game), Meta (ranking
+// videos, builds, tier tools) and Toolkit (resources and "Suggest a
+// resource") always have a module. What's New, Events and Community need
+// items (Community on CoD was only "see Toolkit").
+func tabHasContent(b briefing.Briefing, groups [][]int, id int) bool {
+	switch id {
+	case 0, TabToolkit, TabWatch, secIndex("meta") + 1:
+		return true
+	case secIndex("updates") + 1:
+		return b.LatestPatch != nil || len(tabStories(b, groups, id)) > 0
+	}
+	return len(tabStories(b, groups, id)) > 0
+}

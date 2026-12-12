@@ -188,12 +188,13 @@ func TestHonestFreshnessStates(t *testing.T) {
 	}{
 		{"first launch, nothing cached, fetching", Input{Game: g, Fetching: true}, StateLoading, SubtitleLoading, "Checking for updates…"},
 		{"nothing cached, fetch failed", Input{Game: g, Offline: true}, StateUnavailable, SubtitleFailed, ""},
-		{"never fetched is never 'caught up'", Input{Game: g}, StateUnavailable, SubtitleFailed, ""},
+		// v0.71 P0.3: not checked yet is checking, never an error (the cold-start flash).
+		{"never fetched is never 'caught up'", Input{Game: g}, StateLoading, SubtitleLoading, "Checking for updates…"},
 		{"stale cache while refreshing", Input{Game: g, Items: items, CachedAt: cached, Fetching: true}, StateRefreshing, SubtitleNews, "Saved 3h ago · checking for more"},
 		{"stale cache, refresh failed", Input{Game: g, Items: items, CachedAt: cached, Offline: true}, StateCached, SubtitleNews, "Saved 3h ago · Couldn't check for updates right now"},
 		{"fresh", Input{Game: g, Items: items, CachedAt: now}, StateFresh, SubtitleNews, "1 new update"},
 		{"fresh, nothing new", Input{Game: g, CachedAt: now}, StateCaughtUp, SubtitleCaughtUp, ""},
-		{"no source", Input{Game: g, NoSources: true}, StateNoSource, SubtitleNoSource, ""},
+		{"no source", Input{Game: g, NoSources: true}, StateNoSource, fmt.Sprintf(SubtitleNoSourceFor, "this game"), ""},
 	}
 	for _, c := range cases {
 		c.in.Settings, c.in.Now = st, now

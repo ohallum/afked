@@ -223,3 +223,11 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | My Games: Call of Duty and Black Ops 7 are one entry | internal/app:TestMyGamesOneEntryPerHub |
 | 2026-12-12 | Saved CoD identities merge once (games, favorites, mastery 165+215=380, unlocks, badges, builds.json with backup) | internal/store:TestMigrateCanonicalIDs |
 | 2026-12-12 | A hub's titles keep every hub Toolkit tool | internal/resources:TestHubTitlesShareTools |
+| 2026-12-12 | One state block per briefing (BC2 no-sources ×1, SWBF2 offline ×1), and the footer never repeats it | internal/layout:TestOneStateBlock |
+| 2026-12-12 | Offline with a saved briefing shows it with one banner, never "caught up" | internal/layout:TestOfflineShowsSavedBriefing |
+| 2026-12-12 | Cold start: checking, never "Couldn't check" before a check failed | internal/layout:TestColdStartNeverShowsError |
+| 2026-12-12 | Footer says "Updated 4m ago" | internal/layout:TestFooterSaysWhenUpdated |
+| 2026-12-12 | No briefing sources (E4): the game's Toolkit and "Suggest a resource" under the message | internal/layout:TestNoSourceShowsToolkit |
+| 2026-12-12 | Empty What's New / Events / Community tabs are hidden (L1) | internal/layout:TestEmptyTabsHidden |
+| 2026-12-12 | A saved briefing older than 3 h refreshes in the background when opened (Fortnite 23 h) | internal/app:TestStaleBriefingRefreshesOnOpen |
+| 2026-12-12 | A catalog game (Fall Guys) is never "Not the right game?" | internal/app:TestCatalogGameIsRecognised |

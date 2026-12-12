@@ -64,8 +64,10 @@ func TestOverviewHasNoCommunityLinks(t *testing.T) {
 	if strings.Contains(svg, ">All links →<") {
 		t.Fatal("Community links module should not be on the Overview")
 	}
-	if !strings.Contains(svg, ">Community<") {
-		t.Fatal("the Community tab is still there")
+	// v0.71 L1: the Community tab shows only when people are talking
+	// about something (the demo has no discussions).
+	if strings.Contains(svg, ">Community<") {
+		t.Fatal("an empty Community tab is shown")
 	}
 }
 
@@ -89,7 +91,7 @@ func TestReaderSourcesCollapsed(t *testing.T) {
 // Navigation handoff (2026-12-10): seven tabs in the approved order for
 // every kind of game, no More; old tab IDs still open their new home.
 func TestSevenTabsAndLegacyRoutes(t *testing.T) {
-	want := "Catch Up|What's New|Meta|Watch|Events|Community|Toolkit"
+	want := "Catch Up|What's New|Meta|Watch|Events|Toolkit" // v0.71 L1: no discussions, no Community tab
 	for _, tags := range [][]string{nil, {"shooter"}, {"rpg"}, {"sandbox"}} {
 		b := briefing.Demo(now)
 		b.Tags = tags
@@ -103,7 +105,7 @@ func TestSevenTabsAndLegacyRoutes(t *testing.T) {
 	}
 	b := briefing.Demo(now)
 	for old, home := range map[int]int{TabMore: tabOf("updates"), TabCreators: TabWatch, TabLoadouts: tabOf("meta"), tabOf("guides"): tabOf("meta"),
-		tabOf("media"): TabWatch, tabOf("rewards"): TabEvents, tabOf("culture"): tabOf("reddit"), tabOf("dev"): tabOf("updates")} {
+		tabOf("media"): TabWatch, tabOf("rewards"): TabEvents, tabOf("culture"): 0 /* Community hidden: no discussions (v0.71 L1) */, tabOf("dev"): tabOf("updates")} {
 		if got := validTab(b, old); got != home {
 			t.Fatalf("legacy tab %d opens %d, want %d", old, got, home)
 		}

@@ -122,7 +122,8 @@ func TestCaughtUpIsCompact(t *testing.T) {
 		t.Fatalf("caught-up should be compact: H=%v", L.H)
 	}
 	svg := L.SVG(0)
-	if !strings.Contains(svg, "All caught up. Time to play.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, WordmarkAfk[:30]) || !strings.Contains(svg, "caught up<") {
+	// v0.71 P0.3: said once in the body; the footer says when it updated.
+	if !strings.Contains(svg, "All caught up. Time to play.") || !strings.Contains(svg, ">Time to Play<") || !strings.Contains(svg, WordmarkAfk[:30]) || !strings.Contains(svg, ">Updated ") {
 		t.Fatal("caught-up copy missing from render")
 	}
 }
@@ -386,14 +387,14 @@ func TestContextualCategories(t *testing.T) {
 				t.Fatalf("tabs out of the approved order: %s", strings.Join(got, "|"))
 			}
 		}
-		if len(got) != 7 {
-			t.Fatalf("seven tabs: %v", got)
+		if len(got) < 5 || len(got) > 7 { // v0.71 L1: empty Events/Community/What's New hide
+			t.Fatalf("tabs: %v", got)
 		}
 		if got[0] != "Catch Up" {
 			t.Fatalf("Overview first: %v", got)
 		}
 	}
-	if s := strings.Join(tabsOf([]string{"shooter"}), "|"); s != "Catch Up|What's New|Meta|Watch|Events|Community|Toolkit" {
+	if s := strings.Join(tabsOf([]string{"shooter"}), "|"); s != "Catch Up|What's New|Meta|Watch|Events|Toolkit" { // no discussions: no Community (v0.71 L1)
 		t.Fatalf("shooter tabs: %s", s)
 	}
 }
@@ -524,7 +525,7 @@ func TestUpgradePhase1(t *testing.T) {
 	if strings.Contains(svg, "Since your last session since") || strings.Contains(svg, "since last played") {
 		t.Fatal("redundant session wording")
 	}
-	if !strings.Contains(svg, "Last played") || !strings.Contains(svg, "Checked ") {
+	if !strings.Contains(svg, "Last played") || !strings.Contains(svg, "Updated ") {
 		t.Fatal("banner says when last played; footer says when last checked")
 	}
 	if strings.Contains(svg, ">100%<") {
@@ -722,6 +723,8 @@ func TestQuietGameArchiveOnScreen(t *testing.T) {
 func TestNarrowTabsScroll(t *testing.T) {
 	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
 	b := pulseBriefing()
+	// Enough tabs to overflow 400 px (empty ones hide since v0.71).
+	b.LatestPatch = &briefing.Story{Item: sources.Item{ID: "p", Title: "Patch 1.2", Published: now}}
 	rows := func(L Layout) map[float64]bool {
 		ys := map[float64]bool{}
 		for _, h := range L.Hits {
@@ -731,11 +734,11 @@ func TestNarrowTabsScroll(t *testing.T) {
 		}
 		return ys
 	}
-	L := Build(b, UIState{}, ApproxMeasurer{}, 400, 900, now)
+	L := Build(b, UIState{}, ApproxMeasurer{}, 320, 900, now)
 	if len(rows(L)) != 1 || !hasHit(L, ActTabScroll) {
 		t.Fatalf("one scrolling row at 400px: rows=%d arrows=%v", len(rows(L)), hasHit(L, ActTabScroll))
 	}
-	L = Build(b, UIState{Tab: TabToolkit}, ApproxMeasurer{}, 400, 900, now)
+	L = Build(b, UIState{Tab: TabToolkit}, ApproxMeasurer{}, 320, 900, now)
 	found := false
 	for _, h := range L.Hits {
 		found = found || (h.Action == ActTab && h.Index == TabToolkit)

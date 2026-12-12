@@ -230,7 +230,9 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 	}
 	switch {
 	case b.NewsCount() == 0 && tab == 0 && !history:
-		statusCard()
+		if !st.SkipTop { // under Catch Up's top, the top already said it (v0.71 P0.3)
+			statusCard()
+		}
 		if b.LatestPatch != nil {
 			ops, h, hits := latestPatchCard(m, b, st, inner, now)
 			addOps(ops, pad, cyy)

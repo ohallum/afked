@@ -62,6 +62,16 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			add([]Op{{Kind: OpText, X: 16, Y: 16 + float64(k)*24, Text: ln, Font: Font{Size: 16, Line: 24, Weight: 600}, Color: T.Text}}, pad, cy)
 		}
 		cy += h + 14
+		if b.State == briefing.StateNoSource {
+			// E4 (v0.71 P0.3): "Here's what we've got:" — the game's Toolkit,
+			// with its "Suggest a resource" button, right here.
+			ops, th, hits := toolkitTab(m, b, st, inner, now)
+			add(ops, pad, cy)
+			for _, h := range hits {
+				addHit(h, pad, cy)
+			}
+			cy += th + 10
+		}
 	} else {
 		// Intelligence 2.0 Phase 1: one plan for the top; each story once.
 
@@ -253,9 +263,6 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	// AFKed"): the full overview's sections follow the curated top.
 	if wide && depthOf(st) != DepthQuick && (len(b.Stories) > 0 || b.LatestPatch != nil || len(b.TopVideos) > 0 || b.YouTubeTrending != "") {
 		hd := "Everything else for " + briefing.ShortName(b.GameName)
-		add([]Op{{Kind: OpText, X: 0, Y: 4, Text: hd, Font: Font{Size: 18, Line: 24, Weight: 700}, Color: T.Text},
-			{Kind: OpLine, X: 0, Y: 36, W: inner, H: 1, Fill: T.Divider}}, pad, cy)
-		cy += 48
 		gst := st
 		gst.Full, gst.SkipTop, gst.Tab, gst.Scroll = true, true, 0, 0
 		gst.SkipVideos = videosShown
@@ -275,6 +282,13 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			gst.Exclude[b.Edge.Index] = true
 		}
 		g := buildGrid(b, gst, m, width, 1e9, now)
+		if hasText(g.Content) { // never a heading over nothing (v0.71 P0.3)
+			add([]Op{{Kind: OpText, X: 0, Y: 4, Text: hd, Font: Font{Size: 18, Line: 24, Weight: 700}, Color: T.Text},
+				{Kind: OpLine, X: 0, Y: 36, W: inner, H: 1, Fill: T.Divider}}, pad, cy)
+			cy += 48
+		} else {
+			g = Layout{}
+		}
 		for _, op := range g.Content {
 			op.Y += cy
 			C = append(C, op)
@@ -939,12 +953,18 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 		parts = append(parts, "fresh meta picks")
 	}
 	line := ""
+	stale := b.State == briefing.StateCached // the check failed; this is saved
 	switch {
 	case len(parts) > 0:
 		line = strings.Join(parts, " · ")
 		line = strings.ToUpper(line[:1]) + line[1:]
+	case stale:
+		line = "Here's where the game stood when AFKed last checked."
+	case b.State == briefing.StateLoading || b.State == briefing.StateRefreshing:
+		line = "Checking what changed…"
 	case !b.CachedAt.IsZero():
-		line = "Nothing big changed. You're caught up."
+		// v0.71 P0.3: said once, only after a successful check.
+		line = "All caught up since your last session. Time to play."
 	default:
 		line = "Checking what changed…"
 	}
@@ -962,6 +982,15 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 	for _, ln := range Wrap(m, line, FontBody, w-4, 3) {
 		ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text})
 		y += lineH(FontBody)
+	}
+	if stale {
+		// The one E7 banner over a saved briefing (v0.71 P0.3).
+		y += 4
+		msg := fmt.Sprintf(briefing.SubtitleStale, briefing.Ago(b.CachedAt, now))
+		for _, ln := range Wrap(m, msg, FontSmallB, w-4, 2) {
+			ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontSmallB, Color: T.Warning})
+			y += lineH(FontSmallB)
+		}
 	}
 	return ops, y
 }
@@ -1067,4 +1096,14 @@ func statStrip(m Measurer, b briefing.Briefing, plan briefing.Plan, w float64, n
 			Op{Kind: OpText, X: x + 18, Y: 12 + lineH(big), Text: t.lbl, Font: FontSmallB, Color: T.Text2})
 	}
 	return ops, th
+}
+
+// hasText: the ops draw some text.
+func hasText(ops []Op) bool {
+	for _, op := range ops {
+		if op.Kind == OpText && strings.TrimSpace(op.Text) != "" {
+			return true
+		}
+	}
+	return false
 }
