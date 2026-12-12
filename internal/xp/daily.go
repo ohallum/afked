@@ -32,7 +32,8 @@ var Challenges = []Challenge{
 	{"video2", "Watch 2 videos about your games", VideoWatch, 2, 40},
 	{"minimize", "Minimize AFKed, then reopen it", Restore, 1, 30},
 	{"read3", "Read 3 stories", ContentView, 3, 40},
-	{"brief1", "Finish a briefing", BriefDone, 1, 30},
+	// Founder, 2026-12-12: a briefing is finished by hitting Time to Play.
+	{"brief1", "Finish a briefing with Time to Play", TimeToPlay, 1, 30},
 	{"launch2", "Launch 2 different games", GameLaunch, 2, 40},
 	{"links2", "Open 2 sources or creator links", LinkClick, 2, 30},
 	{"buildlab", "Open Build Lab", BuildLabUse, 1, 30},
@@ -116,10 +117,8 @@ func pickDaily(day, seed string) []string {
 		if len(out) == 3 {
 			break
 		}
-		if !easy[id] || id != out[0] {
-			if id != out[0] {
-				out = append(out, id)
-			}
+		if !easy[id] { // one quick challenge a day; both count Time to Play
+			out = append(out, id)
 		}
 	}
 	return out
