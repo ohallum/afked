@@ -4261,7 +4261,25 @@
    }
   ],
   "assets": "Class/spec icons: Blizzard permission needed (Wowhead's icon CDN is not a licence).",
-  "limits": "Spec builds come from AFKed's weekly Warcraft Logs summary (permitted, Forever/Retail per edition). Guides from Icy Veins and Wowhead are link-out unless their feed publishes them."
+  "limits": "Spec builds come from AFKed's weekly Warcraft Logs summary (permitted, Forever/Retail per edition). Guides from Icy Veins and Wowhead are link-out unless their feed publishes them.",
+  "pins": {
+   "label": "Classes",
+   "values": [
+    "Death Knight",
+    "Demon Hunter",
+    "Druid",
+    "Evoker",
+    "Hunter",
+    "Mage",
+    "Monk",
+    "Paladin",
+    "Priest",
+    "Rogue",
+    "Shaman",
+    "Warlock",
+    "Warrior"
+   ]
+  }
  },
  {
   "game": "bnet-wow@classic",
@@ -4396,7 +4414,21 @@
     "kind": "stats",
     "access": "link"
    }
-  ]
+  ],
+  "pins": {
+   "label": "Classes",
+   "values": [
+    "Druid",
+    "Hunter",
+    "Mage",
+    "Paladin",
+    "Priest",
+    "Rogue",
+    "Shaman",
+    "Warlock",
+    "Warrior"
+   ]
+  }
  },
  {
   "game": "bnet-wow@forever",
@@ -4596,7 +4628,21 @@
    }
   ],
   "assets": "Class icons: Blizzard permission needed; cards show class names until then.",
-  "limits": "Builds: weekly Warcraft Logs summary for Forever (statistical). Farming spots and raid guides come only from articles the permitted feeds publish; there is no structured farming data source, so coordinates/gold per hour show only when an article states them."
+  "limits": "Builds: weekly Warcraft Logs summary for Forever (statistical). Farming spots and raid guides come only from articles the permitted feeds publish; there is no structured farming data source, so coordinates/gold per hour show only when an article states them.",
+  "pins": {
+   "label": "Classes",
+   "values": [
+    "Druid",
+    "Hunter",
+    "Mage",
+    "Paladin",
+    "Priest",
+    "Rogue",
+    "Shaman",
+    "Warlock",
+    "Warrior"
+   ]
+  }
  },
  {
   "game": "bnet-wow@retail",
@@ -4744,7 +4790,25 @@
     "kind": "stats",
     "access": "link"
    }
-  ]
+  ],
+  "pins": {
+   "label": "Classes",
+   "values": [
+    "Death Knight",
+    "Demon Hunter",
+    "Druid",
+    "Evoker",
+    "Hunter",
+    "Mage",
+    "Monk",
+    "Paladin",
+    "Priest",
+    "Rogue",
+    "Shaman",
+    "Warlock",
+    "Warrior"
+   ]
+  }
  },
  {
   "game": "bnet-hearthstone",
@@ -5136,7 +5200,21 @@
     "kind": "specialist",
     "access": "link"
    }
-  ]
+  ],
+  "pins": {
+   "label": "Classes",
+   "values": [
+    "Druid",
+    "Hunter",
+    "Mage",
+    "Paladin",
+    "Priest",
+    "Rogue",
+    "Shaman",
+    "Warlock",
+    "Warrior"
+   ]
+  }
  },
  {
   "game": "riot-lor",

@@ -378,7 +378,7 @@ func CardSVG(b briefing.Briefing, st UIState, m Measurer, w float64, kind string
 		// Intelligence 2.0: the Overview's top as the player sees it.
 		p := briefing.Compose(b, now)
 		if kind == "catch-up" && len(p.CatchUp) > 0 {
-			ops, h, _ = catchUpCard(m, p.CatchUp, st, w)
+			ops, h, _ = catchUpCard(m, b, p.CatchUp, st, w)
 		}
 		if kind == "next-move" && len(p.NextMove) > 0 {
 			ops, h, _ = nextMoveCard(m, p.NextMove, st, w, now)

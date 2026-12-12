@@ -254,3 +254,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Game modules follow the catch-up's rules (asides, tags, numbered repeats, superseded fix-only patches) | internal/briefing:TestModulesFollowTheRules |
 | 2026-12-12 | A quiet game (Destiny 2) leads with its latest word, developer first, dated; curated status line | internal/briefing:TestQuietGameLatestWord |
 | 2026-12-12 | The demo briefings pass every intelligence rule (briefing.Audit) | internal/briefing:TestDemoPassesAudit |
+| 2026-12-12 | Pinned classes come first in the catch-up; nothing hidden; line count unchanged | internal/briefing:TestPinnedClassesComeFirst |
+| 2026-12-12 | "Pin classes" control for games with pins (WoW), chips per class, none for CS2 | internal/layout:TestPinControl |
+| 2026-12-12 | Esports placed per game (CS2 Major near the top, WoW world first lower) | internal/briefing:TestEsportsByGame |
+| 2026-12-12 | Catch-up: 3–5 lines, up to 7 only for more gameplay changes | internal/briefing:TestCatchUpStretchesForChanges |
+| 2026-12-12 | A viral video for the game is on the first tab | internal/layout:TestViralVideoOnFirstTab |

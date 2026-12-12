@@ -31,6 +31,9 @@ type IntelProfile struct {
 	Secondary []Topic `json:"secondary,omitempty"`
 	// Modes: game modes whose advice doesn't mix (Warzone vs Multiplayer).
 	Modes []Mode `json:"modes,omitempty"`
+	// Pins: what a player can pin to see first (WoW: classes). Pinned
+	// changes lead; nothing else is hidden (founder, 2026-12-12).
+	Pins *PinSet `json:"pins,omitempty"`
 	// Filters: the optional lightweight filters that apply (class, role…).
 	Filters []string `json:"filters,omitempty"`
 	// Terms: words the community uses for this game (they make a story
@@ -301,4 +304,10 @@ func (c *Catalog) ProfileForKey(key string) *IntelProfile {
 		}
 	}
 	return ProfileFor(g.ID)
+}
+
+// PinSet: the values a player can pin ("Classes": Mage, Priest…).
+type PinSet struct {
+	Label  string   `json:"label"`
+	Values []string `json:"values"`
 }

@@ -43,6 +43,11 @@ These rules are enforced by tests. Read them before changing extraction, cluster
 30. **A quiet game shows its latest word.** When nothing was posted in two weeks, the catch-up shows the newest history, the developer's own posts first, dated "Latest · Oct 29", never counted as new. History is never dropped for its age, only when it's over (an ended event, a past server issue); news dropped for age still feeds it. *(Destiny 2, founder 2026-12-12; `briefing:TestQuietGameLatestWord`)*
 31. **Where the game stands, when that's what matters.** A curated status line (catalog `status`: live service ended, servers closing) in AFKed's words, from the developer's own post, credited. Only what the developer's posts say. *(`briefing:TestQuietGameLatestWord`)*
 
+32. **Pins put a player's choices first, never instead.** A game can offer values to pin (WoW: classes, in its profile's `pins`). Pinned changes lead the catch-up, inside a line ("Buffed: Mage Ice Barrier…" first) and across lines ("Buff · Mage"); every other change still shows, and the number of lines doesn't change. (Founder, 2026-12-12.) *(`briefing:TestPinnedClassesComeFirst`, `layout:TestPinControl`)*
+33. **Esports where the game lives on it.** Tournament and pro-play news is never an aside; it sits with new content where esports is a primary category of the game (its profile: CS2, League, Dota 2, Valorant, R6, Overwatch 2…) and lower elsewhere (WoW's world-first races). *(`briefing:TestEsportsByGame`)*
+34. **3–5 lines, up to 7 for changes.** The catch-up stretches past five only to fit more gameplay changes; it reads in order of importance whichever pass picked a line. *(`briefing:TestCatchUpStretchesForChanges`)*
+35. **A viral video for the game is on the first tab** (Worth Watching, by views). Official trailers may be catch-up lines. *(`layout:TestViralVideoOnFirstTab`)*
+
 ## Checking every briefing
 
 `briefing.Audit` checks a finished page against rules 18–30 at once. Run it on any AFKed cache folder with `go run ./cmd/afked-audit -cache <folder>` (the founder's 27 cached games: 0 issues, 2026-12-12). CI runs it on every flagship game's live sources in the validation report ("Intelligence rules"). A new rule gets a check in `Audit` as well as its test.

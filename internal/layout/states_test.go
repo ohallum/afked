@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/catalog"
 	"afked/internal/sources"
 	"afked/internal/store"
 )
@@ -126,5 +127,70 @@ func TestEmptyTabsHidden(t *testing.T) {
 	}
 	if got != "Catch Up,What's New,Meta,Watch,Toolkit" {
 		t.Errorf("tabs %s", got)
+	}
+}
+
+// TestPinControl: games with something to pin (WoW classes) get "Pin
+// classes" on the catch-up; open, one chip per class; others get nothing.
+func TestPinControl(t *testing.T) {
+	b := briefing.Briefing{GameName: "WoW Forever", Intel: catalog.ProfileFor("bnet-wow@forever")}
+	if b.Intel == nil || b.Intel.Pins == nil {
+		t.Fatal("WoW Forever's profile has classes to pin")
+	}
+	rows := []briefing.CatchRow{{Text: "Buffed: Mage Ice Barrier", Label: "Buff", Index: 0}}
+	ops, _, hits := catchUpCard(ApproxMeasurer{}, b, rows, UIState{}, 700)
+	if !strings.Contains(opsText(ops), "Pin classes") || !hasHitIn(hits, ActIntelPinMenu) || hasHitIn(hits, ActIntelPin) {
+		t.Fatalf("closed control:\n%s", opsText(ops))
+	}
+	b.IntelPrefs.Pins = []string{"Mage"}
+	ops, _, hits = catchUpCard(ApproxMeasurer{}, b, rows, UIState{PinOpen: true}, 700)
+	n := 0
+	for _, h := range hits {
+		if h.Action == ActIntelPin {
+			n++
+		}
+	}
+	if n != len(b.Intel.Pins.Values) || !strings.Contains(opsText(ops), "Pinned: Mage") {
+		t.Fatalf("open: %d chips\n%s", n, opsText(ops))
+	}
+	if got := TogglePin(TogglePin([]string{"Mage"}, "Priest"), "mage"); len(got) != 1 || got[0] != "Priest" {
+		t.Errorf("toggle: %v", got)
+	}
+	cs := briefing.Briefing{GameName: "Counter-Strike 2", Intel: catalog.ProfileFor("steam-730")}
+	if ops, _, _ := catchUpCard(ApproxMeasurer{}, cs, rows, UIState{}, 700); strings.Contains(opsText(ops), "Pin ") {
+		t.Error("nothing to pin in CS2")
+	}
+}
+
+func hasHitIn(hs []Hit, a Action) bool {
+	for _, h := range hs {
+		if h.Action == a {
+			return true
+		}
+	}
+	return false
+}
+
+// TestViralVideoOnFirstTab (founder, 2026-12-12: "any video that is super
+// viral that is relevant to that game should be somewhere on the first
+// tab"): a video with far more views than the rest is on Catch Up.
+func TestViralVideoOnFirstTab(t *testing.T) {
+	now := stateNow
+	vid := func(id, title string, views int, hrs int) sources.Item {
+		return sources.Item{ID: id, Title: title, Kind: "video", Role: "creator", Source: "Creator " + id, URL: "https://www.youtube.com/watch?v=" + id,
+			Category: sources.CatVideo, Views: views, Published: now.Add(-time.Duration(hrs) * time.Hour)}
+	}
+	items := []sources.Item{
+		{ID: "p", Title: "Patch 2.1 notes", Category: sources.CatPatch, Official: true, Kind: "official", Source: "Steam News", URL: "https://x/p", Published: now.Add(-5 * time.Hour), Highlights: []string{"Dash cooldown reduced from 8s to 6s"}},
+		vid("v1", "Ranked tips for the new season", 18000, 20),
+		vid("v2", "Best settings for more FPS in Starfall Arena", 25000, 30),
+		vid("viral", "Starfall Arena's new hero trailer broke the internet", 3200000, 40),
+		vid("v3", "Every change in patch 2.1 explained", 12000, 10),
+	}
+	b := briefing.Build(briefing.Input{GameKey: "steam-1", GameName: "Starfall Arena", Items: items, Now: now, CachedAt: now, Settings: store.DefaultSettings(),
+		Game: &store.GameState{Launches: 2, LastEnd: now.AddDate(0, 0, -3), Shown: map[string]int64{}}})
+	txt := texts(Build(b, UIState{}, ApproxMeasurer{}, 760, 4000, now))
+	if !strings.Contains(txt, "broke the internet") {
+		t.Fatalf("viral video not on the first tab:\n%s", txt)
 	}
 }

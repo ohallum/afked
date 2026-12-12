@@ -122,13 +122,18 @@ func alertCard(m Measurer, r briefing.CatchRow, st UIState, w float64) ([]Op, fl
 
 // catchUpCard: "The 30-second catch-up". Row 1 is the top development
 // (larger type: unequal stories don't get equal prominence).
-func catchUpCard(m Measurer, rows []briefing.CatchRow, st UIState, w float64) ([]Op, float64, []Hit) {
+func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st UIState, w float64) ([]Op, float64, []Hit) {
 	T := Theme
 	ip := 16.0
 	var ops []Op
 	var hits []Hit
 	y := ip
 	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "The 30-second catch-up", Font: FontTitle, Color: T.Text})
+	if po, ph, pHits := pinControl(m, b, st, ip, y, w-2*ip); ph >= 0 {
+		ops = append(ops, po...)
+		hits = append(hits, pHits...)
+		y += ph
+	}
 	y += lineH(FontTitle) + 10
 	for k, r := range rows {
 		if k > 0 {
@@ -300,4 +305,75 @@ func nextMoveCard(m Measurer, moves []briefing.Action, st UIState, w float64, no
 	}
 	y += ip - 12
 	return append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: 12, Fill: T.CardBg, Border: T.Divider, HasBorder: true}}, ops...), y, hits
+}
+
+// pinControl: "Pin classes" (or "Pinned: Mage, Priest") beside the
+// catch-up's title; open, the game's values as chips that toggle. Pinned
+// changes lead; nothing else is hidden. Returns extra height below the
+// title (0 closed), or -1 when the game has nothing to pin.
+func pinControl(m Measurer, b briefing.Briefing, st UIState, x, y, w float64) ([]Op, float64, []Hit) {
+	if b.Intel == nil || b.Intel.Pins == nil || len(b.Intel.Pins.Values) == 0 {
+		return nil, -1, nil
+	}
+	T := Theme
+	ps := b.Intel.Pins
+	pinned := map[string]bool{}
+	for _, p := range b.IntelPrefs.Pins {
+		pinned[strings.ToLower(p)] = true
+	}
+	lbl := "Pin " + strings.ToLower(ps.Label)
+	if len(b.IntelPrefs.Pins) > 0 {
+		lbl = "Pinned: " + strings.Join(b.IntelPrefs.Pins, ", ")
+	}
+	lbl = line1(m, lbl, FontSmallB, w*0.5)
+	lw := m.Width(lbl, FontSmallB)
+	ly := y + (lineH(FontTitle)-lineH(FontSmallB))/2
+	ops := []Op{{Kind: OpText, X: x + w - lw, Y: ly, Text: lbl, Font: FontSmallB, Color: T.AccentSoft}}
+	hits := []Hit{{X: x + w - lw - 6, Y: ly - 4, W: lw + 12, H: lineH(FontSmallB) + 8, Action: ActIntelPinMenu, Key: true, Tip: "Pin " + strings.ToLower(ps.Label) + " to see their changes first"}}
+	if !st.PinOpen {
+		return ops, 0, hits
+	}
+	cy := y + lineH(FontTitle) + 8
+	cx := x
+	h := 26.0
+	for _, v := range ps.Values {
+		cw := m.Width(v, FontSmallB) + 20
+		if cx > x && cx+cw > x+w {
+			cx = x
+			cy += h + 6
+		}
+		on := pinned[strings.ToLower(v)]
+		fill, col := T.CardBg, T.Text2
+		if on {
+			fill, col = Mix(TokBrandAfkPurple, T.CardBg, 0.45), T.Text
+		}
+		ops = append(ops, Op{Kind: OpRoundRect, X: cx, Y: cy, W: cw, H: h, Radius: h / 2, Fill: fill, Border: T.Divider, HasBorder: true},
+			Op{Kind: OpText, X: cx + 10, Y: cy + (h-lineH(FontSmallB))/2, Text: v, Font: FontSmallB, Color: col})
+		tip := "Pin " + v + ": its changes come first"
+		if on {
+			tip = "Unpin " + v
+		}
+		hits = append(hits, Hit{X: cx, Y: cy, W: cw, H: h, Action: ActIntelPin, URL: v, Key: true, Tip: tip})
+		cx += cw + 6
+	}
+	note := "Pinned changes come first. Everything else still shows."
+	ops = append(ops, Op{Kind: OpText, X: x, Y: cy + h + 6, Text: line1(m, note, FontSmall, w), Font: FontSmall, Color: T.Text3})
+	return ops, cy + h + 6 + lineH(FontSmall) + 4 - (y + lineH(FontTitle) + 10) + 10, hits
+}
+
+// TogglePin adds or removes a pinned value (case-insensitive), keeping order.
+func TogglePin(pins []string, v string) []string {
+	var out []string
+	found := false
+	for _, p := range pins {
+		if strings.EqualFold(p, v) {
+			found = true
+			continue
+		}
+		out = append(out, p)
+	}
+	if !found && v != "" {
+		out = append(out, v)
+	}
+	return out
 }

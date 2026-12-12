@@ -189,6 +189,9 @@ type IntelPrefs struct {
 	Topic  string         `json:"topic,omitempty"`  // last topic chosen on Catch Up
 	Opens  map[string]int `json:"opens,omitempty"`  // topic id -> times opened
 	Reveal bool           `json:"reveal,omitempty"` // show possible spoilers
+	// Pins: values pinned to come first (a WoW class); changes about them
+	// lead, nothing else is hidden.
+	Pins []string `json:"pins,omitempty"`
 }
 
 // Metrics are local-only counters for the success metrics in the brand spec

@@ -1259,6 +1259,15 @@ func (o *Overlay) activate(h layout.Hit) {
 		p.Mode = h.URL
 		o.setIntel(p)
 		o.relayout()
+	case layout.ActIntelPinMenu:
+		o.st.PinOpen = !o.st.PinOpen
+		o.relayout()
+	case layout.ActIntelPin:
+		// Pin / unpin a value (a WoW class); saved per game like the mode.
+		p := o.b.IntelPrefs
+		p.Pins = layout.TogglePin(p.Pins, h.URL)
+		o.setIntel(p)
+		o.relayout()
 	case layout.ActSaveVideo:
 		// A video's star saves that one video (founder, 2026-12-11).
 		if o.CB.ToggleSavedVideo != nil && h.URL != "" {

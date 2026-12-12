@@ -122,7 +122,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			rightW := inner - leftW - 14
 			lh, rh := 0.0, 0.0
 			if len(plan.CatchUp) > 0 {
-				ops, h, hits := catchUpCard(m, plan.CatchUp, st, leftW)
+				ops, h, hits := catchUpCard(m, b, plan.CatchUp, st, leftW)
 				add(ops, pad, cy)
 				for _, x := range hits {
 					addHit(x, pad, cy)
@@ -146,7 +146,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 				cy += math.Max(lh, rh) + 12
 			}
 		} else if len(plan.CatchUp) > 0 {
-			place1(catchUpCard(m, plan.CatchUp, st, inner))
+			place1(catchUpCard(m, b, plan.CatchUp, st, inner))
 		}
 		// The game's own primary intelligence (ADR-0021), right after what
 		// changed: what this game's players check before they play.

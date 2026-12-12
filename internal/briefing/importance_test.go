@@ -346,3 +346,81 @@ func TestModulesFollowTheRules(t *testing.T) {
 		t.Errorf("module rows:\n%s", txt)
 	}
 }
+
+// TestPinnedClassesComeFirst (founder, 2026-12-12: "you can pin the
+// classes you want prioritized, but still needs to include information in
+// the 30 second catch about the changes as a whole").
+func TestPinnedClassesComeFirst(t *testing.T) {
+	buff := func(s string) intel.Fact { return intel.Fact{Kind: "buff", Text: s} }
+	nerf := func(s string) intel.Fact { return intel.Fact{Kind: "nerf", Text: s} }
+	mk := func() Briefing {
+		return Briefing{GameName: "WoW Forever", Stories: []Story{
+			st(0, "Hunter Nerfed in WoW: Forever Hotfixes", intel.Updates, 110, "press", []intel.Fact{nerf("Hunter Arcane Shot damage reduced by 10%"), nerf("Hunter Summon Hawk damage reduced by 15%")}),
+			st(1, "Mage and Priest Shields Buffed in Latest Hotfixes", intel.Updates, 100, "press", []intel.Fact{
+				buff("Warlock Drain Life increased by 20%"), buff("Mage Ice Barrier shield increased by 20%"), buff("Priest Power Word: Shield increased by 30%")}),
+			st(2, "Rogue Buffs and Tank Threat Changes", intel.Updates, 95, "press", []intel.Fact{buff("Rogue Sinister Strike damage increased by 10%"), buff("Rogue Eviscerate damage increased by 8%")}),
+		}}
+	}
+	plain := rowTexts(Compose(mk(), impNow))
+	b := mk()
+	b.IntelPrefs.Pins = []string{"Mage"}
+	p := Compose(b, impNow)
+	got := rowTexts(p)
+	if !strings.HasPrefix(got, "Buffed: Mage Ice Barrier shield") {
+		t.Errorf("the pinned class's line leads, its change first in it:\n%s", got)
+	}
+	if !p.CatchUp[0].Pinned || !strings.HasSuffix(p.CatchUp[0].Label, "· Mage") {
+		t.Errorf("label %q pinned=%v", p.CatchUp[0].Label, p.CatchUp[0].Pinned)
+	}
+	// Nothing hidden: the same lines, the whole change set.
+	for _, want := range []string{"Hunter", "Rogue", "Warlock", "Priest"} {
+		if strings.Contains(plain, want) && !strings.Contains(got, want) {
+			t.Errorf("pinning hid %s:\n%s", want, got)
+		}
+	}
+	if len(p.CatchUp) != len(Compose(mk(), impNow).CatchUp) {
+		t.Error("pinning changed how many lines show")
+	}
+	if PinOf("Mage's Ice Barrier", []string{"Mage"}) != "Mage" || PinOf("Image quality", []string{"Mage"}) != "" {
+		t.Error("PinOf matches whole words only")
+	}
+}
+
+// TestEsportsByGame (founder, 2026-12-12): esports near the top where it's
+// central to the game (CS2, League, Dota 2: their profiles say so), lower
+// for WoW.
+func TestEsportsByGame(t *testing.T) {
+	cs := Briefing{GameName: "Counter-Strike 2", Intel: catalog.ProfileFor("steam-730")}
+	wow := Briefing{GameName: "WoW Forever", Intel: catalog.ProfileFor("bnet-wow@forever")}
+	if cs.Intel == nil || wow.Intel == nil {
+		t.Skip("profiles")
+	}
+	major := st(0, "Playoffs at the PGL Singapore Major", intel.Community, 88, "official", nil)
+	if got := importanceIn(cs, major); got != ImportanceContent {
+		t.Errorf("CS2 Major: %d", got)
+	}
+	rwf := st(0, "World First Hyjal Summit Cleared by Vexillum in WoW: Forever", intel.Viral, 62, "press", nil)
+	if got := importanceIn(wow, rwf); got != ImportanceUseful {
+		t.Errorf("WoW world first: %d", got)
+	}
+}
+
+// TestCatchUpStretchesForChanges (founder: 3–5 lines, up to 7 when the
+// relevant changes need it): more than five gameplay changes use up to
+// seven lines; other news never stretches it.
+func TestCatchUpStretchesForChanges(t *testing.T) {
+	var ss []Story
+	for i, c := range []string{"Warrior", "Paladin", "Hunter", "Rogue", "Priest", "Shaman", "Mage", "Warlock"} {
+		ss = append(ss, st(i, c+" Buffed in Latest Hotfixes", intel.Updates, float64(100-i), "press", []intel.Fact{{Kind: "buff", Text: c + " core ability damage increased by 10%"}}))
+	}
+	if n := len(Compose(Briefing{GameName: "WoW Forever", Stories: ss}, impNow).CatchUp); n != 7 {
+		t.Errorf("8 class changes: %d lines, want 7", n)
+	}
+	var news []Story
+	for i := 0; i < 8; i++ {
+		news = append(news, st(i, fmt.Sprintf("New raid guide part %d for the best builds", i), intel.Guides, float64(90-i), "press", nil))
+	}
+	if n := len(Compose(Briefing{GameName: "WoW Forever", Stories: news}, impNow).CatchUp); n > 5 {
+		t.Errorf("guides stretched the catch-up to %d lines", n)
+	}
+}

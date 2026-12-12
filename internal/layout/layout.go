@@ -133,6 +133,8 @@ const (
 	ActLabField         // Build Lab: focus a text field (URL = field id)
 	ActIntelTopic       // game intelligence: show a topic (URL = topic id)
 	ActIntelMode        // game intelligence: mode filter (URL = mode; "" = all)
+	ActIntelPin         // catch-up: pin / unpin a value (URL = "Mage")
+	ActIntelPinMenu     // catch-up: open / close the pin chips
 )
 
 // Hit is a clickable region.
@@ -159,6 +161,9 @@ type HoverKey struct {
 
 // UIState is the overlay's interactive state.
 type UIState struct {
+	// PinOpen: the catch-up's pin chips are open (founder, 2026-12-12:
+	// "you can pin the classes you want prioritized").
+	PinOpen bool
 	// ResizeEdge: "left" or "right", the edge that drags to resize ("" off).
 	ResizeEdge  string
 	ResizeOuter bool // dragging the outer edge

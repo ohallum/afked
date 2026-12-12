@@ -1949,7 +1949,7 @@ type Presenter struct {
 // ChangeSummary: for two or more balance changes to different things,
 // "Buffed: A, B and C" (and "Nerfed: …"), naming at most three per side
 // plus "N more", in the article's own words. "" otherwise.
-func ChangeSummary(facts []intel.Fact) string {
+func ChangeSummary(facts []intel.Fact, pins ...string) string {
 	var buffs, nerfs []string
 	seen := map[string]bool{}
 	for _, f := range facts {
@@ -1971,6 +1971,8 @@ func ChangeSummary(facts []intel.Fact) string {
 	if len(buffs)+len(nerfs) < 2 {
 		return ""
 	}
+	// Pinned first (a pinned WoW class), the rest after: nothing dropped.
+	buffs, nerfs = pinnedFirst(buffs, pins), pinnedFirst(nerfs, pins)
 	list := func(xs []string) string {
 		if len(xs) > 3 {
 			return strings.Join(xs[:3], ", ") + fmt.Sprintf(" and %d more", len(xs)-3)
@@ -1988,4 +1990,55 @@ func ChangeSummary(facts []intel.Fact) string {
 		parts = append(parts, "Nerfed: "+list(nerfs))
 	}
 	return strings.Join(parts, " · ")
+}
+
+// pinnedFirst: the subjects that name a pinned value first, in order.
+func pinnedFirst(xs []string, pins []string) []string {
+	if len(pins) == 0 {
+		return xs
+	}
+	var a, b []string
+	for _, x := range xs {
+		if PinOf(x, pins) != "" {
+			a = append(a, x)
+		} else {
+			b = append(b, x)
+		}
+	}
+	return append(a, b...)
+}
+
+// PinOf: the first pinned value a text names ("Mage Ice Barrier" → Mage).
+func PinOf(text string, pins []string) string {
+	t := " " + strings.ToLower(text) + " "
+	for _, p := range pins {
+		w := strings.ToLower(strings.TrimSpace(p))
+		if w == "" {
+			continue
+		}
+		for _, form := range []string{w, w + "s", w + "'s", w + "’s"} {
+			for _, sep := range []string{" ", ":", ",", "."} {
+				if strings.Contains(t, " "+form+sep) {
+					return p
+				}
+			}
+		}
+	}
+	return ""
+}
+
+// StoryPin: the pinned value a story is about (its headline or changes).
+func StoryPin(s Story, pins []string) string {
+	if len(pins) == 0 {
+		return ""
+	}
+	if p := PinOf(s.Title, pins); p != "" {
+		return p
+	}
+	for _, f := range s.Facts {
+		if p := PinOf(f.Text, pins); p != "" {
+			return p
+		}
+	}
+	return ""
 }

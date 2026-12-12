@@ -55,6 +55,8 @@ type CatchRow struct {
 	// Article: from a media outlet. It names its source and opens on the
 	// outlet's page; AFKed doesn't summarize its contents.
 	Article bool
+	// Pinned: about a value the player pinned (a WoW class).
+	Pinned bool
 }
 
 // Action is one "Your Next Move" row.
@@ -83,14 +85,17 @@ func (p Plan) Has(i int) bool { return p.Used[i] }
 var reAlert = regexp.MustCompile(`(?i)\b(outage|servers? (are )?down|down for|maintenance|downtime|login (issues|problems)|can'?t (log ?in|connect)|disconnect(s|ing|ions)?|crash(es|ing)? on launch|game-?breaking|critical (bug|issue)|rollback|disabled|known issue)`)
 
 const (
-	catchMax  = 5
-	moveMax   = 3
-	urgentFor = 72 * time.Hour
+	catchMax = 5
+	// catchStretch: the most lines, used only for more gameplay changes.
+	catchStretch = 7
+	moveMax      = 3
+	urgentFor    = 72 * time.Hour
 )
 
 // Compose builds the plan. Pure: same briefing and time, same plan.
 func Compose(b Briefing, now time.Time) Plan {
 	p := Plan{Used: map[int]bool{}}
+	pins := b.IntelPrefs.Pins
 	use := func(i int) { p.Used[i] = true }
 
 	// 1. Critical alert: a confirmed (official or 2+ outlets) health story
@@ -156,9 +161,13 @@ func Compose(b Briefing, now time.Time) Plan {
 	// changes, then new content, then guides and finds; corporate news
 	// last. Within a tier, the engine's rank.
 	sort.SliceStable(cs, func(i, j int) bool {
-		ti, tj := Importance(cs[i].s), Importance(cs[j].s)
+		ti, tj := importanceIn(b, cs[i].s), importanceIn(b, cs[j].s)
 		if ti != tj {
 			return ti > tj
+		}
+		// Pinned (a WoW class the player pinned) first within a tier.
+		if pi, pj := StoryPin(cs[i].s, pins) != "", StoryPin(cs[j].s, pins) != ""; pi != pj {
+			return pi
 		}
 		return rank(cs[i].s, now) > rank(cs[j].s, now)
 	})
@@ -181,8 +190,11 @@ func Compose(b Briefing, now time.Time) Plan {
 	// pass fills what's left. Corporate news only fills an empty screen.
 	for pass := 0; pass < 2; pass++ {
 		for _, c := range cs {
-			if len(p.CatchUp) >= catchMax {
-				break
+			// 3–5 lines; up to 7 when there are more real changes to say
+			// (founder, 2026-12-12: "if it cant condense the relevant changes
+			// into that constraint it can increase the lines").
+			if len(p.CatchUp) >= catchStretch || (len(p.CatchUp) >= catchMax && importanceIn(b, c.s) != ImportanceChange) {
+				continue
 			}
 			if p.Used[c.idx] || (pass == 0 && nSec[c.s.Section] >= 2) {
 				continue
@@ -201,7 +213,7 @@ func Compose(b Briefing, now time.Time) Plan {
 			if p.Used[PatchIndex] && b.Version != "" && strings.Contains(strings.ToLower(c.s.Title), strings.ToLower(b.Version)) && (c.s.Section == intel.Dev || c.s.Section == intel.Updates) {
 				continue // the patch row already says it
 			}
-			line := CatchLine(c.s)
+			line := CatchLine(c.s, pins...)
 			if reBareUpdate.MatchString(line) {
 				continue // "Counter-Strike 2 Update" says nothing
 			}
@@ -219,6 +231,10 @@ func Compose(b Briefing, now time.Time) Plan {
 			nSec[c.s.Section]++
 			r := CatchRow{Kind: kindOf(c.s), Text: line, Do: doFor(c.s, now), Source: articleSource(c.s), Article: c.s.IsArticle(), Index: c.idx}
 			r.Impact, r.Label = impactOf(c.s, now)
+			if pin := StoryPin(c.s, pins); pin != "" {
+				r.Label += " · " + pin // "Buff · Mage"
+				r.Pinned = true
+			}
 			for _, f := range c.s.Facts {
 				if len(r.Detail) == 3 {
 					break
@@ -232,6 +248,24 @@ func Compose(b Briefing, now time.Time) Plan {
 			use(c.idx)
 		}
 	}
+
+	// The lines read in order of importance whatever pass picked them
+	// (the patch row and the lead are gameplay changes or news first).
+	rowImp := func(r CatchRow) int {
+		if r.Index == PatchIndex {
+			return ImportanceChange
+		}
+		if st, ok := b.StoryAt(r.Index); ok {
+			return importanceIn(b, st)
+		}
+		return ImportanceUseful
+	}
+	sort.SliceStable(p.CatchUp, func(i, j int) bool {
+		if a, c := rowImp(p.CatchUp[i]), rowImp(p.CatchUp[j]); a != c {
+			return a > c
+		}
+		return p.CatchUp[i].Pinned && !p.CatchUp[j].Pinned
+	})
 
 	// 4b. Nothing new: the latest word instead of an empty catch-up
 	// (founder, 2026-12-12, Destiny 2: Bungie's October update and its
@@ -672,6 +706,9 @@ func Importance(s Story) int {
 	case intel.Events, intel.Updates, intel.Health, intel.Dev, intel.ComingSoon:
 		return ImportanceUseful
 	}
+	if reEsports.MatchString(t) {
+		return ImportanceUseful // competitive play is news; importanceIn places it per game
+	}
 	if !reActionable.MatchString(t) {
 		// Human interest with nothing to act on (CS2: pet chicken names,
 		// a foot-operated mouse; founder review 2026-12-12).
@@ -687,8 +724,8 @@ var reActionable = regexp.MustCompile(`(?i)\b(how to|guides?|best|tier ?list|bui
 var reTechnical = regexp.MustCompile(`(?i)\b(avx\d*|shaders?|dx1[12]|directx|vulkan|vk|render(ing|er)?|api|exports?|precache|instance\.|console commands?|sdk|drivers?|memory|cpu|gpu|crash(es|ed)?|stability|localiz(ed|ation)|workshop tools?|telemetry)\b`)
 
 // bareUpdateLine: a bare update's most important player-facing change.
-func bareUpdateLine(s Story) string {
-	if sum := ChangeSummary(s.Facts); sum != "" {
+func bareUpdateLine(s Story, pins ...string) string {
+	if sum := ChangeSummary(s.Facts, pins...); sum != "" {
 		return sum
 	}
 	for _, want := range []string{"buff", "nerf", "change", "reward"} {
@@ -708,11 +745,11 @@ func bareUpdateLine(s Story) string {
 // 2026-12-12: "Significant Reduction to Consumable Cost" showed a quoted
 // Retail line about Undermine crates; "The Dawn Waker Secret has been
 // Solved" showed "WoW Secret Finding Discord Completing the final step…").
-func CatchLine(s Story) string {
+func CatchLine(s Story, pins ...string) string {
 	// A headline that only says "an update" ("Counter-Strike 2 Update",
 	// "Patch Notes"): name its most important change.
 	if reBareUpdate.MatchString(s.Title) {
-		if l := bareUpdateLine(s); l != "" {
+		if l := bareUpdateLine(s, pins...); l != "" {
 			return l
 		}
 	}
@@ -724,7 +761,7 @@ func CatchLine(s Story) string {
 			return t
 		}
 	}
-	if sum := ChangeSummary(s.Facts); sum != "" {
+	if sum := ChangeSummary(s.Facts, pins...); sum != "" {
 		return sum
 	}
 	if Importance(s) == ImportanceChange {
@@ -871,4 +908,35 @@ func quietSince(b Briefing, now time.Time, d time.Duration) bool {
 func superseded(b Briefing, s Story) bool {
 	return isLatestPatch(b, s) && (samePatch(b, s) || onlyFixes(s) || lineIsFix(s) || len(changeKeys(s.Facts, nameWords(b.GameName))) == 0 ||
 		b.LatestPatch.Published.Sub(s.Published) > 10*24*time.Hour)
+}
+
+// reEsports: competitive play news (tournaments, results, pro play).
+var reEsports = regexp.MustCompile(`(?i)\b(esports?|majors?|playoffs|finals|grand final|championship|tournament|worlds|msi|the international|owcs|vct|lcs|lec|lck|blast|iem|pgl|esl|pro league|world first|race to world first|mdi)\b`)
+
+// importanceIn: Importance with the game's own priorities. Esports leads
+// where it's a primary category of the game (CS2, League, Dota 2,
+// Valorant: the profile says so) and sits lower elsewhere (WoW's world
+// first races; founder, 2026-12-12).
+func importanceIn(b Briefing, s Story) int {
+	imp := Importance(s)
+	if imp == ImportanceAside || imp == ImportanceChange {
+		return imp
+	}
+	esports := reEsports.MatchString(s.Title)
+	if b.Intel != nil && s.Topic != "" {
+		if t, ok := b.Intel.Topic(s.Topic); ok && t.Kind == "esports" {
+			esports = true
+		}
+	}
+	if !esports {
+		return imp
+	}
+	if b.Intel != nil {
+		for _, t := range b.Intel.Primary {
+			if t.Kind == "esports" {
+				return ImportanceContent
+			}
+		}
+	}
+	return ImportanceUseful
 }
