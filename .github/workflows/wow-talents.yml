@@ -27,7 +27,8 @@ jobs:
           jq -r '.classes[] | "\(.name): \([.trees[] | "\(.name) \(.nodes|length)"] | join(", "))"' forever.json
           jq -r '[.nodes[]|.row]|unique|tostring' forever.json; jq -r '[.nodes[]|.col]|unique|tostring' forever.json
           jq -r '[.nodes[]|select((.after//[])|length>0)]|length|"arrow talents: \(.)"' forever.json
-          echo "=====BEGIN====="; gzip -9c forever.json | base64 -w 4000; echo "=====END====="
+          jq -r '[.nodes[]|.opts[]|select(.icon)]|length|"talents with icons: \(.)"' forever.json
+          jq -r '[.nodes[]|.opts[]|select(.icon)][0].icon' forever.json
       - name: Build talent data
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}

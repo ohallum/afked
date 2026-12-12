@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
+	"strings"
 	"time"
 
 	"afked/internal/buildlab"
@@ -45,6 +46,30 @@ func buildForever(index map[string]any, get func(string, any) error) (*buildlab.
 		d.Classes = append(d.Classes, *c)
 	}
 	d.Normalize() // trees left to right, as in the game
+	// Icons: each talent's spell icon from the API's media endpoint.
+	icons, misses := 0, 0
+	for _, n := range d.Nodes {
+		for i := range n.Opts {
+			o := &n.Opts[i]
+			if o.Spell == 0 {
+				continue
+			}
+			var m map[string]any
+			if err := get(fmt.Sprintf("/data/wow/media/spell/%d", o.Spell), &m); err != nil {
+				misses++
+				continue
+			}
+			for _, a := range list(m["assets"]) {
+				if str(dig(a, "key")) == "icon" {
+					if u := str(dig(a, "value")); strings.HasPrefix(u, "https://render.worldofwarcraft.com/") {
+						o.Icon = u
+						icons++
+					}
+				}
+			}
+		}
+	}
+	fmt.Printf("forever: %d icons (%d not found)\n", icons, misses)
 	sort.Slice(d.Classes, func(i, j int) bool { return d.Classes[i].Name < d.Classes[j].Name })
 	if err := buildlab.CheckClassic(d); err != nil {
 		return nil, err

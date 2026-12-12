@@ -87,6 +87,9 @@ type ROpt struct {
 	Name   string   `json:"name"`
 	Spell  int      `json:"spell,omitempty"`
 	Cast   string   `json:"cast,omitempty"`
+	// Icon: the spell's icon on Blizzard's image server, as the Game Data
+	// API's media endpoint returns it (shown from there, cached ≤30 days).
+	Icon string `json:"icon,omitempty"`
 	Desc   []string `json:"desc"` // per rank
 }
 
