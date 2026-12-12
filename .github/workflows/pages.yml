@@ -53,6 +53,20 @@ jobs:
             age=$(( ($(date +%s) - $(date -d "$(jq -r .fetched /tmp/live.json)" +%s)) / 86400 ))
             [ "$age" -lt 25 ] && cp /tmp/live.json site/public/data/wow-talents.json || echo "live copy too old: not republished"
           fi
+      - name: WoW Forever talent data (Blizzard Game Data API, static-forever; never committed; ADR-0023)
+        continue-on-error: true
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+        run: |
+          mkdir -p site/public/data
+          if go run ./cmd/wowtalents -edition forever -out /tmp/wow-talents-forever.json; then
+            cp /tmp/wow-talents-forever.json site/public/data/wow-talents-forever.json
+          else
+            curl -fsS https://afked.ai/data/wow-talents-forever.json -o /tmp/livef.json || exit 0
+            age=$(( ($(date +%s) - $(date -d "$(jq -r .fetched /tmp/livef.json)" +%s)) / 86400 ))
+            [ "$age" -lt 25 ] && cp /tmp/livef.json site/public/data/wow-talents-forever.json || echo "live copy too old: not republished"
+          fi
       - name: Push site/public to gh-pages
         run: |
           cp -r site/public /tmp/site && touch /tmp/site/.nojekyll

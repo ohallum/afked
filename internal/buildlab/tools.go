@@ -344,7 +344,7 @@ func init() {
 		Provenance: "Needs permitted talent data for each edition (Retail uses Blizzard's Game Data API; Classic-era and Forever have no permitted source yet).",
 		// Retail uses the live calculator once Blizzard data is loaded.
 		Applies: func(g string, tags, kinds []string) bool {
-			return strings.HasPrefix(g, "bnet-wow") && !(g == RetailGame && Retail() != nil)
+			return strings.HasPrefix(g, "bnet-wow") && !(g == RetailGame && Retail() != nil) && !(g == ForeverKey && Classic() != nil)
 		},
 		Fields: func(g string, c Config) []Field {
 			return []Field{{ID: "class", Label: "Class", Kind: "text", Group: "Character"}, {ID: "spec", Label: "Spec", Kind: "text", Group: "Character"}, {ID: "level", Label: "Level", Kind: "number", Min: 10, Max: 80, Group: "Character"}, {ID: "talents", Label: "Talent string", Kind: "text", Group: "Talents", Hint: "The in-game talent export string"}, {ID: "purpose", Label: "Purpose", Kind: "choice", Options: []string{"Leveling", "Farming", "Raiding", "Dungeons", "PvP"}, Group: "Character"}}

@@ -23,7 +23,11 @@ jobs:
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
         run: |
           go run ./cmd/wowtalents -probe-ns
-          go run ./cmd/wowtalents -edition forever -probe -out forever-probe.md && head -c 30000 forever-probe.md
+          go run ./cmd/wowtalents -edition forever -out forever.json && ls -l forever.json
+          jq -r '.classes[] | "\(.name): \([.trees[] | "\(.name) \(.nodes|length)"] | join(", "))"' forever.json
+          jq -r '[.nodes[]|.row]|unique|tostring' forever.json; jq -r '[.nodes[]|.col]|unique|tostring' forever.json
+          jq -r '[.nodes[]|select((.after//[])|length>0)]|length|"arrow talents: \(.)"' forever.json
+          echo "=====BEGIN====="; gzip -9c forever.json | base64 -w 4000; echo "=====END====="
       - name: Build talent data
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}

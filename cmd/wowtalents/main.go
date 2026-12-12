@@ -116,6 +116,15 @@ func main() {
 		write(*out, md.String())
 		return
 	}
+	if *edition == "forever" {
+		fd, err := buildForever(index, get)
+		if err != nil {
+			fail(err)
+		}
+		b, _ := json.Marshal(fd)
+		write(*out, string(b))
+		return
+	}
 	data, err := build(index, get)
 	if err != nil {
 		fail(err)
