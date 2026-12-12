@@ -20,3 +20,20 @@ func TestSectionLabelIsNotTheSubject(t *testing.T) {
 		t.Fatalf("a name before a colon is kept: %q", c.Subject)
 	}
 }
+
+// Founder review 2026-12-12: an editor's correction isn't a change, and a
+// section label glued onto a line isn't what changed.
+func TestNotASubjectAndSectionLabels(t *testing.T) {
+	if s := ChangeSubject("This article originally mentioned that max rank increased by 20%"); s != "" {
+		t.Errorf("subject %q", s)
+	}
+	if s := ChangeSubject("Mage Ice Barrier shield increased by 20%"); s != "Mage Ice Barrier shield" {
+		t.Errorf("subject %q", s)
+	}
+	if got := StripSectionLabel("Hotfixes: Lacerate weapon damage per stack increased to 20%"); got != "Lacerate weapon damage per stack increased to 20%" {
+		t.Errorf("%q", got)
+	}
+	if got := StripSectionLabel("Feral: 5 Set: Shred costs 5 less energy"); got != "Feral: 5 Set: Shred costs 5 less energy" {
+		t.Errorf("a real label was stripped: %q", got)
+	}
+}

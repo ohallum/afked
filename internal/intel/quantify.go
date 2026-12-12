@@ -220,5 +220,12 @@ func ChangeSubject(text string) string {
 	if len(w) == 0 || len(w) > 7 || len(subj) > 48 {
 		return "" // a sentence, not a name
 	}
+	if reNotASubject.MatchString(subj) {
+		return "" // "This article originally mentioned that max rank" (founder review 2026-12-12)
+	}
 	return subj
 }
+
+// reNotASubject: words that start a sentence, never the name of what
+// changed (an editor's correction note parsed as a change).
+var reNotASubject = regexp.MustCompile(`(?i)^(this|that|these|those|it|its|we|they|you|our|their|he|she|there|here|note|editor|update|correction|edit)\b`)

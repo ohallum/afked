@@ -966,13 +966,18 @@ func (s Story) EndsIn(now time.Time) string {
 // reNotesTitle: a press article that is the patch notes themselves.
 var reNotesTitle = regexp.MustCompile(`(?i)\bpatch notes\b|\bhotfix(es)?\b|\b(update|patch) \d+(\.\d+)*\b`)
 
+// reFuturePatch: an article about a patch that isn't live yet (founder
+// review 2026-12-12: "New Level 60 Only Zone Content Coming in Future
+// Patch" was shown as WoW Forever's latest patch).
+var reFuturePatch = regexp.MustCompile(`(?i)\b(coming|upcoming|future|next week|next patch|planned|will (be|add|bring)|preview|datamined|incoming)\b`)
+
 func latestPatch(in Input) (*Story, bool) {
 	var best *sources.Item
 	bestTrust := -1
 	for i := range in.Items {
 		it := &in.Items[i]
-		if it.Category != sources.CatPatch || intel.IsTestRealm(it.Title) || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || it.Published.After(in.Now.Add(24*time.Hour)) {
-			continue
+		if it.Category != sources.CatPatch || intel.IsTestRealm(it.Title) || reFuturePatch.MatchString(it.Title) || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || it.Published.After(in.Now.Add(24*time.Hour)) {
+			continue // a patch that isn't live yet is never "the latest patch"
 		}
 		tr := 0
 		switch {

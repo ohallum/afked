@@ -134,7 +134,7 @@ func ExtractHighlights(raw string, max int) []string {
 }
 
 // reGenericHeading: section headings that are categories, not subjects.
-var reGenericHeading = regexp.MustCompile(`(?i)^(patch|notes?|champions?|items?|runes?|balance|bug ?fixes|fixes|general|gameplay|systems?|weapons?|heroes|classes|changes?|updates?|new|misc|miscellaneous|ui|quality of life|qol|arena|aram|ranked|skins?|cosmetics|maps?|modes?|known issues|upcoming|summary|tl;?dr|highlights|overview|agents?|operators?|abilities|talents?|dungeons?|raids?|pvp|pve|events?|store|shop|battle pass|season.*|patch.*|update.*)$`)
+var reGenericHeading = regexp.MustCompile(`(?i)^(patch|notes?|champions?|items?|runes?|balance|bug ?fixes|fixes|general|gameplay|systems?|weapons?|heroes|classes|changes?|updates?|new|misc|miscellaneous|ui|quality of life|qol|arena|aram|ranked|skins?|cosmetics|maps?|modes?|known issues|upcoming|summary|tl;?dr|highlights|overview|agents?|operators?|abilities|talents?|dungeons?|raids?|pvp|pve|events?|store|shop|battle pass|season.*|patch.*|update.*|hotfix(es)?|developers?[’']? notes|dev notes|editor[’']?s? notes?|corrections?)$`)
 
 // headingSubject keeps a heading that names one thing (1-3 words, starts
 // with a capital, not a category).

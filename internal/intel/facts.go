@@ -52,7 +52,7 @@ func extractFactsN(c []sources.Item, max int) []Fact {
 			return
 		}
 		seen[k] = true
-		out = append(out, Fact{Kind: kind, Text: text})
+		out = append(out, Fact{Kind: kind, Text: StripSectionLabel(text)})
 	}
 	for _, it := range c {
 		for _, h := range it.Highlights {
@@ -199,3 +199,16 @@ func arrowDirection(h string) int {
 
 // EndDate is the stated end of an event/offer in an item ("until Dec 20").
 func EndDate(it sources.Item, now time.Time) time.Time { return endDate([]sources.Item{it}, now) }
+
+// reSectionLabel: a patch-notes section heading glued onto a change
+// ("Hotfixes: Lacerate weapon damage…", "Developers' notes: …"): it names
+// where the line was, not what changed (founder review 2026-12-12).
+var reSectionLabel = regexp.MustCompile(`(?i)^(hotfix(es)?|bug ?fixes|fixes|general|developers?[’']? notes|dev notes|patch notes|notes|changes|updates?)\s*:\s+`)
+
+// StripSectionLabel drops a generic section label from the start of a line.
+func StripSectionLabel(s string) string {
+	if t := reSectionLabel.ReplaceAllString(s, ""); len(t) >= 12 {
+		return strings.ToUpper(t[:1]) + t[1:]
+	}
+	return s
+}

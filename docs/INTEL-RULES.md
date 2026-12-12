@@ -23,6 +23,15 @@ These rules are enforced by tests. Read them before changing extraction, cluster
 15. **Farming, money and setup guides are useful, not junk.** "Best gold farming spots", "raid costs", "share codes" and "base designs" carry a player angle (the press filter dropped them before). *(2026-12-12; `layout:TestDiscoverIsBuiltForTheGame`)*
 16. **No spoilers by default in story games.** A possible spoiler shows as a neutral line everywhere; opening it is the choice to read it. *(2026-12-12; `layout:TestSpoilersHiddenByDefault`)*
 
+## What's important (founder, 2026-12-12: "in the summaries we are just trying to find what is important")
+
+17. **Importance before variety.** The 30-second catch-up orders by what a player needs first: gameplay changes (balance, hotfixes, patch notes) and server problems, then new content (modes, raids, maps, seasons, things now live), then what's coming, then guides and finds. At most two stories from one section; a third raid nerf can't push out a new mode, but variety never beats a real change. *(`briefing:TestCatchUpLeadsWithWhatMatters`)*
+18. **Asides never lead.** Recaps, apologies, backlash, lawsuits, podcasts, anniversaries and human-interest stories with nothing to act on (CS2 pet chicken names, a foot mouse) only fill an otherwise empty catch-up. *(`briefing:TestAsidesNeverLead`, `briefing:TestHumanInterestAndBareUpdates`)*
+19. **A row says its headline, or the article's own changes.** Never a sentence lifted from the body ("Significant Reduction to Consumable Cost" showed a quoted Retail line about Undermine). Changes name a story only when its headline says it's about changes, and never for changes not live yet. *(`briefing:TestCatchUpLeadsWithWhatMatters`)*
+20. **"An update" names what changed.** "Counter-Strike 2 Update" shows its most important player-facing change; fix-only and technical lines (CPU instructions, shaders, APIs) never stand for an update; a newer fixes-only patch doesn't hide an older one that changed the map pool. *(`briefing:TestHumanInterestAndBareUpdates`)*
+21. **A patch that isn't live is not the latest patch.** "Coming", "future", "next week", "planned", "preview" never become the Latest Patch card. *(`briefing:TestFuturePatchIsNeverTheLatest`)*
+22. **Editor's notes and section labels aren't changes.** "This article originally mentioned…" is not a subject; "Hotfixes:" glued to a line names where it was, not what changed. A numbered sibling game ("Path of Exile 1" in Path of Exile 2) isn't this game. *(`intel:TestNotASubjectAndSectionLabels`, `briefing:TestOtherGameInSeriesStaysOut`)*
+
 ## Salience
 
 9. **If the useful part is small, say it in the overlay.** When an article's value is a short set of grouped facts (tokens and their classes), AFKed lists them in its own words, with the outlet credited and linked. Big articles keep a summary and a link. *(`briefing:TestFounderCatchUpReview`)*

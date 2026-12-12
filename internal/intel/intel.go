@@ -182,7 +182,7 @@ func PatchFacts(it sources.Item, n int) []Fact {
 			break
 		}
 		if !have[h] {
-			f = append(f, Fact{Kind: "change", Text: h})
+			f = append(f, Fact{Kind: "change", Text: StripSectionLabel(h)})
 		}
 	}
 	return f

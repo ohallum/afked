@@ -240,3 +240,9 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | A launch earns XP only after 5 minutes of play | internal/app:TestLaunchXPAfterFiveMinutes |
 | 2026-12-12 | Time to Play earns XP only after 10 s on screen | internal/app:TestTimeToPlayXPAfterTenSeconds |
 | 2026-12-12 | Empty / incomplete builds earn nothing | internal/app:TestIncompleteBuildEarnsNothing |
+| 2026-12-12 | Catch-up leads with what matters (WoW Forever: shield buffs, raid nerfs; no quoted Undermine line, no secret-hunt Discord line, no correction note) | internal/briefing:TestCatchUpLeadsWithWhatMatters |
+| 2026-12-12 | Asides never lead (CoD: no Battle.net recap, no tragedy footage story; DMZ PvE mode and Warzone changes in) | internal/briefing:TestAsidesNeverLead |
+| 2026-12-12 | Human-interest filler and bare / technical updates stay out; "Counter-Strike 2 Update" names its change | internal/briefing:TestHumanInterestAndBareUpdates |
+| 2026-12-12 | A numbered sibling game's news stays out (PoE1 in PoE2) | internal/briefing:TestOtherGameInSeriesStaysOut |
+| 2026-12-12 | A coming / future patch is never the latest patch | internal/briefing:TestFuturePatchIsNeverTheLatest |
+| 2026-12-12 | Correction notes aren't change subjects; "Hotfixes:" labels are stripped | internal/intel:TestNotASubjectAndSectionLabels |
