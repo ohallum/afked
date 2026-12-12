@@ -181,6 +181,47 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 			v = "" // tap again to clear
 		}
 		s.SetField(id, v)
+	case "multi":
+		// Toggle a pick in a multi field (field=value): add to the first
+		// free slot, or remove it and close the gap.
+		id, v, _ := strings.Cut(arg, "=")
+		max := 5
+		if t := buildlab.Tools[s.Tool]; t != nil {
+			for _, f := range t.Fields(s.Game.Key, s.Draft.Config) {
+				if f.ID == id && f.Max > 0 {
+					max = int(f.Max)
+				}
+			}
+		}
+		var picks []string
+		removed := false
+		for i := 1; i <= max; i++ {
+			x := s.Draft.Config[fmt.Sprintf("%s.%d", id, i)]
+			if x == v {
+				removed = true
+				continue
+			}
+			if x != "" {
+				picks = append(picks, x)
+			}
+		}
+		if !removed {
+			if len(picks) >= max {
+				s.Notice = "Five picks already: tap one to swap it out"
+				return Effect{}
+			}
+			picks = append(picks, v)
+		}
+		before := s.Draft.Config.Clone()
+		for i := 1; i <= max; i++ {
+			k := fmt.Sprintf("%s.%d", id, i)
+			if i <= len(picks) {
+				s.Draft.Config[k] = picks[i-1]
+			} else {
+				delete(s.Draft.Config, k)
+			}
+		}
+		s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
 	case "mode":
 		if s.Draft.Mode == arg {
 			arg = ""

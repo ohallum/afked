@@ -124,6 +124,22 @@ func numbersValid(fs []Field, c Config) (string, []string) {
 	var notes []string
 	missing := false
 	for _, f := range fs {
+		if f.Kind == "multi" {
+			n := 0
+			for i := 1; i <= int(f.Max); i++ {
+				v := c[fmt.Sprintf("%s.%d", f.ID, i)]
+				if v != "" {
+					n++
+					if !has(f.Options, v) {
+						notes = append(notes, v+" isn't one of the options")
+					}
+				}
+			}
+			if f.Required && n < int(f.Max) {
+				missing = true
+			}
+			continue
+		}
 		v := strings.TrimSpace(c[f.ID])
 		if v == "" {
 			if f.Required {
@@ -298,12 +314,12 @@ func init() {
 		Applies:    func(g string, tags, kinds []string) bool { return g == "riot-valorant" },
 		Fields: func(g string, c Config) []Field {
 			opts := append([]string{}, valorantAgents...)
-			fs := []Field{{ID: "map", Label: "Map", Kind: "choice", Options: valorantMaps, Group: "Plan"}}
-			for i := 1; i <= 5; i++ {
-				fs = append(fs, Field{ID: fmt.Sprintf("agent.%d", i), Label: fmt.Sprintf("Agent %d", i), Kind: "choice", Options: opts, Required: true, Group: "Team"})
+			return []Field{
+				{ID: "map", Label: "Map", Kind: "choice", Options: valorantMaps, Group: "Plan"},
+				// "multi": up to Max picks stored as agent.1…agent.5.
+				{ID: "agent", Label: "Pick five agents", Kind: "multi", Options: opts, Max: 5, Required: true, Group: "Team"},
+				{ID: "plan", Label: "Plan", Kind: "text", Group: "Plan"},
 			}
-			fs = append(fs, Field{ID: "plan", Label: "Plan", Kind: "text", Group: "Plan"})
-			return fs
 		},
 		Validate: func(g string, c Config) (string, []string) {
 			st, notes := numbersValid(Tools["comp-valorant"].Fields(g, c), c)
