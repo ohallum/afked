@@ -581,6 +581,23 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			lib = b.Library[intel.Guides]
 			base += len(b.Library[intel.Meta])
 		}
+		// A story already on this tab isn't listed again under "Still
+		// current" (tester audit 2026-12-12: the Paladin tuning story twice).
+		onTab := map[string]bool{}
+		for _, i := range tabIdx {
+			if i >= 0 && i < len(b.Stories) {
+				onTab[b.Stories[i].URL], onTab[strings.ToLower(b.Stories[i].Title)] = true, true
+			}
+		}
+		libShown := 0
+		for _, x := range lib {
+			if !onTab[x.URL] && !onTab[strings.ToLower(x.Title)] {
+				libShown++
+			}
+		}
+		if libShown == 0 {
+			lib = nil
+		}
 		if len(lib) > 0 {
 			hd := "Still current"
 			if len(tabIdx) == 0 {
@@ -595,6 +612,9 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			addOps([]Op{{Kind: OpText, X: 2, Y: 2, Text: hd, Font: FontSmallB, Color: T.Text2}}, pad, cyy)
 			cyy += lineH(FontSmallB) + 10
 			for k, s := range lib {
+				if onTab[s.URL] || onTab[strings.ToLower(s.Title)] {
+					continue
+				}
 				ops, h, hits := card(m, s, base+k, st, inner, now)
 				addOps(ops, pad, cyy)
 				for _, h2 := range hits {

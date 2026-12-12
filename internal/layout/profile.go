@@ -2,6 +2,7 @@ package layout
 
 import (
 	"regexp"
+	"sort"
 
 	"afked/internal/briefing"
 	"afked/internal/intel"
@@ -144,6 +145,9 @@ func tabStories(b briefing.Briefing, groups [][]int, id int) []int {
 		for _, k := range []string{"updates", "health", "dev", "coming"} {
 			out = append(out, groups[secIndex(k)]...)
 		}
+		// Newest first (tester audit 2026-12-12: Sep 30 and Oct 5 patches
+		// above this week's).
+		sort.SliceStable(out, func(i, j int) bool { return b.Stories[out[i]].Published.After(b.Stories[out[j]].Published) })
 		return out
 	case id == secIndex("reddit")+1:
 		// Community: discussions, discoveries and gaming culture.

@@ -41,3 +41,16 @@ func TestTabsCondenseLikeCatchUp(t *testing.T) {
 		}
 	}
 }
+
+// Tester audit 2026-12-12: What's New is newest first.
+func TestWhatsNewNewestFirst(t *testing.T) {
+	now := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	groups := GroupStories(b)
+	idx := tabStories(b, groups, secIndex("updates")+1)
+	for i := 1; i < len(idx); i++ {
+		if b.Stories[idx[i]].Published.After(b.Stories[idx[i-1]].Published) {
+			t.Fatalf("What's New out of order at %d", i)
+		}
+	}
+}
