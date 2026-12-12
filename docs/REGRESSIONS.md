@@ -203,3 +203,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | XP bar animation: slides to the new value; a level-up fills to the end, then carries the overflow with a glow; reduced motion jumps | internal/overlay:TestXPBarAnimation |
 | 2026-12-12 | Daily challenges: three a day (one quick), progress counts (also past XP limits, never duplicates), all-three bonus, XP within the daily extra ceiling; day streak = a day with a challenge done, resets after a missed day, milestones pay once with cosmetics | internal/xp:TestDailyChallengesAndStreaks |
 | 2026-12-12 | Daily challenges and the streak show in the progression panel, Your Journey and the XP bar; challenge notice | internal/layout:TestDailyChallengesShow |
+| 2026-12-12 | Warcraft Logs samples file names are valid on Windows (a ":" broke CI's Windows checkout) | cmd/afked-wcl:TestSamplesPathsWindowsSafe |
+| 2026-12-12 | Every tracked file name can be checked out on Windows | internal/repocheck:TestTrackedFileNamesWindowsSafe |

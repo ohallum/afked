@@ -53,7 +53,9 @@ func playerKey(name, server, class string) string {
 }
 
 func samplesPath(ed Edition) string {
-	return filepath.Join(SamplesDir, strings.NewReplacer("@", "_", "/", "_").Replace(ed.Key)+".samples.json")
+	// Only characters every OS accepts in a file name (2026-12-12: a ":" in
+	// "bnet-wow@forever:raid" broke checkouts on Windows).
+	return filepath.Join(SamplesDir, strings.NewReplacer("@", "_", "/", "_", ":", "_", "\\", "_", "*", "_", "?", "_", "\"", "_", "<", "_", ">", "_", "|", "_").Replace(ed.Key)+".samples.json")
 }
 
 func loadSamples(path string) []Sample {

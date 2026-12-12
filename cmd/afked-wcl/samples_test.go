@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -43,5 +45,16 @@ func TestPooledSamplesPublishMoreSpecs(t *testing.T) {
 	}
 	if eo.Players != 11 {
 		t.Fatalf("players = %d", eo.Players)
+	}
+}
+
+// Every samples file name is valid on Windows (2026-12-12: the raid
+// edition's ":" broke the Windows checkout in CI).
+func TestSamplesPathsWindowsSafe(t *testing.T) {
+	for _, ed := range editions {
+		p := samplesPath(ed)
+		if strings.ContainsAny(filepath.Base(p), `<>:"/\|?*`) {
+			t.Fatalf("%s: %s", ed.Key, p)
+		}
 	}
 }
