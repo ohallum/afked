@@ -67,6 +67,7 @@ var Collections = []struct{ ID, Name, Language string }{
 var Slots = []struct{ ID, Name string }{
 	{"frame", "Portrait frame"}, {"theme", "Theme"}, {"title", "Title"}, {"bar", "XP bar"},
 	{"effect", "Level-up effect"}, {"background", "Profile background"}, {"card", "Calling card"}, {"badge", "Mastery badges"},
+	{"logo", "Logo effect"},
 }
 
 // Reward is one cosmetic. Every unlock is deterministic (no loot boxes).
@@ -103,6 +104,7 @@ var (
 	palAscendant = [3]uint32{0x818CF8, 0x0E0B2E, 0xFDE047}
 	palPrestige  = [3]uint32{0xF59E0B, 0x1C1306, 0xFFF7D6}
 	palLegacy    = [3]uint32{0xA78BFA, 0x140F24, 0xF5F3FF}
+	palInferno   = [3]uint32{0xEA580C, 0x1F0A04, 0xFDE68A}
 )
 
 // levelRewards: level -> reward IDs (rank table plus steady small rewards
@@ -118,7 +120,8 @@ func init() {
 	rew("effect:original", "effect", "Pulse", "original", "Common", "Level 1", palOriginal)
 	rew("background:original", "background", "Midnight", "original", "Common", "Level 1", palOriginal)
 	rew("card:original", "card", "You Were AFK", "original", "Common", "Level 1", palOriginal)
-	levelRewards[1] = []string{"theme:original", "title:fresh-spawn", "frame:original", "bar:original", "effect:original", "background:original", "card:original"}
+	rew("logo:original", "logo", "Classic", "original", "Common", "Level 1", palOriginal)
+	levelRewards[1] = []string{"theme:original", "title:fresh-spawn", "frame:original", "bar:original", "effect:original", "background:original", "card:original", "logo:original"}
 
 	type lv struct {
 		level                     int
@@ -184,6 +187,8 @@ func init() {
 		{98, "card:final-boss", "card", "Final Boss", "mythic", "Exotic", palMythic},
 		{100, "frame:legend", "frame", "Legend's Halo", "ascendant", "Exotic", palPrestige},
 		{100, "title:legend", "title", "Legend", "ascendant", "Exotic", palPrestige},
+		// Founder, 2026-12-12: the level 100 unlock sets the AFKed logo on fire.
+		{100, "logo:inferno", "logo", "AFKed Inferno", "ascendant", "Exotic", palInferno},
 	}
 	for _, s := range steps {
 		rew(s.id, s.slot, s.name, s.coll, s.rar, fmt.Sprintf("Level %d", s.level), s.pal)

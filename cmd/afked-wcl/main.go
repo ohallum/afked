@@ -68,8 +68,16 @@ func trunc(s string, n int) string {
 func main() {
 	probe := flag.Bool("probe", false, "dump API shapes")
 	builds := flag.String("builds", "", "write class builds JSON to this file")
+	preraidOnly := flag.String("preraid", "", "rebuild only the Forever pre-raid snapshot in this builds file, from the committed samples (no network)")
 	out := flag.String("out", "wcl-probe.md", "report file")
 	flag.Parse()
+	if *preraidOnly != "" {
+		if err := writePreRaid(*preraidOnly); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *builds != "" {
 		if err := runBuilds(*builds); err != nil {
 			fmt.Fprintln(os.Stderr, err)

@@ -50,6 +50,8 @@ type LabState struct {
 	TalTree   string
 	TalRemove bool
 	TalClass  string
+	// Gear progression: the class picker's open class.
+	GearClass string
 }
 
 // Effect: what the overlay must do after a command.
@@ -161,6 +163,10 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 	}
 	if strings.HasPrefix(name, "tal") {
 		s.talent(name, arg)
+		return Effect{}
+	}
+	if strings.HasPrefix(name, "gear") {
+		s.gear(name, arg)
 		return Effect{}
 	}
 	switch name {
@@ -466,4 +472,40 @@ func (s *LabState) talent(name, arg string) {
 		}
 		apply(b)
 	}
+}
+
+// gear handles the gear-progression tool: gearclass:<class>,
+// gearspec:<spec>, gearphase:<phase>. The chosen list is written into the
+// draft so Save keeps it in My Builds.
+func (s *LabState) gear(name, arg string) {
+	c := s.Draft.Config
+	class, spec, phase := c["class"], c["spec"], c["phase"]
+	if phase == "" {
+		phase = "preraid"
+	}
+	switch name {
+	case "gearclass":
+		if s.GearClass == arg {
+			arg = ""
+		}
+		s.GearClass = arg
+		return
+	case "gearspec":
+		class, spec = s.GearClass, arg
+		s.GearClass = ""
+	case "gearphase":
+		phase = arg
+	}
+	before := c.Clone()
+	buildlab.WriteGear(c, phase, class, spec)
+	if class != "" && (s.Draft.Name == "" || strings.HasPrefix(s.Draft.Name, "My ") || strings.HasSuffix(s.Draft.Name, " gear")) {
+		label := phase
+		for _, p := range buildlab.GearPhases {
+			if p.ID == phase {
+				label = p.Label
+			}
+		}
+		s.Draft.Name = buildlab.SpecName(spec) + " " + class + " " + label + " gear"
+	}
+	s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
 }

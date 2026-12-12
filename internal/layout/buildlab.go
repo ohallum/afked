@@ -231,7 +231,7 @@ func labWorkspace(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []
 		y += ph + 12
 	}
 	// Two columns when wide: editor left, results right.
-	wide := w >= 640 && t.ID != buildlab.RetailToolID
+	wide := w >= 640 && t.ID != buildlab.RetailToolID && t.ID != buildlab.GearToolID
 	ew := w
 	if wide {
 		ew = w*0.62 - 8
@@ -260,7 +260,12 @@ func labWorkspace(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []
 		}
 		ey += 36
 	}
-	if t.ID == buildlab.RetailToolID {
+	if t.ID == buildlab.GearToolID {
+		to, th, ny := labGear(m, s, st, pad, ey, ew)
+		O = append(O, to...)
+		H = append(H, th...)
+		ey = ny
+	} else if t.ID == buildlab.RetailToolID {
 		to, th, ny := labTalents(m, s, st, pad, ey, ew)
 		O = append(O, to...)
 		H = append(H, th...)

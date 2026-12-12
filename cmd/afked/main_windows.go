@@ -394,6 +394,8 @@ func main() {
 	// Refreshed daily; a copy older than 30 days is deleted (Blizzard terms).
 	wt := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-talents.json", Path: filepath.Join(st.Dir(), "wow-talents.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
 	buildlab.SetRetailSource(wt.Bytes)
+	// WoW Forever gear progression (Build Lab): the same weekly builds file.
+	buildlab.SetGearSource(wb.Bytes)
 	buildlab.RetailStale = func() { _ = os.Remove(wt.Path) }
 	a.NetworkUp = networkUp
 	a.Tags = func(key string) []string {

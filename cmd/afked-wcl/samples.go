@@ -19,6 +19,10 @@ const SampleWindowDays = 28
 // samples are not published).
 const MinSample = 8
 
+// MinGearSample: players needed before a spec's gear list is published
+// (Build Lab's gear lists; the count is always shown next to the list).
+const MinGearSample = 3
+
 // SamplesDir holds the rolling per-player samples (committed by the weekly
 // job; no player names, only a hash).
 var SamplesDir = "data/wcl"
@@ -155,6 +159,23 @@ func aggregate(ed Edition, samples []Sample, window string, fights int) EditionO
 	seen := map[string]bool{}
 	for _, a := range specs {
 		seen[a.class] = true
+		if a.n >= MinGearSample {
+			g := GearOut{Class: a.class, Spec: a.spec, Role: a.role, Sample: a.n}
+			for slot := 0; slot < len(slotNames); slot++ {
+				if slot == 3 || slot == 18 { // shirt, tabard
+					continue
+				}
+				if m := a.gear[slot]; len(m) > 0 {
+					name, n := top(m)
+					g.Gear = append(g.Gear, SlotPick{Slot: slotNames[slot], Name: name, Share: round1(100 * float64(n) / float64(a.n)), ID: a.gearID[name]})
+				}
+				if m := a.ench[slot]; len(m) > 0 {
+					name, n := top(m)
+					g.Enchant = append(g.Enchant, SlotPick{Slot: slotNames[slot], Name: name, Share: round1(100 * float64(n) / float64(a.n))})
+				}
+			}
+			eo.Gear = append(eo.Gear, g)
+		}
 		if a.n < MinSample {
 			eo.Thin = append(eo.Thin, ThinSpec{Class: a.class, Spec: a.spec, Sample: a.n})
 			continue
@@ -185,6 +206,12 @@ func aggregate(ed Edition, samples []Sample, window string, fights int) EditionO
 			return eo.Specs[i].Class < eo.Specs[j].Class
 		}
 		return eo.Specs[i].Spec < eo.Specs[j].Spec
+	})
+	sort.Slice(eo.Gear, func(i, j int) bool {
+		if eo.Gear[i].Class != eo.Gear[j].Class {
+			return eo.Gear[i].Class < eo.Gear[j].Class
+		}
+		return eo.Gear[i].Spec < eo.Gear[j].Spec
 	})
 	sort.Slice(eo.Thin, func(i, j int) bool {
 		if eo.Thin[i].Class != eo.Thin[j].Class {

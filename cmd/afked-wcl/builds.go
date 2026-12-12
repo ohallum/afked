@@ -27,15 +27,31 @@ type Edition struct {
 	// FromReports: sample recent public logs for the zone (Forever has no
 	// public rankings in the API yet).
 	FromReports bool
-	Endgame     map[int]bool // encounter IDs that count (empty: all)
+	// Raids: read every raid zone of the expansion (all but Zone) instead
+	// of Zone itself.
+	Raids     bool
+	Expansion int
+	Window    string       // describes the samples ("level-60 dungeon logs")
+	Endgame   map[int]bool // encounter IDs that count (empty: all)
 }
 
 var editions = []Edition{
 	{Key: "bnet-wow@forever", Name: "WoW Forever", Host: "www.warcraftlogs.com", Zone: 3000, MinItemLvl: 55, MaxFights: 600, FromReports: true,
 		// Level-60 dungeons (Archon's "Endgame Dungeons").
 		// Logs use the 6xxxx encounter variants (UBRS 60255), the zone list 1xxxx.
-		Endgame: endgameIDs(10230, 10250, 10255, 10239, 10236, 10235, 10289, 10329)},
+		Endgame: endgameIDs(10230, 10250, 10255, 10239, 10236, 10235, 10289, 10329), Window: "level-60 dungeon logs"},
+	// Raids (open since 2026-12-09: Barrow Deeps, Hyjal Summit, Onyxia's
+	// Lair): what top raiders wear = BiS as worn. Zones discovered from the
+	// Forever expansion (3001), every zone but the dungeon zone.
+	{Key: "bnet-wow@forever:raid", Name: "WoW Forever raids", Host: "www.warcraftlogs.com", Zone: 3000, Raids: true, Expansion: 3001, MinItemLvl: 55, MaxFights: 400, FromReports: true, Window: "raid logs"},
 }
+
+// PreRaidKey: Forever's pre-raid snapshot, built from dungeon samples seen
+// before raids opened and then kept (frozen) once those samples age out.
+const (
+	PreRaidKey  = "bnet-wow@forever:preraid"
+	RaidsOpened = "2026-12-09"
+)
 
 type talentPick struct {
 	ID   int `json:"id"`
@@ -76,6 +92,19 @@ type EditionOut struct {
 	Specs     []BuildOut `json:"specs"`
 	// Thin: specs seen but with too few players to publish a build yet.
 	Thin []ThinSpec `json:"thin,omitempty"`
+	// Gear: most-worn item per slot for every spec with MinGearSample
+	// players (Build Lab's gear lists).
+	Gear []GearOut `json:"gear,omitempty"`
+}
+
+// GearOut is one spec's most-worn item per slot.
+type GearOut struct {
+	Class   string     `json:"class"`
+	Spec    string     `json:"spec"`
+	Role    string     `json:"role"`
+	Sample  int        `json:"sample"`
+	Gear    []SlotPick `json:"gear"`
+	Enchant []SlotPick `json:"enchants,omitempty"`
 }
 
 // ThinSpec is a spec seen in logs with fewer than MinSample players.
@@ -144,16 +173,29 @@ func runBuilds(out string) error {
 		eo, err := buildEdition(ed, tok)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "%s: %v (keeping the previous data)\n", ed.Key, err)
-			continue
+		} else {
+			file[ed.Key] = eo
 		}
-		file[ed.Key] = eo
+		if ed.Key == "bnet-wow@forever" {
+			if pr, ok := preRaid(ed); ok {
+				file[PreRaidKey] = pr
+			}
+		}
 	}
 	b, _ := json.MarshalIndent(file, "", " ")
 	return os.WriteFile(out, append(b, '\n'), 0o644)
 }
 
 func buildEdition(ed Edition, tok string) (EditionOut, error) {
-	b, err := gql(ed.Host, tok, `query($z:Int!){ worldData { zone(id:$z) { name encounters { id name } } } }`, map[string]any{"z": ed.Zone})
+	zones := []int{ed.Zone}
+	if ed.Raids {
+		zs, err := raidZones(ed, tok)
+		if err != nil || len(zs) == 0 {
+			return EditionOut{}, fmt.Errorf("raid zones: %v (%d found)", err, len(zs))
+		}
+		zones = zs
+	}
+	b, err := gql(ed.Host, tok, `query($z:Int!){ worldData { zone(id:$z) { name encounters { id name } } } }`, map[string]any{"z": zones[0]})
 	if err != nil {
 		return EditionOut{}, err
 	}
@@ -181,10 +223,13 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 	}
 	var fights []fight
 	seen := map[string]bool{}
-	if ed.FromReports {
+	for _, zone := range zones {
+		if !ed.FromReports {
+			break
+		}
 		for page := 1; page <= 30 && len(fights) < ed.MaxFights; page++ {
 			points(ed.Host, tok)
-			b, err := gql(ed.Host, tok, `query($z:Int!,$p:Int!){ reportData { reports(zoneID:$z, limit:100, page:$p) { has_more_pages data { code fights(killType: Kills) { id encounterID } } } } }`, map[string]any{"z": ed.Zone, "p": page})
+			b, err := gql(ed.Host, tok, `query($z:Int!,$p:Int!){ reportData { reports(zoneID:$z, limit:100, page:$p) { has_more_pages data { code fights(killType: Kills) { id encounterID } } } } }`, map[string]any{"z": zone, "p": page})
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "reports page %d: %v %s\n", page, err, trunc(string(b), 300))
 				break
@@ -338,7 +383,7 @@ func buildEdition(ed Edition, tok string) (EditionOut, error) {
 	if err := saveSamples(samplesPath(ed), pooled); err != nil {
 		fmt.Fprintf(os.Stderr, "samples: %v\n", err)
 	}
-	window := fmt.Sprintf("level-60 dungeon logs, last %d days", SampleWindowDays)
+	window := fmt.Sprintf("%s, last %d days", ed.Window, SampleWindowDays)
 	if !ed.FromReports {
 		window = "top-ranked recent logs"
 	}
@@ -359,4 +404,66 @@ func endgameIDs(ids ...int) map[int]bool {
 		m[id], m[id+50000] = true, true
 	}
 	return m
+}
+
+// raidZones: the expansion's zones other than the dungeon zone, not frozen.
+func raidZones(ed Edition, tok string) ([]int, error) {
+	b, err := gql(ed.Host, tok, `query($x:Int!){ worldData { expansion(id:$x) { zones { id name frozen } } } }`, map[string]any{"x": ed.Expansion})
+	if err != nil {
+		return nil, err
+	}
+	var r struct {
+		Data struct {
+			WorldData struct {
+				Expansion struct {
+					Zones []struct {
+						ID     int
+						Name   string
+						Frozen bool
+					}
+				}
+			}
+		}
+	}
+	json.Unmarshal(b, &r)
+	var out []int
+	for _, z := range r.Data.WorldData.Expansion.Zones {
+		if z.ID != ed.Zone && !z.Frozen {
+			fmt.Fprintf(os.Stderr, "raid zone %d %s\n", z.ID, z.Name)
+			out = append(out, z.ID)
+		}
+	}
+	return out, nil
+}
+
+// preRaid: the dungeon samples seen before raids opened. ok=false when none
+// remain (the previous snapshot is kept).
+func preRaid(ed Edition) (EditionOut, bool) {
+	var before []Sample
+	for _, s := range loadSamples(samplesPath(ed)) {
+		if s.Seen <= RaidsOpened {
+			before = append(before, s)
+		}
+	}
+	if len(before) == 0 {
+		return EditionOut{}, false
+	}
+	pr := Edition{Key: PreRaidKey, Name: "WoW Forever pre-raid", Window: "level-60 dungeon logs before raids opened"}
+	eo := aggregate(pr, before, "level-60 dungeon logs before raids opened ("+RaidsOpened+")", 0)
+	return eo, len(eo.Gear) > 0
+}
+
+// writePreRaid rebuilds only the pre-raid snapshot in an existing file.
+func writePreRaid(out string) error {
+	file := map[string]EditionOut{}
+	if b, err := os.ReadFile(out); err == nil {
+		json.Unmarshal(b, &file)
+	}
+	pr, ok := preRaid(editions[0])
+	if !ok {
+		return fmt.Errorf("no pre-raid samples")
+	}
+	file[PreRaidKey] = pr
+	b, _ := json.MarshalIndent(file, "", " ")
+	return os.WriteFile(out, append(b, '\n'), 0o644)
 }

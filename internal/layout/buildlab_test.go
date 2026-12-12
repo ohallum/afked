@@ -106,6 +106,10 @@ func TestBuildLabFlow(t *testing.T) {
 		t.Fatalf("OSRS opens on %s", s.Tool)
 	}
 	s.Do("game:bnet-wow@forever", nil)
+	if s.Tool != buildlab.GearToolID {
+		t.Fatalf("WoW Forever opens on %s, want gear progression", s.Tool)
+	}
+	s.Do("tool:wow-talents", nil)
 	s.Do("view:edit", nil)
 	tx = texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 760, 1400, labNow))
 	if !strings.Contains(tx, "Talent Calculator · soon") || !strings.Contains(tx, "permitted") {
@@ -209,5 +213,61 @@ func TestImportPreviewLabels(t *testing.T) {
 		if strings.HasPrefix(r, "att.") || strings.HasPrefix(r, "weapon:") {
 			t.Fatalf("raw key shown: %q", r)
 		}
+	}
+}
+
+// WoW Forever gear progression (founder, 2026-12-12): pre-raid BiS, BiS
+// and PvP BiS per spec, each item linked to Wowhead, saved in My Builds;
+// PvP has no invented list; a missing raid list says why.
+func TestForeverGearProgression(t *testing.T) {
+	buildlab.SetGearData(map[string]buildlab.GearBlock{
+		buildlab.ForeverKey + ":preraid": {Window: "level-60 dungeon logs before raids opened", Gear: []buildlab.GearSpec{
+			{Class: "Hunter", Spec: "BeastMastery", Sample: 4, Gear: []buildlab.GearSlot{{Slot: "Head", Name: "Blue Suede Hat", Share: 50, ID: 252482}, {Slot: "Neck", Name: "Mark of Fordring", Share: 100, ID: 15411}}}}},
+	})
+	defer buildlab.SetGearData(nil)
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+buildlab.ForeverKey, nil)
+	if s.Tool != buildlab.GearToolID {
+		t.Fatalf("Forever opens on %s", s.Tool)
+	}
+	s.Do("gearclass:Hunter", nil)
+	s.Do("gearspec:BeastMastery", nil)
+	b := briefing.Demo(labNow)
+	L := Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 760, 1400, labNow)
+	tx := texts(L)
+	for _, want := range []string{"Beast Mastery Hunter", "Pre-raid BiS", "BiS", "PvP BiS", "Blue Suede Hat", "Most worn by 4 top players"} {
+		if !strings.Contains(tx, want) {
+			t.Fatalf("missing %q", want)
+		}
+	}
+	link := false
+	for _, h := range L.Hits {
+		if h.Action == ActOpen && h.URL == "https://www.wowhead.com/forever/item=252482" {
+			link = true
+		}
+	}
+	if !link {
+		t.Fatal("items link to Wowhead Forever")
+	}
+	if s.Draft.Config["slot.Head"] != "Blue Suede Hat|252482" || !strings.Contains(s.Draft.Name, "Pre-raid BiS") {
+		t.Fatalf("the list is saved with the build: %v %q", s.Draft.Config, s.Draft.Name)
+	}
+	if st, _ := buildlab.Tools[buildlab.GearToolID].Validate(buildlab.ForeverKey, s.Draft.Config); st != buildlab.Valid {
+		t.Fatal("a chosen list is ready to save")
+	}
+	s.Do("gearphase:raid", nil)
+	if tx := texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 760, 1400, labNow)); !strings.Contains(tx, "Raids opened on December 9") {
+		t.Fatal("no raid list: say why")
+	}
+	s.Do("gearphase:pvp", nil)
+	L = Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 760, 1400, labNow)
+	ok := false
+	for _, h := range L.Hits {
+		if h.Action == ActOpen && strings.HasPrefix(h.URL, "https://www.wowhead.com/forever/search?q=Beast+Mastery+Hunter+pvp") {
+			ok = true
+		}
+	}
+	if !ok || strings.Contains(texts(L), "Blue Suede Hat") {
+		t.Fatal("PvP: a Wowhead link, no invented list")
 	}
 }
