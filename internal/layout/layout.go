@@ -236,8 +236,11 @@ type UIState struct {
 	// tab and Locker slot, the prestige confirmation, and a celebration
 	// to show (CelebrateT 0 → 1 entrance).
 	// Build Lab (ADR-0023): its state, My Builds, approved creator builds.
-	Lab          *LabState
-	LabLibrary   []buildlab.Build
+	Lab        *LabState
+	LabLibrary []buildlab.Build
+	// LabTop: top players' builds for the Forever talent comparison
+	// (the briefing's ClassBuilds when it's WoW Forever's).
+	LabTop       *briefing.ClassBuilds
 	LabCreators  []buildlab.Build
 	XP           *xp.State
 	XPGain       int

@@ -327,10 +327,13 @@ func TestForeverTalentCalculator(t *testing.T) {
 	n := d.Nodes[first]
 	n.Opts[0].Desc = []string{"Does one thing.", "Does two things.", "Does three things.", "Does four things.", "Does five things."}
 	n.Opts[0].Icon = "https://render.worldofwarcraft.com/us/icons/56/spell_x.jpg"
-	D := Build(b, UIState{Page: PageBuildLab, Lab: s, HasImage: func(u string) bool { return u == n.Opts[0].Icon }}, ApproxMeasurer{}, 760, 1600, labNow)
+	// v0.72 (founder: "exactly like the talents in WoW where you hover
+	// over"): the game's tooltip on hover: rank, this rank's text, "Next
+	// rank:" and its text.
+	D := Build(b, UIState{Page: PageBuildLab, Lab: s, Hover: HoverKey{Action: ActLab, Index: first}, HasImage: func(u string) bool { return u == n.Opts[0].Icon }}, ApproxMeasurer{}, 760, 1600, labNow)
 	dt := texts(D)
-	if !strings.Contains(dt, "Now:") || !strings.Contains(dt, "Does two things.") || !strings.Contains(dt, "Rank 3:") || !strings.Contains(dt, "Does three things.") {
-		t.Fatalf("rank texts missing")
+	if !strings.Contains(dt, "Rank 2/5") || !strings.Contains(dt, "Does two things.") || !strings.Contains(dt, "Next rank:") || !strings.Contains(dt, "Does three things.") || !strings.Contains(dt, "Click to learn") {
+		t.Fatalf("tooltip texts missing")
 	}
 	img := false
 	for _, o := range D.Content {
@@ -341,7 +344,7 @@ func TestForeverTalentCalculator(t *testing.T) {
 	}
 	locked = cl.Trees[0].Nodes[6] // row 3
 	H := Build(b, UIState{Page: PageBuildLab, Lab: s, Hover: HoverKey{Action: ActLab, Index: locked}}, ApproxMeasurer{}, 760, 1600, labNow)
-	if !strings.Contains(texts(H), "Needs") || !strings.Contains(texts(H), "Rank 1:") {
+	if !strings.Contains(texts(H), "Requires 10 points in "+cl.Trees[0].Name+" Talents") || !strings.Contains(texts(H), "Rank 0/") {
 		t.Fatal("hovering a locked talent says what it needs")
 	}
 	// Share as a link; the link imports back as the same build.
@@ -357,5 +360,37 @@ func TestForeverTalentCalculator(t *testing.T) {
 	}
 	if rows := importRows(s2.Preview); len(rows) == 0 {
 		t.Fatal("import preview")
+	}
+}
+
+// TestForeverBuildStats (founder, 2026-12-12): a stats panel beside the
+// trees adds up what the build's talents give, and a saved build of the
+// same class can be compared side by side.
+func TestForeverBuildStats(t *testing.T) {
+	d := buildlab.SyntheticClassic(time.Now())
+	buildlab.SetClassic(d)
+	defer buildlab.SetClassic(nil)
+	cl := d.Classes[0]
+	n := d.Nodes[cl.Trees[0].Nodes[0]]
+	n.Opts[0].Desc = []string{"Increases your Intellect by 2%.", "Increases your Intellect by 4%.", "Increases your Intellect by 6%.", "Increases your Intellect by 8%.", "Increases your Intellect by 10%."}
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+buildlab.ForeverKey, nil)
+	s.Do("fclass:"+strconv.Itoa(cl.ID), nil)
+	for i := 0; i < 2; i++ {
+		s.Do("ftal:"+strconv.Itoa(cl.Trees[0].Nodes[0]), nil)
+	}
+	saved := s.Draft
+	saved.ID, saved.Name = "other", "Older build"
+	saved.Config = buildlab.Config{"class": strconv.Itoa(cl.ID), "n." + strconv.Itoa(cl.Trees[0].Nodes[0]): "1"}
+	b := briefing.Demo(labNow)
+	L := Build(b, UIState{Page: PageBuildLab, Lab: s, LabLibrary: []buildlab.Build{saved}}, ApproxMeasurer{}, 900, 1900, labNow)
+	tx := texts(L)
+	if !strings.Contains(tx, "Build stats") || !strings.Contains(tx, "Intellect") || !strings.Contains(tx, "+4%") || !strings.Contains(tx, "Older build") {
+		t.Fatalf("stats panel: %s", tx)
+	}
+	s.Do("fcmp:other", nil)
+	C := texts(Build(b, UIState{Page: PageBuildLab, Lab: s, LabLibrary: []buildlab.Build{saved}}, ApproxMeasurer{}, 900, 1900, labNow))
+	if !strings.Contains(C, "Yours vs Older build") || !strings.Contains(C, "+2%") || !strings.Contains(C, "Theirs") {
+		t.Fatal("comparison column")
 	}
 }

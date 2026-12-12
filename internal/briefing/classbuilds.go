@@ -58,15 +58,18 @@ func (cb *ClassBuilds) Missing() (thin, none []string) {
 
 // ClassBuild is one class/spec's most common build and gear.
 type ClassBuild struct {
-	Class    string     `json:"class"`
-	Spec     string     `json:"spec"`
-	Role     string     `json:"role"`
-	Sample   int        `json:"sample"`
-	Share    float64    `json:"share"`
-	Points   int        `json:"points"`
-	TopLog   string     `json:"topLog"`
-	Gear     []SlotPick `json:"gear"`
-	Enchants []SlotPick `json:"enchants"`
+	Class  string  `json:"class"`
+	Spec   string  `json:"spec"`
+	Role   string  `json:"role"`
+	Sample int     `json:"sample"`
+	Share  float64 `json:"share"`
+	Points int     `json:"points"`
+	TopLog string  `json:"topLog"`
+	// Talents: the build's talents as Blizzard numbers them (talent ID →
+	// rank), for the talent calculator's comparison.
+	Talents  []TalentPick `json:"talents,omitempty"`
+	Gear     []SlotPick   `json:"gear"`
+	Enchants []SlotPick   `json:"enchants"`
 }
 
 // SlotPick: the most used item or enchant in a slot, with its share.
@@ -111,4 +114,10 @@ func BrandLogoFor(index []byte, key string) string {
 		return "https://afked.ai" + e.File
 	}
 	return ""
+}
+
+// TalentPick is one talent of a published build.
+type TalentPick struct {
+	ID   int `json:"id"`
+	Rank int `json:"rank"`
 }

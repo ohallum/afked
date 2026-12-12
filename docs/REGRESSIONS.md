@@ -282,3 +282,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Edge: conditional GET, stale/empty/down edges fall back (v0.71 PR-6c) | internal/sources:TestEdgeFetcher |
 | 2026-12-12 | Edge on: no publisher read; edge down: direct sources; off: never read | internal/app:TestEdgeFirstWithFallback |
 | 2026-12-12 | Edge publishes only what the app may show (no Reddit, text rule, Blizzard ≤ 30 days) | cmd/afkedge:TestEdgePublishingRules |
+| 2026-12-12 | WoW Forever talents look and hover like the game (tooltip: rank, gold text, Next rank, Requires, Click to learn) | internal/layout:TestForeverTalentCalculator |
+| 2026-12-12 | Build stats beside the trees from Blizzard's talent text; compare with a saved build | internal/layout:TestForeverBuildStats |
+| 2026-12-12 | Talent text → signed stat lines (clauses, "its", typos, procs excluded) | internal/buildlab:TestTalentStats |

@@ -55,6 +55,9 @@ type LabState struct {
 	// TalFocus: the WoW Forever talent last clicked (its details show when
 	// nothing is hovered).
 	TalFocus int
+	// TalCmp: what the Forever build is compared with ("top:<spec>" or a
+	// saved build's ID; "" = nothing).
+	TalCmp string
 }
 
 // Effect: what the overlay must do after a command.
@@ -170,6 +173,13 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 	}
 	if strings.HasPrefix(name, "tal") {
 		s.talent(name, arg)
+		return Effect{}
+	}
+	if name == "fcmp" {
+		if s.TalCmp == arg {
+			arg = ""
+		}
+		s.TalCmp = arg
 		return Effect{}
 	}
 	if name == "fclass" || name == "ftal" {

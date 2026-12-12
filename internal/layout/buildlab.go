@@ -27,6 +27,9 @@ func buildBuildLab(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	if s == nil {
 		s = &LabState{}
 	}
+	if b.ClassBuilds != nil && (b.ClassBuilds.Edition == "WoW Forever" || b.GameKey == buildlab.ForeverKey) {
+		st.LabTop = b.ClassBuilds
+	}
 	y := headerBar(&L, b, st, m, width)
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	y += 14

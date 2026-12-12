@@ -8,6 +8,11 @@
 
 
 
+## 2026-12-12 — v0.72 in progress: Build Lab (founder: build, compare and share)
+- WoW Forever talents look and behave like the game's talent frame: square icons with the rank in the corner (green learnable, gold maxed, dark out of reach), bent gold arrows, and the game's hover tooltip (rank, gold text, "Next rank:", red requirements, "Click to learn").
+- Build stats beside the trees: what each held rank adds, read from Blizzard's talent text, added up by stat; compare with any saved build of the same class (Yours / Theirs, the better value green).
+- Not yet: comparing with top players' builds (Warcraft Logs numbers talents differently; no matching table, so nothing is guessed), the character panel with gear, base stats per level (no permitted source yet), Call of Duty Gunsmith (data source decision with the founder).
+
 ## 2026-12-12 — v0.71.0: state repair, one identity per game, XP rule 3, intelligence, overlay chrome, close behaviour, notification gate, settings v2, static edge (built)
 - `schemaVersion` 2, migration runner with backups and atomic writes (ADR 0024); every store write is tmp → fsync → rename.
 - One-time repair: proven level restored from carry (founder: Lv 15), `xp.grandfathered`, one "Progress restored" notice; streak from briefing days or challenges (founder file 4/4).
