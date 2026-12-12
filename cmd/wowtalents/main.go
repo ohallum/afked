@@ -29,6 +29,7 @@ func main() {
 	nsProbe := flag.Bool("probe-ns", false, "report which namespaces have talent data (Forever / Classic)")
 	out := flag.String("out", "wow-talents.json", "output file")
 	region := flag.String("region", "us", "API region")
+	edition := flag.String("edition", "", `"" = Retail, "forever" = WoW Forever`)
 	flag.Parse()
 	// Trim: values pasted into GitHub secrets often carry a trailing newline.
 	id, secret := strings.TrimSpace(os.Getenv("BLIZZARD_CLIENT_ID")), strings.TrimSpace(os.Getenv("BLIZZARD_CLIENT_SECRET"))
@@ -45,6 +46,9 @@ func main() {
 	}
 	api := fmt.Sprintf("https://%s.api.blizzard.com", *region)
 	ns := "static-" + *region
+	if *edition != "" {
+		ns = "static-" + *edition + "-" + *region
+	}
 	get := func(path string, v any) error {
 		u := path
 		if !strings.HasPrefix(u, "http") {
@@ -95,12 +99,19 @@ func main() {
 				keys(&md, tree, 0)
 				j, _ := json.MarshalIndent(tree, "", " ")
 				s := string(j)
-				if len(s) > 60000 {
-					s = s[:60000]
+				if len(s) > 12000 {
+					s = s[:12000]
 				}
 				md.WriteString("\n```json\n" + s + "\n```\n")
 			}
 			fmt.Fprintf(&md, "\n%d spec trees in the index\n", len(specs))
+			if cts, ok := index["class_talent_trees"].([]any); ok && len(cts) > 0 {
+				var ct map[string]any
+				if err := get(cts[0].(map[string]any)["key"].(map[string]any)["href"].(string), &ct); err == nil {
+					md.WriteString("\n## first class tree\n\n")
+					keys(&md, ct, 0)
+				}
+			}
 		}
 		write(*out, md.String())
 		return

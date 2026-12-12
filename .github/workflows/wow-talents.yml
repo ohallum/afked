@@ -21,7 +21,9 @@ jobs:
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
-        run: go run ./cmd/wowtalents -probe-ns
+        run: |
+          go run ./cmd/wowtalents -probe-ns
+          go run ./cmd/wowtalents -edition forever -probe -out forever-probe.md && head -c 30000 forever-probe.md
       - name: Build talent data
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
