@@ -308,6 +308,15 @@ type UIState struct {
 	FavCreators []store.FavCreator
 	// ShareT: the share button's copied state, 0..1 (layout.ShareT).
 	ShareT float64
+	// ShareConfirm: the game's confirmation shown while copied ("Link
+	// copied. Guild buff incoming."); ShareXPNew: +50 XP was awarded by
+	// this copy; ShareXPEligible: today's share XP is still available
+	// ("+50 XP" beside the button); ShareFail: the clipboard write failed
+	// ("Could not copy link. Try again." until the next click or 4 s).
+	ShareConfirm    string
+	ShareXPNew      bool
+	ShareXPEligible bool
+	ShareFail       bool
 	// SavedVideos: videos the player saved (Watch › Saved), global.
 	SavedVideos []store.SavedVideo
 	// FavScope: My Favorites shows "" all games or "this" game only.

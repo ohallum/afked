@@ -31,4 +31,4 @@ jobs:
       - name: Probe copy (probe branches only, for the developer's fixture)
         if: startsWith(github.ref, 'refs/heads/probe/')
         run: |
-          echo "=====BEGIN====="; gzip -9c wow-talents.json | base64 -w0; echo; echo "=====END====="
+          echo "=====BEGIN====="; gzip -9c wow-talents.json | base64 -w 4000; echo "=====END====="

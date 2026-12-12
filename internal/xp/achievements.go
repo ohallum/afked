@@ -170,7 +170,7 @@ func init() {
 	ach("touch-grass", "Touch Grass", "Come back after a week away. Good for you.", "Presence", "away7", 1, 200, "title:touch-grass", "hidden")
 	ach("afk-irl", "AFK IRL", "Come back after 30 days away. Welcome back.", "Presence", "away30", 1, 500, "hidden")
 	// Social.
-	ach("word-of-mouth", "Word of Mouth", "Share AFKed 5 times (once a week counts).", "Social", "shares", 5, 1000)
+	ach("word-of-mouth", "Word of Mouth", "Share AFKed on 5 different days.", "Social", "shares", 5, 1000)
 	ach("tastemaker", "Tastemaker", "Favorite 10 creators.", "Social", "favorites", 10, 500)
 	ach("curator", "Curator", "Save 25 videos or guides.", "Social", "saves", 25, 750)
 	ach("toolbelt", "Toolbelt", "Open 25 different Toolkit or creator links.", "Social", "links", 25, 500)

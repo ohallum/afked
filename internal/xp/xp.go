@@ -94,7 +94,7 @@ var Rules = map[Kind]Rule{
 	FavCreator:     {XP: 25, DayMax: 2, Unique: true, Repeatable: true},
 	DiscoverGame:   {XP: 50, Once: true},
 	FirstLaunch:    {XP: 100, Once: true},
-	Share:          {XP: 100, WeekMax: 1, Repeatable: false},
+	Share:          {XP: ShareXP, DayMax: 1}, // first successful copy per local day (Personality Engine V2)
 	Return:         {XP: 0, Unique: true},
 	BuildTool:      {XP: 100, Unique: true},
 	BuildValid:     {XP: 25, DayMax: 3, Unique: true, Repeatable: true},
@@ -104,8 +104,8 @@ var Rules = map[Kind]Rule{
 	BuildShare:     {XP: 50, WeekMax: 1, Unique: true},
 }
 
-// FirstShareBonus: the very first share (once ever).
-const FirstShareBonus = 150
+// ShareXP: AFKed's link copied, once per local calendar day.
+const ShareXP = 50
 
 // FirstValidBuildBonus: the first valid build ever (Build Lab).
 const FirstValidBuildBonus = 100
@@ -341,9 +341,6 @@ func (s *State) Apply(e Event, now time.Time) Result {
 		s.DayXP += xp
 	}
 	// Bonuses (one-time, outside the cap).
-	if e.Kind == Share && s.Counters["shares"] == 0 {
-		xp += FirstShareBonus
-	}
 	if e.Kind == BuildValid && s.Counters["builds_valid"] == 0 {
 		xp += FirstValidBuildBonus
 	}
@@ -664,4 +661,17 @@ func Sample(level, prestige int, now time.Time) State {
 	}
 	s.Pending = nil
 	return s
+}
+
+// ShareEligible: today's share XP hasn't been awarded yet (shows "+50 XP"
+// beside the share button only while true).
+func (s *State) ShareEligible(now time.Time) bool {
+	s.norm()
+	if !s.Enabled {
+		return false
+	}
+	if s.Day != now.Format("2006-01-02") {
+		return true
+	}
+	return s.DayCount[string(Share)] == 0
 }

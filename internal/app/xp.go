@@ -226,9 +226,20 @@ func gameIDOf(key string) string { return key }
 
 // Shared: AFKed's link was copied to share (once a week; the first share
 // ever carries a bonus). A copy isn't proof anyone opened it.
-func (a *App) Shared() {
-	y, w := a.Now().ISOWeek()
-	a.Award(xp.Event{ID: fmt.Sprintf("share:%d-%d", y, w), Kind: xp.Share, Content: fmt.Sprintf("share:%d-%d", y, w)})
+// Shared: AFKed's link was copied (only after the clipboard write worked).
+// +50 XP on the first copy of the local day; reports whether it was
+// awarded now. Idempotent: the event ID is the day.
+func (a *App) Shared() bool {
+	day := a.Now().Format("2006-01-02")
+	g := a.Award(xp.Event{ID: "share:" + day, Kind: xp.Share, Content: "share:" + day})
+	return g.XP > 0
+}
+
+// ShareXPEligible: "+50 XP" may show beside the share button.
+func (a *App) ShareXPEligible() bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.state.XP.ShareEligible(a.Now())
 }
 
 // BriefRead: the player saw a fresh briefing's catch-up (once per brief).

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"afked/internal/briefing"
+	"afked/internal/personality"
 )
 
 // Organic sharing handoff (founder, 2026-12-11): acceptance criteria at
@@ -13,9 +14,10 @@ func TestShareAFKed(t *testing.T) {
 	if ShareURL != "https://afked.ai/download/" {
 		t.Fatal("copies exactly https://afked.ai/download/ (no tracking, no referral code)")
 	}
-	// Success state: ~180 ms in, held, back to the button at three seconds.
-	if ShareT(0) != 0 || ShareT(90) <= 0 || ShareT(90) >= 1 || ShareT(180) != 1 || ShareT(2999) != 1 || ShareT(3000+ShareFadeMs) != 0 || ShareT(3090) <= 0 {
-		t.Fatal("timing: 180 ms in, hold to 3 s, 180 ms back")
+	// Success state: ~180 ms in, held, back to the button at two seconds
+	// (Personality Engine V2 default).
+	if ShareT(0) != 0 || ShareT(90) <= 0 || ShareT(90) >= 1 || ShareT(180) != 1 || ShareT(1999) != 1 || ShareT(2000+ShareFadeMs) != 0 || ShareT(2090) <= 0 {
+		t.Fatal("timing: 180 ms in, hold to 2 s, 180 ms back")
 	}
 	b := briefing.Demo(catchNow)
 	m := ApproxMeasurer{}
@@ -56,24 +58,121 @@ func TestShareAFKed(t *testing.T) {
 		t.Fatalf("end-of-briefing share at the end of the content: %+v (content %v)", end, L.ContentH)
 	}
 	txt := allText(L)
-	for _, s := range []string{ShareHeadline, ShareSupport, ShareEndLabel, "Less scrolling. More gaming."} {
+	// No game copy chosen: the universal pair, its AFKed button, the helper.
+	f := personality.Footers().UniversalFooter()
+	for _, s := range []string{f.Share.Headline, f.Share.Subtitle, f.Button, f.Helper} {
 		if !strings.Contains(txt, s) {
 			t.Fatalf("missing %q", s)
 		}
 	}
-	if b.State == briefing.StateFresh && !strings.Contains(txt, "You're all caught up.") {
+	if b.State == briefing.StateFresh && !strings.Contains(txt, "All caught up") {
 		t.Fatal("caught up after a successful check")
 	}
-	// Success state: same size and place, the approved message.
+	// Success state: same size and place, the game's confirmation.
 	done := Build(b, UIState{Expanded: map[int]bool{}, ShareT: 1}, m, 760, 1600, catchNow)
 	d := find(done, ActShareAFKed)
-	if len(d) != 1 || d[0] != end[0] || done.ContentH != L.ContentH || !strings.Contains(allText(done), ShareCopiedLabel) {
-		t.Fatal("copied state: same button size and place, 'Link copied. +10 friendship XP.'")
+	if len(d) != 1 || d[0].X != end[0].X || d[0].Y != end[0].Y || d[0].W != end[0].W || done.ContentH != L.ContentH || !strings.Contains(allText(done), f.Confirm) {
+		t.Fatal("copied state: same button size and place, the confirmation")
 	}
 	// Never claim "caught up" without a successful check.
 	cached := b
 	cached.State = briefing.StateCached
-	if strings.Contains(allText(Build(cached, UIState{Expanded: map[int]bool{}}, m, 760, 1600, catchNow)), "You're all caught up.") {
+	if strings.Contains(allText(Build(cached, UIState{Expanded: map[int]bool{}}, m, 760, 1600, catchNow)), "All caught up") {
 		t.Fatal("no 'all caught up' without a successful check")
+	}
+}
+
+// Personality Engine V2 (founder handoff, 2026-12-12): game-aware footer
+// and sharing copy, acceptance tests at the layout level.
+func TestFooterPersonality(t *testing.T) {
+	lib := personality.Footers()
+	seeds := map[string][2]string{ // catalog ID -> community label, button
+		"bnet-wow": {"guild", "Buff your guild with AFKed"}, "steam-1938090": {"squad", "Equip your squad with AFKed"},
+		"steam-730": {"stack", "Upgrade your stack with AFKed"}, "epic-fortnite": {"squad", "Drop AFKed for your squad"},
+		"riot-lol": {"duo", "Buff your duo with AFKed"}, "riot-valorant": {"team", "Clutch up with AFKed"},
+		"mojang-minecraft": {"friends", "Gift your friends AFKed"}, "steam-271590": {"crew", "Hook up your crew with AFKed"},
+		"steam-252490": {"clan", "Gear up your clan with AFKed"}, "steam-1172470": {"squad", "Revive your squad with AFKed"},
+		"bnet-overwatch2": {"team", "Buff your team with AFKed"}, "steam-252950": {"duo", "Boost your duo with AFKed"},
+		"steam-3932890": {"squad", "Kit out your squad with AFKed"}, "steam-1245620": {"Tarnished", "Bless a Tarnished with AFKed"},
+		"steam-553850": {"squad", "Spread democracy with AFKed"}, "steam-359550": {"squad", "Brief your squad with AFKed"},
+		"steam-570": {"party", "Buff your party with AFKed"}, "steam-1240440": {"fireteam", "Reinforce your fireteam with AFKed"},
+		"bnet-diablo4": {"party", "Gift your party AFKed"}, "jagex-osrs": {"clan", "Save your clan XP with AFKed"},
+	}
+	for id, want := range seeds {
+		set, level := lib.Resolve(id, nil)
+		if level != "game" || set.Label != want[0] || set.Button != want[1] {
+			t.Fatalf("%s: %s %q %q", id, level, set.Label, set.Button)
+		}
+	}
+	// Exact IDs, not substrings: another title with "Halo" in a tag or
+	// name doesn't match; franchise titles are listed by ID.
+	if s, _ := lib.Resolve("steam-2933620", nil); s.ID != "cod" {
+		t.Fatal("Black Ops 6 is Call of Duty")
+	}
+	if _, l := lib.Resolve("steam-999", []string{"moba"}); l != "genre" {
+		t.Fatal("unknown title with a genre: genre copy")
+	}
+	if s, l := lib.Resolve("steam-999", nil); l != "universal" || len(s.Share) < 6 {
+		t.Fatal("unknown title: universal fallback")
+	}
+	// Every button names AFKed; every pair is complete.
+	all := append(append([]personality.FooterSet{}, lib.Games...), lib.Genres...)
+	all = append(all, lib.Universal)
+	for _, s := range all {
+		if !strings.Contains(s.Button, "AFKed") || len(s.Confirms) == 0 || s.Label == "" {
+			t.Fatalf("%s: button/confirm/label", s.ID)
+		}
+		for _, p := range append(append([]personality.Pair{}, s.Share...), s.Brief...) {
+			if p.ID == "" || p.Headline == "" || p.Subtitle == "" || (p.Button != "" && !strings.Contains(p.Button, "AFKed")) {
+				t.Fatalf("%s: incomplete pair %+v", s.ID, p)
+			}
+		}
+	}
+	// Rotation avoids recent pairs; an exhausted pool resets.
+	var recent []string
+	seen := map[string]bool{}
+	for i := 0; i < 2; i++ {
+		c := lib.PickFooter("bnet-wow", nil, recent, nil)
+		if seen[c.Share.ID] || seen[c.Brief.ID] {
+			t.Fatal("repeat before the pool ran out")
+		}
+		seen[c.Share.ID], seen[c.Brief.ID] = true, true
+		recent = personality.Remember(recent, c.IDs, 40)
+	}
+	if c := lib.PickFooter("bnet-wow", nil, recent, nil); c.Share.ID == "" || c.Brief.ID == "" {
+		t.Fatal("exhausted pool must reset, never blank")
+	}
+	// The layout shows the chosen copy, stable across re-renders.
+	b := briefing.Demo(catchNow)
+	b.Footer = lib.PickFooter("bnet-wow", nil, nil, nil)
+	m := ApproxMeasurer{}
+	st := UIState{Expanded: map[int]bool{}, ShareXPEligible: true}
+	L1, L2 := Build(b, st, m, 760, 1600, catchNow), Build(b, st, m, 760, 1600, catchNow)
+	txt := allText(L1)
+	for _, s := range []string{b.Footer.Brief.Headline, b.Footer.Share.Headline, "Buff your guild with AFKed", ShareXPBadge, b.Footer.Helper} {
+		if !strings.Contains(txt, s) {
+			t.Fatalf("missing %q", s)
+		}
+	}
+	if txt != allText(L2) {
+		t.Fatal("copy must be stable across re-renders")
+	}
+	// +50 XP shows only while eligible; after a copy, the confirmation
+	// carries "+50 XP" only when newly awarded.
+	if strings.Contains(allText(Build(b, UIState{Expanded: map[int]bool{}}, m, 760, 1600, catchNow)), ShareXPBadge) {
+		t.Fatal("+50 XP only while eligible")
+	}
+	cp := allText(Build(b, UIState{Expanded: map[int]bool{}, ShareT: 1, ShareConfirm: b.Footer.Confirm, ShareXPNew: true}, m, 760, 1600, catchNow))
+	if !strings.Contains(cp, b.Footer.Confirm+" +50 XP") {
+		t.Fatal("confirmation + newly awarded XP")
+	}
+	cp = allText(Build(b, UIState{Expanded: map[int]bool{}, ShareT: 1, ShareConfirm: b.Footer.Confirm}, m, 760, 1600, catchNow))
+	if strings.Contains(cp, "+50 XP") {
+		t.Fatal("no +50 XP on a repeat copy")
+	}
+	// Failure: recoverable message instead of the helper.
+	f := allText(Build(b, UIState{Expanded: map[int]bool{}, ShareFail: true}, m, 760, 1600, catchNow))
+	if !strings.Contains(f, "Could not copy link. Try again.") || strings.Contains(f, b.Footer.Confirm) {
+		t.Fatal("failure state")
 	}
 }

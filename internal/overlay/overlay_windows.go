@@ -147,7 +147,7 @@ type Callbacks struct {
 	XPUnequip      func(slot, id string)
 	XPPrestige     func() error
 	XPCelebrations func() []xp.Celebration
-	Shared         func()
+	Shared         func() bool // AFKed XP: true when this copy earned today's +50
 	// AppVersion for the About page.
 	AppVersion     func() string
 	ResourcePrefs  func(gameKey string) resources.Prefs
@@ -1138,14 +1138,28 @@ func (o *Overlay) activate(h layout.Hit) {
 	case layout.ActShareAFKed:
 		// Copy AFKed's address; show "Link copied" only if it worked
 		// (founder handoff, 2026-12-11). No sound, no window, no tracking.
+		// Personality Engine V2: one copy in flight at a time (a rapid
+		// double-click is one copy); the game's confirmation only after
+		// the clipboard write worked; "+50 XP" only when newly awarded.
+		if !o.shareAt.IsZero() && time.Since(o.shareAt) < time.Duration(layout.ShareHoldMs+layout.ShareFadeMs)*time.Millisecond {
+			break
+		}
 		if winapi.SetClipboardText(o.hwnd, layout.ShareURL) {
 			o.shareAt = time.Now()
-			winapi.SetTimer(o.hwnd, shareID, 16)
+			o.st.ShareFail = false
+			o.st.ShareConfirm = o.b.Footer.Confirm
+			o.st.ShareXPNew = false
 			if o.CB.Shared != nil {
-				go o.CB.Shared() // AFKed XP: once a week (the copy worked)
+				o.st.ShareXPNew = o.CB.Shared() // idempotent per local day
+				o.syncXP()
 			}
-		} else if o.Logf != nil {
-			o.Logf("share: the clipboard was busy; nothing copied")
+			winapi.SetTimer(o.hwnd, shareID, 16)
+		} else {
+			o.st.ShareFail = true
+			o.relayout()
+			if o.Logf != nil {
+				o.Logf("share: the clipboard was busy; nothing copied")
+			}
 		}
 	case layout.ActJourney:
 		if h.Index < 0 {
@@ -3215,6 +3229,7 @@ func (o *Overlay) syncXP() {
 	if !s.Enabled {
 		o.st.XP = nil
 	}
+	o.st.ShareXPEligible = s.Enabled && s.ShareEligible(time.Now())
 	now := time.Now()
 	if o.CB.XPGain != nil {
 		n, at := o.CB.XPGain()

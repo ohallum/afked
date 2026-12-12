@@ -58,6 +58,7 @@ type SponsorProvider interface {
 
 // App wires everything together.
 type App struct {
+	footers map[string]personality.FooterCopy // per game, see pickFooterLocked
 	favURLs     atomic.Pointer[[]string] // favorite creators' URLs, lock-free (see FavCreatorURLs)
 	artQueue    map[string]string        // My Games entries awaiting a Steam art lookup (a.mu)
 	sawGame     bool                     // a game was detected since AFKed started (a.mu)
@@ -327,6 +328,7 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	muted := a.settings.MutedGames[g.Key] || a.paused
 	cp := personality.Default().Pick(g.Name, newGame, a.state.RecentPhrases, now, nil)
 	a.state.RecentPhrases = personality.Remember(a.state.RecentPhrases, cp.IDs, 60)
+	a.pickFooterLocked(g.Key)
 	a.active = &session{game: g, base: base, started: now, copy: cp, newGame: newGame}
 	a.mu.Unlock()
 	a.Log("game started: %s (%s via %s)", g.Name, g.Key, g.Source)
@@ -691,6 +693,7 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 		MetaStats: stats, ClassBuilds: cbs, Intel: prof, IntelPrefs: iprefs, EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key),
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
+	b.Footer = a.footerLocked(g.Key)
 	b.Unrecognised = g.SteamAppID == 0 && !a.hasSource(g)
 	b.HideReadTime = a.settings.HideReadTime
 	if a.Resources != nil {
@@ -1548,6 +1551,7 @@ func (a *App) refreshNow(ctx context.Context, key string, animate bool) bool {
 	cp := personality.Default().PickRefresh(g.Name, a.state.RecentPhrases, a.Now(), nil)
 	a.state.RecentPhrases = personality.Remember(a.state.RecentPhrases, cp.IDs, 60)
 	a.state.Metrics.ManualRefreshes++
+	a.pickFooterLocked(key) // a manual refresh rotates the footer copy
 	a.mu.Unlock()
 	defer func() {
 		a.mu.Lock()
@@ -2508,4 +2512,31 @@ func hasCat(cs []string, c string) bool {
 		}
 	}
 	return false
+}
+
+// Footer copy (Personality Engine V2): chosen on a game launch or a
+// completed manual refresh, then kept for every re-render and background
+// refresh. Recently shown IDs are remembered so pairs don't repeat.
+func (a *App) pickFooterLocked(key string) {
+	if a.footers == nil {
+		a.footers = map[string]personality.FooterCopy{}
+	}
+	c := personality.Footers().PickFooter(key, a.tagsLocked(key), a.state.RecentFooter, nil)
+	a.state.RecentFooter = personality.Remember(a.state.RecentFooter, c.IDs, 40)
+	a.footers[key] = c
+}
+
+func (a *App) footerLocked(key string) personality.FooterCopy {
+	if c, ok := a.footers[key]; ok {
+		return c
+	}
+	a.pickFooterLocked(key) // a game opened from the browser: pick once
+	return a.footers[key]
+}
+
+func (a *App) tagsLocked(key string) []string {
+	if a.Tags != nil {
+		return a.Tags(key)
+	}
+	return nil
 }

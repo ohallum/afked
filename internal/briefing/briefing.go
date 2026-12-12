@@ -5,6 +5,7 @@ package briefing
 import (
 	"afked/internal/catalog"
 	"afked/internal/intel"
+	"afked/internal/personality"
 	"afked/internal/resources"
 	"fmt"
 	"hash/fnv"
@@ -230,6 +231,9 @@ type Briefing struct {
 	LoadingIntro   string
 	LoadingPhrases []string
 	NewGame        bool // first time AFKed has seen this game
+	// Footer: the end-of-brief and share copy for this game, chosen on
+	// launch or a completed manual refresh (stable across re-renders).
+	Footer personality.FooterCopy
 	// Note: the result of a manual refresh ("2 new since your last look",
 	// "Already caught up", "Couldn't refresh…"); NoteKind new|caughtup|failed.
 	Note, NoteKind string

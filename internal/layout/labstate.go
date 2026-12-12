@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"afked/internal/briefing"
@@ -44,6 +45,11 @@ type LabState struct {
 	Preview     *buildlab.Payload
 	Notice      string
 	CascadeNote string
+	// Retail talent calculator: the tree on screen (class | spec | hero),
+	// remove mode (taps take a rank back), the class picker's open class.
+	TalTree   string
+	TalRemove bool
+	TalClass  string
 }
 
 // Effect: what the overlay must do after a command.
@@ -152,6 +158,10 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 			}
 		}
 		return buildlab.Build{}, false
+	}
+	if strings.HasPrefix(name, "tal") {
+		s.talent(name, arg)
+		return Effect{}
 	}
 	switch name {
 	case "view":
@@ -397,4 +407,63 @@ func trimRunes(s string, n int) string {
 		r = r[:n]
 	}
 	return string(r)
+}
+
+// talent handles the Retail talent calculator's commands:
+// talclass:<class>, talspec:<id>, talhero:<id>, taltree:<tree>,
+// talmode, tal:<node>:<option>.
+func (s *LabState) talent(name, arg string) {
+	d := buildlab.Retail()
+	if d == nil {
+		s.Notice = "Talent data isn't available right now."
+		return
+	}
+	a := buildlab.ReadAlloc(s.Draft.Config)
+	apply := func(b buildlab.RAlloc) {
+		before := s.Draft.Config.Clone()
+		b.Write(s.Draft.Config)
+		s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
+	}
+	switch name {
+	case "talclass":
+		if s.TalClass == arg {
+			arg = ""
+		}
+		s.TalClass = arg
+	case "talspec":
+		id, _ := strconv.Atoi(arg)
+		if sp := d.Spec(id); sp != nil && id != a.Spec {
+			apply(d.Seed(id, 0)) // a new spec starts clean
+			s.TalClass, s.TalTree = "", "class"
+			if s.Draft.Name == "" || strings.HasSuffix(s.Draft.Name, " talents") {
+				s.Draft.Name = sp.Name + " " + sp.Class + " talents"
+			}
+		}
+	case "talhero":
+		id, _ := strconv.Atoi(arg)
+		if id != a.Hero {
+			apply(d.SetHero(a, id))
+		}
+		s.TalTree = "hero"
+	case "taltree":
+		s.TalTree = arg
+	case "talmode":
+		s.TalRemove = !s.TalRemove
+	case "tal":
+		ns, os, _ := strings.Cut(arg, ":")
+		id, _ := strconv.Atoi(ns)
+		opt, _ := strconv.Atoi(os)
+		var b buildlab.RAlloc
+		var err error
+		if s.TalRemove {
+			b, err = d.Remove(a, id)
+		} else {
+			b, err = d.Add(a, id, opt)
+		}
+		if err != nil {
+			s.Notice = strings.ToUpper(err.Error()[:1]) + err.Error()[1:] + "."
+			return
+		}
+		apply(b)
+	}
 }

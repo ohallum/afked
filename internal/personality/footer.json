@@ -1,0 +1,1122 @@
+{
+ "_note": "AFKed footer & sharing copy (Personality Engine V2 handoff, 2026-12-12). Resolution: exact game ID, then franchise, then genre (catalog tags), then universal. Every button names AFKed. Tone: 90% premium product, 10% unhinged gamer friend. No patch facts, no cheating jokes.",
+ "helper": "Copies the AFKed link to your clipboard.",
+ "failure": "Could not copy link. Try again.",
+ "games": [
+  {
+   "id": "wow",
+   "games": [
+    "bnet-wow",
+    "bnet-wowclassic"
+   ],
+   "franchise": "wow",
+   "label": "guild",
+   "button": "Buff your guild with AFKed",
+   "confirms": [
+    "Link copied. Guild buff incoming.",
+    "Link copied. Ready check passed."
+   ],
+   "share": [
+    {
+     "id": "wow-s1",
+     "headline": "Your guild has enough skill issues.",
+     "subtitle": "Give them a buff that doesn’t require a healer."
+    },
+    {
+     "id": "wow-s2",
+     "headline": "Someone in your raid still stands in fire.",
+     "subtitle": "Hand them the briefing before the pull."
+    }
+   ],
+   "brief": [
+    {
+     "id": "wow-b1",
+     "headline": "Briefing cleared. Mount up.",
+     "subtitle": "Go pull. Try not to wipe on trash."
+    },
+    {
+     "id": "wow-b2",
+     "headline": "You read the notes. Your raid lead will be shocked.",
+     "subtitle": "Now go do your dailies."
+    }
+   ]
+  },
+  {
+   "id": "cod",
+   "games": [
+    "steam-1938090",
+    "steam-2933620",
+    "steam-3606480"
+   ],
+   "franchise": "cod",
+   "label": "squad",
+   "button": "Equip your squad with AFKed",
+   "confirms": [
+    "Link copied. Loadout dropped.",
+    "Link copied. UAV online."
+   ],
+   "share": [
+    {
+     "id": "cod-s1",
+     "headline": "Tired of carrying your squad?",
+     "subtitle": "Give them a knowledge advantage. No questionable hardware required."
+    },
+    {
+     "id": "cod-s2",
+     "headline": "Your squad still runs the old meta.",
+     "subtitle": "Send intel before the next drop."
+    }
+   ],
+   "brief": [
+    {
+     "id": "cod-b1",
+     "headline": "Intel secured. Back to the lobby.",
+     "subtitle": "Your loadout won’t build itself."
+    },
+    {
+     "id": "cod-b2",
+     "headline": "Briefing complete, soldier.",
+     "subtitle": "Go earn that killstreak."
+    }
+   ]
+  },
+  {
+   "id": "cs",
+   "games": [
+    "steam-730"
+   ],
+   "franchise": "cs",
+   "label": "stack",
+   "button": "Upgrade your stack with AFKed",
+   "confirms": [
+    "Link copied. Flash out.",
+    "Link copied. Stack synced."
+   ],
+   "share": [
+    {
+     "id": "cs-s1",
+     "headline": "Your stack is one flashbang away from disaster.",
+     "subtitle": "At least get everyone on the same page."
+    },
+    {
+     "id": "cs-s2",
+     "headline": "Your entry fragger never reads the notes.",
+     "subtitle": "Someone has to call the round."
+    }
+   ],
+   "brief": [
+    {
+     "id": "cs-b1",
+     "headline": "Info gathered. Time to execute.",
+     "subtitle": "Buy, plant, pray."
+    },
+    {
+     "id": "cs-b2",
+     "headline": "You’re briefed. Your eco round isn’t.",
+     "subtitle": "Go queue up."
+    }
+   ]
+  },
+  {
+   "id": "fortnite",
+   "games": [
+    "epic-fortnite"
+   ],
+   "franchise": "fortnite",
+   "label": "squad",
+   "button": "Drop AFKed for your squad",
+   "confirms": [
+    "Link copied. Supply drop inbound.",
+    "Link copied. Squad’s ready up."
+   ],
+   "share": [
+    {
+     "id": "fortnite-s1",
+     "headline": "Your squad deserves better than a lobby simulator.",
+     "subtitle": "Give them a legendary knowledge drop."
+    },
+    {
+     "id": "fortnite-s2",
+     "headline": "Your duo still lands at the busiest spot.",
+     "subtitle": "Give them a better plan than that."
+    }
+   ],
+   "brief": [
+    {
+     "id": "fortnite-b1",
+     "headline": "Briefing looted. Battle bus is waiting.",
+     "subtitle": "Thank the driver on your way out."
+    },
+    {
+     "id": "fortnite-b2",
+     "headline": "You’re caught up on the island.",
+     "subtitle": "Now go build like nobody’s watching."
+    }
+   ]
+  },
+  {
+   "id": "lol",
+   "games": [
+    "riot-lol"
+   ],
+   "franchise": "lol",
+   "label": "duo",
+   "button": "Buff your duo with AFKed",
+   "confirms": [
+    "Link copied. Duo buffed.",
+    "Link copied. Ward placed."
+   ],
+   "share": [
+    {
+     "id": "lol-s1",
+     "headline": "You can’t patch your teammates.",
+     "subtitle": "But you can give them a knowledge buff."
+    },
+    {
+     "id": "lol-s2",
+     "headline": "Your jungler has never read a patch note.",
+     "subtitle": "Gank them with information."
+    }
+   ],
+   "brief": [
+    {
+     "id": "lol-b1",
+     "headline": "Patch knowledge acquired. Lock in.",
+     "subtitle": "Try not to dodge in champ select."
+    },
+    {
+     "id": "lol-b2",
+     "headline": "You read the notes. Your top laner didn’t.",
+     "subtitle": "Go take that lead."
+    }
+   ]
+  },
+  {
+   "id": "valorant",
+   "games": [
+    "riot-valorant"
+   ],
+   "franchise": "valorant",
+   "label": "team",
+   "button": "Clutch up with AFKed",
+   "confirms": [
+    "Link copied. Spike planted.",
+    "Link copied. Comms clear."
+   ],
+   "share": [
+    {
+     "id": "valorant-s1",
+     "headline": "There’s only so much carrying you can do.",
+     "subtitle": "Even your instalock Reyna deserves a chance."
+    },
+    {
+     "id": "valorant-s2",
+     "headline": "Your five-stack plays the same default every round.",
+     "subtitle": "Send them some new utility."
+    }
+   ],
+   "brief": [
+    {
+     "id": "valorant-b1",
+     "headline": "Intel gathered. Lock in your agent.",
+     "subtitle": "Preferably not a fifth duelist."
+    },
+    {
+     "id": "valorant-b2",
+     "headline": "Briefing done. Crosshair placement next.",
+     "subtitle": "Go win your pistol round."
+    }
+   ]
+  },
+  {
+   "id": "minecraft",
+   "games": [
+    "mojang-minecraft"
+   ],
+   "franchise": "minecraft",
+   "label": "friends",
+   "button": "Gift your friends AFKed",
+   "confirms": [
+    "Link copied. Gift crafted.",
+    "Link copied. Friends enchanted."
+   ],
+   "share": [
+    {
+     "id": "minecraft-s1",
+     "headline": "Good friends don’t let friends dig straight down.",
+     "subtitle": "Give them something worth crafting."
+    },
+    {
+     "id": "minecraft-s2",
+     "headline": "Your server buddy still sleeps through updates.",
+     "subtitle": "Send them the blueprint."
+    }
+   ],
+   "brief": [
+    {
+     "id": "minecraft-b1",
+     "headline": "Briefing mined. Back to the build.",
+     "subtitle": "Mind the creeper on your way out."
+    },
+    {
+     "id": "minecraft-b2",
+     "headline": "You’re all stocked up on knowledge.",
+     "subtitle": "Go place some blocks."
+    }
+   ]
+  },
+  {
+   "id": "gta",
+   "games": [
+    "steam-271590"
+   ],
+   "franchise": "gta",
+   "label": "crew",
+   "button": "Hook up your crew with AFKed",
+   "confirms": [
+    "Link copied. Crew hooked up.",
+    "Link copied. Heist prep done."
+   ],
+   "share": [
+    {
+     "id": "gta-s1",
+     "headline": "Every crew needs an advantage.",
+     "subtitle": "This one won’t earn you five stars."
+    },
+    {
+     "id": "gta-s2",
+     "headline": "Your crew still misses the good weeks.",
+     "subtitle": "Slide them the inside info."
+    }
+   ],
+   "brief": [
+    {
+     "id": "gta-b1",
+     "headline": "Briefing done. The city’s waiting.",
+     "subtitle": "Try to obey at least one traffic law."
+    },
+    {
+     "id": "gta-b2",
+     "headline": "You know what’s new in Los Santos.",
+     "subtitle": "Go make some money."
+    }
+   ]
+  },
+  {
+   "id": "rust",
+   "games": [
+    "steam-252490"
+   ],
+   "franchise": "rust",
+   "label": "clan",
+   "button": "Gear up your clan with AFKed",
+   "confirms": [
+    "Link copied. Clan geared.",
+    "Link copied. Base secured."
+   ],
+   "share": [
+    {
+     "id": "rust-s1",
+     "headline": "Trust nobody. Except your patch notes.",
+     "subtitle": "Your clan needs every advantage it can get."
+    },
+    {
+     "id": "rust-s2",
+     "headline": "Your clan keeps getting offline raided.",
+     "subtitle": "Give them the intel. Not the door codes."
+    }
+   ],
+   "brief": [
+    {
+     "id": "rust-b1",
+     "headline": "Briefing done. Go farm.",
+     "subtitle": "Lock your doors. Seriously."
+    },
+    {
+     "id": "rust-b2",
+     "headline": "You’re up to date. Your base isn’t raid-proof.",
+     "subtitle": "Go upkeep that TC."
+    }
+   ]
+  },
+  {
+   "id": "apex",
+   "games": [
+    "steam-1172470"
+   ],
+   "franchise": "apex",
+   "label": "squad",
+   "button": "Revive your squad with AFKed",
+   "confirms": [
+    "Link copied. Squad revived.",
+    "Link copied. Banner recovered."
+   ],
+   "share": [
+    {
+     "id": "apex-s1",
+     "headline": "Your squad needs more than a respawn beacon.",
+     "subtitle": "Give them a fighting chance."
+    },
+    {
+     "id": "apex-s2",
+     "headline": "Your third keeps hot-dropping alone.",
+     "subtitle": "Send them the jumpmaster’s notes."
+    }
+   ],
+   "brief": [
+    {
+     "id": "apex-b1",
+     "headline": "Intel scanned. Ready to drop.",
+     "subtitle": "Ping your loot like a decent teammate."
+    },
+    {
+     "id": "apex-b2",
+     "headline": "Briefing done, legend.",
+     "subtitle": "Go find a purple shield."
+    }
+   ]
+  },
+  {
+   "id": "overwatch",
+   "games": [
+    "bnet-overwatch2"
+   ],
+   "franchise": "overwatch",
+   "label": "team",
+   "button": "Buff your team with AFKed",
+   "confirms": [
+    "Link copied. Team buffed.",
+    "Link copied. Ultimate ready."
+   ],
+   "share": [
+    {
+     "id": "overwatch-s1",
+     "headline": "Your supports can’t heal a skill issue.",
+     "subtitle": "Knowledge buffs are free, though."
+    },
+    {
+     "id": "overwatch-s2",
+     "headline": "Your tank still dives into five.",
+     "subtitle": "Give them a reason to group up."
+    }
+   ],
+   "brief": [
+    {
+     "id": "overwatch-b1",
+     "headline": "Briefing done. Group up.",
+     "subtitle": "Your ult isn’t charging in here."
+    },
+    {
+     "id": "overwatch-b2",
+     "headline": "You know what changed. Your team doesn’t.",
+     "subtitle": "Go show them."
+    }
+   ]
+  },
+  {
+   "id": "rocketleague",
+   "games": [
+    "steam-252950"
+   ],
+   "franchise": "rocketleague",
+   "label": "duo",
+   "button": "Boost your duo with AFKed",
+   "confirms": [
+    "Link copied. Boost collected.",
+    "Link copied. What a save!"
+   ],
+   "share": [
+    {
+     "id": "rocketleague-s1",
+     "headline": "Your duo can’t hit an open net.",
+     "subtitle": "Start with something easier."
+    },
+    {
+     "id": "rocketleague-s2",
+     "headline": "Your teammate double commits every time.",
+     "subtitle": "Pass them something they can actually hit."
+    }
+   ],
+   "brief": [
+    {
+     "id": "rocketleague-b1",
+     "headline": "Briefing done. Kickoff’s yours.",
+     "subtitle": "Calculated."
+    },
+    {
+     "id": "rocketleague-b2",
+     "headline": "You’re caught up. Your aerials might not be.",
+     "subtitle": "Go hit the pitch."
+    }
+   ]
+  },
+  {
+   "id": "tarkov",
+   "games": [
+    "steam-3932890"
+   ],
+   "franchise": "tarkov",
+   "label": "squad",
+   "button": "Kit out your squad with AFKed",
+   "confirms": [
+    "Link copied. Squad kitted out.",
+    "Link copied. Extract confirmed."
+   ],
+   "share": [
+    {
+     "id": "tarkov-s1",
+     "headline": "Your buddy has donated enough gear.",
+     "subtitle": "Help him survive the next raid."
+    },
+    {
+     "id": "tarkov-s2",
+     "headline": "Your squad still checks their own extracts.",
+     "subtitle": "Give them a map. Of the news, at least."
+    }
+   ],
+   "brief": [
+    {
+     "id": "tarkov-b1",
+     "headline": "Intel extracted. Check your gear.",
+     "subtitle": "Insurance won’t cover bad decisions."
+    },
+    {
+     "id": "tarkov-b2",
+     "headline": "Briefing done. Survive the raid.",
+     "subtitle": "Bring a key you’ll actually use."
+    }
+   ]
+  },
+  {
+   "id": "eldenring",
+   "games": [
+    "steam-1245620",
+    "steam-2622380"
+   ],
+   "franchise": "eldenring",
+   "label": "Tarnished",
+   "button": "Bless a Tarnished with AFKed",
+   "confirms": [
+    "Link copied. Grace granted.",
+    "Link copied. Summon sign placed."
+   ],
+   "share": [
+    {
+     "id": "eldenring-s1",
+     "headline": "Your friends are still getting humbled.",
+     "subtitle": "Offer them a little guidance, Tarnished."
+    },
+    {
+     "id": "eldenring-s2",
+     "headline": "Your co-op partner keeps rolling into attacks.",
+     "subtitle": "Point them somewhere useful."
+    }
+   ],
+   "brief": [
+    {
+     "id": "eldenring-b1",
+     "headline": "Briefing read at the site of grace.",
+     "subtitle": "Now go get humbled properly."
+    },
+    {
+     "id": "eldenring-b2",
+     "headline": "Knowledge acquired, Tarnished.",
+     "subtitle": "The boss doesn’t care. Go anyway."
+    }
+   ]
+  },
+  {
+   "id": "helldivers",
+   "games": [
+    "steam-553850"
+   ],
+   "franchise": "helldivers",
+   "label": "squad",
+   "button": "Spread democracy with AFKed",
+   "confirms": [
+    "Link copied. Democracy spread.",
+    "Link copied. Reinforcements inbound."
+   ],
+   "share": [
+    {
+     "id": "helldivers-s1",
+     "headline": "Keeping intelligence to yourself is treason.",
+     "subtitle": "Super Earth is counting on you."
+    },
+    {
+     "id": "helldivers-s2",
+     "headline": "Your squad keeps walking into the orbital.",
+     "subtitle": "Issue them a briefing, Helldiver."
+    }
+   ],
+   "brief": [
+    {
+     "id": "helldivers-b1",
+     "headline": "Briefing complete, Helldiver.",
+     "subtitle": "Managed democracy awaits."
+    },
+    {
+     "id": "helldivers-b2",
+     "headline": "Intel received. Liberty is calling.",
+     "subtitle": "Mind the friendly fire."
+    }
+   ]
+  },
+  {
+   "id": "r6",
+   "games": [
+    "steam-359550"
+   ],
+   "franchise": "r6",
+   "label": "squad",
+   "button": "Brief your squad with AFKed",
+   "confirms": [
+    "Link copied. Squad briefed.",
+    "Link copied. Drone deployed."
+   ],
+   "share": [
+    {
+     "id": "r6-s1",
+     "headline": "Your squad forgot to drone. Again.",
+     "subtitle": "Give them some much-needed intelligence."
+    },
+    {
+     "id": "r6-s2",
+     "headline": "Your roamer is somehow always first to die.",
+     "subtitle": "Give them a better read."
+    }
+   ],
+   "brief": [
+    {
+     "id": "r6-b1",
+     "headline": "Intel gathered. Ready the drone.",
+     "subtitle": "Reinforce the walls. Please."
+    },
+    {
+     "id": "r6-b2",
+     "headline": "Briefing done, operator.",
+     "subtitle": "Pick your op and go."
+    }
+   ]
+  },
+  {
+   "id": "dota",
+   "games": [
+    "steam-570"
+   ],
+   "franchise": "dota",
+   "label": "party",
+   "button": "Buff your party with AFKed",
+   "confirms": [
+    "Link copied. Party buffed.",
+    "Link copied. Courier delivered."
+   ],
+   "share": [
+    {
+     "id": "dota-s1",
+     "headline": "Your carry needs more than farm.",
+     "subtitle": "Give your party a free knowledge buff."
+    },
+    {
+     "id": "dota-s2",
+     "headline": "Your support still buys no wards.",
+     "subtitle": "Courier them some knowledge."
+    }
+   ],
+   "brief": [
+    {
+     "id": "dota-b1",
+     "headline": "Briefing done. Pick your hero.",
+     "subtitle": "Last hit responsibly."
+    },
+    {
+     "id": "dota-b2",
+     "headline": "You’re caught up. The jungle isn’t stacked.",
+     "subtitle": "Go queue."
+    }
+   ]
+  },
+  {
+   "id": "halo",
+   "games": [
+    "steam-1240440",
+    "steam-976730"
+   ],
+   "franchise": "halo",
+   "label": "fireteam",
+   "button": "Reinforce your fireteam with AFKed",
+   "confirms": [
+    "Link copied. Fireteam reinforced.",
+    "Link copied. Spartan inbound."
+   ],
+   "share": [
+    {
+     "id": "halo-s1",
+     "headline": "Leave no Spartan behind.",
+     "subtitle": "Even the one getting teabagged."
+    },
+    {
+     "id": "halo-s2",
+     "headline": "Your fireteam still fights over the sniper.",
+     "subtitle": "Give them a better plan."
+    }
+   ],
+   "brief": [
+    {
+     "id": "halo-b1",
+     "headline": "Briefing complete, Spartan.",
+     "subtitle": "Wake up and get to work."
+    },
+    {
+     "id": "halo-b2",
+     "headline": "Intel received. Go finish the fight.",
+     "subtitle": "Watch for grenades."
+    }
+   ]
+  },
+  {
+   "id": "diablo",
+   "games": [
+    "bnet-diablo4"
+   ],
+   "franchise": "diablo",
+   "label": "party",
+   "button": "Gift your party AFKed",
+   "confirms": [
+    "Link copied. Legendary dropped.",
+    "Link copied. Party looted."
+   ],
+   "share": [
+    {
+     "id": "diablo-s1",
+     "headline": "Finally, loot worth sharing.",
+     "subtitle": "Guaranteed drop. No RNG required."
+    },
+    {
+     "id": "diablo-s2",
+     "headline": "Your party still salvages the good stuff.",
+     "subtitle": "Show them what’s worth keeping."
+    }
+   ],
+   "brief": [
+    {
+     "id": "diablo-b1",
+     "headline": "Briefing looted. Back to the grind.",
+     "subtitle": "Hell’s not going to clear itself."
+    },
+    {
+     "id": "diablo-b2",
+     "headline": "Knowledge acquired. Stay a while.",
+     "subtitle": "Then go kill some demons."
+    }
+   ]
+  },
+  {
+   "id": "osrs",
+   "games": [
+    "jagex-osrs"
+   ],
+   "franchise": "osrs",
+   "label": "clan",
+   "button": "Save your clan XP with AFKed",
+   "confirms": [
+    "Link copied. Clan XP saved.",
+    "Link copied. Buying gf."
+   ],
+   "share": [
+    {
+     "id": "osrs-s1",
+     "headline": "Reading patch notes is XP waste.",
+     "subtitle": "Save your clan some valuable ticks."
+    },
+    {
+     "id": "osrs-s2",
+     "headline": "Your clanmate still asks what’s new in clan chat.",
+     "subtitle": "Give them the answer once."
+    }
+   ],
+   "brief": [
+    {
+     "id": "osrs-b1",
+     "headline": "Briefing done. Back to the grind.",
+     "subtitle": "Those 99s won’t get themselves."
+    },
+    {
+     "id": "osrs-b2",
+     "headline": "You’re caught up. Your bank isn’t organised.",
+     "subtitle": "Go train something."
+    }
+   ]
+  }
+ ],
+ "genres": [
+  {
+   "id": "shooter",
+   "tags": [
+    "shooter",
+    "fps",
+    "tactical",
+    "hero"
+   ],
+   "label": "squad",
+   "button": "Equip your squad with AFKed",
+   "confirms": [
+    "Link copied. Squad equipped.",
+    "Link copied. Intel shared."
+   ],
+   "share": [
+    {
+     "id": "g-shooter-s1",
+     "headline": "Your squad is one bad push away from disaster.",
+     "subtitle": "Give them the intel first."
+    },
+    {
+     "id": "g-shooter-s2",
+     "headline": "Good aim can’t fix bad info.",
+     "subtitle": "Get everyone briefed."
+    }
+   ],
+   "brief": [
+    {
+     "id": "g-shooter-b1",
+     "headline": "Intel gathered. Lock and load.",
+     "subtitle": "Check your corners."
+    },
+    {
+     "id": "g-shooter-b2",
+     "headline": "Briefing done. Squad up.",
+     "subtitle": "Go win the next round."
+    }
+   ]
+  },
+  {
+   "id": "battle-royale",
+   "tags": [
+    "battle royale",
+    "extraction"
+   ],
+   "label": "squad",
+   "button": "Drop AFKed for your squad",
+   "confirms": [
+    "Link copied. Squad’s ready.",
+    "Link copied. Loot shared."
+   ],
+   "share": [
+    {
+     "id": "g-battle-royale-s1",
+     "headline": "Your squad keeps getting third-partied.",
+     "subtitle": "Give them a better drop plan."
+    },
+    {
+     "id": "g-battle-royale-s2",
+     "headline": "Last circle starts with good info.",
+     "subtitle": "Share the briefing."
+    }
+   ],
+   "brief": [
+    {
+     "id": "g-battle-royale-b1",
+     "headline": "Briefing done. Pick your drop.",
+     "subtitle": "Loot fast. Rotate early."
+    },
+    {
+     "id": "g-battle-royale-b2",
+     "headline": "Intel secured. Drop in.",
+     "subtitle": "See you in the final circle."
+    }
+   ]
+  },
+  {
+   "id": "moba",
+   "tags": [
+    "moba"
+   ],
+   "label": "team",
+   "button": "Buff your team with AFKed",
+   "confirms": [
+    "Link copied. Team buffed.",
+    "Link copied. Lane synced."
+   ],
+   "share": [
+    {
+     "id": "g-moba-s1",
+     "headline": "You can’t mute your way to a win.",
+     "subtitle": "But you can share the patch knowledge."
+    },
+    {
+     "id": "g-moba-s2",
+     "headline": "Your team needs more than farm.",
+     "subtitle": "Give them a knowledge buff."
+    }
+   ],
+   "brief": [
+    {
+     "id": "g-moba-b1",
+     "headline": "Patch knowledge acquired.",
+     "subtitle": "Go take your lane."
+    },
+    {
+     "id": "g-moba-b2",
+     "headline": "Briefing done. Lock in.",
+     "subtitle": "Try not to feed."
+    }
+   ]
+  },
+  {
+   "id": "mmo",
+   "tags": [
+    "mmo"
+   ],
+   "label": "guild",
+   "button": "Buff your guild with AFKed",
+   "confirms": [
+    "Link copied. Guild buffed.",
+    "Link copied. Party formed."
+   ],
+   "share": [
+    {
+     "id": "g-mmo-s1",
+     "headline": "Your guild still asks what changed.",
+     "subtitle": "Give them the answer once."
+    },
+    {
+     "id": "g-mmo-s2",
+     "headline": "Every raid starts with a briefing.",
+     "subtitle": "Share yours."
+    }
+   ],
+   "brief": [
+    {
+     "id": "g-mmo-b1",
+     "headline": "Briefing cleared. Log in.",
+     "subtitle": "Your dailies are waiting."
+    },
+    {
+     "id": "g-mmo-b2",
+     "headline": "You’re caught up, adventurer.",
+     "subtitle": "Go grind."
+    }
+   ]
+  },
+  {
+   "id": "survival",
+   "tags": [
+    "survival",
+    "crafting",
+    "sandbox"
+   ],
+   "label": "crew",
+   "button": "Gear up your crew with AFKed",
+   "confirms": [
+    "Link copied. Crew geared.",
+    "Link copied. Supplies shared."
+   ],
+   "share": [
+    {
+     "id": "g-survival-s1",
+     "headline": "Surviving is easier with good intel.",
+     "subtitle": "Your crew deserves some."
+    },
+    {
+     "id": "g-survival-s2",
+     "headline": "Your crew keeps building in the wrong place.",
+     "subtitle": "Send them the blueprint."
+    }
+   ],
+   "brief": [
+    {
+     "id": "g-survival-b1",
+     "headline": "Briefing done. Go gather.",
+     "subtitle": "Build something worth defending."
+    },
+    {
+     "id": "g-survival-b2",
+     "headline": "You’re up to date. Night is coming.",
+     "subtitle": "Go prepare."
+    }
+   ]
+  },
+  {
+   "id": "rpg",
+   "tags": [
+    "action rpg",
+    "rpg",
+    "soulslike",
+    "looter",
+    "open world"
+   ],
+   "label": "party",
+   "button": "Gift your party AFKed",
+   "confirms": [
+    "Link copied. Party blessed.",
+    "Link copied. Loot shared."
+   ],
+   "share": [
+    {
+     "id": "g-rpg-s1",
+     "headline": "Good loot is meant to be shared.",
+     "subtitle": "So is good intel."
+    },
+    {
+     "id": "g-rpg-s2",
+     "headline": "Your party keeps respeccing blind.",
+     "subtitle": "Give them some guidance."
+    }
+   ],
+   "brief": [
+    {
+     "id": "g-rpg-b1",
+     "headline": "Briefing read. Quest on.",
+     "subtitle": "Save before the boss."
+    },
+    {
+     "id": "g-rpg-b2",
+     "headline": "Knowledge acquired. Adventure awaits.",
+     "subtitle": "Go level up."
+    }
+   ]
+  },
+  {
+   "id": "racing",
+   "tags": [
+    "racing",
+    "sports",
+    "sim"
+   ],
+   "label": "team",
+   "button": "Boost your team with AFKed",
+   "confirms": [
+    "Link copied. Team boosted.",
+    "Link copied. Green flag."
+   ],
+   "share": [
+    {
+     "id": "g-racing-s1",
+     "headline": "Your teammate still misses the apex.",
+     "subtitle": "Start them with the briefing."
+    },
+    {
+     "id": "g-racing-s2",
+     "headline": "Every podium starts in the pits.",
+     "subtitle": "Share the notes."
+    }
+   ],
+   "brief": [
+    {
+     "id": "g-racing-b1",
+     "headline": "Briefing done. Lights out.",
+     "subtitle": "Hit your marks."
+    },
+    {
+     "id": "g-racing-b2",
+     "headline": "You’re caught up. Engines on.",
+     "subtitle": "Go race."
+    }
+   ]
+  },
+  {
+   "id": "strategy",
+   "tags": [
+    "strategy",
+    "4x",
+    "card",
+    "autobattler",
+    "deckbuilder"
+   ],
+   "label": "friends",
+   "button": "Brief your friends with AFKed",
+   "confirms": [
+    "Link copied. Friends briefed.",
+    "Link copied. Move made."
+   ],
+   "share": [
+    {
+     "id": "g-strategy-s1",
+     "headline": "Your ally keeps making the same opening.",
+     "subtitle": "Give them a better plan."
+    },
+    {
+     "id": "g-strategy-s2",
+     "headline": "Good strategy starts with good info.",
+     "subtitle": "Share yours."
+    }
+   ],
+   "brief": [
+    {
+     "id": "g-strategy-b1",
+     "headline": "Briefing done. Your move.",
+     "subtitle": "Think three turns ahead."
+    },
+    {
+     "id": "g-strategy-b2",
+     "headline": "You’re caught up. Plan accordingly.",
+     "subtitle": "Go win."
+    }
+   ]
+  }
+ ],
+ "universal": {
+  "id": "universal",
+  "label": "friends",
+  "button": "Buff your friends with AFKed",
+  "confirms": [
+   "Link copied. Buff incoming.",
+   "Link copied. Look at you being a productive member of society."
+  ],
+  "share": [
+   {
+    "id": "u-s1",
+    "headline": "Sharing is caring. Carrying is exhausting.",
+    "subtitle": "You know exactly who needs this.",
+    "button": "Buff your friends with AFKed"
+   },
+   {
+    "id": "u-s2",
+    "headline": "Friends don’t let friends stay clueless.",
+    "subtitle": "Be the teammate everyone deserves.",
+    "button": "Gift a friend AFKed"
+   },
+   {
+    "id": "u-s3",
+    "headline": "Every squad has that one guy.",
+    "subtitle": "Consider this an intervention.",
+    "button": "Save a gamer with AFKed"
+   },
+   {
+    "id": "u-s4",
+    "headline": "Good teammates share their buffs.",
+    "subtitle": "Bad teammates keep the good stuff to themselves.",
+    "button": "Pass the AFKed buff"
+   },
+   {
+    "id": "u-s5",
+    "headline": "Make your friends slightly less terrible.",
+    "subtitle": "Results may vary.",
+    "button": "Upgrade your friends with AFKed"
+   },
+   {
+    "id": "u-s6",
+    "headline": "You’ve unlocked a free knowledge buff.",
+    "subtitle": "It’s dangerous to go alone. Take your friends.",
+    "button": "Gift the AFKed advantage"
+   }
+  ],
+  "brief": [
+   {
+    "id": "u-b1",
+    "headline": "Briefing complete.",
+    "subtitle": "Less scrolling. More gaming."
+   },
+   {
+    "id": "u-b2",
+    "headline": "That’s the briefing.",
+    "subtitle": "Go play. We’ll keep watch."
+   },
+   {
+    "id": "u-b3",
+    "headline": "Knowledge buff applied.",
+    "subtitle": "Time to play."
+   }
+  ]
+ }
+}

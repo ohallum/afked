@@ -251,6 +251,8 @@ type State struct {
 	// RecentPhrases: loading-phrase IDs shown lately (no repeats across
 	// consecutive launches; UI & Animation Handoff §9).
 	RecentPhrases []string `json:"recentPhrases,omitempty"`
+	// RecentFooter: end-of-brief and share copy IDs shown lately.
+	RecentFooter []string `json:"recentFooter,omitempty"`
 	// Sponsorship: local-only partner measurement (docs/SPONSORSHIP.md).
 	// Never sent anywhere; reporting off the PC needs founder approval.
 	Sponsorship map[string]*SponsorStats `json:"sponsorship,omitempty"`

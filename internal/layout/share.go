@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"afked/internal/briefing"
+	"afked/internal/personality"
 )
 
 // Organic sharing (founder handoff, 2026-12-11): one click copies AFKed's
@@ -16,22 +17,37 @@ import (
 // https://afked.ai/download/ for sharing it with friends").
 const ShareURL = "https://afked.ai/download/"
 
-// Approved copy.
+// Approved copy. The end of the briefing speaks the game's language
+// (Personality Engine V2, personality/footer.json via Briefing.Footer);
+// these are the side menu's and the fallback's.
 const (
 	ShareHeadline     = "Don't let your squad be clueless."
 	ShareSupport      = "Good teammates share the good stuff."
 	ShareSidebarLabel = "Share AFKed"
 	ShareEndLabel     = "Share AFKed with your squad"
-	ShareCopiedLabel  = "Link copied. +10 friendship XP."
+	ShareCopiedLabel  = "Link copied."
 	ShareTip          = "Share AFKed with your squad"
+	ShareXPBadge      = "+50 XP"
 )
 
 // Share success timing: 180 ms into the copied state, held, back to the
-// button at three seconds.
+// button at two seconds (handoff default).
 const (
 	ShareFadeMs = 180.0
-	ShareHoldMs = 3000.0
+	ShareHoldMs = 2000.0
 )
+
+// shareCopied: the confirmation text while copied.
+func shareCopied(st UIState) string {
+	c := st.ShareConfirm
+	if c == "" {
+		c = ShareCopiedLabel
+	}
+	if st.ShareXPNew {
+		c += " " + ShareXPBadge
+	}
+	return c
+}
 
 // ShareT: how far the button shows its copied state (0 = normal, 1 =
 // copied), ms after a successful copy. Done (and 0) after ShareHoldMs +
@@ -64,8 +80,8 @@ func shareIcon(cx, cy float64, c Color) []Op {
 }
 
 // shareButtonWidth: wide enough for both states, so nothing shifts.
-func shareButtonWidth(m Measurer, label string) float64 {
-	return math.Max(m.Width(label, FontSmallB), m.Width(ShareCopiedLabel, FontSmallB)) + 26 + 28
+func shareButtonWidth(m Measurer, label, copied string) float64 {
+	return math.Max(m.Width(label, FontSmallB), m.Width(copied, FontSmallB)) + 26 + 28
 }
 
 // shareButton: the one share control. end=false: the side menu's
@@ -95,9 +111,10 @@ func shareButton(m Measurer, x, y, w float64, label string, end bool, bg Color, 
 	}
 	ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: h / 2, Fill: fill, Border: border, HasBorder: hasBorder})
 	// Icon and label for both states, mixed toward the button's fill.
+	copied := shareCopied(st)
 	cw := 18 + 8 + math.Max(m.Width(label, FontSmallB)*(1-t), 0)
 	if t > 0 {
-		cw = 18 + 8 + m.Width(label, FontSmallB)*(1-t) + m.Width(ShareCopiedLabel, FontSmallB)*t
+		cw = 18 + 8 + m.Width(label, FontSmallB)*(1-t) + m.Width(copied, FontSmallB)*t
 	}
 	ix := x + (w-cw)/2 + 9
 	cy := y + h/2
@@ -108,50 +125,116 @@ func shareButton(m Measurer, x, y, w float64, label string, end bool, bg Color, 
 	}
 	if t > 0 {
 		ops = append(ops, Op{Kind: OpCheck, X: ix - 6, Y: cy - 5, W: 12, H: 10, Color: Mix(T.AccentSoft, fill, t)})
-		ops = append(ops, Op{Kind: OpText, X: ix + 17, Y: ty, Text: ShareCopiedLabel, Font: FontSmallB, Color: Mix(txt, fill, t)})
+		ops = append(ops, Op{Kind: OpText, X: ix + 17, Y: ty, Text: copied, Font: FontSmallB, Color: Mix(txt, fill, t)})
 	}
-	return ops, Hit{X: x, Y: y, W: w, H: h, Action: ActShareAFKed, Key: true, Tip: ShareTip}
+	tip := ShareTip
+	if end && label != ShareEndLabel {
+		tip = label
+	}
+	if t > 0 {
+		tip = copied // announced by screen readers (the hit's name)
+	}
+	return ops, Hit{X: x, Y: y, W: w, H: h, Action: ActShareAFKed, Key: true, Tip: tip}
 }
 
-// shareEnd: the end of the briefing: "You're all caught up." (only after a
-// successful check: never invent freshness), then the share block.
+// shareEnd: the end of the briefing. The game's closing pair (with the
+// honest freshness line: "All caught up" only after a successful check),
+// then the game's share pair, its AFKed button, the helper line and, while
+// today's share XP is available, "+50 XP" beside the button.
 func shareEnd(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, float64, []Hit) {
 	T := Theme
+	f := b.Footer
+	if !f.Resolved {
+		f = personality.Footers().UniversalFooter()
+	}
 	var ops []Op
 	y := 8.0
 	ops = append(ops, Op{Kind: OpLine, X: 0, Y: y, W: w, H: 1, Fill: T.Divider})
 	y += 22
+	center := func(text string, font Font, c Color, maxLines int) {
+		for _, ln := range Wrap(m, text, font, w-24, maxLines) {
+			ops = append(ops, Op{Kind: OpText, X: (w - m.Width(ln, font)) / 2, Y: y, Text: ln, Font: font, Color: c})
+			y += lineH(font)
+		}
+	}
 	if b.NewsCount() > 0 { // a nothing-new briefing already says it's caught up, up top
 		var o []Op
-		o, y = caughtUpEnd(m, b, w, y)
+		o, y = caughtUpEnd(m, b, f, w, y)
 		ops = append(ops, o...)
 	}
-	ops = append(ops, Op{Kind: OpText, X: (w - m.Width(ShareHeadline, FontHeadline)) / 2, Y: y, Text: ShareHeadline, Font: FontHeadline, Color: T.Text})
-	y += lineH(FontHeadline) + 2
-	ops = append(ops, Op{Kind: OpText, X: (w - m.Width(ShareSupport, FontSmall)) / 2, Y: y, Text: ShareSupport, Font: FontSmall, Color: T.Text2})
-	y += lineH(FontSmall) + 14
-	bw := math.Min(shareButtonWidth(m, ShareEndLabel), w)
-	bo, hit := shareButton(m, (w-bw)/2, y, bw, ShareEndLabel, true, T.PanelBg, st)
+	center(f.Share.Headline, FontHeadline, T.Text, 2)
+	y += 2
+	center(f.Share.Subtitle, FontSmall, T.Text2, 2)
+	y += 14
+	label := f.Button
+	if label == "" {
+		label = ShareEndLabel
+	}
+	copied := shareCopied(st)
+	if st.ShareConfirm == "" {
+		st.ShareConfirm = f.Confirm
+		copied = shareCopied(st)
+	}
+	bw := math.Min(shareButtonWidth(m, label, copied+" "+ShareXPBadge), w)
+	badge := st.ShareXPEligible && st.ShareT == 0
+	bx := (w - bw) / 2
+	bo, hit := shareButton(m, bx, y, bw, label, true, T.PanelBg, st)
 	ops = append(ops, bo...)
-	y += 36 + 20
+	if badge && bx+bw+8+m.Width(ShareXPBadge, FontBadge)+12 <= w {
+		ops = append(ops, xpBadgeOps(m, bx+bw+8, y+(36-20)/2)...)
+	}
+	y += 36 + 8
+	if st.ShareFail {
+		center(f.Failure, FontSmall, T.Warning, 1)
+	} else {
+		center(f.Helper, FontSmall, T.Text3, 1)
+	}
+	y += 14
 	return ops, y, []Hit{hit}
+}
+
+// xpBadgeOps: the small "+50 XP" pill beside the share button.
+func xpBadgeOps(m Measurer, x, y float64) []Op {
+	tw := m.Width(ShareXPBadge, FontBadge)
+	return []Op{
+		{Kind: OpRoundRect, X: x, Y: y, W: tw + 12, H: 20, Radius: 10, Fill: Mix(TokBrandAfkPurple, Theme.PanelBg, 0.25)},
+		{Kind: OpText, X: x + 6, Y: y + (20-lineH(FontBadge))/2, Text: ShareXPBadge, Font: FontBadge, Color: Theme.AccentSoft},
+	}
 }
 
 // caughtUpEnd: "✓ You're all caught up." / "Less scrolling. More gaming."
 // and a short rule, from y. Returns the ops and the y below.
-func caughtUpEnd(m Measurer, b briefing.Briefing, w, y float64) ([]Op, float64) {
+func caughtUpEnd(m Measurer, b briefing.Briefing, f personality.FooterCopy, w, y float64) ([]Op, float64) {
 	T := Theme
 	var ops []Op
-	head := "That's everything AFKed has right now."
+	// The freshness line stays honest: "All caught up" only after a
+	// successful check.
+	status, sc := "That's everything AFKed has right now.", T.Text3
 	if b.State == briefing.StateFresh {
-		head = "You're all caught up."
-		ops = append(ops, Op{Kind: OpCheck, X: w/2 - m.Width(head, FontHeadline)/2 - 22, Y: y + 4, W: 14, H: 11, Color: T.Success})
+		status, sc = "All caught up", T.Success
 	}
-	ops = append(ops, Op{Kind: OpText, X: (w - m.Width(head, FontHeadline)) / 2, Y: y, Text: head, Font: FontHeadline, Color: T.Text})
-	y += lineH(FontHeadline) + 2
-	sub := "Less scrolling. More gaming."
-	ops = append(ops, Op{Kind: OpText, X: (w - m.Width(sub, FontSmall)) / 2, Y: y, Text: sub, Font: FontSmall, Color: T.Text2})
-	y += lineH(FontSmall) + 22
+	sw := m.Width(status, FontSmall)
+	sx := (w - sw) / 2
+	if b.State == briefing.StateFresh {
+		sx += 10
+		ops = append(ops, Op{Kind: OpCheck, X: sx - 20, Y: y + 3, W: 12, H: 9, Color: T.Success})
+	}
+	ops = append(ops, Op{Kind: OpText, X: sx, Y: y, Text: status, Font: FontSmall, Color: sc})
+	y += lineH(FontSmall) + 6
+	head, sub := f.Brief.Headline, f.Brief.Subtitle
+	if head == "" {
+		head, sub = "That's the briefing.", "Less scrolling. More gaming."
+	}
+	for _, ln := range Wrap(m, head, FontHeadline, w-24, 2) {
+		ops = append(ops, Op{Kind: OpText, X: (w - m.Width(ln, FontHeadline)) / 2, Y: y, Text: ln, Font: FontHeadline, Color: T.Text})
+		y += lineH(FontHeadline)
+	}
+	y += 2
+	for _, ln := range Wrap(m, sub, FontSmall, w-24, 2) {
+		ops = append(ops, Op{Kind: OpText, X: (w - m.Width(ln, FontSmall)) / 2, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
+		y += lineH(FontSmall)
+	}
+	y += 22
 	ops = append(ops, Op{Kind: OpLine, X: w * 0.3, Y: y, W: w * 0.4, H: 1, Fill: T.Divider})
 	y += 22
 	return ops, y

@@ -323,7 +323,7 @@ func journeyOverview(m Measurer, s xp.State, st UIState, pad, w float64, now tim
 		{"Open AFKed", "+50 once a day"}, {"Launch a game", "+25, up to 3 games a day"}, {"Read a fresh briefing", "+50, up to 3 a day"},
 		{"Time to Play", "+25, up to 3 a day"}, {"Open a build, guide or patch", "+15 each, up to 8 a day"}, {"Open a Toolkit or creator link", "+10 each, up to 5 a day"},
 		{"Save something / favorite a creator", "+15 / +25"}, {"First look at a game · first launch", "+50 · +100, once per game"},
-		{"Share AFKed with a friend", "+100 once a week (+150 the first time)"}, {"Achievements", "+100 to +5,000"},
+		{"Share AFKed with a friend", "+50 once a day"}, {"Achievements", "+100 to +5,000"},
 	}
 	for _, r := range rows {
 		O = append(O, Op{Kind: OpText, X: pad + 14, Y: cy, Text: r[0], Font: FontSmall, Color: T.Text},

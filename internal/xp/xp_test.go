@@ -266,3 +266,34 @@ func TestSimulation(t *testing.T) {
 		}
 	}
 }
+
+// Sharing XP (Personality Engine V2): +50 on the first successful copy per
+// local day; repeats, restarts (same ID) and the same day give nothing;
+// the next day pays again.
+func TestShareXPDaily(t *testing.T) {
+	d1 := time.Date(2026, 12, 12, 9, 0, 0, 0, time.Local)
+	s := New(d1)
+	ev := func(day time.Time) Event {
+		k := "share:" + day.Format("2006-01-02")
+		return Event{ID: k, Kind: Share, Content: k}
+	}
+	if !s.ShareEligible(d1) {
+		t.Fatal("eligible before the first copy")
+	}
+	if r := s.Apply(ev(d1), d1); r.XP != 50 {
+		t.Fatalf("first copy: %+v", r)
+	}
+	if s.ShareEligible(d1) {
+		t.Fatal("not eligible after today's award")
+	}
+	if r := s.Apply(ev(d1), d1.Add(time.Minute)); r.XP != 0 {
+		t.Fatal("repeat / restart: nothing")
+	}
+	d2 := d1.Add(24 * time.Hour)
+	if !s.ShareEligible(d2) {
+		t.Fatal("next local day: eligible again")
+	}
+	if r := s.Apply(ev(d2), d2); r.XP != 50 {
+		t.Fatal("next day pays again")
+	}
+}

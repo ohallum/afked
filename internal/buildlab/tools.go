@@ -341,8 +341,11 @@ func init() {
 	register(&Tool{
 		ID: "wow-talents", Name: "Talent Calculator", Icon: "talents", DataVersion: "pending",
 		Desc:       "Spend talent points tree by tree with every rule enforced: ranks, tiers, prerequisites and your level's budget.",
-		Provenance: "Needs permitted talent data for each edition (Blizzard's Game Data API covers Retail; Classic-era and Forever need permission).",
-		Applies:    func(g string, tags, kinds []string) bool { return strings.HasPrefix(g, "bnet-wow") },
+		Provenance: "Needs permitted talent data for each edition (Retail uses Blizzard's Game Data API; Classic-era and Forever have no permitted source yet).",
+		// Retail uses the live calculator once Blizzard data is loaded.
+		Applies: func(g string, tags, kinds []string) bool {
+			return strings.HasPrefix(g, "bnet-wow") && !(g == RetailGame && Retail() != nil)
+		},
 		Fields: func(g string, c Config) []Field {
 			return []Field{{ID: "class", Label: "Class", Kind: "text", Group: "Character"}, {ID: "spec", Label: "Spec", Kind: "text", Group: "Character"}, {ID: "level", Label: "Level", Kind: "number", Min: 10, Max: 80, Group: "Character"}, {ID: "talents", Label: "Talent string", Kind: "text", Group: "Talents", Hint: "The in-game talent export string"}, {ID: "purpose", Label: "Purpose", Kind: "choice", Options: []string{"Leveling", "Farming", "Raiding", "Dungeons", "PvP"}, Group: "Character"}}
 		},

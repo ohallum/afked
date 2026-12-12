@@ -131,7 +131,7 @@ const (
 	MaxCode      = 6000     // characters in a code or link fragment
 	MaxInflated  = 64 << 10 // bytes after decompression
 	MaxFieldLen  = 200      // characters per config value
-	MaxFields    = 120      // config entries
+	MaxFields    = 200      // config entries (a full talent build is ~100)
 	MaxNameLen   = 60
 	MaxFileBytes = 256 << 10 // .afkedbuild file
 )

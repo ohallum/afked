@@ -230,7 +230,7 @@ func labWorkspace(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []
 		y += ph + 12
 	}
 	// Two columns when wide: editor left, results right.
-	wide := w >= 640
+	wide := w >= 640 && t.ID != buildlab.RetailToolID
 	ew := w
 	if wide {
 		ew = w*0.62 - 8
@@ -259,108 +259,115 @@ func labWorkspace(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []
 		}
 		ey += 36
 	}
-	// Fields by group.
-	group := ""
-	fs := t.Fields(s.Game.Key, s.Draft.Config)
-	col := 0
-	half := (ew - 10) / 2
-	rowH := 0.0
-	flush := func() {
-		if col != 0 {
-			ey += rowH + 10
-			col, rowH = 0, 0
+	if t.ID == buildlab.RetailToolID {
+		to, th, ny := labTalents(m, s, st, pad, ey, ew)
+		O = append(O, to...)
+		H = append(H, th...)
+		ey = ny
+	} else {
+		// Fields by group.
+		group := ""
+		fs := t.Fields(s.Game.Key, s.Draft.Config)
+		col := 0
+		half := (ew - 10) / 2
+		rowH := 0.0
+		flush := func() {
+			if col != 0 {
+				ey += rowH + 10
+				col, rowH = 0, 0
+			}
 		}
+		for _, f := range fs {
+			if f.Group != group {
+				flush()
+				group = f.Group
+				O = append(O, Op{Kind: OpText, X: pad, Y: ey + 4, Text: strings.ToUpper(group), Font: Font{Size: 11, Line: 14, Weight: 800, Tracking: 1.2}, Color: Mix(TokBrandAfkPurple, T.Text2, 0.35)})
+				ey += 24
+			}
+			if f.Kind == "multi" {
+				flush()
+				O = append(O, Op{Kind: OpText, X: pad, Y: ey, Text: f.Label, Font: FontSmall, Color: T.Text2})
+				ey += lineH(FontSmall) + 6
+				// The picks, in order, as slots.
+				n := int(f.Max)
+				sw := (ew - float64(n-1)*8) / float64(n)
+				picked := map[string]int{}
+				for i := 1; i <= n; i++ {
+					v := s.Draft.Config[fmt.Sprintf("%s.%d", f.ID, i)]
+					sx := pad + float64(i-1)*(sw+8)
+					fill, border := Mix(0x000000, T.CardBg, 0.25), T.Divider
+					if v != "" {
+						picked[v] = i
+						fill, border = Mix(TokBrandAfkPurple, T.CardBg, 0.3), Mix(TokBrandAfkPurple, T.CardBg, 0.6)
+					}
+					O = append(O, Op{Kind: OpRoundRect, X: sx, Y: ey, W: sw, H: 48, Radius: 10, Fill: fill, Border: border, HasBorder: true},
+						Op{Kind: OpText, X: sx + 10, Y: ey + 6, Text: fmt.Sprint(i), Font: FontBadge, Color: T.Text3})
+					if v != "" {
+						O = append(O, Op{Kind: OpText, X: sx + 10, Y: ey + 22, Text: trimTo(m, v, FontBodyB(), sw-20), Font: FontBodyB(), Color: T.Text})
+						H = append(H, Hit{X: sx, Y: ey, W: sw, H: 48, Action: ActLab, URL: "multi:" + f.ID + "=" + v, Key: true, Tip: "Remove " + v})
+					}
+				}
+				ey += 60
+				cx := pad
+				for _, opt := range f.Options {
+					tw := m.Width(opt, FontSmall) + 18
+					if cx+tw > pad+ew {
+						cx = pad
+						ey += 30
+					}
+					fill, c := Mix(0xFFFFFF, T.CardBg, 0.04), T.Text2
+					if picked[opt] > 0 {
+						fill, c = Mix(TokBrandAfkPurple, T.CardBg, 0.5), T.Text
+					}
+					O = append(O, Op{Kind: OpRoundRect, X: cx, Y: ey, W: tw, H: 26, Radius: 13, Fill: fill, Border: T.Divider, HasBorder: picked[opt] == 0},
+						Op{Kind: OpText, X: cx + 9, Y: ey + (26-lineH(FontSmall))/2, Text: opt, Font: FontSmall, Color: c})
+					H = append(H, Hit{X: cx, Y: ey, W: tw, H: 26, Action: ActLab, URL: "multi:" + f.ID + "=" + opt, Key: true, Tip: opt})
+					cx += tw + 6
+				}
+				ey += 38
+				continue
+			}
+			if f.Kind == "choice" {
+				flush()
+				O = append(O, Op{Kind: OpText, X: pad, Y: ey, Text: f.Label, Font: FontSmall, Color: T.Text2})
+				ey += lineH(FontSmall) + 4
+				cx := pad
+				for _, opt := range f.Options {
+					tw := m.Width(opt, FontSmall) + 18
+					if cx+tw > pad+ew {
+						cx = pad
+						ey += 30
+					}
+					sel := s.Draft.Config[f.ID] == opt
+					fill, c := Mix(0xFFFFFF, T.CardBg, 0.04), T.Text2
+					if sel {
+						fill, c = Mix(TokBrandAfkPurple, T.CardBg, 0.5), T.Text
+					}
+					O = append(O, Op{Kind: OpRoundRect, X: cx, Y: ey, W: tw, H: 26, Radius: 13, Fill: fill, Border: T.Divider, HasBorder: !sel},
+						Op{Kind: OpText, X: cx + 9, Y: ey + (26-lineH(FontSmall))/2, Text: opt, Font: FontSmall, Color: c})
+					H = append(H, Hit{X: cx, Y: ey, W: tw, H: 26, Action: ActLab, URL: "choice:" + f.ID + "=" + opt, Key: true, Tip: f.Label + ": " + opt})
+					cx += tw + 6
+				}
+				ey += 36
+				continue
+			}
+			fx := pad + float64(col)*(half+10)
+			lbl := f.Label
+			if f.Required {
+				lbl += " *"
+			}
+			ops, hit, hh := labInput(m, s, st, f.ID, lbl, s.Draft.Config[f.ID], f.Hint, f.Unit, fx, ey, half)
+			O = append(O, ops...)
+			H = append(H, hit)
+			rowH = math.Max(rowH, hh)
+			col++
+			if col == 2 {
+				ey += rowH + 10
+				col, rowH = 0, 0
+			}
+		}
+		flush()
 	}
-	for _, f := range fs {
-		if f.Group != group {
-			flush()
-			group = f.Group
-			O = append(O, Op{Kind: OpText, X: pad, Y: ey + 4, Text: strings.ToUpper(group), Font: Font{Size: 11, Line: 14, Weight: 800, Tracking: 1.2}, Color: Mix(TokBrandAfkPurple, T.Text2, 0.35)})
-			ey += 24
-		}
-		if f.Kind == "multi" {
-			flush()
-			O = append(O, Op{Kind: OpText, X: pad, Y: ey, Text: f.Label, Font: FontSmall, Color: T.Text2})
-			ey += lineH(FontSmall) + 6
-			// The picks, in order, as slots.
-			n := int(f.Max)
-			sw := (ew - float64(n-1)*8) / float64(n)
-			picked := map[string]int{}
-			for i := 1; i <= n; i++ {
-				v := s.Draft.Config[fmt.Sprintf("%s.%d", f.ID, i)]
-				sx := pad + float64(i-1)*(sw+8)
-				fill, border := Mix(0x000000, T.CardBg, 0.25), T.Divider
-				if v != "" {
-					picked[v] = i
-					fill, border = Mix(TokBrandAfkPurple, T.CardBg, 0.3), Mix(TokBrandAfkPurple, T.CardBg, 0.6)
-				}
-				O = append(O, Op{Kind: OpRoundRect, X: sx, Y: ey, W: sw, H: 48, Radius: 10, Fill: fill, Border: border, HasBorder: true},
-					Op{Kind: OpText, X: sx + 10, Y: ey + 6, Text: fmt.Sprint(i), Font: FontBadge, Color: T.Text3})
-				if v != "" {
-					O = append(O, Op{Kind: OpText, X: sx + 10, Y: ey + 22, Text: trimTo(m, v, FontBodyB(), sw-20), Font: FontBodyB(), Color: T.Text})
-					H = append(H, Hit{X: sx, Y: ey, W: sw, H: 48, Action: ActLab, URL: "multi:" + f.ID + "=" + v, Key: true, Tip: "Remove " + v})
-				}
-			}
-			ey += 60
-			cx := pad
-			for _, opt := range f.Options {
-				tw := m.Width(opt, FontSmall) + 18
-				if cx+tw > pad+ew {
-					cx = pad
-					ey += 30
-				}
-				fill, c := Mix(0xFFFFFF, T.CardBg, 0.04), T.Text2
-				if picked[opt] > 0 {
-					fill, c = Mix(TokBrandAfkPurple, T.CardBg, 0.5), T.Text
-				}
-				O = append(O, Op{Kind: OpRoundRect, X: cx, Y: ey, W: tw, H: 26, Radius: 13, Fill: fill, Border: T.Divider, HasBorder: picked[opt] == 0},
-					Op{Kind: OpText, X: cx + 9, Y: ey + (26-lineH(FontSmall))/2, Text: opt, Font: FontSmall, Color: c})
-				H = append(H, Hit{X: cx, Y: ey, W: tw, H: 26, Action: ActLab, URL: "multi:" + f.ID + "=" + opt, Key: true, Tip: opt})
-				cx += tw + 6
-			}
-			ey += 38
-			continue
-		}
-		if f.Kind == "choice" {
-			flush()
-			O = append(O, Op{Kind: OpText, X: pad, Y: ey, Text: f.Label, Font: FontSmall, Color: T.Text2})
-			ey += lineH(FontSmall) + 4
-			cx := pad
-			for _, opt := range f.Options {
-				tw := m.Width(opt, FontSmall) + 18
-				if cx+tw > pad+ew {
-					cx = pad
-					ey += 30
-				}
-				sel := s.Draft.Config[f.ID] == opt
-				fill, c := Mix(0xFFFFFF, T.CardBg, 0.04), T.Text2
-				if sel {
-					fill, c = Mix(TokBrandAfkPurple, T.CardBg, 0.5), T.Text
-				}
-				O = append(O, Op{Kind: OpRoundRect, X: cx, Y: ey, W: tw, H: 26, Radius: 13, Fill: fill, Border: T.Divider, HasBorder: !sel},
-					Op{Kind: OpText, X: cx + 9, Y: ey + (26-lineH(FontSmall))/2, Text: opt, Font: FontSmall, Color: c})
-				H = append(H, Hit{X: cx, Y: ey, W: tw, H: 26, Action: ActLab, URL: "choice:" + f.ID + "=" + opt, Key: true, Tip: f.Label + ": " + opt})
-				cx += tw + 6
-			}
-			ey += 36
-			continue
-		}
-		fx := pad + float64(col)*(half+10)
-		lbl := f.Label
-		if f.Required {
-			lbl += " *"
-		}
-		ops, hit, hh := labInput(m, s, st, f.ID, lbl, s.Draft.Config[f.ID], f.Hint, f.Unit, fx, ey, half)
-		O = append(O, ops...)
-		H = append(H, hit)
-		rowH = math.Max(rowH, hh)
-		col++
-		if col == 2 {
-			ey += rowH + 10
-			col, rowH = 0, 0
-		}
-	}
-	flush()
 	// Results / status card.
 	ry := y
 	rx := pad
