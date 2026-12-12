@@ -47,6 +47,9 @@ These rules are enforced by tests. Read them before changing extraction, cluster
 33. **Esports where the game lives on it.** Tournament and pro-play news is never an aside; it sits with new content where esports is a primary category of the game (its profile: CS2, League, Dota 2, Valorant, R6, Overwatch 2…) and lower elsewhere (WoW's world-first races). *(`briefing:TestEsportsByGame`)*
 34. **3–5 lines, up to 7 for changes.** The catch-up stretches past five only to fit more gameplay changes; it reads in order of importance whichever pass picked a line. *(`briefing:TestCatchUpStretchesForChanges`)*
 35. **A viral video for the game is on the first tab** (Worth Watching, by views). Official trailers may be catch-up lines. *(`layout:TestViralVideoOnFirstTab`)*
+36. **The reader follows the catch-up's rules.** Opening a story shows AFKed's key points with labels and lead-ins removed ("ADJUSTMENTS:", "With hotfixes that are now live:"), ability names kept whole ("Power Word: Shield", not "Power Word"), rank lists trimmed ("Ice Barrier (+20%)"), and Blizzard's "to 20% (was 10%)" sized. Links to other posts ("VALORANT Patch Notes 13.11"), extraction debris and signposting ("First, let's find out…") are not key points. Counts ("5 buffs") only on patch notes. *(`briefing:TestReaderLines`)*
+37. **Quotes are whole sentences, never the headline again.** No cut-off quote, no timestamp, no "Vol." or "1. 0" split; still at most 3 per source, ≤200 chars, attributed. *(`briefing:TestReaderLines`)*
+38. **The reader says each change once across the briefing.** A cumulative hotfix post doesn't repeat the earlier days' changes that have their own story; the earlier story keeps them. A story with nothing new keeps its facts. The audit checks every reader on the page. *(`briefing:TestReaderSaysEachChangeOnce`)*
 
 ## Checking every briefing
 

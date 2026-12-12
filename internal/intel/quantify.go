@@ -22,6 +22,7 @@ type Change struct {
 
 var (
 	reFromTo  = regexp.MustCompile(`(?i)(?:from\s+)?(-?\d+(?:[.,]\d+)?)\s*(%|ms|s|sec|secs|seconds?|m|meters?|hp|x|pts?|points?)?\s*(?:\bto\b|→|->|=>|⇒)\s*(-?\d+(?:[.,]\d+)?)\s*(%|ms|s|sec|secs|seconds?|m|meters?|hp|x|pts?|points?)?`)
+	reToWas   = regexp.MustCompile(`(?i)\bto\s+(\d+(?:[.,]\d+)?)\s*(%|s|sec|m|x)?\s*\(was\s+(\d+(?:[.,]\d+)?)\s*(%|s|sec|m|x)?\)`)
 	reByPct   = regexp.MustCompile(`(?i)\bby\s+(\d+(?:[.,]\d+)?)\s*%`)
 	reSubjCut = regexp.MustCompile(`(?i)\s*(?::|\b(?:has been|have been|is now|are now|was|were|now|will|can|from|by|increased?|decreased?|reduced?|raised|lowered|buff(?:ed|s)?|nerf(?:ed|s)?|adjusted|changed|fixed|fixes)\b|\b\d)`)
 )
@@ -36,7 +37,10 @@ func Quantify(f Fact) Change {
 	c := Change{Kind: f.Kind, Text: f.Text}
 	// A section label ("MULTIPLAYER: Decreased Minimap zoom…") is not the
 	// subject (founder 2026-12-09: the summary read "Multiplayer 3x→1.4x").
-	t := stripSectionLabel(f.Text)
+	t := StripSectionLabel(stripSectionLabel(f.Text))
+	// "Power Word: Shield base points…": a two-part name, not a label
+	// (founder review 2026-12-12: the reader said "Power Word (+30%)").
+	t = reTwoPartName.ReplaceAllString(t, "$1\u2236 $2")
 	// The subject ends at the verb ("Feng 82 damage | increased from…");
 	// only without a verb does it end at the first number.
 	if loc := reSubjVerb.FindStringIndex(t); loc != nil && loc[0] > 2 {
@@ -50,6 +54,12 @@ func Quantify(f Fact) Change {
 		if m := reVerbFirst.FindStringSubmatch(t); m != nil {
 			c.Subject = strings.TrimSpace(strings.Trim(m[1], " -–•*:,"))
 		}
+	}
+	c.Subject = strings.ReplaceAll(c.Subject, "\u2236", ":")
+	// "Fire Ward and Frost Ward base points of Ranks 1-3" → the ability.
+	c.Subject = strings.TrimSpace(reRankTail.ReplaceAllString(c.Subject, ""))
+	if reNotASubject.MatchString(c.Subject) {
+		c.Subject = "" // "With hotfixes that…" is a sentence, not a name
 	}
 	if len(c.Subject) > 48 {
 		c.Subject = strings.TrimSpace(c.Subject[:48]) + "…"
@@ -72,6 +82,12 @@ func Quantify(f Fact) Change {
 			c.Pct = (c.To - c.From) / math.Abs(c.From) * 100
 			c.Numeric = true
 		}
+	} else if m := reToWas.FindStringSubmatch(f.Text); m != nil && num(m[3]) != 0 && num(m[1]) != num(m[3]) {
+		// "increased to 20% (was 10%)": Blizzard's style.
+		c.From, c.To = num(m[3]), num(m[1])
+		c.Unit = strings.ToLower(firstNonEmpty(m[2], m[4]))
+		c.Pct = (c.To - c.From) / math.Abs(c.From) * 100
+		c.Numeric = true
 	} else if m := reByPct.FindStringSubmatch(f.Text); m != nil {
 		p := num(m[1])
 		if reLess.MatchString(f.Text) {
@@ -235,3 +251,12 @@ var reGenericStat = regexp.MustCompile(`(?i)^(fire rate|rate of fire|damage|base
 // GenericStat: a subject that names a stat, not what it belongs to ("Fire
 // rate 6.5 → 7": which gun? Valorant, founder review 2026-12-12).
 func GenericStat(subject string) bool { return reGenericStat.MatchString(strings.TrimSpace(subject)) }
+
+var (
+	// reTwoPartName: "Power Word: Shield", "Blessing: Might" — a short
+	// capitalised name, a colon, a capitalised word: one name. (A label is
+	// generic or all caps and is stripped before this.)
+	reTwoPartName = regexp.MustCompile(`^((?:[A-Z][a-z'’]+ ){0,2}[A-Z][a-z'’]+): ([A-Z][a-z'’]+)\b`)
+	// reRankTail: "… base points of Ranks 1 and 2", "… of Ranks 1-4".
+	reRankTail = regexp.MustCompile(`(?i)\s*(base points|points)?\s*(of|on|for)?\s*(all )?ranks?\s*[\d\s,–-]*(and\s*\d+)?\s*$|\s+base points$`)
+)

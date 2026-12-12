@@ -69,6 +69,83 @@ const (
 
 var reSentence = regexp.MustCompile(`[^.!?]+[.!?]+`)
 
+// sentences splits a summary without breaking "Vol. 24", "1. 0" (a
+// version split by the feed) or "vs." (founder review 2026-12-12: the
+// reader quoted "Guangguang and Zhiyong are back for Dev Vision Vol.").
+func sentences(s string) []string {
+	parts := reSentence.FindAllString(s, -1)
+	var out []string
+	for i := 0; i < len(parts); i++ {
+		p := parts[i]
+		for i+1 < len(parts) && joinsNext(p, parts[i+1]) {
+			i++
+			p += parts[i]
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+var (
+	reAbbrevEnd = regexp.MustCompile(`(?i)\b(vol|no|vs|v|mr|mrs|ms|dr|st|ft|pt|ch|ep|lvl|approx|e\.g|i\.e|etc)\.$`)
+	reDigitEnd  = regexp.MustCompile(`\d\.$`)
+	reDigitHead = regexp.MustCompile(`^\s*\d`)
+)
+
+func joinsNext(p, next string) bool {
+	p = strings.TrimSpace(p)
+	return reAbbrevEnd.MatchString(p) || (reDigitEnd.MatchString(p) && reDigitHead.MatchString(next))
+}
+
+// keyPointOK: a reader line must say something on its own (rule 29: the
+// catch-up's rules apply to every surface).
+func keyPointOK(text string) bool {
+	t := strings.TrimSpace(text)
+	return len([]rune(t)) >= 8 && !intel.JunkLine(t) && !reLinkTitle.MatchString(t) && !reBrokenText.MatchString(t) && !reReaderFiller.MatchString(t)
+}
+
+// reReaderFiller: an article's signposting, not information.
+var reReaderFiller = regexp.MustCompile(`(?i)^((first|now|so),? )?let[’']s\b|^here[’']s (how|what|everything|a look)\b|^read on\b|^we look forward\b|^without further ado\b|^(check out|take a look at) (the|our) (full|complete) list\b`)
+
+// quoteOK: a verbatim line is quoted whole and isn't the headline again.
+func quoteOK(text, headline string) bool {
+	if strings.HasSuffix(text, "…") || strings.HasSuffix(text, "...") {
+		return false // never a cut-off quote: verbatim means the whole sentence
+	}
+	h := strings.ToLower(strings.TrimSpace(headline))
+	t := strings.ToLower(strings.Trim(strings.TrimSpace(text), ".!"))
+	return h == "" || (!strings.Contains(t, h) && !strings.Contains(h, t))
+}
+
+var (
+	// reLinkTitle: a bare title of another post ("VALORANT Patch Notes
+	// 13.11") lifted from a page's link list, not a change.
+	reLinkTitle = regexp.MustCompile(`(?i)^[\w:'’ ]{0,30}\b(patch notes|hotfix(es)?|update notes|game updates?)\b[\s\d.:T-]*$`)
+	// reBrokenText: extraction debris ("PoE 2 [. ]").
+	reBrokenText = regexp.MustCompile(`\[\s*[.…]?\s*\]|\(\s*\)`)
+)
+
+// olderKeys: the changes earlier stories in this briefing already said,
+// so a cumulative hotfix post doesn't repeat the previous days (founder
+// 2026-12-12: "doesnt say things multiple times… across all the platform").
+func olderKeys(b Briefing, s Story, ign map[string]bool) [][]string {
+	var out [][]string
+	for _, o := range b.Stories {
+		if o.URL == s.URL || !o.Published.Before(s.Published) {
+			continue
+		}
+		for _, f := range o.Facts {
+			if isChangeFact(f) {
+				out = append(out, changeKey(f.Text, ign))
+			}
+		}
+		for _, h := range o.Highlights {
+			out = append(out, changeKey(h, ign))
+		}
+	}
+	return out
+}
+
 // DigestFor builds the reader for a story. It works from what AFKed has
 // already fetched and cached, so it is instant and works offline.
 func DigestFor(b Briefing, s Story, now time.Time) Digest {
@@ -104,23 +181,54 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 	}
 
 	// AFKed's condensation: concrete changes first, with their sizes.
+	var factKeysOlder [][]string
 	if len(s.Facts) > 0 {
 		sum := intel.Summarize(s.Facts)
-		if c := countsLine(sum); c != "" {
+		// Counts only for patch notes: "2 fixes" on an article that lists
+		// none read as noise (founder review 2026-12-12).
+		if c := countsLine(sum); c != "" && s.Category == sources.CatPatch && len(s.Facts) >= 3 {
 			d.KeyPoints = append(d.KeyPoints, DigestPoint{"point", c})
 		}
 		seen := map[string]bool{}
+		ign := nameWords(b.GameName)
+		older := olderKeys(b, s, ign)
+		// Drop what an earlier story already said, unless that would
+		// leave this story with nothing of its own.
+		said := func(text string) bool {
+			k := changeKey(text, ign)
+			return len(k) >= 2 && matchesAny(k, older)
+		}
+		fresh := 0
+		for _, f := range s.Facts {
+			if isChangeFact(f) && !said(f.Text) {
+				fresh++
+			}
+		}
+		skip := func(f intel.Fact) bool { return fresh > 0 && isChangeFact(f) && said(f.Text) }
+		add := func(kind, text string) {
+			text = intel.StripSectionLabel(strings.TrimSpace(text))
+			if keyPointOK(text) && !seen[strings.ToLower(text)] {
+				seen[strings.ToLower(text)] = true
+				d.KeyPoints = append(d.KeyPoints, DigestPoint{kind, text})
+			}
+		}
 		for _, c := range sum.Biggest {
-			d.KeyPoints = append(d.KeyPoints, DigestPoint{c.Kind, c.Compact()})
+			if skip(intel.Fact{Kind: c.Kind, Text: c.Text}) {
+				seen[c.Text] = true
+				continue
+			}
+			add(c.Kind, c.Compact())
 			seen[c.Text] = true
 		}
 		for _, f := range s.Facts {
-			if seen[f.Text] || f.Kind == "fix" {
+			if seen[f.Text] || f.Kind == "fix" || skip(f) {
+				seen[f.Text] = true
 				continue
 			}
-			d.KeyPoints = append(d.KeyPoints, DigestPoint{f.Kind, f.Text})
+			add(f.Kind, intel.Quantify(f).Compact())
 			seen[f.Text] = true
 		}
+		factKeysOlder = older
 	}
 	if !s.Ends.IsZero() && s.Ends.After(now) {
 		d.KeyPoints = append(d.KeyPoints, DigestPoint{"deadline", s.EndsIn(now) + " (" + s.Ends.Format("Jan 2") + ")"})
@@ -136,10 +244,26 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 	for _, f := range s.Facts {
 		factText[norm(f.Text)] = true
 	}
+	ign := nameWords(b.GameName)
+	if factKeysOlder == nil {
+		factKeysOlder = olderKeys(b, s, ign)
+	}
+	var factKeys [][]string
+	for _, f := range s.Facts {
+		if isChangeFact(f) {
+			factKeys = append(factKeys, changeKey(f.Text, ign))
+		}
+	}
 	addQuote := func(text, src string) {
-		text = strings.TrimSpace(text)
-		if factText[norm(text)] {
-			return // already a key point: nothing repeats
+		text = strings.TrimSpace(intel.StripSectionLabel(text))
+		if factText[norm(text)] || intel.JunkLine(text) {
+			return // already a key point (or page furniture): nothing repeats
+		}
+		if k := changeKey(text, ign); len(k) >= 2 && (matchesAny(k, factKeys) || matchesAny(k, factKeysOlder)) {
+			return // the same change as a key point or an earlier story
+		}
+		if !keyPointOK(text) || reISODate.MatchString(text) || !quoteOK(text, s.Title) {
+			return
 		}
 		if text == "" || perSource[src] >= MaxQuotesPerSource || len([]rune(text)) > MaxQuoteChars || len([]rune(text)) < 25 {
 			return
@@ -159,7 +283,7 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 		addQuote(t, s.Source)
 	}
 	if len(d.Quotes) == 0 && s.Summary != "" {
-		for _, m := range reSentence.FindAllString(s.Summary, -1) {
+		for _, m := range sentences(s.Summary) {
 			addQuote(m, s.Source)
 		}
 	}
@@ -246,3 +370,7 @@ func specificDo(do string) bool {
 	}
 	return true
 }
+
+// reISODate: a machine timestamp is not a sentence ("Game Updates
+// 2026-12-11T04:00:00.").
+var reISODate = regexp.MustCompile(`\d{4}-\d\d-\d\dT\d\d:\d\d`)

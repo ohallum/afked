@@ -259,3 +259,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Esports placed per game (CS2 Major near the top, WoW world first lower) | internal/briefing:TestEsportsByGame |
 | 2026-12-12 | Catch-up: 3–5 lines, up to 7 only for more gameplay changes | internal/briefing:TestCatchUpStretchesForChanges |
 | 2026-12-12 | A viral video for the game is on the first tab | internal/layout:TestViralVideoOnFirstTab |
+| 2026-12-12 | Reader mangled names ("Power Word (+30%)"), kept labels, link titles, cut-off and headline quotes | internal/briefing:TestReaderLines |
+| 2026-12-12 | Reader of a cumulative hotfix post repeated earlier days' changes (Lacerate, Maelstrom) | internal/briefing:TestReaderSaysEachChangeOnce |

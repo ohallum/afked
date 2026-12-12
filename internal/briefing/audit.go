@@ -123,9 +123,11 @@ func Audit(b Briefing, now time.Time) []Violation {
 		if l.story == nil {
 			continue
 		}
-		for _, k := range changeKeys(l.story.Facts, nameWords(b.GameName)) {
-			if len(k) < 2 {
-				continue
+		ign := nameWords(b.GameName)
+		older := olderKeys(b, *l.story, ign)
+		for _, k := range changeKeys(l.story.Facts, ign) {
+			if len(k) < 2 || matchesAny(k, older) {
+				continue // an earlier story's change: its reader leaves it out (38)
 			}
 			id := strings.Join(k, " ")
 			for prev, where := range said {
@@ -143,6 +145,38 @@ func Audit(b Briefing, now time.Time) []Violation {
 	for _, ti := range b.TryToday {
 		if strings.HasPrefix(ti.Text, "the buffed ") && intel.GenericStat(strings.TrimSpace(strings.SplitN(strings.TrimPrefix(ti.Text, "the buffed "), " (", 2)[0])) {
 			add("27 a move names its subject", "next move", ti.Text)
+		}
+	}
+	// 36–38: the reader of every story shown on the page.
+	for _, l := range shown {
+		if l.story == nil {
+			continue
+		}
+		d := DigestFor(b, *l.story, now)
+		for _, k := range d.KeyPoints {
+			if k.Kind != "point" && k.Kind != "deadline" && !keyPointOK(k.Text) {
+				add("36 reader lines say something", "reader", k.Text)
+			}
+			if intel.StripSectionLabel(k.Text) != k.Text {
+				add("36 reader lines say something", "reader", "label left in: "+k.Text)
+			}
+		}
+		per := map[string]int{}
+		for _, q := range d.Quotes {
+			per[q.Source]++
+			if per[q.Source] > MaxQuotesPerSource || len([]rune(q.Text)) > MaxQuoteChars {
+				add("37 verbatim cap", "reader", q.Source+": "+q.Text)
+			}
+			if !quoteOK(q.Text, l.story.Title) {
+				add("37 verbatim cap", "reader", "cut-off or headline quote: "+q.Text)
+			}
+		}
+		ign := nameWords(b.GameName)
+		older := olderKeys(b, *l.story, ign)
+		for _, q := range d.Quotes {
+			if k := changeKey(q.Text, ign); len(k) >= 2 && matchesAny(k, older) {
+				add("38 the reader says each change once", "reader", q.Text)
+			}
 		}
 	}
 	return out

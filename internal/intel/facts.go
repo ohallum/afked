@@ -25,7 +25,7 @@ var (
 	reUntil        = regexp.MustCompile(`(?i)\b(?:until|through|thru|ends?(?: on)?|ending|before|by)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})`)
 	reNum          = regexp.MustCompile(`\d`)
 	// Stats where less is better: reducing them is a buff.
-	reBadStat = regexp.MustCompile(`(?i)\b(recoil|cooldowns?|spread|bloom|sway|cost|price|cast time|reload( time)?|wind-?up|delay|respawn time|queue times?|downtime|loss|penalty|drop-?off|fall-?off|kick|flinch|debuff|vulnerability|damage taken)\b`)
+	reBadStat = regexp.MustCompile(`(?i)\b(recoil|cooldowns?|spread|bloom|sway|costs?|prices?|cast time|reload( time)?|wind-?up|delay|respawn time|queue times?|downtime|loss|penalty|drop-?off|fall-?off|kick|flinch|debuff|vulnerability|damage taken)\b`)
 	reLess    = regexp.MustCompile(`(?i)\b(reduced?|decreased?|lowered|shortened|nerf(ed|s)?|removed)\b`)
 	reMore    = regexp.MustCompile(`(?i)\b(increased?|raised|extended|buff(ed|s)?|longer|higher)\b`)
 )
@@ -210,8 +210,12 @@ var reSectionLabel = regexp.MustCompile(`(?i)^(hotfix(es)?|bug ?fixes|fixes|gene
 
 // StripSectionLabel drops a generic section label from the start of a line.
 func StripSectionLabel(s string) string {
-	if t := reSectionLabel.ReplaceAllString(s, ""); len(t) >= 12 {
-		return strings.ToUpper(t[:1]) + t[1:]
+	for i := 0; i < 3; i++ { // "Hotfixes: Developers' notes: …" has two
+		t := reLeadIn.ReplaceAllString(stripSectionLabel(reSectionLabel.ReplaceAllString(s, "")), "")
+		if t == s || len(t) < 12 {
+			break
+		}
+		s = strings.ToUpper(t[:1]) + t[1:]
 	}
 	return s
 }
@@ -229,3 +233,7 @@ func JunkLine(s string) bool {
 	s = strings.TrimSpace(s)
 	return reGluedByline.MatchString(s) || reEditorNote.MatchString(s)
 }
+
+// reLeadIn: a sentence lead-in before the change itself ("With hotfixes
+// that are now live: Barrow Deeps…", "As of today: …").
+var reLeadIn = regexp.MustCompile(`(?i)^(with|as of|following|after|in) [^:]{0,40}\b(live|today|now|update|patch|hotfix(es)?|reset|maintenance)\s*:\s+`)
