@@ -20,6 +20,8 @@ jobs:
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
-        run: go run ./cmd/wowtalents -probe -out wow-talents-probe.md
+        run: |
+          go run ./cmd/wowtalents -probe -out wow-talents-probe.md
+          head -c 40000 wow-talents-probe.md
       - uses: actions/upload-artifact@v4
         with: { name: wow-talents-probe, path: wow-talents-probe.md, retention-days: 7 }
