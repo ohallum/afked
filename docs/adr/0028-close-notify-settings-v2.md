@@ -38,8 +38,11 @@ were on with no visible toggle, and kept most settings implied by code
 - **Sponsored.** A visible "Show sponsored picks" toggle (Privacy & data),
   and the About copy now says they are labeled and can be turned off.
 
+## Not built
+- Post-session recap (N5): dropped by the founder (2026-12-12: "We don't need an end of session summary when you exit a game").
+
 ## Deferred (reported in the release)
-Post-session recap (N5), delivering held-back notifications as one batch
+Delivering held-back notifications as one batch
 when the gate opens, pause durations in the tray, the Settings search box
 and the "Manage games" list.
 
