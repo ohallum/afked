@@ -290,3 +290,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Tester audit: "Fire rate 6.5 → 7" / "Wall penetration Medium → High" without the weapon | internal/briefing:TestBalanceLinesNameTheirSubject |
 | 2026-12-12 | Tester audit: Mystery Box, Twitch Drops, free costume unlock, Sticker Shop, Battle.net recap in Catch Up/Meta | internal/briefing:TestPromoAndPlatformNewsAreAsides |
 | 2026-12-12 | Tester audit: cumulative Dec 9/10/11 hotfix cards repeat changes | internal/briefing:TestCardsSayEachChangeOnce |
+| 2026-12-12 | Tester audit: "Buffed:/Nerfed:" labels and balance summaries without numbers | internal/briefing:TestMultiChangeHeadlineNamesEverything |
+| 2026-12-12 | Tester audit: Creator Picks leaked "At 9:05 in …" timestamps and cut-off titles | internal/briefing:TestMetaForCreatorAndGuidePicks |
+| 2026-12-12 | Tester audit: Catch Up repeated What's New's cards; now "N more in What's New ›" (handoff §3.7) | internal/layout:TestOverviewDepths |

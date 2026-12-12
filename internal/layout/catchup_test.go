@@ -56,8 +56,10 @@ func TestOverviewDepths(t *testing.T) {
 	if countIn(q, "top picks right now") != 0 || countIn(f, "top picks right now") != 1 {
 		t.Fatal("Top picks belong to All, not Important")
 	}
-	if countIn(q, "everything else") != 0 || countIn(f, "everything else") != 1 {
-		t.Fatal("All keeps everything open on launch (founder 2026-12-07); Important trims it")
+	// v0.72 (handoff §3.7, tester audit): Catch Up ends with a link to
+	// What's New instead of the same cards again.
+	if countIn(q, "more in what's new") != 0 || countIn(f, "more in what's new") != 1 || countIn(f, "everything else") != 0 {
+		t.Fatal("All ends with \"N more in What's New\"; Important trims it")
 	}
 	if !(q.ContentH < f.ContentH && n.ContentH <= f.ContentH) || sw.ContentH != f.ContentH {
 		t.Fatalf("depths: important %v all %v new %v sweaty %v", q.ContentH, f.ContentH, n.ContentH, sw.ContentH)

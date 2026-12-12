@@ -281,7 +281,30 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		if b.Edge != nil {
 			gst.Exclude[b.Edge.Index] = true
 		}
-		g := buildGrid(b, gst, m, width, 1e9, now)
+		// Catch Up ends with a link, not the cards again (handoff §3.7;
+		// tester audit 2026-12-12: the same cards repeated on Catch Up and
+		// What's New). "N more in What's New ›".
+		more := 0
+		for i, sx := range b.Stories {
+			if !sx.Sponsored && !gst.Exclude[i] {
+				more++
+			}
+		}
+		wn := -1
+		for _, td := range gameTabs(b) {
+			if td.label == "What's New" {
+				wn = td.id
+			}
+		}
+		if wn >= 0 && more > 0 {
+			lbl := fmt.Sprintf("%d more in What's New ›", more)
+			lw := m.Width(lbl, FontBodyB()) + 32
+			add([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: lw, H: 40, Radius: 20, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.2), Border: T.Divider, HasBorder: true},
+				{Kind: OpText, X: 16, Y: (40 - lineH(FontBodyB())) / 2, Text: lbl, Font: FontBodyB(), Color: T.Text}}, pad, cy)
+			addHit(Hit{X: 0, Y: 0, W: lw, H: 40, Action: ActTab, Index: wn, Key: true, Tip: "Open What's New"}, pad, cy)
+			cy += 56
+		}
+		g := Layout{}           // the cards themselves live in What's New
 		if hasText(g.Content) { // never a heading over nothing (v0.71 P0.3)
 			add([]Op{{Kind: OpText, X: 0, Y: 4, Text: hd, Font: Font{Size: 18, Line: 24, Weight: 700}, Color: T.Text},
 				{Kind: OpLine, X: 0, Y: 36, W: inner, H: 1, Fill: T.Divider}}, pad, cy)

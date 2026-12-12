@@ -30,7 +30,7 @@ func TestMultiChangeHeadlineNamesEverything(t *testing.T) {
 		"Priest Power Word: Shield shield increased by 6.9% down to 30% at lower ranks",
 		"Warlock Drain Life healing increased by 20%")
 	got := ChangeSummary(wow)
-	for _, want := range []string{"Buffed:", "Mage Ice Barrier", "Fire Ward and Frost Ward", "Mana Shield", "2 more"} {
+	for _, want := range []string{"▲ ", "Mage Ice Barrier", "Fire Ward and Frost Ward", "Mana Shield", "2 more"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("WoW: %q missing %q", got, want)
 		}
@@ -45,12 +45,12 @@ func TestMultiChangeHeadlineNamesEverything(t *testing.T) {
 	// Call of Duty: buffs and nerfs in one update.
 	cod := append(facts("buff", "MCW damage increased from 30 to 33", "Holger 556 recoil reduced by 10%"),
 		facts("nerf", "Kar98k ADS time increased from 220ms to 250ms")...)
-	if g := ChangeSummary(cod); !strings.Contains(g, "Buffed: MCW damage and Holger 556 recoil") || !strings.Contains(g, "Nerfed: Kar98k ADS time") {
+	if g := ChangeSummary(cod); !strings.Contains(g, "▲ MCW damage 30 → 33 (+10%) and Holger 556 recoil (−10%)") || !strings.Contains(g, "▼ Kar98k ADS time") {
 		t.Fatalf("CoD: %q", g)
 	}
 	// League of Legends: three champions.
 	lol := facts("buff", "Ahri Q damage increased from 40 to 50", "Jinx attack speed increased by 5%", "Garen W cooldown reduced from 23s to 20s")
-	if g := ChangeSummary(lol); g != "Buffed: Ahri Q damage, Jinx attack speed and Garen W cooldown" {
+	if g := ChangeSummary(lol); g != "▲ Ahri Q damage 40 → 50 (+25%), Jinx attack speed (+5.0%) and Garen W cooldown 23s → 20s (−13%)" {
 		t.Fatalf("LoL: %q", g)
 	}
 	// One change, or the same thing twice: no summary (its own line stays).

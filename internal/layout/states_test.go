@@ -137,7 +137,7 @@ func TestPinControl(t *testing.T) {
 	if b.Intel == nil || b.Intel.Pins == nil {
 		t.Fatal("WoW Forever's profile has classes to pin")
 	}
-	rows := []briefing.CatchRow{{Text: "Buffed: Mage Ice Barrier", Label: "Buff", Index: 0}}
+	rows := []briefing.CatchRow{{Text: "▲ Mage Ice Barrier", Label: "Buff", Index: 0}}
 	ops, _, hits := catchUpCard(ApproxMeasurer{}, b, rows, UIState{}, 700)
 	if !strings.Contains(opsText(ops), "Pin classes") || !hasHitIn(hits, ActIntelPinMenu) || hasHitIn(hits, ActIntelPin) {
 		t.Fatalf("closed control:\n%s", opsText(ops))

@@ -234,7 +234,7 @@ func TestLaunchBriefing(t *testing.T) {
 		}
 	}
 	// Founder: everything is open on launch; no click on "Open AFKed".
-	for _, want := range []string{"Community", "Everything else for Starfall Arena", "Recoil changes reduced rifle recoil"} {
+	for _, want := range []string{"more in What"} {
 		if !strings.Contains(svg, want) {
 			t.Fatalf("launch overlay should already show %q", want)
 		}

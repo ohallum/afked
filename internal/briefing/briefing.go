@@ -1962,10 +1962,16 @@ func ChangeSummary(facts []intel.Fact, pins ...string) string {
 			continue
 		}
 		seen[k] = true
+		// With its size when the source states it (tester audit
+		// 2026-12-12: "Sentinel Strike" with no numbers).
+		item := subj
+		if c := intel.Quantify(f); c.Numeric && c.Subject != "" && !intel.GenericStat(c.Subject) && simpleSize(f.Text) {
+			item = strings.TrimSpace(intel.StripSectionLabel(c.Compact()))
+		}
 		if f.Kind == "buff" {
-			buffs = append(buffs, subj)
+			buffs = append(buffs, item)
 		} else {
-			nerfs = append(nerfs, subj)
+			nerfs = append(nerfs, item)
 		}
 	}
 	if len(buffs)+len(nerfs) < 2 {
@@ -1984,10 +1990,10 @@ func ChangeSummary(facts []intel.Fact, pins ...string) string {
 	}
 	var parts []string
 	if len(buffs) > 0 {
-		parts = append(parts, "Buffed: "+list(buffs))
+		parts = append(parts, "▲ "+list(buffs))
 	}
 	if len(nerfs) > 0 {
-		parts = append(parts, "Nerfed: "+list(nerfs))
+		parts = append(parts, "▼ "+list(nerfs))
 	}
 	return strings.Join(parts, " · ")
 }
@@ -2041,4 +2047,20 @@ func StoryPin(s Story, pins []string) string {
 		}
 	}
 	return ""
+}
+
+// reNum: numbers in a line (a size is only added when the line is simple
+// enough to read it right: "from 45 to 50", not "Ranks 1 and 2 by 20% and
+// Rank 3 by 10%").
+var (
+	reNum      = regexp.MustCompile(`\d+(?:[.,]\d+)?`)
+	reFromToNo = regexp.MustCompile(`(?i)\bfrom\s+\d[\d.,]*\S*\s+to\s+\d`)
+)
+
+// simpleSize: one clear size: "from 45 to 50", or a single "by 20%".
+func simpleSize(t string) bool {
+	if len(reNum.FindAllString(t, -1)) > 3 {
+		return false
+	}
+	return reFromToNo.MatchString(t) || (strings.Count(t, "%") == 1 && strings.Contains(strings.ToLower(t), " by "))
 }

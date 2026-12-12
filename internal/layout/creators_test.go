@@ -62,7 +62,14 @@ func TestGameDiscoveryOpensYourGames(t *testing.T) {
 		{Key: "epic-fortnite", Name: "Fortnite", LastPlayed: now.Add(-72 * time.Hour)},
 		{Key: "steam-1", Name: "Installed Only", Installed: true},
 	}
-	L := Build(b, UIState{}, ApproxMeasurer{}, 760, 1e5, now)
+	// v0.72 (handoff §3.7): Game Discovery ends What's New.
+	wn := 0
+	for _, td := range gameTabs(b) {
+		if td.label == "What's New" {
+			wn = td.id
+		}
+	}
+	L := Build(b, UIState{Tab: wn}, ApproxMeasurer{}, 760, 1e5, now)
 	if !strings.Contains(allText(L), "Game Discovery") {
 		t.Fatal("no Game Discovery card")
 	}

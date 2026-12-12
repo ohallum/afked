@@ -91,7 +91,7 @@ func TestDiscoverIsBuiltForTheGame(t *testing.T) {
 			"Mage Ice Barrier shield increased by 10% to 20% at lower ranks", "Priest Power Word: Shield shield increased by 6.9% down to 30% at lower ranks", "Warlock Drain Life healing increased by 20%"),
 		item("f", "Best gold farming spots at level 60 in WoW Forever", "Wowhead", sources.CatGuide, 6*time.Hour, "Where to farm cloth, herbs and gold solo at level 60, with mob levels and routes.", "Felwood satyrs drop Felcloth and Runecloth."),
 		item("r", "Hyjal Summit raid guide: every boss in WoW Forever", "Wowhead", sources.CatGuide, 8*time.Hour, "Boss abilities, roles and loot for the 20-player raid.", "Tanks swap at three stacks of Doom."))
-	if p := w.IntelTopics(nil, "", catchNow); len(p) == 0 || p[0].Topic.ID != "patch" || !strings.HasPrefix(p[0].Rows[0].Story.Line(), "Buffed:") {
+	if p := w.IntelTopics(nil, "", catchNow); len(p) == 0 || p[0].Topic.ID != "patch" || !strings.HasPrefix(p[0].Rows[0].Story.Line(), "▲ ") {
 		t.Fatalf("hotfix not in Patch Notes with every change named: %+v", p)
 	}
 	wt := map[string]int{}
