@@ -10,11 +10,13 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/buildlab"
 	"afked/internal/detect"
 	"afked/internal/resources"
 	"afked/internal/sources"
 	"afked/internal/sponsor"
 	"afked/internal/store"
+	"afked/internal/xp"
 )
 
 type fakeUI struct {
@@ -1625,5 +1627,74 @@ func TestCatalogGameIsRecognised(t *testing.T) {
 	a.mu.Unlock()
 	if !b2.Unrecognised {
 		t.Error("an unknown game should still offer \"Not the right game?\"")
+	}
+}
+
+// TestLaunchXPAfterFiveMinutes (v0.71 P0.4): a launch earns XP only once
+// the game has run 5 minutes; opening and closing a game earns nothing.
+func TestLaunchXPAfterFiveMinutes(t *testing.T) {
+	a, _, p, now := newApp(t, &fakeFetcher{})
+	a.xpInitLocked()
+	gl := func() int { return a.state.XP.DayCount[string(xp.GameLaunch)] }
+	g := detect.Game{Key: "steam-730", Name: "Counter-Strike 2", SteamAppID: 730, PID: 1, Source: "catalog"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: g}}}
+	a.Tick(context.Background())
+	if gl() != 0 {
+		t.Fatal("launch paid at once")
+	}
+	now.add(4 * time.Minute)
+	a.Tick(context.Background())
+	if gl() != 0 {
+		t.Fatal("launch paid before 5 minutes")
+	}
+	now.add(time.Minute + time.Second)
+	a.Tick(context.Background())
+	a.Tick(context.Background())
+	if gl() != 1 {
+		t.Fatalf("launch after 5 minutes: %d", gl())
+	}
+}
+
+// TestTimeToPlayXPAfterTenSeconds: Time to Play on a briefing seen for
+// less than 10 s earns nothing.
+func TestTimeToPlayXPAfterTenSeconds(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{{ID: "n1", Title: "Patch notes", Published: t0, Source: "steam-news"}}}
+	a, ui, p, now := newApp(t, f)
+	g := detect.Game{Key: "steam-730", Name: "Counter-Strike 2", SteamAppID: 730, PID: 1, Source: "catalog"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: g}}}
+	a.Tick(context.Background())
+	waitUpdate(t, a, ui)
+	ttp := func() int { return a.state.XP.DayCount[string(xp.TimeToPlay)] }
+	now.add(3 * time.Second)
+	a.Dismiss()
+	if ttp() != 0 {
+		t.Fatal("Time to Play after 3 s paid")
+	}
+	a.ShowLast()
+	now.add(11 * time.Second)
+	a.Dismiss()
+	if ttp() != 1 {
+		t.Fatalf("Time to Play after 11 s: %d", ttp())
+	}
+}
+
+// TestIncompleteBuildEarnsNothing: an empty or incomplete build (the
+// v0.69 "(copy)" of an empty TTK build) is never a useful action.
+func TestIncompleteBuildEarnsNothing(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.mu.Lock()
+	a.xpInitLocked()
+	before := a.state.XP.Lifetime + a.state.XP.Carry
+	a.mu.Unlock()
+	a.UseTool("ttk", "steam-1938090@bo7")
+	b := a.SaveBuild(buildlab.Build{Name: "My ttk calculator", Game: "steam-1938090@bo7", Tool: "ttk"})
+	a.SaveBuild(buildlab.Build{Name: "My ttk calculator (copy)", Game: "steam-1938090@bo7", Tool: "ttk"})
+	if b.Status == buildlab.Valid {
+		t.Fatalf("an empty build is valid: %+v", b)
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if got := a.state.XP.Lifetime + a.state.XP.Carry; got != before {
+		t.Fatalf("empty builds earned %d XP", got-before)
 	}
 }

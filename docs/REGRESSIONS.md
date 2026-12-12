@@ -231,3 +231,12 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Empty What's New / Events / Community tabs are hidden (L1) | internal/layout:TestEmptyTabsHidden |
 | 2026-12-12 | A saved briefing older than 3 h refreshes in the background when opened (Fortnite 23 h) | internal/app:TestStaleBriefingRefreshesOnOpen |
 | 2026-12-12 | A catalog game (Fall Guys) is never "Not the right game?" | internal/app:TestCatalogGameIsRecognised |
+| 2026-12-12 | 50 Discover / My Games tile clicks earn 0 XP, directly or through achievements | internal/xp:TestBrowsingTilesZeroXP |
+| 2026-12-12 | No event, achievement or reward over 100 XP (the +1600 build_tool event) | internal/xp:TestSingleEventCap |
+| 2026-12-12 | Daily caps hold all day and reset at local midnight (America/Chicago) | internal/xp:TestDailyCapsResetAtLocalMidnight |
+| 2026-12-12 | A normal day reaches Lv 10 in 7–14 days; Lv 100 still about a year | internal/xp:TestCurveLv10Days |
+| 2026-12-12 | Rule 3 never lowers a level; XP history is signed | internal/xp:TestRuleV3KeepsLevelUp |
+| 2026-12-12 | Tourist needs three genres really played | internal/xp:TestLaunchGenresUnlockTourist |
+| 2026-12-12 | A launch earns XP only after 5 minutes of play | internal/app:TestLaunchXPAfterFiveMinutes |
+| 2026-12-12 | Time to Play earns XP only after 10 s on screen | internal/app:TestTimeToPlayXPAfterTenSeconds |
+| 2026-12-12 | Empty / incomplete builds earn nothing | internal/app:TestIncompleteBuildEarnsNothing |

@@ -59,15 +59,31 @@ func dailyOps(m Measurer, s xp.State, x, y, w float64, now time.Time) ([]Op, flo
 		O = append(O, Op{Kind: OpText, X: x + 24, Y: y, Text: fmt.Sprintf("All three: +%d XP bonus", xp.AllDailyBonus), Font: FontBadge, Color: T.Text3})
 		y += lineH(FontBadge) + 6
 	}
+	// This week's challenge (rule 3, v0.71 P0.4).
+	if wc, wk := s.WeeklyNow(now); wc.ID != "" {
+		y += 2
+		col, amt := T.Text2, fmt.Sprintf("+%d XP", wc.XP)
+		if wk.Done {
+			col = T.Text3
+		}
+		aw := m.Width(amt, FontSmallB)
+		prog := fmt.Sprintf("%d/%d", min(wk.Prog, wc.Need), wc.Need)
+		O = append(O, Op{Kind: OpText, X: x, Y: y, Text: "This week", Font: FontBadge, Color: T.Text3})
+		y += lineH(FontBadge) + 2
+		O = append(O, Op{Kind: OpText, X: x + 24, Y: y, Text: trimTo(m, wc.Title, FontSmall, w-24-aw-56), Font: FontSmall, Color: col},
+			Op{Kind: OpText, X: x + w - aw - 12 - m.Width(prog, FontBadge), Y: y + 2, Text: prog, Font: FontBadge, Color: T.Text3},
+			Op{Kind: OpText, X: x + w - aw, Y: y, Text: amt, Font: FontSmallB, Color: map[bool]Color{true: T.Text3, false: 0x86EFAC}[wk.Done]})
+		y += lineH(FontSmall) + 8
+	}
 	// Streak.
 	st := s.StreakNow(now)
 	y += 4
 	O = append(O, flameIcon(x+8, y+lineH(FontSmallB)/2, 15)...)
-	line := "Start a streak: finish a challenge today"
+	line := "Start a streak: open a briefing or finish a challenge today"
 	if st > 0 {
 		line = fmt.Sprintf("%d-day streak · best %d", st, max(s.Streak.Best, st))
 		if s.Streak.Last != now.Format("2006-01-02") {
-			line += " · finish a challenge today to keep it"
+			line += " · a briefing or a challenge today keeps it"
 		}
 	}
 	O = append(O, Op{Kind: OpText, X: x + 24, Y: y, Text: trimTo(m, line, FontSmallB, w-24), Font: FontSmallB, Color: Mix(0xFDBA74, T.Text, 0.4)})

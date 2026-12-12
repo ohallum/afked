@@ -112,8 +112,10 @@ func init() {
 	for _, t := range []struct {
 		n, x     int
 		id, name string
-	}{{3, 200, "tourist", "Tourist"}, {10, 500, "side-quest-enjoyer", "Side Quest Enjoyer"}, {25, 1500, "variety-streamer", "Variety Streamer"}, {50, 3000, "passport-stamped", "Passport Stamped"}, {100, 5000, "every-game-one-legacy", "Every Game, One Legacy"}} {
-		ach(t.id, t.name, fmt.Sprintf("Explore %d different games in AFKed.", t.n), "Passport", "explored", t.n, t.x)
+	}{{3, 100, "tourist", "Tourist"}, {5, 100, "side-quest-enjoyer", "Side Quest Enjoyer"}, {8, 100, "variety-streamer", "Variety Streamer"}, {12, 100, "passport-stamped", "Passport Stamped"}, {16, 100, "every-game-one-legacy", "Every Game, One Legacy"}} {
+		// Rule 3 (v0.71 P0.4): real playtime, not tile views. Genres of
+		// games played 5+ minutes (launched_genres).
+		ach(t.id, t.name, fmt.Sprintf("Play games in %d different genres.", t.n), "Passport", "launched_genres", t.n, t.x)
 	}
 	for _, t := range []struct {
 		n, x     int
@@ -134,7 +136,7 @@ func init() {
 		if word == "" {
 			word = g.tag
 		}
-		ach(g.id, g.name, fmt.Sprintf("Explore %d %s games.", need, word), "Passport", "explored_genre:"+g.tag, need, 500)
+		ach(g.id, g.name, fmt.Sprintf("Play %d different %s games.", need, word), "Passport", "launched_genre:"+g.tag, need, 100)
 	}
 	// Mastery.
 	ach("bronze-age", "Bronze Age", "Reach Bronze mastery in any game.", "Mastery", "mastery_tiers", 1, 200)
@@ -265,8 +267,10 @@ func (s *State) checkAchievements(res *Result, now time.Time) {
 			}
 			s.Pending = append(s.Pending, c)
 			if a.XP > 0 {
-				res.Bonus += a.XP
-				if paid := s.grant(a.XP, "", false, now, res); paid > 0 {
+				carry := s.Carry
+				paid := s.grant(a.XP, "", false, now, res)
+				res.Bonus += paid + (s.Carry - carry) // what was awarded (capped), paid or queued
+				if paid > 0 {
 					s.remember(Gain{Kind: "achievement", XP: paid, At: now.Unix(), Note: a.Name})
 				}
 			}
@@ -278,7 +282,26 @@ func (s *State) checkAchievements(res *Result, now time.Time) {
 	}
 }
 
-// Explore records a game's genres once (Passport genre coverage).
+// launchGenres: a real launch (5+ minutes) counts its game's genres once
+// per game (launched_genre:<g>) and each new genre once (launched_genres).
+func (s *State) launchGenres(game string, genres []string) {
+	if game == "" {
+		return
+	}
+	for _, g := range genres {
+		k := "lg:" + g + ":" + game
+		if _, ok := s.Seen[k]; ok {
+			continue
+		}
+		s.Seen[k] = 1
+		s.Counters["launched_genre:"+g]++
+		if s.Counters["launched_genre:"+g] == 1 {
+			s.Counters["launched_genres"]++
+		}
+	}
+}
+
+// Explore records a game's genres once (analytics only since rule 3).
 func (s *State) ExploreGenres(game string, genres []string) {
 	s.norm()
 	for _, g := range genres {

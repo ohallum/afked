@@ -210,3 +210,42 @@ func (s *State) Repair(logPeak int, activeDays []string, now time.Time) RepairRe
 	rep.StreakChanged = s.RebuildStreak(activeDays, now)
 	return rep
 }
+
+// migrateV3 (v0.71 P0.4): rule 3's curve starts faster. The level is
+// re-derived from lifetime XP on the new curve and never lowered (a player
+// the new curve puts lower keeps their level: HoldLevel). A player it puts
+// higher gets the levels and their rewards at once, with one notice.
+func (s *State) migrateV3() {
+	if s.RuleVersion >= 3 {
+		return
+	}
+	s.RuleVersion = 3
+	s.DayXP, s.DayExtra = min(s.DayXP, DailyCap), min(s.DayExtra, ExtraCap)
+	if s.Prestige > 0 || s.MasterLevel > 0 {
+		return // prestige levels aren't derived from lifetime XP
+	}
+	now := clock()
+	prev := s.Level
+	s.Level, s.Cycle, s.Banked = 1, s.Lifetime, 0
+	for s.Level < MaxLevel && s.Cycle >= Need(s.Level) {
+		s.Cycle -= Need(s.Level)
+		s.Level++
+	}
+	if s.Level >= MaxLevel {
+		s.Banked, s.Cycle = s.Cycle, 0
+	}
+	switch {
+	case s.Level < prev:
+		s.HoldLevel(prev, now)
+	case s.Level > prev:
+		for l := 2; l <= s.Level; l++ {
+			for _, id := range RewardsAtLevel(l, s.Prestige) {
+				if _, ok := s.Unlocked[id]; !ok {
+					s.Unlocked[id] = now.Unix()
+				}
+			}
+		}
+		s.Pending = append(s.Pending, Celebration{Kind: "level", Level: s.Level,
+			Title: fmt.Sprintf("Level %d", s.Level), Detail: "New XP rules: a faster start", At: now.Unix()})
+	}
+}

@@ -6,6 +6,7 @@
 package store
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"os"
@@ -537,3 +538,20 @@ func (s *Store) LoadJSON(name string, v any) error {
 }
 
 func (s *Store) SaveJSON(name string, v any) error { return s.writeJSON(name, v) }
+
+// InstallSalt: this PC's random salt (install-salt, created once): signs
+// XP history (v0.71 P0.4). Never sent anywhere.
+func (s *Store) InstallSalt() []byte {
+	p := filepath.Join(s.dir, "install-salt")
+	if b, err := os.ReadFile(p); err == nil && len(b) >= 32 {
+		return b
+	}
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return nil
+	}
+	if err := writeFileSync(p, b); err != nil {
+		return nil
+	}
+	return b
+}

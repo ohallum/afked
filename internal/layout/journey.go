@@ -280,19 +280,23 @@ func journeyOverview(m Measurer, s xp.State, st UIState, pad, w float64, now tim
 	cy += 30
 	O = append(O, BarOps(pad+14, cy, w-28, 6, float64(s.DayXP)/float64(xp.DailyCap), s.EquippedIn("bar"))...)
 	cy += 16
+	// Rule 3 (v0.71 P0.4): real play only.
 	rows := [][2]string{
-		{"Open AFKed", "+50 once a day"}, {"Launch a game", "+25, up to 3 games a day"}, {"Read a fresh briefing", "+50, up to 3 a day"},
-		{"Time to Play", "+25, up to 3 a day"}, {"Open a build, guide or patch", "+15 each, up to 8 a day"}, {"Open a Toolkit or creator link", "+10 each, up to 5 a day"},
-		{"Save something / favorite a creator", "+15 / +25"}, {"First look at a game · first launch", "+50 · +100, once per game"},
-		{"Share AFKed with a friend", "+50 once a day"}, {"Achievements", "+100 to +5,000"},
+		{"Check in (open AFKed)", fmt.Sprintf("+%d once a day", xp.Rules[xp.AppLaunch].XP)},
+		{"Play a game for 5+ minutes", fmt.Sprintf("+%d, up to 3 games a day", xp.Rules[xp.GameLaunch].XP)},
+		{"Finish a briefing (Time to Play)", fmt.Sprintf("+%d, up to 3 a day", xp.Rules[xp.TimeToPlay].XP)},
+		{"Save, or a complete build: save, import, compare, share", fmt.Sprintf("+%d each, up to 5 a day", xp.Rules[xp.Save].XP)},
+		{"Share AFKed with a friend", fmt.Sprintf("+%d once a day", xp.ShareXP)},
+		{"Daily and weekly challenges, streaks, achievements", fmt.Sprintf("up to +%d each", xp.MaxEventXP)},
+		{"Browsing games, reading, opening links", "no XP"},
 	}
 	for _, r := range rows {
 		O = append(O, Op{Kind: OpText, X: pad + 14, Y: cy, Text: r[0], Font: FontSmall, Color: T.Text},
 			Op{Kind: OpText, X: pad + w - 14 - m.Width(r[1], FontSmall), Y: cy, Text: r[1], Font: FontSmall, Color: T.Text2})
 		cy += lineH(FontSmall) + 6
 	}
-	note := fmt.Sprintf("Everyday XP stops at %d a day, and unlocks add up to %d more, so level 100 takes about a year and AFKed never competes with your games. Nothing is ever locked behind a level.", xp.DailyCap, xp.ExtraCap)
-	for _, ln := range Wrap(m, note, FontSmall, w-28, 2) {
+	note := fmt.Sprintf("XP comes from playing, not browsing. Everyday XP stops at %d a day and rewards add up to %d more, so level 100 takes about a year and AFKed never competes with your games. Nothing is ever locked behind a level.", xp.DailyCap, xp.ExtraCap)
+	for _, ln := range Wrap(m, note, FontSmall, w-28, 3) {
 		O = append(O, Op{Kind: OpText, X: pad + 14, Y: cy + 4, Text: ln, Font: FontSmall, Color: Mix(acc, T.Text2, 0.5)})
 		cy += lineH(FontSmall)
 	}

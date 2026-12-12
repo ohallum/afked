@@ -100,7 +100,7 @@ func TestMigrateV070ObieFixture(t *testing.T) {
 	if x.Level != 15 || x.Cycle != 0 {
 		t.Errorf("level %d cycle %d, want 15/0", x.Level, x.Cycle)
 	}
-	if x.Grandfathered == nil || x.Grandfathered.Level != 15 || x.Grandfathered.FromRuleVersion != 2 {
+	if x.Grandfathered == nil || x.Grandfathered.Level != 15 || x.Grandfathered.FromRuleVersion < 2 {
 		t.Errorf("grandfathered %+v", x.Grandfathered)
 	}
 	need := xp.TotalTo(15) - 585

@@ -66,7 +66,8 @@ type App struct {
 	lastVisible bool
 	// onScreen: the game whose briefing the overlay is showing ("" when
 	// hidden). Another game can run in the background meanwhile.
-	onScreen string
+	onScreen      string
+	onScreenSince time.Time
 	// dismissed: when the player last closed each game's briefing. A
 	// re-detection soon after (COD handing off between its processes)
 	// must not bring it back (founder, 2026-12-07).
@@ -187,7 +188,17 @@ type session struct {
 	held     bool // closed by the player moments ago: never reopens by itself
 	// sponsorCounted: this session's qualified sponsor impression is in.
 	sponsorCounted bool
+	// launchPaid: this session's launch XP is in (after LaunchXPAfter).
+	launchPaid bool
 }
+
+// LaunchXPAfter: a launch earns XP once the game has run this long (v0.71
+// P0.4: real play, not a game opened and closed).
+const LaunchXPAfter = 5 * time.Minute
+
+// BriefXPAfter: Time to Play earns XP when the briefing was on screen at
+// least this long (v0.71 P0.4).
+const BriefXPAfter = 10 * time.Second
 
 // New creates an App with production defaults.
 func New(st *store.Store, w Poller, ui UI, fetchers ...sources.Fetcher) *App {
@@ -263,6 +274,28 @@ func (a *App) Tick(ctx context.Context) {
 			a.onStop(a.aliased(ev.Game))
 		}
 	}
+	a.payLaunch()
+}
+
+// payLaunch: the running game has been played LaunchXPAfter: its launch
+// earns XP now (once per session; the rules allow one per game per day).
+func (a *App) payLaunch() {
+	a.mu.Lock()
+	s := a.active
+	if s == nil || s.launchPaid || a.Now().Sub(s.started) < LaunchXPAfter {
+		a.mu.Unlock()
+		return
+	}
+	s.launchPaid = true
+	g := s.game
+	r := a.awardLocked(xp.Event{ID: fmt.Sprintf("launch:%s:%d", g.Key, s.started.Unix()), Kind: xp.GameLaunch, Game: g.Key})
+	a.mu.Unlock()
+	if r.XP+r.Bonus > 0 || len(r.Unlocked) > 0 || len(r.Achievements) > 0 {
+		a.saveState()
+		if u, ok := a.UI.(XPUI); ok {
+			u.XPChanged()
+		}
+	}
 }
 
 func cloneGame(g *store.GameState) *store.GameState {
@@ -319,7 +352,8 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	if gs.Launches == 1 {
 		a.awardLocked(xp.Event{ID: "first:" + g.Key, Kind: xp.FirstLaunch, Game: g.Key})
 	}
-	a.awardLocked(xp.Event{ID: fmt.Sprintf("launch:%s:%d", g.Key, now.Unix()), Kind: xp.GameLaunch, Game: g.Key})
+	// The launch's XP waits until the game has run LaunchXPAfter (Tick):
+	// rule 3, real play only.
 	prevKey, prevVisible := "", false
 	if a.active != nil {
 		prevKey, prevVisible = a.active.game.Key, a.active.visible
@@ -1327,7 +1361,7 @@ func (a *App) Dismiss() {
 	}
 	a.state.Metrics.Dismissals++
 	// AFKed XP: Time to Play from a briefing with something new in it.
-	if b := a.last; b.GameKey != "" && b.NewsCount() > 0 {
+	if b := a.last; b.GameKey != "" && b.NewsCount() > 0 && !a.onScreenSince.IsZero() && a.Now().Sub(a.onScreenSince) >= BriefXPAfter {
 		a.awardLocked(xp.Event{ID: "ttp:" + b.GameKey + ":" + b.Generated.Format(time.RFC3339), Kind: xp.TimeToPlay, Game: b.GameKey, Content: b.GameKey + "@" + b.Generated.Format(time.RFC3339)})
 	}
 	a.mu.Unlock()
@@ -1702,6 +1736,9 @@ func (a *App) visibleFor(key string) bool {
 
 func (a *App) setOnScreen(key string) {
 	a.mu.Lock()
+	if key != a.onScreen {
+		a.onScreenSince = a.Now() // Time to Play XP needs 10 s on screen
+	}
 	a.onScreen = key
 	a.mu.Unlock()
 }

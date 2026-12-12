@@ -12,27 +12,29 @@ func ev(k Kind, id, game, content string, at time.Time) Event {
 	return Event{ID: id, Kind: k, At: at, Game: game, Content: content}
 }
 
-// The handoff's curve, exactly.
+// Rule 3's curve (v0.71 P0.4; founder: faster start, a year to 100).
 func TestCurve(t *testing.T) {
-	for l, want := range map[int]int{1: 100, 2: 125, 10: 325, 50: 1625, 99: 3700} {
+	for l, want := range map[int]int{1: 100, 2: 115, 10: 240, 50: 1045, 99: 2440} {
 		if got := Need(l); got != want {
 			t.Errorf("Need(%d)=%d want %d", l, got, want)
 		}
 	}
-	if TotalTo(100) != 169400 {
-		t.Errorf("total to 100: %d", TotalTo(100))
+	for l, want := range map[int]int{10: 1450, 20: 4615, 100: 111075} {
+		if got := TotalTo(l); got != want {
+			t.Errorf("TotalTo(%d)=%d want %d", l, got, want)
+		}
 	}
 }
 
-// Caps: per kind, shared groups, the 400/day repeatable cap, uniqueness,
-// duplicate event IDs, once-per-game-per-day.
+// Caps (rule 3): per kind, the shared "useful" group, the everyday
+// ceiling, uniqueness, duplicate IDs, once per game per day.
 func TestCapsAndDedupe(t *testing.T) {
 	s := New(t0)
-	if r := s.Apply(ev(AppLaunch, "a1", "", "", t0), t0); r.XP != 50 {
-		t.Fatalf("app launch %+v", r)
+	if r := s.Apply(ev(AppLaunch, "a1", "", "", t0), t0); r.XP != 25 {
+		t.Fatalf("check-in %+v", r)
 	}
 	if r := s.Apply(ev(AppLaunch, "a2", "", "", t0), t0); r.XP != 0 {
-		t.Fatal("second app launch the same day paid")
+		t.Fatal("second check-in the same day paid")
 	}
 	if r := s.Apply(ev(AppLaunch, "a1", "", "", t0.Add(48*time.Hour)), t0.Add(48*time.Hour)); r.Reason != "duplicate" {
 		t.Fatal("duplicate event ID paid")
@@ -42,32 +44,34 @@ func TestCapsAndDedupe(t *testing.T) {
 	for i, g := range []string{"g1", "g1", "g2", "g3", "g4"} {
 		paid += s.Apply(ev(GameLaunch, fmt.Sprint("gl", i), g, "", t0), t0).XP
 	}
-	if paid != 75 {
-		t.Fatalf("game launches paid %d, want 75", paid)
+	if paid != 60 {
+		t.Fatalf("game launches paid %d, want 60", paid)
 	}
-	// Views: unique content, combined max 8/day.
+	// Useful actions share 5 a day.
 	paid = 0
-	for i := 0; i < 12; i++ {
-		paid += s.Apply(ev(ContentView, fmt.Sprint("v", i), "g1", fmt.Sprint("story", i%10), t0), t0).XP
+	for i := 0; i < 4; i++ {
+		for _, k := range []Kind{Save, BuildValid, BuildImport} {
+			paid += s.Apply(ev(k, fmt.Sprint(k, i), "g1", fmt.Sprint(k, i), t0), t0).XP
+		}
 	}
-	if paid != 8*15 {
-		t.Fatalf("views paid %d, want 120", paid)
+	if paid != 50 {
+		t.Fatalf("useful actions paid %d, want 50", paid)
 	}
-	// Repeated view of the same item never pays, even tomorrow.
-	d2 := t0.Add(24 * time.Hour)
-	if r := s.Apply(ev(ContentView, "v-again", "g1", "story1", d2), d2); r.XP != 0 {
-		t.Fatal("same story paid twice")
+	// Reading, links and first tool opens pay nothing.
+	for i, k := range []Kind{ContentView, LinkClick, BuildTool, DiscoverGame, FirstLaunch, FavCreator, BriefDone} {
+		if r := s.Apply(ev(k, fmt.Sprint("z", i), fmt.Sprint("zg", i), fmt.Sprint("z", i), t0), t0); r.XP != 0 {
+			t.Errorf("%s paid %d", k, r.XP)
+		}
 	}
-	// Daily cap 400 for repeatable XP.
+	// Everything at its limit is exactly the everyday ceiling.
 	s2 := New(t0)
-	total := 0
-	for i := 0; i < 200; i++ {
-		for _, k := range []Kind{BriefDone, TimeToPlay, ContentView, LinkClick, Save, FavCreator} {
-			total += s2.Apply(ev(k, fmt.Sprint(k, i), "g", fmt.Sprint(k, i), t0), t0).XP
+	for i := 0; i < 20; i++ {
+		for _, k := range []Kind{AppLaunch, GameLaunch, TimeToPlay, Save, BuildValid, Share} {
+			s2.Apply(ev(k, fmt.Sprint(k, i), fmt.Sprint("g", i), fmt.Sprint(k, i), t0), t0)
 		}
 	}
 	if s2.DayXP != DailyCap {
-		t.Fatalf("daily repeatable XP %d, want cap %d", s2.DayXP, DailyCap)
+		t.Fatalf("everyday XP %d, want the ceiling %d", s2.DayXP, DailyCap)
 	}
 }
 
@@ -80,7 +84,7 @@ func TestClockRollback(t *testing.T) {
 		t.Fatal("turning the clock back reopened the day")
 	}
 	fwd := t0.Add(24 * time.Hour)
-	if r := s.Apply(ev(AppLaunch, "x3", "", "", fwd), fwd); r.XP != 50 {
+	if r := s.Apply(ev(AppLaunch, "x3", "", "", fwd), fwd); r.XP != 25 {
 		t.Fatal("a new day didn't pay")
 	}
 }
@@ -283,7 +287,7 @@ func TestShareXPDaily(t *testing.T) {
 	if !s.ShareEligible(d1) {
 		t.Fatal("eligible before the first copy")
 	}
-	if r := s.Apply(ev(d1), d1); r.XP != 50 {
+	if r := s.Apply(ev(d1), d1); r.XP != ShareXP {
 		t.Fatalf("first copy: %+v", r)
 	}
 	if s.ShareEligible(d1) {
@@ -296,7 +300,7 @@ func TestShareXPDaily(t *testing.T) {
 	if !s.ShareEligible(d2) {
 		t.Fatal("next local day: eligible again")
 	}
-	if r := s.Apply(ev(d2), d2); r.XP != 50 {
+	if r := s.Apply(ev(d2), d2); r.XP != ShareXP {
 		t.Fatal("next day pays again")
 	}
 }
@@ -354,7 +358,7 @@ func TestMigrateSlowerPace(t *testing.T) {
 	s.norm()
 	// v0.71 P0.1: the pace changes, the level never drops. The XP the
 	// slower pace queued pays the held level back; none is gained or lost.
-	if s.Level != 30 || s.Lifetime+s.Carry != life || s.RuleVersion != 2 || s.Grandfathered == nil {
+	if s.Level < 30 || s.Lifetime+s.Carry != life || s.RuleVersion != RuleVersion {
 		t.Fatalf("migrated: level %d, lifetime %d + carry %d (was %d)", s.Level, s.Lifetime, s.Carry, life)
 	}
 }
@@ -426,19 +430,22 @@ func TestDailyChallengesAndStreaks(t *testing.T) {
 	if s.Streak.Count != 1 || s.Streak.Best != 3 {
 		t.Fatalf("restart: %+v", s.Streak)
 	}
-	// Activity signals count but pay nothing themselves; a duplicate never counts.
+	// Rule 3: browsing signals pay nothing and no challenge asks for them;
+	// a v0.69 day's old challenge IDs are skipped; a duplicate never counts.
+	for _, c := range Challenges {
+		if Rules[c.Kind].XP == 0 {
+			t.Errorf("challenge %s asks for %s, which isn't real play", c.ID, c.Kind)
+		}
+	}
 	s3 := New(d0)
-	s3.Daily = Daily{Day: d0.Format("2006-01-02"), IDs: []string{"video2", "minimize", "ttp2"}, Prog: map[string]int{}}
-	if r := s3.Apply(Event{ID: "v1", Kind: VideoWatch}, d0); r.XP != 0 || s3.Daily.Prog["video2"] != 1 {
+	s3.Daily = Daily{Day: d0.Format("2006-01-02"), IDs: []string{"video2", "save", "ttp2"}, Prog: map[string]int{}}
+	if r := s3.Apply(Event{ID: "v1", Kind: VideoWatch}, d0); r.XP != 0 || len(s3.Daily.Prog) != 0 {
 		t.Fatalf("video counted: %+v %v", r, s3.Daily.Prog)
 	}
-	s3.Apply(Event{ID: "v1", Kind: VideoWatch}, d0)
-	if s3.Daily.Prog["video2"] != 1 {
-		t.Fatal("duplicate counted")
-	}
-	s3.Apply(Event{ID: "r1", Kind: Restore}, d0)
-	if !s3.dailyDone("minimize") {
-		t.Fatal("minimize and bring back up")
+	s3.Apply(Event{ID: "s1", Kind: Save, Content: "x"}, d0)
+	s3.Apply(Event{ID: "s1", Kind: Save, Content: "x"}, d0)
+	if s3.Daily.Prog["save"] != 1 || !s3.dailyDone("save") {
+		t.Fatal("save challenge: counted once and done")
 	}
 }
 
@@ -463,7 +470,7 @@ func TestFinishBriefingIsTimeToPlay(t *testing.T) {
 		}
 	}
 	s := New(d0)
-	s.Daily = Daily{Day: d0.Format("2006-01-02"), IDs: []string{"brief1", "read3", "meta"}, Prog: map[string]int{}}
+	s.Daily = Daily{Day: d0.Format("2006-01-02"), IDs: []string{"brief1", "save", "share"}, Prog: map[string]int{}}
 	s.Apply(Event{ID: "t1", Kind: TimeToPlay, Content: "tp1"}, d0)
 	if !s.dailyDone("brief1") {
 		t.Fatal("Time to Play finishes the briefing challenge")

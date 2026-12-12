@@ -28,19 +28,83 @@ type Challenge struct {
 
 // Challenges: the pool (three a day are picked).
 var Challenges = []Challenge{
+	// Rule 3 (v0.71 P0.4): real actions only; video, minimize, search,
+	// Meta-tab and link challenges (v0.69) pay nothing any more and left.
 	{"ttp2", "Hit Time to Play twice", TimeToPlay, 2, 40},
-	{"video2", "Watch 2 videos about your games", VideoWatch, 2, 40},
-	{"minimize", "Minimize AFKed, then reopen it", Restore, 1, 30},
-	{"read3", "Read 3 stories", ContentView, 3, 40},
 	// Founder, 2026-12-12: a briefing is finished by hitting Time to Play.
 	{"brief1", "Finish a briefing (Time to Play)", TimeToPlay, 1, 30},
-	{"launch2", "Launch 2 different games", GameLaunch, 2, 40},
-	{"links2", "Open 2 sources or creator links", LinkClick, 2, 30},
-	{"buildlab", "Open Build Lab", BuildLabUse, 1, 30},
-	{"share", "Share AFKed with a friend", Share, 1, 50},
-	{"search", "Search for a game or story", SearchUsed, 1, 25},
+	{"launch2", "Play 2 different games (5+ minutes each)", GameLaunch, 2, 40},
 	{"save", "Save something for later", Save, 1, 30},
-	{"meta", "Check a game's Meta tab", MetaView, 1, 25},
+	{"build1", "Save a complete build in Build Lab", BuildValid, 1, 40},
+	{"import1", "Import or compare a build", BuildImport, 1, 30},
+	{"share", "Share AFKed with a friend", Share, 1, 50},
+}
+
+// WeeklyChallenges (rule 3): one a week, 100 XP (founder handoff v0.71
+// P0.4). Real play only.
+var WeeklyChallenges = []Challenge{
+	{"brief5w", "Finish 5 briefings this week (Time to Play)", TimeToPlay, 5, 100},
+	{"games3w", "Play 3 different games this week", GameLaunch, 3, 100},
+	{"days4w", "Check in on 4 different days this week", AppLaunch, 4, 100},
+}
+
+// Weekly is this ISO week's challenge.
+type Weekly struct {
+	Week string `json:"week,omitempty"`
+	ID   string `json:"id,omitempty"`
+	Prog int    `json:"prog,omitempty"`
+	Done bool   `json:"done,omitempty"`
+}
+
+// WeeklyNow: this week's challenge and progress.
+func (s *State) WeeklyNow(now time.Time) (Challenge, Weekly) {
+	s.ensureWeekly(now)
+	for _, c := range WeeklyChallenges {
+		if c.ID == s.Weekly.ID {
+			return c, s.Weekly
+		}
+	}
+	return Challenge{}, s.Weekly
+}
+
+func (s *State) ensureWeekly(now time.Time) {
+	y, w := now.ISOWeek()
+	week := fmt.Sprintf("%d-W%02d", y, w)
+	if s.Weekly.Week == week {
+		return
+	}
+	h := 0
+	for _, r := range week {
+		h = h*31 + int(r)
+	}
+	s.Weekly = Weekly{Week: week, ID: WeeklyChallenges[(h%len(WeeklyChallenges)+len(WeeklyChallenges))%len(WeeklyChallenges)].ID}
+}
+
+// progressWeekly: a real-play event moves the week's challenge; finishing
+// it pays its own reward (not part of the event's own cap).
+func (s *State) progressWeekly(e Event, now time.Time, res *Result) {
+	c, w := s.WeeklyNow(now)
+	if w.Done || c.Kind != e.Kind {
+		return
+	}
+	if e.Kind == GameLaunch { // different games
+		k := "wg:" + w.Week + ":" + e.Game
+		if _, seen := s.Seen[k]; seen || e.Game == "" {
+			return
+		}
+		s.Seen[k] = now.Unix()
+	}
+	s.Weekly.Prog++
+	if s.Weekly.Prog < c.Need {
+		return
+	}
+	s.Weekly.Done = true
+	saved := s.eventLeft
+	s.eventLeft = nil
+	paid := s.grant(c.XP, "", false, now, res)
+	s.eventLeft = saved
+	s.remember(Gain{Kind: "weekly", XP: paid, At: now.Unix(), Note: c.Title})
+	s.Pending = append(s.Pending, Celebration{Kind: "challenge", Title: "Weekly challenge complete", Detail: c.Title, At: now.Unix()})
 }
 
 // AllDailyBonus: XP for finishing all three.
@@ -185,6 +249,12 @@ func NextStreakReward(n int) (days, xp int, reward string) {
 // progressDaily counts an event toward today's challenges (called for
 // events that count: not duplicates, not repeats of the same content).
 func (s *State) progressDaily(e Event, now time.Time, res *Result) {
+	// Challenge and streak rewards are their own rewards (each ≤
+	// MaxEventXP), not part of the triggering event's cap.
+	saved := s.eventLeft
+	s.eventLeft = nil
+	defer func() { s.eventLeft = saved }()
+	s.progressWeekly(e, now, res)
 	s.ensureDaily(now)
 	if s.Daily.Prog == nil {
 		s.Daily.Prog = map[string]int{}

@@ -7,6 +7,9 @@
 package xp
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"math"
 	"sort"
@@ -16,7 +19,15 @@ import (
 
 // RuleVersion: bump when XP values change (stored with the state).
 // 2 (2026-12-12): one daily ceiling on all XP; level 100 takes a year.
-const RuleVersion = 2
+// 3 (v0.71 P0.4): XP only for real play (check-in, launches of 5+ min,
+// finished briefings, complete useful actions, challenges); nothing for
+// browsing tiles; no single event over MaxEventXP; a faster start (Lv 10
+// in about 10 normal days) and still a year to 100 (founder, 2026-12-12).
+const RuleVersion = 3
+
+// MaxEventXP: no single event, achievement or reward pays more (P0.4:
+// one build_tool event paid +1600).
+const MaxEventXP = 100
 
 // MaxLevel: base levels; prestige unlocks at MaxLevel.
 const MaxLevel = 100
@@ -30,20 +41,31 @@ const MaxLevel = 100
 //     achievements; over it they're carried (Carry) and paid on the next
 //     days, never lost and never faster. Two budgets so a big unlock never
 //     crowds out the day's everyday XP.
+//
+// v3: DailyCap is exactly the everyday sources' own daily limits added up
+// (check-in 25 + 3 launches 60 + 3 briefings 45 + 5 useful actions 50 +
+// share 25 = 205); with ExtraCap that's 305 a day, and TotalTo(100) =
+// 111,075 = day 365.
 const (
-	DailyCap = 365
+	DailyCap = 205
 	ExtraCap = 100
 )
 
-// Need: XP to advance from level L (handoff §02): round to the nearest 25
-// of 100 + 25(L−1) + 0.12(L−1)².
+// Need: XP to advance from level L (rule 3): round to the nearest 5 of
+// 100 + 14.75(L−1) + 0.093(L−1)². Lv 10 at 1,450 XP, Lv 20 at 4,615.
 func Need(level int) int {
 	if level < 1 {
 		level = 1
 	}
 	l := float64(level - 1)
-	v := 100 + 25*l + 0.12*l*l
-	return int(math.Round(v/25)) * 25
+	v := 100 + 14.75*l + 0.093*l*l
+	return int(math.Round(v/5)) * 5
+}
+
+// needV2: the rule-2 curve (migrations from it).
+func needV2(level int) int {
+	l := float64(max(level, 1) - 1)
+	return int(math.Round((100+25*l+0.12*l*l)/25)) * 25
 }
 
 // TotalTo: XP from level 1 to reach level L.
@@ -102,18 +124,27 @@ type Rule struct {
 }
 
 // Rules: the handoff's XP table (tunable defaults; values in ADR-0022).
+// Rule 3 (v0.71 P0.4). Everything else is a signal: counted for
+// challenges and achievements, 0 XP (browsing Discover or My Games tiles,
+// reading, links, first opens of a tool).
 var Rules = map[Kind]Rule{
-	AppLaunch:      {XP: 50, DayMax: 1, Repeatable: true},
-	GameLaunch:     {XP: 25, DayMax: 3, PerGameDay: true, Repeatable: true},
-	BriefDone:      {XP: 50, DayMax: 3, Unique: true, Repeatable: true},
-	TimeToPlay:     {XP: 25, DayMax: 3, Unique: true, Repeatable: true},
-	ContentView:    {XP: 15, Group: "view", GroupMax: 8, Unique: true, Repeatable: true},
-	LinkClick:      {XP: 10, Group: "link", GroupMax: 5, Unique: true, Repeatable: true},
-	Save:           {XP: 15, DayMax: 3, Unique: true, Repeatable: true},
-	FavCreator:     {XP: 25, DayMax: 2, Unique: true, Repeatable: true},
-	DiscoverGame:   {XP: 50, Once: true},
-	FirstLaunch:    {XP: 100, Once: true},
-	Share:          {XP: ShareXP, DayMax: 1}, // first successful copy per local day (Personality Engine V2)
+	AppLaunch:      {XP: 25, DayMax: 1, Repeatable: true},                   // daily check-in; feeds the streak
+	GameLaunch:     {XP: 20, DayMax: 3, PerGameDay: true, Repeatable: true}, // the game ran 5+ minutes (app)
+	TimeToPlay:     {XP: 15, DayMax: 3, Unique: true, Repeatable: true},     // a briefing finished (10+ s on screen, app)
+	Save:           {XP: 10, Group: "useful", GroupMax: 5, Unique: true, Repeatable: true},
+	BuildValid:     {XP: 10, Group: "useful", GroupMax: 5, Unique: true, Repeatable: true}, // complete builds only
+	BuildImport:    {XP: 10, Group: "useful", GroupMax: 5, Unique: true, Repeatable: true},
+	BuildCustomize: {XP: 10, Group: "useful", GroupMax: 5, Unique: true, Repeatable: true},
+	BuildCompare:   {XP: 10, Group: "useful", GroupMax: 5, Unique: true, Repeatable: true},
+	BuildShare:     {XP: 10, Group: "useful", GroupMax: 5, Unique: true, Repeatable: true},
+	Share:          {XP: ShareXP, DayMax: 1, Repeatable: true}, // first successful copy per local day (Personality Engine V2)
+	BriefDone:      {XP: 0, Unique: true},
+	ContentView:    {XP: 0, Unique: true},
+	LinkClick:      {XP: 0, Unique: true},
+	FavCreator:     {XP: 0, Unique: true},
+	DiscoverGame:   {XP: 0, Once: true},
+	FirstLaunch:    {XP: 0, Once: true},
+	BuildTool:      {XP: 0, Unique: true},
 	Return:         {XP: 0, Unique: true},
 	VideoWatch:     {XP: 0},
 	Minimize:       {XP: 0},
@@ -121,19 +152,13 @@ var Rules = map[Kind]Rule{
 	SearchUsed:     {XP: 0},
 	BuildLabUse:    {XP: 0},
 	MetaView:       {XP: 0},
-	BuildTool:      {XP: 100, Unique: true},
-	BuildValid:     {XP: 25, DayMax: 3, Unique: true, Repeatable: true},
-	BuildImport:    {XP: 15, DayMax: 2, Unique: true, Repeatable: true},
-	BuildCustomize: {XP: 25, DayMax: 2, Unique: true, Repeatable: true},
-	BuildCompare:   {XP: 15, DayMax: 2, Unique: true, Repeatable: true},
-	BuildShare:     {XP: 50, WeekMax: 1, Unique: true},
 }
 
 // ShareXP: AFKed's link copied, once per local calendar day.
-const ShareXP = 50
+const ShareXP = 25
 
-// FirstValidBuildBonus: the first valid build ever (Build Lab).
-const FirstValidBuildBonus = 100
+// FirstValidBuildBonus: none since rule 3 (one event, one small reward).
+const FirstValidBuildBonus = 0
 
 // Event is one qualifying action, emitted after the action succeeded.
 type Event struct {
@@ -201,6 +226,10 @@ type State struct {
 	Streak Streak `json:"streak"`
 	// Grandfathered: a level kept across an XP rule change (v0.71 P0.1).
 	Grandfathered *Grandfathered `json:"grandfathered,omitempty"`
+	// Weekly: this ISO week's challenge (rule 3).
+	Weekly Weekly `json:"weekly"`
+
+	eventLeft *int // XP one event may still pay (Apply); nil outside Apply
 }
 
 // Gain is one XP award as the panel lists it.
@@ -209,6 +238,9 @@ type Gain struct {
 	XP   int    `json:"xp"`
 	At   int64  `json:"at"`
 	Note string `json:"note,omitempty"` // achievement name, when it's one
+	// Sig: HMAC-SHA256 of the entry with this PC's install salt (v0.71
+	// P0.4: local for now, but not trivially editable; see Verify).
+	Sig string `json:"sig,omitempty"`
 }
 
 // HistoryMax: awards the panel remembers.
@@ -227,11 +259,13 @@ func (s *State) remember(g Gain) {
 	if g.XP <= 0 {
 		return
 	}
-	if len(s.History) > 0 && s.History[0].Kind == g.Kind && s.History[0].Note == g.Note && g.At-s.History[0].At < 60 {
+	if len(s.History) > 0 && s.History[0].Kind == g.Kind && s.History[0].Note == g.Note && g.At-s.History[0].At < 60 && s.History[0].XP+g.XP <= MaxEventXP {
 		s.History[0].XP += g.XP // closely timed awards of one kind read as one
 		s.History[0].At = g.At
+		s.History[0].Sig = sign(s.History[0])
 		return
 	}
+	g.Sig = sign(g)
 	s.History = append([]Gain{g}, s.History...)
 	if len(s.History) > HistoryMax {
 		s.History = s.History[:HistoryMax]
@@ -316,9 +350,14 @@ func (s *State) norm() {
 // v0.71 (P0.1): a rule change never lowers the level, so the old level is
 // held, paid from that carry (HoldLevel).
 func (s *State) migrate() {
+	if s.RuleVersion == 2 {
+		s.migrateV3()
+		return
+	}
 	if s.RuleVersion >= 2 {
 		return
 	}
+	defer s.migrateV3()
 	prev := s.Level
 	defer func() { s.HoldLevel(prev, clock()) }()
 	s.RuleVersion = 2
@@ -396,6 +435,15 @@ func (s *State) Apply(e Event, now time.Time) Result {
 		return Result{Reason: "unknown event"}
 	}
 	res := Result{}
+	// One event pays at most MaxEventXP, its achievements included; an
+	// event that pays nothing (browsing a tile, reading) unlocks
+	// achievements but pays no XP through them either (v0.71 P0.4).
+	budget := MaxEventXP
+	if r.XP == 0 {
+		budget = 0
+	}
+	s.eventLeft = &budget
+	defer func() { s.eventLeft = nil }()
 	// Per-kind eligibility.
 	key := ""
 	switch {
@@ -418,6 +466,9 @@ func (s *State) Apply(e Event, now time.Time) Result {
 			return res
 		}
 		s.DayCount[k]++
+	}
+	if e.Kind == GameLaunch {
+		s.launchGenres(e.Game, e.Genre)
 	}
 	// Daily challenges count every event that counts at all (also past
 	// a daily XP limit: the 4th read still counts toward "Read 3").
@@ -472,6 +523,7 @@ func (s *State) Apply(e Event, now time.Time) Result {
 	res.XP, res.Carried = paid, xp-paid
 	s.remember(Gain{Kind: e.Kind, XP: paid, At: now.Unix()})
 	s.track(e, &res, now)
+	s.eventLeft = nil     // carry isn't this event's XP
 	s.payCarry(now, &res) // carried XP fills what this event left
 	return res
 }
@@ -599,6 +651,11 @@ func (s *State) track(e Event, res *Result, now time.Time) {
 // Every award passes the daily ceiling here: what fits is paid now, the
 // rest is carried. Returns the XP paid now.
 func (s *State) grant(xp int, game string, everyday bool, now time.Time, res *Result) int {
+	xp = min(xp, MaxEventXP) // no single reward over the cap (P0.4)
+	if s.eventLeft != nil {
+		xp = min(xp, *s.eventLeft) // one event's XP and its achievements together
+		*s.eventLeft -= max(xp, 0)
+	}
 	if xp <= 0 {
 		return 0
 	}
@@ -775,13 +832,15 @@ func (s *State) trimSeen() {
 	}
 	var all []kv
 	for k, t := range s.Seen {
-		if strings.HasPrefix(k, "once:") {
-			continue // durable one-time flags are never trimmed
+		if strings.HasPrefix(k, "once:") || strings.HasPrefix(k, "lg:") || strings.HasPrefix(k, "streak:") {
+			continue // durable flags (one-time awards, genres played, streak milestones) stay
 		}
 		all = append(all, kv{k, t})
 	}
 	sort.Slice(all, func(i, j int) bool { return all[i].t < all[j].t })
-	for i := 0; i < len(all) && len(s.Seen) > max; i++ {
+	// Down to 80%, so the sort runs once per 1,200 new entries, not on
+	// every one (it made a year of events take 49 s in tests).
+	for i := 0; i < len(all) && len(s.Seen) > max*4/5; i++ {
 		delete(s.Seen, all[i].k)
 	}
 }
@@ -829,4 +888,32 @@ func (s *State) ShareEligible(now time.Time) bool {
 		return true
 	}
 	return s.DayCount[string(Share)] == 0
+}
+
+// installSalt: this PC's random salt (store.InstallSalt), for history
+// signatures. Empty: entries aren't signed.
+var installSalt []byte
+
+// SetInstallSalt sets the salt history entries are signed with.
+func SetInstallSalt(b []byte) { installSalt = append([]byte(nil), b...) }
+
+func sign(g Gain) string {
+	if len(installSalt) == 0 {
+		return ""
+	}
+	m := hmac.New(sha256.New, installSalt)
+	fmt.Fprintf(m, "%s|%d|%d|%s", g.Kind, g.XP, g.At, g.Note)
+	return hex.EncodeToString(m.Sum(nil))[:32]
+}
+
+// UnsignedHistory counts history entries whose signature doesn't match
+// (edited by hand, or written before signing existed).
+func (s State) UnsignedHistory() int {
+	n := 0
+	for _, g := range s.History {
+		if want := sign(g); want == "" || !hmac.Equal([]byte(want), []byte(g.Sig)) {
+			n++
+		}
+	}
+	return n
 }

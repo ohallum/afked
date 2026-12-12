@@ -183,6 +183,7 @@ func main() {
 	}
 	logf := openLog(dataDir)
 	st.AppVersion, st.Logf = version, logf // state migrations (v0.71 P0.1)
+	xp.SetInstallSalt(st.InstallSalt())    // signed XP history (v0.71 P0.4)
 	_, statErr := os.Stat(filepath.Join(dataDir, "settings.json"))
 	firstRun := os.IsNotExist(statErr)
 
