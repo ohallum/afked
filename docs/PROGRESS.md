@@ -8,7 +8,7 @@
 
 
 
-## 2026-12-12 — v0.71.0 in progress: PR-1 (P0.1) state migrations and XP repair
+## 2026-12-12 — v0.71.0: state repair, one identity per game, XP rule 3, intelligence, overlay chrome, close behaviour, notification gate, settings v2, static edge (built)
 - `schemaVersion` 2, migration runner with backups and atomic writes (ADR 0024); every store write is tmp → fsync → rename.
 - One-time repair: proven level restored from carry (founder: Lv 15), `xp.grandfathered`, one "Progress restored" notice; streak from briefing days or challenges (founder file 4/4).
 - Rule changes never lower a level (`xp.HoldLevel`, property test). Fixtures: v0.67 (synthetic), v0.69 and v0.70 (founder's real file, personal data removed).

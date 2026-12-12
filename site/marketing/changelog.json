@@ -1,5 +1,39 @@
 [
  {
+  "version": "0.71.0",
+  "date": "2026-12-12",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Catch Up says each change once and leads with what matters, with optional pinned classes in WoW"
+   },
+   {
+    "kind": "new",
+    "text": "Choose what the X and Time to Play do: the tray, the small icon or Quit"
+   },
+   {
+    "kind": "new",
+    "text": "Quiet hours and an alert limit, and nothing ever pops up over a fullscreen game"
+   },
+   {
+    "kind": "fix",
+    "text": "Your level and day streak from earlier versions are restored"
+   },
+   {
+    "kind": "fix",
+    "text": "Call of Duty titles count as one game in My Games"
+   },
+   {
+    "kind": "fix",
+    "text": "Esc closes one thing at a time, and the overlay keeps one height on every tab"
+   },
+   {
+    "kind": "fix",
+    "text": "Toolkit pins stay with the game you pinned them on"
+   }
+  ]
+ },
+ {
   "version": "0.70.0",
   "date": "2026-12-12",
   "changes": [
