@@ -420,7 +420,7 @@ func finishChrome(L *Layout, st UIState, m Measurer) {
 			tipHit, haveTip = h, true
 		}
 	}
-	if !haveTip {
+	if !haveTip || st.NoTip {
 		return
 	}
 	f := FontSmall

@@ -37,20 +37,20 @@ func TestXPCelebrationQueue(t *testing.T) {
 	}
 }
 
-// Level-up notices fade on their own (founder, 2026-12-12): 5 s, 7 s with
-// "Equip now", then a 300 ms fade, then the next one.
+// Level-up notices fade on their own (founder, 2026-12-12): 3.5 s (v0.71
+// P0.6), 7 s with "Equip now", then a 300 ms fade, then the next one.
 func TestXPNoticeFades(t *testing.T) {
 	var u xpUI
 	t0 := time.Unix(1000, 0)
 	u.push([]xp.Celebration{{Kind: "achievement", Title: "A"}, {Kind: "milestone", Title: "B", Reward: []string{"theme:cyber"}}})
 	u.next(t0)
-	if u.outT(t0.Add(4900*time.Millisecond)) != 0 || u.expire(t0.Add(5100*time.Millisecond)) {
+	if u.outT(t0.Add(3400*time.Millisecond)) != 0 || u.expire(t0.Add(3600*time.Millisecond)) {
 		t.Fatal("too early")
 	}
-	if !u.expire(t0.Add(5300*time.Millisecond)) || u.showing == nil || u.showing.Title != "B" {
+	if !u.expire(t0.Add(3800*time.Millisecond)) || u.showing == nil || u.showing.Title != "B" {
 		t.Fatal("first notice fades, the next shows")
 	}
-	t1 := t0.Add(5300 * time.Millisecond)
+	t1 := t0.Add(3800 * time.Millisecond)
 	if u.expire(t1.Add(6900 * time.Millisecond)) {
 		t.Fatal("a notice with Equip now stays 7 s")
 	}

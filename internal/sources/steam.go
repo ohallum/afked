@@ -65,7 +65,7 @@ type steamResp struct {
 }
 
 // Fetch implements Fetcher.
-func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) (_ []Item, retErr error) {
+func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) (ret []Item, retErr error) {
 	if appID == 0 {
 		return nil, nil
 	}
@@ -81,7 +81,7 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) (_ []I
 	}
 	defer func() {
 		if retErr == nil || retErr == ErrNotModified {
-			DefaultSchedule.Mark(key, time.Now())
+			DefaultSchedule.MarkContent(key, time.Now(), ItemsHash(ret), retErr == ErrNotModified)
 		}
 	}()
 	q := url.Values{}

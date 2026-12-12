@@ -232,9 +232,18 @@ func xpPanel(L *Layout, st UIState, m Measurer, width, total float64, now time.T
 	}
 	T := Theme
 	acc, deep := themeColor(*s)
-	w := math.Min(380, width-24)
+	// v0.71 P0.6: at most 320 px wide and 40% of the overlay's height,
+	// opened below the tab bar with the page pushed down beneath it, so it
+	// never covers the tabs or the first Catch Up card. The full detail
+	// (cosmetics, XP history) is in Your Journey.
+	w := math.Min(320, width-24)
 	x := math.Min(math.Max(L.XPPill[0]+L.XPPill[2]-w, 12), width-12-w)
 	y := L.XPPill[1] + L.XPPill[3] + 10
+	inline := L.ViewY > 0 && L.ViewH > 0
+	if inline {
+		y = L.ViewY + 8
+	}
+	budget := 0.4 * total
 	var O []Op
 	var H []Hit
 	// Outside click closes (below everything else in this layer).
@@ -244,8 +253,8 @@ func xpPanel(L *Layout, st UIState, m Measurer, width, total float64, now time.T
 	have, need := s.Progress()
 	rk := xp.RankAt(s.Level)
 	// Header: emblem, "Your progression", level, prestige, rank.
-	O = append(O, EmblemOps(x+pad, cy, 58, s.Level, s.Prestige)...)
-	hx := x + pad + 72
+	O = append(O, EmblemOps(x+pad, cy, 50, s.Level, s.Prestige)...)
+	hx := x + pad + 62
 	O = append(O, Op{Kind: OpText, X: hx, Y: cy + 2, Text: "Your progression", Font: FontSmallB, Color: Mix(acc, 0xFFFFFF, 0.45)})
 	lf := Font{Size: 24, Line: 30, Weight: 800}
 	lv := fmt.Sprintf("Level %d", s.Level)
@@ -261,7 +270,7 @@ func xpPanel(L *Layout, st UIState, m Measurer, width, total float64, now time.T
 			Op{Kind: OpText, X: px + 8, Y: cy + 25 + (22-lineH(FontSmallB))/2, Text: pc, Font: FontSmallB, Color: T.Text})
 	}
 	O = append(O, Op{Kind: OpText, X: hx, Y: cy + 50, Text: rk.Name, Font: FontSmall, Color: T.Text2})
-	cy += 78
+	cy += 72
 	// Full progress.
 	frac := 1.0
 	if need > 0 {
@@ -270,10 +279,8 @@ func xpPanel(L *Layout, st UIState, m Measurer, width, total float64, now time.T
 	O = append(O, xpTrack(x+pad, cy, w-2*pad, 14, frac, s.EquippedIn("bar"), 0, 0)...)
 	cy += 22
 	if need > 0 {
-		O = append(O, Op{Kind: OpText, X: x + pad, Y: cy, Text: fmt.Sprintf("%s / %s XP", comma(have), comma(need)), Font: FontSmall, Color: T.Text2})
 		p := fmt.Sprintf("%d%%", int(frac*100))
 		O = append(O, Op{Kind: OpText, X: x + w - pad - m.Width(p, FontSmallB), Y: cy, Text: p, Font: FontSmallB, Color: T.Text})
-		cy += lineH(FontSmall) + 6
 		next := s.Level + 1
 		lbl := fmt.Sprintf("%s XP until level %d", comma(need-have), next)
 		if s.Prestige > xp.PrestigeMax {
@@ -283,74 +290,44 @@ func xpPanel(L *Layout, st UIState, m Measurer, width, total float64, now time.T
 	} else {
 		O = append(O, Op{Kind: OpText, X: x + pad, Y: cy, Text: "Level 100 reached: prestige is ready in Your Journey", Font: FontSmallB, Color: T.Text})
 	}
-	cy += lineH(FontSmallB) + 14
+	cy += lineH(FontSmallB) + 10
 	O = append(O, Op{Kind: OpLine, X: x + pad, Y: cy, W: w - 2*pad, H: 1, Fill: T.Divider})
-	cy += 14
-	// Next reward.
-	if id, lvl := nextUnlock(*s); id != "" {
+	cy += 12
+	bh := 38.0
+	fits := func(h float64) bool { return !inline || cy+h+bh+pad-y <= budget }
+	// Next reward (the next level that has one).
+	if id, lvl := nextUnlock(*s); id != "" && !fits(lineH(FontSmallB)+8+40+12+14) {
+		if r, ok := xp.RewardByID(id); ok && fits(lineH(FontSmallB)+10) {
+			O = append(O, Op{Kind: OpText, X: x + pad, Y: cy, Text: trimTo(m, fmt.Sprintf("Next reward · level %d: %s", lvl, r.Name), FontSmallB, w-2*pad), Font: FontSmallB, Color: T.Text})
+			cy += lineH(FontSmallB) + 10
+		}
+	} else if id != "" {
 		if r, ok := xp.RewardByID(id); ok {
 			O = append(O, Op{Kind: OpText, X: x + pad, Y: cy, Text: fmt.Sprintf("Next reward · level %d", lvl), Font: FontSmallB, Color: T.Text})
 			cy += lineH(FontSmallB) + 8
-			O = append(O, previewOps(m, r, x+pad, cy, 56)...)
-			O = append(O, Op{Kind: OpText, X: x + pad + 68, Y: cy + 8, Text: trimTo(m, r.Name, FontBodyB(), w-2*pad-90), Font: FontBodyB(), Color: rarityColor(r.Rarity)},
-				Op{Kind: OpText, X: x + pad + 68, Y: cy + 32, Text: trimTo(m, r.Rarity+" "+slotName(r.Slot), FontSmall, w-2*pad-90), Font: FontSmall, Color: T.Text2})
-			O = append(O, lockIconOps(x+w-pad-12, cy+28, T.Text3)...)
-			cy += 56 + 14
+			O = append(O, previewOps(m, r, x+pad, cy, 40)...)
+			O = append(O, Op{Kind: OpText, X: x + pad + 52, Y: cy, Text: trimTo(m, r.Name, FontBodyB(), w-2*pad-76), Font: FontBodyB(), Color: rarityColor(r.Rarity)},
+				Op{Kind: OpText, X: x + pad + 52, Y: cy + 22, Text: trimTo(m, r.Rarity+" "+slotName(r.Slot), FontSmall, w-2*pad-76), Font: FontSmall, Color: T.Text2})
+			if _, owned := s.Unlocked[id]; !owned {
+				O = append(O, lockIconOps(x+w-pad-12, cy+20, T.Text3)...)
+			}
+			cy += 40 + 12
 			O = append(O, Op{Kind: OpLine, X: x + pad, Y: cy, W: w - 2*pad, H: 1, Fill: T.Divider})
 			cy += 14
 		}
 	}
-	// Cosmetic unlocks so far.
-	own, all := 0, 0
-	for _, r := range xp.AllRewards() {
-		if r.Slot == "badge" {
-			continue
-		}
-		all++
-		if _, ok := s.Unlocked[r.ID]; ok {
-			own++
-		}
+	// Daily challenges and the streak, when they fit the 40% budget.
+	if do, dh := dailyOps(m, *s, x+pad, cy, w-2*pad, now); cy+dh+10+bh+pad-y <= budget || !inline {
+		O = append(O, do...)
+		cy += dh + 10
+	} else if do, dh := dailySummaryOps(m, *s, x+pad, cy, w-2*pad, now, true); cy+dh+10+bh+pad-y <= budget {
+		O = append(O, do...)
+		cy += dh + 10
+	} else if do, dh := dailySummaryOps(m, *s, x+pad, cy, w-2*pad, now, false); cy+dh+10+bh+pad-y <= budget {
+		O = append(O, do...)
+		cy += dh + 10
 	}
-	O = append(O, Op{Kind: OpText, X: x + pad, Y: cy, Text: fmt.Sprintf("Cosmetics unlocked: %d of %d", own, all), Font: FontSmall, Color: T.Text2})
-	cy += lineH(FontSmall) + 12
-	// Daily challenges and the streak.
-	do, dh := dailyOps(m, *s, x+pad, cy, w-2*pad, now)
-	O = append(O, do...)
-	cy += dh + 10
-	O = append(O, Op{Kind: OpLine, X: x + pad, Y: cy, W: w - 2*pad, H: 1, Fill: T.Divider})
-	cy += 14
-	// Recent XP earned.
-	O = append(O, Op{Kind: OpText, X: x + pad, Y: cy, Text: "Recent XP earned", Font: FontSmallB, Color: T.Text})
-	cy += lineH(FontSmallB) + 6
-	if len(s.History) == 0 {
-		O = append(O, Op{Kind: OpText, X: x + pad, Y: cy, Text: "Nothing yet today. Launch a game or read a briefing.", Font: FontSmall, Color: T.Text3})
-		cy += lineH(FontSmall) + 6
-	}
-	for i, g := range s.History {
-		if i == 4 {
-			break
-		}
-		lbl := xp.KindLabels[g.Kind]
-		switch {
-		case g.Kind == "challenge" || g.Kind == "streak":
-			lbl = g.Note
-		case g.Note != "":
-			lbl = "Achievement: " + g.Note
-		}
-		if lbl == "" {
-			lbl = "XP"
-		}
-		amt := fmt.Sprintf("+%d XP", g.XP)
-		aw := m.Width(amt, FontSmallB)
-		O = append(O, Op{Kind: OpText, X: x + pad, Y: cy, Text: trimTo(m, lbl, FontSmall, w-2*pad-aw-70), Font: FontSmall, Color: T.Text2})
-		ago := agoShort(now, time.Unix(g.At, 0))
-		O = append(O, Op{Kind: OpText, X: x + w - pad - aw - 10 - m.Width(ago, FontBadge), Y: cy + 1, Text: ago, Font: FontBadge, Color: T.Text3},
-			Op{Kind: OpText, X: x + w - pad - aw, Y: cy, Text: amt, Font: FontSmallB, Color: 0x86EFAC})
-		cy += lineH(FontSmall) + 8
-	}
-	cy += 8
 	// View all rewards.
-	bh := 38.0
 	O = append(O, Op{Kind: OpRoundRect, X: x + pad, Y: cy, W: w - 2*pad, H: bh, Radius: 12, Fill: TokBrandAfkPurple})
 	lb := "View all rewards"
 	O = append(O, Op{Kind: OpText, X: x + (w-m.Width(lb, FontBodyB()))/2, Y: cy + (bh-lineH(FontBodyB()))/2, Text: lb, Font: FontBodyB(), Color: 0xFFFFFF})
@@ -362,8 +339,23 @@ func xpPanel(L *Layout, st UIState, m Measurer, width, total float64, now time.T
 		{Kind: OpRoundRect, X: x - 1, Y: y - 1, W: w + 2, H: ph + 2, Radius: 17, Fill: Mix(acc, T.PanelBg, 0.45)},
 		{Kind: OpRoundRect, X: x, Y: y, W: w, H: ph, Radius: 16, Fill: Mix(deep, Mix(0x05050A, T.PanelBg, 0.5), 0.25)},
 	}
-	tipX := math.Min(math.Max(L.XPPill[0]+L.XPPill[2]-60, x+24), x+w-24) // toward the counter
-	card = append(card, Op{Kind: OpPath, W: 1, Text: fmt.Sprintf("M%.1f %.1f L%.1f %.1f L%.1f %.1f Z", tipX-8, y+0.5, tipX, y-7, tipX+8, y+0.5), Fill: Mix(acc, T.PanelBg, 0.45)})
+	if !inline {
+		tipX := math.Min(math.Max(L.XPPill[0]+L.XPPill[2]-60, x+24), x+w-24) // toward the counter
+		card = append(card, Op{Kind: OpPath, W: 1, Text: fmt.Sprintf("M%.1f %.1f L%.1f %.1f L%.1f %.1f Z", tipX-8, y+0.5, tipX, y-7, tipX+8, y+0.5), Fill: Mix(acc, T.PanelBg, 0.45)})
+	} else {
+		// The page moves down under the panel (nothing hidden).
+		push := ph + 16
+		for i := range L.Content {
+			L.Content[i].Y += push
+		}
+		for i := range L.Hits {
+			if L.Hits[i].InContent {
+				L.Hits[i].Y += push
+			}
+		}
+		L.ContentH += push
+		L.MaxScroll = math.Max(0, L.ContentH-L.ViewH)
+	}
 	L.Top = append(L.Top, append(card, O...)...)
 	// Inside the panel: a no-op catch so clicks there don't close it.
 	inside := Hit{X: x, Y: y, W: w, H: ph, Action: ActXPPanel, Index: 3}

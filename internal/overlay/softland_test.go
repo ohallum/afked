@@ -176,7 +176,7 @@ func TestFullOverlayStepsBehindDiscord(t *testing.T) {
 	if yieldToDiscord(false, true, false) || yieldToDiscord(false, false, true) {
 		t.Fatal("otherwise AFKed stays on top")
 	}
-	if d, m := miniButtonCentre(1000, 1, true), miniButtonCentre(1000, 1, false); m-d != int32(layout.MiniRefreshW) {
+	if d, m := miniButtonCentre(1000, 1, true), miniButtonCentre(1000, 1, false); m-d != int32(layout.MiniRefreshW+layout.MiniDiscordGap) {
 		t.Fatalf("Discord centre %d, maximize %d", d, m)
 	}
 }

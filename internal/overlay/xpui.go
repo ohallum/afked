@@ -15,8 +15,9 @@ const (
 	xpGainMs      = 1400.0 // "+25 XP" in the XP bar (handoff: 1.2–1.5 s)
 	xpCelebrateMs = 350.0  // notice drop-down
 	// The notice fades on its own (founder, 2026-12-12: no clicking out):
-	// 5 s, 7 s when it offers "Equip now", then a 300 ms fade.
-	xpShowMs       = 5000.0
+	// 3.5 s (v0.71 P0.6 toast lane), 7 s when it offers "Equip now" (time
+	// to click), then a 300 ms fade. One at a time; the rest queue.
+	xpShowMs       = 3500.0
 	xpShowRewardMs = 7000.0
 	xpFadeMs       = 300.0
 )

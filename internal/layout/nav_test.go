@@ -139,7 +139,7 @@ func TestDiscordButton(t *testing.T) {
 		t.Fatal("header Discord button")
 	}
 	mini := Build(b, UIState{HasDiscord: true, Minimized: true}, ApproxMeasurer{}, 760, 900, now)
-	if !hasHit(mini, ActOpenDiscord) || !hasHit(mini, ActRefresh) || !hasHit(mini, ActMinimize) || mini.W != MiniW+MiniRefreshW {
+	if !hasHit(mini, ActOpenDiscord) || !hasHit(mini, ActRefresh) || !hasHit(mini, ActMinimize) || mini.W != MiniW+MiniRefreshW+MiniDiscordGap {
 		t.Fatal("minimized icon: open, Discord and refresh")
 	}
 }

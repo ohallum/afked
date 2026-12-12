@@ -297,7 +297,7 @@ func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]
 		all, err = f.fetchAll(ctx, fd)
 	}
 	if err == nil || err == ErrNotModified {
-		DefaultSchedule.Mark(key, now)
+		DefaultSchedule.MarkContent(key, now, ItemsHash(all), err == ErrNotModified)
 	}
 	if err == ErrNotModified && cached {
 		// Not modified since the last read: the cached items are current

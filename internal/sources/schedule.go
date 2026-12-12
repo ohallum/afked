@@ -102,8 +102,14 @@ type Schedule struct {
 	mu   sync.Mutex
 	last map[string]time.Time
 	deny map[string]time.Time // host -> automatic retrieval suspended until
+	same map[string]int       // consecutive unchanged reads (backoff)
+	hash map[string]uint64    // last content hash
 	load bool
 }
+
+// MaxBackoff: an unchanged source's interval doubles per unchanged read,
+// up to 4× its tier (v0.71 §2C.6; reset on change).
+const MaxBackoff = 4
 
 // DefaultSchedule is used by every fetcher (Path set at startup).
 var DefaultSchedule = &Schedule{}
@@ -112,6 +118,8 @@ type scheduleFile struct {
 	Salt string               `json:"salt"`
 	Last map[string]time.Time `json:"last"`
 	Deny map[string]time.Time `json:"deny,omitempty"`
+	Same map[string]int       `json:"same,omitempty"`
+	Hash map[string]uint64    `json:"hash,omitempty"`
 }
 
 func (s *Schedule) loadLocked() {
@@ -120,6 +128,7 @@ func (s *Schedule) loadLocked() {
 	}
 	s.load = true
 	s.last, s.deny = map[string]time.Time{}, map[string]time.Time{}
+	s.same, s.hash = map[string]int{}, map[string]uint64{}
 	if s.Path == "" {
 		return
 	}
@@ -131,6 +140,12 @@ func (s *Schedule) loadLocked() {
 			}
 			if f.Deny != nil {
 				s.deny = f.Deny
+			}
+			if f.Same != nil {
+				s.same = f.Same
+			}
+			if f.Hash != nil {
+				s.hash = f.Hash
 			}
 			if s.Salt == "" {
 				s.Salt = f.Salt
@@ -146,7 +161,7 @@ func (s *Schedule) saveLocked() {
 	if s.Path == "" {
 		return
 	}
-	b, _ := json.Marshal(scheduleFile{Salt: s.Salt, Last: s.last, Deny: s.deny})
+	b, _ := json.Marshal(scheduleFile{Salt: s.Salt, Last: s.last, Deny: s.deny, Same: s.same, Hash: s.hash})
 	tmp := s.Path + ".tmp"
 	if os.WriteFile(tmp, b, 0o644) == nil {
 		_ = os.Rename(tmp, s.Path)
@@ -170,7 +185,49 @@ func (s *Schedule) Due(key string, every time.Duration, now time.Time) bool {
 	defer s.mu.Unlock()
 	s.loadLocked()
 	t, ok := s.last[key]
-	return !ok || now.Sub(t) >= every+s.stagger(key, every)
+	return !ok || now.Sub(t) >= s.everyLocked(key, every)+s.stagger(key, every)
+}
+
+// everyLocked: the interval with the unchanged-content backoff applied.
+func (s *Schedule) everyLocked(key string, every time.Duration) time.Duration {
+	k := 1
+	for i := 0; i < s.same[key] && k < MaxBackoff; i++ {
+		k *= 2
+	}
+	return every * time.Duration(k)
+}
+
+// MarkContent records a read and whether its content changed (hash of
+// what came back; notModified: a 304). Unchanged reads back the source off.
+func (s *Schedule) MarkContent(key string, now time.Time, h uint64, notModified bool) {
+	if s == nil {
+		return
+	}
+	s.mu.Lock()
+	s.loadLocked()
+	if notModified || (h != 0 && s.hash[key] == h) {
+		s.same[key]++
+	} else {
+		delete(s.same, key)
+		if h != 0 {
+			s.hash[key] = h
+		}
+	}
+	s.mu.Unlock()
+	s.Mark(key, now)
+}
+
+// ItemsHash: a content hash of what a source returned (titles, links and
+// dates), so an identical answer counts as unchanged.
+func ItemsHash(items []Item) uint64 {
+	if len(items) == 0 {
+		return 0
+	}
+	h := fnv.New64a()
+	for _, it := range items {
+		h.Write([]byte(it.Title + "\x00" + it.URL + "\x00" + it.Published.UTC().Format(time.RFC3339) + "\x00" + Truncate(it.Summary, 300) + "\x01"))
+	}
+	return h.Sum64()
 }
 
 // Mark records that key was just read (by any refresh).
@@ -185,6 +242,8 @@ func (s *Schedule) Mark(key string, now time.Time) {
 	for k, t := range s.last { // forget sources unused for a month
 		if now.Sub(t) > 30*24*time.Hour {
 			delete(s.last, k)
+			delete(s.same, k)
+			delete(s.hash, k)
 		}
 	}
 	s.saveLocked()

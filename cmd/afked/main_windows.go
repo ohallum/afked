@@ -699,7 +699,10 @@ func main() {
 	ov.CB.Command = func(cmd int) { t.OnCmd(uint32(cmd)) }
 	ov.CB.SettingsRows = func() []layout.SettingRow { return settingsRows(a, t, ov, packaged) }
 	ov.CB.Refresh = func(key string) { go a.RefreshNow(context.Background(), key) }
-	ov.CB.RefreshInPlace = func(key string) { a.RefreshInPlace(context.Background(), key) }
+	// Opening from the small icon: stale-while-revalidate (v0.71 P0.6). Each
+	// source follows its schedule; it never forces a re-read of every feed
+	// (the log showed the same 141 items re-read every ~11 min).
+	ov.CB.RefreshInPlace = func(key string) { a.RefreshInPlace(sources.WithBackground(context.Background()), key) }
 	// "Which game is this?": search runs in the app; a pick re-identifies.
 	ov.CB.FixSearch = func(key, q string) { a.FixSearch(context.Background(), key, q) }
 	ov.CB.Feedback = a.Feedback

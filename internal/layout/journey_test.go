@@ -55,7 +55,9 @@ func TestJourneyAndHeader(t *testing.T) {
 			break
 		}
 	}
-	if card == nil || card.H > 80 || card.Y < pill[1]+pill[3] || card.Y > pill[1]+pill[3]+20 || card.X+card.W < pill[0]+pill[2]-1 || card.X+card.W > 760 {
+	// v0.71 P0.6: in the toast lane below the tab bar, never over the
+	// header (the game title), still right-aligned under the pill.
+	if card == nil || card.H > 80 || card.Y < L.ViewY || card.Y > L.ViewY+20 || card.X+card.W < pill[0]+pill[2]-1 || card.X+card.W > 760 {
 		t.Fatalf("notice not a small drop-down under the pill: %+v pill %v", card, pill)
 	}
 	for _, o := range L.Top {

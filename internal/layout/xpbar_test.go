@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"testing"
 
@@ -86,16 +87,41 @@ func TestXPBarRedesign(t *testing.T) {
 			}
 		}
 	}
-	// The panel opens under the strip, toward the right; it overlays.
-	P := Build(b, UIState{Expanded: map[int]bool{}, XP: &s, XPPanel: true}, m, 1000, 1100, now)
-	pt := opsText(P.Top)
-	for _, want := range []string{"Your progression", "Level 15", "XP until level 16", "Cosmetics unlocked", "Recent XP earned", "Finished a briefing", "View all rewards"} {
-		if !strings.Contains(pt, want) {
-			t.Fatalf("panel missing %q", want)
+	// v0.71 P0.6: the panel is ≤ 320 px wide and ≤ 40% of the overlay,
+	// below the tab bar; the page moves down under it, so it never covers
+	// the tabs or the first card. Cosmetics and XP history: Your Journey.
+	for _, H := range []float64{560, 700, 900, 1100} {
+		P := Build(b, UIState{Expanded: map[int]bool{}, XP: &s, XPPanel: true}, m, 1000, H, now)
+		pt := opsText(P.Top)
+		for _, want := range []string{"Your progression", "Level 15", "XP until level 16", "Next reward · level 18", "View all rewards"} {
+			if H < 700 && strings.HasPrefix(want, "Next reward") {
+				continue // the smallest overlay keeps the 40% rule; rewards: Your Journey
+			}
+			if !strings.Contains(pt, want) {
+				t.Fatalf("height %v: panel missing %q", H, want)
+			}
 		}
-	}
-	if P.Hits[0].Action != ActXPPanel || P.Hits[0].Index != 2 || P.ContentH != L.ContentH {
-		t.Fatal("panel: button on top, overlays without moving the page")
+		if P.Hits[0].Action != ActXPPanel || P.Hits[0].Index != 2 {
+			t.Fatal("panel: button on top")
+		}
+		var card *Op
+		for i := range P.Top {
+			if P.Top[i].Kind == OpRoundRect && P.Top[i].W > 250 {
+				card = &P.Top[i]
+				break
+			}
+		}
+		if card == nil || card.W > 322 || card.H > 0.4*P.H+2 || card.Y < P.ViewY {
+			t.Fatalf("height %v: panel %+v (view from %v, overlay %v)", H, card, P.ViewY, P.H)
+		}
+		// The first card starts below the panel.
+		first := 1e9
+		for _, o := range P.Content {
+			first = math.Min(first, o.Y)
+		}
+		if P.ViewY+first-P.ViewY < card.Y+card.H-P.ViewY-1 && first+P.ViewY < card.Y+card.H {
+			t.Fatalf("height %v: the first card (y %v) is under the panel (to %v)", H, first+P.ViewY, card.Y+card.H)
+		}
 	}
 	// Mid-animation the strip draws the shown level and fill.
 	A := Build(b, UIState{Expanded: map[int]bool{}, XP: &s, XPAnim: true, XPShownLevel: 14, XPShownFrac: 0.9, XPGlow: 1}, m, 1000, 700, now)
@@ -121,11 +147,15 @@ func TestDailyChallengesShow(t *testing.T) {
 	s.Streak = xp.Streak{Count: 5, Best: 9, Last: now.Format("2006-01-02")}
 	P := opsText(Build(b, UIState{Expanded: map[int]bool{}, XP: &s, XPPanel: true}, m, 1000, 1100, now).Top)
 	J := opsText(Build(b, UIState{XP: &s, Page: PageJourney}, m, 1000, 1600, now).Content)
-	for _, tx := range []string{P, J} {
-		for _, want := range []string{"Daily challenges · 0 of 3", cs[0].Title, "5-day streak · best 9", "Day 7: +100 XP and Hot Streak"} {
-			if !strings.Contains(tx, want) {
-				t.Fatalf("missing %q", want)
-			}
+	for _, want := range []string{"Daily challenges · 0 of 3", cs[0].Title, "5-day streak · best 9", "Day 7: +100 XP and Hot Streak"} {
+		if !strings.Contains(J, want) {
+			t.Fatalf("Journey missing %q", want)
+		}
+	}
+	// The popover (≤ 40%): the count, the next challenge and the streak.
+	for _, want := range []string{"Daily challenges · 0 of 3", cs[0].Title, "5-day streak · best 9"} {
+		if !strings.Contains(P, want) {
+			t.Fatalf("panel missing %q", want)
 		}
 	}
 	if !strings.Contains(opsText(Build(b, UIState{Expanded: map[int]bool{}, XP: &s}, m, 1000, 700, now).Header), "5") {

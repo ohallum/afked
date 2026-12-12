@@ -1,6 +1,10 @@
 package overlay
 
-import "afked/internal/layout"
+import (
+	"time"
+
+	"afked/internal/layout"
+)
 
 // Opening AFKed from its small icon while the first briefing is still
 // loading (founder, 2026-12-11: minimize / maximize / minimize quickly
@@ -50,9 +54,43 @@ func yieldToDiscord(minimized, visible, discordInFront bool) bool {
 // icon's right edge (px): the maximize button is last, Discord just before
 // it. Used to land the button the player will want next under the pointer.
 func miniButtonCentre(right int32, scale float64, discord bool) int32 {
-	k := 0.5
 	if discord {
-		k = 1.5
+		return right - int32((layout.MiniRefreshW*1.5+layout.MiniDiscordGap)*scale)
 	}
-	return right - int32(layout.MiniRefreshW*scale*k)
+	return right - int32(layout.MiniRefreshW*scale*0.5)
+}
+
+// miniShift (v0.71 P0.6: "-" and Time to Play / the hotkey landed the icon
+// 56 px apart): every way of minimizing puts the icon's open button exactly
+// where the full overlay's "-" was, whatever the pointer did. iconRight:
+// the icon's right edge before any shift.
+func miniShift(minusCX, iconRight int32, scale float64) int32 {
+	return minusCX - miniButtonCentre(iconRight, scale, false)
+}
+
+// clickGuard (P0.6): Discord fired twice in 2 s, and a click right after a
+// collapse landed on the new control under the pointer. Discord toggles at
+// most once per 400 ms, and no click counts within 600 ms of a collapse or
+// expand.
+type clickGuard struct{ lastDiscord, lastFlip time.Time }
+
+const (
+	discordDebounce = 400 * time.Millisecond
+	flipQuiet       = 600 * time.Millisecond
+)
+
+func (g *clickGuard) flipped(now time.Time) { g.lastFlip = now }
+
+// clickOK: a click on a control that changes something outside AFKed.
+func (g *clickGuard) clickOK(now time.Time) bool {
+	return g.lastFlip.IsZero() || now.Sub(g.lastFlip) >= flipQuiet
+}
+
+// discordOK: the leading click of a burst toggles Discord; the rest don't.
+func (g *clickGuard) discordOK(now time.Time) bool {
+	if !g.clickOK(now) || (!g.lastDiscord.IsZero() && now.Sub(g.lastDiscord) < discordDebounce) {
+		return false
+	}
+	g.lastDiscord = now
+	return true
 }

@@ -311,6 +311,11 @@ type UIState struct {
 	Focus HoverKey
 	// FocusOn: keyboard navigation is active (shows the focus ring).
 	FocusOn bool
+	// FixedH: every page takes the full session height (P0.6).
+	FixedH bool
+	// NoTip: tooltips hidden until the pointer moves again (v0.71 P0.6:
+	// they stuck after scroll, Esc and clicks).
+	NoTip bool
 	// BuildOpen: the Meta tab's expanded build card (pick index+1; 0 = none).
 	BuildOpen int
 	// Copied: a build was just copied (pick index+1), for the confirmation.
@@ -432,6 +437,9 @@ func build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	default:
 		L = buildGrid(b, st, m, width, maxH, now)
 	}
+	if st.FixedH {
+		stretchTo(&L, maxH, width)
+	}
 	addDrawer(&L, b, st, m)
 	finishChrome(&L, st, m)
 	resizeEdge(&L, st)
@@ -440,6 +448,52 @@ func build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 		celebrate(&L, m, *st.XP, *st.Celebration, st, width, L.H)
 	}
 	return L
+}
+
+// stretchTo gives a page the session's fixed height (v0.71 P0.6: the
+// overlay was 640 px on Events, 420 on Community and 1221 on Catch Up, so
+// Time to Play moved on every tab). The body grows; the footer is pinned
+// at the bottom; the content scrolls inside.
+func stretchTo(L *Layout, h, width float64) {
+	d := h - L.H
+	if d <= 0.5 {
+		return
+	}
+	footTop := L.ViewY + L.ViewH
+	for i := range L.Footer {
+		L.Footer[i].Y += d
+	}
+	for i := range L.Hits {
+		if !L.Hits[i].InContent && L.Hits[i].Y >= footTop-0.5 {
+			L.Hits[i].Y += d
+		}
+	}
+	for i := range L.Panel {
+		// Full-height backgrounds grow with the panel.
+		if p := &L.Panel[i]; p.Y <= 0.5 && p.Y+p.H >= L.H-0.5 {
+			p.H += d
+		}
+	}
+	L.H = h
+	L.ViewH += d
+	L.MaxScroll = math.Max(0, L.ContentH-L.ViewH)
+	L.BarH, L.ScrollbarY = 0, 0
+	if L.MaxScroll > 0 && L.ViewH > 0 {
+		L.BarH = math.Max(24, L.ViewH*L.ViewH/L.ContentH)
+		L.ScrollbarY = L.ViewY
+		L.ScrollbarX = width - 6
+	}
+}
+
+// SessionHeight: the overlay's one height for the session (v0.71 P0.6):
+// clamp(min(maxHeightPct, 80%) × screen height, 560, 960), never taller
+// than the screen allows. Sizes in DIPs.
+func SessionHeight(screenH float64, pct int, margin float64) float64 {
+	if pct > 80 {
+		pct = 80
+	}
+	h := clamp(screenH*float64(pct)/100, 560, 960)
+	return math.Min(h, screenH-2*margin)
 }
 
 // OverlaySizes: the quick sizes (founder, 2026-12-10: "an easier way to
@@ -1154,6 +1208,11 @@ func redditStats(s briefing.Story, sep string) string {
 // its refresh button at the right end.
 const MiniW, MiniH, MiniRefreshW = 158.0, 44.0, 38.0
 
+// MiniDiscordGap: space between Discord and the open button (v0.71 P0.6),
+// so Discord's centre is ≥ 48 px from where "-" was: a second click at the
+// same spot after collapsing opens AFKed, never Discord.
+const MiniDiscordGap = 12.0
+
 // WheelStep: how far one mouse-wheel notch scrolls (founder, 2026-12-11:
 // "scroll speed sped up a bit": 60 → 96 px).
 const WheelStep = 96.0
@@ -1198,7 +1257,7 @@ func MiniWidth(b briefing.Briefing, st UIState) float64 {
 func miniBaseWidth(b briefing.Briefing, st UIState) float64 {
 	w := MiniW + float64(len(MiniTools(b, st)))*MiniRefreshW
 	if st.HasDiscord {
-		w += MiniRefreshW
+		w += MiniRefreshW + MiniDiscordGap
 	}
 	return w
 }
@@ -1273,7 +1332,7 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 	L.Hits = []Hit{{X: rx, Y: 0, W: MiniRefreshW, H: MiniH, Action: ActRefresh, Index: 1, Key: true, Tip: "Open AFKed"}}
 	left := rx
 	if st.HasDiscord {
-		dx := rx - MiniRefreshW
+		dx := rx - MiniRefreshW - MiniDiscordGap
 		dcol, dtip := T.Text2, "Open Discord"
 		switch {
 		case st.DiscordUp: // lit while Discord is in front, like Settings when open

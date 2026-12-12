@@ -176,3 +176,59 @@ func TestChangeListsKeepAllChanges(t *testing.T) {
 		}
 	}
 }
+
+// TestSessionFetchBudget (v0.71 P0.6, §2C.6): over a 3 h session checked
+// every 10 min, a source is read at most 6 times, and an unchanged one
+// backs off (×2 per unchanged read, up to 4×) with no re-read inside its
+// window; a change resets it.
+func TestSessionFetchBudget(t *testing.T) {
+	s := &Schedule{Salt: "x"}
+	t0 := time.Date(2026, 12, 12, 9, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		name    string
+		changes bool
+		max     int
+	}{{"changing", true, 6}, {"unchanged", false, 3}} {
+		key := "feed:https://example.com/" + tc.name
+		reads, h := 0, uint64(1)
+		var last time.Time
+		var window time.Duration
+		for m := 0; m <= 180; m += 10 {
+			now := t0.Add(time.Duration(m) * time.Minute)
+			if !s.Due(key, EveryNews, now) {
+				continue
+			}
+			if !last.IsZero() && now.Sub(last) < window {
+				t.Fatalf("%s: re-read inside the backoff window", tc.name)
+			}
+			reads++
+			if tc.changes {
+				h++
+			}
+			s.MarkContent(key, now, h, false)
+			s.mu.Lock()
+			window = s.everyLocked(key, EveryNews)
+			s.mu.Unlock()
+			last = now
+		}
+		if reads > tc.max {
+			t.Errorf("%s: %d reads in 3 h, want ≤ %d", tc.name, reads, tc.max)
+		}
+	}
+	// 304s count as unchanged; the cap is 4×; a change resets.
+	k := "steam:730"
+	for i := 0; i < 5; i++ {
+		s.MarkContent(k, t0, 0, true)
+	}
+	s.mu.Lock()
+	if got := s.everyLocked(k, EveryNews); got != 4*EveryNews {
+		t.Errorf("backoff %v, want 4×", got)
+	}
+	s.mu.Unlock()
+	s.MarkContent(k, t0, 99, false)
+	s.mu.Lock()
+	if got := s.everyLocked(k, EveryNews); got != EveryNews {
+		t.Errorf("after a change %v", got)
+	}
+	s.mu.Unlock()
+}

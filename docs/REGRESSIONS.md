@@ -265,3 +265,12 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Migration 003: global pinTools become the founder's WoW Forever pin, nothing lost | internal/store:TestMigrateScopedTools |
 | 2026-12-12 | Migration 003 keeps stars and pins it can't place | internal/store:TestMigrateScopedToolsKeepsUnplaced |
 | 2026-12-12 | Pin scope: a WoW tool serves WoW editions only, never 20 other games | internal/resources:TestPinScope |
+| 2026-12-12 | Esc from Settings closed the whole overlay: Esc is a stack (v0.71 P0.6) | internal/layout:TestEscIsAStack |
+| 2026-12-12 | "-" and Time to Play / hotkey landed the small icon 56 px apart; Discord sat where "-" was | internal/overlay:TestOneMiniPosition |
+| 2026-12-12 | Discord button fired twice in 2 s; clicks right after a collapse | internal/overlay:TestDiscordDebounce |
+| 2026-12-12 | Overlay height jumped per tab (Time to Play moved) | internal/layout:TestTimeToPlayStaysPut |
+| 2026-12-12 | Time to Play collapsed in < 80 ms (I1) | internal/layout:TestCollapseDuration |
+| 2026-12-12 | XP popover covered Catch Up; "Next reward · level 18" at Lv 5 | internal/layout:TestXPBarRedesign |
+| 2026-12-12 | Tooltips stuck after scroll / Esc / click | internal/layout:TestChromeHeaderContents |
+| 2026-12-12 | Copy typo "since you lest played" | internal/layout:TestNoCopyTypos |
+| 2026-12-12 | Same feeds re-read every ~11 min: opening from the icon forced every source; no backoff on unchanged feeds | internal/sources:TestSessionFetchBudget |

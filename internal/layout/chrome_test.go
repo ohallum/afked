@@ -99,6 +99,10 @@ func TestChromeHeaderContents(t *testing.T) {
 	if !strings.Contains(Build(b, UIState{Hover: HoverKey{Action: ActSearch}}, m, 760, 800, now).SVG(0), "Search (Ctrl+K)") {
 		t.Fatal("search tooltip")
 	}
+	// v0.71 P0.6: tooltips hide on scroll, Esc and click until the pointer moves.
+	if strings.Contains(Build(b, UIState{Hover: HoverKey{Action: ActSearch}, NoTip: true}, m, 760, 800, now).SVG(0), "Search (Ctrl+K)") {
+		t.Fatal("tooltip stuck after scroll / Esc")
+	}
 	F := Build(b, UIState{FocusOn: true, Focus: HoverKey{Action: ActRefresh}}, m, 760, 800, now)
 	if !strings.Contains(F.SVG(0), "Refresh briefing") {
 		t.Fatal("focused control shows its tooltip")

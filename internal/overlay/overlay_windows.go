@@ -223,13 +223,17 @@ type Overlay struct {
 	lastDown      time.Time          // previous button-down, for double-click
 	lastDownX     float64
 	lastDownY     float64
-	ncTracking    bool    // WM_NCMOUSELEAVE requested (drag area)
-	miniDX        int32   // minimized: shift so maximize sits under the cursor
-	mdragV        float64 // autoscroll speed (DIPs per second)
-	quickLoad     bool    // a refresh of the briefed game: short completion
-	mdrag         bool    // middle button held: drag to scroll
-	mdragY        float64 // last pointer y while middle-dragging (DIPs)
-	recKey        bool    // Settings › Shortcut › Custom: waiting for keys
+	ncTracking    bool  // WM_NCMOUSELEAVE requested (drag area)
+	miniDX        int32 // minimized: shift so the open button sits where "-" was
+	guard         clickGuard
+	tipPos        winapi.POINT // pointer when tooltips were hidden
+	minusCX       int32        // screen x of the full overlay's "-" centre (0: unknown)
+	exitToMini    bool         // the collapse animation ends on the small icon
+	mdragV        float64      // autoscroll speed (DIPs per second)
+	quickLoad     bool         // a refresh of the briefed game: short completion
+	mdrag         bool         // middle button held: drag to scroll
+	mdragY        float64      // last pointer y while middle-dragging (DIPs)
+	recKey        bool         // Settings › Shortcut › Custom: waiting for keys
 	recMsg        string
 
 	// UI-thread state
@@ -431,10 +435,12 @@ func (o *Overlay) relayout() {
 	o.m.scale = o.scale
 	S := o.scale
 	wh := float64(o.work.Bottom-o.work.Top) / S
-	maxH := wh*float64(set.MaxHeightPct)/100 - 2*float64(set.Margin)
+	// One height per session (v0.71 P0.6): Time to Play stays put across tabs.
+	maxH := layout.SessionHeight(wh, set.MaxHeightPct, float64(set.Margin))
 	if maxH < 160 {
 		maxH = 160
 	}
+	o.st.FixedH = true
 	o.st.Scroll = layout.Clamp(o.st.Scroll, 0, math.MaxFloat64)
 	width := float64(set.Width)
 	if o.dragW > 0 {
@@ -832,7 +838,7 @@ func (o *Overlay) startExit() {
 		return
 	}
 	o.closeSearch()
-	if o.b.Presenter != nil && o.b.Presenter.ClosingOn && o.CB.Closing != nil {
+	if o.b.Presenter != nil && o.b.Presenter.ClosingOn && o.CB.Closing != nil && !o.exitToMini {
 		o.CB.Closing()
 	}
 	o.exiting, o.exitStart = true, time.Now()
@@ -842,11 +848,35 @@ func (o *Overlay) startExit() {
 	winapi.SetTimer(o.hwnd, animID, 16) // ~60 fps for 720 ms
 }
 
-// finishExit hides the overlay; AFKed keeps running in the tray.
+// cacheMinus remembers where "-" is on the full overlay (the small icon's
+// open button lands there).
+func (o *Overlay) cacheMinus() {
+	if o.st.Minimized || o.exiting {
+		return
+	}
+	r := winapi.WindowRect(o.hwnd)
+	if r.Right <= r.Left {
+		return
+	}
+	for _, h := range o.L.Hits {
+		if h.Action == layout.ActMinimize && h.Index == 0 && !h.InContent {
+			o.minusCX = r.Left + int32((h.X+h.W/2)*o.scale)
+			return
+		}
+	}
+}
+
+// finishExit hides the overlay; AFKed keeps running in the tray. After
+// Time to Play's collapse it lands on the small icon instead.
 func (o *Overlay) finishExit() {
 	o.exiting = false
 	o.st.Exiting, o.st.ExitT = false, 0
 	winapi.KillTimer(o.hwnd, animID)
+	if o.exitToMini {
+		o.exitToMini = false
+		o.minimize()
+		return
+	}
 	if o.CB.Dismiss != nil {
 		o.CB.Dismiss()
 	} else {
@@ -867,6 +897,9 @@ func (o *Overlay) closeReader() {
 
 // activate runs a control (mouse click, or Enter / Space with keyboard focus).
 func (o *Overlay) activate(h layout.Hit) {
+	if o.st.Minimized && !o.guard.clickOK(time.Now()) {
+		return // a second click at the spot of "-" right after collapsing (P0.6)
+	}
 	if o.st.ProfileOpen && h.Action != layout.ActProfile && h.Action != layout.ActSize {
 		o.st.ProfileOpen = false // any choice closes the profile menu
 		if h.Action == layout.ActNone {
@@ -881,7 +914,15 @@ func (o *Overlay) activate(h layout.Hit) {
 		// Time to Play (founder, 2026-12-11): minimizes to the small icon,
 		// so AFKed is one click away; Settings can make it close instead.
 		if !o.Settings().PlayCloses && o.b.GameKey != "" && !o.loading {
-			o.minimize()
+			// I1 (v0.71 P0.6): a ~0.7 s collapse into the small icon,
+			// instant with reduced motion.
+			if o.st.ReduceMotion || winapi.ReduceMotion() {
+				o.minimize()
+				break
+			}
+			o.cacheMinus()
+			o.exitToMini = true
+			o.startExit()
 			break
 		}
 		o.startExit() // Orbital Collapse, then hide
@@ -1223,6 +1264,9 @@ func (o *Overlay) activate(h layout.Hit) {
 		switch h.Index {
 		case 0:
 			o.st.XPPanel = !o.st.XPPanel
+			if o.st.XPPanel {
+				o.st.Scroll = 0 // the panel sits above the first card (P0.6)
+			}
 		case 1:
 			o.st.XPPanel = false
 		case 2: // view all rewards: Your Journey's Locker
@@ -1403,7 +1447,7 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.Hover = layout.HoverKey{}
 		o.relayout()
 	case layout.ActOpenDiscord:
-		if o.CB.OpenDiscord != nil {
+		if o.CB.OpenDiscord != nil && o.guard.discordOK(time.Now()) {
 			// (Discord's own window decides open vs minimize; AFKed never
 			// takes the keyboard, so Discord stays in front when it was.)
 			if o.st.DiscordUp && !o.st.Minimized {
@@ -1676,6 +1720,8 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		o.paint()
 		return 0
 	case winapi.WM_LBUTTONDOWN:
+		o.st.FocusOn = false // a click ends keyboard focus: its tooltip goes too
+		o.st.NoTip, o.tipPos = true, winapi.CursorPos()
 		if x, y := o.point(l); o.visible {
 			h, ok := o.L.HitTest(x, y, o.st.Scroll)
 			if ok && h.Action == layout.ActResize {
@@ -1743,6 +1789,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_MOUSEMOVE:
+		if o.st.NoTip && winapi.CursorPos() != o.tipPos {
+			o.st.NoTip, o.tipPos = false, winapi.CursorPos()
+			defer o.relayout()
+		}
 		if o.textDrag {
 			x, y := o.point(l)
 			o.textDragTo(x, y)
@@ -1824,6 +1874,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		return 0
 	case winapi.WM_MOUSEWHEEL:
 		delta := float64(int16((w >> 16) & 0xFFFF))
+		o.st.NoTip, o.tipPos = true, winapi.CursorPos() // scrolling hides the tooltip
+		if o.st.XPPanel {
+			o.st.XPPanel = false // the popover closes on scroll (P0.6)
+		}
 		o.st.Scroll = layout.Clamp(o.st.Scroll-delta/120*layout.WheelStep, 0, o.L.MaxScroll)
 		o.relayout()
 		return 0
@@ -2078,26 +2132,32 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.finishExit() // Escape is always immediate
 			return 0
 		}
-		if w == 0x1B && o.visible && o.st.Reader != 0 {
-			o.closeReader() // Escape steps back out of the reader first
-			return 0
-		}
-		if w == 0x1B && o.visible && o.st.XPPanel {
-			o.st.XPPanel = false // Escape closes the progression panel first
+		if w == 0x1B && o.visible {
+			// Esc is a stack (v0.71 P0.6): one press closes one layer; only
+			// with nothing open does it collapse, like Time to Play.
+			o.st.NoTip, o.tipPos = true, winapi.CursorPos()
+			switch layout.EscStep(o.st, o.drawerTo > 0) {
+			case layout.EscSearch:
+				o.closeSearch()
+			case layout.EscMenu:
+				o.st.ProfileOpen, o.st.PinOpen = false, false
+			case layout.EscReader:
+				o.closeReader()
+				return 0
+			case layout.EscExpanded:
+				o.st.Expanded = map[int]bool{}
+			case layout.EscPopover:
+				o.st.XPPanel = false
+			case layout.EscDrawer:
+				o.setDrawer(false)
+				return 0
+			case layout.EscPage:
+				o.st.Page, o.st.Scroll = "", 0
+			case layout.EscCollapse:
+				o.activate(layout.Hit{Action: layout.ActDismiss})
+				return 0
+			}
 			o.relayout()
-			return 0
-		}
-		if w == 0x1B && o.visible && o.st.ProfileOpen {
-			o.st.ProfileOpen = false // Escape closes the profile menu first
-			o.relayout()
-			return 0
-		}
-		if w == 0x1B && o.visible && o.drawerTo > 0 {
-			o.setDrawer(false) // Escape closes the drawer first
-			return 0
-		}
-		if w == 0x1B && o.visible && o.CB.Dismiss != nil {
-			o.CB.Dismiss()
 			return 0
 		}
 	case winapi.WM_CLOSE:
@@ -2772,6 +2832,7 @@ func (o *Overlay) restoreFromMini() {
 	if o.st.Minimized {
 		o.activity("restore")
 	}
+	o.guard.flipped(time.Now())
 	o.pulseAt, o.st.MiniPulse = time.Time{}, 0
 	winapi.KillTimer(o.hwnd, miniID)
 	winapi.KillTimer(o.hwnd, compactID)
@@ -2796,16 +2857,19 @@ func (o *Overlay) minimize() {
 	o.st.Fresh = nil
 	o.st.Hover = layout.HoverKey{}
 	o.rememberStories()
+	// Where "-" sits on the full overlay: the icon's open button lands
+	// there, the same for "-", Time to Play, the hotkey and Esc (P0.6).
+	o.cacheMinus()
+	minusCX, haveMinus := o.minusCX, o.minusCX != 0
+	o.guard.flipped(time.Now())
 	o.miniDX = 0
 	o.st.MiniLand = layout.MiniLand{}
 	o.land = newLander(time.Now(), winapi.ReduceMotion())
 	o.relayout()
 	p := winapi.CursorPos()
 	r := winapi.WindowRect(o.hwnd)
-	if p.Y >= r.Top-40 && p.Y <= r.Bottom+40 && p.X >= r.Left-200 && p.X <= r.Right+200 {
-		// Centre of the open button (the icon's last one) onto the pointer.
-		btn := miniButtonCentre(r.Right, o.scale, false)
-		if d := p.X - btn; d != 0 {
+	if haveMinus {
+		if d := miniShift(minusCX, r.Right, o.scale); d != 0 {
 			o.miniDX = d
 			o.relayout()
 		}

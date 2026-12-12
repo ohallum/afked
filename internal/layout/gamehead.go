@@ -101,6 +101,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	if !st.img(logo) && st.img(b.LogoAlt) {
 		logo = b.LogoAlt // Steam has no logo image for this game
 	}
+	nameTip := "Refresh"
 	if st.img(logo) {
 		// The game's own logo (founder: show the game logo at the top).
 		lh := 58.0
@@ -115,18 +116,21 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		}
 		ty += lh + 2
 	} else {
-		top, wmax := ty, 0.0
-		for _, ln := range Wrap(m, b.GameName, gf, textW, 2) {
-			add([]Op{{Kind: OpText, X: 0, Y: ty, Text: ln, Font: gf, Color: T.Text}}, pad, cy)
-			wmax = math.Max(wmax, m.Width(ln, gf))
-			ty += lineH(gf)
+		// One line, ellipsis, full name in the tooltip (v0.71 P0.6: the
+		// Oblivion Remastered title wrapped to two lines under a toast).
+		top := ty
+		ln := trimTo(m, b.GameName, gf, textW)
+		add([]Op{{Kind: OpText, X: 0, Y: ty, Text: ln, Font: gf, Color: T.Text}}, pad, cy)
+		ty += lineH(gf)
+		nameHit = [4]float64{0, top, m.Width(ln, gf), ty - top}
+		if ln != b.GameName {
+			nameTip = b.GameName + " · Refresh"
 		}
-		nameHit = [4]float64{0, top, wmax, ty - top}
 	}
 	// The game's name or logo refreshes, like the AFKed logo (founder,
 	// 2026-12-11). Not while a check is already running.
 	if b.GameKey != "" && !IsLoading(b) && !(b.State == briefing.StateRefreshing && !b.Complete) && nameHit[2] > 0 {
-		L.Hits = append(L.Hits, Hit{X: pad + nameHit[0], Y: cy + nameHit[1], W: nameHit[2], H: nameHit[3], Action: ActRefresh, Index: 1, Key: true, Tip: "Refresh"})
+		L.Hits = append(L.Hits, Hit{X: pad + nameHit[0], Y: cy + nameHit[1], W: nameHit[2], H: nameHit[3], Action: ActRefresh, Index: 1, Key: true, Tip: nameTip})
 	}
 	var meta []string
 	if b.Version != "" {

@@ -325,12 +325,19 @@ func slotName(slot string) string {
 }
 
 // nextUnlock: the next level reward not yet owned.
+// nextUnlock: the reward of the next level that has one (v0.71 P0.6: at
+// Lv 5 it said "level 18", skipping rewards unlocked under older rules).
+// An unclaimed one of that level first; if all are owned, the first.
 func nextUnlock(s xp.State) (string, int) {
 	for l := s.Level + 1; l <= xp.MaxLevel; l++ {
-		for _, id := range xp.RewardsAtLevel(l, s.Prestige) {
+		ids := xp.RewardsAtLevel(l, s.Prestige)
+		for _, id := range ids {
 			if _, ok := s.Unlocked[id]; !ok {
 				return id, l
 			}
+		}
+		if len(ids) > 0 {
+			return ids[0], l
 		}
 	}
 	return "", 0
@@ -752,10 +759,16 @@ func celebrate(L *Layout, m Measurer, s xp.State, c xp.Celebration, st UIState, 
 	if pw > 0 {
 		x = math.Min(math.Max(px+pw-w, 12), width-12-w) // right edge under the pill
 	}
-	y := py + ph + 8
-	if pw == 0 {
-		y = 56
+	// The toast lane (v0.71 P0.6): below the tab bar, never over the game
+	// title or the header.
+	y := L.ViewY + 8
+	if L.ViewY <= 0 {
+		y = py + ph + 8
+		if pw == 0 {
+			y = 56
+		}
 	}
+	_ = ph
 	in := st.CelebrateT
 	if in <= 0 {
 		in = 1

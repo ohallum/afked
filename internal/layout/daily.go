@@ -98,3 +98,40 @@ func dailyOps(m Measurer, s xp.State, x, y, w float64, now time.Time) ([]Op, flo
 	}
 	return O, y - y0
 }
+
+// dailySummaryOps: the compact daily block for the XP popover (v0.71 P0.6:
+// at most 40% of the overlay): the count, the next challenge to do and the
+// streak. The full list is in Your Journey.
+func dailySummaryOps(m Measurer, s xp.State, x, y, w float64, now time.Time, withNext bool) ([]Op, float64) {
+	T := Theme
+	var O []Op
+	y0 := y
+	cs := s.TodayChallenges(now)
+	done := 0
+	var next *xp.ChallengeProgress
+	for i, c := range cs {
+		if c.Done {
+			done++
+		} else if next == nil {
+			next = &cs[i]
+		}
+	}
+	O = append(O, Op{Kind: OpText, X: x, Y: y, Text: fmt.Sprintf("Daily challenges · %d of %d", done, len(cs)), Font: FontSmallB, Color: T.Text})
+	y += lineH(FontSmallB) + 4
+	if next != nil && withNext {
+		amt := fmt.Sprintf("+%d XP", next.XP)
+		aw := m.Width(amt, FontSmallB)
+		O = append(O, Op{Kind: OpText, X: x, Y: y, Text: trimTo(m, next.Title, FontSmall, w-aw-12), Font: FontSmall, Color: T.Text2},
+			Op{Kind: OpText, X: x + w - aw, Y: y, Text: amt, Font: FontSmallB, Color: 0x86EFAC})
+		y += lineH(FontSmall) + 6
+	}
+	st := s.StreakNow(now)
+	line := "Start a streak: open a briefing or finish a challenge today"
+	if st > 0 {
+		line = fmt.Sprintf("%d-day streak · best %d", st, max(s.Streak.Best, st))
+	}
+	O = append(O, flameIcon(x+8, y+lineH(FontSmallB)/2, 15)...)
+	O = append(O, Op{Kind: OpText, X: x + 24, Y: y, Text: trimTo(m, line, FontSmallB, w-24), Font: FontSmallB, Color: Mix(0xFDBA74, T.Text, 0.4)})
+	y += lineH(FontSmallB) + 2
+	return O, y - y0
+}
