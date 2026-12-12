@@ -251,3 +251,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Boilerplate-only patches take no catch-up row; a season patch says it begins | internal/briefing:TestPatchRowSaysSomething |
 | 2026-12-12 | Past-dated cups/tests/windows, repeated daily posts and tag-only titles stay out | internal/briefing:TestNoDatedLeftoversOrRepeats |
 | 2026-12-12 | Your Next Move: nothing upcoming, no asides, no subjectless stats | internal/briefing:TestNoMovesFromAsidesOrWhatsComing |
+| 2026-12-12 | Game modules follow the catch-up's rules (asides, tags, numbered repeats, superseded fix-only patches) | internal/briefing:TestModulesFollowTheRules |
+| 2026-12-12 | A quiet game (Destiny 2) leads with its latest word, developer first, dated; curated status line | internal/briefing:TestQuietGameLatestWord |
+| 2026-12-12 | The demo briefings pass every intelligence rule (briefing.Audit) | internal/briefing:TestDemoPassesAudit |

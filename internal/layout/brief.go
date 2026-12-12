@@ -962,6 +962,10 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 		line = "Here's where the game stood when AFKed last checked."
 	case b.State == briefing.StateLoading || b.State == briefing.StateRefreshing:
 		line = "Checking what changed…"
+	case b.Recap && b.Archive && b.Subtitle != "":
+		line = b.Subtitle // "All caught up. Nothing new lately, so here's the latest from the archive."
+	case b.Recap:
+		line = "All caught up since your last session. Here's where the game stands right now."
 	case !b.CachedAt.IsZero():
 		// v0.71 P0.3: said once, only after a successful check.
 		line = "All caught up since your last session. Time to play."
@@ -971,6 +975,16 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 	y := lineH(title) + 2
 	ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: line1(m, "Everything worth knowing before you play.", FontSmall, w-4), Font: FontSmall, Color: T.Text2})
 	y += lineH(FontSmall) + 8
+	// Where the game stands, when that's what matters most (live service
+	// ended…): curated, in AFKed's words, credited to the developer.
+	if st := b.GameStatus; st != nil && st.Text != "" {
+		msg := st.Text + " (" + st.Source + ")"
+		for _, ln := range Wrap(m, msg, FontSmallB, w-4, 3) {
+			ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontSmallB, Color: T.Warning})
+			y += lineH(FontSmallB)
+		}
+		y += 6
+	}
 	// Your session brief: what's new, and how long catching up takes.
 	if n := b.NewsCount(); n > 0 {
 		mins := briefing.ReadMinutes(b.Stories)

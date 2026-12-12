@@ -221,6 +221,12 @@ func main() {
 		}
 	}
 	a.OffTopic = cat.OffTopic
+	a.GameStatus = func(key string) *catalog.GameStatus {
+		if g := cat.LookupKey(key); g != nil {
+			return g.Status
+		}
+		return nil
+	}
 	a.InScope = sources.ScopeFilter(cat) // v0.71 P0.2: a title's own stories
 	xp.MasteryKey = cat.MasteryKey       // a hub's titles share its mastery
 	a.GroupKey = cat.MasteryKey          // and one My Games entry

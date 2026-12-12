@@ -694,7 +694,13 @@
           "url": "https://discord.gg/destinygame",
           "verified": "2026-12-07"
         }
-      ]
+      ],
+      "status": {
+        "text": "Live-service updates ended with Monument of Triumph (June 9, 2026). Bungie shared its plans for Destiny on September 21.",
+        "source": "Bungie",
+        "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1833334318570039",
+        "date": "2026-05-21"
+      }
     },
     {
       "id": "steam-2767030",

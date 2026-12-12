@@ -92,6 +92,8 @@ type App struct {
 	// OffTopic reports a creator video clearly about another game (catalog;
 	// nil = keep everything).
 	OffTopic func(key, title string) bool
+	// GameStatus: the catalog's curated status line for a game (nil: none).
+	GameStatus func(key string) *catalog.GameStatus
 	// InScope keeps a hub title's own stories (v0.71 P0.2: Black Ops 7
 	// never shows Modern Warfare 4 news). nil: everything is in scope.
 	InScope func(key string, it sources.Item) bool
@@ -738,7 +740,7 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
 		GameTerms: gt, OtherGames: og, Subreddits: subs, Communities: comms,
-		MetaStats: stats, ClassBuilds: cbs, Intel: prof, IntelPrefs: iprefs, EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key),
+		MetaStats: stats, ClassBuilds: cbs, Intel: prof, IntelPrefs: iprefs, EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key), Status: a.gameStatus(g.Key),
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	b.Footer = a.footerLocked(g.Key)
@@ -2649,4 +2651,11 @@ func (a *App) tagsLocked(key string) []string {
 		return a.Tags(key)
 	}
 	return nil
+}
+
+func (a *App) gameStatus(key string) *catalog.GameStatus {
+	if a.GameStatus == nil {
+		return nil
+	}
+	return a.GameStatus(key)
 }

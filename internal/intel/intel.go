@@ -113,6 +113,20 @@ func (s *Stats) drop(reason, title string) {
 
 // AnalyzeStats is Analyze plus the reasons for everything not shown.
 func AnalyzeStats(items []sources.Item, clicks map[Section]int, now time.Time) ([]Story, Stats) {
+	return analyzeStats(items, clicks, now, false)
+}
+
+// AnalyzeHistory analyses history for a quiet screen (always labelled
+// Earlier, never new): a story isn't dropped for its age, only when it is
+// over (an ended event, a past server issue). Founder, 2026-12-12: Destiny
+// 2 showed nothing though Bungie's latest word (the October community
+// update, September's "next chapter" announcement) was in the cache;
+// freshness rules for news had dropped it from the history too.
+func AnalyzeHistory(items []sources.Item, clicks map[Section]int, now time.Time) ([]Story, Stats) {
+	return analyzeStats(items, clicks, now, true)
+}
+
+func analyzeStats(items []sources.Item, clicks map[Section]int, now time.Time, history bool) ([]Story, Stats) {
 	stats := Stats{Dropped: map[string]int{}, Examples: map[string][]string{}}
 	var stories []Story
 	for _, c := range cluster(items) {
@@ -129,7 +143,7 @@ func AnalyzeStats(items []sources.Item, clicks map[Section]int, now time.Time) (
 		st.Evidence = buildEvidence(c)
 		st.Facts = extractFacts(c)
 		st.Ends = endDate(c, now)
-		if !stillRelevant(st, now) {
+		if over := (!st.Ends.IsZero() && st.Ends.Before(now)) || st.Section == Health || st.Lead.Category == sources.CatMaintenance; (history && over) || (!history && !stillRelevant(st, now)) {
 			stats.drop("no longer relevant ("+string(st.Section)+")", st.Lead.Title)
 			continue
 		}

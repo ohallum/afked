@@ -136,6 +136,13 @@ func (b Briefing) IntelTopics(skip map[int]bool, mode string, now time.Time) []I
 			if s.Topic != t.ID || skip[i] || s.Sponsored || !modeOK(s.Modes, mode) {
 				continue
 			}
+			// The catch-up's rules carry to every module (founder,
+			// 2026-12-12: "the rule needs to carry forward for
+			// everything"): no asides, no past dates, no tag titles, no
+			// sibling games.
+			if !catchOK(*s, now) || otherInSeries(b.GameName, s.Title) || (t.Kind == "patch" && superseded(b, *s) && !samePatch(b, *s)) {
+				continue
+			}
 			it.Rows = append(it.Rows, IntelRow{Story: s, Index: i, Score: rowScore(*s, rank, primary, opens, now)})
 		}
 		// Evergreen material for this topic, labelled as established.
@@ -143,7 +150,7 @@ func (b Briefing) IntelTopics(skip map[int]bool, mode string, now time.Time) []I
 		for _, sec := range []intel.Section{intel.Meta, intel.Guides} {
 			for k := range b.Library[sec] {
 				s := &b.Library[sec][k]
-				if s.Topic == t.ID && modeOK(s.Modes, mode) {
+				if s.Topic == t.ID && modeOK(s.Modes, mode) && catchOK(*s, now) && !otherInSeries(b.GameName, s.Title) {
 					it.Rows = append(it.Rows, IntelRow{Story: s, Index: base + k, Established: true, Score: rowScore(*s, rank, primary, opens, now) - 0.2})
 				}
 			}
@@ -175,6 +182,29 @@ func (b Briefing) IntelTopics(skip map[int]bool, mode string, now time.Time) []I
 			}
 			return it.Rows[i].Score > it.Rows[j].Score
 		})
+		// A run of numbered posts ("Patch Notes 13.11", "13.10", "13.09")
+		// shows its newest only.
+		seenSk := map[string]bool{}
+		for i := range skip {
+			if st, ok := b.StoryAt(i); ok {
+				seenSk[skeleton(st.Title)] = true // already above (catch-up)
+			}
+		}
+		if b.LatestPatch != nil {
+			seenSk[skeleton(b.LatestPatch.Title)] = true
+		}
+		keptRows := it.Rows[:0]
+		for _, r := range it.Rows {
+			if r.Story != nil && !r.Established && len(changeKeys(r.Story.Facts, nameWords(b.GameName))) == 0 {
+				k := skeleton(r.Story.Title)
+				if seenSk[k] {
+					continue
+				}
+				seenSk[k] = true
+			}
+			keptRows = append(keptRows, r)
+		}
+		it.Rows = keptRows
 		out = append(out, it)
 	}
 	// New patch notes lead as soon as they're found (founder brief §4, §13):

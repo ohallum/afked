@@ -112,6 +112,18 @@ type Game struct {
 	// WoW Classic's own exe → bnet-wow@classic). Kept as an entry for its
 	// exe names, its site page and its profile.
 	Canonical string `json:"canonical,omitempty"`
+	// Status: where the game stands, when that's the most important thing
+	// to know (live service ended, servers closing, early access). Stated
+	// in AFKed's words from the developer's own post, which is linked.
+	Status *GameStatus `json:"status,omitempty"`
+}
+
+// GameStatus is a curated, sourced line about the game's state.
+type GameStatus struct {
+	Text   string `json:"text"`
+	Source string `json:"source"` // who said it ("Bungie")
+	URL    string `json:"url"`    // the developer's post
+	Date   string `json:"date"`   // YYYY-MM-DD of that post
 }
 
 // FamilyOf returns a game's family ("" = none) and whether it is the hub.

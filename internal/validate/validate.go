@@ -63,8 +63,11 @@ type GameReport struct {
 	TopVideos     []string
 	Reddit        []string
 	GenMS         int64
-	Dropped       map[string]int
-	Examples      map[string][]string
+	// Audit: the intelligence rules this game's live briefing breaks
+	// (briefing.Audit; founder 2026-12-12: every rule, every game).
+	Audit    []string
+	Dropped  map[string]int
+	Examples map[string][]string
 	// Coverage: the source coverage matrix row (Phase 2 §23): per intelligence
 	// family, items/stories found or the blocker.
 	Coverage map[string]string
@@ -155,6 +158,9 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 		rep.Coverage, rep.Checked = coverage(rep, all, b), now
 		rep.Older = OlderGames[id]
 		rep.Stories = len(b.Stories)
+		for _, v := range briefing.Audit(b, now) {
+			rep.Audit = append(rep.Audit, v.String())
+		}
 		// Useful: everything the briefing shows (a quiet week still has the
 		// latest patch, current guides/meta and relevant videos).
 		rep.Useful = len(b.Stories) + len(b.TopVideos) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
@@ -264,6 +270,14 @@ func Markdown(reps []GameReport) string {
 		}
 		list("Top videos", r.TopVideos)
 		list("Trending on Reddit", r.Reddit)
+		if len(r.Audit) == 0 {
+			fmt.Fprintf(&b, "\n**Intelligence rules:** all pass (docs/INTEL-RULES.md)\n")
+		} else {
+			fmt.Fprintf(&b, "\n**Intelligence rules broken (%d):**\n", len(r.Audit))
+			for _, v := range r.Audit {
+				fmt.Fprintf(&b, "- ✗ %s\n", v)
+			}
+		}
 		if len(r.Dropped) > 0 {
 			fmt.Fprintf(&b, "\n**Not shown, and why:**\n")
 			var rs []string
@@ -366,7 +380,7 @@ func BuildFor(cat *catalog.Catalog, g *catalog.Game, id, name string, all []sour
 	terms, others := sources.GameTerms(cat, g)
 	return briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
 		Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),
-		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(cat, id), MetaStats: liveMetaStats(id, now), EntityIcons: liveEntityIcons(id), Intel: cat.ProfileForKey(id)})
+		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(cat, id), MetaStats: liveMetaStats(id, now), EntityIcons: liveEntityIcons(id), Intel: cat.ProfileForKey(id), Status: g.Status})
 }
 
 // Live fetches one game's approved sources and builds its real briefing

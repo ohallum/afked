@@ -26,7 +26,8 @@ import (
 // The lead is the most trusted telling: official first, then the one
 // with more changes, then the higher score. The latest patch counts as
 // already said (its card lists its changes).
-func foldRepeats(stories []Story, latest *Story) []Story {
+func foldRepeats(stories []Story, latest *Story, game string) []Story {
+	ign := nameWords(game)
 	type told struct {
 		keys [][]string
 	}
@@ -48,7 +49,7 @@ func foldRepeats(stories []Story, latest *Story) []Story {
 		if tx, ty := trust(x), trust(y); tx != ty {
 			return tx > ty
 		}
-		if nx, ny := len(changeKeys(x.Facts)), len(changeKeys(y.Facts)); nx != ny {
+		if nx, ny := len(changeKeys(x.Facts, ign)), len(changeKeys(y.Facts, ign)); nx != ny {
 			return nx > ny
 		}
 		return x.Score > y.Score
@@ -57,11 +58,11 @@ func foldRepeats(stories []Story, latest *Story) []Story {
 	var leads []int
 	var latestKeys [][]string
 	if latest != nil {
-		latestKeys = changeKeys(latest.Facts)
+		latestKeys = changeKeys(latest.Facts, ign)
 	}
 	for _, i := range order {
 		s := stories[i]
-		keys := changeKeys(s.Facts)
+		keys := changeKeys(s.Facts, ign)
 		if len(keys) == 0 || s.Sponsored {
 			leads = append(leads, i)
 			continue
@@ -69,7 +70,7 @@ func foldRepeats(stories []Story, latest *Story) []Story {
 		covered := make([]bool, len(keys))
 		lead := -1
 		for _, j := range leads {
-			lk := changeKeys(stories[j].Facts)
+			lk := changeKeys(stories[j].Facts, ign)
 			hit := false
 			for k, key := range keys {
 				if !covered[k] && matchesAny(key, lk) {
@@ -146,13 +147,13 @@ func isChangeFact(f intel.Fact) bool {
 // changeKeys: what each change line is about, as a few telling words
 // ("Ice Barrier base points of Ranks 1 and 2 increased by 20%" → ice,
 // barrier), one per change line in order.
-func changeKeys(facts []intel.Fact) [][]string {
+func changeKeys(facts []intel.Fact, ignore map[string]bool) [][]string {
 	var out [][]string
 	for _, f := range facts {
 		if !isChangeFact(f) {
 			continue
 		}
-		out = append(out, changeKey(f.Text))
+		out = append(out, changeKey(f.Text, ignore))
 	}
 	return out
 }
@@ -164,7 +165,17 @@ var (
 		"at": true, "lower": true, "max": true, "all": true, "on": true, "in": true, "a": true, "an": true, "with": true, "is": true, "are": true, "its": true, "their": true, "has": true, "have": true, "been": true}
 )
 
-func changeKey(text string) []string {
+// nameWords: the game's own name, never evidence of the same change
+// (INTEL-RULES 2: two posts both naming "Baldur's Gate" aren't one change).
+func nameWords(game string) map[string]bool {
+	m := map[string]bool{}
+	for _, w := range reKeyWord.FindAllString(strings.ToLower(game), -1) {
+		m[strings.TrimSuffix(strings.Trim(w, "'’-"), "s")] = true
+	}
+	return m
+}
+
+func changeKey(text string, ignore map[string]bool) []string {
 	text = StripLabel(text)
 	if loc := reChangeVerbAt.FindStringIndex(text); loc != nil && loc[0] > 0 {
 		text = text[:loc[0]]
@@ -173,7 +184,7 @@ func changeKey(text string) []string {
 	seen := map[string]bool{}
 	for _, w := range reKeyWord.FindAllString(strings.ToLower(text), -1) {
 		w = strings.TrimSuffix(strings.Trim(w, "'’-"), "s")
-		if len(w) < 2 || keyStop[w] || seen[w] {
+		if len(w) < 2 || keyStop[w] || ignore[w] || seen[w] {
 			continue
 		}
 		seen[w] = true

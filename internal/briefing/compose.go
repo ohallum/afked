@@ -193,7 +193,7 @@ func Compose(b Briefing, now time.Time) Plan {
 			if !catchOK(c.s, now) {
 				continue // a hidden spoiler, a title that says nothing, or a date already passed
 			}
-			if sk := skeleton(c.s.Title); seenSkel[sk] {
+			if sk := skeleton(c.s.Title); seenSkel[sk] && len(changeKeys(c.s.Facts, nameWords(b.GameName))) == 0 {
 				continue // "PGC 2026: Survival Stage Day 4 is LIVE!" after Day 5
 			} else {
 				seenSkel[sk] = true
@@ -230,6 +230,41 @@ func Compose(b Briefing, now time.Time) Plan {
 			fillDetail(b, &r, c.s, now)
 			p.CatchUp = append(p.CatchUp, r)
 			use(c.idx)
+		}
+	}
+
+	// 4b. Nothing new: the latest word instead of an empty catch-up
+	// (founder, 2026-12-12, Destiny 2: Bungie's October update and its
+	// September "next chapter" were further down the page). Newest first,
+	// the developer's own posts first, dated, through the same rules.
+	if len(p.CatchUp) == 0 && quietSince(b, now, 14*24*time.Hour) {
+		var hist []int
+		for i, s := range b.Stories {
+			if s.Earlier && !s.Sponsored && catchOK(s, now) && !otherInSeries(b.GameName, s.Title) && s.Section != intel.Media && s.Section != intel.Viral {
+				hist = append(hist, i)
+			}
+		}
+		sort.SliceStable(hist, func(x, y int) bool {
+			a, c := b.Stories[hist[x]], b.Stories[hist[y]]
+			if ao, co := a.Official || a.Confidence >= intel.Official, c.Official || c.Confidence >= intel.Official; ao != co {
+				return ao
+			}
+			return a.Published.After(c.Published)
+		})
+		histSk := map[string]bool{}
+		for _, i := range hist {
+			if len(p.CatchUp) == 3 {
+				break
+			}
+			s := b.Stories[i]
+			if k := skeleton(s.Title); histSk[k] {
+				continue // "Update 1.1" after "Update 1.2": the newest says where it stands
+			} else {
+				histSk[k] = true
+			}
+			r := CatchRow{Kind: "latest", Text: CatchLine(s), Impact: ImpactInfo, Label: "Latest · " + s.Published.Format("Jan 2"), Source: articleSource(s), Article: s.IsArticle(), Index: i}
+			p.CatchUp = append(p.CatchUp, r)
+			use(i)
 		}
 	}
 
@@ -335,7 +370,7 @@ func catchable(b Briefing, s Story, now time.Time) bool {
 		return false
 	case otherInSeries(b.GameName, s.Title):
 		return false // "Path of Exile 1: …" in Path of Exile 2's briefing
-	case isLatestPatch(b, s) && (samePatch(b, s) || onlyFixes(s) || lineIsFix(s) || b.LatestPatch.Published.Sub(s.Published) > 10*24*time.Hour):
+	case superseded(b, s):
 		// The latest patch has its own row; an older one that only fixed
 		// things is superseded. An older patch with real changes still
 		// counts (CS2: every post is "Counter-Strike 2 Update", and the
@@ -818,3 +853,22 @@ func catchOK(s Story, now time.Time) bool {
 }
 
 var reParens = regexp.MustCompile(`\s*\([^)]*\)`)
+
+// quietSince: nothing on the page was published in the last d (a quiet
+// game, not a relaunch minutes after the last session).
+func quietSince(b Briefing, now time.Time, d time.Duration) bool {
+	for _, s := range b.Stories {
+		if !s.Sponsored && (s.Published.IsZero() || s.Published.After(now.Add(-d))) {
+			return false
+		}
+	}
+	return len(b.Stories) > 0
+}
+
+// superseded: the latest patch itself (it has its own card), or an older
+// patch it replaces: one that only fixed things or is more than ten days
+// older (an older patch that changed the map pool still counts).
+func superseded(b Briefing, s Story) bool {
+	return isLatestPatch(b, s) && (samePatch(b, s) || onlyFixes(s) || lineIsFix(s) || len(changeKeys(s.Facts, nameWords(b.GameName))) == 0 ||
+		b.LatestPatch.Published.Sub(s.Published) > 10*24*time.Hour)
+}

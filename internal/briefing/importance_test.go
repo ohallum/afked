@@ -6,8 +6,10 @@ import (
 	"testing"
 	"time"
 
+	"afked/internal/catalog"
 	"afked/internal/intel"
 	"afked/internal/sources"
+	"afked/internal/store"
 )
 
 // Founder review 2026-12-12: "in the summaries we are just trying to find
@@ -147,7 +149,7 @@ func TestSameChangeSaidOnce(t *testing.T) {
 		buff("Mana Shield base points of Ranks 1-4 increased by 20%"),
 		nerf("Hyjal Summit Anara Chillwind Singularity damage reduced by 35%")})
 	roundup.Sources = []string{"Wowhead"}
-	out := foldRepeats([]Story{shields, roundup, official}, nil)
+	out := foldRepeats([]Story{shields, roundup, official}, nil, "WoW Forever")
 	var titles []string
 	for _, s := range out {
 		titles = append(titles, s.Title)
@@ -251,5 +253,96 @@ func TestNoMovesFromAsidesOrWhatsComing(t *testing.T) {
 	}
 	for _, o := range opportunities(b, impNow) {
 		t.Errorf("opportunity: %+v", o)
+	}
+}
+
+// TestDemoPassesAudit: the demo briefings (also the site's pictures) keep
+// every intelligence rule (briefing.Audit).
+func TestDemoPassesAudit(t *testing.T) {
+	for name, b := range map[string]Briefing{"demo": Demo(impNow), "caught up": DemoCaughtUp(impNow)} {
+		for _, v := range Audit(b, impNow) {
+			t.Errorf("%s: %s", name, v)
+		}
+	}
+}
+
+// TestQuietGameLatestWord (Destiny 2, founder 2026-12-12): a game with no
+// news in weeks leads with its latest word, the developer's own first,
+// dated; never relabelled as new; repeats of numbered posts once; the
+// curated status line comes through.
+func TestQuietGameLatestWord(t *testing.T) {
+	now := time.Date(2026, 12, 10, 16, 0, 0, 0, time.UTC)
+	mk := func(id, title string, days int, kind string, cat sources.Category) sources.Item {
+		return sources.Item{ID: id, Title: title, Kind: kind, Official: kind == "official", Source: id, URL: "https://x/" + id, Category: cat, Published: now.AddDate(0, 0, -days)}
+	}
+	items := []sources.Item{
+		mk("cu", "Bungie Community Update – October 2026", 42, "official", sources.CatUpdate),
+		mk("nc", "The Next Chapter for Bungie", 80, "official", sources.CatNews),
+		mk("tw1", "This Week in Destiny – 06/18/2026", 175, "official", sources.CatNews),
+		mk("tw2", "This Week In Destiny - 06/11/2026", 182, "official", sources.CatNews),
+		mk("pet", "Destiny 3 petition hits 400k signatures as fans demand sequel", 141, "press", sources.CatNews),
+	}
+	st := &catalog.GameStatus{Text: "Live-service updates ended with Monument of Triumph (June 9, 2026).", Source: "Bungie", URL: "https://x/end", Date: "2026-05-21"}
+	b := Build(Input{GameKey: "steam-1085660", GameName: "Destiny 2", Items: items, Now: now, CachedAt: now, Settings: store.DefaultSettings(),
+		Game: &store.GameState{Launches: 2, LastEnd: now.AddDate(0, 0, -7), Shown: map[string]int64{}}, Status: st})
+	if b.GameStatus == nil || b.GameStatus.Source != "Bungie" {
+		t.Error("status line lost")
+	}
+	p := Compose(b, now)
+	if len(p.CatchUp) < 2 || !strings.Contains(p.CatchUp[0].Text, "Community Update – October") || !strings.Contains(p.CatchUp[1].Text, "Next Chapter") {
+		t.Fatalf("latest word: %q", rowTexts(p))
+	}
+	if n := strings.Count(rowTexts(p), "This Week in Destiny") + strings.Count(rowTexts(p), "This Week In Destiny"); n > 1 {
+		t.Errorf("numbered posts repeated:\n%s", rowTexts(p))
+	}
+	for _, r := range p.CatchUp {
+		if !strings.HasPrefix(r.Label, "Latest · ") {
+			t.Errorf("history must be dated, never new: %+v", r)
+		}
+	}
+	if b.NewsCount() != 0 {
+		t.Errorf("history counted as news: %d", b.NewsCount())
+	}
+}
+
+// TestModulesFollowTheRules (founder, 2026-12-12: "the rule needs to carry
+// forward for everything"): the game's module drops asides, tag titles,
+// numbered repeats and superseded fix-only patches, like the catch-up.
+func TestModulesFollowTheRules(t *testing.T) {
+	prof := catalog.ProfileFor("steam-730")
+	if prof == nil {
+		t.Skip("no CS2 profile")
+	}
+	mk := func(i int, title string, facts ...intel.Fact) Story {
+		s := st(i, title, intel.Updates, float64(100-i), "official", facts)
+		s.Topic = "updates"
+		return s
+	}
+	change := intel.Fact{Kind: "change", Text: "Removed Boulder from the official matchmaking pool"}
+	b := Briefing{GameName: "Counter-Strike 2", Intel: prof, Stories: []Story{
+		mk(0, "Counter-Strike 2 Update", change),
+		mk(1, "Counter-Strike 2 Update", intel.Fact{Kind: "fix", Text: "Fixed a rendering hang on DX11"}),
+		func() Story { // press, filed under Meta, as in the founder's cache
+			s := st(2, "Counter-Strike 2 enthusiasts collected over 88,000 pet chicken names", intel.Meta, 98, "press", nil)
+			s.Topic = "updates"
+			return s
+		}(),
+		mk(3, "Competition"),
+	}}
+	b.LatestPatch = &b.Stories[0]
+	var got []string
+	for _, tp := range b.IntelTopics(nil, "", impNow) {
+		if tp.Topic.ID != "updates" {
+			continue
+		}
+		for _, r := range tp.Rows {
+			if r.Story != nil {
+				got = append(got, r.Story.Title+" / "+r.Story.Line())
+			}
+		}
+	}
+	txt := strings.Join(got, "\n")
+	if strings.Contains(txt, "chicken") || strings.Contains(txt, "Competition") || strings.Contains(txt, "DX11") || strings.Count(txt, "Counter-Strike 2 Update") > 1 {
+		t.Errorf("module rows:\n%s", txt)
 	}
 }

@@ -345,7 +345,9 @@ type Briefing struct {
 	Edge          *Edge
 	Opportunities []Opportunity
 	Warnings      []Warning
-	Version       string
+	// GameStatus: where the game stands (live service ended…), sourced.
+	GameStatus *catalog.GameStatus
+	Version    string
 	// SincePatches: for returning players, every patch since they left.
 	SincePatches []Story
 	// Library: still-current Meta and Guides stories the player has seen
@@ -393,6 +395,8 @@ type Input struct {
 	// BrandLogo: the publisher's official logo for games without Steam art
 	// (afked.ai/brand, exact edition only).
 	BrandLogo string
+	// Status: the game's curated state line (catalog.GameStatus), if any.
+	Status *catalog.GameStatus
 }
 
 // Profile is the player as shown at the top of the briefing (local only).
@@ -581,6 +585,10 @@ func Build(in Input) Briefing {
 	}
 	var st intel.Stats
 	b.Stories, st = analyzeStats(fresh, in)
+	// What the news check dropped for its age is still history: a quiet
+	// game's latest official word stays available to backfill (labelled
+	// Earlier; backfill skips anything already shown).
+	earlierCands = append(earlierCands, fresh...)
 	b.Stories = append(b.Stories, backfill(in, earlierCands, b.Stories, 8)...)
 	for r, n := range st.Dropped {
 		b.Dropped[r] += n
@@ -606,11 +614,12 @@ func Build(in Input) Briefing {
 		b.SincePatches = sincePatches(in, b.AwayFrom)
 	}
 	b.Stories = mergeRelated(b.Stories, in.GameName)
-	b.Stories = foldRepeats(b.Stories, b.LatestPatch) // the same change is said once
+	b.Stories = foldRepeats(b.Stories, b.LatestPatch, in.GameName) // the same change is said once
 	for i := range b.Stories {
 		linkRelated(&b.Stories[i], in.Items, in.GameName)
 	}
 	b.Intel, b.IntelPrefs = in.Intel, in.IntelPrefs
+	b.GameStatus = in.Status
 	tagIntel(b.Stories, in.Intel, in.IntelPrefs.Reveal)
 	for k := range b.Library {
 		tagIntel(b.Library[k], in.Intel, in.IntelPrefs.Reveal)
@@ -916,13 +925,24 @@ func analyze(items []sources.Item, in Input) []Story {
 	return s
 }
 
+// analyzeHistory: history for a quiet screen (backfill), dropped only
+// when it's over, not for its age (intel.AnalyzeHistory).
+func analyzeHistory(items []sources.Item, in Input) []Story {
+	s, _ := analyzeWith(items, in, intel.AnalyzeHistory)
+	return s
+}
+
 func analyzeStats(items []sources.Item, in Input) ([]Story, intel.Stats) {
+	return analyzeWith(items, in, intel.AnalyzeStats)
+}
+
+func analyzeWith(items []sources.Item, in Input, run func([]sources.Item, map[intel.Section]int, time.Time) ([]intel.Story, intel.Stats)) ([]Story, intel.Stats) {
 	clicks := map[intel.Section]int{}
 	for c, n := range in.Clicks {
 		clicks[sectionOf(c)] += n
 	}
 	var out []Story
-	stories, stats := intel.AnalyzeStats(items, clicks, in.Now)
+	stories, stats := run(items, clicks, in.Now)
 	for _, st := range stories {
 		if st.Section == intel.Health && intel.StaleNotice(st.Lead.Title, st.Lead.Summary, st.Lead.Published, st.Ends, in.Now) {
 			continue // the maintenance has passed: no longer worth a heads-up
@@ -1605,7 +1625,7 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 			recent = append(recent, it)
 		}
 	}
-	pool := analyze(recent, in)
+	pool := analyzeHistory(recent, in)
 	// Founder (2026-12-10, Oblivion Remastered): quiet games that post every
 	// few months showed "no information". Reach back step by step (two
 	// months, six months, a year, three years) until the screen has enough.
@@ -1619,12 +1639,29 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 				win = append(win, it)
 			}
 		}
-		pool = analyze(win, in)
+		pool = analyzeHistory(win, in)
 	}
+	// Where the game stands is its latest word: newest first, the
+	// developer's own posts ahead of others from the same week (founder,
+	// 2026-12-12: Destiny 2 led with February news while Bungie's October
+	// community update and September's "next chapter" sat unseen).
+	sort.SliceStable(pool, func(i, j int) bool {
+		a, c := pool[i], pool[j]
+		if d := a.Published.Sub(c.Published); d > 7*24*time.Hour || d < -7*24*time.Hour {
+			return d > 0
+		}
+		if ao, co := a.Official || a.Confidence >= intel.Official, c.Official || c.Confidence >= intel.Official; ao != co {
+			return ao
+		}
+		return a.Published.After(c.Published)
+	})
 	var out []Story
 	for _, s := range pool {
-		if s.Section == intel.Health {
-			continue // old issues are not news
+		switch s.Section {
+		case intel.Health, intel.Events:
+			continue // old issues and old events are over
+		case intel.Meta, intel.Guides:
+			continue // established builds and guides are the library's (marked Older there)
 		}
 		s.Earlier = true
 		s.Older = s.Older || s.Published.Before(in.Now.AddDate(0, 0, -60))

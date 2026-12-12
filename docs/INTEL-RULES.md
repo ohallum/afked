@@ -35,9 +35,17 @@ These rules are enforced by tests. Read them before changing extraction, cluster
 23. **The same change is said once, across the whole briefing.** Stories are compared by what they changed, not by headline. Another outlet's telling of changes already covered (≥ 80%) joins the lead as a source; the lead is the official post when there is one. A story that also adds something keeps only what it adds. (Founder, 2026-12-12: "for the mage shields… make sure it doesnt say things multiple times… across all the platform".) *(`briefing:TestSameChangeSaidOnce`)*
 24. **Every row everywhere follows rule 19.** `Story.Line()` is the headline or the article's own changes, in the catch-up, the game's modules, the cards and Your Next Move. Bylines glued to text ("Kris ZierhutIt's…"), editor's notes and update boilerplate ("An update to … has been released") are never information. *(`briefing:TestPatchRowSaysSomething`)*
 25. **Only a patch is the latest patch.** A site's article is patch notes only when it says so ("patch notes", "hotfixes") or its headline is the version ("Patch 1.2…"); trinket lists, dungeon journals and anti-cheat reports never are. A patch row needs a player-facing change or new content; a season that begins says so in its own words. *(`briefing:TestNotTheLatestPatch`, `briefing:TestPatchRowSaysSomething`)*
-26. **Past dates, repeats and tags stay out.** A cup, test, event or "available from" window whose date has passed; a daily post repeated with only its number changed; a headline that is a category or tag list; a hidden spoiler. *(`briefing:TestNoDatedLeftoversOrRepeats`)*
+26. **Past dates, repeats and tags stay out.** A cup, test, event or "available from" window whose date has passed; a post repeated with only its number changed and nothing of its own (daily esports posts; a dated hotfix post with its own changes is not a repeat, rule 23 covers its changes); a headline that is a category or tag list; a hidden spoiler. *(`briefing:TestNoDatedLeftoversOrRepeats`)*
 27. **A move is something you can do now.** Your Next Move never suggests what isn't live, an aside, or a stat with no subject ("Fire rate +7.7%": which gun?). *(`briefing:TestNoMovesFromAsidesOrWhatsComing`)*
 28. **The lead story passes the same filters as every other row.** *(`briefing:TestNoDatedLeftoversOrRepeats`)*
+
+29. **Every rule applies everywhere.** The catch-up, every game module (including established rows) and Your Next Move use the same checks (`catchOK`, sibling games, superseded patches, numbered repeats). A fix found on one story is a rule for every story and every game. *(`briefing:TestModulesFollowTheRules`)*
+30. **A quiet game shows its latest word.** When nothing was posted in two weeks, the catch-up shows the newest history, the developer's own posts first, dated "Latest · Oct 29", never counted as new. History is never dropped for its age, only when it's over (an ended event, a past server issue); news dropped for age still feeds it. *(Destiny 2, founder 2026-12-12; `briefing:TestQuietGameLatestWord`)*
+31. **Where the game stands, when that's what matters.** A curated status line (catalog `status`: live service ended, servers closing) in AFKed's words, from the developer's own post, credited. Only what the developer's posts say. *(`briefing:TestQuietGameLatestWord`)*
+
+## Checking every briefing
+
+`briefing.Audit` checks a finished page against rules 18–30 at once. Run it on any AFKed cache folder with `go run ./cmd/afked-audit -cache <folder>` (the founder's 27 cached games: 0 issues, 2026-12-12). CI runs it on every flagship game's live sources in the validation report ("Intelligence rules"). A new rule gets a check in `Audit` as well as its test.
 
 ## Salience
 
