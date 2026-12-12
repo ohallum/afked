@@ -160,11 +160,11 @@ type State struct {
 	Equipped map[string]string `json:"equipped,omitempty"`
 	Counters map[string]int    `json:"counters,omitempty"`
 	// Day / week buckets (local calendar).
-	Day      string         `json:"day"`
-	DayXP    int            `json:"dayXP"`              // everyday XP paid today (≤ DailyCap)
-	DayExtra int            `json:"dayExtra,omitempty"` // other XP paid today (≤ ExtraCap)
+	Day      string `json:"day"`
+	DayXP    int    `json:"dayXP"`              // everyday XP paid today (≤ DailyCap)
+	DayExtra int    `json:"dayExtra,omitempty"` // other XP paid today (≤ ExtraCap)
 	// Carry: one-time XP over the daily ceiling, paid on the next days.
-	Carry int `json:"carry,omitempty"`
+	Carry    int            `json:"carry,omitempty"`
 	DayCount map[string]int `json:"dayCount,omitempty"`
 	Week     string         `json:"week"`
 	WeekCnt  map[string]int `json:"weekCount,omitempty"`
@@ -279,7 +279,7 @@ func (s *State) migrate() {
 		s.Banked, s.Cycle = s.Cycle, 0
 	}
 	s.DayXP, s.DayExtra = min(s.DayXP, DailyCap), ExtraCap // today's extra room went to the old pace
-	s.Pending = nil // old level-up notices no longer match
+	s.Pending = nil                                        // old level-up notices no longer match
 }
 
 // dayOf: the local calendar day. Clock rollback: a date earlier than the
