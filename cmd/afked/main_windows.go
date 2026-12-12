@@ -430,6 +430,9 @@ func main() {
 	wf := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-talents-forever.json", Path: filepath.Join(st.Dir(), "wow-talents-forever.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
 	buildlab.SetClassicSource(wf.Bytes)
 	buildlab.ClassicStale = func() { _ = os.Remove(wf.Path) }
+	// WoW Forever items for the character panel (stats and icons; ≤30 days).
+	wi := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-items-forever.json", Path: filepath.Join(st.Dir(), "wow-items-forever.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
+	buildlab.SetItemSource(wi.Bytes)
 	// WoW Forever gear progression (Build Lab): the same weekly builds file.
 	buildlab.SetGearSource(wb.Bytes)
 	buildlab.RetailStale = func() { _ = os.Remove(wt.Path) }

@@ -30,6 +30,9 @@ func buildBuildLab(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	if b.ClassBuilds != nil && (b.ClassBuilds.Edition == "WoW Forever" || b.GameKey == buildlab.ForeverKey) {
 		st.LabTop = b.ClassBuilds
 	}
+	if s.Tool == "loadout" {
+		s.Picks = gunsmithPicks(b, now)
+	}
 	y := headerBar(&L, b, st, m, width)
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	y += 14
@@ -234,7 +237,7 @@ func labWorkspace(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []
 		y += ph + 12
 	}
 	// Two columns when wide: editor left, results right.
-	wide := w >= 640 && t.ID != buildlab.RetailToolID && t.ID != buildlab.GearToolID && t.ID != buildlab.ForeverTalentToolID
+	wide := w >= 640 && t.ID != buildlab.RetailToolID && t.ID != buildlab.GearToolID && t.ID != buildlab.ForeverTalentToolID && t.ID != "loadout"
 	ew := w
 	if wide {
 		ew = w*0.62 - 8
@@ -279,9 +282,23 @@ func labWorkspace(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []
 		H = append(H, th...)
 		ey = ny
 	} else {
+		fs := t.Fields(s.Game.Key, s.Draft.Config)
+		if t.ID == "loadout" {
+			// The Gunsmith for the gun; the rest of the loadout below it.
+			to, th, ny := labGunsmith(m, s, st, pad, ey, ew)
+			O = append(O, to...)
+			H = append(H, th...)
+			ey = ny + 8
+			var rest []buildlab.Field
+			for _, f := range fs {
+				if f.ID != "weapon" && !strings.HasPrefix(f.ID, "gs.") {
+					rest = append(rest, f)
+				}
+			}
+			fs = rest
+		}
 		// Fields by group.
 		group := ""
-		fs := t.Fields(s.Game.Key, s.Draft.Config)
 		col := 0
 		half := (ew - 10) / 2
 		rowH := 0.0

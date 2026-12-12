@@ -282,6 +282,25 @@ func (o *Overlay) prefetchTalentIcons() {
 			}
 		}
 	}
+	// The character panel's item icons: equipped ones and the open slot's.
+	if items := buildlab.Items(); items != nil {
+		want := map[int]bool{}
+		for _, id := range buildlab.GearOf(s.Draft.Config) {
+			want[id] = true
+		}
+		if s.GearSlot != "" {
+			for i, it := range items.ForSlot(s.GearSlot) {
+				if i < 12 {
+					want[it.ID] = true
+				}
+			}
+		}
+		for id := range want {
+			if it, ok := items.Item(id); ok && it.Icon != "" && !o.Images.Has(it.Icon) {
+				urls = append(urls, it.Icon)
+			}
+		}
+	}
 	if len(urls) == 0 || !o.iconsLoading.CompareAndSwap(false, true) {
 		return
 	}

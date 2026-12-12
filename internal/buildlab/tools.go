@@ -181,8 +181,15 @@ func init() {
 		Applies:    func(g string, tags, kinds []string) bool { return has(kinds, "loadout") },
 		Fields: func(g string, c Config) []Field {
 			fs := []Field{{ID: "weapon", Label: "Weapon", Kind: "text", Required: true, Group: "Primary"}}
+			// The Gunsmith's slots (founder, 2026-12-12); builds saved before
+			// keep their numbered attachments.
+			for _, sl := range GunsmithSlots {
+				fs = append(fs, Field{ID: "gs." + sl, Label: sl, Kind: "text", Group: "Attachments"})
+			}
 			for i := 1; i <= 8; i++ {
-				fs = append(fs, Field{ID: fmt.Sprintf("att.%d", i), Label: fmt.Sprintf("Attachment %d", i), Kind: "text", Group: "Attachments"})
+				if id := fmt.Sprintf("att.%d", i); strings.TrimSpace(c[id]) != "" {
+					fs = append(fs, Field{ID: id, Label: fmt.Sprintf("Attachment %d", i), Kind: "text", Group: "Attachments"})
+				}
 			}
 			fs = append(fs,
 				Field{ID: "secondary", Label: "Secondary", Kind: "text", Group: "Loadout"},
@@ -195,25 +202,23 @@ func init() {
 		},
 		Validate: func(g string, c Config) (string, []string) {
 			st, notes := numbersValid(Tools["loadout"].Fields(g, c), c)
-			n := 0
-			for i := 1; i <= 8; i++ {
-				if strings.TrimSpace(c[fmt.Sprintf("att.%d", i)]) != "" {
-					n++
-				}
-			}
+			n := attachments(c)
 			if st == Valid && n == 0 {
 				return Incomplete, []string{"Add at least one attachment."}
+			}
+			if n > GunsmithLimit {
+				notes = append(notes, fmt.Sprintf("More than %d attachments needs a wildcard (Gunfighter in Black Ops).", GunsmithLimit))
 			}
 			return st, notes
 		},
 		Results: func(g string, c Config) []Result {
-			n := 0
-			for i := 1; i <= 8; i++ {
-				if strings.TrimSpace(c[fmt.Sprintf("att.%d", i)]) != "" {
-					n++
-				}
+			n := attachments(c)
+			rs := []Result{{Label: "Attachments", Value: fmt.Sprint(n), Emph: true}}
+			if n > 0 || strings.TrimSpace(c["weapon"]) != "" {
+				r := LoadoutRange(c["weapon"], c["range"], GunsmithOf(c))
+				rs = append(rs, Result{Label: "Range", Value: r.Range})
 			}
-			return []Result{{Label: "Attachments", Value: fmt.Sprint(n), Emph: true}}
+			return rs
 		},
 	})
 
@@ -581,4 +586,15 @@ func compResults(g string, c Config) []Result {
 		balance = "Missing: " + strings.Join(gaps, ", ")
 	}
 	return append(out, Result{Label: "Balance", Value: balance, Emph: true})
+}
+
+// attachments: a loadout's attachments (Gunsmith slots and numbered ones).
+func attachments(c Config) int {
+	n := len(GunsmithOf(c))
+	for i := 1; i <= 8; i++ {
+		if strings.TrimSpace(c[fmt.Sprintf("att.%d", i)]) != "" {
+			n++
+		}
+	}
+	return n
 }

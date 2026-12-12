@@ -67,6 +67,16 @@ jobs:
             age=$(( ($(date +%s) - $(date -d "$(jq -r .fetched /tmp/livef.json)" +%s)) / 86400 ))
             [ "$age" -lt 25 ] && cp /tmp/livef.json site/public/data/wow-talents-forever.json || echo "live copy too old: not republished"
           fi
+      - name: WoW Forever item data for Build Lab's character panel (Blizzard Game Data API; ≤30 days)
+        continue-on-error: true
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+        run: |
+          mkdir -p site/public/data
+          if [ -f site/public/data/wow-builds.json ] && go run ./cmd/wowtalents -edition forever -items site/public/data/wow-builds.json -out /tmp/wow-items-forever.json; then
+            cp /tmp/wow-items-forever.json site/public/data/wow-items-forever.json
+          fi
       - name: Push site/public to gh-pages
         run: |
           cp -r site/public /tmp/site && touch /tmp/site/.nojekyll

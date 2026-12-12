@@ -1,0 +1,216 @@
+package buildlab
+
+import (
+	"encoding/json"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+// WoW Forever items for the character panel (founder, 2026-12-12: "the
+// gear adder exactly like in the game"): the items top players use, with
+// their stats and icons from Blizzard's Game Data API (afked.ai/data/
+// wow-items-forever.json, refreshed with the talents; kept ≤30 days).
+
+// ItemFile is the published file.
+type ItemFile struct {
+	Source  string          `json:"source"`
+	Fetched string          `json:"fetched"`
+	Items   map[string]Item `json:"items"`
+}
+
+// Item is one item as the game's tooltip shows it.
+type Item struct {
+	ID       int        `json:"id"`
+	Name     string     `json:"name"`
+	Quality  string     `json:"quality"`
+	Slot     string     `json:"slot"`
+	Level    int        `json:"level"`
+	ReqLevel int        `json:"reqLevel"`
+	Armor    int        `json:"armor,omitempty"`
+	Stats    []ItemStat `json:"stats,omitempty"`
+	Equips   []string   `json:"equips,omitempty"`
+	Set      string     `json:"set,omitempty"`
+	Icon     string     `json:"icon,omitempty"`
+}
+
+// ItemStat: "Intellect" +10.
+type ItemStat struct {
+	Name  string `json:"name"`
+	Value int    `json:"value"`
+}
+
+// PaperDoll: the character panel's slots, in the game's order: left
+// column, right column, weapons along the bottom.
+var PaperDoll = struct{ Left, Right, Bottom []string }{
+	Left:   []string{"Head", "Neck", "Shoulder", "Back", "Chest", "Wrist"},
+	Right:  []string{"Hands", "Waist", "Legs", "Feet", "Finger 1", "Finger 2", "Trinket 1", "Trinket 2"},
+	Bottom: []string{"Main Hand", "Off Hand", "Ranged"},
+}
+
+// SlotAccepts: whether an item (by the API's inventory type) goes in a
+// panel slot.
+func SlotAccepts(slot, invType string) bool {
+	s, t := strings.ToLower(strings.TrimRight(slot, " 12")), strings.ToLower(invType)
+	switch s {
+	case "finger":
+		return t == "finger"
+	case "trinket":
+		return t == "trinket"
+	case "back":
+		return t == "back" || t == "cloak"
+	case "chest":
+		return t == "chest" || t == "robe"
+	case "main hand":
+		return t == "one-hand" || t == "main hand" || t == "two-hand"
+	case "off hand":
+		return t == "off hand" || t == "held in off-hand" || t == "shield" || t == "one-hand"
+	case "ranged":
+		return t == "ranged" || t == "ranged right" || t == "thrown" || t == "relic" || t == "libram" || t == "idol" || t == "totem" || t == "wand"
+	}
+	return s == t
+}
+
+var (
+	itemsMu   sync.RWMutex
+	itemsDat  *ItemFile
+	itemsSrc  func() []byte
+	itemsSeen []byte
+)
+
+// SetItemSource installs the loader (the app's daily data file).
+func SetItemSource(src func() []byte) {
+	itemsMu.Lock()
+	itemsSrc, itemsSeen, itemsDat = src, nil, nil
+	itemsMu.Unlock()
+}
+
+// SetItems installs data directly (tests).
+func SetItems(f *ItemFile) {
+	itemsMu.Lock()
+	itemsDat = f
+	itemsMu.Unlock()
+}
+
+// Items: the current item data, if fresh (≤30 days).
+func Items() *ItemFile {
+	itemsMu.RLock()
+	src, seen := itemsSrc, itemsSeen
+	itemsMu.RUnlock()
+	if src != nil {
+		if b := src(); len(b) > 0 && (len(b) != len(seen) || &b[0] != &seen[0]) {
+			var f ItemFile
+			if json.Unmarshal(b, &f) == nil && len(f.Items) > 0 {
+				itemsMu.Lock()
+				itemsSeen, itemsDat = b, &f
+				itemsMu.Unlock()
+			}
+		}
+	}
+	itemsMu.RLock()
+	defer itemsMu.RUnlock()
+	if itemsDat == nil {
+		return nil
+	}
+	if t, err := time.Parse(time.RFC3339, itemsDat.Fetched); err != nil || retailNow().Sub(t) > RetailMaxAge {
+		return nil
+	}
+	return itemsDat
+}
+
+// Item by ID.
+func (f *ItemFile) Item(id int) (Item, bool) {
+	if f == nil {
+		return Item{}, false
+	}
+	it, ok := f.Items[strconv.Itoa(id)]
+	return it, ok
+}
+
+// ForSlot: items that fit a panel slot, best first (item level, then name).
+func (f *ItemFile) ForSlot(slot string) []Item {
+	if f == nil {
+		return nil
+	}
+	var out []Item
+	for _, it := range f.Items {
+		if SlotAccepts(slot, it.Slot) {
+			out = append(out, it)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Level != out[j].Level {
+			return out[i].Level > out[j].Level
+		}
+		return out[i].Name < out[j].Name
+	})
+	return out
+}
+
+// GearOf reads the equipped items from a build ("g.Head" = item ID).
+func GearOf(c Config) map[string]int {
+	out := map[string]int{}
+	for k, v := range c {
+		if slot, ok := strings.CutPrefix(k, "g."); ok {
+			if id, err := strconv.Atoi(v); err == nil && id > 0 {
+				out[slot] = id
+			}
+		}
+	}
+	return out
+}
+
+// GearStats: what the equipped items add (attributes, armor, and their
+// equip effects as written), as stat lines for the build stats panel.
+func (f *ItemFile) GearStats(gear map[string]int) []StatLine {
+	by := map[string]*StatLine{}
+	var order []string
+	add := func(label string, v float64, unit, from string) {
+		if e := by[label]; e != nil {
+			e.Value += v
+			e.From = append(e.From, from)
+			return
+		}
+		by[label] = &StatLine{Label: label, Value: v, Unit: unit, From: []string{from}}
+		order = append(order, label)
+	}
+	for _, slot := range append(append(append([]string{}, PaperDoll.Left...), PaperDoll.Right...), PaperDoll.Bottom...) {
+		it, ok := f.Item(gear[slot])
+		if !ok {
+			continue
+		}
+		for _, s := range it.Stats {
+			add(s.Name, float64(s.Value), "", it.Name)
+		}
+		if it.Armor > 0 {
+			add("Armor", float64(it.Armor), "", it.Name)
+		}
+		for _, e := range it.Equips {
+			for _, l := range talentStats(it.Name, strings.TrimPrefix(e, "Equip: "), 1, 1) {
+				add(l.Label, l.Value, l.Unit, it.Name)
+			}
+			if m := reUpTo.FindStringSubmatch(e); m != nil {
+				v, _ := strconv.ParseFloat(m[2], 64)
+				add(strings.ToUpper(m[1][:1])+m[1][1:], v, "", it.Name)
+			}
+		}
+	}
+	out := make([]StatLine, 0, len(order))
+	for _, k := range order {
+		l := *by[k]
+		for i := range l.From {
+			l.From[i] = strings.TrimSuffix(l.From[i], " 1/1")
+		}
+		out = append(out, l)
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Label < out[j].Label })
+	return out
+}
+
+// reUpTo: classic equip text "Increases damage and healing done by magical
+// spells and effects by up to 12." → "damage and healing done by magical
+// spells and effects" +12.
+var reUpTo = regexp.MustCompile(`(?i)increases (.+?) by up to (\d+)`)

@@ -299,3 +299,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Tester audit: "All caught up" beside "5 new since you last looked" (VALORANT) | internal/layout:TestNoCaughtUpBesideNew |
 | 2026-12-12 | Tester audit: Marvel Rivals lines lost their hero; "ADJUSTMENTS" became a subject | internal/sources:TestSubHeadingKeepsHero |
 | 2026-12-12 | Tester audit: VALORANT "Fire rate 6.5 → 7" without its weapon | internal/sources:TestBoldWeaponHeading |
+| 2026-12-12 | Gunsmith: slot names map to the game's slots, range from the source first then the attachments, ranking by sources, patch trend and recency | internal/buildlab:TestGunsmith |
+| 2026-12-12 | Gunsmith bench: ten slots, top loadouts ranked, Use puts one on the bench, Compare shows both slot by slot with a range verdict | internal/layout:TestGunsmithBench |

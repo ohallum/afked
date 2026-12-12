@@ -58,6 +58,14 @@ type LabState struct {
 	// TalCmp: what the Forever build is compared with ("top:<spec>" or a
 	// saved build's ID; "" = nothing).
 	TalCmp string
+	// ForeverView: "" talents, "char" the character panel (gear);
+	// GearSlot: the slot whose item list is open.
+	ForeverView string
+	GearSlot    string
+	// Picks: the ranked published loadouts (Gunsmith, set by the layout
+	// from the briefing); GsCmp: the rank compared with the draft (0 none).
+	Picks []buildlab.LoadoutPick
+	GsCmp int
 }
 
 // Effect: what the overlay must do after a command.
@@ -173,6 +181,55 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 	}
 	if strings.HasPrefix(name, "tal") {
 		s.talent(name, arg)
+		return Effect{}
+	}
+	switch name {
+	case "fview":
+		s.ForeverView, s.GearSlot = arg, ""
+		return Effect{}
+	case "gslot":
+		if s.GearSlot == arg {
+			arg = ""
+		}
+		s.GearSlot = arg
+		return Effect{}
+	case "gpick", "gclear":
+		if s.GearSlot != "" {
+			before := s.Draft.Config.Clone()
+			if s.Draft.Config == nil {
+				s.Draft.Config = buildlab.Config{}
+			}
+			if name == "gclear" {
+				delete(s.Draft.Config, "g."+s.GearSlot)
+			} else {
+				s.Draft.Config["g."+s.GearSlot] = arg
+			}
+			s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
+			s.GearSlot = ""
+		}
+		return Effect{}
+	}
+	if name == "gsuse" || name == "gscmp" {
+		i, _ := strconv.Atoi(arg)
+		if i < 1 || i > len(s.Picks) {
+			return Effect{}
+		}
+		if name == "gscmp" {
+			if s.GsCmp == i {
+				i = 0
+			}
+			s.GsCmp = i
+			return Effect{}
+		}
+		p := s.Picks[i-1]
+		before := s.Draft.Config.Clone()
+		s.Draft.Config = buildlab.LoadoutConfig(p)
+		if s.Draft.Name == "" {
+			s.Draft.Name = p.Weapon
+		}
+		s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
+		s.GsCmp = 0
+		s.Notice = p.Weapon + " is in the Gunsmith. Change any slot, then save."
 		return Effect{}
 	}
 	if name == "fcmp" {
@@ -408,6 +465,8 @@ func LabFromStory(s briefing.Story, game LabGame) buildlab.Build {
 				b.Config["perks"] = strings.Trim(b.Config["perks"]+", "+sl.Value, ", ")
 			case name == "lethal" || name == "tactical":
 				b.Config[name] = sl.Value
+			case buildlab.GunsmithSlot(sl.Name) != "" && b.Config["gs."+buildlab.GunsmithSlot(sl.Name)] == "":
+				b.Config["gs."+buildlab.GunsmithSlot(sl.Name)] = sl.Value
 			default:
 				if n < 8 {
 					n++

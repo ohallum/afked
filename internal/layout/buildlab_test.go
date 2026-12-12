@@ -119,7 +119,7 @@ func TestBuildLabFlow(t *testing.T) {
 	story := briefing.Story{Item: sources.Item{Title: "Best MCW loadout", Source: "Dexerto", URL: "https://www.dexerto.com/x", Published: labNow,
 		Loadout: []sources.Slot{{Name: "Weapon", Value: "MCW"}, {Name: "Muzzle", Value: "Monolithic Suppressor"}, {Name: "Perk 1", Value: "Scavenger"}}}}
 	d := LabFromStory(story, labGames()[0])
-	if d.Tool != "loadout" || d.Config["weapon"] != "MCW" || d.Config["att.1"] != "Muzzle: Monolithic Suppressor" || d.Source.Creator != "Dexerto" {
+	if d.Tool != "loadout" || d.Config["weapon"] != "MCW" || d.Config["gs.Muzzle"] != "Monolithic Suppressor" || d.Source.Creator != "Dexerto" {
 		t.Fatalf("from story: %+v", d)
 	}
 }
@@ -392,5 +392,76 @@ func TestForeverBuildStats(t *testing.T) {
 	C := texts(Build(b, UIState{Page: PageBuildLab, Lab: s, LabLibrary: []buildlab.Build{saved}}, ApproxMeasurer{}, 900, 1900, labNow))
 	if !strings.Contains(C, "Yours vs Older build") || !strings.Contains(C, "+2%") || !strings.Contains(C, "Theirs") {
 		t.Fatal("comparison column")
+	}
+}
+
+// TestCharacterPanel (founder, 2026-12-12: "the gear adder exactly like in
+// the game, with the character panel"): slots down both sides and the
+// weapons below; a slot lists the items that fit; picking one equips it
+// and the build stats add it up.
+func TestCharacterPanel(t *testing.T) {
+	d := buildlab.SyntheticClassic(time.Now())
+	buildlab.SetClassic(d)
+	defer buildlab.SetClassic(nil)
+	buildlab.SetItems(&buildlab.ItemFile{Fetched: time.Now().UTC().Format(time.RFC3339), Items: map[string]buildlab.Item{
+		"10041": {ID: 10041, Name: "Dreamweave Circlet", Quality: "RARE", Slot: "Head", Level: 60, Stats: []buildlab.ItemStat{{Name: "Intellect", Value: 15}}},
+	}})
+	defer buildlab.SetItems(nil)
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+buildlab.ForeverKey, nil)
+	s.Do("fclass:"+strconv.Itoa(d.Classes[0].ID), nil)
+	s.Do("fview:char", nil)
+	b := briefing.Demo(labNow)
+	L := Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 1900, labNow)
+	slots := 0
+	for _, h := range L.Hits {
+		if strings.HasPrefix(h.URL, "gslot:") {
+			slots++
+		}
+	}
+	if slots != 17 {
+		t.Fatalf("%d slots, want 17", slots)
+	}
+	s.Do("gslot:Head", nil)
+	if !strings.Contains(texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 1900, labNow)), "Dreamweave Circlet") {
+		t.Fatal("the Head slot lists its items")
+	}
+	s.Do("gpick:10041", nil)
+	tx := texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 1900, labNow))
+	if buildlab.GearOf(s.Draft.Config)["Head"] != 10041 || !strings.Contains(tx, "Intellect") || !strings.Contains(tx, "+15") {
+		t.Fatal("equipped and counted in the stats")
+	}
+}
+
+// TestGunsmithBench (founder, 2026-12-12: "build them exactly like I'm
+// building them in the game … compare them and see which ones are better
+// for long or mid range"): ten Gunsmith slots, the ranked loadouts, Use
+// puts one on the bench, Compare shows both slot by slot with a verdict.
+func TestGunsmithBench(t *testing.T) {
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+labGames()[0].Key, nil)
+	s.Do("tool:loadout", nil)
+	b := briefing.Demo(labNow)
+	L := Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 3000, labNow)
+	slots := 0
+	for _, h := range L.Hits {
+		if h.Action == ActLabField && strings.HasPrefix(h.URL, "gs.") {
+			slots++
+		}
+	}
+	tx := texts(L)
+	if slots != 10 || len(s.Picks) < 2 || !strings.Contains(tx, "Top loadouts right now") || !strings.Contains(tx, "#1") {
+		t.Fatalf("bench: %d slots, %d picks", slots, len(s.Picks))
+	}
+	s.Do("gsuse:1", nil)
+	if s.Draft.Config["weapon"] != s.Picks[0].Weapon || len(buildlab.GunsmithOf(s.Draft.Config)) == 0 {
+		t.Fatalf("Use: %v", s.Draft.Config)
+	}
+	s.Do("gscmp:2", nil)
+	tx = texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 3000, labNow))
+	for _, want := range []string{"Compare", "Best range", "Longer fights:", "Close fights:", "not game stats"} {
+		if !strings.Contains(tx, want) {
+			t.Fatalf("compare is missing %q", want)
+		}
 	}
 }

@@ -63,6 +63,12 @@ func labForever(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, [
 	}
 	chip(pad+w-m.Width(ml, FontSmallB)-20, y, ml, "talmode", s.TalRemove, FontSmallB)
 	y += 36
+	// Talents or the character panel (founder, 2026-12-12: gear "exactly
+	// like in the game"); the stats panel adds both up.
+	vx := pad
+	vx += chip(vx, y, "Talents", "fview:", s.ForeverView == "", FontSmallB) + 6
+	chip(vx, y, "Character", "fview:char", s.ForeverView == "char", FontSmallB)
+	y += 38
 	// The talent under the pointer (or, with the keyboard, the last one
 	// clicked): its tooltip, as the game shows it.
 	focus := s.TalFocus
@@ -79,6 +85,8 @@ func labForever(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, [
 		statsW = math.Min(300, w*0.38)
 		treesW = w - statsW - 12
 	}
+	treesStart, hitsStart := len(O), len(H)
+	var charTip []Op
 	// Three trees side by side, like the game's talent frame.
 	minR, maxR, span := math.MaxInt32, -1, 1
 	treeMin := map[int]int{} // by tree position (the three share one API tree ID)
@@ -184,6 +192,16 @@ func labForever(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, [
 		}
 	}
 	treesTop := y
+	if s.ForeverView == "char" {
+		// The character panel replaces the trees (the stats stay beside it).
+		O, H = O[:treesStart], H[:hitsStart]
+		co, ch, cH, ctip := charPanel(m, s, st, pad, y, treesW)
+		O = append(O, co...)
+		H = append(H, ch...)
+		treeH = cH
+		tip = nil
+		charTip = ctip
+	}
 	// The build's stats beside the trees, and the comparison.
 	sx, sy := pad+treesW+12, y
 	if !side {
@@ -196,6 +214,7 @@ func labForever(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, [
 		to := gameTooltip(m, d, cl, a, focus, tip.x, tip.y, pad+w)
 		O = append(O, to...)
 	}
+	O = append(O, charTip...)
 	if side {
 		treeH = math.Max(treeH, sH)
 	} else {
@@ -324,11 +343,12 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 	y0 := y
 	pad := 12.0
 	in := w - 2*pad
-	mine := d.TalentStats(a)
+	mine := append(d.TalentStats(a), buildlab.Items().GearStats(buildlab.GearOf(s.Draft.Config))...)
 	// What it can be compared with.
 	type cmp struct {
 		id, label string
 		alloc     buildlab.CAlloc
+		gear      map[string]int
 	}
 	var opts []cmp
 	topNote := ""
@@ -342,7 +362,7 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 				tal[tp.ID] = tp.Rank
 			}
 			if ca, ok := d.AllocFromTalents(sp.Class, tal); ok {
-				opts = append(opts, cmp{"top:" + sp.Spec, fmt.Sprintf("Top %s (%d players)", sp.Spec, sp.Sample), ca})
+				opts = append(opts, cmp{"top:" + sp.Spec, fmt.Sprintf("Top %s (%d players)", sp.Spec, sp.Sample), ca, nil})
 			}
 		}
 	}
@@ -351,7 +371,7 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 			continue
 		}
 		if ca := buildlab.ReadCAlloc(b.Config); ca.Class == cl.ID {
-			opts = append(opts, cmp{b.ID, b.Name, ca})
+			opts = append(opts, cmp{b.ID, b.Name, ca, buildlab.GearOf(b.Config)})
 		}
 	}
 	if len(opts) == 0 && st.LabTop != nil {
@@ -369,7 +389,7 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 	otherName := ""
 	for _, o := range opts {
 		if o.id == s.TalCmp {
-			other, otherName = d.TalentStats(o.alloc), o.label
+			other, otherName = append(d.TalentStats(o.alloc), buildlab.Items().GearStats(o.gear)...), o.label
 		}
 	}
 	// Body first (to size the card), drawn over it after.
@@ -377,7 +397,7 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 	cy := y + pad
 	body = append(body, Op{Kind: OpText, X: x + pad, Y: cy, Text: "Build stats", Font: FontBodyB(), Color: T.Text})
 	cy += lineH(FontBodyB()) + 2
-	sub := "From your talents, at the ranks you hold."
+	sub := "From your talents and gear, on top of your base stats."
 	if otherName != "" {
 		sub = "Yours vs " + otherName + "."
 	}
@@ -461,7 +481,7 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 			Op{Kind: OpText, X: x + w - pad - m.Width("Theirs", FontBadge), Y: y0 + pad + 2, Text: "Theirs", Font: FontBadge, Color: T.Text3})
 	}
 	cy += 6
-	for _, l := range Wrap(m, "Only what Blizzard's talent text states as a number. Abilities and procs aren't counted. Your base stats and gear come next.", FontBadge, in, 4) {
+	for _, l := range Wrap(m, "Only what Blizzard's talent and item text states as a number, added on top of your base stats. Abilities and procs aren't counted.", FontBadge, in, 4) {
 		body = append(body, Op{Kind: OpText, X: x + pad, Y: cy, Text: l, Font: FontBadge, Color: T.Text3})
 		cy += lineH(FontBadge)
 	}

@@ -30,6 +30,7 @@ func main() {
 	out := flag.String("out", "wow-talents.json", "output file")
 	region := flag.String("region", "us", "API region")
 	edition := flag.String("edition", "", `"" = Retail, "forever" = WoW Forever`)
+	itemsFrom := flag.String("items", "", "write item data (stats, icons) for the gear IDs in this wow-builds.json instead of talents")
 	flag.Parse()
 	// Trim: values pasted into GitHub secrets often carry a trailing newline.
 	id, secret := strings.TrimSpace(os.Getenv("BLIZZARD_CLIENT_ID")), strings.TrimSpace(os.Getenv("BLIZZARD_CLIENT_SECRET"))
@@ -78,6 +79,12 @@ func main() {
 		}
 		time.Sleep(60 * time.Millisecond) // far under 36,000/hour
 		return json.Unmarshal(b, v)
+	}
+	if *itemsFrom != "" {
+		if err := writeItems(get, *itemsFrom, *edition, *out); err != nil {
+			fail(err)
+		}
+		return
 	}
 	var index map[string]any
 	if err := get("/data/wow/talent-tree/index", &index); err != nil {
