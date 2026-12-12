@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -8,63 +9,65 @@ import (
 	"afked/internal/xp"
 )
 
-// XP bar redesign (founder handoff, 2026-12-12): a large horizontal
-// component (emblem, level, counter, big bar with percentage), clickable
-// for a floating progression panel; responsive without overlapping
-// controls; the same XP state underneath.
+// Progression strip (founder handoffs 2026-12-12: "XP Bar & Leveling UI
+// Redesign", then "Full-Width XP & Progression Strip"): its own full-width
+// row under the toolbar; emblem | level & prestige | a bar taking most of
+// the width | counter over percentage; one click opens the panel; the
+// toolbar has no XP component; no overlaps or clipping at any width.
 func TestXPBarRedesign(t *testing.T) {
 	now := catchNow
 	b := briefing.Demo(now)
 	m := ApproxMeasurer{}
-	s := xp.Sample(15, 0, now)
+	s := xp.Sample(15, 1, now)
 	s.History = []xp.Gain{{Kind: xp.BriefDone, XP: 50, At: now.Unix() - 60}, {Kind: xp.Share, XP: 50, At: now.Unix() - 3600}}
+	plain := Build(b, UIState{Expanded: map[int]bool{}}, m, 1000, 700, now)
 	L := Build(b, UIState{Expanded: map[int]bool{}, XP: &s}, m, 1000, 700, now)
-	var bar *Hit
+	var strip *Hit
 	for i := range L.Hits {
 		if L.Hits[i].Action == ActXPPanel && L.Hits[i].Index == 0 {
-			bar = &L.Hits[i]
+			strip = &L.Hits[i]
 		}
 	}
-	if bar == nil || bar.W < 340 || bar.H != XPBarH {
-		t.Fatalf("large component: %+v", bar)
+	if strip == nil || strip.Y < TokChromeHeaderHeight || strip.W < 1000-2*ChromeFor(1000).PadX-1 || strip.H != XPStripH {
+		t.Fatalf("its own full-width row under the toolbar: %+v", strip)
+	}
+	if L.ViewY-plain.ViewY != XPStripSpace() {
+		t.Fatalf("the page moves down by the strip: %v vs %v", L.ViewY, plain.ViewY)
+	}
+	// The toolbar row holds no XP component.
+	for _, h := range L.Hits {
+		if h.Action == ActXPPanel && h.Y < TokChromeHeaderHeight {
+			t.Fatal("old XP component still in the toolbar")
+		}
 	}
 	tx := opsText(L.Header)
 	have, need := s.Progress()
-	for _, want := range []string{"Lv 15", comma(have) + " / " + comma(need) + " XP", "%"} {
+	for _, want := range []string{"Lv 15", "Prestige I", comma(have) + " / " + comma(need) + " XP", fmt.Sprintf("%d%%", int(float64(have)/float64(need)*100))} {
 		if !strings.Contains(tx, want) {
-			t.Fatalf("header missing %q", want)
+			t.Fatalf("strip missing %q", want)
 		}
 	}
-	// Order: logo → search → XP bar → controls → avatar → window controls.
-	var searchX, settingsX, profileX, closeX float64
-	for _, h := range L.Hits {
-		if h.Y > TokChromeHeaderHeight {
-			continue
-		}
-		switch h.Action {
-		case ActSearch:
-			searchX = h.X
-		case ActSettings:
-			settingsX = h.X
-		case ActProfile:
-			profileX = h.X
-		case ActClose:
-			closeX = h.X
+	// The track takes most of the width.
+	widest := 0.0
+	for _, o := range L.Header {
+		if o.Kind == OpRoundRect && o.Y > strip.Y && o.Y+o.H < strip.Y+strip.H && o.H >= 10 && o.H <= 16 && o.W > widest {
+			widest = o.W
 		}
 	}
-	if !(searchX < bar.X && bar.X+bar.W <= settingsX && settingsX < profileX && profileX < closeX) {
-		t.Fatalf("order: search %v bar %v-%v settings %v profile %v close %v", searchX, bar.X, bar.X+bar.W, settingsX, profileX, closeX)
+	if widest < strip.W*0.55 {
+		t.Fatalf("track %.0f of %.0f px", widest, strip.W)
 	}
-	// No overlapping header controls at any width; the bar shows down to 520.
-	for w := 440.0; w <= 1400; w += 40 {
+	// Every width: the strip shows emblem, level and bar; toolbar controls
+	// never overlap; nothing clips past the strip.
+	for w := 420.0; w <= 1400; w += 40 {
 		H := Build(b, UIState{Expanded: map[int]bool{}, XP: &s}, m, w, 700, now)
 		var hs []Hit
 		shown := false
 		for _, h := range H.Hits {
 			if h.Y < TokChromeHeaderHeight && h.H < TokChromeHeaderHeight {
 				hs = append(hs, h)
-				shown = shown || h.Action == ActXPPanel
 			}
+			shown = shown || (h.Action == ActXPPanel && h.Index == 0)
 		}
 		for i := range hs {
 			for j := i + 1; j < len(hs); j++ {
@@ -74,32 +77,36 @@ func TestXPBarRedesign(t *testing.T) {
 				}
 			}
 		}
-		if w >= 520 && !shown {
-			t.Fatalf("width %v: no XP bar", w)
+		if !shown || !strings.Contains(opsText(H.Header), "Lv 15") {
+			t.Fatalf("width %v: strip incomplete", w)
+		}
+		for _, o := range H.Header {
+			if o.Kind == OpText && o.Y > TokChromeHeaderHeight && o.X+m.Width(o.Text, o.Font) > w-ChromeFor(w).PadX+0.5 {
+				t.Fatalf("width %v: %q clips", w, o.Text)
+			}
 		}
 	}
-	// The panel: progress, XP to next level, recent XP, view all rewards.
-	P := Build(b, UIState{Expanded: map[int]bool{}, XP: &s, XPPanel: true}, m, 1000, 900, now)
+	// The panel opens under the strip, toward the right; it overlays.
+	P := Build(b, UIState{Expanded: map[int]bool{}, XP: &s, XPPanel: true}, m, 1000, 1100, now)
 	pt := opsText(P.Top)
-	for _, want := range []string{"Your progression", "Level 15", "XP until level 16", "Recent XP earned", "Finished a briefing", "+50 XP", "View all rewards"} {
+	for _, want := range []string{"Your progression", "Level 15", "XP until level 16", "Cosmetics unlocked", "Recent XP earned", "Finished a briefing", "View all rewards"} {
 		if !strings.Contains(pt, want) {
 			t.Fatalf("panel missing %q", want)
 		}
 	}
-	if P.Hits[0].Action != ActXPPanel || P.Hits[0].Index != 2 {
-		t.Fatal("the panel's button sits on top")
+	if P.Hits[0].Action != ActXPPanel || P.Hits[0].Index != 2 || P.ContentH != L.ContentH {
+		t.Fatal("panel: button on top, overlays without moving the page")
 	}
-	outside := false
-	for _, h := range P.Hits {
-		outside = outside || (h.Action == ActXPPanel && h.Index == 1 && h.W >= 1000)
-	}
-	if !outside || P.ContentH != L.ContentH {
-		t.Fatal("click outside closes; the panel overlays without resizing")
-	}
-	// Mid-animation the bar draws the shown value, not the resting one.
+	// Mid-animation the strip draws the shown level and fill.
 	A := Build(b, UIState{Expanded: map[int]bool{}, XP: &s, XPAnim: true, XPShownLevel: 14, XPShownFrac: 0.9, XPGlow: 1}, m, 1000, 700, now)
 	if !strings.Contains(opsText(A.Header), "Lv 14") || !strings.Contains(opsText(A.Header), "90%") {
-		t.Fatal("animation frames draw the shown level and fill")
+		t.Fatal("animation frames")
+	}
+	// XP off: no strip, the page starts right under the toolbar.
+	off := s
+	off.Enabled = false
+	if O := Build(b, UIState{Expanded: map[int]bool{}, XP: &off}, m, 1000, 700, now); O.ViewY != plain.ViewY {
+		t.Fatal("XP off: no strip")
 	}
 }
 

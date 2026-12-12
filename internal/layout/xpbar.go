@@ -41,70 +41,99 @@ func xpBarShown(st UIState) (level int, frac float64) {
 	return level, frac
 }
 
-// xpBar draws the component in [x, x+w) and returns its width (0 = none).
-func xpBar(L *Layout, st UIState, m Measurer, x, top, w float64) float64 {
+// The progression strip (founder handoff "Full-Width XP & Progression
+// Strip", 2026-12-12): its own row under the toolbar, across the whole
+// content width. Left to right: rank emblem | level & prestige | the XP
+// bar, which takes most of the width | counter over percentage. One click
+// anywhere opens the progression panel. It belongs to the player: the
+// same on every game, tab and page.
+
+// Strip geometry (the reference, about 20% more compact vertically).
+const (
+	XPStripH      = 50.0 // container height
+	XPStripGapTop = 6.0  // toolbar → strip
+	XPStripGapBot = 8.0  // strip → page
+)
+
+// XPStripSpace: the vertical space the strip adds under the toolbar.
+func XPStripSpace() float64 { return XPStripGapTop + XPStripH + XPStripGapBot }
+
+// xpStrip draws the strip at y across [x, x+w).
+func xpStrip(L *Layout, st UIState, m Measurer, x, y, w float64) {
 	s := st.XP
-	if s == nil || !s.Enabled || w < XPBarMinW {
-		return 0
+	if s == nil || !s.Enabled {
+		return
 	}
 	T := Theme
 	acc, _ := themeColor(*s)
-	h := XPBarH
-	y := top
+	h := XPStripH
 	level, frac := xpBarShown(st)
-	glow := st.XPGlow // 0..1 level-up illumination
-	open := st.XPPanel
+	glow := st.XPGlow
 	hover := st.Hover.Action == ActXPPanel && st.Hover.Index == 0
-	// Container: near-black, subtle purple outline (brighter when open,
-	// hovered or glowing).
-	edge := Mix(acc, T.PanelBg, 0.38+0.3*glow)
-	if open || hover {
-		edge = Mix(acc, T.PanelBg, 0.7)
+	// Sizes step down on narrow windows (never below readable).
+	narrow, tiny := w < 520, w < 400
+	es, lvSize, inPad := 40.0, 22.0, 14.0
+	cf := Font{Size: 12.5, Line: 16, Weight: 600}
+	if narrow {
+		es, lvSize, inPad = 34, 19, 10
+		cf = Font{Size: 11.5, Line: 15, Weight: 600}
 	}
-	L.Header = append(L.Header, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 11, Fill: Mix(0x05050A, Mix(acc, T.PanelBg, 0.25), 0.82-0.1*glow), Border: edge, HasBorder: true})
-	// Compact: emblem, level number and the bar (no counter, prestige
-	// chip or percentage).
-	if w < xpCompactW {
-		es := 30.0 * (1 + 0.12*glow)
-		L.Header = append(L.Header, EmblemOps(x+5+(30-es)/2, y+(h-es)/2, es, level, s.Prestige)...)
-		cx := x + 5 + 30 + 6
-		lf := Font{Size: 16, Line: 20, Weight: 800}
-		L.Header = append(L.Header, Op{Kind: OpText, X: cx, Y: y + 4, Text: fmt.Sprint(level), Font: lf, Color: 0xFFFFFF})
-		L.Header = append(L.Header, xpTrack(cx, y+h-16, x+w-8-cx, 9, frac, s.EquippedIn("bar"), glow, st.XPEdge)...)
-		L.Hits = append(L.Hits, Hit{X: x, Y: y, W: w, H: h, Action: ActXPPanel, Index: 0, Tip: xpTip(*s), Key: true})
-		L.XPPill = [4]float64{x, y, w, h}
-		return w
+	// Container: near-black with a faint purple tint, thin muted border.
+	edge := Mix(acc, T.PanelBg, 0.32+0.25*glow)
+	if hover || st.XPPanel {
+		edge = Mix(acc, T.PanelBg, 0.6)
 	}
-	// Emblem spanning both rows (pulses on level-up).
-	es := 38.0 * (1 + 0.12*glow)
-	L.Header = append(L.Header, EmblemOps(x+6+(38-es)/2, y+(h-es)/2, es, level, s.Prestige)...)
-	cx := x + 6 + 38 + 8
-	right := x + w - 10
-	// Upper row: level (big), prestige chip, XP counter (right).
-	lf := Font{Size: 18, Line: 22, Weight: 800}
+	L.Header = append(L.Header, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 11, Fill: Mix(0x05050A, Mix(acc, T.PanelBg, 0.3), 0.86), Border: edge, HasBorder: true})
+	// Rank emblem (lit briefly on a level-up).
+	ex, ey := x+inPad, y+(h-es)/2
+	if glow > 0 {
+		L.Header = append(L.Header, Op{Kind: OpPath, W: 1, Text: pathOf(poly(ex+es/2, ey+es/2, es*0.62, 32, 0, 0)), Fill: Mix(acc, T.PanelBg, 0.35*glow)})
+	}
+	g := es * (1 + 0.1*glow)
+	L.Header = append(L.Header, EmblemOps(ex+(es-g)/2, ey+(es-g)/2, g, level, s.Prestige)...)
+	cx := ex + es + 12
+	L.Header = append(L.Header, Op{Kind: OpLine, X: cx, Y: y + 12, W: 1, H: h - 24, Fill: Mix(acc, T.PanelBg, 0.25)})
+	cx += 12
+	// Level, with prestige and the day streak beneath in a smaller style.
+	lf := Font{Size: lvSize, Line: lvSize + 4, Weight: 800}
 	lv := fmt.Sprintf("Lv %d", level)
 	if s.Prestige > xp.PrestigeMax {
-		lv = fmt.Sprintf("PM %d", level)
+		lv = fmt.Sprintf("Prestige Master %d", level)
 	}
-	if w < 200 { // tight: a smaller level number keeps the bar readable
-		lf = Font{Size: 16, Line: 20, Weight: 800}
+	sub := ""
+	if s.Prestige > 0 && s.Prestige <= xp.PrestigeMax {
+		sub = "Prestige " + xp.Roman(s.Prestige)
+		if narrow {
+			sub = "P" + xp.Roman(s.Prestige)
+		}
 	}
-	L.Header = append(L.Header, Op{Kind: OpText, X: cx, Y: y + 3, Text: lv, Font: lf, Color: 0xFFFFFF})
-	tx := cx + m.Width(lv, lf) + 8
-	// Day streak: a small flame and the count.
-	if n := s.StreakNow(st.Now); n > 1 && w >= 250 {
-		L.Header = append(L.Header, flameIcon(tx+5, y+13, 14)...)
-		sn := fmt.Sprint(n)
-		L.Header = append(L.Header, Op{Kind: OpText, X: tx + 14, Y: y + 6, Text: sn, Font: FontSmallB, Color: 0xFDBA74})
-		tx += 14 + m.Width(sn, FontSmallB) + 8
+	streak := s.StreakNow(st.Now)
+	sf := Font{Size: 11.5, Line: 14, Weight: 600}
+	colW := m.Width(lv, lf)
+	if sub == "" && streak < 2 { // one line: center it
+		L.Header = append(L.Header, Op{Kind: OpText, X: cx, Y: y + (h-lineH(lf))/2, Text: lv, Font: lf, Color: 0xFFFFFF})
+	} else {
+		ty := y + (h-lineH(lf)-lineH(sf))/2
+		L.Header = append(L.Header, Op{Kind: OpText, X: cx, Y: ty, Text: lv, Font: lf, Color: 0xFFFFFF})
+		sx := cx
+		if sub != "" {
+			L.Header = append(L.Header, Op{Kind: OpText, X: sx, Y: ty + lineH(lf), Text: sub, Font: sf, Color: Mix(acc, 0xFFFFFF, 0.3)})
+			sx += m.Width(sub, sf) + 8
+		}
+		if streak >= 2 {
+			L.Header = append(L.Header, flameIcon(sx+5, ty+lineH(lf)+lineH(sf)/2, 12)...)
+			sn := fmt.Sprintf("%d days", streak)
+			if narrow {
+				sn = fmt.Sprint(streak)
+			}
+			L.Header = append(L.Header, Op{Kind: OpText, X: sx + 13, Y: ty + lineH(lf), Text: sn, Font: sf, Color: 0xFDBA74})
+			sx += 13 + m.Width(sn, sf)
+		}
+		colW = math.Max(colW, sx-cx)
 	}
-	if s.Prestige > 0 && s.Prestige <= xp.PrestigeMax && w >= 230 {
-		pc := "Prestige " + xp.Roman(s.Prestige)
-		pw := m.Width(pc, FontBadge) + 12
-		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx, Y: y + 6, W: pw, H: 17, Radius: 8.5, Fill: Mix(acc, T.PanelBg, 0.3), Border: Mix(acc, T.PanelBg, 0.6), HasBorder: true},
-			Op{Kind: OpText, X: tx + 6, Y: y + 6 + (17-lineH(FontBadge))/2, Text: pc, Font: FontBadge, Color: Mix(acc, 0xFFFFFF, 0.25)})
-		tx += pw + 6
-	}
+	// Counter over percentage, right-aligned (hidden at the smallest
+	// widths: the panel has them).
+	right := x + w - inPad
 	have, need := s.Progress()
 	counter := ""
 	if need > 0 {
@@ -112,45 +141,43 @@ func xpBar(L *Layout, st UIState, m Measurer, x, top, w float64) float64 {
 	} else if s.Prestige <= xp.PrestigeMax {
 		counter = "Prestige ready"
 	}
-	// "+25 XP": the earned amount, briefly, then it fades.
-	gain := ""
-	if st.XPGain > 0 && st.XPGainT > 0 {
-		gain = fmt.Sprintf("+%d XP", st.XPGain)
-	}
-	cf := Font{Size: 11.5, Line: 15, Weight: 600}
-	cw := m.Width(counter, cf)
-	showCounter := counter != "" && w >= 260 && right-cw > tx+m.Width(gain, cf)+8
-	if showCounter {
-		L.Header = append(L.Header, Op{Kind: OpText, X: right - cw, Y: y + 7, Text: counter, Font: cf, Color: Mix(0xC4B5FD, T.PanelBg, 0.85)})
-	}
-	if gain != "" {
-		a := st.XPGainT
-		gw := m.Width(gain, cf)
-		gx := tx
-		if gx+gw > right-(map[bool]float64{true: cw + 8}[showCounter]) {
-			gx = math.NaN() // no room: skip
-		}
-		if !math.IsNaN(gx) {
-			L.Header = append(L.Header, Op{Kind: OpText, X: gx, Y: y + 7 - 3*(1-a), Text: gain, Font: cf, Color: Mix(0x86EFAC, T.PanelBg, a)})
-		}
-	}
-	// Lower row: the big bar and its percentage.
-	pct := fmt.Sprintf("%d%%", int(frac*100+0.5)/1)
+	pct := fmt.Sprintf("%d%%", int(frac*100))
 	if need == 0 && !st.XPAnim {
 		pct = "MAX"
 	}
-	pf := Font{Size: 11, Line: 14, Weight: 700}
-	pw := m.Width(pct, pf) + 10
-	bx, by := cx, y+h-17
-	bw := right - pw - 4 - bx
-	bh := 11.0
-	O := xpTrack(bx, by, bw, bh, frac, s.EquippedIn("bar"), glow, st.XPEdge)
-	L.Header = append(L.Header, O...)
-	L.Header = append(L.Header, Op{Kind: OpRoundRect, X: right - pw, Y: by - 2, W: pw, H: 15, Radius: 7.5, Fill: Mix(acc, T.PanelBg, 0.16)},
-		Op{Kind: OpText, X: right - pw + 5, Y: by - 2 + (15-lineH(pf))/2, Text: pct, Font: pf, Color: Mix(0xC4B5FD, 0xFFFFFF, 0.3)})
+	pf := Font{Size: 11.5, Line: 14, Weight: 700}
+	rw := 0.0
+	if !tiny && counter != "" {
+		rw = math.Max(m.Width(counter, cf), m.Width(pct, pf))
+		ty := y + (h-lineH(cf)-lineH(pf))/2
+		L.Header = append(L.Header, Op{Kind: OpText, X: right - m.Width(counter, cf), Y: ty, Text: counter, Font: cf, Color: T.Text},
+			Op{Kind: OpText, X: right - m.Width(pct, pf), Y: ty + lineH(cf), Text: pct, Font: pf, Color: Mix(0xA78BFA, 0xFFFFFF, 0.2)})
+	}
+	// The bar takes everything in between.
+	bx := cx + colW + 18
+	bw := right - rw - 18 - bx
+	if rw == 0 {
+		bw = right - bx
+	}
+	bh := 13.0
+	if narrow {
+		bh = 11
+	}
+	by := y + (h-bh)/2
+	L.Header = append(L.Header, xpTrack(bx, by, bw, bh, frac, s.EquippedIn("bar"), glow, st.XPEdge)...)
+	// "+25 XP" at the bar's leading edge, briefly.
+	if st.XPGain > 0 && st.XPGainT > 0 {
+		gt := fmt.Sprintf("+%d XP", st.XPGain)
+		gw := m.Width(gt, FontBadge)
+		gx := math.Min(bx+bw*frac+6, bx+bw-gw)
+		if gx < bx {
+			gx = bx
+		}
+		a := st.XPGainT
+		L.Header = append(L.Header, Op{Kind: OpText, X: gx, Y: by - lineH(FontBadge) - 1 - 3*(1-a), Text: gt, Font: FontBadge, Color: Mix(0x86EFAC, T.PanelBg, a)})
+	}
 	L.Hits = append(L.Hits, Hit{X: x, Y: y, W: w, H: h, Action: ActXPPanel, Index: 0, Tip: xpTip(*s), Key: true})
 	L.XPPill = [4]float64{x, y, w, h}
-	return w
 }
 
 // xpTrack: the big bar. Dark track, rich purple fill with a lavender top
@@ -178,7 +205,7 @@ func xpTrack(x, y, w, h, p float64, barID string, glow, edge float64) []Op {
 	n := int(math.Max(1, math.Min(48, inner/3)))
 	for i := 0; i < n; i++ {
 		f := float64(i) / float64(n)
-		O = append(O, Op{Kind: OpRoundRect, X: x + h/2 + inner*f, Y: y, W: inner/float64(n) + 0.6, H: h, Fill: Mix(richC, deepC, f)})
+		O = append(O, Op{Kind: OpRoundRect, X: x + h/2 + inner*f, Y: y, W: inner/float64(n) + 1.2, H: h, Fill: Mix(richC, deepC, f)})
 	}
 	O = append(O, Op{Kind: OpRoundRect, X: x + fw - h, Y: y, W: h, H: h, Radius: h / 2, Fill: richC})
 	// Top light.
@@ -273,6 +300,19 @@ func xpPanel(L *Layout, st UIState, m Measurer, width, total float64, now time.T
 			cy += 14
 		}
 	}
+	// Cosmetic unlocks so far.
+	own, all := 0, 0
+	for _, r := range xp.AllRewards() {
+		if r.Slot == "badge" {
+			continue
+		}
+		all++
+		if _, ok := s.Unlocked[r.ID]; ok {
+			own++
+		}
+	}
+	O = append(O, Op{Kind: OpText, X: x + pad, Y: cy, Text: fmt.Sprintf("Cosmetics unlocked: %d of %d", own, all), Font: FontSmall, Color: T.Text2})
+	cy += lineH(FontSmall) + 12
 	// Daily challenges and the streak.
 	do, dh := dailyOps(m, *s, x+pad, cy, w-2*pad, now)
 	O = append(O, do...)
@@ -322,7 +362,7 @@ func xpPanel(L *Layout, st UIState, m Measurer, width, total float64, now time.T
 		{Kind: OpRoundRect, X: x - 1, Y: y - 1, W: w + 2, H: ph + 2, Radius: 17, Fill: Mix(acc, T.PanelBg, 0.45)},
 		{Kind: OpRoundRect, X: x, Y: y, W: w, H: ph, Radius: 16, Fill: Mix(deep, Mix(0x05050A, T.PanelBg, 0.5), 0.25)},
 	}
-	tipX := L.XPPill[0] + L.XPPill[2]/2
+	tipX := math.Min(math.Max(L.XPPill[0]+L.XPPill[2]-60, x+24), x+w-24) // toward the counter
 	card = append(card, Op{Kind: OpPath, W: 1, Text: fmt.Sprintf("M%.1f %.1f L%.1f %.1f L%.1f %.1f Z", tipX-8, y+0.5, tipX, y-7, tipX+8, y+0.5), Fill: Mix(acc, T.PanelBg, 0.45)})
 	L.Top = append(L.Top, append(card, O...)...)
 	// Inside the panel: a no-op catch so clicks there don't close it.
