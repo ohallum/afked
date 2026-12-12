@@ -1,0 +1,667 @@
+// Package xp is AFKed XP (founder handoff "AFKed XP", 2026-12-12; ADR-0022):
+// one universal level that follows the player across every game. XP comes
+// from using AFKed the way it's meant to be used (launch, read, play), with
+// daily caps so nobody grinds AFKed instead of their games. Everything is
+// local, deterministic and cosmetic: no intelligence is ever gated, no
+// network request is made, nothing here is a verified entitlement.
+package xp
+
+import (
+	"fmt"
+	"math"
+	"sort"
+	"strings"
+	"time"
+)
+
+// RuleVersion: bump when XP values change (stored with the state).
+const RuleVersion = 1
+
+// MaxLevel: base levels; prestige unlocks at MaxLevel.
+const MaxLevel = 100
+
+// DailyCap: repeatable XP per local day (one-time awards are separate).
+const DailyCap = 400
+
+// Need: XP to advance from level L (handoff §02): round to the nearest 25
+// of 100 + 25(L−1) + 0.12(L−1)².
+func Need(level int) int {
+	if level < 1 {
+		level = 1
+	}
+	l := float64(level - 1)
+	v := 100 + 25*l + 0.12*l*l
+	return int(math.Round(v/25)) * 25
+}
+
+// TotalTo: XP from level 1 to reach level L.
+func TotalTo(level int) int {
+	t := 0
+	for l := 1; l < level && l < MaxLevel+1; l++ {
+		t += Need(l)
+	}
+	return t
+}
+
+// Kind is a qualifying event type.
+type Kind string
+
+const (
+	AppLaunch      Kind = "app_launch"      // AFKed opened (once per local day)
+	GameLaunch     Kind = "game_launch"     // a detected game launched
+	BriefDone      Kind = "brief_done"      // a fresh briefing was read
+	TimeToPlay     Kind = "time_to_play"    // Time to Play from a briefing
+	ContentView    Kind = "content_view"    // a build, guide or patch opened
+	LinkClick      Kind = "link_click"      // a creator or Toolkit link opened
+	Save           Kind = "save"            // content saved (first save per item)
+	FavCreator     Kind = "fav_creator"     // a creator favorited (first time)
+	DiscoverGame   Kind = "discover_game"   // a game's briefing opened for the first time
+	FirstLaunch    Kind = "first_launch"    // a game launched for the first time with AFKed
+	Share          Kind = "share"           // AFKed's link copied to share
+	Return         Kind = "return"          // back after time away (Touch Grass)
+	BuildTool      Kind = "build_tool"      // Build Lab: first use of a tool for a game
+	BuildValid     Kind = "build_valid"     // Build Lab: a valid build saved (unique)
+	BuildImport    Kind = "build_import"    // Build Lab: a creator or shared build imported
+	BuildCustomize Kind = "build_customize" // Build Lab: an imported build changed and saved
+	BuildCompare   Kind = "build_compare"   // Build Lab: two builds compared
+	BuildShare     Kind = "build_share"     // Build Lab: a build shared
+)
+
+// Rule: XP for one event and how often it may pay.
+type Rule struct {
+	XP int
+	// DayMax: awards per local day for this kind (0 = no daily limit).
+	DayMax int
+	// Group: kinds sharing a daily limit (content_view+…); "" = own.
+	Group      string
+	GroupMax   int
+	PerGameDay bool // at most once per game per day
+	Unique     bool // once per content ID, ever
+	Once       bool // once per game (or once ever without a game)
+	WeekMax    int  // per ISO week
+	Repeatable bool // counts toward DailyCap
+}
+
+// Rules: the handoff's XP table (tunable defaults; values in ADR-0022).
+var Rules = map[Kind]Rule{
+	AppLaunch:      {XP: 50, DayMax: 1, Repeatable: true},
+	GameLaunch:     {XP: 25, DayMax: 3, PerGameDay: true, Repeatable: true},
+	BriefDone:      {XP: 50, DayMax: 3, Unique: true, Repeatable: true},
+	TimeToPlay:     {XP: 25, DayMax: 3, Unique: true, Repeatable: true},
+	ContentView:    {XP: 15, Group: "view", GroupMax: 8, Unique: true, Repeatable: true},
+	LinkClick:      {XP: 10, Group: "link", GroupMax: 5, Unique: true, Repeatable: true},
+	Save:           {XP: 15, DayMax: 3, Unique: true, Repeatable: true},
+	FavCreator:     {XP: 25, DayMax: 2, Unique: true, Repeatable: true},
+	DiscoverGame:   {XP: 50, Once: true},
+	FirstLaunch:    {XP: 100, Once: true},
+	Share:          {XP: 100, WeekMax: 1, Repeatable: false},
+	Return:         {XP: 0, Unique: true},
+	BuildTool:      {XP: 100, Unique: true},
+	BuildValid:     {XP: 25, DayMax: 3, Unique: true, Repeatable: true},
+	BuildImport:    {XP: 15, DayMax: 2, Unique: true, Repeatable: true},
+	BuildCustomize: {XP: 25, DayMax: 2, Unique: true, Repeatable: true},
+	BuildCompare:   {XP: 15, DayMax: 2, Unique: true, Repeatable: true},
+	BuildShare:     {XP: 50, WeekMax: 1, Unique: true},
+}
+
+// FirstShareBonus: the very first share (once ever).
+const FirstShareBonus = 150
+
+// FirstValidBuildBonus: the first valid build ever (Build Lab).
+const FirstValidBuildBonus = 100
+
+// Event is one qualifying action, emitted after the action succeeded.
+type Event struct {
+	ID      string    // idempotency key (deduplicated)
+	Kind    Kind      //
+	At      time.Time //
+	Game    string    // canonical game ID ("" = none)
+	Content string    // stable content ID (story, resource, creator…)
+	// Genre and Topic: the game's catalog tags and the content's topic kind
+	// (from the game's intelligence profile), for achievements.
+	Genre []string
+	Topic string
+	// Days: for Return, whole days away.
+	Days int
+	// Name: the game's display name (Passport).
+	Name string
+}
+
+// State is the player's progression (stored locally, versioned).
+type State struct {
+	Version     int    `json:"version"`
+	RuleVersion int    `json:"ruleVersion"`
+	Enabled     bool   `json:"enabled"`
+	Lifetime    int    `json:"lifetime"` // all XP ever
+	Cycle       int    `json:"cycle"`    // XP into the current level
+	Level       int    `json:"level"`
+	Prestige    int    `json:"prestige"`    // 0..9; 10 = Prestige Master
+	MasterLevel int    `json:"masterLevel"` // after Prestige IX
+	Banked      int    `json:"banked"`      // XP earned at level 100 before prestige
+	Started     string `json:"started"`     // local date of the first XP
+	FirstVer    string `json:"firstVersion,omitempty"`
+	// Mastery XP by canonical game ID (AFKed engagement, not game skill).
+	Mastery map[string]int `json:"mastery,omitempty"`
+	// Unlocked reward/achievement IDs -> unix time.
+	Unlocked map[string]int64 `json:"unlocked,omitempty"`
+	// Equipped: slot -> reward ID ("badges" holds up to 3, comma-separated).
+	Equipped map[string]string `json:"equipped,omitempty"`
+	Counters map[string]int    `json:"counters,omitempty"`
+	// Day / week buckets (local calendar).
+	Day      string         `json:"day"`
+	DayXP    int            `json:"dayXP"`
+	DayCount map[string]int `json:"dayCount,omitempty"`
+	Week     string         `json:"week"`
+	WeekCnt  map[string]int `json:"weekCount,omitempty"`
+	// Seen: unique-content and once-per-game keys (bounded; see trim).
+	Seen map[string]int64 `json:"seen,omitempty"`
+	// Recent event IDs (dedupe across windows and retries).
+	Recent []string `json:"recent,omitempty"`
+	// ActiveDays and the games visited / launched (Passport).
+	ActiveDays int               `json:"activeDays"`
+	Explored   map[string]bool   `json:"explored,omitempty"`
+	Names      map[string]string `json:"names,omitempty"`
+	Launched   map[string]bool   `json:"launched,omitempty"`
+	LastActive string            `json:"lastActive"` // local date
+	// Pending celebrations, shown when AFKed is in front.
+	Pending []Celebration `json:"pending,omitempty"`
+}
+
+// Celebration: a level-up, unlock or achievement to show.
+type Celebration struct {
+	Kind   string   `json:"kind"` // level | milestone | achievement | prestige | mastery
+	Level  int      `json:"level,omitempty"`
+	Title  string   `json:"title"`
+	Detail string   `json:"detail,omitempty"`
+	Reward []string `json:"reward,omitempty"` // reward IDs to offer (Equip now / Later)
+	At     int64    `json:"at"`
+}
+
+// Result: what one event did.
+type Result struct {
+	XP           int    // from the event itself
+	Bonus        int    // from achievements it unlocked
+	Reason       string // why it paid or didn't ("daily cap", "duplicate"…)
+	LevelsGained int
+	Unlocked     []string
+	Achievements []string
+}
+
+// New: a fresh state (XP on by default; the feature flag can turn it off).
+func New(now time.Time) State {
+	s := State{Version: 1, RuleVersion: RuleVersion, Enabled: true, Level: 1}
+	s.norm()
+	for _, id := range levelRewards[1] {
+		s.Unlocked[id] = now.Unix() // the defaults are yours from the start
+	}
+	return s
+}
+
+func (s *State) norm() {
+	if s.Level < 1 {
+		s.Level = 1
+	}
+	if s.Version == 0 {
+		s.Version = 1
+	}
+	if s.Mastery == nil {
+		s.Mastery = map[string]int{}
+	}
+	if s.Unlocked == nil {
+		s.Unlocked = map[string]int64{}
+	}
+	if s.Equipped == nil {
+		s.Equipped = map[string]string{}
+	}
+	if s.Counters == nil {
+		s.Counters = map[string]int{}
+	}
+	if s.DayCount == nil {
+		s.DayCount = map[string]int{}
+	}
+	if s.WeekCnt == nil {
+		s.WeekCnt = map[string]int{}
+	}
+	if s.Seen == nil {
+		s.Seen = map[string]int64{}
+	}
+	if s.Explored == nil {
+		s.Explored = map[string]bool{}
+	}
+	if s.Launched == nil {
+		s.Launched = map[string]bool{}
+	}
+	if s.Names == nil {
+		s.Names = map[string]string{}
+	}
+}
+
+// dayOf: the local calendar day. Clock rollback: a date earlier than the
+// last bucket keeps the current bucket (no fresh caps from turning the
+// clock back; travel forward is just a new day).
+func (s *State) roll(now time.Time) {
+	day := now.Format("2006-01-02")
+	y, w := now.ISOWeek()
+	week := fmt.Sprintf("%d-W%02d", y, w)
+	if s.Day == "" || day > s.Day {
+		s.Day, s.DayXP, s.DayCount = day, 0, map[string]int{}
+	}
+	if s.Week == "" || week > s.Week {
+		s.Week, s.WeekCnt = week, map[string]int{}
+	}
+	if s.LastActive != s.Day {
+		if s.LastActive == "" || s.Day > s.LastActive {
+			s.ActiveDays++
+			s.LastActive = s.Day
+		}
+	}
+	if s.Started == "" {
+		s.Started = day
+	}
+}
+
+const recentMax = 400
+
+// Apply processes one event: eligibility, XP, level, mastery, unlocks and
+// achievements, all at once. The same event ID never pays twice.
+func (s *State) Apply(e Event, now time.Time) Result {
+	s.norm()
+	if !s.Enabled {
+		return Result{Reason: "XP off"}
+	}
+	if e.ID != "" {
+		for _, id := range s.Recent {
+			if id == e.ID {
+				return Result{Reason: "duplicate"}
+			}
+		}
+		s.Recent = append(s.Recent, e.ID)
+		if len(s.Recent) > recentMax {
+			s.Recent = s.Recent[len(s.Recent)-recentMax:]
+		}
+	}
+	s.roll(now)
+	if e.Game != "" && e.Name != "" {
+		s.Names[e.Game] = e.Name
+	}
+	r, ok := Rules[e.Kind]
+	if !ok {
+		return Result{Reason: "unknown event"}
+	}
+	res := Result{}
+	// Per-kind eligibility.
+	key := ""
+	switch {
+	case r.Once:
+		key = "once:" + string(e.Kind) + ":" + e.Game
+	case r.Unique && e.Content != "":
+		key = "u:" + string(e.Kind) + ":" + e.Content
+	}
+	if key != "" {
+		if _, done := s.Seen[key]; done {
+			res.Reason = "already counted"
+			s.track(e, &res, now)
+			return res
+		}
+	}
+	if r.PerGameDay {
+		k := "gd:" + string(e.Kind) + ":" + e.Game
+		if s.DayCount[k] > 0 {
+			res.Reason = "once per game per day"
+			return res
+		}
+		s.DayCount[k]++
+	}
+	if r.DayMax > 0 && s.DayCount[string(e.Kind)] >= r.DayMax {
+		res.Reason = "daily limit"
+		s.track(e, &res, now)
+		return res
+	}
+	if r.Group != "" && s.DayCount["g:"+r.Group] >= r.GroupMax {
+		res.Reason = "daily limit"
+		s.track(e, &res, now)
+		return res
+	}
+	if r.WeekMax > 0 && s.WeekCnt[string(e.Kind)] >= r.WeekMax {
+		res.Reason = "weekly limit"
+		s.track(e, &res, now)
+		return res
+	}
+	xp := r.XP
+	if r.Repeatable {
+		left := DailyCap - s.DayXP
+		if left <= 0 {
+			res.Reason = "daily cap"
+			s.track(e, &res, now)
+			return res
+		}
+		if xp > left {
+			xp = left
+		}
+		s.DayXP += xp
+	}
+	// Bonuses (one-time, outside the cap).
+	if e.Kind == Share && s.Counters["shares"] == 0 {
+		xp += FirstShareBonus
+	}
+	if e.Kind == BuildValid && s.Counters["builds_valid"] == 0 {
+		xp += FirstValidBuildBonus
+	}
+	if key != "" {
+		s.Seen[key] = now.Unix()
+		s.trimSeen()
+	}
+	s.DayCount[string(e.Kind)]++
+	if r.Group != "" {
+		s.DayCount["g:"+r.Group]++
+	}
+	if r.WeekMax > 0 {
+		s.WeekCnt[string(e.Kind)]++
+	}
+	res.XP = xp
+	s.grant(xp, e.Game, now, &res)
+	s.track(e, &res, now)
+	return res
+}
+
+// track: counters and achievements (paid or not: reading the 51st guide
+// still counts toward Lore Accurate even after the day's cap).
+func (s *State) track(e Event, res *Result, now time.Time) {
+	c := s.Counters
+	switch e.Kind {
+	case GameLaunch:
+		c["game_launches"]++
+		if e.Game != "" && !s.Launched[e.Game] {
+			s.Launched[e.Game] = true
+			s.Explored[e.Game] = true
+		}
+	case FirstLaunch:
+		if e.Game != "" {
+			s.Launched[e.Game] = true
+			s.Explored[e.Game] = true
+		}
+	case DiscoverGame:
+		if e.Game != "" {
+			s.Explored[e.Game] = true
+		}
+	case BriefDone:
+		c["briefs"]++
+	case TimeToPlay:
+		c["time_to_play"]++
+	case ContentView:
+		if res.Reason == "already counted" {
+			break
+		}
+		c["views"]++
+		switch e.Topic {
+		case "build", "loadout":
+			c["view_builds"]++
+		case "patch":
+			c["view_patches"]++
+		case "boss":
+			c["view_boss"]++
+		case "farm", "economy":
+			c["view_farm"]++
+		case "base":
+			c["view_base"]++
+		case "deck":
+			c["view_decks"]++
+		case "setup":
+			c["view_setups"]++
+		case "mods":
+			c["view_mods"]++
+		case "map":
+			c["view_maps"]++
+		case "discovery":
+			c["view_secrets"]++
+		case "meta":
+			c["view_meta"]++
+		}
+		if e.Topic != "patch" {
+			c["guides"]++
+		}
+		for _, g := range e.Genre {
+			c["genre:"+g]++
+		}
+	case LinkClick:
+		if res.Reason != "already counted" {
+			c["links"]++
+		}
+	case Save:
+		if res.Reason != "already counted" {
+			c["saves"]++
+			if e.Topic == "farm" || e.Topic == "build" || e.Topic == "loadout" {
+				c["save_gear"]++
+			}
+		}
+	case FavCreator:
+		if res.Reason != "already counted" {
+			c["favorites"]++
+		}
+	case Share:
+		if res.XP > 0 || res.Reason == "weekly limit" {
+			c["shares"]++
+		}
+	case Return:
+		if e.Days >= 7 {
+			c["away7"]++
+		}
+		if e.Days >= 30 {
+			c["away30"]++
+		}
+	case BuildTool:
+		c["build_tools"]++
+	case BuildValid:
+		if res.Reason != "already counted" {
+			c["builds_valid"]++
+			if e.Game != "" {
+				c["build_game:"+e.Game]++
+			}
+		}
+	case BuildImport:
+		c["builds_imported"]++
+	case BuildCustomize:
+		c["builds_customized"]++
+	case BuildCompare:
+		c["builds_compared"]++
+	case BuildShare:
+		c["builds_shared"]++
+	}
+	s.checkAchievements(res, now)
+}
+
+// grant adds XP: lifetime, level progress (with overflow), banked XP at
+// the top, Prestige Master levels after Prestige IX, and game mastery.
+func (s *State) grant(xp int, game string, now time.Time, res *Result) {
+	if xp <= 0 {
+		return
+	}
+	s.Lifetime += xp
+	if game != "" {
+		before := MasteryTier(s.Mastery[game])
+		s.Mastery[game] += xp
+		if t := MasteryTier(s.Mastery[game]); t > before {
+			id := fmt.Sprintf("mastery:%s:%d", game, t)
+			s.Unlocked[id] = now.Unix()
+			res.Unlocked = append(res.Unlocked, id)
+			s.Counters["mastery_tiers"]++
+			s.Pending = append(s.Pending, Celebration{Kind: "mastery", Title: MasteryNames[t-1] + " mastery", Detail: game, Reward: []string{id}, At: now.Unix()})
+		}
+	}
+	if s.Prestige > PrestigeMax {
+		s.Cycle += xp
+		for s.Cycle >= MasterNeed {
+			s.Cycle -= MasterNeed
+			s.MasterLevel++
+			res.LevelsGained++
+			s.Pending = append(s.Pending, Celebration{Kind: "level", Level: s.MasterLevel, Title: fmt.Sprintf("Prestige Master %d", s.MasterLevel), At: now.Unix()})
+		}
+		return
+	}
+	if s.Level >= MaxLevel {
+		s.Banked += xp
+		return
+	}
+	s.Cycle += xp
+	for s.Level < MaxLevel && s.Cycle >= Need(s.Level) {
+		s.Cycle -= Need(s.Level)
+		s.Level++
+		res.LevelsGained++
+		s.levelUp(now, res)
+	}
+	if s.Level >= MaxLevel {
+		s.Banked += s.Cycle
+		s.Cycle = 0
+	}
+}
+
+// MasterNeed: XP per Prestige Master level (uncapped).
+const MasterNeed = 5000
+
+// PrestigeMax: Prestige IX; after it, Prestige Master.
+const PrestigeMax = 9
+
+func (s *State) levelUp(now time.Time, res *Result) {
+	rewards := RewardsAtLevel(s.Level, s.Prestige)
+	for _, id := range rewards {
+		if _, ok := s.Unlocked[id]; !ok {
+			s.Unlocked[id] = now.Unix()
+			res.Unlocked = append(res.Unlocked, id)
+		}
+	}
+	rk := RankAt(s.Level)
+	c := Celebration{Kind: "level", Level: s.Level, Title: fmt.Sprintf("Level %d", s.Level), Detail: rk.Name, At: now.Unix()}
+	if len(rewards) > 0 {
+		c.Kind, c.Reward = "milestone", rewards
+		if rk.Level == s.Level {
+			c.Title = fmt.Sprintf("Level %d · %s", s.Level, rk.Name)
+		}
+	}
+	// Coalesce: several plain level-ups in one grant show as the last.
+	if n := len(s.Pending); n > 0 && s.Pending[n-1].Kind == "level" && c.Kind == "level" && s.Pending[n-1].At == c.At {
+		s.Pending[n-1] = c
+	} else {
+		s.Pending = append(s.Pending, c)
+	}
+	if s.Level >= MaxLevel {
+		s.Counters["reached_100"] = 1
+	}
+}
+
+// CanPrestige: level 100 and prestiges left.
+func (s *State) CanPrestige() bool { return s.Level >= MaxLevel && s.Prestige < PrestigeMax }
+
+// DoPrestige: the player confirmed. Level back to 1, everything earned kept
+// (titles, rewards, mastery, lifetime XP); banked XP applies once.
+func (s *State) DoPrestige(now time.Time) (Result, error) {
+	s.norm()
+	if !s.CanPrestige() {
+		return Result{}, fmt.Errorf("not eligible")
+	}
+	s.Prestige++
+	s.Level, s.Cycle = 1, 0
+	res := Result{}
+	for _, id := range PrestigeRewards(s.Prestige) {
+		s.Unlocked[id] = now.Unix()
+		res.Unlocked = append(res.Unlocked, id)
+	}
+	s.Counters["prestiges"] = s.Prestige
+	s.Pending = append(s.Pending, Celebration{Kind: "prestige", Title: "Prestige " + Roman(s.Prestige) + " · " + PrestigeNames[s.Prestige-1], Reward: PrestigeRewards(s.Prestige), At: now.Unix()})
+	bank := s.Banked
+	s.Banked = 0
+	if s.Prestige >= PrestigeMax {
+		// Prestige IX done: the next level-100 becomes Prestige Master.
+	}
+	if bank > 0 {
+		// Banked XP is applied once, without counting as lifetime again.
+		s.Lifetime -= bank
+		s.grant(bank, "", now, &res)
+	}
+	s.checkAchievements(&res, now)
+	return res, nil
+}
+
+// EnterMaster: after Prestige IX at level 100, Prestige Master (uncapped).
+func (s *State) EnterMaster(now time.Time) bool {
+	if s.Prestige != PrestigeMax || s.Level < MaxLevel {
+		return false
+	}
+	s.Prestige = PrestigeMax + 1
+	s.Cycle, s.MasterLevel = s.Banked, 0
+	s.Banked = 0
+	res := Result{}
+	for s.Cycle >= MasterNeed {
+		s.Cycle -= MasterNeed
+		s.MasterLevel++
+		res.LevelsGained++
+	}
+	s.Unlocked["title:prestige-master"] = now.Unix()
+	s.Pending = append(s.Pending, Celebration{Kind: "prestige", Title: "Prestige Master", Detail: "Uncapped levels from here.", Reward: []string{"title:prestige-master"}, At: now.Unix()})
+	return true
+}
+
+// Progress: XP into the level and XP needed (Need of the level; at 100
+// waiting to prestige, the banked XP over 0).
+func (s State) Progress() (have, need int) {
+	switch {
+	case s.Prestige > PrestigeMax:
+		return s.Cycle, MasterNeed
+	case s.Level >= MaxLevel:
+		return s.Banked, 0
+	}
+	return s.Cycle, Need(s.Level)
+}
+
+func (s *State) trimSeen() {
+	const max = 6000
+	if len(s.Seen) <= max {
+		return
+	}
+	type kv struct {
+		k string
+		t int64
+	}
+	var all []kv
+	for k, t := range s.Seen {
+		if strings.HasPrefix(k, "once:") {
+			continue // durable one-time flags are never trimmed
+		}
+		all = append(all, kv{k, t})
+	}
+	sort.Slice(all, func(i, j int) bool { return all[i].t < all[j].t })
+	for i := 0; i < len(all) && len(s.Seen) > max; i++ {
+		delete(s.Seen, all[i].k)
+	}
+}
+
+// PopCelebrations returns and clears pending celebrations.
+func (s *State) PopCelebrations() []Celebration {
+	c := s.Pending
+	s.Pending = nil
+	return c
+}
+
+// Roman numerals for prestige I–IX.
+func Roman(n int) string {
+	r := []string{"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"}
+	if n >= 0 && n < len(r) {
+		return r[n]
+	}
+	return fmt.Sprint(n)
+}
+
+// Sample: a deterministic state at a level and prestige, for previews and
+// screenshots only (never saved as a player's progress).
+func Sample(level, prestige int, now time.Time) State {
+	s := New(now)
+	res := Result{}
+	for p := 0; p < prestige; p++ {
+		s.grant(TotalTo(MaxLevel), "", now, &res)
+		s.DoPrestige(now)
+	}
+	if level > 1 {
+		s.grant(TotalTo(level)+Need(level)/3, "", now, &res)
+	}
+	s.Pending = nil
+	return s
+}

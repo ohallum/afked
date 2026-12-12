@@ -26,6 +26,7 @@ import (
 	"afked/internal/images"
 	"afked/internal/sources"
 	"afked/internal/store"
+	"afked/internal/xp"
 )
 
 // UI is the overlay. Implementations must be safe to call from any goroutine.
@@ -145,7 +146,11 @@ type App struct {
 	// ClassBuilds: top players' builds for an exact edition, cached.
 	ClassBuilds func(key string) *briefing.ClassBuilds
 	// IntelProfile: the game's intelligence profile (ADR-0021).
-	IntelProfile   func(key string) *catalog.IntelProfile
+	IntelProfile func(key string) *catalog.IntelProfile
+	// Version: AFKed's version; OriginalRoster: the launch game list
+	// (XP legacy cosmetics, local history only).
+	Version        string
+	OriginalRoster map[string]bool
 	SkipLoading    time.Duration // no loading screen if the cache is newer than this
 	RelaunchWindow time.Duration // Evolution §21: a relaunch this soon with nothing new stays quiet
 	FetchTimeout   time.Duration
@@ -156,6 +161,7 @@ type App struct {
 	paused   bool // tray "Pause briefings" (until resumed or restart)
 	settings store.Settings
 	state    *store.State
+	lastGain xpGain
 	active   *session
 }
 
@@ -219,6 +225,7 @@ func (a *App) SetSettings(s store.Settings) {
 // Run polls for games until ctx is cancelled. Cost when idle: one process
 // snapshot and one registry read every PollEvery.
 func (a *App) Run(ctx context.Context) {
+	a.xpAppStart()
 	go a.prefetchLoop(ctx)
 	t := time.NewTicker(a.PollEvery)
 	defer t.Stop()
@@ -298,6 +305,12 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 		(gs.SteamChecked.IsZero() || now.Sub(gs.SteamChecked) > steamRecheck)
 	gs.Launches++
 	a.state.Metrics.GameLaunches++
+	// AFKed XP: a detected launch (once per game per day); the first one
+	// with AFKed is a one-time bonus.
+	if gs.Launches == 1 {
+		a.awardLocked(xp.Event{ID: "first:" + g.Key, Kind: xp.FirstLaunch, Game: g.Key})
+	}
+	a.awardLocked(xp.Event{ID: fmt.Sprintf("launch:%s:%d", g.Key, now.Unix()), Kind: xp.GameLaunch, Game: g.Key})
 	prevKey, prevVisible := "", false
 	if a.active != nil {
 		prevKey, prevVisible = a.active.game.Key, a.active.visible
@@ -829,6 +842,10 @@ func (a *App) ShowGame(key string) bool {
 			}
 		}
 	}
+	if gs != nil || a.CatalogGame != nil {
+		// AFKed XP: the first time a game's briefing is opened (once per game).
+		a.awardLocked(xp.Event{ID: "discover:" + key, Kind: xp.DiscoverGame, Game: key})
+	}
 	if gs == nil && a.CatalogGame != nil {
 		// A suggested game from Discover: look-only, nothing counted.
 		if name, id, ok := a.CatalogGame(key); ok {
@@ -1238,6 +1255,10 @@ func (a *App) Dismiss() {
 		a.active.visible = false
 	}
 	a.state.Metrics.Dismissals++
+	// AFKed XP: Time to Play from a briefing with something new in it.
+	if b := a.last; b.GameKey != "" && b.NewsCount() > 0 {
+		a.awardLocked(xp.Event{ID: "ttp:" + b.GameKey + ":" + b.Generated.Format(time.RFC3339), Kind: xp.TimeToPlay, Game: b.GameKey, Content: b.GameKey + "@" + b.Generated.Format(time.RFC3339)})
+	}
 	a.mu.Unlock()
 	a.setOnScreen("")
 	a.UI.Hide()
@@ -1266,6 +1287,7 @@ func (a *App) OpenStory(s briefing.Story) {
 		a.state.Metrics.StoriesOpened++
 	}
 	a.mu.Unlock()
+	a.storyEvent(s)
 	if err := a.Opener(u); err != nil {
 		a.Log("open %s: %v", u, err)
 	}
@@ -1305,6 +1327,7 @@ func (a *App) ReadStory(s briefing.Story) {
 		a.state.Metrics.StoriesRead++
 	}
 	a.mu.Unlock()
+	a.storyEvent(s)
 	a.saveState()
 }
 
@@ -1738,6 +1761,12 @@ func (a *App) Viewed(key string, ids []string) {
 	for id := range gs.ViewedSig {
 		if _, ok := gs.Viewed[id]; !ok {
 			delete(gs.ViewedSig, id)
+		}
+	}
+	// AFKed XP: the Catch Up of a briefing with something new was seen.
+	for _, id := range ids {
+		if strings.HasPrefix(id, "overview:") && a.last.GameKey == key && a.last.NewsCount() > 0 {
+			a.briefReadLocked(key, strings.TrimPrefix(id, "overview:"))
 		}
 	}
 	cut := now.Add(-viewedKeep).Unix()
@@ -2211,6 +2240,7 @@ func (a *App) ResourceOpened(key, id string) {
 		gs.ResOpened = map[string]int64{}
 	}
 	gs.ResOpened[id] = a.Now().Unix()
+	a.awardLocked(xp.Event{ID: "res:" + key + ":" + id + ":" + a.Now().Format("2006-01-02"), Kind: xp.LinkClick, Game: key, Content: "res:" + id})
 	a.mu.Unlock()
 	a.saveState()
 }
@@ -2274,6 +2304,7 @@ func (a *App) ToggleSavedVideo(v store.SavedVideo) {
 		if len(out) > store.MaxSavedVideos {
 			out = out[:store.MaxSavedVideos]
 		}
+		a.awardLocked(xp.Event{ID: "save:" + v.URL, Kind: xp.Save, Content: "save:" + v.URL})
 	}
 	a.state.SavedVideos = out
 	a.mu.Unlock()
@@ -2300,6 +2331,7 @@ func (a *App) ToggleCreatorFavorite(fc store.FavCreator) {
 			fc.Added = a.Now()
 		}
 		out = append(out, fc)
+		a.awardLocked(xp.Event{ID: "fav:" + fc.Key, Kind: xp.FavCreator, Content: "creator:" + fc.Key})
 	}
 	a.state.FavCreators = out
 	a.snapFavsLocked()

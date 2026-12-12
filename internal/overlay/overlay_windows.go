@@ -22,6 +22,7 @@ import (
 	"afked/internal/resources"
 	"afked/internal/store"
 	"afked/internal/winapi"
+	"afked/internal/xp"
 )
 
 const (
@@ -32,6 +33,7 @@ const (
 	msgHotkey
 	msgNotify
 	msgMinimize
+	msgXP
 	timerID   = 1
 	animID    = 2  // loading bar + fade-in (30 ms, only while animating)
 	pulseID   = 3  // AFKed Pulse: close the confirmation after a moment
@@ -43,6 +45,7 @@ const (
 	teaserID  = 8  // minimized: hide the new-content teaser
 	discordID = 12 // after the Discord button: quick checks while Discord comes forward
 	shareID   = 13 // Share AFKed: the copied state's frames (only while it changes)
+	xpID      = 14 // AFKed XP: "+XP" float and celebration frames (only while they move)
 )
 
 // MiniRefresh: how often a minimized AFKed checks for news (founder,
@@ -136,6 +139,15 @@ type Callbacks struct {
 	// IntelPrefs: save a game's intelligence choices (mode, topic, opens).
 	IntelPrefs       func(key string, p store.IntelPrefs)
 	ToggleSavedVideo func(store.SavedVideo)
+	// AFKed XP (ADR-0022): progression state, the last gain, Locker
+	// equips, prestige, pending celebrations, and a share that worked.
+	XP             func() xp.State
+	XPGain         func() (int, time.Time)
+	XPEquip        func(id string) error
+	XPUnequip      func(slot, id string)
+	XPPrestige     func() error
+	XPCelebrations func() []xp.Celebration
+	Shared         func()
 	// AppVersion for the About page.
 	AppVersion     func() string
 	ResourcePrefs  func(gameKey string) resources.Prefs
@@ -145,7 +157,8 @@ type Callbacks struct {
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
 type Overlay struct {
-	CB Callbacks
+	CB  Callbacks
+	xpu xpUI
 	// Logf records when the window really reaches the screen (founder
 	// debug 2026-12-09: the log must answer "did it come up?"). nil = off.
 	Logf func(format string, args ...any)
@@ -451,6 +464,7 @@ func (o *Overlay) relayout() {
 	if o.CB.SavedVideos != nil {
 		o.st.SavedVideos = o.CB.SavedVideos() // global
 	}
+	o.syncXP()
 	if o.CB.AppVersion != nil {
 		o.st.AppVersion = o.CB.AppVersion()
 	}
@@ -1123,9 +1137,56 @@ func (o *Overlay) activate(h layout.Hit) {
 		if winapi.SetClipboardText(o.hwnd, layout.ShareURL) {
 			o.shareAt = time.Now()
 			winapi.SetTimer(o.hwnd, shareID, 16)
+			if o.CB.Shared != nil {
+				go o.CB.Shared() // AFKed XP: once a week (the copy worked)
+			}
 		} else if o.Logf != nil {
 			o.Logf("share: the clipboard was busy; nothing copied")
 		}
+	case layout.ActJourney:
+		if h.Index < 0 {
+			if o.st.Page == layout.PageJourney {
+				o.st.Page = ""
+			} else {
+				o.st.Page, o.st.JourneyTab, o.st.Scroll = layout.PageJourney, 0, 0
+			}
+		} else {
+			o.st.JourneyTab, o.st.Scroll, o.st.PrestigeAsk = h.Index, 0, false
+		}
+		o.relayout()
+	case layout.ActLockerSlot:
+		o.st.LockerSlot, o.st.Scroll = h.URL, 0
+		o.relayout()
+	case layout.ActEquip:
+		if o.CB.XPEquip != nil {
+			o.CB.XPEquip(h.URL)
+		}
+		o.relayout()
+	case layout.ActUnequip:
+		if o.CB.XPUnequip != nil {
+			if i := strings.Index(h.URL, "|"); i > 0 {
+				o.CB.XPUnequip(h.URL[:i], h.URL[i+1:])
+			}
+		}
+		o.relayout()
+	case layout.ActPrestige:
+		if h.Index == 0 {
+			o.st.PrestigeAsk = true
+		} else if o.CB.XPPrestige != nil {
+			o.st.PrestigeAsk = false
+			o.CB.XPPrestige()
+		}
+		o.relayout()
+	case layout.ActCelebrate:
+		if c := o.xpu.showing; c != nil && h.Index == 1 && o.CB.XPEquip != nil {
+			for _, id := range c.Reward {
+				o.CB.XPEquip(id)
+			}
+		}
+		o.xpu.close()
+		o.xpu.next(time.Now())
+		o.relayout()
+		o.xpFrames()
 	case layout.ActIntelTopic:
 		p := o.b.IntelPrefs
 		p.Topic = h.URL
@@ -1395,6 +1456,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			}
 			o.show(it.b, it.update)
 		}
+		return 0
+	case msgXP:
+		o.relayout()
+		o.xpFrames()
 		return 0
 	case msgMinimize:
 		if o.visible && !o.st.Minimized && !o.loading && !o.exiting && o.b.GameKey != "" {
@@ -1735,6 +1800,12 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		if w == animID {
 			o.animate()
+			return 0
+		}
+		if w == xpID {
+			if !o.xpFrames() {
+				winapi.KillTimer(hwnd, xpID)
+			}
 			return 0
 		}
 		if w == shareID {
@@ -3100,4 +3171,51 @@ func (o *Overlay) setIntel(p store.IntelPrefs) {
 	if o.CB.IntelPrefs != nil && o.b.GameKey != "" {
 		o.CB.IntelPrefs(o.b.GameKey, p)
 	}
+}
+
+// XPChanged implements app.XPUI (any thread): XP moved; float the gain
+// and queue celebrations for when AFKed is in front.
+func (o *Overlay) XPChanged() { winapi.PostMessage(o.hwnd, msgXP, 0, 0) }
+
+// syncXP: progression state for the layout; celebrations come out of the
+// app only while the full overlay is on screen (never while minimized or
+// hidden, so nothing pops over a game).
+func (o *Overlay) syncXP() {
+	if o.CB.XP == nil {
+		return
+	}
+	s := o.CB.XP()
+	o.st.XP = &s
+	if !s.Enabled {
+		o.st.XP = nil
+	}
+	now := time.Now()
+	if o.CB.XPGain != nil {
+		n, at := o.CB.XPGain()
+		o.st.XPGain, o.st.XPGainT = n, gainT(at, now)
+	}
+	if o.visible && !o.st.Minimized && o.CB.XPCelebrations != nil {
+		o.xpu.reduce = winapi.ReduceMotion()
+		if cs := o.CB.XPCelebrations(); len(cs) > 0 {
+			o.xpu.push(cs)
+		}
+		o.xpu.next(now)
+	}
+	o.st.Celebration = o.xpu.showing
+	o.st.CelebrateT = o.xpu.celebrateT(now)
+}
+
+// xpFrames redraws while the "+XP" float or a celebration's entrance
+// moves; reports whether more frames are needed.
+func (o *Overlay) xpFrames() bool {
+	now := time.Now()
+	moving := (o.st.XPGainT > 0) || (o.xpu.showing != nil && o.xpu.celebrateT(now) < 1)
+	if !moving {
+		return false
+	}
+	o.syncXP()
+	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, now)
+	winapi.InvalidateRect(o.hwnd)
+	winapi.SetTimer(o.hwnd, xpID, 33)
+	return true
 }

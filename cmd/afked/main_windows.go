@@ -37,6 +37,7 @@ import (
 	"afked/internal/store"
 	"afked/internal/tray"
 	"afked/internal/winapi"
+	"afked/internal/xp"
 )
 
 var (
@@ -96,6 +97,7 @@ const (
 	cmdStartMini
 	cmdExitKeep
 	cmdExitMinimize
+	cmdXPToggle
 	cmdPlayClose
 	cmdNotifyAll
 	cmdNotifyCustom
@@ -266,7 +268,10 @@ func main() {
 		return 0
 	}
 	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Presenter: a.OpenPresenter, Closing: a.ClosingShown, Expanded: a.Expanded, Open: a.OpenStory, Read: a.ReadStory, Metric: a.Metric, Viewed: a.Viewed, SetShow: a.SetGameShow,
-		OpenGame: func(key string) { go a.ShowGame(key) }, IntelPrefs: a.SetIntelPrefs}
+		OpenGame: func(key string) { go a.ShowGame(key) }, IntelPrefs: a.SetIntelPrefs,
+		XP: a.XPState, XPGain: a.XPGain, XPEquip: a.XPEquip, XPUnequip: a.XPUnequip, XPPrestige: a.XPPrestige, XPCelebrations: a.XPCelebrations, Shared: a.Shared}
+	a.Version = version
+	a.OriginalRoster = xp.OriginalRoster
 	a.Terms = func(key string) ([]string, []string) {
 		if g := cat.LookupKey(key); g != nil {
 			return sources.GameTerms(cat, g)
@@ -544,6 +549,8 @@ func main() {
 		case cmdExitKeep, cmdExitMinimize:
 			st.Overlay.ExitMinimize = id == cmdExitMinimize
 			save()
+		case cmdXPToggle:
+			a.SetXPEnabled(!a.XPState().Enabled)
 		case cmdStartFull, cmdStartMini:
 			st.Overlay.StartMini = id == cmdStartMini
 			save()
@@ -987,6 +994,7 @@ func settingsRows(a *app.App, t *tray.Tray, ov *overlay.Overlay, packaged bool) 
 	rows = append(rows, layout.SettingRow{Group: "General", Label: "When a game starts", Desc: "Start minimized: the small icon shows up with the count of what's new; click it for the briefing.", Choices: []layout.SettingChoice{
 		{Label: "Show the briefing", Cmd: cmdStartFull, On: !st.Overlay.StartMini},
 		{Label: "Start minimized", Cmd: cmdStartMini, On: st.Overlay.StartMini}}})
+	rows = append(rows, layout.SettingRow{Group: "General", Label: "AFKed XP", Desc: "Your level, rank and rewards in the header. Cosmetic only; nothing is ever locked behind a level.", Toggle: true, On: a.XPState().Enabled, Cmd: cmdXPToggle})
 	rows = append(rows, layout.SettingRow{Group: "General", Label: "When I exit a game", Desc: "AFKed keeps the last game's briefing; the next game you launch takes over.", Choices: []layout.SettingChoice{
 		{Label: "Keep AFKed open", Cmd: cmdExitKeep, On: !st.Overlay.ExitMinimize},
 		{Label: "Automatically minimize AFKed", Cmd: cmdExitMinimize, On: st.Overlay.ExitMinimize}}})

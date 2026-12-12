@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"afked/internal/sources"
+	"afked/internal/xp"
 )
 
 // OverlaySettings controls overlay size and placement (spec §11:
@@ -218,6 +219,8 @@ type Metrics struct {
 type State struct {
 	Version int                   `json:"version"`
 	Games   map[string]*GameState `json:"games"`
+	// XP: AFKed XP progression (ADR-0022; local, versioned).
+	XP xp.State `json:"xp"`
 	// ArtLookup: Steam app found (0: none) for games AFKed shows in My
 	// Games without art, and when it looked (re-checked monthly).
 	ArtLookup map[string]ArtLookup `json:"artLookup,omitempty"`

@@ -175,3 +175,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Real headlines land in each game's own topics (CoD, WoW Forever, GTA, LoL, Minecraft, Rust, Helldivers) | internal/catalog:TestProfilesSortRealHeadlines |
 | 2026-12-12 | Catch Up shows the game's own categories, answers first, modes don't mix, empty topics hidden | internal/layout:TestDiscoverIsBuiltForTheGame |
 | 2026-12-12 | Story games hide possible spoilers by default | internal/layout:TestSpoilersHiddenByDefault |
+| 2026-12-12 | AFKed XP curve, caps (400/day), dedupe, clock rollback, overflow, prestige, Prestige Master, mastery, achievements, simulation | internal/xp:TestCapsAndDedupe |
+| 2026-12-12 | AFKed XP prestige keeps rewards and lifetime XP; banked XP applied once | internal/xp:TestLevelsAndPrestige |
+| 2026-12-12 | XP header pill, Your Journey tabs, celebration on top, prestige confirm, nothing when off | internal/layout:TestJourneyAndHeader |
+| 2026-12-12 | XP celebrations queue one at a time, only in front, reduced motion | internal/overlay:TestXPCelebrationQueue |

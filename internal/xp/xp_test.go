@@ -1,0 +1,268 @@
+package xp
+
+import (
+	"fmt"
+	"testing"
+	"time"
+)
+
+var t0 = time.Date(2026, 12, 12, 10, 0, 0, 0, time.Local)
+
+func ev(k Kind, id, game, content string, at time.Time) Event {
+	return Event{ID: id, Kind: k, At: at, Game: game, Content: content}
+}
+
+// The handoff's curve, exactly.
+func TestCurve(t *testing.T) {
+	for l, want := range map[int]int{1: 100, 2: 125, 10: 325, 50: 1625, 99: 3700} {
+		if got := Need(l); got != want {
+			t.Errorf("Need(%d)=%d want %d", l, got, want)
+		}
+	}
+	if TotalTo(100) != 169400 {
+		t.Errorf("total to 100: %d", TotalTo(100))
+	}
+}
+
+// Caps: per kind, shared groups, the 400/day repeatable cap, uniqueness,
+// duplicate event IDs, once-per-game-per-day.
+func TestCapsAndDedupe(t *testing.T) {
+	s := New(t0)
+	if r := s.Apply(ev(AppLaunch, "a1", "", "", t0), t0); r.XP != 50 {
+		t.Fatalf("app launch %+v", r)
+	}
+	if r := s.Apply(ev(AppLaunch, "a2", "", "", t0), t0); r.XP != 0 {
+		t.Fatal("second app launch the same day paid")
+	}
+	if r := s.Apply(ev(AppLaunch, "a1", "", "", t0.Add(48*time.Hour)), t0.Add(48*time.Hour)); r.Reason != "duplicate" {
+		t.Fatal("duplicate event ID paid")
+	}
+	// Game launches: once per game per day, max 3.
+	paid := 0
+	for i, g := range []string{"g1", "g1", "g2", "g3", "g4"} {
+		paid += s.Apply(ev(GameLaunch, fmt.Sprint("gl", i), g, "", t0), t0).XP
+	}
+	if paid != 75 {
+		t.Fatalf("game launches paid %d, want 75", paid)
+	}
+	// Views: unique content, combined max 8/day.
+	paid = 0
+	for i := 0; i < 12; i++ {
+		paid += s.Apply(ev(ContentView, fmt.Sprint("v", i), "g1", fmt.Sprint("story", i%10), t0), t0).XP
+	}
+	if paid != 8*15 {
+		t.Fatalf("views paid %d, want 120", paid)
+	}
+	// Repeated view of the same item never pays, even tomorrow.
+	d2 := t0.Add(24 * time.Hour)
+	if r := s.Apply(ev(ContentView, "v-again", "g1", "story1", d2), d2); r.XP != 0 {
+		t.Fatal("same story paid twice")
+	}
+	// Daily cap 400 for repeatable XP.
+	s2 := New(t0)
+	total := 0
+	for i := 0; i < 200; i++ {
+		for _, k := range []Kind{BriefDone, TimeToPlay, ContentView, LinkClick, Save, FavCreator} {
+			total += s2.Apply(ev(k, fmt.Sprint(k, i), "g", fmt.Sprint(k, i), t0), t0).XP
+		}
+	}
+	if s2.DayXP != DailyCap {
+		t.Fatalf("daily repeatable XP %d, want cap %d", s2.DayXP, DailyCap)
+	}
+}
+
+// Clock rollback doesn't reopen today's caps; moving forward does.
+func TestClockRollback(t *testing.T) {
+	s := New(t0)
+	s.Apply(ev(AppLaunch, "x1", "", "", t0), t0)
+	back := t0.Add(-48 * time.Hour)
+	if r := s.Apply(ev(AppLaunch, "x2", "", "", back), back); r.XP != 0 {
+		t.Fatal("turning the clock back reopened the day")
+	}
+	fwd := t0.Add(24 * time.Hour)
+	if r := s.Apply(ev(AppLaunch, "x3", "", "", fwd), fwd); r.XP != 50 {
+		t.Fatal("a new day didn't pay")
+	}
+}
+
+// Level overflow carries across levels; level 100 banks XP; prestige keeps
+// everything earned and applies the bank once.
+func TestLevelsAndPrestige(t *testing.T) {
+	s := New(t0)
+	res := Result{}
+	s.grant(TotalTo(10)+30, "", t0, &res)
+	if s.Level != 10 || s.Cycle != 30 {
+		t.Fatalf("level %d cycle %d", s.Level, s.Cycle)
+	}
+	if _, ok := s.Unlocked["frame:operator"]; !ok {
+		t.Fatal("level 10 reward not unlocked")
+	}
+	s.grant(TotalTo(100)+5000, "", t0, &res)
+	if s.Level != 100 || s.Banked < 5000 {
+		t.Fatalf("at 100: level %d banked %d", s.Level, s.Banked)
+	}
+	life := s.Lifetime
+	if !s.CanPrestige() {
+		t.Fatal("can't prestige at 100")
+	}
+	if _, err := s.DoPrestige(t0); err != nil {
+		t.Fatal(err)
+	}
+	if s.Prestige != 1 || s.Level <= 1 && s.Cycle == 0 {
+		t.Fatalf("after prestige: P%d L%d cycle %d", s.Prestige, s.Level, s.Cycle)
+	}
+	if s.Lifetime < life {
+		t.Fatal("prestige lost lifetime XP")
+	}
+	if _, ok := s.Unlocked["frame:operator"]; !ok {
+		t.Fatal("prestige took a reward away")
+	}
+	if _, ok := s.Unlocked["title:prestige-1"]; !ok {
+		t.Fatal("prestige reward missing")
+	}
+	// Prestige IX, then Prestige Master with uncapped levels.
+	for s.Prestige < PrestigeMax {
+		s.grant(TotalTo(100), "", t0, &res)
+		if _, err := s.DoPrestige(t0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.grant(TotalTo(100)+12000, "", t0, &res)
+	if !s.EnterMaster(t0) || s.MasterLevel < 2 {
+		t.Fatalf("Prestige Master: %d", s.MasterLevel)
+	}
+	if _, err := s.DoPrestige(t0); err == nil {
+		t.Fatal("prestige beyond IX")
+	}
+}
+
+// Mastery: game XP tiers, one award per tier, no extra universal XP.
+func TestMastery(t *testing.T) {
+	s := New(t0)
+	day := t0
+	for i := 0; i < 60; i++ {
+		day = day.Add(24 * time.Hour)
+		s.Apply(ev(GameLaunch, fmt.Sprint("m", i), "wow", "", day), day)
+		s.Apply(ev(BriefDone, fmt.Sprint("b", i), "wow", fmt.Sprint("brief", i), day), day)
+	}
+	if MasteryTier(s.Mastery["wow"]) < 2 {
+		t.Fatalf("mastery %d", s.Mastery["wow"])
+	}
+	if _, ok := s.Unlocked["mastery:wow:2"]; !ok {
+		t.Fatal("silver badge missing")
+	}
+	if err := s.Equip("mastery:wow:2"); err != nil {
+		t.Fatal(err)
+	}
+	if len(s.Badges()) != 1 {
+		t.Fatal("badge not equipped")
+	}
+}
+
+// Achievements unlock once, their XP doesn't recurse, hidden ones exist,
+// and there are 100+ with unique IDs.
+func TestAchievements(t *testing.T) {
+	if n := len(AllAchievements()); n < 100 {
+		t.Fatalf("%d achievements, want 100+", n)
+	}
+	seen := map[string]bool{}
+	for _, a := range AllAchievements() {
+		if seen[a.ID] || seen[a.Name] {
+			t.Fatalf("duplicate %s / %s", a.ID, a.Name)
+		}
+		seen[a.ID], seen[a.Name] = true, true
+		if a.XP < 100 || a.XP > 5000 {
+			t.Errorf("%s XP %d outside 100–5,000", a.ID, a.XP)
+		}
+		if a.Reward != "" {
+			if _, ok := RewardByID(a.Reward); !ok {
+				t.Errorf("%s reward %s unknown", a.ID, a.Reward)
+			}
+		}
+	}
+	s := New(t0)
+	r := s.Apply(ev(AppLaunch, "p1", "", "", t0), t0)
+	if len(r.Achievements) == 0 || r.Achievements[0] != "ach:press-start" {
+		t.Fatalf("Press Start: %+v", r)
+	}
+	r2 := s.Apply(ev(AppLaunch, "p2", "", "", t0.Add(24*time.Hour)), t0.Add(24*time.Hour))
+	for _, a := range r2.Achievements {
+		if a == "ach:press-start" {
+			t.Fatal("achievement unlocked twice")
+		}
+	}
+	// Touch Grass: once.
+	s.Apply(Event{ID: "r1", Kind: Return, Days: 9, Content: "ret1"}, t0)
+	if _, ok := s.Unlocked["ach:touch-grass"]; !ok {
+		t.Fatal("Touch Grass")
+	}
+}
+
+// Every reward is reachable and every rank level has its reward.
+func TestRewardCatalog(t *testing.T) {
+	ids := map[string]bool{}
+	for _, r := range AllRewards() {
+		if ids[r.ID] {
+			t.Fatalf("reward %s twice", r.ID)
+		}
+		ids[r.ID] = true
+	}
+	for _, rk := range Ranks {
+		if len(RewardsAtLevel(rk.Level, 0)) == 0 && rk.Level != 1 {
+			t.Errorf("rank %s at %d has no reward", rk.Name, rk.Level)
+		}
+	}
+	s := New(t0)
+	if err := s.Equip("frame:legend"); err == nil {
+		t.Fatal("equipped a locked reward")
+	}
+}
+
+// Simulation (handoff §02): casual, regular and heavy players. Targets:
+// early levels in days, level 100 takes well over a year for regular use,
+// and no one earns more than the daily cap from repeatable actions.
+func TestSimulation(t *testing.T) {
+	type profile struct {
+		name                          string
+		daysPerWeek, games, reads, tp int
+	}
+	for _, p := range []profile{{"casual", 2, 1, 2, 1}, {"regular", 5, 2, 5, 2}, {"heavy", 7, 3, 10, 3}} {
+		s := New(t0)
+		day := t0
+		lvl10, lvl30 := 0, 0
+		for d := 1; d <= 365; d++ {
+			day = day.Add(24 * time.Hour)
+			if d%7 >= p.daysPerWeek {
+				continue
+			}
+			s.Apply(ev(AppLaunch, fmt.Sprint("a", d), "", "", day), day)
+			for g := 0; g < p.games; g++ {
+				game := fmt.Sprint("game", (d+g)%6)
+				s.Apply(ev(GameLaunch, fmt.Sprint("l", d, g), game, "", day), day)
+				s.Apply(ev(BriefDone, fmt.Sprint("b", d, g), game, fmt.Sprint("brief", d, g), day), day)
+			}
+			for r := 0; r < p.reads; r++ {
+				s.Apply(ev(ContentView, fmt.Sprint("v", d, r), "game1", fmt.Sprint("s", d, r), day), day)
+			}
+			for k := 0; k < p.tp; k++ {
+				s.Apply(ev(TimeToPlay, fmt.Sprint("t", d, k), "game1", fmt.Sprint("tp", d, k), day), day)
+			}
+			if s.DayXP > DailyCap {
+				t.Fatalf("%s: %d repeatable XP in a day", p.name, s.DayXP)
+			}
+			if lvl10 == 0 && s.Level >= 10 {
+				lvl10 = d
+			}
+			if lvl30 == 0 && s.Level >= 30 {
+				lvl30 = d
+			}
+		}
+		t.Logf("%s: level %d after a year (lifetime %d XP); level 10 on day %d, level 30 on day %d", p.name, s.Level, s.Lifetime, lvl10, lvl30)
+		if p.name != "heavy" && s.Level >= MaxLevel {
+			t.Errorf("%s reached level 100 within a year", p.name)
+		}
+		if lvl10 == 0 || lvl10 > 45 {
+			t.Errorf("%s: level 10 took %d days", p.name, lvl10)
+		}
+	}
+}

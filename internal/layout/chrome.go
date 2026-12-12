@@ -123,6 +123,12 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	divider()
 	profileButton(L, b, st, m, rx, top, c)
 	rx -= c.Hit + c.Gap
+	// AFKed XP: emblem, level and bar next to the profile (ADR-0022).
+	if width >= 440 {
+		if w := xpPill(L, st, m, rx+c.Hit, top, c); w > 0 {
+			rx -= w + c.Gap
+		}
+	}
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSettings, 0, "Settings", st.Page == PageSettings, gear)
 	rx -= c.Hit + c.Gap
 	divider()

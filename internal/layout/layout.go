@@ -12,6 +12,7 @@ import (
 	"afked/internal/resources"
 	"afked/internal/sources"
 	"afked/internal/store"
+	"afked/internal/xp"
 )
 
 // Font describes a text style. Tracking is extra letter spacing in px.
@@ -120,6 +121,12 @@ const (
 	ActOpenDiscord      // open (or focus) the Discord app, no Alt+Tab
 	ActSaveVideo        // save / unsave a video (URL = video URL; Index = its story or -1)
 	ActShareAFKed       // copy AFKed's address to share with friends (layout.ShareURL)
+	ActJourney          // AFKed XP: open Your Journey (Index -1) or a tab (Index 0..3)
+	ActLockerSlot       // Locker: show a slot (URL = slot id)
+	ActEquip            // Locker: equip a cosmetic (URL = reward id)
+	ActUnequip          // Locker: restore default / remove a badge (URL = "slot|id")
+	ActPrestige         // Journey: prestige (Index 0 = ask, 1 = confirmed)
+	ActCelebrate        // celebration card: 0 = later / close, 1 = equip now
 	ActIntelTopic       // game intelligence: show a topic (URL = topic id)
 	ActIntelMode        // game intelligence: mode filter (URL = mode; "" = all)
 )
@@ -214,6 +221,18 @@ type UIState struct {
 	// SkipTop: build only the overview's sections (the launch overlay shows
 	// its own Edge / Before You Play above them).
 	SkipTop bool
+	// AFKed XP (ADR-0022): the player's progression (nil = off), the last
+	// gain to float in the header (XPGainT 1 → 0 as it fades), the Journey
+	// tab and Locker slot, the prestige confirmation, and a celebration
+	// to show (CelebrateT 0 → 1 entrance).
+	XP          *xp.State
+	XPGain      int
+	XPGainT     float64
+	JourneyTab  int
+	LockerSlot  string
+	PrestigeAsk bool
+	Celebration *xp.Celebration
+	CelebrateT  float64
 	// SkipVideos: the curated top already showed Worth Watching, so the
 	// sections below don't repeat it.
 	SkipVideos bool
@@ -360,6 +379,8 @@ func build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 		L = buildSettings(b, st, m, width, maxH, now)
 	case st.Page == PageDiscover:
 		L = buildDiscover(b, st, m, width, maxH, now)
+	case st.Page == PageJourney:
+		L = buildJourney(b, st, m, width, maxH, now)
 	case validTab(b, st.Tab) == 0:
 		// Overview: the best of everything, opened on every launch.
 		L = buildBrief(b, st, m, width, maxH, now)
@@ -369,6 +390,9 @@ func build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	addDrawer(&L, b, st, m)
 	finishChrome(&L, st, m)
 	resizeEdge(&L, st)
+	if st.Celebration != nil && st.XP != nil {
+		celebrate(&L, m, *st.XP, *st.Celebration, st, width, L.H)
+	}
 	return L
 }
 

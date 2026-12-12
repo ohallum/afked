@@ -34,7 +34,7 @@ func item(id, title, src string, cat sources.Category, h time.Duration, extra ..
 
 func texts(L Layout) string {
 	var b strings.Builder
-	for _, op := range append(L.Header, L.Content...) {
+	for _, op := range append(append(append([]Op{}, L.Header...), L.Content...), L.Top...) {
 		if op.Kind == OpText {
 			b.WriteString(op.Text + "\n")
 		}
