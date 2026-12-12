@@ -29,7 +29,11 @@ func ReaderStory(b briefing.Briefing, st UIState) (briefing.Story, bool) {
 		}
 		return briefing.Story{}, false
 	}
-	return b.StoryAt(st.Reader - 1)
+	s, ok := b.StoryAt(st.Reader - 1)
+	if ok && s.Unmasked != nil { // opening a hidden spoiler is choosing to read it
+		s.Item, s.Spoiler = *s.Unmasked, false
+	}
+	return s, ok
 }
 
 // ReaderPatch is the Reader value for the latest patch notes.

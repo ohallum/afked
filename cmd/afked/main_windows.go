@@ -40,7 +40,7 @@ import (
 )
 
 var (
-	version = "0.65.0-dev"
+	version = "0.66.0-dev"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -266,13 +266,14 @@ func main() {
 		return 0
 	}
 	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Presenter: a.OpenPresenter, Closing: a.ClosingShown, Expanded: a.Expanded, Open: a.OpenStory, Read: a.ReadStory, Metric: a.Metric, Viewed: a.Viewed, SetShow: a.SetGameShow,
-		OpenGame: func(key string) { go a.ShowGame(key) }}
+		OpenGame: func(key string) { go a.ShowGame(key) }, IntelPrefs: a.SetIntelPrefs}
 	a.Terms = func(key string) ([]string, []string) {
 		if g := cat.LookupKey(key); g != nil {
 			return sources.GameTerms(cat, g)
 		}
 		return nil, nil
 	}
+	a.IntelProfile = cat.ProfileForKey
 	a.Subreddits = func(key string) []string {
 		if g := cat.LookupKey(key); g != nil {
 			return g.Subreddits

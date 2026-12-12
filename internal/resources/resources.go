@@ -79,6 +79,7 @@ type Registry struct {
 	Resources []Resource `json:"resources"`
 	Mappings  []Mapping  `json:"mappings"`
 	byID      map[string]Resource
+	status    map[string]linkStatus
 }
 
 var (
@@ -86,6 +87,11 @@ var (
 	reg  *Registry
 	regE error
 )
+
+type linkStatus struct {
+	Checked  string
+	Failures int
+}
 
 // Load returns the bundled registry (parsed once).
 func Load() (*Registry, error) {
@@ -97,11 +103,9 @@ func Load() (*Registry, error) {
 		}
 		// Link-check results: verified with a date, or unavailable after
 		// two failures in a row (one failure keeps last-known-good).
-		var st map[string]struct {
-			Checked  string
-			Failures int
-		}
+		var st map[string]linkStatus
 		_ = json.Unmarshal(statusJSON, &st)
+		r.status = st
 		r.byID = map[string]Resource{}
 		for i, x := range r.Resources {
 			if s, ok := st[x.ID]; ok {
@@ -281,6 +285,11 @@ func For(key string, cat *catalog.Catalog, communities []catalog.Community) []Re
 			break
 		}
 	}
+	// The game's intelligence profile names where its players look, by
+	// topic (ADR-0021); those join the Toolkit, link-checked in CI.
+	for _, x := range ProfileResources(cat.ProfileForKey(key)) {
+		add(x)
+	}
 	hasOfficial := false
 	for _, x := range out {
 		hasOfficial = hasOfficial || has(x.Categories, "Official")
@@ -437,4 +446,85 @@ func Match(x Resource, category, intent, query string) bool {
 		}
 	}
 	return true
+}
+
+// ProfileID: the Toolkit/link-check ID of a profile source.
+func ProfileID(link string) string { return "profile:" + canonical(link) }
+
+// ProfileResources: a game profile's trusted sources as Toolkit entries.
+func ProfileResources(p *catalog.IntelProfile) []Resource {
+	if p == nil {
+		return nil
+	}
+	reg, _ := Load()
+	var out []Resource
+	for _, s := range p.Sources {
+		cats, ints, desc := map[string]bool{}, map[string]bool{}, []string{}
+		for _, id := range s.Topics {
+			t, ok := p.Topic(id)
+			if !ok {
+				continue
+			}
+			desc = append(desc, t.Label)
+			switch t.Kind {
+			case "loadout", "build", "deck", "setup":
+				cats["Builds"], ints["improve build"] = true, true
+			case "farm", "economy":
+				cats["Economy"], ints["make currency"] = true, true
+			case "map", "base", "creations":
+				cats["Maps"], ints["explore map"] = true, true
+			case "mods":
+				cats["Addons/Mods"], ints["customize UI"] = true, true
+			case "esports":
+				cats["Esports"], ints["find community"] = true, true
+			case "patch", "event":
+				if s.Kind == "official" {
+					cats["Official"] = true
+				}
+				ints["learn game"] = true
+			case "meta":
+				cats["Builds"], ints["improve build"] = true, true
+			default:
+				cats["Guides"], ints["learn game"] = true, true
+			}
+		}
+		switch s.Kind {
+		case "database", "stats", "wiki":
+			cats["Databases"] = true
+		case "community", "creator":
+			cats["Community"] = true
+		}
+		cred := map[string]string{"official": "official", "community": "community", "creator": "community"}[s.Kind]
+		if cred == "" {
+			cred = "established"
+		}
+		d := strings.Join(desc, ", ")
+		if len(d) > 100 {
+			d = d[:97] + "..."
+		}
+		x := Resource{ID: ProfileID(s.URL), Name: s.Name, URL: s.URL, Desc: "Where players look for " + strings.ToLower(d) + ".",
+			Credibility: cred, Usefulness: 0.7, Status: "seed", Evidence: "AFKed game profile", Compat: "exact", Auto: true}
+		for _, c := range Categories {
+			if cats[c] {
+				x.Categories = append(x.Categories, c)
+			}
+		}
+		for _, i := range Intents {
+			if ints[i] {
+				x.Intents = append(x.Intents, i)
+			}
+		}
+		if reg != nil {
+			if st, ok := reg.status[x.ID]; ok {
+				switch {
+				case st.Failures >= 2:
+					continue // twice unreachable: not shown
+				case st.Checked != "":
+					x.Status, x.Checked = "verified", st.Checked
+				}
+			}
+		}
+		out = append(out, x)
+	}
+	return out
 }

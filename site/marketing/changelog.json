@@ -1,5 +1,35 @@
 [
  {
+  "version": "0.66.0",
+  "date": "2026-12-12",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Catch Up is built for your game: its own categories, in its own words, for all 153 games"
+   },
+   {
+    "kind": "new",
+    "text": "Mode switch where advice doesn't mix (Warzone, Multiplayer, Zombies and more)"
+   },
+   {
+    "kind": "new",
+    "text": "Six more games: Escape from Tarkov, ARC Raiders, Teamfight Tactics, TEKKEN 8, Street Fighter 6, iRacing"
+   },
+   {
+    "kind": "new",
+    "text": "Story games hide possible spoilers until you open them"
+   },
+   {
+    "kind": "new",
+    "text": "Each game's trusted sites join its Toolkit"
+   },
+   {
+    "kind": "fix",
+    "text": "Farming, money and setup guides are no longer filtered out"
+   }
+  ]
+ },
+ {
   "version": "0.65.0",
   "date": "2026-12-11",
   "changes": [

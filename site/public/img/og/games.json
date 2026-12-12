@@ -586,5 +586,29 @@
  {
   "Slug": "warhammer-40-000-space-marine-2",
   "Name": "Warhammer 40,000: Space Marine 2"
+ },
+ {
+  "Slug": "escape-from-tarkov",
+  "Name": "Escape from Tarkov"
+ },
+ {
+  "Slug": "arc-raiders",
+  "Name": "ARC Raiders"
+ },
+ {
+  "Slug": "teamfight-tactics",
+  "Name": "Teamfight Tactics"
+ },
+ {
+  "Slug": "tekken-8",
+  "Name": "TEKKEN 8"
+ },
+ {
+  "Slug": "street-fighter-6",
+  "Name": "Street Fighter 6"
+ },
+ {
+  "Slug": "iracing",
+  "Name": "iRacing"
  }
 ]

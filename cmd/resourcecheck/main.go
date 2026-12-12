@@ -76,6 +76,38 @@ func main() {
 		status[x.ID] = e
 		time.Sleep(300 * time.Millisecond) // polite
 	}
+	// Game-profile sources (ADR-0021): each distinct link once.
+	profs, err := catalog.Profiles()
+	if err != nil {
+		fail(err)
+	}
+	checked := map[string]bool{}
+	pkeys := make([]string, 0, len(profs))
+	for k := range profs {
+		pkeys = append(pkeys, k)
+	}
+	sort.Strings(pkeys)
+	for _, k := range pkeys {
+		for _, s := range profs[k].Sources {
+			id := resources.ProfileID(s.URL)
+			if checked[id] {
+				continue
+			}
+			checked[id] = true
+			e := status[id]
+			if err := check(client, s.URL); err != nil {
+				e.Failures++
+				e.Last = err.Error()
+				bad++
+				fmt.Printf("✗ %s (%s) %s: %v\n", s.Name, k, s.URL, err)
+			} else {
+				e = entry{Checked: today}
+				ok++
+			}
+			status[id] = e
+			time.Sleep(300 * time.Millisecond)
+		}
+	}
 	keys := make([]string, 0, len(status))
 	for k := range status {
 		keys = append(keys, k)

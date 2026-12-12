@@ -3,6 +3,7 @@
 package briefing
 
 import (
+	"afked/internal/catalog"
 	"afked/internal/intel"
 	"afked/internal/resources"
 	"fmt"
@@ -148,6 +149,15 @@ type Story struct {
 	Earlier bool
 	// Fresh: found by a manual refresh just now (highlighted as NEW).
 	Fresh bool
+	// Game intelligence profile tags (ADR-0021): the game's own topic this
+	// story answers ("loadouts", "farming"), the game modes it's about,
+	// and whether it may spoil a story-driven game.
+	Topic   string
+	Modes   []string
+	Spoiler bool
+	// Unmasked: the original headline and text of a hidden spoiler (the
+	// reader shows it; everywhere else shows the masked line).
+	Unmasked *sources.Item
 	// Changed: the player read this before and it has materially changed
 	// since (new facts, new title, edited text): badged UPDATED and counted
 	// as unread again.
@@ -271,7 +281,9 @@ type Briefing struct {
 	// MetaStats: a permitted statistics snapshot (Meta V2), when the game
 	// has one (e.g. Dota 2 via OpenDota).
 	MetaStats      *MetaStats
-	ClassBuilds    *ClassBuilds      // top players' builds for this exact edition
+	ClassBuilds    *ClassBuilds // top players' builds for this exact edition
+	Intel          *catalog.IntelProfile
+	IntelPrefs     store.IntelPrefs
 	EntityIcons    map[string]string // official entity icons (e.g. LoL champions via Data Dragon)
 	LatestPatch    *Story
 	LatestPatchNew bool   // not shown to this player before
@@ -359,6 +371,11 @@ type Input struct {
 	MetaStats *MetaStats
 	// ClassBuilds: top players' builds for this exact edition (nil: none).
 	ClassBuilds *ClassBuilds
+	// Intel: this game's intelligence profile (nil: none).
+	Intel *catalog.IntelProfile
+	// IntelPrefs: the player's remembered mode and topic choices, and
+	// which topics they open most (local only).
+	IntelPrefs store.IntelPrefs
 	// EntityIcons: official icons by entity name (nil: none).
 	EntityIcons map[string]string
 	// BrandLogo: the publisher's official logo for games without Steam art
@@ -579,6 +596,11 @@ func Build(in Input) Briefing {
 	b.Stories = mergeRelated(b.Stories, in.GameName)
 	for i := range b.Stories {
 		linkRelated(&b.Stories[i], in.Items, in.GameName)
+	}
+	b.Intel, b.IntelPrefs = in.Intel, in.IntelPrefs
+	tagIntel(b.Stories, in.Intel, in.IntelPrefs.Reveal)
+	for k := range b.Library {
+		tagIntel(b.Library[k], in.Intel, in.IntelPrefs.Reveal)
 	}
 	b.Version = VersionOf(b)
 	b.Edge = pickEdge(b, in.Now)

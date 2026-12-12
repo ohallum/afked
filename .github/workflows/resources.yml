@@ -4,6 +4,9 @@ name: resources
 on:
   schedule: [{cron: "23 7 * * 1"}]
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["internal/catalog/profiles.json", "internal/resources/registry.json"]
 permissions:
   contents: write
 jobs:

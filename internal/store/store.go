@@ -176,6 +176,17 @@ type GameState struct {
 	ResFav    []string         `json:"resFav,omitempty"`
 	ResPin    []string         `json:"resPin,omitempty"` // starred sites pinned to the minimized icon (max 3)
 	ResOpened map[string]int64 `json:"resOpened,omitempty"`
+	// Intel: the player's game-intelligence choices (ADR-0021).
+	Intel IntelPrefs `json:"intel,omitempty"`
+}
+
+// IntelPrefs: a game's optional filters and what the player opens most.
+// Local only; nothing is inferred about their character, rank or gear.
+type IntelPrefs struct {
+	Mode   string         `json:"mode,omitempty"`   // "" = all modes
+	Topic  string         `json:"topic,omitempty"`  // last topic chosen on Catch Up
+	Opens  map[string]int `json:"opens,omitempty"`  // topic id -> times opened
+	Reveal bool           `json:"reveal,omitempty"` // show possible spoilers
 }
 
 // Metrics are local-only counters for the success metrics in the brand spec

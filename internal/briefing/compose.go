@@ -122,7 +122,7 @@ func Compose(b Briefing, now time.Time) Plan {
 	}
 
 	// 3. The AFKed Edge (already the strongest single discovery).
-	if e := b.Edge; e != nil && !p.Used[e.Index] {
+	if e := b.Edge; e != nil && !p.Used[e.Index] && !b.IntelClaims(e.Story) {
 		r := CatchRow{Kind: "edge", Text: e.Headline, Do: keepDo(e.Do), Source: articleSource(e.Story), Article: e.Story.IsArticle(), Index: e.Index}
 		r.Impact, r.Label = impactOf(e.Story, now)
 		if e.What != "" && e.What != e.Headline {
@@ -206,6 +206,9 @@ func Compose(b Briefing, now time.Time) Plan {
 		if a.Text == "" || p.Used[a.Index] {
 			return
 		}
+		if st, ok := b.StoryAt(a.Index); ok && b.IntelClaims(st) {
+			return // shown with its answer in the game's intelligence module
+		}
 		k := normKey(a.Text)
 		for _, m := range moves {
 			if m.Index == a.Index || normKey(m.Text) == k {
@@ -280,6 +283,9 @@ func Compose(b Briefing, now time.Time) Plan {
 // catchable: stories that can lead the catch-up. Sponsored, culture,
 // plain discussion, bare videos and minor fixes never do.
 func catchable(b Briefing, s Story, now time.Time) bool {
+	if b.IntelClaims(s) {
+		return false // the game's own intelligence module shows it (ADR-0021)
+	}
 	switch {
 	case s.Sponsored, s.Earlier, s.Section == intel.Viral, s.Section == intel.Discovery:
 		return false

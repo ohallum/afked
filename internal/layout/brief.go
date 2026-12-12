@@ -28,6 +28,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	}
 	inner := width - 2*pad
 	wide := width >= 620
+	videosShown := false
 
 	// ---- Header (§15): menu, wordmark, descriptor, settings, close ----
 	y := headerBar(&L, b, st, m, width)
@@ -63,6 +64,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		cy += h + 14
 	} else {
 		// Intelligence 2.0 Phase 1: one plan for the top; each story once.
+
 		plan := briefing.Compose(b, now)
 		depth := depthOf(st)
 		// Founder 2026-12-07: the very first thing is "While you were AFK".
@@ -122,6 +124,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 				if len(rows) > 3 {
 					rows = rows[:3]
 				}
+				videosShown = true
 				ops, h, hits := videoSection(m, b, st, rightW, now, "Worth watching", "top", rows, total, favSet(st))
 				add(ops, pad+leftW+14, cy)
 				for _, x := range hits {
@@ -134,6 +137,27 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			}
 		} else if len(plan.CatchUp) > 0 {
 			place1(catchUpCard(m, plan.CatchUp, st, inner))
+		}
+		// The game's own primary intelligence (ADR-0021), right after what
+		// changed: what this game's players check before they play.
+		intelShown := false
+		if depth != DepthQuick {
+			skip := map[int]bool{}
+			for i := range plan.Used {
+				skip[i] = true
+			}
+			if ops, h, hits := intelModule(m, b, st, skip, inner, now); h > 0 {
+				place1(ops, h, hits)
+				intelShown = true
+				// Rows on screen aren't repeated below (each story once).
+				if ts := b.IntelTopics(skip, b.IntelPrefs.Mode, now); len(ts) > 0 {
+					for k, r := range ts[intelTopicOf(b, ts)].Rows {
+						if k < intelRowsMax && r.Story != nil && !r.Established {
+							plan.Used[r.Index] = true
+						}
+					}
+				}
+			}
 		}
 		if len(plan.NextMove) > 0 {
 			place1(nextMoveCard(m, plan.NextMove, st, inner, now))
@@ -155,7 +179,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		st.Exclude = ex
 		if depth != DepthQuick {
 			// What's Meta: top picks with real builds (Meta V2 §03).
-			if mb := briefing.MetaFor(b); hasActionablePicks(mb) {
+			if mb := briefing.MetaFor(b); hasActionablePicks(mb) && !(intelShown && intelHasPicks(b, now)) {
 				ops, h, hits := topPicksModule(m, b, mb, st, inner, now)
 				place1(ops, h+4, hits)
 			}
@@ -168,6 +192,9 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 				}
 			}
 			mods := pickModules(fb, st)
+			if len(b.TopVideos) > 0 || b.YouTubeTrending != "" {
+				videosShown = true // pickModules includes Worth Watching then
+			}
 			if wide && len(mods) > 1 {
 				gap := 12.0
 				cw := (inner - gap) / 2
@@ -231,6 +258,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		cy += 48
 		gst := st
 		gst.Full, gst.SkipTop, gst.Tab, gst.Scroll = true, true, 0, 0
+		gst.SkipVideos = videosShown
 		// No duplicates: stories already in the curated top are left out below.
 		gst.Exclude = map[int]bool{}
 		for i := range st.Exclude {

@@ -1,0 +1,119 @@
+package layout
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"afked/internal/briefing"
+	"afked/internal/catalog"
+	"afked/internal/sources"
+	"afked/internal/store"
+)
+
+func intelBrief(t *testing.T, key, name string, prefs store.IntelPrefs, items ...sources.Item) briefing.Briefing {
+	t.Helper()
+	p := catalog.ProfileFor(key)
+	if p == nil {
+		t.Fatalf("%s: no profile", key)
+	}
+	return briefing.Build(briefing.Input{GameKey: key, GameName: name, Items: items, Now: catchNow, Intel: p, IntelPrefs: prefs,
+		Settings: store.Settings{FirstRunLookbackD: 30}})
+}
+
+func item(id, title, src string, cat sources.Category, h time.Duration, extra ...string) sources.Item {
+	it := sources.Item{ID: id, Title: title, URL: "https://example.com/" + id, Source: src, Kind: "press", Role: "site", Category: cat, Published: catchNow.Add(-h)}
+	if len(extra) > 0 {
+		it.Summary = extra[0]
+	}
+	if len(extra) > 1 {
+		it.Highlights = extra[1:]
+	}
+	return it
+}
+
+func texts(L Layout) string {
+	var b strings.Builder
+	for _, op := range append(L.Header, L.Content...) {
+		if op.Kind == OpText {
+			b.WriteString(op.Text + "\n")
+		}
+	}
+	return b.String()
+}
+
+// TestDiscoverIsBuiltForTheGame (founder brief 2026-12-12): Catch Up shows
+// the game's own primary categories in its own words, answers first, the
+// mode filter keeps Warzone advice away from Zombies, and a game with no
+// matching content shows no empty module.
+func TestDiscoverIsBuiltForTheGame(t *testing.T) {
+	// Call of Duty: a loadout, a Zombies guide, Double XP and a patch.
+	b := intelBrief(t, "steam-1938090", "Call of Duty", store.IntelPrefs{},
+		item("a", "Best Warzone long range loadout after the Reloaded update", "Dexerto", sources.CatGuide, 3*time.Hour, "The meta long range build."),
+		item("b", "Black Ops 7 Zombies Easter egg guide: how to get the wonder weapon", "Dexerto", sources.CatGuide, 5*time.Hour),
+		item("c", "Double XP weekend is live across Black Ops 7 and Warzone", "Call of Duty", sources.CatEvent, 2*time.Hour),
+		item("d", "Black Ops 7 and Warzone patch notes: SMG nerfs and AR buffs", "Call of Duty", sources.CatPatch, 1*time.Hour))
+	ts := b.IntelTopics(nil, "", catchNow)
+	if len(ts) == 0 {
+		t.Fatal("no intelligence topics for Call of Duty")
+	}
+	got := map[string]bool{}
+	for _, tp := range ts {
+		got[tp.Topic.ID] = true
+	}
+	for _, want := range []string{"loadouts", "xp", "patch"} {
+		if !got[want] {
+			t.Errorf("CoD topic %s missing; have %v", want, got)
+		}
+	}
+	// Mode filter: Zombies hides the Warzone loadout, keeps the Zombies guide.
+	for _, tp := range b.IntelTopics(nil, "Zombies", catchNow) {
+		for _, r := range tp.Rows {
+			if r.Story != nil && strings.Contains(r.Story.Title, "Warzone long range") {
+				t.Fatal("Warzone loadout shown with the Zombies filter")
+			}
+		}
+	}
+	L := Build(b, UIState{}, ApproxMeasurer{}, 760, 1e5, catchNow)
+	tx := texts(L)
+	if !strings.Contains(tx, "For Call of Duty") || !strings.Contains(tx, "Best Loadouts") {
+		t.Fatalf("Catch Up has no Call of Duty intelligence module:\n%s", tx)
+	}
+	if !strings.Contains(tx, "Warzone") || !strings.Contains(tx, "Zombies") {
+		t.Fatal("no mode switch for Call of Duty")
+	}
+
+	// WoW Forever: the founder's hotfix article lands in Patch Notes with
+	// every change named; farming and raid guides land in their topics.
+	w := intelBrief(t, "bnet-wow@forever", "WoW Forever", store.IntelPrefs{Topic: "patch"},
+		item("h", "Mage and Priest Shields Buffed in Latest Hotfixes for WoW: Forever", "Wowhead", sources.CatNews, 2*time.Hour, "",
+			"Mage Ice Barrier shield increased by 10% to 20% at lower ranks", "Priest Power Word: Shield shield increased by 6.9% down to 30% at lower ranks", "Warlock Drain Life healing increased by 20%"),
+		item("f", "Best gold farming spots at level 60 in WoW Forever", "Wowhead", sources.CatGuide, 6*time.Hour, "Where to farm cloth, herbs and gold solo at level 60, with mob levels and routes.", "Felwood satyrs drop Felcloth and Runecloth."),
+		item("r", "Hyjal Summit raid guide: every boss in WoW Forever", "Wowhead", sources.CatGuide, 8*time.Hour, "Boss abilities, roles and loot for the 20-player raid.", "Tanks swap at three stacks of Doom."))
+	if p := w.IntelTopics(nil, "", catchNow); len(p) == 0 || p[0].Topic.ID != "patch" || !strings.HasPrefix(p[0].Rows[0].Story.Line(), "Buffed:") {
+		t.Fatalf("hotfix not in Patch Notes with every change named: %+v", p)
+	}
+	wt := map[string]int{}
+	for _, tp := range w.IntelTopics(nil, "", catchNow) {
+		wt[tp.Topic.ID] = len(tp.Rows)
+	}
+	if wt["farming"] == 0 || wt["raids"] == 0 {
+		t.Fatalf("WoW Forever topics: %v", wt)
+	}
+	// No profile, no module.
+	nb := b
+	nb.Intel = nil
+	if strings.Contains(texts(Build(nb, UIState{}, ApproxMeasurer{}, 760, 1e5, catchNow)), "For Call of Duty") {
+		t.Fatal("module without a profile")
+	}
+}
+
+// Story-driven games hide possible spoilers by default.
+func TestSpoilersHiddenByDefault(t *testing.T) {
+	b := intelBrief(t, "steam-1245620", "ELDEN RING", store.IntelPrefs{},
+		item("s", "Elden Ring secret ending explained: the true ending and who dies", "PC Gamer", sources.CatGuide, 2*time.Hour))
+	tx := texts(Build(b, UIState{}, ApproxMeasurer{}, 760, 1e5, catchNow))
+	if strings.Contains(tx, "who dies") {
+		t.Fatal("spoiler shown in the intelligence module")
+	}
+}

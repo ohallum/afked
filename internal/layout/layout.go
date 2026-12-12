@@ -120,6 +120,8 @@ const (
 	ActOpenDiscord      // open (or focus) the Discord app, no Alt+Tab
 	ActSaveVideo        // save / unsave a video (URL = video URL; Index = its story or -1)
 	ActShareAFKed       // copy AFKed's address to share with friends (layout.ShareURL)
+	ActIntelTopic       // game intelligence: show a topic (URL = topic id)
+	ActIntelMode        // game intelligence: mode filter (URL = mode; "" = all)
 )
 
 // Hit is a clickable region.
@@ -212,6 +214,9 @@ type UIState struct {
 	// SkipTop: build only the overview's sections (the launch overlay shows
 	// its own Edge / Before You Play above them).
 	SkipTop bool
+	// SkipVideos: the curated top already showed Worth Watching, so the
+	// sections below don't repeat it.
+	SkipVideos bool
 	// LoadFrac: the loading bar's displayed fill (eased by the overlay).
 	LoadFrac float64
 	// Signature loading animation clock (seconds): AnimT since the loading

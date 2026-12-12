@@ -133,6 +133,8 @@ type Callbacks struct {
 	ToggleCreator func(store.FavCreator)
 	// SavedVideos / ToggleSavedVideo: Watch › Saved (a video's star).
 	SavedVideos      func() []store.SavedVideo
+	// IntelPrefs: save a game's intelligence choices (mode, topic, opens).
+	IntelPrefs func(key string, p store.IntelPrefs)
 	ToggleSavedVideo func(store.SavedVideo)
 	// AppVersion for the About page.
 	AppVersion     func() string
@@ -911,6 +913,16 @@ func (o *Overlay) activate(h layout.Hit) {
 		if h.Index == -1 && o.b.LatestPatch != nil {
 			s, ok, o.st.Reader = *o.b.LatestPatch, true, layout.ReaderPatch // "Full patch notes →"
 		} else if s, ok = o.b.StoryAt(h.Index); ok {
+			if s.Topic != "" { // what the player opens most ranks higher (local)
+				p := o.b.IntelPrefs
+				opens := map[string]int{}
+				for k, v := range p.Opens {
+					opens[k] = v
+				}
+				opens[s.Topic]++
+				p.Opens = opens
+				o.setIntel(p)
+			}
 			if layout.IsVideo(s) || s.IsArticle() {
 				// Videos go straight to the creator's video on YouTube
 				// (founder, 2026-12-07); media articles to the outlet's own
@@ -1114,6 +1126,16 @@ func (o *Overlay) activate(h layout.Hit) {
 		} else if o.Logf != nil {
 			o.Logf("share: the clipboard was busy; nothing copied")
 		}
+	case layout.ActIntelTopic:
+		p := o.b.IntelPrefs
+		p.Topic = h.URL
+		o.setIntel(p)
+		o.relayout()
+	case layout.ActIntelMode:
+		p := o.b.IntelPrefs
+		p.Mode = h.URL
+		o.setIntel(p)
+		o.relayout()
 	case layout.ActSaveVideo:
 		// A video's star saves that one video (founder, 2026-12-11).
 		if o.CB.ToggleSavedVideo != nil && h.URL != "" {
@@ -3070,4 +3092,12 @@ func (o *Overlay) arrowKey(vk uint32) bool {
 		return false
 	}
 	return true
+}
+
+// setIntel applies a game's intelligence choices now and saves them.
+func (o *Overlay) setIntel(p store.IntelPrefs) {
+	o.b.IntelPrefs = p
+	if o.CB.IntelPrefs != nil && o.b.GameKey != "" {
+		o.CB.IntelPrefs(o.b.GameKey, p)
+	}
 }

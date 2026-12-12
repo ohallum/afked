@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-12 — v0.66.0: Discover built for every game (founder brief)
+
+- 156 intelligence profiles (153 games + WoW editions) in `internal/catalog/profiles.json`; `briefing.tagIntel`/`IntelTopics`; `layout.intelModule` on Catch Up (topic chips, mode switch, answers first, trusted sources); guides claimed from catch-up/Next Move; spoiler masking; profile sources in Toolkit + CI link check; Discover gallery + measured coverage workflow. Six games added. ADR-0021, docs/GAME-PROFILES.md.
+
 ## 2026-12-11 — v0.65.0: headlines name every change, ended items aren't opportunities, logos everywhere, one-game auto refresh
 
 - `briefing.ChangeSummary` + `intel.ChangeSubject`: 2+ balance changes → "Buffed: A, B and C". `sources.HighlightLimit`: change-list headlines keep 10 lines. `intel.IsOver`: removed/ended → Updates, never Events or "Join". Briefing logo from the same Steam app as My Games (`steamIDLocked`), brand logo fallback (`LogoAlt`). Idle background prefetch of other games removed. INTEL-RULES 12–13.

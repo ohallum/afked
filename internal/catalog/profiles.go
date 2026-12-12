@@ -1,0 +1,278 @@
+package catalog
+
+import (
+	_ "embed"
+	"encoding/json"
+	"fmt"
+	"regexp"
+	"strings"
+	"sync"
+)
+
+// Game intelligence profiles (founder brief "Master Player Intelligence &
+// Discover Screen Refinement", 2026-12-12; ADR-0021). One locally stored
+// profile per catalog game says what that game's players care about most,
+// in their own words, and the existing engine uses it to tag, rank and
+// showcase what the permitted sources found. Data only: no per-game code.
+//
+//go:embed profiles.json
+var embeddedProfiles []byte
+
+// IntelProfile is one game's (or edition's) intelligence profile.
+type IntelProfile struct {
+	// Game: the catalog id, or "id@edition" for an edition's own profile.
+	Game string `json:"game"`
+	// Why: why people play it, one plain line (research summary).
+	Why string `json:"why"`
+	// Primary: the 4–6 things players care about most, most important
+	// first. They get the strongest placement on Catch Up.
+	Primary []Topic `json:"primary"`
+	// Secondary: supporting categories, shown after the primary ones.
+	Secondary []Topic `json:"secondary,omitempty"`
+	// Modes: game modes whose advice doesn't mix (Warzone vs Multiplayer).
+	Modes []Mode `json:"modes,omitempty"`
+	// Filters: the optional lightweight filters that apply (class, role…).
+	Filters []string `json:"filters,omitempty"`
+	// Terms: words the community uses for this game (they make a story
+	// about this game's topics; also the research record).
+	Terms []string `json:"terms,omitempty"`
+	// Spoilers: story-driven; possible spoilers are hidden by default.
+	Spoilers bool `json:"spoilers,omitempty"`
+	// Evergreen: rarely patched or single-player; established guides and
+	// builds lead when nothing is new (never presented as news).
+	Evergreen bool `json:"evergreen,omitempty"`
+	// Notify: topic ids whose new stories are notification-worthy (the
+	// player's notification settings still decide).
+	Notify []string `json:"notify,omitempty"`
+	// Sources: where players of this game look for each topic, best first.
+	Sources []ProfileSource `json:"sources,omitempty"`
+	// Assets: the recognizable art this game's cards would use, and its
+	// rights status ("permitted: …" or "needs permission: …").
+	Assets string `json:"assets,omitempty"`
+	// Limits: what can't be populated today, honestly.
+	Limits string `json:"limits,omitempty"`
+}
+
+// Topic is one intelligence category for a game.
+type Topic struct {
+	ID    string `json:"id"`    // stable key within the profile ("loadouts")
+	Label string `json:"label"` // the game's own words ("Best Loadouts")
+	Kind  string `json:"kind"`  // presentation and default matching (Kinds)
+	// Match: extra words that put a story in this topic for this game
+	// (class names, weapon types, activities), on top of the kind's own.
+	Match []string `json:"match,omitempty"`
+}
+
+// Mode is a game mode whose advice must not be mixed with another's.
+type Mode struct {
+	Name  string   `json:"name"`
+	Match []string `json:"match"`
+}
+
+// ProfileSource is a trusted place players look for a topic.
+type ProfileSource struct {
+	Name   string   `json:"name"`
+	URL    string   `json:"url"`
+	Topics []string `json:"topics"` // topic ids it's trusted for
+	// Kind: official | specialist | database | stats | wiki | creator | community
+	Kind string `json:"kind"`
+	// Access: how AFKed may use it: feed (already a permitted source),
+	// link (link-out only), api-needs-approval.
+	Access string `json:"access"`
+}
+
+// Kinds: the shared presentation components and the words that put a
+// story in a topic of that kind, in any game. Game-specific Match words
+// add to these.
+var Kinds = map[string]string{
+	"patch":       `patch(es)?( notes?)?|hot ?fix(es)?|balance (changes?|update)|buff(s|ed)?|nerf(s|ed)?|update \d|title update|known issues|changelog|adjustments`,
+	"loadout":     `loadouts?|class setups?|attachments?|best (guns?|weapons?|ars?|assault rifles?|smgs?|snipers?|lmgs?|shotguns?|pistols?|marksman)|meta (guns?|weapons?)|weapon (tier|rankings?)|ttk|time to kill|stratagems?|inventory`,
+	"build":       `builds?|talents?|specs?|skill trees?|passive tree|rotations?|bis|best in slot|gear(ing)?|enchants?|runes?|setups?|skills?|perks?|mods? (setup|loadout)|ascendancy|paragon|glyphs?|aspects?`,
+	"farm":        `farm(s|ing)?|grind(ing)?|gold|xp|exp(erience)?|leveling|levelling|per hour|/h(ou)?r|spots?|materials?|mats|loot routes?|routes?|resources?`,
+	"boss":        `boss(es)?|raids?|dungeons?|strikes?|nightfall|mythic\+?|mechanics|encounters?|clear|trials?|savage|ultimate|pinnacle|uber`,
+	"meta":        `tier lists?|meta|best (champions?|agents?|heroes?|legends?|operators?|characters?|pals?|decks?|classes?|specs?|cars?|units?|civs?|factions?)|win ?rates?|pick ?rates?|op\b|overpowered|strongest`,
+	"economy":     `money|make money|cash|gp\b|currency|bonus(es)?|2x|3x|double (money|rp|gta\$|rewards?)|discounts?|profit|income|prices?|market|grand exchange|economy`,
+	"event":       `events?|limited[- ]time|double xp|2xp|weekend|rewards?|free|drops?|twitch drops|ends|expires|season(al)?|battle pass|login|festival|anniversary|celebration|weekly (reset|challenges?|bonus(es)?)|daily`,
+	"map":         `maps?|landing spots?|drop spots?|hot drops?|lineups?|smokes?|utility|callouts?|setups?|strats?|strategy|rotations?|routes?|locations?|where to find|map changes?`,
+	"mods":        `mods?|modding|modded|workshop|add-?ons?|plugins?|custom content|\bcc\b|textures?|reshade|modpacks?|shaders?|datapacks?`,
+	"base":        `bases?( designs?| builds?)?|bunkers?|honeycomb|blueprints?|layouts?|schematics?|designs?|factory|ratios?|production|automation|redstone`,
+	"deck":        `decks?|deck ?codes?|lists?|archetypes?|ladder|legend rank|card(s)? (reveal|changes?)|expansion`,
+	"setup":       `tunes?|tuning|share ?codes?|setups?|settings|sensitivity|crosshairs?|graphics|fps|performance|optimi[sz](e|ation)|controller|keybinds?`,
+	"progression": `progression|beginners?|early game|new players?|tips|tricks|checklists?|walkthroughs?|how to (unlock|get|beat|start)|unlocks?|order|routes?|roadmap|endgame`,
+	"discovery":   `secrets?|hidden|easter eggs?|discover(ed|y)|found|tricks?|glitch(es)?|exploits?|seeds?|rare|you (didn'?t|never) know|unknown`,
+	"creations":   `creations?|showcase|tours?|ships?|cities|city|interiors?|exteriors?|houses?|island|world|maps? (codes?|made)|creative|build ideas?`,
+	"esports":     `esports|tournaments?|majors?|champions|worlds|playoffs|finals|vct|pro (league|scene)|roster|transfers?|qualifiers?`,
+	"story":       `story|lore|endings?|dlc|expansion|chapters?|quests?|characters?|companions?|romance`,
+}
+
+// Spoiler words: a story naming these is a possible spoiler in a
+// story-driven game (hidden by default; the player can reveal it).
+var SpoilerWords = regexp.MustCompile(`(?i)\b(spoilers?|endings?|final boss|true ending|secret ending|plot|twist|dies|death of|who is|identity|reveal(ed|s)?|post-?game|epilogue|lore explained)\b`)
+
+var (
+	profOnce sync.Once
+	profs    map[string]*IntelProfile
+	profErr  error
+	topicRe  sync.Map // profile game + topic id -> *regexp.Regexp
+)
+
+// Profiles returns every profile by key (catalog id or id@edition).
+func Profiles() (map[string]*IntelProfile, error) {
+	profOnce.Do(func() {
+		var list []IntelProfile
+		if err := json.Unmarshal(embeddedProfiles, &list); err != nil {
+			profErr = fmt.Errorf("profiles.json: %w", err)
+			return
+		}
+		profs = map[string]*IntelProfile{}
+		for i := range list {
+			p := &list[i]
+			if _, dup := profs[p.Game]; dup {
+				profErr = fmt.Errorf("profiles.json: %s twice", p.Game)
+				return
+			}
+			profs[p.Game] = p
+		}
+	})
+	return profs, profErr
+}
+
+// ProfileFor returns a game key's profile: the edition's own, else the
+// base game's, else nil.
+func ProfileFor(key string) *IntelProfile {
+	ps, err := Profiles()
+	if err != nil {
+		return nil
+	}
+	if p := ps[key]; p != nil {
+		return p
+	}
+	if i := strings.Index(key, "@"); i > 0 {
+		return ps[key[:i]]
+	}
+	return nil
+}
+
+// Topics: primary then secondary.
+func (p *IntelProfile) Topics() []Topic {
+	if p == nil {
+		return nil
+	}
+	return append(append([]Topic{}, p.Primary...), p.Secondary...)
+}
+
+// Matcher: the topic's words (the kind's plus the game's own).
+func (p *IntelProfile) Matcher(t Topic) *regexp.Regexp {
+	key := p.Game + "\x00" + t.ID
+	if r, ok := topicRe.Load(key); ok {
+		return r.(*regexp.Regexp)
+	}
+	alts := []string{Kinds[t.Kind]}
+	for _, m := range t.Match {
+		alts = append(alts, regexp.QuoteMeta(strings.ToLower(m)))
+	}
+	r := regexp.MustCompile(`(?i)\b(` + strings.Join(alts, "|") + `)\b`)
+	topicRe.Store(key, r)
+	return r
+}
+
+// TopicOf: the first topic (primary first, in order) whose words the text
+// matches; "" when none. Deterministic, local, no model.
+func (p *IntelProfile) TopicOf(text string) string {
+	if p == nil {
+		return ""
+	}
+	for _, t := range p.Topics() {
+		if p.Matcher(t).MatchString(text) {
+			return t.ID
+		}
+	}
+	return ""
+}
+
+// Topic returns a topic by id.
+func (p *IntelProfile) Topic(id string) (Topic, bool) {
+	for _, t := range p.Topics() {
+		if t.ID == id {
+			return t, true
+		}
+	}
+	return Topic{}, false
+}
+
+// IsPrimary: the topic is one of the game's primary categories; rank is
+// its position (0 = most important).
+func (p *IntelProfile) IsPrimary(id string) (rank int, ok bool) {
+	if p == nil {
+		return 0, false
+	}
+	for i, t := range p.Primary {
+		if t.ID == id {
+			return i, true
+		}
+	}
+	return 0, false
+}
+
+// ModeOf: the modes a text names ("" none).
+func (p *IntelProfile) ModeOf(text string) []string {
+	if p == nil {
+		return nil
+	}
+	t := " " + strings.ToLower(text) + " "
+	var out []string
+	for _, m := range p.Modes {
+		for _, w := range m.Match {
+			if regexp.MustCompile(`\b` + regexp.QuoteMeta(strings.ToLower(w)) + `\b`).MatchString(t) {
+				out = append(out, m.Name)
+				break
+			}
+		}
+	}
+	return out
+}
+
+// Notifies: new stories in this topic are notification-worthy.
+func (p *IntelProfile) Notifies(topic string) bool {
+	if p == nil {
+		return false
+	}
+	for _, n := range p.Notify {
+		if n == topic {
+			return true
+		}
+	}
+	return false
+}
+
+// SourcesFor: the trusted sources for a topic, best first.
+func (p *IntelProfile) SourcesFor(topic string) []ProfileSource {
+	if p == nil {
+		return nil
+	}
+	var out []ProfileSource
+	for _, s := range p.Sources {
+		for _, t := range s.Topics {
+			if t == topic {
+				out = append(out, s)
+				break
+			}
+		}
+	}
+	return out
+}
+
+// ProfileForKey resolves a runtime game key ("steam-730", "bnet-wow@forever")
+// to its profile through the catalog entry, edition first.
+func (c *Catalog) ProfileForKey(key string) *IntelProfile {
+	g := c.LookupKey(key)
+	if g == nil {
+		return nil
+	}
+	if _, ed := SplitKey(key); ed != "" {
+		if p := ProfileFor(g.ID + "@" + ed); p != nil {
+			return p
+		}
+	}
+	return ProfileFor(g.ID)
+}

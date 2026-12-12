@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/catalog"
 	"afked/internal/detect"
 	"afked/internal/images"
 	"afked/internal/sources"
@@ -142,7 +143,9 @@ type App struct {
 	// EntityIcons: official icons by entity name for a game, cached.
 	EntityIcons func(key string) map[string]string
 	// ClassBuilds: top players' builds for an exact edition, cached.
-	ClassBuilds    func(key string) *briefing.ClassBuilds
+	ClassBuilds func(key string) *briefing.ClassBuilds
+	// IntelProfile: the game's intelligence profile (ADR-0021).
+	IntelProfile   func(key string) *catalog.IntelProfile
 	SkipLoading    time.Duration // no loading screen if the cache is newer than this
 	RelaunchWindow time.Duration // Evolution §21: a relaunch this soon with nothing new stays quiet
 	FetchTimeout   time.Duration
@@ -650,6 +653,14 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 	if a.ClassBuilds != nil {
 		cbs = a.ClassBuilds(g.Key)
 	}
+	var prof *catalog.IntelProfile
+	if a.IntelProfile != nil {
+		prof = a.IntelProfile(g.Key)
+	}
+	var iprefs store.IntelPrefs
+	if base != nil {
+		iprefs = base.Intel
+	}
 	var cp personality.Copy
 	newGame := false
 	if a.active != nil && a.active.game.Key == g.Key {
@@ -662,7 +673,7 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
 		GameTerms: gt, OtherGames: og, Subreddits: subs, Communities: comms,
-		MetaStats: stats, ClassBuilds: cbs, EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key),
+		MetaStats: stats, ClassBuilds: cbs, Intel: prof, IntelPrefs: iprefs, EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key),
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	b.Unrecognised = g.SteamAppID == 0 && !a.hasSource(g)
@@ -1332,6 +1343,22 @@ func (a *App) UnmuteAndShow(ctx context.Context, key string) {
 // SetGameShow is the overlay's "Show this when I launch <game>" checkbox.
 // Unticking keeps the current briefing open and stops future ones for this
 // game; ticking again restores them. Reversible from the tray as well.
+// SetIntelPrefs saves a game's intelligence choices (ADR-0021; local).
+func (a *App) SetIntelPrefs(key string, p store.IntelPrefs) {
+	a.mu.Lock()
+	gs := a.state.Games[key]
+	if gs == nil {
+		a.mu.Unlock()
+		return
+	}
+	gs.Intel = p
+	if a.last.GameKey == key {
+		a.last.IntelPrefs = p
+	}
+	a.mu.Unlock()
+	a.saveState()
+}
+
 func (a *App) SetGameShow(key string, show bool) {
 	a.mu.Lock()
 	if show {

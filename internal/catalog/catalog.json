@@ -3802,6 +3802,138 @@
       "blurb": "Brutal 40K action",
       "youtube": ["@SpaceMarineGame"],
       "feeds": []
+    },
+    {
+      "id": "steam-3932890",
+      "name": "Escape from Tarkov",
+      "steamAppID": 3932890,
+      "exe": [
+        "EscapeFromTarkov.exe"
+      ],
+      "aliases": [
+        "Tarkov",
+        "EFT"
+      ],
+      "subreddits": [
+        "EscapefromTarkov"
+      ],
+      "tags": [
+        "shooter",
+        "extraction",
+        "survival",
+        "hardcore"
+      ],
+      "blurb": "Hardcore extraction shooter",
+      "feeds": []
+    },
+    {
+      "id": "steam-1808500",
+      "name": "ARC Raiders",
+      "steamAppID": 1808500,
+      "exe": [
+        "PioneerGame.exe",
+        "PioneerGame-d.exe"
+      ],
+      "subreddits": [
+        "ArcRaiders"
+      ],
+      "tags": [
+        "shooter",
+        "extraction",
+        "co-op",
+        "pvpve"
+      ],
+      "blurb": "Co-op extraction shooter against machines and raiders",
+      "feeds": []
+    },
+    {
+      "id": "riot-tft",
+      "name": "Teamfight Tactics",
+      "aliases": [
+        "TFT"
+      ],
+      "subreddits": [
+        "TeamfightTactics"
+      ],
+      "tags": [
+        "auto battler",
+        "strategy",
+        "competitive",
+        "free-to-play"
+      ],
+      "blurb": "Free-to-play auto battler from Riot",
+      "feeds": [
+        {
+          "id": "dotesports",
+          "name": "Dot Esports",
+          "url": "https://dotesports.com/tft/feed",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        }
+      ]
+    },
+    {
+      "id": "steam-1778820",
+      "name": "TEKKEN 8",
+      "steamAppID": 1778820,
+      "exe": [
+        "Polaris-Win64-Shipping.exe"
+      ],
+      "aliases": [
+        "Tekken"
+      ],
+      "subreddits": [
+        "Tekken"
+      ],
+      "tags": [
+        "fighting",
+        "competitive",
+        "3d fighter"
+      ],
+      "blurb": "3D fighting game",
+      "feeds": []
+    },
+    {
+      "id": "steam-1364780",
+      "name": "Street Fighter 6",
+      "steamAppID": 1364780,
+      "exe": [
+        "StreetFighter6.exe"
+      ],
+      "aliases": [
+        "SF6",
+        "Street Fighter"
+      ],
+      "subreddits": [
+        "StreetFighter"
+      ],
+      "tags": [
+        "fighting",
+        "competitive",
+        "2d fighter"
+      ],
+      "blurb": "2D fighting game with Modern and Classic controls",
+      "feeds": []
+    },
+    {
+      "id": "steam-266410",
+      "name": "iRacing",
+      "steamAppID": 266410,
+      "exe": [
+        "iRacingSim64DX11.exe"
+      ],
+      "subreddits": [
+        "iRacing"
+      ],
+      "tags": [
+        "racing",
+        "simulation",
+        "motorsport",
+        "competitive"
+      ],
+      "blurb": "Subscription motorsport simulator",
+      "feeds": []
     }
   ],
   "ignoreSteamInstallDirs": [

@@ -285,6 +285,9 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		var cells []int
 		mi := secIndex("media")
 		for si, g := range groups {
+			if si == mi && st.SkipVideos {
+				continue // Worth Watching is already on screen above
+			}
 			if len(g) > 0 || (si == mi && (len(b.TopVideos) > 0 || b.YouTubeTrending != "")) {
 				cells = append(cells, si)
 			}

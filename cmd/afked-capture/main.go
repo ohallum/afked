@@ -13,6 +13,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"image/png"
@@ -37,6 +38,7 @@ import (
 func main() {
 	game := flag.String("game", "bnet-wow@forever", "catalog game key")
 	out := flag.String("out", "capture", "output folder")
+	gallery := flag.Bool("gallery", false, "Discover gallery only: the Catch Up screen and intelligence coverage (no link check, no tab shots)")
 	flag.Parse()
 	cat, err := catalog.Load()
 	if err != nil {
@@ -92,6 +94,14 @@ func main() {
 	}
 	st := layout.UIState{HasImage: ic.Has}
 	m := layout.ApproxMeasurer{}
+	if *gallery {
+		// Founder brief 2026-12-12 §19: every game's Discover screen with
+		// real content, plus what each primary category actually holds.
+		write(filepath.Join(dir, "discover-760x1400.svg"), layout.Build(b, st, m, 760, 1400, now).SVG(0))
+		write(filepath.Join(dir, "discover-440x900.svg"), layout.Build(b, st, m, 440, 900, now).SVG(0))
+		write(filepath.Join(dir, "coverage.json"), coverageJSON(b, len(items), now))
+		return
+	}
 	for _, w := range []float64{760, 440} {
 		L := layout.Build(b, st, m, w, 2400, now)
 		write(filepath.Join(dir, fmt.Sprintf("overview-%d.svg", int(w))), L.SVG(0))
@@ -243,4 +253,51 @@ func videoTab(b briefing.Briefing) int {
 		}
 	}
 	return 0
+}
+
+// coverageJSON: for each primary and secondary topic of the game's
+// profile, how many answers today's real briefing holds (new, established
+// and published builds), so coverage is measured, not claimed.
+func coverageJSON(b briefing.Briefing, fetched int, now time.Time) string {
+	type topic struct {
+		ID, Label, Kind  string
+		Primary          bool
+		New, Established int
+		Picks            int
+		Example          string
+	}
+	out := struct {
+		Game, Name string
+		Fetched    int
+		Captured   string
+		Topics     []topic
+	}{Game: b.GameKey, Name: b.GameName, Fetched: fetched, Captured: now.Format(time.RFC3339)}
+	if b.Intel == nil {
+		j, _ := json.MarshalIndent(out, "", " ")
+		return string(j)
+	}
+	got := map[string]briefing.IntelTopic{}
+	for _, t := range b.IntelTopics(nil, "", now) {
+		got[t.Topic.ID] = t
+	}
+	for _, t := range b.Intel.Topics() {
+		_, primary := b.Intel.IsPrimary(t.ID)
+		x := topic{ID: t.ID, Label: t.Label, Kind: t.Kind, Primary: primary}
+		for _, r := range got[t.ID].Rows {
+			switch {
+			case r.Pick != nil:
+				x.Picks++
+			case r.Established:
+				x.Established++
+			default:
+				x.New++
+			}
+			if x.Example == "" && r.Story != nil {
+				x.Example = r.Story.Line()
+			}
+		}
+		out.Topics = append(out.Topics, x)
+	}
+	j, _ := json.MarshalIndent(out, "", " ")
+	return string(j)
 }

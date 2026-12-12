@@ -171,3 +171,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-11 | Briefing header missing the logo that Discover and the game browser show (founder) | internal/app:TestBriefingLogoMatchesMyGames |
 | 2026-12-11 | Header falls back to the brand logo when Steam has no logo image | internal/layout:TestHeaderUsesBrandLogoWhenSteamHasNone |
 | 2026-12-11 | Auto refresh touches only the game you're in, never all games (founder) | internal/app:TestAutoRefreshOnlyTheGameYouAreIn |
+| 2026-12-12 | Every catalog game has a valid intelligence profile (4–6 primary categories, sources, kinds) | internal/catalog:TestEveryGameHasAProfile |
+| 2026-12-12 | Real headlines land in each game's own topics (CoD, WoW Forever, GTA, LoL, Minecraft, Rust, Helldivers) | internal/catalog:TestProfilesSortRealHeadlines |
+| 2026-12-12 | Catch Up shows the game's own categories, answers first, modes don't mix, empty topics hidden | internal/layout:TestDiscoverIsBuiltForTheGame |
+| 2026-12-12 | Story games hide possible spoilers by default | internal/layout:TestSpoilersHiddenByDefault |
