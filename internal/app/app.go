@@ -58,11 +58,11 @@ type SponsorProvider interface {
 
 // App wires everything together.
 type App struct {
-	footers map[string]personality.FooterCopy // per game, see pickFooterLocked
-	favURLs     atomic.Pointer[[]string] // favorite creators' URLs, lock-free (see FavCreatorURLs)
-	artQueue    map[string]string        // My Games entries awaiting a Steam art lookup (a.mu)
-	sawGame     bool                     // a game was detected since AFKed started (a.mu)
-	last        briefing.Briefing        // most recent briefing (for the hotkey after the game closed)
+	footers     map[string]personality.FooterCopy // per game, see pickFooterLocked
+	favURLs     atomic.Pointer[[]string]          // favorite creators' URLs, lock-free (see FavCreatorURLs)
+	artQueue    map[string]string                 // My Games entries awaiting a Steam art lookup (a.mu)
+	sawGame     bool                              // a game was detected since AFKed started (a.mu)
+	last        briefing.Briefing                 // most recent briefing (for the hotkey after the game closed)
 	lastVisible bool
 	// onScreen: the game whose briefing the overlay is showing ("" when
 	// hidden). Another game can run in the background meanwhile.
