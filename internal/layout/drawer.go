@@ -28,6 +28,8 @@ const (
 	NavResources // legacy route: now the Toolkit tab
 	NavAbout
 	NavFeedback // Make AFKed Better
+	NavBuildLab // Build Lab (ADR-0023)
+	NavJourney  // Your Journey (AFKed XP)
 )
 
 type navItem struct {
@@ -73,6 +75,8 @@ func navItems(b briefing.Briefing) []navItem {
 	if len(b.Discover) > 0 || len(b.MyGames) > 1 {
 		items = append(items, navItem{id: NavDiscover, label: "Discover games"})
 	}
+	// Build Lab: its own place, for every game (founder, 2026-12-12).
+	items = append(items, navItem{id: NavBuildLab, label: "Build Lab"})
 	return append(items, navItem{id: NavFeedback, label: "Make AFKed Better"}, navItem{id: NavSettings, label: "Settings"}, navItem{id: NavAbout, label: "About AFKed"})
 }
 
@@ -85,6 +89,8 @@ func navActive(b briefing.Briefing, st UIState) int {
 		return NavGames
 	case PageDiscover:
 		return NavDiscover
+	case PageBuildLab:
+		return NavBuildLab
 	case PageAbout:
 		return NavAbout
 	case PageFeedback:

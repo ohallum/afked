@@ -5,6 +5,7 @@ package main
 import (
 	"afked/internal/brand"
 	"afked/internal/browserwin"
+	"afked/internal/buildlab"
 	"afked/internal/discordapp"
 	"afked/internal/hotkey"
 	"afked/internal/images"
@@ -22,6 +23,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"sort"
 	"strings"
 	"sync/atomic"
 	"syscall"
@@ -270,6 +272,44 @@ func main() {
 	ov.CB = overlay.Callbacks{Dismiss: a.Dismiss, Presenter: a.OpenPresenter, Closing: a.ClosingShown, Expanded: a.Expanded, Open: a.OpenStory, Read: a.ReadStory, Metric: a.Metric, Viewed: a.Viewed, SetShow: a.SetGameShow,
 		OpenGame: func(key string) { go a.ShowGame(key) }, IntelPrefs: a.SetIntelPrefs,
 		XP: a.XPState, XPGain: a.XPGain, XPEquip: a.XPEquip, XPUnequip: a.XPUnequip, XPPrestige: a.XPPrestige, XPCelebrations: a.XPCelebrations, Shared: a.Shared}
+	// Build Lab (ADR-0023).
+	var labAll []app.LabGameInfo
+	for _, g := range cat.Games {
+		li := app.LabGameInfo{Key: g.ID, Name: g.Name, Tags: g.Tags}
+		if p := catalog.ProfileFor(g.ID); p != nil {
+			for _, t := range p.Topics() {
+				li.Kinds = append(li.Kinds, t.Kind)
+			}
+			for _, md := range p.Modes {
+				li.Modes = append(li.Modes, md.Name)
+			}
+		}
+		labAll = append(labAll, li)
+		for _, e := range g.Editions {
+			if p := catalog.ProfileFor(g.ID + "@" + e.ID); p != nil {
+				ei := app.LabGameInfo{Key: g.ID + "@" + e.ID, Name: e.Name, Tags: g.Tags}
+				for _, t := range p.Topics() {
+					ei.Kinds = append(ei.Kinds, t.Kind)
+				}
+				labAll = append(labAll, ei)
+			}
+		}
+	}
+	sort.Slice(labAll, func(i, j int) bool { return strings.ToLower(labAll[i].Name) < strings.ToLower(labAll[j].Name) })
+	ov.Lab = overlay.LabCallbacks{
+		Library: a.Library, Save: a.SaveBuild, Duplicate: a.DuplicateBuild, Delete: a.DeleteBuild, Favorite: a.FavoriteBuild,
+		Import: a.ImportBuild, UseTool: a.UseTool, Compared: a.BuildCompared, Shared: a.BuildShared,
+		SaveFile: a.ExportBuildFile, SaveImage: a.ExportBuildImage,
+		Games: func(cur string) []layout.LabGame {
+			var out []layout.LabGame
+			for _, g := range a.LabGames(cur, labAll) {
+				out = append(out, layout.LabGame{Key: g.Key, Name: g.Name, Tags: g.Tags, Kinds: g.Kinds, Modes: g.Modes})
+			}
+			return out
+		},
+		Creators: func() []buildlab.Build { return nil }, // approved creator manifests only (none yet)
+		Reveal:   func(p string) { winapi.OpenURL(filepath.Dir(p)) },
+	}
 	a.Version = version
 	a.OriginalRoster = xp.OriginalRoster
 	a.Terms = func(key string) ([]string, []string) {

@@ -1,0 +1,255 @@
+package overlay
+
+import (
+	"bytes"
+	"image"
+	"image/png"
+	"strings"
+
+	"afked/internal/buildlab"
+	"afked/internal/layout"
+	"afked/internal/winapi"
+)
+
+// Build Lab in the overlay (ADR-0023): the page's state lives in
+// layout.LabState; the overlay performs its effects (save through the app,
+// clipboard, files, the share image).
+
+// LabCallbacks are Build Lab's app hooks.
+type LabCallbacks struct {
+	Library   func() buildlab.Library
+	Save      func(buildlab.Build) buildlab.Build
+	Duplicate func(id string) (buildlab.Build, bool)
+	Delete    func(id string) bool
+	Favorite  func(id string)
+	Import    func(text string) (buildlab.Build, error)
+	UseTool   func(tool, game string)
+	Compared  func(a, b buildlab.Build)
+	Shared    func(buildlab.Build)
+	SaveFile  func(buildlab.Build) (string, error)
+	SaveImage func(buildlab.Build, []byte) (string, error)
+	Games     func(current string) []layout.LabGame
+	Creators  func() []buildlab.Build
+	Reveal    func(path string) // show a saved file in Explorer
+}
+
+// OpenBuildLab opens Build Lab with a build ready to customize (from
+// Discover's "Open in Build Lab"). Any thread.
+func (o *Overlay) openLab(game string) {
+	if o.st.Lab == nil {
+		o.st.Lab = &layout.LabState{}
+	}
+	s := o.st.Lab
+	if o.Lab.Games != nil {
+		s.Games = o.Lab.Games(o.b.GameKey)
+	}
+	key := game
+	if key == "" {
+		key = s.Game.Key
+	}
+	if key == "" {
+		key = o.b.GameKey
+	}
+	for _, g := range s.Games {
+		if g.Key == key {
+			s.Game = g
+		}
+	}
+	if s.Game.Key == "" && len(s.Games) > 0 {
+		s.Game = s.Games[0]
+	}
+	s.Ensure()
+	o.st.Page, o.st.Scroll = layout.PageBuildLab, 0
+	o.syncLab()
+	if o.Lab.UseTool != nil && s.Tool != "" {
+		go o.Lab.UseTool(s.Tool, s.Game.Key)
+	}
+	o.relayout()
+}
+
+// syncLab: My Builds and creator builds for the page.
+func (o *Overlay) syncLab() {
+	if o.Lab.Library != nil {
+		o.st.LabLibrary = o.Lab.Library().Builds
+	}
+	if o.Lab.Creators != nil {
+		o.st.LabCreators = o.Lab.Creators()
+	}
+}
+
+func (o *Overlay) labFieldText() string {
+	s := o.st.Lab
+	switch s.Field {
+	case "libq":
+		return s.LibQuery
+	case "import":
+		return s.ImportText
+	}
+	return s.FieldValue(s.Field)
+}
+
+func (o *Overlay) setLabFieldText(t string) {
+	s := o.st.Lab
+	switch s.Field {
+	case "libq":
+		s.LibQuery = t
+	case "import":
+		s.ImportText, s.ImportErr, s.Preview = t, "", nil
+	default:
+		s.SetField(s.Field, t)
+	}
+}
+
+// labCommand runs a Build Lab command and its effects.
+func (o *Overlay) labCommand(cmd string) {
+	if strings.HasPrefix(cmd, "fromstory:") {
+		var i int
+		for _, r := range strings.TrimPrefix(cmd, "fromstory:") {
+			i = i*10 + int(r-'0')
+		}
+		if st, ok := o.b.StoryAt(i); ok {
+			o.openLab(o.b.GameKey)
+			s := o.st.Lab
+			d := layout.LabFromStory(st, s.Game)
+			s.Open(d)
+			s.Dirty = true
+			s.Notice = "Make it yours, then Save"
+			if o.Lab.UseTool != nil {
+				go o.Lab.UseTool(d.Tool, d.Game)
+			}
+			o.relayout()
+		}
+		return
+	}
+	s := o.st.Lab
+	if s == nil {
+		o.openLab("")
+		s = o.st.Lab
+	}
+	o.st.SearchFocus = false
+	if strings.HasPrefix(cmd, "creator:") {
+		var i int
+		for _, r := range strings.TrimPrefix(cmd, "creator:") {
+			i = i*10 + int(r-'0')
+		}
+		if i >= 0 && i < len(o.st.LabCreators) {
+			c := o.st.LabCreators[i]
+			if code, err := buildlab.Encode(buildlab.PayloadOf(c)); err == nil && o.Lab.Import != nil {
+				if b, err := o.Lab.Import(code); err == nil {
+					s.Open(b)
+					s.Notice = "Your copy of " + c.Name
+				}
+			}
+		}
+		o.syncLab()
+		o.relayout()
+		return
+	}
+	lib := o.st.LabLibrary
+	if cmd == "game:" || strings.HasPrefix(cmd, "pickgame") {
+		if o.Lab.Games != nil {
+			s.Games = o.Lab.Games(o.b.GameKey)
+		}
+	}
+	eff := s.Do(cmd, lib)
+	cur := s.Draft
+	switch {
+	case eff.UseTool && o.Lab.UseTool != nil:
+		go o.Lab.UseTool(s.Tool, s.Game.Key)
+	case eff.Save && o.Lab.Save != nil:
+		s.Draft = o.Lab.Save(cur)
+		s.Dirty = false
+	case eff.Duplicate && o.Lab.Duplicate != nil:
+		if b, ok := o.Lab.Duplicate(eff.ID); ok {
+			s.Open(b)
+			s.Notice = "Duplicated"
+		}
+	case eff.Delete && o.Lab.Delete != nil:
+		o.Lab.Delete(eff.ID)
+	case eff.Favorite && o.Lab.Favorite != nil:
+		o.Lab.Favorite(eff.ID)
+	case eff.Import && o.Lab.Import != nil:
+		if b, err := o.Lab.Import(eff.Text); err == nil {
+			s.Open(b)
+			s.Notice = "Imported as a new build"
+		} else {
+			s.ImportErr = err.Error()
+			s.View = "import"
+		}
+	case eff.Compared && o.Lab.Compared != nil:
+		var a, b buildlab.Build
+		for _, x := range lib {
+			if x.ID == s.CmpA {
+				a = x
+			}
+			if x.ID == s.CmpB {
+				b = x
+			}
+		}
+		go o.Lab.Compared(a, b)
+	case eff.CopyCode, eff.CopyLink:
+		p := buildlab.PayloadOf(cur)
+		var text string
+		var err error
+		if eff.CopyCode {
+			text, err = buildlab.Encode(p)
+		} else {
+			text, err = buildlab.Link(p)
+		}
+		if err != nil || !winapi.SetClipboardText(o.hwnd, text) {
+			s.Notice = "Couldn't copy (the clipboard was busy)"
+		} else if o.Lab.Shared != nil {
+			go o.Lab.Shared(cur)
+		}
+	case eff.SaveFile && o.Lab.SaveFile != nil:
+		if p, err := o.Lab.SaveFile(cur); err == nil {
+			s.Notice = "Saved to Documents › AFKed Builds"
+			if o.Lab.Reveal != nil {
+				o.Lab.Reveal(p)
+			}
+		} else {
+			s.Notice = "Couldn't save the file"
+		}
+	case eff.SaveImage && o.Lab.SaveImage != nil:
+		if data := o.shareImage(cur); len(data) > 0 {
+			if p, err := o.Lab.SaveImage(cur, data); err == nil {
+				s.Notice = "Saved to Pictures › AFKed"
+				if o.Lab.Reveal != nil {
+					o.Lab.Reveal(p)
+				}
+				break
+			}
+		}
+		s.Notice = "Couldn't make the image"
+	}
+	o.syncLab()
+	o.relayout()
+}
+
+// shareImage renders the build's share card to PNG bytes (2× for crisp
+// text), off screen, with the same painter as the overlay.
+func (o *Overlay) shareImage(b buildlab.Build) []byte {
+	const w, h, k = 560.0, 290.0, 2.0
+	ops := layout.ShareCardOps(o.m, b, 0, 0, w, o.st)
+	pw, ph := int(w*k), int(h*k)
+	dc, pix, release := winapi.NewDIB(pw, ph)
+	if dc == 0 {
+		return nil
+	}
+	defer release()
+	saved, savedScale := o.L, o.scale
+	o.L = layout.Layout{W: w, H: h, Panel: []layout.Op{{Kind: layout.OpRoundRect, X: 0, Y: 0, W: w, H: h, Fill: 0x0B0B12}}, Header: ops, ViewH: h}
+	o.scale = k
+	o.paintTo(dc, int32(pw), int32(ph))
+	o.L, o.scale = saved, savedScale
+	img := image.NewNRGBA(image.Rect(0, 0, pw, ph))
+	for i := 0; i < pw*ph; i++ {
+		b, g, r := pix[i*4], pix[i*4+1], pix[i*4+2]
+		img.Pix[i*4], img.Pix[i*4+1], img.Pix[i*4+2], img.Pix[i*4+3] = r, g, b, 255
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		return nil
+	}
+	return buf.Bytes()
+}

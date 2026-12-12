@@ -158,6 +158,7 @@ type Callbacks struct {
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
 type Overlay struct {
 	CB  Callbacks
+	Lab LabCallbacks
 	xpu xpUI
 	// Logf records when the window really reaches the screen (founder
 	// debug 2026-12-09: the log must answer "did it come up?"). nil = off.
@@ -1061,6 +1062,9 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.st.Page, o.st.Scroll = layout.PageGames, 0
 		case layout.NavDiscover:
 			o.st.Page, o.st.Scroll = layout.PageDiscover, 0
+		case layout.NavBuildLab:
+			o.openLab("")
+			return
 		case layout.NavResources:
 			o.st.Query, o.st.TabFilter = "", ""
 			o.st.Page, o.st.Tab, o.st.Scroll = "", layout.TabToolkit, 0
@@ -1187,6 +1191,16 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.xpu.next(time.Now())
 		o.relayout()
 		o.xpFrames()
+	case layout.ActLab:
+		o.labCommand(h.URL)
+	case layout.ActLabField:
+		if o.st.Lab != nil {
+			o.st.Lab.Field = h.URL
+			o.st.SearchFocus = true
+			o.st.Sel = layout.SelectAllOf(o.st.Lab.FieldValue(h.URL))
+			o.relayout()
+			o.takeKeys()
+		}
 	case layout.ActIntelTopic:
 		p := o.b.IntelPrefs
 		p.Topic = h.URL
@@ -2945,6 +2959,12 @@ func (o *Overlay) editText() (string, bool) {
 	if !o.visible || !o.st.SearchFocus {
 		return "", false
 	}
+	if o.st.Page == layout.PageBuildLab {
+		if o.st.Lab == nil || o.st.Lab.Field == "" {
+			return "", false
+		}
+		return o.labFieldText(), true
+	}
 	if o.st.Page == layout.PageFeedback {
 		if o.st.Pulse.Sent != "" {
 			return "", false
@@ -2958,6 +2978,12 @@ func (o *Overlay) editText() (string, bool) {
 }
 
 func (o *Overlay) setEditText(t string, sel layout.TextSel) {
+	if o.st.Page == layout.PageBuildLab && o.st.Lab != nil {
+		o.setLabFieldText(t)
+		o.st.Sel = sel
+		o.relayout()
+		return
+	}
 	changed := false
 	if o.st.Page == layout.PageFeedback {
 		changed = o.st.Pulse.Text != t
@@ -3086,7 +3112,7 @@ func (o *Overlay) watchDiscord() {
 
 // isTextBox: a hit that focuses one of AFKed's text boxes.
 func isTextBox(h layout.Hit) bool {
-	return h.Action == layout.ActTabSearch || h.Action == layout.ActPulseText || (h.Action == layout.ActSearch && h.Index == 1)
+	return h.Action == layout.ActTabSearch || h.Action == layout.ActPulseText || (h.Action == layout.ActSearch && h.Index == 1) || h.Action == layout.ActLabField
 }
 
 // textMenu: the focused text box's right-click menu. Each item sends the

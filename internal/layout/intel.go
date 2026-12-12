@@ -108,6 +108,10 @@ func intelModule(m Measurer, b briefing.Briefing, st UIState, skip map[int]bool,
 		for _, op := range rops {
 			op.X += ip
 			op.Y += y
+			if op.Kind == OpEdit && op.W == -1 && strings.HasPrefix(op.Text, "lab:") {
+				hits = append(hits, Hit{X: op.X, Y: op.Y, W: w - ip - op.X, H: op.H, Action: ActLab, URL: "fromstory:" + strings.TrimPrefix(op.Text, "lab:"), Key: true, Tip: "Open this build in Build Lab"})
+				continue
+			}
 			ops = append(ops, op)
 		}
 		rhit.X, rhit.Y, rhit.W, rhit.H = 0, y-4, w, rh+6
@@ -300,6 +304,13 @@ func intelRow(m Measurer, b briefing.Briefing, mb briefing.MetaBrief, r briefing
 		meta += " · " + s.Modes[0]
 	}
 	ops = append(ops, Op{Kind: OpText, X: 0, Y: y + 2, Text: meta, Font: FontSmall, Color: T.Text2})
+	if len(s.Loadout) > 0 && !r.Established {
+		// Discover → Build Lab (founder, 2026-12-12): customize it.
+		lbl := "Open in Build Lab →"
+		lw := m.Width(lbl, FontSmallB)
+		ops = append(ops, Op{Kind: OpText, X: w - lw, Y: y + 2, Text: lbl, Font: FontSmallB, Color: T.AccentSoft})
+		ops = append(ops, Op{Kind: OpEdit, X: w - lw - 4, Y: y - 2, W: -1, H: 24, Text: fmt.Sprintf("lab:%d", r.Index)}) // marker for the hit below
+	}
 	y += lineH(FontSmall) + 2
 	_ = mb
 	return ops, y, Hit{Action: ActOpen, Index: r.Index, InContent: true, Tip: "Read it in AFKed", Key: true}

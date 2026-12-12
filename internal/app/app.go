@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/buildlab"
 	"afked/internal/catalog"
 	"afked/internal/detect"
 	"afked/internal/images"
@@ -162,6 +163,7 @@ type App struct {
 	settings store.Settings
 	state    *store.State
 	lastGain xpGain
+	library  *buildlab.Library
 	active   *session
 }
 

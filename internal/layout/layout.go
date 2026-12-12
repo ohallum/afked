@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/buildlab"
 	"afked/internal/intel"
 	"afked/internal/resources"
 	"afked/internal/sources"
@@ -127,6 +128,8 @@ const (
 	ActUnequip          // Locker: restore default / remove a badge (URL = "slot|id")
 	ActPrestige         // Journey: prestige (Index 0 = ask, 1 = confirmed)
 	ActCelebrate        // celebration card: 0 = later / close, 1 = equip now
+	ActLab              // Build Lab: a command (URL; see LabState.Do)
+	ActLabField         // Build Lab: focus a text field (URL = field id)
 	ActIntelTopic       // game intelligence: show a topic (URL = topic id)
 	ActIntelMode        // game intelligence: mode filter (URL = mode; "" = all)
 )
@@ -225,6 +228,10 @@ type UIState struct {
 	// gain to float in the header (XPGainT 1 → 0 as it fades), the Journey
 	// tab and Locker slot, the prestige confirmation, and a celebration
 	// to show (CelebrateT 0 → 1 entrance).
+	// Build Lab (ADR-0023): its state, My Builds, approved creator builds.
+	Lab         *LabState
+	LabLibrary  []buildlab.Build
+	LabCreators []buildlab.Build
 	XP          *xp.State
 	XPGain      int
 	XPGainT     float64
@@ -379,6 +386,8 @@ func build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 		L = buildSettings(b, st, m, width, maxH, now)
 	case st.Page == PageDiscover:
 		L = buildDiscover(b, st, m, width, maxH, now)
+	case st.Page == PageBuildLab:
+		L = buildBuildLab(b, st, m, width, maxH, now)
 	case st.Page == PageJourney:
 		L = buildJourney(b, st, m, width, maxH, now)
 	case validTab(b, st.Tab) == 0:

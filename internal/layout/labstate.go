@@ -1,0 +1,359 @@
+package layout
+
+import (
+	"fmt"
+	"strings"
+
+	"afked/internal/briefing"
+	"afked/internal/buildlab"
+)
+
+// Build Lab interaction state (ADR-0023). Platform-neutral: the overlay
+// forwards clicks as commands and performs the Effects (saving, copying,
+// files), so the whole flow is testable here.
+
+// PageBuildLab is the Build Lab page.
+const PageBuildLab = "buildlab"
+
+// LabGame: a game Build Lab can work on.
+type LabGame struct {
+	Key, Name string
+	Tags      []string
+	Kinds     []string // the game's intelligence topic kinds
+	Modes     []string // modes whose advice doesn't mix
+}
+
+// LabState is Build Lab's UI state.
+type LabState struct {
+	Game        LabGame
+	Games       []LabGame // games to pick from (yours first)
+	PickGame    bool      // the game picker is open
+	Tool        string
+	View        string // edit | library | compare | share | import | creators
+	Draft       buildlab.Build
+	Dirty       bool
+	Undo, Redo  []buildlab.Config
+	Field       string // focused text field ("name" = the build name)
+	LibQuery    string
+	LibAll      bool // My Builds: every game (default: every game)
+	FavOnly     bool
+	CmpA, CmpB  string
+	ConfirmDel  string
+	ImportText  string
+	ImportErr   string
+	Preview     *buildlab.Payload
+	Notice      string
+	CascadeNote string
+}
+
+// Effect: what the overlay must do after a command.
+type Effect struct {
+	Save, Duplicate, Delete, Favorite, Import, UseTool bool
+	CopyCode, CopyLink, SaveFile, SaveImage            bool
+	Compared                                           bool
+	ID                                                 string
+	Text                                               string
+}
+
+// Tools for the current game.
+func (s *LabState) Tools() []*buildlab.Tool {
+	return buildlab.For(s.Game.Key, s.Game.Tags, s.Game.Kinds)
+}
+
+// Ensure: a tool and a draft exist for the current game.
+func (s *LabState) Ensure() {
+	if s.View == "" {
+		s.View = "edit"
+	}
+	ts := s.Tools()
+	ok := false
+	for _, t := range ts {
+		ok = ok || t.ID == s.Tool
+	}
+	if !ok && len(ts) > 0 {
+		s.Tool = ts[0].ID
+	}
+	if s.Draft.Tool != s.Tool || s.Draft.Game != s.Game.Key {
+		s.newDraft()
+	}
+}
+
+func (s *LabState) newDraft() {
+	name := "New build"
+	if t := buildlab.Tools[s.Tool]; t != nil {
+		name = "My " + strings.ToLower(t.Name)
+	}
+	s.Draft = buildlab.Build{Name: name, Game: s.Game.Key, GameName: s.Game.Name, Tool: s.Tool, Config: buildlab.Config{}}
+	s.Undo, s.Redo, s.Dirty, s.Field = nil, nil, false, ""
+}
+
+// SetField changes one value (undo-able).
+func (s *LabState) SetField(id, v string) {
+	if id == "name" {
+		if len([]rune(v)) <= buildlab.MaxNameLen {
+			s.Draft.Name = v
+			s.Dirty = true
+		}
+		return
+	}
+	if len([]rune(v)) > buildlab.MaxFieldLen {
+		return
+	}
+	if s.Draft.Config == nil {
+		s.Draft.Config = buildlab.Config{}
+	}
+	if s.Draft.Config[id] == v {
+		return
+	}
+	s.Undo = append(s.Undo, s.Draft.Config.Clone())
+	if len(s.Undo) > 100 {
+		s.Undo = s.Undo[1:]
+	}
+	s.Redo = nil
+	if v == "" {
+		delete(s.Draft.Config, id)
+	} else {
+		s.Draft.Config[id] = v
+	}
+	s.Dirty = true
+}
+
+// FieldValue: the current text of a field.
+func (s *LabState) FieldValue(id string) string {
+	if id == "name" {
+		return s.Draft.Name
+	}
+	return s.Draft.Config[id]
+}
+
+// Open a saved build in the editor.
+func (s *LabState) Open(b buildlab.Build) {
+	s.Draft = b
+	s.Draft.Config = b.Config.Clone()
+	s.Tool, s.View, s.Undo, s.Redo, s.Dirty, s.Field = b.Tool, "edit", nil, nil, false, ""
+	for _, g := range s.Games {
+		if g.Key == b.Game {
+			s.Game = g
+		}
+	}
+	if s.Game.Key != b.Game {
+		s.Game = LabGame{Key: b.Game, Name: b.GameName}
+	}
+}
+
+// Do runs one command (from a click) and says what the overlay must do.
+func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
+	s.Notice = ""
+	name, arg, _ := strings.Cut(cmd, ":")
+	find := func(id string) (buildlab.Build, bool) {
+		for _, b := range lib {
+			if b.ID == id {
+				return b, true
+			}
+		}
+		return buildlab.Build{}, false
+	}
+	switch name {
+	case "view":
+		s.View, s.ConfirmDel, s.Field = arg, "", ""
+		if arg == "import" {
+			s.Field = "import"
+		}
+	case "pickgame":
+		s.PickGame = !s.PickGame
+	case "game":
+		for _, g := range s.Games {
+			if g.Key == arg {
+				s.Game = g
+			}
+		}
+		s.PickGame = false
+		s.Tool = ""
+		s.Ensure()
+		return Effect{UseTool: true}
+	case "tool":
+		s.Tool = arg
+		s.newDraft()
+		return Effect{UseTool: true}
+	case "choice":
+		id, v, _ := strings.Cut(arg, "=")
+		if s.Draft.Config[id] == v {
+			v = "" // tap again to clear
+		}
+		s.SetField(id, v)
+	case "mode":
+		if s.Draft.Mode == arg {
+			arg = ""
+		}
+		s.Draft.Mode = arg
+		s.Dirty = true
+	case "undo":
+		if n := len(s.Undo); n > 0 {
+			s.Redo = append(s.Redo, s.Draft.Config.Clone())
+			s.Draft.Config = s.Undo[n-1]
+			s.Undo = s.Undo[:n-1]
+			s.Dirty = true
+		}
+	case "redo":
+		if n := len(s.Redo); n > 0 {
+			s.Undo = append(s.Undo, s.Draft.Config.Clone())
+			s.Draft.Config = s.Redo[n-1]
+			s.Redo = s.Redo[:n-1]
+			s.Dirty = true
+		}
+	case "reset":
+		if len(s.Draft.Config) > 0 {
+			s.Undo = append(s.Undo, s.Draft.Config.Clone())
+			s.Draft.Config = buildlab.Config{}
+			s.Dirty = true
+		}
+	case "new":
+		s.View = "edit"
+		s.newDraft()
+	case "save":
+		s.Dirty = false
+		s.Notice = "Saved to My Builds"
+		return Effect{Save: true}
+	case "dup":
+		if s.Draft.ID == "" {
+			return Effect{Save: true}
+		}
+		s.Notice = "Duplicated"
+		return Effect{Duplicate: true, ID: s.Draft.ID}
+	case "share":
+		s.View = "share"
+		if s.Draft.ID == "" || s.Dirty {
+			return Effect{Save: true} // share what's saved
+		}
+	case "copycode":
+		s.Notice = "Build code copied"
+		return Effect{CopyCode: true}
+	case "copylink":
+		s.Notice = "Share link copied"
+		return Effect{CopyLink: true}
+	case "file":
+		return Effect{SaveFile: true}
+	case "image":
+		return Effect{SaveImage: true}
+	case "open":
+		if b, ok := find(arg); ok {
+			s.Open(b)
+			return Effect{UseTool: true}
+		}
+	case "fav":
+		return Effect{Favorite: true, ID: arg}
+	case "del":
+		s.ConfirmDel = arg
+	case "delok":
+		s.ConfirmDel = ""
+		if s.Draft.ID == arg {
+			s.newDraft()
+		}
+		s.Notice = "Deleted"
+		return Effect{Delete: true, ID: arg}
+	case "delno":
+		s.ConfirmDel = ""
+	case "cmp":
+		switch {
+		case s.CmpA == "" || s.CmpA == arg:
+			s.CmpA = arg
+		default:
+			s.CmpB = arg
+		}
+		if s.CmpA != "" && s.CmpB != "" {
+			s.View = "compare"
+			return Effect{Compared: true}
+		}
+		s.Notice = "Pick a second build to compare"
+	case "cmpclear":
+		s.CmpA, s.CmpB = "", ""
+		s.View = "library"
+	case "lib":
+		switch arg {
+		case "fav":
+			s.FavOnly = !s.FavOnly
+		case "all":
+			s.LibAll = !s.LibAll
+		}
+	case "field":
+		s.Field = arg
+	case "doimport":
+		if s.Preview == nil {
+			p, err := decodeAny(s.ImportText)
+			if err != nil {
+				s.ImportErr = err.Error()
+				return Effect{}
+			}
+			s.ImportErr, s.Preview = "", &p
+			return Effect{}
+		}
+		text := s.ImportText
+		s.Preview, s.ImportText = nil, ""
+		return Effect{Import: true, Text: text}
+	case "importcancel":
+		s.Preview, s.ImportErr, s.ImportText = nil, "", ""
+	}
+	return Effect{}
+}
+
+func decodeAny(t string) (buildlab.Payload, error) {
+	if strings.HasPrefix(strings.TrimSpace(t), "{") {
+		return buildlab.ReadFile([]byte(t))
+	}
+	return buildlab.Decode(t)
+}
+
+// LabFromStory: a recommended build from Discover as a Build Lab draft
+// (credited to its source; edits save as the player's own copy). Loadout
+// slots become the loadout tool's fields; other builds a Build Sheet.
+func LabFromStory(s briefing.Story, game LabGame) buildlab.Build {
+	b := buildlab.Build{Game: game.Key, GameName: game.Name, Name: trimRunes(s.Title, buildlab.MaxNameLen), Config: buildlab.Config{},
+		Source: &buildlab.Source{Kind: "recommended", Creator: s.Source, URL: s.URL, Published: s.Published.Format("Jan 2, 2006")}}
+	if len(s.Modes) == 1 {
+		b.Mode = s.Modes[0]
+	}
+	loadout := false
+	for _, k := range game.Kinds {
+		loadout = loadout || k == "loadout"
+	}
+	if loadout {
+		b.Tool = "loadout"
+		n := 0
+		for _, sl := range s.Loadout {
+			name := strings.ToLower(sl.Name)
+			switch {
+			case name == "weapon" || name == "primary" || name == "gun":
+				b.Config["weapon"] = sl.Value
+			case name == "secondary":
+				b.Config["secondary"] = sl.Value
+			case strings.Contains(name, "perk"):
+				b.Config["perks"] = strings.Trim(b.Config["perks"]+", "+sl.Value, ", ")
+			case name == "lethal" || name == "tactical":
+				b.Config[name] = sl.Value
+			default:
+				if n < 8 {
+					n++
+					b.Config[fmt.Sprintf("att.%d", n)] = sl.Name + ": " + sl.Value
+				}
+			}
+		}
+		return b
+	}
+	b.Tool = "sheet"
+	for i, sl := range s.Loadout {
+		if i == 10 {
+			break
+		}
+		b.Config[fmt.Sprintf("k.%d", i+1)] = sl.Name
+		b.Config[fmt.Sprintf("v.%d", i+1)] = sl.Value
+	}
+	return b
+}
+
+func trimRunes(s string, n int) string {
+	r := []rune(s)
+	if len(r) > n {
+		r = r[:n]
+	}
+	return string(r)
+}

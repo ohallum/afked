@@ -875,3 +875,23 @@ func RegBinary(path, name string) []byte {
 func StartupApproval(name string) []byte {
 	return RegBinary(`Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run`, name)
 }
+
+// NewDIB: a 32-bit top-down DIB section of w×h selected into a memory DC,
+// for drawing off screen (share images). pix is BGRA, premultiplied.
+func NewDIB(w, h int) (dc uintptr, pix []byte, release func()) {
+	bi := BITMAPINFOHEADER{BiWidth: int32(w), BiHeight: -int32(h), BiPlanes: 1, BiBitCount: 32}
+	bi.BiSize = uint32(unsafe.Sizeof(bi))
+	var bits unsafe.Pointer
+	hbm, _, _ := pCreateDIBSection.Call(0, ptr(&bi), 0, uintptr(unsafe.Pointer(&bits)), 0, 0)
+	if hbm == 0 || bits == nil {
+		return 0, nil, func() {}
+	}
+	dc = CreateCompatibleDC(0)
+	old := SelectObject(dc, hbm)
+	pix = unsafe.Slice((*byte)(bits), w*h*4)
+	return dc, pix, func() {
+		SelectObject(dc, old)
+		DeleteObject(hbm)
+		DeleteDC(dc)
+	}
+}

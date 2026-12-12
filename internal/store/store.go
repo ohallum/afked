@@ -496,3 +496,16 @@ type SavedVideo struct {
 
 // MaxSavedVideos caps the Saved list (oldest saves drop off).
 const MaxSavedVideos = 200
+
+// LoadJSON / SaveJSON: other local files in AFKed's folder (atomic write;
+// a corrupt file is kept as name.bad and treated as missing, never
+// silently overwritten).
+func (s *Store) LoadJSON(name string, v any) error {
+	err := s.readJSON(name, v)
+	if err != nil && !os.IsNotExist(err) {
+		_ = os.Rename(filepath.Join(s.dir, name), filepath.Join(s.dir, name+".bad"))
+	}
+	return err
+}
+
+func (s *Store) SaveJSON(name string, v any) error { return s.writeJSON(name, v) }
