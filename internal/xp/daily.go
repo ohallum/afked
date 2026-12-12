@@ -33,7 +33,7 @@ var Challenges = []Challenge{
 	{"minimize", "Minimize AFKed, then reopen it", Restore, 1, 30},
 	{"read3", "Read 3 stories", ContentView, 3, 40},
 	// Founder, 2026-12-12: a briefing is finished by hitting Time to Play.
-	{"brief1", "Finish a briefing with Time to Play", TimeToPlay, 1, 30},
+	{"brief1", "Finish a briefing (Time to Play)", TimeToPlay, 1, 30},
 	{"launch2", "Launch 2 different games", GameLaunch, 2, 40},
 	{"links2", "Open 2 sources or creator links", LinkClick, 2, 30},
 	{"buildlab", "Open Build Lab", BuildLabUse, 1, 30},
