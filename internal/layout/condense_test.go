@@ -54,3 +54,19 @@ func TestWhatsNewNewestFirst(t *testing.T) {
 		}
 	}
 }
+
+// Tester audit 2026-12-12 (Valorant): "All caught up" never shows beside
+// "5 new since you last looked".
+func TestNoCaughtUpBesideNew(t *testing.T) {
+	now := time.Date(2026, 12, 12, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	for i := range b.Stories {
+		b.Stories[i].Earlier = true // nothing new since the last session
+	}
+	b.Recap, b.CachedAt = true, now
+	b.Note, b.NoteKind = "5 new since you last looked", "new"
+	tx := allText(Build(b, UIState{}, ApproxMeasurer{}, 760, 4000, now))
+	if strings.Contains(tx, "All caught up") || !strings.Contains(tx, "5 new since you last looked") {
+		t.Fatalf("caught up beside new:\n%s", tx)
+	}
+}

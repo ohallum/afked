@@ -296,3 +296,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Tester audit M2: Call of Duty showed Modern Warfare 4 to players who don't play it; players choose their titles | internal/catalog:TestHubTitles |
 | 2026-12-12 | The chosen Call of Duty titles decide the hub's news; nothing chosen shows all | internal/app:TestHubTitleChoiceFiltersNews |
 | 2026-12-12 | Tester audit: What's New out of order (Sep 30 / Oct 5 above this week) | internal/layout:TestWhatsNewNewestFirst |
+| 2026-12-12 | Tester audit: "All caught up" beside "5 new since you last looked" (VALORANT) | internal/layout:TestNoCaughtUpBesideNew |
+| 2026-12-12 | Tester audit: Marvel Rivals lines lost their hero; "ADJUSTMENTS" became a subject | internal/sources:TestSubHeadingKeepsHero |
+| 2026-12-12 | Tester audit: VALORANT "Fire rate 6.5 → 7" without its weapon | internal/sources:TestBoldWeaponHeading |

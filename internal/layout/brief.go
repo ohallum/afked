@@ -985,6 +985,10 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 		line = "Here's where the game stood when AFKed last checked."
 	case b.State == briefing.StateLoading || b.State == briefing.StateRefreshing:
 		line = "Checking what changed…"
+	case b.NoteKind == "new" && b.Note != "":
+		// A refresh just brought stories: never "All caught up" beside
+		// "5 new since you last looked" (tester audit 2026-12-12).
+		line = strings.ToUpper(b.Note[:1]) + b.Note[1:] + "."
 	case b.Recap && b.Archive && b.Subtitle != "":
 		line = b.Subtitle // "All caught up. Nothing new lately, so here's the latest from the archive."
 	case b.Recap:

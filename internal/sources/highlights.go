@@ -15,7 +15,7 @@ import (
 
 var (
 	reListSplit  = regexp.MustCompile(`(?i)\[\*\]|<li[^>]*>|\[/?list\]|\[/?olist\]|</li>|<br\s*/?>|\n|\r|\[br\]|•`)
-	reHeading    = regexp.MustCompile(`(?is)\[h[1-6]\](.*?)\[/h[1-6]\]|<h[1-6][^>]*>(.*?)</h[1-6]>|\[b\](.*?)\[/b\]`)
+	reHeading    = regexp.MustCompile(`(?is)\[h[1-6]\](.*?)\[/h[1-6]\]|<h[1-6][^>]*>(.*?)</h[1-6]>|\[b\](.*?)\[/b\]|^\s*(?:</?[uo]l>\s*)*(?:<p[^>]*>)?\s*<(?:strong|b)>([^<]{2,40})</(?:strong|b)>\s*(?:</p>)?\s*(?:</?[uo]l>)?\s*$`)
 	reNumber     = regexp.MustCompile(`\d+(\.\d+)?\s*(%|s\b|ms\b|hp\b|x\b|seconds?|sec\b)|\d+\s*(→|->|to)\s*\d+|from\s+\d|\bby\s+\d`)
 	reChange     = regexp.MustCompile(`(?i)\b(increas|decreas|reduc|buff|nerf|fix|resolv|add|remov|now |no longer|adjust|chang|rework|replac|disabl|enabl|lower|raise|improv|updat|new (map|mode|weapon|hero|agent|operator|perk|item|dungeon|raid|zone|season)|cooldown|damage|health|recoil|range|fire rate|duration)`)
 	reMarketing  = regexp.MustCompile(`(?i)(celebrat|holiday chaos|exciting|don't miss|check out|bundle|store|purchase|buy now|pre-?order|available now in|tune in|watch the|stream|sweepstake|giveaway|thank you|stay tuned|see you|follow us|twitter|x\.com|discord\.gg|full intel|read more|learn more|click here)`)
@@ -69,7 +69,13 @@ func ExtractHighlights(raw string, max int) []string {
 			for _, h := range m[1:] {
 				if h != "" {
 					heading = strings.ToLower(CleanText(h))
-					subject = headingSubject(CleanText(h))
+					// A sub-heading that's a category ("ADJUSTMENTS",
+					// "Buffs") keeps the hero or weapon above it as the
+					// subject (tester audit 2026-12-12: "Living Legend" with
+					// no hero, "ADJUSTMENTS:" as a subject).
+					if sj := headingSubject(CleanText(h)); sj != "" || !reSubHeading.MatchString(strings.Trim(CleanText(h), " :")) {
+						subject = sj
+					}
 				}
 			}
 		}
@@ -112,7 +118,7 @@ func ExtractHighlights(raw string, max int) []string {
 			s -= 2 // headings and labels, not changes
 		}
 		if s >= 3 {
-			if subject != "" && reNumber.MatchString(line) && !strings.Contains(strings.ToLower(line), strings.ToLower(subject)) {
+			if subject != "" && (reNumber.MatchString(line) || reChange.MatchString(line)) && !strings.Contains(strings.ToLower(line), strings.ToLower(subject)) {
 				line = subject + ": " + line
 			}
 			cands = append(cands, cand{Truncate(line, 140), s, i})
@@ -134,7 +140,10 @@ func ExtractHighlights(raw string, max int) []string {
 }
 
 // reGenericHeading: section headings that are categories, not subjects.
-var reGenericHeading = regexp.MustCompile(`(?i)^(patch|notes?|champions?|items?|runes?|balance|bug ?fixes|fixes|general|gameplay|systems?|weapons?|heroes|classes|changes?|updates?|new|misc|miscellaneous|ui|quality of life|qol|arena|aram|ranked|skins?|cosmetics|maps?|modes?|known issues|upcoming|summary|tl;?dr|highlights|overview|agents?|operators?|abilities|talents?|dungeons?|raids?|pvp|pve|events?|store|shop|battle pass|season.*|patch.*|update.*|hotfix(es)?|developers?[’']? notes|dev notes|editor[’']?s? notes?|corrections?)$`)
+// reSubHeading: a category under a subject's heading.
+var reSubHeading = regexp.MustCompile(`(?i)^(adjustments?|buffs?|nerfs?|enhancements?|improvements?|changes?|bug ?fixes|fixes|team-?ups?|abilities|ability changes|stats?|general|other)$`)
+
+var reGenericHeading = regexp.MustCompile(`(?i)^(adjustments?|buffs?|nerfs?|enhancements?|improvements?|team-?ups?|patch|notes?|champions?|items?|runes?|balance|bug ?fixes|fixes|general|gameplay|systems?|weapons?|heroes|classes|changes?|updates?|new|misc|miscellaneous|ui|quality of life|qol|arena|aram|ranked|skins?|cosmetics|maps?|modes?|known issues|upcoming|summary|tl;?dr|highlights|overview|agents?|operators?|abilities|talents?|dungeons?|raids?|pvp|pve|events?|store|shop|battle pass|season.*|patch.*|update.*|hotfix(es)?|developers?[’']? notes|dev notes|editor[’']?s? notes?|corrections?)$`)
 
 // headingSubject keeps a heading that names one thing (1-3 words, starts
 // with a capital, not a category).
