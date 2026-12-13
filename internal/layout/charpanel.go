@@ -147,10 +147,12 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 		}
 		colsH := float64(max(len(buildlab.PaperDoll.Left), len(buildlab.PaperDoll.Right))) * rowH
 		by := y + colsH + 6
-		bw := float64(len(buildlab.PaperDoll.Bottom))*(sz+gap) - gap
-		bx := x + (w-bw)/2
+		weaponsH := sz
 		for i, sl := range buildlab.PaperDoll.Bottom {
-			sx := bx + float64(i)*(sz+gap)
+			// One column per weapon, the icon centred over its name.
+			cw := w / float64(len(buildlab.PaperDoll.Bottom))
+			cx := x + cw*float64(i) + cw/2
+			sx := cx - sz/2
 			it, ok := items.Item(gear[sl])
 			border := Mix(T.Text3, T.CardBg, 0.4)
 			if ok {
@@ -164,12 +166,36 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 			if ok && st.img(it.Icon) {
 				O = append(O, Op{Kind: OpImage, X: sx, Y: by, W: sz, H: sz, Radius: 2, Text: it.Icon})
 			}
-			H = append(H, Hit{X: sx, Y: by, W: sz, H: sz, Action: ActLab, Index: slotHit(sl), URL: "gslot:" + sl, Key: true, Tip: map[bool]string{true: it.Name, false: "Choose an item for " + sl}[ok]})
+			// The weapon's name under its icon, the enchant below (founder,
+			// 2026-12-13: "weapons aren't showing on BIS"): an icon alone
+			// read as an empty slot.
+			name, col := sl, T.Text3
+			if ok {
+				name, col = it.Name, qualityColor(it.Quality)
+			} else if gear[sl] > 0 {
+				name, col = buildlab.ItemName(gear[sl]), T.Text // in a set, not yet in the item file
+			}
+			ty := by + sz + 6
+			for _, ln := range Wrap(m, name, FontSmall, cw-8, 2) {
+				O = append(O, Op{Kind: OpText, X: cx - m.Width(ln, FontSmall)/2, Y: ty, Text: ln, Font: FontSmall, Color: col})
+				ty += lineH(FontSmall)
+			}
+			if e := ench[sl]; e != "" {
+				el := trimTo(m, e, FontBadge, cw-8)
+				O = append(O, Op{Kind: OpText, X: cx - m.Width(el, FontBadge)/2, Y: ty, Text: el, Font: FontBadge, Color: 0x1EFF00})
+				ty += lineH(FontBadge)
+			}
+			weaponsH = math.Max(weaponsH, ty-by)
+			tipText := "Choose an item for " + sl
+			if ok {
+				tipText = it.Name
+			}
+			H = append(H, Hit{X: sx, Y: by, W: sz, H: sz, Action: ActLab, Index: slotHit(sl), URL: "gslot:" + sl, Key: true, Tip: tipText})
 			if ok && st.Hover.Action == ActLab && st.Hover.Index == slotHit(sl) {
 				tip = itemTooltip(m, it, ench[sl], sx+sz+8, by-60, x+w)
 			}
 		}
-		h = (y - yTop) + colsH + 6 + sz + 12
+		h = (y - yTop) + colsH + 6 + weaponsH + 12
 	}
 	// The open slot's items, like the game's bag: icon, name in its
 	// quality colour, item level, its stats.

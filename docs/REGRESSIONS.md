@@ -323,3 +323,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | Other games of a series out of every surface (GTA 6 in GTA V, roman numerals, initials); sanitizer drops bare arrows and lost nouns, strips chapter times, "Nerfed:" and "Reported by" | internal/briefing:TestSeriesAndSanitizer |
 | 2026-12-13 | Header, body and end line counts agree; no "All caught up" beside unread news | internal/layout:TestCountersAgree |
 | 2026-12-13 | Gear pickers offer only the class's armor (Mage: cloth) | internal/buildlab:TestClassArmor |
+| 2026-12-13 | A worn BiS set's weapons show by name (and enchant) under their icons, also when the item file lacks one | internal/layout:TestSetWeaponsShow |

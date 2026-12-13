@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.75.1",
+  "date": "2026-12-13",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "WoW Forever: a best-in-slot set's weapons now show by name under the character, enchants included."
+   }
+  ]
+ },
+ {
   "version": "0.75.0",
   "date": "2026-12-13",
   "changes": [

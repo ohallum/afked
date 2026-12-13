@@ -522,3 +522,34 @@ func TestCharacterSetsAndCompare(t *testing.T) {
 		t.Fatalf("set not worn: %v", s.Draft.Config)
 	}
 }
+
+// TestSetWeaponsShow (founder, 2026-12-13: "weapons aren't showing on BIS
+// talents / gear"): a worn set's weapons show by name under their icons,
+// including one the item file doesn't have yet, with the enchant.
+func TestSetWeaponsShow(t *testing.T) {
+	d := buildlab.SyntheticClassic(time.Now())
+	buildlab.SetClassic(d)
+	defer buildlab.SetClassic(nil)
+	cls := d.Classes[0]
+	buildlab.SetGearData(map[string]buildlab.GearBlock{buildlab.ForeverKey + ":raid": {Gear: []buildlab.GearSpec{{Class: cls.Name, Spec: "Main", Sample: 5,
+		Gear: []buildlab.GearSlot{{Slot: "Main hand", Name: "Sageblade", ID: 22383}, {Slot: "Off hand", Name: "Tome of the Lost", ID: 22253},
+			{Slot: "Ranged", Name: "Sparklance", ID: 280031}},
+		Enchant: []buildlab.GearSlot{{Slot: "Main hand", Name: "Spell Power +30", Share: 80}}}}}})
+	defer buildlab.SetGearData(nil)
+	buildlab.SetItems(&buildlab.ItemFile{Fetched: time.Now().UTC().Format(time.RFC3339), Items: map[string]buildlab.Item{
+		"22383": {ID: 22383, Name: "Sageblade", Quality: "EPIC", Slot: "Main Hand", Level: 77},
+		"22253": {ID: 22253, Name: "Tome of the Lost", Quality: "EPIC", Slot: "Held In Off-hand", Level: 77},
+	}})
+	defer buildlab.SetItems(nil)
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+buildlab.ForeverKey, nil)
+	s.Do("fclass:"+strconv.Itoa(cls.ID), nil)
+	s.Do("fview:char", nil)
+	s.Do("gset:raid:Main", nil)
+	tx := texts(Build(briefing.Demo(labNow), UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 1000, 4000, labNow))
+	for _, want := range []string{"Sageblade", "Tome of the Lost", "Sparklance", "Spell Power +30"} {
+		if !strings.Contains(tx, want) {
+			t.Errorf("worn set's weapon %q not shown", want)
+		}
+	}
+}

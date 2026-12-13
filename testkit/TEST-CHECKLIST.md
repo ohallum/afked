@@ -188,3 +188,6 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 5. Any game: the header's "N new stories" and the body's "N new updates" are the same number; the end of the list says "That's everything new" when there was news, "All caught up" only when there wasn't.
 6. Catch-up rows that aren't a buff/nerf summary show a key line under the headline.
 7. WoW Forever Character as a Mage: open Head: no plate or mail (after the next weekly item job records armor types); the list replaces the doll, "← Back to your character" returns.
+
+## S. v0.75.1
+1. WoW Forever › Build Lab › Character: click "BiS · <spec>". Under the doll, Main Hand, Off Hand and Ranged show their item names (and the main-hand enchant in green).

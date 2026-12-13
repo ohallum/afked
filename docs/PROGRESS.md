@@ -8,6 +8,9 @@
 
 
 
+## 2026-12-13 — v0.75.1: weapons on BiS sets
+- Founder: "weapons aren't showing on BIS talents / gear". The weapon row drew icons only, so a slot read as empty until its picture loaded (and stayed empty for a weapon the item file lacks). Each weapon now has its name and enchant under its icon, from the set when the item file doesn't have it yet.
+
 ## 2026-12-13 — v0.75.0: the tester's v0.73.1 scorecard (P0 first)
 - P0: Build Lab fields take typing (they had no keyboard route) and Ctrl+Z / Ctrl+Y undo and redo; global game search finds any catalog game from any briefing; Elden Ring names survive (inline bold kept), no "→" without a name, verb-based direction, month-old patches never NEW.
 - P1: GTA 6 out of GTA V (removed from every surface); press articles about other games off-topic (Armored Core); merch, tech help, Refer-a-Friend and player cards as asides; pulled offers aren't rewards; one count for header, body, "more in What's New" and the end line ("That's everything new" instead of "All caught up" under unread news); sanitizer on catch-up details (chapter times, "Nerfed:", "Reported by"); closed catch-up rows carry their first key line.
