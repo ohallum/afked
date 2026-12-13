@@ -56,7 +56,13 @@ func (d *DataFile) Bytes() []byte {
 }
 
 func (d *DataFile) refresh() {
-	b, err := d.fetch()
+	d.mu.Lock()
+	since := time.Time{}
+	if d.data != nil {
+		since = d.fetched
+	}
+	d.mu.Unlock()
+	b, err := d.fetch(since)
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.refreshing = false
@@ -64,13 +70,24 @@ func (d *DataFile) refresh() {
 		d.failedAt = time.Now()
 		return
 	}
-	d.data, d.fetched = b, time.Now()
+	now := time.Now()
+	if b == nil { // 304: unchanged; checked again in a TTL
+		d.fetched = now
+		if d.Path != "" {
+			_ = os.Chtimes(d.Path, now, now)
+		}
+		return
+	}
+	d.data, d.fetched = b, now
 	if d.Path != "" {
 		_ = os.WriteFile(d.Path, b, 0o644)
 	}
 }
 
-func (d *DataFile) fetch() ([]byte, error) {
+// fetch downloads the file; with since set it asks only for a newer one
+// (If-Modified-Since) and returns nil, nil when there is none (founder,
+// 2026-12-13: a new item file waited a day on the player's PC).
+func (d *DataFile) fetch(since time.Time) ([]byte, error) {
 	c := d.Client
 	if c == nil {
 		c = PoliteClient(15 * time.Second)
@@ -78,11 +95,17 @@ func (d *DataFile) fetch() ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, d.URL, nil)
+	if !since.IsZero() {
+		req.Header.Set("If-Modified-Since", since.UTC().Format(http.TimeFormat))
+	}
 	resp, err := c.Do(req)
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotModified {
+		return nil, nil
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("%s: HTTP %d", d.URL, resp.StatusCode)
 	}

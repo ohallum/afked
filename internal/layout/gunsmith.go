@@ -20,7 +20,7 @@ func gunsmithPicks(b briefing.Briefing, now time.Time) []buildlab.LoadoutPick {
 	mb := briefing.MetaFor(b)
 	var in []buildlab.LoadoutPick
 	for _, p := range mb.Picks {
-		if len(p.Slots) == 0 {
+		if p.Evidence == briefing.EvStatistical {
 			continue
 		}
 		lp := buildlab.LoadoutPick{Weapon: p.Name, UseCase: p.UseCase, Source: p.Source, URL: p.URL, Published: p.Published, Slots: map[string]string{}}
@@ -36,9 +36,9 @@ func gunsmithPicks(b briefing.Briefing, now time.Time) []buildlab.LoadoutPick {
 				lp.Extra = append(lp.Extra, sl.Name+": "+sl.Value)
 			}
 		}
-		if len(lp.Slots) == 0 {
-			continue
-		}
+		// A gun a creator named without its attachments still ranks
+		// (founder, 2026-12-13: "I cant see any COD guns"); its build is
+		// at the linked moment of the video.
 		in = append(in, lp)
 	}
 	var up, down []string
@@ -195,6 +195,9 @@ func labGunsmith(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, 
 		btnW := 150.0
 		O = append(O, Op{Kind: OpText, X: nx, Y: y + 9, Text: trimTo(m, name, FontBodyB(), w-nx+pad-btnW-80), Font: FontBodyB(), Color: T.Text})
 		meta := fmt.Sprintf("%s range · %d attachments", p.Range.Range, len(p.Slots))
+		if len(p.Slots) == 0 {
+			meta = "Attachments in the video ↗"
+		}
 		if p.Sources > 1 {
 			meta += fmt.Sprintf(" · named by %d sources", p.Sources)
 		}

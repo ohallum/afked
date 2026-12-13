@@ -43,7 +43,7 @@ import (
 )
 
 var (
-	version = "0.73.1"
+	version = "0.74.0"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -420,18 +420,18 @@ func main() {
 		return 0
 	}
 	// WoW class builds: one static file on afked.ai, refreshed daily.
-	wb := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-builds.json", Path: filepath.Join(st.Dir(), "wow-builds.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
+	wb := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-builds.json", Path: filepath.Join(st.Dir(), "wow-builds.json"), TTL: time.Hour, Disabled: cat.SourceDisabled}
 	a.ClassBuilds = func(key string) *briefing.ClassBuilds { return briefing.ClassBuildsFor(wb.Bytes(), key) }
 	// WoW Retail talent data (Blizzard Game Data API, built in CI; ADR-0023).
 	// Refreshed daily; a copy older than 30 days is deleted (Blizzard terms).
-	wt := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-talents.json", Path: filepath.Join(st.Dir(), "wow-talents.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
+	wt := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-talents.json", Path: filepath.Join(st.Dir(), "wow-talents.json"), TTL: time.Hour, Disabled: cat.SourceDisabled}
 	buildlab.SetRetailSource(wt.Bytes)
 	// WoW Forever talents (Blizzard static-forever data, built in CI).
-	wf := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-talents-forever.json", Path: filepath.Join(st.Dir(), "wow-talents-forever.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
+	wf := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-talents-forever.json", Path: filepath.Join(st.Dir(), "wow-talents-forever.json"), TTL: time.Hour, Disabled: cat.SourceDisabled}
 	buildlab.SetClassicSource(wf.Bytes)
 	buildlab.ClassicStale = func() { _ = os.Remove(wf.Path) }
 	// WoW Forever items for the character panel (stats and icons; ≤30 days).
-	wi := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-items-forever.json", Path: filepath.Join(st.Dir(), "wow-items-forever.json"), TTL: 24 * time.Hour, Disabled: cat.SourceDisabled}
+	wi := &sources.DataFile{ID: "afked-data", URL: "https://afked.ai/data/wow-items-forever.json", Path: filepath.Join(st.Dir(), "wow-items-forever.json"), TTL: time.Hour, Disabled: cat.SourceDisabled}
 	buildlab.SetItemSource(wi.Bytes)
 	// WoW Forever gear progression (Build Lab): the same weekly builds file.
 	buildlab.SetGearSource(wb.Bytes)

@@ -8,6 +8,13 @@
 
 
 
+## 2026-12-13 — v0.74.0: founder's morning review
+- Data files (talents, items, builds) check for a newer copy hourly with If-Modified-Since: the 245-item file had waited a day on the founder's PC, so BiS sets showed without stats or icons.
+- Character panel: full item names (two lines), the enchant below in green, the tooltip says where to find the item's source; healing and spell damage merged into one line each.
+- Call of Duty: Zombies removed from every CoD profile; Meta Changes first; mode chips filter creator picks; creator picks only in Best Loadouts; at most two picks per video before filling; 4 more creators (Metaphor, TheXclusiveAce, JoeWo, Westie; handles confirmed on YouTube); the Gunsmith lists guns creators name even without attachments (attachments at the video's moment); "WZ.55 Striga" keeps its WZ.
+- Worth Watching shows its thumbnail: the most-watched videos' thumbnails are fetched, not only the 40 newest.
+- Counter-Strike: a line under a catch-up row that an earlier row said is dropped. Arc Raiders: the latest-patch card's TL;DR line isn't repeated below.
+
 ## 2026-12-12 — v0.73.1: item data from Classic when Forever lacks it
 - The v0.73.0 item job found the WoW Forever namespace's adventure journal empty (0 instances) and 215 of 266 items missing. The job now tries Classic Era's and Classic's namespaces for missing items and for the journal; such items say "Stats from Classic Era's item data; WoW Forever may differ."
 

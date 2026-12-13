@@ -1017,8 +1017,8 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 			fixes++
 			continue
 		}
-		if shown[f.Text] {
-			continue // already in the TL;DR or the balance list
+		if shown[f.Text] || inTLDR(f.Text, tldr) {
+			continue // already in the TL;DR or the balance list (founder, 2026-12-13: "redundant double article")
 		}
 		facts = append(facts, f)
 	}
@@ -1594,4 +1594,18 @@ func yourGamesCard(m Measurer, b briefing.Briefing, w float64, st UIState) ([]Op
 		y += tileH + ip
 	}
 	return append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: T.CardBg, Border: T.Divider, HasBorder: true}}, ops...), y, hits
+}
+
+// inTLDR: the TL;DR already says this line (word for word or nearly).
+func inTLDR(t string, tldr []string) bool {
+	k := strings.ToLower(strings.TrimRight(strings.TrimSpace(t), ".…"))
+	if len(k) < 12 {
+		return false
+	}
+	for _, l := range tldr {
+		if strings.Contains(strings.ToLower(l), k) {
+			return true
+		}
+	}
+	return false
 }

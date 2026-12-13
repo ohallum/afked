@@ -173,6 +173,12 @@ func canonStat(label string) string {
 	switch {
 	case strings.Contains(l, "magical spells and effects"), l == "spell power", l == "healing and spell damage", l == "spell damage and healing":
 		return "Spell Damage and Healing"
+	// Healing alone: "Healing done by spells and effects", "Healing
+	// Spells", "Spell Healing" (founder's screenshot, 2026-12-13).
+	case strings.Contains(l, "heal") && !strings.Contains(l, "damage"):
+		return "Healing"
+	case strings.Contains(l, "spell") && strings.Contains(l, "damage") && !strings.Contains(l, "heal") && !strings.Contains(l, "(") && !strings.Contains(l, "taken"):
+		return "Spell Damage"
 	case l == "all resistances", l == "all resistance":
 		return "All Resistances"
 	}

@@ -30,6 +30,11 @@ func TestGearSetsAndEnchants(t *testing.T) {
 	if got["Spell Damage and Healing"] != 14 || got["Armor"] != 40 {
 		t.Fatalf("enchant stats %v", got)
 	}
+	// Healing is one line however Classic words it.
+	heal := MergeStats(EnchantStats("Healing Spells +11"), []StatLine{{Label: "Healing done by spells and effects", Value: 44}, {Label: "Spell Healing", Value: 9}}, EnchantStats("Damage Spells +4"), []StatLine{{Label: "Spell Damage", Value: 6}})
+	if len(heal) != 2 || heal[0].Label != "Healing" || heal[0].Value != 64 || heal[1].Label != "Spell Damage" || heal[1].Value != 10 {
+		t.Fatalf("healing and spell damage merge: %+v", heal)
+	}
 	// Wearing a set keeps talents; its gear and enchants count.
 	mine := Config{"class": "8", "g.Head": "3"}
 	worn := ApplySet(mine, sets[0])

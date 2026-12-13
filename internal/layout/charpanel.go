@@ -72,7 +72,7 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 		}
 	}
 	const sz = 40.0
-	gap := 8.0
+	gap := 12.0
 	rowH := sz + gap
 	slotBox := func(slot string, sx, sy float64, labelRight bool) {
 		it, ok := items.Item(gear[slot])
@@ -101,22 +101,32 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 		if !labelRight {
 			lx = sx - 8 - lw
 		}
-		ln := trimTo(m, name, FontSmall, lw)
-		tx := lx
-		if !labelRight {
-			tx = sx - 8 - m.Width(ln, FontSmall)
+		// The whole name (founder, 2026-12-13: "need to be able to see all
+		// … names of items"): two lines when it needs them, the enchant
+		// below in green.
+		names := Wrap(m, name, FontSmall, lw, 2)
+		e := ench[slot]
+		total := float64(len(names)) * lineH(FontSmall)
+		if e != "" {
+			total += lineH(FontBadge)
 		}
-		ty := sy + (sz-lineH(FontSmall))/2
-		if e := ench[slot]; e != "" {
-			ty = sy + 2
+		ty := sy + (sz-total)/2
+		for _, ln := range names {
+			tx := lx
+			if !labelRight {
+				tx = sx - 8 - m.Width(ln, FontSmall)
+			}
+			O = append(O, Op{Kind: OpText, X: tx, Y: ty, Text: ln, Font: FontSmall, Color: col})
+			ty += lineH(FontSmall)
+		}
+		if e != "" {
 			el := trimTo(m, e, FontBadge, lw)
 			ex := lx
 			if !labelRight {
 				ex = sx - 8 - m.Width(el, FontBadge)
 			}
-			O = append(O, Op{Kind: OpText, X: ex, Y: sy + 2 + lineH(FontSmall), Text: el, Font: FontBadge, Color: 0x1EFF00})
+			O = append(O, Op{Kind: OpText, X: ex, Y: ty, Text: el, Font: FontBadge, Color: 0x1EFF00})
 		}
-		O = append(O, Op{Kind: OpText, X: tx, Y: ty, Text: ln, Font: FontSmall, Color: col})
 		tipText := "Choose an item for " + slot
 		H = append(H, Hit{X: sx, Y: sy, W: sz, H: sz, Action: ActLab, Index: slotHit(slot), URL: "gslot:" + slot, Key: true, Tip: tipText})
 		if ok && st.Hover.Action == ActLab && st.Hover.Index == slotHit(slot) {
@@ -320,6 +330,8 @@ func itemTooltip(m Measurer, it buildlab.Item, enchant string, x, y, right float
 	}
 	if it.Source != "" {
 		add("Drops from: "+it.Source, FontSmall, 0xFFD100)
+	} else {
+		add("Where it's from: click the slot, then the item's Wowhead link", FontBadge, 0x9D9D9D)
 	}
 	if it.Data != "" {
 		add("Stats from Classic Era's item data; WoW Forever may differ.", FontBadge, 0x9D9D9D)

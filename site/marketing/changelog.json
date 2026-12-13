@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.74.0",
+  "date": "2026-12-13",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Call of Duty: buffs and nerfs first, picks from more top creators, the Warzone and Multiplayer switch filters loadouts, and Zombies is gone."
+   },
+   {
+    "kind": "new",
+    "text": "Worth Watching shows the video's thumbnail, and the Gunsmith lists the guns creators are naming."
+   },
+   {
+    "kind": "fix",
+    "text": "WoW Forever gear sets show every item's icon and full name; no line repeats in the catch-up or a patch card."
+   }
+  ]
+ },
+ {
   "version": "0.73.1",
   "date": "2026-12-12",
   "changes": [

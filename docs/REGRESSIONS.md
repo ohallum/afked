@@ -310,3 +310,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | "Nerfed: Hunter" in Call of Duty read like a WoW class: a change names its kind when the notes say so ("Hunter perk") | internal/briefing:TestCatchUpSumsUp |
 | 2026-12-12 | Gear sets with enchants, enchant stats from their names, one name for spell power, piece-by-piece differences, item names before the item file has them, where an item is from | internal/buildlab:TestGearSetsAndEnchants |
 | 2026-12-12 | Character panel: wear a BiS set, enchant a slot, compare piece against piece and set against set (+/−), talents and gear together or apart | internal/layout:TestCharacterSetsAndCompare |
+| 2026-12-13 | Data files ask for a newer copy every hour (If-Modified-Since); the item file waited a day on the player's PC | internal/sources:TestDataFileAsksForNewer |
+| 2026-12-13 | Call of Duty: no Zombies, Meta Changes first, picks from several creators, mode chips filter picks, creator picks in Best Loadouts only, "WZ.55 Striga" keeps its WZ, 8 creators | internal/briefing:TestCallOfDutyLoadouts |
+| 2026-12-13 | A line under a catch-up row that an earlier row already said is dropped (Counter-Strike Major sticker line twice) | internal/briefing:TestCatchUpLinesSaidOnce |
+| 2026-12-13 | The latest-patch card never repeats its TL;DR line below it (Arc Raiders Store Update 2.8.0) | internal/layout:TestPatchCardSaysEachLineOnce |
+| 2026-12-13 | Healing and spell damage are one line each in build stats, however Classic words them | internal/buildlab:TestGearSetsAndEnchants |

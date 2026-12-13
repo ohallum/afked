@@ -60,6 +60,9 @@ type Pick struct {
 	Sample    string // "41,200 matches"
 	Trend     int    // +1 buffed / rising, -1 nerfed / falling
 	Image     string // permitted asset URL when known (rights-checked source)
+	// Context: where the pick was named (the video's and chapter's titles),
+	// for the mode filter ("WARZONE Best M4 & Iso Nightshade").
+	Context string
 }
 
 // Mover is an official balance change from the latest patch.
@@ -225,26 +228,38 @@ func MetaFor(b Briefing) MetaBrief {
 	// aren't updating": picks came from the most-viewed video for days).
 	vids := append([]Story(nil), b.TopVideos...)
 	sort.SliceStable(vids, func(i, j int) bool { return vids[i].Published.After(vids[j].Published) })
-	for _, v := range vids {
-		if len(mb.Picks) >= 6 {
-			break
-		}
-		if now.Sub(v.Published) > 45*24*time.Hour || len(v.Chapters) == 0 {
-			continue
-		}
-		top := reTopN.MatchString(v.Title)
-	chapters:
-		for _, ch := range v.Chapters {
-			for _, w := range sources.ChapterWeapons(ch.Title, top) {
-				if seen[strings.ToLower(w)] {
-					continue
+	// Two picks a video first, so the picks come from several creators
+	// (founder, 2026-12-13: "we need more top creators"; one top-10 video
+	// filled every slot); then any slots left from the same videos.
+	for _, perVideoMax := range []int{2, 8} {
+		for _, v := range vids {
+			if len(mb.Picks) >= 8 {
+				break
+			}
+			if now.Sub(v.Published) > 45*24*time.Hour || len(v.Chapters) == 0 {
+				continue
+			}
+			perVideo := 0
+			for _, pk := range mb.Picks {
+				if pk.Evidence == EvCreator && strings.HasPrefix(pk.URL, v.URL) {
+					perVideo++
 				}
-				seen[strings.ToLower(w)] = true
-				mb.Picks = append(mb.Picks, Pick{Name: w, UseCase: useCase(v), Evidence: EvCreator, Source: firstNonEmptyS(v.Publisher, v.Source),
-					URL: atTime(v.URL, ch.At), Published: v.Published, Story: -1,
-					Why: "Named in " + firstNonEmptyS(v.Publisher, v.Source) + "'s video (opens at the moment)"})
-				if len(mb.Picks) >= 6 {
-					break chapters
+			}
+			top := reTopN.MatchString(v.Title)
+		chapters:
+			for _, ch := range v.Chapters {
+				for _, w := range sources.ChapterWeapons(ch.Title, top) {
+					if seen[strings.ToLower(w)] {
+						continue
+					}
+					if perVideo >= perVideoMax || len(mb.Picks) >= 8 {
+						break chapters
+					}
+					perVideo++
+					seen[strings.ToLower(w)] = true
+					mb.Picks = append(mb.Picks, Pick{Name: w, UseCase: useCase(v), Evidence: EvCreator, Source: firstNonEmptyS(v.Publisher, v.Source),
+						URL: atTime(v.URL, ch.At), Published: v.Published, Story: -1,
+						Why: "Named in " + firstNonEmptyS(v.Publisher, v.Source) + "'s video (opens at the moment)", Context: v.Title + " " + ch.Title})
 				}
 			}
 		}

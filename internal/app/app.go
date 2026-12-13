@@ -1184,6 +1184,17 @@ func (a *App) prefetchImages(key string, appID int, items []sources.Item) {
 		}
 		urls = append(urls, it.Image)
 	}
+	// The most-watched videos' thumbnails: Worth Watching leads with the
+	// most viewed, which can be older than the 40 newest (founder,
+	// 2026-12-13: "I want worth watching to show thumbnail").
+	watched := append([]sources.Item(nil), items...)
+	sort.SliceStable(watched, func(i, j int) bool { return watched[i].Views > watched[j].Views })
+	for i, it := range watched {
+		if i == 12 || it.Views == 0 {
+			break
+		}
+		urls = append(urls, it.Image)
+	}
 	// Official entity icons named in recent stories (e.g. LoL champions).
 	if icons := a.entityIcons(key); len(icons) > 0 {
 		seen := map[string]bool{}

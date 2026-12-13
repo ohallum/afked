@@ -410,6 +410,7 @@ func Compose(b Briefing, now time.Time) Plan {
 		p.NextMove = append(p.NextMove, m)
 		use(m.Index)
 	}
+	p.CatchUp = onceAcrossRows(p.CatchUp, gamePrefixes(b.GameName))
 	return p
 }
 
@@ -1065,3 +1066,77 @@ var (
 	reSumLabel = regexp.MustCompile(`(Buffed|Nerfed|Easier|Harder|Retuned): `)
 	reSumSplit = regexp.MustCompile(`, | · | and `)
 )
+
+// onceAcrossRows: a line under a catch-up row that an earlier row (its
+// headline or a line of its own) already said, or that isn't a line worth
+// reading, is dropped (founder, 2026-12-13, Counter-Strike: "showing
+// redundant info twice?": two Major rows both opened to the sticker shop).
+func onceAcrossRows(rows []CatchRow, game []string) []CatchRow {
+	var said [][]string
+	saidBefore := func(t string, skip int) bool {
+		w := significantWords(t)
+		if len(w) < 3 {
+			return false
+		}
+		for k, o := range said {
+			if k != skip && overlapShare(w, o) >= 0.6 {
+				return true
+			}
+		}
+		return false
+	}
+	for i := range rows {
+		own := len(said)
+		said = append(said, significantWords(rows[i].Text))
+		var keep []string
+		for _, d := range rows[i].Detail {
+			// A sized line spells out its own row's summary: checked
+			// against the other rows only.
+			marked := strings.HasPrefix(d, "▲ ") || strings.HasPrefix(d, "▼ ")
+			skip := -1
+			if marked {
+				skip = own
+			}
+			if saidBefore(d, skip) || (!marked && !reCountsDetail.MatchString(d) && !cardLineOK(d, game)) {
+				continue
+			}
+			keep = append(keep, d)
+			said = append(said, significantWords(d))
+		}
+		rows[i].Detail = keep
+	}
+	return rows
+}
+
+var reCountsDetail = regexp.MustCompile(`^\d+ (buffs?|nerfs?|changes?)`)
+
+// significantWords: a line's lower-case words of four letters or more.
+func significantWords(t string) []string {
+	var out []string
+	for _, w := range strings.FieldsFunc(strings.ToLower(t), func(r rune) bool {
+		return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9')
+	}) {
+		if len(w) >= 4 {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// overlapShare: the share of a's words that b has.
+func overlapShare(a, b []string) float64 {
+	if len(a) == 0 {
+		return 0
+	}
+	in := map[string]bool{}
+	for _, w := range b {
+		in[w] = true
+	}
+	n := 0
+	for _, w := range a {
+		if in[w] {
+			n++
+		}
+	}
+	return float64(n) / float64(len(a))
+}

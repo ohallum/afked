@@ -39,6 +39,7 @@ func TestChaptersAndWeapons(t *testing.T) {
 func TestChapterWeaponsRealFormats(t *testing.T) {
 	cases := map[string]string{
 		"WARZONE Best Mosin Nagant & M4 Hurricane META Loadout": "Mosin Nagant,M4 Hurricane",
+		"WARZONE Best Axion & WZ.55 Striga META Loadout":        "Axion,WZ.55 Striga",
 		"Cronen Squall & ISO Builds":                            "Cronen Squall,ISO",
 		"M4, PPSH, Han & Vel Builds":                            "M4,PPSH,Han,Vel",
 		"Striga & Cronen Final Class Setup":                     "Striga,Cronen",

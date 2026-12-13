@@ -1222,8 +1222,22 @@
  },
  {
   "game": "steam-1938090",
-  "why": "Call of Duty HQ: Warzone, Multiplayer and Zombies players want the loadout to equip next, what changed in the meta and patch, and Double XP windows.",
+  "why": "Call of Duty HQ: Warzone and Multiplayer players want the loadout to equip next, what changed in the meta and patch, and Double XP windows.",
   "primary": [
+   {
+    "id": "meta",
+    "label": "Meta Changes",
+    "kind": "meta",
+    "match": [
+     "meta",
+     "buffed",
+     "nerfed",
+     "rising",
+     "falling",
+     "new meta",
+     "off-meta"
+    ]
+   },
    {
     "id": "loadouts",
     "label": "Best Loadouts",
@@ -1239,20 +1253,6 @@
      "close range",
      "sniper support",
      "class"
-    ]
-   },
-   {
-    "id": "meta",
-    "label": "Meta Changes",
-    "kind": "meta",
-    "match": [
-     "meta",
-     "buffed",
-     "nerfed",
-     "rising",
-     "falling",
-     "new meta",
-     "off-meta"
     ]
    },
    {
@@ -1277,18 +1277,6 @@
      "event",
      "camo",
      "mastery"
-    ]
-   },
-   {
-    "id": "zombies",
-    "label": "Zombies Guides",
-    "kind": "boss",
-    "match": [
-     "zombies",
-     "easter egg",
-     "wonder weapon",
-     "pack-a-punch",
-     "augments"
     ]
    }
   ],
@@ -1342,15 +1330,6 @@
      "search and destroy",
      "snd"
     ]
-   },
-   {
-    "name": "Zombies",
-    "match": [
-     "zombies",
-     "easter egg",
-     "round based",
-     "gobblegum"
-    ]
    }
   ],
   "filters": [
@@ -1364,7 +1343,6 @@
    "camo",
    "Ranked Play",
    "Warzone",
-   "Zombies",
    "Double XP",
    "Prestige"
   ],
@@ -8117,8 +8095,22 @@
  },
  {
   "game": "steam-1938090@bo6",
-  "why": "Black Ops 6 Multiplayer, Zombies and its Warzone integration: loadouts, meta changes, patches and Double XP.",
+  "why": "Black Ops 6 Multiplayer and its Warzone integration: loadouts, meta changes, patches and Double XP.",
   "primary": [
+   {
+    "id": "meta",
+    "label": "Meta Changes",
+    "kind": "meta",
+    "match": [
+     "meta",
+     "buffed",
+     "nerfed",
+     "rising",
+     "falling",
+     "new meta",
+     "off-meta"
+    ]
+   },
    {
     "id": "loadouts",
     "label": "Best Loadouts",
@@ -8134,20 +8126,6 @@
      "close range",
      "sniper support",
      "class"
-    ]
-   },
-   {
-    "id": "meta",
-    "label": "Meta Changes",
-    "kind": "meta",
-    "match": [
-     "meta",
-     "buffed",
-     "nerfed",
-     "rising",
-     "falling",
-     "new meta",
-     "off-meta"
     ]
    },
    {
@@ -8172,18 +8150,6 @@
      "event",
      "camo",
      "mastery"
-    ]
-   },
-   {
-    "id": "zombies",
-    "label": "Zombies Guides",
-    "kind": "boss",
-    "match": [
-     "zombies",
-     "easter egg",
-     "wonder weapon",
-     "pack-a-punch",
-     "augments"
     ]
    }
   ],
@@ -8237,15 +8203,6 @@
      "search and destroy",
      "snd"
     ]
-   },
-   {
-    "name": "Zombies",
-    "match": [
-     "zombies",
-     "easter egg",
-     "round based",
-     "gobblegum"
-    ]
    }
   ],
   "filters": [
@@ -8259,7 +8216,6 @@
    "camo",
    "Ranked Play",
    "Warzone",
-   "Zombies",
    "Double XP",
    "Prestige"
   ],
@@ -8312,8 +8268,22 @@
  },
  {
   "game": "steam-1938090@bo7",
-  "why": "Black Ops 7: loadouts and meta for Multiplayer, Zombies and Warzone, patch notes and Double XP events.",
+  "why": "Black Ops 7: loadouts and meta for Multiplayer and Warzone, patch notes and Double XP events.",
   "primary": [
+   {
+    "id": "meta",
+    "label": "Meta Changes",
+    "kind": "meta",
+    "match": [
+     "meta",
+     "buffed",
+     "nerfed",
+     "rising",
+     "falling",
+     "new meta",
+     "off-meta"
+    ]
+   },
    {
     "id": "loadouts",
     "label": "Best Loadouts",
@@ -8329,20 +8299,6 @@
      "close range",
      "sniper support",
      "class"
-    ]
-   },
-   {
-    "id": "meta",
-    "label": "Meta Changes",
-    "kind": "meta",
-    "match": [
-     "meta",
-     "buffed",
-     "nerfed",
-     "rising",
-     "falling",
-     "new meta",
-     "off-meta"
     ]
    },
    {
@@ -8367,18 +8323,6 @@
      "event",
      "camo",
      "mastery"
-    ]
-   },
-   {
-    "id": "zombies",
-    "label": "Zombies Guides",
-    "kind": "boss",
-    "match": [
-     "zombies",
-     "easter egg",
-     "wonder weapon",
-     "pack-a-punch",
-     "augments"
     ]
    }
   ],
@@ -8432,15 +8376,6 @@
      "search and destroy",
      "snd"
     ]
-   },
-   {
-    "name": "Zombies",
-    "match": [
-     "zombies",
-     "easter egg",
-     "round based",
-     "gobblegum"
-    ]
    }
   ],
   "filters": [
@@ -8454,7 +8389,6 @@
    "camo",
    "Ranked Play",
    "Warzone",
-   "Zombies",
    "Double XP",
    "Prestige"
   ],

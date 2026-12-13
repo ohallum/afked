@@ -170,3 +170,10 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 2. Click a slot: each item row shows + / − against the item you wear and "where it's from" (a boss and instance, or a Wowhead link). The Enchant chips below change the slot's enchant.
 3. Build stats: switch Talents + gear / Talents / Gear. Pick a set or a saved build under "Compare with": Yours, Theirs and +/− columns, then "Different gear" and (for saved builds) "Different talents".
 4. Ctrl+Z undoes wearing a set.
+
+## Q. v0.74.0 (founder's morning review)
+1. Within an hour of opening AFKed, WoW Forever › Build Lab › Character › Wear a set "BiS · Holy": every slot has its icon and full name, and Build stats adds them up.
+2. Call of Duty › Catch Up: For Call of Duty opens on Meta Changes; modes are All / Warzone / Multiplayer (no Zombies); Warzone shows the Warzone picks, Multiplayer hides them; Best Loadouts lists guns from more than one creator when they've posted.
+3. Build Lab › Loadout Builder: "Top loadouts right now" lists the guns, each with "Attachments in the video".
+4. Worth Watching shows the video's thumbnail.
+5. Counter-Strike: no line repeats between catch-up rows. ARC Raiders › What's New: the patch card's line appears once.

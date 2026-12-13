@@ -124,3 +124,19 @@ func TestCatchUpShowsTheWholeSummary(t *testing.T) {
 		t.Fatalf("opened, the row gives each change's size: %s", open)
 	}
 }
+
+// TestPatchCardSaysEachLineOnce (founder, 2026-12-13, Arc Raiders "Store
+// Update 2.8.0": the TL;DR line was repeated under it).
+func TestPatchCardSaysEachLineOnce(t *testing.T) {
+	line := "We're rolling out update 2.8.0 right now with two new colour variants for the Rachetta Outfit (Dark Blue and Cyan Pink)"
+	b := briefing.Briefing{GameName: "ARC Raiders", Generated: catchNow, CachedAt: catchNow}
+	b.Stories = []briefing.Story{{Item: sources.Item{ID: "p", Title: "Store Update 2.8.0", URL: "https://store.steampowered.com/news/p", Published: catchNow.Add(-24 * time.Hour), Category: sources.CatPatch, Official: true, Source: "Steam News"},
+		Section: intel.Updates, Confidence: intel.Official, Facts: []intel.Fact{{Kind: "change", Text: line}}}}
+	b.LatestPatch = &b.Stories[0]
+	for _, td := range gameTabs(b) {
+		tx := allText(Build(b, UIState{Tab: td.id}, ApproxMeasurer{}, 880, 1e5, catchNow))
+		if n := strings.Count(strings.Join(strings.Fields(tx), " "), "two new colour variants"); n > 1 {
+			t.Fatalf("%s says the line %d times", td.label, n)
+		}
+	}
+}

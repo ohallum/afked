@@ -163,6 +163,17 @@ func (b Briefing) IntelTopics(skip map[int]bool, mode string, now time.Time) []I
 				if pk.Evidence == EvStatistical && t.Kind != "meta" {
 					continue
 				}
+				// Meta Changes leads with what the patch buffed and nerfed;
+				// creators' picks are Best Loadouts (founder, 2026-12-13:
+				// "show buff / nerf first like in wow").
+				if t.Kind == "meta" && pk.Evidence == EvCreator {
+					continue
+				}
+				// The mode chips filter picks too (founder: "the loadout
+				// tabs … All, warzone, multiplayer").
+				if mode != "" && pk.Context != "" && !modeOK(p.ModeOf(pk.Context), mode) {
+					continue
+				}
 				it.Rows = append(it.Rows, IntelRow{Pick: pk, Index: k, Score: 0.9})
 			}
 		}

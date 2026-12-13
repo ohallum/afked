@@ -154,7 +154,10 @@ func ChapterWeapons(title string, topList bool) []string {
 	}
 	var out []string
 	for _, part := range reNameSplit.Split(raw, -1) {
+		// "WZ.55 Striga", "MP-7": a noise word glued to a number is a name.
+		part = reGluedName.ReplaceAllString(part, "${1}QXQ${2}") // a word joiner the noise words can't split
 		n := strings.Join(strings.Fields(reChapNoise.ReplaceAllString(part, " ")), " ")
+		n = strings.ReplaceAll(n, "QXQ", "")
 		n = strings.Trim(n, " -–:!")
 		if len([]rune(n)) >= 2 && len([]rune(n)) <= 28 && !reNotWeapon.MatchString(n) && !strings.EqualFold(n, "loadout") {
 			out = append(out, n)
@@ -170,6 +173,8 @@ func ChapterWeapon(title string, topList bool) string {
 	}
 	return ""
 }
+
+var reGluedName = regexp.MustCompile(`(?i)\b(wz|mp|bo|mw|br)([.\-]\d)`)
 
 var reParen = regexp.MustCompile(`\([^)]*\)|\[[^\]]*\]`)
 
