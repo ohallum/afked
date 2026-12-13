@@ -44,15 +44,25 @@ func buildArcade(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	y := headerBar(&L, b, st, m, width)
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})
 	y += 14
-	title := "AFK Arcade"
-	if s.Screen == "result" {
-		title = arcade.InfoOf(s.Game).Name
+	th := arcade.ThemeByID(s.Theme)
+	setArcAccent(th)
+	title, tcol := th.Name, T.Text
+	if th.ID != "" {
+		title, tcol = strings.ToUpper(th.Name), Color(th.Accent) // the handoff's header: THE TAVERN
 	}
-	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: line1(m, title, arcTitle, inner), Font: arcTitle, Color: T.Text})
-	y += 30
-	sub := "Your game is loading. Your XP doesn't have to."
 	if s.Screen == "result" {
-		sub = map[bool]string{true: "Today's challenge", false: "Practice run"}[s.Res.Daily]
+		title, tcol = th.GameName(s.Game), T.Text
+	}
+	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: line1(m, title, arcTitle, inner-150), Font: arcTitle, Color: tcol})
+	if th.Exit != "" && s.Screen != "result" {
+		// Back to Azeroth: the game's briefing.
+		bw := m.Width(th.Exit, FontSmallB) + 26
+		arcBtn(&L.Header, &L.Hits, m, st, pad+inner-bw, y-2, th.Exit, "exit", "Back to your briefing", false)
+	}
+	y += 30
+	sub := th.Tagline
+	if s.Screen == "result" {
+		sub = map[bool]string{true: "Ranked: today's " + strings.ToLower(strings.TrimPrefix(th.DailyName, "Today's ")), false: "Practice: doesn't count for rankings"}[s.Res.Daily]
 	}
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: line1(m, sub, FontSmall, inner), Font: FontSmall, Color: T.Text2})
 	y += lineH(FontSmall) + 12
@@ -63,7 +73,7 @@ func buildArcade(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	if s.Screen == "result" {
 		O, H, h = arcadeResult(m, s, st, pad, inner, now)
 	} else {
-		O, H, h = arcadeLanding(m, s, st, pad, inner, now)
+		O, H, h = arcadeLanding(m, s, st, pad, inner, now, b.GameKey)
 	}
 	for i := range H {
 		H[i].InContent = true
@@ -86,9 +96,12 @@ func arcBtn(O *[]Op, H *[]Hit, m Measurer, st UIState, x, y float64, label, cmd,
 	hov := st.Hover.Action == ActArcade && st.Hover.Index == hitIndex(cmd)
 	fill, col := Mix(0xFFFFFF, T.CardBg, 0.06), T.Text
 	if primary {
-		fill, col = TokBrandAfkPurple, 0xFFFFFF
+		fill, col = arcAccent, 0xFFFFFF
+		if arcAccent != TokBrandAfkPurple {
+			col = 0x1A1206 // dark text on gold
+		}
 		if hov {
-			fill = Mix(0xFFFFFF, TokBrandAfkPurple, 0.14)
+			fill = Mix(0xFFFFFF, arcAccent, 0.14)
 		}
 	} else if hov {
 		fill = T.CardHover
@@ -111,23 +124,90 @@ func hitIndex(cmd string) int {
 	return h % 1000003
 }
 
+// arcAccent: the Side Quests theme's accent (AFKed purple, or The
+// Tavern's antique gold), set per build (the UI draws on one thread).
+var arcAccent Color = TokBrandAfkPurple
+
+func setArcAccent(th arcade.Theme) {
+	arcAccent = TokBrandAfkPurple
+	if th.Accent != 0 {
+		arcAccent = Color(th.Accent)
+	}
+}
+
 func arcCard(O *[]Op, x, y, w, h float64, accent bool) {
 	T := Theme
 	border := T.Divider
 	fill := T.CardBg
 	if accent {
-		border = Mix(TokBrandAfkPurple, T.CardBg, 0.6)
-		fill = Mix(TokBrandAfkPurple, T.CardBg, 0.08)
+		border = Mix(arcAccent, T.CardBg, 0.6)
+		fill = Mix(arcAccent, T.CardBg, 0.08)
 	}
 	*O = append(*O, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 12, Fill: fill, Border: border, HasBorder: true})
 }
 
-func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now time.Time) ([]Op, []Hit, float64) {
+func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now time.Time, gameKey string) ([]Op, []Hit, float64) {
 	T := Theme
+	th := arcade.ThemeByID(s.Theme)
+	setArcAccent(th)
 	var O []Op
 	var H []Hit
 	y := 0.0
-	// Level and XP (the one AFKed level).
+	day := arcade.Day(now)
+	sw := arcade.SweatForTheme(th, day)
+	done := s.Rec.QuestDoneToday(th.ID, now)
+	paid, cap := 0, xp.Arcade.Cap
+	if st.XP != nil {
+		paid, cap = st.XP.ArcadeSummary(now)
+	}
+	xpLeft := max(cap-paid, 0)
+	if !done && sw.Game != "" {
+		xpLeft += xp.Arcade.Sweat
+	}
+	if th.ID != "" {
+		// The theme's welcome (The Tavern handoff §4): a line, then the
+		// streak, today's quest, a personal best and the XP to earn, with a
+		// restrained hearth glow.
+		hh := 92.0
+		arcCard(&O, pad, y, w, hh, true)
+		flick := 0.0
+		if !st.ReduceMotion {
+			flick = 0.03 * math.Sin(float64(now.UnixMilli()%6283)/1000*2)
+		}
+		for k, r := range []float64{90, 64, 40} {
+			O = append(O, disc(pad+w-40, y+hh+6, r, Color(th.Accent2), 0.05+0.03*float64(k)+flick))
+		}
+		O = append(O, Op{Kind: OpRoundRect, X: pad + w - 140, Y: y + hh, W: 140, H: 30, Fill: T.PanelBg}) // the glow stays in the card
+		O = append(O, Op{Kind: OpText, X: pad + 16, Y: y + 14, Text: line1(m, arcade.Line(th.Welcome, now.YearDay()), FontHeadline, w-32), Font: FontHeadline, Color: T.Text})
+		best := 0
+		for _, g := range th.Games {
+			if g == arcade.Flight {
+				best = s.Rec.Rec(g).Best
+			}
+		}
+		stats := []string{fmt.Sprintf("Streak %d", s.Rec.QuestStreak(th.ID, now))}
+		if done {
+			stats = append(stats, "Quest complete")
+		} else if sw.Game != "" {
+			stats = append(stats, "Quest available")
+		}
+		if best > 0 {
+			stats = append(stats, "Best "+arcade.Pretty(arcade.Flight, best))
+		}
+		stats = append(stats, fmt.Sprintf("%d XP to earn today", xpLeft))
+		cx := pad + 16
+		for _, t := range stats {
+			cw := m.Width(t, FontSmallB) + 20
+			if cx+cw > pad+w-16 {
+				break
+			}
+			O = append(O, Op{Kind: OpRoundRect, X: cx, Y: y + 48, W: cw, H: 26, Radius: 13, Fill: Mix(Color(th.Accent), T.CardBg, 0.12), Border: Mix(Color(th.Accent), T.CardBg, 0.4), HasBorder: true},
+				Op{Kind: OpText, X: cx + 10, Y: y + 48 + (26-lineH(FontSmallB))/2, Text: t, Font: FontSmallB, Color: Color(th.Accent2)})
+			cx += cw + 8
+		}
+		y += hh + 14
+	}
+	// Level and XP (the one AFKed level, unchanged).
 	if st.XP != nil && st.XP.Enabled {
 		x := *st.XP
 		need := xp.Need(x.Level)
@@ -135,8 +215,7 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 		lv := fmt.Sprintf("Level %d", x.Level)
 		O = append(O, Op{Kind: OpText, X: pad + 16, Y: y + 12, Text: lv, Font: FontTitle, Color: T.Text},
 			Op{Kind: OpText, X: pad + 24 + m.Width(lv, FontTitle), Y: y + 14, Text: xp.RankAt(x.Level).Name, Font: FontSmall, Color: T.Text2})
-		paid, cap := x.ArcadeSummary(now)
-		right := fmt.Sprintf("Arcade XP today %d / %d", paid, cap)
+		right := fmt.Sprintf("Side Quests XP today %d / %d", paid, cap)
 		O = append(O, Op{Kind: OpText, X: pad + w - 16 - m.Width(right, FontSmall), Y: y + 14, Text: right, Font: FontSmall, Color: T.Text2})
 		bw := w - 32
 		frac := 0.0
@@ -149,31 +228,30 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 		O = append(O, Op{Kind: OpText, X: pad + 16, Y: y + 54, Text: nx, Font: FontBadge, Color: T.Text2})
 		y += 74 + 12
 	}
-	// The Daily Sweat.
-	day := arcade.Day(now)
-	sw := arcade.SweatFor(day)
-	info := arcade.InfoOf(sw.Game)
-	done := s.Rec.SweatDoneToday(now)
-	ch := 132.0
-	arcCard(&O, pad, y, w, ch, true)
-	O = append(O, Op{Kind: OpText, X: pad + 16, Y: y + 12, Text: "The Daily Sweat", Font: FontTitle, Color: T.Text})
-	left := arcade.LeftText(now)
-	O = append(O, Op{Kind: OpText, X: pad + w - 16 - m.Width(left, FontSmall), Y: y + 14, Text: left, Font: FontSmall, Color: T.Text2})
-	O = append(O, Op{Kind: OpText, X: pad + 16, Y: y + 38, Text: line1(m, info.Name+": "+sw.Goal, FontHeadline, w-32), Font: FontHeadline, Color: TokAccent})
-	meta := []string{"+100 XP"}
-	if b := s.Rec.Rec(sw.Game).DailyBest[day]; b > 0 {
-		meta = append(meta, "Your best today "+arcade.Pretty(sw.Game, b))
+	// The daily (The Daily Sweat, Today's Tavern Quest).
+	if sw.Game != "" {
+		ch := 132.0
+		arcCard(&O, pad, y, w, ch, true)
+		O = append(O, Op{Kind: OpText, X: pad + 16, Y: y + 12, Text: th.DailyName, Font: FontTitle, Color: T.Text})
+		left := arcade.LeftText(now)
+		O = append(O, Op{Kind: OpText, X: pad + w - 16 - m.Width(left, FontSmall), Y: y + 14, Text: left, Font: FontSmall, Color: T.Text2})
+		O = append(O, Op{Kind: OpText, X: pad + 16, Y: y + 38, Text: line1(m, th.GameName(sw.Game)+": "+sw.Goal, FontHeadline, w-32), Font: FontHeadline, Color: arcAccent})
+		meta := []string{"+100 XP", "Ranked: the same for everyone"}
+		if b := s.Rec.Rec(sw.Game).DailyBest[day]; b > 0 {
+			meta = append(meta, "Your best today "+arcade.Pretty(sw.Game, b))
+		}
+		if k := s.Rec.QuestStreak(th.ID, now); k > 0 {
+			meta = append(meta, fmt.Sprintf("Streak %d %s", k, map[bool]string{true: "day", false: "days"}[k == 1]))
+		}
+		O = append(O, Op{Kind: OpText, X: pad + 16, Y: y + 62, Text: line1(m, strings.Join(meta, "  ·  "), FontSmall, w-32), Font: FontSmall, Color: T.Text2})
+		if done {
+			O = append(O, Op{Kind: OpText, X: pad + 16, Y: y + 92, Text: "Done for today. A new one comes at midnight UTC.", Font: FontSmallB, Color: T.Success})
+		} else {
+			bw := arcBtn(&O, &H, m, st, pad+16, y+86, "Play today's run", "daily:"+string(sw.Game), "Ranked: the day's challenge, the same run for everyone", true)
+			O = append(O, Op{Kind: OpText, X: pad + 30 + bw, Y: y + 94, Text: line1(m, th.DailyNew, FontSmall, w-bw-50), Font: FontSmall, Color: T.Text2})
+		}
+		y += ch + 16
 	}
-	if k := s.Rec.SweatStreak(now); k > 0 {
-		meta = append(meta, fmt.Sprintf("Streak %d %s", k, map[bool]string{true: "day", false: "days"}[k == 1]))
-	}
-	O = append(O, Op{Kind: OpText, X: pad + 16, Y: y + 62, Text: line1(m, strings.Join(meta, "  ·  "), FontSmall, w-32), Font: FontSmall, Color: T.Text2})
-	if done {
-		O = append(O, Op{Kind: OpText, X: pad + 16, Y: y + 92, Text: "Done for today. A new one comes at midnight UTC.", Font: FontSmallB, Color: T.Success})
-	} else {
-		arcBtn(&O, &H, m, st, pad+16, y+86, "Play today's run", "daily:"+string(sw.Game), "The day's challenge: the same run for everyone", true)
-	}
-	y += ch + 16
 	if s.Notice != "" {
 		for _, ln := range Wrap(m, s.Notice, FontSmallB, w, 2) {
 			O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontSmallB, Color: T.Warning})
@@ -188,7 +266,8 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 	}
 	gw := (w - float64(cols-1)*12) / float64(cols)
 	gh := 150.0
-	for i, g := range arcade.Games {
+	for i, id := range th.Games {
+		g := arcade.InfoOf(id)
 		col := i % cols
 		if col == 0 && i > 0 {
 			y += gh + 12
@@ -197,15 +276,17 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 		arcCard(&O, gx, y, gw, gh, false)
 		O = append(O, gameGlyph(g.ID, gx+16, y+14, 34)...)
 		tx := gx + 62
-		O = append(O, Op{Kind: OpText, X: tx, Y: y + 12, Text: line1(m, g.Name, FontTitle, gw-78), Font: FontTitle, Color: T.Text},
-			Op{Kind: OpText, X: tx, Y: y + 34, Text: line1(m, g.Tagline, FontSmall, gw-78), Font: FontSmall, Color: T.Text2})
+		O = append(O, Op{Kind: OpText, X: tx, Y: y + 12, Text: line1(m, th.GameName(id), FontTitle, gw-78), Font: FontTitle, Color: T.Text},
+			Op{Kind: OpText, X: tx, Y: y + 34, Text: line1(m, th.GameLine(id), FontSmall, gw-78), Font: FontSmall, Color: T.Text2})
 		r := s.Rec.Rec(g.ID)
 		best := "No record yet"
 		if r.Best > 0 {
 			best = "Best " + arcade.Pretty(g.ID, r.Best)
 		}
 		meta := best + "  ·  " + g.Duration
-		if g.ID == arcade.NPC || g.ID == arcade.Flight {
+		if r.Answered > 0 {
+			meta += fmt.Sprintf("  ·  %.0f%% right", 100*float64(r.Correct)/float64(r.Answered))
+		} else if g.ID == arcade.NPC || g.ID == arcade.Flight {
 			if b := arcade.BankOf(g.ID); b != nil {
 				meta += "  ·  " + b.Edition
 			}
@@ -217,18 +298,49 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 			continue
 		}
 		bx := tx
-		bx += arcBtn(&O, &H, m, st, bx, by, "Daily", "daily:"+string(g.ID), "Today's run: the same for everyone, best score counts", true) + 8
+		bx += arcBtn(&O, &H, m, st, bx, by, "Ranked", "daily:"+string(g.ID), "Today's run: the same for everyone, your best counts", true) + 8
 		if arcade.BankOf(g.ID).Quiz() {
-			// Pick the flight you're on (founder: trivia for a flight path).
+			// Pick the flight you're on: questions until you land.
 			for _, f := range arcade.Flights {
 				lbl := fmt.Sprintf("%.0f min", f.Seconds/60)
-				bx += arcBtn(&O, &H, m, st, bx, by, lbl, fmt.Sprintf("practice:%s:%.0f", g.ID, f.Seconds), f.Name+": questions until you land", false) + 6
+				bx += arcBtn(&O, &H, m, st, bx, by, lbl, fmt.Sprintf("practice:%s:%.0f", g.ID, f.Seconds), "Practice on a "+strings.ToLower(f.Name)+": questions until you land", false) + 6
 			}
 			continue
 		}
-		arcBtn(&O, &H, m, st, bx, by, "Practice", "practice:"+string(g.ID), "A fresh run, just for practice", false)
+		arcBtn(&O, &H, m, st, bx, by, "Practice", "practice:"+string(g.ID), "A fresh run that doesn't count for rankings", false)
 	}
 	y += gh + 20
+	// Hall of Legends: your records (global rankings need the score server).
+	if th.BoardName != "" {
+		O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: th.BoardName, Font: FontTitle, Color: arcAccent})
+		y += lineH(FontTitle) + 6
+		for _, id := range th.Games {
+			r := s.Rec.Rec(id)
+			v := "No record yet"
+			if r.Best > 0 {
+				v = arcade.Pretty(id, r.Best)
+				if r.Answered > 0 {
+					v += fmt.Sprintf("  ·  %.0f%% accuracy", 100*float64(r.Correct)/float64(r.Answered))
+				}
+			}
+			O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: th.GameName(id), Font: FontSmall, Color: T.Text2},
+				Op{Kind: OpText, X: pad + w - m.Width(v, FontSmallB), Y: y, Text: v, Font: FontSmallB, Color: T.Text})
+			y += lineH(FontSmall) + 6
+		}
+		for _, ln := range Wrap(m, "Your personal bests. Daily, weekly and all-time rankings open once ranked scores can be checked on AFKed's server.", FontSmall, w, 2) {
+			O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontSmall, Color: T.Text3})
+			y += lineH(FontSmall)
+		}
+		y += 16
+	}
+	// The other Side Quests stay one tap away.
+	if th.ID != "" {
+		arcBtn(&O, &H, m, st, pad, y, "All Side Quests ›", "theme:", "Every Side Quests game", false)
+		y += 46
+	} else if t := arcade.ThemeFor(gameKey); t.ID != "" {
+		arcBtn(&O, &H, m, st, pad, y, t.Name+" ›", "theme:"+t.ID, t.Tagline, true)
+		y += 46
+	}
 	// Recently unlocked.
 	O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: "Recently unlocked", Font: FontTitle, Color: T.Text})
 	y += lineH(FontTitle) + 6
@@ -249,7 +361,7 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 	}
 	sort.Slice(got, func(i, j int) bool { return got[i].at > got[j].at })
 	if len(got) == 0 {
-		O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: "Your first Arcade achievement is one game away.", Font: FontSmall, Color: T.Text2})
+		O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: "Your first Side Quests achievement is one game away.", Font: FontSmall, Color: T.Text2})
 		y += lineH(FontSmall) + 4
 	}
 	for i, g := range got {
@@ -260,7 +372,7 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 		y += lineH(FontSmallB) + 4
 	}
 	if total > 0 {
-		O = append(O, Op{Kind: OpText, X: pad, Y: y + 2, Text: fmt.Sprintf("%d of %d Arcade achievements · see them all in Your Journey", have, total), Font: FontSmall, Color: T.Text2})
+		O = append(O, Op{Kind: OpText, X: pad, Y: y + 2, Text: fmt.Sprintf("%d of %d Side Quests achievements · see them all in Your Journey", have, total), Font: FontSmall, Color: T.Text2})
 		y += lineH(FontSmall) + 8
 	}
 	// Controls.
@@ -293,8 +405,9 @@ func arcadePlay(b briefing.Briefing, st UIState, s *ArcadeState, m Measurer, wid
 	y += 12
 	var O []Op
 	var H []Hit
-	info := arcade.InfoOf(s.Game)
-	O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: line1(m, info.Name, FontTitle, inner-190), Font: FontTitle, Color: T.Text})
+	th := arcade.ThemeByID(s.Theme)
+	setArcAccent(th)
+	O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: line1(m, th.GameName(s.Game), FontTitle, inner-190), Font: FontTitle, Color: T.Text})
 	qx := pad + inner
 	qx -= m.Width("Quit", FontSmallB) + 26
 	arcBtn(&O, &H, m, st, qx, y-4, "Quit", "quit", "Leave this run (nothing is recorded)", false)
@@ -763,7 +876,18 @@ func gameGlyph(g arcade.GameID, x, y, s float64) []Op {
 	return O
 }
 
-// controllerIcon: the Arcade tab's game controller (strokes).
+// tankardIcon: The Tavern's sidebar mark, a tankard (strokes, original).
+func tankardIcon(cx, cy float64, c Color) []Op {
+	return []Op{
+		{Kind: OpStroke, Pts: []float64{cx - 7, cy - 5, cx - 6, cy + 7, cx + 4, cy + 7, cx + 5, cy - 5}, Color: c, W: 1.6},
+		{Kind: OpStroke, Pts: []float64{cx + 5, cy - 2, cx + 9, cy - 2, cx + 9, cy + 4, cx + 4.5, cy + 4}, Color: c, W: 1.6},
+		{Kind: OpStroke, Pts: []float64{cx - 8, cy - 5, cx - 5, cy - 8, cx - 1, cy - 6, cx + 3, cy - 8, cx + 6, cy - 5}, Color: c, W: 1.6},
+		{Kind: OpStroke, Pts: []float64{cx - 3, cy - 1, cx - 3, cy + 4}, Color: c, W: 1.2},
+		{Kind: OpStroke, Pts: []float64{cx + 1, cy - 1, cx + 1, cy + 4}, Color: c, W: 1.2},
+	}
+}
+
+// controllerIcon: the Side Quests mark, a game controller (strokes).
 func controllerIcon(cx, cy float64, c Color) []Op {
 	var pts []float64
 	// Body: a rounded capsule with grips.
@@ -841,9 +965,13 @@ func triviaView(m Measurer, s *ArcadeState, st UIState, x, y, w float64) ([]Op, 
 		O = append(O, Op{Kind: OpText, X: x + 54, Y: y + 2, Text: "Mystery " + kind, Font: FontTitle, Color: T.Text},
 			Op{Kind: OpText, X: x + 54, Y: y + 22, Text: q.Difficulty + "  ·  " + fmt.Sprintf("worth %d now", arcade.TriviaPoints[t.Clues[t.Cur]]), Font: FontSmall, Color: T.Text2})
 		y += 56
+		shown := t.Clues[t.Cur]
+		if t.Done[t.Cur] {
+			shown = 3 // after the answer: where they are and who they are
+		}
 		for i := 0; i < 3; i++ {
 			var ch float64
-			if i < t.Clues[t.Cur] {
+			if i < shown {
 				lines := Wrap(m, q.Clues[i], FontHeadline, w-110, 3)
 				ch = float64(len(lines))*lineH(FontHeadline) + 20
 				arcCard(&O, x, y, w, ch, i == t.Clues[t.Cur]-1)
@@ -924,8 +1052,31 @@ func triviaView(m Measurer, s *ArcadeState, st UIState, x, y, w float64) ([]Op, 
 		if strings.HasPrefix(t.Notice, "Correct") {
 			c = T.Success
 		}
+		// The theme's line for a right or wrong answer (sparing humor).
+		th := arcade.ThemeByID(s.Theme)
+		if done {
+			lines := th.Wrong
+			if t.Right[t.Cur] {
+				lines = th.Right
+			}
+			if l := arcade.Line(lines, t.Asked+t.Cur); l != "" {
+				O = append(O, Op{Kind: OpText, X: x, Y: y, Text: line1(m, l, FontSmallB, w), Font: FontSmallB, Color: arcAccent})
+				y += lineH(FontSmallB) + 2
+			}
+		}
 		O = append(O, Op{Kind: OpText, X: x, Y: y, Text: line1(m, t.Notice, FontSmallB, w), Font: FontSmallB, Color: c})
 		y += lineH(FontSmallB) + 6
+	}
+	if done && q.Explanation != "" {
+		for _, ln := range Wrap(m, q.Explanation, FontSmall, w, 3) {
+			O = append(O, Op{Kind: OpText, X: x, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
+			y += lineH(FontSmall)
+		}
+		y += 6
+	}
+	if t.Quiz && done && t.Reveal > 0 {
+		arcBtn(&O, &H, m, st, x, y, "Next ›", "next", "Enter", false)
+		y += 42
 	}
 	return O, H, y - y0
 }
@@ -949,7 +1100,15 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 	default:
 		line = "Your first record"
 	}
-	O = append(O, Op{Kind: OpText, X: pad + 18, Y: y + 64, Text: line, Font: FontHeadline, Color: map[bool]Color{true: T.Success, false: T.Text2}[s.Out.NewBest]})
+	if th := arcade.ThemeByID(s.Theme); th.ID != "" {
+		// The theme's words for the run: perfect, or complete.
+		if r.Hits > 0 && r.Correct == r.Hits && (r.Game == arcade.NPC || r.Game == arcade.Flight) {
+			line = arcade.Line(th.Perfect, r.Score) + "  " + line
+		} else {
+			line = arcade.Line(th.Complete, r.Score) + "  " + line
+		}
+	}
+	O = append(O, Op{Kind: OpText, X: pad + 18, Y: y + 64, Text: line1(m, line, FontHeadline, w-36), Font: FontHeadline, Color: map[bool]Color{true: T.Success, false: T.Text2}[s.Out.NewBest]})
 	extra := ""
 	switch r.Game {
 	case arcade.Aim:
@@ -994,11 +1153,12 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 	}
 	y += 6
 	if s.Out.SweatDone {
-		O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: fmt.Sprintf("The Daily Sweat: done. Streak %d.", s.Out.SweatStreak), Font: FontSmallB, Color: T.Success})
+		O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: fmt.Sprintf("%s: done. Streak %d.", arcade.ThemeByID(s.Theme).DailyName, s.Out.SweatStreak), Font: FontSmallB, Color: T.Success})
 		y += lineH(FontSmallB) + 6
 	} else if r.Daily {
-		if sw := arcade.SweatFor(arcade.Day(now)); sw.Game == r.Game && !s.Rec.SweatDoneToday(now) {
-			O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: "The Daily Sweat: " + sw.Goal + ". Not yet.", Font: FontSmall, Color: T.Text2})
+		th := arcade.ThemeByID(s.Theme)
+		if sw := arcade.SweatForTheme(th, arcade.Day(now)); sw.Game == r.Game && !s.Rec.QuestDoneToday(th.ID, now) {
+			O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: th.DailyName + ": " + sw.Goal + ". Not yet.", Font: FontSmall, Color: T.Text2})
 			y += lineH(FontSmall) + 6
 		}
 	}
@@ -1033,7 +1193,8 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 	if bx+150 > pad+w {
 		bx, y = pad, y+40
 	}
-	arcBtn(&O, &H, m, st, bx, y, "Back to Arcade", "home", "The Arcade", false)
+	th := arcade.ThemeByID(s.Theme)
+	arcBtn(&O, &H, m, st, bx, y, "Back to "+th.Name, "home", th.Name, false)
 	y += 44
 	if s.Saved != "" {
 		O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: line1(m, s.Saved, FontSmall, w), Font: FontSmall, Color: T.Text2})
@@ -1052,7 +1213,7 @@ func ArcadeCardOps(m Measurer, s *ArcadeState, x xp.State, w, h float64) []Op {
 		{Kind: OpRoundRect, X: 10, Y: 10, W: w - 20, H: h - 20, Radius: 16, Fill: Mix(TokBrandAfkPurple, 0x0B0B12, 0.1), Border: Mix(TokBrandAfkPurple, 0x0B0B12, 0.6), HasBorder: true}}
 	O = append(O, gameGlyph(r.Game, 30, 30, 48)...)
 	O = append(O, Op{Kind: OpText, X: 92, Y: 30, Text: arcade.InfoOf(r.Game).Name, Font: FontTitle, Color: T.Text},
-		Op{Kind: OpText, X: 92, Y: 54, Text: "AFK Arcade" + map[bool]string{true: " · today's challenge", false: ""}[r.Daily], Font: FontSmall, Color: T.Text2})
+		Op{Kind: OpText, X: 92, Y: 54, Text: arcade.ThemeByID(s.Theme).Name + map[bool]string{true: " · ranked daily", false: ""}[r.Daily], Font: FontSmall, Color: T.Text2})
 	big := Font{Size: 44, Line: 52, Weight: 800}
 	O = append(O, Op{Kind: OpText, X: 30, Y: 100, Text: arcade.Pretty(r.Game, r.Score), Font: big, Color: 0xFFFFFF})
 	who := fmt.Sprintf("Level %d", x.Level)

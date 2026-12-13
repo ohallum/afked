@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"afked/internal/arcade"
 	"fmt"
 	"math"
 	"sort"
@@ -346,6 +347,28 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		}
 	case tab == TabWatch:
 		ops, h, hits := watchTab(m, b, st, inner, now)
+		addOps(ops, pad, cyy)
+		for _, h2 := range hits {
+			addHit(h2, pad, cyy)
+		}
+		cyy += h
+	case tab == TabSideQuests:
+		// The game's Side Quests, inside its briefing (The Tavern).
+		as := st.Arcade
+		if as == nil {
+			as = &ArcadeState{}
+		}
+		if as.Rec == nil {
+			as.Rec = arcade.NewRecords()
+		}
+		th := arcade.ThemeFor(b.GameKey)
+		as.Theme = th.ID
+		head := []Op{{Kind: OpText, X: 0, Y: 0, Text: strings.ToUpper(th.Name), Font: arcTitle, Color: Color(th.Accent)},
+			{Kind: OpText, X: 0, Y: 30, Text: th.Tagline, Font: FontSmall, Color: Theme.Text2}}
+		addOps(head, pad, cyy)
+		cyy += 30 + lineH(FontSmall) + 12
+		ops, hits, h := arcadeLanding(m, as, st, 0, inner, now, b.GameKey)
+		setArcAccent(arcade.Universal)
 		addOps(ops, pad, cyy)
 		for _, h2 := range hits {
 			addHit(h2, pad, cyy)

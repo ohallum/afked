@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.78.0",
+  "date": "2026-12-13",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "The Tavern: WoW Forever's Side Quests, with its own tab in the WoW Forever briefing, Today's Tavern Quest, Tavern titles and your records in the Hall of Legends."
+   },
+   {
+    "kind": "new",
+    "text": "AFK Arcade is now Side Quests, and Loremaster Trivia replaces Flight Path Trivia (questions sized to your flight). It opens once its questions have been checked."
+   }
+  ]
+ },
+ {
   "version": "0.77.0",
   "date": "2026-12-13",
   "changes": [

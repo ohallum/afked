@@ -172,28 +172,41 @@ type TriviaRun struct {
 // NewTrivia starts a clues run (five mysteries) or, for a quiz bank, a
 // flight of DailyFlight seconds. Use NewQuiz for another flight length.
 func NewTrivia(g GameID, seed uint64, daily bool) *TriviaRun {
-	if BankOf(g).Quiz() {
-		return NewQuiz(g, seed, daily, DailyFlight)
-	}
-	return newRun(g, seed, daily, false, 0)
+	return NewTriviaAvoiding(g, seed, daily, DailyFlight, nil)
 }
 
 // NewQuiz starts a flight of the given length.
 func NewQuiz(g GameID, seed uint64, daily bool, length float64) *TriviaRun {
-	return newRun(g, seed, daily, true, length)
+	return NewTriviaAvoiding(g, seed, daily, length, nil)
 }
 
-func newRun(g GameID, seed uint64, daily, quiz bool, length float64) *TriviaRun {
+// NewTriviaAvoiding starts a run that, in practice, asks questions not in
+// asked first (The Tavern handoff: no repeats within a session). A daily
+// run is the same for everyone, so it ignores asked. The run's questions
+// go from easier to harder (difficulty rises through the session).
+func NewTriviaAvoiding(g GameID, seed uint64, daily bool, length float64, asked []string) *TriviaRun {
 	b := BankOf(g)
+	quiz := b.Quiz()
+	if !quiz {
+		length = 0
+	}
 	pool := b.Verified()
 	r := NewRNG(seed)
 	for i := len(pool) - 1; i > 0; i-- {
 		j := r.Intn(i + 1)
 		pool[i], pool[j] = pool[j], pool[i]
 	}
+	if !daily && len(asked) > 0 {
+		seen := map[string]bool{}
+		for _, id := range asked {
+			seen[id] = true
+		}
+		sort.SliceStable(pool, func(i, j int) bool { return !seen[pool[i].ID] && seen[pool[j].ID] })
+	}
 	if !quiz && len(pool) > TriviaPerRun {
 		pool = pool[:TriviaPerRun]
 	}
+	sort.SliceStable(pool, func(i, j int) bool { return tierOf(pool[i].Difficulty) < tierOf(pool[j].Difficulty) })
 	t := &TriviaRun{Game: g, Seed: seed, Daily: daily, Quiz: quiz, Qs: pool, Length: length}
 	n := len(pool)
 	t.Clues, t.Right, t.Done = make([]int, n), make([]bool, n), make([]bool, n)
@@ -206,6 +219,35 @@ func newRun(g GameID, seed uint64, daily, quiz bool, length float64) *TriviaRun 
 		t.Asked = 1
 	}
 	return t
+}
+
+func tierOf(d string) int {
+	for i, t := range TriviaTiers {
+		if t == d {
+			return i
+		}
+	}
+	return 2
+}
+
+// revealFor: how long an answer stays on screen in a quiz (longer when
+// there's an explanation to read).
+func revealFor(q Question) float64 {
+	if q.Explanation != "" {
+		return 3.0
+	}
+	return QuizReveal
+}
+
+// Shown: the IDs of the questions asked so far.
+func (t *TriviaRun) Shown() []string {
+	var out []string
+	for i, q := range t.Qs {
+		if i <= t.Cur || t.Done[i] {
+			out = append(out, q.ID)
+		}
+	}
+	return out
 }
 
 // choices: the answer and three hard wrong ones, shuffled. Hand-picked
@@ -293,7 +335,7 @@ func (t *TriviaRun) Step() {
 		t.Done[t.Cur] = true
 		t.Streak = 0
 		t.Notice = "Too slow. It was " + t.Qs[t.Cur].Answer
-		t.Reveal = QuizReveal
+		t.Reveal = revealFor(t.Qs[t.Cur])
 	}
 }
 
@@ -353,7 +395,7 @@ func (t *TriviaRun) Choose(i int) bool {
 		pts := 0
 		if t.Quiz {
 			pts = 100 + int(t.QLeft()*5) // faster is better: up to +60
-			t.Reveal = QuizReveal
+			t.Reveal = revealFor(q)
 		} else if len(t.Wrong[t.Cur]) == 0 {
 			pts = TriviaPoints[t.Clues[t.Cur]]
 		}
@@ -369,7 +411,7 @@ func (t *TriviaRun) Choose(i int) bool {
 		t.Done[t.Cur], t.Picked[t.Cur] = true, i
 		t.Notice = "Not quite. It was " + q.Answer
 		if t.Quiz {
-			t.Reveal = QuizReveal
+			t.Reveal = revealFor(q)
 		}
 	} else {
 		t.Notice = "Not it. Pick again, or take another clue"
@@ -418,7 +460,7 @@ func Normalize(s string) string {
 
 // Result of a finished run.
 func (t *TriviaRun) Result() Result {
-	r := Result{Game: t.Game, Score: t.Score, Seconds: t.T(), Completed: t.Finished(), Streak: t.BestStreak}
+	r := Result{Game: t.Game, Score: t.Score, Seconds: t.T(), Completed: t.Finished(), Streak: t.BestStreak, Asked: t.Shown()}
 	for i, q := range t.Qs {
 		if t.Right[i] {
 			r.Correct++

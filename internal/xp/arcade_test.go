@@ -57,3 +57,22 @@ func TestArcadeXP(t *testing.T) {
 		t.Fatal("Arcade achievements missing")
 	}
 }
+
+// TestTavernXP: each daily pays once a day (the Sweat and the Tavern
+// Quest separately); right answers pay a little, under the cap; the
+// Tavern's titles unlock from trivia counters.
+func TestTavernXP(t *testing.T) {
+	now := time.Date(2026, 12, 13, 15, 0, 0, 0, time.UTC)
+	s := New(now)
+	r := s.ApplyArcade(ArcadeAward{ID: "t1", Seconds: 60, Correct: 30, Quests: []string{"", "tavern"}, Day: "2026-12-13",
+		Adds: map[string]int{"arcade_trivia_correct": 30, "arcade_trivia_runs": 1}}, now)
+	if r.XP != Arcade.Run+20+2*Arcade.Sweat {
+		t.Fatalf("paid %d", r.XP)
+	}
+	if r := s.ApplyArcade(ArcadeAward{ID: "t2", Seconds: 60, Quests: []string{"tavern"}, Day: "2026-12-13"}, now); r.XP != Arcade.Run {
+		t.Fatalf("the Tavern Quest paid twice: %d", r.XP)
+	}
+	if _, ok := s.Unlocked["title:barrens-survivor"]; !ok {
+		t.Fatal("Barrens Survivor")
+	}
+}

@@ -54,7 +54,9 @@ var Games = []Info{
 	{Aim, "Skill Issue", "It's definitely your mouse.", "30 s", "pts"},
 	{Loot, "Loot Goblin", "You don't need it. You're taking it anyway.", "60 s", "gold"},
 	{NPC, "Name That NPC", "You've spent 20 years in Azeroth. Prove it.", "1 – 2 min", "pts"},
-	{Flight, "Flight Path Trivia", "You've seen every zone from a gryphon. Prove it.", "1 – 2 min", "pts"},
+	// Loremaster Trivia (The Tavern handoff): timed four-choice WoW questions,
+	// sized to the flight you're on (1, 2 or 3 minutes).
+	{Flight, "Loremaster Trivia", "Think you know Azeroth? Prove it.", "1 – 3 min, your flight", "pts"},
 }
 
 // InfoOf returns a game's description.
@@ -130,6 +132,8 @@ type Result struct {
 	ItemsHeld                    int
 	Correct, FirstClue           int      // NPC: right answers, right on clue 1
 	Identified                   []string // NPC IDs named correctly
+	Theme                        string   // the Side Quests theme it was played in ("" universal)
+	Asked                        []string // trivia: the questions shown (asked first next time: no repeats)
 	Hurt                         bool     // fire: hit at any point
 	Completed                    bool     // the run reached its end (not quit)
 }

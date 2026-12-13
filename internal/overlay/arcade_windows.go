@@ -51,7 +51,11 @@ func (o *Overlay) openArcade() {
 	s := o.arcadeState()
 	if s.Screen == "play" {
 		s.Paused = true // coming back to a run: it waits for Resume
+	} else {
+		// The game's own Side Quests (The Tavern on WoW Forever).
+		s.Theme = arcade.ThemeFor(o.b.GameKey).ID
 	}
+	s.FromTab = false
 	s.Now = time.Now()
 	o.st.Page, o.st.Scroll = layout.PageArcade, 0
 	o.relayout()
@@ -60,12 +64,27 @@ func (o *Overlay) openArcade() {
 // arcadeCommand runs a click's command and its effects.
 func (o *Overlay) arcadeCommand(cmd string) {
 	s := o.arcadeState()
+	if o.st.Page == "" && o.st.Tab == layout.TabSideQuests {
+		// From the game's Side Quests tab: runs play full-page, and
+		// leaving comes back to the tab.
+		s.FromTab = true
+		s.Theme = arcade.ThemeFor(o.b.GameKey).ID
+	}
 	before := s.Rec.Mouse
 	eff := s.Do(cmd, time.Now())
 	if s.Rec.Mouse != before && o.Arcade.Save != nil {
 		o.Arcade.Save(s.Rec)
 	}
 	o.arcadeEffect(eff)
+	switch {
+	case eff.Exit:
+		// Back to Azeroth: the game's briefing.
+		o.st.Page, o.st.Tab = "", 0
+	case s.Screen == "play" || s.Screen == "result":
+		o.st.Page = layout.PageArcade
+	case s.FromTab:
+		o.st.Page, o.st.Tab = "", layout.TabSideQuests
+	}
 	if s.Screen != "play" {
 		o.st.Scroll = 0
 	}

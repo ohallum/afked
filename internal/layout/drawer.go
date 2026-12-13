@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"afked/internal/arcade"
 	"math"
 	"strconv"
 	"strings"
@@ -78,8 +79,9 @@ func navItems(b briefing.Briefing) []navItem {
 	}
 	// Build Lab: its own place, for every game (founder, 2026-12-12).
 	items = append(items, navItem{id: NavBuildLab, label: "Build Lab"})
-	// AFK Arcade: one sidebar tab with a controller icon (Arcade handoff §2).
-	items = append(items, navItem{id: NavArcade, label: "Arcade"})
+	// Side Quests (The Tavern handoff §2): one sidebar entry, named and
+	// iconed for the game on screen (The Tavern on WoW Forever).
+	items = append(items, navItem{id: NavArcade, label: arcade.ThemeFor(b.GameKey).Name})
 	return append(items, navItem{id: NavFeedback, label: "Help make AFKed better"}, navItem{id: NavSettings, label: "Settings"}, navItem{id: NavAbout, label: "About AFKed"})
 }
 
@@ -239,7 +241,11 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 		}
 		lx := x0 + 26
 		if it.id == NavArcade {
-			O = append(O, controllerIcon(lx+9, y+rh/2, col)...)
+			if arcade.ThemeFor(b.GameKey).Icon == "tankard" {
+				O = append(O, tankardIcon(lx+9, y+rh/2, col)...)
+			} else {
+				O = append(O, controllerIcon(lx+9, y+rh/2, col)...)
+			}
 			lx += 26
 		}
 		O = append(O, Op{Kind: OpText, X: lx, Y: y + (rh-lineH(f))/2, Text: it.label, Font: f, Color: col})

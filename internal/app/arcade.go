@@ -57,10 +57,13 @@ func (a *App) ArcadeFinish(res arcade.Result) (arcade.Outcome, xp.Result) {
 	a.mu.Lock()
 	rec := a.arcadeLocked()
 	out := rec.Record(res, now)
+	if len(res.Asked) > 0 {
+		rec.NoteAsked(res.Game, res.Asked)
+	}
 	a.xpInitLocked()
 	award := xp.ArcadeAward{ID: fmt.Sprintf("arcade:%s:%d", res.Game, now.UnixNano()), Game: arcade.InfoOf(res.Game).Name,
 		Seconds: res.Seconds, FirstToday: out.FirstToday, NewBest: out.NewBest, AllFour: out.AllFour,
-		SweatDone: out.SweatDone, Streak7: out.Streak7, Day: arcade.Day(now), Counters: out.Counters, Adds: out.Adds}
+		SweatDone: out.SweatDone, Quests: out.Quests, Correct: res.Correct, Streak7: out.Streak7, Day: arcade.Day(now), Counters: out.Counters, Adds: out.Adds}
 	var r xp.Result
 	if res.Completed {
 		r = a.state.XP.ApplyArcade(award, now)

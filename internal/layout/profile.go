@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"afked/internal/arcade"
 	"regexp"
 	"sort"
 
@@ -16,13 +17,14 @@ import (
 
 // Tab IDs beyond the section tabs (section i is tab i+1; 0 is Overview).
 const (
-	TabLoadouts = 100 + iota // actionable builds/loadouts extracted from sources
-	TabEvents                // live/limited-time events (split from Rewards)
-	TabMore                  // the remaining sections, stacked
-	TabPartners              // the presenting partner: about + links (last)
-	TabCreators              // this game's top creators and their links (now in Watch)
-	TabWatch                 // Watch: videos, creators and favorite creators
-	TabToolkit               // Toolkit: the game's resources
+	TabLoadouts   = 100 + iota // actionable builds/loadouts extracted from sources
+	TabEvents                  // live/limited-time events (split from Rewards)
+	TabMore                    // the remaining sections, stacked
+	TabPartners                // the presenting partner: about + links (last)
+	TabCreators                // this game's top creators and their links (now in Watch)
+	TabWatch                   // Watch: videos, creators and favorite creators
+	TabToolkit                 // Toolkit: the game's resources
+	TabSideQuests              // the game's Side Quests (The Tavern on WoW Forever)
 )
 
 type gameProfile struct {
@@ -175,6 +177,12 @@ func gameTabs(b briefing.Briefing) []tabDef {
 		if id := tabID(k); tabHasContent(b, groups, id) {
 			tabs = append(tabs, tabDef{id, tabLabels[k]})
 		}
+	}
+	// A game with its own Side Quests gets a tab for them (founder,
+	// 2026-12-13: "on wow forever main screen there needs to be a tab for
+	// the wow games only").
+	if th := arcade.ThemeFor(b.GameKey); th.ID != "" {
+		tabs = append(tabs, tabDef{TabSideQuests, th.Name})
 	}
 	if b.Presenter != nil && b.Presenter.Tab {
 		tabs = append(tabs, tabDef{TabPartners, "Partners"})

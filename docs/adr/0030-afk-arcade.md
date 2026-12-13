@@ -34,6 +34,22 @@ Constraints: zero marginal cost, no account, no game interaction, no unverified 
 - **Trivia is multiple choice and hard.** Each question has four choices. The wrong NPC names are the same kind of NPC (raid bosses against raid bosses), or hand-picked where the bank has too few of that kind.
 - **Flight Path Trivia is trivia to play while on a flight path,** not trivia about flight points. You pick the flight (1, 2 or 3 minutes; the daily flight is 2) and answer timed questions (12 s each, 100 points plus up to 60 for speed) until you land. The flight-point bank was replaced by 58 draft quiz questions.
 
+## Amendment (v0.78.0, founder handoff "The Tavern")
+- **Side Quests:** the Arcade is now called Side Quests. A theme system (`arcade.Theme`) names, icons, colours and words it per game.
+- **The Tavern (WoW Forever):**
+  - a tankard icon, antique gold and amber, a restrained hearth glow;
+  - a tab on the WoW Forever briefing with the WoW games only: Loremaster Trivia (the flight quiz), Name That NPC, Don't Stand in the Fire;
+  - Today's Tavern Quest, with its own streak, beside The Daily Sweat;
+  - nine Tavern titles (Tavern Legend waits for leaderboards);
+  - the handoff's lines, and "Back to Azeroth".
+- **Hall of Legends** shows personal bests and accuracy only. Global rankings need the score server (docs/proposals/ARCADE-LEADERBOARDS.md).
+- **Trivia:**
+  - practice asks questions you haven't seen first;
+  - a run goes from easier to harder;
+  - explanations show after a quiz answer;
+  - an NPC's clues all show after the answer;
+  - right answers pay 2 XP each (up to 20) under the Side Quests cap.
+
 ## Consequences
 - The XP pace changes. With Arcade play, level 100 can come sooner than the year set in v0.71. The site FAQ says so, and the values are one table to retune.
 - No new dependency, no network use, $0.
