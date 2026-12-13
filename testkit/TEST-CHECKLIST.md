@@ -177,3 +177,5 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 3. Build Lab › Loadout Builder: "Top loadouts right now" lists the guns, each with "Attachments in the video".
 4. Worth Watching shows the video's thumbnail.
 5. Counter-Strike: no line repeats between catch-up rows. ARC Raiders › What's New: the patch card's line appears once.
+6. Standard size: the header shows "Help make AFKed better" in full. Compact: its sparkle is on the bar; Settings is in the profile menu.
+7. Minimize, wait for a new item, click the count on the icon: the overlay opens at once, never see-through.

@@ -16,8 +16,8 @@ func TestMinimizeWhileLoading(t *testing.T) {
 	if f, r := restorePlan(false, false); f || !r {
 		t.Fatal("nothing new: no loading-screen flash, just the quiet check")
 	}
-	if f, r := restorePlan(false, true); !f || !r {
-		t.Fatal("something new: the quick fade, then the check")
+	if f, r := restorePlan(false, true); f || !r {
+		t.Fatal("something new: shown at once (no see-through fade, founder 2026-12-13), then the check")
 	}
 	if !fadeEndKeepsTimer(true) || fadeEndKeepsTimer(false) {
 		t.Fatal("the loading animation's timer must survive a fade")

@@ -56,7 +56,7 @@ func TestPulseButtonInHeader(t *testing.T) {
 		if lockX >= 0 && pulseX >= lockX {
 			t.Fatalf("width %v: button should sit left of the lock (%v vs %v)", w, pulseX, lockX)
 		}
-		if w == 760 && !strings.Contains(allText(L), "Make AFKed Better") {
+		if w == 760 && !strings.Contains(allText(L), "Help make AFKed better") {
 			t.Fatal("wide header should show the label")
 		}
 	}

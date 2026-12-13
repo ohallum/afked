@@ -128,11 +128,18 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActLock, 1, lockTip, st.Unlocked, func(cx, cy float64, col Color) []Op { return lockIcon(cx, cy, col, st.Unlocked) })
 		rx -= c.Hit + c.Gap
 	}
-	divider()
+	if width >= 440 {
+		divider() // compact: the room goes to the Pulse sparkle
+	}
 	profileButton(L, b, st, m, rx, top, c)
 	rx -= c.Hit + c.Gap
-	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSettings, 0, "Settings", st.Page == PageSettings, gear)
-	rx -= c.Hit + c.Gap
+	// Compact: Settings stays in the profile menu, so the AFKed Pulse
+	// sparkle keeps its place on the bar (founder, 2026-12-13: "symbol not
+	// showing in compact on bar at the top").
+	if width >= 440 {
+		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSettings, 0, "Settings", st.Page == PageSettings, gear)
+		rx -= c.Hit + c.Gap
+	}
 	// Discord (founder, 2026-12-11): open the player's Discord without
 	// Alt+Tab. Only when Discord is installed; only where there's room.
 	if st.HasDiscord && width >= 560 {

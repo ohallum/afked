@@ -23,7 +23,13 @@ func TestChromeAllSizes(t *testing.T) {
 					hdr = append(hdr, h)
 				}
 			}
-			want := map[Action]bool{ActMenu: false, ActSearch: false, ActSettings: false, ActProfile: false, ActClose: false}
+			want := map[Action]bool{ActMenu: false, ActSearch: false, ActProfile: false, ActClose: false}
+			if w >= 400 { // Compact and up: the Pulse sparkle is on the bar
+				want[ActPulse] = false
+			}
+			if w >= 440 { // compact: Settings is in the profile menu; the Pulse sparkle has the room (2026-12-13)
+				want[ActSettings] = false
+			}
 			for _, h := range hdr {
 				if _, ok := want[h.Action]; ok {
 					want[h.Action] = true

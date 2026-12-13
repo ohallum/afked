@@ -124,7 +124,7 @@ const (
 
 const privacyText = "AFKed runs on this PC only.\n\n" +
 	"• No account, no sign-in, no telemetry.\n" +
-	"• Nothing about you is sent. Feedback from Make AFKed Better leaves this PC only when you press Send, with technical details only if you tick the box (you see exactly what's sent first).\n" +
+	"• Nothing about you is sent. Feedback from Help make AFKed better leaves this PC only when you press Send, with technical details only if you tick the box (you see exactly what's sent first).\n" +
 	"• It reads launcher libraries and Windows' game list to recognise games, and the running process list. It never reads game memory, injects, captures your screen or automates anything.\n" +
 	"• News is fetched directly from official sources (Steam News) for the games you play.\n" +
 	"• Your settings, history and cached stories stay in your data folder and can be cleared from Settings."

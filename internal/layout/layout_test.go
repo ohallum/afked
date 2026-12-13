@@ -331,7 +331,7 @@ func TestNavigationDrawer(t *testing.T) {
 	svg := L.SVG(0)
 	// Navigation handoff: the sidebar is for games, Discover, feedback,
 	// Settings and About; content lives in the tabs (no duplicates).
-	for _, want := range []string{"My Games", "Make AFKed Better", "Settings", "About AFKed"} {
+	for _, want := range []string{"My Games", "Help make AFKed better", "Settings", "About AFKed"} {
 		if !strings.Contains(svg, ">"+want+"<") {
 			t.Fatalf("drawer item %q missing", want)
 		}

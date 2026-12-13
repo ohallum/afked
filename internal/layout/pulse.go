@@ -28,7 +28,7 @@ type PulseUI struct {
 	SentNote string
 }
 
-const pulseTip = "Make AFKed Better: help shape the future of AFKed"
+const pulseTip = "Help make AFKed better: shape its future"
 
 // sparkle: a four-point star with a small companion (the Pulse mark).
 func sparkle(cx, cy float64, c Color) []Op {
@@ -42,21 +42,23 @@ func sparkle(cx, cy float64, c Color) []Op {
 	}
 }
 
-// pulseButton draws "Make AFKed Better" ending at right edge rx: a pill
+// pulseButton draws "Help make AFKed better" ending at right edge rx: a pill
 // with the label when there's room, else the icon alone. Returns the new
 // right edge, or rx unchanged when even the icon doesn't fit.
 func pulseButton(L *Layout, b briefing.Briefing, st UIState, m Measurer, rx, leftEnd, top float64, c Chrome) float64 {
 	T := Theme
 	// The partner line comes before the label: with a presenter in the
 	// header, the label shows only if the partner still fits beside it.
-	reserve := 120.0
+	// Room is kept only for what's really there (founder, 2026-12-13: the
+	// label shrank to an icon at standard width, beside nothing).
+	reserve := 0.0
 	if p := b.Presenter; p != nil && p.Header && p.Name != "" {
 		reserve = presenterWidth(p, st, m, presenterHeaderH) + 2*14 + 1
 	}
 	if st.Unlocked { // the "Drag to move" hint comes first while unlocked
 		reserve = math.Max(reserve, m.Width("Drag to move", FontSmallB)+34+2*c.Gap)
 	}
-	lbl := "Make AFKed Better"
+	lbl := "Help make AFKed better"
 	pw := m.Width(lbl, FontSmallB) + 38
 	active := st.Page == PageFeedback
 	hov := st.Hover.Action == ActPulse
@@ -71,7 +73,7 @@ func pulseButton(L *Layout, b briefing.Briefing, st UIState, m Measurer, rx, lef
 		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: x, Y: y, W: pw, H: h, Radius: h / 2, Fill: Mix(TokBrandAfkPurple, T.PanelBg, a)})
 		L.Header = append(L.Header, sparkle(x+16, y+h/2, TokBrandAfkPurple)...)
 		L.Header = append(L.Header, Op{Kind: OpText, X: x + 29, Y: y + (h-lineH(FontSmallB))/2, Text: lbl, Font: FontSmallB, Color: T.Text})
-		L.Hits = append(L.Hits, Hit{X: x, Y: y, W: pw, H: h, Action: ActPulse, Tip: "Help shape the future of AFKed", Key: true})
+		L.Hits = append(L.Hits, Hit{X: x, Y: top, W: pw, H: math.Max(c.Hit, 36), Action: ActPulse, Tip: "Help shape the future of AFKed", Key: true}) // the whole bar height is the target
 		return x
 	}
 	if rx-(c.Hit+c.Gap) >= leftEnd+c.Gap {

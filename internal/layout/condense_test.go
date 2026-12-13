@@ -140,3 +140,27 @@ func TestPatchCardSaysEachLineOnce(t *testing.T) {
 		}
 	}
 }
+
+// TestPulseButtonFits (founder, 2026-12-13): Standard shows "Help make
+// AFKed better" in full; Compact shows its sparkle on the bar.
+func TestPulseButtonFits(t *testing.T) {
+	b := briefing.Demo(catchNow)
+	for _, c := range []struct {
+		w     float64
+		label bool
+	}{{760, true}, {900, true}, {400, false}} {
+		L := Build(b, UIState{}, ApproxMeasurer{}, c.w, 2000, catchNow)
+		found, label := false, false
+		for _, h := range L.Hits {
+			if h.Action == ActPulse {
+				found, label = true, h.W > 60
+			}
+		}
+		if !found || label != c.label {
+			t.Fatalf("width %v: shown %v, label %v", c.w, found, label)
+		}
+		if c.label && !strings.Contains(allText(L), "Help make AFKed better") {
+			t.Fatalf("width %v: the label", c.w)
+		}
+	}
+}

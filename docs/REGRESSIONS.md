@@ -315,3 +315,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | A line under a catch-up row that an earlier row already said is dropped (Counter-Strike Major sticker line twice) | internal/briefing:TestCatchUpLinesSaidOnce |
 | 2026-12-13 | The latest-patch card never repeats its TL;DR line below it (Arc Raiders Store Update 2.8.0) | internal/layout:TestPatchCardSaysEachLineOnce |
 | 2026-12-13 | Healing and spell damage are one line each in build stats, however Classic words them | internal/buildlab:TestGearSetsAndEnchants |
+| 2026-12-13 | "Help make AFKed better" shows in full at Standard width (no room kept for an absent partner) and its sparkle shows at Compact (Settings in the profile menu there) | internal/layout:TestPulseButtonFits |
+| 2026-12-13 | Opening from the minimized icon with new items: no see-through crossfade | internal/overlay:TestMinimizeWhileLoading |

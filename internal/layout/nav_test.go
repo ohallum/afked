@@ -536,7 +536,7 @@ func TestPulseButtonWhenUnlocked(t *testing.T) {
 		L := Build(briefing.Demo(now), UIState{Unlocked: unlocked}, ApproxMeasurer{}, 900, 900, now)
 		found := false
 		for _, op := range L.Header {
-			found = found || op.Text == "Make AFKed Better"
+			found = found || op.Text == "Help make AFKed better"
 		}
 		if !found {
 			t.Fatalf("Make AFKed Better missing (unlocked %v)", unlocked)

@@ -77,7 +77,7 @@ func navItems(b briefing.Briefing) []navItem {
 	}
 	// Build Lab: its own place, for every game (founder, 2026-12-12).
 	items = append(items, navItem{id: NavBuildLab, label: "Build Lab"})
-	return append(items, navItem{id: NavFeedback, label: "Make AFKed Better"}, navItem{id: NavSettings, label: "Settings"}, navItem{id: NavAbout, label: "About AFKed"})
+	return append(items, navItem{id: NavFeedback, label: "Help make AFKed better"}, navItem{id: NavSettings, label: "Settings"}, navItem{id: NavAbout, label: "About AFKed"})
 }
 
 // navActive is the destination for the current view.
