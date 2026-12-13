@@ -8,7 +8,14 @@
 
 
 
-## 2026-12-13 — v0.77.1: the founder's trivia questions, no repeats
+## 2026-12-13 — v0.78.0: The Tavern (founder handoff) and your trivia questions
+- **Side Quests:** the Arcade is renamed. On WoW Forever it's The Tavern: a menu entry with a tankard icon, plus a tab on the briefing with the WoW games only (founder: "on wow forever main screen there needs to be a tab for the wow games only").
+- **Tavern page:** the header, Today's Tavern Quest, Hall of Legends (personal bests and accuracy), nine titles, the handoff's lines and Back to Azeroth.
+- **Trivia:** Loremaster Trivia is the trivia game, sized to your flight. Practice asks unseen questions first, and explanations show after an answer.
+- **Questions:** the founder's 962 questions are merged with no repeats (481 unique), so the bank holds 538, all drafts awaiting review.
+- **Still waiting:** Hall of Legends global rankings and Tavern Legend need the approved score server. The 1,000-question target and Forever-exclusive questions need verified sources.
+
+## 2026-12-13 — (shipped in v0.78.0) the founder's trivia questions, no repeats
 - **Founder's file:** 962 Classic-baseline questions, every one marked unverified_on_forever.
   - 389 repeated a question already asked (the same template on the same subject).
   - 92 asked the same fact backwards ("Which dungeon holds X?" and "Which boss is in Y?").

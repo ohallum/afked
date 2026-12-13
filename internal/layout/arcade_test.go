@@ -35,8 +35,8 @@ func TestArcadeLanding(t *testing.T) {
 	s := &ArcadeState{}
 	L := arcBuild(s, &x)
 	tx := texts(L)
-	for _, want := range []string{"AFK Arcade", "Your game is loading. Your XP doesn't have to.", "Level 1", "The Daily Sweat", "+100 XP",
-		"Don't Stand in the Fire", "Skill Issue", "Loot Goblin", "Name That NPC", "Flight Path Trivia", "Its questions are being checked"} {
+	for _, want := range []string{"Side Quests", "Your game is loading. Your XP doesn't have to.", "Level 1", "The Daily Sweat", "+100 XP",
+		"Don't Stand in the Fire", "Skill Issue", "Loot Goblin", "Name That NPC", "Loremaster Trivia", "Its questions are being checked"} {
 		if !strings.Contains(tx, want) {
 			t.Errorf("landing lacks %q", want)
 		}
@@ -102,7 +102,7 @@ func TestArcadeRuns(t *testing.T) {
 	}
 	s.Out = s.Rec.Record(s.Res, arcNow)
 	tx := texts(arcBuild(s, &x))
-	for _, want := range []string{"Survived", "Copy result", "Save score card", "Back to Arcade"} {
+	for _, want := range []string{"Survived", "Copy result", "Save score card", "Back to Side Quests"} {
 		if !strings.Contains(tx, want) {
 			t.Errorf("results lack %q", want)
 		}
@@ -248,5 +248,73 @@ func TestArcadeTrivia(t *testing.T) {
 	s.Do("daily:flight", arcNow)
 	if s.Screen == "play" || !strings.Contains(s.Notice, "played today") {
 		t.Fatal("a second daily flight the same day")
+	}
+}
+
+// TestTavern (founder handoff "The Tavern", 2026-12-13): on WoW Forever
+// the Side Quests are The Tavern, in the menu (tankard) and as a tab of
+// the briefing with the WoW games only; the header shows the streak, the
+// quest, a best and the XP to earn; Today's Tavern Quest; Hall of Legends;
+// Back to Azeroth; every other game stays one tap away.
+func TestTavern(t *testing.T) {
+	b := briefing.Demo(arcNow)
+	b.GameKey = "bnet-wow@forever"
+	found := false
+	for _, tb := range GameTabs(b) {
+		if tb.ID == TabSideQuests && tb.Label == "The Tavern" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("no Tavern tab on WoW Forever")
+	}
+	for _, tb := range GameTabs(briefing.Demo(arcNow)) {
+		if tb.ID == TabSideQuests {
+			t.Fatal("a Tavern tab on another game")
+		}
+	}
+	x := xp.New(arcNow)
+	s := &ArcadeState{}
+	L := Build(b, UIState{Tab: TabSideQuests, Arcade: s, XP: &x}, ApproxMeasurer{}, 560, 2400, arcNow)
+	tx := texts(L)
+	for _, want := range []string{"THE TAVERN", "Where adventurers go AFK.", "Streak 0", "XP to earn today", "Today's Tavern Quest", "Ranked: the same for everyone",
+		"Loremaster Trivia", "Think you know Azeroth? Prove it.", "Name That NPC", "You've seen them a thousand times.", "Don't Stand in the Fire", "Hall of Legends", "All Side Quests"} {
+		if !strings.Contains(tx, want) {
+			t.Errorf("the Tavern tab lacks %q", want)
+		}
+	}
+	for _, not := range []string{"Skill Issue", "Loot Goblin"} {
+		if strings.Contains(tx, not) {
+			t.Errorf("the Tavern shows %s (WoW games only)", not)
+		}
+	}
+	d := Build(b, UIState{DrawerT: 1}, ApproxMeasurer{}, 560, 1100, arcNow)
+	if !strings.Contains(texts(d), "The Tavern") {
+		t.Fatal("the menu says The Tavern on WoW Forever")
+	}
+	if !strings.Contains(texts(Build(briefing.Demo(arcNow), UIState{DrawerT: 1}, ApproxMeasurer{}, 560, 1100, arcNow)), "Side Quests") {
+		t.Fatal("the menu says Side Quests elsewhere")
+	}
+	// The full page: the header's exit, then a run in the Tavern's words.
+	s.Theme = "tavern"
+	P := Build(b, UIState{Page: PageArcade, Arcade: s, XP: &x}, ApproxMeasurer{}, 560, 2400, arcNow)
+	if _, ok := arcHit(P, "exit"); !ok || !strings.Contains(texts(P), "Back to Azeroth") {
+		t.Fatal("Back to Azeroth")
+	}
+	if e := s.Do("exit", arcNow); !e.Exit {
+		t.Fatal("exit effect")
+	}
+	s.Do("practice:fire", arcNow)
+	if s.Theme != "tavern" {
+		t.Fatal("a run keeps its theme")
+	}
+	for e := s.Advance(0); !e.Finished; e = s.Advance(1.0 / 30) {
+	}
+	if s.Res.Theme != "tavern" || !strings.Contains(texts(Build(b, UIState{Page: PageArcade, Arcade: s, XP: &x}, ApproxMeasurer{}, 560, 2400, arcNow)), "Back to The Tavern") {
+		t.Fatal("results in the Tavern")
+	}
+	s.Do("theme:", arcNow)
+	if s.Theme != "" {
+		t.Fatal("All Side Quests")
 	}
 }

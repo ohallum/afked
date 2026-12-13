@@ -478,3 +478,35 @@ func TestNoRepeatedTrivia(t *testing.T) {
 		}
 	}
 }
+
+// TestTavernQuest (The Tavern handoff §6): the Tavern's own daily, on its
+// own games, with its own streak, beside The Daily Sweat.
+func TestTavernQuest(t *testing.T) {
+	now := time.Date(2026, 12, 13, 15, 0, 0, 0, time.UTC)
+	if ThemeFor("bnet-wow@forever").ID != "tavern" || ThemeFor("steam-730").ID != "" {
+		t.Fatal("themes by game")
+	}
+	r := NewRecords()
+	for d := 0; d < 3; d++ {
+		day := now.AddDate(0, 0, d)
+		q := SweatForTheme(Tavern, Day(day))
+		if !Tavern.Has(q.Game) {
+			t.Fatalf("Tavern quest on %s", q.Game)
+		}
+		res := sweatPass(Sweat{Game: q.Game})
+		res.Theme = "tavern"
+		o := r.Record(res, day)
+		has := false
+		for _, id := range o.Quests {
+			if id == "tavern" {
+				has = true
+			}
+		}
+		if !has || r.QuestStreak("tavern", day) != d+1 {
+			t.Fatalf("day %d: %+v", d, o)
+		}
+	}
+	if r.QuestStreak("tavern", now.AddDate(0, 0, 6)) != 0 {
+		t.Fatal("a missed day ends the Tavern streak")
+	}
+}

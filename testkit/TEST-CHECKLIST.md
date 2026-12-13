@@ -207,3 +207,9 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 2. Flight Path Trivia's card offers Daily and 1, 2 and 3 min flights.
 3. (Once questions are approved) Flight Path Trivia: answer with a click or keys 1–4. Each question has its own bar; it ends when "Landing in" reaches 0:00.
 4. Name That NPC: four names; "Next clue" lowers the points.
+
+## V. v0.78.0: The Tavern
+1. Open WoW Forever's briefing: a **The Tavern** tab sits at the end of the tab bar. It shows THE TAVERN in gold and only the WoW games: Loremaster Trivia, Name That NPC and Don't Stand in the Fire.
+2. Menu (☰): on WoW Forever the entry reads "The Tavern" with a tankard; on any other game it reads "Side Quests" with a controller.
+3. Tavern page: the header shows Streak, Quest available, XP to earn today, then Today's Tavern Quest ("A new quest awaits, adventurer."), Hall of Legends (your bests), "All Side Quests ›", and "Back to Azeroth" (returns to the briefing).
+4. Play Don't Stand in the Fire from the tab: the run plays full-page, and "Back to The Tavern" returns to the tab.

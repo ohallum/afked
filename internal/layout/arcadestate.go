@@ -18,15 +18,19 @@ const PageArcade = "arcade"
 
 // ArcadeState is the Arcade's UI state.
 type ArcadeState struct {
-	Rec    *arcade.Records
-	Screen string // "" landing, "play", "result"
-	Game   arcade.GameID
-	Daily  bool
-	RunID  string
-	Fire   *arcade.FireRun
-	Aim    *arcade.AimRun
-	Loot   *arcade.LootRun
-	Trivia *arcade.TriviaRun
+	Rec *arcade.Records
+	// Theme: the Side Quests theme on screen ("" universal, "tavern");
+	// FromTab: opened from the game's briefing tab (leaving goes back there).
+	Theme   string
+	FromTab bool
+	Screen  string // "" landing, "play", "result"
+	Game    arcade.GameID
+	Daily   bool
+	RunID   string
+	Fire    *arcade.FireRun
+	Aim     *arcade.AimRun
+	Loot    *arcade.LootRun
+	Trivia  *arcade.TriviaRun
 	// Ready: seconds of "Ready… Go" left before the clock starts.
 	Ready  float64
 	Paused bool
@@ -66,6 +70,7 @@ type ArcadeEffect struct {
 	CopyText  string
 	SaveImage bool
 	Timer     bool // the frame clock should run
+	Exit      bool // Back to Azeroth: the game's briefing
 }
 
 // Running: a run is on screen and its clock moves.
@@ -101,7 +106,7 @@ func (s *ArcadeState) StartFlight(g arcade.GameID, daily bool, length float64, n
 	if !daily {
 		seed = uint64(now.UnixNano())
 	}
-	*s = ArcadeState{Rec: s.Rec, Screen: "play", Game: g, Daily: daily, Ready: 1.6, Now: now,
+	*s = ArcadeState{Rec: s.Rec, Theme: s.Theme, FromTab: s.FromTab, Screen: "play", Game: g, Daily: daily, Ready: 1.6, Now: now,
 		RunID: fmt.Sprintf("arcade:%s:%d", g, now.UnixNano())}
 	switch g {
 	case arcade.Fire:
@@ -112,15 +117,13 @@ func (s *ArcadeState) StartFlight(g arcade.GameID, daily bool, length float64, n
 	case arcade.Loot:
 		s.Loot = arcade.NewLoot(seed)
 	default:
-		if arcade.BankOf(g).Quiz() {
-			if daily || length <= 0 {
-				length = arcade.DailyFlight
-			}
-			s.Trivia = arcade.NewQuiz(g, seed, daily, length)
+		if daily || length <= 0 {
+			length = arcade.DailyFlight
+		}
+		s.Trivia = arcade.NewTriviaAvoiding(g, seed, daily, length, s.Rec.Asked[g])
+		s.Ready = 0
+		if s.Trivia.Quiz {
 			s.Ready = 1.6
-		} else {
-			s.Trivia = arcade.NewTrivia(g, seed, daily)
-			s.Ready = 0
 		}
 	}
 	return ArcadeEffect{TakeKeys: true, Timer: true}
@@ -206,6 +209,7 @@ func (s *ArcadeState) finish() ArcadeEffect {
 		r = s.Trivia.Result()
 	}
 	r.Daily = s.Daily
+	r.Theme = s.Theme
 	s.Res = r
 	s.Screen, s.Drag = "result", nil
 	return ArcadeEffect{Finished: true, GiveBack: true}
@@ -248,9 +252,13 @@ func (s *ArcadeState) Do(cmd string, now time.Time) ArcadeEffect {
 		}
 	case "quit", "home":
 		// Leaving a run: nothing recorded, nothing paid.
-		rec := s.Rec
-		*s = ArcadeState{Rec: rec, Now: now}
+		*s = ArcadeState{Rec: s.Rec, Theme: s.Theme, FromTab: s.FromTab, Now: now}
 		return ArcadeEffect{GiveBack: true}
+	case "theme":
+		*s = ArcadeState{Rec: s.Rec, Theme: arcade.ThemeByID(arg).ID, Now: now}
+	case "exit":
+		*s = ArcadeState{Rec: s.Rec, Theme: s.Theme, Now: now}
+		return ArcadeEffect{Exit: true, GiveBack: true}
 	case "mouse":
 		s.Rec.Mouse = !s.Rec.Mouse
 	case "reveal":
@@ -502,7 +510,7 @@ func ArcadeShareText(r arcade.Result, o arcade.Outcome) string {
 	case arcade.NPC:
 		line = fmt.Sprintf("I named %d of 5 NPCs (%s) in Name That NPC. Apparently, those 10,000 hours in Azeroth paid off.", r.Correct, score)
 	case arcade.Flight:
-		line = fmt.Sprintf("I got %d right (%s) in Flight Path Trivia before my gryphon landed. Beat that on your next flight.", r.Correct, score)
+		line = fmt.Sprintf("I got %d right (%s) in Loremaster Trivia before my flight landed. Think you know Azeroth? Prove it.", r.Correct, score)
 	}
 	if r.Daily {
 		line += " (today's challenge)"

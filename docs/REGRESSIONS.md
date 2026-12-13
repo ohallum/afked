@@ -340,3 +340,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | Flight Path Trivia is a timed quiz for a flight: questions until landing, a clock per question, a speed bonus, a timeout counts wrong | internal/arcade:TestQuizFlight |
 | 2026-12-13 | Flight Path Trivia on the page: Daily + 1/2/3 min flights, four choices with keys 1–4, lands on time, one daily flight | internal/layout:TestArcadeTrivia |
 | 2026-12-13 | No trivia question or fact repeats (founder's 962-question file merged: 481 repeats removed, forwards and backwards) | internal/arcade:TestNoRepeatedTrivia |
+| 2026-12-13 | The Tavern on WoW Forever: menu name and tankard, a briefing tab with the WoW games only, Tavern header stats, Today's Tavern Quest, Hall of Legends, Back to Azeroth, All Side Quests | internal/layout:TestTavern |
+| 2026-12-13 | Today's Tavern Quest: its own games, its own streak, beside The Daily Sweat | internal/arcade:TestTavernQuest |
+| 2026-12-13 | Each daily pays once a day; right answers 2 XP each (max 20) under the cap; Tavern titles unlock | internal/xp:TestTavernXP |

@@ -139,3 +139,18 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Share score (text + picture) | Implemented; clipboard/picture real-Windows pass pending | layout:TestArcadeRuns |
 | Offline practice; no game interference; pause on focus loss/minimize | Implemented; real-Windows pass pending | overlay/arcade_windows.go |
 | Arcade analytics | Deferred (no reporting off the PC without founder approval) | — |
+
+## The Tavern (founder handoff, 2026-12-13)
+| Requirement | Status | Evidence |
+|---|---|---|
+| Side Quests rename; The Tavern for WoW Forever; tankard icon; reusable theme config | Implemented | layout:TestTavern; arcade/themes.go |
+| A WoW-only Tavern tab on the WoW Forever briefing (founder) | Implemented | layout:TestTavern |
+| Tavern header (streak, quest, best, XP to earn), gold and amber, hearth glow, Back to Azeroth | Implemented | layout:TestTavern |
+| Loremaster Trivia: four choices, shuffled, explanations, no repeats in a session, accuracy, XP | Implemented; questions **blocked** on review | arcade:TestQuizFlight, TestNoRepeatedTrivia |
+| 1,000+ questions incl. Forever-exclusive | **Deferred**: 538 drafts; Forever-exclusive facts need a verified source | banks/wow-forever-flight.json |
+| Name That NPC: portrait/image | **Deferred**: an original mystery silhouette until licensed NPC art exists | — |
+| Name That NPC: four names, location and description after answering, rising difficulty | Implemented | arcade:TestTriviaVerifiedOnly |
+| Today's Tavern Quest: same for all, UTC reset, streak, bonus XP, ranked vs practice | Implemented (ranking display needs leaderboards) | arcade:TestTavernQuest; xp:TestTavernXP |
+| Hall of Legends with validated scores | **Blocked**: founder approval of the score server; personal bests and accuracy shown | docs/proposals/ARCADE-LEADERBOARDS.md |
+| Tavern titles (10) | 9 implemented; Tavern Legend blocked on leaderboards | xp:TestTavernXP |
+| Guess the Loot, Lost in Azeroth, Name That Spell | Deferred (future expansion) | — |

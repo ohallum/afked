@@ -37,6 +37,8 @@ type ArcadeAward struct {
 	NewBest    bool
 	AllFour    bool
 	SweatDone  bool
+	Quests     []string // dailies completed, by theme ("" = The Daily Sweat); SweatDone alone means [""]
+	Correct    int      // trivia: right answers (2 XP each, up to 20, under the cap)
 	Streak7    bool
 	Day        string         // UTC day (Sweat and streak keys)
 	Counters   map[string]int // achievement counters raised to at least
@@ -91,6 +93,7 @@ func (s *State) ApplyArcade(a ArcadeAward, now time.Time) Result {
 		}{
 			{a.Seconds >= Arcade.MinSeconds, Arcade.Run, a.Game},
 			{a.FirstToday && a.Seconds >= Arcade.MinSeconds, Arcade.FirstOfDay, "First " + a.Game + " today"},
+			{a.Seconds >= Arcade.MinSeconds && a.Correct > 0, min(2*a.Correct, 20), "Right answers"},
 			{a.NewBest, Arcade.Best, "New personal best"},
 			{a.AllFour, Arcade.AllFour, "Four Arcade games today"},
 		}
@@ -111,10 +114,20 @@ func (s *State) ApplyArcade(a ArcadeAward, now time.Time) Result {
 		res.Reason = "too short to count"
 	}
 	// The Daily Sweat: once a UTC day.
-	if a.SweatDone {
-		if k := "arcade-sweat:" + a.Day; s.Seen[k] == 0 {
+	quests := a.Quests
+	if a.SweatDone && len(quests) == 0 {
+		quests = []string{""}
+	}
+	for _, th := range quests {
+		k := "arcade-sweat:" + a.Day
+		note := "The Daily Sweat"
+		if th != "" {
+			k = "arcade-quest:" + th + ":" + a.Day
+			note = "Daily quest"
+		}
+		if s.Seen[k] == 0 {
 			s.Seen[k] = now.Unix()
-			pay(min(Arcade.Sweat, MaxEventXP), "The Daily Sweat")
+			pay(min(Arcade.Sweat, MaxEventXP), note)
 		}
 	}
 	if a.Streak7 {
@@ -141,15 +154,16 @@ func init() {
 	rew("title:built-different", "title", "Built Different", "velocity", "Legendary", "Arcade: reach Built Different in Skill Issue", palVelocity)
 	rew("frame:arcade-purple", "frame", "Aim Assist (Not)", "cyber", "Epic", "Arcade: a 25-target streak in Skill Issue", [3]uint32{0xA855F7, 0x1A0B2E, 0xE879F9})
 	rew("frame:legendary-loot", "frame", "Legendary Loot", "prestige", "Legendary", "Arcade: Certified Loot Goblin tier in Loot Goblin", palPrestige)
-	rew("title:loremaster", "title", "Loremaster", "mythic", "Legendary", "Arcade: name 250 different NPCs", palMythic)
-	rew("badge:npc-loremaster", "badge", "NPC Loremaster", "mythic", "Mythic", "Arcade: name 500 different NPCs", palMythic)
-	rew("title:flight-master", "title", "Flight Master", "cyber", "Epic", "Arcade: name 40 different flight points", palCyber)
+	// The Tavern's collectible titles (The Tavern handoff §8).
+	for _, t := range tavernTitles {
+		rew("title:"+t.id, "title", t.name, "mythic", t.rarity, "The Tavern: "+t.desc, palMythic)
+	}
 	rew("title:queue-warrior", "title", "Queue Warrior", "original", "Rare", "Arcade: complete The Daily Sweat 7 times", palOriginal)
 	rew("title:loading-screen-legend", "title", "Loading Screen Legend", "ascendant", "Legendary", "Arcade: complete The Daily Sweat 30 times", palAscendant)
 	rew("title:professionally-afk", "title", "Professionally AFK", "original", "Rare", "Arcade: play four different games in one day", palOriginal)
 	rew("card:insert-coin", "card", "Insert Coin", "original", "Epic", "Arcade: finish 100 games", palOriginal)
 
-	const c = "AFK Arcade"
+	const c = "Side Quests"
 	a := func(id, name, desc, counter string, need int, reward ...string) {
 		ach("arcade-"+id, name, desc, c, counter, need, 100, reward...)
 	}
@@ -171,22 +185,33 @@ func init() {
 	a("purple-addiction", "Purple Addiction", "Finish a Loot Goblin run with three Epic items.", "arcade_loot_epic", 3)
 	a("legendary-problem", "Legendary Problem", "Finish a Loot Goblin run with two Legendary items.", "arcade_loot_legendary", 2)
 	a("certified-loot-goblin", "Certified Loot Goblin", "Reach the top tier in Loot Goblin.", "arcade_loot_tier", 4, "frame:legendary-loot")
-	// Name That NPC.
-	a("fresh-spawn", "Fresh Spawn", "Finish your first Name That NPC challenge.", "arcade_runs_npc", 1)
-	a("azeroth-enjoyer", "Azeroth Enjoyer", "Name 25 NPCs.", "arcade_npc_correct", 25)
-	a("quest-text-reader", "Quest Text Reader", "Name 100 NPCs.", "arcade_npc_correct", 100)
-	a("loremaster", "Loremaster", "Name 250 different NPCs.", "arcade_npc_named", 250, "title:loremaster")
-	a("you-live-here", "You Live Here", "Name 500 different NPCs.", "arcade_npc_named", 500, "badge:npc-loremaster")
-	a("needs-grass", "Definitely Needs Grass", "Finish the daily Name That NPC 30 days in a row.", "arcade_npc_dailyrun", 30)
-	// Flight Path Trivia.
-	a("window-seat", "Window Seat", "Finish your first Flight Path Trivia run.", "arcade_runs_flight", 1)
-	a("frequent-flyer", "Frequent Flyer", "Name 25 flight points.", "arcade_flight_correct", 25)
-	a("flight-master", "Flight Master", "Name 40 different flight points.", "arcade_flight_named", 40, "title:flight-master")
+	// The Tavern (WoW Forever's Side Quests): its titles.
+	for _, t := range tavernTitles {
+		a(t.id, t.name, t.desc+".", t.counter, t.need, "title:"+t.id)
+	}
 	// The Daily Sweat and the Arcade as a whole.
 	a("queue-warrior", "Queue Warrior", "Complete The Daily Sweat 7 times.", "arcade_sweats", 7, "title:queue-warrior")
 	a("loading-screen-legend", "Loading Screen Legend", "Complete The Daily Sweat 30 times.", "arcade_sweats", 30, "title:loading-screen-legend")
 	a("professionally-afk", "Professionally AFK", "Play four different Arcade games in one day.", "arcade_allfour", 1, "title:professionally-afk")
 	a("hardcore-casual", "Hardcore Casual", "Finish 100 Arcade games.", "arcade_runs", 100, "card:insert-coin")
+}
+
+// tavernTitles: The Tavern handoff §8. "Tavern Legend" (first on a
+// weekly leaderboard) waits for Hall of Legends rankings, which need the
+// founder-approved score server.
+var tavernTitles = []struct {
+	id, name, desc, counter, rarity string
+	need                            int
+}{
+	{"tavern-regular", "Tavern Regular", "Complete seven Tavern Quests in a row", "arcade_tavern_streak", "Rare", 7},
+	{"barrens-survivor", "Barrens Survivor", "Answer 25 trivia questions correctly", "arcade_trivia_correct", "Uncommon", 25},
+	{"dungeon-delver", "Dungeon Delver", "Complete 10 trivia sessions", "arcade_trivia_runs", "Uncommon", 10},
+	{"raid-veteran", "Raid Veteran", "Answer 100 questions correctly", "arcade_trivia_correct", "Rare", 100},
+	{"lorekeeper", "Lorekeeper", "Answer 250 questions correctly", "arcade_trivia_correct", "Epic", 250},
+	{"loremaster", "Loremaster", "Answer 500 different questions correctly", "arcade_trivia_unique", "Legendary", 500},
+	{"champion-of-azeroth", "Champion of Azeroth", "Answer 1,000 different questions correctly", "arcade_trivia_unique", "Mythic", 1000},
+	{"certified-no-lifer", "Certified No-Lifer", "Get a perfect score on a daily trivia challenge", "arcade_trivia_perfect", "Legendary", 1},
+	{"innkeepers-favorite", "Innkeeper's Favorite", "Complete 30 Tavern Quests", "arcade_tavern_quests", "Epic", 30},
 }
 
 // ArcadeSummary: XP the Arcade paid today and the cap, for the landing page.
@@ -201,7 +226,7 @@ func (s State) ArcadeSummary(now time.Time) (paid, cap int) {
 func ArcadeAchievements() []Achievement {
 	var out []Achievement
 	for _, a := range achievementList {
-		if a.Category == "AFK Arcade" {
+		if a.Category == "Side Quests" {
 			out = append(out, a)
 		}
 	}

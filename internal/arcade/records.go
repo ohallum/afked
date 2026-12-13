@@ -14,11 +14,16 @@ type Records struct {
 	Version int                    `json:"version"`
 	Games   map[GameID]*GameRecord `json:"games"`
 	Sweat   SweatState             `json:"sweat"`
-	Played  map[string][]GameID    `json:"played,omitempty"` // UTC day -> games finished that day (last 8 days)
-	Named   map[GameID][]string    `json:"named,omitempty"`  // trivia: question IDs answered right, ever
-	Recent  []Unlock               `json:"recent,omitempty"` // newest first
-	Mute    bool                   `json:"mute,omitempty"`
-	Mouse   bool                   `json:"mouse,omitempty"` // Don't Stand in the Fire: steer with the mouse
+	// Quests: each theme's own daily (Today's Tavern Quest), by theme ID.
+	Quests map[string]*SweatState `json:"quests,omitempty"`
+	// Asked: trivia questions shown lately, so practice runs ask new ones
+	// first (The Tavern handoff: no repeats within a session).
+	Asked  map[GameID][]string `json:"asked,omitempty"`
+	Played map[string][]GameID `json:"played,omitempty"` // UTC day -> games finished that day (last 8 days)
+	Named  map[GameID][]string `json:"named,omitempty"`  // trivia: question IDs answered right, ever
+	Recent []Unlock            `json:"recent,omitempty"` // newest first
+	Mute   bool                `json:"mute,omitempty"`
+	Mouse  bool                `json:"mouse,omitempty"` // Don't Stand in the Fire: steer with the mouse
 }
 
 // Unlock is an achievement the landing page lists.
@@ -44,6 +49,7 @@ type GameRecord struct {
 	BestAcc    float64 `json:"bestAcc,omitempty"`
 	BestTier   int     `json:"bestTier,omitempty"`
 	Correct    int     `json:"correct,omitempty"`
+	Answered   int     `json:"answered,omitempty"` // trivia: questions answered (accuracy)
 	// Trivia: consecutive UTC days with the daily run finished.
 	DailyRun  int    `json:"dailyRun,omitempty"`
 	DailyLast string `json:"dailyLast,omitempty"`
@@ -86,6 +92,12 @@ func (r *Records) norm() {
 	if r.Named == nil {
 		r.Named = map[GameID][]string{}
 	}
+	if r.Quests == nil {
+		r.Quests = map[string]*SweatState{}
+	}
+	if r.Asked == nil {
+		r.Asked = map[GameID][]string{}
+	}
 }
 
 // Rec: a game's record.
@@ -93,8 +105,11 @@ func (r *Records) Rec(g GameID) *GameRecord { r.norm(); return r.Games[g] }
 
 // Outcome is what a finished run changed (results screen, XP).
 type Outcome struct {
-	NewBest     bool
-	PrevBest    int
+	NewBest  bool
+	PrevBest int
+	// Quests: the dailies this run completed, by theme ID ("" = The
+	// Daily Sweat), for XP once a day each.
+	Quests      []string
 	FirstToday  bool // first finished run of this game today (UTC)
 	AllFour     bool // this run completed four different games today
 	SweatDone   bool // it completed The Daily Sweat
@@ -189,6 +204,12 @@ func (r *Records) Record(res Result, now time.Time) Outcome {
 		}
 	case NPC, Flight:
 		g.Correct += res.Correct
+		g.Answered += res.Hits
+		add["arcade_trivia_correct"] = res.Correct
+		add["arcade_trivia_runs"] = 1
+		if res.Daily && res.Hits > 0 && res.Correct == res.Hits && (res.Game == Flight && res.Hits >= 10 || res.Game == NPC && res.Hits == TriviaPerRun) {
+			c["arcade_trivia_perfect"] = 1
+		}
 		named := map[string]bool{}
 		for _, id := range r.Named[res.Game] {
 			named[id] = true
@@ -201,6 +222,7 @@ func (r *Records) Record(res Result, now time.Time) Outcome {
 		}
 		sort.Strings(r.Named[res.Game])
 		c["arcade_"+string(res.Game)+"_named"] = len(r.Named[res.Game])
+		c["arcade_trivia_unique"] = len(r.Named[NPC]) + len(r.Named[Flight])
 		c["arcade_"+string(res.Game)+"_correct"] = g.Correct
 		if res.Daily {
 			switch g.DailyLast {
@@ -214,34 +236,85 @@ func (r *Records) Record(res Result, now time.Time) Outcome {
 			c["arcade_"+string(res.Game)+"_dailyrun"] = g.DailyRun
 		}
 	}
-	// The Daily Sweat.
-	if sw := SweatFor(day); res.Daily && sw.Game == res.Game && r.Sweat.DoneDay != day && sw.Met(res) {
-		switch r.Sweat.DoneDay {
-		case Day(now.AddDate(0, 0, -1)):
-			r.Sweat.Streak++
-		default:
-			r.Sweat.Streak = 1
+	// The Daily Sweat, and the theme's own daily (Today's Tavern Quest).
+	themes := []Theme{Universal}
+	if res.Theme != "" {
+		themes = append(themes, ThemeByID(res.Theme))
+	}
+	for _, th := range themes {
+		st := &r.Sweat
+		if th.ID != "" {
+			if r.Quests[th.ID] == nil {
+				r.Quests[th.ID] = &SweatState{}
+			}
+			st = r.Quests[th.ID]
 		}
-		r.Sweat.DoneDay = day
-		r.Sweat.Best = max(r.Sweat.Best, r.Sweat.Streak)
-		out.SweatDone, out.SweatStreak = true, r.Sweat.Streak
-		out.Streak7 = r.Sweat.Streak%7 == 0
-		add["arcade_sweats"] = 1
+		sw := SweatForTheme(th, day)
+		if !res.Daily || sw.Game != res.Game || st.DoneDay == day || !sw.Met(res) {
+			continue
+		}
+		if st.DoneDay == Day(now.AddDate(0, 0, -1)) {
+			st.Streak++
+		} else {
+			st.Streak = 1
+		}
+		st.DoneDay = day
+		st.Best = max(st.Best, st.Streak)
+		out.SweatDone, out.SweatStreak = true, max(out.SweatStreak, st.Streak)
+		out.Streak7 = out.Streak7 || st.Streak%7 == 0
+		out.Quests = append(out.Quests, th.ID)
+		if th.ID == "" {
+			add["arcade_sweats"] = 1
+		} else {
+			add["arcade_"+th.ID+"_quests"] = 1
+			c["arcade_"+th.ID+"_streak"] = st.Streak
+		}
 	}
 	return out
 }
 
-// SweatStreak: the current streak (0 when a day was missed).
-func (r *Records) SweatStreak(now time.Time) int {
-	switch r.Sweat.DoneDay {
+// quest: a theme's daily state ("" = The Daily Sweat).
+func (r *Records) quest(theme string) SweatState {
+	r.norm()
+	if theme == "" {
+		return r.Sweat
+	}
+	if q := r.Quests[theme]; q != nil {
+		return *q
+	}
+	return SweatState{}
+}
+
+// SweatStreak: The Daily Sweat's current streak (0 when a day was missed).
+func (r *Records) SweatStreak(now time.Time) int { return r.QuestStreak("", now) }
+
+// SweatDoneToday: The Daily Sweat is done today.
+func (r *Records) SweatDoneToday(now time.Time) bool { return r.QuestDoneToday("", now) }
+
+// QuestStreak: a theme's daily streak.
+func (r *Records) QuestStreak(theme string, now time.Time) int {
+	q := r.quest(theme)
+	switch q.DoneDay {
 	case Day(now), Day(now.AddDate(0, 0, -1)):
-		return r.Sweat.Streak
+		return q.Streak
 	}
 	return 0
 }
 
-// SweatDoneToday.
-func (r *Records) SweatDoneToday(now time.Time) bool { return r.Sweat.DoneDay == Day(now) }
+// QuestDoneToday: a theme's daily is done today.
+func (r *Records) QuestDoneToday(theme string, now time.Time) bool {
+	return r.quest(theme).DoneDay == Day(now)
+}
+
+// NoteAsked remembers trivia questions shown (newest last, 400 kept).
+func (r *Records) NoteAsked(g GameID, ids []string) {
+	r.norm()
+	a := append(r.Asked[g], ids...)
+	if len(a) > 400 {
+		a = a[len(a)-400:]
+	}
+	r.Asked[g] = a
+}
 
 // Note adds an unlock to the landing page's recent list.
 func (r *Records) Note(id, name string, now time.Time) {
@@ -289,23 +362,28 @@ var sweatGoals = map[GameID][]sweatGoal{
 	Flight: {{"correct", 8, "Get 8 right on today's flight"}, {"streak", 5, "Answer 5 in a row on today's flight"}},
 }
 
-// SweatFor: the day's Daily Sweat. Rotates through the games that can be
-// played (trivia only once its bank has enough verified questions).
-func SweatFor(day string) Sweat {
+// SweatFor: the day's Daily Sweat.
+func SweatFor(day string) Sweat { return SweatForTheme(Universal, day) }
+
+// SweatForTheme: a theme's daily (The Daily Sweat, Today's Tavern Quest).
+// It rotates through the theme's games that can be played (trivia only
+// once its bank has enough verified questions).
+func SweatForTheme(th Theme, day string) Sweat {
 	var pool []GameID
-	for _, g := range Games {
-		if g.ID == NPC || g.ID == Flight {
-			if !Playable(g.ID) {
-				continue
-			}
+	for _, g := range th.Games {
+		if (g == NPC || g == Flight) && !Playable(g) {
+			continue
 		}
-		pool = append(pool, g.ID)
+		pool = append(pool, g)
 	}
 	t, _ := time.Parse("2006-01-02", day)
 	n := int(t.Unix() / 86400)
-	g := pool[n%len(pool)]
+	if len(pool) == 0 {
+		return Sweat{Day: day}
+	}
+	g := pool[(n+len(th.ID))%len(pool)]
 	goals := sweatGoals[g]
-	r := NewRNG(Seed(g, "sweat|"+day))
+	r := NewRNG(Seed(g, "sweat|"+th.ID+"|"+day))
 	sg := goals[r.Intn(len(goals))]
 	return Sweat{Day: day, Game: g, Goal: sg.text, Need: sg.need, kind: sg.kind}
 }
