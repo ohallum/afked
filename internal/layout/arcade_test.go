@@ -31,6 +31,21 @@ func arcHit(L Layout, cmd string) (Hit, bool) {
 // bar, The Daily Sweat, every game card with Daily and Practice (trivia
 // only once its questions are verified), and the drawer's Arcade tab.
 func TestArcadeLanding(t *testing.T) {
+	// The founder approved the shipped questions (2026-12-13): both trivia
+	// games are playable.
+	if !arcade.Playable(arcade.NPC) || !arcade.Playable(arcade.Flight) {
+		t.Fatal("approved trivia isn't playable")
+	}
+	// A bank of drafts only stays closed.
+	old := arcade.BankOf(arcade.NPC)
+	defer arcade.SetBank(old)
+	drafts := *old
+	drafts.Questions = nil
+	for _, q := range old.Questions {
+		q.Status = "draft"
+		drafts.Questions = append(drafts.Questions, q)
+	}
+	arcade.SetBank(&drafts)
 	x := xp.New(arcNow)
 	s := &ArcadeState{}
 	L := arcBuild(s, &x)

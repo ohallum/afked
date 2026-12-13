@@ -213,3 +213,8 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 2. Menu (☰): on WoW Forever the entry reads "The Tavern" with a tankard; on any other game it reads "Side Quests" with a controller.
 3. Tavern page: the header shows Streak, Quest available, XP to earn today, then Today's Tavern Quest ("A new quest awaits, adventurer."), Hall of Legends (your bests), "All Side Quests ›", and "Back to Azeroth" (returns to the briefing).
 4. Play Don't Stand in the Fire from the tab: the run plays full-page, and "Back to The Tavern" returns to the tab.
+
+## W. v0.78.1: trivia open
+1. The Tavern: Loremaster Trivia and Name That NPC now show Ranked and Practice buttons, not "being checked".
+2. Loremaster Trivia: answer with keys 1–4; the explanation shows after each answer, and you land when the clock reaches 0:00.
+3. Name That NPC: after you answer, all three clues show.

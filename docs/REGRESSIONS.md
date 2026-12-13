@@ -343,3 +343,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | The Tavern on WoW Forever: menu name and tankard, a briefing tab with the WoW games only, Tavern header stats, Today's Tavern Quest, Hall of Legends, Back to Azeroth, All Side Quests | internal/layout:TestTavern |
 | 2026-12-13 | Today's Tavern Quest: its own games, its own streak, beside The Daily Sweat | internal/arcade:TestTavernQuest |
 | 2026-12-13 | Each daily pays once a day; right answers 2 XP each (max 20) under the cap; Tavern titles unlock | internal/xp:TestTavernXP |
+| 2026-12-13 | The founder-approved trivia banks are playable (NPC and Loremaster), and a bank of drafts stays closed | internal/layout:TestArcadeLanding |

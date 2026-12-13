@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.78.1",
+  "date": "2026-12-13",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Loremaster Trivia and Name That NPC are open in The Tavern and Side Quests: over 600 hard four-choice WoW questions, with no repeats."
+   }
+  ]
+ },
+ {
   "version": "0.78.0",
   "date": "2026-12-13",
   "changes": [

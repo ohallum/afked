@@ -16,7 +16,9 @@
    "category": "elite",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Hogger",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-ragnaros",
@@ -33,7 +35,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Ragnaros",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-onyxia",
@@ -48,7 +52,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Onyxia",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-nefarian",
@@ -63,7 +69,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Nefarian",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-vancleef",
@@ -81,7 +89,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Edwin%20VanCleef",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-mankrik",
@@ -96,7 +106,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Mankrik",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-thrall",
@@ -111,7 +123,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Thrall",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-bolvar",
@@ -129,7 +143,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Bolvar%20Fordragon",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-jaina",
@@ -147,7 +163,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Jaina%20Proudmoore",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-cairne",
@@ -164,7 +182,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Cairne%20Bloodhoof",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-sylvanas",
@@ -182,7 +202,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Sylvanas%20Windrunner",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-magni",
@@ -200,7 +222,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Magni%20Bronzebeard",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-tyrande",
@@ -217,7 +241,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Tyrande%20Whisperwind",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-mekkatorque",
@@ -235,7 +261,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Gelbin%20Mekkatorque",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-voljin",
@@ -252,7 +280,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Vol%27jin",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-kazzak",
@@ -269,12 +299,14 @@
    "category": "world boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Lord%20Kazzak",
-   "status": "draft",
+   "status": "verified",
    "options": [
     "Azuregos",
     "Ysondre",
     "Lethon"
-   ]
+   ],
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-azuregos",
@@ -289,12 +321,14 @@
    "category": "world boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Azuregos",
-   "status": "draft",
+   "status": "verified",
    "options": [
     "Lord Kazzak",
     "Ysondre",
     "Emeriss"
-   ]
+   ],
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-rivendare",
@@ -309,7 +343,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Baron%20Rivendare",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-kelthuzad",
@@ -326,7 +362,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Kel%27Thuzad",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-cthun",
@@ -343,7 +381,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=C%27Thun",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-hakkar",
@@ -360,7 +400,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Hakkar",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-ossirian",
@@ -377,7 +419,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Ossirian%20the%20Unscarred",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-theradras",
@@ -394,7 +438,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Princess%20Theradras",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-mutanus",
@@ -411,7 +457,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Mutanus%20the%20Devourer",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-arugal",
@@ -428,7 +476,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Archmage%20Arugal",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-herod",
@@ -443,7 +493,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Herod",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-whitemane",
@@ -460,7 +512,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=High%20Inquisitor%20Whitemane",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-mograine",
@@ -478,7 +532,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Scarlet%20Commander%20Mograine",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-dughan",
@@ -495,7 +551,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Marshal%20Dughan",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-stoutmantle",
@@ -512,7 +570,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Gryan%20Stoutmantle",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-rexxar",
@@ -527,7 +587,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Rexxar",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-thunderaan",
@@ -545,12 +607,14 @@
    "category": "boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Prince%20Thunderaan",
-   "status": "draft",
+   "status": "verified",
    "options": [
     "High Marshal Whirlaxis",
     "Lord Skwol",
     "Prince Skaldrenox"
-   ]
+   ],
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-vaelastrasz",
@@ -568,7 +632,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Vaelastrasz%20the%20Corrupt",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-razorgore",
@@ -585,7 +651,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Razorgore%20the%20Untamed",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-chromaggus",
@@ -600,7 +668,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Chromaggus",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-majordomo",
@@ -618,7 +688,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Majordomo%20Executus",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-lucifron",
@@ -633,7 +705,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Lucifron",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-garr",
@@ -648,7 +722,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Garr",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-golemagg",
@@ -665,7 +741,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Golemagg%20the%20Incinerator",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-patchwerk",
@@ -680,7 +758,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Patchwerk",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-loatheb",
@@ -695,7 +775,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Loatheb",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-sapphiron",
@@ -710,7 +792,9 @@
    "category": "raid boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Sapphiron",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-ysondre",
@@ -725,12 +809,14 @@
    "category": "world boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Ysondre",
-   "status": "draft",
+   "status": "verified",
    "options": [
     "Lethon",
     "Emeriss",
     "Taerar"
-   ]
+   ],
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-smite",
@@ -747,7 +833,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Mr.%20Smite",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-greenskin",
@@ -764,7 +852,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Captain%20Greenskin",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-cookie",
@@ -779,7 +869,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Cookie",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-thermaplugg",
@@ -796,7 +888,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Mekgineer%20Thermaplugg",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-archaedas",
@@ -811,7 +905,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Archaedas",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-thaurissan",
@@ -829,7 +925,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Emperor%20Dagran%20Thaurissan",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-moira",
@@ -847,7 +945,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Princess%20Moira%20Bronzebeard",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-drakkisath",
@@ -864,7 +964,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=General%20Drakkisath",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-rend",
@@ -882,7 +984,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Warchief%20Rend%20Blackhand",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-gandling",
@@ -899,7 +1003,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Darkmaster%20Gandling",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-rasfrostwhisper",
@@ -916,7 +1022,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Ras%20Frostwhisper",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-kirtonos",
@@ -933,7 +1041,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Kirtonos%20the%20Herald",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-gordok",
@@ -950,7 +1060,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=King%20Gordok",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-immolthar",
@@ -967,7 +1079,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Immol%27thar",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-alzzin",
@@ -984,7 +1098,9 @@
    "category": "dungeon boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Alzzin%20the%20Wildshaper",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-stitches",
@@ -999,7 +1115,9 @@
    "category": "elite",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Stitches",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-morladim",
@@ -1016,7 +1134,9 @@
    "category": "elite",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Mor%27Ladim",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-murkeye",
@@ -1034,7 +1154,9 @@
    "category": "elite",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Old%20Murk-Eye",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-princess",
@@ -1049,7 +1171,9 @@
    "category": "elite",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Princess",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-varimathras",
@@ -1064,7 +1188,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Varimathras",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-prestor",
@@ -1082,7 +1208,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Lady%20Katrana%20Prestor",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-windsor",
@@ -1100,7 +1228,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Reginald%20Windsor",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-natpagle",
@@ -1117,7 +1247,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Nat%20Pagle",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-nesingwary",
@@ -1135,7 +1267,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Hemet%20Nesingwary",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-gazlowe",
@@ -1150,7 +1284,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Gazlowe",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-revilgaz",
@@ -1167,7 +1303,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Baron%20Revilgaz",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-staghelm",
@@ -1186,7 +1324,9 @@
    "category": "leader",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Fandral%20Staghelm",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-taelan",
@@ -1204,7 +1344,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Highlord%20Taelan%20Fordring",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-tirion",
@@ -1221,7 +1363,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Tirion%20Fordring",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-eitrigg",
@@ -1236,7 +1380,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Eitrigg",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-farley",
@@ -1253,12 +1399,14 @@
    "category": "innkeeper",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Innkeeper%20Farley",
-   "status": "draft",
+   "status": "verified",
    "options": [
     "Innkeeper Allison",
     "Innkeeper Firebrew",
     "Innkeeper Saelienne"
-   ]
+   ],
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-willem",
@@ -1275,7 +1423,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Deputy%20Willem",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-mcbride",
@@ -1292,7 +1442,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Marshal%20McBride",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-gornek",
@@ -1307,7 +1459,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Gornek",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-hawkwind",
@@ -1324,7 +1478,9 @@
    "category": "quest giver",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Grull%20Hawkwind",
-   "status": "draft"
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   },
   {
    "id": "wowf-npc-shadowbreaker",
@@ -1342,12 +1498,14 @@
    "category": "trainer",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Lord%20Grayson%20Shadowbreaker",
-   "status": "draft",
+   "status": "verified",
    "options": [
     "Brother Sammuel",
     "Brother Wilhelm",
     "Arthur the Faithful"
-   ]
+   ],
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
   }
  ],
  "mode": "clues"

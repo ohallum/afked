@@ -146,7 +146,7 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Side Quests rename; The Tavern for WoW Forever; tankard icon; reusable theme config | Implemented | layout:TestTavern; arcade/themes.go |
 | A WoW-only Tavern tab on the WoW Forever briefing (founder) | Implemented | layout:TestTavern |
 | Tavern header (streak, quest, best, XP to earn), gold and amber, hearth glow, Back to Azeroth | Implemented | layout:TestTavern |
-| Loremaster Trivia: four choices, shuffled, explanations, no repeats in a session, accuracy, XP | Implemented; questions **blocked** on review | arcade:TestQuizFlight, TestNoRepeatedTrivia |
+| Loremaster Trivia: four choices, shuffled, explanations, no repeats in a session, accuracy, XP | Implemented; 537 questions approved by the founder 2026-12-13 | arcade:TestQuizFlight, TestNoRepeatedTrivia |
 | 1,000+ questions incl. Forever-exclusive | **Deferred**: 538 drafts; Forever-exclusive facts need a verified source | banks/wow-forever-flight.json |
 | Name That NPC: portrait/image | **Deferred**: an original mystery silhouette until licensed NPC art exists | — |
 | Name That NPC: four names, location and description after answering, rising difficulty | Implemented | arcade:TestTriviaVerifiedOnly |
