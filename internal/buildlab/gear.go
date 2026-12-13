@@ -78,10 +78,30 @@ func SetGearData(m map[string]GearBlock) {
 	gearMu.Unlock()
 }
 
+// gearBlocks: every block of the builds file, reloaded when it changes.
+func gearBlocks() map[string]GearBlock {
+	gearMu.Lock()
+	defer gearMu.Unlock()
+	refreshGear()
+	return gearData
+}
+
 // Gear: the phase's block (nil = none yet).
 func Gear(phase string) *GearBlock {
 	gearMu.Lock()
 	defer gearMu.Unlock()
+	refreshGear()
+	for _, p := range GearPhases {
+		if p.ID == phase && p.Block != "" {
+			if g, ok := gearData[p.Block]; ok && len(g.Gear) > 0 {
+				return &g
+			}
+		}
+	}
+	return nil
+}
+
+func refreshGear() {
 	if gearSrc != nil {
 		if b := gearSrc(); len(b) > 0 && (len(b) != len(gearSeen) || &b[0] != &gearSeen[0]) {
 			var m map[string]GearBlock
@@ -91,14 +111,6 @@ func Gear(phase string) *GearBlock {
 			gearSeen = b
 		}
 	}
-	for _, p := range GearPhases {
-		if p.ID == phase && p.Block != "" {
-			if g, ok := gearData[p.Block]; ok && len(g.Gear) > 0 {
-				return &g
-			}
-		}
-	}
-	return nil
 }
 
 // GearClasses: classes with at least one list in any phase, sorted.

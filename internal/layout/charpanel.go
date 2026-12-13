@@ -43,7 +43,34 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 		O = append(O, Op{Kind: OpText, X: x, Y: y, Text: "Item data isn't available right now. It comes with the talent data; try again later.", Font: FontSmall, Color: T.Text2})
 		return O, H, lineH(FontSmall) + 8, nil
 	}
+	yTop := y
 	gear := buildlab.GearOf(s.Draft.Config)
+	ench := buildlab.EnchantsOf(s.Draft.Config)
+	// Whole sets: what top players wear, enchants included (founder,
+	// 2026-12-12: "add BIS gear and enchants").
+	if cl := buildlab.Classic(); cl != nil {
+		if c := cl.Class(buildlab.ReadCAlloc(s.Draft.Config).Class); c != nil {
+			if sets := buildlab.GearSets(c.Name); len(sets) > 0 {
+				O = append(O, Op{Kind: OpText, X: x, Y: y, Text: "Wear a set", Font: FontSmallB, Color: T.Text2})
+				y += lineH(FontSmallB) + 4
+				cx := x
+				for _, gs := range sets {
+					lbl := gs.Label
+					cw := m.Width(lbl, FontSmall) + 20
+					if cx+cw > x+w {
+						cx = x
+						y += 28
+					}
+					O = append(O, Op{Kind: OpRoundRect, X: cx, Y: y, W: cw, H: 24, Radius: 12, Fill: Mix(0xFFFFFF, T.CardBg, 0.04), Border: T.Divider, HasBorder: true},
+						Op{Kind: OpText, X: cx + 10, Y: y + (24-lineH(FontSmall))/2, Text: lbl, Font: FontSmall, Color: T.Text})
+					H = append(H, Hit{X: cx, Y: y, W: cw, H: 24, Action: ActLab, URL: "gset:" + gs.ID, Key: true,
+						Tip: fmt.Sprintf("Equip what top %s players wear (%d players), enchants included", gs.Spec, gs.Sample)})
+					cx += cw + 6
+				}
+				y += 36
+			}
+		}
+	}
 	const sz = 40.0
 	gap := 8.0
 	rowH := sz + gap
@@ -60,6 +87,9 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 			Op{Kind: OpRoundRect, X: sx, Y: sy, W: sz, H: sz, Radius: 2, Fill: Mix(0x000000, T.CardBg, 0.55)})
 		name := slot
 		col := T.Text3
+		if !ok && gear[slot] > 0 {
+			name, col = buildlab.ItemName(gear[slot]), T.Text // in a set, not yet in the item file
+		}
 		if ok {
 			if st.img(it.Icon) {
 				O = append(O, Op{Kind: OpImage, X: sx, Y: sy, W: sz, H: sz, Radius: 2, Text: it.Icon})
@@ -76,11 +106,21 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 		if !labelRight {
 			tx = sx - 8 - m.Width(ln, FontSmall)
 		}
-		O = append(O, Op{Kind: OpText, X: tx, Y: sy + (sz-lineH(FontSmall))/2, Text: ln, Font: FontSmall, Color: col})
+		ty := sy + (sz-lineH(FontSmall))/2
+		if e := ench[slot]; e != "" {
+			ty = sy + 2
+			el := trimTo(m, e, FontBadge, lw)
+			ex := lx
+			if !labelRight {
+				ex = sx - 8 - m.Width(el, FontBadge)
+			}
+			O = append(O, Op{Kind: OpText, X: ex, Y: sy + 2 + lineH(FontSmall), Text: el, Font: FontBadge, Color: 0x1EFF00})
+		}
+		O = append(O, Op{Kind: OpText, X: tx, Y: ty, Text: ln, Font: FontSmall, Color: col})
 		tipText := "Choose an item for " + slot
 		H = append(H, Hit{X: sx, Y: sy, W: sz, H: sz, Action: ActLab, Index: slotHit(slot), URL: "gslot:" + slot, Key: true, Tip: tipText})
 		if ok && st.Hover.Action == ActLab && st.Hover.Index == slotHit(slot) {
-			tip = itemTooltip(m, it, sx+sz+8, sy, x+w)
+			tip = itemTooltip(m, it, ench[slot], sx+sz+8, sy, x+w)
 		}
 	}
 	// Left column, right column, weapons at the bottom (the game's layout).
@@ -112,15 +152,20 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 		}
 		H = append(H, Hit{X: sx, Y: by, W: sz, H: sz, Action: ActLab, Index: slotHit(sl), URL: "gslot:" + sl, Key: true, Tip: map[bool]string{true: it.Name, false: "Choose an item for " + sl}[ok]})
 		if ok && st.Hover.Action == ActLab && st.Hover.Index == slotHit(sl) {
-			tip = itemTooltip(m, it, sx+sz+8, by-60, x+w)
+			tip = itemTooltip(m, it, ench[sl], sx+sz+8, by-60, x+w)
 		}
 	}
-	h := colsH + 6 + sz + 12
+	h := (y - yTop) + colsH + 6 + sz + 12
 	// The open slot's items, like the game's bag: icon, name in its
 	// quality colour, item level, its stats.
 	if s.GearSlot != "" {
-		ly := y + h
-		O = append(O, Op{Kind: OpText, X: x, Y: ly, Text: s.GearSlot + ": items top players use", Font: FontSmallB, Color: T.Text})
+		ly := yTop + h
+		cur, hasCur := items.Item(gear[s.GearSlot])
+		head := s.GearSlot + ": choose an item"
+		if hasCur {
+			head += " (compared with your " + cur.Name + ")"
+		}
+		O = append(O, Op{Kind: OpText, X: x, Y: ly, Text: trimTo(m, head, FontSmallB, w), Font: FontSmallB, Color: T.Text})
 		ly += lineH(FontSmallB) + 6
 		list := items.ForSlot(s.GearSlot)
 		if len(list) == 0 {
@@ -128,21 +173,64 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 			ly += lineH(FontSmall) + 6
 		}
 		for i, it := range list {
-			if i == 12 {
+			if i == 20 {
 				break
 			}
-			rh := 34.0
-			O = append(O, Op{Kind: OpRoundRect, X: x, Y: ly, W: w, H: rh, Radius: 4, Fill: Mix(0x000000, T.CardBg, 0.3)})
+			rh := 44.0
+			fill := Mix(0x000000, T.CardBg, 0.3)
+			if hasCur && it.ID == cur.ID {
+				fill = Mix(TokBrandAfkPurple, T.CardBg, 0.25)
+			}
+			O = append(O, Op{Kind: OpRoundRect, X: x, Y: ly, W: w, H: rh, Radius: 4, Fill: fill})
 			if st.img(it.Icon) {
-				O = append(O, Op{Kind: OpImage, X: x + 4, Y: ly + 4, W: rh - 8, H: rh - 8, Radius: 2, Text: it.Icon})
+				O = append(O, Op{Kind: OpImage, X: x + 5, Y: ly + 6, W: 32, H: 32, Radius: 2, Text: it.Icon})
 			}
-			var sts []string
-			for _, stt := range it.Stats {
-				sts = append(sts, fmt.Sprintf("+%d %s", stt.Value, stt.Name))
+			nx := x + 44
+			dw := w * 0.42
+			O = append(O, Op{Kind: OpText, X: nx, Y: ly + 5, Text: trimTo(m, it.Name, FontSmall, w-nx+x-dw-8), Font: FontSmall, Color: qualityColor(it.Quality)})
+			// Where it's from (founder, 2026-12-12): the journal's boss and
+			// instance, else the item's Wowhead page.
+			from := it.Source
+			if from == "" {
+				from = "Where it's from: Wowhead ↗"
+				H = append(H, Hit{X: nx, Y: ly + 22, W: m.Width(from, FontBadge), H: 18, Action: ActOpen, URL: buildlab.WowheadItem(it.ID), Tip: "Open " + it.Name + " on Wowhead (drops, quests, vendors)"})
 			}
-			O = append(O, Op{Kind: OpText, X: x + rh + 4, Y: ly + (rh-lineH(FontSmall))/2, Text: trimTo(m, it.Name, FontSmall, w*0.45), Font: FontSmall, Color: qualityColor(it.Quality)},
-				Op{Kind: OpText, X: x + w*0.5, Y: ly + (rh-lineH(FontBadge))/2, Text: trimTo(m, fmt.Sprintf("ilvl %d · %s", it.Level, strings.Join(sts, ", ")), FontBadge, w*0.5-8), Font: FontBadge, Color: T.Text2})
-			H = append(H, Hit{X: x, Y: ly, W: w, H: rh, Action: ActLab, URL: "gpick:" + strconv.Itoa(it.ID), Key: true, Tip: "Equip " + it.Name})
+			O = append(O, Op{Kind: OpText, X: nx, Y: ly + 24, Text: trimTo(m, fmt.Sprintf("ilvl %d · %s", it.Level, from), FontBadge, w-nx+x-dw-8), Font: FontBadge, Color: T.Text3})
+			// Piece against piece: what it adds or loses against the item
+			// you wear in this slot (founder: "be able to do pieces of gear").
+			diffs := buildlab.CompareStats(items.GearStats(map[string]int{s.GearSlot: it.ID}), items.GearStats(map[string]int{s.GearSlot: gear[s.GearSlot]}))
+			dx := x + w - dw
+			dy := ly + 5
+			shown := 0
+			for _, d := range diffs {
+				delta := d.A - d.B
+				if delta == 0 || shown == 4 {
+					continue
+				}
+				t := strings.TrimSpace(buildlab.FormatStat(delta, d.Unit)) + " " + shortStat(d.Label)
+				if delta > 0 && !strings.HasPrefix(t, "+") {
+					t = "+" + t
+				}
+				col := Color(0x86EFAC)
+				if !better(d.A, d.B, d.Label) {
+					col = 0xFCA5A5
+				}
+				tx := dx
+				if shown%2 == 1 {
+					tx = dx + dw/2
+				}
+				O = append(O, Op{Kind: OpText, X: tx, Y: dy, Text: trimTo(m, t, FontBadge, dw/2-6), Font: FontBadge, Color: col})
+				if shown%2 == 1 {
+					dy += lineH(FontBadge) + 2
+				}
+				shown++
+			}
+			if shown == 0 && hasCur && it.ID == cur.ID {
+				O = append(O, Op{Kind: OpText, X: dx, Y: dy, Text: "Equipped", Font: FontBadge, Color: T.Text2})
+			} else if shown == 0 && hasCur {
+				O = append(O, Op{Kind: OpText, X: dx, Y: dy, Text: "Same stats", Font: FontBadge, Color: T.Text3})
+			}
+			H = append(H, Hit{X: x, Y: ly, W: w - dw, H: rh, Action: ActLab, URL: "gpick:" + strconv.Itoa(it.ID), Key: true, Tip: "Equip " + it.Name})
 			ly += rh + 4
 		}
 		if gear[s.GearSlot] != 0 {
@@ -150,14 +238,49 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 			H = append(H, Hit{X: x, Y: ly, W: 140, H: 24, Action: ActLab, URL: "gclear", Key: true, Tip: "Empty " + s.GearSlot})
 			ly += 28
 		}
-		h = ly - y + 6
+		// Enchants top players put on this slot.
+		if opts := buildlab.EnchantOptions(s.GearSlot); len(opts) > 0 {
+			ly += 4
+			O = append(O, Op{Kind: OpText, X: x, Y: ly, Text: "Enchant", Font: FontSmallB, Color: T.Text})
+			ly += lineH(FontSmallB) + 4
+			cx := x
+			for i, e := range append(opts, "") {
+				if i == 9 {
+					break
+				}
+				lbl, cmd := e, "genc:"+e
+				if e == "" {
+					lbl, cmd = "No enchant", "gencclear"
+				}
+				cw := m.Width(lbl, FontSmall) + 20
+				if cx+cw > x+w {
+					cx = x
+					ly += 28
+				}
+				sel := ench[s.GearSlot] == e
+				fill := Mix(0xFFFFFF, T.CardBg, 0.04)
+				col := Color(0x1EFF00)
+				if e == "" {
+					col = T.Text2
+				}
+				if sel {
+					fill = Mix(TokBrandAfkPurple, T.CardBg, 0.45)
+				}
+				O = append(O, Op{Kind: OpRoundRect, X: cx, Y: ly, W: cw, H: 24, Radius: 12, Fill: fill, Border: T.Divider, HasBorder: !sel},
+					Op{Kind: OpText, X: cx + 10, Y: ly + (24-lineH(FontSmall))/2, Text: lbl, Font: FontSmall, Color: col})
+				H = append(H, Hit{X: cx, Y: ly, W: cw, H: 24, Action: ActLab, URL: cmd, Key: true, Tip: map[bool]string{true: "Take the enchant off", false: "Enchant " + s.GearSlot + ": " + e}[e == ""]})
+				cx += cw + 6
+			}
+			ly += 32
+		}
+		h = ly - yTop + 6
 	}
 	return O, H, h, tip
 }
 
 // itemTooltip: the game's item tooltip: name in its quality colour, slot,
 // armor, stats, equip effects in green, required level.
-func itemTooltip(m Measurer, it buildlab.Item, x, y, right float64) []Op {
+func itemTooltip(m Measurer, it buildlab.Item, enchant string, x, y, right float64) []Op {
 	const w = 280.0
 	type ln struct {
 		t string
@@ -189,8 +312,14 @@ func itemTooltip(m Measurer, it buildlab.Item, x, y, right float64) []Op {
 		}
 		add(e, FontSmall, 0x1EFF00)
 	}
+	if enchant != "" {
+		add("Enchanted: "+enchant, FontSmall, 0x1EFF00)
+	}
 	if it.Set != "" {
 		add(it.Set, FontSmall, 0xFFD100)
+	}
+	if it.Source != "" {
+		add("Drops from: "+it.Source, FontSmall, 0xFFD100)
 	}
 	h := 16.0
 	for _, l := range lines {
@@ -215,4 +344,22 @@ func slotHit(slot string) int {
 		}
 	}
 	return -29999
+}
+
+// shortStat: a stat's short name for tight rows ("Damage and healing done
+// by magical spells and effects" → "Spell power").
+func shortStat(l string) string {
+	ll := strings.ToLower(l)
+	switch {
+	case strings.Contains(ll, "magical spells and effects"), strings.Contains(ll, "spell damage"):
+		return "Spell power"
+	case strings.Contains(ll, "critical strike"):
+		return "Crit"
+	case strings.HasPrefix(ll, "chance to hit") || strings.Contains(ll, " hit"):
+		return "Hit"
+	}
+	if len(l) > 18 {
+		return l[:18] + "…"
+	}
+	return l
 }

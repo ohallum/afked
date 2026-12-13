@@ -35,7 +35,12 @@ type Item struct {
 	Equips   []string   `json:"equips,omitempty"`
 	Set      string     `json:"set,omitempty"`
 	Icon     string     `json:"icon,omitempty"`
+	Source   string     `json:"source,omitempty"` // "Onyxia · Onyxia's Lair" (adventure journal)
 }
+
+// WowheadItem: the item's Wowhead Forever page (where it drops, quests,
+// vendors), for items the journal doesn't place.
+func WowheadItem(id int) string { return "https://www.wowhead.com/forever/item=" + strconv.Itoa(id) }
 
 // ItemStat: "Intellect" +10.
 type ItemStat struct {

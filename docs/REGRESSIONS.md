@@ -308,3 +308,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | The catch-up sums up ("Buffed: Mage and Priest absorbs, Warlock Drain Life"), not the first line of the notes; raid enemies are "Easier"; NPCs aren't classes; summed-up rows said once | internal/briefing:TestCatchUpSumsUp |
 | 2026-12-12 | The catch-up summary keeps the notes' own order: a raid's boss abilities (Lunar Fire, Starfall) are never filed under the class above the raid heading | internal/briefing:TestCatchUpSumsUp |
 | 2026-12-12 | "Nerfed: Hunter" in Call of Duty read like a WoW class: a change names its kind when the notes say so ("Hunter perk") | internal/briefing:TestCatchUpSumsUp |
+| 2026-12-12 | Gear sets with enchants, enchant stats from their names, one name for spell power, piece-by-piece differences, item names before the item file has them, where an item is from | internal/buildlab:TestGearSetsAndEnchants |
+| 2026-12-12 | Character panel: wear a BiS set, enchant a slot, compare piece against piece and set against set (+/−), talents and gear together or apart | internal/layout:TestCharacterSetsAndCompare |

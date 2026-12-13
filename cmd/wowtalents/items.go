@@ -35,6 +35,10 @@ type Item struct {
 	Equips   []string   `json:"equips,omitempty"` // "Equip: Increases damage and healing done by magical spells and effects by up to 12."
 	Set      string     `json:"set,omitempty"`
 	Icon     string     `json:"icon,omitempty"`
+	// Source: where it drops ("Onyxia · Onyxia's Lair"), from the game's
+	// own adventure journal (founder, 2026-12-12: "want to see where the
+	// gear is from"). Empty when the journal doesn't list it.
+	Source string `json:"source,omitempty"`
 }
 
 // ItemStat: "Intellect" +10.
@@ -120,6 +124,13 @@ func writeItems(get func(string, any) error, buildsPath, edition, out string) er
 			}
 		}
 	}
+	// Every item the adventure journal lists, with its boss and instance:
+	// the picker offers all of a slot's loot, not only what top players
+	// wear. Skipped (with a note) when the edition has no journal.
+	from := journalSources(get)
+	for id := range from {
+		ids[id] = true
+	}
 	var list []int
 	for id := range ids {
 		list = append(list, id)
@@ -135,7 +146,7 @@ func writeItems(get func(string, any) error, buildsPath, edition, out string) er
 			continue
 		}
 		it := Item{ID: a.ID, Name: a.Name, Quality: a.Quality.Type, Slot: a.InventoryType.Name, Level: a.Level, ReqLevel: a.RequiredLevel,
-			Armor: a.PreviewItem.Armor.Value, Set: a.PreviewItem.Set.ItemSet.Name}
+			Armor: a.PreviewItem.Armor.Value, Set: a.PreviewItem.Set.ItemSet.Name, Source: from[id]}
 		for _, st := range a.PreviewItem.Stats {
 			if st.IsNegated || st.Type.Name == "" {
 				continue
@@ -163,4 +174,50 @@ func writeItems(get func(string, any) error, buildsPath, edition, out string) er
 	b, _ := json.MarshalIndent(f, "", " ")
 	fmt.Printf("%d items (%d failed)\n", len(f.Items), miss)
 	return os.WriteFile(out, b, 0o644)
+}
+
+// journalSources: item ID → "Boss · Instance" from the adventure journal
+// (journal-instance index → instance → encounter items).
+func journalSources(get func(string, any) error) map[int]string {
+	out := map[int]string{}
+	var idx struct {
+		Instances []struct {
+			ID   int    `json:"id"`
+			Name string `json:"name"`
+		} `json:"instances"`
+	}
+	if err := get("/data/wow/journal-instance/index", &idx); err != nil {
+		fmt.Printf("journal: not available (%v); items keep no source\n", err)
+		return out
+	}
+	for _, in := range idx.Instances {
+		var inst struct {
+			Encounters []struct {
+				ID   int    `json:"id"`
+				Name string `json:"name"`
+			} `json:"encounters"`
+		}
+		if get(fmt.Sprintf("/data/wow/journal-instance/%d", in.ID), &inst) != nil {
+			continue
+		}
+		for _, en := range inst.Encounters {
+			var enc struct {
+				Items []struct {
+					Item struct {
+						ID int `json:"id"`
+					} `json:"item"`
+				} `json:"items"`
+			}
+			if get(fmt.Sprintf("/data/wow/journal-encounter/%d", en.ID), &enc) != nil {
+				continue
+			}
+			for _, it := range enc.Items {
+				if it.Item.ID > 0 && out[it.Item.ID] == "" {
+					out[it.Item.ID] = en.Name + " · " + in.Name
+				}
+			}
+		}
+	}
+	fmt.Printf("journal: %d instances, %d items with a source\n", len(idx.Instances), len(out))
+	return out
 }

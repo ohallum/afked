@@ -1,0 +1,303 @@
+package buildlab
+
+import (
+	"fmt"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+// Gear sets and enchants on the character panel (founder, 2026-12-12: "I
+// want to be able to add BIS gear and enchants, and compare to other sets
+// and see what difference is + or minus … compare the talents the same way
+// and together"). A set is what top players wear for a spec in one phase,
+// enchants included, from AFKed's weekly Warcraft Logs job. Enchant stats
+// come from the enchant's own name ("Spell Power +6 and Armor +40").
+
+// GearSet: one spec's gear and enchants in one phase.
+type GearSet struct {
+	ID       string // "raid:Frost"
+	Label    string // "BiS · Frost"
+	Spec     string
+	Phase    string
+	Sample   int
+	Gear     map[string]int    // paper-doll slot → item ID
+	Names    map[string]string // paper-doll slot → item name (when the item file lacks it)
+	Enchants map[string]string // paper-doll slot → enchant name
+}
+
+// setPhases: the blocks a set can come from, best first.
+var setPhases = []struct{ id, label, block string }{
+	{"raid", "BiS", ForeverKey + ":raid"},
+	{"preraid", "Pre-raid BiS", ForeverKey + ":preraid"},
+	{"dungeon", "Dungeon gear", ForeverKey},
+}
+
+// GearSets: the class's sets, best phase first.
+func GearSets(class string) []GearSet {
+	blocks := gearBlocks()
+	var out []GearSet
+	for _, ph := range setPhases {
+		b, ok := blocks[ph.block]
+		if !ok {
+			continue
+		}
+		for _, sp := range b.Gear {
+			if sp.Class != class || len(sp.Gear) == 0 {
+				continue
+			}
+			gs := GearSet{ID: ph.id + ":" + sp.Spec, Label: ph.label + " · " + sp.Spec, Spec: sp.Spec, Phase: ph.id, Sample: sp.Sample,
+				Gear: map[string]int{}, Names: map[string]string{}, Enchants: map[string]string{}}
+			for _, g := range sp.Gear {
+				sl := DollSlot(g.Slot)
+				if g.ID > 0 {
+					gs.Gear[sl] = g.ID
+				}
+				gs.Names[sl] = g.Name
+			}
+			for _, e := range sp.Enchant {
+				gs.Enchants[DollSlot(e.Slot)] = e.Name
+			}
+			out = append(out, gs)
+		}
+	}
+	return out
+}
+
+// DollSlot: the builds file's slot name as the paper doll's ("Ring 1" →
+// "Finger 1", "Main hand" → "Main Hand").
+func DollSlot(s string) string {
+	switch strings.ToLower(s) {
+	case "ring 1", "finger 1":
+		return "Finger 1"
+	case "ring 2", "finger 2":
+		return "Finger 2"
+	case "main hand":
+		return "Main Hand"
+	case "off hand":
+		return "Off Hand"
+	}
+	return s
+}
+
+// EnchantsOf: a build's enchants ("e.<slot>").
+func EnchantsOf(c Config) map[string]string {
+	out := map[string]string{}
+	for k, v := range c {
+		if slot, ok := strings.CutPrefix(k, "e."); ok && strings.TrimSpace(v) != "" {
+			out[slot] = v
+		}
+	}
+	return out
+}
+
+// EnchantOptions: the enchants top players use on a slot, most used first.
+func EnchantOptions(slot string) []string {
+	score := map[string]float64{}
+	for _, b := range gearBlocks() {
+		for _, sp := range b.Gear {
+			for _, e := range sp.Enchant {
+				if DollSlot(e.Slot) == slot {
+					score[e.Name] += e.Share * float64(max(sp.Sample, 1))
+				}
+			}
+		}
+	}
+	var out []string
+	for n := range score {
+		out = append(out, n)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if score[out[i]] != score[out[j]] {
+			return score[out[i]] > score[out[j]]
+		}
+		return out[i] < out[j]
+	})
+	return out
+}
+
+var reEnchantPart = regexp.MustCompile(`(?:^|\band\s+|,\s*)([A-Za-z][A-Za-z '’-]*?)\s*\+(\d+)(%)?`)
+
+// EnchantStats: what an enchant adds, read from its name: "Spell Power +6
+// and Armor +40" → Spell Power 6, Armor 40; "Healing and Spell Damage +8"
+// is one stat.
+func EnchantStats(name string) []StatLine {
+	var out []StatLine
+	for _, m := range reEnchantPart.FindAllStringSubmatch(name, -1) {
+		v, _ := strconv.ParseFloat(m[2], 64)
+		label := strings.TrimSpace(m[1])
+		if label == "" || v == 0 {
+			continue
+		}
+		out = append(out, StatLine{Label: label, Value: v, Unit: m[3], From: []string{name}})
+	}
+	return out
+}
+
+// SetStats: what a build's gear and enchants add.
+func SetStats(c Config) []StatLine {
+	lines := Items().GearStats(GearOf(c))
+	for _, e := range sortedValues(EnchantsOf(c)) {
+		lines = append(lines, EnchantStats(e)...)
+	}
+	return MergeStats(lines)
+}
+
+// ItemName: an item's name from the item file, else from the top-player
+// lists ("" for no item).
+func ItemName(id int) string {
+	if id <= 0 {
+		return ""
+	}
+	if it, ok := Items().Item(id); ok {
+		return it.Name
+	}
+	for _, b := range gearBlocks() {
+		for _, sp := range b.Gear {
+			for _, g := range sp.Gear {
+				if g.ID == id {
+					return g.Name
+				}
+			}
+		}
+	}
+	return fmt.Sprintf("Item %d", id)
+}
+
+// canonStat: one name for one stat (founder, 2026-12-12 compare): Classic
+// says spell power three ways ("Spell Power +6", "Healing and Spell Damage
+// +8", "damage and healing done by magical spells and effects").
+func canonStat(label string) string {
+	l := strings.ToLower(strings.TrimSpace(label))
+	switch {
+	case strings.Contains(l, "magical spells and effects"), l == "spell power", l == "healing and spell damage", l == "spell damage and healing":
+		return "Spell Damage and Healing"
+	case l == "all resistances", l == "all resistance":
+		return "All Resistances"
+	}
+	return label
+}
+
+// MergeStats: lines with the same label and unit added together, sorted.
+func MergeStats(parts ...[]StatLine) []StatLine {
+	by := map[string]*StatLine{}
+	var order []string
+	for _, p := range parts {
+		for _, l := range p {
+			l.Label = canonStat(l.Label)
+			k := l.Label + "|" + l.Unit
+			if e := by[k]; e != nil {
+				e.Value += l.Value
+				e.From = append(e.From, l.From...)
+				continue
+			}
+			c := l
+			c.From = append([]string{}, l.From...)
+			by[k] = &c
+			order = append(order, k)
+		}
+	}
+	out := make([]StatLine, 0, len(order))
+	for _, k := range order {
+		out = append(out, *by[k])
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Label < out[j].Label })
+	return out
+}
+
+func sortedValues(m map[string]string) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	out := make([]string, 0, len(keys))
+	for _, k := range keys {
+		out = append(out, m[k])
+	}
+	return out
+}
+
+// ApplySet: the build wearing a set (its gear and enchants replace the
+// build's; talents untouched).
+func ApplySet(c Config, s GearSet) Config {
+	out := Config{}
+	for k, v := range c {
+		if !strings.HasPrefix(k, "g.") && !strings.HasPrefix(k, "e.") {
+			out[k] = v
+		}
+	}
+	for sl, id := range s.Gear {
+		out["g."+sl] = strconv.Itoa(id)
+	}
+	for sl, e := range s.Enchants {
+		out["e."+sl] = e
+	}
+	return out
+}
+
+// SlotDiff: one slot that differs between two builds.
+type SlotDiff struct {
+	Slot            string
+	A, B            string // item names ("" empty)
+	EnchA, EnchB    string
+	ItemA, ItemB    int
+	QualityA, QualB string
+}
+
+// CompareGear: the slots whose item or enchant differ, in paper-doll order.
+func CompareGear(a, b Config) []SlotDiff {
+	ga, gb := GearOf(a), GearOf(b)
+	ea, eb := EnchantsOf(a), EnchantsOf(b)
+	items := Items()
+	name := func(id int) (string, string) {
+		if it, ok := items.Item(id); ok {
+			return it.Name, it.Quality
+		}
+		return ItemName(id), ""
+	}
+	var out []SlotDiff
+	for _, sl := range append(append(append([]string{}, PaperDoll.Left...), PaperDoll.Right...), PaperDoll.Bottom...) {
+		if ga[sl] == gb[sl] && ea[sl] == eb[sl] {
+			continue
+		}
+		na, qa := name(ga[sl])
+		nb, qb := name(gb[sl])
+		out = append(out, SlotDiff{Slot: sl, A: na, B: nb, EnchA: ea[sl], EnchB: eb[sl], ItemA: ga[sl], ItemB: gb[sl], QualityA: qa, QualB: qb})
+	}
+	return out
+}
+
+// TalentDiff: one talent whose rank differs between two builds.
+type TalentDiff struct {
+	Name string
+	A, B int
+	Max  int
+}
+
+// CompareTalents: the talents whose ranks differ (same class).
+func (d *ClassicData) CompareTalents(a, b CAlloc) []TalentDiff {
+	if d == nil {
+		return nil
+	}
+	cl := d.Class(a.Class)
+	if cl == nil {
+		return nil
+	}
+	var out []TalentDiff
+	for _, t := range cl.Trees {
+		for _, id := range t.Nodes {
+			ra, rb := a.Rank[id], b.Rank[id]
+			if ra == rb {
+				continue
+			}
+			n := d.Nodes[id]
+			if n == nil || len(n.Opts) == 0 {
+				continue
+			}
+			out = append(out, TalentDiff{Name: n.Opts[0].Name, A: ra, B: rb, Max: n.Max})
+		}
+	}
+	return out
+}

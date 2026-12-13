@@ -164,3 +164,9 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 3. **What's New:** the same hotfix cards show that same line; open a card to see each change on its own line. The "25% Melee Damage" raid-nerf card starts with the Barrow Deeps melee line.
 4. **(v0.72.2)** No catch-up change row ends in "…": the whole list shows, ▼ nerfs on their own line. The Barrow Deeps melee change appears in one catch-up row only.
 5. **(v0.72.3)** WoW Forever Catch Up: the Dec 9 row reads "Buffed: Mage and Priest absorbs, Warlock Drain Life · Easier: Hyjal Summit". Open it: each change on its own line with ▲/▼ and its size. Raid nerfs read "Easier: Barrow Deeps…" under a "Raid tuning" label. What's New cards still show the sized summary.
+
+## P. v0.73.0 (sets, enchants, compare)
+1. Build Lab › WoW Forever › pick a class › Character. "Wear a set": click BiS (or Dungeon gear). Every slot fills, enchants show in green under the item names.
+2. Click a slot: each item row shows + / − against the item you wear and "where it's from" (a boss and instance, or a Wowhead link). The Enchant chips below change the slot's enchant.
+3. Build stats: switch Talents + gear / Talents / Gear. Pick a set or a saved build under "Compare with": Yours, Theirs and +/− columns, then "Different gear" and (for saved builds) "Different talents".
+4. Ctrl+Z undoes wearing a set.

@@ -8,6 +8,11 @@
 
 
 
+## 2026-12-12 — v0.73.0: sets, enchants and compare (founder: "add BIS gear and enchants … compare … + or minus … pieces of gear … where the gear is from")
+- Character panel: "Wear a set" (BiS, pre-raid BiS and dungeon gear per spec, enchants included, from the weekly Warcraft Logs job); enchants per slot (what top players use; stats read from the enchant's name); the slot picker compares each item with the one you wear (+/− per stat) and says where it's from (adventure journal: boss and instance; else its Wowhead page).
+- Build stats: "Talents + gear", "Talents" or "Gear"; compare with saved builds, top players' talents or any set; Yours / Theirs / +/−; the different pieces and the different talents listed.
+- Item data job (`cmd/wowtalents -items`) now also reads the adventure journal: every raid and dungeon item with its boss and instance. If the Forever namespace has no journal, items keep the Wowhead link.
+
 ## 2026-12-12 — v0.72.5: "Hunter perk" (founder: "Call of duty doesn't have hunters")
 - Changes name their kind from the next line of the notes (INTEL-RULES 43).
 

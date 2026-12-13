@@ -343,12 +343,27 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 	y0 := y
 	pad := 12.0
 	in := w - 2*pad
-	mine := append(d.TalentStats(a), buildlab.Items().GearStats(buildlab.GearOf(s.Draft.Config))...)
-	// What it can be compared with.
+	// What counts (founder, 2026-12-12: "compare the talents the same way
+	// and together"): talents and gear together, or either alone.
+	scope := s.StatScope
+	statsOf := func(al buildlab.CAlloc, cfg buildlab.Config) []buildlab.StatLine {
+		var t, g []buildlab.StatLine
+		if scope != "gear" {
+			t = d.TalentStats(al)
+		}
+		if scope != "talents" {
+			g = buildlab.SetStats(cfg)
+		}
+		return buildlab.MergeStats(t, g)
+	}
+	mine := statsOf(a, s.Draft.Config)
+	// What it can be compared with: saved builds, top players' talents,
+	// and whole gear sets (worn with your talents).
 	type cmp struct {
 		id, label string
 		alloc     buildlab.CAlloc
-		gear      map[string]int
+		cfg       buildlab.Config
+		set       bool
 	}
 	var opts []cmp
 	topNote := ""
@@ -362,7 +377,7 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 				tal[tp.ID] = tp.Rank
 			}
 			if ca, ok := d.AllocFromTalents(sp.Class, tal); ok {
-				opts = append(opts, cmp{"top:" + sp.Spec, fmt.Sprintf("Top %s (%d players)", sp.Spec, sp.Sample), ca, nil})
+				opts = append(opts, cmp{"top:" + sp.Spec, fmt.Sprintf("Top %s (%d players)", sp.Spec, sp.Sample), ca, buildlab.Config{}, false})
 			}
 		}
 	}
@@ -371,7 +386,7 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 			continue
 		}
 		if ca := buildlab.ReadCAlloc(b.Config); ca.Class == cl.ID {
-			opts = append(opts, cmp{b.ID, b.Name, ca, buildlab.GearOf(b.Config)})
+			opts = append(opts, cmp{b.ID, b.Name, ca, b.Config, false})
 		}
 	}
 	if len(opts) == 0 && st.LabTop != nil {
@@ -385,11 +400,17 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 			}
 		}
 	}
+	for _, gs := range buildlab.GearSets(cl.Name) {
+		opts = append(opts, cmp{"set:" + gs.ID, gs.Label, a, buildlab.ApplySet(buildlab.Config{}, gs), true})
+	}
 	var other []buildlab.StatLine
 	otherName := ""
+	var otherCfg buildlab.Config
+	var otherAlloc buildlab.CAlloc
+	otherSet := false
 	for _, o := range opts {
 		if o.id == s.TalCmp {
-			other, otherName = append(d.TalentStats(o.alloc), buildlab.Items().GearStats(o.gear)...), o.label
+			other, otherName, otherCfg, otherAlloc, otherSet = statsOf(o.alloc, o.cfg), o.label, o.cfg, o.alloc, o.set
 		}
 	}
 	// Body first (to size the card), drawn over it after.
@@ -397,7 +418,7 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 	cy := y + pad
 	body = append(body, Op{Kind: OpText, X: x + pad, Y: cy, Text: "Build stats", Font: FontBodyB(), Color: T.Text})
 	cy += lineH(FontBodyB()) + 2
-	sub := "From your talents and gear, on top of your base stats."
+	sub := map[string]string{"": "From your talents, gear and enchants, on top of your base stats.", "talents": "From your talents.", "gear": "From your gear and enchants."}[scope]
 	if otherName != "" {
 		sub = "Yours vs " + otherName + "."
 	}
@@ -406,6 +427,20 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 		cy += lineH(FontBadge)
 	}
 	cy += 6
+	sx := x + pad
+	for _, sc := range []struct{ id, label string }{{"", "Talents + gear"}, {"talents", "Talents"}, {"gear", "Gear"}} {
+		cw := m.Width(sc.label, FontSmall) + 18
+		sel := scope == sc.id
+		fill := Mix(0xFFFFFF, T.CardBg, 0.04)
+		if sel {
+			fill = Mix(TokBrandAfkPurple, T.CardBg, 0.45)
+		}
+		body = append(body, Op{Kind: OpRoundRect, X: sx, Y: cy, W: cw, H: 22, Radius: 11, Fill: fill, Border: T.Divider, HasBorder: !sel},
+			Op{Kind: OpText, X: sx + 9, Y: cy + (22-lineH(FontSmall))/2, Text: sc.label, Font: FontSmall, Color: T.Text})
+		H = append(H, Hit{X: sx, Y: cy, W: cw, H: 22, Action: ActLab, URL: "fscope:" + sc.id, Key: true, Tip: "Count " + strings.ToLower(sc.label)})
+		sx += cw + 4
+	}
+	cy += 30
 	// Compare chips.
 	if len(opts) > 0 {
 		body = append(body, Op{Kind: OpText, X: x + pad, Y: cy, Text: "Compare with", Font: FontSmallB, Color: T.Text2})
@@ -439,11 +474,11 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 			cy += lineH(FontSmall)
 		}
 	}
-	vw := 64.0
+	vw := 52.0
 	for _, rw := range rows {
 		lw := in - vw
 		if otherName != "" {
-			lw -= vw
+			lw -= 2 * vw
 		}
 		lab := rw.Label
 		if rw.Detail != "" {
@@ -470,15 +505,67 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 			case better(rw.B, rw.A, rw.Label):
 				cb = 0x86EFAC
 			}
-			val(rw.A, x+w-pad-vw, ca)
-			val(rw.B, x+w-pad, cb)
+			val(rw.A, x+w-pad-2*vw, ca)
+			val(rw.B, x+w-pad-vw, cb)
+			// The difference, yours minus theirs: green when yours is better.
+			if dlt := rw.A - rw.B; dlt != 0 {
+				t := buildlab.FormatStat(dlt, rw.Unit)
+				if dlt > 0 && !strings.HasPrefix(t, "+") {
+					t = "+" + t
+				}
+				col := Color(0xFCA5A5)
+				if better(rw.A, rw.B, rw.Label) {
+					col = 0x86EFAC
+				}
+				body = append(body, Op{Kind: OpText, X: x + w - pad - m.Width(t, FontSmallB), Y: cy, Text: t, Font: FontSmallB, Color: col})
+			}
 		}
 		cy += float64(max(len(ls), 1))*lineH(FontSmall) + 4
 	}
 	if otherName != "" && len(rows) > 0 {
 		cy += 2
-		body = append(body, Op{Kind: OpText, X: x + w - pad - vw - m.Width("Yours", FontBadge), Y: y0 + pad + 2, Text: "Yours", Font: FontBadge, Color: T.Text3},
-			Op{Kind: OpText, X: x + w - pad - m.Width("Theirs", FontBadge), Y: y0 + pad + 2, Text: "Theirs", Font: FontBadge, Color: T.Text3})
+		body = append(body, Op{Kind: OpText, X: x + w - pad - 2*vw - m.Width("Yours", FontBadge), Y: y0 + pad + 2, Text: "Yours", Font: FontBadge, Color: T.Text3},
+			Op{Kind: OpText, X: x + w - pad - vw - m.Width("Theirs", FontBadge), Y: y0 + pad + 2, Text: "Theirs", Font: FontBadge, Color: T.Text3},
+			Op{Kind: OpText, X: x + w - pad - m.Width("+/−", FontBadge), Y: y0 + pad + 2, Text: "+/−", Font: FontBadge, Color: T.Text3})
+		// What's different, piece by piece and talent by talent.
+		if scope != "talents" {
+			if gd := buildlab.CompareGear(s.Draft.Config, otherCfg); len(gd) > 0 {
+				cy += 4
+				body = append(body, Op{Kind: OpText, X: x + pad, Y: cy, Text: "Different gear (yours → theirs)", Font: FontSmallB, Color: T.Text2})
+				cy += lineH(FontSmallB) + 2
+				for i, g := range gd {
+					if i == 10 {
+						body = append(body, Op{Kind: OpText, X: x + pad, Y: cy, Text: fmt.Sprintf("and %d more", len(gd)-10), Font: FontBadge, Color: T.Text3})
+						cy += lineH(FontBadge)
+						break
+					}
+					a, b := firstNonEmptyS(g.A, "empty"), firstNonEmptyS(g.B, "empty")
+					if g.ItemA == g.ItemB {
+						a, b = firstNonEmptyS(g.EnchA, "no enchant"), firstNonEmptyS(g.EnchB, "no enchant")
+					}
+					for _, l := range Wrap(m, g.Slot+": "+a+" → "+b, FontBadge, in, 2) {
+						body = append(body, Op{Kind: OpText, X: x + pad, Y: cy, Text: l, Font: FontBadge, Color: T.Text2})
+						cy += lineH(FontBadge)
+					}
+				}
+			}
+		}
+		if scope != "gear" && !otherSet {
+			if td := d.CompareTalents(a, otherAlloc); len(td) > 0 {
+				cy += 4
+				body = append(body, Op{Kind: OpText, X: x + pad, Y: cy, Text: "Different talents (yours / theirs)", Font: FontSmallB, Color: T.Text2})
+				cy += lineH(FontSmallB) + 2
+				for i, t := range td {
+					if i == 10 {
+						body = append(body, Op{Kind: OpText, X: x + pad, Y: cy, Text: fmt.Sprintf("and %d more", len(td)-10), Font: FontBadge, Color: T.Text3})
+						cy += lineH(FontBadge)
+						break
+					}
+					body = append(body, Op{Kind: OpText, X: x + pad, Y: cy, Text: trimTo(m, fmt.Sprintf("%s: %d/%d vs %d/%d", t.Name, t.A, t.Max, t.B, t.Max), FontBadge, in), Font: FontBadge, Color: T.Text2})
+					cy += lineH(FontBadge)
+				}
+			}
+		}
 	}
 	cy += 6
 	for _, l := range Wrap(m, "Only what Blizzard's talent and item text states as a number, added on top of your base stats. Abilities and procs aren't counted.", FontBadge, in, 4) {

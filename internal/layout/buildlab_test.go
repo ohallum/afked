@@ -465,3 +465,60 @@ func TestGunsmithBench(t *testing.T) {
 		}
 	}
 }
+
+// TestCharacterSetsAndCompare (founder, 2026-12-12): wear a BiS set with
+// its enchants, compare with another set or build (+/−), talents and gear
+// together or apart, piece against piece, and where each item is from.
+func TestCharacterSetsAndCompare(t *testing.T) {
+	d := buildlab.SyntheticClassic(time.Now())
+	buildlab.SetClassic(d)
+	defer buildlab.SetClassic(nil)
+	cls := d.Classes[0]
+	buildlab.SetGearData(map[string]buildlab.GearBlock{buildlab.ForeverKey + ":raid": {Gear: []buildlab.GearSpec{{Class: cls.Name, Spec: "Main", Sample: 5,
+		Gear:    []buildlab.GearSlot{{Slot: "Head", Name: "Crown of Tests", ID: 1}},
+		Enchant: []buildlab.GearSlot{{Slot: "Head", Name: "Intellect +8", Share: 60}}}}}})
+	defer buildlab.SetGearData(nil)
+	buildlab.SetItems(&buildlab.ItemFile{Fetched: time.Now().UTC().Format(time.RFC3339), Items: map[string]buildlab.Item{
+		"1": {ID: 1, Name: "Crown of Tests", Quality: "EPIC", Slot: "Head", Level: 66, Stats: []buildlab.ItemStat{{Name: "Intellect", Value: 20}}, Source: "Onyxia · Onyxia's Lair"},
+		"2": {ID: 2, Name: "Hat of Checks", Quality: "RARE", Slot: "Head", Level: 60, Stats: []buildlab.ItemStat{{Name: "Intellect", Value: 12}}},
+	}})
+	defer buildlab.SetItems(nil)
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+buildlab.ForeverKey, nil)
+	s.Do("fclass:"+strconv.Itoa(cls.ID), nil)
+	s.Do("fview:char", nil)
+	b := briefing.Demo(labNow)
+	build := func() string {
+		return texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 1000, 4000, labNow))
+	}
+	if !strings.Contains(build(), "BiS · Main") {
+		t.Fatal("no set to wear")
+	}
+	// Piece against piece, and where it's from.
+	s.Do("gslot:Head", nil)
+	s.Do("gpick:2", nil)
+	tx := build()
+	if !strings.Contains(tx, "+8 Intellect") || !strings.Contains(tx, "Onyxia · Onyxia's Lair") || !strings.Contains(tx, "Where it's from: Wowhead") {
+		t.Fatalf("the picker compares pieces and says where they're from:\n%s", tx)
+	}
+	// Enchant the slot.
+	s.Do("genc:Intellect +8", nil)
+	if buildlab.EnchantsOf(s.Draft.Config)["Head"] != "Intellect +8" {
+		t.Fatal("enchant not applied")
+	}
+	// Compare with the set: +/−, the different piece, all three scopes.
+	s.Do("fcmp:set:raid:Main", nil)
+	tx = build()
+	if !strings.Contains(tx, "+/−") || !strings.Contains(tx, "Head: Hat of Checks → Crown of Tests") || !strings.Contains(tx, "−8") {
+		t.Fatalf("set compare:\n%s", tx)
+	}
+	for _, sc := range []string{"talents", "gear", ""} {
+		s.Do("fscope:"+sc, nil)
+		_ = build()
+	}
+	// Wear the set: gear and enchants replaced, talents kept.
+	s.Do("gset:raid:Main", nil)
+	if buildlab.GearOf(s.Draft.Config)["Head"] != 1 || buildlab.ReadCAlloc(s.Draft.Config).Class != cls.ID {
+		t.Fatalf("set not worn: %v", s.Draft.Config)
+	}
+}

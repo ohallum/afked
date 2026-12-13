@@ -66,6 +66,9 @@ type LabState struct {
 	// from the briefing); GsCmp: the rank compared with the draft (0 none).
 	Picks []buildlab.LoadoutPick
 	GsCmp int
+	// StatScope: what the build stats count and compare: "" talents and
+	// gear together, "talents", "gear".
+	StatScope string
 }
 
 // Effect: what the overlay must do after a command.
@@ -193,6 +196,38 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 		}
 		s.GearSlot = arg
 		return Effect{}
+	case "gset":
+		// Wear a whole set (gear and enchants); talents stay.
+		if cl := buildlab.Classic(); cl != nil {
+			if c := cl.Class(buildlab.ReadCAlloc(s.Draft.Config).Class); c != nil {
+				for _, gs := range buildlab.GearSets(c.Name) {
+					if gs.ID == arg {
+						before := s.Draft.Config.Clone()
+						s.Draft.Config = buildlab.ApplySet(s.Draft.Config, gs)
+						s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
+						s.Notice = gs.Label + " equipped. Change any piece, then save."
+					}
+				}
+			}
+		}
+		return Effect{}
+	case "genc", "gencclear":
+		if s.GearSlot != "" {
+			before := s.Draft.Config.Clone()
+			if s.Draft.Config == nil {
+				s.Draft.Config = buildlab.Config{}
+			}
+			if name == "gencclear" {
+				delete(s.Draft.Config, "e."+s.GearSlot)
+			} else {
+				s.Draft.Config["e."+s.GearSlot] = arg
+			}
+			s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
+		}
+		return Effect{}
+	case "fscope":
+		s.StatScope = arg
+		return Effect{}
 	case "gpick", "gclear":
 		if s.GearSlot != "" {
 			before := s.Draft.Config.Clone()
@@ -205,7 +240,7 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 				s.Draft.Config["g."+s.GearSlot] = arg
 			}
 			s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
-			s.GearSlot = ""
+			// The slot stays open for its enchant (founder, 2026-12-12).
 		}
 		return Effect{}
 	}
