@@ -46,7 +46,9 @@ func TestCatchUpLeadsWithWhatMatters(t *testing.T) {
 		st(4, "Watch the WoW: Forever Podcast – Design Philosophy and More", intel.Dev, 86.5, "official", nil),
 	}}
 	got := rowTexts(Compose(b, impNow))
-	for _, want := range []string{"▲ Mage Ice Barrier shield", "▼ Deepfrost Webspinner’s Poison Spray damage", "Significant Reduction to Consumable Cost"} {
+	// The catch-up sums up (founder, 2026-12-12): "Mage absorbs", not the
+	// first line of the notes.
+	for _, want := range []string{"Buffed: Mage absorbs", "Deepfrost Webspinner’s Poison Spray", "Significant Reduction to Consumable Cost"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("catch-up misses %q:\n%s", want, got)
 		}
@@ -57,7 +59,7 @@ func TestCatchUpLeadsWithWhatMatters(t *testing.T) {
 		}
 	}
 	// What changed comes before what's coming and before finds.
-	if i, j := strings.Index(got, "▼ Deepfrost"), strings.Index(got, "Consumable Cost"); i < 0 || j < i {
+	if i, j := strings.Index(got, "Deepfrost"), strings.Index(got, "Consumable Cost"); i < 0 || j < i {
 		t.Errorf("order:\n%s", got)
 	}
 }
@@ -366,7 +368,7 @@ func TestPinnedClassesComeFirst(t *testing.T) {
 	b.IntelPrefs.Pins = []string{"Mage"}
 	p := Compose(b, impNow)
 	got := rowTexts(p)
-	if !strings.HasPrefix(got, "▲ Mage Ice Barrier shield") {
+	if !strings.HasPrefix(got, "Buffed: Mage and Priest absorbs") {
 		t.Errorf("the pinned class's line leads, its change first in it:\n%s", got)
 	}
 	if !p.CatchUp[0].Pinned || !strings.HasSuffix(p.CatchUp[0].Label, "· Mage") {

@@ -1,6 +1,7 @@
 package briefing
 
 import (
+	"fmt"
 	"regexp"
 	"sort"
 	"strconv"
@@ -132,7 +133,10 @@ func Compose(b Briefing, now time.Time) Plan {
 		r := CatchRow{Kind: "edge", Text: e.Headline, Do: keepDo(e.Do), Source: articleSource(e.Story), Article: e.Story.IsArticle(), Index: e.Index}
 		// A change story says its changes, as every other row does (founder,
 		// 2026-12-12: the Dec 11 hotfixes row was its headline only).
-		if cs := StorySummary(e.Story, pins...); cs != "" {
+		if d := DistillStory(e.Story, pins...); d != "" {
+			r.Text = d
+			r.Detail = append(r.Detail, sizedLines(e.Story)...)
+		} else if cs := StorySummary(e.Story, pins...); cs != "" {
 			r.Text = cs
 		}
 		r.Impact, r.Label = impactOf(e.Story, now)
@@ -219,6 +223,15 @@ func Compose(b Briefing, now time.Time) Plan {
 				continue // the patch row already says it
 			}
 			line := CatchLine(c.s, pins...)
+			// The catch-up sums up; the sized list is the detail (founder,
+			// 2026-12-12: "rather than effectively summarizing, it was just
+			// shortening it").
+			distilled := DistillStory(c.s, pins...)
+			if distilled != "" && (strings.HasPrefix(line, "▲") || strings.HasPrefix(line, "▼") || reGameplayChange.MatchString(c.s.Title)) {
+				line = distilled
+			} else {
+				distilled = ""
+			}
 			if reBareUpdate.MatchString(line) {
 				continue // "Counter-Strike 2 Update" says nothing
 			}
@@ -231,17 +244,29 @@ func Compose(b Briefing, now time.Time) Plan {
 			if seen[k] {
 				continue
 			}
+			// A summary whose every part an earlier row already said adds
+			// nothing ("Easier: Barrow Deeps" after "Easier: Barrow Deeps
+			// and Hyjal Summit"; said once).
+			if distilled != "" && saidBy(distilled, p.CatchUp) {
+				continue
+			}
 			seen[k] = true
 			per[c.s.Section] = true
 			nSec[c.s.Section]++
 			r := CatchRow{Kind: kindOf(c.s), Text: line, Do: doFor(c.s, now), Source: articleSource(c.s), Article: c.s.IsArticle(), Index: c.idx}
 			r.Impact, r.Label = impactOf(c.s, now)
+			if reRaidOnly.MatchString(line) {
+				r.Label = "Raid tuning" // easier for players, not a class nerf
+			}
 			if pin := StoryPin(c.s, pins); pin != "" {
 				r.Label += " · " + pin // "Buff · Mage"
 				r.Pinned = true
 			}
+			if distilled != "" {
+				r.Detail = append(r.Detail, sizedLines(c.s)...)
+			}
 			for _, f := range c.s.Facts {
-				if len(r.Detail) == 3 {
+				if len(r.Detail) >= 3 || distilled != "" {
 					break
 				}
 				if f.Text != line && !strings.Contains(line, f.Text) {
@@ -577,7 +602,15 @@ func patchRow(b Briefing, now time.Time, pins ...string) (CatchRow, bool) {
 	// with its size (founder, 2026-12-12: "apply the same logic … to all the
 	// other parts of the briefing"; the row named one change, the card all).
 	cs := StorySummary(*pt, pins...)
-	if cs != "" {
+	if d := DistillStory(*pt, pins...); d != "" {
+		if b.Version != "" {
+			r.Text = b.Version + " is live. " + d
+		} else {
+			r.Text = d
+		}
+		r.Detail = append(r.Detail, sizedLines(*pt)...)
+		cs = d + " " + cs // the TL;DR lines below never repeat either
+	} else if cs != "" {
 		if b.Version != "" {
 			r.Text = b.Version + " is live: " + cs
 		} else {
@@ -600,7 +633,7 @@ func patchRow(b Briefing, now time.Time, pins ...string) (CatchRow, bool) {
 	}
 	for _, ln := range tl {
 		bare := strings.TrimPrefix(strings.TrimPrefix(ln, "Buffed: "), "Nerfed: ")
-		if strings.Contains(ln, " · ") || (r.Why != "" && strings.Contains(r.Why, bare)) || (cs != "" && strings.Contains(r.Text, bare)) {
+		if strings.Contains(ln, " · ") || (r.Why != "" && strings.Contains(r.Why, bare)) || (cs != "" && strings.Contains(cs, bare)) {
 			continue
 		}
 		r.Detail = append(r.Detail, ln)
@@ -976,3 +1009,59 @@ func importanceIn(b Briefing, s Story) int {
 // Discord avatar, a free holiday costume, a purple campfire toy). Kept in
 // What's New; never in Catch Up or Meta.
 var rePromo = regexp.MustCompile(`(?i)\b(sticker (shop|capsule)|mystery box|twitch drops?|prime gaming|discord (nitro|avatar|quest)|avatar decoration|unlock .{0,30}(costume|skin) for free|store (update|refresh)|item shop|bundle|supporter packs?|toy\b|mount (sale|bundle)|battle\.net (turns?|turned|recap|anniversary|30))`)
+
+// sizedLines: a story's changes for its opened catch-up row, one a line
+// with its size ("▲ Warlock Drain Life (up to +20%)"), the headline's first.
+func sizedLines(s Story) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, f := range headlineFirst(s) {
+		if f.Kind != "buff" && f.Kind != "nerf" {
+			continue
+		}
+		item, k := changeItem(f)
+		if item == "" || seen[k] {
+			continue
+		}
+		seen[k] = true
+		mark := "▲ "
+		if f.Kind == "nerf" {
+			mark = "▼ "
+		}
+		out = append(out, mark+item)
+	}
+	if len(out) > 8 {
+		out = append(out[:7], fmt.Sprintf("and %d more in the full notes", len(out)-7))
+	}
+	return out
+}
+
+// reRaidOnly: a summary of raid and dungeon tuning only.
+var reRaidOnly = regexp.MustCompile(`^(Easier|Harder|Retuned): [^·]*$|^(Easier|Harder|Retuned): .* · (Easier|Harder|Retuned): `)
+
+// saidBy: every part of a summary ("Barrow Deeps", "Mage", "Priest
+// absorbs") is in rows already shown.
+func saidBy(sum string, rows []CatchRow) bool {
+	var shown strings.Builder
+	for _, r := range rows {
+		shown.WriteString(" " + strings.ToLower(r.Text))
+	}
+	all := shown.String()
+	n := 0
+	for _, part := range reSumSplit.Split(reSumLabel.ReplaceAllString(sum, ""), -1) {
+		part = strings.ToLower(strings.TrimSpace(part))
+		if part == "" {
+			continue
+		}
+		n++
+		if !strings.Contains(all, part) {
+			return false
+		}
+	}
+	return n > 0
+}
+
+var (
+	reSumLabel = regexp.MustCompile(`(Buffed|Nerfed|Easier|Harder|Retuned): `)
+	reSumSplit = regexp.MustCompile(`, | · | and `)
+)

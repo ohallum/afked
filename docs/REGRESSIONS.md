@@ -305,3 +305,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Sizes say what changed: "Health granted (+25%)", ranked "up to", "(before spell power)" cut the ability, War Stomp read as "5 → 3" | internal/intel:TestSizesSayWhat |
 | 2026-12-12 | Every tab's card for a multi-change story leads with the same summary as the catch-up | internal/layout:TestCardsLeadWithTheSummary |
 | 2026-12-12 | Catch-up change rows are shown whole (buffs and nerfs on their own lines), not cut at two lines; the headline's echoed changes stay on its card, not in a second catch-up row | internal/layout:TestCatchUpShowsTheWholeSummary |
+| 2026-12-12 | The catch-up sums up ("Buffed: Mage and Priest absorbs, Warlock Drain Life"), not the first line of the notes; raid enemies are "Easier"; NPCs aren't classes; summed-up rows said once | internal/briefing:TestCatchUpSumsUp |

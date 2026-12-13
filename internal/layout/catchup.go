@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"regexp"
 	"strings"
 	"time"
 
@@ -95,6 +96,9 @@ func chip(ops *[]Op, m Measurer, label string, col Color, bg Color, x, y float64
 	return cw
 }
 
+// reDistilled: a catch-up row that sums up changes ("Buffed: …").
+var reDistilled = regexp.MustCompile(`(^|\. )(Buffed|Nerfed|Easier|Harder|Retuned): `)
+
 // alertCard: a confirmed outage, maintenance or major issue.
 func alertCard(m Measurer, r briefing.CatchRow, st UIState, w float64) ([]Op, float64, []Hit) {
 	T := Theme
@@ -165,7 +169,14 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 		// nerfs on lines of their own (founder, 2026-12-12: the catch-up
 		// must carry the details the patch section has; two lines cut it).
 		parts := []string{r.Text}
-		if strings.HasPrefix(r.Text, "▲ ") || strings.HasPrefix(r.Text, "▼ ") || strings.Contains(r.Text, " is live: ▲") || strings.Contains(r.Text, " is live: ▼") {
+		if reDistilled.MatchString(r.Text) {
+			// "Buffed: … · Nerfed: … · Easier: …": a line each.
+			parts = strings.Split(r.Text, " · ")
+			maxL = 3
+			if open {
+				maxL = 4
+			}
+		} else if strings.HasPrefix(r.Text, "▲ ") || strings.HasPrefix(r.Text, "▼ ") || strings.Contains(r.Text, " is live: ▲") || strings.Contains(r.Text, " is live: ▼") {
 			parts = strings.Split(r.Text, " · ▼ ")
 			if len(parts) == 2 {
 				parts[1] = "▼ " + parts[1]
@@ -214,8 +225,18 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 			}
 			more = append(more, r.Detail...)
 			for _, d := range more {
+				// A sized change carries its own ▲ / ▼, in colour.
+				mark := ""
+				if strings.HasPrefix(d, "▲ ") || strings.HasPrefix(d, "▼ ") {
+					mark, d = d[:len("▲")], d[len("▲ "):]
+				}
 				ls := Wrap(m, d, FontBody, w-tx-ip-14, 3)
-				ops = append(ops, Op{Kind: OpRoundRect, X: tx + 1, Y: y + 8, W: 4, H: 4, Radius: 2, Fill: col})
+				if mark != "" {
+					mk, mc := factMark(map[string]string{"▲": "buff", "▼": "nerf"}[mark])
+					ops = append(ops, Op{Kind: OpText, X: tx, Y: y, Text: mk, Font: FontSmall, Color: mc})
+				} else {
+					ops = append(ops, Op{Kind: OpRoundRect, X: tx + 1, Y: y + 8, W: 4, H: 4, Radius: 2, Fill: col})
+				}
 				for _, ln := range ls {
 					ops = append(ops, Op{Kind: OpText, X: tx + 12, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
 					y += lineH(FontBody)

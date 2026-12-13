@@ -85,7 +85,7 @@ func TestCatchUpExpands(t *testing.T) {
 	}
 	// The row names every change with its size; opened, it adds the
 	// counts and never says a change twice (founder, 2026-12-12).
-	if countIn(closed, "3 buffs") != 0 || countIn(open, "3 buffs") != 1 || countIn(open, "nerfed:") != 0 {
+	if countIn(closed, "3 buffs") != 0 || countIn(open, "3 buffs") != 1 || countIn(closed, "→") != 0 || countIn(open, "→") == 0 {
 		t.Fatal("the patch row names its changes once; opened, it adds the counts")
 	}
 }
