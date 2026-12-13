@@ -36,6 +36,7 @@ type Item struct {
 	Set      string     `json:"set,omitempty"`
 	Icon     string     `json:"icon,omitempty"`
 	Source   string     `json:"source,omitempty"` // "Onyxia · Onyxia's Lair" (adventure journal)
+	Data     string     `json:"data,omitempty"`   // the namespace when not WoW Forever's own ("static-classic1x-us")
 }
 
 // WowheadItem: the item's Wowhead Forever page (where it drops, quests,

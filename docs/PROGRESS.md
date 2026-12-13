@@ -8,6 +8,9 @@
 
 
 
+## 2026-12-12 — v0.73.1: item data from Classic when Forever lacks it
+- The v0.73.0 item job found the WoW Forever namespace's adventure journal empty (0 instances) and 215 of 266 items missing. The job now tries Classic Era's and Classic's namespaces for missing items and for the journal; such items say "Stats from Classic Era's item data; WoW Forever may differ."
+
 ## 2026-12-12 — v0.73.0: sets, enchants and compare (founder: "add BIS gear and enchants … compare … + or minus … pieces of gear … where the gear is from")
 - Character panel: "Wear a set" (BiS, pre-raid BiS and dungeon gear per spec, enchants included, from the weekly Warcraft Logs job); enchants per slot (what top players use; stats read from the enchant's name); the slot picker compares each item with the one you wear (+/− per stat) and says where it's from (adventure journal: boss and instance; else its Wowhead page).
 - Build stats: "Talents + gear", "Talents" or "Gear"; compare with saved builds, top players' talents or any set; Yours / Theirs / +/−; the different pieces and the different talents listed.
