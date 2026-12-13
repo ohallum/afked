@@ -52,6 +52,13 @@ func TestSizesSayWhat(t *testing.T) {
 			t.Errorf("%q\n got %q\nwant %q", in, got, want)
 		}
 	}
+	// "stat-increase" isn't the verb ("Alchemy All stat"); "Rewards" is a section.
+	if got := Quantify(Fact{Kind: "buff", Text: "Professions Alchemy All stat-increase Elixirs with a 30 minute duration have had their duration increased to 1 hour"}).Subject; got != "Elixirs with a 30 minute duration" {
+		t.Errorf("Alchemy subject %q", got)
+	}
+	if got := Quantify(Fact{Kind: "buff", Text: "Rewards Damaged Undermine Supply Crate Now provides significantly increased yields"}).Subject; got != "Damaged Undermine Supply Crate" {
+		t.Errorf("crate subject %q", got)
+	}
 	c := Quantify(Fact{Kind: "nerf", Text: "Deepscar Brute’s War Stomp damage reduced by 30%, Cleave damage reduced by 40%, Cleave now chains to 3 targets (was 5)"})
 	if c.Pct != -30 {
 		t.Errorf("War Stomp: %+v", c)

@@ -118,7 +118,10 @@ func foldRepeats(stories []Story, latest *Story, game string) []Story {
 					// The headline's own news stays on its card even when
 					// another story said it too (founder, 2026-12-12: "25%
 					// Melee Damage" showed only the leftovers).
-					if covered[k] && !headlineFact(s.Title, f.Text, ign) {
+					if covered[k] {
+						if headlineFact(s.Title, f.Text, ign) {
+							stories[i].Echo = append(stories[i].Echo, f)
+						}
 						k++
 						continue
 					}

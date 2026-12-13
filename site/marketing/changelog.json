@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.72.2",
+  "date": "2026-12-12",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "The 30-second catch-up shows a patch's whole summary, buffs and nerfs on their own lines, instead of cutting it off after two lines."
+   },
+   {
+    "kind": "fix",
+    "text": "Clearer change names: \"Elixirs with a 30 minute duration\", \"Damaged Undermine Supply Crate\"."
+   },
+   {
+    "kind": "fix",
+    "text": "A change two articles report is said once in the catch-up, and still leads the card of the article whose headline is about it."
+   }
+  ]
+ },
+ {
   "version": "0.72.1",
   "date": "2026-12-12",
   "changes": [

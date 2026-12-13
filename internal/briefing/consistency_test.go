@@ -78,7 +78,7 @@ func TestOneSummaryEverywhere(t *testing.T) {
 	if len(pts) == 0 || !strings.Contains(pts[0].Text, "melee damage") {
 		t.Fatalf("the headline's own change must lead its card: %+v", pts)
 	}
-	if !strings.HasPrefix(StorySummary(raid), "▼ Barrow Deeps") {
-		t.Fatalf("the summary leads with the headline's change: %q", StorySummary(raid))
+	if !strings.HasPrefix(CardSummary(raid), "▼ Barrow Deeps") {
+		t.Fatalf("the card's summary leads with the headline's change: %q", CardSummary(raid))
 	}
 }

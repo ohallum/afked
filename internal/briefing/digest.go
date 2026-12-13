@@ -192,6 +192,8 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 
 	// AFKed's condensation: concrete changes first, with their sizes.
 	var factKeysOlder [][]string
+	// The headline's own changes lead its reader, even when said elsewhere.
+	s.Facts = append(append([]intel.Fact{}, s.Echo...), s.Facts...)
 	if len(s.Facts) > 0 {
 		sum := intel.Summarize(s.Facts)
 		// Counts only for patch notes: "2 fixes" on an article that lists

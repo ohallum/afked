@@ -51,9 +51,9 @@ func Quantify(f Fact) Change {
 	}
 	// The subject ends at the verb ("Feng 82 damage | increased from…");
 	// only without a verb does it end at the first number.
-	if loc := reSubjVerb.FindStringIndex(t); loc != nil && loc[0] > 2 {
+	if loc := verbAt(reSubjVerb, t); loc != nil && loc[0] > 2 {
 		c.Subject = strings.TrimSpace(strings.Trim(t[:loc[0]], " -–•*:,"))
-	} else if loc := reSubjCut.FindStringIndex(t); loc != nil && loc[0] > 2 {
+	} else if loc := verbAt(reSubjCut, t); loc != nil && loc[0] > 2 {
 		c.Subject = strings.TrimSpace(strings.Trim(t[:loc[0]], " -–•*:,"))
 	}
 	// Verb-first lines ("Decreased Minimap zoom out for Birdseye Perk from
@@ -143,7 +143,7 @@ var (
 	reParenAside = regexp.MustCompile(`\s*\([^)]*\)`)
 	rePctAny     = regexp.MustCompile(`(\d+(?:[.,]\d+)?)\s*%`)
 	reRankWord   = regexp.MustCompile(`(?i)\branks?\b`)
-	reBlizzPath  = regexp.MustCompile(`^(Dungeons and Raids|Classes|Professions|Items|General|PvP|Quests|Creatures and NPCs|World Events)\s+(\p{Lu})`)
+	reBlizzPath  = regexp.MustCompile(`^(Dungeons and Raids|Classes|Professions|Items|General|PvP|Quests|Rewards|Creatures and NPCs|World Events)\s+(\p{Lu})`)
 )
 
 var reVerbFirst = regexp.MustCompile(`(?i)^\s*(?:increased|decreased|reduced|raised|lowered|improved|adjusted|buffed|nerfed|lengthened|shortened)\s+(?:the\s+)?(.{3,60}?)\s+(?:from|by|to)\b`)
@@ -240,7 +240,7 @@ func (c Change) Compact() string {
 	return out + " (" + c.PctLabel() + ")"
 }
 
-var reSubjVerb = regexp.MustCompile(`(?i)\s*(?::|\b(?:has been|have been|is now|are now|was|were|now|will|can|from|by|increased?|decreased?|reduced?|raised|lowered|buff(?:ed|s)?|nerf(?:ed|s)?|adjusted|changed|fixed|fixes)\b)`)
+var reSubjVerb = regexp.MustCompile(`(?i)\s*(?::|\b(?:has been|have been|has had|have had|has had|have had|is now|are now|was|were|now|will|can|from|by|increased?|decreased?|reduced?|raised|lowered|buff(?:ed|s)?|nerf(?:ed|s)?|adjusted|changed|fixed|fixes)\b)`)
 
 // stripSectionLabel drops a leading all-caps label ("MULTIPLAYER: ",
 // "ZOMBIES - ", "CONTESTED (PvP) ADJUSTMENTS: ") from a patch line.
@@ -275,7 +275,7 @@ var reChangeVerb = regexp.MustCompile(`(?i)\s+(?:has been |have been |is |are |w
 // ("Priest Power Word: Shield shield increased by 6.9%…" → "Priest Power
 // Word: Shield"). "" when there's no clear, short subject.
 func ChangeSubject(text string) string {
-	loc := reChangeVerb.FindStringIndex(text)
+	loc := verbAt(reChangeVerb, text)
 	if loc == nil || loc[0] == 0 {
 		return ""
 	}
@@ -319,4 +319,19 @@ var (
 func byFirst(t string) bool {
 	b, w := reByPct.FindStringIndex(t), reToWas.FindStringIndex(t)
 	return b != nil && w != nil && b[0] < w[0]
+}
+
+// verbAt: the first match that is a word of its own: "stat-increase
+// Elixirs" isn't the verb (founder, 2026-12-12: "Alchemy All stat").
+func verbAt(re *regexp.Regexp, t string) []int {
+	for _, loc := range re.FindAllStringIndex(t, -1) {
+		if i := loc[0]; i > 0 && (t[i-1] == '-' || (t[i] == ' ' && i+1 < len(t) && i > 0 && t[i-1] == '-')) {
+			continue
+		}
+		if j := strings.IndexFunc(t[loc[0]:loc[1]], func(r rune) bool { return r != ' ' }); j > 0 && loc[0]+j-1 >= 0 && t[loc[0]+j-1] == '-' {
+			continue
+		}
+		return loc
+	}
+	return nil
 }

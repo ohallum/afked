@@ -140,12 +140,15 @@ type Story struct {
 	Confidence intel.Confidence
 	Sources    []string     // every source that reported it, most trusted first
 	Facts      []intel.Fact // concrete changes (buff/nerf/fix/reward/deadline)
-	Ends       time.Time    // event/offer end, when stated
-	MemberIDs  []string     // all merged item IDs (never repeated)
-	Claim      intel.Claim  // fact / opinion / recommendation / speculation / disputed
-	Evidence   []intel.Evidence
-	Value      []string // why it earns its place (directive §26)
-	Velocity   float64  // engagement per hour (trending)
+	// Echo: the headline's own changes another story already said; kept
+	// for this story's card and reader, never for the catch-up (said once).
+	Echo      []intel.Fact
+	Ends      time.Time   // event/offer end, when stated
+	MemberIDs []string    // all merged item IDs (never repeated)
+	Claim     intel.Claim // fact / opinion / recommendation / speculation / disputed
+	Evidence  []intel.Evidence
+	Value     []string // why it earns its place (directive §26)
+	Velocity  float64  // engagement per hour (trending)
 	// Older: shown because nothing newer exists (founder: always populate
 	// Meta/Guides/Media with the most recent available, clearly dated).
 	Older bool
@@ -2042,6 +2045,13 @@ func genericSubject(subj string) bool {
 // section and every card.
 func StorySummary(s Story, pins ...string) string {
 	return ChangeSummary(headlineFirst(s), pins...)
+}
+
+// CardSummary: StorySummary for the story's own card, with the headline's
+// changes another story also said (they're what the headline is about).
+func CardSummary(s Story, pins ...string) string {
+	s.Facts = append(append([]intel.Fact{}, s.Echo...), s.Facts...)
+	return StorySummary(s, pins...)
 }
 
 func headlineFirst(s Story) []intel.Fact {

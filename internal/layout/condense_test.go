@@ -79,7 +79,7 @@ func TestCardsLeadWithTheSummary(t *testing.T) {
 	b := briefing.Demo(catchNow)
 	idx := -1
 	for i, s := range b.Stories {
-		if briefing.StorySummary(s) != "" {
+		if briefing.CardSummary(s) != "" {
 			idx = i
 			break
 		}
@@ -87,12 +87,34 @@ func TestCardsLeadWithTheSummary(t *testing.T) {
 	if idx < 0 {
 		t.Skip("the demo has no multi-change story")
 	}
-	sum := briefing.StorySummary(b.Stories[idx])
+	sum := briefing.CardSummary(b.Stories[idx])
 	for _, td := range gameTabs(b) {
 		L := Build(b, UIState{Tab: td.id}, ApproxMeasurer{}, 880, 1e5, catchNow)
 		tx := strings.Join(strings.Fields(allText(L)), " ")
 		if strings.Contains(tx, b.Stories[idx].Title) && !strings.Contains(tx, strings.Fields(sum)[1]) {
 			t.Fatalf("%s: the card for %q doesn't lead with its summary %q", td.label, b.Stories[idx].Title, sum)
 		}
+	}
+}
+
+// TestCatchUpShowsTheWholeSummary (founder, 2026-12-12): two lines cut the
+// summary ("Warlock Drain Life (u…"); a change row is shown whole.
+func TestCatchUpShowsTheWholeSummary(t *testing.T) {
+	hot := briefing.Story{Item: sources.Item{ID: "h9", Title: "WoW: Forever Hotfixes - December 9, 2026", URL: "https://worldofwarcraft.blizzard.com/x9", Published: catchNow.Add(-30 * time.Hour), Category: sources.CatPatch, Official: true, Source: "Blizzard"},
+		Section: intel.Updates, Confidence: intel.Official, Score: 90,
+		Facts: []intel.Fact{
+			{Kind: "buff", Text: "Mage Ice Barrier base points of Ranks 1 and 2 increased by 20% and Rank 3 by 10%"},
+			{Kind: "buff", Text: "Mana Shield base points of Ranks 1-4 increased by 20% and Rank 5 by 8%"},
+			{Kind: "buff", Text: "Fire Ward and Frost Ward base points of Ranks 1-3 increased by 30% and Rank 4 by 15%"},
+			{Kind: "buff", Text: "Priest Power Word: Shield base points of Ranks 1-6 increased by 30%, Rank 7 increased 20%, Rank 8 by 15%, and Rank 9 by 7%"},
+			{Kind: "buff", Text: "Warlock Drain Life base points of Ranks 1-4 increased by 20% and Rank 5 by 9%"},
+		}}
+	b := briefing.Briefing{GameName: "WoW Forever", GameKey: "bnet-wow@forever", Stories: []briefing.Story{hot}, Generated: catchNow, CachedAt: catchNow}
+	if p := briefing.Compose(b, catchNow); len(p.CatchUp) == 0 {
+		t.Skip("no catch-up row for the synthetic story")
+	}
+	tx := strings.Join(strings.Fields(allText(Build(b, UIState{}, ApproxMeasurer{}, 440, 1e5, catchNow))), " ")
+	if !strings.Contains(tx, "Warlock Drain Life (up to +20%)") {
+		t.Fatalf("the catch-up cut its summary: %s", tx)
 	}
 }
