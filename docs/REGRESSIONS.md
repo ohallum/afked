@@ -317,3 +317,9 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | Healing and spell damage are one line each in build stats, however Classic words them | internal/buildlab:TestGearSetsAndEnchants |
 | 2026-12-13 | "Help make AFKed better" shows in full at Standard width (no room kept for an absent partner) and its sparkle shows at Compact (Settings in the profile menu there) | internal/layout:TestPulseButtonFits |
 | 2026-12-13 | Opening from the minimized icon with new items: no see-through crossfade | internal/overlay:TestMinimizeWhileLoading |
+| 2026-12-13 | Build Lab text fields take typing (no WM_CHAR route); Ctrl+Z / Ctrl+Y undo and redo in Build Lab | internal/overlay:TestBuildLabTyping |
+| 2026-12-13 | Global game search: any catalog game from any briefing (LoL, Dota 2, Minecraft, Elden Ring) | internal/layout:TestGlobalGameSearch |
+| 2026-12-13 | Inline bold is text, not a heading ("released for ." lost ELDEN RING); a bold weapon heads its "→" lines | internal/sources:TestInlineBoldIsText |
+| 2026-12-13 | Other games of a series out of every surface (GTA 6 in GTA V, roman numerals, initials); sanitizer drops bare arrows and lost nouns, strips chapter times, "Nerfed:" and "Reported by" | internal/briefing:TestSeriesAndSanitizer |
+| 2026-12-13 | Header, body and end line counts agree; no "All caught up" beside unread news | internal/layout:TestCountersAgree |
+| 2026-12-13 | Gear pickers offer only the class's armor (Mage: cloth) | internal/buildlab:TestClassArmor |

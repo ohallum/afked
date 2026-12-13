@@ -540,10 +540,13 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 						break
 					}
 					a, b := firstNonEmptyS(g.A, "empty"), firstNonEmptyS(g.B, "empty")
+					label := g.Slot
 					if g.ItemA == g.ItemB {
+						// Same item, different enchant: say so (tester P3).
 						a, b = firstNonEmptyS(g.EnchA, "no enchant"), firstNonEmptyS(g.EnchB, "no enchant")
+						label = g.Slot + " enchant"
 					}
-					for _, l := range Wrap(m, g.Slot+": "+a+" → "+b, FontBadge, in, 2) {
+					for _, l := range Wrap(m, label+": "+a+" → "+b, FontBadge, in, 2) {
 						body = append(body, Op{Kind: OpText, X: x + pad, Y: cy, Text: l, Font: FontBadge, Color: T.Text2})
 						cy += lineH(FontBadge)
 					}

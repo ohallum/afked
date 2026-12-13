@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.75.0",
+  "date": "2026-12-13",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Search any game from any briefing: type its name and open its catch-up."
+   },
+   {
+    "kind": "fix",
+    "text": "Build Lab text boxes take typing again, and Ctrl+Z / Ctrl+Y undo and redo your build."
+   },
+   {
+    "kind": "fix",
+    "text": "Cleaner briefings: no other games of a series (GTA 6 in GTA V), no lost weapon names, counts that match, and merch and crash fixes no longer lead."
+   }
+  ]
+ },
+ {
   "version": "0.74.0",
   "date": "2026-12-13",
   "changes": [

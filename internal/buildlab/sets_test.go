@@ -63,3 +63,20 @@ func TestGearSetsAndEnchants(t *testing.T) {
 		t.Fatal("where it's from")
 	}
 }
+
+// TestClassArmor (tester, 2026-12-13: the Mage head list offered plate and
+// mail helms): pickers offer what the class can wear.
+func TestClassArmor(t *testing.T) {
+	plate := Item{Name: "Lionheart Helm", Slot: "Head", Kind: "Plate"}
+	mail := Item{Name: "Black Dragonscale Headgear", Slot: "Head", Kind: "Mail"}
+	cloth := Item{Name: "Dreamweave Circlet", Slot: "Head", Kind: "Cloth"}
+	if CanWear("Mage", "Head", plate) || CanWear("Mage", "Head", mail) || !CanWear("Mage", "Head", cloth) {
+		t.Fatal("a Mage wears cloth")
+	}
+	if !CanWear("Warrior", "Head", plate) || !CanWear("Hunter", "Head", mail) || CanWear("Rogue", "Head", mail) {
+		t.Fatal("Warrior plate, Hunter mail, Rogue leather")
+	}
+	if !CanWear("Mage", "Back", Item{Kind: "Cloth"}) || !CanWear("Mage", "Head", Item{}) {
+		t.Fatal("cloaks, and items of unknown type, stay listed")
+	}
+}

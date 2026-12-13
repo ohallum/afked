@@ -82,3 +82,27 @@ func TestOneSummaryEverywhere(t *testing.T) {
 		t.Fatalf("the card's summary leads with the headline's change: %q", CardSummary(raid))
 	}
 }
+
+// TestSeriesAndSanitizer (tester P0/P1, 2026-12-13, tests (c) and (d)): GTA 6
+// is not GTA V's; a line with a lost name or a bare arrow is never shown;
+// a month-old patch is never NEW.
+func TestSeriesAndSanitizer(t *testing.T) {
+	for title, other := range map[string]bool{"GTA 6 boss reveals Lucia's story": true, "Grand Theft Auto VI trailer 3": true, "GTA Online: Free Maibatsu MonstroCiti": false, "GTA V Story Mode Tips": false} {
+		if otherInSeries("Grand Theft Auto V", title) != other {
+			t.Errorf("%q other-in-series should be %v", title, other)
+		}
+	}
+	if !otherInSeries("Diablo IV", "Diablo 3 Season 35 starts") || otherInSeries("Diablo IV", "Diablo IV Season 16") {
+		t.Error("Diablo IV vs Diablo 3")
+	}
+	for _, bad := range []string{"→ Reduced the stamina consumption of weapon-throwing attacks", "has been released for . This patch aims to bring support the , scheduled"} {
+		if _, ok := Sanitize(bad); ok {
+			t.Errorf("shown: %q", bad)
+		}
+	}
+	for in, want := range map[string]string{"6:52 STORM PROTECTION reduced to 30%": "STORM PROTECTION reduced to 30%", "Nerfed: First draw time increased": "First draw time increased", "Reported by 2 sources: Crypto EMP deals 50 shield damage": "Crypto EMP deals 50 shield damage"} {
+		if got, ok := Sanitize(in); !ok || got != want {
+			t.Errorf("Sanitize(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

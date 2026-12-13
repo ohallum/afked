@@ -37,6 +37,31 @@ type Item struct {
 	Icon     string     `json:"icon,omitempty"`
 	Source   string     `json:"source,omitempty"` // "Onyxia · Onyxia's Lair" (adventure journal)
 	Data     string     `json:"data,omitempty"`   // the namespace when not WoW Forever's own ("static-classic1x-us")
+	Kind     string     `json:"kind,omitempty"`   // armor or weapon type: "Cloth", "Plate", "Staff"
+}
+
+// armorBySlot: slots where armor type matters (a cloak is cloth for all).
+var armorBySlot = map[string]bool{"Head": true, "Shoulder": true, "Chest": true, "Wrist": true, "Hands": true, "Waist": true, "Legs": true, "Feet": true}
+
+// classArmor: the heaviest armor each Classic class can wear (from level
+// 40 for mail and plate, which the picker doesn't model).
+var classArmor = map[string]int{"Mage": 1, "Priest": 1, "Warlock": 1, "Druid": 2, "Rogue": 2, "Hunter": 3, "Shaman": 3, "Warrior": 4, "Paladin": 4}
+
+var armorRank = map[string]int{"cloth": 1, "leather": 2, "mail": 3, "plate": 4}
+
+// CanWear: whether a class can wear an item in a slot (tester, 2026-12-13:
+// the Mage head list offered Lionheart Helm and Black Dragonscale). Items
+// whose type isn't known yet stay listed.
+func CanWear(className, slot string, it Item) bool {
+	if !armorBySlot[slot] || it.Kind == "" {
+		return true
+	}
+	r, ok := armorRank[strings.ToLower(it.Kind)]
+	if !ok {
+		return true // "Miscellaneous" (shirts, held items)
+	}
+	limit, ok := classArmor[className]
+	return !ok || r <= limit
 }
 
 // WowheadItem: the item's Wowhead Forever page (where it drops, quests,

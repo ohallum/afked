@@ -41,3 +41,20 @@ func TestBoldWeaponHeading(t *testing.T) {
 		t.Fatalf("%s", got)
 	}
 }
+
+// TestInlineBoldIsText (tester P0, 2026-12-13, Elden Ring): bold inside a
+// sentence is kept ("has been released for ." lost "ELDEN RING"); a weapon
+// in bold on its own line heads the "→" lines under it ("Buffed: →").
+func TestInlineBoldIsText(t *testing.T) {
+	raw := "[p]Patch 1.17 has been released for [b]ELDEN RING[/b]. This patch aims to bring support the [b]Tarnished Pack DLC[/b], scheduled for release on [b]Friday, August 28, 2026[/b], and to implement gameplay balance adjustments.[/p]" +
+		"[p][b]Throwing Daggers[/b][/p][list][*]→ Reduced the stamina consumption of weapon-throwing attacks[*]→ Increased the power of weapon-throwing attacks[/list]"
+	got := strings.Join(ExtractHighlights(raw, 10), "\n")
+	for _, want := range []string{"released for ELDEN RING", "support the Tarnished Pack DLC", "Throwing Daggers: Reduced the stamina consumption", "Throwing Daggers: Increased the power"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "→") || strings.Contains(got, "for .") {
+		t.Fatalf("a lost name or a bare arrow:\n%s", got)
+	}
+}

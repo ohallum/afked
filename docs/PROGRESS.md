@@ -8,6 +8,11 @@
 
 
 
+## 2026-12-13 — v0.75.0: the tester's v0.73.1 scorecard (P0 first)
+- P0: Build Lab fields take typing (they had no keyboard route) and Ctrl+Z / Ctrl+Y undo and redo; global game search finds any catalog game from any briefing; Elden Ring names survive (inline bold kept), no "→" without a name, verb-based direction, month-old patches never NEW.
+- P1: GTA 6 out of GTA V (removed from every surface); press articles about other games off-topic (Armored Core); merch, tech help, Refer-a-Friend and player cards as asides; pulled offers aren't rewards; one count for header, body, "more in What's New" and the end line ("That's everything new" instead of "All caught up" under unread news); sanitizer on catch-up details (chapter times, "Nerfed:", "Reported by"); closed catch-up rows carry their first key line.
+- P2: gear pickers by class armor (the item job now records armor type), the item list replaces the doll while open, "Wrist enchant:" in compare.
+
 ## 2026-12-13 — v0.74.0: founder's morning review
 - Data files (talents, items, builds) check for a newer copy hourly with If-Modified-Since: the 245-item file had waited a day on the founder's PC, so BiS sets showed without stats or icons.
 - Character panel: full item names (two lines), the enchant below in green, the tooltip says where to find the item's source; healing and spell damage merged into one line each.

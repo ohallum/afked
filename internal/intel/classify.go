@@ -25,6 +25,8 @@ var (
 	reFlairTalk = regexp.MustCompile(`(?i)(discussion|feedback|question|complaint|rant|opinion|suggestion|news|leak|speculation)`)
 )
 
+var reNotAnOffer = regexp.MustCompile(`(?i)\b(pulled|misleading|scam(med)?|backlash|refund(s|ed)?|lawsuit|sued|banned|fake)\b`)
+
 // Classify assigns an item to one section. A patch that mentions an event
 // is still a change; a meme about a nerf is still culture.
 func Classify(it sources.Item) Section {
@@ -85,6 +87,12 @@ func Classify(it sources.Item) Section {
 	// Launch Celebration Over" sat in Don't Miss Out and Your Next Move).
 	if IsOver(t) && role != "community" && role != "creator" {
 		return Updates
+	}
+	// News about an offer that was pulled or called misleading is news, not
+	// something to claim (tester P1, 2026-12-13, Fortnite: "Claim" on a
+	// creator code Epic pulled).
+	if reNotAnOffer.MatchString(t) && role != "official" {
+		return Community
 	}
 	switch {
 	case reHealth.MatchString(t) && (role == "official" || role == "dev" || it.Engagement >= 1000 || role == "site"):

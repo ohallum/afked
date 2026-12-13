@@ -859,26 +859,62 @@ var reBareUpdate = regexp.MustCompile(`^(?:(?:[\p{Lu}\d][\w'’.&-]*:?|of|the|an
 // reFixLine: a line that only fixes something.
 var reFixLine = regexp.MustCompile(`(?i)^(fixed|fixes|resolved|addressed)\b`)
 
-var reSeriesNumber = regexp.MustCompile(`^(.*\S)\s+(\d{1,2})$`)
+var reSeriesNumber = regexp.MustCompile(`^(.*\S)\s+(\d{1,2}|[IVX]{1,5})(?:\s*[:\-–].*)?$`)
 
-// otherInSeries: the headline names another numbered game of the same
-// series (game "Path of Exile 2", headline "Path of Exile 1: Covens of
-// Umbra Launches Soon"; founder review 2026-12-12).
+// otherInSeries: the headline is about another numbered game of the same
+// series ("GTA 6" in a GTA V briefing; "Diablo 3" in Diablo IV's). Roman
+// and arabic numbers are the same; "GTA" is "Grand Theft Auto" (tester P1,
+// 2026-12-13: 4 of 5 GTA V catch-up rows were GTA 6 rumours).
 func otherInSeries(game, title string) bool {
 	m := reSeriesNumber.FindStringSubmatch(strings.TrimSpace(game))
 	if m == nil {
 		return false
 	}
-	re, err := regexp.Compile(`(?i)\b` + regexp.QuoteMeta(m[1]) + `\s*(\d{1,2})\b`)
+	own := seriesNum(m[2])
+	if own == 0 {
+		return false
+	}
+	names := []string{regexp.QuoteMeta(m[1])}
+	if w := strings.Fields(m[1]); len(w) >= 2 {
+		ini := ""
+		for _, x := range w {
+			ini += string([]rune(x)[0])
+		}
+		names = append(names, regexp.QuoteMeta(ini)) // "GTA"
+	}
+	re, err := regexp.Compile(`(?i)\b(?:` + strings.Join(names, "|") + `)\s*(\d{1,2}|[ivx]{1,5})\b`)
 	if err != nil {
 		return false
 	}
 	for _, x := range re.FindAllStringSubmatch(title, -1) {
-		if x[1] != m[2] {
+		if n := seriesNum(x[1]); n != 0 && n != own {
 			return true
 		}
 	}
 	return false
+}
+
+// seriesNum: "6" or "VI" → 6 (0 when neither).
+func seriesNum(s string) int {
+	if n, err := strconv.Atoi(s); err == nil {
+		return n
+	}
+	val := map[rune]int{'I': 1, 'V': 5, 'X': 10}
+	total, prev := 0, 0
+	r := []rune(strings.ToUpper(s))
+	for i := len(r) - 1; i >= 0; i-- {
+		v := val[r[i]]
+		if v == 0 {
+			return 0
+		}
+		if v < prev {
+			total -= v
+		} else {
+			total += v
+			prev = v
+		}
+	}
+	return total
 }
 
 var (
@@ -1009,7 +1045,15 @@ func importanceIn(b Briefing, s Story) int {
 // 2026-12-12: Major Sticker Shop, PoE 2 Mystery Box / Twitch Drops /
 // Discord avatar, a free holiday costume, a purple campfire toy). Kept in
 // What's New; never in Catch Up or Meta.
-var rePromo = regexp.MustCompile(`(?i)\b(sticker (shop|capsule)|mystery box|twitch drops?|prime gaming|discord (nitro|avatar|quest)|avatar decoration|unlock .{0,30}(costume|skin) for free|store (update|refresh)|item shop|bundle|supporter packs?|toy\b|mount (sale|bundle)|battle\.net (turns?|turned|recap|anniversary|30))`)
+var rePromo = regexp.MustCompile(`(?i)\b(sticker (shop|capsule)|mystery box|twitch drops?|prime gaming|discord (nitro|avatar|quest)|avatar decoration|unlock .{0,30}(costume|skin) for free|store (update|refresh)|item shop|bundle|supporter packs?|toy\b|mount (sale|bundle)|battle\.net (turns?|turned|recap|anniversary|30)` +
+	// Merchandise and speculation sit low too (tester P1, 2026-12-13:
+	// Elden Ring led with a keycap and figures; Fortnite led with a leak;
+	// PoE 2 with Refer-a-Friend; VALORANT with a player card).
+	`|keycaps?|figuarts|figures? (series|line|collection)|replicas?|statues?|merch(andise)?|plush(ies)?|apparel|collector'?s edition|art ?book|vinyl` +
+	`|refer.a.friend|player card|special drops?` +
+	// Tech help isn't news (tester P1, 2026-12-13: PoE 2 led with "How to
+	// fix … crashing").
+	`|how to fix .{0,60}(crash|crashing|disconnect|error|stutter|lag)|best .{0,40}(graphics|pc) settings)`)
 
 // sizedLines: a story's changes for its opened catch-up row, one a line
 // with its size ("▲ Warlock Drain Life (up to +20%)"), the headline's first.
@@ -1093,6 +1137,13 @@ func onceAcrossRows(rows []CatchRow, game []string) []CatchRow {
 			// A sized line spells out its own row's summary: checked
 			// against the other rows only.
 			marked := strings.HasPrefix(d, "▲ ") || strings.HasPrefix(d, "▼ ")
+			if !marked && !reCountsDetail.MatchString(d) {
+				clean, ok := Sanitize(d) // one sanitizer on every surface
+				if !ok {
+					continue
+				}
+				d = clean
+			}
 			skip := -1
 			if marked {
 				skip = own

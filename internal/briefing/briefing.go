@@ -610,12 +610,29 @@ func Build(in Input) Briefing {
 	b.Profile = in.Profile
 	b.LatestPatch, b.LatestPatchNew = latestPatch(in)
 	b.TopVideos = topVideos(in, b.Stories)
+	vk := b.TopVideos[:0]
+	for _, v := range b.TopVideos {
+		if !otherInSeries(in.GameName, v.Title) {
+			vk = append(vk, v) // the GTA VI trailer isn't GTA V's Worth Watching
+		}
+	}
+	b.TopVideos = vk
 	b.Library = library(in, b.Stories)
 	b.Mode = modeFor(b.AwayFrom, in.Now)
 	b.StillOpen = stillOpen(in, b.Stories)
 	if b.Mode == ModeReturning {
 		b.SincePatches = sincePatches(in, b.AwayFrom)
 	}
+	// Another game of the series is another game (tester P1, 2026-12-13:
+	// GTA 6 rumours filled GTA V's briefing): out of every surface and
+	// every count, not only the catch-up.
+	keep := b.Stories[:0]
+	for _, st := range b.Stories {
+		if !otherInSeries(in.GameName, st.Title) {
+			keep = append(keep, st)
+		}
+	}
+	b.Stories = keep
 	b.Stories = mergeRelated(b.Stories, in.GameName)
 	b.Stories = foldRepeats(b.Stories, b.LatestPatch, in.GameName) // the same change is said once
 	for i := range b.Stories {
@@ -1057,6 +1074,11 @@ func latestPatch(in Input) (*Story, bool) {
 		if !in.Game.LastEnd.IsZero() && best.Published.Before(in.Game.LastEnd) {
 			isNew = false
 		}
+	}
+	// A month-old patch is never NEW, played or not (tester P0, 2026-12-13:
+	// Elden Ring's Aug 27 patch was badged NEW in December).
+	if in.Now.Sub(best.Published) > 30*24*time.Hour {
+		isNew = false
 	}
 	return st, isNew
 }

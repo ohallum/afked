@@ -36,8 +36,19 @@ func (c *Catalog) OffTopic(key, title string) bool {
 			}
 		}
 	}
+	// Games AFKed doesn't cover that share a publisher or a world with one
+	// it does (tester P1, 2026-12-13: Armored Core in Elden Ring's Meta).
+	for _, k := range otherGames {
+		if strings.Contains(t, " "+k+" ") {
+			return true
+		}
+	}
 	return false
 }
+
+// otherGames: names of games outside the catalog that press coverage of a
+// catalog game's publisher often mentions.
+var otherGames = []string{"armored core", "runescape 3", "rs3", "dark souls", "bloodborne", "duskbloods"}
 
 // Words that are also game names or initialisms but appear in ordinary
 // titles; they never mark a title as another game's.

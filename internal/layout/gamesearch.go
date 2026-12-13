@@ -1,0 +1,93 @@
+package layout
+
+import (
+	"sort"
+	"strings"
+	"sync"
+
+	"afked/internal/catalog"
+)
+
+// Global game search (tester P0, 2026-12-13: "Searching 'league of legends'
+// still only searches inside the currently open game"; LoL, Dota 2,
+// Minecraft, Roblox and others were unreachable). The search page finds
+// any catalog game by name or alias and opens its briefing.
+
+var (
+	gameIndexOnce sync.Once
+	gameIndex     []GameHit
+)
+
+// GameHit: a catalog game the search found.
+type GameHit struct {
+	Key, Name, Blurb string
+	SteamAppID       int
+	names            []string // lower-case name and aliases
+}
+
+func loadGameIndex() []GameHit {
+	gameIndexOnce.Do(func() {
+		cat, err := catalog.Load()
+		if err != nil {
+			return
+		}
+		seen := map[string]bool{}
+		for _, g := range cat.Games {
+			k := strings.ToLower(g.Name)
+			if g.ID == "" || seen[k] {
+				continue // one entry per name (Discover listed some twice)
+			}
+			seen[k] = true
+			h := GameHit{Key: g.ID, Name: g.Name, Blurb: g.Blurb, SteamAppID: g.SteamAppID, names: []string{k}}
+			for _, a := range g.Aliases {
+				h.names = append(h.names, strings.ToLower(a))
+			}
+			gameIndex = append(gameIndex, h)
+		}
+	})
+	return gameIndex
+}
+
+// SearchGames: catalog games matching q (a name or alias that starts with
+// it ranks first, then one containing it), at most n.
+func SearchGames(q string, n int) []GameHit {
+	q = strings.ToLower(strings.TrimSpace(q))
+	if len([]rune(q)) < 2 {
+		return nil
+	}
+	type scored struct {
+		h GameHit
+		s int
+	}
+	var out []scored
+	for _, h := range loadGameIndex() {
+		best := 0
+		for _, nm := range h.names {
+			switch {
+			case nm == q:
+				best = max(best, 3)
+			case strings.HasPrefix(nm, q):
+				best = max(best, 2)
+			case strings.Contains(nm, q) || (len(q) >= 4 && strings.Contains(q, nm) && len(nm) >= 4):
+				best = max(best, 1)
+			}
+		}
+		if best > 0 {
+			out = append(out, scored{h, best})
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].s != out[j].s {
+			return out[i].s > out[j].s
+		}
+		return len(out[i].h.Name) < len(out[j].h.Name)
+	})
+	var res []GameHit
+	for i, o := range out {
+		if i == n {
+			break
+		}
+		res = append(res, o.h)
+	}
+	return res
+}

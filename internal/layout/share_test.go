@@ -65,8 +65,10 @@ func TestShareAFKed(t *testing.T) {
 			t.Fatalf("missing %q", s)
 		}
 	}
-	if b.State == briefing.StateFresh && !strings.Contains(txt, "All caught up") {
-		t.Fatal("caught up after a successful check")
+	// After a successful check: "All caught up" when nothing is unread,
+	// "That's everything new" at the end of new stories (2026-12-13).
+	if n, _ := unreadSummary(b); b.State == briefing.StateFresh && ((n == 0 && !strings.Contains(txt, "All caught up")) || (n > 0 && (strings.Contains(txt, "All caught up") || !strings.Contains(txt, "That's everything new")))) {
+		t.Fatal("the end line contradicts the unread count")
 	}
 	// Success state: same size and place, the game's confirmation.
 	done := Build(b, UIState{Expanded: map[int]bool{}, ShareT: 1}, m, 760, 1600, catchNow)

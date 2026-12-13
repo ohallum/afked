@@ -72,8 +72,9 @@ func TestOverviewStartsWithWhileYouWereAFK(t *testing.T) {
 	if first != "While you were AFK." {
 		t.Fatalf("first content text = %q", first)
 	}
-	if !strings.Contains(L.SVG(0), "A new patch · ") {
-		t.Error("summary line names what changed")
+	// One count everywhere (2026-12-13): the new patch is one of the updates.
+	if !strings.Contains(L.SVG(0), " new updates") {
+		t.Error("summary line says how much is new")
 	}
 }
 
