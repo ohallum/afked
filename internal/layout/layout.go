@@ -963,7 +963,7 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		// the catch-up and the patch section use (founder, 2026-12-12:
 		// "apply the same logic … to all the other parts"); the card opens
 		// to each change in detail.
-		if sum := briefing.StorySummary(s, st.brief.IntelPrefs.Pins...); sum != "" && !expanded && sum != s.Title {
+		if sum := briefing.CardSummary(s, st.brief.IntelPrefs.Pins...); sum != "" && !expanded && sum != s.Title {
 			pts = []briefing.DigestPoint{{Kind: "summary", Text: sum}}
 		}
 		if !expanded && len(pts) > 3 {

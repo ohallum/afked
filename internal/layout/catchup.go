@@ -161,9 +161,25 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 		if open {
 			maxL = 4
 		}
-		for _, ln := range Wrap(m, r.Text, f, tw, maxL) {
-			ops = append(ops, Op{Kind: OpText, X: tx, Y: y, Text: ln, Font: f, Color: T.Text})
-			y += lineH(f)
+		// A change summary is the point of the row: shown whole, buffs and
+		// nerfs on lines of their own (founder, 2026-12-12: the catch-up
+		// must carry the details the patch section has; two lines cut it).
+		parts := []string{r.Text}
+		if strings.HasPrefix(r.Text, "▲ ") || strings.HasPrefix(r.Text, "▼ ") || strings.Contains(r.Text, " is live: ▲") || strings.Contains(r.Text, " is live: ▼") {
+			parts = strings.Split(r.Text, " · ▼ ")
+			if len(parts) == 2 {
+				parts[1] = "▼ " + parts[1]
+			}
+			maxL = 8 // whole: the summary is the row's point
+			if open {
+				maxL = 10
+			}
+		}
+		for _, part := range parts {
+			for _, ln := range Wrap(m, part, f, tw, maxL) {
+				ops = append(ops, Op{Kind: OpText, X: tx, Y: y, Text: ln, Font: f, Color: T.Text})
+				y += lineH(f)
+			}
 		}
 		if k > 0 && w >= 440 && y < rowY+22 {
 			y = rowY + 22

@@ -162,3 +162,4 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 1. **WoW Forever Catch Up:** the Dec 9 hotfix row names Ice Barrier, Mana Shield, Fire and Frost Ward, Power Word: Shield and Drain Life, each with "up to +N%".
 2. **The Dec 11 hotfix row** says Lacerate 10% → 20%, "Health from bandages, food, and healing potions (+25%)", "Mana from drinks (+25%)" and Stormstrike 150% → 100%, not the headline alone.
 3. **What's New:** the same hotfix cards show that same line; open a card to see each change on its own line. The "25% Melee Damage" raid-nerf card starts with the Barrow Deeps melee line.
+4. **(v0.72.2)** No catch-up change row ends in "…": the whole list shows, ▼ nerfs on their own line. The Barrow Deeps melee change appears in one catch-up row only.
