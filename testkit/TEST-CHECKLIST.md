@@ -221,3 +221,14 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 4. Name That NPC no longer has its own card: its mysteries come up inside Loremaster Trivia ("Name That NPC: …").
 5. Your Journey › Locker: equip a title, frame, background and XP bar. All four show in the level strip at the top of AFKed.
 6. WoW Forever › Catch Up: no "Pin classes" control; every class's changes show.
+
+## X. v0.79.0: Don't Stand in the Fire, the Endless Raid
+1. Side Quests › Don't Stand in the Fire › Ranked Gauntlet: the raid warning shows "RAID TIER 01 · ENCOUNTER 01/20", the encounter name and "DON'T STAND IN THE FIRE!", then a 3-2-1 count.
+2. Move with WASD, the arrow keys or (Mouse setting) the held left button. The game never sends keys to your game.
+3. The health bar starts at 100 / 100 HP and goes yellow at 50 and red at 25. Under 10 the portrait and arena pulse. Getting hit flashes red; a potion glows green.
+4. Potions (red +) heal 25; gold-ringed ones heal 50. They blink before they vanish.
+5. Play through a few encounters: Safety Dance lanes, Deep Breath bands, Living Bomb (reach the SAFE ring), Flame Buffet (hide behind a pillar), Blood Siphon (pick up the green vial). Note any that feel unfair.
+6. Wipe: "YOU WIPED.", a death line, tier, encounters, cause, time, damage, healing, potions, flawless. Pull Again starts over; Practice Mechanic opens that encounter.
+7. Practice: the Practice Arena lists all 20; only those you've reached have a Practice button. Practice repeats one encounter and doesn't change your best.
+8. Alt-tab or minimize mid-raid: it pauses. Esc pauses and resumes.
+9. Please note how far you got and how it felt (too hard / too easy) on tier 1.

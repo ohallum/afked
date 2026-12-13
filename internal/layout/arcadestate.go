@@ -27,10 +27,14 @@ type ArcadeState struct {
 	Game    arcade.GameID
 	Daily   bool
 	RunID   string
-	Fire    *arcade.FireRun
+	Fire    *arcade.RaidRun
 	Aim     *arcade.AimRun
 	Loot    *arcade.LootRun
 	Trivia  *arcade.TriviaRun
+	// PickTier: the tier chosen on the Practice Arena screen.
+	PickTier int
+	// Death: the death line on "YOU WIPED." (picked when the run ends).
+	Death string
 	// Ready: seconds of "Ready… Go" left before the clock starts.
 	Ready  float64
 	Paused bool
@@ -110,8 +114,9 @@ func (s *ArcadeState) StartFlight(g arcade.GameID, daily bool, length float64, n
 		RunID: fmt.Sprintf("arcade:%s:%d", g, now.UnixNano())}
 	switch g {
 	case arcade.Fire:
-		s.Fire = arcade.NewFire(seed)
+		s.Fire = arcade.NewRaid(seed, daily, 0, 1)
 		s.Fire.SetInput(arcade.FireInput{})
+		s.Ready = 0 // the raid warning is the countdown
 	case arcade.Aim:
 		s.Aim = arcade.NewAim(seed)
 	case arcade.Loot:
@@ -211,6 +216,9 @@ func (s *ArcadeState) finish() ArcadeEffect {
 	r.Daily = s.Daily
 	r.Theme = s.Theme
 	s.Res = r
+	if s.Fire != nil {
+		s.Death = arcade.DeathLines[(s.Fire.Seed+uint64(s.Fire.Tick))%uint64(len(arcade.DeathLines))]
+	}
 	s.Screen, s.Drag = "result", nil
 	return ArcadeEffect{Finished: true, GiveBack: true}
 }
@@ -233,12 +241,38 @@ func (s *ArcadeState) Do(cmd string, now time.Time) ArcadeEffect {
 	switch verb {
 	case "daily":
 		return s.Start(arcade.GameID(arg), true, now)
+	case "raidpick": // the Practice Arena's encounter list
+		t, e := s.Rec.RaidReached()
+		_ = e
+		*s = ArcadeState{Rec: s.Rec, Theme: s.Theme, FromTab: s.FromTab, Screen: "raidpick", Game: arcade.Fire, PickTier: t, Now: now}
+	case "picktier":
+		var d int
+		fmt.Sscan(arg, &d)
+		t, _ := s.Rec.RaidReached()
+		s.PickTier = max(1, min(t, s.PickTier+d))
+	case "raid": // practice one encounter at a tier
+		var enc, tier int
+		fmt.Sscanf(arg, "%d:%d", &enc, &tier)
+		if enc < 1 || enc > arcade.RaidEncounters || !s.Rec.RaidUnlocked(enc, tier) {
+			return ArcadeEffect{}
+		}
+		*s = ArcadeState{Rec: s.Rec, Theme: s.Theme, FromTab: s.FromTab, Screen: "play", Game: arcade.Fire, PickTier: tier, Now: now,
+			RunID: fmt.Sprintf("arcade:fire:practice:%d", now.UnixNano())}
+		s.Fire = arcade.NewRaid(uint64(now.UnixNano()), false, enc, tier)
+		s.Fire.SetInput(arcade.FireInput{})
+		return ArcadeEffect{TakeKeys: true, Timer: true}
 	case "practice":
 		g, l, _ := strings.Cut(arg, ":")
+		if arcade.GameID(g) == arcade.Fire {
+			return s.Do("raidpick", now)
+		}
 		var length float64
 		fmt.Sscan(l, &length)
 		return s.StartFlight(arcade.GameID(g), false, length, now)
 	case "again":
+		if f := s.Fire; f != nil && f.Practice > 0 {
+			return s.Do(fmt.Sprintf("raid:%d:%d", f.Practice, f.Tier), now)
+		}
 		length := 0.0
 		if s.Trivia != nil {
 			length = s.Trivia.Length
@@ -502,7 +536,8 @@ func ArcadeShareText(r arcade.Result, o arcade.Outcome) string {
 	var line string
 	switch r.Game {
 	case arcade.Fire:
-		line = fmt.Sprintf("I survived %d seconds in Don't Stand in the Fire. My healer is officially unemployed.", r.Score/1000)
+		tier, enc := arcade.RaidScore(r.Score)
+		line = fmt.Sprintf("I reached raid tier %d (%s), encounter %d of 20, in Don't Stand in the Fire. My healer is officially unemployed.", tier, arcade.TierName(tier), enc)
 	case arcade.Aim:
 		line = fmt.Sprintf("I scored %s in Skill Issue (%.0f%% accuracy). Turns out it wasn't my mouse.", score, r.Accuracy)
 	case arcade.Loot:

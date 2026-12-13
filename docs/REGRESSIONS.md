@@ -325,8 +325,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | Gear pickers offer only the class's armor (Mage: cloth) | internal/buildlab:TestClassArmor |
 | 2026-12-13 | A worn BiS set's weapons show by name (and enchant) under their icons, also when the item file lacks one | internal/layout:TestSetWeaponsShow |
 | 2026-12-13 | The weekly Blizzard item job retries throttled and failing calls (weapons were missing from BiS sets: 21 of 266 items failed) and logs each item it can't get | cmd/wowtalents:TestRetryThrottled |
-| 2026-12-13 | AFK Arcade: Don't Stand in the Fire warns ≥0.6 s, is seeded and replays; difficulty keeps rising past 90 s | internal/arcade:TestFireFairAndDeterministic |
-| 2026-12-13 | AFK Arcade: dodging beats standing still (the fight rewards play) | internal/arcade:TestFireDodgeable |
+| 2026-12-13 | Don't Stand in the Fire (Endless Raid since v0.79.0): every hurting ground effect warns ≥0.7 s, enemies show a spawn warning, counts stay capped, a seed is the same raid and a logged run replays | internal/arcade:TestRaidFair |
+| 2026-12-13 | AFK Arcade: dodging beats standing still (the raid rewards play) | internal/arcade:TestRaidDodgeable |
 | 2026-12-13 | AFK Arcade: Skill Issue scoring (100 / streak bonus cap / −25 / never below 0), seeded targets, replay | internal/arcade:TestAimScoring |
 | 2026-12-13 | AFK Arcade: Loot Goblin placement, rotation, drop, replay; a greedy player lands mid-tier | internal/arcade:TestLootBag |
 | 2026-12-13 | AFK Arcade: only verified trivia questions are played; 100/75/50/0; one daily answer; typo-tolerant matching | internal/arcade:TestTriviaVerifiedOnly |
@@ -347,3 +347,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | The equipped title, frame, background and bar each show in the top level strip | internal/layout:TestXPStripShowsCosmetics |
 | 2026-12-13 | Classes aren't pinned: an old class pin reorders nothing, every class shows; no pin control for classes (CoD titles keep theirs) | internal/briefing:TestClassesAllShow |
 | 2026-12-13 | Name That NPC merged into Loremaster Trivia: no NPC question repeats a "which place holds this NPC" question | internal/arcade:TestNoRepeatedTrivia |
+| 2026-12-13 | Endless Raid: tier names, scaling with soft caps, abilities unlocking at tiers 3/5/8/11, 20 encounters opening with Don't Stand in the Fire and closing with Everything Is on Fire | internal/arcade:TestRaidTiers |
+| 2026-12-13 | Endless Raid: the camp heals and the next tier starts (forever), healing stops at 100, Decimate never kills, Inevitable Doom blocks healing, practice repeats one encounter | internal/arcade:TestRaidEndless |
+| 2026-12-13 | Endless Raid on screen: health bar, raid warning, YOU WIPED. results, Practice Mechanic; the Practice Arena opens only reached encounters and keeps only its own records | internal/layout:TestArcadeRuns |
+| 2026-12-13 | Cleaning sweep: three compiled programs without file extensions (afked-capture, afked-probe, updatesign) were committed; the sweep now checks what each file is, not its name | cmd/mksyso:TestNoCompiledProgramsTracked |

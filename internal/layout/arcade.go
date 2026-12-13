@@ -53,6 +53,9 @@ func buildArcade(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	if s.Screen == "result" {
 		title, tcol = th.GameName(s.Game), T.Text
 	}
+	if s.Screen == "raidpick" {
+		title, tcol = "Practice Arena", T.Text
+	}
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: line1(m, title, arcTitle, inner-150), Font: arcTitle, Color: tcol})
 	if th.Exit != "" && s.Screen != "result" {
 		// Back to Azeroth: the game's briefing.
@@ -62,7 +65,16 @@ func buildArcade(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	y += 30
 	sub := th.Tagline
 	if s.Screen == "result" {
-		sub = map[bool]string{true: "Ranked: today's " + strings.ToLower(strings.TrimPrefix(th.DailyName, "Today's ")), false: "Practice: doesn't count for rankings"}[s.Res.Daily]
+		dn := strings.TrimPrefix(strings.TrimPrefix(th.DailyName, "Today's "), "The ")
+		sub = map[bool]string{true: "Ranked: today's " + strings.ToLower(dn), false: "Practice: doesn't count for rankings"}[s.Res.Daily]
+		if s.Game == arcade.Fire && s.Res.Daily {
+			sub = "Ranked Gauntlet: today's raid, the same for everyone"
+		}
+	}
+	if s.Screen == "raidpick" {
+		sub = th.GameName(arcade.Fire) + ": practise any encounter you've reached"
+	} else if s.Screen == "result" && s.Res.Practice {
+		sub = "Practice Arena: doesn't count for rankings"
 	}
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: line1(m, sub, FontSmall, inner), Font: FontSmall, Color: T.Text2})
 	y += lineH(FontSmall) + 12
@@ -70,7 +82,9 @@ func buildArcade(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	var O []Op
 	var H []Hit
 	var h float64
-	if s.Screen == "result" {
+	if s.Screen == "raidpick" {
+		O, H, h = raidPick(m, s, st, pad, inner)
+	} else if s.Screen == "result" {
 		O, H, h = arcadeResult(m, s, st, pad, inner, now)
 	} else {
 		O, H, h = arcadeLanding(m, s, st, pad, inner, now, b.GameKey)
@@ -280,7 +294,7 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 			Op{Kind: OpText, X: tx, Y: y + 34, Text: line1(m, th.GameLine(id), FontSmall, gw-78), Font: FontSmall, Color: T.Text2})
 		r := s.Rec.Rec(g.ID)
 		best := "No record yet"
-		if r.Best > 0 {
+		if r.Best > 0 && r.Rules == arcade.RulesFor(g.ID) {
 			best = "Best " + arcade.Pretty(g.ID, r.Best)
 		}
 		meta := best + "  ·  " + g.Duration
@@ -298,7 +312,11 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 			continue
 		}
 		bx := tx
-		bx += arcBtn(&O, &H, m, st, bx, by, "Ranked", "daily:"+string(g.ID), "Today's run: the same for everyone, your best counts", true) + 8
+		rk, pk := "Ranked", "A fresh run that doesn't count for rankings"
+		if g.ID == arcade.Fire {
+			rk, pk = "Ranked Gauntlet", "Practice Arena: any encounter you've reached"
+		}
+		bx += arcBtn(&O, &H, m, st, bx, by, rk, "daily:"+string(g.ID), "Today's raid: the same for everyone, your best counts", true) + 8
 		if arcade.BankOf(g.ID).Quiz() {
 			// Pick the flight you're on: questions until you land.
 			for _, f := range arcade.Flights {
@@ -307,7 +325,7 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 			}
 			continue
 		}
-		arcBtn(&O, &H, m, st, bx, by, "Practice", "practice:"+string(g.ID), "A fresh run that doesn't count for rankings", false)
+		arcBtn(&O, &H, m, st, bx, by, "Practice", "practice:"+string(g.ID), pk, false)
 	}
 	y += gh + 20
 	// Hall of Legends: your records (global rankings need the score server).
@@ -418,9 +436,15 @@ func arcadePlay(b briefing.Briefing, st UIState, s *ArcadeState, m Measurer, wid
 	qx -= m.Width(pl, FontSmallB) + 26 + 8
 	arcBtn(&O, &H, m, st, qx, y-4, pl, "pause", "Esc", false)
 	y += 32
-	hud := arcadeHUD(s)
-	O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: line1(m, hud, FontSmallB, inner), Font: FontSmallB, Color: TokAccent})
-	y += lineH(FontSmallB) + 10
+	if s.Fire != nil {
+		ho, hh := raidHUD(m, s, pad, y, inner, st.ReduceMotion)
+		O = append(O, ho...)
+		y += hh + 4
+	} else {
+		hud := arcadeHUD(s)
+		O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: line1(m, hud, FontSmallB, inner), Font: FontSmallB, Color: TokAccent})
+		y += lineH(FontSmallB) + 10
+	}
 	avail := math.Max(200, maxH-y-16)
 	var ah float64
 	var game []Op // the arena and what's in it, drawn under the header
@@ -447,7 +471,7 @@ func arcadePlay(b briefing.Briefing, st UIState, s *ArcadeState, m Measurer, wid
 		a := [4]float64{pad + (inner-side)/2, y, side, side}
 		s.Arena = a
 		if s.Fire != nil {
-			game = append(game, fireView(s, a, st.ReduceMotion)...)
+			game = append(game, raidView(m, s, a, st.ReduceMotion)...)
 		} else {
 			game = append(game, aimView(m, s, a)...)
 		}
@@ -508,14 +532,6 @@ func arcadeHint(s *ArcadeState) string {
 
 func arcadeHUD(s *ArcadeState) string {
 	switch {
-	case s.Fire != nil:
-		f := s.Fire
-		best := s.Rec.Rec(arcade.Fire).Best
-		t := fmt.Sprintf("%.1f s  ·  %s", f.T(), arcade.StageNames[arcade.FireStage(f.T())])
-		if best > 0 {
-			t += "  ·  Best " + arcade.Pretty(arcade.Fire, best)
-		}
-		return t
 	case s.Aim != nil:
 		a := s.Aim
 		return fmt.Sprintf("%.0f s left  ·  %s  ·  %.0f%% accuracy  ·  streak %d", math.Max(0, arcade.AimLength-a.T()), arcade.Pretty(arcade.Aim, a.Score), a.Accuracy(), a.Streak)
@@ -556,140 +572,6 @@ func ring(x, y, r float64, c Color, w, alpha float64) Op {
 		pts = append(pts, x+r*math.Cos(t), y+r*math.Sin(t))
 	}
 	return Op{Kind: OpStroke, Pts: pts, Color: c, W: w, Alpha: alpha}
-}
-
-func fireView(s *ArcadeState, a [4]float64, reduce bool) []Op {
-	T := Theme
-	f := s.Fire
-	t := f.T()
-	S := a[2]
-	px := func(x float64) float64 { return a[0] + x*S }
-	py := func(y float64) float64 { return a[1] + y*S }
-	O := []Op{{Kind: OpRoundRect, X: a[0], Y: a[1], W: S, H: S, Radius: 10, Fill: 0x0D0B14, Border: Mix(TokBrandAfkPurple, T.CardBg, 0.4), HasBorder: true}}
-	for i := 1; i < 8; i++ {
-		g := float64(i) / 8
-		O = append(O, Op{Kind: OpLine, X: a[0], Y: py(g), W: S, H: 1, Fill: 0x17141F}, Op{Kind: OpRoundRect, X: px(g), Y: a[1], W: 1, H: S, Fill: 0x17141F})
-	}
-	for _, h := range f.Hazards {
-		ph := h.Phase(t)
-		if ph == 0 || ph == 3 {
-			continue
-		}
-		warn := ph == 1
-		prog := 0.0
-		if warn && h.Warn > 0 {
-			prog = (t - h.Start) / h.Warn
-		}
-		wa := 0.12 + 0.25*prog // warnings deepen as they near
-		switch h.Kind {
-		case arcade.HzCircle, arcade.HzMeteor:
-			if warn {
-				O = append(O, disc(px(h.X), py(h.Y), h.R*S, arcWarn, wa), ring(px(h.X), py(h.Y), h.R*S, arcWarn, 2, 0.8))
-				if h.Kind == arcade.HzMeteor {
-					O = append(O, disc(px(h.X), py(h.Y), h.R*S*prog, arcWarn, 0.35))
-				}
-			} else {
-				r := h.R
-				if h.Kind == arcade.HzCircle {
-					r = h.CircleR(t)
-				}
-				O = append(O, disc(px(h.X), py(h.Y), r*S, arcFire, 0.8), disc(px(h.X), py(h.Y), r*S*0.55, 0xFFC857, 0.6))
-			}
-		case arcade.HzProjectile:
-			if warn {
-				x2, y2 := h.X+h.VX*0.35, h.Y+h.VY*0.35
-				O = append(O, Op{Kind: OpStroke, Pts: []float64{px(h.X), py(h.Y), px(x2), py(y2)}, Color: arcWarn, W: 4, Alpha: 0.5 + 0.4*prog})
-			} else {
-				x, y := h.Pos(t)
-				O = append(O, Op{Kind: OpStroke, Pts: []float64{px(x - h.VX*0.12), py(y - h.VY*0.12), px(x), py(y)}, Color: arcFire, W: h.R * S, Alpha: 0.45},
-					disc(px(x), py(y), h.R*S, 0xFFC857, 0))
-			}
-		case arcade.HzLaser:
-			ang := h.LaserAngle(t)
-			dx, dy := math.Cos(ang)*1.5, math.Sin(ang)*1.5
-			pts := []float64{px(h.X - dx), py(h.Y - dy), px(h.X + dx), py(h.Y + dy)}
-			if warn {
-				O = append(O, Op{Kind: OpStroke, Pts: pts, Color: arcWarn, W: 2, Alpha: 0.4 + 0.4*prog})
-				// Which way it will turn.
-				t2 := h.A0 + h.AV*0.4
-				O = append(O, Op{Kind: OpStroke, Pts: []float64{px(h.X), py(h.Y), px(h.X + math.Cos(t2)*0.12), py(h.Y + math.Sin(t2)*0.12)}, Color: arcWarn, W: 3, Alpha: 0.7})
-			} else {
-				O = append(O, Op{Kind: OpStroke, Pts: pts, Color: arcFire, W: h.W * 2 * S, Alpha: 0.85}, Op{Kind: OpStroke, Pts: pts, Color: 0xFFE0B0, W: 2, Alpha: 0})
-			}
-			O = append(O, disc(px(h.X), py(h.Y), 6, arcWarn, 0))
-		case arcade.HzZone:
-			x, y := h.X, h.Y
-			if !warn {
-				x, y = h.Pos(t)
-			}
-			fill, al := arcFire, 0.7
-			if warn {
-				fill, al = arcWarn, wa
-				// The entry edge, with an arrow showing the way it moves.
-				ex, ey := math.Max(0, x), math.Max(0, y)
-				ew, eh := math.Min(h.W, 1-ex), math.Min(h.H, 1-ey)
-				if h.VX > 0 {
-					ew = 0.03
-					ex = 0
-				} else {
-					eh = 0.03
-					ey = 0
-				}
-				O = append(O, Op{Kind: OpRoundRect, X: px(ex), Y: py(ey), W: ew * S, H: eh * S, Fill: arcWarn, Alpha: 0.85})
-				continue
-			}
-			O = append(O, Op{Kind: OpRoundRect, X: px(x), Y: py(y), W: h.W * S, H: h.H * S, Radius: 6, Fill: fill, Alpha: al})
-		case arcade.HzShrink:
-			r := h.ShrinkR(t)
-			if warn {
-				r = h.R
-				O = append(O, ring(px(0.5), py(0.5), r*S, arcWarn, 3, 0.5+0.4*prog))
-				continue
-			}
-			// Everything outside the safe circle burns.
-			mid := (r + 0.75) / 2
-			O = append(O, ring(px(0.5), py(0.5), mid*S, arcFire, (0.75-r)*S+2, 0.55))
-		case arcade.HzBoss:
-			col, al := arcFire, 0.62
-			if warn {
-				col, al = arcWarn, wa+0.05
-			}
-			switch h.Pattern {
-			case 0:
-				rx, ry, rw, rh := 0.0, 0.0, 1.0, 1.0
-				switch h.Side {
-				case 0:
-					rh = 0.5
-				case 1:
-					rx, rw = 0.5, 0.5
-				case 2:
-					ry, rh = 0.5, 0.5
-				default:
-					rw = 0.5
-				}
-				O = append(O, Op{Kind: OpRoundRect, X: px(rx), Y: py(ry), W: rw * S, H: rh * S, Fill: col, Alpha: al})
-			case 1:
-				O = append(O, disc(px(0.5), py(0.5), 0.16*S, col, al), ring(px(0.5), py(0.5), (0.34+0.75)/2*S, col, (0.75-0.34)*S, al))
-			default:
-				for q := 0; q < 4; q++ {
-					if q == h.Side {
-						continue
-					}
-					O = append(O, Op{Kind: OpRoundRect, X: px(float64(q&1) * 0.5), Y: py(float64(q>>1) * 0.5), W: S / 2, H: S / 2, Fill: col, Alpha: al})
-				}
-			}
-		}
-	}
-	// The player.
-	pr := arcade.FirePlayerR * S
-	if f.Dead {
-		O = append(O, disc(px(f.X), py(f.Y), pr*1.6, arcFire, 0.4))
-	}
-	O = append(O, disc(px(f.X), py(f.Y), pr+2, 0xFFFFFF, 0), disc(px(f.X), py(f.Y), pr, arcPlayer, 0))
-	if !reduce && !f.Dead {
-		O = append(O, ring(px(f.X), py(f.Y), pr+5+2*math.Sin(t*6), arcPlayer, 1.5, 0.5))
-	}
-	return O
 }
 
 func aimView(m Measurer, s *ArcadeState, a [4]float64) []Op {
@@ -1090,7 +972,10 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 	arcCard(&O, pad, y, w, 120, true)
 	big := Font{Size: 36, Line: 42, Weight: 800}
 	sc := arcade.Pretty(r.Game, r.Score)
-	O = append(O, Op{Kind: OpText, X: pad + 18, Y: y + 16, Text: sc, Font: big, Color: T.Text})
+	if r.Game == arcade.Fire {
+		sc = "YOU WIPED." // spec §24
+	}
+	O = append(O, Op{Kind: OpText, X: pad + 18, Y: y + 16, Text: sc, Font: big, Color: map[bool]Color{true: 0xEF4444, false: T.Text}[r.Game == arcade.Fire]})
 	line := ""
 	switch {
 	case s.Out.NewBest:
@@ -1108,6 +993,12 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 			line = arcade.Line(th.Complete, r.Score) + "  " + line
 		}
 	}
+	if r.Game == arcade.Fire {
+		line = s.Death
+		if r.Practice {
+			line = "Practice: " + s.Death
+		}
+	}
 	O = append(O, Op{Kind: OpText, X: pad + 18, Y: y + 64, Text: line1(m, line, FontHeadline, w-36), Font: FontHeadline, Color: map[bool]Color{true: T.Success, false: T.Text2}[s.Out.NewBest]})
 	extra := ""
 	switch r.Game {
@@ -1116,7 +1007,14 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 	case arcade.Loot:
 		extra = arcade.LootTierNames[r.Tier]
 	case arcade.Fire:
-		extra = "Reached " + arcade.StageNames[arcade.FireStage(r.Seconds)]
+		if f := r.Raid; f != nil && !r.Practice {
+			extra = fmt.Sprintf("%s  ·  %s", arcade.Pretty(arcade.Fire, r.Score), arcade.TierName(f.Tier))
+			if s.Out.NewBest {
+				extra += "  ·  New personal best!"
+			} else if s.Out.PrevBest > 0 {
+				extra += "  ·  Best " + arcade.Pretty(arcade.Fire, max(s.Out.PrevBest, r.Score))
+			}
+		}
 	}
 	if extra != "" {
 		O = append(O, Op{Kind: OpText, X: pad + 18, Y: y + 88, Text: extra, Font: FontSmallB, Color: TokAccent})
@@ -1130,7 +1028,12 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 	var rows [][2]string
 	switch r.Game {
 	case arcade.Fire:
-		rows = [][2]string{{"Survived", fmt.Sprintf("%.2f s", float64(r.Score)/1000)}}
+		if f := r.Raid; f != nil {
+			rows = [][2]string{{"Raid tier reached", fmt.Sprintf("%d, %s", f.Tier, arcade.TierName(f.Tier))}, {"Encounters completed", fmt.Sprint(f.Cleared)},
+				{"Cause of death", CauseName(f.Cause)}, {"Survival time", fmt.Sprintf("%d:%02d", int(r.Seconds)/60, int(r.Seconds)%60)},
+				{"Damage taken", fmt.Sprintf("%.0f", f.Damage)}, {"Healing received", fmt.Sprintf("%.0f", f.Healed)}, {"Potions collected", fmt.Sprint(f.Potions)},
+				{"Flawless encounters", fmt.Sprint(f.Flawless)}}
+		}
 	case arcade.Aim:
 		rows = [][2]string{{"Targets hit", fmt.Sprint(r.Hits)}, {"Targets missed", fmt.Sprint(r.Rarities["expired"])}, {"Missed clicks", fmt.Sprint(r.Misses)},
 			{"Accuracy", fmt.Sprintf("%.0f%%", r.Accuracy)}, {"Average reaction", fmt.Sprintf("%d ms", r.ReactAvg)}, {"Fastest reaction", fmt.Sprintf("%d ms", r.ReactBest)}, {"Best streak", fmt.Sprint(r.Streak)}}
@@ -1180,7 +1083,20 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 	if again == "Practice" {
 		cmd = "practice:" + string(r.Game)
 	}
+	if r.Game == arcade.Fire {
+		again = "Pull Again" // spec §24
+	}
 	bx += arcBtn(&O, &H, m, st, bx, y, again, cmd, "Another run", true) + 8
+	if f := r.Raid; f != nil && !r.Practice {
+		pc := "raidpick"
+		if s.Rec.RaidUnlocked(f.Enc, f.Tier) {
+			pc = fmt.Sprintf("raid:%d:%d", f.Enc, f.Tier)
+		}
+		bx += arcBtn(&O, &H, m, st, bx, y, "Practice Mechanic", pc, "Practise the encounter that got you", false) + 8
+		if bx+150 > pad+w {
+			bx, y = pad, y+40
+		}
+	}
 	share := "Copy result"
 	if s.Copied {
 		share = "Copied ✓"

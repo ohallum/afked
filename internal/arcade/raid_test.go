@@ -1,0 +1,221 @@
+package arcade
+
+import (
+	"math"
+	"testing"
+)
+
+// TestRaidFair (Endless Raid spec §6, §13): every ground effect that hurts
+// warns first, enemies show where they spawn before they move, nothing
+// spawns on the player, counts stay capped; a seed is the same raid for
+// everyone and a logged run replays to the same score.
+func TestRaidFair(t *testing.T) {
+	for _, tier := range []int{1, 6, 12, 30} {
+		for enc := 1; enc <= RaidEncounters; enc++ {
+			r := NewRaid(uint64(enc*31+tier), false, enc, tier)
+			for r.Tick < 60*24 && !r.Dead {
+				r.SetInput(FireInput{Mouse: true, MX: 0.5 + 0.4*math.Cos(r.T()), MY: 0.5 + 0.4*math.Sin(r.T()*1.3)})
+				before, enc0 := len(r.Enemies), r.Enc
+				r.Step()
+				if r.Enc != enc0 || len(r.Enemies) < before || r.Phase != "fight" {
+					before = len(r.Enemies)
+				}
+				for _, z := range r.Zones {
+					if z.Dmg > 0 && z.Warn < 0.7 {
+						t.Fatalf("%s tier %d: a %s %s zone warns only %.2fs", Encounters[enc-1].Name, tier, z.Kind, z.Shape, z.Warn)
+					}
+				}
+				for _, e := range r.Enemies[before:] {
+					if e.Ready-r.T() < 0.8 {
+						t.Fatalf("%s: a %s attacks without a spawn warning", Encounters[enc-1].Name, e.Kind)
+					}
+				}
+				if len(r.Zones) > raidMaxZones+2 || len(r.Shots) > raidMaxShots || len(r.Enemies) > raidMaxEnemies {
+					t.Fatalf("%s tier %d: %d zones, %d shots, %d enemies", Encounters[enc-1].Name, tier, len(r.Zones), len(r.Shots), len(r.Enemies))
+				}
+			}
+		}
+	}
+	a := NewRaid(42, true, 0, 1)
+	dirs := []uint8{DirLeft, DirUp, DirRight, DirDown, DirLeft | DirUp}
+	for a.Tick < 60*600 && !a.Dead {
+		if a.Tick%45 == 0 {
+			a.SetInput(FireInput{Dir: dirs[(a.Tick/45)%len(dirs)]})
+		}
+		a.Step()
+	}
+	if !a.Dead {
+		t.Fatal("a wandering player survived ten minutes")
+	}
+	if got := ReplayFire(42, a.Log, a.Tick+10); got != a.Score() {
+		t.Fatalf("replay %d, run %d", got, a.Score())
+	}
+	b, c := NewRaid(7, true, 0, 1), NewRaid(7, true, 0, 1)
+	for b.Tick < 60*20 {
+		b.Step()
+		c.Step()
+	}
+	if len(b.Zones) != len(c.Zones) || b.HP != c.HP || (len(b.Zones) > 0 && b.Zones[0].X != c.Zones[0].X) {
+		t.Fatal("same seed, different raid")
+	}
+}
+
+// TestRaidDodgeable: a bot that steps away from what's about to hurt clears
+// more encounters than one that stands still: the raid rewards play.
+func TestRaidDodgeable(t *testing.T) {
+	still, dodge := 0, 0
+	for seed := uint64(1); seed <= 12; seed++ {
+		a := NewRaid(seed, true, 0, 1)
+		for !a.Dead && a.Tick < 60*400 {
+			a.Step()
+		}
+		still += a.Score()
+		b := NewRaid(seed, true, 0, 1)
+		for !b.Dead && b.Tick < 60*400 {
+			x, y := raidBot(b)
+			b.SetInput(FireInput{Mouse: true, MX: x, MY: y})
+			b.Step()
+		}
+		dodge += b.Score()
+	}
+	if dodge <= still*3/2 {
+		t.Fatalf("dodging (%d) isn't much better than standing still (%d)", dodge, still)
+	}
+}
+
+// raidBot: the nearby point with the least danger soon.
+func raidBot(r *RaidRun) (float64, float64) {
+	best, bx, by := math.MaxFloat64, r.X, r.Y
+	for gx := 0.05; gx < 1; gx += 0.075 {
+		for gy := 0.05; gy < 1; gy += 0.075 {
+			d := math.Hypot(gx-r.X, gy-r.Y) * 3
+			for _, b := range r.Blocks {
+				if gx > b.X-0.03 && gx < b.X+b.W+0.03 && gy > b.Y-0.03 && gy < b.Y+b.H+0.03 {
+					d += 100
+				}
+			}
+			for _, z := range r.Zones {
+				if z.Dmg > 0 && r.ZonePhase(z) >= 1 && r.inZone(z, gx, gy) {
+					d += 20
+				}
+				if z.Label == "safe" && r.Bomb > 0 && r.inZone(z, gx, gy) {
+					d -= 30
+				}
+			}
+			for _, e := range r.Enemies {
+				if k := math.Hypot(gx-e.X, gy-e.Y); k < e.R+0.12 {
+					d += 15 * (e.R + 0.12 - k) / 0.12
+				}
+			}
+			for _, s := range r.Shots {
+				for _, dt := range []float64{0.1, 0.3} {
+					if math.Hypot(gx-(s.X+s.VX*dt), gy-(s.Y+s.VY*dt)) < 0.06 {
+						d += 8
+					}
+				}
+			}
+			for _, p := range r.Pickups {
+				if math.Hypot(gx-p.X, gy-p.Y) < 0.05 && (p.Kind != "potion" && p.Kind != "greater" || r.HP < 80) {
+					d -= 6
+				}
+			}
+			if len(r.Blocks) > 0 && r.ExposedAt(gx, gy) {
+				d += 12
+			}
+			if r.Polarity != 0 && (r.Polarity > 0) != (gx < 0.5) {
+				d += 10
+			}
+			if d < best {
+				best, bx, by = d, gx, gy
+			}
+		}
+	}
+	return bx, by
+}
+
+// TestRaidTiers (spec §5, §6): tier names, scaling with soft caps, and
+// abilities that unlock 3, 5, 8 and 11.
+func TestRaidTiers(t *testing.T) {
+	for tier, want := range map[int]string{1: "Raid Finder", 4: "Mythic", 7: "Certified Sweat", 9: "Certified Sweat", 10: "No-Lifer", 15: "Raid God", 30: "Ascended", 50: "Immortal", 100: "Endless Prestige 1", 102: "Endless Prestige 3"} {
+		if got := TierName(tier); got != want {
+			t.Errorf("tier %d: %q, want %q", tier, got, want)
+		}
+	}
+	prev := [4]float64{0, 0, 10, 10}
+	for tier := 1; tier <= 300; tier++ {
+		s, d, p, w := tierSpeed(tier), tierDamage(tier), tierPotion(tier), tierWarn(tier)
+		if s < prev[0] || d < prev[1] || p > prev[2] || w > prev[3] {
+			t.Fatalf("tier %d: scaling must only get harder", tier)
+		}
+		if s > 4.4 || d > 6.4 || p < 0.4 || w < 0.75 {
+			t.Fatalf("tier %d: past the soft caps (speed %.2f, damage %.2f, potions %.2f, warning %.2f)", tier, s, d, p, w)
+		}
+		prev = [4]float64{s, d, p, w}
+	}
+	if len(Encounters) != RaidEncounters || Encounters[0].Name != "Don't Stand in the Fire" || Encounters[19].Name != "Everything Is on Fire" {
+		t.Fatal("the raid opens with Don't Stand in the Fire and ends with Everything Is on Fire")
+	}
+	for _, e := range Encounters {
+		if len(e.Extras) < 2 || e.Hint == "" || e.Announce == "" {
+			t.Errorf("%s: needs abilities to unlock, a hint and an announcement", e.Name)
+		}
+		r := NewRaid(1, false, e.ID, 2)
+		if r.extras() != 0 {
+			t.Errorf("%s: tier 2 is the primary mechanic only", e.Name)
+		}
+		r = NewRaid(1, false, e.ID, 3)
+		if r.extras() != 1 || len(r.New) != 1 {
+			t.Errorf("%s: tier 3 unlocks one ability and announces it (%v)", e.Name, r.New)
+		}
+		if NewRaid(1, false, e.ID, 11).extras() != len(e.Extras) {
+			t.Errorf("%s: tier 11 has everything", e.Name)
+		}
+	}
+	for _, sc := range []int{0, 999, 1000, 19500, 20000, 41234} {
+		tier, enc := RaidScore(sc)
+		if (tier-1)*RaidEncounters+enc-1 != sc/1000 {
+			t.Fatalf("score %d reads back as tier %d encounter %d", sc, tier, enc)
+		}
+	}
+}
+
+// TestRaidEndless (spec §4, §7): twenty encounters, a camp that heals,
+// then the next tier, forever; healing never passes 100; Decimate never
+// kills; Inevitable Doom blocks healing; practice repeats one encounter.
+func TestRaidEndless(t *testing.T) {
+	r := NewRaid(9, true, 0, 1)
+	sawCamp := false
+	for r.Tier < 3 && r.Tick < 60*60*20 {
+		r.HP = RaidMaxHP // an unkillable tester
+		r.Step()
+		sawCamp = sawCamp || r.Phase == "camp"
+		if r.HP > RaidMaxHP {
+			t.Fatal("healed past 100")
+		}
+	}
+	if r.Tier != 3 || r.Completed != 2*RaidEncounters || !sawCamp {
+		t.Fatalf("tier %d, %d cleared, camp %v", r.Tier, r.Completed, sawCamp)
+	}
+	d := NewRaid(1, false, 14, 1) // Decimate
+	d.HP = 3
+	for d.Tick < 60*8 {
+		d.Step()
+	}
+	if d.Dead && d.Cause == "decimate" {
+		t.Fatal("Decimate killed")
+	}
+	doom := NewRaid(1, false, 17, 1)
+	doom.HP = 50
+	doom.heal(25)
+	if doom.HP != 50 {
+		t.Fatal("Inevitable Doom must block healing")
+	}
+	p := NewRaid(1, false, 5, 1)
+	for p.Tick < 60*30 {
+		p.HP = RaidMaxHP
+		p.Step()
+	}
+	if p.Enc != 4 || p.Completed < 2 {
+		t.Fatalf("practice moved on to encounter %d", p.Enc+1)
+	}
+}

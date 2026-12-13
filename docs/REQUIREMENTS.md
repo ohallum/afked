@@ -125,7 +125,7 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Requirement | Status | Evidence |
 |---|---|---|
 | Arcade tab (controller icon); landing: level + XP bar, Daily Sweat, game cards, personal bests, recent unlocks | Implemented | layout:TestArcadeLanding |
-| Don't Stand in the Fire (7 hazards, warnings, stages, ms scoring, WASD/arrows/mouse, Esc) | Implemented; real-Windows pass pending | arcade:TestFireFairAndDeterministic, TestFireDodgeable; layout:TestArcadeRuns |
+| Don't Stand in the Fire (replaced by the Endless Raid in v0.79.0, below) | Implemented; real-Windows pass pending | arcade:TestRaidFair, TestRaidDodgeable; layout:TestArcadeRuns |
 | Skill Issue (30 s ranked seed, stats, 100/−25/streak cap, ≥0, tiers) | Implemented; real-Windows pass pending | arcade:TestAimScoring |
 | Loot Goblin (6 rarities, drag, rotate, replace, 60 s, value scoring, daily seed) | Implemented; real-Windows pass pending | arcade:TestLootBag; layout:TestArcadeRuns |
 | Name That NPC (5 × 3 clues, 100/75/50, one daily answer, verified bank only) | Engine implemented; **blocked** on founder question review (79 drafts) | arcade:TestTriviaVerifiedOnly, TestShippedBanksAreDrafts |
@@ -139,6 +139,25 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Share score (text + picture) | Implemented; clipboard/picture real-Windows pass pending | layout:TestArcadeRuns |
 | Offline practice; no game interference; pause on focus loss/minimize | Implemented; real-Windows pass pending | overlay/arcade_windows.go |
 | Arcade analytics | Deferred (no reporting off the PC without founder approval) | — |
+
+## Don't Stand in the Fire: Endless Raid (founder spec, 2026-12-13)
+| Requirement | Status | Evidence |
+|---|---|---|
+| 20 encounters in fixed order, Don't Stand in the Fire first, Everything Is on Fire last; each a primary mechanic + abilities (spec §4) | Implemented (Phases 1–2); real-Windows pass pending | arcade:TestRaidTiers, TestRaidFair |
+| Infinite raid tiers, names, scaling (speed, damage, potions, warnings) with soft caps; abilities unlock at tiers 3/5/8/11; procedural combinations from tier 16 (§5–6) | Implemented | arcade:TestRaidTiers, TestRaidEndless |
+| Continuous enemy spawns with warnings, never on the player, capped counts (§7) | Implemented | arcade:TestRaidFair |
+| Durations: 10 s encounters, 18 s final, 2.5 s warning, ≈4 min tier (§8) | Implemented (constants in raid.go) | arcade/raid.go |
+| 100 HP, portrait, bar colours, heartbeat < 10%, red flash / green glow, brief immunity (§9) | Implemented | layout:TestArcadeRuns |
+| Potions 25 HP, greater 50 HP (15%), expiry, fewer by tier, never above max (§10) | Implemented | arcade:TestRaidEndless |
+| Ranked Gauntlet (daily seed, standardized, replayable) and Practice Arena (reached encounters, unlimited retries, own records, never ranked) (§3) | Implemented | arcade:TestRaidFair; layout:TestArcadeRuns |
+| Raid camp between tiers (+25 HP) (§16, basic) | Implemented | arcade:TestRaidEndless |
+| Raid warnings and new-ability announcements, clear of active hazards (§20) | Implemented | layout:TestArcadeRuns |
+| YOU WIPED., death lines, results, Pull Again, Practice Mechanic (§24) | Implemented (no level/equipment/rank rows until Adventure and leaderboards) | layout:TestArcadeRuns |
+| Achievements (§23) except Legendary and World First | Implemented (15) | xp:TestArcadeXP |
+| Endless Adventure: levels, equipment, rarities, Legendaries, camp shop, save and resume (§3, §11–18) | **Next round** (Phase 3) | — |
+| Global leaderboards, World First (§19) | **Blocked**: founder approval (score server) | docs/proposals/ARCADE-LEADERBOARDS.md |
+| Audio, balancing, multi-hour endurance (§30 Phase 5) | Deferred | — |
+| Original names and shapes only; no Blizzard boss names or art (§29) | Implemented (encounter names are AFKed's own) | arcade/raid_encounters.go |
 
 ## The Tavern (founder handoff, 2026-12-13)
 | Requirement | Status | Evidence |
