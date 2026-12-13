@@ -30,6 +30,10 @@ Constraints: zero marginal cost, no account, no game interaction, no unverified 
   - Reviewer links point at Wowhead searches. They are for the human reviewer only; the app never fetches them.
 - **Leaderboards** are designed and costed in `docs/proposals/ARCADE-LEADERBOARDS.md` but not built or deployed (founder: "local first, model costs"). The app makes no ranking claims.
 
+## Amendment (v0.77.0, founder 2026-12-13)
+- **Trivia is multiple choice and hard.** Each question has four choices. The wrong NPC names are the same kind of NPC (raid bosses against raid bosses), or hand-picked where the bank has too few of that kind.
+- **Flight Path Trivia is trivia to play while on a flight path,** not trivia about flight points. You pick the flight (1, 2 or 3 minutes; the daily flight is 2) and answer timed questions (12 s each, 100 points plus up to 60 for speed) until you land. The flight-point bank was replaced by 58 draft quiz questions.
+
 ## Consequences
 - The XP pace changes. With Arcade play, level 100 can come sooner than the year set in v0.71. The site FAQ says so, and the values are one table to retune.
 - No new dependency, no network use, $0.

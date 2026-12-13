@@ -286,7 +286,7 @@ var sweatGoals = map[GameID][]sweatGoal{
 	Aim:    {{"acc", 90, "Finish with 90% accuracy (20+ hits)"}, {"score", 5000, "Score 5,000 points"}, {"streak", 15, "Hit 15 targets in a row"}},
 	Loot:   {{"legendary", 1, "Bag a Legendary item"}, {"score", 1500, "Finish with 1,500 gold in the bag"}, {"epic", 3, "Bag three Epic items"}},
 	NPC:    {{"correct", 4, "Name 4 of the 5 NPCs"}, {"first", 2, "Name 2 NPCs on their first clue"}},
-	Flight: {{"correct", 4, "Name 4 of the 5 flight points"}, {"first", 2, "Name 2 flight points on their first clue"}},
+	Flight: {{"correct", 8, "Get 8 right on today's flight"}, {"streak", 5, "Answer 5 in a row on today's flight"}},
 }
 
 // SweatFor: the day's Daily Sweat. Rotates through the games that can be

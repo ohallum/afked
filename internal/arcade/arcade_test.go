@@ -218,14 +218,24 @@ func testBank(g GameID, n, verified int) *Bank {
 		if i < verified {
 			st = "verified"
 		}
-		b.Questions = append(b.Questions, Question{ID: string(rune('a' + i)), Answer: "Answer " + string(rune('A'+i)),
+		b.Questions = append(b.Questions, Question{ID: string(rune('a' + i)), Answer: "Answer " + string(rune('A'+i)), Category: "boss", Difficulty: "Veteran",
 			Clues: []string{"one", "two", "three"}, Version: "test", Source: "test", Status: st})
 	}
 	return b
 }
 
-// TestTriviaVerifiedOnly (handoff §6): only verified questions are played;
-// scoring 100/75/50/0; daily allows one answer; typos within reason match.
+func pickAnswer(r *TriviaRun) int {
+	for i, o := range r.Opts[r.Cur] {
+		if o == r.Qs[r.Cur].Answer {
+			return i
+		}
+	}
+	return -1
+}
+
+// TestTriviaVerifiedOnly (handoff §6; founder, 2026-12-13: multiple choice,
+// really hard): only verified questions are played; four choices, the
+// wrong ones the same kind as the answer; 100/75/50/0; one daily answer.
 func TestTriviaVerifiedOnly(t *testing.T) {
 	old := BankOf(NPC)
 	defer func() { banks[NPC] = old }()
@@ -233,28 +243,34 @@ func TestTriviaVerifiedOnly(t *testing.T) {
 	if Playable(NPC) {
 		t.Fatal("4 verified questions can't make a 5-question run")
 	}
-	SetBank(testBank(NPC, 8, 6))
+	b := testBank(NPC, 10, 6)
+	b.Questions[9].Category = "vendor" // never offered against a boss while bosses remain
+	SetBank(b)
 	r := NewTrivia(NPC, 1, true)
-	for _, q := range r.Qs {
+	for i, q := range r.Qs {
 		if q.Status != "verified" {
 			t.Fatalf("draft %s played", q.ID)
 		}
+		if len(r.Opts[i]) != TriviaChoices {
+			t.Fatalf("%d choices", len(r.Opts[i]))
+		}
+		for _, o := range r.Opts[i] {
+			if o == "Answer J" {
+				t.Fatal("a vendor offered as a boss")
+			}
+		}
 	}
 	// 1st clue right, 2nd clue right, 3rd clue right, wrong, give up.
-	r.Guess = r.Qs[0].Answer
-	r.Submit()
+	r.Choose(pickAnswer(r))
 	r.Next()
-	r.Reveal()
-	r.Guess = "answr " + r.Qs[1].Answer[len("Answer "):] // a typo
-	r.Submit()
+	r.RevealClue()
+	r.Choose(pickAnswer(r))
 	r.Next()
-	r.Reveal()
-	r.Reveal()
-	r.Guess = r.Qs[2].Answer
-	r.Submit()
+	r.RevealClue()
+	r.RevealClue()
+	r.Choose(pickAnswer(r))
 	r.Next()
-	r.Guess = "nope"
-	r.Submit()
+	r.Choose((pickAnswer(r) + 1) % TriviaChoices)
 	if !r.Done[3] {
 		t.Fatal("daily: one answer per mystery")
 	}
@@ -267,13 +283,68 @@ func TestTriviaVerifiedOnly(t *testing.T) {
 	if res.Correct != 3 || res.FirstClue != 1 || len(res.Identified) != 3 {
 		t.Fatalf("%+v", res)
 	}
-	if Matches("Hogs", Question{Answer: "Hogger"}) || !Matches("the hoger", Question{Answer: "Hogger"}) {
-		t.Fatal("matching")
+	// Practice: a wrong pick, then the right one, scores nothing but ends it.
+	p := NewTrivia(NPC, 2, false)
+	p.Choose((pickAnswer(p) + 1) % TriviaChoices)
+	if p.Done[0] {
+		t.Fatal("practice: a wrong pick ended the mystery")
+	}
+	p.Choose(pickAnswer(p))
+	if !p.Done[0] || p.Score != 0 {
+		t.Fatalf("practice after a miss: %d", p.Score)
 	}
 }
 
-// TestShippedBanksAreDrafts: every shipped question has three clues, a
-// version and a source; none is verified until a person verifies it.
+// TestQuizFlight (founder, 2026-12-13: "trivia for you to do when you are
+// on a flight path"): questions keep coming until the flight lands; each
+// has its own clock; faster right answers score more; a slow one is
+// wrong; the wrong choices are the hand-picked ones.
+func TestQuizFlight(t *testing.T) {
+	old := BankOf(Flight)
+	defer func() { banks[Flight] = old }()
+	b := &Bank{Game: Flight, Edition: "Test", Kind: "question", Mode: "quiz"}
+	for i := 0; i < 40; i++ {
+		b.Questions = append(b.Questions, Question{ID: string(rune('A' + i)), Prompt: "Q?", Answer: "right", Options: []string{"w1", "w2", "w3"},
+			Version: "t", Source: "t", Status: "verified", VerifiedBy: "t", VerifiedOn: "t"})
+	}
+	SetBank(b)
+	if !Playable(Flight) {
+		t.Fatal("not playable")
+	}
+	q := NewQuiz(Flight, 9, false, 60)
+	q.Choose(pickAnswer(q)) // instantly: the full speed bonus
+	if q.Score != 100+int(QuizPerQuestion*5) {
+		t.Fatalf("fast answer %d", q.Score)
+	}
+	for !q.Finished() && q.Cur == 0 {
+		q.Step()
+	}
+	// Let the second question run out.
+	for q.Cur == 1 && !q.Finished() {
+		q.Step()
+	}
+	if q.Right[1] || !q.Done[1] {
+		t.Fatal("a question that ran out counts as wrong")
+	}
+	for !q.Finished() {
+		if !q.Done[q.Cur] && q.QLeft() < QuizPerQuestion-2 {
+			q.Choose(pickAnswer(q))
+		}
+		q.Step()
+	}
+	res := q.Result()
+	if res.Seconds > 60.01 || res.Correct < 10 || !res.Completed {
+		t.Fatalf("a 60 s flight: %+v", res)
+	}
+	for _, o := range q.Opts[0] {
+		if o != "right" && o != "w1" && o != "w2" && o != "w3" {
+			t.Fatalf("unexpected choice %q", o)
+		}
+	}
+}
+
+// TestShippedBanksAreDrafts: every shipped question is complete for its
+// mode; none is verified until a person verifies it.
 func TestShippedBanksAreDrafts(t *testing.T) {
 	for _, g := range []GameID{NPC, Flight} {
 		b := BankOf(g)
@@ -282,7 +353,13 @@ func TestShippedBanksAreDrafts(t *testing.T) {
 		}
 		ids := map[string]bool{}
 		for _, q := range b.Questions {
-			if len(q.Clues) != 3 || q.Version == "" || q.Source == "" || q.Answer == "" || q.Difficulty == "" {
+			ok := q.Version != "" && q.Source != "" && q.Answer != "" && q.Difficulty != ""
+			if b.Quiz() {
+				ok = ok && q.Prompt != "" && len(q.Options) == 3
+			} else {
+				ok = ok && len(q.Clues) == 3
+			}
+			if !ok {
 				t.Fatalf("%s incomplete", q.ID)
 			}
 			if ids[q.ID] {
@@ -291,6 +368,20 @@ func TestShippedBanksAreDrafts(t *testing.T) {
 			ids[q.ID] = true
 			if q.Status == "verified" && (q.VerifiedBy == "" || q.VerifiedOn == "") {
 				t.Fatalf("%s verified without a reviewer and date", q.ID)
+			}
+		}
+		if !b.Quiz() {
+			// Hard: every NPC has three wrong names of its own kind.
+			for _, q := range b.Questions {
+				n := 0
+				for _, o := range b.Questions {
+					if o.Category == q.Category && o.ID != q.ID {
+						n++
+					}
+				}
+				if n+len(q.Options) < 3 {
+					t.Errorf("%s (%s): only %d others of its kind for wrong answers", q.ID, q.Category, n)
+				}
 			}
 		}
 	}

@@ -2089,11 +2089,6 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_CHAR:
-		// The Arcade's trivia answer box.
-		if s := o.st.Arcade; o.visible && o.st.Page == layout.PageArcade && s != nil && s.Type(rune(w)) {
-			o.relayout()
-			return 0
-		}
 		labField := ""
 		if o.st.Lab != nil {
 			labField = o.st.Lab.Field

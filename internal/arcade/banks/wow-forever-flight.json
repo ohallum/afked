@@ -1,793 +1,935 @@
 {
  "game": "flight",
  "edition": "WoW Forever",
- "kind": "flight point",
+ "kind": "question",
+ "mode": "quiz",
  "questions": [
   {
-   "id": "wowf-fp-stormwind",
-   "answer": "Stormwind",
-   "aliases": [
-    "Stormwind City"
+   "id": "wowf-fpt-thunderfury-bindings",
+   "prompt": "Which two Molten Core bosses drop the Bindings of the Windseeker?",
+   "answer": "Garr and Baron Geddon",
+   "options": [
+    "Magmadar and Gehennas",
+    "Golemagg and Sulfuron Harbinger",
+    "Lucifron and Shazzrah"
    ],
-   "clues": [
-    "My gryphons wait in a capital.",
-    "I am in the Eastern Kingdoms, inside city walls.",
-    "I am the human capital in Elwynn Forest."
-   ],
-   "difficulty": "Casual",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Stormwind%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-ironforge",
-   "answer": "Ironforge",
-   "aliases": [],
-   "clues": [
-    "My gryphons wait inside a mountain.",
-    "I am in a dwarven capital.",
-    "I am the capital in Dun Morogh."
-   ],
-   "difficulty": "Casual",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Ironforge%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-ruttheran",
-   "answer": "Rut'theran Village",
-   "aliases": [
-    "Rutheran",
-    "Darnassus",
-    "Rut'theran"
-   ],
-   "clues": [
-    "My hippogryphs wait at the foot of a great tree.",
-    "A portal takes you up to the night elf capital.",
-    "I am Teldrassil's dock village."
-   ],
-   "difficulty": "Adventurer",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Rut%27theran%20Village%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-sentinelhill",
-   "answer": "Sentinel Hill",
-   "aliases": [],
-   "clues": [
-    "My gryphons wait near farms.",
-    "The People's Militia guard me.",
-    "I am Westfall's tower."
-   ],
-   "difficulty": "Casual",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Sentinel%20Hill%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-lakeshire",
-   "answer": "Lakeshire",
-   "aliases": [],
-   "clues": [
-    "My gryphons wait by a lake.",
-    "A broken bridge lies outside town.",
-    "I am Redridge's town."
-   ],
-   "difficulty": "Casual",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Lakeshire%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-darkshire",
-   "answer": "Darkshire",
-   "aliases": [],
-   "clues": [
-    "My gryphons wait in a dark forest.",
-    "Night Watch guards my town.",
-    "I am Duskwood's town."
-   ],
-   "difficulty": "Casual",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Darkshire%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-thelsamar",
-   "answer": "Thelsamar",
-   "aliases": [],
-   "clues": [
-    "My gryphons wait near a great dam.",
-    "Dwarves guard my lake.",
-    "I am Loch Modan's town."
-   ],
-   "difficulty": "Adventurer",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Thelsamar%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-menethil",
-   "answer": "Menethil Harbor",
-   "aliases": [
-    "Menethil"
-   ],
-   "clues": [
-    "My gryphons wait by the sea.",
-    "Boats leave me for Theramore and Auberdine.",
-    "I am the Wetlands' harbor."
-   ],
-   "difficulty": "Casual",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Menethil%20Harbor%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-refugepointe",
-   "answer": "Refuge Pointe",
-   "aliases": [],
-   "clues": [
-    "My gryphons wait on a hill in the highlands.",
-    "I face a Horde camp across the zone.",
-    "I am the Alliance camp in Arathi."
-   ],
-   "difficulty": "Adventurer",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Refuge%20Pointe%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-southshore",
-   "answer": "Southshore",
-   "aliases": [],
-   "clues": [
-    "My gryphons wait by a shore.",
-    "World PvP raged between me and my rival.",
-    "I face Tarren Mill in Hillsbrad."
-   ],
-   "difficulty": "Casual",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Southshore%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-aeriepeak",
-   "answer": "Aerie Peak",
-   "aliases": [],
-   "clues": [
-    "My gryphons wait on a mountaintop.",
-    "Wildhammer dwarves live here.",
-    "I am the Hinterlands' gryphon aerie."
-   ],
-   "difficulty": "Adventurer",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Aerie%20Peak%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-chillwind",
-   "answer": "Chillwind Camp",
-   "aliases": [
-    "Chillwind Point"
-   ],
-   "clues": [
-    "My gryphons wait in plagued lands.",
-    "The Argent Dawn and Alliance work from here.",
-    "I am the Western Plaguelands' Alliance camp."
-   ],
+   "clues": [],
    "difficulty": "Veteran",
-   "category": "alliance",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Chillwind%20Camp%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Thunderfury",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-morgansvigil",
-   "answer": "Morgan's Vigil",
-   "aliases": [
-    "Morgans Vigil"
+   "id": "wowf-fpt-arcane-brilliance",
+   "prompt": "What reagent does Arcane Brilliance use?",
+   "answer": "Arcane Powder",
+   "options": [
+    "Arcane Dust",
+    "Rune of Teleportation",
+    "Light Feather"
    ],
-   "clues": [
-    "My gryphons wait in a burned land.",
-    "I'm near Blackrock Mountain.",
-    "I am the Alliance camp in the Burning Steppes."
-   ],
-   "difficulty": "Veteran",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Morgan%27s%20Vigil%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-nethergarde",
-   "answer": "Nethergarde Keep",
-   "aliases": [
-    "Nethergarde"
-   ],
-   "clues": [
-    "My gryphons wait by a keep near a portal.",
-    "Mages watch the Dark Portal from here.",
-    "I am the Blasted Lands' keep."
-   ],
+   "clues": [],
    "difficulty": "Adventurer",
-   "category": "alliance",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Nethergarde%20Keep%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Arcane%20Powder",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-auberdine",
-   "answer": "Auberdine",
-   "aliases": [],
-   "clues": [
-    "My hippogryphs wait on a coast.",
-    "Boats sail from me to Teldrassil and the Wetlands.",
-    "I am Darkshore's town."
+   "id": "wowf-fpt-lights-hope",
+   "prompt": "Which faction holds Light's Hope Chapel?",
+   "answer": "Argent Dawn",
+   "options": [
+    "Argent Crusade",
+    "Brotherhood of the Light",
+    "Order of the Silver Hand"
    ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Light%27s%20Hope%20Chapel",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-hearth-cd",
+   "prompt": "How long is the Hearthstone cooldown in Classic?",
+   "answer": "60 minutes",
+   "options": [
+    "30 minutes",
+    "45 minutes",
+    "90 minutes"
+   ],
+   "clues": [],
    "difficulty": "Casual",
-   "category": "alliance",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Auberdine%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Hearthstone",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-astranaar",
-   "answer": "Astranaar",
-   "aliases": [],
-   "clues": [
-    "My hippogryphs wait on an island in a lake.",
-    "I am in a night elf forest.",
-    "I am Ashenvale's town."
+   "id": "wowf-fpt-travelers-backpack",
+   "prompt": "How many slots does a Traveler's Backpack have?",
+   "answer": "16",
+   "options": [
+    "14",
+    "18",
+    "20"
    ],
-   "difficulty": "Adventurer",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Astranaar%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-feathermoon",
-   "answer": "Feathermoon Stronghold",
-   "aliases": [
-    "Feathermoon"
-   ],
-   "clues": [
-    "My hippogryphs wait on an island.",
-    "You can reach me by boat from the coast.",
-    "I am the Alliance stronghold in Feralas."
-   ],
+   "clues": [],
    "difficulty": "Veteran",
-   "category": "alliance",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Feathermoon%20Stronghold%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Traveler%27s%20Backpack",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-theramore",
-   "answer": "Theramore",
-   "aliases": [
-    "Theramore Isle"
+   "id": "wowf-fpt-zulfarrak",
+   "prompt": "Which zone is Zul'Farrak in?",
+   "answer": "Tanaris",
+   "options": [
+    "Thousand Needles",
+    "Silithus",
+    "Feralas"
    ],
-   "clues": [
-    "My gryphons wait on an island city.",
-    "A sorceress leads me.",
-    "I am Dustwallow Marsh's Alliance city."
-   ],
+   "clues": [],
    "difficulty": "Adventurer",
-   "category": "alliance",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Theramore%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Zul%27Farrak",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-nijel",
-   "answer": "Nijel's Point",
-   "aliases": [
-    "Nijels Point"
+   "id": "wowf-fpt-ashkandi",
+   "prompt": "Which boss drops Ashkandi, Greatsword of the Brotherhood?",
+   "answer": "Nefarian",
+   "options": [
+    "Chromaggus",
+    "Broodlord Lashlayer",
+    "Ragnaros"
    ],
-   "clues": [
-    "My hippogryphs wait in a barren land.",
-    "I sit on a mountain at the zone's edge.",
-    "I am the Alliance town in Desolace."
-   ],
-   "difficulty": "Veteran",
-   "category": "alliance",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Nijel%27s%20Point%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-talonbranch",
-   "answer": "Talonbranch Glade",
-   "aliases": [],
-   "clues": [
-    "My hippogryphs wait in a corrupted forest.",
-    "I sit in the north of the zone.",
-    "I am Felwood's Alliance glade."
-   ],
+   "clues": [],
    "difficulty": "Loremaster",
-   "category": "alliance",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Talonbranch%20Glade%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Ashkandi",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-orgrimmar",
-   "answer": "Orgrimmar",
-   "aliases": [],
-   "clues": [
-    "My wind riders wait in a capital.",
-    "I am in Kalimdor, in a canyon.",
-    "I am the orc capital in Durotar."
+   "id": "wowf-fpt-not-blackrock",
+   "prompt": "Which of these is NOT inside Blackrock Mountain?",
+   "answer": "Zul'Gurub",
+   "options": [
+    "Molten Core",
+    "Blackwing Lair",
+    "Blackrock Depths"
    ],
+   "clues": [],
    "difficulty": "Casual",
-   "category": "horde",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Orgrimmar%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Blackrock%20Mountain",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-crossroads",
-   "answer": "The Crossroads",
-   "aliases": [
-    "Crossroads"
+   "id": "wowf-fpt-ubrs-final",
+   "prompt": "Who is the last boss of Upper Blackrock Spire?",
+   "answer": "General Drakkisath",
+   "options": [
+    "Warchief Rend Blackhand",
+    "The Beast",
+    "Pyroguard Emberseer"
    ],
-   "clues": [
-    "My wind riders wait in a savanna.",
-    "Barrens chat starts here.",
-    "I am the Barrens' Horde hub."
-   ],
-   "difficulty": "Casual",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=The%20Crossroads%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-thunderbluff",
-   "answer": "Thunder Bluff",
-   "aliases": [],
-   "clues": [
-    "My wind riders wait on mesas.",
-    "Tauren live here.",
-    "I am the capital of Mulgore."
-   ],
-   "difficulty": "Casual",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Thunder%20Bluff%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-undercity",
-   "answer": "Undercity",
-   "aliases": [],
-   "clues": [
-    "My bats wait below a ruined city.",
-    "The Forsaken live here.",
-    "I am the capital in Tirisfal Glades."
-   ],
-   "difficulty": "Casual",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Undercity%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-sepulcher",
-   "answer": "The Sepulcher",
-   "aliases": [
-    "Sepulcher"
-   ],
-   "clues": [
-    "My bats wait in a graveyard.",
-    "I sit in a forest by the sea.",
-    "I am Silverpine's Horde camp."
-   ],
-   "difficulty": "Adventurer",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=The%20Sepulcher%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-tarrenmill",
-   "answer": "Tarren Mill",
-   "aliases": [],
-   "clues": [
-    "My bats wait in foothills.",
-    "World PvP raged between me and my rival.",
-    "I face Southshore in Hillsbrad."
-   ],
-   "difficulty": "Casual",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Tarren%20Mill%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-hammerfall",
-   "answer": "Hammerfall",
-   "aliases": [],
-   "clues": [
-    "My wind riders wait in the highlands.",
-    "I face an Alliance camp across the zone.",
-    "I am the Horde camp in Arathi."
-   ],
-   "difficulty": "Adventurer",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Hammerfall%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-revantusk",
-   "answer": "Revantusk Village",
-   "aliases": [
-    "Revantusk"
-   ],
-   "clues": [
-    "My wind riders wait on a coast.",
-    "Trolls live in my village.",
-    "I am the Hinterlands' Horde village."
-   ],
+   "clues": [],
    "difficulty": "Veteran",
-   "category": "horde",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Revantusk%20Village%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=General%20Drakkisath",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-kargath",
-   "answer": "Kargath",
-   "aliases": [],
-   "clues": [
-    "My wind riders wait in a dry land.",
-    "I'm named after a Warlord.",
-    "I am the Badlands' Horde outpost."
+   "id": "wowf-fpt-corrupted-blood",
+   "prompt": "Which boss's plague escaped Zul'Gurub and spread through the cities?",
+   "answer": "Hakkar the Soulflayer",
+   "options": [
+    "Jin'do the Hexxer",
+    "Bloodlord Mandokir",
+    "High Priestess Arlokk"
    ],
+   "clues": [],
    "difficulty": "Adventurer",
-   "category": "horde",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Kargath%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Corrupted%20Blood",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-stonard",
-   "answer": "Stonard",
-   "aliases": [],
-   "clues": [
-    "My wind riders wait in a swamp.",
-    "I'm a Horde fortress.",
-    "I am the Swamp of Sorrows' town."
+   "id": "wowf-fpt-zg-size",
+   "prompt": "How many players can enter Zul'Gurub?",
+   "answer": "20",
+   "options": [
+    "10",
+    "15",
+    "25"
    ],
+   "clues": [],
    "difficulty": "Adventurer",
-   "category": "horde",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Stonard%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Zul%27Gurub",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-gromgol",
+   "id": "wowf-fpt-travel-form",
+   "prompt": "At what level do Druids learn Travel Form?",
+   "answer": "30",
+   "options": [
+    "20",
+    "26",
+    "40"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Travel%20Form",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-felsteed",
+   "prompt": "At what level can Warlocks summon a Felsteed?",
+   "answer": "40",
+   "options": [
+    "30",
+    "50",
+    "60"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Felsteed",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-durotan",
+   "prompt": "Who was Thrall's father?",
+   "answer": "Durotan",
+   "options": [
+    "Orgrim Doomhammer",
+    "Grom Hellscream",
+    "Kilrogg Deadeye"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Durotan",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-coldridge",
+   "prompt": "Which races start in Coldridge Valley?",
+   "answer": "Dwarves and gnomes",
+   "options": [
+    "Humans and dwarves",
+    "Gnomes only",
+    "Dwarves only"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Coldridge%20Valley",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-scarlet-key",
+   "prompt": "What opens the door to the Scarlet Monastery Cathedral?",
+   "answer": "The Scarlet Key",
+   "options": [
+    "The Monastery Key",
+    "Key to the City",
+    "Crusader's Key"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=The%20Scarlet%20Key",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-scholo-key",
+   "prompt": "What opens Scholomance?",
+   "answer": "Skeleton Key",
+   "options": [
+    "Key to Scholomance",
+    "Viewing Room Key",
+    "Workshop Key"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Skeleton%20Key",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-ubrs-key",
+   "prompt": "What do you need to open Upper Blackrock Spire?",
+   "answer": "Seal of Ascension",
+   "options": [
+    "Shadowforge Key",
+    "Drakefire Amulet",
+    "Blackhand's Command"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Seal%20of%20Ascension",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-aq-gong",
+   "prompt": "What did a player ring to open the gates of Ahn'Qiraj?",
+   "answer": "The Scarab Gong",
+   "options": [
+    "The Bell of Silithus",
+    "The Horn of Cenarius",
+    "The Drum of the Qiraji"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Scarab%20Gong",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-arcanite",
+   "prompt": "Which profession turns Thorium and Arcane Crystals into Arcanite Bars?",
+   "answer": "Alchemy",
+   "options": [
+    "Mining",
+    "Blacksmithing",
+    "Enchanting"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Arcanite%20Bar",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-onyxia-cloak",
+   "prompt": "The Onyxia Scale Cloak protects you from which attack?",
+   "answer": "Nefarian's Shadow Flame",
+   "options": [
+    "Onyxia's Deep Breath",
+    "Ragnaros's Wrath of Ragnaros",
+    "Chromaggus's Time Lapse"
+   ],
+   "clues": [],
+   "difficulty": "Loremaster",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Onyxia%20Scale%20Cloak",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-epic-mount",
+   "prompt": "How much faster is an epic ground mount in Classic?",
+   "answer": "100%",
+   "options": [
+    "60%",
+    "80%",
+    "120%"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=epic%20mount",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-dmf-zone",
+   "prompt": "The Darkmoon Faire visited Elwynn Forest and which other zone in Classic?",
+   "answer": "Mulgore",
+   "options": [
+    "Durotar",
+    "The Barrens",
+    "Tirisfal Glades"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Darkmoon%20Faire",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-silas",
+   "prompt": "Who runs the Darkmoon Faire?",
+   "answer": "Silas Darkmoon",
+   "options": [
+    "Sayge",
+    "Flik",
+    "Burth"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Silas%20Darkmoon",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-gromgol-zg",
+   "prompt": "Which Horde flight point is closest to Zul'Gurub?",
    "answer": "Grom'gol Base Camp",
-   "aliases": [
-    "Gromgol",
-    "Grom'gol"
+   "options": [
+    "Booty Bay",
+    "Stonard",
+    "Kargath"
    ],
-   "clues": [
-    "My wind riders wait in a jungle.",
-    "A zeppelin connects me to Orgrimmar and Undercity.",
-    "I am the Horde camp in Stranglethorn."
-   ],
+   "clues": [],
    "difficulty": "Adventurer",
-   "category": "horde",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Grom%27gol%20Base%20Camp%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Grom%27gol",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-splintertree",
-   "answer": "Splintertree Post",
-   "aliases": [
-    "Splintertree"
-   ],
-   "clues": [
-    "My wind riders wait in a forest.",
-    "Night elves attack me often.",
-    "I am Ashenvale's Horde post."
-   ],
-   "difficulty": "Adventurer",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Splintertree%20Post%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-zoramgar",
-   "answer": "Zoram'gar Outpost",
-   "aliases": [
-    "Zoramgar"
-   ],
-   "clues": [
-    "My wind riders wait by a coast.",
-    "I am on the western side of a night elf forest.",
-    "I am Ashenvale's coastal Horde outpost."
-   ],
-   "difficulty": "Loremaster",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Zoram%27gar%20Outpost%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-sunrock",
-   "answer": "Sun Rock Retreat",
-   "aliases": [
-    "Sun Rock"
-   ],
-   "clues": [
-    "My wind riders wait in mountains.",
-    "I'm on the mountain path.",
-    "I am the Horde town in Stonetalon."
-   ],
-   "difficulty": "Adventurer",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Sun%20Rock%20Retreat%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-shadowprey",
-   "answer": "Shadowprey Village",
-   "aliases": [
-    "Shadowprey"
-   ],
-   "clues": [
-    "My wind riders wait on a coast.",
-    "I am in a barren land.",
-    "I am the Horde village in Desolace."
-   ],
-   "difficulty": "Veteran",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Shadowprey%20Village%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-mojache",
-   "answer": "Camp Mojache",
-   "aliases": [
-    "Mojache"
-   ],
-   "clues": [
-    "My wind riders wait in a forest of giants.",
-    "I'm near Dire Maul.",
-    "I am the Horde camp in Feralas."
-   ],
-   "difficulty": "Adventurer",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Camp%20Mojache%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-freewind",
-   "answer": "Freewind Post",
-   "aliases": [
-    "Freewind"
-   ],
-   "clues": [
-    "My wind riders wait on a high mesa.",
-    "Rope bridges connect me.",
-    "I am the Horde post in Thousand Needles."
-   ],
-   "difficulty": "Adventurer",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Freewind%20Post%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-brackenwall",
-   "answer": "Brackenwall Village",
-   "aliases": [
-    "Brackenwall"
-   ],
-   "clues": [
-    "My wind riders wait in a marsh.",
-    "I sit near a dragon's lair.",
-    "I am the Horde village in Dustwallow."
-   ],
-   "difficulty": "Veteran",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Brackenwall%20Village%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-taurajo",
-   "answer": "Camp Taurajo",
-   "aliases": [
-    "Taurajo"
-   ],
-   "clues": [
-    "My wind riders wait in a savanna.",
-    "I'm south of the Crossroads.",
-    "I am the tauren camp in the Barrens."
-   ],
-   "difficulty": "Adventurer",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Camp%20Taurajo%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-valormok",
-   "answer": "Valormok",
-   "aliases": [],
-   "clues": [
-    "My wind riders wait in a forest of ancient ruins.",
-    "I am Horde.",
-    "I am the Horde camp in Azshara."
-   ],
-   "difficulty": "Loremaster",
-   "category": "horde",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Valormok%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-bootybay",
-   "answer": "Booty Bay",
-   "aliases": [],
-   "clues": [
-    "My flight master serves both factions.",
-    "I am a pirate port.",
-    "I am the southern tip of Stranglethorn."
-   ],
-   "difficulty": "Casual",
-   "category": "neutral",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Booty%20Bay%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-ratchet",
-   "answer": "Ratchet",
-   "aliases": [],
-   "clues": [
-    "My flight master serves both factions.",
-    "A ship connects me to Booty Bay.",
-    "I am the Barrens' goblin port."
-   ],
-   "difficulty": "Casual",
-   "category": "neutral",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Ratchet%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-gadgetzan",
-   "answer": "Gadgetzan",
-   "aliases": [],
-   "clues": [
-    "My flight master serves both factions.",
-    "I am in a desert.",
-    "I am Tanaris's goblin town."
-   ],
-   "difficulty": "Casual",
-   "category": "neutral",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Gadgetzan%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-everlook",
-   "answer": "Everlook",
-   "aliases": [],
-   "clues": [
-    "My flight master serves both factions.",
-    "Snow surrounds me.",
-    "I am Winterspring's goblin town."
-   ],
-   "difficulty": "Adventurer",
-   "category": "neutral",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Everlook%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-cenarionhold",
-   "answer": "Cenarion Hold",
-   "aliases": [],
-   "clues": [
-    "My flight master serves both factions.",
-    "Druids hold me in a desert.",
-    "I am Silithus's town."
-   ],
-   "difficulty": "Adventurer",
-   "category": "neutral",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Cenarion%20Hold%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-marshals",
-   "answer": "Marshal's Refuge",
-   "aliases": [
-    "Marshals Refuge"
-   ],
-   "clues": [
-    "My flight master serves both factions.",
-    "I am in a crater full of dinosaurs.",
-    "I am Un'Goro Crater's camp."
-   ],
-   "difficulty": "Veteran",
-   "category": "neutral",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Marshal%27s%20Refuge%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-lightshope",
-   "answer": "Light's Hope Chapel",
-   "aliases": [
-    "Lights Hope",
-    "Light's Hope"
-   ],
-   "clues": [
-    "My flight master serves both factions.",
-    "I am a chapel in plagued lands.",
-    "I am the Argent Dawn's Eastern Plaguelands base."
-   ],
-   "difficulty": "Adventurer",
-   "category": "neutral",
-   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Light%27s%20Hope%20Chapel%20flight%20master",
-   "status": "draft"
-  },
-  {
-   "id": "wowf-fp-thoriumpoint",
+   "id": "wowf-fpt-not-steamwheedle",
+   "prompt": "Which town is NOT run by the Steamwheedle Cartel?",
    "answer": "Thorium Point",
-   "aliases": [],
-   "clues": [
-    "My flight master serves both factions.",
-    "I am in a gorge.",
-    "I am the Thorium Brotherhood's camp."
+   "options": [
+    "Ratchet",
+    "Everlook",
+    "Gadgetzan"
    ],
+   "clues": [],
    "difficulty": "Veteran",
-   "category": "neutral",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Thorium%20Point%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Steamwheedle%20Cartel",
    "status": "draft"
   },
   {
-   "id": "wowf-fp-moonglade",
-   "answer": "Moonglade",
-   "aliases": [
-    "Nighthaven"
+   "id": "wowf-fpt-eye-of-sulfuras",
+   "prompt": "Which boss drops the Eye of Sulfuras?",
+   "answer": "Ragnaros",
+   "options": [
+    "Majordomo Executus",
+    "Golemagg the Incinerator",
+    "Sulfuron Harbinger"
    ],
-   "clues": [
-    "My flight master serves both factions.",
-    "Druids teleport here.",
-    "I am Nighthaven's flight point."
-   ],
-   "difficulty": "Veteran",
-   "category": "neutral",
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Moonglade%20flight%20master",
+   "source": "https://www.wowhead.com/classic/search?q=Eye%20of%20Sulfuras",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-underwater",
+   "prompt": "Which race can hold its breath far longer underwater?",
+   "answer": "Undead",
+   "options": [
+    "Gnome",
+    "Troll",
+    "Night Elf"
+   ],
+   "clues": [],
+   "difficulty": "Loremaster",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Underwater%20Breathing",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-berserking",
+   "prompt": "Which race has the Berserking racial?",
+   "answer": "Troll",
+   "options": [
+    "Orc",
+    "Tauren",
+    "Undead"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Berserking",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-endurance",
+   "prompt": "How much extra base health does the Tauren racial Endurance give?",
+   "answer": "5%",
+   "options": [
+    "3%",
+    "10%",
+    "15%"
+   ],
+   "clues": [],
+   "difficulty": "Loremaster",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Endurance",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-diplomacy",
+   "prompt": "How much more reputation do Humans gain with Diplomacy?",
+   "answer": "10%",
+   "options": [
+    "5%",
+    "15%",
+    "20%"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Diplomacy",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-wisp",
+   "prompt": "Which race becomes a wisp when it dies?",
+   "answer": "Night Elf",
+   "options": [
+    "Tauren",
+    "Undead",
+    "Gnome"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Wisp%20Spirit",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-treasure",
+   "prompt": "Which race can track treasure?",
+   "answer": "Dwarf",
+   "options": [
+    "Gnome",
+    "Human",
+    "Troll"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Treasure%20Finding",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-hardiness",
+   "prompt": "Orcs' Hardiness makes them resist which effects?",
+   "answer": "Stuns",
+   "options": [
+    "Fears",
+    "Roots",
+    "Silences"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Hardiness",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-skill-cap",
+   "prompt": "What is the highest profession skill in Classic?",
+   "answer": "300",
+   "options": [
+    "225",
+    "375",
+    "450"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=profession%20skill",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-high-warlord",
+   "prompt": "What is the Horde's highest PvP rank in Classic?",
+   "answer": "High Warlord",
+   "options": [
+    "Warlord",
+    "General",
+    "Grand Marshal"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=High%20Warlord",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-drekthar",
+   "prompt": "Who leads the Horde in Alterac Valley?",
+   "answer": "Drek'Thar",
+   "options": [
+    "Galvangar",
+    "Vanndar Stormpike",
+    "Balinda Stonehearth"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Drek%27Thar",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-wsg-caps",
+   "prompt": "How many flag captures win Warsong Gulch?",
+   "answer": "3",
+   "options": [
+    "2",
+    "4",
+    "5"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Warsong%20Gulch",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-ab-points",
+   "prompt": "How many resources win Arathi Basin?",
+   "answer": "2,000",
+   "options": [
+    "1,600",
+    "2,500",
+    "3,000"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Arathi%20Basin",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-ab-nodes",
+   "prompt": "How many nodes are there in Arathi Basin?",
+   "answer": "5",
+   "options": [
+    "4",
+    "6",
+    "7"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Arathi%20Basin",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-dreadsteed",
+   "prompt": "At what level do Warlocks earn the Dreadsteed?",
+   "answer": "60",
+   "options": [
+    "40",
+    "50",
+    "55"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Dreadsteed",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-mc-size",
+   "prompt": "How many players fit in a Molten Core raid?",
+   "answer": "40",
+   "options": [
+    "20",
+    "25",
+    "30"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Molten%20Core",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-aq20",
+   "prompt": "How many players can enter the Ruins of Ahn'Qiraj?",
+   "answer": "20",
+   "options": [
+    "10",
+    "25",
+    "40"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Ruins%20of%20Ahn%27Qiraj",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-naxx-location",
+   "prompt": "Where did Naxxramas float in Classic?",
+   "answer": "Over Eastern Plaguelands",
+   "options": [
+    "Over Western Plaguelands",
+    "Over Silithus",
+    "Over Winterspring"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Naxxramas",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-gnomeregan",
+   "prompt": "Which city do the gnomes live in after losing Gnomeregan?",
+   "answer": "Ironforge",
+   "options": [
+    "Stormwind",
+    "Darnassus",
+    "Theramore"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Tinker%20Town",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-expansive-mind",
+   "prompt": "How much bonus Intellect does the gnome racial Expansive Mind give?",
+   "answer": "5%",
+   "options": [
+    "2%",
+    "10%",
+    "15%"
+   ],
+   "clues": [],
+   "difficulty": "Loremaster",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Expansive%20Mind",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-ony-whelps",
+   "prompt": "What triggers whelps to pour out in Onyxia's Lair?",
+   "answer": "Onyxia taking flight",
+   "options": [
+    "Onyxia reaching 10% health",
+    "Players touching the eggs",
+    "Onyxia's Deep Breath"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Onyxia",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-benediction",
+   "prompt": "Which class's epic quest staff is Benediction?",
+   "answer": "Priest",
+   "options": [
+    "Druid",
+    "Mage",
+    "Shaman"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Benediction",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-rhokdelar",
+   "prompt": "Which class's epic quest bow is Rhok'delar?",
+   "answer": "Hunter",
+   "options": [
+    "Rogue",
+    "Warrior",
+    "Druid"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Rhok%27delar",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-quel-serrar",
+   "prompt": "Whose fiery breath tempers the blade that becomes Quel'Serrar?",
+   "answer": "Onyxia",
+   "options": [
+    "Nefarian",
+    "Azuregos",
+    "Vaelastrasz"
+   ],
+   "clues": [],
+   "difficulty": "Loremaster",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Quel%27Serrar",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-winterspring-goblin",
+   "prompt": "Which Winterspring town is run by goblins?",
+   "answer": "Everlook",
+   "options": [
+    "Starfall Village",
+    "Frostfire Hot Springs",
+    "Timbermaw Hold"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Everlook",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-timbermaw",
+   "prompt": "Which faction guards the tunnels between Felwood and Winterspring?",
+   "answer": "Timbermaw Hold",
+   "options": [
+    "Cenarion Circle",
+    "Thorium Brotherhood",
+    "Hydraxian Waterlords"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Timbermaw%20Hold",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-hydraxian",
+   "prompt": "Which faction gives you Aqual Quintessence to douse Molten Core runes?",
+   "answer": "Hydraxian Waterlords",
+   "options": [
+    "Argent Dawn",
+    "Thorium Brotherhood",
+    "Cenarion Circle"
+   ],
+   "clues": [],
+   "difficulty": "Loremaster",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Hydraxian%20Waterlords",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-ironforge-tram",
+   "prompt": "What connects Stormwind and Ironforge underground?",
+   "answer": "The Deeprun Tram",
+   "options": [
+    "The Thandol Span",
+    "The Dark Portal",
+    "The Gnomeregan Lift"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Deeprun%20Tram",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-zeppelin-org",
+   "prompt": "From Orgrimmar, where do the zeppelins fly?",
+   "answer": "Undercity and Grom'gol",
+   "options": [
+    "Thunder Bluff and Ratchet",
+    "Booty Bay and Undercity",
+    "Grom'gol and Ratchet"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=zeppelin",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-rag-submerge",
+   "prompt": "What does Ragnaros do when he hasn't been killed fast enough?",
+   "answer": "Submerges and summons Sons of Flame",
+   "options": [
+    "Becomes enraged and one-shots the tank",
+    "Flees to the Firelands",
+    "Heals to full"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Sons%20of%20Flame",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-mount-level",
+   "prompt": "At what level can you ride your first mount in Classic?",
+   "answer": "40",
+   "options": [
+    "30",
+    "20",
+    "35"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=riding",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fpt-theramore-founder",
+   "prompt": "Who founded Theramore?",
+   "answer": "Jaina Proudmoore",
+   "options": [
+    "Daelin Proudmoore",
+    "Lady Katrana Prestor",
+    "Archmage Antonidas"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "trivia",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Theramore",
    "status": "draft"
   }
  ]

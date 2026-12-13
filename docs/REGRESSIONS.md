@@ -336,3 +336,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | AFK Arcade page: headline, level, Daily Sweat, five game cards, unverified trivia not playable, menu tab | internal/layout:TestArcadeLanding |
 | 2026-12-13 | AFK Arcade: keys steer, pause stops the clock, clicks map onto the arena, drags fill and empty the bag, results and share text | internal/layout:TestArcadeRuns |
 | 2026-12-13 | AFK Arcade trivia: typed answers with Enter, one daily trivia run per day | internal/layout:TestArcadeTrivia |
+| 2026-12-13 | Trivia is multiple choice and hard: four choices, wrong names of the same kind, 100/75/50/0, one daily pick | internal/arcade:TestTriviaVerifiedOnly |
+| 2026-12-13 | Flight Path Trivia is a timed quiz for a flight: questions until landing, a clock per question, a speed bonus, a timeout counts wrong | internal/arcade:TestQuizFlight |
+| 2026-12-13 | Flight Path Trivia on the page: Daily + 1/2/3 min flights, four choices with keys 1–4, lands on time, one daily flight | internal/layout:TestArcadeTrivia |

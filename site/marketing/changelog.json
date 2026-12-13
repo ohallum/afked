@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.77.0",
+  "date": "2026-12-13",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "AFK Arcade trivia is multiple choice and hard: Flight Path Trivia is quick WoW questions to play while you're on a flight path, and Name That NPC gives four look-alike names. Both open once their questions have been checked."
+   }
+  ]
+ },
+ {
   "version": "0.76.0",
   "date": "2026-12-13",
   "changes": [

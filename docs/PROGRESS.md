@@ -8,6 +8,12 @@
 
 
 
+## 2026-12-13 — v0.77.0: Arcade trivia, multiple choice and hard
+- **Founder:** "make the trivia multiple choice but make it really hard" and "the flight point trivia is trivia for you to do when you are on a flight path".
+- **Name That NPC:** four names per mystery, the wrong ones of the same kind (raid bosses against raid bosses); keys 1–4.
+- **Flight Path Trivia:** pick your flight (1, 2 or 3 minutes) and answer timed WoW questions until you land, with a speed bonus.
+- **Questions:** a new 58-question draft bank. The review sheet now has a tab for each game.
+
 ## 2026-12-13 — v0.76.0: AFK Arcade (founder handoff) + Flight Path Trivia; item job retries
 - **New tab:** Arcade in the menu, with a controller icon.
 - **Landing page:** the level and XP bar, The Daily Sweat, five game cards (Daily and Practice), personal bests and recent unlocks.

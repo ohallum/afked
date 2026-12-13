@@ -218,6 +218,14 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 		}
 		bx := tx
 		bx += arcBtn(&O, &H, m, st, bx, by, "Daily", "daily:"+string(g.ID), "Today's run: the same for everyone, best score counts", true) + 8
+		if arcade.BankOf(g.ID).Quiz() {
+			// Pick the flight you're on (founder: trivia for a flight path).
+			for _, f := range arcade.Flights {
+				lbl := fmt.Sprintf("%.0f min", f.Seconds/60)
+				bx += arcBtn(&O, &H, m, st, bx, by, lbl, fmt.Sprintf("practice:%s:%.0f", g.ID, f.Seconds), f.Name+": questions until you land", false) + 6
+			}
+			continue
+		}
 		arcBtn(&O, &H, m, st, bx, by, "Practice", "practice:"+string(g.ID), "A fresh run, just for practice", false)
 	}
 	y += gh + 20
@@ -338,8 +346,11 @@ func arcadePlay(b briefing.Briefing, st UIState, s *ArcadeState, m Measurer, wid
 	L.Arcade = s.Arena
 	total := math.Min(maxH, y+ah+16)
 	// Ready / paused veils.
-	if s.Ready > 0 && s.Trivia == nil {
+	if s.Ready > 0 && (s.Trivia == nil || s.Trivia.Quiz) {
 		a := s.Arena
+		if s.Trivia != nil {
+			a = [4]float64{pad, y, inner, math.Max(160, ah)}
+		}
 		word := "Ready…"
 		if s.Ready < 0.5 {
 			word = "Go!"
@@ -376,6 +387,8 @@ func arcadeHint(s *ArcadeState) string {
 		return "Click the targets · misses cost 25 · 30 seconds"
 	case s.Loot != nil:
 		return "Drag loot into the bag · R or right-click rotates · 60 seconds"
+	case s.Trivia != nil && s.Trivia.Quiz:
+		return "Answer before each clock runs out · keys 1–4 · questions until you land"
 	}
 	return ""
 }
@@ -396,6 +409,10 @@ func arcadeHUD(s *ArcadeState) string {
 	case s.Loot != nil:
 		l := s.Loot
 		return fmt.Sprintf("%.0f s left  ·  %s in the bag", math.Max(0, arcade.LootLength-l.T()), arcade.Pretty(arcade.Loot, l.Value()))
+	case s.Trivia != nil && s.Trivia.Quiz:
+		t := s.Trivia
+		l := int(t.Left())
+		return fmt.Sprintf("Landing in %d:%02d  ·  %d pts  ·  %d right  ·  streak %d", l/60, l%60, t.Score, t.Result().Correct, t.Streak)
 	case s.Trivia != nil:
 		t := s.Trivia
 		return fmt.Sprintf("Mystery %d of %d  ·  %d pts  ·  %.0f s", min(t.Cur+1, len(t.Qs)), len(t.Qs), t.Score, float64(t.Tick)*arcade.Tick)
@@ -773,77 +790,134 @@ func triviaView(m Measurer, s *ArcadeState, st UIState, x, y, w float64) ([]Op, 
 	if b := arcade.BankOf(t.Game); b != nil {
 		kind = b.Kind
 	}
-	// Progress dots.
-	for i := range t.Qs {
-		c := Mix(0xFFFFFF, T.CardBg, 0.12)
-		switch {
-		case t.Done[i] && t.Right[i]:
-			c = T.Success
-		case t.Done[i]:
-			c = T.Danger
-		case i == t.Cur:
-			c = TokBrandAfkPurple
+	if t.Quiz {
+		// The flight: how far to landing, and this question's clock.
+		frac := 0.0
+		if t.Length > 0 {
+			frac = math.Min(1, t.T()/t.Length)
 		}
-		O = append(O, disc(x+7+float64(i)*20, y+7, 6, c, 0))
+		O = append(O, Op{Kind: OpRoundRect, X: x, Y: y + 6, W: w, H: 4, Radius: 2, Fill: Mix(0xFFFFFF, T.CardBg, 0.1)},
+			Op{Kind: OpRoundRect, X: x, Y: y + 6, W: math.Max(4, w*frac), H: 4, Radius: 2, Fill: 0x22D3EE})
+		O = append(O, gameGlyph(arcade.Flight, x+w*frac-11, y-3, 22)...)
+		y += 28
+		ql := t.QLeft() / arcade.QuizPerQuestion
+		qc := Color(TokBrandAfkPurple)
+		if ql < 0.3 {
+			qc = T.Danger
+		}
+		if t.Done[t.Cur] {
+			ql = 0
+		}
+		O = append(O, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: 6, Radius: 3, Fill: Mix(0xFFFFFF, T.CardBg, 0.08)},
+			Op{Kind: OpRoundRect, X: x, Y: y, W: math.Max(6, w*ql), H: 6, Radius: 3, Fill: qc})
+		y += 18
+		O = append(O, Op{Kind: OpText, X: x, Y: y, Text: fmt.Sprintf("Question %d  ·  %s", t.Asked, q.Difficulty), Font: FontSmall, Color: T.Text2})
+		y += lineH(FontSmall) + 6
+		lines := Wrap(m, q.Prompt, FontTitle, w-28, 4)
+		ch := float64(len(lines))*lineH(FontTitle) + 28
+		arcCard(&O, x, y, w, ch, true)
+		ly := y + 14
+		for _, ln := range lines {
+			O = append(O, Op{Kind: OpText, X: x + 14, Y: ly, Text: ln, Font: FontTitle, Color: T.Text})
+			ly += lineH(FontTitle)
+		}
+		y += ch + 12
+	} else {
+		// Progress dots.
+		for i := range t.Qs {
+			c := Mix(0xFFFFFF, T.CardBg, 0.12)
+			switch {
+			case t.Done[i] && t.Right[i]:
+				c = T.Success
+			case t.Done[i]:
+				c = T.Danger
+			case i == t.Cur:
+				c = TokBrandAfkPurple
+			}
+			O = append(O, disc(x+7+float64(i)*20, y+7, 6, c, 0))
+		}
+		y += 26
+		O = append(O, gameGlyph(t.Game, x, y, 40)...)
+		O = append(O, Op{Kind: OpText, X: x + 54, Y: y + 2, Text: "Mystery " + kind, Font: FontTitle, Color: T.Text},
+			Op{Kind: OpText, X: x + 54, Y: y + 22, Text: q.Difficulty + "  ·  " + fmt.Sprintf("worth %d now", arcade.TriviaPoints[t.Clues[t.Cur]]), Font: FontSmall, Color: T.Text2})
+		y += 56
+		for i := 0; i < 3; i++ {
+			var ch float64
+			if i < t.Clues[t.Cur] {
+				lines := Wrap(m, q.Clues[i], FontHeadline, w-110, 3)
+				ch = float64(len(lines))*lineH(FontHeadline) + 20
+				arcCard(&O, x, y, w, ch, i == t.Clues[t.Cur]-1)
+				O = append(O, Op{Kind: OpText, X: x + 14, Y: y + 10, Text: fmt.Sprintf("Clue %d", i+1), Font: FontSmallB, Color: TokAccent})
+				ly := y + 10
+				for _, ln := range lines {
+					O = append(O, Op{Kind: OpText, X: x + 80, Y: ly, Text: ln, Font: FontHeadline, Color: T.Text})
+					ly += lineH(FontHeadline)
+				}
+			} else {
+				ch = 40
+				arcCard(&O, x, y, w, ch, false)
+				O = append(O, Op{Kind: OpText, X: x + 14, Y: y + 12, Text: fmt.Sprintf("Clue %d", i+1), Font: FontSmallB, Color: T.Text3},
+					Op{Kind: OpText, X: x + 80, Y: y + 12, Text: "Hidden", Font: FontSmall, Color: T.Text3})
+			}
+			y += ch + 8
+		}
+		y += 4
 	}
-	y += 26
-	head := "Mystery " + kind
-	O = append(O, gameGlyph(t.Game, x, y, 40)...)
-	O = append(O, Op{Kind: OpText, X: x + 54, Y: y + 2, Text: head, Font: FontTitle, Color: T.Text},
-		Op{Kind: OpText, X: x + 54, Y: y + 22, Text: q.Difficulty + "  ·  " + fmt.Sprintf("worth %d now", arcade.TriviaPoints[t.Clues[t.Cur]]), Font: FontSmall, Color: T.Text2})
-	y += 56
-	for i := 0; i < 3; i++ {
-		ch := 0.0
-		if i < t.Clues[t.Cur] {
-			lines := Wrap(m, q.Clues[i], FontHeadline, w-110, 3)
-			ch = float64(len(lines))*lineH(FontHeadline) + 20
-			arcCard(&O, x, y, w, ch, i == t.Clues[t.Cur]-1)
-			O = append(O, Op{Kind: OpText, X: x + 14, Y: y + 10, Text: fmt.Sprintf("Clue %d", i+1), Font: FontSmallB, Color: TokAccent})
-			ly := y + 10
-			for _, ln := range lines {
-				O = append(O, Op{Kind: OpText, X: x + 80, Y: ly, Text: ln, Font: FontHeadline, Color: T.Text})
-				ly += lineH(FontHeadline)
+	// The four choices, two by two (one column when narrow).
+	cols := 2
+	if w < 420 {
+		cols = 1
+	}
+	cw := (w - float64(cols-1)*10) / float64(cols)
+	done := t.Done[t.Cur]
+	for i, opt := range t.Opts[t.Cur] {
+		cx := x + float64(i%cols)*(cw+10)
+		cy := y + float64(i/cols)*58
+		fill, border, col := T.CardBg, T.Divider, T.Text
+		cmd := fmt.Sprintf("pick:%d", i)
+		hov := st.Hover.Action == ActArcade && st.Hover.Index == hitIndex(cmd)
+		switch {
+		case done && opt == q.Answer:
+			fill, border = Mix(T.Success, T.CardBg, 0.22), T.Success
+		case done && i == t.Picked[t.Cur], t.Tried(i):
+			fill, border, col = Mix(T.Danger, T.CardBg, 0.2), T.Danger, T.Text2
+		case hov && !done:
+			fill, border = T.CardHover, TokBrandAfkPurple
+		}
+		O = append(O, Op{Kind: OpRoundRect, X: cx, Y: cy, W: cw, H: 50, Radius: 10, Fill: fill, Border: border, HasBorder: true},
+			Op{Kind: OpRoundRect, X: cx + 10, Y: cy + 13, W: 24, H: 24, Radius: 6, Fill: Mix(0xFFFFFF, T.CardBg, 0.08)},
+			Op{Kind: OpText, X: cx + 18, Y: cy + 17, Text: fmt.Sprint(i + 1), Font: FontSmallB, Color: T.Text2})
+		lines := Wrap(m, opt, FontHeadline, cw-56, 2)
+		ly := cy + (50-float64(len(lines))*lineH(FontHeadline))/2
+		for _, ln := range lines {
+			O = append(O, Op{Kind: OpText, X: cx + 44, Y: ly, Text: ln, Font: FontHeadline, Color: col})
+			ly += lineH(FontHeadline)
+		}
+		if !done && !t.Tried(i) {
+			H = append(H, Hit{X: cx, Y: cy, W: cw, H: 50, Action: ActArcade, Index: hitIndex(cmd), URL: cmd, Key: true, Tip: "Key " + fmt.Sprint(i+1)})
+		}
+	}
+	y += float64((len(t.Opts[t.Cur])+cols-1)/cols)*58 + 6
+	if !t.Quiz {
+		if !done {
+			bx := x
+			if t.Clues[t.Cur] < 3 {
+				bx += arcBtn(&O, &H, m, st, bx, y, fmt.Sprintf("Next clue (worth %d)", arcade.TriviaPoints[t.Clues[t.Cur]+1]), "reveal", "Show another clue", false) + 8
+			}
+			arcBtn(&O, &H, m, st, bx, y, "Give up", "giveup", "See the answer, no points", false)
+			y += 42
+			if t.Daily {
+				O = append(O, Op{Kind: OpText, X: x, Y: y, Text: "Today's challenge: one answer per " + kind + ".", Font: FontSmall, Color: T.Text2})
+				y += lineH(FontSmall) + 4
 			}
 		} else {
-			ch = 40
-			arcCard(&O, x, y, w, ch, false)
-			O = append(O, Op{Kind: OpText, X: x + 14, Y: y + 12, Text: fmt.Sprintf("Clue %d", i+1), Font: FontSmallB, Color: T.Text3},
-				Op{Kind: OpText, X: x + 80, Y: y + 12, Text: "Hidden", Font: FontSmall, Color: T.Text3})
+			lbl := "Next " + kind + " ›"
+			if t.Finished() {
+				lbl = "See your score ›"
+			}
+			arcBtn(&O, &H, m, st, x, y, lbl, "next", "Enter", true)
+			y += 44
 		}
-		y += ch + 8
-	}
-	y += 4
-	if !t.Done[t.Cur] {
-		// The answer box.
-		box := t.Guess
-		if box == "" {
-			box = "Type the " + kind + "'s name"
-		}
-		O = append(O, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: 40, Radius: 10, Fill: 0x0D0B14, Border: TokBrandAfkPurple, HasBorder: true},
-			Op{Kind: OpText, X: x + 14, Y: y + 11, Text: line1(m, box, FontBody, w-30), Font: FontBody, Color: map[bool]Color{true: T.Text, false: T.Text3}[t.Guess != ""]})
-		if t.Guess != "" {
-			cx := x + 14 + m.Width(line1(m, t.Guess, FontBody, w-30), FontBody) + 1
-			O = append(O, Op{Kind: OpRoundRect, X: cx, Y: y + 10, W: 1.5, H: 20, Fill: T.Text})
-		}
-		y += 50
-		bx := x
-		bx += arcBtn(&O, &H, m, st, bx, y, "Answer", "submit", "Enter", true) + 8
-		if t.Clues[t.Cur] < 3 {
-			bx += arcBtn(&O, &H, m, st, bx, y, fmt.Sprintf("Next clue (worth %d)", arcade.TriviaPoints[t.Clues[t.Cur]+1]), "reveal", "Show another clue", false) + 8
-		}
-		arcBtn(&O, &H, m, st, bx, y, "Give up", "giveup", "See the answer, no points", false)
-		y += 42
-		if t.Daily {
-			O = append(O, Op{Kind: OpText, X: x, Y: y, Text: "Today's challenge: one answer per " + kind + ".", Font: FontSmall, Color: T.Text2})
-			y += lineH(FontSmall) + 4
-		}
-	} else {
-		lbl := "Next " + kind + " ›"
-		if t.Finished() {
-			lbl = "See your score ›"
-		}
-		arcBtn(&O, &H, m, st, x, y, lbl, "next", "Enter", true)
-		y += 44
 	}
 	if t.Notice != "" {
 		c := T.Text2
@@ -908,6 +982,8 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 				rows = append(rows, [2]string{arcade.Rarities[i], fmt.Sprint(n)})
 			}
 		}
+	case arcade.Flight:
+		rows = [][2]string{{"Right", fmt.Sprintf("%d of %d", r.Correct, r.Hits)}, {"Best streak", fmt.Sprint(r.Streak)}, {"Flight", fmt.Sprintf("%.0f s", r.Seconds)}}
 	default:
 		rows = [][2]string{{"Named", fmt.Sprintf("%d of %d", r.Correct, arcade.TriviaPerRun)}, {"On the first clue", fmt.Sprint(r.FirstClue)}, {"Time", fmt.Sprintf("%.1f s", r.Seconds)}}
 	}

@@ -129,7 +129,8 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Skill Issue (30 s ranked seed, stats, 100/−25/streak cap, ≥0, tiers) | Implemented; real-Windows pass pending | arcade:TestAimScoring |
 | Loot Goblin (6 rarities, drag, rotate, replace, 60 s, value scoring, daily seed) | Implemented; real-Windows pass pending | arcade:TestLootBag; layout:TestArcadeRuns |
 | Name That NPC (5 × 3 clues, 100/75/50, one daily answer, verified bank only) | Engine implemented; **blocked** on founder question review (79 drafts) | arcade:TestTriviaVerifiedOnly, TestShippedBanksAreDrafts |
-| Flight Path Trivia (founder add-on) | Engine implemented; **blocked** on review (49 drafts) | layout:TestArcadeTrivia |
+| Flight Path Trivia (founder add-on: a timed multiple-choice quiz for while you're on a flight path) | Implemented; **blocked** on review (58 drafts) | arcade:TestQuizFlight; layout:TestArcadeTrivia |
+| Trivia multiple choice, really hard (founder) | Implemented | arcade:TestTriviaVerifiedOnly, TestShippedBanksAreDrafts |
 | 500 verified NPC questions | **Deferred**: 79 drafts so far; each needs a human reviewer | banks/wow-forever-npc.json |
 | Global leaderboards, anti-cheat, identity | **Blocked**: founder approval (spend, account, personal data); designed + costed | docs/proposals/ARCADE-LEADERBOARDS.md |
 | XP integration (configurable values, 300 cap, anti-farm) | Implemented | xp:TestArcadeXP |

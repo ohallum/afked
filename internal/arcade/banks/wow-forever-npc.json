@@ -269,7 +269,12 @@
    "category": "world boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Lord%20Kazzak",
-   "status": "draft"
+   "status": "draft",
+   "options": [
+    "Azuregos",
+    "Ysondre",
+    "Lethon"
+   ]
   },
   {
    "id": "wowf-npc-azuregos",
@@ -284,7 +289,12 @@
    "category": "world boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Azuregos",
-   "status": "draft"
+   "status": "draft",
+   "options": [
+    "Lord Kazzak",
+    "Ysondre",
+    "Emeriss"
+   ]
   },
   {
    "id": "wowf-npc-rivendare",
@@ -535,7 +545,12 @@
    "category": "boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Prince%20Thunderaan",
-   "status": "draft"
+   "status": "draft",
+   "options": [
+    "High Marshal Whirlaxis",
+    "Lord Skwol",
+    "Prince Skaldrenox"
+   ]
   },
   {
    "id": "wowf-npc-vaelastrasz",
@@ -710,7 +725,12 @@
    "category": "world boss",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Ysondre",
-   "status": "draft"
+   "status": "draft",
+   "options": [
+    "Lethon",
+    "Emeriss",
+    "Taerar"
+   ]
   },
   {
    "id": "wowf-npc-smite",
@@ -1233,7 +1253,12 @@
    "category": "innkeeper",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Innkeeper%20Farley",
-   "status": "draft"
+   "status": "draft",
+   "options": [
+    "Innkeeper Allison",
+    "Innkeeper Firebrew",
+    "Innkeeper Saelienne"
+   ]
   },
   {
    "id": "wowf-npc-willem",
@@ -1317,7 +1342,13 @@
    "category": "trainer",
    "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Lord%20Grayson%20Shadowbreaker",
-   "status": "draft"
+   "status": "draft",
+   "options": [
+    "Brother Sammuel",
+    "Brother Wilhelm",
+    "Arthur the Faithful"
+   ]
   }
- ]
+ ],
+ "mode": "clues"
 }

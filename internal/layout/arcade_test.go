@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -172,43 +173,80 @@ func TestArcadeRuns(t *testing.T) {
 	}
 }
 
-// TestArcadeTrivia: typed answers, clues, the daily one-answer rule and
+// TestArcadeTrivia (founder, 2026-12-13: multiple choice and hard;
+// Flight Path Trivia is trivia for while you're on a flight path): four
+// choices with keys 1–4, flights of a chosen length that end on landing,
 // one daily run per day.
 func TestArcadeTrivia(t *testing.T) {
 	old := arcade.BankOf(arcade.Flight)
 	defer arcade.SetBank(old)
-	b := &arcade.Bank{Game: arcade.Flight, Edition: "WoW Forever", Kind: "flight point"}
-	for _, n := range []string{"Booty Bay", "Ratchet", "Gadgetzan", "Everlook", "Thorium Point", "Moonglade"} {
-		b.Questions = append(b.Questions, arcade.Question{ID: n, Answer: n, Clues: []string{"a", "b", "c"}, Version: "t", Source: "t", Status: "verified", VerifiedBy: "test", VerifiedOn: "2026-12-13", Difficulty: "Casual"})
+	b := &arcade.Bank{Game: arcade.Flight, Edition: "WoW Forever", Kind: "question", Mode: "quiz"}
+	for i := 0; i < 30; i++ {
+		b.Questions = append(b.Questions, arcade.Question{ID: fmt.Sprint(i), Prompt: fmt.Sprintf("Question %d?", i), Answer: "Right", Options: []string{"Wrong A", "Wrong B", "Wrong C"},
+			Version: "t", Source: "t", Status: "verified", VerifiedBy: "test", VerifiedOn: "2026-12-13", Difficulty: "Veteran"})
 	}
 	arcade.SetBank(b)
 	x := xp.New(arcNow)
 	s := &ArcadeState{}
-	s.Do("daily:flight", arcNow)
-	if s.Trivia == nil {
-		t.Fatal("no run")
-	}
-	tx := texts(arcBuild(s, &x))
-	if !strings.Contains(tx, "Mystery flight point") || !strings.Contains(tx, "Type the flight point's name") {
-		t.Fatalf("trivia screen:\n%s", tx)
-	}
-	for i := range s.Trivia.Qs {
-		for _, r := range s.Trivia.Qs[i].Answer {
-			s.Type(r)
+	L := arcBuild(s, &x)
+	for _, cmd := range []string{"daily:flight", "practice:flight:60", "practice:flight:120", "practice:flight:180"} {
+		if _, ok := arcHit(L, cmd); !ok {
+			t.Errorf("no %s button", cmd)
 		}
-		s.Key(0x0D, true) // Enter submits
-		if !s.Trivia.Right[i] {
-			t.Fatalf("typed answer %d not accepted", i)
-		}
-		s.Key(0x0D, true) // Enter: next
 	}
-	if s.Screen != "result" || s.Res.Score != arcade.TriviaMax {
-		t.Fatalf("score %d", s.Res.Score)
+	s.Do("practice:flight:60", arcNow)
+	if s.Trivia == nil || !s.Trivia.Quiz || s.Trivia.Length != 60 {
+		t.Fatal("a 60 s flight")
+	}
+	for s.Ready > 0 {
+		s.Advance(0.1)
+	}
+	L = arcBuild(s, &x)
+	tx := texts(L)
+	if !strings.Contains(tx, "Landing in") || !strings.Contains(tx, "Question 1?") && !strings.Contains(tx, "?") {
+		t.Fatalf("flight screen:\n%s", tx)
+	}
+	picks := 0
+	for _, h := range L.Hits {
+		if strings.HasPrefix(h.URL, "pick:") {
+			picks++
+		}
+	}
+	if picks != 4 {
+		t.Fatalf("%d choices on screen", picks)
+	}
+	var fin ArcadeEffect
+	for i := 0; i < 60*70 && !fin.Finished; i++ {
+		if tr := s.Trivia; tr != nil && !tr.Done[tr.Cur] && i%40 == 0 {
+			for k, o := range tr.Opts[tr.Cur] {
+				if o == "Right" {
+					s.Key(uint32('1'+k), true)
+				}
+			}
+		}
+		fin = s.Advance(1.0 / 60)
+	}
+	if !fin.Finished || s.Res.Correct < 5 || s.Res.Seconds > 60.5 {
+		t.Fatalf("landed: %+v", s.Res)
 	}
 	s.Out = s.Rec.Record(s.Res, arcNow)
+	if tx := texts(arcBuild(s, &x)); !strings.Contains(tx, "Best streak") {
+		t.Fatal("flight results")
+	}
+	// One daily flight a day.
+	s.Do("home", arcNow)
+	s.Do("daily:flight", arcNow)
+	for s.Ready > 0 {
+		s.Advance(0.1)
+	}
+	for i := 0; i < 60*130 && s.Screen == "play"; i++ {
+		if e := s.Advance(1.0 / 60); e.Finished {
+			s.Out = s.Rec.Record(s.Res, arcNow)
+		}
+	}
 	s.Do("home", arcNow)
 	s.Do("daily:flight", arcNow)
 	if s.Screen == "play" || !strings.Contains(s.Notice, "played today") {
-		t.Fatal("a second daily trivia run the same day")
+		t.Fatal("a second daily flight the same day")
 	}
 }

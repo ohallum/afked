@@ -8,28 +8,37 @@ import (
 	"unicode"
 )
 
-// Trivia (handoff §6 Name That NPC; founder, 2026-12-13: Flight Path
-// Trivia): five mysteries a run, up to three clues each, name it. 100
-// points on the first clue, 75 on the second, 50 on the third, 0 when
-// wrong; completion time breaks ties. One engine, one bank per game and
-// edition (WoW Forever first), so new games or editions are a new bank,
-// not new code (handoff: "support additional games without rebuilding").
+// Trivia: World of Warcraft trivia, multiple choice and hard (founder,
+// 2026-12-13: "make the trivia multiple choice but make it really hard").
+// One engine, one bank per game and edition, two modes:
 //
-// Only verified questions are ever played (handoff: "do not
-// automatically publish unverified AI-generated questions"): drafts stay
-// in the bank file for review and never reach the game.
+//   - "clues" (Name That NPC, handoff §6): five mysteries, up to three
+//     clues each, four names to pick from. The three wrong names are the
+//     same kind of NPC (raid bosses against raid bosses), so the clues
+//     have to do the work. 100 points on the first clue, 75 on the
+//     second, 50 on the third, 0 when wrong.
+//   - "quiz" (Flight Path Trivia; founder, 2026-12-13: "trivia for you to
+//     do when you are on a flight path"): pick how long the flight is,
+//     then answer as many questions as you can before you land. Each has
+//     its own short clock; faster right answers score more.
+//
+// Only verified questions are ever played (handoff: "do not automatically
+// publish unverified AI-generated questions"): drafts stay in the bank
+// file for review and never reach the game.
 
 // Difficulty tiers.
 var TriviaTiers = []string{"Casual", "Adventurer", "Veteran", "Loremaster", "Chronically Online"}
 
-// Question is one mystery.
+// Question is one mystery or quiz question.
 type Question struct {
 	ID         string   `json:"id"`
+	Prompt     string   `json:"prompt,omitempty"` // quiz: the question
 	Answer     string   `json:"answer"`
+	Options    []string `json:"options,omitempty"` // hand-picked wrong answers (quiz; optional for clues)
 	Aliases    []string `json:"aliases,omitempty"`
-	Clues      []string `json:"clues"` // three, vaguest first
+	Clues      []string `json:"clues"` // clues mode: three, vaguest first
 	Difficulty string   `json:"difficulty"`
-	Category   string   `json:"category"` // boss, vendor, trainer, quest giver… / alliance, horde, neutral…
+	Category   string   `json:"category"` // clues: boss, vendor, trainer… (wrong answers come from the same)
 	Version    string   `json:"version"`  // the game version the facts were checked against
 	Source     string   `json:"source"`   // where a reviewer checks it
 	Status     string   `json:"status"`   // "draft" or "verified"
@@ -41,9 +50,13 @@ type Question struct {
 type Bank struct {
 	Game      GameID     `json:"game"`
 	Edition   string     `json:"edition"` // "WoW Forever"
-	Kind      string     `json:"kind"`    // what a question asks for: "NPC", "flight point"
+	Kind      string     `json:"kind"`    // what a question asks for: "NPC", "question"
+	Mode      string     `json:"mode"`    // "clues" (default) or "quiz"
 	Questions []Question `json:"questions"`
 }
+
+// Quiz: the bank is a timed quiz.
+func (b *Bank) Quiz() bool { return b != nil && b.Mode == "quiz" }
 
 //go:embed banks/*.json
 var bankFS embed.FS
@@ -70,6 +83,17 @@ func BankOf(g GameID) *Bank { return banks[g] }
 // SetBank replaces a game's bank (tests).
 func SetBank(b *Bank) { banks[b.Game] = b }
 
+// playable: a question has what its mode needs.
+func (b *Bank) playable(q Question) bool {
+	if q.Status != "verified" || q.Answer == "" || q.Source == "" || q.Version == "" {
+		return false
+	}
+	if b.Quiz() {
+		return q.Prompt != "" && len(q.Options) >= 3
+	}
+	return len(q.Clues) >= 3
+}
+
 // Verified: the questions that may be played, in ID order.
 func (b *Bank) Verified() []Question {
 	if b == nil {
@@ -77,7 +101,7 @@ func (b *Bank) Verified() []Question {
 	}
 	var out []Question
 	for _, q := range b.Questions {
-		if q.Status == "verified" && len(q.Clues) >= 3 && q.Answer != "" && q.Source != "" && q.Version != "" {
+		if b.playable(q) {
 			out = append(out, q)
 		}
 	}
@@ -85,59 +109,151 @@ func (b *Bank) Verified() []Question {
 	return out
 }
 
-// TriviaPerRun: mysteries per run; TriviaMax: the best possible score.
+// Trivia constants.
 const (
-	TriviaPerRun = 5
-	TriviaMax    = 500
+	TriviaPerRun  = 5   // clues mode: mysteries per run
+	TriviaMax     = 500 // clues mode: the best possible score
+	TriviaChoices = 4
+	// Quiz mode: each question's clock, and the reveal after an answer.
+	QuizPerQuestion = 12.0
+	QuizReveal      = 1.2
+	QuizMinVerified = 12 // a quiz needs at least this many verified questions
 )
 
 // TriviaPoints by clues used (1..3).
 var TriviaPoints = []int{0, 100, 75, 50}
 
+// Flights: quiz lengths (seconds), named like the trips they match.
+var Flights = []struct {
+	Name    string
+	Seconds float64
+}{{"Short hop", 60}, {"Cross-zone", 120}, {"Continent run", 180}}
+
+// DailyFlight: the daily challenge's flight length.
+const DailyFlight = 120.0
+
 // Playable: the bank has enough verified questions for a run.
-func Playable(g GameID) bool { return len(BankOf(g).Verified()) >= TriviaPerRun }
+func Playable(g GameID) bool {
+	b := BankOf(g)
+	n := len(b.Verified())
+	if b.Quiz() {
+		return n >= QuizMinVerified
+	}
+	return n >= TriviaPerRun
+}
 
 // TriviaRun is one run.
 type TriviaRun struct {
-	Game   GameID
-	Seed   uint64
-	Daily  bool // one answer per mystery (ranked rules)
-	Tick   int
-	Qs     []Question
-	Cur    int   // current mystery
-	Clues  []int // clues shown per mystery (1..3)
-	Right  []bool
-	Done   []bool
-	Wrong  []int // wrong guesses per mystery (practice)
-	Score  int
-	Guess  string // what the player is typing
-	Notice string // "Not it" / "Correct" / the answer
+	Game               GameID
+	Seed               uint64
+	Daily              bool // one answer per question (ranked rules)
+	Quiz               bool
+	Tick               int
+	Qs                 []Question
+	Opts               [][]string // each question's choices, shuffled
+	Cur                int
+	Clues              []int // clues mode: clues shown per mystery (1..3)
+	Right              []bool
+	Done               []bool
+	Wrong              [][]int // choices already tried (practice)
+	Picked             []int   // the choice that ended each question (-1 none)
+	Score              int
+	Streak, BestStreak int
+	Notice             string
+	// Quiz mode.
+	Length float64 // the flight, seconds
+	QStart float64 // when the current question appeared
+	Reveal float64 // seconds left showing the last answer
+	Asked  int     // questions shown so far
 }
 
-// NewTrivia starts a run of five verified questions picked by the seed.
+// NewTrivia starts a clues run (five mysteries) or, for a quiz bank, a
+// flight of DailyFlight seconds. Use NewQuiz for another flight length.
 func NewTrivia(g GameID, seed uint64, daily bool) *TriviaRun {
-	pool := BankOf(g).Verified()
+	if BankOf(g).Quiz() {
+		return NewQuiz(g, seed, daily, DailyFlight)
+	}
+	return newRun(g, seed, daily, false, 0)
+}
+
+// NewQuiz starts a flight of the given length.
+func NewQuiz(g GameID, seed uint64, daily bool, length float64) *TriviaRun {
+	return newRun(g, seed, daily, true, length)
+}
+
+func newRun(g GameID, seed uint64, daily, quiz bool, length float64) *TriviaRun {
+	b := BankOf(g)
+	pool := b.Verified()
 	r := NewRNG(seed)
 	for i := len(pool) - 1; i > 0; i-- {
 		j := r.Intn(i + 1)
 		pool[i], pool[j] = pool[j], pool[i]
 	}
-	if len(pool) > TriviaPerRun {
+	if !quiz && len(pool) > TriviaPerRun {
 		pool = pool[:TriviaPerRun]
 	}
-	t := &TriviaRun{Game: g, Seed: seed, Daily: daily, Qs: pool}
-	t.Clues = make([]int, len(pool))
-	t.Right = make([]bool, len(pool))
-	t.Done = make([]bool, len(pool))
-	t.Wrong = make([]int, len(pool))
-	for i := range t.Clues {
-		t.Clues[i] = 1
+	t := &TriviaRun{Game: g, Seed: seed, Daily: daily, Quiz: quiz, Qs: pool, Length: length}
+	n := len(pool)
+	t.Clues, t.Right, t.Done = make([]int, n), make([]bool, n), make([]bool, n)
+	t.Wrong, t.Picked = make([][]int, n), make([]int, n)
+	for i, q := range pool {
+		t.Clues[i], t.Picked[i] = 1, -1
+		t.Opts = append(t.Opts, choices(b, q, NewRNG(seed^uint64(i+1)*0x2545F4914F6CDD1D)))
+	}
+	if quiz && n > 0 {
+		t.Asked = 1
 	}
 	return t
 }
 
-// Finished: every mystery answered or given up.
+// choices: the answer and three hard wrong ones, shuffled. Hand-picked
+// wrong answers first; otherwise the same kind of NPC from the whole bank
+// (drafts too: a name alone publishes no unverified fact), the same
+// difficulty preferred.
+func choices(b *Bank, q Question, r *RNG) []string {
+	wrong := append([]string{}, q.Options...)
+	if len(wrong) < TriviaChoices-1 {
+		var same, near []string
+		for _, o := range b.Questions {
+			if o.ID == q.ID || o.Answer == q.Answer {
+				continue
+			}
+			switch {
+			case o.Category == q.Category && o.Difficulty == q.Difficulty:
+				same = append(same, o.Answer)
+			case o.Category == q.Category:
+				near = append(near, o.Answer)
+			}
+		}
+		sort.Strings(same)
+		sort.Strings(near)
+		for _, pool := range [][]string{same, near} {
+			for len(pool) > 0 && len(wrong) < TriviaChoices-1 {
+				k := r.Intn(len(pool))
+				wrong = append(wrong, pool[k])
+				pool = append(pool[:k], pool[k+1:]...)
+			}
+		}
+	}
+	if len(wrong) > TriviaChoices-1 {
+		wrong = wrong[:TriviaChoices-1]
+	}
+	out := append([]string{q.Answer}, wrong...)
+	for i := len(out) - 1; i > 0; i-- {
+		j := r.Intn(i + 1)
+		out[i], out[j] = out[j], out[i]
+	}
+	return out
+}
+
+// T: seconds into the run.
+func (t *TriviaRun) T() float64 { return float64(t.Tick) * Tick }
+
+// Finished: every mystery answered (clues), or landed (quiz).
 func (t *TriviaRun) Finished() bool {
+	if t.Quiz {
+		return t.T() >= t.Length || len(t.Qs) == 0 || (t.Cur >= len(t.Qs)-1 && t.Done[len(t.Qs)-1] && t.Reveal <= 0)
+	}
 	for _, d := range t.Done {
 		if !d {
 			return false
@@ -146,16 +262,51 @@ func (t *TriviaRun) Finished() bool {
 	return true
 }
 
-// Step advances the clock (completion time is the tiebreaker).
+// Left: quiz seconds to landing.
+func (t *TriviaRun) Left() float64 { return max(0, t.Length-t.T()) }
+
+// QLeft: quiz seconds left on the current question.
+func (t *TriviaRun) QLeft() float64 {
+	return max(0, QuizPerQuestion-(t.T()-t.QStart))
+}
+
+// Step advances the clock: completion time breaks clue-mode ties; in a
+// quiz, a question runs out, and an answer's reveal moves on.
 func (t *TriviaRun) Step() {
-	if !t.Finished() {
-		t.Tick++
+	if t.Finished() {
+		return
+	}
+	t.Tick++
+	if !t.Quiz || t.Cur >= len(t.Qs) {
+		return
+	}
+	if t.Reveal > 0 {
+		t.Reveal -= Tick
+		if t.Reveal <= 0 {
+			t.advance()
+		}
+		return
+	}
+	if t.QLeft() <= 0 && !t.Done[t.Cur] {
+		t.Done[t.Cur] = true
+		t.Streak = 0
+		t.Notice = "Too slow. It was " + t.Qs[t.Cur].Answer
+		t.Reveal = QuizReveal
 	}
 }
 
-// Reveal shows the current mystery's next clue.
-func (t *TriviaRun) Reveal() {
-	if t.Cur < len(t.Qs) && !t.Done[t.Cur] && t.Clues[t.Cur] < 3 {
+func (t *TriviaRun) advance() {
+	if t.Cur+1 < len(t.Qs) {
+		t.Cur++
+		t.Asked++
+		t.QStart = t.T()
+		t.Notice = ""
+	}
+}
+
+// Reveal shows the current mystery's next clue (clues mode).
+func (t *TriviaRun) RevealClue() {
+	if !t.Quiz && t.Cur < len(t.Qs) && !t.Done[t.Cur] && t.Clues[t.Cur] < 3 {
 		t.Clues[t.Cur]++
 		t.Notice = ""
 	}
@@ -165,39 +316,74 @@ func (t *TriviaRun) Reveal() {
 func (t *TriviaRun) GiveUp() {
 	if t.Cur < len(t.Qs) && !t.Done[t.Cur] {
 		t.Done[t.Cur] = true
+		t.Streak = 0
 		t.Notice = "It was " + t.Qs[t.Cur].Answer
+		if t.Quiz {
+			t.Reveal = QuizReveal
+		}
 	}
 }
 
-// Submit checks the typed guess. Daily: one answer per mystery. Practice:
-// a wrong guess may be followed by another.
-func (t *TriviaRun) Submit() bool {
-	if t.Cur >= len(t.Qs) || t.Done[t.Cur] || strings.TrimSpace(t.Guess) == "" {
+// Tried: whether a choice was already tried on the current question.
+func (t *TriviaRun) Tried(i int) bool {
+	if t.Cur >= len(t.Wrong) {
 		return false
 	}
-	q := t.Qs[t.Cur]
-	ok := Matches(t.Guess, q)
-	t.Guess = ""
-	if ok {
-		t.Right[t.Cur], t.Done[t.Cur] = true, true
-		if t.Wrong[t.Cur] == 0 {
-			t.Score += TriviaPoints[t.Clues[t.Cur]]
+	for _, w := range t.Wrong[t.Cur] {
+		if w == i {
+			return true
 		}
-		t.Notice = "Correct: " + q.Answer
-		return true
-	}
-	t.Wrong[t.Cur]++
-	if t.Daily {
-		t.Done[t.Cur] = true
-		t.Notice = "Not quite. It was " + q.Answer
-	} else {
-		t.Notice = "Not it. Try again, or take another clue"
 	}
 	return false
 }
 
-// Next moves on to the next unanswered mystery.
+// Choose picks choice i of the current question. Daily, or any quiz:
+// one answer. Clue-mode practice: a wrong pick can be followed by
+// another, for no points.
+func (t *TriviaRun) Choose(i int) bool {
+	if t.Cur >= len(t.Qs) || t.Done[t.Cur] || i < 0 || i >= len(t.Opts[t.Cur]) || t.Tried(i) || t.Finished() {
+		return false
+	}
+	q := t.Qs[t.Cur]
+	ok := t.Opts[t.Cur][i] == q.Answer
+	if ok {
+		t.Right[t.Cur], t.Done[t.Cur], t.Picked[t.Cur] = true, true, i
+		pts := 0
+		if t.Quiz {
+			pts = 100 + int(t.QLeft()*5) // faster is better: up to +60
+			t.Reveal = QuizReveal
+		} else if len(t.Wrong[t.Cur]) == 0 {
+			pts = TriviaPoints[t.Clues[t.Cur]]
+		}
+		t.Score += pts
+		t.Streak++
+		t.BestStreak = max(t.BestStreak, t.Streak)
+		t.Notice = "Correct: " + q.Answer
+		return true
+	}
+	t.Wrong[t.Cur] = append(t.Wrong[t.Cur], i)
+	t.Streak = 0
+	if t.Daily || t.Quiz {
+		t.Done[t.Cur], t.Picked[t.Cur] = true, i
+		t.Notice = "Not quite. It was " + q.Answer
+		if t.Quiz {
+			t.Reveal = QuizReveal
+		}
+	} else {
+		t.Notice = "Not it. Pick again, or take another clue"
+	}
+	return false
+}
+
+// Next moves on to the next unanswered mystery (clues mode).
 func (t *TriviaRun) Next() {
+	if t.Quiz {
+		if t.Done[t.Cur] {
+			t.Reveal = 0
+			t.advance()
+		}
+		return
+	}
 	for i := 1; i <= len(t.Qs); i++ {
 		j := (t.Cur + i) % len(t.Qs)
 		if !t.Done[j] {
@@ -228,63 +414,23 @@ func Normalize(s string) string {
 	return strings.TrimPrefix(b.String(), "the ")
 }
 
-// Matches: the answer, an alias, or a small typo of either.
-func Matches(guess string, q Question) bool {
-	g := Normalize(guess)
-	if g == "" {
-		return false
-	}
-	for _, a := range append([]string{q.Answer}, q.Aliases...) {
-		n := Normalize(a)
-		if g == n {
-			return true
-		}
-		allow := 0
-		switch {
-		case len(n) >= 10:
-			allow = 2
-		case len(n) >= 5:
-			allow = 1
-		}
-		if allow > 0 && levenshtein(g, n) <= allow {
-			return true
-		}
-	}
-	return false
-}
-
-func levenshtein(a, b string) int {
-	ra, rb := []rune(a), []rune(b)
-	prev := make([]int, len(rb)+1)
-	for j := range prev {
-		prev[j] = j
-	}
-	for i := 1; i <= len(ra); i++ {
-		cur := make([]int, len(rb)+1)
-		cur[0] = i
-		for j := 1; j <= len(rb); j++ {
-			c := 1
-			if ra[i-1] == rb[j-1] {
-				c = 0
-			}
-			cur[j] = min(prev[j]+1, cur[j-1]+1, prev[j-1]+c)
-		}
-		prev = cur
-	}
-	return prev[len(rb)]
-}
-
 // Result of a finished run.
 func (t *TriviaRun) Result() Result {
-	r := Result{Game: t.Game, Score: t.Score, Seconds: float64(t.Tick) * Tick, Completed: t.Finished()}
+	r := Result{Game: t.Game, Score: t.Score, Seconds: t.T(), Completed: t.Finished(), Streak: t.BestStreak}
 	for i, q := range t.Qs {
 		if t.Right[i] {
 			r.Correct++
 			r.Identified = append(r.Identified, q.ID)
-			if t.Clues[i] == 1 && t.Wrong[i] == 0 {
+			if !t.Quiz && t.Clues[i] == 1 && len(t.Wrong[i]) == 0 {
 				r.FirstClue++
 			}
 		}
+		if t.Done[i] {
+			r.Hits++ // answered
+		}
+	}
+	if t.Quiz {
+		r.Seconds = min(t.T(), t.Length)
 	}
 	return r
 }

@@ -201,3 +201,9 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 6. Minimize to the small icon mid-run and restore: the run is paused, not lost. Time to Play leaves immediately.
 7. Your Journey › Achievements lists the AFK Arcade achievements; unlocked titles and frames are in the Locker.
 8. Build Lab › WoW Forever › Character › BiS: weapons show by name (icons once the weekly item job has run).
+
+## U. v0.77.0: Arcade trivia
+1. The trivia games still say their questions are being checked until you approve them in the review sheet.
+2. Flight Path Trivia's card offers Daily and 1, 2 and 3 min flights.
+3. (Once questions are approved) Flight Path Trivia: answer with a click or keys 1–4. Each question has its own bar; it ends when "Landing in" reaches 0:00.
+4. Name That NPC: four names; "Next clue" lowers the points.

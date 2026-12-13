@@ -81,6 +81,12 @@ func (s *ArcadeState) norm() {
 
 // Start begins a run: the day's challenge or practice.
 func (s *ArcadeState) Start(g arcade.GameID, daily bool, now time.Time) ArcadeEffect {
+	return s.StartFlight(g, daily, 0, now)
+}
+
+// StartFlight: Start, with a flight length for Flight Path Trivia
+// (seconds; 0 = the daily flight's).
+func (s *ArcadeState) StartFlight(g arcade.GameID, daily bool, length float64, now time.Time) ArcadeEffect {
 	s.norm()
 	if (g == arcade.NPC || g == arcade.Flight) && !arcade.Playable(g) {
 		s.Notice = "Its questions are still being checked"
@@ -106,8 +112,16 @@ func (s *ArcadeState) Start(g arcade.GameID, daily bool, now time.Time) ArcadeEf
 	case arcade.Loot:
 		s.Loot = arcade.NewLoot(seed)
 	default:
-		s.Trivia = arcade.NewTrivia(g, seed, daily)
-		s.Ready = 0
+		if arcade.BankOf(g).Quiz() {
+			if daily || length <= 0 {
+				length = arcade.DailyFlight
+			}
+			s.Trivia = arcade.NewQuiz(g, seed, daily, length)
+			s.Ready = 1.6
+		} else {
+			s.Trivia = arcade.NewTrivia(g, seed, daily)
+			s.Ready = 0
+		}
 	}
 	return ArcadeEffect{TakeKeys: true, Timer: true}
 }
@@ -172,8 +186,10 @@ func (s *ArcadeState) over() bool {
 		return s.Aim.Done()
 	case s.Loot != nil:
 		return s.Loot.Done()
+	case s.Trivia != nil && s.Trivia.Quiz:
+		return s.Trivia.Finished() // landed
 	}
-	// Trivia ends on "See your score", so the last answer can be read.
+	// Clue trivia ends on "See your score", so the last answer can be read.
 	return false
 }
 
@@ -214,9 +230,16 @@ func (s *ArcadeState) Do(cmd string, now time.Time) ArcadeEffect {
 	case "daily":
 		return s.Start(arcade.GameID(arg), true, now)
 	case "practice":
-		return s.Start(arcade.GameID(arg), false, now)
+		g, l, _ := strings.Cut(arg, ":")
+		var length float64
+		fmt.Sscan(l, &length)
+		return s.StartFlight(arcade.GameID(g), false, length, now)
 	case "again":
-		return s.Start(s.Game, s.Daily && s.Game != arcade.NPC && s.Game != arcade.Flight, now)
+		length := 0.0
+		if s.Trivia != nil {
+			length = s.Trivia.Length
+		}
+		return s.StartFlight(s.Game, s.Daily && s.Game != arcade.NPC && s.Game != arcade.Flight, length, now)
 	case "pause":
 		if s.Screen == "play" {
 			s.Paused = !s.Paused
@@ -232,15 +255,17 @@ func (s *ArcadeState) Do(cmd string, now time.Time) ArcadeEffect {
 		s.Rec.Mouse = !s.Rec.Mouse
 	case "reveal":
 		if s.Trivia != nil {
-			s.Trivia.Reveal()
+			s.Trivia.RevealClue()
+		}
+	case "pick":
+		if s.Trivia != nil && s.Ready <= 0 {
+			var i int
+			fmt.Sscan(arg, &i)
+			s.Trivia.Choose(i)
 		}
 	case "giveup":
 		if s.Trivia != nil {
 			s.Trivia.GiveUp()
-		}
-	case "submit":
-		if s.Trivia != nil {
-			s.Trivia.Submit()
 		}
 	case "next":
 		if s.Trivia != nil {
@@ -285,12 +310,19 @@ func (s *ArcadeState) Key(vk uint32, down bool) bool {
 			s.rotate()
 		}
 		return s.Loot != nil
-	case 0x0D: // Enter: submit a trivia answer, or the next mystery
+	case '1', '2', '3', '4', 0x61, 0x62, 0x63, 0x64: // a choice (number row or keypad)
+		if down && s.Trivia != nil && s.Ready <= 0 {
+			n := int(vk - '1')
+			if vk >= 0x61 {
+				n = int(vk - 0x61)
+			}
+			s.Trivia.Choose(n)
+		}
+		return s.Trivia != nil
+	case 0x0D: // Enter: the next question
 		if down && s.Trivia != nil {
 			if cur := s.Trivia.Cur; cur < len(s.Trivia.Done) && s.Trivia.Done[cur] {
 				s.Do("next", s.Now)
-			} else {
-				s.Trivia.Submit()
 			}
 		}
 		return s.Trivia != nil
@@ -302,25 +334,6 @@ func (s *ArcadeState) Key(vk uint32, down bool) bool {
 		s.Keys |= bit
 	} else {
 		s.Keys &^= bit
-	}
-	return true
-}
-
-// Type adds typed text to a trivia guess (backspace removes).
-func (s *ArcadeState) Type(r rune) bool {
-	if s == nil || s.Screen != "play" || s.Trivia == nil || s.Paused {
-		return false
-	}
-	t := s.Trivia
-	switch {
-	case r == 8:
-		if rs := []rune(t.Guess); len(rs) > 0 {
-			t.Guess = string(rs[:len(rs)-1])
-		}
-	case r >= 32 && r != 127 && len([]rune(t.Guess)) < 40:
-		t.Guess += string(r)
-	default:
-		return false
 	}
 	return true
 }
@@ -489,7 +502,7 @@ func ArcadeShareText(r arcade.Result, o arcade.Outcome) string {
 	case arcade.NPC:
 		line = fmt.Sprintf("I named %d of 5 NPCs (%s) in Name That NPC. Apparently, those 10,000 hours in Azeroth paid off.", r.Correct, score)
 	case arcade.Flight:
-		line = fmt.Sprintf("I named %d of 5 flight points (%s) in Flight Path Trivia. Every gryphon ride paid off.", r.Correct, score)
+		line = fmt.Sprintf("I got %d right (%s) in Flight Path Trivia before my gryphon landed. Beat that on your next flight.", r.Correct, score)
 	}
 	if r.Daily {
 		line += " (today's challenge)"
