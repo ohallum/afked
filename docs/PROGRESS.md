@@ -8,6 +8,15 @@
 
 
 
+## 2026-12-13 — v0.77.1: the founder's trivia questions, no repeats
+- **Founder's file:** 962 Classic-baseline questions, every one marked unverified_on_forever.
+  - 389 repeated a question already asked (the same template on the same subject).
+  - 92 asked the same fact backwards ("Which dungeon holds X?" and "Which boss is in Y?").
+  - 481 unique questions remain, merged into Flight Path Trivia as drafts with their explanations.
+- **My drafts:** one of mine repeated a fact from the file (Everlook in Winterspring) and was dropped.
+- **The bank:** 538 questions, none repeating. TestNoRepeatedTrivia guards against new repeats.
+- **Review sheet:** a new tab, "Your questions (no repeats)".
+
 ## 2026-12-13 — v0.77.0: Arcade trivia, multiple choice and hard
 - **Founder:** "make the trivia multiple choice but make it really hard" and "the flight point trivia is trivia for you to do when you are on a flight path".
 - **Name That NPC:** four names per mystery, the wrong ones of the same kind (raid bosses against raid bosses); keys 1–4.

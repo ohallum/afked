@@ -2,6 +2,8 @@ package arcade
 
 import (
 	"math"
+	"regexp"
+	"strings"
 	"testing"
 	"time"
 )
@@ -429,4 +431,50 @@ func TestRecordsAndSweat(t *testing.T) {
 func sweatPass(sw Sweat) Result {
 	return Result{Game: sw.Game, Daily: true, Completed: true, Score: 999999, Hits: 40, Accuracy: 100, Streak: 40,
 		Rarities: map[string]int{"Legendary": 3, "Epic": 3}, Correct: 5, FirstClue: 5}
+}
+
+// TestNoRepeatedTrivia (founder, 2026-12-13: "make sure none that are
+// repeating"): no question asked twice, and no fact asked twice, forwards
+// or backwards ("Which dungeon holds X?" and "Which boss is in Y?" with
+// the same pair).
+func TestNoRepeatedTrivia(t *testing.T) {
+	pats := []*regexp.Regexp{
+		regexp.MustCompile(`^Which of these bosses is encountered in (.+)\?$`), regexp.MustCompile(`^In which zone is (.+) located\?$`),
+		regexp.MustCompile(`^Which of these locations is found in (.+)\?$`), regexp.MustCompile(`^Which dungeon contains the encounter with (.+)\?$`),
+		regexp.MustCompile(`^Which raid contains the encounter with (.+)\?$`), regexp.MustCompile(`^Which of these abilities belongs to the (.+) class in original Classic\?$`),
+		regexp.MustCompile(`^Which original Classic class has the ability (.+)\?$`), regexp.MustCompile(`^Which of these items is crafted through (.+)\?$`),
+		regexp.MustCompile(`^Which profession crafts (.+)\?$`), regexp.MustCompile(`^Which zone is (.+) in\?$`),
+	}
+	for _, g := range []GameID{NPC, Flight} {
+		prompts, facts := map[string]string{}, map[string]string{}
+		for _, q := range BankOf(g).Questions {
+			p := Normalize(q.Prompt + strings.Join(q.Clues, " "))
+			if o, ok := prompts[p]; ok {
+				t.Errorf("%s repeats %s", q.ID, o)
+			}
+			prompts[p] = q.ID
+			for _, re := range pats {
+				if m := re.FindStringSubmatch(q.Prompt); m != nil {
+					a, b := Normalize(m[1]), Normalize(q.Answer)
+					if a > b {
+						a, b = b, a
+					}
+					if o, ok := facts[a+"|"+b]; ok {
+						t.Errorf("%s asks the same fact as %s", q.ID, o)
+					}
+					facts[a+"|"+b] = q.ID
+				}
+			}
+			if Normalize(q.Answer) == "" {
+				t.Errorf("%s: no answer", q.ID)
+			}
+			seen := map[string]bool{Normalize(q.Answer): true}
+			for _, o := range q.Options {
+				if seen[Normalize(o)] {
+					t.Errorf("%s offers %q twice", q.ID, o)
+				}
+				seen[Normalize(o)] = true
+			}
+		}
+	}
 }

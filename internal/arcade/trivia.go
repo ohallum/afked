@@ -41,9 +41,11 @@ type Question struct {
 	Category   string   `json:"category"` // clues: boss, vendor, trainer… (wrong answers come from the same)
 	Version    string   `json:"version"`  // the game version the facts were checked against
 	Source     string   `json:"source"`   // where a reviewer checks it
-	Status     string   `json:"status"`   // "draft" or "verified"
-	VerifiedBy string   `json:"verifiedBy,omitempty"`
-	VerifiedOn string   `json:"verifiedOn,omitempty"`
+	// Explanation: why the answer is right (shown after a flight's answer).
+	Explanation string `json:"explanation,omitempty"`
+	Status      string `json:"status"` // "draft" or "verified"
+	VerifiedBy  string `json:"verifiedBy,omitempty"`
+	VerifiedOn  string `json:"verifiedOn,omitempty"`
 }
 
 // Bank is one game edition's questions.
