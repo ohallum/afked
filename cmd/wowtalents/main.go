@@ -66,16 +66,19 @@ func main() {
 		}
 		add("namespace", ns)
 		add("locale", "en_US")
-		req, _ := http.NewRequest("GET", u, nil)
-		req.Header.Set("Authorization", "Bearer "+tok)
-		resp, err := client.Do(req)
+		b, err := withRetry(func() (int, []byte, error) {
+			req, _ := http.NewRequest("GET", u, nil)
+			req.Header.Set("Authorization", "Bearer "+tok)
+			resp, err := client.Do(req)
+			if err != nil {
+				return 0, nil, err
+			}
+			defer resp.Body.Close()
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 32<<20))
+			return resp.StatusCode, body, nil
+		}, time.Sleep)
 		if err != nil {
-			return err
-		}
-		defer resp.Body.Close()
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, 32<<20))
-		if resp.StatusCode != 200 {
-			return fmt.Errorf("%s: HTTP %d", path, resp.StatusCode)
+			return fmt.Errorf("%s: %w", path, err)
 		}
 		time.Sleep(60 * time.Millisecond) // far under 36,000/hour
 		return json.Unmarshal(b, v)

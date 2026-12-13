@@ -169,6 +169,7 @@ func writeItems(get func(string, any) error, buildsPath, edition, out string, fa
 		}
 		if err != nil {
 			miss++
+			fmt.Printf("item %d not fetched: %v\n", id, err)
 			continue
 		}
 		it := Item{ID: a.ID, Name: a.Name, Quality: a.Quality.Type, Slot: a.InventoryType.Name, Level: a.Level, ReqLevel: a.RequiredLevel,

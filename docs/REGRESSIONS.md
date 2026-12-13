@@ -324,3 +324,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | Header, body and end line counts agree; no "All caught up" beside unread news | internal/layout:TestCountersAgree |
 | 2026-12-13 | Gear pickers offer only the class's armor (Mage: cloth) | internal/buildlab:TestClassArmor |
 | 2026-12-13 | A worn BiS set's weapons show by name (and enchant) under their icons, also when the item file lacks one | internal/layout:TestSetWeaponsShow |
+| 2026-12-13 | The weekly Blizzard item job retries throttled and failing calls (weapons were missing from BiS sets: 21 of 266 items failed) and logs each item it can't get | cmd/wowtalents:TestRetryThrottled |
