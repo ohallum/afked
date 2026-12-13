@@ -87,14 +87,20 @@ func TestArcadeLanding(t *testing.T) {
 // fill the Loot Goblin bag, and a finished run lands on its results.
 func TestArcadeRuns(t *testing.T) {
 	x := xp.New(arcNow)
-	// Don't Stand in the Fire.
+	// Don't Stand in the Fire: the Endless Raid's Ranked Gauntlet.
 	s := &ArcadeState{}
-	if e := s.Do("practice:fire", arcNow); !e.TakeKeys || !e.Timer || s.Screen != "play" {
+	if e := s.Do("daily:fire", arcNow); !e.TakeKeys || !e.Timer || s.Screen != "play" {
 		t.Fatalf("start: %+v", e)
 	}
 	L := arcBuild(s, &x)
-	if L.Arcade[2] < 300 || !strings.Contains(texts(L), "Ready") {
+	tx := texts(L)
+	if L.Arcade[2] < 300 {
 		t.Fatalf("arena %v", L.Arcade)
+	}
+	for _, want := range []string{"100 / 100 HP", "RAID TIER 01 · ENCOUNTER 01/20", "DON'T STAND IN THE FIRE!", "Tier 1 Raid Finder"} {
+		if !strings.Contains(tx, want) {
+			t.Errorf("the raid lacks %q", want)
+		}
 	}
 	s.Key('D', true)
 	for i := 0; i < 120; i++ {
@@ -112,21 +118,50 @@ func TestArcadeRuns(t *testing.T) {
 	}
 	s.Do("pause", arcNow)
 	var fin ArcadeEffect
-	for i := 0; i < 60*400 && !fin.Finished; i++ {
+	for i := 0; i < 60*900 && !fin.Finished; i++ {
 		fin = s.Advance(1.0 / 60)
+		if i == 60*4 {
+			arcBuild(s, &x) // mid-fight frames build
+		}
 	}
-	if !fin.Finished || s.Screen != "result" || s.Res.Game != arcade.Fire || !s.Res.Completed {
+	if !fin.Finished || s.Screen != "result" || s.Res.Game != arcade.Fire || !s.Res.Completed || s.Res.Raid == nil {
 		t.Fatalf("fire run didn't finish: %+v", s.Res)
 	}
 	s.Out = s.Rec.Record(s.Res, arcNow)
-	tx := texts(arcBuild(s, &x))
-	for _, want := range []string{"Survived", "Copy result", "Save score card", "Back to Side Quests"} {
+	tx = texts(arcBuild(s, &x))
+	for _, want := range []string{"YOU WIPED.", "Raid tier reached", "Cause of death", "Potions collected", "Pull Again", "Practice Mechanic", "Copy result", "Save score card", "Back to Side Quests"} {
 		if !strings.Contains(tx, want) {
 			t.Errorf("results lack %q", want)
 		}
 	}
-	if e := s.Do("copy", arcNow); !strings.Contains(e.CopyText, "Don't Stand in the Fire") || !strings.Contains(e.CopyText, "AFKed.ai") {
+	if e := s.Do("copy", arcNow); !strings.Contains(e.CopyText, "Don't Stand in the Fire") || !strings.Contains(e.CopyText, "raid tier 1") {
 		t.Fatalf("share text %q", e.CopyText)
+	}
+	// The Practice Arena: reached encounters only, no records but its own.
+	best := s.Rec.Rec(arcade.Fire).Best
+	s.Do("practice:fire", arcNow)
+	P := arcBuild(s, &x)
+	if s.Screen != "raidpick" || !strings.Contains(texts(P), "Practice Arena") {
+		t.Fatal("Practice opens the Practice Arena")
+	}
+	if _, ok := arcHit(P, "raid:1:1"); !ok {
+		t.Fatal("encounter 1 is always open")
+	}
+	if _, ok := arcHit(P, "raid:20:1"); ok || s.Do("raid:20:1", arcNow).Timer {
+		t.Fatal("encounter 20 opens once a raid reaches it")
+	}
+	s.Do("raid:1:1", arcNow)
+	if s.Fire == nil || s.Fire.Practice != 1 {
+		t.Fatal("practice run")
+	}
+	for e := s.Advance(0); !e.Finished; e = s.Advance(1.0 / 30) {
+	}
+	s.Out = s.Rec.Record(s.Res, arcNow)
+	if !s.Res.Practice || s.Rec.Rec(arcade.Fire).Best != best || len(s.Rec.Practice) != 1 {
+		t.Fatalf("practice must keep only its own record (%v)", s.Rec.Practice)
+	}
+	if !strings.Contains(texts(arcBuild(s, &x)), "Practice Arena: doesn't count for rankings") {
+		t.Fatal("practice results")
 	}
 	// Skill Issue: clicks through the arena.
 	s.Do("practice:aim", arcNow)
@@ -322,7 +357,7 @@ func TestTavern(t *testing.T) {
 	if e := s.Do("exit", arcNow); !e.Exit {
 		t.Fatal("exit effect")
 	}
-	s.Do("practice:fire", arcNow)
+	s.Do("daily:fire", arcNow)
 	if s.Theme != "tavern" {
 		t.Fatal("a run keeps its theme")
 	}

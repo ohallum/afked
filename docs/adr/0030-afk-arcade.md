@@ -50,6 +50,14 @@ Constraints: zero marginal cost, no account, no game interaction, no unverified 
   - an NPC's clues all show after the answer;
   - right answers pay 2 XP each (up to 20) under the Side Quests cap.
 
+## Amendment (v0.79.0, founder spec "Don't Stand in the Fire — Endless Raid")
+- **The old 7-hazard survival game is replaced** by an endless raid: 20 encounters per tier, then the next tier, forever. It keeps the game ID (`fire`), the keys and the mouse steering; its old seconds records are set aside (`RulesFor`).
+- **Encounters are data** (`raid_encounters.go`): a primary mechanic, up to four abilities unlocking at tiers 3, 5, 8 and 11, and a lighter "borrow" form that tier 16+ mixes into other encounters. All are built from six systems in `raid.go`: ground effects, beams, projectiles, enemies, pickups and player debuffs.
+- **Fairness:** everything that hurts warns first (≥0.75 s for ground effects, 0.9 s for spawns); counts are capped; scaling has soft caps; a seed is the same raid for everyone and a logged run replays.
+- **Modes now:** Ranked Gauntlet (today's seed, from tier 1) and the Practice Arena (encounters you've reached; its own records; never ranked). Endless Adventure (levels, loot, Legendaries, save and resume) is the next round.
+- **Names:** the encounters use AFKed's own names (Living Bomb, Deep Breath…), not boss names from any game, and original shapes (spec §29).
+- **Score:** encounters completed × 1000 + progress through the current one + health left; shown as "Tier T · E/20".
+
 ## Consequences
 - The XP pace changes. With Arcade play, level 100 can come sooner than the year set in v0.71. The site FAQ says so, and the values are one table to retune.
 - No new dependency, no network use, $0.

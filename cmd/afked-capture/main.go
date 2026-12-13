@@ -10,6 +10,7 @@
 package main
 
 import (
+	"afked/internal/arcade"
 	"afked/internal/xp"
 	"bytes"
 	"context"
@@ -18,6 +19,7 @@ import (
 	"flag"
 	"fmt"
 	"image/png"
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -119,6 +121,22 @@ func main() {
 		v.Page = layout.PageArcade
 		x := xp.New(now)
 		v.XP = &x
+		return v
+	}(), m, 560, 980, now).SVG(0))
+	// Don't Stand in the Fire, the Endless Raid, mid-fight: today's ranked
+	// raid stepped a few seconds in by a simple circling player.
+	write(filepath.Join(dir, "window-raid-560x980.svg"), layout.Build(b, func() layout.UIState {
+		v := st
+		v.Page = layout.PageArcade
+		x := xp.New(now)
+		v.XP = &x
+		a := &layout.ArcadeState{}
+		a.Do("daily:fire", now)
+		for i := 0; i < 60*7 && a.Fire != nil && !a.Fire.Dead; i++ {
+			a.Fire.SetInput(arcade.FireInput{Mouse: true, MX: 0.5 + 0.3*math.Cos(float64(i)/70), MY: 0.55 + 0.3*math.Sin(float64(i)/70)})
+			a.Fire.Step()
+		}
+		v.Arcade = a
 		return v
 	}(), m, 560, 980, now).SVG(0))
 	// The Toolkit tab (verified tools + the community to join).

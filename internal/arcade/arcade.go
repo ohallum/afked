@@ -20,6 +20,16 @@ import (
 // and daily runs only compare like with like (handoff §7).
 const RulesVersion = 1
 
+// RulesFor: a game's own rules version. Don't Stand in the Fire became the
+// Endless Raid in v0.79.0 (scored by tier and encounter, not seconds), so
+// its old seconds bests are set aside.
+func RulesFor(g GameID) int {
+	if g == Fire {
+		return 2
+	}
+	return RulesVersion
+}
+
 // Tick: the fixed simulation step (seconds). Games advance in whole ticks
 // so a run is the same on every PC whatever its frame rate.
 const Tick = 1.0 / 60
@@ -55,7 +65,7 @@ var InfoNPC = Info{NPC, "Name That NPC", "You've spent 20 years in Azeroth. Prov
 
 // Games in landing-page order.
 var Games = []Info{
-	{Fire, "Don't Stand in the Fire", "Your healer has already given up.", "30 s – 2 min", "s"},
+	{Fire, "Don't Stand in the Fire", "An endless raid. Your healer has already given up.", "Endless", "tier"},
 	{Aim, "Skill Issue", "It's definitely your mouse.", "30 s", "pts"},
 	{Loot, "Loot Goblin", "You don't need it. You're taking it anyway.", "60 s", "gold"},
 	// Loremaster Trivia (The Tavern handoff): timed four-choice WoW questions,
@@ -143,14 +153,24 @@ type Result struct {
 	Asked                        []string // trivia: the questions shown (asked first next time: no repeats)
 	Hurt                         bool     // fire: hit at any point
 	Completed                    bool     // the run reached its end (not quit)
+	Raid                         *RaidFacts
+	Practice                     bool // Practice Arena: no records, no ranked score (spec §3)
+}
+
+// RaidFacts: what a raid run did (achievements, results screen).
+type RaidFacts struct {
+	Tier, Enc, Cleared, Potions, Flawless int
+	Damage, Healed                        float64
+	Cause                                 string
+	NoHeal, NoDamage, Dance, Whelps       bool
 }
 
 // Pretty formats a score the way its game reads it.
 func Pretty(g GameID, score int) string {
 	switch g {
 	case Fire:
-		s := score / 1000
-		return itoa(s) + "." + itoa((score%1000)/100) + " s"
+		t, e := RaidScore(score)
+		return "Tier " + itoa(t) + " · " + itoa(e) + "/20"
 	case Loot:
 		return comma(score) + " gold"
 	}

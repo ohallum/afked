@@ -147,9 +147,9 @@ func (s *State) ApplyArcade(a ArcadeAward, now time.Time) Result {
 func init() {
 	KindLabels[ArcadeKind] = "AFK Arcade"
 	// Arcade cosmetics: earned by skill and play, never bought (handoff §12).
-	rew("title:raid-carry", "title", "Raid Carry", "inferno", "Epic", "Arcade: survive 90 s in Don't Stand in the Fire", palInferno)
-	rew("frame:standing-in-fire", "frame", "Standing in Fire", "inferno", "Rare", "Arcade: survive 60 s in Don't Stand in the Fire", palInferno)
-	rew("title:final-boss", "title", "Final Boss", "inferno", "Legendary", "Arcade: survive 120 s in Don't Stand in the Fire", palInferno)
+	rew("title:raid-carry", "title", "Raid Carry", "inferno", "Epic", "Arcade: Full Clear (clear raid tier 1 in Don't Stand in the Fire)", palInferno)
+	rew("frame:standing-in-fire", "frame", "Standing in Fire", "inferno", "Rare", "Arcade: Mythic Raider (reach raid tier 4)", palInferno)
+	rew("title:final-boss", "title", "Final Boss", "inferno", "Legendary", "Arcade: Certified Raid Sweat (reach raid tier 7)", palInferno)
 	rew("badge:crosshair", "badge", "Crosshair", "velocity", "Epic", "Arcade: 100% accuracy with 30+ hits in Skill Issue", palVelocity)
 	rew("title:built-different", "title", "Built Different", "velocity", "Legendary", "Arcade: reach Built Different in Skill Issue", palVelocity)
 	rew("frame:arcade-purple", "frame", "Aim Assist (Not)", "cyber", "Epic", "Arcade: a 25-target streak in Skill Issue", [3]uint32{0xA855F7, 0x1A0B2E, 0xE879F9})
@@ -167,12 +167,25 @@ func init() {
 	a := func(id, name, desc, counter string, need int, reward ...string) {
 		ach("arcade-"+id, name, desc, c, counter, need, 100, reward...)
 	}
-	// Don't Stand in the Fire.
-	a("first-wipe", "First Wipe", "Finish your first Don't Stand in the Fire attempt.", "arcade_runs_fire", 1)
-	a("mechanics-enjoyer", "Mechanics Enjoyer", "Survive 30 seconds in Don't Stand in the Fire.", "arcade_fire_s", 30)
-	a("healer-approved", "Healer Approved", "Survive 60 seconds in Don't Stand in the Fire.", "arcade_fire_s", 60, "frame:standing-in-fire")
-	a("raid-carry", "Raid Carry", "Survive 90 seconds in Don't Stand in the Fire.", "arcade_fire_s", 90, "title:raid-carry")
-	a("unkillable", "Unkillable", "Survive 120 seconds in Don't Stand in the Fire.", "arcade_fire_s", 120, "title:final-boss")
+	// Don't Stand in the Fire: the Endless Raid (spec §23). Its v0.76–0.78
+	// seconds achievements retired with the old game; their rewards moved
+	// here (Standing in Fire frame, Raid Carry and Final Boss titles).
+	a("first-wipe", "First Wipe", "Finish your first Don't Stand in the Fire raid.", "arcade_runs_fire", 1)
+	a("floor-tank", "Floor Tank", "Wipe during the very first encounter.", "arcade_raid_floor", 1)
+	a("first-kill", "First Kill", "Complete your first encounter.", "arcade_raid_clears", 1)
+	a("dancing-queen", "Dancing Queen", "Complete The Safety Dance without taking damage.", "arcade_raid_dance", 1)
+	a("whelp-wrangler", "Whelp Wrangler", "Survive Deep Breath at raid tier 3 or higher (whelps and all).", "arcade_raid_whelps", 1)
+	a("potion-goblin", "Potion Goblin", "Collect 10 potions in one raid.", "arcade_raid_potions", 10)
+	a("full-clear", "Full Clear", "Clear the first raid tier.", "arcade_raid_tier", 2, "title:raid-carry")
+	a("heroic-raider", "Heroic Raider", "Reach raid tier 3 (Heroic).", "arcade_raid_tier", 3)
+	a("mythic-raider", "Mythic Raider", "Reach raid tier 4 (Mythic).", "arcade_raid_tier", 4, "frame:standing-in-fire")
+	a("healer-optional", "Healer Optional", "Clear a raid tier without healing.", "arcade_raid_noheal", 1)
+	a("immortal-raider", "Immortal", "Clear a raid tier without taking damage.", "arcade_raid_nodmg", 1)
+	a("certified-raid-sweat", "Certified Raid Sweat", "Reach raid tier 7 (Certified Sweat).", "arcade_raid_tier", 7, "title:final-boss")
+	a("go-touch-grass", "Go Touch Grass", "Reach raid tier 10.", "arcade_raid_tier", 10)
+	a("raid-god", "Raid God", "Reach raid tier 15.", "arcade_raid_tier", 15)
+	a("ascended", "Ascended", "Reach raid tier 25.", "arcade_raid_tier", 25)
+	a("no-life", "No-Life Achievement", "Reach raid tier 50.", "arcade_raid_tier", 50)
 	// Skill Issue.
 	a("not-terrible", "Not Terrible", "Finish your first Skill Issue run.", "arcade_runs_aim", 1)
 	a("locked-in", "Locked In", "90% accuracy with at least 20 hits in Skill Issue.", "arcade_aim_locked", 1)

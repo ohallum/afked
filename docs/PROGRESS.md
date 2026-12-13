@@ -8,6 +8,16 @@
 
 
 
+## 2026-12-13 — v0.79.0: Don't Stand in the Fire becomes an Endless Raid (spec Phases 1–2)
+- **The raid:** 20 encounters, Don't Stand in the Fire to Everything Is on Fire, then the next tier, forever (Raid Finder, Normal, Heroic … Endless Prestige). Each encounter has its primary mechanic and abilities that unlock at tiers 3, 5, 8 and 11; from tier 16 encounters borrow each other's mechanics.
+- **Health:** 100 HP, a portrait and bar (green, yellow, red, heartbeat under 10%), potions (25 HP, greater 50 HP), a camp between tiers.
+- **Modes:** Ranked Gauntlet (today's raid, the same for everyone) and the Practice Arena (any encounter you've reached).
+- **Wipes:** YOU WIPED., a death line, the run's numbers, Pull Again and Practice Mechanic.
+- **Achievements:** 15 raid achievements replace the old seconds ones; their rewards moved over.
+- **Balance check:** a simple dodging bot clears about 6–20 encounters of tier 1 and keeps most of its health in tier 1 practice; tier 5+ is hard for it. Human tuning comes with the real-Windows pass.
+- **Cleaning sweep:** three compiled Linux programs without file extensions (afked-capture since v0.45.0, afked-probe, updatesign) were tracked in the public repo. They are removed and ignored, and a new test checks what each file is.
+- **Next:** Endless Adventure (levels, loot, Legendaries, save and resume).
+
 ## 2026-12-13 — v0.78.1: trivia approved and open
 - **Founder, from the review sheet:** "remove repeat questions, all the rest should be good".
 - **One more repeat removed:** my "plague from Zul'Gurub → Hakkar" asked the same fact as "Which raid contains Hakkar?".

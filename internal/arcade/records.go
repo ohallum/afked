@@ -24,6 +24,25 @@ type Records struct {
 	Recent []Unlock            `json:"recent,omitempty"` // newest first
 	Mute   bool                `json:"mute,omitempty"`
 	Mouse  bool                `json:"mouse,omitempty"` // Don't Stand in the Fire: steer with the mouse
+	// Practice: the Endless Raid's Practice Arena records, "encounter:tier"
+	// -> most clears in a row.
+	Practice map[string]int `json:"practice,omitempty"`
+}
+
+// RaidReached: the furthest tier and encounter (1..20) a raid has reached
+// (what the Practice Arena unlocks).
+func (r *Records) RaidReached() (tier, enc int) {
+	b := r.Rec(Fire)
+	if b.Rules != RulesFor(Fire) || b.Best == 0 {
+		return 1, 1
+	}
+	return RaidScore(b.Best)
+}
+
+// RaidUnlocked: whether an encounter (1..20) at a tier can be practised.
+func (r *Records) RaidUnlocked(enc, tier int) bool {
+	t, e := r.RaidReached()
+	return tier < t || tier == t && enc <= e
 }
 
 // Unlock is an achievement the landing page lists.
@@ -104,7 +123,11 @@ func (r *Records) norm() {
 func (r *Records) Rec(g GameID) *GameRecord {
 	r.norm()
 	if r.Games[g] == nil {
-		r.Games[g] = &GameRecord{}
+		r.Games[g] = &GameRecord{Rules: RulesFor(g)}
+	}
+	if gr := r.Games[g]; gr.Rules != RulesFor(g) && (gr.Best > 0 || gr.Runs > 0) {
+		// Old rules (seconds-based fire records): set aside, like with like.
+		gr.Best, gr.BestAt, gr.DailyBest, gr.Rules = 0, "", nil, RulesFor(g)
 	}
 	return r.Games[g]
 }
@@ -136,8 +159,18 @@ func (r *Records) Record(res Result, now time.Time) Outcome {
 	res.Day = day
 	g := r.Rec(res.Game)
 	out.PrevBest = g.Best
-	if g.Rules != RulesVersion { // like with like (handoff §7)
-		g.Best, g.Rules = 0, RulesVersion
+	if g.Rules != RulesFor(res.Game) { // like with like (handoff §7)
+		g.Best, g.Rules = 0, RulesFor(res.Game)
+	}
+	if res.Practice {
+		// Practice Arena: a personal practice record per encounter and tier,
+		// and nothing else (no best, no daily, no achievements).
+		if r.Practice == nil {
+			r.Practice = map[string]int{}
+		}
+		k := fmt.Sprintf("%d:%d", res.Raid.Enc, res.Raid.Tier)
+		r.Practice[k] = max(r.Practice[k], res.Hits)
+		return out
 	}
 	if res.Score > g.Best {
 		out.NewBest = g.Runs > 0 && res.Score > 0
@@ -180,7 +213,21 @@ func (r *Records) Record(res Result, now time.Time) Outcome {
 	add["arcade_runs_"+string(res.Game)] = 1
 	switch res.Game {
 	case Fire:
-		c["arcade_fire_s"] = res.Score / 1000
+		if f := res.Raid; f != nil {
+			c["arcade_raid_clears"] = f.Cleared
+			c["arcade_raid_tier"] = f.Tier
+			c["arcade_raid_potions"] = f.Potions
+			c["arcade_raid_flawless"] = f.Flawless
+			if f.Cleared == 0 && res.Completed {
+				c["arcade_raid_floor"] = 1
+			}
+			for k, ok := range map[string]bool{"arcade_raid_noheal": f.NoHeal, "arcade_raid_nodmg": f.NoDamage, "arcade_raid_dance": f.Dance, "arcade_raid_whelps": f.Whelps} {
+				if ok {
+					c[k] = 1
+				}
+			}
+			g.BestTier = max(g.BestTier, f.Tier)
+		}
 	case Aim:
 		g.Hits += res.Hits
 		g.Clicks += res.Clicks
@@ -361,7 +408,7 @@ type sweatGoal struct {
 }
 
 var sweatGoals = map[GameID][]sweatGoal{
-	Fire:   {{"survive", 30, "Survive 30 seconds"}, {"survive", 45, "Survive 45 seconds"}, {"survive", 60, "Survive 60 seconds"}},
+	Fire:   {{"clears", 3, "Clear 3 encounters"}, {"clears", 5, "Clear 5 encounters"}, {"clears", 8, "Clear 8 encounters"}},
 	Aim:    {{"acc", 90, "Finish with 90% accuracy (20+ hits)"}, {"score", 5000, "Score 5,000 points"}, {"streak", 15, "Hit 15 targets in a row"}},
 	Loot:   {{"legendary", 1, "Bag a Legendary item"}, {"score", 1500, "Finish with 1,500 gold in the bag"}, {"epic", 3, "Bag three Epic items"}},
 	NPC:    {{"correct", 4, "Name 4 of the 5 NPCs"}, {"first", 2, "Name 2 NPCs on their first clue"}},
@@ -397,8 +444,8 @@ func SweatForTheme(th Theme, day string) Sweat {
 // Met: whether a run meets the goal.
 func (s Sweat) Met(r Result) bool {
 	switch s.kind {
-	case "survive":
-		return r.Score >= s.Need*1000
+	case "clears":
+		return r.Game == Fire && r.Hits >= s.Need
 	case "acc":
 		return r.Hits >= 20 && r.Accuracy >= float64(s.Need)
 	case "score":

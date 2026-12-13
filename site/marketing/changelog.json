@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.79.0",
+  "date": "2026-12-13",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Don't Stand in the Fire is now an endless raid: 20 encounters per tier, from Don't Stand in the Fire to Everything Is on Fire, then the next tier, harder every time."
+   },
+   {
+    "kind": "new",
+    "text": "A health bar and potions, raid warnings before each encounter, and new abilities as the tiers climb."
+   },
+   {
+    "kind": "new",
+    "text": "Ranked Gauntlet (today's raid, the same for everyone) and a Practice Arena for any encounter you've reached."
+   },
+   {
+    "kind": "new",
+    "text": "YOU WIPED.: your tier, encounters, cause of death and more, with Pull Again and Practice Mechanic, plus 15 raid achievements."
+   }
+  ]
+ },
+ {
   "version": "0.78.1",
   "date": "2026-12-13",
   "changes": [

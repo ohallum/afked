@@ -4,3 +4,23 @@ internal/sponsor/partner-preview.json
 internal/sponsor/partner-logo.png
 site/public/data/wow-talents.json
 site/public/data/wow-talents-forever.json
+
+# Locally built programs (go build at the repo root) never get committed.
+/afked-capture
+/afked-preview
+/siteexport
+/tokengen
+/wowtalents
+/mksyso
+*.exe
+/afked-probe
+/updatesign
+/afked
+/afked-audit
+/afked-partnerdemo
+/afked-validate
+/afked-wcl
+/afkedge
+/creatorsnap
+/resourcecheck
+/videosnap
