@@ -321,6 +321,9 @@ func itemTooltip(m Measurer, it buildlab.Item, enchant string, x, y, right float
 	if it.Source != "" {
 		add("Drops from: "+it.Source, FontSmall, 0xFFD100)
 	}
+	if it.Data != "" {
+		add("Stats from Classic Era's item data; WoW Forever may differ.", FontBadge, 0x9D9D9D)
+	}
 	h := 16.0
 	for _, l := range lines {
 		h += lineH(l.f)

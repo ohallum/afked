@@ -39,6 +39,9 @@ type Item struct {
 	// own adventure journal (founder, 2026-12-12: "want to see where the
 	// gear is from"). Empty when the journal doesn't list it.
 	Source string `json:"source,omitempty"`
+	// Data: the namespace the item came from when not the edition's own
+	// ("static-classic1x-us"): its stats are that edition's.
+	Data string `json:"data,omitempty"`
 }
 
 // ItemStat: "Intellect" +10.
@@ -87,7 +90,7 @@ type apiMedia struct {
 	} `json:"assets"`
 }
 
-func writeItems(get func(string, any) error, buildsPath, edition, out string) error {
+func writeItems(get func(string, any) error, buildsPath, edition, out string, fallback []string) error {
 	raw, err := os.ReadFile(buildsPath)
 	if err != nil {
 		return err
@@ -127,7 +130,13 @@ func writeItems(get func(string, any) error, buildsPath, edition, out string) er
 	// Every item the adventure journal lists, with its boss and instance:
 	// the picker offers all of a slot's loot, not only what top players
 	// wear. Skipped (with a note) when the edition has no journal.
-	from := journalSources(get)
+	from := journalSources(get, "")
+	for _, ns := range fallback {
+		if len(from) > 0 {
+			break
+		}
+		from = journalSources(get, ns)
+	}
 	for id := range from {
 		ids[id] = true
 	}
@@ -141,12 +150,23 @@ func writeItems(get func(string, any) error, buildsPath, edition, out string) er
 	miss := 0
 	for _, id := range list {
 		var a apiItem
-		if err := get(fmt.Sprintf("/data/wow/item/%d", id), &a); err != nil {
+		data := ""
+		err := get(fmt.Sprintf("/data/wow/item/%d", id), &a)
+		for _, ns := range fallback {
+			if err == nil {
+				break
+			}
+			a = apiItem{}
+			if err = get(fmt.Sprintf("/data/wow/item/%d?namespace=%s", id, ns), &a); err == nil {
+				data = ns
+			}
+		}
+		if err != nil {
 			miss++
 			continue
 		}
 		it := Item{ID: a.ID, Name: a.Name, Quality: a.Quality.Type, Slot: a.InventoryType.Name, Level: a.Level, ReqLevel: a.RequiredLevel,
-			Armor: a.PreviewItem.Armor.Value, Set: a.PreviewItem.Set.ItemSet.Name, Source: from[id]}
+			Armor: a.PreviewItem.Armor.Value, Set: a.PreviewItem.Set.ItemSet.Name, Source: from[id], Data: data}
 		for _, st := range a.PreviewItem.Stats {
 			if st.IsNegated || st.Type.Name == "" {
 				continue
@@ -159,7 +179,11 @@ func writeItems(get func(string, any) error, buildsPath, edition, out string) er
 			}
 		}
 		var m apiMedia
-		if get(fmt.Sprintf("/data/wow/media/item/%d", id), &m) == nil {
+		mediaPath := fmt.Sprintf("/data/wow/media/item/%d", id)
+		if data != "" {
+			mediaPath += "?namespace=" + data
+		}
+		if get(mediaPath, &m) == nil {
 			for _, as := range m.Assets {
 				if as.Key == "icon" {
 					it.Icon = as.Value
@@ -178,7 +202,11 @@ func writeItems(get func(string, any) error, buildsPath, edition, out string) er
 
 // journalSources: item ID → "Boss · Instance" from the adventure journal
 // (journal-instance index → instance → encounter items).
-func journalSources(get func(string, any) error) map[int]string {
+func journalSources(get func(string, any) error, ns string) map[int]string {
+	q := ""
+	if ns != "" {
+		q = "?namespace=" + ns
+	}
 	out := map[int]string{}
 	var idx struct {
 		Instances []struct {
@@ -186,7 +214,7 @@ func journalSources(get func(string, any) error) map[int]string {
 			Name string `json:"name"`
 		} `json:"instances"`
 	}
-	if err := get("/data/wow/journal-instance/index", &idx); err != nil {
+	if err := get("/data/wow/journal-instance/index"+q, &idx); err != nil {
 		fmt.Printf("journal: not available (%v); items keep no source\n", err)
 		return out
 	}
@@ -197,7 +225,7 @@ func journalSources(get func(string, any) error) map[int]string {
 				Name string `json:"name"`
 			} `json:"encounters"`
 		}
-		if get(fmt.Sprintf("/data/wow/journal-instance/%d", in.ID), &inst) != nil {
+		if get(fmt.Sprintf("/data/wow/journal-instance/%d%s", in.ID, q), &inst) != nil {
 			continue
 		}
 		for _, en := range inst.Encounters {
@@ -208,7 +236,7 @@ func journalSources(get func(string, any) error) map[int]string {
 					} `json:"item"`
 				} `json:"items"`
 			}
-			if get(fmt.Sprintf("/data/wow/journal-encounter/%d", en.ID), &enc) != nil {
+			if get(fmt.Sprintf("/data/wow/journal-encounter/%d%s", en.ID, q), &enc) != nil {
 				continue
 			}
 			for _, it := range enc.Items {
@@ -218,6 +246,13 @@ func journalSources(get func(string, any) error) map[int]string {
 			}
 		}
 	}
-	fmt.Printf("journal: %d instances, %d items with a source\n", len(idx.Instances), len(out))
+	fmt.Printf("journal %s: %d instances, %d items with a source\n", firstNS(ns), len(idx.Instances), len(out))
 	return out
+}
+
+func firstNS(ns string) string {
+	if ns == "" {
+		return "(edition)"
+	}
+	return ns
 }

@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.73.1",
+  "date": "2026-12-12",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Build Lab, WoW Forever: wear top players' BiS, pre-raid BiS or dungeon sets in one click, enchants included, and enchant any slot."
+   },
+   {
+    "kind": "new",
+    "text": "Compare item against item and set against set: every stat with its + or −, the pieces that differ, and where an item is from."
+   },
+   {
+    "kind": "fix",
+    "text": "More items in the character panel: items WoW Forever's data lacks come from Classic Era's, and say so."
+   }
+  ]
+ },
+ {
   "version": "0.73.0",
   "date": "2026-12-12",
   "changes": [

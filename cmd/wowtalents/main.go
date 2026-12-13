@@ -81,7 +81,10 @@ func main() {
 		return json.Unmarshal(b, v)
 	}
 	if *itemsFrom != "" {
-		if err := writeItems(get, *itemsFrom, *edition, *out); err != nil {
+		// Items and the journal the edition's namespace lacks are tried in
+		// Classic's (most WoW Forever loot is Classic's); each says which.
+		fallback := []string{"static-classic1x-" + *region, "static-classic-" + *region}
+		if err := writeItems(get, *itemsFrom, *edition, *out, fallback); err != nil {
 			fail(err)
 		}
 		return
