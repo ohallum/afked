@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.72.5",
+  "date": "2026-12-12",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "The 30-second catch-up sums up each patch in a line, like \"Buffed: Mage and Priest absorbs, Warlock Drain Life\". Open it for every change and its size."
+   },
+   {
+    "kind": "fix",
+    "text": "Changes say what kind of thing changed when the notes say so, like \"Hunter perk\" in Warzone."
+   },
+   {
+    "kind": "fix",
+    "text": "Raid and dungeon tuning reads \"Easier: Barrow Deeps\" instead of looking like a class nerf."
+   }
+  ]
+ },
+ {
   "version": "0.72.4",
   "date": "2026-12-12",
   "changes": [

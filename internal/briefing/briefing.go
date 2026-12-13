@@ -2017,8 +2017,40 @@ func genericSubject(subj string) bool {
 // also lists; founder, 2026-12-12). One summary for the catch-up, the patch
 // section and every card.
 func StorySummary(s Story, pins ...string) string {
-	return ChangeSummary(headlineFirst(s), pins...)
+	return ChangeSummary(headlineFirst(withKinds(s)), pins...)
 }
+
+// withKinds names what kind of thing a change is to when the notes say so
+// on the next line (founder, 2026-12-12: "Call of duty doesn't have
+// hunters": Warzone's "Hunter: Decreased the enemy detection radius…" is
+// followed by "…detected by the Perk"). "Hunter:" becomes "Hunter perk:".
+func withKinds(s Story) Story {
+	kinds := map[string]string{}
+	for i := 0; i+1 < len(s.Highlights); i++ {
+		name := reNamedLine.FindStringSubmatch(s.Highlights[i])
+		kind := reKindNext.FindStringSubmatch(s.Highlights[i+1])
+		if name != nil && kind != nil {
+			kinds[name[1]] = strings.ToLower(kind[2])
+		}
+	}
+	if len(kinds) == 0 {
+		return s
+	}
+	facts := make([]intel.Fact, len(s.Facts))
+	for i, f := range s.Facts {
+		if m := reNamedLine.FindStringSubmatch(f.Text); m != nil && kinds[m[1]] != "" && !strings.Contains(strings.ToLower(m[1]), kinds[m[1]]) {
+			f.Text = m[1] + " " + kinds[m[1]] + f.Text[len(m[1]):]
+		}
+		facts[i] = f
+	}
+	s.Facts = facts
+	return s
+}
+
+var (
+	reNamedLine = regexp.MustCompile(`^([A-Z][\w'’-]*(?: [A-Z][\w'’-]*){0,3}):\s`)
+	reKindNext  = regexp.MustCompile(`(?i)\b(the|this|that)\s+(perk|killstreak|scorestreak|field upgrade|wildcard|equipment|augment|attachment|gadget|ability|ultimate|tactical|lethal)\b`)
+)
 
 // CardSummary: StorySummary for the story's own card, with the headline's
 // changes another story also said (they're what the headline is about).

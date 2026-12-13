@@ -235,6 +235,7 @@ func distill(facts []intel.Fact, wow bool, place0 string, pins ...string) string
 
 // DistillStory: Distill for a story, its headline's changes first.
 func DistillStory(s Story, pins ...string) string {
+	s = withKinds(s)
 	// WoW's notes: by the game, or by lines that start with a class.
 	wow := strings.Contains(strings.ToLower(s.GameKey), "wow")
 	if s.GameKey == "" { // a story without its game (tests, imports): read the lines

@@ -8,6 +8,9 @@
 
 
 
+## 2026-12-12 — v0.72.5: "Hunter perk" (founder: "Call of duty doesn't have hunters")
+- Changes name their kind from the next line of the notes (INTEL-RULES 43).
+
 ## 2026-12-12 — v0.72.4: summary keeps the notes' order
 - Found in the live capture: "Warlock Drain Life and Lunar Fire · Nerfed: Warlock (3 changes)". Moving the headline's line first broke the notes' class headings; the distiller now reads the notes in order.
 
