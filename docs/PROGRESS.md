@@ -12,7 +12,9 @@
 - **Founder, from the review sheet:** "remove repeat questions, all the rest should be good".
 - **One more repeat removed:** my "plague from Zul'Gurub → Hakkar" asked the same fact as "Which raid contains Hakkar?".
 - **Approved:** all 79 NPC and 537 Loremaster questions are marked verified by the founder.
-- **Now playable:** Name That NPC and Loremaster Trivia, including the Daily Sweat and Today's Tavern Quest rotations.
+- **Name That NPC merged into Loremaster Trivia** (founder): each NPC is a question with two clues, four same-kind names, and the third clue after the answer. 29 plain place questions that repeated them were removed, leaving 587 questions.
+- **Rewards in the top strip:** the equipped title, frame, background and bar style show in the level strip (founder).
+- **No class pins:** the catch-up shows every class, as if all were pinned (founder).
 
 ## 2026-12-13 — v0.78.0: The Tavern (founder handoff) and your trivia questions
 - **Side Quests:** the Arcade is renamed. On WoW Forever it's The Tavern: a menu entry with a tankard icon, plus a tab on the briefing with the WoW games only (founder: "on wow forever main screen there needs to be a tab for the wow games only").

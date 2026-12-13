@@ -352,7 +352,10 @@ func TestModulesFollowTheRules(t *testing.T) {
 // TestPinnedClassesComeFirst (founder, 2026-12-12: "you can pin the
 // classes you want prioritized, but still needs to include information in
 // the 30 second catch about the changes as a whole").
-func TestPinnedClassesComeFirst(t *testing.T) {
+// TestClassesAllShow (founder, 2026-12-13: "let it just auto show the
+// classes, make it less busy there like they're all pinned"): a class
+// pinned before no longer reorders anything; every class shows.
+func TestClassesAllShow(t *testing.T) {
 	buff := func(s string) intel.Fact { return intel.Fact{Kind: "buff", Text: s} }
 	nerf := func(s string) intel.Fact { return intel.Fact{Kind: "nerf", Text: s} }
 	mk := func() Briefing {
@@ -365,23 +368,19 @@ func TestPinnedClassesComeFirst(t *testing.T) {
 	}
 	plain := rowTexts(Compose(mk(), impNow))
 	b := mk()
-	b.IntelPrefs.Pins = []string{"Mage"}
+	b.Intel = catalog.ProfileFor("bnet-wow@forever")
+	b.IntelPrefs.Pins = []string{"Mage"} // pinned in an older version
 	p := Compose(b, impNow)
 	got := rowTexts(p)
-	if !strings.HasPrefix(got, "Buffed: Mage and Priest absorbs") {
-		t.Errorf("the pinned class's line leads, its change first in it:\n%s", got)
-	}
-	if !p.CatchUp[0].Pinned || !strings.HasSuffix(p.CatchUp[0].Label, "· Mage") {
-		t.Errorf("label %q pinned=%v", p.CatchUp[0].Label, p.CatchUp[0].Pinned)
-	}
-	// Nothing hidden: the same lines, the whole change set.
-	for _, want := range []string{"Hunter", "Rogue", "Warlock", "Priest"} {
-		if strings.Contains(plain, want) && !strings.Contains(got, want) {
-			t.Errorf("pinning hid %s:\n%s", want, got)
+	for _, r := range p.CatchUp {
+		if r.Pinned {
+			t.Errorf("a class pin still applies: %q", r.Label)
 		}
 	}
-	if len(p.CatchUp) != len(Compose(mk(), impNow).CatchUp) {
-		t.Error("pinning changed how many lines show")
+	for _, want := range []string{"Hunter", "Rogue", "Warlock", "Priest", "Mage"} {
+		if strings.Contains(plain, want) && !strings.Contains(got, want) {
+			t.Errorf("%s missing:\n%s", want, got)
+		}
 	}
 	if PinOf("Mage's Ice Barrier", []string{"Mage"}) != "Mage" || PinOf("Image quality", []string{"Mage"}) != "" {
 		t.Error("PinOf matches whole words only")

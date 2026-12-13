@@ -133,7 +133,10 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 	var hits []Hit
 	y := ip
 	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "The 30-second catch-up", Font: FontTitle, Color: T.Text})
-	if po, ph, pHits := pinControl(m, b, st, ip, y, w-2*ip); ph >= 0 {
+	// Only pins that choose what's shown (a game's titles) get a control;
+	// classes all show, as if all pinned (founder, 2026-12-13).
+	if b.Intel == nil || b.Intel.Pins == nil || !b.Intel.Pins.Filter {
+	} else if po, ph, pHits := pinControl(m, b, st, ip, y, w-2*ip); ph >= 0 {
 		ops = append(ops, po...)
 		hits = append(hits, pHits...)
 		y += ph

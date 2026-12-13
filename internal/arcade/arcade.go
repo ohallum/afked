@@ -48,12 +48,16 @@ type Info struct {
 	Unit string // how a score reads: "s", "pts", "gold"
 }
 
+// InfoNPC: Name That NPC, a clue-mode trivia engine kept for future banks.
+// Its WoW Forever NPCs are Loremaster Trivia questions since v0.78.1
+// (founder, 2026-12-13: "merge name that NPC into loremaster Trivia").
+var InfoNPC = Info{NPC, "Name That NPC", "You've spent 20 years in Azeroth. Prove it.", "1 – 2 min", "pts"}
+
 // Games in landing-page order.
 var Games = []Info{
 	{Fire, "Don't Stand in the Fire", "Your healer has already given up.", "30 s – 2 min", "s"},
 	{Aim, "Skill Issue", "It's definitely your mouse.", "30 s", "pts"},
 	{Loot, "Loot Goblin", "You don't need it. You're taking it anyway.", "60 s", "gold"},
-	{NPC, "Name That NPC", "You've spent 20 years in Azeroth. Prove it.", "1 – 2 min", "pts"},
 	// Loremaster Trivia (The Tavern handoff): timed four-choice WoW questions,
 	// sized to the flight you're on (1, 2 or 3 minutes).
 	{Flight, "Loremaster Trivia", "Think you know Azeroth? Prove it.", "1 – 3 min, your flight", "pts"},
@@ -65,6 +69,9 @@ func InfoOf(id GameID) Info {
 		if g.ID == id {
 			return g
 		}
+	}
+	if id == NPC {
+		return InfoNPC
 	}
 	return Info{ID: id, Name: string(id)}
 }

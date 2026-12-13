@@ -5,7 +5,15 @@
   "changes": [
    {
     "kind": "new",
-    "text": "Loremaster Trivia and Name That NPC are open in The Tavern and Side Quests: over 600 hard four-choice WoW questions, with no repeats."
+    "text": "Loremaster Trivia is open in The Tavern and Side Quests: about 590 hard four-choice WoW questions, Name That NPC mysteries included, with no repeats."
+   },
+   {
+    "kind": "new",
+    "text": "Your equipped title, portrait frame, background and XP bar now show in AFKed's level strip at the top."
+   },
+   {
+    "kind": "fix",
+    "text": "WoW Forever's catch-up is calmer: no class pins, every class shows."
    }
   ]
  },

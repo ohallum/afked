@@ -29,7 +29,7 @@ type Theme struct {
 // Universal is Side Quests for every game.
 var Universal = Theme{
 	Name: "Side Quests", Tagline: "Your game is loading. Your XP doesn't have to.", Icon: "controller",
-	Games:     []GameID{Fire, Aim, Loot, NPC, Flight},
+	Games:     []GameID{Fire, Aim, Loot, Flight},
 	DailyName: "The Daily Sweat", DailyNew: "One challenge a day, the same for everyone.",
 	Complete: []string{"Run complete."},
 }
@@ -39,10 +39,9 @@ var Tavern = Theme{
 	ID: "tavern", GameKeys: []string{"bnet-wow@forever"},
 	Name: "The Tavern", Tagline: "Where adventurers go AFK.", Icon: "tankard",
 	Welcome: []string{"Come in, adventurer. Stay awhile.", "Your raid can wait.", "No repair bills here.", "You've earned a hearthstone break.", "Welcome back, weary adventurer."},
-	Games:   []GameID{Flight, NPC, Fire},
+	Games:   []GameID{Flight, Fire},
 	GameLines: map[GameID]string{
-		Flight: "Think you know Azeroth? Prove it.",
-		NPC:    "You've seen them a thousand times.",
+		Flight: "Think you know Azeroth? Prove it. NPCs, bosses, zones and more.",
 	},
 	DailyName: "Today's Tavern Quest", DailyNew: "A new quest awaits, adventurer.",
 	BoardName: "Hall of Legends", Exit: "Back to Azeroth",

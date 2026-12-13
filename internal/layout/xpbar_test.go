@@ -166,3 +166,48 @@ func TestDailyChallengesShow(t *testing.T) {
 		t.Fatal("challenge notice")
 	}
 }
+
+// TestXPStripShowsCosmetics (founder, 2026-12-13: "make sure you can see
+// your title and backgrounds, type of XP bar, etc, all that stuff from the
+// rewards at the top of AFKed"): the equipped title, frame, background and
+// bar each change the strip at the top.
+func TestXPStripShowsCosmetics(t *testing.T) {
+	now := catchNow
+	b := briefing.Demo(now)
+	base := xp.Sample(100, 0, now)
+	strip := func(s xp.State) (string, string) {
+		L := Build(b, UIState{XP: &s}, ApproxMeasurer{}, 560, 300, now)
+		var all, txt strings.Builder
+		for _, o := range L.Header {
+			if o.Y >= L.XPPill[1]-4 && o.Y <= L.XPPill[1]+L.XPPill[3]+4 {
+				fmt.Fprintf(&all, "%v;", o)
+				if o.Kind == OpText {
+					txt.WriteString(o.Text + "|")
+				}
+			}
+		}
+		return all.String(), txt.String()
+	}
+	ref, _ := strip(base)
+	for _, id := range []string{"title:legend", "frame:legend", "background:exotic", "bar:ascendant"} {
+		s := base
+		s.Equipped = map[string]string{}
+		for k, v := range base.Equipped {
+			s.Equipped[k] = v
+		}
+		s.Unlocked = map[string]int64{id: 1}
+		for k, v := range base.Unlocked {
+			s.Unlocked[k] = v
+		}
+		if err := s.Equip(id); err != nil {
+			t.Fatal(err)
+		}
+		got, txt := strip(s)
+		if got == ref {
+			t.Errorf("%s doesn't show in the top strip", id)
+		}
+		if id == "title:legend" && !strings.Contains(txt, "Legend") {
+			t.Errorf("title missing: %s", txt)
+		}
+	}
+}

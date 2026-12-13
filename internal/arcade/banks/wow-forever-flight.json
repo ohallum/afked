@@ -1488,25 +1488,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0027",
-   "prompt": "Which dungeon contains the encounter with Baron Rivendare?",
-   "answer": "Stratholme",
-   "options": [
-    "Sunken Temple",
-    "The Deadmines",
-    "Zul'Farrak"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Baron%20Rivendare",
-   "explanation": "Baron Rivendare is associated with Stratholme in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0028",
    "prompt": "Which of these locations is found in Durotar?",
    "answer": "Sen'jin Village",
@@ -1540,44 +1521,6 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Tailoring",
    "explanation": "Robe of the Void is associated with Tailoring in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0030",
-   "prompt": "Which raid contains the encounter with Vaelastrasz the Corrupt?",
-   "answer": "Blackwing Lair",
-   "options": [
-    "Zul'Gurub",
-    "Naxxramas",
-    "Ruins of Ahn'Qiraj"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Vaelastrasz%20the%20Corrupt",
-   "explanation": "Vaelastrasz the Corrupt is associated with Blackwing Lair in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0032",
-   "prompt": "Which raid contains the encounter with Patchwerk?",
-   "answer": "Naxxramas",
-   "options": [
-    "Blackwing Lair",
-    "Ruins of Ahn'Qiraj",
-    "Zul'Gurub"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Patchwerk",
-   "explanation": "Patchwerk is associated with Naxxramas in original Classic WoW.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"
@@ -1977,25 +1920,6 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Weaver",
    "explanation": "Weaver is associated with Sunken Temple in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0056",
-   "prompt": "Which of these bosses is encountered in Ruins of Ahn'Qiraj?",
-   "answer": "Ossirian the Unscarred",
-   "options": [
-    "Viscidus",
-    "Chromaggus",
-    "Kel'Thuzad"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Ruins%20of%20Ahn%27Qiraj",
-   "explanation": "Ossirian the Unscarred is associated with Ruins of Ahn'Qiraj in original Classic WoW.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"
@@ -2780,25 +2704,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0106",
-   "prompt": "Which raid contains the encounter with Hakkar?",
-   "answer": "Zul'Gurub",
-   "options": [
-    "Ruins of Ahn'Qiraj",
-    "Blackwing Lair",
-    "Molten Core"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Hakkar",
-   "explanation": "Hakkar is associated with Zul'Gurub in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0107",
    "prompt": "Which original Classic class has the ability Hamstring?",
    "answer": "Warrior",
@@ -3065,25 +2970,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0128",
-   "prompt": "Which of these bosses is encountered in Scholomance?",
-   "answer": "Ras Frostwhisper",
-   "options": [
-    "Amnennar the Coldbringer",
-    "Tinkerer Gizlock",
-    "Dreamscythe"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Scholomance",
-   "explanation": "Ras Frostwhisper is associated with Scholomance in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0129",
    "prompt": "Which of these locations is found in Thousand Needles?",
    "answer": "Darkcloud Pinnacle",
@@ -3293,25 +3179,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0150",
-   "prompt": "Which dungeon contains the encounter with Princess Theradras?",
-   "answer": "Maraudon",
-   "options": [
-    "Stratholme",
-    "Ragefire Chasm",
-    "Uldaman"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Princess%20Theradras",
-   "explanation": "Princess Theradras is associated with Maraudon in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0151",
    "prompt": "Which of these locations is found in Redridge Mountains?",
    "answer": "Lakeshire",
@@ -3364,63 +3231,6 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Raven%20Hill",
    "explanation": "Raven Hill is associated with Duskwood in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0154",
-   "prompt": "Which of these bosses is encountered in Molten Core?",
-   "answer": "Golemagg the Incinerator",
-   "options": [
-    "Gothik the Harvester",
-    "General Rajaxx",
-    "Nefarian"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Molten%20Core",
-   "explanation": "Golemagg the Incinerator is associated with Molten Core in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0155",
-   "prompt": "Which dungeon contains the encounter with Mr. Smite?",
-   "answer": "The Deadmines",
-   "options": [
-    "Uldaman",
-    "Razorfen Kraul",
-    "Shadowfang Keep"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Mr.%20Smite",
-   "explanation": "Mr. Smite is associated with The Deadmines in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0156",
-   "prompt": "Which dungeon contains the encounter with King Gordok?",
-   "answer": "Dire Maul",
-   "options": [
-    "Blackfathom Deeps",
-    "Scholomance",
-    "Uldaman"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=King%20Gordok",
-   "explanation": "King Gordok is associated with Dire Maul in original Classic WoW.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"
@@ -3554,25 +3364,6 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Thaddius",
    "explanation": "Thaddius is associated with Naxxramas in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0168",
-   "prompt": "Which of these bosses is encountered in Uldaman?",
-   "answer": "Archaedas",
-   "options": [
-    "Balnazzar",
-    "Lord Pythas",
-    "Celebras the Cursed"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Uldaman",
-   "explanation": "Archaedas is associated with Uldaman in original Classic WoW.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"
@@ -4319,25 +4110,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0248",
-   "prompt": "Which of these bosses is encountered in The Deadmines?",
-   "answer": "Captain Greenskin",
-   "options": [
-    "Roogug",
-    "Dreamscythe",
-    "Lord Pythas"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=The%20Deadmines",
-   "explanation": "Captain Greenskin is associated with The Deadmines in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0250",
    "prompt": "Which dungeon contains the encounter with Timmy the Cruel?",
    "answer": "Stratholme",
@@ -4718,25 +4490,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0288",
-   "prompt": "Which dungeon contains the encounter with Mutanus the Devourer?",
-   "answer": "Wailing Caverns",
-   "options": [
-    "Gnomeregan",
-    "Shadowfang Keep",
-    "Razorfen Kraul"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Mutanus%20the%20Devourer",
-   "explanation": "Mutanus the Devourer is associated with Wailing Caverns in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0290",
    "prompt": "In which zone is Azurelode Mine located?",
    "answer": "Hillsbrad Foothills",
@@ -4813,25 +4566,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0299",
-   "prompt": "Which raid contains the encounter with Sapphiron?",
-   "answer": "Naxxramas",
-   "options": [
-    "Temple of Ahn'Qiraj",
-    "Zul'Gurub",
-    "Molten Core"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Sapphiron",
-   "explanation": "Sapphiron is associated with Naxxramas in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0300",
    "prompt": "Which dungeon contains the encounter with The Ravenian?",
    "answer": "Scholomance",
@@ -4884,25 +4618,6 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Kidney%20Shot",
    "explanation": "Kidney Shot is associated with Rogue in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0304",
-   "prompt": "Which raid contains the encounter with Kel'Thuzad?",
-   "answer": "Naxxramas",
-   "options": [
-    "Ruins of Ahn'Qiraj",
-    "Blackwing Lair",
-    "Molten Core"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Kel%27Thuzad",
-   "explanation": "Kel'Thuzad is associated with Naxxramas in original Classic WoW.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"
@@ -5687,25 +5402,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0410",
-   "prompt": "Which raid contains the encounter with Garr?",
-   "answer": "Molten Core",
-   "options": [
-    "Zul'Gurub",
-    "Temple of Ahn'Qiraj",
-    "Ruins of Ahn'Qiraj"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Garr",
-   "explanation": "Garr is associated with Molten Core in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0413",
    "prompt": "Which raid contains the encounter with Jin'do the Hexxer?",
    "answer": "Zul'Gurub",
@@ -5720,25 +5416,6 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Jin%27do%20the%20Hexxer",
    "explanation": "Jin'do the Hexxer is associated with Zul'Gurub in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0414",
-   "prompt": "Which raid contains the encounter with Razorgore the Untamed?",
-   "answer": "Blackwing Lair",
-   "options": [
-    "Molten Core",
-    "Temple of Ahn'Qiraj",
-    "Ruins of Ahn'Qiraj"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Razorgore%20the%20Untamed",
-   "explanation": "Razorgore the Untamed is associated with Blackwing Lair in original Classic WoW.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"
@@ -6238,25 +5915,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0478",
-   "prompt": "Which raid contains the encounter with Loatheb?",
-   "answer": "Naxxramas",
-   "options": [
-    "Temple of Ahn'Qiraj",
-    "Ruins of Ahn'Qiraj",
-    "Molten Core"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Loatheb",
-   "explanation": "Loatheb is associated with Naxxramas in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0480",
    "prompt": "Which dungeon contains the encounter with Hydrospawn?",
    "answer": "Dire Maul",
@@ -6618,25 +6276,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0515",
-   "prompt": "Which dungeon contains the encounter with Immol'thar?",
-   "answer": "Dire Maul",
-   "options": [
-    "Razorfen Kraul",
-    "The Stockade",
-    "Maraudon"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Immol%27thar",
-   "explanation": "Immol'thar is associated with Dire Maul in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0517",
    "prompt": "In which zone is Lost Rigger Cove located?",
    "answer": "Tanaris",
@@ -6784,25 +6423,6 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Execute",
    "explanation": "Execute is associated with Warrior in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0536",
-   "prompt": "Which dungeon contains the encounter with Kirtonos the Herald?",
-   "answer": "Scholomance",
-   "options": [
-    "Sunken Temple",
-    "Blackfathom Deeps",
-    "Shadowfang Keep"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Kirtonos%20the%20Herald",
-   "explanation": "Kirtonos the Herald is associated with Scholomance in original Classic WoW.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"
@@ -7663,25 +7283,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0642",
-   "prompt": "Which dungeon contains the encounter with Emperor Dagran Thaurissan?",
-   "answer": "Blackrock Depths",
-   "options": [
-    "Uldaman",
-    "Blackfathom Deeps",
-    "Dire Maul"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Emperor%20Dagran%20Thaurissan",
-   "explanation": "Emperor Dagran Thaurissan is associated with Blackrock Depths in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0643",
    "prompt": "Which original Classic class has the ability Retaliation?",
    "answer": "Warrior",
@@ -7891,25 +7492,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0665",
-   "prompt": "Which dungeon contains the encounter with Archmage Arugal?",
-   "answer": "Shadowfang Keep",
-   "options": [
-    "Blackrock Depths",
-    "Gnomeregan",
-    "Ragefire Chasm"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Archmage%20Arugal",
-   "explanation": "Archmage Arugal is associated with Shadowfang Keep in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0667",
    "prompt": "Which original Classic class has the ability Shield Wall?",
    "answer": "Warrior",
@@ -7943,25 +7525,6 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Ramstein%20the%20Gorger",
    "explanation": "Ramstein the Gorger is associated with Stratholme in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0670",
-   "prompt": "Which raid contains the encounter with Lucifron?",
-   "answer": "Molten Core",
-   "options": [
-    "Zul'Gurub",
-    "Naxxramas",
-    "Ruins of Ahn'Qiraj"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Lucifron",
-   "explanation": "Lucifron is associated with Molten Core in original Classic WoW.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"
@@ -8114,25 +7677,6 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Rhahk%27Zor",
    "explanation": "Rhahk'Zor is associated with The Deadmines in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0695",
-   "prompt": "Which raid contains the encounter with Chromaggus?",
-   "answer": "Blackwing Lair",
-   "options": [
-    "Naxxramas",
-    "Ruins of Ahn'Qiraj",
-    "Temple of Ahn'Qiraj"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Chromaggus",
-   "explanation": "Chromaggus is associated with Blackwing Lair in original Classic WoW.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"
@@ -8385,25 +7929,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0716",
-   "prompt": "Which raid contains the encounter with Majordomo Executus?",
-   "answer": "Molten Core",
-   "options": [
-    "Blackwing Lair",
-    "Naxxramas",
-    "Zul'Gurub"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Raid boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Majordomo%20Executus",
-   "explanation": "Majordomo Executus is associated with Molten Core in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0717",
    "prompt": "Which dungeon contains the encounter with Houndmaster Grebmar?",
    "answer": "Blackrock Depths",
@@ -8570,25 +8095,6 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Flame%20Crest",
    "explanation": "Flame Crest is associated with Burning Steppes in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0756",
-   "prompt": "Which dungeon contains the encounter with Darkmaster Gandling?",
-   "answer": "Scholomance",
-   "options": [
-    "Dire Maul",
-    "Sunken Temple",
-    "Stratholme"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Darkmaster%20Gandling",
-   "explanation": "Darkmaster Gandling is associated with Scholomance in original Classic WoW.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"
@@ -8893,25 +8399,6 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Lorgus%20Jett",
    "explanation": "Lorgus Jett is associated with Blackfathom Deeps in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
-   "id": "wowf-fd-wow-0791",
-   "prompt": "Which dungeon contains the encounter with Mekgineer Thermaplugg?",
-   "answer": "Gnomeregan",
-   "options": [
-    "Razorfen Downs",
-    "Scholomance",
-    "The Stockade"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Mekgineer%20Thermaplugg",
-   "explanation": "Mekgineer Thermaplugg is associated with Gnomeregan in original Classic WoW.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"
@@ -9791,25 +9278,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0920",
-   "prompt": "Which dungeon contains the encounter with Edwin VanCleef?",
-   "answer": "The Deadmines",
-   "options": [
-    "Shadowfang Keep",
-    "The Stockade",
-    "Razorfen Kraul"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Edwin%20VanCleef",
-   "explanation": "Edwin VanCleef is associated with The Deadmines in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0924",
    "prompt": "Which raid contains the encounter with Baron Geddon?",
    "answer": "Molten Core",
@@ -10095,25 +9563,6 @@
    "verifiedOn": "2026-12-13"
   },
   {
-   "id": "wowf-fd-wow-0952",
-   "prompt": "Which dungeon contains the encounter with Alzzin the Wildshaper?",
-   "answer": "Dire Maul",
-   "options": [
-    "Gnomeregan",
-    "Wailing Caverns",
-    "Zul'Farrak"
-   ],
-   "clues": [],
-   "difficulty": "Loremaster",
-   "category": "Dungeon boss",
-   "version": "Classic baseline (founder's file); confirm on WoW Forever",
-   "source": "https://www.wowhead.com/classic/search?q=Alzzin%20the%20Wildshaper",
-   "explanation": "Alzzin the Wildshaper is associated with Dire Maul in original Classic WoW.",
-   "status": "verified",
-   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
-   "verifiedOn": "2026-12-13"
-  },
-  {
    "id": "wowf-fd-wow-0955",
    "prompt": "Which profession crafts Brilliant Wizard Oil?",
    "answer": "Enchanting",
@@ -10147,6 +9596,1717 @@
    "version": "Classic baseline (founder's file); confirm on WoW Forever",
    "source": "https://www.wowhead.com/classic/search?q=Galgann%20Firehammer",
    "explanation": "Galgann Firehammer is associated with Uldaman in original Classic WoW.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-hogger",
+   "prompt": "Name That NPC: I roam Elwynn Forest. I am a notorious elite gnoll.",
+   "answer": "Hogger",
+   "options": [
+    "Princess",
+    "Mor'Ladim",
+    "Stitches"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: elite",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Hogger",
+   "explanation": "Generations of low-level Alliance players have feared me.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-ragnaros",
+   "prompt": "Name That NPC: I wait at the heart of a molten raid. My servant must summon me before you can fight.",
+   "answer": "Ragnaros",
+   "options": [
+    "Kel'Thuzad",
+    "Onyxia",
+    "Vaelastrasz the Corrupt"
+   ],
+   "aliases": [
+    "Ragnaros the Firelord"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Ragnaros",
+   "explanation": "I am the Firelord, and you are too soon.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-onyxia",
+   "prompt": "Name That NPC: My lair lies in Dustwallow Marsh. When I take to the air, my whelps pour out of the walls.",
+   "answer": "Onyxia",
+   "options": [
+    "Kel'Thuzad",
+    "Ragnaros",
+    "Ossirian the Unscarred"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Onyxia",
+   "explanation": "In Stormwind I hide in plain sight as a noblewoman of the court.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-nefarian",
+   "prompt": "Name That NPC: I am the last boss of a lair on Blackrock Mountain. I call each class out by name during the fight.",
+   "answer": "Nefarian",
+   "options": [
+    "C'Thun",
+    "Majordomo Executus",
+    "Hakkar"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Nefarian",
+   "explanation": "I am Deathwing's son, and you met me first as Lord Victor Nefarius.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-vancleef",
+   "prompt": "Name That NPC: I command a brotherhood from below Westfall. My crew built a ship deep underground.",
+   "answer": "Edwin VanCleef",
+   "options": [
+    "Archmage Arugal",
+    "Mekgineer Thermaplugg",
+    "Mr. Smite"
+   ],
+   "aliases": [
+    "VanCleef",
+    "Van Cleef"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Edwin%20VanCleef",
+   "explanation": "I lead the Defias from the end of the Deadmines.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-mankrik",
+   "prompt": "Name That NPC: I wait in the Barrens. I ask passing Horde adventurers to find someone dear to me.",
+   "answer": "Mankrik",
+   "options": [
+    "Gryan Stoutmantle",
+    "Marshal Dughan",
+    "Hemet Nesingwary"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Mankrik",
+   "explanation": "Barrens chat asked where my wife was for years.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-thrall",
+   "prompt": "Name That NPC: I rule from a city in Durotar. I was raised as a slave in Durnholde.",
+   "answer": "Thrall",
+   "options": [
+    "Sylvanas Windrunner",
+    "Magni Bronzebeard",
+    "Bolvar Fordragon"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Thrall",
+   "explanation": "I am Warchief of the Horde, in Grommash Hold.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-bolvar",
+   "prompt": "Name That NPC: I stand in a throne room in the Eastern Kingdoms. I govern while my king is missing.",
+   "answer": "Bolvar Fordragon",
+   "options": [
+    "Thrall",
+    "Cairne Bloodhoof",
+    "Magni Bronzebeard"
+   ],
+   "aliases": [
+    "Highlord Bolvar Fordragon",
+    "Bolvar"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Bolvar%20Fordragon",
+   "explanation": "I am Highlord and regent of Stormwind.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-jaina",
+   "prompt": "Name That NPC: I lead a city on an isle off a swamp's coast. I am a powerful sorceress who left her father's side.",
+   "answer": "Jaina Proudmoore",
+   "options": [
+    "Tyrande Whisperwind",
+    "Thrall",
+    "Bolvar Fordragon"
+   ],
+   "aliases": [
+    "Lady Jaina Proudmoore",
+    "Jaina"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Jaina%20Proudmoore",
+   "explanation": "I rule Theramore in Dustwallow Marsh.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-cairne",
+   "prompt": "Name That NPC: I watch over a city built on mesas. My people are the tauren.",
+   "answer": "Cairne Bloodhoof",
+   "options": [
+    "Thrall",
+    "Tyrande Whisperwind",
+    "Sylvanas Windrunner"
+   ],
+   "aliases": [
+    "Cairne"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Cairne%20Bloodhoof",
+   "explanation": "I am the High Chieftain of Thunder Bluff.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-sylvanas",
+   "prompt": "Name That NPC: I hold court beneath a ruined city. A dreadlord stands at my side.",
+   "answer": "Sylvanas Windrunner",
+   "options": [
+    "Bolvar Fordragon",
+    "Jaina Proudmoore",
+    "Cairne Bloodhoof"
+   ],
+   "aliases": [
+    "Lady Sylvanas Windrunner",
+    "Sylvanas"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Sylvanas%20Windrunner",
+   "explanation": "I am the Banshee Queen of the Forsaken.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-magni",
+   "prompt": "Name That NPC: I sit on a throne inside a mountain. My daughter married my enemy.",
+   "answer": "Magni Bronzebeard",
+   "options": [
+    "Thrall",
+    "Cairne Bloodhoof",
+    "Sylvanas Windrunner"
+   ],
+   "aliases": [
+    "King Magni Bronzebeard",
+    "Magni"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Magni%20Bronzebeard",
+   "explanation": "I am King of Ironforge, at the High Seat.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-tyrande",
+   "prompt": "Name That NPC: I live in a city in a great tree. I lead the Sentinels.",
+   "answer": "Tyrande Whisperwind",
+   "options": [
+    "Magni Bronzebeard",
+    "Cairne Bloodhoof",
+    "Bolvar Fordragon"
+   ],
+   "aliases": [
+    "Tyrande"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Tyrande%20Whisperwind",
+   "explanation": "I am High Priestess of Elune in Darnassus.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-mekkatorque",
+   "prompt": "Name That NPC: I live in exile in a dwarven city. My people lost their home to a traitor and radiation.",
+   "answer": "Gelbin Mekkatorque",
+   "options": [
+    "Varimathras",
+    "Vol'jin",
+    "Fandral Staghelm"
+   ],
+   "aliases": [
+    "High Tinker Mekkatorque",
+    "Mekkatorque"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Gelbin%20Mekkatorque",
+   "explanation": "I am the High Tinker of the gnomes, in Tinker Town.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-voljin",
+   "prompt": "Name That NPC: I live in Orgrimmar. I lead a tribe that came from the Echo Isles.",
+   "answer": "Vol'jin",
+   "options": [
+    "Fandral Staghelm",
+    "Varimathras",
+    "Gazlowe"
+   ],
+   "aliases": [
+    "Voljin"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Vol%27jin",
+   "explanation": "I am chieftain of the Darkspear trolls.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-kazzak",
+   "prompt": "Name That NPC: I wait outdoors, no instance needed. I am a demon in the Blasted Lands.",
+   "answer": "Lord Kazzak",
+   "options": [
+    "Azuregos",
+    "Ysondre",
+    "Lethon"
+   ],
+   "aliases": [
+    "Kazzak"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: world boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Lord%20Kazzak",
+   "explanation": "I heal myself each time I kill a player.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-azuregos",
+   "prompt": "Name That NPC: I wait outdoors in a coastal zone. I am a blue dragon who teleports raids to me.",
+   "answer": "Azuregos",
+   "options": [
+    "Lord Kazzak",
+    "Ysondre",
+    "Emeriss"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: world boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Azuregos",
+   "explanation": "I guard ancient magic in Azshara.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-rivendare",
+   "prompt": "Name That NPC: I rule a city of the dead. Players ran my dungeon for my steed.",
+   "answer": "Baron Rivendare",
+   "options": [
+    "Herod",
+    "Captain Greenskin",
+    "Scarlet Commander Mograine"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Baron%20Rivendare",
+   "explanation": "I am the final boss of Stratholme's undead side.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-kelthuzad",
+   "prompt": "Name That NPC: I wait atop a floating necropolis. I am a lich who serves the Lich King.",
+   "answer": "Kel'Thuzad",
+   "options": [
+    "Onyxia",
+    "Ragnaros",
+    "Ossirian the Unscarred"
+   ],
+   "aliases": [
+    "Kelthuzad"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Kel%27Thuzad",
+   "explanation": "I am Naxxramas's last boss.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-cthun",
+   "prompt": "Name That NPC: I lie beneath a temple in Silithus. My eye beams fill the room.",
+   "answer": "C'Thun",
+   "options": [
+    "Majordomo Executus",
+    "Sapphiron",
+    "Patchwerk"
+   ],
+   "aliases": [
+    "Cthun"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=C%27Thun",
+   "explanation": "I am an Old God, the last boss of Ahn'Qiraj.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-hakkar",
+   "prompt": "Name That NPC: I am worshipped in Stranglethorn Vale. My priests must die before you face me.",
+   "answer": "Hakkar",
+   "options": [
+    "Sapphiron",
+    "Patchwerk",
+    "Majordomo Executus"
+   ],
+   "aliases": [
+    "Hakkar the Soulflayer"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Hakkar",
+   "explanation": "I am the Blood God of Zul'Gurub.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-ossirian",
+   "prompt": "Name That NPC: I wait in a ruined city in the desert. Crystals can weaken me.",
+   "answer": "Ossirian the Unscarred",
+   "options": [
+    "Loatheb",
+    "Razorgore the Untamed",
+    "Lucifron"
+   ],
+   "aliases": [
+    "Ossirian"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Ossirian%20the%20Unscarred",
+   "explanation": "I am the last boss of the Ruins of Ahn'Qiraj.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-theradras",
+   "prompt": "Name That NPC: I live in a cavern in Desolace. I am an earthen princess.",
+   "answer": "Princess Theradras",
+   "options": [
+    "Kirtonos the Herald",
+    "King Gordok",
+    "Archaedas"
+   ],
+   "aliases": [
+    "Theradras"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Princess%20Theradras",
+   "explanation": "I am Maraudon's final boss, Zaetar's love.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-mutanus",
+   "prompt": "Name That NPC: I appear in a cave in the Barrens. A disciple's escort summons me.",
+   "answer": "Mutanus the Devourer",
+   "options": [
+    "Captain Greenskin",
+    "Darkmaster Gandling",
+    "Baron Rivendare"
+   ],
+   "aliases": [
+    "Mutanus"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Mutanus%20the%20Devourer",
+   "explanation": "I am the hidden last boss of Wailing Caverns.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-arugal",
+   "prompt": "Name That NPC: My keep sits in Silverpine Forest. I summoned the worgen.",
+   "answer": "Archmage Arugal",
+   "options": [
+    "Mutanus the Devourer",
+    "Emperor Dagran Thaurissan",
+    "Scarlet Commander Mograine"
+   ],
+   "aliases": [
+    "Arugal"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Archmage%20Arugal",
+   "explanation": "I am the master of Shadowfang Keep.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-herod",
+   "prompt": "Name That NPC: I guard a wing of a monastery in Tirisfal. I spin like a whirlwind.",
+   "answer": "Herod",
+   "options": [
+    "Mekgineer Thermaplugg",
+    "Emperor Dagran Thaurissan",
+    "Mutanus the Devourer"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Herod",
+   "explanation": "I am the Scarlet Champion of the Armory.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-whitemane",
+   "prompt": "Name That NPC: I wait at the end of a Scarlet cathedral. I put you to sleep.",
+   "answer": "High Inquisitor Whitemane",
+   "options": [
+    "Darkmaster Gandling",
+    "Scarlet Commander Mograine",
+    "Baron Rivendare"
+   ],
+   "aliases": [
+    "Whitemane"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=High%20Inquisitor%20Whitemane",
+   "explanation": "I bring my commander back to life.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-mograine",
+   "prompt": "Name That NPC: I guard a Scarlet cathedral. My inquisitor raises me when I fall.",
+   "answer": "Scarlet Commander Mograine",
+   "options": [
+    "Baron Rivendare",
+    "Mr. Smite",
+    "High Inquisitor Whitemane"
+   ],
+   "aliases": [
+    "Mograine",
+    "Commander Mograine"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Scarlet%20Commander%20Mograine",
+   "explanation": "I command the Scarlet Monastery's cathedral.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-dughan",
+   "prompt": "Name That NPC: I give orders in Elwynn Forest. I command the Stormwind army in Goldshire.",
+   "answer": "Marshal Dughan",
+   "options": [
+    "Hemet Nesingwary",
+    "Nat Pagle",
+    "Gryan Stoutmantle"
+   ],
+   "aliases": [
+    "Dughan"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Marshal%20Dughan",
+   "explanation": "I send you after Hogger's bounty.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-stoutmantle",
+   "prompt": "Name That NPC: I lead people who have lost their farms. I founded the People's Militia.",
+   "answer": "Gryan Stoutmantle",
+   "options": [
+    "Nat Pagle",
+    "Tirion Fordring",
+    "Hemet Nesingwary"
+   ],
+   "aliases": [
+    "Stoutmantle"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Gryan%20Stoutmantle",
+   "explanation": "I command Sentinel Hill in Westfall.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-rexxar",
+   "prompt": "Name That NPC: I patrol a road in Kalimdor. I am a half-ogre beastmaster.",
+   "answer": "Rexxar",
+   "options": [
+    "Reginald Windsor",
+    "Eitrigg",
+    "Highlord Taelan Fordring"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Rexxar",
+   "explanation": "I travel Desolace with my bear.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-thunderaan",
+   "prompt": "Name That NPC: I am summoned in Silithus. Two bindings set me free.",
+   "answer": "Prince Thunderaan",
+   "options": [
+    "High Marshal Whirlaxis",
+    "Lord Skwol",
+    "Prince Skaldrenox"
+   ],
+   "aliases": [
+    "Thunderaan",
+    "Prince Thunderaan the Windseeker"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Prince%20Thunderaan",
+   "explanation": "I am the Windseeker, Thunderfury's prince.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-vaelastrasz",
+   "prompt": "Name That NPC: I am a red dragon under the Black Dragonflight's control. I grant you power before the fight.",
+   "answer": "Vaelastrasz the Corrupt",
+   "options": [
+    "Golemagg the Incinerator",
+    "Razorgore the Untamed",
+    "Loatheb"
+   ],
+   "aliases": [
+    "Vaelastrasz",
+    "Vael"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Vaelastrasz%20the%20Corrupt",
+   "explanation": "I am the second boss of Blackwing Lair.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-razorgore",
+   "prompt": "Name That NPC: I guard eggs on Blackrock Mountain. You control me with an orb.",
+   "answer": "Razorgore the Untamed",
+   "options": [
+    "Lucifron",
+    "Loatheb",
+    "Vaelastrasz the Corrupt"
+   ],
+   "aliases": [
+    "Razorgore"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Razorgore%20the%20Untamed",
+   "explanation": "I am Blackwing Lair's first boss.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-chromaggus",
+   "prompt": "Name That NPC: I wait behind a gate in Blackwing Lair. I breathe two random breaths each week.",
+   "answer": "Chromaggus",
+   "options": [
+    "Vaelastrasz the Corrupt",
+    "Lucifron",
+    "Garr"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Chromaggus",
+   "explanation": "I am a two-headed hound.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-majordomo",
+   "prompt": "Name That NPC: I serve a lord of fire. When I am beaten I surrender.",
+   "answer": "Majordomo Executus",
+   "options": [
+    "C'Thun",
+    "Patchwerk",
+    "Nefarian"
+   ],
+   "aliases": [
+    "Executus",
+    "Majordomo"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Majordomo%20Executus",
+   "explanation": "I summon Ragnaros in Molten Core.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-lucifron",
+   "prompt": "Name That NPC: I wait in Molten Core. I curse and doom you.",
+   "answer": "Lucifron",
+   "options": [
+    "Razorgore the Untamed",
+    "Vaelastrasz the Corrupt",
+    "Chromaggus"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Lucifron",
+   "explanation": "I am Molten Core's first boss.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-garr",
+   "prompt": "Name That NPC: I am a lord of the Molten Core. My adds explode when they die.",
+   "answer": "Garr",
+   "options": [
+    "Chromaggus",
+    "Vaelastrasz the Corrupt",
+    "Lucifron"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Garr",
+   "explanation": "I am surrounded by eight Firesworn.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-golemagg",
+   "prompt": "Name That NPC: I wait in Molten Core. Two core hounds fight at my side.",
+   "answer": "Golemagg the Incinerator",
+   "options": [
+    "Razorgore the Untamed",
+    "Ossirian the Unscarred",
+    "Lucifron"
+   ],
+   "aliases": [
+    "Golemagg"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Golemagg%20the%20Incinerator",
+   "explanation": "I am Molten Core's incinerator giant.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-patchwerk",
+   "prompt": "Name That NPC: I wait in a quarter of Naxxramas. I hit the highest threat target the hardest.",
+   "answer": "Patchwerk",
+   "options": [
+    "Majordomo Executus",
+    "Sapphiron",
+    "Nefarian"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Patchwerk",
+   "explanation": "I want to play.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-loatheb",
+   "prompt": "Name That NPC: I guard a Naxxramas quarter. Spores give your raid crits and I block healing.",
+   "answer": "Loatheb",
+   "options": [
+    "Golemagg the Incinerator",
+    "Chromaggus",
+    "Razorgore the Untamed"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Loatheb",
+   "explanation": "I am the Plague Quarter's last boss.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-sapphiron",
+   "prompt": "Name That NPC: I wait before a lich's chamber. I freeze players into blocks of ice.",
+   "answer": "Sapphiron",
+   "options": [
+    "Majordomo Executus",
+    "Hakkar",
+    "Patchwerk"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Sapphiron",
+   "explanation": "I am the frost wyrm of Naxxramas.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-ysondre",
+   "prompt": "Name That NPC: I appear near one of four great trees. I am a green dragon of the Emerald Dream.",
+   "answer": "Ysondre",
+   "options": [
+    "Lethon",
+    "Emeriss",
+    "Taerar"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: world boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Ysondre",
+   "explanation": "My breath puts you to sleep.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-smite",
+   "prompt": "Name That NPC: I serve a captain on a pirate ship. I swap weapons as the fight goes on.",
+   "answer": "Mr. Smite",
+   "options": [
+    "Baron Rivendare",
+    "Mekgineer Thermaplugg",
+    "Archmage Arugal"
+   ],
+   "aliases": [
+    "Smite"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Mr.%20Smite",
+   "explanation": "I am a tauren in the Deadmines.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-greenskin",
+   "prompt": "Name That NPC: I captain a pirate ship. My ship is underground.",
+   "answer": "Captain Greenskin",
+   "options": [
+    "Darkmaster Gandling",
+    "Herod",
+    "Cookie"
+   ],
+   "aliases": [
+    "Greenskin"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Captain%20Greenskin",
+   "explanation": "I am a goblin captain in the Deadmines.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-cookie",
+   "prompt": "Name That NPC: I work on a pirate ship. I throw food at you.",
+   "answer": "Cookie",
+   "options": [
+    "Darkmaster Gandling",
+    "Mekgineer Thermaplugg",
+    "Mr. Smite"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Cookie",
+   "explanation": "I am the Deadmines' murloc cook.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-thermaplugg",
+   "prompt": "Name That NPC: I hide deep in a gnome city. I betrayed my people to the troggs.",
+   "answer": "Mekgineer Thermaplugg",
+   "options": [
+    "High Inquisitor Whitemane",
+    "Baron Rivendare",
+    "Cookie"
+   ],
+   "aliases": [
+    "Thermaplugg"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Mekgineer%20Thermaplugg",
+   "explanation": "I am Gnomeregan's last boss.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-archaedas",
+   "prompt": "Name That NPC: I sleep deep in a titan vault. I wake stone guardians around me.",
+   "answer": "Archaedas",
+   "options": [
+    "Ras Frostwhisper",
+    "Princess Theradras",
+    "Kirtonos the Herald"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Archaedas",
+   "explanation": "I am the last boss of Uldaman.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-thaurissan",
+   "prompt": "Name That NPC: I rule a dwarven city in Blackrock Mountain. My bride is a dwarven princess.",
+   "answer": "Emperor Dagran Thaurissan",
+   "options": [
+    "Darkmaster Gandling",
+    "Captain Greenskin",
+    "Mr. Smite"
+   ],
+   "aliases": [
+    "Thaurissan",
+    "Dagran Thaurissan"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Emperor%20Dagran%20Thaurissan",
+   "explanation": "I am the last boss of Blackrock Depths.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-moira",
+   "prompt": "Name That NPC: I live in Blackrock Depths. My father rules Ironforge.",
+   "answer": "Princess Moira Bronzebeard",
+   "options": [
+    "Warchief Rend Blackhand",
+    "King Gordok",
+    "Princess Theradras"
+   ],
+   "aliases": [
+    "Moira",
+    "Moira Bronzebeard"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Princess%20Moira%20Bronzebeard",
+   "explanation": "I married Emperor Thaurissan.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-drakkisath",
+   "prompt": "Name That NPC: I guard the top of a spire. I am a black dragonspawn general.",
+   "answer": "General Drakkisath",
+   "options": [
+    "Princess Theradras",
+    "Princess Moira Bronzebeard",
+    "Ras Frostwhisper"
+   ],
+   "aliases": [
+    "Drakkisath"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=General%20Drakkisath",
+   "explanation": "I am the last boss of Upper Blackrock Spire.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-rend",
+   "prompt": "Name That NPC: I lead a dark Horde in Blackrock Spire. I ride into battle on a dragon.",
+   "answer": "Warchief Rend Blackhand",
+   "options": [
+    "Princess Moira Bronzebeard",
+    "Immol'thar",
+    "Archaedas"
+   ],
+   "aliases": [
+    "Rend",
+    "Rend Blackhand"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Warchief%20Rend%20Blackhand",
+   "explanation": "I am the son of Blackhand.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-gandling",
+   "prompt": "Name That NPC: I run a school of dark magic. I trap you in rooms with my students.",
+   "answer": "Darkmaster Gandling",
+   "options": [
+    "Baron Rivendare",
+    "Cookie",
+    "Emperor Dagran Thaurissan"
+   ],
+   "aliases": [
+    "Gandling"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Darkmaster%20Gandling",
+   "explanation": "I am Scholomance's last boss.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-rasfrostwhisper",
+   "prompt": "Name That NPC: I teach at a school in Caer Darrow. I am a lich.",
+   "answer": "Ras Frostwhisper",
+   "options": [
+    "Immol'thar",
+    "King Gordok",
+    "Alzzin the Wildshaper"
+   ],
+   "aliases": [
+    "Ras"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Ras%20Frostwhisper",
+   "explanation": "I am a lich boss in Scholomance.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-kirtonos",
+   "prompt": "Name That NPC: I come when blood is offered. I swoop in on a balcony.",
+   "answer": "Kirtonos the Herald",
+   "options": [
+    "Ras Frostwhisper",
+    "General Drakkisath",
+    "Immol'thar"
+   ],
+   "aliases": [
+    "Kirtonos"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Kirtonos%20the%20Herald",
+   "explanation": "I am a Scholomance boss you summon with Blood of Innocents.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-gordok",
+   "prompt": "Name That NPC: I rule ogres in Feralas. Kill me and my guards and you'll be king.",
+   "answer": "King Gordok",
+   "options": [
+    "Kirtonos the Herald",
+    "Alzzin the Wildshaper",
+    "General Drakkisath"
+   ],
+   "aliases": [
+    "Gordok"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=King%20Gordok",
+   "explanation": "I am Dire Maul North's last boss.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-immolthar",
+   "prompt": "Name That NPC: I am held in Dire Maul. Pylons keep me imprisoned.",
+   "answer": "Immol'thar",
+   "options": [
+    "Princess Theradras",
+    "Princess Moira Bronzebeard",
+    "Kirtonos the Herald"
+   ],
+   "aliases": [
+    "Immolthar"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Immol%27thar",
+   "explanation": "I am the demon of Dire Maul West.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-alzzin",
+   "prompt": "Name That NPC: I wait in Feralas. I corrupt the forest.",
+   "answer": "Alzzin the Wildshaper",
+   "options": [
+    "Princess Moira Bronzebeard",
+    "Immol'thar",
+    "Ras Frostwhisper"
+   ],
+   "aliases": [
+    "Alzzin"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Alzzin%20the%20Wildshaper",
+   "explanation": "I am Dire Maul East's last boss.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-stitches",
+   "prompt": "Name That NPC: I roam Duskwood. I am an abomination that walks into a town.",
+   "answer": "Stitches",
+   "options": [
+    "Hogger",
+    "Old Murk-Eye",
+    "Princess"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: elite",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Stitches",
+   "explanation": "I march to Darkshire on a quest chain.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-morladim",
+   "prompt": "Name That NPC: I haunt Duskwood. I wander near a graveyard on a hill.",
+   "answer": "Mor'Ladim",
+   "options": [
+    "Princess",
+    "Old Murk-Eye",
+    "Stitches"
+   ],
+   "aliases": [
+    "Morladim"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: elite",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Mor%27Ladim",
+   "explanation": "I am an undead elite with a sad story.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-murkeye",
+   "prompt": "Name That NPC: I swim off a farmland coast. I am a murloc elite.",
+   "answer": "Old Murk-Eye",
+   "options": [
+    "Mor'Ladim",
+    "Princess",
+    "Stitches"
+   ],
+   "aliases": [
+    "Murk-Eye",
+    "Murkeye"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: elite",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Old%20Murk-Eye",
+   "explanation": "I patrol the Westfall shoreline.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-princess",
+   "prompt": "Name That NPC: I live on a farm in Elwynn Forest. Ma Stonefield wants me gone.",
+   "answer": "Princess",
+   "options": [
+    "Mor'Ladim",
+    "Old Murk-Eye",
+    "Hogger"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: elite",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Princess",
+   "explanation": "I am a pig at the Brackwell Pumpkin Patch.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-varimathras",
+   "prompt": "Name That NPC: I live beneath a ruined capital. I am a dreadlord.",
+   "answer": "Varimathras",
+   "options": [
+    "Gazlowe",
+    "Gelbin Mekkatorque",
+    "Fandral Staghelm"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Varimathras",
+   "explanation": "I stand at the Banshee Queen's side.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-prestor",
+   "prompt": "Name That NPC: I advise a regent. I am not what I seem.",
+   "answer": "Lady Katrana Prestor",
+   "options": [
+    "Baron Revilgaz",
+    "Jaina Proudmoore",
+    "Varimathras"
+   ],
+   "aliases": [
+    "Katrana Prestor",
+    "Prestor"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Lady%20Katrana%20Prestor",
+   "explanation": "I am Onyxia in Stormwind Keep.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-windsor",
+   "prompt": "Name That NPC: I was locked in Blackrock Depths. I uncover a dragon in disguise.",
+   "answer": "Reginald Windsor",
+   "options": [
+    "Eitrigg",
+    "Highlord Taelan Fordring",
+    "Rexxar"
+   ],
+   "aliases": [
+    "Marshal Windsor",
+    "Windsor"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Reginald%20Windsor",
+   "explanation": "I lead Onyxia attunement into Stormwind.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-natpagle",
+   "prompt": "Name That NPC: I live on an island off a swamp. I love fishing more than anything.",
+   "answer": "Nat Pagle",
+   "options": [
+    "Tirion Fordring",
+    "Hemet Nesingwary",
+    "Marshal Dughan"
+   ],
+   "aliases": [
+    "Nat"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Nat%20Pagle",
+   "explanation": "I am Dustwallow's master angler.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-nesingwary",
+   "prompt": "Name That NPC: I camp in Stranglethorn Vale. I hunt tigers, panthers and raptors.",
+   "answer": "Hemet Nesingwary",
+   "options": [
+    "Gryan Stoutmantle",
+    "Nat Pagle",
+    "Tirion Fordring"
+   ],
+   "aliases": [
+    "Nesingwary",
+    "Hemet"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Hemet%20Nesingwary",
+   "explanation": "I want my book's pages back.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-gazlowe",
+   "prompt": "Name That NPC: I run a goblin port in the Barrens. I have a ship to Booty Bay.",
+   "answer": "Gazlowe",
+   "options": [
+    "Fandral Staghelm",
+    "Gelbin Mekkatorque",
+    "Varimathras"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Gazlowe",
+   "explanation": "I am the boss of Ratchet.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-revilgaz",
+   "prompt": "Name That NPC: I live in a pirate port in Stranglethorn. I lead the Blackwater Raiders.",
+   "answer": "Baron Revilgaz",
+   "options": [
+    "Lady Katrana Prestor",
+    "Fandral Staghelm",
+    "Vol'jin"
+   ],
+   "aliases": [
+    "Revilgaz"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Baron%20Revilgaz",
+   "explanation": "I rule Booty Bay from its inn.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-staghelm",
+   "prompt": "Name That NPC: I live in a city in a great tree. I lead the druids.",
+   "answer": "Fandral Staghelm",
+   "options": [
+    "Varimathras",
+    "Gelbin Mekkatorque",
+    "Vol'jin"
+   ],
+   "aliases": [
+    "Fandral",
+    "Staghelm",
+    "Archdruid Fandral Staghelm"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Fandral%20Staghelm",
+   "explanation": "I am the archdruid of the Cenarion Enclave.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-taelan",
+   "prompt": "Name That NPC: I am a Scarlet officer in Eastern Plaguelands. My father was exiled.",
+   "answer": "Highlord Taelan Fordring",
+   "options": [
+    "Reginald Windsor",
+    "Eitrigg",
+    "Rexxar"
+   ],
+   "aliases": [
+    "Taelan",
+    "Taelan Fordring"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Highlord%20Taelan%20Fordring",
+   "explanation": "I am Tirion Fordring's son.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-tirion",
+   "prompt": "Name That NPC: I live in a hut by a lake. I was exiled for defending an orc.",
+   "answer": "Tirion Fordring",
+   "options": [
+    "Marshal Dughan",
+    "Nat Pagle",
+    "Hemet Nesingwary"
+   ],
+   "aliases": [
+    "Tirion"
+   ],
+   "clues": [],
+   "difficulty": "Adventurer",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Tirion%20Fordring",
+   "explanation": "I am the paladin of Eastern Plaguelands.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-eitrigg",
+   "prompt": "Name That NPC: I live in Orgrimmar. A paladin once saved my life.",
+   "answer": "Eitrigg",
+   "options": [
+    "Reginald Windsor",
+    "Rexxar",
+    "Highlord Taelan Fordring"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Eitrigg",
+   "explanation": "I tell you Tirion's story.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-farley",
+   "prompt": "Name That NPC: I run an inn in Elwynn Forest. Many players set their hearthstone with me.",
+   "answer": "Innkeeper Farley",
+   "options": [
+    "Innkeeper Allison",
+    "Innkeeper Firebrew",
+    "Innkeeper Saelienne"
+   ],
+   "aliases": [
+    "Farley"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: innkeeper",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Innkeeper%20Farley",
+   "explanation": "I keep the Lion's Pride Inn in Goldshire.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-willem",
+   "prompt": "Name That NPC: I stand outside an abbey. I give many humans their first quest.",
+   "answer": "Deputy Willem",
+   "options": [
+    "Gornek",
+    "Grull Hawkwind",
+    "Marshal McBride"
+   ],
+   "aliases": [
+    "Willem"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Deputy%20Willem",
+   "explanation": "I am Northshire's deputy.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-mcbride",
+   "prompt": "Name That NPC: I am in Northshire Abbey. I send you after kobolds and Defias.",
+   "answer": "Marshal McBride",
+   "options": [
+    "Grull Hawkwind",
+    "Gornek",
+    "Deputy Willem"
+   ],
+   "aliases": [
+    "McBride"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Marshal%20McBride",
+   "explanation": "I command the Northshire guard.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-gornek",
+   "prompt": "Name That NPC: I am in the Valley of Trials. I give orcs and trolls their first quest.",
+   "answer": "Gornek",
+   "options": [
+    "Marshal McBride",
+    "Deputy Willem",
+    "Grull Hawkwind"
+   ],
+   "aliases": [],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Gornek",
+   "explanation": "I am Durotar's first quest giver.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-hawkwind",
+   "prompt": "Name That NPC: I am in Camp Narache. I give tauren their first quest.",
+   "answer": "Grull Hawkwind",
+   "options": [
+    "Deputy Willem",
+    "Marshal McBride",
+    "Gornek"
+   ],
+   "aliases": [
+    "Hawkwind"
+   ],
+   "clues": [],
+   "difficulty": "Casual",
+   "category": "NPC: quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Grull%20Hawkwind",
+   "explanation": "I am Mulgore's first quest giver.",
+   "status": "verified",
+   "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
+   "verifiedOn": "2026-12-13"
+  },
+  {
+   "id": "wowf-npc-shadowbreaker",
+   "prompt": "Name That NPC: I teach in Stormwind's cathedral. I train paladins.",
+   "answer": "Lord Grayson Shadowbreaker",
+   "options": [
+    "Brother Sammuel",
+    "Brother Wilhelm",
+    "Arthur the Faithful"
+   ],
+   "aliases": [
+    "Grayson Shadowbreaker",
+    "Shadowbreaker"
+   ],
+   "clues": [],
+   "difficulty": "Veteran",
+   "category": "NPC: trainer",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Lord%20Grayson%20Shadowbreaker",
+   "explanation": "I give the human paladin quests.",
    "status": "verified",
    "verifiedBy": "Founder (review sheet: \"remove repeat questions, all the rest should be good\")",
    "verifiedOn": "2026-12-13"

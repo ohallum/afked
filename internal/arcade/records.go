@@ -101,7 +101,13 @@ func (r *Records) norm() {
 }
 
 // Rec: a game's record.
-func (r *Records) Rec(g GameID) *GameRecord { r.norm(); return r.Games[g] }
+func (r *Records) Rec(g GameID) *GameRecord {
+	r.norm()
+	if r.Games[g] == nil {
+		r.Games[g] = &GameRecord{}
+	}
+	return r.Games[g]
+}
 
 // Outcome is what a finished run changed (results screen, XP).
 type Outcome struct {
@@ -128,7 +134,7 @@ func (r *Records) Record(res Result, now time.Time) Outcome {
 	}
 	day := Day(now)
 	res.Day = day
-	g := r.Games[res.Game]
+	g := r.Rec(res.Game)
 	out.PrevBest = g.Best
 	if g.Rules != RulesVersion { // like with like (handoff §7)
 		g.Best, g.Rules = 0, RulesVersion

@@ -84,12 +84,22 @@ func xpStrip(L *Layout, st UIState, m Measurer, x, y, w float64) {
 		edge = Mix(acc, T.PanelBg, 0.6)
 	}
 	L.Header = append(L.Header, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 11, Fill: Mix(0x05050A, Mix(acc, T.PanelBg, 0.3), 0.86), Border: edge, HasBorder: true})
+	// The equipped profile background behind it, dimmed so the level and
+	// the bar stay readable (founder, 2026-12-13: "make sure you can see
+	// your title and backgrounds, type of XP bar … at the top of AFKed").
+	if bg := s.EquippedIn("background"); bg != "" && bg != "background:original" {
+		L.Header = append(L.Header, BackgroundOps(x+1, y+1, w-2, h-2, bg)...)
+		L.Header = append(L.Header, Op{Kind: OpRoundRect, X: x + 1, Y: y + 1, W: w - 2, H: h - 2, Radius: 10, Fill: 0x05050A, Alpha: 0.42},
+			Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 11, Fill: 0x000000, Alpha: 0.001, Border: edge, HasBorder: true})
+	}
 	// Rank emblem (lit briefly on a level-up).
 	ex, ey := x+inPad, y+(h-es)/2
 	if glow > 0 {
 		L.Header = append(L.Header, Op{Kind: OpPath, W: 1, Text: pathOf(poly(ex+es/2, ey+es/2, es*0.62, 32, 0, 0)), Fill: Mix(acc, T.PanelBg, 0.35*glow)})
 	}
-	g := es * (1 + 0.1*glow)
+	// The equipped portrait frame around the rank emblem.
+	L.Header = append(L.Header, FrameOps(ex-3, ey-3, es+6, s.EquippedIn("frame"))...)
+	g := es * 0.84 * (1 + 0.1*glow)
 	L.Header = append(L.Header, EmblemOps(ex+(es-g)/2, ey+(es-g)/2, g, level, s.Prestige)...)
 	cx := ex + es + 12
 	L.Header = append(L.Header, Op{Kind: OpLine, X: cx, Y: y + 12, W: 1, H: h - 24, Fill: Mix(acc, T.PanelBg, 0.25)})
@@ -109,6 +119,18 @@ func xpStrip(L *Layout, st UIState, m Measurer, x, y, w float64) {
 	}
 	streak := s.StreakNow(st.Now)
 	sf := Font{Size: 11.5, Line: 14, Weight: 600}
+	// The equipped title under the level (prestige first when there is one).
+	if t, ok := xp.RewardByID(s.EquippedIn("title")); ok && t.Name != "" && !tiny {
+		tn := t.Name
+		if narrow {
+			tn = trimTo(m, tn, sf, 110)
+		}
+		if sub != "" {
+			sub += " · " + tn
+		} else {
+			sub = tn
+		}
+	}
 	colW := m.Width(lv, lf)
 	if sub == "" && streak < 2 { // one line: center it
 		L.Header = append(L.Header, Op{Kind: OpText, X: cx, Y: y + (h-lineH(lf))/2, Text: lv, Font: lf, Color: 0xFFFFFF})

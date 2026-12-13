@@ -97,6 +97,13 @@ const (
 func Compose(b Briefing, now time.Time) Plan {
 	p := Plan{Used: map[int]bool{}}
 	pins := b.IntelPrefs.Pins
+	// Classes aren't pinned any more (founder, 2026-12-13: "let it just
+	// auto show the classes, make it less busy there like they're all
+	// pinned"): every class shows, in the order the changes matter. Pins
+	// that choose what a game shows (Call of Duty's titles) still apply.
+	if b.Intel == nil || b.Intel.Pins == nil || !b.Intel.Pins.Filter {
+		pins = nil
+	}
 	use := func(i int) { p.Used[i] = true }
 
 	// 1. Critical alert: a confirmed (official or 2+ outlets) health story

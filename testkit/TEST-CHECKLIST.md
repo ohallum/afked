@@ -215,6 +215,9 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 4. Play Don't Stand in the Fire from the tab: the run plays full-page, and "Back to The Tavern" returns to the tab.
 
 ## W. v0.78.1: trivia open
-1. The Tavern: Loremaster Trivia and Name That NPC now show Ranked and Practice buttons, not "being checked".
+1. The Tavern: Loremaster Trivia shows Ranked and 1/2/3 min buttons, not "being checked".
 2. Loremaster Trivia: answer with keys 1–4; the explanation shows after each answer, and you land when the clock reaches 0:00.
-3. Name That NPC: after you answer, all three clues show.
+3. (removed)
+4. Name That NPC no longer has its own card: its mysteries come up inside Loremaster Trivia ("Name That NPC: …").
+5. Your Journey › Locker: equip a title, frame, background and XP bar. All four show in the level strip at the top of AFKed.
+6. WoW Forever › Catch Up: no "Pin classes" control; every class's changes show.

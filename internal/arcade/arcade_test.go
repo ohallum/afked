@@ -348,7 +348,7 @@ func TestQuizFlight(t *testing.T) {
 // TestShippedBanksAreDrafts: every shipped question is complete for its
 // mode; none is verified until a person verifies it.
 func TestShippedBanksAreDrafts(t *testing.T) {
-	for _, g := range []GameID{NPC, Flight} {
+	for _, g := range []GameID{Flight} {
 		b := BankOf(g)
 		if b == nil || len(b.Questions) < 40 {
 			t.Fatalf("%s bank missing or small", g)
@@ -445,7 +445,7 @@ func TestNoRepeatedTrivia(t *testing.T) {
 		regexp.MustCompile(`^Which original Classic class has the ability (.+)\?$`), regexp.MustCompile(`^Which of these items is crafted through (.+)\?$`),
 		regexp.MustCompile(`^Which profession crafts (.+)\?$`), regexp.MustCompile(`^Which zone is (.+) in\?$`),
 	}
-	for _, g := range []GameID{NPC, Flight} {
+	for _, g := range []GameID{Flight} {
 		prompts, facts := map[string]string{}, map[string]string{}
 		for _, q := range BankOf(g).Questions {
 			p := Normalize(q.Prompt + strings.Join(q.Clues, " "))
@@ -467,6 +467,21 @@ func TestNoRepeatedTrivia(t *testing.T) {
 			}
 			if Normalize(q.Answer) == "" {
 				t.Errorf("%s: no answer", q.ID)
+			}
+			// A Name That NPC question must not repeat a "which place holds
+			// this NPC" question (merged 2026-12-13).
+			if strings.HasPrefix(q.Category, "NPC") {
+				text := " " + Normalize(q.Prompt+" "+q.Explanation) + " "
+				for _, o := range BankOf(g).Questions {
+					for _, re := range pats {
+						if m := re.FindStringSubmatch(o.Prompt); m != nil {
+							ent, ans := Normalize(m[1]), Normalize(o.Answer)
+							if (ent == Normalize(q.Answer) && strings.Contains(text, " "+ans+" ")) || (ans == Normalize(q.Answer) && strings.Contains(text, " "+ent+" ")) {
+								t.Errorf("%s repeats %s", q.ID, o.ID)
+							}
+						}
+					}
+				}
 			}
 			seen := map[string]bool{Normalize(q.Answer): true}
 			for _, o := range q.Options {

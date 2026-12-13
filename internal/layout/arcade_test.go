@@ -33,11 +33,11 @@ func arcHit(L Layout, cmd string) (Hit, bool) {
 func TestArcadeLanding(t *testing.T) {
 	// The founder approved the shipped questions (2026-12-13): both trivia
 	// games are playable.
-	if !arcade.Playable(arcade.NPC) || !arcade.Playable(arcade.Flight) {
+	if !arcade.Playable(arcade.Flight) {
 		t.Fatal("approved trivia isn't playable")
 	}
 	// A bank of drafts only stays closed.
-	old := arcade.BankOf(arcade.NPC)
+	old := arcade.BankOf(arcade.Flight)
 	defer arcade.SetBank(old)
 	drafts := *old
 	drafts.Questions = nil
@@ -51,7 +51,7 @@ func TestArcadeLanding(t *testing.T) {
 	L := arcBuild(s, &x)
 	tx := texts(L)
 	for _, want := range []string{"Side Quests", "Your game is loading. Your XP doesn't have to.", "Level 1", "The Daily Sweat", "+100 XP",
-		"Don't Stand in the Fire", "Skill Issue", "Loot Goblin", "Name That NPC", "Loremaster Trivia", "Its questions are being checked"} {
+		"Don't Stand in the Fire", "Skill Issue", "Loot Goblin", "Loremaster Trivia", "Its questions are being checked"} {
 		if !strings.Contains(tx, want) {
 			t.Errorf("landing lacks %q", want)
 		}
@@ -64,8 +64,11 @@ func TestArcadeLanding(t *testing.T) {
 			t.Errorf("no Practice button for %s", g)
 		}
 	}
-	if _, ok := arcHit(L, "practice:npc"); ok {
-		t.Error("unverified NPC questions are playable")
+	if _, ok := arcHit(L, "practice:flight:60"); ok {
+		t.Error("unverified questions are playable")
+	}
+	if strings.Contains(tx, "Name That NPC") {
+		t.Error("Name That NPC is part of Loremaster Trivia now")
 	}
 	d := Build(briefing.Demo(arcNow), UIState{Page: PageArcade, Arcade: s, DrawerT: 1}, ApproxMeasurer{}, 560, 1100, arcNow)
 	found := false
@@ -293,7 +296,7 @@ func TestTavern(t *testing.T) {
 	L := Build(b, UIState{Tab: TabSideQuests, Arcade: s, XP: &x}, ApproxMeasurer{}, 560, 2400, arcNow)
 	tx := texts(L)
 	for _, want := range []string{"THE TAVERN", "Where adventurers go AFK.", "Streak 0", "XP to earn today", "Today's Tavern Quest", "Ranked: the same for everyone",
-		"Loremaster Trivia", "Think you know Azeroth? Prove it.", "Name That NPC", "You've seen them a thousand times.", "Don't Stand in the Fire", "Hall of Legends", "All Side Quests"} {
+		"Loremaster Trivia", "Think you know Azeroth? Prove it.", "Don't Stand in the Fire", "Hall of Legends", "All Side Quests"} {
 		if !strings.Contains(tx, want) {
 			t.Errorf("the Tavern tab lacks %q", want)
 		}

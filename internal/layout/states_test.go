@@ -132,33 +132,22 @@ func TestEmptyTabsHidden(t *testing.T) {
 
 // TestPinControl: games with something to pin (WoW classes) get "Pin
 // classes" on the catch-up; open, one chip per class; others get nothing.
+// TestPinControl (founder, 2026-12-13): no pin control for classes, which
+// all show; a game whose pins choose what's shown (Call of Duty's titles)
+// keeps its control.
 func TestPinControl(t *testing.T) {
 	b := briefing.Briefing{GameName: "WoW Forever", Intel: catalog.ProfileFor("bnet-wow@forever")}
-	if b.Intel == nil || b.Intel.Pins == nil {
-		t.Fatal("WoW Forever's profile has classes to pin")
-	}
 	rows := []briefing.CatchRow{{Text: "▲ Mage Ice Barrier", Label: "Buff", Index: 0}}
-	ops, _, hits := catchUpCard(ApproxMeasurer{}, b, rows, UIState{}, 700)
-	if !strings.Contains(opsText(ops), "Pin classes") || !hasHitIn(hits, ActIntelPinMenu) || hasHitIn(hits, ActIntelPin) {
-		t.Fatalf("closed control:\n%s", opsText(ops))
+	ops, _, hits := catchUpCard(ApproxMeasurer{}, b, rows, UIState{PinOpen: true}, 700)
+	if strings.Contains(opsText(ops), "Pin ") || hasHitIn(hits, ActIntelPinMenu) || hasHitIn(hits, ActIntelPin) {
+		t.Fatalf("classes still have a pin control:\n%s", opsText(ops))
 	}
-	b.IntelPrefs.Pins = []string{"Mage"}
-	ops, _, hits = catchUpCard(ApproxMeasurer{}, b, rows, UIState{PinOpen: true}, 700)
-	n := 0
-	for _, h := range hits {
-		if h.Action == ActIntelPin {
-			n++
-		}
-	}
-	if n != len(b.Intel.Pins.Values) || !strings.Contains(opsText(ops), "Pinned: Mage") {
-		t.Fatalf("open: %d chips\n%s", n, opsText(ops))
+	cod := briefing.Briefing{GameName: "Call of Duty", Intel: catalog.ProfileFor("steam-1938090")}
+	if _, _, hits := catchUpCard(ApproxMeasurer{}, cod, rows, UIState{}, 700); !hasHitIn(hits, ActIntelPinMenu) {
+		t.Error("Call of Duty's titles keep their control")
 	}
 	if got := TogglePin(TogglePin([]string{"Mage"}, "Priest"), "mage"); len(got) != 1 || got[0] != "Priest" {
 		t.Errorf("toggle: %v", got)
-	}
-	cs := briefing.Briefing{GameName: "Counter-Strike 2", Intel: catalog.ProfileFor("steam-730")}
-	if ops, _, _ := catchUpCard(ApproxMeasurer{}, cs, rows, UIState{}, 700); strings.Contains(opsText(ops), "Pin ") {
-		t.Error("nothing to pin in CS2")
 	}
 }
 
