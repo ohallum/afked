@@ -284,9 +284,22 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		// Catch Up ends with a link, not the cards again (handoff §3.7;
 		// tester audit 2026-12-12: the same cards repeated on Catch Up and
 		// What's New). "N more in What's New ›".
-		more := 0
+		// Unread only, as every other count (tester P1, 2026-12-13: "1 new
+		// update" beside "9 more in What's New").
+		more, rest := 0, 0
+		counted := map[string]bool{}
 		for i, sx := range b.Stories {
-			if !sx.Sponsored && !gst.Exclude[i] {
+			if gst.Exclude[i] {
+				counted[storyKey(sx)] = true // shown above already
+			}
+		}
+		for i, sx := range b.Stories {
+			if sx.Sponsored || gst.Exclude[i] {
+				continue
+			}
+			rest++
+			if k := storyKey(sx); isNewIntel(sx) && !b.IsViewed(sx) && !counted[k] {
+				counted[k] = true // one per story, as the header counts
 				more++
 			}
 		}
@@ -296,8 +309,11 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 				wn = td.id
 			}
 		}
-		if wn >= 0 && more > 0 {
+		if wn >= 0 && rest > 0 {
 			lbl := fmt.Sprintf("%d more in What's New ›", more)
+			if more == 0 {
+				lbl = "See What's New ›" // what's left there has been read
+			}
 			lw := m.Width(lbl, FontBodyB()) + 32
 			add([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: lw, H: 40, Radius: 20, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.2), Border: T.Divider, HasBorder: true},
 				{Kind: OpText, X: 16, Y: (40 - lineH(FontBodyB())) / 2, Text: lbl, Font: FontBodyB(), Color: T.Text}}, pad, cy)
@@ -957,10 +973,10 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 		}
 	}
 	var parts []string
-	if b.LatestPatchNew && b.LatestPatch != nil {
-		parts = append(parts, "a new patch")
-	}
-	if n := b.NewsCount(); n > 0 {
+	// One count everywhere (tester P1, 2026-12-13: "N new stories", "N new
+	// updates" and the tab badge disagreed in 10 of 16 games): the header's
+	// unread list, the new patch included.
+	if n, _ := unreadSummary(b); n > 0 {
 		parts = append(parts, count(n, "new update", "new updates"))
 	}
 	ev := 0

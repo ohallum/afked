@@ -30,7 +30,44 @@ var (
 // sentence splitting, then strips remaining markup.
 func reHTMLBlockBreak(s string) string { return CleanText(reBlockEnd.ReplaceAllString(s, ". ")) }
 
-var reLeadBullet = regexp.MustCompile(`^[\s●•▪◦‣∙·*\-–—>\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]+`)
+var reLeadBullet = regexp.MustCompile(`^[\s●•▪◦‣∙·*\-–—>→⇒➔\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]+`)
+
+// unboldInline: bold inside a sentence is a name, not a heading (tester
+// P0, 2026-12-13, Elden Ring: "has been released for . This patch aims to
+// bring support the , …": "[b]ELDEN RING[/b]" and "[b]Tarnished Pack
+// DLC[/b]" were cut as headings). Bold with text on either side on the same
+// line becomes plain text; bold alone on its line stays a heading.
+var reBoldPair = regexp.MustCompile(`(?is)\[b\](.{1,80}?)\[/b\]|<(strong|b)>([^<]{1,80})</(?:strong|b)>`)
+
+func unboldInline(raw string) string {
+	locs := reBoldPair.FindAllStringSubmatchIndex(raw, -1)
+	if len(locs) == 0 {
+		return raw
+	}
+	var out strings.Builder
+	last := 0
+	for _, l := range locs {
+		inner := ""
+		if l[2] >= 0 {
+			inner = raw[l[2]:l[3]]
+		} else {
+			inner = raw[l[6]:l[7]]
+		}
+		before := strings.TrimRight(raw[last:l[0]], " \t")
+		after := strings.TrimLeft(raw[l[1]:], " \t")
+		textBefore := before != "" && !strings.HasSuffix(before, "]") && !strings.HasSuffix(before, ">") && !strings.HasSuffix(before, "\n")
+		textAfter := after != "" && !strings.HasPrefix(after, "[") && !strings.HasPrefix(after, "<") && !strings.HasPrefix(after, "\n") && !strings.HasPrefix(after, ":")
+		out.WriteString(raw[last:l[0]])
+		if textBefore || textAfter {
+			out.WriteString(inner) // part of a sentence
+		} else {
+			out.WriteString(raw[l[0]:l[1]]) // a heading of its own
+		}
+		last = l[1]
+	}
+	out.WriteString(raw[last:])
+	return out.String()
+}
 
 // reAffiliate: shopping/affiliate/newsletter lines are never "changes".
 var reAffiliate = regexp.MustCompile(`(?i)(\d+% off|\bdeals?\b|discount|buy now|save \$|sponsored|affiliate|subscribe|newsletter|sign up|amazon|best buy|walmart|coupon|price)`)
@@ -54,6 +91,7 @@ func ExtractHighlights(raw string, max int) []string {
 	// Lists and line breaks first; then prose paragraphs into sentences, so
 	// articles (not just patch-note lists) can be skimmed too.
 	raw = flattenTables(raw)
+	raw = unboldInline(raw)
 	var parts []string
 	for _, p := range reListSplit.Split(raw, -1) {
 		if len(p) > 120 && !reHeading.MatchString(p) {

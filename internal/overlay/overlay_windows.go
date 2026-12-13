@@ -733,9 +733,6 @@ func (o *Overlay) setDrawer(open bool) {
 func (o *Overlay) openSearch() { o.openTextPage(layout.PageSearch) }
 
 // textPage: a page with a text box (Quick Intel, "Which game is this?").
-func textPage(p string) bool {
-	return p == layout.PageSearch || p == layout.PageFix || p == layout.PageFeedback || p == layout.PageResources
-}
 
 func (o *Overlay) openTextPage(page string) {
 	o.setDrawer(false)
@@ -1336,8 +1333,15 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.xpFrames()
 	case layout.ActLab:
 		o.labCommand(h.URL)
+		// Build Lab is a page you work in: a click there takes the
+		// keyboard, so Ctrl+Z / Ctrl+Y undo and redo what you just did
+		// (tester P4: wearing a set, then Ctrl+Z, did nothing).
+		if o.st.Page == layout.PageBuildLab {
+			o.takeKeys()
+		}
 	case layout.ActLabField:
 		if o.st.Lab != nil {
+			// (takeKeys below: the field gets the typing)
 			o.st.Lab.Field = h.URL
 			o.st.SearchFocus = true
 			o.st.Sel = layout.SelectAllOf(o.st.Lab.FieldValue(h.URL))
@@ -2056,8 +2060,28 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_CHAR:
-		if o.visible && o.st.Page == layout.PageFeedback && o.st.SearchFocus {
+		labField := ""
+		if o.st.Lab != nil {
+			labField = o.st.Lab.Field
+		}
+		target := charNone
+		if o.visible {
+			target = charTarget(o.st.Page, labField, o.st.SearchFocus, layout.TabHasSearch(o.b, o.st))
+		}
+		if target == charPulse {
 			o.pulseChar(rune(w))
+			return 0
+		}
+		if target == charLab {
+			// Typing, Backspace, Ctrl+A/C/X/V in a Build Lab field.
+			cur := o.labFieldText()
+			t, sel, cp := layout.EditText(cur, o.st.Sel, rune(w), func() string { return winapi.ClipboardText(o.hwnd, 200) }, false, 200)
+			if cp != "" {
+				winapi.SetClipboardText(o.hwnd, cp)
+			}
+			if t != cur || sel != o.st.Sel {
+				o.setEditText(t, sel)
+			}
 			return 0
 		}
 		if o.visible && (textPage(o.st.Page) || layout.TabHasSearch(o.b, o.st)) && o.st.SearchFocus {
@@ -2097,6 +2121,12 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 				o.setEditText(t, sel)
 				return 0
 			}
+		}
+		_, typing := o.editText()
+		if cmd := labShortcut(o.st.Page, winapi.KeyDown(winapi.VK_CONTROL), uint32(w), typing); cmd != "" && o.visible {
+			o.labCommand(cmd)
+			o.relayout()
+			return 0
 		}
 		if o.arrowKey(uint32(w)) {
 			return 0

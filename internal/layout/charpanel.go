@@ -133,43 +133,52 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 			tip = itemTooltip(m, it, ench[slot], sx+sz+8, sy, x+w)
 		}
 	}
-	// Left column, right column, weapons at the bottom (the game's layout).
-	lx, rx := x, x+w-sz // slots at the edges, names facing the middle
-	for i, sl := range buildlab.PaperDoll.Left {
-		slotBox(sl, lx, y+float64(i)*rowH, true)
+	// An open slot's list takes the doll's place, so it's always in view
+	// (tester, 2026-12-13: "item pickers open below the fold").
+	h := y - yTop
+	if s.GearSlot == "" {
+		// Left column, right column, weapons at the bottom (the game's layout).
+		lx, rx := x, x+w-sz // slots at the edges, names facing the middle
+		for i, sl := range buildlab.PaperDoll.Left {
+			slotBox(sl, lx, y+float64(i)*rowH, true)
+		}
+		for i, sl := range buildlab.PaperDoll.Right {
+			slotBox(sl, rx, y+float64(i)*rowH, false)
+		}
+		colsH := float64(max(len(buildlab.PaperDoll.Left), len(buildlab.PaperDoll.Right))) * rowH
+		by := y + colsH + 6
+		bw := float64(len(buildlab.PaperDoll.Bottom))*(sz+gap) - gap
+		bx := x + (w-bw)/2
+		for i, sl := range buildlab.PaperDoll.Bottom {
+			sx := bx + float64(i)*(sz+gap)
+			it, ok := items.Item(gear[sl])
+			border := Mix(T.Text3, T.CardBg, 0.4)
+			if ok {
+				border = qualityColor(it.Quality)
+			}
+			if s.GearSlot == sl {
+				border = 0xFFFFFF
+			}
+			O = append(O, Op{Kind: OpRoundRect, X: sx - 2, Y: by - 2, W: sz + 4, H: sz + 4, Radius: 3, Fill: border},
+				Op{Kind: OpRoundRect, X: sx, Y: by, W: sz, H: sz, Radius: 2, Fill: Mix(0x000000, T.CardBg, 0.55)})
+			if ok && st.img(it.Icon) {
+				O = append(O, Op{Kind: OpImage, X: sx, Y: by, W: sz, H: sz, Radius: 2, Text: it.Icon})
+			}
+			H = append(H, Hit{X: sx, Y: by, W: sz, H: sz, Action: ActLab, Index: slotHit(sl), URL: "gslot:" + sl, Key: true, Tip: map[bool]string{true: it.Name, false: "Choose an item for " + sl}[ok]})
+			if ok && st.Hover.Action == ActLab && st.Hover.Index == slotHit(sl) {
+				tip = itemTooltip(m, it, ench[sl], sx+sz+8, by-60, x+w)
+			}
+		}
+		h = (y - yTop) + colsH + 6 + sz + 12
 	}
-	for i, sl := range buildlab.PaperDoll.Right {
-		slotBox(sl, rx, y+float64(i)*rowH, false)
-	}
-	colsH := float64(max(len(buildlab.PaperDoll.Left), len(buildlab.PaperDoll.Right))) * rowH
-	by := y + colsH + 6
-	bw := float64(len(buildlab.PaperDoll.Bottom))*(sz+gap) - gap
-	bx := x + (w-bw)/2
-	for i, sl := range buildlab.PaperDoll.Bottom {
-		sx := bx + float64(i)*(sz+gap)
-		it, ok := items.Item(gear[sl])
-		border := Mix(T.Text3, T.CardBg, 0.4)
-		if ok {
-			border = qualityColor(it.Quality)
-		}
-		if s.GearSlot == sl {
-			border = 0xFFFFFF
-		}
-		O = append(O, Op{Kind: OpRoundRect, X: sx - 2, Y: by - 2, W: sz + 4, H: sz + 4, Radius: 3, Fill: border},
-			Op{Kind: OpRoundRect, X: sx, Y: by, W: sz, H: sz, Radius: 2, Fill: Mix(0x000000, T.CardBg, 0.55)})
-		if ok && st.img(it.Icon) {
-			O = append(O, Op{Kind: OpImage, X: sx, Y: by, W: sz, H: sz, Radius: 2, Text: it.Icon})
-		}
-		H = append(H, Hit{X: sx, Y: by, W: sz, H: sz, Action: ActLab, Index: slotHit(sl), URL: "gslot:" + sl, Key: true, Tip: map[bool]string{true: it.Name, false: "Choose an item for " + sl}[ok]})
-		if ok && st.Hover.Action == ActLab && st.Hover.Index == slotHit(sl) {
-			tip = itemTooltip(m, it, ench[sl], sx+sz+8, by-60, x+w)
-		}
-	}
-	h := (y - yTop) + colsH + 6 + sz + 12
 	// The open slot's items, like the game's bag: icon, name in its
 	// quality colour, item level, its stats.
 	if s.GearSlot != "" {
 		ly := yTop + h
+		back := "← Back to your character"
+		O = append(O, Op{Kind: OpText, X: x, Y: ly, Text: back, Font: FontSmallB, Color: T.AccentSoft})
+		H = append(H, Hit{X: x, Y: ly - 4, W: m.Width(back, FontSmallB) + 8, H: 26, Action: ActLab, URL: "gslot:" + s.GearSlot, Key: true, Tip: "Close the item list"})
+		ly += lineH(FontSmallB) + 10
 		cur, hasCur := items.Item(gear[s.GearSlot])
 		head := s.GearSlot + ": choose an item"
 		if hasCur {
@@ -177,7 +186,19 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 		}
 		O = append(O, Op{Kind: OpText, X: x, Y: ly, Text: trimTo(m, head, FontSmallB, w), Font: FontSmallB, Color: T.Text})
 		ly += lineH(FontSmallB) + 6
-		list := items.ForSlot(s.GearSlot)
+		// Only what the class can wear (tester, 2026-12-13).
+		className := ""
+		if cd := buildlab.Classic(); cd != nil {
+			if c := cd.Class(buildlab.ReadCAlloc(s.Draft.Config).Class); c != nil {
+				className = c.Name
+			}
+		}
+		var list []buildlab.Item
+		for _, it := range items.ForSlot(s.GearSlot) {
+			if buildlab.CanWear(className, s.GearSlot, it) {
+				list = append(list, it)
+			}
+		}
 		if len(list) == 0 {
 			O = append(O, Op{Kind: OpText, X: x, Y: ly, Text: "No items for this slot in the data yet.", Font: FontSmall, Color: T.Text3})
 			ly += lineH(FontSmall) + 6

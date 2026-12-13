@@ -13,6 +13,15 @@ import (
 // Warcraft ."), stray ". .", and cut-off fragments ("…" mid-sentence).
 func Sanitize(line string) (string, bool) {
 	t := strings.TrimSpace(line)
+	// A change with its subject lost ("→ Reduced the stamina…") or a name
+	// cut out of the sentence ("has been released for . This patch aims to
+	// bring support the , …") says nothing (tester P0, 2026-12-13).
+	if reBareArrow.MatchString(t) || reLostNoun.MatchString(t) {
+		return "", false
+	}
+	t = reChapterTime.ReplaceAllString(t, "")
+	t = reKindLabel.ReplaceAllString(t, "")
+	t = reReportedBy.ReplaceAllString(t, "")
 	t = reTimeAt.ReplaceAllString(t, "")
 	t = reISOStamp.ReplaceAllString(t, "")
 	t = reClock.ReplaceAllString(t, " ")
@@ -36,4 +45,10 @@ var (
 	reFeedLabel = regexp.MustCompile(`(?i)^(blizzard news (world of warcraft|overwatch|diablo)\s*\.?|adjustments:|reported by \d+ sources:[^.]*\.?)\s*`)
 	reDotDot    = regexp.MustCompile(`\s*\.\s+\.`)
 	reSpaces    = regexp.MustCompile(`\s{2,}`)
+	// Tester P1, 2026-12-13 (one sanitizer on every surface).
+	reBareArrow   = regexp.MustCompile(`^(→|->|⇒|➔)`)
+	reLostNoun    = regexp.MustCompile(`(?i)\b(for|the|of|on|to|in|with|support|from|at|by|and)\s+[.,;]`)
+	reChapterTime = regexp.MustCompile(`^\d{1,2}:\d{2}(:\d{2})?\s+`)                          // "6:52 STORM PROTECTION"
+	reKindLabel   = regexp.MustCompile(`(?i)^(buffed|nerfed|buff|nerf|changed|fixed)\s*:\s*`) // a raw "Nerfed:" prefix
+	reReportedBy  = regexp.MustCompile(`(?i)\s*reported by \d+ sources:?\s*`)
 )

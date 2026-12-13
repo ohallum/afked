@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -161,6 +162,52 @@ func TestPulseButtonFits(t *testing.T) {
 		}
 		if c.label && !strings.Contains(allText(L), "Help make AFKed better") {
 			t.Fatalf("width %v: the label", c.w)
+		}
+	}
+}
+
+// TestGlobalGameSearch (tester P0, 2026-12-13): searching from any game
+// finds League of Legends, Dota 2, Minecraft and Elden Ring, and opens
+// their briefing.
+func TestGlobalGameSearch(t *testing.T) {
+	for q, want := range map[string]string{"league of legends": "League of Legends", "dota": "Dota 2", "minecraft": "Minecraft", "elden": "ELDEN RING", "lol": "League of Legends"} {
+		got := SearchGames(q, 6)
+		found := false
+		for _, g := range got {
+			found = found || strings.EqualFold(g.Name, want)
+		}
+		if !found {
+			t.Fatalf("%q: %v", q, got)
+		}
+	}
+	b := briefing.Demo(catchNow) // whatever game is open
+	L := Build(b, UIState{Page: PageSearch, Query: "league of legends"}, ApproxMeasurer{}, 760, 2000, catchNow)
+	ok := false
+	for _, h := range L.Hits {
+		ok = ok || (h.Action == ActDiscoverGame && h.URL == "riot-lol")
+	}
+	if !ok || !strings.Contains(allText(L), "League of Legends") {
+		t.Fatal("the search page offers League of Legends' briefing")
+	}
+}
+
+// TestCountersAgree (tester P1, 2026-12-13, test (e)): the header's "N new
+// stories", the body's "N new updates" and the end line never disagree, and
+// "All caught up" never shows beside unread news.
+func TestCountersAgree(t *testing.T) {
+	re := regexp.MustCompile(`(\d+) new (stor(?:y|ies)|updates?)`)
+	for _, b := range []briefing.Briefing{briefing.Demo(catchNow), pulseBriefing()} {
+		L := Build(b, UIState{}, ApproxMeasurer{}, 760, 4000, catchNow)
+		tx := allText(L)
+		nums := map[string]bool{}
+		for _, m := range re.FindAllStringSubmatch(tx, -1) {
+			nums[m[1]] = true
+		}
+		if len(nums) > 1 {
+			t.Fatalf("%s: counts disagree: %v", b.GameName, nums)
+		}
+		if n, _ := unreadSummary(b); n > 0 && strings.Contains(tx, "All caught up") {
+			t.Fatalf("%s: All caught up beside %d unread", b.GameName, n)
 		}
 	}
 }

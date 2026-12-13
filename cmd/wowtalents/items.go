@@ -42,6 +42,9 @@ type Item struct {
 	// Data: the namespace the item came from when not the edition's own
 	// ("static-classic1x-us"): its stats are that edition's.
 	Data string `json:"data,omitempty"`
+	// Kind: the armor or weapon type ("Cloth", "Plate", "Staff"), so the
+	// picker offers only what the class can wear (tester, 2026-12-13).
+	Kind string `json:"kind,omitempty"`
 }
 
 // ItemStat: "Intellect" +10.
@@ -61,6 +64,9 @@ type apiItem struct {
 	InventoryType struct {
 		Name string `json:"name"`
 	} `json:"inventory_type"`
+	ItemSubclass struct {
+		Name string `json:"name"`
+	} `json:"item_subclass"`
 	PreviewItem struct {
 		Armor struct {
 			Value int `json:"value"`
@@ -166,7 +172,7 @@ func writeItems(get func(string, any) error, buildsPath, edition, out string, fa
 			continue
 		}
 		it := Item{ID: a.ID, Name: a.Name, Quality: a.Quality.Type, Slot: a.InventoryType.Name, Level: a.Level, ReqLevel: a.RequiredLevel,
-			Armor: a.PreviewItem.Armor.Value, Set: a.PreviewItem.Set.ItemSet.Name, Source: from[id], Data: data}
+			Armor: a.PreviewItem.Armor.Value, Set: a.PreviewItem.Set.ItemSet.Name, Source: from[id], Data: data, Kind: a.ItemSubclass.Name}
 		for _, st := range a.PreviewItem.Stats {
 			if st.IsNegated || st.Type.Name == "" {
 				continue

@@ -25,7 +25,10 @@ var (
 	reUntil        = regexp.MustCompile(`(?i)\b(?:until|through|thru|ends?(?: on)?|ending|before|by)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})`)
 	reNum          = regexp.MustCompile(`\d`)
 	// Stats where less is better: reducing them is a buff.
-	reBadStat = regexp.MustCompile(`(?i)\b(recoil|cooldowns?|spread|bloom|sway|costs?|prices?|cast time|reload( time)?|wind-?up|delay|respawn time|queue times?|downtime|loss|penalty|drop-?off|fall-?off|kick|flinch|debuff|vulnerability|damage taken)\b`)
+	// Stats where less is better (tester P0, 2026-12-13, Elden Ring:
+	// "Reduced the stamina consumption" is a buff; "Increased the time
+	// before an attack can be performed" is a nerf).
+	reBadStat = regexp.MustCompile(`(?i)\b(recoil|cooldowns?|spread|bloom|sway|costs?|prices?|cast time|reload( time)?|wind-?up|delay|respawn time|queue times?|downtime|loss|penalty|drop-?off|fall-?off|kick|flinch|debuff|vulnerability|damage taken|(stamina|mana|fp|focus|ammo|energy) (consumption|usage|drain|use)|consumption|recovery time|startup|time before|equip time|stagger taken)\b`)
 	reLess    = regexp.MustCompile(`(?i)\b(reduced?|decreased?|lowered|shortened|nerf(ed|s)?|removed)\b`)
 	reMore    = regexp.MustCompile(`(?i)\b(increased?|raised|extended|buff(ed|s)?|longer|higher)\b`)
 )
@@ -240,7 +243,9 @@ var (
 // JunkLine reports a highlight that isn't information.
 func JunkLine(s string) bool {
 	s = strings.TrimSpace(s)
-	return reGluedByline.MatchString(s) || reEditorNote.MatchString(s)
+	// A change whose subject was lost ("→ Reduced the stamina…") is never a
+	// fact: the summary would read "Buffed: →" (tester P0, 2026-12-13).
+	return reGluedByline.MatchString(s) || reEditorNote.MatchString(s) || strings.HasPrefix(s, "→") || strings.HasPrefix(s, "->")
 }
 
 // reLeadIn: a sentence lead-in before the change itself ("With hotfixes

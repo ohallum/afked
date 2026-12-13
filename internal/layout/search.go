@@ -4,10 +4,12 @@ import (
 	"math"
 	"net/url"
 	"sort"
+	"strings"
 	"time"
 
 	"afked/internal/briefing"
 	"afked/internal/intel"
+	"afked/internal/sources"
 )
 
 // buildSearch is Quick Intel (Ctrl+K / header search): a search box,
@@ -23,7 +25,7 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	y += 16
 	// The box.
 	by := y
-	y = searchBox(&L, st, m, pad, inner, y, "Search "+briefing.ShortName(b.GameName)+" builds, videos, guides, tools, patch notes…")
+	y = searchBox(&L, st, m, pad, inner, y, "Search any game, or "+briefing.ShortName(b.GameName)+" builds, videos, guides, patch notes…")
 	// × closes search (the header's search icon does too).
 	cxx := pad + inner - 24
 	ccol := T.Text3
@@ -73,6 +75,37 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 		cy += h + 10
 	}
 	if st.Query != "" {
+		// Games first: any game in AFKed's catalog, whichever is open.
+		if games := SearchGames(st.Query, 6); len(games) > 0 {
+			add([]Op{{Kind: OpText, X: 2, Y: 0, Text: "Games", Font: FontTitle, Color: T.Text}}, nil, lineH(FontTitle)-4)
+			for k, g := range games {
+				rh := 52.0
+				fill := T.CardBg
+				if st.Hover.Action == ActDiscoverGame && st.Hover.Index == k {
+					fill = T.CardHover
+				}
+				ops := []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: inner, H: rh, Radius: T.CardRadius, Fill: fill}}
+				tx := 16.0
+				if g.SteamAppID > 0 {
+					if art := sources.SteamHeader(g.SteamAppID); st.img(art) {
+						ops = append(ops, Op{Kind: OpImage, X: 8, Y: 8, W: 72, H: 36, Radius: 4, Text: art})
+						tx = 92
+					}
+				}
+				ops = append(ops, Op{Kind: OpText, X: tx, Y: 8, Text: trimTo(m, g.Name, FontBodyB(), inner-tx-130), Font: FontBodyB(), Color: T.Text})
+				if g.Blurb != "" {
+					ops = append(ops, Op{Kind: OpText, X: tx, Y: 28, Text: trimTo(m, g.Blurb, FontSmall, inner-tx-130), Font: FontSmall, Color: T.Text2})
+				}
+				lbl := "Open briefing →"
+				if g.Key == b.GameKey || strings.HasPrefix(b.GameKey, g.Key+"@") {
+					lbl = "Open now"
+				}
+				ops = append(ops, Op{Kind: OpText, X: inner - 16 - m.Width(lbl, FontSmallB), Y: (rh - lineH(FontSmallB)) / 2, Text: lbl, Font: FontSmallB, Color: T.AccentSoft})
+				add(ops, []Hit{{X: 0, Y: 0, W: inner, H: rh, Action: ActDiscoverGame, Index: k, URL: g.Key, Key: true, Tip: "Open the " + g.Name + " briefing"}}, rh)
+				cy -= 4
+			}
+			cy += 8
+		}
 		res := b.Search(st.Query)
 		n := len(res)
 		hd := count(n, "result", "results") + " in AFKed for " + briefing.ShortName(b.GameName)

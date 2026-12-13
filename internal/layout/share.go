@@ -212,6 +212,11 @@ func caughtUpEnd(m Measurer, b briefing.Briefing, f personality.FooterCopy, w, y
 	status, sc := "That's everything AFKed has right now.", T.Text3
 	if b.State == briefing.StateFresh {
 		status, sc = "All caught up", T.Success
+		// Never "All caught up" under unread news (tester P1, 2026-12-13):
+		// at the end of a list of new stories, the list has ended.
+		if n, _ := unreadSummary(b); n > 0 {
+			status = "That's everything new"
+		}
 	}
 	sw := m.Width(status, FontSmall)
 	sx := (w - sw) / 2

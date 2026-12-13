@@ -179,3 +179,12 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 5. Counter-Strike: no line repeats between catch-up rows. ARC Raiders › What's New: the patch card's line appears once.
 6. Standard size: the header shows "Help make AFKed better" in full. Compact: its sparkle is on the bar; Settings is in the profile menu.
 7. Minimize, wait for a new item, click the count on the icon: the overlay opens at once, never see-through.
+
+## R. v0.75.0 (the v0.73.1 scorecard)
+1. Build Lab › Call of Duty › Loadout Builder: click Weapon, type "XM4": it appears. Click Build name, type a name. WoW Forever › Character › wear a set, press Ctrl+Z: the set comes off; Ctrl+Y puts it back.
+2. From any game, Ctrl+K, type "league of legends": a Games section shows League of Legends; click it: its briefing opens. Try "dota", "minecraft", "elden".
+3. Elden Ring: no "Buffed: →", no "released for .", the Aug 27 patch isn't NEW, no Armored Core, no keycaps or figures leading.
+4. GTA V: no GTA 6 rows anywhere (Catch Up, What's New, Worth Watching); the counts match the rows.
+5. Any game: the header's "N new stories" and the body's "N new updates" are the same number; the end of the list says "That's everything new" when there was news, "All caught up" only when there wasn't.
+6. Catch-up rows that aren't a buff/nerf summary show a key line under the headline.
+7. WoW Forever Character as a Mage: open Head: no plate or mail (after the next weekly item job records armor types); the list replaces the doll, "← Back to your character" returns.

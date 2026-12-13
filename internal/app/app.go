@@ -2233,7 +2233,10 @@ func (a *App) onTopic(key string, items []sources.Item) []sources.Item {
 	}
 	out := items[:0:0]
 	for _, it := range items {
-		if a.OffTopic != nil && it.Kind == "video" && it.Role == "creator" && a.OffTopic(key, it.Title) {
+		// Creators' videos and press articles both (tester P1, 2026-12-13:
+		// a Rock Paper Shotgun Armored Core article was Elden Ring's Meta).
+		// The game's own official posts are never filtered here.
+		if a.OffTopic != nil && !it.Official && it.Role != "official" && a.OffTopic(key, it.Title) {
 			continue
 		}
 		if a.InScope != nil && !a.InScope(key, it) {
