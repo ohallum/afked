@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.72.4",
+  "date": "2026-12-12",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "The 30-second catch-up sums up each patch in a line, like \"Buffed: Mage and Priest absorbs, Warlock Drain Life\". Open it for every change and its size."
+   },
+   {
+    "kind": "fix",
+    "text": "Raid and dungeon tuning reads \"Easier: Barrow Deeps\" instead of looking like a class nerf, and a raid boss's abilities are never filed under a class."
+   },
+   {
+    "kind": "fix",
+    "text": "A catch-up line that only repeats an earlier one is left out."
+   }
+  ]
+ },
+ {
   "version": "0.72.3",
   "date": "2026-12-12",
   "changes": [

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"afked/internal/intel"
+	"afked/internal/sources"
 )
 
 // TestCatchUpSumsUp (founder, 2026-12-12): "instead of summarizing it by
@@ -50,6 +51,21 @@ func TestCatchUpSumsUp(t *testing.T) {
 		if got := Distill(c.facts); got != c.want {
 			t.Errorf("%s:\n got %q\nwant %q", c.name, got, c.want)
 		}
+	}
+	// The article's own order decides what a line belongs to, even when the
+	// headline is about the raid (the live capture said "Warlock Drain Life
+	// and Lunar Fire").
+	anara := Story{Item: sources.Item{Title: "More Changes to Anara Chillwind in Hyjal Summit - WoW: Forever Hotfixes for December 11th", GameKey: "bnet-wow@forever"}, Facts: []intel.Fact{
+		f("buff", "Mage Ice Barrier base points of Ranks 1 and 2 increased by 20% and Rank 3 by 10%"),
+		f("buff", "Priest Power Word: Shield base points of Ranks 1-6 increased by 30%"),
+		f("buff", "Warlock Drain Life base points of Ranks 1-4 increased by 20% and Rank 5 by 9%"),
+		f("nerf", "Dungeons and Raids Hyjal Summit Anara Chillwind Singularity damage reduced by 35%"),
+		f("nerf", "Starfall damage reduced by 35%"),
+		f("nerf", "Lunar Mark cooldown increased by 7 seconds"),
+		f("buff", "Lunar Fire cooldown decreased by 2 seconds"),
+	}}
+	if got := DistillStory(anara); got != "Buffed: Mage and Priest absorbs, Warlock Drain Life · Easier: Hyjal Summit" {
+		t.Errorf("Anara: %q", got)
 	}
 	// Other games: no classes or raids, the names themselves.
 	s := Story{Facts: []intel.Fact{f("buff", "Groot: Thorned Spores damage increased from 10 to 12"), f("nerf", "Peni Parker: Cyber-Bond health reduced from 350 to 300")}}

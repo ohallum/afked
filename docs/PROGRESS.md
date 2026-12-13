@@ -8,6 +8,9 @@
 
 
 
+## 2026-12-12 — v0.72.4: summary keeps the notes' order
+- Found in the live capture: "Warlock Drain Life and Lunar Fire · Nerfed: Warlock (3 changes)". Moving the headline's line first broke the notes' class headings; the distiller now reads the notes in order.
+
 ## 2026-12-12 — v0.72.3: the catch-up sums up (founder review)
 - `briefing.DistillStory` (INTEL-RULES 42): catch-up rows group changes by class, consumables, pets and raid ("Buffed: Mage and Priest absorbs, Warlock Drain Life · Easier: Hyjal Summit"); opened, every change with its size. Sections and cards keep the sized summary. 27 cached games: 0 audit issues.
 

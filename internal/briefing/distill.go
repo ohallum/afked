@@ -246,7 +246,10 @@ func DistillStory(s Story, pins ...string) string {
 	if wow && reRaidWord.MatchString(s.Title) {
 		pl = placeIn(s.Title) // "Raid Nerfs to Barrow Deeps and Hyjal Summit"
 	}
-	return distill(headlineFirst(s), wow, pl, pins...)
+	// The notes' own order: a line without a class belongs to the heading
+	// above it (moving the headline's line first filed Anara Chillwind's
+	// Lunar Fire under Warlock).
+	return distill(s.Facts, wow, pl, pins...)
 }
 
 // plainName: a change's subject without its trailing stat words, when a
