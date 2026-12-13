@@ -1,6 +1,7 @@
 package briefing
 
 import (
+	"strings"
 	"testing"
 
 	"afked/internal/intel"
@@ -66,6 +67,17 @@ func TestCatchUpSumsUp(t *testing.T) {
 	}}
 	if got := DistillStory(anara); got != "Buffed: Mage and Priest absorbs, Warlock Drain Life · Easier: Hyjal Summit" {
 		t.Errorf("Anara: %q", got)
+	}
+	// Call of Duty has no classes: "Hunter" is a perk, and the notes say so
+	// on the next line (founder, 2026-12-12: "Call of duty doesn't have hunters").
+	wz := Story{Item: sources.Item{Title: "Call of Duty: Warzone Season 1 Reloaded Patch Notes", GameKey: "steam-1938090",
+		Highlights: []string{"Hunter: Decreased the enemy detection radius from 30 meters to 22 meters", "This adjustment affects the maximum distance at which nearby enemies can be detected by the Perk"}},
+		Facts: []intel.Fact{f("buff", "Extreme Resurgence: Increased the number of squads on Zodiac and Rebirth Island from 11 to 25 in Quads"), f("nerf", "Hunter: Decreased the enemy detection radius from 30 meters to 22 meters")}}
+	if got := DistillStory(wz); got != "Buffed: Extreme Resurgence · Nerfed: Hunter perk" {
+		t.Errorf("Warzone: %q", got)
+	}
+	if got := StorySummary(wz); !strings.Contains(got, "Hunter perk") {
+		t.Errorf("Warzone sized: %q", got)
 	}
 	// Other games: no classes or raids, the names themselves.
 	s := Story{Facts: []intel.Fact{f("buff", "Groot: Thorned Spores damage increased from 10 to 12"), f("nerf", "Peni Parker: Cyber-Bond health reduced from 350 to 300")}}

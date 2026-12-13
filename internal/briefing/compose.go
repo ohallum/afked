@@ -1015,7 +1015,7 @@ var rePromo = regexp.MustCompile(`(?i)\b(sticker (shop|capsule)|mystery box|twit
 func sizedLines(s Story) []string {
 	var out []string
 	seen := map[string]bool{}
-	for _, f := range headlineFirst(s) {
+	for _, f := range headlineFirst(withKinds(s)) {
 		if f.Kind != "buff" && f.Kind != "nerf" {
 			continue
 		}
