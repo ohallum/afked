@@ -16,13 +16,13 @@ Games: 156 · fully populated: 0 · partial: 92 · link-out only: 64
 | World of Warcraft | `bnet-wow` | 3/5 | partial | Class Builds ✗, Patch Notes & Tuning ✓, Raid Guides ✓, Mythic+ & Delves ✓, Gold & Professions ✗ | 81 |
 | World of Warcraft Classic | `bnet-wowclassic` | 0/5 | link-out only | Class Builds ✗, Raids & Phases ✗, Leveling ✗, Gold & Farming ✗, Patches ✗ | 6 |
 | Fall Guys | `epic-fallguys` | 0/4 | link-out only | Rounds & Tips ✗, Seasons & Shows ✗, Creative Levels ✗, Item Shop & Collabs ✗ | 4 |
-| Fortnite | `epic-fortnite` | 1/5 | partial | Updates & Patches ✗, Best Weapons & Items ✗, Landing Spots ✗, Quests & XP ✗, Events & Item Shop ✓ | 40 |
-| Path of Exile 2 | `ggg-poe2` | 1/5 | partial | Builds by Budget ✓, Currency Farming ✗, Patch Notes & League ✗, Crafting ✗, Endgame & Bosses ✗ | 44 |
+| Fortnite | `epic-fortnite` | 1/5 | partial | Updates & Patches ✗, Best Weapons & Items ✗, Landing Spots ✗, Quests & XP ✗, Events & Item Shop ✓ | 38 |
+| Path of Exile 2 | `ggg-poe2` | 1/5 | partial | Builds by Budget ✓, Currency Farming ✗, Patch Notes & League ✗, Crafting ✗, Endgame & Bosses ✗ | 45 |
 | Old School RuneScape | `jagex-osrs` | 2/5 | partial | Money Making ✗, Training Methods ✗, Boss Guides ✓, Game Updates ✗, Quests & Unlocks ✓ | 25 |
 | Genshin Impact | `mihoyo-genshin` | 1/5 | partial | Character Builds ✗, Team Comps ✓, Banners & Pulls ✗, Material Farming ✗, Version Updates ✗ | 25 |
 | Honkai: Star Rail | `mihoyo-hsr` | 1/5 | partial | Character Builds ✗, Teams & Endgame ✗, Banners & Pulls ✗, Version Updates & Codes ✓, Farming & Relics ✗ | 10 |
 | Minecraft | `mojang-minecraft` | 0/5 | link-out only | Farms & Redstone ✗, Mods & Modpacks ✗, Build Ideas ✗, Updates & Snapshots ✗, Seeds & Discoveries ✗ | 20 |
-| League of Legends | `riot-lol` | 1/5 | partial | Patch Changes ✓, Best Champions ✗, Builds & Runes ✗, Counters ✗, LoL Esports ✗ | 32 |
+| League of Legends | `riot-lol` | 2/5 | partial | Patch Changes ✓, Best Champions ✗, Builds & Runes ✗, Counters ✗, LoL Esports ✓ | 32 |
 | Legends of Runeterra | `riot-lor` | 0/4 | link-out only | Best Decks & Codes ✗, Path of Champions ✗, Patch Notes ✗, Expansions & Cards ✗ | 0 |
 | Teamfight Tactics | `riot-tft` | 0/5 | link-out only | Best Comps ✗, Patch Changes ✗, Items & Augments ✗, New Set ✗, Ranked Tips ✗ | 0 |
 | VALORANT | `riot-valorant` | 1/5 | partial | Best Agents ✗, Lineups by Map ✗, Team Comps ✗, Patch Notes ✓, VCT ✗ | 31 |
@@ -97,7 +97,7 @@ Games: 156 · fully populated: 0 · partial: 92 · link-out only: 64
 | War Thunder | `steam-236390` | 1/4 | partial | Best Vehicles by BR ✗, Grinding SL & RP ✗, Major Updates & Patches ✓, Events & Battle Pass ✗ | 20 |
 | Europa Universalis IV | `steam-236850` | 1/4 | partial | Strategy & Builds ✓, Mods ✗, Patches & DLC ✗, Tips & Mechanics ✗ | 15 |
 | Balatro | `steam-2379780` | 0/4 | link-out only | Jokers & Synergies ✗, Decks & Stakes ✗, Strategy & Hands ✗, Seeds & Challenges ✗ | 15 |
-| Path of Exile | `steam-238960` | 1/5 | partial | Builds by Budget ✓, Currency Farming ✗, Patch Notes & League ✗, Crafting ✗, Endgame & Bosses ✗ | 44 |
+| Path of Exile | `steam-238960` | 1/5 | partial | Builds by Budget ✓, Currency Farming ✗, Patch Notes & League ✗, Crafting ✗, Endgame & Bosses ✗ | 45 |
 | ARK: Survival Ascended | `steam-2399830` | 0/5 | link-out only | Taming Guides ✗, Breeding & Mutations ✗, Resource Locations ✗, Bosses & Progression ✗, Updates & Maps ✗ | 19 |
 | Horizon Forbidden West | `steam-2420110` | 0/4 | link-out only | Walkthrough & Guides ✗, Collectibles ✗, Weapons & Outfits ✗, Secrets & Easter Eggs ✗ | 15 |
 | Battlefield: Bad Company 2 | `steam-24960` | 0/4 | link-out only | Best Loadouts ✗, Updates & Patches ✗, Vehicles & Tips ✗, Maps & Modes ✗ | 0 |
@@ -141,7 +141,7 @@ Games: 156 · fully populated: 0 · partial: 92 · link-out only: 64
 | Dying Light 2 Stay Human | `steam-534380` | 1/4 | partial | Builds & Gear ✗, Best Weapons & Mods ✗, Events & Updates ✓, Walkthrough & Guides ✗ | 15 |
 | Deep Rock Galactic | `steam-548430` | 2/5 | partial | Class Builds & Overclocks ✗, Weekly Deep Dives ✗, Seasons & Events ✓, Mods ✗, Updates ✓ | 21 |
 | Left 4 Dead 2 | `steam-550` | 0/4 | link-out only | Workshop Mods & Campaigns ✗, Expert & Realism Tips ✗, Versus & Infected ✗, Updates ✗ | 15 |
-| HELLDIVERS 2 | `steam-553850` | 2/5 | partial | Loadouts by Faction ✓, Major Orders & War ✗, Patches & Balance ✗, Warbonds & Rewards ✓, Difficulty & Tips ✗ | 23 |
+| HELLDIVERS 2 | `steam-553850` | 2/5 | partial | Loadouts by Faction ✓, Major Orders & War ✗, Patches & Balance ✗, Warbonds & Rewards ✓, Difficulty & Tips ✗ | 22 |
 | Dota 2 | `steam-570` | 3/5 | partial | Patch Changes ✓, Best Heroes ✓, Item Builds ✗, Counters & Matchups ✗, Pro Scene ✓ | 19 |
 | PUBG: BATTLEGROUNDS | `steam-578080` | 0/4 | link-out only | Patch Notes ✗, Best Weapons ✗, Maps & Drops ✗, Ranked & Tips ✗ | 15 |
 | Insurgency: Sandstorm | `steam-581320` | 0/4 | link-out only | Updates ✗, Roles & Kits ✗, Maps & Tactics ✗, Teamwork & Tips ✗ | 15 |
@@ -152,7 +152,7 @@ Games: 156 · fully populated: 0 · partial: 92 · link-out only: 64
 | Slay the Spire | `steam-646570` | 1/5 | partial | Deck Archetypes ✗, Cards & Relics ✗, Ascension 20 Tips ✗, Mods ✗, Slay the Spire 2 ✓ | 16 |
 | Hell Let Loose | `steam-686810` | 1/4 | partial | Updates ✓, Roles & Kits ✗, Maps & Tactics ✗, Teamwork & Tips ✗ | 19 |
 | Overcooked! 2 | `steam-728880` | 0/4 | link-out only | Three-Star Strategies ✗, Co-op Roles & Tips ✗, DLC Kitchens ✗, Updates ✗ | 15 |
-| Counter-Strike 2 | `steam-730` | 2/5 | partial | Smokes & Lineups ✗, Game Updates ✓, Map Strategy ✗, Skins & Cases ✗, Pro Scene ✓ | 33 |
+| Counter-Strike 2 | `steam-730` | 2/5 | partial | Smokes & Lineups ✗, Game Updates ✓, Map Strategy ✗, Skins & Cases ✗, Pro Scene ✓ | 23 |
 | Phasmophobia | `steam-739630` | 1/5 | partial | Ghost Identification ✗, Equipment & Loadouts ✗, Weekly Challenges ✗, Updates ✓, Maps & Cursed Items ✗ | 19 |
 | Age of Empires II: Definitive Edition | `steam-813780` | 2/4 | partial | Build Orders ✗, Best Civs & Matchups ✓, Balance Patches ✓, Ranked Tips ✗ | 15 |
 | Sekiro: Shadows Die Twice | `steam-814380` | 0/4 | link-out only | Boss Guides ✗, Prosthetics & Skills ✗, Secrets & Endings ✗, Walkthrough & Guides ✗ | 1 |
