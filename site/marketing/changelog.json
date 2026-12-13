@@ -9,7 +9,7 @@
    },
    {
     "kind": "new",
-    "text": "Compare item against item and set against set: every stat with its + or −, the pieces that differ, and where an item is from."
+    "text": "Compare item against item and set against set: every stat with its + or −, the pieces that differ, and a link to where each item comes from."
    },
    {
     "kind": "fix",
@@ -27,7 +27,7 @@
    },
    {
     "kind": "new",
-    "text": "Compare item against item and set against set: every stat with its + or −, the pieces that differ, and where an item is from."
+    "text": "Compare item against item and set against set: every stat with its + or −, the pieces that differ, and a link to where each item comes from."
    },
    {
     "kind": "new",
