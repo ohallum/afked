@@ -133,8 +133,15 @@ var (
 // 2026-12-12: "doesnt say things multiple times… across all the platform").
 func olderKeys(b Briefing, s Story, ign map[string]bool) [][]string {
 	var out [][]string
+	official := s.Official || s.Confidence >= intel.Official
 	for _, o := range b.Stories {
 		if o.URL == s.URL || !o.Published.Before(s.Published) {
+			continue
+		}
+		// An official patch or hotfix says its own changes even when a
+		// preview reported them first (founder, 2026-12-12: the Dec 11
+		// hotfixes card lost Lacerate to an earlier article).
+		if official && !(o.Official || o.Confidence >= intel.Official) {
 			continue
 		}
 		for _, f := range o.Facts {
@@ -198,6 +205,9 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 		// Drop what an earlier story already said, unless that would
 		// leave this story with nothing of its own.
 		said := func(text string) bool {
+			if headlineFact(s.Title, text, ign) {
+				return false // the headline's own news always stays on its card
+			}
 			k := changeKey(text, ign)
 			return len(k) >= 2 && matchesAny(k, older)
 		}
@@ -237,6 +247,33 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 			seen[f.Text] = true
 		}
 		factKeysOlder = older
+	}
+	// What the headline is about leads (founder, 2026-12-12: a card's lines
+	// must be about its headline, not another patch's changes).
+	if len(d.KeyPoints) > 1 {
+		ign := nameWords(b.GameName)
+		var head, rest []DigestPoint
+		for _, k := range d.KeyPoints {
+			if k.Kind != "point" && headlineFact(s.Title, k.Text, ign) {
+				head = append(head, k)
+			} else {
+				rest = append(rest, k)
+			}
+		}
+		if len(head) > 0 {
+			var pts []DigestPoint
+			for _, k := range rest {
+				if k.Kind == "point" {
+					pts = append(pts, k)
+				}
+			}
+			for _, k := range rest {
+				if k.Kind != "point" {
+					head = append(head, k)
+				}
+			}
+			d.KeyPoints = append(pts, head...)
+		}
 	}
 	if !s.Ends.IsZero() && s.Ends.After(now) {
 		d.KeyPoints = append(d.KeyPoints, DigestPoint{"deadline", s.EndsIn(now) + " (" + s.Ends.Format("Jan 2") + ")"})

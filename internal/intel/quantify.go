@@ -17,12 +17,13 @@ type Change struct {
 	Unit     string  // "%", "s", "m", ...
 	Pct      float64 // relative change in percent (signed); 0 = unknown
 	Numeric  bool    // From/To or Pct known
+	UpTo     bool    // sized by rank: Pct is the largest ("up to +30%")
 	Text     string  // the source line, verbatim
 }
 
 var (
 	reFromTo  = regexp.MustCompile(`(?i)(?:from\s+)?(-?\d+(?:[.,]\d+)?)\s*(%|ms|s|sec|secs|seconds?|m|meters?|hp|x|pts?|points?)?\s*(?:\bto\b|→|->|=>|⇒)\s*(-?\d+(?:[.,]\d+)?)\s*(%|ms|s|sec|secs|seconds?|m|meters?|hp|x|pts?|points?)?`)
-	reToWas   = regexp.MustCompile(`(?i)\bto\s+(\d+(?:[.,]\d+)?)\s*(%|s|sec|m|x)?\s*\(was\s+(\d+(?:[.,]\d+)?)\s*(%|s|sec|m|x)?\)`)
+	reToWas   = regexp.MustCompile(`(?i)\bto\s+(\d+(?:[.,]\d+)?)\s*(%|s|sec|m|x)?(?:\s+[A-Za-z]+){0,3}\s*\(was\s+(\d+(?:[.,]\d+)?)\s*(%|s|sec|m|x)?\)`)
 	reByPct   = regexp.MustCompile(`(?i)\bby\s+(\d+(?:[.,]\d+)?)\s*%`)
 	reSubjCut = regexp.MustCompile(`(?i)\s*(?::|\b(?:has been|have been|is now|are now|was|were|now|will|can|from|by|increased?|decreased?|reduced?|raised|lowered|buff(?:ed|s)?|nerf(?:ed|s)?|adjusted|changed|fixed|fixes)\b|\b\d)`)
 )
@@ -41,6 +42,13 @@ func Quantify(f Fact) Change {
 	// "Power Word: Shield base points…": a two-part name, not a label
 	// (founder review 2026-12-12: the reader said "Power Word (+30%)").
 	t = reTwoPartName.ReplaceAllString(t, "$1\u2236 $2")
+	// "Health granted by bandages, food, and healing potions (…) increased
+	// by 25%": the "by" names the source, not the size (founder, 2026-12-12:
+	// "what do 'Health granted (+25%)' refer to?"). Say "Health from …".
+	if m := reGrantedBy.FindStringSubmatchIndex(t); m != nil {
+		t = t[:m[2]] + " fromQ " + t[m[3]:] // restored below; "from" would end the subject
+		t = reParenAside.ReplaceAllString(t, "")
+	}
 	// The subject ends at the verb ("Feng 82 damage | increased from…");
 	// only without a verb does it end at the first number.
 	if loc := reSubjVerb.FindStringIndex(t); loc != nil && loc[0] > 2 {
@@ -55,14 +63,35 @@ func Quantify(f Fact) Change {
 			c.Subject = strings.TrimSpace(strings.Trim(m[1], " -–•*:,"))
 		}
 	}
-	c.Subject = strings.ReplaceAll(c.Subject, "\u2236", ":")
+	c.Subject = strings.ReplaceAll(strings.ReplaceAll(c.Subject, "\u2236", ":"), " fromQ ", " from ")
 	// "Fire Ward and Frost Ward base points of Ranks 1-3" → the ability.
 	c.Subject = strings.TrimSpace(reRankTail.ReplaceAllString(c.Subject, ""))
 	if reNotASubject.MatchString(c.Subject) {
 		c.Subject = "" // "With hotfixes that…" is a sentence, not a name
 	}
+	// Blizzard's notes glue the section path on ("Dungeons and Raids Hyjal
+	// Summit Anara Chillwind Singularity damage"): drop the generic label,
+	// and when still long keep the end, where the thing that changed is.
+	c.Subject = reBlizzPath.ReplaceAllString(c.Subject, "$2")
 	if len(c.Subject) > 48 {
-		c.Subject = strings.TrimSpace(c.Subject[:48]) + "…"
+		c.Subject = strings.TrimSpace(reParenAside.ReplaceAllString(c.Subject, "")) // "(before spell power)"
+	}
+	if len(c.Subject) > 48 {
+		w := strings.Fields(c.Subject)
+		keep := []string{}
+		n := 0
+		for i := len(w) - 1; i >= 0; i-- {
+			if n+len(w[i])+1 > 44 {
+				break
+			}
+			keep = append([]string{w[i]}, keep...)
+			n += len(w[i]) + 1
+		}
+		if len(keep) >= 2 {
+			c.Subject = strings.Join(keep, " ")
+		} else {
+			c.Subject = strings.TrimSpace(c.Subject[:48]) + "…"
+		}
 	}
 	if subj, a, b, ok := arrowSides(f.Text); ok && strings.Contains(f.Text[strings.Index(f.Text, ":")+1:], "(") {
 		// Riot style with ratios in brackets: use the base values.
@@ -82,7 +111,7 @@ func Quantify(f Fact) Change {
 			c.Pct = (c.To - c.From) / math.Abs(c.From) * 100
 			c.Numeric = true
 		}
-	} else if m := reToWas.FindStringSubmatch(f.Text); m != nil && num(m[3]) != 0 && num(m[1]) != num(m[3]) {
+	} else if m := reToWas.FindStringSubmatch(f.Text); m != nil && num(m[3]) != 0 && num(m[1]) != num(m[3]) && !byFirst(f.Text) {
 		// "increased to 20% (was 10%)": Blizzard's style.
 		c.From, c.To = num(m[3]), num(m[1])
 		c.Unit = strings.ToLower(firstNonEmpty(m[2], m[4]))
@@ -90,6 +119,17 @@ func Quantify(f Fact) Change {
 		c.Numeric = true
 	} else if m := reByPct.FindStringSubmatch(f.Text); m != nil {
 		p := num(m[1])
+		// Sized by rank ("Ranks 1-3 increased by 30% and Rank 4 by 15%"):
+		// the largest, said as "up to" (founder, 2026-12-12: the catch-up
+		// dropped every absorb but Ice Barrier).
+		if all := rePctAny.FindAllStringSubmatch(f.Text, -1); len(all) > 1 && reRankWord.MatchString(f.Text) {
+			for _, a := range all {
+				if v := num(a[1]); v > p {
+					p = v
+				}
+			}
+			c.UpTo = true
+		}
 		if reLess.MatchString(f.Text) {
 			p = -p
 		}
@@ -97,6 +137,14 @@ func Quantify(f Fact) Change {
 	}
 	return c
 }
+
+var (
+	reGrantedBy  = regexp.MustCompile(`(?i)\b\w+(\s+(?:granted|gained|restored|provided|received)\s+(?:by|from)\s+)\w`)
+	reParenAside = regexp.MustCompile(`\s*\([^)]*\)`)
+	rePctAny     = regexp.MustCompile(`(\d+(?:[.,]\d+)?)\s*%`)
+	reRankWord   = regexp.MustCompile(`(?i)\branks?\b`)
+	reBlizzPath  = regexp.MustCompile(`^(Dungeons and Raids|Classes|Professions|Items|General|PvP|Quests|Creatures and NPCs|World Events)\s+(\p{Lu})`)
+)
 
 var reVerbFirst = regexp.MustCompile(`(?i)^\s*(?:increased|decreased|reduced|raised|lowered|improved|adjusted|buffed|nerfed|lengthened|shortened)\s+(?:the\s+)?(.{3,60}?)\s+(?:from|by|to)\b`)
 
@@ -134,10 +182,14 @@ func (c Change) PctLabel() string {
 		sign = "−"
 	}
 	p := math.Abs(c.Pct)
-	if p >= 10 {
-		return fmt.Sprintf("%s%.0f%%", sign, p)
+	up := ""
+	if c.UpTo {
+		up = "up to "
 	}
-	return fmt.Sprintf("%s%.1f%%", sign, p)
+	if p >= 10 {
+		return fmt.Sprintf("%s%s%.0f%%", up, sign, p)
+	}
+	return fmt.Sprintf("%s%s%.1f%%", up, sign, p)
 }
 
 // PatchSummary is "balance at a glance" for a patch.
@@ -260,3 +312,11 @@ var (
 	// reRankTail: "… base points of Ranks 1 and 2", "… of Ranks 1-4".
 	reRankTail = regexp.MustCompile(`(?i)\s*(base points|points)?\s*(of|on|for)?\s*(all )?ranks?\s*[\d\s,–-]*(and\s*\d+)?\s*$|\s+base points$`)
 )
+
+// byFirst: a "by N%" comes before the line's "to X (was Y)" ("War Stomp
+// damage reduced by 30%, … Cleave now chains to 3 targets (was 5)"): the
+// size is the first clause's.
+func byFirst(t string) bool {
+	b, w := reByPct.FindStringIndex(t), reToWas.FindStringIndex(t)
+	return b != nil && w != nil && b[0] < w[0]
+}

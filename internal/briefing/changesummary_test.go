@@ -30,7 +30,7 @@ func TestMultiChangeHeadlineNamesEverything(t *testing.T) {
 		"Priest Power Word: Shield shield increased by 6.9% down to 30% at lower ranks",
 		"Warlock Drain Life healing increased by 20%")
 	got := ChangeSummary(wow)
-	for _, want := range []string{"▲ ", "Mage Ice Barrier", "Fire Ward and Frost Ward", "Mana Shield", "2 more"} {
+	for _, want := range []string{"▲ ", "Mage Ice Barrier", "Fire Ward and Frost Ward", "Mana Shield", "Power Word: Shield", "Warlock Drain Life"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("WoW: %q missing %q", got, want)
 		}

@@ -115,7 +115,10 @@ func foldRepeats(stories []Story, latest *Story, game string) []Story {
 			k := 0
 			for _, f := range s.Facts {
 				if isChangeFact(f) {
-					if covered[k] {
+					// The headline's own news stays on its card even when
+					// another story said it too (founder, 2026-12-12: "25%
+					// Melee Damage" showed only the leftovers).
+					if covered[k] && !headlineFact(s.Title, f.Text, ign) {
 						k++
 						continue
 					}
@@ -176,7 +179,9 @@ func nameWords(game string) map[string]bool {
 }
 
 func changeKey(text string, ignore map[string]bool) []string {
-	text = StripLabel(text)
+	// "Hunter's" and "Hunter’s" are one word (founder, 2026-12-12: Rend
+	// Flesh said twice, once per apostrophe).
+	text = strings.NewReplacer("’", "'", "‘", "'").Replace(StripLabel(text))
 	if loc := reChangeVerbAt.FindStringIndex(text); loc != nil && loc[0] > 0 {
 		text = text[:loc[0]]
 	}
@@ -225,3 +230,32 @@ func sameChange(a, b []string) bool {
 	}
 	return true
 }
+
+// headlineFact: the change is what the headline is about: it names one of
+// the headline's two-word phrases ("Barrow Deeps", "Melee Damage",
+// "Anara Chillwind").
+func headlineFact(title, text string, ignore map[string]bool) bool {
+	norm := func(x string) []string {
+		x = strings.NewReplacer("’", "'", "‘", "'").Replace(strings.ToLower(x))
+		var w []string
+		for _, t := range reKeyWord.FindAllString(x, -1) {
+			t = strings.Trim(t, "'-")
+			if t != "" && !keyStop[t] && !ignore[strings.TrimSuffix(t, "s")] && !headStop[t] {
+				w = append(w, t)
+			}
+		}
+		return w
+	}
+	tw := norm(title)
+	body := " " + strings.Join(norm(text), " ") + " "
+	for i := 0; i+1 < len(tw); i++ {
+		if strings.Contains(body, " "+tw[i]+" "+tw[i+1]+" ") {
+			return true
+		}
+	}
+	return false
+}
+
+// headStop: headline words that never make a phrase of their own.
+var headStop = map[string]bool{"massive": true, "huge": true, "major": true, "big": true, "new": true, "latest": true, "upcoming": true, "incoming": true, "coming": true, "next": true, "week": true,
+	"hotfix": true, "hotfixes": true, "patch": true, "notes": true, "nerf": true, "nerfs": true, "buff": true, "buffs": true, "changes": true, "change": true, "more": true, "across": true, "board": true, "now": true, "live": true}

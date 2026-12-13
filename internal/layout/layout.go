@@ -959,6 +959,13 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 	}
 	if st.brief != nil {
 		y += 2
+		// A story that changes several things leads with the same summary
+		// the catch-up and the patch section use (founder, 2026-12-12:
+		// "apply the same logic … to all the other parts"); the card opens
+		// to each change in detail.
+		if sum := briefing.StorySummary(s, st.brief.IntelPrefs.Pins...); sum != "" && !expanded && sum != s.Title {
+			pts = []briefing.DigestPoint{{Kind: "summary", Text: sum}}
+		}
 		if !expanded && len(pts) > 3 {
 			pts = pts[:3]
 		}
@@ -968,7 +975,11 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		bw := m.Width("▲  ", FontBody)
 		for _, p := range pts {
 			mk, mc := factMark(p.Kind)
-			for j, ln := range Wrap(m, p.Text, FontBody, tw-bw, map[bool]int{false: 2, true: 4}[expanded]) {
+			lines := map[bool]int{false: 2, true: 4}[expanded]
+			if p.Kind == "summary" {
+				lines = 4
+			}
+			for j, ln := range Wrap(m, p.Text, FontBody, tw-bw, lines) {
 				if j == 0 {
 					ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: mk, Font: FontBody, Color: mc})
 				}

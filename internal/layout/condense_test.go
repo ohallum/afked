@@ -70,3 +70,29 @@ func TestNoCaughtUpBesideNew(t *testing.T) {
 		t.Fatalf("caught up beside new:\n%s", tx)
 	}
 }
+
+// TestCardsLeadWithTheSummary (founder, 2026-12-12: "it just didn't go
+// through all the sections on the overlay and apply the same logic"): a
+// story that changes several things shows, on any tab, the same summary
+// line the catch-up and the patch section show.
+func TestCardsLeadWithTheSummary(t *testing.T) {
+	b := briefing.Demo(catchNow)
+	idx := -1
+	for i, s := range b.Stories {
+		if briefing.StorySummary(s) != "" {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		t.Skip("the demo has no multi-change story")
+	}
+	sum := briefing.StorySummary(b.Stories[idx])
+	for _, td := range gameTabs(b) {
+		L := Build(b, UIState{Tab: td.id}, ApproxMeasurer{}, 880, 1e5, catchNow)
+		tx := strings.Join(strings.Fields(allText(L)), " ")
+		if strings.Contains(tx, b.Stories[idx].Title) && !strings.Contains(tx, strings.Fields(sum)[1]) {
+			t.Fatalf("%s: the card for %q doesn't lead with its summary %q", td.label, b.Stories[idx].Title, sum)
+		}
+	}
+}
