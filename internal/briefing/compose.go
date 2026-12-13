@@ -116,7 +116,7 @@ func Compose(b Briefing, now time.Time) Plan {
 	// 2. The latest patch, when it's new to this player: the conclusion
 	// (counts and the single biggest sized change), details on expand.
 	if b.LatestPatch != nil && b.LatestPatchNew {
-		if r, ok := patchRow(b, now); ok {
+		if r, ok := patchRow(b, now, pins...); ok {
 			p.CatchUp = append(p.CatchUp, r)
 			use(PatchIndex)
 			for i, s := range b.Stories {
@@ -130,6 +130,11 @@ func Compose(b Briefing, now time.Time) Plan {
 	// 3. The AFKed Edge (already the strongest single discovery).
 	if e := b.Edge; e != nil && !p.Used[e.Index] && !b.IntelClaims(e.Story) && catchOK(e.Story, now) {
 		r := CatchRow{Kind: "edge", Text: e.Headline, Do: keepDo(e.Do), Source: articleSource(e.Story), Article: e.Story.IsArticle(), Index: e.Index}
+		// A change story says its changes, as every other row does (founder,
+		// 2026-12-12: the Dec 11 hotfixes row was its headline only).
+		if cs := StorySummary(e.Story, pins...); cs != "" {
+			r.Text = cs
+		}
 		r.Impact, r.Label = impactOf(e.Story, now)
 		if e.What != "" && e.What != e.Headline {
 			r.Detail = append(r.Detail, e.What)
@@ -531,7 +536,7 @@ func doFor(s Story, now time.Time) string {
 
 // patchRow: "Patch 3.2 is live: 3 buffs, 2 nerfs." plus the biggest sized
 // change. Only the patch's own numbers; no numbers, no sizes.
-func patchRow(b Briefing, now time.Time) (CatchRow, bool) {
+func patchRow(b Briefing, now time.Time, pins ...string) (CatchRow, bool) {
 	pt := b.LatestPatch
 	tl := PatchTLDR(pt)
 	if len(tl) == 0 {
@@ -568,7 +573,17 @@ func patchRow(b Briefing, now time.Time) (CatchRow, bool) {
 	if pt.Official || pt.Confidence == intel.Official {
 		r.Label = "Official patch"
 	}
-	if len(sum.Biggest) > 0 {
+	// The same summary the patch's own card leads with: every change named
+	// with its size (founder, 2026-12-12: "apply the same logic … to all the
+	// other parts of the briefing"; the row named one change, the card all).
+	cs := StorySummary(*pt, pins...)
+	if cs != "" {
+		if b.Version != "" {
+			r.Text = b.Version + " is live: " + cs
+		} else {
+			r.Text = cs
+		}
+	} else if len(sum.Biggest) > 0 {
 		c := sum.Biggest[0]
 		verb := "Biggest buff"
 		if c.Kind == "nerf" {
@@ -576,9 +591,16 @@ func patchRow(b Briefing, now time.Time) (CatchRow, bool) {
 		}
 		r.Why = verb + ": " + c.Compact() + "."
 	}
-	// Details: the TL;DR lines after the counts.
+	// Details: the TL;DR lines after the counts, never what the row
+	// already says.
+	if cs != "" {
+		if c := countsLine(sum); c != "" {
+			r.Detail = append(r.Detail, strings.ToUpper(c[:1])+c[1:]+".")
+		}
+	}
 	for _, ln := range tl {
-		if strings.Contains(ln, " · ") || (r.Why != "" && strings.Contains(r.Why, strings.TrimPrefix(strings.TrimPrefix(ln, "Buffed: "), "Nerfed: "))) {
+		bare := strings.TrimPrefix(strings.TrimPrefix(ln, "Buffed: "), "Nerfed: ")
+		if strings.Contains(ln, " · ") || (r.Why != "" && strings.Contains(r.Why, bare)) || (cs != "" && strings.Contains(r.Text, bare)) {
 			continue
 		}
 		r.Detail = append(r.Detail, ln)
@@ -725,7 +747,7 @@ var reTechnical = regexp.MustCompile(`(?i)\b(avx\d*|shaders?|dx1[12]|directx|vul
 
 // bareUpdateLine: a bare update's most important player-facing change.
 func bareUpdateLine(s Story, pins ...string) string {
-	if sum := ChangeSummary(s.Facts, pins...); sum != "" {
+	if sum := StorySummary(s, pins...); sum != "" {
 		return sum
 	}
 	for _, want := range []string{"buff", "nerf", "change", "reward"} {

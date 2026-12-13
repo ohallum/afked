@@ -301,3 +301,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | Tester audit: VALORANT "Fire rate 6.5 → 7" without its weapon | internal/sources:TestBoldWeaponHeading |
 | 2026-12-12 | Gunsmith: slot names map to the game's slots, range from the source first then the attachments, ranking by sources, patch trend and recency | internal/buildlab:TestGunsmith |
 | 2026-12-12 | Gunsmith bench: ten slots, top loadouts ranked, Use puts one on the bench, Compare shows both slot by slot with a range verdict | internal/layout:TestGunsmithBench |
+| 2026-12-12 | One summary everywhere: the catch-up named Ice Barrier only (ranked sizes), the Dec 11 row was its headline, Lacerate dropped for a preview, a card under "25% Melee Damage" showed only leftovers | internal/briefing:TestOneSummaryEverywhere |
+| 2026-12-12 | Sizes say what changed: "Health granted (+25%)", ranked "up to", "(before spell power)" cut the ability, War Stomp read as "5 → 3" | internal/intel:TestSizesSayWhat |
+| 2026-12-12 | Every tab's card for a multi-change story leads with the same summary as the catch-up | internal/layout:TestCardsLeadWithTheSummary |

@@ -30,11 +30,16 @@ var (
 	reMore    = regexp.MustCompile(`(?i)\b(increased?|raised|extended|buff(ed|s)?|longer|higher)\b`)
 )
 
+var (
+	reBothWorse  = regexp.MustCompile(`(?i)\b(damage|healing|health|duration|absorb\w*)\b[^.]*?\b(reduced|decreased|lowered)\b[^.]*?\b(cooldown|cost|cast time)\b[^.]*?\bincreased\b`)
+	reBothBetter = regexp.MustCompile(`(?i)\b(damage|healing|health|duration|absorb\w*)\b[^.]*?\bincreased\b[^.]*?\b(cooldown|cost|cast time)\b[^.]*?\b(reduced|decreased|lowered)\b`)
+)
+
 var months = map[string]time.Month{"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12}
 
 // extractFacts picks concrete statements from the cluster's highlights
 // (verbatim source text): balance changes first, then fixes and rewards.
-func extractFacts(c []sources.Item) []Fact { return extractFactsN(c, 5) }
+func extractFacts(c []sources.Item) []Fact { return extractFactsN(c, 10) }
 
 func extractFactsN(c []sources.Item, max int) []Fact {
 	var out []Fact
@@ -62,6 +67,10 @@ func extractFactsN(c []sources.Item, max int) []Fact {
 			dir := arrowDirection(h)
 			bad := reBadStat.MatchString(h)
 			switch {
+			case reBothWorse.MatchString(h):
+				add("nerf", h) // "damage reduced …, and cooldown increased": worse twice
+			case reBothBetter.MatchString(h):
+				add("buff", h)
 			case reFixLead.MatchString(h):
 				add("fix", h) // "Fixed an issue where damage was reduced" is a fix, not a nerf
 			case reVisual.MatchString(h) && !reGameplayStat.MatchString(h):

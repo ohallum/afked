@@ -94,6 +94,8 @@ var Sections = []Section{
 func factMark(kind string) (string, Color) {
 	T := Theme
 	switch kind {
+	case "summary":
+		return "", T.Text // the summary carries its own ▲ / ▼
 	case "buff":
 		return "▲", T.Success
 	case "nerf":

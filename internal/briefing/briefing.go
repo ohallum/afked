@@ -204,7 +204,7 @@ func (s Story) factLine() string {
 	// 2026-12-11: "Mage Ice Barrier shield increased…" as the headline of
 	// "Mage and Priest Shields Buffed…" dropped the priest and warlock
 	// changes). Name what changed; the details list each change.
-	if sum := ChangeSummary(s.Facts); sum != "" {
+	if sum := StorySummary(s); sum != "" {
 		return sum
 	}
 	// Most consequential first: balance changes, then other changes; a fix
@@ -1957,15 +1957,35 @@ func ChangeSummary(facts []intel.Fact, pins ...string) string {
 			continue
 		}
 		subj := intel.ChangeSubject(f.Text)
+		q := intel.Quantify(f)
+		if subj == "" || (q.Subject != "" && len(q.Subject) < len(subj) && strings.HasPrefix(strings.ToLower(subj), strings.ToLower(q.Subject))) {
+			// "Mage Ice Barrier base points of Ranks 1 and 2": the ability
+			// (founder, 2026-12-12: the catch-up named Ice Barrier only).
+			subj = q.Subject
+		}
+		if i := strings.LastIndexAny(subj, "○●•◦"); i >= 0 {
+			subj = subj[i:] // "Operator Balance Adjustments: ○ The vehicle's…": after the bullet
+		}
+		subj = strings.TrimSpace(strings.TrimLeft(subj, "○●•◦-–*· "))
+		if reGrantedFrom.MatchString(f.Text) && q.Subject != "" {
+			subj = q.Subject // "Mana from drinks"
+		}
+		subj = strings.TrimSpace(strings.TrimRight(reVerbLead.ReplaceAllString(subj, ""), ":"))
+		subj = strings.TrimSpace(reLongAside.ReplaceAllString(subj, " "))
+		subj = strings.Join(strings.Fields(subj), " ")
+		if reNotName.MatchString(subj) {
+			continue // a sentence's pieces ("Slightly", "popular and reliable weapon despite recent"), not a name
+		}
 		k := strings.ToLower(subj)
-		if subj == "" || seen[k] {
-			continue
+		if subj == "" || seen[k] || reHeadingSubj.MatchString(subj) || genericSubject(subj) {
+			continue // a section heading or a bare stat ("Damage") names nothing
 		}
 		seen[k] = true
 		// With its size when the source states it (tester audit
 		// 2026-12-12: "Sentinel Strike" with no numbers).
 		item := subj
-		if c := intel.Quantify(f); c.Numeric && c.Subject != "" && !intel.GenericStat(c.Subject) && simpleSize(f.Text) {
+		if c := q; c.Numeric && c.Subject != "" && !intel.GenericStat(c.Subject) && (simpleSize(f.Text) || c.UpTo) {
+			c.Subject = subj // "Power Word: Shield", not "… Shield shield"
 			item = strings.TrimSpace(intel.StripSectionLabel(c.Compact()))
 		}
 		if f.Kind == "buff" {
@@ -1980,8 +2000,10 @@ func ChangeSummary(facts []intel.Fact, pins ...string) string {
 	// Pinned first (a pinned WoW class), the rest after: nothing dropped.
 	buffs, nerfs = pinnedFirst(buffs, pins), pinnedFirst(nerfs, pins)
 	list := func(xs []string) string {
-		if len(xs) > 3 {
-			return strings.Join(xs[:3], ", ") + fmt.Sprintf(" and %d more", len(xs)-3)
+		// Up to five named per side: the whole picture, not the first
+		// (founder, 2026-12-12: Drain Life buffed at the same time).
+		if len(xs) > 5 {
+			return strings.Join(xs[:5], ", ") + fmt.Sprintf(" and %d more", len(xs)-5)
 		}
 		if len(xs) == 1 {
 			return xs[0]
@@ -1996,6 +2018,42 @@ func ChangeSummary(facts []intel.Fact, pins ...string) string {
 		parts = append(parts, "▼ "+list(nerfs))
 	}
 	return strings.Join(parts, " · ")
+}
+
+var (
+	reGrantedFrom = regexp.MustCompile(`(?i)\b(granted|gained|restored|provided|received)\s+(by|from)\b`)
+	reVerbLead    = regexp.MustCompile(`(?i)^(increase|increased|reduce|reduced|decrease|decreased|raise|raised|lower|lowered)\s+`)
+	reNotName     = regexp.MustCompile(`(?i)^\w+ly$|\b(despite|although|however|though|because)\b|\brecent$`)
+	reLongAside   = regexp.MustCompile(`\s*\((?:[^)\s]+\s+){2,}[^)]*\)\s*`) // "(time between pick-up and fire)"
+)
+
+var reHeadingSubj = regexp.MustCompile(`(?i)\b(adjustments|changes|updates|balance|tuning)$`)
+
+// genericSubject: a stat without what it belongs to ("Damage", "Range
+// Falloff Multiplier", "Hearing Range").
+func genericSubject(subj string) bool {
+	l := strings.ToLower(subj)
+	return intel.GenericStat(subj) || reGenericStatLocal.MatchString(subj) || strings.HasSuffix(l, " multiplier") || strings.HasSuffix(l, " range") && len(strings.Fields(l)) <= 2
+}
+
+// StorySummary: ChangeSummary for a story, the changes its headline is
+// about first ("Anara Chillwind" before the shield buffs the same article
+// also lists; founder, 2026-12-12). One summary for the catch-up, the patch
+// section and every card.
+func StorySummary(s Story, pins ...string) string {
+	return ChangeSummary(headlineFirst(s), pins...)
+}
+
+func headlineFirst(s Story) []intel.Fact {
+	var head, rest []intel.Fact
+	for _, f := range s.Facts {
+		if headlineFact(s.Title, f.Text, nil) {
+			head = append(head, f)
+		} else {
+			rest = append(rest, f)
+		}
+	}
+	return append(head, rest...)
 }
 
 // pinnedFirst: the subjects that name a pinned value first, in order.
@@ -2054,13 +2112,17 @@ func StoryPin(s Story, pins []string) string {
 // Rank 3 by 10%").
 var (
 	reNum      = regexp.MustCompile(`\d+(?:[.,]\d+)?`)
+	reToWasNo  = regexp.MustCompile(`(?i)\bto\s+\d[\d.,]*\s*%?(?:\s+[A-Za-z]+){0,3}\s*\(was\s+\d`) // Blizzard: "to 20% (was 10%)"
 	reFromToNo = regexp.MustCompile(`(?i)\bfrom\s+\d[\d.,]*\S*\s+to\s+\d`)
 )
 
 // simpleSize: one clear size: "from 45 to 50", or a single "by 20%".
 func simpleSize(t string) bool {
+	if loc := reToWasNo.FindStringIndex(t); loc != nil && !strings.Contains(t[:loc[0]], ",") && !strings.Contains(strings.ToLower(t[:loc[0]]), " by ") {
+		return true // "reduced to 100% weapon damage (was 150%)": the first clause's own pair
+	}
 	if len(reNum.FindAllString(t, -1)) > 3 {
 		return false
 	}
-	return reFromToNo.MatchString(t) || (strings.Count(t, "%") == 1 && strings.Contains(strings.ToLower(t), " by "))
+	return reFromToNo.MatchString(t) || reToWasNo.MatchString(t) || (strings.Count(t, "%") == 1 && strings.Contains(strings.ToLower(t), " by "))
 }

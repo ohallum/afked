@@ -37,3 +37,23 @@ func TestNotASubjectAndSectionLabels(t *testing.T) {
 		t.Errorf("a real label was stripped: %q", got)
 	}
 }
+
+// TestSizesSayWhat (founder, 2026-12-12): "Health granted (+25%)" named
+// nothing; ranked sizes are "up to"; a later "to 3 (was 5)" isn't the size
+// of an earlier "by 30%".
+func TestSizesSayWhat(t *testing.T) {
+	for in, want := range map[string]string{
+		"Health granted by bandages, food, and healing potions (including rejuvenation and discolored potions) increased by 25%": "Health from bandages, food, and healing potions (+25%)",
+		"Mana gained from drinks increased by 25%":                                             "Mana from drinks (+25%)",
+		"Fire Ward and Frost Ward base points of Ranks 1-3 increased by 30% and Rank 4 by 15%": "Fire Ward and Frost Ward (up to +30%)",
+		"Classes Paladin Holy Shock base healing (before spell power) increased by 100%":       "Paladin Holy Shock base healing (+100%)",
+	} {
+		if got := Quantify(Fact{Kind: "buff", Text: in}).Compact(); got != want {
+			t.Errorf("%q\n got %q\nwant %q", in, got, want)
+		}
+	}
+	c := Quantify(Fact{Kind: "nerf", Text: "Deepscar Brute’s War Stomp damage reduced by 30%, Cleave damage reduced by 40%, Cleave now chains to 3 targets (was 5)"})
+	if c.Pct != -30 {
+		t.Errorf("War Stomp: %+v", c)
+	}
+}

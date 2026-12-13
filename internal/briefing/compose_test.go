@@ -70,11 +70,13 @@ func TestComposeTopDevelopmentFirst(t *testing.T) {
 		t.Fatalf("catch-up has %d rows", len(p.CatchUp))
 	}
 	r := p.CatchUp[0]
-	if r.Index != PatchIndex || !strings.Contains(r.Text, "is live") || !strings.Contains(r.Text, "buff") {
+	if r.Index != PatchIndex || !strings.Contains(r.Text, "is live") {
 		t.Fatalf("first row should be the new patch: %+v", r)
 	}
-	if !strings.Contains(r.Why, "→") {
-		t.Fatalf("patch row should size its biggest change: %q", r.Why)
+	// The same summary as the patch's card: every change, sized (founder,
+	// 2026-12-12).
+	if !strings.Contains(r.Text, "→") || !strings.Contains(r.Text, "▲ ") || !strings.Contains(r.Text, "▼ ") {
+		t.Fatalf("patch row should name its changes with their sizes: %q", r.Text)
 	}
 	for _, x := range p.CatchUp {
 		if x.Kind == "video" {

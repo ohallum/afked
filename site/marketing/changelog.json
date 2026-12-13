@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.72.1",
+  "date": "2026-12-12",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "The 30-second catch-up, the patch notes section and every tab's cards now say a patch's changes the same way: every change named with its size (\"up to +30%\" when it differs by rank)."
+   },
+   {
+    "kind": "fix",
+    "text": "Sizes always say what changed: \"Health from bandages, food, and healing potions (+25%)\", not \"Health granted (+25%)\"."
+   },
+   {
+    "kind": "fix",
+    "text": "A card's lines are about its own headline first, and an official hotfix keeps every change it lists."
+   }
+  ]
+ },
+ {
   "version": "0.72.0",
   "date": "2026-12-12",
   "changes": [

@@ -157,3 +157,8 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 6. **WoW Forever talents:** Build Lab › WoW Forever Talent Calculator: hover a talent: the game-style tooltip (Rank, Next rank, Requires…, Click to learn). Spend points: the Build stats panel on the right fills in. Save a second build of the same class, then pick it under "Compare with": both columns show.
 7. **WoW Forever character panel:** click "Character". 17 slots (left, right, weapons below). Click Head: a list of items with icons; click one: it equips with its quality colour, hover shows the item tooltip, Build stats adds its stats. Ctrl+Z undoes.
 8. **Gunsmith:** Call of Duty › Build Lab › Loadout Builder. The weapon sits in the middle with ten slots. "Top loadouts right now" lists ranked loadouts (if your sources have any). Use #1: it fills the bench. Compare #2: both side by side with a range verdict. Save and share as before.
+
+## O. v0.72.1 (one summary everywhere)
+1. **WoW Forever Catch Up:** the Dec 9 hotfix row names Ice Barrier, Mana Shield, Fire and Frost Ward, Power Word: Shield and Drain Life, each with "up to +N%".
+2. **The Dec 11 hotfix row** says Lacerate 10% → 20%, "Health from bandages, food, and healing potions (+25%)", "Mana from drinks (+25%)" and Stormstrike 150% → 100%, not the headline alone.
+3. **What's New:** the same hotfix cards show that same line; open a card to see each change on its own line. The "25% Melee Damage" raid-nerf card starts with the Barrow Deeps melee line.
