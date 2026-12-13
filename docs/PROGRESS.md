@@ -8,6 +8,9 @@
 
 
 
+## 2026-12-12 — v0.72.3: the catch-up sums up (founder review)
+- `briefing.DistillStory` (INTEL-RULES 42): catch-up rows group changes by class, consumables, pets and raid ("Buffed: Mage and Priest absorbs, Warlock Drain Life · Easier: Hyjal Summit"); opened, every change with its size. Sections and cards keep the sized summary. 27 cached games: 0 audit issues.
+
 ## 2026-12-12 — v0.72.2: whole summaries in the catch-up
 - Catch-up change rows are no longer cut at two lines; buffs and nerfs get lines of their own. Echoed headline changes stay on the card, not in a second catch-up row.
 

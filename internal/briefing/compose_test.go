@@ -75,8 +75,9 @@ func TestComposeTopDevelopmentFirst(t *testing.T) {
 	}
 	// The same summary as the patch's card: every change, sized (founder,
 	// 2026-12-12).
-	if !strings.Contains(r.Text, "→") || !strings.Contains(r.Text, "▲ ") || !strings.Contains(r.Text, "▼ ") {
-		t.Fatalf("patch row should name its changes with their sizes: %q", r.Text)
+	// The row sums up; opened, it gives every change with its size.
+	if !strings.Contains(r.Text, "Buffed: ") || !strings.Contains(r.Text, "Nerfed: ") || !strings.Contains(strings.Join(r.Detail, " "), "→") {
+		t.Fatalf("patch row should sum up its changes, sizes in its details: %q / %q", r.Text, r.Detail)
 	}
 	for _, x := range p.CatchUp {
 		if x.Kind == "video" {

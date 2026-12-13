@@ -1,0 +1,59 @@
+package briefing
+
+import (
+	"testing"
+
+	"afked/internal/intel"
+)
+
+// TestCatchUpSumsUp (founder, 2026-12-12): "instead of summarizing it by
+// saying 'Mage and Priest absorbs, Warlock Drain Life buffed' it was just
+// saying the first listed note … Rather than effectively summarizing, it
+// was just shortening it."
+func TestCatchUpSumsUp(t *testing.T) {
+	f := func(kind, text string) intel.Fact { return intel.Fact{Kind: kind, Text: text} }
+	cases := []struct {
+		name  string
+		facts []intel.Fact
+		want  string
+	}{
+		{"absorbs", []intel.Fact{
+			f("buff", "Mage Ice Barrier base points of Ranks 1 and 2 increased by 20% and Rank 3 by 10%"),
+			f("buff", "Mana Shield base points of Ranks 1-4 increased by 20% and Rank 5 by 8%"),
+			f("buff", "Fire Ward and Frost Ward base points of Ranks 1-3 increased by 30% and Rank 4 by 15%"),
+			f("buff", "Priest Power Word: Shield base points of Ranks 1-6 increased by 30%, Rank 7 increased 20%, Rank 8 by 15%, and Rank 9 by 7%"),
+			f("buff", "Warlock Drain Life base points of Ranks 1-4 increased by 20% and Rank 5 by 9%"),
+		}, "Buffed: Mage and Priest absorbs, Warlock Drain Life"},
+		{"raid enemies are easier, not a class nerf; NPCs aren't classes", []intel.Fact{
+			f("nerf", "Barrow Deeps All enemies’ melee damage reduced by 25%"),
+			f("nerf", "Deepfrost Webspinner’s Poison Spray damage reduced by 12%"),
+			f("nerf", "Deepscar Hunter's Rend Flesh damage reduced by 10%"),
+			f("nerf", "Chillhowl Health reduced by 20%"),
+		}, "Easier: Barrow Deeps"},
+		{"boss cooldowns: longer is easier", []intel.Fact{
+			f("nerf", "Dungeons and Raids Hyjal Summit Anara Chillwind Singularity damage reduced by 35%"),
+			f("nerf", "Lunar Mark cooldown increased by 7 seconds"),
+		}, "Easier: Hyjal Summit"},
+		{"a class's changes and consumables", []intel.Fact{
+			f("buff", "Druid: Lacerate weapon damage per stack increased to 20% (was 10%)"),
+			f("buff", "Health granted by bandages, food, and healing potions (including rejuvenation and discolored potions) increased by 25%"),
+			f("buff", "Mana gained from drinks increased by 25%"),
+			f("nerf", "Shaman: Stormstrike damage reduced to 100% weapon damage (was 150%), and cooldown increased to 8 seconds (was 6 seconds)"),
+		}, "Buffed: Druid Lacerate, consumable health and mana · Nerfed: Shaman Stormstrike"},
+		{"pets", []intel.Fact{
+			f("buff", "All Pet Base Health increased by 25%"),
+			f("buff", "Mend Pet healing increased by 25%"),
+			f("nerf", "Pet auto attack damage reduced by 20%"),
+		}, "Buffed: pet health and healing · Nerfed: pet damage"},
+	}
+	for _, c := range cases {
+		if got := Distill(c.facts); got != c.want {
+			t.Errorf("%s:\n got %q\nwant %q", c.name, got, c.want)
+		}
+	}
+	// Other games: no classes or raids, the names themselves.
+	s := Story{Facts: []intel.Fact{f("buff", "Groot: Thorned Spores damage increased from 10 to 12"), f("nerf", "Peni Parker: Cyber-Bond health reduced from 350 to 300")}}
+	if got := DistillStory(s); got != "Buffed: Groot · Nerfed: Peni Parker" {
+		t.Errorf("heroes: %q", got)
+	}
+}

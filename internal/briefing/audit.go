@@ -195,6 +195,12 @@ func lineIsOwn(s Story, text string) bool {
 	if sum := ChangeSummary(s.Facts); sum != "" && strings.Contains(sum, t) {
 		return true
 	}
+	// AFKed's distillation of the story's own changes (built from them).
+	for _, sum := range []string{DistillStory(s), StorySummary(s)} {
+		if sum != "" && (strings.Contains(sum, t) || strings.HasSuffix(t, sum)) {
+			return true
+		}
+	}
 	for _, f := range s.Facts {
 		if strings.Contains(f.Text, t) || strings.Contains(t, f.Text) {
 			return true

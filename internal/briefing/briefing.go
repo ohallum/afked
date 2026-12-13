@@ -1959,38 +1959,11 @@ func ChangeSummary(facts []intel.Fact, pins ...string) string {
 		if f.Kind != "buff" && f.Kind != "nerf" {
 			continue
 		}
-		subj := intel.ChangeSubject(f.Text)
-		q := intel.Quantify(f)
-		if subj == "" || (q.Subject != "" && len(q.Subject) < len(subj) && strings.HasPrefix(strings.ToLower(subj), strings.ToLower(q.Subject))) {
-			// "Mage Ice Barrier base points of Ranks 1 and 2": the ability
-			// (founder, 2026-12-12: the catch-up named Ice Barrier only).
-			subj = q.Subject
-		}
-		if i := strings.LastIndexAny(subj, "○●•◦"); i >= 0 {
-			subj = subj[i:] // "Operator Balance Adjustments: ○ The vehicle's…": after the bullet
-		}
-		subj = strings.TrimSpace(strings.TrimLeft(subj, "○●•◦-–*· "))
-		if reGrantedFrom.MatchString(f.Text) && q.Subject != "" {
-			subj = q.Subject // "Mana from drinks"
-		}
-		subj = strings.TrimSpace(strings.TrimRight(reVerbLead.ReplaceAllString(subj, ""), ":"))
-		subj = strings.TrimSpace(reLongAside.ReplaceAllString(subj, " "))
-		subj = strings.Join(strings.Fields(subj), " ")
-		if reNotName.MatchString(subj) {
-			continue // a sentence's pieces ("Slightly", "popular and reliable weapon despite recent"), not a name
-		}
-		k := strings.ToLower(subj)
-		if subj == "" || seen[k] || reHeadingSubj.MatchString(subj) || genericSubject(subj) {
-			continue // a section heading or a bare stat ("Damage") names nothing
+		item, k := changeItem(f)
+		if item == "" || seen[k] {
+			continue
 		}
 		seen[k] = true
-		// With its size when the source states it (tester audit
-		// 2026-12-12: "Sentinel Strike" with no numbers).
-		item := subj
-		if c := q; c.Numeric && c.Subject != "" && !intel.GenericStat(c.Subject) && (simpleSize(f.Text) || c.UpTo) {
-			c.Subject = subj // "Power Word: Shield", not "… Shield shield"
-			item = strings.TrimSpace(intel.StripSectionLabel(c.Compact()))
-		}
 		if f.Kind == "buff" {
 			buffs = append(buffs, item)
 		} else {
@@ -2064,6 +2037,43 @@ func headlineFirst(s Story) []intel.Fact {
 		}
 	}
 	return append(head, rest...)
+}
+
+// changeItem: one change as the summary names it, sized when the source
+// states it simply; k is its subject key ("" when it names nothing).
+func changeItem(f intel.Fact) (item, k string) {
+	subj := intel.ChangeSubject(f.Text)
+	q := intel.Quantify(f)
+	if subj == "" || (q.Subject != "" && len(q.Subject) < len(subj) && strings.HasPrefix(strings.ToLower(subj), strings.ToLower(q.Subject))) {
+		// "Mage Ice Barrier base points of Ranks 1 and 2": the ability
+		// (founder, 2026-12-12: the catch-up named Ice Barrier only).
+		subj = q.Subject
+	}
+	if i := strings.LastIndexAny(subj, "○●•◦"); i >= 0 {
+		subj = subj[i:] // "Operator Balance Adjustments: ○ The vehicle's…": after the bullet
+	}
+	subj = strings.TrimSpace(strings.TrimLeft(subj, "○●•◦-–*· "))
+	if reGrantedFrom.MatchString(f.Text) && q.Subject != "" {
+		subj = q.Subject // "Mana from drinks"
+	}
+	subj = strings.TrimSpace(strings.TrimRight(reVerbLead.ReplaceAllString(subj, ""), ":"))
+	subj = strings.TrimSpace(reLongAside.ReplaceAllString(subj, " "))
+	subj = strings.Join(strings.Fields(subj), " ")
+	if reNotName.MatchString(subj) {
+		return "", "" // a sentence's pieces ("Slightly", "popular and reliable weapon despite recent"), not a name
+	}
+	k = strings.ToLower(subj)
+	if subj == "" || reHeadingSubj.MatchString(subj) || genericSubject(subj) {
+		return "", "" // a section heading or a bare stat ("Damage") names nothing
+	}
+	// With its size when the source states it (tester audit
+	// 2026-12-12: "Sentinel Strike" with no numbers).
+	item = subj
+	if c := q; c.Numeric && c.Subject != "" && !intel.GenericStat(c.Subject) && (simpleSize(f.Text) || c.UpTo) {
+		c.Subject = subj // "Power Word: Shield", not "… Shield shield"
+		item = strings.TrimSpace(intel.StripSectionLabel(c.Compact()))
+	}
+	return item, k
 }
 
 // pinnedFirst: the subjects that name a pinned value first, in order.

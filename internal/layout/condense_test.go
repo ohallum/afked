@@ -113,8 +113,14 @@ func TestCatchUpShowsTheWholeSummary(t *testing.T) {
 	if p := briefing.Compose(b, catchNow); len(p.CatchUp) == 0 {
 		t.Skip("no catch-up row for the synthetic story")
 	}
+	// Closed, it sums up every change; opened, it gives their sizes.
+	p := briefing.Compose(b, catchNow)
 	tx := strings.Join(strings.Fields(allText(Build(b, UIState{}, ApproxMeasurer{}, 440, 1e5, catchNow))), " ")
-	if !strings.Contains(tx, "Warlock Drain Life (up to +20%)") {
-		t.Fatalf("the catch-up cut its summary: %s", tx)
+	if !strings.Contains(tx, "Buffed: Mage and Priest absorbs, Warlock Drain Life") {
+		t.Fatalf("the catch-up doesn't sum up: %s", tx)
+	}
+	open := strings.Join(strings.Fields(allText(Build(b, UIState{Expanded: map[int]bool{p.CatchUp[0].Index: true}}, ApproxMeasurer{}, 440, 1e5, catchNow))), " ")
+	if !strings.Contains(open, "Warlock Drain Life (up to +20%)") {
+		t.Fatalf("opened, the row gives each change's size: %s", open)
 	}
 }
