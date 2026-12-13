@@ -43,7 +43,7 @@ import (
 )
 
 var (
-	version = "0.75.1"
+	version = "0.76.0"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -331,6 +331,10 @@ func main() {
 		},
 		Creators: func() []buildlab.Build { return nil }, // approved creator manifests only (none yet)
 		Reveal:   func(p string) { winapi.OpenURL(filepath.Dir(p)) },
+	}
+	ov.Arcade = overlay.ArcadeCallbacks{
+		Records: a.ArcadeRecords, Finish: a.ArcadeFinish, Save: a.ArcadeSave, SaveImage: a.ExportArcadeImage,
+		Reveal: func(p string) { winapi.OpenURL(filepath.Dir(p)) },
 	}
 	a.Version = version
 	a.OriginalRoster = xp.OriginalRoster

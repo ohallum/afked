@@ -10,6 +10,7 @@
 package main
 
 import (
+	"afked/internal/xp"
 	"bytes"
 	"context"
 	"encoding/base64"
@@ -112,6 +113,14 @@ func main() {
 	if L := layout.Build(b, func() layout.UIState { v := st; v.Tab = videoTab(b); return v }(), m, 760, 720, now); videoTab(b) != 0 {
 		write(filepath.Join(dir, "window-videos-760x720.svg"), L.SVG(0))
 	}
+	// AFK Arcade's landing page (the same for every game).
+	write(filepath.Join(dir, "window-arcade-560x980.svg"), layout.Build(b, func() layout.UIState {
+		v := st
+		v.Page = layout.PageArcade
+		x := xp.New(now)
+		v.XP = &x
+		return v
+	}(), m, 560, 980, now).SVG(0))
 	// The Toolkit tab (verified tools + the community to join).
 	write(filepath.Join(dir, "window-toolkit-760x720.svg"), layout.Build(b, func() layout.UIState { v := st; v.Tab = layout.TabToolkit; return v }(), m, 760, 720, now).SVG(0))
 	for _, kind := range []string{"catch-up", "next-move", "events"} {

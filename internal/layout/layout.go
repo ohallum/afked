@@ -136,6 +136,7 @@ const (
 	ActIntelMode        // game intelligence: mode filter (URL = mode; "" = all)
 	ActIntelPin         // catch-up: pin / unpin a value (URL = "Mage")
 	ActIntelPinMenu     // catch-up: open / close the pin chips
+	ActArcade           // AFK Arcade: a command (URL)
 )
 
 // Hit is a clickable region.
@@ -236,7 +237,9 @@ type UIState struct {
 	// tab and Locker slot, the prestige confirmation, and a celebration
 	// to show (CelebrateT 0 → 1 entrance).
 	// Build Lab (ADR-0023): its state, My Builds, approved creator builds.
-	Lab        *LabState
+	Lab *LabState
+	// Arcade (AFK Arcade handoff): its state.
+	Arcade     *ArcadeState
 	LabLibrary []buildlab.Build
 	// LabTop: top players' builds for the Forever talent comparison
 	// (the briefing's ClassBuilds when it's WoW Forever's).
@@ -384,6 +387,9 @@ type Layout struct {
 	// XPPill: the header's level pill (x, y, w, h; w 0 = none); level-up
 	// notices drop down beneath it.
 	XPPill [4]float64
+	// Arcade: the game's arena on screen (x, y, w, h; panel px), so the
+	// overlay can hand the pointer to the game.
+	Arcade [4]float64
 }
 
 // Build computes the layout for a briefing at a given width and maximum
@@ -438,6 +444,8 @@ func build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 		L = buildBuildLab(b, st, m, width, maxH, now)
 	case st.Page == PageJourney:
 		L = buildJourney(b, st, m, width, maxH, now)
+	case st.Page == PageArcade:
+		L = buildArcade(b, st, m, width, maxH, now)
 	case validTab(b, st.Tab) == 0:
 		// Overview: the best of everything, opened on every launch.
 		L = buildBrief(b, st, m, width, maxH, now)

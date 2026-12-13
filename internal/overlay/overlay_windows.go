@@ -168,13 +168,16 @@ type Callbacks struct {
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
 type Overlay struct {
-	xpBar        barAnim     // the XP bar's fill animation
-	iconsLoading atomic.Bool // talent icons being fetched
-	fireOn       bool        // AFKed Inferno flames running
-	fireStart    time.Time   // their clock
-	CB           Callbacks
-	Lab          LabCallbacks
-	xpu          xpUI
+	xpBar         barAnim     // the XP bar's fill animation
+	iconsLoading  atomic.Bool // talent icons being fetched
+	fireOn        bool        // AFKed Inferno flames running
+	fireStart     time.Time   // their clock
+	CB            Callbacks
+	Lab           LabCallbacks
+	Arcade        ArcadeCallbacks
+	arcadeLast    time.Time // the Arcade's last frame
+	arcadeCapture bool      // the Arcade holds the mouse (a drag or a held button)
+	xpu           xpUI
 	// Logf records when the window really reaches the screen (founder
 	// debug 2026-12-09: the log must answer "did it come up?"). nil = off.
 	Logf func(format string, args ...any)
@@ -1177,6 +1180,9 @@ func (o *Overlay) activate(h layout.Hit) {
 		case layout.NavBuildLab:
 			o.openLab("")
 			return
+		case layout.NavArcade:
+			o.openArcade()
+			return
 		case layout.NavResources:
 			o.st.Query, o.st.TabFilter = "", ""
 			o.st.Page, o.st.Tab, o.st.Scroll = "", layout.TabToolkit, 0
@@ -1331,6 +1337,9 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.xpu.next(time.Now())
 		o.relayout()
 		o.xpFrames()
+	case layout.ActArcade:
+		o.arcadeCommand(h.URL)
+		return
 	case layout.ActLab:
 		o.labCommand(h.URL)
 		// Build Lab is a page you work in: a click there takes the
@@ -1776,6 +1785,9 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 	case winapi.WM_LBUTTONDOWN:
 		o.st.FocusOn = false // a click ends keyboard focus: its tooltip goes too
 		o.st.NoTip, o.tipPos = true, winapi.CursorPos()
+		if x, y := o.point(l); o.arcadePointer(x, y, "down") {
+			return 0
+		}
 		if x, y := o.point(l); o.visible {
 			h, ok := o.L.HitTest(x, y, o.st.Scroll)
 			if ok && h.Action == layout.ActResize {
@@ -1817,6 +1829,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_RBUTTONUP:
+		if s := o.st.Arcade; s != nil && o.st.Page == layout.PageArcade && s.RightClick() {
+			o.relayout()
+			return 0
+		}
 		// Right-click in a text box: Cut, Copy, Paste, Select all (founder,
 		// 2026-12-11). An unfocused box is focused first.
 		if x, y := o.point(l); o.visible {
@@ -1843,6 +1859,12 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_MOUSEMOVE:
+		if x, y := o.point(l); o.arcadeCapture {
+			o.arcadePointer(x, y, "move")
+			return 0
+		} else if o.st.Page == layout.PageArcade {
+			o.arcadePointer(x, y, "move")
+		}
 		if o.st.NoTip && winapi.CursorPos() != o.tipPos {
 			o.st.NoTip, o.tipPos = false, winapi.CursorPos()
 			defer o.relayout()
@@ -1908,6 +1930,9 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			return 1
 		}
 	case winapi.WM_LBUTTONUP:
+		if x, y := o.point(l); o.arcadePointer(x, y, "up") {
+			return 0
+		}
 		if o.textDrag || o.textUp {
 			// A caret placed, a drag or a double-click in a text box: not a click.
 			o.textUp = false
@@ -1936,6 +1961,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		o.relayout()
 		return 0
 	case winapi.WM_TIMER:
+		if w == arcadeID {
+			o.arcadeTick()
+			return 0
+		}
 		if w == compactID || w == veilID {
 			if w == compactID {
 				winapi.KillTimer(hwnd, compactID) // one-shot; landSync re-arms if needed
@@ -2060,6 +2089,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		return 0
 	case winapi.WM_CHAR:
+		// The Arcade's trivia answer box.
+		if s := o.st.Arcade; o.visible && o.st.Page == layout.PageArcade && s != nil && s.Type(rune(w)) {
+			o.relayout()
+			return 0
+		}
 		labField := ""
 		if o.st.Lab != nil {
 			labField = o.st.Lab.Field
@@ -2098,7 +2132,12 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.relayout()
 			return 0
 		}
+	case winapi.WM_KEYUP:
+		if o.arcadeKey(uint32(w), false) {
+			return 0
+		}
 	case winapi.WM_KILLFOCUS:
+		o.arcadePause() // the player clicked away: the run waits
 		if !o.st.SearchFocus && !o.recKey {
 			o.prevFG = 0 // the player clicked away: nothing to hand back
 		}
@@ -2114,6 +2153,9 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		if msg == winapi.WM_SYSKEYDOWN {
 			break
+		}
+		if o.arcadeKey(uint32(w), true) {
+			return 0
 		}
 		if text, ok := o.editText(); ok {
 			// Caret keys in a text box: arrows, Home, End (Shift selects), Delete.

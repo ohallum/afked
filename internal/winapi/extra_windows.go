@@ -486,6 +486,7 @@ func ReduceMotion() bool {
 
 const (
 	WM_CHAR      = 0x0102
+	WM_KEYUP     = 0x0101
 	WM_KILLFOCUS = 0x0008
 	VK_CONTROL   = 0x11
 	VK_SHIFT     = 0x10

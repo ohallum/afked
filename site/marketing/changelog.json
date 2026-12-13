@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.76.0",
+  "date": "2026-12-13",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "AFK Arcade: quick mini-games for while your match loads. Don't Stand in the Fire, Skill Issue and Loot Goblin, each with a daily run and practice."
+   },
+   {
+    "kind": "new",
+    "text": "The Daily Sweat: one daily Arcade challenge with a streak, plus Arcade achievements, titles and frames, and XP."
+   },
+   {
+    "kind": "fix",
+    "text": "WoW Forever: best-in-slot weapons now arrive with their icons and stats, and the gear lists only offer armor your class can wear. Items that only exist in WoW Forever show by name, since Blizzard's data doesn't list them yet."
+   }
+  ]
+ },
+ {
   "version": "0.75.1",
   "date": "2026-12-13",
   "changes": [

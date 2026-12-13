@@ -120,3 +120,21 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | WoW Retail talent calculator on permitted data (Blizzard Game Data API) | Implemented; real-Windows pass pending | TestRetailTalents, TestTalentCalculatorFlow; CI build: 40 specs, 2,895 nodes |
 | WoW Classic and Forever talent trees | Blocked: no permitted data source | Text-only tool in place |
 | Personality Engine V2 footer and share copy; +50 share XP once per local day | Implemented; real-Windows clipboard pass pending | TestFooterPersonality, TestShareXPDaily |
+
+## AFK Arcade (founder handoff, 2026-12-13)
+| Requirement | Status | Evidence |
+|---|---|---|
+| Arcade tab (controller icon); landing: level + XP bar, Daily Sweat, game cards, personal bests, recent unlocks | Implemented | layout:TestArcadeLanding |
+| Don't Stand in the Fire (7 hazards, warnings, stages, ms scoring, WASD/arrows/mouse, Esc) | Implemented; real-Windows pass pending | arcade:TestFireFairAndDeterministic, TestFireDodgeable; layout:TestArcadeRuns |
+| Skill Issue (30 s ranked seed, stats, 100/−25/streak cap, ≥0, tiers) | Implemented; real-Windows pass pending | arcade:TestAimScoring |
+| Loot Goblin (6 rarities, drag, rotate, replace, 60 s, value scoring, daily seed) | Implemented; real-Windows pass pending | arcade:TestLootBag; layout:TestArcadeRuns |
+| Name That NPC (5 × 3 clues, 100/75/50, one daily answer, verified bank only) | Engine implemented; **blocked** on founder question review (79 drafts) | arcade:TestTriviaVerifiedOnly, TestShippedBanksAreDrafts |
+| Flight Path Trivia (founder add-on) | Engine implemented; **blocked** on review (49 drafts) | layout:TestArcadeTrivia |
+| 500 verified NPC questions | **Deferred**: 79 drafts so far; each needs a human reviewer | banks/wow-forever-npc.json |
+| Global leaderboards, anti-cheat, identity | **Blocked**: founder approval (spend, account, personal data); designed + costed | docs/proposals/ARCADE-LEADERBOARDS.md |
+| XP integration (configurable values, 300 cap, anti-farm) | Implemented | xp:TestArcadeXP |
+| Achievements and cosmetics | Implemented (28 achievements, 14 cosmetics) | xp:TestAchievements, layout:TestEveryItemShows |
+| Daily Sweat (UTC rotation, streak, +100 XP) | Implemented | arcade:TestRecordsAndSweat |
+| Share score (text + picture) | Implemented; clipboard/picture real-Windows pass pending | layout:TestArcadeRuns |
+| Offline practice; no game interference; pause on focus loss/minimize | Implemented; real-Windows pass pending | overlay/arcade_windows.go |
+| Arcade analytics | Deferred (no reporting off the PC without founder approval) | — |

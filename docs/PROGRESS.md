@@ -8,6 +8,19 @@
 
 
 
+## 2026-12-13 — v0.76.0: AFK Arcade (founder handoff) + Flight Path Trivia; item job retries
+- **New tab:** Arcade in the menu, with a controller icon.
+- **Landing page:** the level and XP bar, The Daily Sweat, five game cards (Daily and Practice), personal bests and recent unlocks.
+- **Games:**
+  - Don't Stand in the Fire: 7 hazard kinds, every one warned, difficulty stages past 90 s.
+  - Skill Issue: 30 s, seeded targets, full statistics.
+  - Loot Goblin: a 7×5 bag, drag, rotate, pass and throw away; 60 s.
+  - Name That NPC and Flight Path Trivia: three clues, typed answers. Questions are drafts awaiting the founder's review, so these two show "being checked".
+- **XP and rewards:** Arcade XP in the one XP system, 28 achievements, 14 cosmetics, results with share text and a score card picture.
+- **Rules:** runs pause on focus loss or minimize; nothing starts on its own.
+- **Leaderboards:** designed and costed only (docs/proposals/ARCADE-LEADERBOARDS.md); awaiting founder approval.
+- **Weapons:** the weekly Blizzard item job now retries throttled calls and logs each item it can't get. 21 of 266 items had failed, including BiS weapons.
+
 ## 2026-12-13 — v0.75.1: weapons on BiS sets
 - Founder: "weapons aren't showing on BIS talents / gear". The weapon row drew icons only, so a slot read as empty until its picture loaded (and stayed empty for a weapon the item file lacks). Each weapon now has its name and enchant under its icon, from the set when the item file doesn't have it yet.
 

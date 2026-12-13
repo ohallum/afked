@@ -30,6 +30,7 @@ const (
 	NavFeedback // Make AFKed Better
 	NavBuildLab // Build Lab (ADR-0023)
 	NavJourney  // Your Journey (AFKed XP)
+	NavArcade   // AFK Arcade
 )
 
 type navItem struct {
@@ -77,6 +78,8 @@ func navItems(b briefing.Briefing) []navItem {
 	}
 	// Build Lab: its own place, for every game (founder, 2026-12-12).
 	items = append(items, navItem{id: NavBuildLab, label: "Build Lab"})
+	// AFK Arcade: one sidebar tab with a controller icon (Arcade handoff §2).
+	items = append(items, navItem{id: NavArcade, label: "Arcade"})
 	return append(items, navItem{id: NavFeedback, label: "Help make AFKed better"}, navItem{id: NavSettings, label: "Settings"}, navItem{id: NavAbout, label: "About AFKed"})
 }
 
@@ -91,6 +94,8 @@ func navActive(b briefing.Briefing, st UIState) int {
 		return NavDiscover
 	case PageBuildLab:
 		return NavBuildLab
+	case PageArcade:
+		return NavArcade
 	case PageAbout:
 		return NavAbout
 	case PageFeedback:
@@ -232,7 +237,12 @@ func addDrawer(L *Layout, b briefing.Briefing, st UIState, m Measurer) {
 		if it.id == active {
 			O = append(O, Op{Kind: OpRoundRect, X: x0 + 10, Y: y + 9, W: 3, H: rh - 18, Radius: 1.5, Fill: TokBrandAfkPurple})
 		}
-		O = append(O, Op{Kind: OpText, X: x0 + 26, Y: y + (rh-lineH(f))/2, Text: it.label, Font: f, Color: col})
+		lx := x0 + 26
+		if it.id == NavArcade {
+			O = append(O, controllerIcon(lx+9, y+rh/2, col)...)
+			lx += 26
+		}
+		O = append(O, Op{Kind: OpText, X: lx, Y: y + (rh-lineH(f))/2, Text: it.label, Font: f, Color: col})
 		if it.count > 0 {
 			n := strconv.Itoa(it.count)
 			O = append(O, Op{Kind: OpText, X: x0 + dw - 26 - m.Width(n, FontSmall), Y: y + (rh-lineH(FontSmall))/2, Text: n, Font: FontSmall, Color: T.Text2})

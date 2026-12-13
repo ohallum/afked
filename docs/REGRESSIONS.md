@@ -325,3 +325,14 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | Gear pickers offer only the class's armor (Mage: cloth) | internal/buildlab:TestClassArmor |
 | 2026-12-13 | A worn BiS set's weapons show by name (and enchant) under their icons, also when the item file lacks one | internal/layout:TestSetWeaponsShow |
 | 2026-12-13 | The weekly Blizzard item job retries throttled and failing calls (weapons were missing from BiS sets: 21 of 266 items failed) and logs each item it can't get | cmd/wowtalents:TestRetryThrottled |
+| 2026-12-13 | AFK Arcade: Don't Stand in the Fire warns ≥0.6 s, is seeded and replays; difficulty keeps rising past 90 s | internal/arcade:TestFireFairAndDeterministic |
+| 2026-12-13 | AFK Arcade: dodging beats standing still (the fight rewards play) | internal/arcade:TestFireDodgeable |
+| 2026-12-13 | AFK Arcade: Skill Issue scoring (100 / streak bonus cap / −25 / never below 0), seeded targets, replay | internal/arcade:TestAimScoring |
+| 2026-12-13 | AFK Arcade: Loot Goblin placement, rotation, drop, replay; a greedy player lands mid-tier | internal/arcade:TestLootBag |
+| 2026-12-13 | AFK Arcade: only verified trivia questions are played; 100/75/50/0; one daily answer; typo-tolerant matching | internal/arcade:TestTriviaVerifiedOnly |
+| 2026-12-13 | AFK Arcade: shipped trivia banks are complete drafts; nothing verified without a reviewer and date | internal/arcade:TestShippedBanksAreDrafts |
+| 2026-12-13 | AFK Arcade: records only count finished runs, like-for-like rules; first of day, all four, Daily Sweat streak at the UTC boundary | internal/arcade:TestRecordsAndSweat |
+| 2026-12-13 | AFK Arcade XP: handoff values, 300 a day cap, Sweat once a day, streak carried past MaxEventXP, no XP for quitting, no double pay | internal/xp:TestArcadeXP |
+| 2026-12-13 | AFK Arcade page: headline, level, Daily Sweat, five game cards, unverified trivia not playable, menu tab | internal/layout:TestArcadeLanding |
+| 2026-12-13 | AFK Arcade: keys steer, pause stops the clock, clicks map onto the arena, drags fill and empty the bag, results and share text | internal/layout:TestArcadeRuns |
+| 2026-12-13 | AFK Arcade trivia: typed answers with Enter, one daily trivia run per day | internal/layout:TestArcadeTrivia |

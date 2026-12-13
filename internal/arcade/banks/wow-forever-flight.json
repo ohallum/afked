@@ -1,0 +1,794 @@
+{
+ "game": "flight",
+ "edition": "WoW Forever",
+ "kind": "flight point",
+ "questions": [
+  {
+   "id": "wowf-fp-stormwind",
+   "answer": "Stormwind",
+   "aliases": [
+    "Stormwind City"
+   ],
+   "clues": [
+    "My gryphons wait in a capital.",
+    "I am in the Eastern Kingdoms, inside city walls.",
+    "I am the human capital in Elwynn Forest."
+   ],
+   "difficulty": "Casual",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Stormwind%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-ironforge",
+   "answer": "Ironforge",
+   "aliases": [],
+   "clues": [
+    "My gryphons wait inside a mountain.",
+    "I am in a dwarven capital.",
+    "I am the capital in Dun Morogh."
+   ],
+   "difficulty": "Casual",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Ironforge%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-ruttheran",
+   "answer": "Rut'theran Village",
+   "aliases": [
+    "Rutheran",
+    "Darnassus",
+    "Rut'theran"
+   ],
+   "clues": [
+    "My hippogryphs wait at the foot of a great tree.",
+    "A portal takes you up to the night elf capital.",
+    "I am Teldrassil's dock village."
+   ],
+   "difficulty": "Adventurer",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Rut%27theran%20Village%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-sentinelhill",
+   "answer": "Sentinel Hill",
+   "aliases": [],
+   "clues": [
+    "My gryphons wait near farms.",
+    "The People's Militia guard me.",
+    "I am Westfall's tower."
+   ],
+   "difficulty": "Casual",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Sentinel%20Hill%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-lakeshire",
+   "answer": "Lakeshire",
+   "aliases": [],
+   "clues": [
+    "My gryphons wait by a lake.",
+    "A broken bridge lies outside town.",
+    "I am Redridge's town."
+   ],
+   "difficulty": "Casual",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Lakeshire%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-darkshire",
+   "answer": "Darkshire",
+   "aliases": [],
+   "clues": [
+    "My gryphons wait in a dark forest.",
+    "Night Watch guards my town.",
+    "I am Duskwood's town."
+   ],
+   "difficulty": "Casual",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Darkshire%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-thelsamar",
+   "answer": "Thelsamar",
+   "aliases": [],
+   "clues": [
+    "My gryphons wait near a great dam.",
+    "Dwarves guard my lake.",
+    "I am Loch Modan's town."
+   ],
+   "difficulty": "Adventurer",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Thelsamar%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-menethil",
+   "answer": "Menethil Harbor",
+   "aliases": [
+    "Menethil"
+   ],
+   "clues": [
+    "My gryphons wait by the sea.",
+    "Boats leave me for Theramore and Auberdine.",
+    "I am the Wetlands' harbor."
+   ],
+   "difficulty": "Casual",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Menethil%20Harbor%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-refugepointe",
+   "answer": "Refuge Pointe",
+   "aliases": [],
+   "clues": [
+    "My gryphons wait on a hill in the highlands.",
+    "I face a Horde camp across the zone.",
+    "I am the Alliance camp in Arathi."
+   ],
+   "difficulty": "Adventurer",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Refuge%20Pointe%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-southshore",
+   "answer": "Southshore",
+   "aliases": [],
+   "clues": [
+    "My gryphons wait by a shore.",
+    "World PvP raged between me and my rival.",
+    "I face Tarren Mill in Hillsbrad."
+   ],
+   "difficulty": "Casual",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Southshore%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-aeriepeak",
+   "answer": "Aerie Peak",
+   "aliases": [],
+   "clues": [
+    "My gryphons wait on a mountaintop.",
+    "Wildhammer dwarves live here.",
+    "I am the Hinterlands' gryphon aerie."
+   ],
+   "difficulty": "Adventurer",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Aerie%20Peak%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-chillwind",
+   "answer": "Chillwind Camp",
+   "aliases": [
+    "Chillwind Point"
+   ],
+   "clues": [
+    "My gryphons wait in plagued lands.",
+    "The Argent Dawn and Alliance work from here.",
+    "I am the Western Plaguelands' Alliance camp."
+   ],
+   "difficulty": "Veteran",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Chillwind%20Camp%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-morgansvigil",
+   "answer": "Morgan's Vigil",
+   "aliases": [
+    "Morgans Vigil"
+   ],
+   "clues": [
+    "My gryphons wait in a burned land.",
+    "I'm near Blackrock Mountain.",
+    "I am the Alliance camp in the Burning Steppes."
+   ],
+   "difficulty": "Veteran",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Morgan%27s%20Vigil%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-nethergarde",
+   "answer": "Nethergarde Keep",
+   "aliases": [
+    "Nethergarde"
+   ],
+   "clues": [
+    "My gryphons wait by a keep near a portal.",
+    "Mages watch the Dark Portal from here.",
+    "I am the Blasted Lands' keep."
+   ],
+   "difficulty": "Adventurer",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Nethergarde%20Keep%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-auberdine",
+   "answer": "Auberdine",
+   "aliases": [],
+   "clues": [
+    "My hippogryphs wait on a coast.",
+    "Boats sail from me to Teldrassil and the Wetlands.",
+    "I am Darkshore's town."
+   ],
+   "difficulty": "Casual",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Auberdine%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-astranaar",
+   "answer": "Astranaar",
+   "aliases": [],
+   "clues": [
+    "My hippogryphs wait on an island in a lake.",
+    "I am in a night elf forest.",
+    "I am Ashenvale's town."
+   ],
+   "difficulty": "Adventurer",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Astranaar%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-feathermoon",
+   "answer": "Feathermoon Stronghold",
+   "aliases": [
+    "Feathermoon"
+   ],
+   "clues": [
+    "My hippogryphs wait on an island.",
+    "You can reach me by boat from the coast.",
+    "I am the Alliance stronghold in Feralas."
+   ],
+   "difficulty": "Veteran",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Feathermoon%20Stronghold%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-theramore",
+   "answer": "Theramore",
+   "aliases": [
+    "Theramore Isle"
+   ],
+   "clues": [
+    "My gryphons wait on an island city.",
+    "A sorceress leads me.",
+    "I am Dustwallow Marsh's Alliance city."
+   ],
+   "difficulty": "Adventurer",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Theramore%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-nijel",
+   "answer": "Nijel's Point",
+   "aliases": [
+    "Nijels Point"
+   ],
+   "clues": [
+    "My hippogryphs wait in a barren land.",
+    "I sit on a mountain at the zone's edge.",
+    "I am the Alliance town in Desolace."
+   ],
+   "difficulty": "Veteran",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Nijel%27s%20Point%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-talonbranch",
+   "answer": "Talonbranch Glade",
+   "aliases": [],
+   "clues": [
+    "My hippogryphs wait in a corrupted forest.",
+    "I sit in the north of the zone.",
+    "I am Felwood's Alliance glade."
+   ],
+   "difficulty": "Loremaster",
+   "category": "alliance",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Talonbranch%20Glade%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-orgrimmar",
+   "answer": "Orgrimmar",
+   "aliases": [],
+   "clues": [
+    "My wind riders wait in a capital.",
+    "I am in Kalimdor, in a canyon.",
+    "I am the orc capital in Durotar."
+   ],
+   "difficulty": "Casual",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Orgrimmar%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-crossroads",
+   "answer": "The Crossroads",
+   "aliases": [
+    "Crossroads"
+   ],
+   "clues": [
+    "My wind riders wait in a savanna.",
+    "Barrens chat starts here.",
+    "I am the Barrens' Horde hub."
+   ],
+   "difficulty": "Casual",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=The%20Crossroads%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-thunderbluff",
+   "answer": "Thunder Bluff",
+   "aliases": [],
+   "clues": [
+    "My wind riders wait on mesas.",
+    "Tauren live here.",
+    "I am the capital of Mulgore."
+   ],
+   "difficulty": "Casual",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Thunder%20Bluff%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-undercity",
+   "answer": "Undercity",
+   "aliases": [],
+   "clues": [
+    "My bats wait below a ruined city.",
+    "The Forsaken live here.",
+    "I am the capital in Tirisfal Glades."
+   ],
+   "difficulty": "Casual",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Undercity%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-sepulcher",
+   "answer": "The Sepulcher",
+   "aliases": [
+    "Sepulcher"
+   ],
+   "clues": [
+    "My bats wait in a graveyard.",
+    "I sit in a forest by the sea.",
+    "I am Silverpine's Horde camp."
+   ],
+   "difficulty": "Adventurer",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=The%20Sepulcher%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-tarrenmill",
+   "answer": "Tarren Mill",
+   "aliases": [],
+   "clues": [
+    "My bats wait in foothills.",
+    "World PvP raged between me and my rival.",
+    "I face Southshore in Hillsbrad."
+   ],
+   "difficulty": "Casual",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Tarren%20Mill%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-hammerfall",
+   "answer": "Hammerfall",
+   "aliases": [],
+   "clues": [
+    "My wind riders wait in the highlands.",
+    "I face an Alliance camp across the zone.",
+    "I am the Horde camp in Arathi."
+   ],
+   "difficulty": "Adventurer",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Hammerfall%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-revantusk",
+   "answer": "Revantusk Village",
+   "aliases": [
+    "Revantusk"
+   ],
+   "clues": [
+    "My wind riders wait on a coast.",
+    "Trolls live in my village.",
+    "I am the Hinterlands' Horde village."
+   ],
+   "difficulty": "Veteran",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Revantusk%20Village%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-kargath",
+   "answer": "Kargath",
+   "aliases": [],
+   "clues": [
+    "My wind riders wait in a dry land.",
+    "I'm named after a Warlord.",
+    "I am the Badlands' Horde outpost."
+   ],
+   "difficulty": "Adventurer",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Kargath%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-stonard",
+   "answer": "Stonard",
+   "aliases": [],
+   "clues": [
+    "My wind riders wait in a swamp.",
+    "I'm a Horde fortress.",
+    "I am the Swamp of Sorrows' town."
+   ],
+   "difficulty": "Adventurer",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Stonard%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-gromgol",
+   "answer": "Grom'gol Base Camp",
+   "aliases": [
+    "Gromgol",
+    "Grom'gol"
+   ],
+   "clues": [
+    "My wind riders wait in a jungle.",
+    "A zeppelin connects me to Orgrimmar and Undercity.",
+    "I am the Horde camp in Stranglethorn."
+   ],
+   "difficulty": "Adventurer",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Grom%27gol%20Base%20Camp%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-splintertree",
+   "answer": "Splintertree Post",
+   "aliases": [
+    "Splintertree"
+   ],
+   "clues": [
+    "My wind riders wait in a forest.",
+    "Night elves attack me often.",
+    "I am Ashenvale's Horde post."
+   ],
+   "difficulty": "Adventurer",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Splintertree%20Post%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-zoramgar",
+   "answer": "Zoram'gar Outpost",
+   "aliases": [
+    "Zoramgar"
+   ],
+   "clues": [
+    "My wind riders wait by a coast.",
+    "I am on the western side of a night elf forest.",
+    "I am Ashenvale's coastal Horde outpost."
+   ],
+   "difficulty": "Loremaster",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Zoram%27gar%20Outpost%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-sunrock",
+   "answer": "Sun Rock Retreat",
+   "aliases": [
+    "Sun Rock"
+   ],
+   "clues": [
+    "My wind riders wait in mountains.",
+    "I'm on the mountain path.",
+    "I am the Horde town in Stonetalon."
+   ],
+   "difficulty": "Adventurer",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Sun%20Rock%20Retreat%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-shadowprey",
+   "answer": "Shadowprey Village",
+   "aliases": [
+    "Shadowprey"
+   ],
+   "clues": [
+    "My wind riders wait on a coast.",
+    "I am in a barren land.",
+    "I am the Horde village in Desolace."
+   ],
+   "difficulty": "Veteran",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Shadowprey%20Village%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-mojache",
+   "answer": "Camp Mojache",
+   "aliases": [
+    "Mojache"
+   ],
+   "clues": [
+    "My wind riders wait in a forest of giants.",
+    "I'm near Dire Maul.",
+    "I am the Horde camp in Feralas."
+   ],
+   "difficulty": "Adventurer",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Camp%20Mojache%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-freewind",
+   "answer": "Freewind Post",
+   "aliases": [
+    "Freewind"
+   ],
+   "clues": [
+    "My wind riders wait on a high mesa.",
+    "Rope bridges connect me.",
+    "I am the Horde post in Thousand Needles."
+   ],
+   "difficulty": "Adventurer",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Freewind%20Post%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-brackenwall",
+   "answer": "Brackenwall Village",
+   "aliases": [
+    "Brackenwall"
+   ],
+   "clues": [
+    "My wind riders wait in a marsh.",
+    "I sit near a dragon's lair.",
+    "I am the Horde village in Dustwallow."
+   ],
+   "difficulty": "Veteran",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Brackenwall%20Village%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-taurajo",
+   "answer": "Camp Taurajo",
+   "aliases": [
+    "Taurajo"
+   ],
+   "clues": [
+    "My wind riders wait in a savanna.",
+    "I'm south of the Crossroads.",
+    "I am the tauren camp in the Barrens."
+   ],
+   "difficulty": "Adventurer",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Camp%20Taurajo%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-valormok",
+   "answer": "Valormok",
+   "aliases": [],
+   "clues": [
+    "My wind riders wait in a forest of ancient ruins.",
+    "I am Horde.",
+    "I am the Horde camp in Azshara."
+   ],
+   "difficulty": "Loremaster",
+   "category": "horde",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Valormok%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-bootybay",
+   "answer": "Booty Bay",
+   "aliases": [],
+   "clues": [
+    "My flight master serves both factions.",
+    "I am a pirate port.",
+    "I am the southern tip of Stranglethorn."
+   ],
+   "difficulty": "Casual",
+   "category": "neutral",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Booty%20Bay%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-ratchet",
+   "answer": "Ratchet",
+   "aliases": [],
+   "clues": [
+    "My flight master serves both factions.",
+    "A ship connects me to Booty Bay.",
+    "I am the Barrens' goblin port."
+   ],
+   "difficulty": "Casual",
+   "category": "neutral",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Ratchet%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-gadgetzan",
+   "answer": "Gadgetzan",
+   "aliases": [],
+   "clues": [
+    "My flight master serves both factions.",
+    "I am in a desert.",
+    "I am Tanaris's goblin town."
+   ],
+   "difficulty": "Casual",
+   "category": "neutral",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Gadgetzan%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-everlook",
+   "answer": "Everlook",
+   "aliases": [],
+   "clues": [
+    "My flight master serves both factions.",
+    "Snow surrounds me.",
+    "I am Winterspring's goblin town."
+   ],
+   "difficulty": "Adventurer",
+   "category": "neutral",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Everlook%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-cenarionhold",
+   "answer": "Cenarion Hold",
+   "aliases": [],
+   "clues": [
+    "My flight master serves both factions.",
+    "Druids hold me in a desert.",
+    "I am Silithus's town."
+   ],
+   "difficulty": "Adventurer",
+   "category": "neutral",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Cenarion%20Hold%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-marshals",
+   "answer": "Marshal's Refuge",
+   "aliases": [
+    "Marshals Refuge"
+   ],
+   "clues": [
+    "My flight master serves both factions.",
+    "I am in a crater full of dinosaurs.",
+    "I am Un'Goro Crater's camp."
+   ],
+   "difficulty": "Veteran",
+   "category": "neutral",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Marshal%27s%20Refuge%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-lightshope",
+   "answer": "Light's Hope Chapel",
+   "aliases": [
+    "Lights Hope",
+    "Light's Hope"
+   ],
+   "clues": [
+    "My flight master serves both factions.",
+    "I am a chapel in plagued lands.",
+    "I am the Argent Dawn's Eastern Plaguelands base."
+   ],
+   "difficulty": "Adventurer",
+   "category": "neutral",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Light%27s%20Hope%20Chapel%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-thoriumpoint",
+   "answer": "Thorium Point",
+   "aliases": [],
+   "clues": [
+    "My flight master serves both factions.",
+    "I am in a gorge.",
+    "I am the Thorium Brotherhood's camp."
+   ],
+   "difficulty": "Veteran",
+   "category": "neutral",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Thorium%20Point%20flight%20master",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-fp-moonglade",
+   "answer": "Moonglade",
+   "aliases": [
+    "Nighthaven"
+   ],
+   "clues": [
+    "My flight master serves both factions.",
+    "Druids teleport here.",
+    "I am Nighthaven's flight point."
+   ],
+   "difficulty": "Veteran",
+   "category": "neutral",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Moonglade%20flight%20master",
+   "status": "draft"
+  }
+ ]
+}

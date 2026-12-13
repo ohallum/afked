@@ -1,0 +1,1323 @@
+{
+ "game": "npc",
+ "edition": "WoW Forever",
+ "kind": "NPC",
+ "questions": [
+  {
+   "id": "wowf-npc-hogger",
+   "answer": "Hogger",
+   "aliases": [],
+   "clues": [
+    "I roam Elwynn Forest.",
+    "I am a notorious elite gnoll.",
+    "Generations of low-level Alliance players have feared me."
+   ],
+   "difficulty": "Casual",
+   "category": "elite",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Hogger",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-ragnaros",
+   "answer": "Ragnaros",
+   "aliases": [
+    "Ragnaros the Firelord"
+   ],
+   "clues": [
+    "I wait at the heart of a molten raid.",
+    "My servant must summon me before you can fight.",
+    "I am the Firelord, and you are too soon."
+   ],
+   "difficulty": "Casual",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Ragnaros",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-onyxia",
+   "answer": "Onyxia",
+   "aliases": [],
+   "clues": [
+    "My lair lies in Dustwallow Marsh.",
+    "When I take to the air, my whelps pour out of the walls.",
+    "In Stormwind I hide in plain sight as a noblewoman of the court."
+   ],
+   "difficulty": "Casual",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Onyxia",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-nefarian",
+   "answer": "Nefarian",
+   "aliases": [],
+   "clues": [
+    "I am the last boss of a lair on Blackrock Mountain.",
+    "I call each class out by name during the fight.",
+    "I am Deathwing's son, and you met me first as Lord Victor Nefarius."
+   ],
+   "difficulty": "Adventurer",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Nefarian",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-vancleef",
+   "answer": "Edwin VanCleef",
+   "aliases": [
+    "VanCleef",
+    "Van Cleef"
+   ],
+   "clues": [
+    "I command a brotherhood from below Westfall.",
+    "My crew built a ship deep underground.",
+    "I lead the Defias from the end of the Deadmines."
+   ],
+   "difficulty": "Casual",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Edwin%20VanCleef",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-mankrik",
+   "answer": "Mankrik",
+   "aliases": [],
+   "clues": [
+    "I wait in the Barrens.",
+    "I ask passing Horde adventurers to find someone dear to me.",
+    "Barrens chat asked where my wife was for years."
+   ],
+   "difficulty": "Adventurer",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Mankrik",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-thrall",
+   "answer": "Thrall",
+   "aliases": [],
+   "clues": [
+    "I rule from a city in Durotar.",
+    "I was raised as a slave in Durnholde.",
+    "I am Warchief of the Horde, in Grommash Hold."
+   ],
+   "difficulty": "Casual",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Thrall",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-bolvar",
+   "answer": "Bolvar Fordragon",
+   "aliases": [
+    "Highlord Bolvar Fordragon",
+    "Bolvar"
+   ],
+   "clues": [
+    "I stand in a throne room in the Eastern Kingdoms.",
+    "I govern while my king is missing.",
+    "I am Highlord and regent of Stormwind."
+   ],
+   "difficulty": "Casual",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Bolvar%20Fordragon",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-jaina",
+   "answer": "Jaina Proudmoore",
+   "aliases": [
+    "Lady Jaina Proudmoore",
+    "Jaina"
+   ],
+   "clues": [
+    "I lead a city on an isle off a swamp's coast.",
+    "I am a powerful sorceress who left her father's side.",
+    "I rule Theramore in Dustwallow Marsh."
+   ],
+   "difficulty": "Casual",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Jaina%20Proudmoore",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-cairne",
+   "answer": "Cairne Bloodhoof",
+   "aliases": [
+    "Cairne"
+   ],
+   "clues": [
+    "I watch over a city built on mesas.",
+    "My people are the tauren.",
+    "I am the High Chieftain of Thunder Bluff."
+   ],
+   "difficulty": "Casual",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Cairne%20Bloodhoof",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-sylvanas",
+   "answer": "Sylvanas Windrunner",
+   "aliases": [
+    "Lady Sylvanas Windrunner",
+    "Sylvanas"
+   ],
+   "clues": [
+    "I hold court beneath a ruined city.",
+    "A dreadlord stands at my side.",
+    "I am the Banshee Queen of the Forsaken."
+   ],
+   "difficulty": "Casual",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Sylvanas%20Windrunner",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-magni",
+   "answer": "Magni Bronzebeard",
+   "aliases": [
+    "King Magni Bronzebeard",
+    "Magni"
+   ],
+   "clues": [
+    "I sit on a throne inside a mountain.",
+    "My daughter married my enemy.",
+    "I am King of Ironforge, at the High Seat."
+   ],
+   "difficulty": "Casual",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Magni%20Bronzebeard",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-tyrande",
+   "answer": "Tyrande Whisperwind",
+   "aliases": [
+    "Tyrande"
+   ],
+   "clues": [
+    "I live in a city in a great tree.",
+    "I lead the Sentinels.",
+    "I am High Priestess of Elune in Darnassus."
+   ],
+   "difficulty": "Casual",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Tyrande%20Whisperwind",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-mekkatorque",
+   "answer": "Gelbin Mekkatorque",
+   "aliases": [
+    "High Tinker Mekkatorque",
+    "Mekkatorque"
+   ],
+   "clues": [
+    "I live in exile in a dwarven city.",
+    "My people lost their home to a traitor and radiation.",
+    "I am the High Tinker of the gnomes, in Tinker Town."
+   ],
+   "difficulty": "Adventurer",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Gelbin%20Mekkatorque",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-voljin",
+   "answer": "Vol'jin",
+   "aliases": [
+    "Voljin"
+   ],
+   "clues": [
+    "I live in Orgrimmar.",
+    "I lead a tribe that came from the Echo Isles.",
+    "I am chieftain of the Darkspear trolls."
+   ],
+   "difficulty": "Adventurer",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Vol%27jin",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-kazzak",
+   "answer": "Lord Kazzak",
+   "aliases": [
+    "Kazzak"
+   ],
+   "clues": [
+    "I wait outdoors, no instance needed.",
+    "I am a demon in the Blasted Lands.",
+    "I heal myself each time I kill a player."
+   ],
+   "difficulty": "Adventurer",
+   "category": "world boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Lord%20Kazzak",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-azuregos",
+   "answer": "Azuregos",
+   "aliases": [],
+   "clues": [
+    "I wait outdoors in a coastal zone.",
+    "I am a blue dragon who teleports raids to me.",
+    "I guard ancient magic in Azshara."
+   ],
+   "difficulty": "Adventurer",
+   "category": "world boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Azuregos",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-rivendare",
+   "answer": "Baron Rivendare",
+   "aliases": [],
+   "clues": [
+    "I rule a city of the dead.",
+    "Players ran my dungeon for my steed.",
+    "I am the final boss of Stratholme's undead side."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Baron%20Rivendare",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-kelthuzad",
+   "answer": "Kel'Thuzad",
+   "aliases": [
+    "Kelthuzad"
+   ],
+   "clues": [
+    "I wait atop a floating necropolis.",
+    "I am a lich who serves the Lich King.",
+    "I am Naxxramas's last boss."
+   ],
+   "difficulty": "Casual",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Kel%27Thuzad",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-cthun",
+   "answer": "C'Thun",
+   "aliases": [
+    "Cthun"
+   ],
+   "clues": [
+    "I lie beneath a temple in Silithus.",
+    "My eye beams fill the room.",
+    "I am an Old God, the last boss of Ahn'Qiraj."
+   ],
+   "difficulty": "Adventurer",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=C%27Thun",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-hakkar",
+   "answer": "Hakkar",
+   "aliases": [
+    "Hakkar the Soulflayer"
+   ],
+   "clues": [
+    "I am worshipped in Stranglethorn Vale.",
+    "My priests must die before you face me.",
+    "I am the Blood God of Zul'Gurub."
+   ],
+   "difficulty": "Adventurer",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Hakkar",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-ossirian",
+   "answer": "Ossirian the Unscarred",
+   "aliases": [
+    "Ossirian"
+   ],
+   "clues": [
+    "I wait in a ruined city in the desert.",
+    "Crystals can weaken me.",
+    "I am the last boss of the Ruins of Ahn'Qiraj."
+   ],
+   "difficulty": "Veteran",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Ossirian%20the%20Unscarred",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-theradras",
+   "answer": "Princess Theradras",
+   "aliases": [
+    "Theradras"
+   ],
+   "clues": [
+    "I live in a cavern in Desolace.",
+    "I am an earthen princess.",
+    "I am Maraudon's final boss, Zaetar's love."
+   ],
+   "difficulty": "Veteran",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Princess%20Theradras",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-mutanus",
+   "answer": "Mutanus the Devourer",
+   "aliases": [
+    "Mutanus"
+   ],
+   "clues": [
+    "I appear in a cave in the Barrens.",
+    "A disciple's escort summons me.",
+    "I am the hidden last boss of Wailing Caverns."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Mutanus%20the%20Devourer",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-arugal",
+   "answer": "Archmage Arugal",
+   "aliases": [
+    "Arugal"
+   ],
+   "clues": [
+    "My keep sits in Silverpine Forest.",
+    "I summoned the worgen.",
+    "I am the master of Shadowfang Keep."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Archmage%20Arugal",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-herod",
+   "answer": "Herod",
+   "aliases": [],
+   "clues": [
+    "I guard a wing of a monastery in Tirisfal.",
+    "I spin like a whirlwind.",
+    "I am the Scarlet Champion of the Armory."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Herod",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-whitemane",
+   "answer": "High Inquisitor Whitemane",
+   "aliases": [
+    "Whitemane"
+   ],
+   "clues": [
+    "I wait at the end of a Scarlet cathedral.",
+    "I put you to sleep.",
+    "I bring my commander back to life."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=High%20Inquisitor%20Whitemane",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-mograine",
+   "answer": "Scarlet Commander Mograine",
+   "aliases": [
+    "Mograine",
+    "Commander Mograine"
+   ],
+   "clues": [
+    "I guard a Scarlet cathedral.",
+    "My inquisitor raises me when I fall.",
+    "I command the Scarlet Monastery's cathedral."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Scarlet%20Commander%20Mograine",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-dughan",
+   "answer": "Marshal Dughan",
+   "aliases": [
+    "Dughan"
+   ],
+   "clues": [
+    "I give orders in Elwynn Forest.",
+    "I command the Stormwind army in Goldshire.",
+    "I send you after Hogger's bounty."
+   ],
+   "difficulty": "Adventurer",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Marshal%20Dughan",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-stoutmantle",
+   "answer": "Gryan Stoutmantle",
+   "aliases": [
+    "Stoutmantle"
+   ],
+   "clues": [
+    "I lead people who have lost their farms.",
+    "I founded the People's Militia.",
+    "I command Sentinel Hill in Westfall."
+   ],
+   "difficulty": "Adventurer",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Gryan%20Stoutmantle",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-rexxar",
+   "answer": "Rexxar",
+   "aliases": [],
+   "clues": [
+    "I patrol a road in Kalimdor.",
+    "I am a half-ogre beastmaster.",
+    "I travel Desolace with my bear."
+   ],
+   "difficulty": "Veteran",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Rexxar",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-thunderaan",
+   "answer": "Prince Thunderaan",
+   "aliases": [
+    "Thunderaan",
+    "Prince Thunderaan the Windseeker"
+   ],
+   "clues": [
+    "I am summoned in Silithus.",
+    "Two bindings set me free.",
+    "I am the Windseeker, Thunderfury's prince."
+   ],
+   "difficulty": "Veteran",
+   "category": "boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Prince%20Thunderaan",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-vaelastrasz",
+   "answer": "Vaelastrasz the Corrupt",
+   "aliases": [
+    "Vaelastrasz",
+    "Vael"
+   ],
+   "clues": [
+    "I am a red dragon under the Black Dragonflight's control.",
+    "I grant you power before the fight.",
+    "I am the second boss of Blackwing Lair."
+   ],
+   "difficulty": "Veteran",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Vaelastrasz%20the%20Corrupt",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-razorgore",
+   "answer": "Razorgore the Untamed",
+   "aliases": [
+    "Razorgore"
+   ],
+   "clues": [
+    "I guard eggs on Blackrock Mountain.",
+    "You control me with an orb.",
+    "I am Blackwing Lair's first boss."
+   ],
+   "difficulty": "Veteran",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Razorgore%20the%20Untamed",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-chromaggus",
+   "answer": "Chromaggus",
+   "aliases": [],
+   "clues": [
+    "I wait behind a gate in Blackwing Lair.",
+    "I breathe two random breaths each week.",
+    "I am a two-headed hound."
+   ],
+   "difficulty": "Veteran",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Chromaggus",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-majordomo",
+   "answer": "Majordomo Executus",
+   "aliases": [
+    "Executus",
+    "Majordomo"
+   ],
+   "clues": [
+    "I serve a lord of fire.",
+    "When I am beaten I surrender.",
+    "I summon Ragnaros in Molten Core."
+   ],
+   "difficulty": "Adventurer",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Majordomo%20Executus",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-lucifron",
+   "answer": "Lucifron",
+   "aliases": [],
+   "clues": [
+    "I wait in Molten Core.",
+    "I curse and doom you.",
+    "I am Molten Core's first boss."
+   ],
+   "difficulty": "Veteran",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Lucifron",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-garr",
+   "answer": "Garr",
+   "aliases": [],
+   "clues": [
+    "I am a lord of the Molten Core.",
+    "My adds explode when they die.",
+    "I am surrounded by eight Firesworn."
+   ],
+   "difficulty": "Veteran",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Garr",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-golemagg",
+   "answer": "Golemagg the Incinerator",
+   "aliases": [
+    "Golemagg"
+   ],
+   "clues": [
+    "I wait in Molten Core.",
+    "Two core hounds fight at my side.",
+    "I am Molten Core's incinerator giant."
+   ],
+   "difficulty": "Veteran",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Golemagg%20the%20Incinerator",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-patchwerk",
+   "answer": "Patchwerk",
+   "aliases": [],
+   "clues": [
+    "I wait in a quarter of Naxxramas.",
+    "I hit the highest threat target the hardest.",
+    "I want to play."
+   ],
+   "difficulty": "Adventurer",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Patchwerk",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-loatheb",
+   "answer": "Loatheb",
+   "aliases": [],
+   "clues": [
+    "I guard a Naxxramas quarter.",
+    "Spores give your raid crits and I block healing.",
+    "I am the Plague Quarter's last boss."
+   ],
+   "difficulty": "Veteran",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Loatheb",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-sapphiron",
+   "answer": "Sapphiron",
+   "aliases": [],
+   "clues": [
+    "I wait before a lich's chamber.",
+    "I freeze players into blocks of ice.",
+    "I am the frost wyrm of Naxxramas."
+   ],
+   "difficulty": "Adventurer",
+   "category": "raid boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Sapphiron",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-ysondre",
+   "answer": "Ysondre",
+   "aliases": [],
+   "clues": [
+    "I appear near one of four great trees.",
+    "I am a green dragon of the Emerald Dream.",
+    "My breath puts you to sleep."
+   ],
+   "difficulty": "Veteran",
+   "category": "world boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Ysondre",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-smite",
+   "answer": "Mr. Smite",
+   "aliases": [
+    "Smite"
+   ],
+   "clues": [
+    "I serve a captain on a pirate ship.",
+    "I swap weapons as the fight goes on.",
+    "I am a tauren in the Deadmines."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Mr.%20Smite",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-greenskin",
+   "answer": "Captain Greenskin",
+   "aliases": [
+    "Greenskin"
+   ],
+   "clues": [
+    "I captain a pirate ship.",
+    "My ship is underground.",
+    "I am a goblin captain in the Deadmines."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Captain%20Greenskin",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-cookie",
+   "answer": "Cookie",
+   "aliases": [],
+   "clues": [
+    "I work on a pirate ship.",
+    "I throw food at you.",
+    "I am the Deadmines' murloc cook."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Cookie",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-thermaplugg",
+   "answer": "Mekgineer Thermaplugg",
+   "aliases": [
+    "Thermaplugg"
+   ],
+   "clues": [
+    "I hide deep in a gnome city.",
+    "I betrayed my people to the troggs.",
+    "I am Gnomeregan's last boss."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Mekgineer%20Thermaplugg",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-archaedas",
+   "answer": "Archaedas",
+   "aliases": [],
+   "clues": [
+    "I sleep deep in a titan vault.",
+    "I wake stone guardians around me.",
+    "I am the last boss of Uldaman."
+   ],
+   "difficulty": "Veteran",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Archaedas",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-thaurissan",
+   "answer": "Emperor Dagran Thaurissan",
+   "aliases": [
+    "Thaurissan",
+    "Dagran Thaurissan"
+   ],
+   "clues": [
+    "I rule a dwarven city in Blackrock Mountain.",
+    "My bride is a dwarven princess.",
+    "I am the last boss of Blackrock Depths."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Emperor%20Dagran%20Thaurissan",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-moira",
+   "answer": "Princess Moira Bronzebeard",
+   "aliases": [
+    "Moira",
+    "Moira Bronzebeard"
+   ],
+   "clues": [
+    "I live in Blackrock Depths.",
+    "My father rules Ironforge.",
+    "I married Emperor Thaurissan."
+   ],
+   "difficulty": "Veteran",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Princess%20Moira%20Bronzebeard",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-drakkisath",
+   "answer": "General Drakkisath",
+   "aliases": [
+    "Drakkisath"
+   ],
+   "clues": [
+    "I guard the top of a spire.",
+    "I am a black dragonspawn general.",
+    "I am the last boss of Upper Blackrock Spire."
+   ],
+   "difficulty": "Veteran",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=General%20Drakkisath",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-rend",
+   "answer": "Warchief Rend Blackhand",
+   "aliases": [
+    "Rend",
+    "Rend Blackhand"
+   ],
+   "clues": [
+    "I lead a dark Horde in Blackrock Spire.",
+    "I ride into battle on a dragon.",
+    "I am the son of Blackhand."
+   ],
+   "difficulty": "Veteran",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Warchief%20Rend%20Blackhand",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-gandling",
+   "answer": "Darkmaster Gandling",
+   "aliases": [
+    "Gandling"
+   ],
+   "clues": [
+    "I run a school of dark magic.",
+    "I trap you in rooms with my students.",
+    "I am Scholomance's last boss."
+   ],
+   "difficulty": "Adventurer",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Darkmaster%20Gandling",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-rasfrostwhisper",
+   "answer": "Ras Frostwhisper",
+   "aliases": [
+    "Ras"
+   ],
+   "clues": [
+    "I teach at a school in Caer Darrow.",
+    "I am a lich.",
+    "I am a lich boss in Scholomance."
+   ],
+   "difficulty": "Veteran",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Ras%20Frostwhisper",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-kirtonos",
+   "answer": "Kirtonos the Herald",
+   "aliases": [
+    "Kirtonos"
+   ],
+   "clues": [
+    "I come when blood is offered.",
+    "I swoop in on a balcony.",
+    "I am a Scholomance boss you summon with Blood of Innocents."
+   ],
+   "difficulty": "Veteran",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Kirtonos%20the%20Herald",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-gordok",
+   "answer": "King Gordok",
+   "aliases": [
+    "Gordok"
+   ],
+   "clues": [
+    "I rule ogres in Feralas.",
+    "Kill me and my guards and you'll be king.",
+    "I am Dire Maul North's last boss."
+   ],
+   "difficulty": "Veteran",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=King%20Gordok",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-immolthar",
+   "answer": "Immol'thar",
+   "aliases": [
+    "Immolthar"
+   ],
+   "clues": [
+    "I am held in Dire Maul.",
+    "Pylons keep me imprisoned.",
+    "I am the demon of Dire Maul West."
+   ],
+   "difficulty": "Veteran",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Immol%27thar",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-alzzin",
+   "answer": "Alzzin the Wildshaper",
+   "aliases": [
+    "Alzzin"
+   ],
+   "clues": [
+    "I wait in Feralas.",
+    "I corrupt the forest.",
+    "I am Dire Maul East's last boss."
+   ],
+   "difficulty": "Veteran",
+   "category": "dungeon boss",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Alzzin%20the%20Wildshaper",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-stitches",
+   "answer": "Stitches",
+   "aliases": [],
+   "clues": [
+    "I roam Duskwood.",
+    "I am an abomination that walks into a town.",
+    "I march to Darkshire on a quest chain."
+   ],
+   "difficulty": "Adventurer",
+   "category": "elite",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Stitches",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-morladim",
+   "answer": "Mor'Ladim",
+   "aliases": [
+    "Morladim"
+   ],
+   "clues": [
+    "I haunt Duskwood.",
+    "I wander near a graveyard on a hill.",
+    "I am an undead elite with a sad story."
+   ],
+   "difficulty": "Veteran",
+   "category": "elite",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Mor%27Ladim",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-murkeye",
+   "answer": "Old Murk-Eye",
+   "aliases": [
+    "Murk-Eye",
+    "Murkeye"
+   ],
+   "clues": [
+    "I swim off a farmland coast.",
+    "I am a murloc elite.",
+    "I patrol the Westfall shoreline."
+   ],
+   "difficulty": "Veteran",
+   "category": "elite",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Old%20Murk-Eye",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-princess",
+   "answer": "Princess",
+   "aliases": [],
+   "clues": [
+    "I live on a farm in Elwynn Forest.",
+    "Ma Stonefield wants me gone.",
+    "I am a pig at the Brackwell Pumpkin Patch."
+   ],
+   "difficulty": "Veteran",
+   "category": "elite",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Princess",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-varimathras",
+   "answer": "Varimathras",
+   "aliases": [],
+   "clues": [
+    "I live beneath a ruined capital.",
+    "I am a dreadlord.",
+    "I stand at the Banshee Queen's side."
+   ],
+   "difficulty": "Adventurer",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Varimathras",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-prestor",
+   "answer": "Lady Katrana Prestor",
+   "aliases": [
+    "Katrana Prestor",
+    "Prestor"
+   ],
+   "clues": [
+    "I advise a regent.",
+    "I am not what I seem.",
+    "I am Onyxia in Stormwind Keep."
+   ],
+   "difficulty": "Veteran",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Lady%20Katrana%20Prestor",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-windsor",
+   "answer": "Reginald Windsor",
+   "aliases": [
+    "Marshal Windsor",
+    "Windsor"
+   ],
+   "clues": [
+    "I was locked in Blackrock Depths.",
+    "I uncover a dragon in disguise.",
+    "I lead Onyxia attunement into Stormwind."
+   ],
+   "difficulty": "Veteran",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Reginald%20Windsor",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-natpagle",
+   "answer": "Nat Pagle",
+   "aliases": [
+    "Nat"
+   ],
+   "clues": [
+    "I live on an island off a swamp.",
+    "I love fishing more than anything.",
+    "I am Dustwallow's master angler."
+   ],
+   "difficulty": "Adventurer",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Nat%20Pagle",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-nesingwary",
+   "answer": "Hemet Nesingwary",
+   "aliases": [
+    "Nesingwary",
+    "Hemet"
+   ],
+   "clues": [
+    "I camp in Stranglethorn Vale.",
+    "I hunt tigers, panthers and raptors.",
+    "I want my book's pages back."
+   ],
+   "difficulty": "Adventurer",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Hemet%20Nesingwary",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-gazlowe",
+   "answer": "Gazlowe",
+   "aliases": [],
+   "clues": [
+    "I run a goblin port in the Barrens.",
+    "I have a ship to Booty Bay.",
+    "I am the boss of Ratchet."
+   ],
+   "difficulty": "Adventurer",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Gazlowe",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-revilgaz",
+   "answer": "Baron Revilgaz",
+   "aliases": [
+    "Revilgaz"
+   ],
+   "clues": [
+    "I live in a pirate port in Stranglethorn.",
+    "I lead the Blackwater Raiders.",
+    "I rule Booty Bay from its inn."
+   ],
+   "difficulty": "Veteran",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Baron%20Revilgaz",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-staghelm",
+   "answer": "Fandral Staghelm",
+   "aliases": [
+    "Fandral",
+    "Staghelm",
+    "Archdruid Fandral Staghelm"
+   ],
+   "clues": [
+    "I live in a city in a great tree.",
+    "I lead the druids.",
+    "I am the archdruid of the Cenarion Enclave."
+   ],
+   "difficulty": "Adventurer",
+   "category": "leader",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Fandral%20Staghelm",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-taelan",
+   "answer": "Highlord Taelan Fordring",
+   "aliases": [
+    "Taelan",
+    "Taelan Fordring"
+   ],
+   "clues": [
+    "I am a Scarlet officer in Eastern Plaguelands.",
+    "My father was exiled.",
+    "I am Tirion Fordring's son."
+   ],
+   "difficulty": "Veteran",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Highlord%20Taelan%20Fordring",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-tirion",
+   "answer": "Tirion Fordring",
+   "aliases": [
+    "Tirion"
+   ],
+   "clues": [
+    "I live in a hut by a lake.",
+    "I was exiled for defending an orc.",
+    "I am the paladin of Eastern Plaguelands."
+   ],
+   "difficulty": "Adventurer",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Tirion%20Fordring",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-eitrigg",
+   "answer": "Eitrigg",
+   "aliases": [],
+   "clues": [
+    "I live in Orgrimmar.",
+    "A paladin once saved my life.",
+    "I tell you Tirion's story."
+   ],
+   "difficulty": "Veteran",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Eitrigg",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-farley",
+   "answer": "Innkeeper Farley",
+   "aliases": [
+    "Farley"
+   ],
+   "clues": [
+    "I run an inn in Elwynn Forest.",
+    "Many players set their hearthstone with me.",
+    "I keep the Lion's Pride Inn in Goldshire."
+   ],
+   "difficulty": "Casual",
+   "category": "innkeeper",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Innkeeper%20Farley",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-willem",
+   "answer": "Deputy Willem",
+   "aliases": [
+    "Willem"
+   ],
+   "clues": [
+    "I stand outside an abbey.",
+    "I give many humans their first quest.",
+    "I am Northshire's deputy."
+   ],
+   "difficulty": "Casual",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Deputy%20Willem",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-mcbride",
+   "answer": "Marshal McBride",
+   "aliases": [
+    "McBride"
+   ],
+   "clues": [
+    "I am in Northshire Abbey.",
+    "I send you after kobolds and Defias.",
+    "I command the Northshire guard."
+   ],
+   "difficulty": "Casual",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Marshal%20McBride",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-gornek",
+   "answer": "Gornek",
+   "aliases": [],
+   "clues": [
+    "I am in the Valley of Trials.",
+    "I give orcs and trolls their first quest.",
+    "I am Durotar's first quest giver."
+   ],
+   "difficulty": "Casual",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Gornek",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-hawkwind",
+   "answer": "Grull Hawkwind",
+   "aliases": [
+    "Hawkwind"
+   ],
+   "clues": [
+    "I am in Camp Narache.",
+    "I give tauren their first quest.",
+    "I am Mulgore's first quest giver."
+   ],
+   "difficulty": "Casual",
+   "category": "quest giver",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Grull%20Hawkwind",
+   "status": "draft"
+  },
+  {
+   "id": "wowf-npc-shadowbreaker",
+   "answer": "Lord Grayson Shadowbreaker",
+   "aliases": [
+    "Grayson Shadowbreaker",
+    "Shadowbreaker"
+   ],
+   "clues": [
+    "I teach in Stormwind's cathedral.",
+    "I train paladins.",
+    "I give the human paladin quests."
+   ],
+   "difficulty": "Veteran",
+   "category": "trainer",
+   "version": "WoW Classic 1.12 facts; confirm on WoW Forever",
+   "source": "https://www.wowhead.com/classic/search?q=Lord%20Grayson%20Shadowbreaker",
+   "status": "draft"
+  }
+ ]
+}

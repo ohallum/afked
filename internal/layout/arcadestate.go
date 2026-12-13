@@ -1,0 +1,498 @@
+package layout
+
+import (
+	"fmt"
+	"strings"
+	"time"
+
+	"afked/internal/arcade"
+)
+
+// AFK Arcade interaction state (founder handoff "AFK Arcade", 2026-12-13).
+// Platform-neutral like Build Lab: the overlay forwards clicks, keys, the
+// pointer and the frame clock; this file runs the game and says what the
+// overlay must do (Effect). The games themselves live in internal/arcade.
+
+// PageArcade is the Arcade page.
+const PageArcade = "arcade"
+
+// ArcadeState is the Arcade's UI state.
+type ArcadeState struct {
+	Rec    *arcade.Records
+	Screen string // "" landing, "play", "result"
+	Game   arcade.GameID
+	Daily  bool
+	RunID  string
+	Fire   *arcade.FireRun
+	Aim    *arcade.AimRun
+	Loot   *arcade.LootRun
+	Trivia *arcade.TriviaRun
+	// Ready: seconds of "Ready… Go" left before the clock starts.
+	Ready  float64
+	Paused bool
+	acc    float64
+	// Input.
+	Keys      uint8   // held directions (Don't Stand in the Fire)
+	MX, MY    float64 // pointer in panel px
+	MouseDown bool
+	Drag      *LootDrag
+	// Arena: where the game is drawn (panel px), set by the layout.
+	Arena [4]float64
+	// Results.
+	Res     arcade.Result
+	Out     arcade.Outcome
+	XP      int
+	Unlocks []string
+	Copied  bool
+	Saved   string
+	Notice  string
+	// Now: the clock for the landing page (set by the overlay).
+	Now time.Time
+}
+
+// LootDrag: an item being dragged in Loot Goblin.
+type LootDrag struct {
+	From   string // "offer" or "bag"
+	Idx    int
+	Rot    bool    // rotated from how it lies
+	DX, DY float64 // grab offset inside the item (px)
+}
+
+// ArcadeEffect: what the overlay must do after a command.
+type ArcadeEffect struct {
+	TakeKeys  bool // the run needs the keyboard (the player chose to play)
+	GiveBack  bool // hand the keyboard back (left a run)
+	Finished  bool // record the run (Res) and award XP
+	CopyText  string
+	SaveImage bool
+	Timer     bool // the frame clock should run
+}
+
+// Running: a run is on screen and its clock moves.
+func (s *ArcadeState) Running() bool {
+	return s != nil && s.Screen == "play" && !s.Paused
+}
+
+func (s *ArcadeState) norm() {
+	if s.Rec == nil {
+		s.Rec = arcade.NewRecords()
+	}
+}
+
+// Start begins a run: the day's challenge or practice.
+func (s *ArcadeState) Start(g arcade.GameID, daily bool, now time.Time) ArcadeEffect {
+	s.norm()
+	if (g == arcade.NPC || g == arcade.Flight) && !arcade.Playable(g) {
+		s.Notice = "Its questions are still being checked"
+		return ArcadeEffect{}
+	}
+	day := arcade.Day(now)
+	if daily && (g == arcade.NPC || g == arcade.Flight) && s.Rec.Rec(g).DailyLast == day {
+		s.Notice = "You've played today's " + arcade.InfoOf(g).Name + ". Practice is open, and a new one comes at midnight UTC."
+		return ArcadeEffect{}
+	}
+	seed := arcade.Seed(g, day)
+	if !daily {
+		seed = uint64(now.UnixNano())
+	}
+	*s = ArcadeState{Rec: s.Rec, Screen: "play", Game: g, Daily: daily, Ready: 1.6, Now: now,
+		RunID: fmt.Sprintf("arcade:%s:%d", g, now.UnixNano())}
+	switch g {
+	case arcade.Fire:
+		s.Fire = arcade.NewFire(seed)
+		s.Fire.SetInput(arcade.FireInput{})
+	case arcade.Aim:
+		s.Aim = arcade.NewAim(seed)
+	case arcade.Loot:
+		s.Loot = arcade.NewLoot(seed)
+	default:
+		s.Trivia = arcade.NewTrivia(g, seed, daily)
+		s.Ready = 0
+	}
+	return ArcadeEffect{TakeKeys: true, Timer: true}
+}
+
+// Advance moves the run on by dt seconds of real time; it returns an
+// Effect with Finished set when the run just ended.
+func (s *ArcadeState) Advance(dt float64) ArcadeEffect {
+	if !s.Running() {
+		return ArcadeEffect{}
+	}
+	if dt > 0.25 { // a stall (window dragged, PC busy) isn't play time
+		dt = 0.25
+	}
+	if s.Ready > 0 {
+		s.Ready -= dt
+		if s.Ready > 0 {
+			return ArcadeEffect{Timer: true}
+		}
+		dt = -s.Ready
+		s.Ready = 0
+	}
+	s.acc += dt
+	for s.acc >= arcade.Tick {
+		s.acc -= arcade.Tick
+		s.feed()
+		switch {
+		case s.Fire != nil:
+			s.Fire.Step()
+		case s.Aim != nil:
+			s.Aim.Step()
+		case s.Loot != nil:
+			s.Loot.Step()
+		case s.Trivia != nil:
+			s.Trivia.Step()
+		}
+		if s.over() {
+			return s.finish()
+		}
+	}
+	return ArcadeEffect{Timer: true}
+}
+
+// feed: Don't Stand in the Fire reads the held keys or the pointer.
+func (s *ArcadeState) feed() {
+	if s.Fire == nil {
+		return
+	}
+	in := arcade.FireInput{Dir: s.Keys}
+	if s.Rec.Mouse && s.MouseDown && s.Keys == 0 {
+		if x, y, ok := s.arenaPoint(s.MX, s.MY); ok {
+			in = arcade.FireInput{Mouse: true, MX: x, MY: y}
+		}
+	}
+	s.Fire.SetInput(in)
+}
+
+func (s *ArcadeState) over() bool {
+	switch {
+	case s.Fire != nil:
+		return s.Fire.Dead
+	case s.Aim != nil:
+		return s.Aim.Done()
+	case s.Loot != nil:
+		return s.Loot.Done()
+	}
+	// Trivia ends on "See your score", so the last answer can be read.
+	return false
+}
+
+func (s *ArcadeState) finish() ArcadeEffect {
+	var r arcade.Result
+	switch {
+	case s.Fire != nil:
+		r = s.Fire.Result()
+	case s.Aim != nil:
+		r = s.Aim.Result()
+	case s.Loot != nil:
+		r = s.Loot.Result()
+	case s.Trivia != nil:
+		r = s.Trivia.Result()
+	}
+	r.Daily = s.Daily
+	s.Res = r
+	s.Screen, s.Drag = "result", nil
+	return ArcadeEffect{Finished: true, GiveBack: true}
+}
+
+// arenaPoint: a panel point in the arena's 0..1 square.
+func (s *ArcadeState) arenaPoint(px, py float64) (float64, float64, bool) {
+	a := s.Arena
+	if a[2] <= 0 || a[3] <= 0 {
+		return 0, 0, false
+	}
+	x, y := (px-a[0])/a[2], (py-a[1])/a[3]
+	return x, y, x >= 0 && y >= 0 && x <= 1 && y <= 1
+}
+
+// Do runs a command from a click.
+func (s *ArcadeState) Do(cmd string, now time.Time) ArcadeEffect {
+	s.norm()
+	s.Notice = ""
+	verb, arg, _ := strings.Cut(cmd, ":")
+	switch verb {
+	case "daily":
+		return s.Start(arcade.GameID(arg), true, now)
+	case "practice":
+		return s.Start(arcade.GameID(arg), false, now)
+	case "again":
+		return s.Start(s.Game, s.Daily && s.Game != arcade.NPC && s.Game != arcade.Flight, now)
+	case "pause":
+		if s.Screen == "play" {
+			s.Paused = !s.Paused
+			s.MouseDown, s.Keys, s.Drag = false, 0, nil
+			return ArcadeEffect{Timer: !s.Paused, TakeKeys: !s.Paused}
+		}
+	case "quit", "home":
+		// Leaving a run: nothing recorded, nothing paid.
+		rec := s.Rec
+		*s = ArcadeState{Rec: rec, Now: now}
+		return ArcadeEffect{GiveBack: true}
+	case "mouse":
+		s.Rec.Mouse = !s.Rec.Mouse
+	case "reveal":
+		if s.Trivia != nil {
+			s.Trivia.Reveal()
+		}
+	case "giveup":
+		if s.Trivia != nil {
+			s.Trivia.GiveUp()
+		}
+	case "submit":
+		if s.Trivia != nil {
+			s.Trivia.Submit()
+		}
+	case "next":
+		if s.Trivia != nil {
+			if s.Trivia.Finished() {
+				return s.finish()
+			}
+			s.Trivia.Next()
+		}
+	case "skip":
+		if s.Loot != nil {
+			var i int
+			fmt.Sscan(arg, &i)
+			s.Loot.Skip(i)
+		}
+	case "copy":
+		s.Copied = true
+		return ArcadeEffect{CopyText: ArcadeShareText(s.Res, s.Out)}
+	case "card":
+		return ArcadeEffect{SaveImage: true}
+	}
+	return ArcadeEffect{Timer: s.Running()}
+}
+
+// Key handles a key press or release while a run is on screen. It
+// returns whether the Arcade used it.
+func (s *ArcadeState) Key(vk uint32, down bool) bool {
+	if s == nil || s.Screen != "play" {
+		return false
+	}
+	var bit uint8
+	switch vk {
+	case 'W', 0x26:
+		bit = arcade.DirUp
+	case 'S', 0x28:
+		bit = arcade.DirDown
+	case 'A', 0x25:
+		bit = arcade.DirLeft
+	case 'D', 0x27:
+		bit = arcade.DirRight
+	case 'R':
+		if down && s.Loot != nil {
+			s.rotate()
+		}
+		return s.Loot != nil
+	case 0x0D: // Enter: submit a trivia answer, or the next mystery
+		if down && s.Trivia != nil {
+			if cur := s.Trivia.Cur; cur < len(s.Trivia.Done) && s.Trivia.Done[cur] {
+				s.Do("next", s.Now)
+			} else {
+				s.Trivia.Submit()
+			}
+		}
+		return s.Trivia != nil
+	}
+	if bit == 0 || s.Fire == nil {
+		return false
+	}
+	if down {
+		s.Keys |= bit
+	} else {
+		s.Keys &^= bit
+	}
+	return true
+}
+
+// Type adds typed text to a trivia guess (backspace removes).
+func (s *ArcadeState) Type(r rune) bool {
+	if s == nil || s.Screen != "play" || s.Trivia == nil || s.Paused {
+		return false
+	}
+	t := s.Trivia
+	switch {
+	case r == 8:
+		if rs := []rune(t.Guess); len(rs) > 0 {
+			t.Guess = string(rs[:len(rs)-1])
+		}
+	case r >= 32 && r != 127 && len([]rune(t.Guess)) < 40:
+		t.Guess += string(r)
+	default:
+		return false
+	}
+	return true
+}
+
+// Pointer: the mouse moved, went down or up (panel px). Clicks on the
+// arena go to the game (Skill Issue shots, Loot Goblin drags, steering).
+func (s *ArcadeState) Pointer(px, py float64, event string) bool {
+	if s == nil || s.Screen != "play" || s.Paused {
+		return false
+	}
+	s.MX, s.MY = px, py
+	switch event {
+	case "down":
+		s.MouseDown = true
+	case "up":
+		s.MouseDown = false
+	}
+	switch {
+	case s.Aim != nil:
+		if event == "down" && s.Ready <= 0 {
+			if x, y, ok := s.arenaPoint(px, py); ok {
+				s.Aim.Click(x, y)
+				return true
+			}
+		}
+		_, _, in := s.arenaPoint(px, py)
+		return in
+	case s.Loot != nil:
+		return s.lootPointer(px, py, event)
+	case s.Fire != nil:
+		_, _, in := s.arenaPoint(px, py)
+		return in && s.Rec.Mouse
+	}
+	return false
+}
+
+// RightClick rotates the dragged Loot Goblin item.
+func (s *ArcadeState) RightClick() bool {
+	if s == nil || s.Loot == nil || s.Screen != "play" {
+		return false
+	}
+	s.rotate()
+	return true
+}
+
+func (s *ArcadeState) rotate() {
+	if s.Drag != nil {
+		s.Drag.Rot = !s.Drag.Rot
+		return
+	}
+	// Not dragging: turn the bag item under the pointer in place.
+	g := LootGeomFor(s.Arena)
+	if cx, cy, ok := g.Cell(s.MX, s.MY); ok {
+		if j := s.Loot.At(cx, cy); j >= 0 {
+			p := s.Loot.Bag[j]
+			s.Loot.Move(j, p.CX, p.CY, true)
+		}
+	}
+}
+
+func (s *ArcadeState) lootPointer(px, py float64, event string) bool {
+	g := LootGeomFor(s.Arena)
+	l := s.Loot
+	switch event {
+	case "down":
+		if s.Ready > 0 {
+			return true
+		}
+		for i, r := range g.Offers {
+			if l.Offers[i] != nil && px >= r[0] && py >= r[1] && px < r[0]+r[2] && py < r[1]+r[3] {
+				// Grab it at its centre (offers are drawn smaller).
+				it := l.Offers[i]
+				s.Drag = &LootDrag{From: "offer", Idx: i, DX: float64(it.W) * g.C / 2, DY: float64(it.H) * g.C / 2}
+				return true
+			}
+		}
+		if cx, cy, ok := g.Cell(px, py); ok {
+			if j := l.At(cx, cy); j >= 0 {
+				p := l.Bag[j]
+				s.Drag = &LootDrag{From: "bag", Idx: j, DX: px - (g.Bag[0] + float64(p.CX)*g.C), DY: py - (g.Bag[1] + float64(p.CY)*g.C)}
+				return true
+			}
+		}
+		return false
+	case "up":
+		d := s.Drag
+		s.Drag = nil
+		if d == nil {
+			return false
+		}
+		if d.From == "bag" && g.InTrash(px, py) {
+			l.Drop(d.Idx)
+			return true
+		}
+		// Snap the item's top-left to the nearest cell.
+		x0, y0 := px-d.DX, py-d.DY
+		cx := int((x0-g.Bag[0])/g.C + 0.5)
+		cy := int((y0-g.Bag[1])/g.C + 0.5)
+		if d.From == "offer" {
+			l.Take(d.Idx, cx, cy, d.Rot)
+		} else {
+			l.Move(d.Idx, cx, cy, d.Rot)
+		}
+		return true
+	}
+	return s.Drag != nil
+}
+
+// LootGeom: Loot Goblin's board inside the arena.
+type LootGeom struct {
+	C      float64    // bag cell size
+	Bag    [4]float64 // x, y, w, h
+	Offers [arcade.LootOffers][4]float64
+	OC     float64 // cell size inside an offer slot
+	Trash  [4]float64
+}
+
+// LootGeomFor lays out the board in an arena rectangle.
+func LootGeomFor(a [4]float64) LootGeom {
+	var g LootGeom
+	c := a[2] / arcade.BagW
+	if h := a[3] / 8.9; h < c {
+		c = h
+	}
+	g.C = c
+	bw, bh := c*arcade.BagW, c*arcade.BagH
+	x0 := a[0] + (a[2]-bw)/2
+	g.Bag = [4]float64{x0, a[1], bw, bh}
+	y := a[1] + bh + c*0.35
+	sw := bw / arcade.LootOffers
+	g.OC = (sw - 12) / 3
+	for i := range g.Offers {
+		g.Offers[i] = [4]float64{x0 + float64(i)*sw + 4, y, sw - 8, g.OC*3 + 30}
+	}
+	y += g.OC*3 + 30 + c*0.25
+	g.Trash = [4]float64{x0, y, bw, c * 0.8}
+	return g
+}
+
+// Cell: the bag cell under a point.
+func (g LootGeom) Cell(px, py float64) (int, int, bool) {
+	if px < g.Bag[0] || py < g.Bag[1] || px >= g.Bag[0]+g.Bag[2] || py >= g.Bag[1]+g.Bag[3] {
+		return 0, 0, false
+	}
+	return int((px - g.Bag[0]) / g.C), int((py - g.Bag[1]) / g.C), true
+}
+
+// InTrash: whether a point is over the throw-away strip.
+func (g LootGeom) InTrash(px, py float64) bool {
+	t := g.Trash
+	return px >= t[0] && py >= t[1] && px < t[0]+t[2] && py < t[1]+t[3]
+}
+
+// ArcadeShareText: the result to paste anywhere (handoff §13), with the game's
+// line. Ranks only when real ones exist (none yet: local first).
+func ArcadeShareText(r arcade.Result, o arcade.Outcome) string {
+	score := arcade.Pretty(r.Game, r.Score)
+	var line string
+	switch r.Game {
+	case arcade.Fire:
+		line = fmt.Sprintf("I survived %d seconds in Don't Stand in the Fire. My healer is officially unemployed.", r.Score/1000)
+	case arcade.Aim:
+		line = fmt.Sprintf("I scored %s in Skill Issue (%.0f%% accuracy). Turns out it wasn't my mouse.", score, r.Accuracy)
+	case arcade.Loot:
+		line = fmt.Sprintf("I stuffed %s into my bags in Loot Goblin. My bags are full and my priorities are questionable.", score)
+	case arcade.NPC:
+		line = fmt.Sprintf("I named %d of 5 NPCs (%s) in Name That NPC. Apparently, those 10,000 hours in Azeroth paid off.", r.Correct, score)
+	case arcade.Flight:
+		line = fmt.Sprintf("I named %d of 5 flight points (%s) in Flight Path Trivia. Every gryphon ride paid off.", r.Correct, score)
+	}
+	if r.Daily {
+		line += " (today's challenge)"
+	}
+	return line + " Beat my score at AFKed.ai"
+}

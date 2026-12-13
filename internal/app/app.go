@@ -4,6 +4,7 @@
 package app
 
 import (
+	"afked/internal/arcade"
 	"afked/internal/intel"
 	"afked/internal/notify"
 	"afked/internal/personality"
@@ -75,6 +76,7 @@ type App struct {
 	// fix: "Which game is this?" searches by detected game key.
 	fix        map[string]briefing.FixSearch
 	refreshing map[string]bool // manual refreshes in flight (one per game)
+	arcadeRec  *arcade.Records // AFK Arcade records (arcade.json), loaded on first use
 	Store      *store.Store
 	Watcher    Poller
 	Fetchers   []sources.Fetcher

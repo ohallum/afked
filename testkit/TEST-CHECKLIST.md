@@ -191,3 +191,13 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 
 ## S. v0.75.1
 1. WoW Forever › Build Lab › Character: click "BiS · <spec>". Under the doll, Main Hand, Off Hand and Ranged show their item names (and the main-hand enchant in green).
+
+## T. v0.76.0: AFK Arcade
+1. Menu (☰) › Arcade (controller icon). You see "AFK Arcade", your level and XP bar, The Daily Sweat, and five games. Name That NPC and Flight Path Trivia say their questions are being checked.
+2. Don't Stand in the Fire › Practice: "Ready… Go!", then WASD or the arrows move the purple dot. Every orange shape warns before it turns red. Esc pauses and resumes. Click into your game: the run pauses. Die: the results show your time, XP and Copy result / Save score card.
+3. Skill Issue › Daily: click the targets for 30 s. The results show hits, missed targets, missed clicks, accuracy, reaction times and streak.
+4. Loot Goblin › Practice: drag drops into the bag, R or right-click rotates, Pass replaces a drop, and dragging a bag item onto the strip throws it away. The bag's gold is the score.
+5. Arcade settings: "Steer with the mouse instead", then hold the left button in the fire arena to steer.
+6. Minimize to the small icon mid-run and restore: the run is paused, not lost. Time to Play leaves immediately.
+7. Your Journey › Achievements lists the AFK Arcade achievements; unlocked titles and frames are in the Locker.
+8. Build Lab › WoW Forever › Character › BiS: weapons show by name (icons once the weekly item job has run).

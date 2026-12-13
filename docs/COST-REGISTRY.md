@@ -20,6 +20,7 @@ Labels: **[measured]** from code/CI, **[published]** provider's price page or do
 | 11 | Cloudflare R2 | Evaluated, **not recommended** | $0–~$60/month at 1M [published rates] | Usage-billed, no hard cap: violates §14 | Not to be activated |
 | 30 | GitHub Releases (signed automatic updates, v0.52.0) | Built; **off** until the founder adds `UPDATE_SIGNING_KEY` and `UPDATES_PUBLISH` (docs/UPDATES.md) | $0: public repo releases are free, no bandwidth bill [published] | None | Needs founder setup (secret + publishing) |
 | 31 | DuckDuckGo icon service (last-resort site icons, v0.50.0) | In use | $0, keyless | None | Reversible; flagged to founder |
+| 32 | Cloudflare Workers + D1 for AFK Arcade leaderboards (v0.76.0) | **Proposed, not built or deployed** (docs/proposals/ARCADE-LEADERBOARDS.md) | Free plan: $0 up to ~8k Arcade daily players (hard caps). Paid: $5 at 10k, ≈ $11 at 100k, ≈ $126–411 at 1M daily players per month [modeled from published 2026-12-13] | None until a payment method is added; paid plan has no hard cap (alert at $10 + kill switch) | **Needs founder approval** (spend, account, personal data: install hash + display names) |
 | 12 | Azure Artifact Signing | Not active | Price not shown on Microsoft's page (historically ~$10/month) [assumption] | Subscription | Only if distributing outside the Store; founder decision |
 | 13 | Domain afked.ai | Owned | Fixed business expense (excluded) | Annual renewal | Founder |
 | 14 | Go toolchain / standard library only | In use | $0 (no third-party modules) | None | — |
