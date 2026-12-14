@@ -46,6 +46,17 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 	r := 21.0
 	cx, cy := x+r, y+r
 	ring := Mix(TokBrandAfkPurple, 0x0D0B14, 0.7)
+	if h := f.Hero; h != nil {
+		best := -1
+		for _, it := range h.Equip {
+			if it != nil && it.Rarity > best {
+				best = it.Rarity
+			}
+		}
+		if best >= 0 {
+			ring = gearCol(best) // framed by your best gear
+		}
+	}
 	if f.Flash > 0 {
 		ring = 0xEF4444
 	} else if f.Glow > 0 {
@@ -66,13 +77,21 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 	hp := math.Max(0, f.HP)
 	O = append(O, Op{Kind: OpRoundRect, X: bx, Y: y + 4, W: bw, H: 16, Radius: 5, Fill: 0x1E1B29, Border: 0x2E2A3D, HasBorder: true})
 	if hp > 0 {
-		O = append(O, Op{Kind: OpRoundRect, X: bx + 1, Y: y + 5, W: math.Max(4, (bw-2)*hp/arcade.RaidMaxHP), H: 14, Radius: 4, Fill: HPColor(hp)})
+		O = append(O, Op{Kind: OpRoundRect, X: bx + 1, Y: y + 5, W: math.Max(4, (bw-2)*hp/f.MaxHP), H: 14, Radius: 4, Fill: HPColor(100 * hp / f.MaxHP)})
 	}
-	ht := fmt.Sprintf("%.0f / %.0f HP", math.Ceil(hp), arcade.RaidMaxHP)
+	if f.Shield > 0 {
+		O = append(O, Op{Kind: OpRoundRect, X: bx + 1, Y: y + 5, W: math.Max(4, (bw-2)*math.Min(1, f.Shield/f.MaxHP)), H: 5, Radius: 2, Fill: 0xE5E7EB})
+	}
+	ht := fmt.Sprintf("%.0f / %.0f HP", math.Ceil(hp), f.MaxHP)
+	if f.Shield > 0 {
+		ht += fmt.Sprintf("  +%.0f shield", f.Shield)
+	}
 	O = append(O, Op{Kind: OpText, X: bx + (bw-m.Width(ht, FontSmallB))/2, Y: y + 4, Text: ht, Font: FontSmallB, Color: 0xFFFFFF})
 	enc := f.Enc + 1
 	line := fmt.Sprintf("Tier %d %s  ·  Encounter %02d/20  ·  %d:%02d", f.Tier, arcade.TierName(f.Tier), enc, int(f.T())/60, int(f.T())%60)
-	if f.Practice > 0 {
+	if h := f.Hero; h != nil {
+		line = fmt.Sprintf("Adventure  ·  Level %d  ·  Tier %d %s  ·  Encounter %02d/20", h.Level, f.Tier, arcade.TierName(f.Tier), enc)
+	} else if f.Practice > 0 {
 		line = fmt.Sprintf("Practice  ·  %s  ·  Tier %d  ·  %d cleared", f.Encounter().Name, f.Tier, f.Completed)
 	} else if best := s.Rec.Rec(arcade.Fire).Best; best > 0 && s.Rec.Rec(arcade.Fire).Rules == arcade.RulesFor(arcade.Fire) {
 		line += "  ·  Best " + arcade.Pretty(arcade.Fire, best)
@@ -117,6 +136,22 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 	}
 	if f.HealBlock {
 		add("No healing", 0xEF4444)
+	}
+	if cd := f.BlinkCD(); cd > 0 {
+		if f.Ready("blink") {
+			add("Space: Blink ready", 0xC4B5FD)
+		} else {
+			add(fmt.Sprintf("Blink %.0f", math.Ceil(f.CD["blink"])), 0x8B8BA3)
+		}
+	}
+	if f.Imm[arcade.StFire] > 0 {
+		add("Fire immune", 0xFF8000)
+	}
+	if f.Imm[arcade.StPoison] > 0 {
+		add("Poison immune", 0xFF8000)
+	}
+	if f.SlowT > 0 {
+		add("Time slowed", 0xFDE68A)
 	}
 	h := 2*r + 4
 	if len(chips) > 0 {

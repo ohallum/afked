@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"strings"
 	"testing"
@@ -369,5 +370,154 @@ func TestTavern(t *testing.T) {
 	s.Do("theme:", arcNow)
 	if s.Theme != "" {
 		t.Fatal("All Side Quests")
+	}
+}
+
+// TestAdventureScreens (Endless Raid spec §11–18): the landing's
+// Adventure card, loot saved the moment it drops, the camp (RAID CLEARED,
+// the tier's loot, Continue), the character screen (equip, compare,
+// salvage, upgrades) and a wipe that goes back to the checkpoint.
+func TestAdventureScreens(t *testing.T) {
+	x := xp.New(arcNow)
+	s := &ArcadeState{}
+	s.norm()
+	if !strings.Contains(texts(arcBuild(s, &x)), "Endless Adventure") {
+		t.Fatal("the landing offers Endless Adventure")
+	}
+	if e := s.Do("adventure", arcNow); !e.Timer || !e.Save || s.Fire == nil || s.Fire.Hero == nil {
+		t.Fatal("start an adventure")
+	}
+	saved := false
+	var e ArcadeEffect
+	for i := 0; i < 60*60*10 && s.Screen == "play"; i++ {
+		s.Fire.HP = s.Fire.MaxHP
+		e = s.Advance(1.0 / 60)
+		saved = saved || e.Save
+		if i == 60*14 {
+			tx := texts(arcBuild(s, &x))
+			if !strings.Contains(tx, "Adventure") || !strings.Contains(tx, "Raid Finder") {
+				t.Fatalf("the adventure HUD: %s", tx)
+			}
+		}
+	}
+	if s.Screen != "camp" || !saved || !e.Save {
+		t.Fatalf("screen %q, saved %v", s.Screen, saved)
+	}
+	tx := texts(arcBuild(s, &x))
+	for _, want := range []string{"RAID CLEARED", "20/20 ENCOUNTERS SURVIVED", "NEXT TIER UNLOCKED", "Loot this tier", "Continue to Tier 2", "Character", "Save and return"} {
+		if !strings.Contains(tx, want) {
+			t.Errorf("camp lacks %q", want)
+		}
+	}
+	h := s.Rec.Hero
+	s.Do("hero", arcNow)
+	tx = texts(arcBuild(s, &x))
+	for _, want := range []string{"Level", "Equipped", "Stats", "Bag", "Equip", "Salvage", "Back to camp", "separate from your AFKed level"} {
+		if !strings.Contains(tx, want) {
+			t.Errorf("the character screen lacks %q", want)
+		}
+	}
+	it := h.Bag[0]
+	if s.Do("equip:"+it.ID, arcNow); h.Equip[it.Slot] != it {
+		t.Fatal("equip")
+	}
+	if len(h.Bag) > 0 {
+		n := len(h.Bag)
+		if s.Do("salvage:"+h.Bag[0].ID, arcNow); len(h.Bag) != n-1 {
+			t.Fatal("salvage")
+		}
+	}
+	if h.Pending > 0 {
+		before := h.Pending
+		s.Do("upgrade:"+h.Offer[0], arcNow)
+		if h.Pending != before-1 {
+			t.Fatal("choose an upgrade")
+		}
+	}
+	s.Do("camp", arcNow)
+	if s.Screen != "camp" {
+		t.Fatal("back to camp")
+	}
+	if e := s.Do("continue", arcNow); !e.Timer || s.Screen != "play" || s.Fire.Tier != 2 {
+		t.Fatal("Continue starts tier 2")
+	}
+	for e := s.Advance(0); !e.Finished; e = s.Advance(1.0 / 30) {
+	}
+	s.Out = s.Rec.Record(s.Res, arcNow)
+	tx = texts(arcBuild(s, &x))
+	for _, want := range []string{"YOU WIPED.", "Character level", "Back to Tier 2", "Level 2 raider"} {
+		if !strings.Contains(tx, want) && !(want == "Level 2 raider" && strings.Contains(tx, "raider")) {
+			t.Errorf("adventure results lack %q", want)
+		}
+	}
+	if s.Rec.Rec(arcade.Fire).Best != 0 || h.Wipes != 1 {
+		t.Fatal("Adventure keeps out of the ranked best")
+	}
+	s.Do("adventure", arcNow)
+	if s.Fire.Tier != 2 || s.Fire.Hero != h {
+		t.Fatal("back to the checkpoint, same raider")
+	}
+}
+
+// TestTriviaCelebrates (founder, 2026-12-13: "use up more space where the
+// game is and create animations when I get something right"): Loremaster
+// Trivia's answers fill the window, and a right answer bursts (sparks, the
+// points rising, the streak calling out), with a still version for reduced
+// motion. A wrong answer doesn't celebrate.
+func TestTriviaCelebrates(t *testing.T) {
+	x := xp.New(arcNow)
+	s := &ArcadeState{Theme: "tavern"}
+	s.norm()
+	s.Do("practice:flight:120", arcNow)
+	right := func() {
+		for i := 0; i < 60; i++ {
+			s.Advance(1.0 / 60)
+		}
+		q := s.Trivia.Qs[s.Trivia.Cur]
+		for i, o := range s.Trivia.Opts[s.Trivia.Cur] {
+			if o == q.Answer {
+				s.Trivia.Choose(i)
+			}
+		}
+		s.Advance(0.2)
+	}
+	right()
+	L := arcBuild(s, &x)
+	gain := fmt.Sprintf("+%d", s.Trivia.Gain)
+	if s.Trivia.Gain <= 0 || !strings.Contains(texts(L), gain) {
+		t.Fatalf("a right answer shows its points rising (%s)", gain)
+	}
+	var biggest float64
+	for _, h := range L.Hits {
+		if strings.HasPrefix(h.URL, "pick:") {
+			biggest = math.Max(biggest, h.H)
+		}
+	}
+	for s.Trivia.Reveal > 0 {
+		s.Advance(1.0 / 60)
+	}
+	L = arcBuild(s, &x)
+	for _, h := range L.Hits {
+		if strings.HasPrefix(h.URL, "pick:") && (h.H < 56 || h.W < 400) {
+			t.Fatalf("answers fill the room: %.0f×%.0f", h.W, h.H)
+		}
+	}
+	right()
+	if s.Trivia.Streak < 2 || !strings.Contains(texts(arcBuild(s, &x)), "streak!") {
+		t.Fatal("a streak calls itself out")
+	}
+	sparks := func(L Layout) int {
+		n := 0
+		for _, o := range append(L.Content, L.Header...) {
+			if o.Kind == OpRoundRect && o.W < 10 && o.Radius == o.W/2 && o.Alpha > 0 && o.Alpha < 1 {
+				n++
+			}
+		}
+		return n
+	}
+	moving := sparks(arcBuild(s, &x))
+	still := sparks(Build(briefing.Briefing{}, UIState{Page: PageArcade, Arcade: s, XP: &x, ReduceMotion: true}, ApproxMeasurer{}, 560, 980, arcNow))
+	if moving < 20 || still >= moving {
+		t.Fatalf("sparks: %d moving, %d with reduced motion", moving, still)
 	}
 }

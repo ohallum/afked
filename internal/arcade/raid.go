@@ -193,6 +193,28 @@ type RaidRun struct {
 	Flash               float64  // red flash on damage (seconds)
 	Glow                float64  // green glow on healing
 
+	// Endless Adventure (nil in Ranked and practice: standardized).
+	Hero      *Hero
+	MaxHP     float64
+	Shield    float64            // absorbs damage first (Last Stand, Last Light)
+	CD        map[string]float64 // ability and legendary cooldowns (seconds left)
+	Imm       map[string]float64 // damage kinds you're immune to (seconds left)
+	SlowT     float64            // Hourglass: enemies and projectiles at half speed
+	SprintT   float64            // Sprint: faster for a moment
+	Drops     []*LootDrop        // loot on the floor (shown in safe moments)
+	Toast     string             // "Loot: …", "Level up!", "Cheat Death!"
+	ToastT    float64            // seconds the toast shows
+	ToastCol  uint32             // its colour (a rarity's)
+	CampWait  bool               // Adventure camp: waits for Continue
+	XPGained  int                // character XP this run
+	Levels    int                // character levels this run
+	Looted    []*Gear            // what dropped this run (results)
+	Day       string             // today, for the legendary collection
+	Saved     bool               // set when the hero changed (the app saves)
+	usedLast  bool
+	usedCheat bool
+	actPrev   bool
+
 	rng   *RNG
 	in    FireInput
 	Log   []FireInput
@@ -203,6 +225,7 @@ type RaidRun struct {
 type FireInput struct {
 	Tick   int
 	Dir    uint8
+	Act    bool // Space: Blink / Shadowstep (Adventure)
 	Mouse  bool
 	MX, MY float64
 }
@@ -221,12 +244,75 @@ func NewRaid(seed uint64, ranked bool, practice, tier int) *RaidRun {
 	if tier < 1 {
 		tier = 1
 	}
-	r := &RaidRun{Seed: seed, X: 0.5, Y: 0.62, HP: RaidMaxHP, Ranked: ranked, Practice: practice, Tier: tier, rng: NewRNG(seed), clock: map[string]float64{}}
+	r := &RaidRun{Seed: seed, X: 0.5, Y: 0.62, HP: RaidMaxHP, MaxHP: RaidMaxHP, Ranked: ranked, Practice: practice, Tier: tier, rng: NewRNG(seed), clock: map[string]float64{}}
 	if practice > 0 {
 		r.Enc = practice - 1
 	}
 	r.startEncounter()
 	return r
+}
+
+// LootDrop is gear lying on the floor (it's already in the bag: picking it
+// up is for the eyes, and it never needs to be fetched mid-fight).
+type LootDrop struct {
+	Gear      *Gear
+	X, Y      float64
+	Born, End float64
+}
+
+// NewAdventure starts an Adventure run at the character's checkpoint.
+func NewAdventure(h *Hero, day string) *RaidRun {
+	h.norm()
+	r := NewRaid(h.Seed^uint64(h.Tier)*0x9E3779B97F4A7C15^uint64(h.Wipes+1)*0x2545F4914F6CDD1D, false, 0, h.Tier)
+	r.Hero, r.Day = h, day
+	r.MaxHP = h.MaxHP()
+	r.HP = r.MaxHP
+	r.CD, r.Imm = map[string]float64{}, map[string]float64{}
+	return r
+}
+
+// Adventure: whether this is an Adventure run.
+func (r *RaidRun) Adventure() bool { return r.Hero != nil }
+
+// cool: a cooldown, shortened by cooldown reduction.
+func (r *RaidRun) cool(name string, secs float64) {
+	r.CD[name] = secs * (1 - r.Hero.Stat(StCDR))
+}
+
+// Ready: whether an ability's cooldown is over.
+func (r *RaidRun) Ready(name string) bool { return r.CD[name] <= 0 }
+
+// BlinkCD: Blink's (or Shadowstep's) cooldown, 0 when it can't be used.
+func (r *RaidRun) BlinkCD() float64 {
+	if r.Hero == nil {
+		return 0
+	}
+	switch {
+	case r.Hero.Rank("blink") > 0:
+		return 12 - 2*float64(r.Hero.Rank("blink"))
+	case r.Hero.Has("shadowstep"):
+		return 8
+	}
+	return 0
+}
+
+func (r *RaidRun) toast(t string, col uint32) {
+	r.Toast, r.ToastT, r.ToastCol = t, 3, col
+}
+
+// damageKind: which resistance a cause meets ("" = none, only armour).
+func damageKind(cause string) string {
+	switch cause {
+	case "fire", "living bomb", "adrenaline", "flame buffet", "elemental", "whelp":
+		return StFire
+	case "frost", "frost blast":
+		return StFrost
+	case "shadow", "void", "beam", "doom", "marks":
+		return StShadow
+	case "poison", "blood siphon", "slime", "blood":
+		return StPoison
+	}
+	return ""
 }
 
 // T: seconds survived.
@@ -305,9 +391,16 @@ func (r *RaidRun) Step() {
 	if r.Dead {
 		return
 	}
+	if r.CampWait {
+		return // the Adventure camp waits for Continue
+	}
 	r.Tick++
 	dt := Tick
 	r.PhaseT += dt
+	r.ToastT = math.Max(0, r.ToastT-dt)
+	if r.Hero != nil {
+		r.adventureTick(dt)
+	}
 	r.Inv = math.Max(0, r.Inv-dt)
 	r.Flash = math.Max(0, r.Flash-dt)
 	r.Glow = math.Max(0, r.Glow-dt)
@@ -321,6 +414,10 @@ func (r *RaidRun) Step() {
 		r.collect()
 		return
 	case "camp":
+		if r.Hero != nil {
+			r.CampWait = true
+			return
+		}
 		if r.PhaseT >= RaidCamp {
 			r.Tier++
 			r.Enc = 0
@@ -364,6 +461,9 @@ func (r *RaidRun) borrow(i int) {
 }
 
 func (r *RaidRun) endEncounter() {
+	if r.Hero != nil {
+		r.adventureClear()
+	}
 	r.Completed++
 	if !r.encHurt {
 		r.Flawless++
@@ -389,6 +489,9 @@ func (r *RaidRun) endEncounter() {
 		}
 		r.tierHealed, r.tierHurt = false, false
 		r.heal(25)
+		if r.Hero != nil {
+			r.adventureTier()
+		}
 		r.Phase, r.PhaseT = "camp", 0
 		r.Zones, r.Beams, r.Shots, r.Enemies, r.Pickups, r.Blocks = nil, nil, nil, nil, nil, nil
 		r.Bomb, r.Inject, r.Doom, r.Polarity = 0, 0, 0, 0
@@ -403,9 +506,19 @@ func (r *RaidRun) move() {
 	if r.Haste > 0 {
 		speed *= 1.4
 	}
+	slow := 0.6
+	if r.Hero != nil {
+		speed *= 1 + r.Hero.Stat(StSpeed)
+		if r.SprintT > 0 {
+			speed *= 1.4
+		}
+		if r.Hero.Has("stormforged") {
+			slow = 0.8
+		}
+	}
 	for _, z := range r.Zones { // sand slows
 		if z.Kind == "sand" && !z.Burst && r.active(z) && r.inZone(z, r.X, r.Y) {
-			speed *= 0.6
+			speed *= slow
 			break
 		}
 	}
@@ -460,11 +573,29 @@ func (r *RaidRun) move() {
 
 // hurt: a hit (brief immunity after), scaled by the tier.
 func (r *RaidRun) hurt(base float64, cause string) {
-	if r.Inv > 0 || r.Dead {
+	if r.Inv > 0 || r.Dead || r.Phase != "fight" {
 		return
 	}
+	if r.Hero != nil && r.Hero.Has("aegis") && r.Ready("aegis") {
+		r.cool("aegis", 15) // Frozen Aegis takes the whole hit
+		r.Inv = 0.7
+		r.toast("Frozen Aegis absorbed it", 0x6EC8FF)
+		return
+	}
+	before := r.HP
 	r.take(base*tierDamage(r.Tier), cause)
 	r.Inv = 0.7
+	if h := r.Hero; h != nil && !r.Dead {
+		if before-r.HP >= 25 && h.Rank("divine") > 0 && r.Ready("divine") {
+			r.Inv = 1.5
+			r.cool("divine", 48-8*float64(h.Rank("divine")))
+			r.toast("Divine Protection", 0xFDE68A)
+		}
+		if h.Rank("sprint") > 0 && r.Ready("sprint") {
+			r.SprintT = 1.5
+			r.cool("sprint", 8)
+		}
+	}
 }
 
 // burn: damage over time (no immunity), per second.
@@ -476,10 +607,60 @@ func (r *RaidRun) take(d float64, cause string) {
 	if d <= 0 || r.Phase != "fight" {
 		return
 	}
+	if h := r.Hero; h != nil && cause != "decimate" {
+		k := damageKind(cause)
+		if r.Imm[k] > 0 {
+			return
+		}
+		if k == StFire && h.Has("flamewalker") && r.Ready("flamewalker") {
+			r.Imm[k] = 3
+			r.cool("flamewalker", 20)
+			r.toast("Flamewalker: immune to fire", 0xFF8000)
+			return
+		}
+		if k == StPoison && h.Has("plaguewarden") && r.Ready("plaguewarden") {
+			r.Imm[k] = 4
+			r.cool("plaguewarden", 15)
+			r.toast("Plaguewarden: poison neutralized", 0x7BD34A)
+			return
+		}
+		d *= 1 - h.Stat(StDR)
+		if k != "" {
+			d *= 1 - h.Stat(k)
+		}
+		if r.Shield > 0 {
+			a := math.Min(r.Shield, d)
+			r.Shield -= a
+			d -= a
+			if d <= 0 {
+				return
+			}
+		}
+	}
 	r.HP -= d
 	r.DamageTaken += d
 	r.Flash = 0.25
 	r.encHurt, r.tierHurt = true, true
+	if h := r.Hero; h != nil {
+		switch {
+		case r.HP <= 0 && h.Has("phoenix") && (h.Phoenix == 0 || r.Tier >= h.Phoenix+5):
+			h.Phoenix, r.HP, r.Inv, r.Saved = r.Tier, math.Min(30, r.MaxHP), 2, true
+			r.toast("Heart of the Phoenix: back from the ashes!", 0xFF8000)
+		case r.HP <= 0 && h.Rank("cheatdeath") > 0 && !r.usedCheat:
+			r.usedCheat, r.HP, r.Inv = true, 1, 1.5
+			r.toast("Cheat Death!", 0xFDE68A)
+		}
+		if r.HP > 0 && r.HP < r.MaxHP*0.25 && h.Rank("laststand") > 0 && !r.usedLast {
+			r.usedLast = true
+			r.Shield += 15 * float64(h.Rank("laststand"))
+			r.toast("Last Stand", 0xFDE68A)
+		}
+		if r.HP > 0 && r.HP < r.MaxHP*0.2 && h.Has("lastlight") && r.Ready("lastlight") {
+			r.Shield += 30
+			r.cool("lastlight", 45)
+			r.toast("Last Light of the Fallen", 0xFF8000)
+		}
+	}
 	if r.HP <= 0 {
 		r.Cause = cause
 	}
@@ -489,7 +670,7 @@ func (r *RaidRun) heal(n float64) {
 	if r.HealBlock || r.Dead {
 		return
 	}
-	got := math.Min(n, RaidMaxHP-r.HP)
+	got := math.Min(n, r.MaxHP-r.HP)
 	if got <= 0 {
 		return
 	}
@@ -605,6 +786,9 @@ func (r *RaidRun) world(dt float64) {
 	r.Beams = bk
 	sk := r.Shots[:0]
 	sp := tierSpeed(r.Tier)
+	if r.SlowT > 0 {
+		sp *= 0.5 // Hourglass of Eternity
+	}
 	for _, s := range r.Shots {
 		s.X += s.VX * sp * dt
 		s.Y += s.VY * sp * dt
@@ -663,14 +847,22 @@ func (r *RaidRun) collect() {
 		if t > p.End {
 			continue
 		}
-		if math.Hypot(r.X-p.X, r.Y-p.Y) < 0.04 {
+		reach, eff := 0.04, 1.0
+		if r.Hero != nil {
+			reach *= 1 + r.Hero.Stat(StPickup)
+			eff += r.Hero.Stat(StPotion)
+			if r.Hero.Has("chalice") && r.rng.Float() < 0.25 {
+				eff *= 2
+			}
+		}
+		if math.Hypot(r.X-p.X, r.Y-p.Y) < reach {
 			switch p.Kind {
 			case "potion":
 				r.Potions++
-				r.heal(25)
+				r.heal(25 * eff)
 			case "greater":
 				r.Potions++
-				r.heal(50)
+				r.heal(50 * eff)
 			case "poison":
 				r.PoisonBuff = 5
 			case "spore":
@@ -911,10 +1103,14 @@ func segRect(x0, y0, x1, y1 float64, b Block) bool {
 
 // Result of a finished run.
 func (r *RaidRun) Result() Result {
-	return Result{Game: Fire, Score: r.Score(), Seconds: r.T(), Hurt: r.DamageTaken > 0, Completed: r.Dead,
+	res := Result{Game: Fire, Score: r.Score(), Seconds: r.T(), Hurt: r.DamageTaken > 0, Completed: r.Dead,
 		Hits: r.Completed, Streak: r.Flawless, Tier: r.Tier, Practice: r.Practice > 0,
 		Raid: &RaidFacts{Tier: r.Tier, Enc: r.Enc + 1, Cleared: r.Completed, Potions: r.Potions, Flawless: r.Flawless, Damage: r.DamageTaken, Healed: r.Healed,
 			Cause: r.Cause, NoHeal: r.ClearedNoHeal, NoDamage: r.ClearedNoDamage, Dance: r.DancedClean, Whelps: r.WhelpsSurvived}}
+	if h := r.Hero; h != nil {
+		res.Raid.Adventure, res.Raid.Level, res.Raid.XP, res.Raid.Loot, res.Raid.Legendary = true, h.Level, r.XPGained, r.Looted, len(h.Found)
+	}
+	return res
 }
 
 // ReplayFire re-runs a logged ranked run and returns its score; a
@@ -936,3 +1132,154 @@ func ReplayFire(seed uint64, log []FireInput, maxTicks int) int {
 var DeathLines = []string{"Your healer has left the group.", "That's a 50 DKP minus.", "You had one job.", "The floor is not a healing mechanic.", "Repair bill incoming.",
 	"The raid leader is typing...", "Have you considered fishing?", "Imagine reading the raid guide.", "Congratulations, Floor Tank.", "Skill issue detected.",
 	"The whelps send their regards.", "Maybe try a different talent build.", "You stood in the fire. Again."}
+
+// --- Endless Adventure ---
+
+func (r *RaidRun) adventureTick(dt float64) {
+	for k, v := range r.CD {
+		r.CD[k] = v - dt
+	}
+	for k, v := range r.Imm {
+		r.Imm[k] = math.Max(0, v-dt)
+	}
+	r.SlowT = math.Max(0, r.SlowT-dt)
+	r.SprintT = math.Max(0, r.SprintT-dt)
+	if r.Phase != "fight" {
+		return
+	}
+	h := r.Hero
+	if reg := h.Stat(StRegen); reg > 0 && !r.HealBlock && r.HP < r.MaxHP {
+		got := math.Min(reg*dt, r.MaxHP-r.HP)
+		r.HP += got
+		r.Healed += got
+	}
+	if h.Has("hourglass") && r.Ready("hourglass") {
+		r.SlowT = 3
+		r.cool("hourglass", 20)
+	}
+	// Blink / Shadowstep on Space (on press, not hold).
+	act := r.in.Act
+	if act && !r.actPrev && r.BlinkCD() > 0 && r.Ready("blink") {
+		dx, dy := 0.0, 0.0
+		if r.in.Mouse {
+			dx, dy = r.in.MX-r.X, r.in.MY-r.Y
+		} else {
+			if r.in.Dir&DirUp != 0 {
+				dy--
+			}
+			if r.in.Dir&DirDown != 0 {
+				dy++
+			}
+			if r.in.Dir&DirLeft != 0 {
+				dx--
+			}
+			if r.in.Dir&DirRight != 0 {
+				dx++
+			}
+		}
+		if d := math.Hypot(dx, dy); d > 0.001 {
+			step := math.Min(0.16, d)
+			if !r.in.Mouse {
+				step = 0.16
+			}
+			r.X = math.Max(RaidPlayerR, math.Min(1-RaidPlayerR, r.X+dx/d*step))
+			r.Y = math.Max(RaidPlayerR, math.Min(1-RaidPlayerR, r.Y+dy/d*step))
+			r.cool("blink", r.BlinkCD())
+			r.Inv = math.Max(r.Inv, 0.2)
+		}
+	}
+	r.actPrev = act
+	// Loot on the floor: picked up by touch, or when the fight starts.
+	keep := r.Drops[:0]
+	for _, d := range r.Drops {
+		if math.Hypot(r.X-d.X, r.Y-d.Y) > 0.05 && r.PhaseT < 0.6 {
+			keep = append(keep, d)
+		}
+	}
+	r.Drops = keep
+}
+
+// gainXP: character XP (and its level-ups) during a run.
+func (r *RaidRun) gainXP(n int) {
+	if lv := r.Hero.GainXP(n); lv > 0 {
+		r.Levels += lv
+		r.toast(fmt.Sprintf("Level %d!", r.Hero.Level), 0xFDE68A)
+		nmax := r.Hero.MaxHP()
+		r.HP += math.Max(0, nmax-r.MaxHP)
+		r.MaxHP = nmax
+	}
+	r.XPGained += n
+	r.Saved = true
+}
+
+// drop gives a piece of gear: into the bag now (saved), on the floor to see.
+func (r *RaidRun) drop(g *Gear) {
+	r.Hero.AddLoot(g, r.Day)
+	r.Looted = append(r.Looted, g)
+	x, y := r.free(0.15)
+	r.Drops = append(r.Drops, &LootDrop{Gear: g, X: x, Y: y, Born: r.T()})
+	if g.Rarity == Legendary {
+		r.toast("LEGENDARY: "+g.Name, GearColors[Legendary])
+	} else {
+		r.toast("Loot: "+g.Name, GearColors[g.Rarity])
+	}
+	r.Saved = true
+}
+
+// adventureClear: an encounter survived in Adventure: XP, maybe loot.
+func (r *RaidRun) adventureClear() {
+	h := r.Hero
+	xp := 10 + 3*r.Tier
+	if !r.encHurt {
+		xp += 5 + 2*r.Tier
+		if h.Has("ancients") {
+			r.heal(20)
+		}
+	}
+	if n := h.Rank("secondwind"); n > 0 {
+		r.heal(10 * float64(n))
+	}
+	r.usedLast = false
+	r.gainXP(xp)
+	key := fmt.Sprintf("%d:%d", r.Tier, r.Enc+1)
+	if !h.Looted[key] {
+		h.Looted[key] = true // rolled once, ever: reloading never rerolls
+		g := NewRNG(h.Seed ^ uint64(r.Tier)*0x9E3779B97F4A7C15 ^ uint64(r.Enc+1)*0xBF58476D1CE4E5B9)
+		if g.Float() < 0.3 {
+			r.drop(MakeGear(g, r.Tier, r.Enc+1, Poor))
+		}
+	}
+}
+
+// adventureTier: a raid tier cleared in Adventure: a guaranteed reward,
+// XP, and the next tier becomes the checkpoint.
+func (r *RaidRun) adventureTier() {
+	h := r.Hero
+	key := fmt.Sprintf("%d:clear", r.Tier)
+	if !h.Looted[key] {
+		h.Looted[key] = true
+		g := NewRNG(h.Seed ^ uint64(r.Tier)*0x94D049BB133111EB ^ 0xC1EA2)
+		r.drop(MakeGear(g, r.Tier, RaidEncounters, Uncommon))
+	}
+	r.gainXP(50 * r.Tier)
+	h.Tier = r.Tier + 1
+	h.BestTier = max(h.BestTier, h.Tier)
+	r.usedCheat = false
+	r.Saved = true
+}
+
+// Continue leaves the Adventure camp for the next tier (gear and upgrades
+// chosen at camp count from here).
+func (r *RaidRun) Continue() {
+	if !r.CampWait {
+		return
+	}
+	r.CampWait = false
+	nmax := r.Hero.MaxHP()
+	r.HP = math.Min(nmax, r.HP+math.Max(0, nmax-r.MaxHP))
+	r.MaxHP = nmax
+	r.Tier++
+	r.Enc = 0
+	r.Drops = nil
+	r.startEncounter()
+}

@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.80.0",
+  "date": "2026-12-13",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Endless Adventure: bosses in Don't Stand in the Fire drop loot for your own raider, from Poor to ten unique Legendaries, and gear makes you stronger in the fights."
+   },
+   {
+    "kind": "new",
+    "text": "A character screen: what you're wearing, your stats, and your bag with comparisons. Equip, favourite or salvage, or equip every upgrade at once."
+   },
+   {
+    "kind": "new",
+    "text": "Your raider levels up and picks upgrades like Blink and Cheat Death, with a raid camp between tiers and a saved checkpoint."
+   },
+   {
+    "kind": "new",
+    "text": "Loremaster Trivia now fills the window and celebrates every right answer with sparks, rising points and streak callouts."
+   }
+  ]
+ },
+ {
   "version": "0.79.0",
   "date": "2026-12-13",
   "changes": [

@@ -153,8 +153,14 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Raid camp between tiers (+25 HP) (§16, basic) | Implemented | arcade:TestRaidEndless |
 | Raid warnings and new-ability announcements, clear of active hazards (§20) | Implemented | layout:TestArcadeRuns |
 | YOU WIPED., death lines, results, Pull Again, Practice Mechanic (§24) | Implemented (no level/equipment/rank rows until Adventure and leaderboards) | layout:TestArcadeRuns |
-| Achievements (§23) except Legendary and World First | Implemented (15) | xp:TestArcadeXP |
-| Endless Adventure: levels, equipment, rarities, Legendaries, camp shop, save and resume (§3, §11–18) | **Next round** (Phase 3) | — |
+| Achievements (§23) except World First | Implemented (18) | xp:TestArcadeXP |
+| Endless Adventure: character level (infinite), XP, an upgrade choice every second level from the spec's 16-upgrade pool with rank limits (§11) | Implemented (v0.80.0); real-Windows pass pending | arcade:TestHeroGear |
+| Loot: 30% per encounter, guaranteed on a tier clear; six slots; eleven stats; item levels with no maximum; the spec's rarity table, Legendary the top (§12–13) | Implemented | arcade:TestLootTable, TestAdventure |
+| The ten Legendaries with their effects; loot beam and announcement; collection; no invulnerability combos (§14) | Implemented (no sound: AFKed plays none yet) | arcade:TestLegendaryEffects |
+| Character screen: slots, stats, recent loot, rarity, item level, compare, effects; Equip, Favorite, Salvage; quick-equip recommendation that can be turned off; never mid-fight (§15) | Implemented | layout:TestAdventureScreens |
+| Raid camp: RAID CLEARED, guaranteed potion and gear, upgrade choice, stats, next tier, Continue, save and return (§16) | Implemented | layout:TestAdventureScreens |
+| Three separate progressions shown apart: AFKed level, raider level, raid tier (§17) | Implemented | layout:TestAdventureScreens |
+| Save and resume: character, gear, bag, upgrades and the tier checkpoint saved locally; loot saved as it drops; no rerolls (§18) | Implemented (resumes at the tier's checkpoint, not mid-tier) | arcade:TestAdventure |
 | Global leaderboards, World First (§19) | **Blocked**: founder approval (score server) | docs/proposals/ARCADE-LEADERBOARDS.md |
 | Audio, balancing, multi-hour endurance (§30 Phase 5) | Deferred | — |
 | Original names and shapes only; no Blizzard boss names or art (§29) | Implemented (encounter names are AFKed's own) | arcade/raid_encounters.go |

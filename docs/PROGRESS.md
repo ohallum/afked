@@ -8,6 +8,19 @@
 
 
 
+## 2026-12-13 — v0.80.0: Endless Adventure (loot and a character screen) and a bigger Loremaster Trivia
+- **Endless Adventure** (founder: loot that makes your character better in the boss fights, a character screen, loot drops):
+  - Bosses drop gear (30% each, guaranteed on a tier clear) in six slots, Poor to Legendary. The loot falls in a beam of its rarity colour and goes straight to your bag.
+  - All ten Legendaries from the spec, with their effects.
+  - The character screen shows what you're wearing, your stats, and your bag with ▲/▼ comparisons. Equip, Favorite, Salvage (for character XP) and "Equip all upgrades".
+  - Your raider levels up forever, with an upgrade choice every second level (Vitality, Blink, Cheat Death and more).
+  - The raid camp between tiers: RAID CLEARED, the tier's loot, an upgrade, Continue.
+  - Saved locally with a tier checkpoint; a wipe sends you back to it.
+- **Loremaster Trivia** (founder: "use up more space where the game is and create animations when I get something right"):
+  - Big score, streak and right-answer tiles, a large question, and full-width answers that fill the window.
+  - A right answer bursts with sparks and rising points, its card glows, the tiles pop and a streak calls itself out. A wrong answer shakes. Reduced motion keeps still versions.
+- **Next:** leaderboards (founder approval for the score server), sound, balance from beta notes.
+
 ## 2026-12-13 — v0.79.0: Don't Stand in the Fire becomes an Endless Raid (spec Phases 1–2)
 - **The raid:** 20 encounters, Don't Stand in the Fire to Everything Is on Fire, then the next tier, forever (Raid Finder, Normal, Heroic … Endless Prestige). Each encounter has its primary mechanic and abilities that unlock at tiers 3, 5, 8 and 11; from tier 16 encounters borrow each other's mechanics.
 - **Health:** 100 HP, a portrait and bar (green, yellow, red, heartbeat under 10%), potions (25 HP, greater 50 HP), a camp between tiers.

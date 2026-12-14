@@ -53,8 +53,13 @@ func buildArcade(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	if s.Screen == "result" {
 		title, tcol = th.GameName(s.Game), T.Text
 	}
-	if s.Screen == "raidpick" {
+	switch s.Screen {
+	case "raidpick":
 		title, tcol = "Practice Arena", T.Text
+	case "hero":
+		title, tcol = "Your raider", T.Text
+	case "camp":
+		title, tcol = "Raid camp", T.Text
 	}
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: line1(m, title, arcTitle, inner-150), Font: arcTitle, Color: tcol})
 	if th.Exit != "" && s.Screen != "result" {
@@ -71,7 +76,11 @@ func buildArcade(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 			sub = "Ranked Gauntlet: today's raid, the same for everyone"
 		}
 	}
-	if s.Screen == "raidpick" {
+	if s.Screen == "hero" || s.Screen == "camp" {
+		sub = "Endless Adventure: gear, levels and upgrades carry over between runs"
+	} else if s.Res.Raid != nil && s.Res.Raid.Adventure && s.Screen == "result" {
+		sub = "Endless Adventure: back to your checkpoint, keep your loot"
+	} else if s.Screen == "raidpick" {
 		sub = th.GameName(arcade.Fire) + ": practise any encounter you've reached"
 	} else if s.Screen == "result" && s.Res.Practice {
 		sub = "Practice Arena: doesn't count for rankings"
@@ -82,7 +91,11 @@ func buildArcade(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	var O []Op
 	var H []Hit
 	var h float64
-	if s.Screen == "raidpick" {
+	if s.Screen == "hero" {
+		O, H, h = heroView(m, s, st, pad, inner)
+	} else if s.Screen == "camp" && s.Fire != nil {
+		O, H, h = campView(m, s, st, pad, inner)
+	} else if s.Screen == "raidpick" {
 		O, H, h = raidPick(m, s, st, pad, inner)
 	} else if s.Screen == "result" {
 		O, H, h = arcadeResult(m, s, st, pad, inner, now)
@@ -327,7 +340,12 @@ func arcadeLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 		}
 		arcBtn(&O, &H, m, st, bx, by, "Practice", "practice:"+string(g.ID), pk, false)
 	}
-	y += gh + 20
+	y += gh + 12
+	if th.Has(arcade.Fire) {
+		y += adventureCard(m, s, st, &O, &H, pad, y, w) + 20
+	} else {
+		y += 8
+	}
 	// Hall of Legends: your records (global rankings need the score server).
 	if th.BoardName != "" {
 		O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: th.BoardName, Font: FontTitle, Color: arcAccent})
@@ -452,7 +470,7 @@ func arcadePlay(b briefing.Briefing, st UIState, s *ArcadeState, m Measurer, wid
 	case s.Trivia != nil:
 		var to []Op
 		var th []Hit
-		to, th, ah = triviaView(m, s, st, pad, y, inner)
+		to, th, ah = triviaView(m, s, st, pad, y, inner, avail)
 		O, H = append(O, to...), append(H, th...)
 		s.Arena = [4]float64{}
 	case s.Loot != nil:
@@ -472,6 +490,7 @@ func arcadePlay(b briefing.Briefing, st UIState, s *ArcadeState, m Measurer, wid
 		s.Arena = a
 		if s.Fire != nil {
 			game = append(game, raidView(m, s, a, st.ReduceMotion)...)
+			game = append(game, raidLootView(m, s.Fire, a, st.ReduceMotion)...)
 		} else {
 			game = append(game, aimView(m, s, a)...)
 		}
@@ -782,7 +801,7 @@ func controllerIcon(cx, cy float64, c Color) []Op {
 	}
 }
 
-func triviaView(m Measurer, s *ArcadeState, st UIState, x, y, w float64) ([]Op, []Hit, float64) {
+func triviaView(m Measurer, s *ArcadeState, st UIState, x, y, w, avail float64) ([]Op, []Hit, float64) {
 	T := Theme
 	t := s.Trivia
 	var O []Op
@@ -802,10 +821,50 @@ func triviaView(m Measurer, s *ArcadeState, st UIState, x, y, w float64) ([]Op, 
 		if t.Length > 0 {
 			frac = math.Min(1, t.T()/t.Length)
 		}
-		O = append(O, Op{Kind: OpRoundRect, X: x, Y: y + 6, W: w, H: 4, Radius: 2, Fill: Mix(0xFFFFFF, T.CardBg, 0.1)},
-			Op{Kind: OpRoundRect, X: x, Y: y + 6, W: math.Max(4, w*frac), H: 4, Radius: 2, Fill: 0x22D3EE})
-		O = append(O, gameGlyph(arcade.Flight, x+w*frac-11, y-3, 22)...)
-		y += 28
+		O = append(O, Op{Kind: OpRoundRect, X: x, Y: y + 8, W: w, H: 6, Radius: 3, Fill: Mix(0xFFFFFF, T.CardBg, 0.1)},
+			Op{Kind: OpRoundRect, X: x, Y: y + 8, W: math.Max(6, w*frac), H: 6, Radius: 3, Fill: 0x22D3EE})
+		O = append(O, gameGlyph(arcade.Flight, x+w*frac-14, y-3, 28)...)
+		y += 32
+		// Score, streak, right: big tiles.
+		right := 0
+		for _, r := range t.Right {
+			if r {
+				right++
+			}
+		}
+		tiles := []struct {
+			v, l string
+			c    Color
+		}{{fmt.Sprint(t.Score), "points", arcAccent}, {fmt.Sprint(t.Streak), "streak", 0xFB923C}, {fmt.Sprint(right), "right", T.Success}}
+		tw := (w - 20) / 3
+		tf := Font{Size: 26, Line: 30, Weight: 800}
+		for i, tl := range tiles {
+			tx := x + float64(i)*(tw+10)
+			arcCard(&O, tx, y, tw, 58, false)
+			vc, vf, lbl, lc := tl.c, tf, tl.l, T.Text2
+			if since := t.SinceAnswer(); since >= 0 && since < 1.6 && t.Right[t.Cur] && i < 2 {
+				// The tile that just went up pops (and a streak calls itself out).
+				if !st.ReduceMotion && since < 0.35 {
+					sz := 26 + 10*math.Sin(since/0.35*math.Pi)
+					vf = Font{Size: sz, Line: 30, Weight: 800}
+				}
+				if i == 1 && t.Streak >= 2 {
+					lbl, lc = "streak!", 0xFB923C
+					if t.Streak >= 10 {
+						lbl = "unstoppable!"
+					} else if t.Streak >= 5 {
+						lbl = "on fire!"
+					}
+				}
+				O = append(O, Op{Kind: OpRoundRect, X: tx, Y: y, W: tw, H: 58, Radius: 10, Fill: vc, Alpha: 0.1 * (1 - since/1.6), Border: vc, HasBorder: true})
+			}
+			O = append(O, Op{Kind: OpText, X: tx + 14, Y: y + 6, Text: tl.v, Font: vf, Color: vc},
+				Op{Kind: OpText, X: tx + 14, Y: y + 36, Text: lbl, Font: FontSmallB, Color: lc})
+			if i == 1 && t.Streak >= 3 {
+				O = append(O, flameOps(tx+tw-28, y+14, 18, t.T(), st.ReduceMotion)...)
+			}
+		}
+		y += 70
 		ql := t.QLeft() / arcade.QuizPerQuestion
 		qc := Color(TokBrandAfkPurple)
 		if ql < 0.3 {
@@ -814,20 +873,33 @@ func triviaView(m Measurer, s *ArcadeState, st UIState, x, y, w float64) ([]Op, 
 		if t.Done[t.Cur] {
 			ql = 0
 		}
-		O = append(O, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: 6, Radius: 3, Fill: Mix(0xFFFFFF, T.CardBg, 0.08)},
-			Op{Kind: OpRoundRect, X: x, Y: y, W: math.Max(6, w*ql), H: 6, Radius: 3, Fill: qc})
-		y += 18
-		O = append(O, Op{Kind: OpText, X: x, Y: y, Text: fmt.Sprintf("Question %d  ·  %s", t.Asked, q.Difficulty), Font: FontSmall, Color: T.Text2})
-		y += lineH(FontSmall) + 6
-		lines := Wrap(m, q.Prompt, FontTitle, w-28, 4)
-		ch := float64(len(lines))*lineH(FontTitle) + 28
-		arcCard(&O, x, y, w, ch, true)
-		ly := y + 14
-		for _, ln := range lines {
-			O = append(O, Op{Kind: OpText, X: x + 14, Y: ly, Text: ln, Font: FontTitle, Color: T.Text})
-			ly += lineH(FontTitle)
+		O = append(O, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: 8, Radius: 4, Fill: Mix(0xFFFFFF, T.CardBg, 0.08)},
+			Op{Kind: OpRoundRect, X: x, Y: y, W: math.Max(8, w*ql), H: 8, Radius: 4, Fill: qc})
+		y += 20
+		O = append(O, Op{Kind: OpText, X: x, Y: y, Text: fmt.Sprintf("Question %d  ·  %s", t.Asked, q.Difficulty), Font: FontSmallB, Color: T.Text2})
+		y += lineH(FontSmallB) + 8
+		// The question, large: it gets about a third of the room.
+		qf := Font{Size: 22, Line: 30, Weight: 700}
+		lines := Wrap(m, q.Prompt, qf, w-40, 6)
+		ch := math.Max(float64(len(lines))*lineH(qf)+40, math.Min(avail*0.26, 220))
+		qFill := Color(0)
+		if since := t.SinceAnswer(); since >= 0 && since < 0.6 && !st.ReduceMotion {
+			if t.Right[t.Cur] {
+				qFill = T.Success
+			} else {
+				qFill = T.Danger
+			}
 		}
-		y += ch + 12
+		arcCard(&O, x, y, w, ch, true)
+		if qFill != 0 {
+			O = append(O, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: ch, Radius: 10, Fill: qFill, Alpha: 0.18 * (1 - t.SinceAnswer()/0.6)})
+		}
+		ly := y + (ch-float64(len(lines))*lineH(qf))/2
+		for _, ln := range lines {
+			O = append(O, Op{Kind: OpText, X: x + 20, Y: ly, Text: ln, Font: qf, Color: T.Text})
+			ly += lineH(qf)
+		}
+		y += ch + 14
 	} else {
 		// Progress dots.
 		for i := range t.Qs {
@@ -873,16 +945,30 @@ func triviaView(m Measurer, s *ArcadeState, st UIState, x, y, w float64) ([]Op, 
 		}
 		y += 4
 	}
-	// The four choices, two by two (one column when narrow).
+	// The choices: in a quiz, big full-width answers that fill the room;
+	// otherwise two by two (one column when narrow).
 	cols := 2
-	if w < 420 {
+	if w < 420 || t.Quiz {
 		cols = 1
 	}
 	cw := (w - float64(cols-1)*10) / float64(cols)
 	done := t.Done[t.Cur]
+	bh, gap := 50.0, 58.0
+	af := FontHeadline
+	if t.Quiz {
+		n := float64(len(t.Opts[t.Cur]))
+		bh = math.Max(56, math.Min(84, (avail-(y-y0)-110)/n-10))
+		gap = bh + 10
+		af = Font{Size: 18, Line: 24, Weight: 600}
+	}
+	since := t.SinceAnswer()
+	var burst []Op
 	for i, opt := range t.Opts[t.Cur] {
 		cx := x + float64(i%cols)*(cw+10)
-		cy := y + float64(i/cols)*58
+		cy := y + float64(i/cols)*gap
+		if done && i == t.Picked[t.Cur] && !t.Right[t.Cur] && since >= 0 && since < 0.45 && !st.ReduceMotion {
+			cx += 7 * math.Sin(since*55) * (1 - since/0.45) // a wrong answer shakes
+		}
 		fill, border, col := T.CardBg, T.Divider, T.Text
 		cmd := fmt.Sprintf("pick:%d", i)
 		hov := st.Hover.Action == ActArcade && st.Hover.Index == hitIndex(cmd)
@@ -894,20 +980,37 @@ func triviaView(m Measurer, s *ArcadeState, st UIState, x, y, w float64) ([]Op, 
 		case hov && !done:
 			fill, border = T.CardHover, TokBrandAfkPurple
 		}
-		O = append(O, Op{Kind: OpRoundRect, X: cx, Y: cy, W: cw, H: 50, Radius: 10, Fill: fill, Border: border, HasBorder: true},
-			Op{Kind: OpRoundRect, X: cx + 10, Y: cy + 13, W: 24, H: 24, Radius: 6, Fill: Mix(0xFFFFFF, T.CardBg, 0.08)},
-			Op{Kind: OpText, X: cx + 18, Y: cy + 17, Text: fmt.Sprint(i + 1), Font: FontSmallB, Color: T.Text2})
-		lines := Wrap(m, opt, FontHeadline, cw-56, 2)
-		ly := cy + (50-float64(len(lines))*lineH(FontHeadline))/2
+		won := done && opt == q.Answer && t.Right[t.Cur]
+		if won && since >= 0 && since < 1.4 && !st.ReduceMotion {
+			// The right answer celebrates: a glow that rings outward.
+			for k := 0; k < 2; k++ {
+				p := math.Mod(since*1.3+float64(k)*0.5, 1)
+				g := 4 + 16*p
+				burst = append(burst, Op{Kind: OpRoundRect, X: cx - g, Y: cy - g, W: cw + 2*g, H: bh + 2*g, Radius: 10 + g, Fill: T.Success, Alpha: 0.01, Border: T.Success, HasBorder: true})
+				burst = append(burst, Op{Kind: OpRoundRect, X: cx - g, Y: cy - g, W: cw + 2*g, H: bh + 2*g, Radius: 10 + g, Fill: T.Success, Alpha: 0.12 * (1 - p)})
+			}
+		}
+		O = append(O, Op{Kind: OpRoundRect, X: cx, Y: cy, W: cw, H: bh, Radius: 12, Fill: fill, Border: border, HasBorder: true},
+			Op{Kind: OpRoundRect, X: cx + 12, Y: cy + (bh-28)/2, W: 28, H: 28, Radius: 7, Fill: Mix(0xFFFFFF, T.CardBg, 0.08)},
+			Op{Kind: OpText, X: cx + 21, Y: cy + (bh-lineH(FontSmallB))/2, Text: fmt.Sprint(i + 1), Font: FontSmallB, Color: T.Text2})
+		lines := Wrap(m, opt, af, cw-64, 2)
+		ly := cy + (bh-float64(len(lines))*lineH(af))/2
 		for _, ln := range lines {
-			O = append(O, Op{Kind: OpText, X: cx + 44, Y: ly, Text: ln, Font: FontHeadline, Color: col})
-			ly += lineH(FontHeadline)
+			O = append(O, Op{Kind: OpText, X: cx + 52, Y: ly, Text: ln, Font: af, Color: col})
+			ly += lineH(af)
+		}
+		if won {
+			O = append(O, Op{Kind: OpText, X: cx + cw - 34, Y: cy + (bh-lineH(af))/2, Text: "✓", Font: af, Color: T.Success})
+			if since >= 0 && since < 1.6 {
+				burst = append(burst, triviaCelebrate(m, cx, cy, cw, bh, since, t.Gain, st.ReduceMotion)...)
+			}
 		}
 		if !done && !t.Tried(i) {
-			H = append(H, Hit{X: cx, Y: cy, W: cw, H: 50, Action: ActArcade, Index: hitIndex(cmd), URL: cmd, Key: true, Tip: "Key " + fmt.Sprint(i+1)})
+			H = append(H, Hit{X: cx, Y: cy, W: cw, H: bh, Action: ActArcade, Index: hitIndex(cmd), URL: cmd, Key: true, Tip: "Key " + fmt.Sprint(i+1)})
 		}
 	}
-	y += float64((len(t.Opts[t.Cur])+cols-1)/cols)*58 + 6
+	O = append(O, burst...) // …and the celebration on top
+	y += float64((len(t.Opts[t.Cur])+cols-1)/cols)*gap + 6
 	if !t.Quiz {
 		if !done {
 			bx := x
@@ -1007,7 +1110,9 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 	case arcade.Loot:
 		extra = arcade.LootTierNames[r.Tier]
 	case arcade.Fire:
-		if f := r.Raid; f != nil && !r.Practice {
+		if f := r.Raid; f != nil && f.Adventure {
+			extra = fmt.Sprintf("%s  ·  %s  ·  Level %d raider", arcade.Pretty(arcade.Fire, r.Score), arcade.TierName(f.Tier), f.Level)
+		} else if f := r.Raid; f != nil && !r.Practice {
 			extra = fmt.Sprintf("%s  ·  %s", arcade.Pretty(arcade.Fire, r.Score), arcade.TierName(f.Tier))
 			if s.Out.NewBest {
 				extra += "  ·  New personal best!"
@@ -1033,6 +1138,10 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 				{"Cause of death", CauseName(f.Cause)}, {"Survival time", fmt.Sprintf("%d:%02d", int(r.Seconds)/60, int(r.Seconds)%60)},
 				{"Damage taken", fmt.Sprintf("%.0f", f.Damage)}, {"Healing received", fmt.Sprintf("%.0f", f.Healed)}, {"Potions collected", fmt.Sprint(f.Potions)},
 				{"Flawless encounters", fmt.Sprint(f.Flawless)}}
+			if f.Adventure {
+				rows = append(rows, [2]string{"Character level", fmt.Sprintf("%d (+%d character XP)", f.Level, f.XP)}, [2]string{"Loot this run", fmt.Sprint(len(f.Loot))},
+					[2]string{"Legendaries found", fmt.Sprintf("%d/10", f.Legendary)})
+			}
 		}
 	case arcade.Aim:
 		rows = [][2]string{{"Targets hit", fmt.Sprint(r.Hits)}, {"Targets missed", fmt.Sprint(r.Rarities["expired"])}, {"Missed clicks", fmt.Sprint(r.Misses)},
@@ -1086,8 +1195,21 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 	if r.Game == arcade.Fire {
 		again = "Pull Again" // spec §24
 	}
-	bx += arcBtn(&O, &H, m, st, bx, y, again, cmd, "Another run", true) + 8
-	if f := r.Raid; f != nil && !r.Practice {
+	if f := r.Raid; f != nil && f.Adventure && s.Rec.Hero != nil {
+		// Adventure: wipe, gear up, pull again from the checkpoint.
+		bx += arcBtn(&O, &H, m, st, bx, y, fmt.Sprintf("Back to Tier %d", s.Rec.Hero.Tier), "adventure", "Pull again from your checkpoint", true) + 8
+		cl := "Character"
+		if n := s.Rec.Hero.NewCount(); n > 0 {
+			cl = fmt.Sprintf("Character (%d new)", n)
+		}
+		bx += arcBtn(&O, &H, m, st, bx, y, cl, "hero", "Equip your loot", false) + 8
+		if bx+150 > pad+w {
+			bx, y = pad, y+40
+		}
+	} else {
+		bx += arcBtn(&O, &H, m, st, bx, y, again, cmd, "Another run", true) + 8
+	}
+	if f := r.Raid; f != nil && !r.Practice && !f.Adventure {
 		pc := "raidpick"
 		if s.Rec.RaidUnlocked(f.Enc, f.Tier) {
 			pc = fmt.Sprintf("raid:%d:%d", f.Enc, f.Tier)
@@ -1149,4 +1271,55 @@ func ArcadeCardOps(m Measurer, s *ArcadeState, x xp.State, w, h float64) []Op {
 	site := "Beat my score at AFKed.ai"
 	O = append(O, Op{Kind: OpText, X: w - 30 - m.Width(site, FontSmallB), Y: h - 44, Text: site, Font: FontSmallB, Color: T.Text2})
 	return O
+}
+
+// triviaCelebrate: a right answer's moment (founder, 2026-12-13: "create
+// animations when I get something right"): sparks burst from the answer,
+// the points float up, and a streak calls itself out. Reduced motion
+// keeps a still version.
+func triviaCelebrate(m Measurer, x, y, w, h, t float64, gain int, reduce bool) []Op {
+	var O []Op
+	cx, cy := x+w*0.5, y+h*0.5
+	cols := []Color{0xFDE68A, 0x4ADE80, 0xFBBF24, 0xA78BFA, 0xFFFFFF}
+	if !reduce {
+		for i := 0; i < 26; i++ {
+			ang := float64(i)*2.399 + 0.3
+			sp := 110 + 90*math.Mod(float64(i)*0.618, 1)
+			px := cx + math.Cos(ang)*sp*t*1.4
+			py := cy + math.Sin(ang)*sp*t*0.9 + 140*t*t // a little gravity
+			a := 1 - t/1.6
+			if a <= 0 {
+				continue
+			}
+			r := 2.5 + 2*math.Mod(float64(i)*0.37, 1)
+			O = append(O, disc(px, py, r, cols[i%len(cols)], a))
+		}
+	}
+	if gain > 0 {
+		// The points rise out of the answer.
+		pf := Font{Size: 24, Line: 28, Weight: 800}
+		txt := fmt.Sprintf("+%d", gain)
+		rise, a := 0.0, 1.0
+		if !reduce {
+			rise = 30 * math.Min(1, t/0.8)
+			a = math.Max(0, 1-math.Max(0, t-0.9)/0.7)
+		}
+		if a > 0.05 {
+			tx := x + w - m.Width(txt, pf) - 52
+			O = append(O, Op{Kind: OpText, X: tx, Y: y + (h-lineH(pf))/2 - rise, Text: txt, Font: pf, Color: Mix(0xFDE68A, 0x000000, a)})
+		}
+	}
+	return O
+}
+
+// flameOps: a small original flame (a hot streak).
+func flameOps(x, y, s, t float64, reduce bool) []Op {
+	f := 0.0
+	if !reduce {
+		f = 0.12 * math.Sin(t*9)
+	}
+	return []Op{
+		{Kind: OpPath, X: x, Y: y, W: s, Text: "M0.5 0 C0.75 0.3 1 0.45 0.9 0.75 C0.8 1 0.2 1 0.1 0.75 C0 0.5 0.3 0.35 0.5 0", Fill: 0xF97316},
+		{Kind: OpPath, X: x + s*0.25, Y: y + s*(0.35+f), W: s * 0.5, Text: "M0.5 0 C0.75 0.3 1 0.45 0.9 0.75 C0.8 1 0.2 1 0.1 0.75 C0 0.5 0.3 0.35 0.5 0", Fill: 0xFDE68A},
+	}
 }

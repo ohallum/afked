@@ -167,6 +167,16 @@ type TriviaRun struct {
 	QStart float64 // when the current question appeared
 	Reveal float64 // seconds left showing the last answer
 	Asked  int     // questions shown so far
+	// The last answer, for its animation: when (tick) and points gained.
+	AnsweredAt, Gain int
+}
+
+// SinceAnswer: seconds since the current question was answered (-1 if not).
+func (t *TriviaRun) SinceAnswer() float64 {
+	if t.Cur >= len(t.Done) || !t.Done[t.Cur] {
+		return -1
+	}
+	return float64(t.Tick-t.AnsweredAt) * Tick
 }
 
 // NewTrivia starts a clues run (five mysteries) or, for a quiz bank, a
@@ -333,7 +343,7 @@ func (t *TriviaRun) Step() {
 	}
 	if t.QLeft() <= 0 && !t.Done[t.Cur] {
 		t.Done[t.Cur] = true
-		t.Streak = 0
+		t.Streak, t.Gain, t.AnsweredAt = 0, 0, t.Tick
 		t.Notice = "Too slow. It was " + t.Qs[t.Cur].Answer
 		t.Reveal = revealFor(t.Qs[t.Cur])
 	}
@@ -400,13 +410,14 @@ func (t *TriviaRun) Choose(i int) bool {
 			pts = TriviaPoints[t.Clues[t.Cur]]
 		}
 		t.Score += pts
+		t.Gain, t.AnsweredAt = pts, t.Tick
 		t.Streak++
 		t.BestStreak = max(t.BestStreak, t.Streak)
 		t.Notice = "Correct: " + q.Answer
 		return true
 	}
 	t.Wrong[t.Cur] = append(t.Wrong[t.Cur], i)
-	t.Streak = 0
+	t.Streak, t.Gain, t.AnsweredAt = 0, 0, t.Tick
 	if t.Daily || t.Quiz {
 		t.Done[t.Cur], t.Picked[t.Cur] = true, i
 		t.Notice = "Not quite. It was " + q.Answer

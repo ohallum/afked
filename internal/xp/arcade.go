@@ -186,6 +186,9 @@ func init() {
 	a("raid-god", "Raid God", "Reach raid tier 15.", "arcade_raid_tier", 15)
 	a("ascended", "Ascended", "Reach raid tier 25.", "arcade_raid_tier", 25)
 	a("no-life", "No-Life Achievement", "Reach raid tier 50.", "arcade_raid_tier", 50)
+	a("legendary-loot", "Legendary", "Find your first Legendary item in Endless Adventure.", "arcade_raid_legendaries", 1)
+	a("collector", "Collector", "Find all ten Legendary items.", "arcade_raid_legendaries", 10)
+	a("geared-up", "Geared Up", "Reach character level 10 in Endless Adventure.", "arcade_raid_level", 10)
 	// Skill Issue.
 	a("not-terrible", "Not Terrible", "Finish your first Skill Issue run.", "arcade_runs_aim", 1)
 	a("locked-in", "Locked In", "90% accuracy with at least 20 hits in Skill Issue.", "arcade_aim_locked", 1)

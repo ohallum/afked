@@ -27,6 +27,17 @@ type Records struct {
 	// Practice: the Endless Raid's Practice Arena records, "encounter:tier"
 	// -> most clears in a row.
 	Practice map[string]int `json:"practice,omitempty"`
+	// Hero: the Endless Adventure character (level, gear, checkpoint).
+	Hero *Hero `json:"hero,omitempty"`
+}
+
+// Adventurer: the Adventure character, made on first use.
+func (r *Records) Adventurer(now time.Time) *Hero {
+	if r.Hero == nil {
+		r.Hero = NewHero(uint64(now.UnixNano()))
+	}
+	r.Hero.norm()
+	return r.Hero
 }
 
 // RaidReached: the furthest tier and encounter (1..20) a raid has reached
@@ -172,7 +183,8 @@ func (r *Records) Record(res Result, now time.Time) Outcome {
 		r.Practice[k] = max(r.Practice[k], res.Hits)
 		return out
 	}
-	if res.Score > g.Best {
+	adventure := res.Raid != nil && res.Raid.Adventure
+	if !adventure && res.Score > g.Best {
 		out.NewBest = g.Runs > 0 && res.Score > 0
 		g.Best, g.BestAt = res.Score, day
 	}
@@ -217,6 +229,10 @@ func (r *Records) Record(res Result, now time.Time) Outcome {
 			c["arcade_raid_clears"] = f.Cleared
 			c["arcade_raid_tier"] = f.Tier
 			c["arcade_raid_potions"] = f.Potions
+			if f.Adventure {
+				c["arcade_raid_legendaries"] = f.Legendary
+				c["arcade_raid_level"] = f.Level
+			}
 			c["arcade_raid_flawless"] = f.Flawless
 			if f.Cleared == 0 && res.Completed {
 				c["arcade_raid_floor"] = 1

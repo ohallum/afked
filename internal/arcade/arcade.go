@@ -163,6 +163,10 @@ type RaidFacts struct {
 	Damage, Healed                        float64
 	Cause                                 string
 	NoHeal, NoDamage, Dance, Whelps       bool
+	// Adventure: the character's run (records apart from Ranked).
+	Adventure            bool
+	Level, XP, Legendary int
+	Loot                 []*Gear
 }
 
 // Pretty formats a score the way its game reads it.

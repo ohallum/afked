@@ -72,7 +72,7 @@ func (o *Overlay) arcadeCommand(cmd string) {
 	}
 	before := s.Rec.Mouse
 	eff := s.Do(cmd, time.Now())
-	if s.Rec.Mouse != before && o.Arcade.Save != nil {
+	if (s.Rec.Mouse != before || eff.Save) && o.Arcade.Save != nil {
 		o.Arcade.Save(s.Rec)
 	}
 	o.arcadeEffect(eff)
@@ -80,7 +80,8 @@ func (o *Overlay) arcadeCommand(cmd string) {
 	case eff.Exit:
 		// Back to Azeroth: the game's briefing.
 		o.st.Page, o.st.Tab = "", 0
-	case s.Screen == "play" || s.Screen == "result":
+	case s.Screen != "" && s.Screen != "home":
+		// A run, its results, the Practice Arena, the character, the camp.
 		o.st.Page = layout.PageArcade
 	case s.FromTab:
 		o.st.Page, o.st.Tab = "", layout.TabSideQuests
@@ -164,6 +165,9 @@ func (o *Overlay) arcadeTick() {
 	eff := s.Advance(dt)
 	if !eff.Timer && !eff.Finished {
 		winapi.KillTimer(o.hwnd, arcadeID)
+	}
+	if eff.Save && !eff.Finished && o.Arcade.Save != nil {
+		o.Arcade.Save(s.Rec) // Adventure loot and levels, kept the moment they happen
 	}
 	if eff.Finished {
 		o.arcadeEffect(eff)

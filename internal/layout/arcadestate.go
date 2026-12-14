@@ -31,6 +31,10 @@ type ArcadeState struct {
 	Aim     *arcade.AimRun
 	Loot    *arcade.LootRun
 	Trivia  *arcade.TriviaRun
+	// HeroBack: where the character screen goes back to (camp, result, home).
+	HeroBack string
+	// Act: Space held (Blink, Shadowstep).
+	Act bool
 	// PickTier: the tier chosen on the Practice Arena screen.
 	PickTier int
 	// Death: the death line on "YOU WIPED." (picked when the run ends).
@@ -75,6 +79,7 @@ type ArcadeEffect struct {
 	SaveImage bool
 	Timer     bool // the frame clock should run
 	Exit      bool // Back to Azeroth: the game's briefing
+	Save      bool // the records changed (Adventure loot, gear): save them
 }
 
 // Running: a run is on screen and its clock moves.
@@ -152,6 +157,7 @@ func (s *ArcadeState) Advance(dt float64) ArcadeEffect {
 		s.Ready = 0
 	}
 	s.acc += dt
+	save := false
 	for s.acc >= arcade.Tick {
 		s.acc -= arcade.Tick
 		s.feed()
@@ -165,11 +171,22 @@ func (s *ArcadeState) Advance(dt float64) ArcadeEffect {
 		case s.Trivia != nil:
 			s.Trivia.Step()
 		}
+		if f := s.Fire; f != nil && f.CampWait {
+			// The Adventure camp: a safe screen, no clock, saved.
+			f.Saved = false
+			s.Screen, s.Keys, s.Act, s.MouseDown = "camp", 0, false, false
+			return ArcadeEffect{Save: true, GiveBack: true}
+		}
+		if f := s.Fire; f != nil && f.Saved {
+			f.Saved, save = false, true // loot or a level: saved straight away
+		}
 		if s.over() {
-			return s.finish()
+			e := s.finish()
+			e.Save = true
+			return e
 		}
 	}
-	return ArcadeEffect{Timer: true}
+	return ArcadeEffect{Timer: true, Save: save}
 }
 
 // feed: Don't Stand in the Fire reads the held keys or the pointer.
@@ -177,10 +194,10 @@ func (s *ArcadeState) feed() {
 	if s.Fire == nil {
 		return
 	}
-	in := arcade.FireInput{Dir: s.Keys}
+	in := arcade.FireInput{Dir: s.Keys, Act: s.Act}
 	if s.Rec.Mouse && s.MouseDown && s.Keys == 0 {
 		if x, y, ok := s.arenaPoint(s.MX, s.MY); ok {
-			in = arcade.FireInput{Mouse: true, MX: x, MY: y}
+			in = arcade.FireInput{Mouse: true, MX: x, MY: y, Act: s.Act}
 		}
 	}
 	s.Fire.SetInput(in)
@@ -216,6 +233,9 @@ func (s *ArcadeState) finish() ArcadeEffect {
 	r.Daily = s.Daily
 	r.Theme = s.Theme
 	s.Res = r
+	if s.Fire != nil && s.Fire.Hero != nil {
+		s.Fire.Hero.Wipes++ // back to the checkpoint next time
+	}
 	if s.Fire != nil {
 		s.Death = arcade.DeathLines[(s.Fire.Seed+uint64(s.Fire.Tick))%uint64(len(arcade.DeathLines))]
 	}
@@ -241,6 +261,70 @@ func (s *ArcadeState) Do(cmd string, now time.Time) ArcadeEffect {
 	switch verb {
 	case "daily":
 		return s.Start(arcade.GameID(arg), true, now)
+	case "adventure": // Endless Adventure from the checkpoint
+		h := s.Rec.Adventurer(now)
+		*s = ArcadeState{Rec: s.Rec, Theme: s.Theme, FromTab: s.FromTab, Screen: "play", Game: arcade.Fire, Now: now,
+			RunID: fmt.Sprintf("arcade:fire:adventure:%d", now.UnixNano())}
+		s.Fire = arcade.NewAdventure(h, arcade.Day(now))
+		s.Fire.SetInput(arcade.FireInput{})
+		return ArcadeEffect{TakeKeys: true, Timer: true, Save: true}
+	case "hero": // the character screen (never mid-fight)
+		if s.Screen == "play" {
+			return ArcadeEffect{}
+		}
+		if s.Screen != "hero" {
+			s.HeroBack = s.Screen
+		}
+		s.Rec.Adventurer(now)
+		s.Screen = "hero"
+		return ArcadeEffect{Save: true}
+	case "heroback":
+		s.Screen = s.HeroBack
+		if s.Screen == "" || s.Screen == "hero" {
+			s.Screen = "home"
+		}
+		if h := s.Rec.Hero; h != nil {
+			h.SeenAll()
+		}
+		return ArcadeEffect{Save: true}
+	case "camp":
+		if s.Fire != nil && s.Fire.CampWait {
+			if h := s.Rec.Hero; h != nil {
+				h.SeenAll()
+			}
+			s.Screen = "camp"
+		}
+		return ArcadeEffect{Save: true}
+	case "continue": // leave the camp for the next tier
+		if s.Fire == nil || !s.Fire.CampWait {
+			return ArcadeEffect{}
+		}
+		if h := s.Rec.Hero; h != nil {
+			h.SeenAll()
+		}
+		s.Fire.Continue()
+		s.Screen, s.Paused = "play", false
+		return ArcadeEffect{TakeKeys: true, Timer: true, Save: true}
+	case "equip", "fav", "salvage", "upgrade", "quickequip", "tips":
+		h := s.Rec.Hero
+		if h == nil {
+			return ArcadeEffect{}
+		}
+		switch verb {
+		case "equip":
+			h.EquipItem(arg)
+		case "fav":
+			h.Favorite(arg)
+		case "salvage":
+			h.Salvage(arg)
+		case "upgrade":
+			h.Choose(arg)
+		case "quickequip":
+			h.QuickEquip()
+		case "tips":
+			h.NoTips = !h.NoTips
+		}
+		return ArcadeEffect{Save: true}
 	case "raidpick": // the Practice Arena's encounter list
 		t, e := s.Rec.RaidReached()
 		_ = e
@@ -287,7 +371,7 @@ func (s *ArcadeState) Do(cmd string, now time.Time) ArcadeEffect {
 	case "quit", "home":
 		// Leaving a run: nothing recorded, nothing paid.
 		*s = ArcadeState{Rec: s.Rec, Theme: s.Theme, FromTab: s.FromTab, Now: now}
-		return ArcadeEffect{GiveBack: true}
+		return ArcadeEffect{GiveBack: true, Save: true}
 	case "theme":
 		*s = ArcadeState{Rec: s.Rec, Theme: arcade.ThemeByID(arg).ID, Now: now}
 	case "exit":
@@ -361,6 +445,12 @@ func (s *ArcadeState) Key(vk uint32, down bool) bool {
 			s.Trivia.Choose(n)
 		}
 		return s.Trivia != nil
+	case 0x20: // Space: Blink / Shadowstep (Adventure)
+		if s.Fire == nil || s.Fire.Hero == nil {
+			return false
+		}
+		s.Act = down
+		return true
 	case 0x0D: // Enter: the next question
 		if down && s.Trivia != nil {
 			if cur := s.Trivia.Cur; cur < len(s.Trivia.Done) && s.Trivia.Done[cur] {

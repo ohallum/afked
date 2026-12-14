@@ -232,3 +232,14 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Practice: the Practice Arena lists all 20; only those you've reached have a Practice button. Practice repeats one encounter and doesn't change your best.
 8. Alt-tab or minimize mid-raid: it pauses. Esc pauses and resumes.
 9. Please note how far you got and how it felt (too hard / too easy) on tier 1.
+
+## Y. v0.80.0: Endless Adventure and Loremaster Trivia
+1. Side Quests (or The Tavern) › Endless Adventure › Start adventure. The HUD reads "Adventure · Level 1 · Tier 1 …".
+2. Play a few encounters. Sometimes a beam of colour drops a bag on the floor with "Loot: …" at the bottom of the arena.
+3. Clear tier 1 (about 4 minutes): RAID CLEARED, the tier's loot, maybe "Choose an upgrade", then Continue / Character / Save and return.
+4. Character: equipped slots, stats, your bag with green ▲ / red ▼ comparisons. Try Equip, ★ (favourite), Salvage and Equip all upgrades. Max health should go up with health gear.
+5. If you choose Blink, Space teleports you in the direction you're moving (with a cooldown chip in the HUD).
+6. Wipe: YOU WIPED. shows your raider level and loot. "Back to Tier N" restarts from your checkpoint with the same character and gear.
+7. Close AFKed mid-adventure and reopen it: your character, gear and checkpoint are still there.
+8. Loremaster Trivia: the question and the four answers fill the window. A right answer bursts with sparks, shows +points and pops the score and streak tiles; three in a row says "streak!". A wrong answer shakes.
+9. With Windows animations turned off (reduced motion), it still shows +points without moving sparks.

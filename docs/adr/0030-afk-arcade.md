@@ -58,6 +58,13 @@ Constraints: zero marginal cost, no account, no game interaction, no unverified 
 - **Names:** the encounters use AFKed's own names (Living Bomb, Deep Breath…), not boss names from any game, and original shapes (spec §29).
 - **Score:** encounters completed × 1000 + progress through the current one + health left; shown as "Tier T · E/20".
 
+## Amendment (v0.80.0, Endless Adventure; founder: "I want the characters to be able to get loot to make them better in the boss fights")
+- **A raid character** (`arcade.Hero`, saved in arcade.json) with an infinite level, six gear slots, a 30-item bag, upgrades and a Legendary collection. Only Adventure runs use it; Ranked and the Practice Arena stay standardized.
+- **Gear changes the fight** through one set of stats with soft caps (damage reduction below 60%, resistances below 75%, …) applied in `RaidRun.take`, movement, potions and pickup reach. Legendary and upgrade effects run on cooldowns; a test checks that all ten Legendaries together can still die.
+- **No rerolls:** each encounter's loot roll is seeded by the character's seed, tier and encounter and is marked rolled before the result is known; loot goes into the bag (and is saved) the moment it drops. Level-up offers are seeded too.
+- **Checkpoints, not mid-tier saves:** a wipe or a quit resumes at the start of the tier you reached. Saving a fight mid-encounter (every hazard and enemy) wasn't worth the complexity; a tier is about four minutes.
+- **Adventure doesn't touch the ranked best;** it does count toward the raid achievements.
+
 ## Consequences
 - The XP pace changes. With Arcade play, level 100 can come sooner than the year set in v0.71. The site FAQ says so, and the values are one table to retune.
 - No new dependency, no network use, $0.
