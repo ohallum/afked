@@ -243,3 +243,14 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Close AFKed mid-adventure and reopen it: your character, gear and checkpoint are still there.
 8. Loremaster Trivia: the question and the four answers fill the window. A right answer bursts with sparks, shows +points and pops the score and streak tiles; three in a row says "streak!". A wrong answer shakes.
 9. With Windows animations turned off (reduced motion), it still shows +points without moving sparks.
+
+## Z. v0.80.1: Loot Goblin
+1. Side Quests › Loot Goblin › Practice. After "Go!", drag an item from the three at the bottom into the bag.
+2. Click an item once (don't drag). It follows your mouse; click a bag cell to place it.
+3. Drop an item slightly off the grid lines: it snaps into the nearest spot where it fits.
+4. Click "Pass" under an item: a new drop replaces it.
+5. Hover a bag item and press R (or right-click): it turns. While holding an item, R turns it too.
+6. Drag a bag item to the strip at the bottom to throw it away.
+7. Try to drop a big item where it can't fit: the line above the bag says it doesn't fit.
+8. At 60 seconds the run ends and scores the gold in the bag.
+9. Please tell us anything else that feels off.

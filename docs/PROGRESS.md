@@ -8,6 +8,21 @@
 
 
 
+## 2026-12-13 — v0.80.1: Loot Goblin QA pass (founder: "loot goblin not working - needs lots more QA")
+- A scripted QA pass drove the game through the real layout and mouse path and found:
+  - **Pass** never worked with the mouse. Its button sat inside the item's slot, so clicking it started a drag.
+  - **Click-then-click** (click an item, then click a cell) did nothing. Only press-drag-release worked.
+  - A drop **a little off the grid** failed silently.
+  - **Rotating** (R or right-click) was only mentioned during the countdown.
+- Fixed:
+  - Pass works.
+  - A click picks an item up and the next click places it.
+  - Drops snap to the nearest spot where the item fits, within a cell.
+  - A spot that doesn't fit says so.
+  - The HUD always shows "drag or click to move · R / right-click turns".
+- Checked at window sizes from 380×560 to 560×980: the whole board fits.
+- New test: TestLootGoblinQA (drag, click-click, near-miss drop, Pass, turn, throw out, full bag, end and score).
+
 ## 2026-12-13 — v0.80.0: Endless Adventure (loot and a character screen) and a bigger Loremaster Trivia
 - **Endless Adventure** (founder: loot that makes your character better in the boss fights, a character screen, loot drops):
   - Bosses drop gear (30% each, guaranteed on a tier clear) in six slots, Poor to Legendary. The loot falls in a beam of its rarity colour and goes straight to your bag.
