@@ -94,8 +94,8 @@ type GameRecord struct {
 	// PrevBest: the best under the rules before the current ones, shown
 	// in Hall of Legends as such until a new best (never compared).
 	PrevBest int `json:"prevBest,omitempty"`
-	Correct    int     `json:"correct,omitempty"`
-	Answered   int     `json:"answered,omitempty"` // trivia: questions answered (accuracy)
+	Correct  int `json:"correct,omitempty"`
+	Answered int `json:"answered,omitempty"` // trivia: questions answered (accuracy)
 	// Trivia: consecutive UTC days with the daily run finished.
 	DailyRun  int    `json:"dailyRun,omitempty"`
 	DailyLast string `json:"dailyLast,omitempty"`
