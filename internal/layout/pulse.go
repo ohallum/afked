@@ -11,6 +11,10 @@ import (
 	"afked/internal/pulse"
 )
 
+// PulseBanner: the feedback page's top line. True by construction: no
+// invented statistics (CLAUDE.md: claim only what's real).
+const PulseBanner = "Players' ideas shape every AFKed update. Add yours."
+
 // PageFeedback is AFKed Pulse's "Make AFKed Better" page.
 const PageFeedback = "feedback"
 
@@ -115,6 +119,19 @@ func buildFeedback(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 			L.Content = append(L.Content, Op{Kind: OpText, X: x, Y: cy, Text: ln, Font: f, Color: col})
 			cy += lineH(f)
 		}
+	}
+	// A banner at the top (founder, 2026-12-14). It states what's true:
+	// AFKed counts no submissions, so it claims no share of players.
+	{
+		bl := Wrap(m, PulseBanner, FontSmallB, inner-28, 2)
+		bh := float64(len(bl))*lineH(FontSmallB) + 20
+		L.Content = append(L.Content, Op{Kind: OpRoundRect, X: pad, Y: cy, W: inner, H: bh, Radius: T.CardRadius, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.22), Border: Mix(TokBrandAfkPurple, T.CardBg, 0.6), HasBorder: true})
+		ty := cy + 10
+		for _, ln := range bl {
+			L.Content = append(L.Content, Op{Kind: OpText, X: pad + 14, Y: ty, Text: ln, Font: FontSmallB, Color: T.Text})
+			ty += lineH(FontSmallB)
+		}
+		cy += bh + 16
 	}
 	hf := Font{Size: 20, Line: 26, Weight: 700}
 	L.Content = append(L.Content, sparkle(pad+10, cy+13, TokBrandAfkPurple)...)

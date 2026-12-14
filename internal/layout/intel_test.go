@@ -226,3 +226,21 @@ func TestTopicsMultiSelect(t *testing.T) {
 		t.Fatalf("two on: %v (%d rows each)", shown, n)
 	}
 }
+
+// TestFeedbackBanner (founder, 2026-12-14): the feedback page opens with
+// a banner, and it never states a made-up share of players.
+func TestFeedbackBanner(t *testing.T) {
+	L := Build(briefing.Briefing{GameName: "WoW Forever"}, UIState{Page: PageFeedback, Pulse: PulseUI{}}, ApproxMeasurer{}, 760, 1400, time.Now())
+	first := ""
+	for _, o := range L.Content {
+		if o.Kind == OpText && first == "" {
+			first = o.Text
+		}
+	}
+	if !strings.HasPrefix(PulseBanner, first) || first == "" {
+		t.Fatalf("first line %q", first)
+	}
+	if regexp.MustCompile(`\d+\s*(out of|in|/)\s*\d+|%`).MatchString(PulseBanner) {
+		t.Fatal("no invented statistics")
+	}
+}
