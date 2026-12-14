@@ -200,7 +200,7 @@ func TestQuantify(t *testing.T) {
 			t.Errorf("%q: subject %q values %q pct %q", c.text, q.Subject, q.Values(), q.PctLabel())
 		}
 	}
-	s := Summarize([]Fact{{"nerf", "Sniper damage reduced from 120 to 100"}, {"buff", "Rifle recoil reduced by 15%"}, {"fix", "Fixed a crash"}, {"nerf", "Fireball cooldown increased from 8s to 10s"}})
+	s := Summarize([]Fact{{Kind: "nerf", Text: "Sniper damage reduced from 120 to 100"}, {Kind: "buff", Text: "Rifle recoil reduced by 15%"}, {Kind: "fix", Text: "Fixed a crash"}, {Kind: "nerf", Text: "Fireball cooldown increased from 8s to 10s"}})
 	if s.Buffs != 1 || s.Nerfs != 2 || s.Fixes != 1 || len(s.Biggest) != 3 || s.Biggest[0].Subject != "Fireball cooldown" {
 		t.Fatalf("summary %+v", s)
 	}

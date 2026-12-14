@@ -73,6 +73,11 @@ func (c Confidence) Label() string {
 type Fact struct {
 	Kind string // buff | nerf | fix | change | deadline | reward
 	Text string
+	// Src: the article (item ID) the fact came from, so a story merged
+	// from several reports never mixes their context (BACKLOG P0-1: a
+	// Druid section's class carried onto another article's Arcane Shot).
+	// "" when unknown (older caches, hand-made facts).
+	Src string `json:"src,omitempty"`
 }
 
 // Story is one thing worth knowing, possibly reported by several sources.

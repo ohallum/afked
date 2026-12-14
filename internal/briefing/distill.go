@@ -44,9 +44,19 @@ func distill(facts []intel.Fact, wow bool, place0 string, pins ...string) string
 	lastClass, lastPlace := "", place0
 	inEncounter := place0 != ""
 	total := 0
+	lastSrc := ""
 	for _, f := range facts {
 		if f.Kind != "buff" && f.Kind != "nerf" {
 			continue
+		}
+		// A new article starts with no class or place of its own: a
+		// section heading in one report never labels another report's
+		// lines (BACKLOG P0-1: "Druid Arcane Shot").
+		if f.Src != "" && lastSrc != "" && f.Src != lastSrc {
+			lastClass, lastPlace, inEncounter = "", place0, place0 != ""
+		}
+		if f.Src != "" {
+			lastSrc = f.Src
 		}
 		subj := summarySubject(f)
 		if subj == "" {
@@ -59,6 +69,12 @@ func distill(facts []intel.Fact, wow bool, place0 string, pins ...string) string
 			class = classIn(subj)
 			if class == "" {
 				class = classIn(text)
+			}
+			// The ability's own class beats the line above's (BACKLOG P0-1:
+			// "Druid Arcane Shot"), but never on a boss's line: a Brute's
+			// Cleave or a boss's Blizzard isn't a player class.
+			if class == "" && !inEncounter && !reNPCAbility.MatchString(text) && placeIn(text) == "" && !reEnemy.MatchString(text) {
+				class = AbilityClass(subj + " " + text)
 			}
 			place = placeIn(text)
 		}

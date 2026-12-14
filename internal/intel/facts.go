@@ -47,6 +47,7 @@ func extractFacts(c []sources.Item) []Fact { return extractFactsN(c, 10) }
 func extractFactsN(c []sources.Item, max int) []Fact {
 	var out []Fact
 	seen := map[string]bool{}
+	src := "" // the article being read
 	add := func(kind, text string) {
 		// The same change from two sources (or with/without a "Subject:"
 		// prefix) differs only in case and punctuation.
@@ -60,9 +61,10 @@ func extractFactsN(c []sources.Item, max int) []Fact {
 			return
 		}
 		seen[k] = true
-		out = append(out, Fact{Kind: kind, Text: StripSectionLabel(text)})
+		out = append(out, Fact{Kind: kind, Text: StripSectionLabel(text), Src: src})
 	}
 	for _, it := range c {
+		src = it.ID
 		for _, h := range it.Highlights {
 			if JunkLine(h) {
 				continue

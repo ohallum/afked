@@ -85,3 +85,36 @@ func TestCatchUpSumsUp(t *testing.T) {
 		t.Errorf("heroes: %q", got)
 	}
 }
+
+// TestClassNeverCarriesWrong (BACKLOG P0-1, founder cache 2026-12-14):
+// "Arcane Shot" after Druid lines is a Hunter change, whether the lines
+// come from another article or the Hunter heading was lost; a boss's
+// Cleave or Blizzard is never a Warrior or Mage change.
+func TestClassNeverCarriesWrong(t *testing.T) {
+	druid := intel.Fact{Kind: "buff", Text: "Classes Druid Natural Reaction Dodge bonus increased to 2/4/6/8/10% (was 1/2/3/4/5%)"}
+	lacerate := intel.Fact{Kind: "buff", Text: "Lacerate weapon damage per stack increased to 20% (was 10%)"}
+	arcane := intel.Fact{Kind: "nerf", Text: "Damage on all ranks of Arcane Shot reduced by approximately 30%"}
+	// One article, heading lost.
+	got := Distill([]intel.Fact{druid, lacerate, arcane})
+	if strings.Contains(got, "Druid Arcane") || !strings.Contains(got, "Hunter Arcane Shot") || !strings.Contains(got, "Druid") {
+		t.Fatalf("one article: %q", got)
+	}
+	// Two articles: the second starts with no class of its own.
+	d2, a2 := druid, intel.Fact{Kind: "nerf", Text: "Summon Hawk damage reduced by approximately 25%", Src: "b"}
+	d2.Src = "a"
+	if got := Distill([]intel.Fact{d2, a2}); strings.Contains(got, "Druid Summon") {
+		t.Fatalf("two articles: %q", got)
+	}
+	// A raid's bosses keep their own section.
+	raid := Distill([]intel.Fact{
+		{Kind: "nerf", Text: "Barrow Deeps All enemies’ melee damage reduced by 25%"},
+		{Kind: "nerf", Text: "Deepscar Brute’s War Stomp damage reduced by 30%, Cleave damage reduced by 40%"},
+		{Kind: "nerf", Text: "Blizzard damage reduced by 10%"},
+	})
+	if strings.Contains(raid, "Warrior") || strings.Contains(raid, "Mage") || !strings.Contains(raid, "Barrow Deeps") {
+		t.Fatalf("raid lines: %q", raid)
+	}
+	if AbilityClass("Arcane Shot") != "Hunter" || AbilityClass("Arcane Missiles") != "Mage" || AbilityClass("a new mount") != "" {
+		t.Fatal("ability lookup")
+	}
+}

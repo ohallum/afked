@@ -13,7 +13,7 @@
 ## P0: critical (inaccurate intelligence, broken core functions)
 | # | Item | Evidence | Effort | Status |
 |---|---|---|---|---|
-| P0-1 | Fact provenance: a story's lines come from the article shown. Merged stories mixed facts ("Druid Arcane Shot", a Hunter ability) | Founder's cache, 2026-12-14; INTEL-RULES | M | ⏭ |
+| P0-1 | Fact provenance: a story's lines come from the article shown. Merged stories mixed facts ("Druid Arcane Shot", a Hunter ability) | Founder's cache, 2026-12-14; INTEL-RULES | M | ✅ 2026-12-14: facts record their article (`intel.Fact.Src`), the class carry resets per article, and a named ability gives its own class (never on boss lines). Founder cache: "▼ Druid Arcane Shot" → "▼ Hunter Arcane Shot"; "▲ Lacerate weapon damage per stack" → "▲ Druid Lacerate"; "Stormstrike damage, Shaman Rage of the Storm" → "Shaman Stormstrike and Rage of the Storm"; the other 45 games unchanged; benchmark 65.6 → 65.6. `briefing.TestClassNeverCarriesWrong` |
 | P0-2 | Game name and edition: "EA SPORTS FC 25" while EA sells FC 26/27 | Founder audit rule 8 | S | ⏸ founder answer: show the series name or the current edition? |
 
 ## P1: high impact (quality, relevance, personalization, speed, reliability)
