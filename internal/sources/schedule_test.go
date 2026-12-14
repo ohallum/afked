@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -119,8 +120,10 @@ func TestPlayerRefreshReadsAgain(t *testing.T) {
 	}
 }
 
-// TestRefusedAccessSuspends: a 403 suspends automatic retrieval from that
-// site instead of retrying.
+// TestRefusedAccessSuspends: a 403 leaves that address alone instead of
+// retrying; a site refusing three different addresses is left alone
+// altogether. One refused address never blocks its site (founder,
+// 2026-12-14: one Steam app's 403 cut every game's Steam news for a week).
 func TestRefusedAccessSuspends(t *testing.T) {
 	old := DefaultSchedule
 	DefaultSchedule = &Schedule{}
@@ -129,12 +132,40 @@ func TestRefusedAccessSuspends(t *testing.T) {
 	defer srv.Close()
 	p := &Polite{}
 	c := &http.Client{Transport: p}
-	resp, err := c.Get(srv.URL + "/feed")
-	if err == nil {
-		resp.Body.Close()
+	get := func(path string) {
+		if resp, err := c.Get(srv.URL + path); err == nil {
+			resp.Body.Close()
+		}
 	}
-	if !p.Cooling(srv.URL+"/feed") || !DefaultSchedule.Denied(hostOf(srv.URL), time.Now().Add(6*24*time.Hour)) {
-		t.Fatal("refused automated access: leave the site alone")
+	later := time.Now().Add(6 * 24 * time.Hour)
+	get("/news?appid=1240410")
+	if !p.Cooling(srv.URL + "/news?appid=1240410") {
+		t.Fatal("the refused address is retried")
+	}
+	if p.Cooling(srv.URL+"/news?appid=2399830") || DefaultSchedule.Denied(hostOf(srv.URL), later) {
+		t.Fatal("one refused address blocked the whole site")
+	}
+	get("/news?appid=2")
+	get("/news?appid=3")
+	if !p.Cooling(srv.URL+"/news?appid=4") || !DefaultSchedule.Denied(hostOf(srv.URL), later) {
+		t.Fatal("a site refusing three addresses: leave it alone")
+	}
+}
+
+// TestOldSiteDenialsCleared: site-wide denials saved before v0.86 (one
+// refused address was enough) are cleared once.
+func TestOldSiteDenialsCleared(t *testing.T) {
+	dir := t.TempDir()
+	path := dir + "/refresh-schedule.json"
+	os.WriteFile(path, []byte(`{"salt":"x","last":{},"deny":{"api.steampowered.com":"2099-01-01T00:00:00Z"}}`), 0o644)
+	s := &Schedule{Path: path}
+	if s.Denied("api.steampowered.com", time.Now()) {
+		t.Fatal("an old one-address denial still blocks Steam")
+	}
+	s.Deny("www.example.com", time.Now().Add(time.Hour))
+	s2 := &Schedule{Path: path}
+	if !s2.Denied("www.example.com", time.Now()) {
+		t.Fatal("a new denial isn't kept")
 	}
 }
 

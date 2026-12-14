@@ -60,3 +60,17 @@ func TestNotAGame(t *testing.T) {
 		}
 	}
 }
+
+// TestFortniteOfficialChannel (founder, 2026-12-14: Fortnite's catch-up
+// was a creator's drama and a leak): Epic's own channel is a source,
+// since fortnite.com refuses automated readers.
+func TestFortniteOfficialChannel(t *testing.T) {
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := c.LookupKey("epic-fortnite")
+	if g == nil || len(g.YouTube) == 0 || g.YouTube[0] != "@Fortnite" {
+		t.Fatalf("Fortnite has no official channel: %+v", g)
+	}
+}

@@ -275,6 +275,7 @@ func main() {
 		return intel.Recommend(cat, key, owned, DiscoverCount)
 	}
 	a.Log = logf
+	feeds.OnError = func(key string, fd sources.Feed, err error) { logf("feed %s for %s: %v", fd.Name, key, err) }
 	// Automatic updates: off for Store builds and until the key is built in.
 	upd := &updater{exe: exe, logf: logf, idle: func() bool { return !a.Playing() && !winapi.IsWindowVisible(ov.Window()) }}
 	if !packaged && update.PublicKey != "" {

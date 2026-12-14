@@ -93,3 +93,21 @@ func TestCancelledIsNotAFailure(t *testing.T) {
 	}
 	resp.Body.Close()
 }
+
+// TestFeedErrorsLogged (founder, 2026-12-14: Fortnite's official news
+// page gave nothing and the log never said why): one feed failing is
+// reported, the others still count.
+func TestFeedErrorsLogged(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusForbidden) }))
+	defer srv.Close()
+	f := NewFeedFetcher(func(string) []Feed {
+		return []Feed{{ID: "x", Name: "Official news", URL: srv.URL + "/news", Kind: "official", LinkPattern: "^/news/.+"}}
+	})
+	f.Client = &http.Client{Transport: &Polite{}}
+	var got []string
+	f.OnError = func(key string, fd Feed, err error) { got = append(got, key+" "+fd.Name) }
+	f.Fetch(context.Background(), "epic-fortnite", 0)
+	if len(got) != 1 || got[0] != "epic-fortnite Official news" {
+		t.Fatalf("feed failure not reported: %v", got)
+	}
+}

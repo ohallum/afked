@@ -118,8 +118,12 @@ type scheduleFile struct {
 	Salt string               `json:"salt"`
 	Last map[string]time.Time `json:"last"`
 	Deny map[string]time.Time `json:"deny,omitempty"`
-	Same map[string]int       `json:"same,omitempty"`
-	Hash map[string]uint64    `json:"hash,omitempty"`
+	// DenyV 2: site-wide denials need three refused addresses (v0.86).
+	// Older files denied a whole site for one refused address (one Steam
+	// app's 403 cut all Steam news): those are cleared once.
+	DenyV int               `json:"denyV,omitempty"`
+	Same  map[string]int    `json:"same,omitempty"`
+	Hash  map[string]uint64 `json:"hash,omitempty"`
 }
 
 func (s *Schedule) loadLocked() {
@@ -138,7 +142,7 @@ func (s *Schedule) loadLocked() {
 			if f.Last != nil {
 				s.last = f.Last
 			}
-			if f.Deny != nil {
+			if f.Deny != nil && f.DenyV >= 2 {
 				s.deny = f.Deny
 			}
 			if f.Same != nil {
@@ -161,7 +165,7 @@ func (s *Schedule) saveLocked() {
 	if s.Path == "" {
 		return
 	}
-	b, _ := json.Marshal(scheduleFile{Salt: s.Salt, Last: s.last, Deny: s.deny, Same: s.same, Hash: s.hash})
+	b, _ := json.Marshal(scheduleFile{Salt: s.Salt, Last: s.last, Deny: s.deny, DenyV: 2, Same: s.same, Hash: s.hash})
 	tmp := s.Path + ".tmp"
 	if os.WriteFile(tmp, b, 0o644) == nil {
 		_ = os.Rename(tmp, s.Path)

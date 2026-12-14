@@ -54,6 +54,10 @@ type FeedFetcher struct {
 	Client   *http.Client
 	FeedsFor func(gameKey string) []Feed
 	Disabled func(id string) bool
+	// OnError: one feed failed (the others still count), for the log
+	// (founder, 2026-12-14: Fortnite's official news page gave nothing
+	// and the log never said why).
+	OnError func(gameKey string, fd Feed, err error)
 
 	mu        sync.Mutex
 	validator map[string][2]string // URL -> {ETag, Last-Modified}
@@ -175,6 +179,9 @@ func (f *FeedFetcher) Fetch(ctx context.Context, gameKey string, _ int) ([]Item,
 			defer func() { <-sem }()
 			items, err := f.fetchOne(ctx, gameKey, fd)
 			results[i] = res{items, err}
+			if err != nil && err != ErrNotModified && ctx.Err() == nil && f.OnError != nil {
+				f.OnError(gameKey, fd, err)
+			}
 			prog.Step()
 		}(i, fd)
 	}

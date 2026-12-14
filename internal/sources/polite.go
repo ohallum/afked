@@ -27,6 +27,12 @@ type Polite struct {
 	mu    sync.Mutex
 	hosts map[string]*hostState
 	fresh map[string]time.Time // URL -> fresh until (from Cache-Control/Expires)
+	// deniedURL: addresses that refused us (403/401/451), left alone for a
+	// week. One refused address never blocks its whole site (founder,
+	// 2026-12-14: one Steam app's 403 cut every game's Steam news for a
+	// week); three different ones do.
+	deniedURL map[string]time.Time
+	refused   map[string]map[string]time.Time // host -> URL -> when refused
 }
 
 type hostState struct {
@@ -65,6 +71,10 @@ func (p *Polite) RoundTrip(req *http.Request) (*http.Response, error) {
 		p.mu.Unlock()
 		return nil, ErrCoolingDown
 	}
+	if p.now().Before(p.deniedURL[urlKey(req.URL)]) {
+		p.mu.Unlock()
+		return nil, ErrCoolingDown
+	}
 	p.mu.Unlock()
 
 	base := p.Base
@@ -95,10 +105,11 @@ func (p *Polite) RoundTrip(req *http.Request) (*http.Response, error) {
 		case resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusUnavailableForLegalReasons:
 			// The site refuses automated access: leave it alone for a day
 			// (automatic refreshes skip it for a week) instead of retrying.
-			fail = true
-			hs.fails++
-			hs.until = now.Add(24 * time.Hour)
-			DefaultSchedule.Deny(host, now.Add(7*24*time.Hour))
+			if p.siteRefusesLocked(host, urlKey(req.URL), now) {
+				hs.fails++
+				hs.until = now.Add(24 * time.Hour)
+				DefaultSchedule.Deny(host, now.Add(7*24*time.Hour))
+			}
 			return resp, err
 		case resp.StatusCode >= 500:
 			fail = true
@@ -136,7 +147,7 @@ func (p *Polite) Cooling(u string) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	hs := p.hosts[pu.Hostname()]
-	return hs != nil && p.now().Before(hs.until)
+	return (hs != nil && p.now().Before(hs.until)) || p.now().Before(p.deniedURL[urlKey(pu)])
 }
 
 func retryAfter(v string, now time.Time) time.Duration {
@@ -188,4 +199,38 @@ func minInt(a, b int) int {
 		return a
 	}
 	return b
+}
+
+// siteRefusesLocked records a refused address; the whole site counts as
+// refusing once three different addresses refused within a day.
+func (p *Polite) siteRefusesLocked(host, u string, now time.Time) bool {
+	if p.deniedURL == nil {
+		p.deniedURL, p.refused = map[string]time.Time{}, map[string]map[string]time.Time{}
+	}
+	p.deniedURL[u] = now.Add(7 * 24 * time.Hour)
+	r := p.refused[host]
+	if r == nil {
+		r = map[string]time.Time{}
+		p.refused[host] = r
+	}
+	r[u] = now
+	n := 0
+	for k, at := range r {
+		if now.Sub(at) > 24*time.Hour {
+			delete(r, k)
+			continue
+		}
+		n++
+	}
+	return n >= 3
+}
+
+// urlKey: an address without its key or session parameters.
+func urlKey(u *url.URL) string {
+	c := *u
+	q := c.Query()
+	q.Del("key")
+	c.RawQuery = q.Encode()
+	c.Fragment = ""
+	return c.String()
 }

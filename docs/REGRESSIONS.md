@@ -458,3 +458,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Founder, Dota 2: a new hero out while you were away leads above a dated roundup of fixes; the developer's post (not its trailer) tells the story and isn't filed as "coming soon" | internal/briefing:TestDota2NewHeroLeads |
 | 2026-12-14 | Headlines written in capitals read in title case ("NEW HERO: BEX & BOGG"), acronyms kept | internal/sources:TestTidyCaps |
 | 2026-12-14 | Founder: the end of Catch Up says "You're caught up on what matters" and links "See the rest in What's New ›" when unread stories remain | internal/layout:TestCatchUpEndsWithWhatsNew |
+| 2026-12-14 | Founder: ARK, Dota 2 and every Steam game came up thin: one Steam app's 403 blocked all Steam news for a week. A refused address blocks only itself; a site is blocked after three refused addresses | internal/sources:TestRefusedAccessSuspends |
+| 2026-12-14 | Site-wide blocks saved before v0.86 (one refused address) are cleared once on upgrade | internal/sources:TestOldSiteDenialsCleared |
+| 2026-12-14 | A failing feed is written to the log (Fortnite's official page was refused silently) | internal/sources:TestFeedErrorsLogged |
+| 2026-12-14 | Founder, Fortnite: Epic's official YouTube channel is a source (fortnite.com refuses automated readers) | internal/catalog:TestFortniteOfficialChannel |
