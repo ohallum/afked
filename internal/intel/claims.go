@@ -117,8 +117,8 @@ func valueOf(st Story) []string {
 		for _, m := range st.Members {
 			eng += m.Engagement
 		}
-		if eng >= 500 || len(st.Sources) >= 2 || len(st.Facts) > 0 {
-			v = append(v, ValSearch)
+		if eng >= 500 || len(st.Sources) >= 2 || len(st.Facts) > 0 || IsEsportsResult(st.Lead.Title) {
+			v = append(v, ValSearch) // a tournament result is news (content audit 2026-12-14 §8)
 		}
 	}
 	return v

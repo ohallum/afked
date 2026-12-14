@@ -503,3 +503,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Content audit §6: Dexerto capped at 3 newest stories from 30 days, never Meta | internal/briefing:TestGeneralSiteCapped |
 | 2026-12-14 | Content audit §5: Watch said "nothing in 30 days" on 11 games; YouTube search videos fill it, labelled | internal/layout:TestWatchFromYouTubeSearch |
 | 2026-12-14 | Content audit P0-4: the FC briefing was FC 25; the live game is FC 27 (Steam 4080220) | internal/catalog:TestFCIsCurrent |
+| 2026-12-14 | Content audit P0-2/§8: CS2 tournament results were junk-filtered and the Grand Finals preview stayed after FURIA won | internal/briefing:TestEsportsResultReplacesPreview |
+| 2026-12-14 | Content audit §7: "N minutes away" beside one story or "All caught up" | internal/layout:TestNoMinutesAwayWhenFew |

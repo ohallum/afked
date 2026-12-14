@@ -52,6 +52,22 @@
 - **Watch rework and a Creators tab:** founder asked; plan proposed. Ranking every video AFKed finds needs a YouTube API key (credential decision).
 - **New sources:** any permitted feed or official channel can be added per game (catalog + docs/SOURCES.md); the founder to say which games feel thin.
 
+## Content audit 2026-12-14: still open after the first pass
+- **P0-5 official changelogs not yet read:**
+  - Genshin/HSR: HoYoLAB notices (a JSON API, needs a parser and a terms check).
+  - GTA: Rockstar Newswire weekly (the page is rendered by JavaScript).
+  - R6: Ubisoft news.
+  - PUBG: follow "Read the full announcement here".
+  - ARC 2.9.0 body; TF2 Smissmas; CS2 blog plus HLTV results.
+  - Marvel Rivals: the balance post.
+  - LoL: parse the whole of the 26.24 notes, not the first six changes.
+  - VALORANT: the notes' opener (TPM/Secure Boot).
+  - Done: Minecraft.net RSS and Hearthstone's dated article list.
+- **Meta providers per genre (§4): founder approval needed per source.** METAsrc, MetaTFT, tactics.tools, HSReplay, wzstats, Game8, Prydwen, Overbuff, tier-list sites and poe.ninja are third-party commercial sites. Under SOURCES rules each needs permission or published terms that allow reuse. Next step: a one-page list of which ones publish an API or terms that allow it, for approval. Until then, Meta stays empty rather than showing off-topic items.
+- **R1 (subjects at the source):** TFT and Marvel Rivals put unit and hero names outside headings, so their lines still lack subjects. The catch-up now drops those lines; reading the names from the page structure is next.
+- **R4 counts and R5 series collapse ("Anastasya trailers (6 clips)"):** partly covered by the existing skeleton dedupe; the "(N clips)" label is not done.
+- **P2 copy:** "N minutes away" next to "All caught up", the "expect the meta to shift" line, the share CTA once per session, and hotfix labels.
+
 ## P2: refinement
 | # | Item | Effort |
 |---|---|---|

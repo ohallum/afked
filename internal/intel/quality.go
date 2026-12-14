@@ -58,11 +58,13 @@ func useful(st Story) bool {
 		}
 	case "press", "site":
 		// A press headline must carry a player angle or a concrete fact.
-		if len(st.Facts) == 0 && !reGameAngle.MatchString(t) && !reLiveChange.MatchString(t) && len(st.Sources) < 2 {
+		if len(st.Facts) == 0 && !reGameAngle.MatchString(t) && !reLiveChange.MatchString(t) && len(st.Sources) < 2 && !IsEsportsResult(t) {
 			return false
 		}
-		// "Trending on Reddit" from press alone is just a headline.
-		if st.Section == Community && len(st.Sources) < 2 {
+		// "Trending on Reddit" from press alone is just a headline; a
+		// tournament result is news (content audit 2026-12-14 §8, CS2:
+		// "FURIA won PGL Major Singapore, 3–1 over NAVI" was dropped).
+		if st.Section == Community && len(st.Sources) < 2 && !IsEsportsResult(t) {
 			return false
 		}
 	}
@@ -71,3 +73,10 @@ func useful(st Story) bool {
 
 // IsJunkTitle: shopping, reviews, business news, listicles (see reJunk).
 func IsJunkTitle(t string) bool { return reJunk.MatchString(t) }
+
+// reEsportsResult: a tournament's outcome ("FURIA crowned PGL Major
+// Singapore champions with 3-1 victory over NAVI", "molodoy claims MVP").
+var reEsportsResult = regexp.MustCompile(`(?i)\b(crowned|champions?\b|wins?|won|lifts?|claims? (the )?(title|trophy|mvp)|mvp|victory over|defeats?|beats?|grand final (result|recap)|takes? (the )?(title|trophy))\b.{0,60}\b(major|finals?|championship|masters|worlds|league|cup|open|invitational|series|mvp|title|trophy|over)\b|\b\d[-–]\d\b.{0,30}\b(final|victory|win)`)
+
+// IsEsportsResult: a headline that reports how a tournament ended.
+func IsEsportsResult(t string) bool { return reEsportsResult.MatchString(t) }

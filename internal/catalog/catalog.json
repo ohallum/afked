@@ -1048,6 +1048,14 @@
       "blurb": "Sandbox building and survival",
       "feeds": [
         {
+          "id": "minecraft-net",
+          "name": "Minecraft.net",
+          "url": "https://www.minecraft.net/en-us/feeds/community-content/rss",
+          "kind": "official",
+          "role": "official",
+          "max": 12
+        },
+        {
           "id": "dotesports",
           "name": "Dot Esports",
           "url": "https://dotesports.com/minecraft/feed",

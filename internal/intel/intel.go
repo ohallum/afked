@@ -247,6 +247,18 @@ func roleOf(it sources.Item) string {
 }
 
 func lead(c []sources.Item) sources.Item {
+	// The result leads a tournament's own preview (content audit
+	// 2026-12-14 P0-2, CS2: Valve's "Grand Finals on Sunday" post led the
+	// story after FURIA had won).
+	for _, it := range c {
+		if IsEsportsResult(it.Title) {
+			for _, o := range c {
+				if o.ID != it.ID && !IsEsportsResult(o.Title) && it.Published.After(o.Published) {
+					return newestResult(c)
+				}
+			}
+		}
+	}
 	best := c[0]
 	for _, it := range c[1:] {
 		if trust(it) != trust(best) {
@@ -439,3 +451,14 @@ func velocity(st Story, now time.Time) float64 {
 
 // LeadOf: the item a merged story is told from (exported for tests).
 func LeadOf(c []sources.Item) sources.Item { return lead(c) }
+
+// newestResult: the newest tournament result in a cluster.
+func newestResult(c []sources.Item) sources.Item {
+	var best sources.Item
+	for _, it := range c {
+		if IsEsportsResult(it.Title) && (best.ID == "" || it.Published.After(best.Published)) {
+			best = it
+		}
+	}
+	return best
+}

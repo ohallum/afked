@@ -1077,7 +1077,9 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 		y += 6
 	}
 	// Your session brief: what's new, and how long catching up takes.
-	if n := b.NewsCount(); n > 0 {
+	// Only with more than three real rows, and never beside "All caught up"
+	// (content audit 2026-12-14 §7: "All caught up … You're 1 minute away").
+	if n := b.NewsCount(); n > 3 && !b.CaughtUp {
 		// The same figure as the header's "N min read" (audit 2026-12-14
 		// P2: "3 min read" above "4 minutes away").
 		_, mins := unreadSummary(b)

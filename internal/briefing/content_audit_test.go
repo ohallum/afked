@@ -160,3 +160,38 @@ func TestGeneralSiteCapped(t *testing.T) {
 		}
 	}
 }
+
+// TestEsportsResultReplacesPreview: content audit 2026-12-14 P0-2/§8. CS2
+// showed Valve's "Grand Finals on Sunday" preview on Monday; FURIA had won.
+// The result (a single press source) reaches Catch Up and the preview
+// gives way.
+func TestEsportsResultReplacesPreview(t *testing.T) {
+	now := time.Date(2026, 12, 14, 18, 0, 0, 0, time.UTC)
+	pre := sources.Item{ID: "v", Title: "Playoffs at the PGL Singapore Major", Summary: "In Stage III, FURIA and FUT advanced.", URL: "https://x/v", Source: "Steam News", Official: true, Kind: "official", Role: "official", Category: sources.CatEvent, Published: now.AddDate(0, 0, -6)}
+	res := sources.Item{ID: "h", Title: "FURIA crowned PGL Major Singapore champions with 3-1 victory over NAVI", URL: "https://x/h", Source: "HLTV", Kind: "press", Role: "site", Category: sources.CatEvent, Published: now.Add(-27 * time.Hour)}
+	b := Build(Input{GameKey: "steam-730", GameName: "Counter-Strike 2", Now: now, CachedAt: now, Settings: store.Settings{FirstRunLookbackD: 30}, Items: []sources.Item{pre, res}})
+	var texts []string
+	for _, r := range Compose(b, now).CatchUp {
+		texts = append(texts, r.Text)
+	}
+	got := strings.Join(texts, " | ")
+	if !strings.Contains(got, "FURIA crowned") || strings.Contains(got, "Playoffs at the") {
+		t.Fatalf("catch-up: %s", got)
+	}
+}
+
+// TestChangeLinesHaveSubjectAndNumber: content audit 2026-12-14 R1/R2.
+func TestChangeLinesHaveSubjectAndNumber(t *testing.T) {
+	for in, want := range map[string]string{
+		"Patch 26.24 is live. ▲ Akshan: Damage 8 → 12 (+50%), Akshan, W - Brushmaker · ▼ Kai'Sa: Damage 40 → 35 (−12%)": "Patch 26.24 is live. ▲ Akshan: Damage 8 → 12 (+50%) · ▼ Kai'Sa: Damage 40 → 35 (−12%)",
+		"Decreased damage to 13 (was 14)":                                 "",
+		"Cogs earned now scale by for each difficulty level":              "",
+		"Glass Cannon reduces your maximum Barrier by (was by a flat 30)": "",
+		"▼ R-301: damage 14 → 13":                                         "▼ R-301: damage 14 → 13",
+		"Season 6 is live with a new hero":                                "Season 6 is live with a new hero",
+	} {
+		if got := CleanChangeText(in); got != want {
+			t.Errorf("%q →\n %q\nwant %q", in, got, want)
+		}
+	}
+}

@@ -1009,8 +1009,19 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 		if len(subjects) > 0 {
 			means = append(means, [2]string{"Affects", strings.Join(subjects, ", ")})
 		}
+		// The top mover by name, not "N balance changes: expect the meta to
+		// shift" (content audit 2026-12-14 §7).
 		if sum.Buffs+sum.Nerfs >= 3 {
-			means = append(means, [2]string{"Meta", fmt.Sprintf("%d balance changes: expect the meta to shift", sum.Buffs+sum.Nerfs)})
+			for _, c := range sum.Biggest {
+				if (c.Kind == "buff" || c.Kind == "nerf") && c.Subject != "" && briefing.GoodSubject(c.Subject) && c.PctLabel() != "" {
+					verb := "Biggest buff"
+					if c.Kind == "nerf" {
+						verb = "Biggest nerf"
+					}
+					means = append(means, [2]string{"Meta", verb + ": " + c.Subject + " (" + c.PctLabel() + ")"})
+					break
+				}
+			}
 		}
 		if tryLine != "" {
 			means = append(means, [2]string{"Worth trying", tryLine})

@@ -168,9 +168,24 @@ func Compose(b Briefing, now time.Time) Plan {
 		idx int
 	}
 	var cs []cand
+	// A tournament's result replaces its previews and schedule (content
+	// audit 2026-12-14 P0-2, CS2: "Playoffs at the PGL Singapore Major" led
+	// after FURIA had won it).
+	var lastResult time.Time
+	for _, s := range b.Stories {
+		if intel.IsEsportsResult(s.Title) && s.Published.After(lastResult) {
+			lastResult = s.Published
+		}
+	}
 	for i, s := range b.Stories {
 		if p.Used[i] || !catchable(b, s, now) {
 			continue
+		}
+		if !lastResult.IsZero() && !intel.IsEsportsResult(s.Title) && s.Published.Before(lastResult) && (reEsports.MatchString(s.Title) || reScheduled.MatchString(s.Title)) && importanceIn(b, s) != ImportanceChange {
+			continue
+		}
+		if !lastResult.IsZero() && intel.IsEsportsResult(s.Title) && s.Published.Before(lastResult.Add(-time.Hour)) {
+			continue // the semi-final after the final
 		}
 		cs = append(cs, cand{s, i})
 	}
@@ -572,8 +587,8 @@ func catchable(b Briefing, s Story, now time.Time) bool {
 	switch {
 	case s.Sponsored, s.Earlier, s.Section == intel.Viral, s.Section == intel.Discovery:
 		return false
-	case s.Section == intel.Community && len(s.Facts) == 0:
-		return false
+	case s.Section == intel.Community && len(s.Facts) == 0 && !intel.IsEsportsResult(s.Title):
+		return false // a tournament result is news (content audit 2026-12-14 §8)
 	case s.Section == intel.Media:
 		return false // Worth Watching shows videos; a title alone isn't a takeaway
 	case s.Kind == "video" && intel.LowContextTitle(s.Title):
@@ -1208,8 +1223,8 @@ func EventPassed(s Story, now time.Time) bool {
 	if len(s.Highlights) > 0 {
 		text += " " + s.Highlights[0]
 	}
-	if !reScheduled.MatchString(text) {
-		return false
+	if !reScheduled.MatchString(text) || intel.IsEsportsResult(s.Title) {
+		return false // a result is what happened, not something still to come
 	}
 	if rePredict.MatchString(s.Title) && !s.Published.IsZero() && now.Sub(s.Published) > 14*24*time.Hour {
 		return true

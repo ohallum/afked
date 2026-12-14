@@ -217,3 +217,16 @@ func TestWatchFromYouTubeSearch(t *testing.T) {
 		t.Fatalf("search videos not labelled: %s", tx)
 	}
 }
+
+// TestNoMinutesAwayWhenFew: content audit 2026-12-14 §7. "You're N
+// minutes away from being caught up" only with more than three real rows,
+// never beside "All caught up".
+func TestNoMinutesAwayWhenFew(t *testing.T) {
+	b := briefing.Build(briefing.Input{GameKey: "steam-271590", GameName: "Grand Theft Auto V", Now: catchNow, CachedAt: catchNow,
+		Items:    []sources.Item{item("a", "GTA Online weekly bonuses: 4X GTA$ on Junk Energy Skydives", "Rockstar", sources.CatEvent, 5*time.Hour, "Through Dec 16.")},
+		Settings: store.Settings{FirstRunLookbackD: 30}})
+	L := Build(b, UIState{}, ApproxMeasurer{}, 760, 1e5, catchNow)
+	if strings.Contains(allText(L), "away from being caught up") {
+		t.Fatal("minutes-away line with one story")
+	}
+}
