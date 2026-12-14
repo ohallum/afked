@@ -652,3 +652,31 @@ func TestArcadeXPNoteAtCap(t *testing.T) {
 		t.Fatal("note under the cap")
 	}
 }
+
+// TestPracticeFailedScreen (audit 2026-12-14 v0.81.1 P0-3): a practice
+// run that ends on its third strike says so, with the strike count in
+// the HUD while it runs.
+func TestPracticeFailedScreen(t *testing.T) {
+	lb := 0
+	for i, e := range arcade.Encounters {
+		if e.Name == "Living Bomb" {
+			lb = i + 1
+		}
+	}
+	r := arcade.NewRaid(5, false, lb, 1)
+	for k := 0; k < int(120/arcade.Tick) && !r.Dead; k++ {
+		r.Step()
+	}
+	s := &ArcadeState{Res: r.Result(), Theme: "tavern"}
+	s.Res.Practice = true
+	O, _, _ := arcadeResult(ApproxMeasurer{}, s, UIState{}, 0, 700, time.Now())
+	txt := ""
+	for _, o := range O {
+		txt += o.Text + "\n"
+	}
+	for _, want := range []string{"PRACTICE FAILED.", "3 strikes. Last: Went off outside the safe zone"} {
+		if !strings.Contains(txt, want) {
+			t.Fatalf("missing %q in\n%s", want, txt)
+		}
+	}
+}

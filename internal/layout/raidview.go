@@ -92,7 +92,7 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 	if h := f.Hero; h != nil {
 		line = fmt.Sprintf("Adventure  ·  Level %d  ·  Tier %d %s  ·  Encounter %02d/20", h.Level, f.Tier, arcade.TierName(f.Tier), enc)
 	} else if f.Practice > 0 {
-		line = fmt.Sprintf("Practice  ·  %s  ·  Tier %d  ·  %d cleared", f.Encounter().Name, f.Tier, f.Completed)
+		line = fmt.Sprintf("Practice  ·  %s  ·  Tier %d  ·  %d cleared  ·  Strikes %d/%d", f.Encounter().Name, f.Tier, f.Completed, f.Strikes, arcade.PracticeStrikes)
 	} else if best := s.Rec.Rec(arcade.Fire).Best; best > 0 && s.Rec.Rec(arcade.Fire).Rules == arcade.RulesFor(arcade.Fire) {
 		line += "  ·  Best " + arcade.Pretty(arcade.Fire, best)
 	}

@@ -162,6 +162,7 @@ type RaidFacts struct {
 	Tier, Enc, Cleared, Potions, Flawless int
 	Damage, Healed                        float64
 	Cause                                 string
+	Strikes                               int // practice: the third ends it
 	NoHeal, NoDamage, Dance, Whelps       bool
 	// Adventure: the character's run (records apart from Ranked).
 	Adventure            bool

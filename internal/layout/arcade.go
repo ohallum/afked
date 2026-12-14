@@ -846,6 +846,9 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 	sc := arcade.Pretty(r.Game, r.Score)
 	if r.Game == arcade.Fire {
 		sc = "YOU WIPED." // spec §24
+		if f := r.Raid; r.Practice && f != nil && f.Strikes >= arcade.PracticeStrikes {
+			sc = "PRACTICE FAILED."
+		}
 	}
 	O = append(O, Op{Kind: OpText, X: pad + 18, Y: y + 16, Text: sc, Font: big, Color: map[bool]Color{true: 0xEF4444, false: T.Text}[r.Game == arcade.Fire]})
 	line := ""
@@ -869,6 +872,9 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 		line = s.Death
 		if r.Practice {
 			line = "Practice: " + s.Death
+			if f := r.Raid; f != nil && f.Strikes >= arcade.PracticeStrikes {
+				line = fmt.Sprintf("%d strikes. Last: %s", f.Strikes, CauseName(f.Cause))
+			}
 		}
 	}
 	O = append(O, Op{Kind: OpText, X: pad + 18, Y: y + 64, Text: line1(m, line, FontHeadline, w-36), Font: FontHeadline, Color: map[bool]Color{true: T.Success, false: T.Text2}[s.Out.NewBest]})

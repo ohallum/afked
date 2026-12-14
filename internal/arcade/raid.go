@@ -154,6 +154,7 @@ type RaidRun struct {
 	Cause    string
 	Ranked   bool
 	Practice int // encounter repeated in practice (0 = the raid)
+	Strikes  int // practice: times a mechanic hit you; PracticeStrikes ends it
 
 	Completed int     // encounters survived
 	Phase     string  // announce, fight, camp
@@ -187,6 +188,7 @@ type RaidRun struct {
 	Potions             int
 	Flawless            int // encounters without damage
 	encHurt, tierHurt   bool
+	struck              bool // practice: a strike this round
 	tierHealed          bool
 	ClearedNoHeal       bool     // a tier cleared without healing
 	ClearedNoDamage     bool     // a tier cleared without damage
@@ -369,7 +371,7 @@ func (r *RaidRun) startEncounter() {
 	r.Marks = [4]float64{}
 	r.HealBlock, r.Haste = false, 0
 	r.clock = map[string]float64{}
-	r.encHurt = false
+	r.encHurt, r.struck = false, false
 	e := r.Encounter()
 	r.New = nil
 	n := r.extras()
@@ -388,6 +390,11 @@ func (r *RaidRun) extras() int { return min(extrasAt(r.Tier), len(r.Encounter().
 
 // On: whether the encounter's ability i (0-based) is unlocked.
 func (r *RaidRun) On(i int) bool { return i < r.extras() }
+
+// PracticeStrikes: practice ends, failed, on the third time a mechanic
+// hits you (audit 2026-12-14 v0.81.1 P0-3: rounds refilled HP, so
+// standing still through Living Bomb could never fail).
+const PracticeStrikes = 3
 
 // Step advances one tick.
 func (r *RaidRun) Step() {
@@ -468,7 +475,9 @@ func (r *RaidRun) endEncounter() {
 	if r.Hero != nil {
 		r.adventureClear()
 	}
-	r.Completed++
+	if r.Practice == 0 || !r.struck {
+		r.Completed++ // practice counts clean rounds only
+	}
 	if !r.encHurt {
 		r.Flawless++
 	}
@@ -478,7 +487,6 @@ func (r *RaidRun) endEncounter() {
 	if r.Enc == 2 && r.Tier >= 3 {
 		r.WhelpsSurvived = true
 	}
-	r.encHurt = r.encHurt || false
 	if r.Practice > 0 {
 		// Practice repeats it, from full health: each round is a fresh try
 		// at the mechanic (audit 2026-12-14 P2: Living Bomb's second round
@@ -593,6 +601,15 @@ func (r *RaidRun) hurt(base float64, cause string) {
 	before := r.HP
 	r.take(base*tierDamage(r.Tier), cause)
 	r.Inv = 0.7
+	if r.Practice > 0 && !r.Dead && r.HP < before {
+		r.Strikes++
+		r.struck = true
+		if r.Strikes >= PracticeStrikes {
+			r.HP, r.Dead, r.Cause = 0, true, cause
+			return
+		}
+		r.toast(fmt.Sprintf("Failed! Strike %d of %d", r.Strikes, PracticeStrikes), 0xEF4444)
+	}
 	if h := r.Hero; h != nil && !r.Dead {
 		if before-r.HP >= 25 && h.Rank("divine") > 0 && r.Ready("divine") {
 			r.Inv = 1.5
@@ -1099,7 +1116,7 @@ func segRect(x0, y0, x1, y1 float64, b Block) bool {
 func (r *RaidRun) Result() Result {
 	res := Result{Game: Fire, Score: r.Score(), Seconds: r.T(), Hurt: r.DamageTaken > 0, Completed: r.Dead,
 		Hits: r.Completed, Streak: r.Flawless, Tier: r.Tier, Practice: r.Practice > 0,
-		Raid: &RaidFacts{Tier: r.Tier, Enc: r.Enc + 1, Cleared: r.Completed, Potions: r.Potions, Flawless: r.Flawless, Damage: r.DamageTaken, Healed: r.Healed,
+		Raid: &RaidFacts{Tier: r.Tier, Enc: r.Enc + 1, Cleared: r.Completed, Strikes: r.Strikes, Potions: r.Potions, Flawless: r.Flawless, Damage: r.DamageTaken, Healed: r.Healed,
 			Cause: r.Cause, NoHeal: r.ClearedNoHeal, NoDamage: r.ClearedNoDamage, Dance: r.DancedClean, Whelps: r.WhelpsSurvived}}
 	if h := r.Hero; h != nil {
 		res.Raid.Adventure, res.Raid.Level, res.Raid.XP, res.Raid.Loot, res.Raid.Legendary = true, h.Level, r.XPGained, r.Looted, len(h.Found)

@@ -412,3 +412,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Tavern redesign: every other game's Side Quests use the same layout, themed | internal/layout:TestSideQuestsSameLayout |
 | 2026-12-14 | Audit v0.81.1 P0-1: a 6-attachment CoD share code (253 chars) failed to import ("damaged"): the import box was capped at 200 chars and the key "gs.Rear Grip" failed validation; the share card dropped the 6th attachment | internal/layout:TestCoDCodeRoundTrip |
 | 2026-12-14 | Audit v0.81.1 P0-2: CoD weapon suggestions couldn't be picked by click (the field blurred first) or Enter, and held only creator-pick guns (no XM4) | internal/layout:TestWeaponPickByClickAndEnter |
+| 2026-12-14 | Audit v0.81.1 P0-3: Living Bomb practice could never fail: each round refilled HP and counted as cleared, so standing still showed 100/100 | internal/arcade:TestPracticeCanFail |
+| 2026-12-14 | Audit v0.81.1 P0-3: a practice run that fails on its third strike says "PRACTICE FAILED." with the cause | internal/layout:TestPracticeFailedScreen |
