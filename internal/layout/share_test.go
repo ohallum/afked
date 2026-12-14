@@ -67,7 +67,7 @@ func TestShareAFKed(t *testing.T) {
 	}
 	// After a successful check: "All caught up" when nothing is unread,
 	// "That's everything new" at the end of new stories (2026-12-13).
-	if n, _ := unreadSummary(b); b.State == briefing.StateFresh && ((n == 0 && !strings.Contains(txt, "All caught up")) || (n > 0 && (strings.Contains(txt, "All caught up") || !strings.Contains(txt, "That's everything new")))) {
+	if n, _ := unreadSummary(b); b.State == briefing.StateFresh && ((n == 0 && !strings.Contains(txt, "All caught up")) || (n > 0 && (strings.Contains(txt, "All caught up") || !(strings.Contains(txt, "That's everything new") || strings.Contains(txt, "You're caught up on what matters"))))) {
 		t.Fatal("the end line contradicts the unread count")
 	}
 	// Success state: same size and place, the game's confirmation.
@@ -176,5 +176,28 @@ func TestFooterPersonality(t *testing.T) {
 	f := allText(Build(b, UIState{Expanded: map[int]bool{}, ShareFail: true}, m, 760, 1600, catchNow))
 	if !strings.Contains(f, "Could not copy link. Try again.") || strings.Contains(f, b.Footer.Confirm) {
 		t.Fatal("failure state")
+	}
+}
+
+// TestCatchUpEndsWithWhatsNew (founder, 2026-12-14: "at bottom of catch up
+// rather than saying thats everything new it needs to say you're all
+// caught up, take a look at whats new tab"): with unread stories left, the
+// end says so and opens What's New.
+func TestCatchUpEndsWithWhatsNew(t *testing.T) {
+	b := briefing.Demo(catchNow)
+	b.State = briefing.StateFresh
+	if n, _ := unreadSummary(b); n == 0 {
+		t.Skip("demo has no unread stories")
+	}
+	ops, _, hits := caughtUpEnd(ApproxMeasurer{}, b, personality.FooterCopy{}, 400, 0, false)
+	txt := ""
+	for _, o := range ops {
+		txt += o.Text + "|"
+	}
+	if !strings.Contains(txt, "You're caught up on what matters") || !strings.Contains(txt, "See the rest in What's New") || strings.Contains(txt, "That's everything new") {
+		t.Fatalf("end: %s", txt)
+	}
+	if len(hits) != 1 || hits[0].Action != ActTab || hits[0].W == 0 {
+		t.Fatalf("the What's New line isn't a link: %+v", hits)
 	}
 }

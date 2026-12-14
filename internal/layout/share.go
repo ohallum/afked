@@ -148,6 +148,7 @@ func shareEnd(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, flo
 		f = personality.Footers().UniversalFooter()
 	}
 	var ops []Op
+	var endHits []Hit
 	y := 8.0
 	ops = append(ops, Op{Kind: OpLine, X: 0, Y: y, W: w, H: 1, Fill: T.Divider})
 	y += 22
@@ -159,8 +160,10 @@ func shareEnd(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, flo
 	}
 	if b.NewsCount() > 0 { // a nothing-new briefing already says it's caught up, up top
 		var o []Op
-		o, y = caughtUpEnd(m, b, f, w, y, st.MoreLinked)
+		var eh []Hit
+		o, y, eh = caughtUpEnd(m, b, f, w, y, st.MoreLinked)
 		ops = append(ops, o...)
+		endHits = append(endHits, eh...)
 	}
 	center(f.Share.Headline, FontHeadline, T.Text, 2)
 	y += 2
@@ -190,7 +193,7 @@ func shareEnd(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, flo
 		center(f.Helper, FontSmall, T.Text3, 1)
 	}
 	y += 14
-	return ops, y, []Hit{hit}
+	return ops, y, append(endHits, hit)
 }
 
 // xpBadgeOps: the small "+50 XP" pill beside the share button.
@@ -204,9 +207,11 @@ func xpBadgeOps(m Measurer, x, y float64) []Op {
 
 // caughtUpEnd: "✓ You're all caught up." / "Less scrolling. More gaming."
 // and a short rule, from y. Returns the ops and the y below.
-func caughtUpEnd(m Measurer, b briefing.Briefing, f personality.FooterCopy, w, y float64, moreLinked bool) ([]Op, float64) {
+func caughtUpEnd(m Measurer, b briefing.Briefing, f personality.FooterCopy, w, y float64, moreLinked bool) ([]Op, float64, []Hit) {
 	T := Theme
 	var ops []Op
+	var hits []Hit
+	rest := ""
 	// The freshness line stays honest: "All caught up" only after a
 	// successful check.
 	status, sc := "That's everything AFKed has right now.", T.Text3
@@ -219,6 +224,16 @@ func caughtUpEnd(m Measurer, b briefing.Briefing, f personality.FooterCopy, w, y
 			if moreLinked {
 				status = "That's the catch-up" // the rest is one tap above
 			}
+			// The catch-up read, the rest waits in What's New (founder,
+			// 2026-12-14: "it needs to say you're all caught up, take a
+			// look at whats new tab"). Honest: caught up on what matters,
+			// not on every unread story.
+			for _, td := range gameTabs(b) {
+				if td.label == "What's New" {
+					status, rest = "You're caught up on what matters", "See the rest in What's New ›"
+					hits = append(hits, Hit{Action: ActTab, Index: td.id, Key: true, Tip: "Open What's New"})
+				}
+			}
 		}
 	}
 	sw := m.Width(status, FontSmall)
@@ -229,6 +244,12 @@ func caughtUpEnd(m Measurer, b briefing.Briefing, f personality.FooterCopy, w, y
 	}
 	ops = append(ops, Op{Kind: OpText, X: sx, Y: y, Text: status, Font: FontSmall, Color: sc})
 	y += lineH(FontSmall) + 6
+	if rest != "" {
+		rw := m.Width(rest, FontSmallB)
+		ops = append(ops, Op{Kind: OpText, X: (w - rw) / 2, Y: y, Text: rest, Font: FontSmallB, Color: T.AccentSoft})
+		hits[0].X, hits[0].Y, hits[0].W, hits[0].H = (w-rw)/2-8, y-6, rw+16, lineH(FontSmallB)+12
+		y += lineH(FontSmallB) + 10
+	}
 	head, sub := f.Brief.Headline, f.Brief.Subtitle
 	if head == "" {
 		head, sub = "That's the briefing.", "Less scrolling. More gaming."
@@ -245,5 +266,5 @@ func caughtUpEnd(m Measurer, b briefing.Briefing, f personality.FooterCopy, w, y
 	y += 22
 	ops = append(ops, Op{Kind: OpLine, X: w * 0.3, Y: y, W: w * 0.4, H: 1, Fill: T.Divider})
 	y += 22
-	return ops, y
+	return ops, y, hits
 }
