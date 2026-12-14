@@ -199,6 +199,15 @@ func CleanText(s string) string {
 	return strings.TrimSpace(s)
 }
 
+// TidyBrackets drops brackets left empty where a link or icon was
+// stripped ("Winterspring Blood Sample ()"), for text already stored.
+func TidyBrackets(s string) string {
+	if !strings.Contains(s, "()") && !strings.Contains(s, "( )") && !strings.Contains(s, "[]") {
+		return s
+	}
+	return strings.TrimSpace(reEmptyBrackets.ReplaceAllString(s, ""))
+}
+
 var reEmptyBrackets = regexp.MustCompile(`\s*(\(\s*\)|\[\s*\])`)
 
 // Truncate shortens s to at most max runes on a word boundary, adding "…".

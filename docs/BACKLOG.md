@@ -29,11 +29,15 @@
 | P1-8 | Watch: verified official channels for Hearthstone, OSRS, FC, TF2, Deadlock and SF6, or a uniform honest empty state | Empty tab on 6 games | S | — | Wrong handles (verify each) | ⏭ |
 | P1-9 | Founder decision: publish the shared edge cache (legal per source, DNS api.afked.ai, `EDGE_PUBLISH=yes`) | Scales without per-user source load; faster loads | Decision | Founder | Redistribution terms | ⏸ founder |
 | P1-10 | TF2 Catch Up has no rows; Genshin has no 30-second section | Empty core screen | S | — | — | ⏭ |
+| P1-12 | ▲/▼ markers on lines that aren't changes (WoW "Removed and Hidden Talents": a sentence about a video got ▼) | Misleads in the place that says what changed | S | P1-1 | — | ⏭ |
+| P1-13 | Decide where "For <game>" lives (founder question 2026-12-14): it repeats What's New and Meta on Catch Up | Shorter, clearer Catch Up | S | Founder decision | Removes a familiar block | ⏸ founder |
 | P1-11 | Discover "Your games" omits WoW Forever (playing now); Fortnite, Halo Infinite and HSR have no art | Discover looks broken for the game you're in | S | — | — | ⏭ |
 
 ## Done (founder-approved, 2026-12-14)
 | Item | Evidence |
 |---|---|
+| For <game> topics: a topic's own words decide before generic kind words (a raid guide sat under Best Builds) | `catalog.TestTopicOwnWordsFirst` |
+| Empty "()" from text cached before the cleaning fix | `briefing.TestStoredTextTidied`; 0 "()" in all 47 replayed games |
 | The Tavern only through WoW Forever: menu entry removed (the tab stays); site copy and FAQ corrected | `layout.TestTavern`, `layout.TestArcadeLanding` |
 
 ## P2: refinement

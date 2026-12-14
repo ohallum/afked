@@ -233,12 +233,42 @@ func (p *IntelProfile) TopicOf(text string) string {
 	if p == nil {
 		return ""
 	}
+	// A topic's own words decide first (founder, 2026-12-14: "How to beat
+	// Ancient of Decay in Hyjal Summit, the first real gear check" sat
+	// under Best Builds: "gear" is a generic build word, "Hyjal Summit"
+	// names Raid Guides). The kind's generic words only decide when no
+	// topic names the story.
+	for _, t := range p.Topics() {
+		if r := ownMatcher(p.Game, t); r != nil && r.MatchString(text) {
+			return t.ID
+		}
+	}
 	for _, t := range p.Topics() {
 		if p.Matcher(t).MatchString(text) {
 			return t.ID
 		}
 	}
 	return ""
+}
+
+var ownRe sync.Map // game + topic -> *regexp.Regexp (nil when it has no words)
+
+// ownMatcher: a topic's own words only (nil when it lists none).
+func ownMatcher(game string, t Topic) *regexp.Regexp {
+	key := game + "\x00" + t.ID
+	if r, ok := ownRe.Load(key); ok {
+		return r.(*regexp.Regexp)
+	}
+	var r *regexp.Regexp
+	if len(t.Match) > 0 {
+		var alts []string
+		for _, m := range t.Match {
+			alts = append(alts, regexp.QuoteMeta(strings.ToLower(m)))
+		}
+		r = regexp.MustCompile(`(?i)\b(` + strings.Join(alts, "|") + `)\b`)
+	}
+	ownRe.Store(key, r)
+	return r
 }
 
 // Topic returns a topic by id.

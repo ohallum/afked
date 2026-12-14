@@ -135,3 +135,23 @@ func TestSpecificTopicsDontBorrowCatchAlls(t *testing.T) {
 		t.Fatal("borrowsKind rule")
 	}
 }
+
+// TestTopicOwnWordsFirst (founder, 2026-12-14: Best Builds showed a raid
+// boss guide and a Tier 0.5 gear guide): a topic's own words beat the
+// generic words of another topic's kind.
+func TestTopicOwnWordsFirst(t *testing.T) {
+	p := ProfileFor("bnet-wow@forever")
+	if p == nil {
+		t.Skip("no profile")
+	}
+	for title, want := range map[string]string{
+		"How to beat Ancient of Decay in Hyjal Summit, the first real gear check in WoW Forever": "raids",
+		"How to Earn Tier 0.5 Gear in WoW: Forever - Gear Up for Raid":                           "raids",
+		"Best Mage leveling build for WoW Forever":                                               "builds",
+		"Best gear for your alt": "gear", // Gear Progression names it
+	} {
+		if got := p.TopicOf(title); got != want {
+			t.Errorf("%q → %q, want %q", title, got, want)
+		}
+	}
+}

@@ -466,6 +466,23 @@ func Score(it sources.Item, clicks map[sources.Category]int, now time.Time) floa
 // this player for this game (docs/spec/brand-afked.md §5: "Do not manufacture content or repeat
 // irrelevant stories").
 func Build(in Input) Briefing {
+	// Text cached before a cleaning fix still shows clean (founder,
+	// 2026-12-14: "Winterspring Blood Sample ()" in a stored highlight).
+	if len(in.Items) > 0 {
+		items := make([]sources.Item, len(in.Items))
+		for i, it := range in.Items {
+			it.Title, it.Summary = sources.TidyBrackets(it.Title), sources.TidyBrackets(it.Summary)
+			if len(it.Highlights) > 0 {
+				hl := make([]string, len(it.Highlights))
+				for k, h := range it.Highlights {
+					hl[k] = sources.TidyBrackets(h)
+				}
+				it.Highlights = hl
+			}
+			items[i] = it
+		}
+		in.Items = items
+	}
 	b := Briefing{GameKey: in.GameKey, GameName: in.GameName, Generated: in.Now, Offline: in.Offline, NoSources: in.NoSources, CachedAt: in.CachedAt}
 
 	var lastPlayed time.Time

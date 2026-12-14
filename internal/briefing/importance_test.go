@@ -459,3 +459,22 @@ func TestChipPolarity(t *testing.T) {
 		t.Errorf("the plain buff story is missing:\n%s", rowTexts(p))
 	}
 }
+
+// TestStoredTextTidied (founder, 2026-12-14): a highlight cached before
+// the cleaning fix ("Winterspring Blood Sample ()") shows without the
+// empty brackets.
+func TestStoredTextTidied(t *testing.T) {
+	b := Build(Input{GameKey: "bnet-wow@forever", GameName: "WoW Forever", Now: impNow, CachedAt: impNow,
+		Items: []sources.Item{{ID: "a", Title: "How to Earn Tier 0.5 Gear ()", URL: "https://example.com/a", Source: "Wowhead", Published: impNow.Add(-time.Hour),
+			Highlights: []string{"Collect 15x Winterspring Blood Sample () or 15x Silithus Venom Sample ()"}}}})
+	for _, s := range b.Stories {
+		for _, txt := range append([]string{s.Title}, s.Highlights...) {
+			if strings.Contains(txt, "()") {
+				t.Fatalf("empty brackets left: %q", txt)
+			}
+		}
+	}
+	if len(b.Stories) == 0 {
+		t.Fatal("no story")
+	}
+}
