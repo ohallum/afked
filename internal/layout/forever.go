@@ -330,6 +330,9 @@ func gameTooltip(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bui
 		}
 		ty += lineH(l.f)
 	}
+	for i := range O {
+		O[i].Float = 1 // kept inside the visible area (fitFloats)
+	}
 	return O
 }
 

@@ -336,6 +336,9 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 		}
 		h = ly - yTop + 6
 	}
+	for i := range tip {
+		tip[i].Float = 2 // kept inside the visible area (fitFloats)
+	}
 	return O, H, h, tip
 }
 

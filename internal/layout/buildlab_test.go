@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"math"
 	"strconv"
 	"strings"
 	"testing"
@@ -940,5 +941,45 @@ func TestCompareWithVideoOnlyPick(t *testing.T) {
 	}
 	if strings.Contains(tx, "Empty") || !strings.Contains(tx, "In the video") || !strings.Contains(tx, "only in the creator's video") || strings.Contains(tx, "Longer fights") {
 		t.Fatalf("video-only pick:\n%s", tx)
+	}
+}
+
+// TestTalentTipStaysVisible (founder, 2026-12-14): a bottom-row talent's
+// card at the bottom of the view isn't cut off: it moves up to fit.
+func TestTalentTipStaysVisible(t *testing.T) {
+	d := buildlab.SyntheticClassic(time.Now())
+	buildlab.SetClassic(d)
+	defer buildlab.SetClassic(nil)
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+buildlab.ForeverKey, nil)
+	s.Do("fclass:"+strconv.Itoa(d.Classes[0].ID), nil)
+	b := briefing.Demo(labNow)
+	st := UIState{Page: PageBuildLab, Lab: s}
+	L := Build(b, st, ApproxMeasurer{}, 760, 700, labNow)
+	var low Hit
+	for _, h := range L.Hits {
+		if h.Action == ActLab && strings.HasPrefix(h.URL, "ftal:") && h.Y > low.Y {
+			low = h
+		}
+	}
+	if low.URL == "" {
+		t.Fatal("no talent nodes")
+	}
+	// Scroll so the lowest node sits at the bottom edge, then hover it.
+	st.Scroll = low.Y + low.H + 4 - L.ViewH
+	st.Hover = HoverKey{Action: ActLab, Index: low.Index}
+	L = Build(b, st, ApproxMeasurer{}, 760, 700, labNow)
+	top, bottom, n := 1e9, 0.0, 0
+	for _, o := range L.Content {
+		if o.Float == 1 {
+			n++
+			top, bottom = math.Min(top, o.Y), math.Max(bottom, o.Y+math.Max(o.H, lineH(o.Font)))
+		}
+	}
+	if n == 0 {
+		t.Fatal("hovering the node shows no card")
+	}
+	if bottom > st.Scroll+L.ViewH || top < st.Scroll {
+		t.Fatalf("card %.0f–%.0f, view %.0f–%.0f", top, bottom, st.Scroll, st.Scroll+L.ViewH)
 	}
 }

@@ -60,6 +60,7 @@ type Op struct {
 	Plate      bool    // OpImage: when the image is there, first fill a Fill plate PlatePad around it (covers a fallback)
 	PlatePad   float64
 	Pts        []float64
+	Float      int // a hover card (same number = one card): kept inside the visible area
 }
 
 // Action is what a click does.
@@ -406,6 +407,7 @@ func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now
 	} else {
 		L = build(b, st, m, width, maxH, now)
 	}
+	fitFloats(&L, st.Scroll)
 	if st.Light {
 		L = Lighten(L)
 	}
@@ -1596,4 +1598,42 @@ func ScrollForBar(y, viewY, viewH, barH, maxScroll float64) float64 {
 		return 0
 	}
 	return Clamp((y-viewY-barH/2)/track, 0, 1) * maxScroll
+}
+
+// fitFloats keeps hover cards inside the visible part of the content
+// (founder, 2026-12-14: a bottom-row talent's card was cut off below):
+// a card that would cross the bottom moves up, never above the top.
+func fitFloats(L *Layout, scroll float64) {
+	if L.ViewH <= 0 {
+		return
+	}
+	scroll = math.Max(0, math.Min(scroll, L.MaxScroll))
+	type box struct{ top, bottom float64 }
+	cards := map[int]*box{}
+	for _, o := range L.Content {
+		if o.Float == 0 {
+			continue
+		}
+		b := cards[o.Float]
+		if b == nil {
+			b = &box{o.Y, o.Y}
+			cards[o.Float] = b
+		}
+		b.top, b.bottom = math.Min(b.top, o.Y), math.Max(b.bottom, o.Y+math.Max(o.H, lineH(o.Font)))
+	}
+	if len(cards) == 0 {
+		return
+	}
+	shift := map[int]float64{}
+	for id, b := range cards {
+		limit := scroll + L.ViewH - 8
+		if b.bottom > limit {
+			shift[id] = -math.Min(b.bottom-limit, math.Max(0, b.top-scroll-8))
+		}
+	}
+	for i := range L.Content {
+		if d := shift[L.Content[i].Float]; d != 0 {
+			L.Content[i].Y += d
+		}
+	}
 }
