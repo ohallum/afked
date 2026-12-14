@@ -62,21 +62,22 @@ const (
 	StRegen  = "regen"  // health regeneration (HP/s)
 	StCDR    = "cdr"    // ability cooldown reduction
 	StPickup = "pickup" // pickup radius
+	StPower  = "power"  // spell power: damage dealt to bosses
 )
 
 var statScale = map[string]float64{StHP: 0.5, StSpeed: 0.0015, StDR: 0.0018, StFire: 0.004, StFrost: 0.004, StShadow: 0.004, StPoison: 0.004,
-	StPotion: 0.006, StRegen: 0.008, StCDR: 0.004, StPickup: 0.008}
+	StPotion: 0.006, StRegen: 0.008, StCDR: 0.004, StPickup: 0.008, StPower: 0.005}
 
 // statCap: every stat has a soft cap (spec §11: limits and diminishing
 // returns; spec §14: never permanent invulnerability).
-var statCap = map[string]float64{StSpeed: 0.4, StDR: 0.6, StFire: 0.75, StFrost: 0.75, StShadow: 0.75, StPoison: 0.75, StPotion: 1.5, StRegen: 3, StCDR: 0.5, StPickup: 1.5}
+var statCap = map[string]float64{StSpeed: 0.4, StDR: 0.6, StFire: 0.75, StFrost: 0.75, StShadow: 0.75, StPoison: 0.75, StPotion: 1.5, StRegen: 3, StCDR: 0.5, StPickup: 1.5, StPower: 1.5}
 
 // StatOrder: how stats are listed.
-var StatOrder = []string{StHP, StSpeed, StDR, StFire, StFrost, StShadow, StPoison, StPotion, StRegen, StCDR, StPickup}
+var StatOrder = []string{StHP, StPower, StSpeed, StDR, StFire, StFrost, StShadow, StPoison, StPotion, StRegen, StCDR, StPickup}
 
 // StatNames: what a stat reads as.
 var StatNames = map[string]string{StHP: "Max health", StSpeed: "Movement speed", StDR: "Damage reduction", StFire: "Fire resistance", StFrost: "Frost resistance",
-	StShadow: "Shadow resistance", StPoison: "Poison resistance", StPotion: "Potion effectiveness", StRegen: "Health regeneration", StCDR: "Cooldown reduction", StPickup: "Pickup radius"}
+	StShadow: "Shadow resistance", StPoison: "Poison resistance", StPotion: "Potion effectiveness", StRegen: "Health regeneration", StCDR: "Cooldown reduction", StPickup: "Pickup radius", StPower: "Spell power"}
 
 // FormatStat: "+12 Max health", "+8% Fire resistance", "+0.4 HP/s".
 func FormatStat(k string, v float64) string {
@@ -154,7 +155,7 @@ var Legendaries = []LegendaryInfo{
 	{"chalice", "Endless Chalice", "Healing potions have a 25% chance to heal twice as much.", SlotTrinket, []string{StPotion, StPickup}},
 	{"aegis", "Frozen Aegis", "Absorbs one incoming attack every 15 seconds.", SlotChest, []string{StHP, StDR}},
 	{"hourglass", "Hourglass of Eternity", "Every 20 seconds, enemies and projectiles slow to half speed for 3 seconds.", SlotTrinket, []string{StCDR, StSpeed}},
-	{"shadowstep", "Shadowstep Ring", "Unlocks Shadowstep: press Space to teleport a short way (every 8 seconds).", SlotRing, []string{StShadow, StSpeed}},
+	{"shadowstep", "Shadowstep Ring", "Unlocks Shadowstep: press Shift to teleport a short way (every 8 seconds).", SlotRing, []string{StShadow, StSpeed}},
 	{"ancients", "Blood of the Ancients", "Recover 20 health after every flawless encounter.", SlotRing, []string{StHP, StRegen}},
 	{"plaguewarden", "Plaguewarden's Emblem", "When poison hits you, neutralize poison damage for 4 seconds (every 15 seconds).", SlotTrinket, []string{StPoison, StDR}},
 	{"stormforged", "Stormforged Gauntlets", "Movement impairments (sand, slows) affect you half as much.", SlotGloves, []string{StCDR, StDR}},
@@ -175,9 +176,9 @@ var (
 	slotBases = [Slots][]string{{"Helm", "Hood", "Crown", "Visor", "Circlet"}, {"Breastplate", "Robe", "Vest", "Hauberk", "Tunic"},
 		{"Gauntlets", "Gloves", "Grips", "Handwraps"}, {"Boots", "Sabatons", "Treads", "Striders"}, {"Ring", "Band", "Signet", "Loop"},
 		{"Charm", "Idol", "Talisman", "Totem", "Relic"}}
-	slotPrimary = [Slots][]string{{StHP, StShadow, StFrost}, {StHP, StDR}, {StCDR, StPotion, StDR}, {StSpeed, StFire, StPoison}, {StFire, StFrost, StShadow, StPoison, StRegen}, {StPickup, StPotion, StRegen, StCDR}}
+	slotPrimary = [Slots][]string{{StHP, StShadow, StFrost}, {StHP, StDR}, {StCDR, StPotion, StDR, StPower}, {StSpeed, StFire, StPoison}, {StFire, StFrost, StShadow, StPoison, StRegen, StPower}, {StPickup, StPotion, StRegen, StCDR, StPower}}
 	statPrefix  = map[string]string{StHP: "Stalwart", StSpeed: "Swift", StDR: "Ironbound", StFire: "Emberward", StFrost: "Frostlined", StShadow: "Duskwoven",
-		StPoison: "Venomproof", StPotion: "Alchemist's", StRegen: "Mending", StCDR: "Quickened", StPickup: "Magnetic"}
+		StPoison: "Venomproof", StPotion: "Alchemist's", StRegen: "Mending", StCDR: "Quickened", StPickup: "Magnetic", StPower: "Arcane"}
 	poorPrefix = []string{"Cracked", "Frayed", "Rusty", "Moth-Eaten", "Singed"}
 	suffixes   = []string{"of the Raid Floor", "of Second Chances", "of the Unwiped", "of Standing Elsewhere", "of the Safe Spot", "of Bad Pulls",
 		"of the Last Pull", "of One More Try", "of the Repair Bill", "of the Pug Leader", "of Reading the Guide", "of the Clean Kill"}
@@ -263,7 +264,7 @@ var Upgrades = []UpgradeInfo{
 	{"alchemist", "Alchemist", "Potions heal 20% more per rank.", 4},
 	{"magnet", "Potion Magnet", "+40% pickup radius per rank.", 3},
 	{"regen", "Regeneration", "+0.4 health per second per rank.", 4},
-	{"blink", "Blink", "Press Space to teleport a short way (every 10 seconds, 2 seconds faster per rank).", 3},
+	{"blink", "Blink", "Press Shift to teleport a short way (every 10 seconds, 2 seconds faster per rank).", 3},
 	{"sprint", "Sprint", "When you're hit, run 40% faster for 1.5 seconds (every 8 seconds).", 1},
 	{"divine", "Divine Protection", "A hit of 25 or more makes you immune for 1.5 seconds (every 40 seconds, faster per rank).", 3},
 	{"laststand", "Last Stand", "Below 25% health, gain a 15-point shield per rank (once per encounter).", 3},

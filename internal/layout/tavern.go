@@ -238,9 +238,9 @@ func tavernLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 	// Controls for Don't Stand in the Fire.
 	if th.Has(arcade.Fire) {
 		y += 4
-		mode, label := "Don't Stand in the Fire: move with WASD or the arrow keys.", "Steer with the mouse"
+		mode, label := "Don't Stand in the Fire: move with WASD or the arrow keys, hold Space to attack the boss.", "Steer with the mouse"
 		if s.Rec.Mouse {
-			mode, label = "Don't Stand in the Fire: hold the left mouse button to steer (keys work too).", "Keyboard only"
+			mode, label = "Don't Stand in the Fire: hold the left mouse button to steer, Space to attack the boss.", "Keyboard only"
 		}
 		lines := Wrap(m, mode, FontSmall, w-m.Width(label, FontSmallB)-50, 2)
 		for i, ln := range lines {

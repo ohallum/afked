@@ -180,7 +180,7 @@ func TestSpoilerWordsAreStoryWords(t *testing.T) {
 // nothing; every headline passes the filter.
 func TestTitlesNoneMeansAll(t *testing.T) {
 	ps := &catalog.PinSet{Filter: true, Values: []string{"Black Ops 7", "Warzone", "Modern Warfare 4"},
-		Terms: map[string][]string{"Black Ops 7": {"BO7"}, "Warzone": {"Warzone"}, "Modern Warfare 4": {"MW4"}},
+		Terms:    map[string][]string{"Black Ops 7": {"BO7"}, "Warzone": {"Warzone"}, "Modern Warfare 4": {"MW4"}},
 		Defaults: map[string][]string{"bo7": {"Black Ops 7", "Warzone"}}}
 	pins := ToggleTitle([]string{"Warzone"}, ps.Values, "Warzone") // the last one off
 	if len(pins) != 1 || pins[0] != catalog.AllTitles {

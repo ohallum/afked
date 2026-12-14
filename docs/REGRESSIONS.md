@@ -437,3 +437,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Founder: "for COD, when I unclick all of them it goes away, it needs to show all": switching off the last title fell back to the install's defaults; none on now shows every title | internal/layout:TestTitlesNoneMeansAll |
 | 2026-12-14 | Founder: topic chips (Best Builds, Farming Spots…) were single-choice; they toggle on and off, several at once, none on shows every topic | internal/layout:TestTopicsMultiSelect |
 | 2026-12-14 | Founder: a banner at the top of "Help make AFKed better"; it states no invented statistic (AFKed counts no submissions) | internal/layout:TestFeedbackBanner |
+| 2026-12-14 | Founder: boss fights. An encounter ends at boss 0 HP (no timer); holding Space attacks (slower, drains mana), mana potions refill it, Adventure level and Spell power raise damage; Blink moves to Shift | internal/arcade:TestBossFight |

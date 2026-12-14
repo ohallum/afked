@@ -35,8 +35,10 @@ type ArcadeState struct {
 	Trivia  *arcade.TriviaRun
 	// HeroBack: where the character screen goes back to (camp, result, home).
 	HeroBack string
-	// Act: Space held (Blink, Shadowstep).
-	Act bool
+	// Act: Shift (Blink, Shadowstep). Attack: Space held (channel into
+	// the boss).
+	Attack bool
+	Act    bool
 	// PickTier: the tier chosen on the Practice Arena screen.
 	PickTier int
 	// Death: the death line on "YOU WIPED." (picked when the run ends).
@@ -188,7 +190,7 @@ func (s *ArcadeState) Advance(dt float64) ArcadeEffect {
 		if f := s.Fire; f != nil && f.CampWait {
 			// The Adventure camp: a safe screen, no clock, saved.
 			f.Saved = false
-			s.Screen, s.Keys, s.Act, s.MouseDown = "camp", 0, false, false
+			s.Screen, s.Keys, s.Act, s.Attack, s.MouseDown = "camp", 0, false, false, false
 			return ArcadeEffect{Save: true, GiveBack: true}
 		}
 		if f := s.Fire; f != nil && f.Saved {
@@ -208,10 +210,10 @@ func (s *ArcadeState) feed() {
 	if s.Fire == nil {
 		return
 	}
-	in := arcade.FireInput{Dir: s.Keys, Act: s.Act}
+	in := arcade.FireInput{Dir: s.Keys, Act: s.Act, Attack: s.Attack}
 	if s.Rec.Mouse && s.MouseDown && s.Keys == 0 {
 		if x, y, ok := s.arenaPoint(s.MX, s.MY); ok {
-			in = arcade.FireInput{Mouse: true, MX: x, MY: y, Act: s.Act}
+			in = arcade.FireInput{Mouse: true, MX: x, MY: y, Act: s.Act, Attack: s.Attack}
 		}
 	}
 	s.Fire.SetInput(in)
@@ -482,11 +484,19 @@ func (s *ArcadeState) Key(vk uint32, down bool) bool {
 			s.Trivia.Choose(n)
 		}
 		return s.Trivia != nil
-	case 0x20: // Space: Blink / Shadowstep (Adventure)
+	case 0x20: // Space held: attack the boss (founder, 2026-12-14)
+		if s.Fire == nil {
+			return false
+		}
+		s.Attack = down
+		s.feed()
+		return true
+	case 0x10, 0xA0, 0xA1: // Shift: Blink / Shadowstep (Adventure)
 		if s.Fire == nil || s.Fire.Hero == nil {
 			return false
 		}
 		s.Act = down
+		s.feed()
 		return true
 	case 0x0D: // Enter: the next question
 		if down && s.Trivia != nil {

@@ -397,8 +397,10 @@ func TestAdventureScreens(t *testing.T) {
 	}
 	saved := false
 	var e ArcadeEffect
+	s.Attack = true // holding Space: the bosses go down
 	for i := 0; i < 60*60*10 && s.Screen == "play"; i++ {
 		s.Fire.HP = s.Fire.MaxHP
+		s.feed()
 		e = s.Advance(1.0 / 60)
 		saved = saved || e.Save
 		if i == 60*14 {

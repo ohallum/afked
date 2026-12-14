@@ -198,6 +198,7 @@ func TestRaidTiers(t *testing.T) {
 // kills; Inevitable Doom blocks healing; practice repeats one encounter.
 func TestRaidEndless(t *testing.T) {
 	r := NewRaid(9, true, 0, 1)
+	r.SetInput(FireInput{Attack: true}) // attacking: bosses go down (2026-12-14)
 	sawCamp := false
 	for r.Tier < 3 && r.Tick < 60*60*20 {
 		r.HP = RaidMaxHP // an unkillable tester
@@ -225,7 +226,8 @@ func TestRaidEndless(t *testing.T) {
 		t.Fatal("Inevitable Doom must block healing")
 	}
 	p := NewRaid(1, false, 5, 1)
-	for p.Tick < 60*30 {
+	p.SetInput(FireInput{Attack: true})
+	for p.Tick < 60*60 {
 		p.HP = RaidMaxHP
 		p.Step()
 	}
@@ -344,9 +346,10 @@ func TestPracticeCanFail(t *testing.T) {
 	if !lost || !r.Dead || r.Strikes != PracticeStrikes || r.Cause != "living bomb" || r.Completed != 0 {
 		t.Fatalf("standing still: lost HP %v, dead %v, strikes %d, cause %q, cleared %d", lost, r.Dead, r.Strikes, r.Cause, r.Completed)
 	}
-	// Dodging every bomb clears rounds and costs no strike.
+	// Dodging every bomb while attacking clears rounds and costs no strike.
 	r = NewRaid(5, false, lb, 1)
-	for k := 0; k < int(40/Tick); k++ {
+	r.SetInput(FireInput{Attack: true})
+	for k := 0; k < int(80/Tick); k++ {
 		for _, z := range r.Zones {
 			if z.Label == "safe" {
 				r.X, r.Y = z.X, z.Y
@@ -356,5 +359,68 @@ func TestPracticeCanFail(t *testing.T) {
 	}
 	if r.Dead || r.Strikes != 0 || r.Completed < 2 {
 		t.Fatalf("dodging: dead %v, strikes %d, cleared %d", r.Dead, r.Strikes, r.Completed)
+	}
+}
+
+// TestBossFight (founder, 2026-12-14): an encounter ends when its boss
+// reaches 0 HP, not on a timer; holding Space drains mana and damages it,
+// slowing you; letting go regenerates mana; mana potions refill it.
+func TestBossFight(t *testing.T) {
+	r := NewRaid(3, false, 1, 1)
+	for r.Phase != "fight" {
+		r.Step()
+	}
+	for k := 0; k < int(30/Tick); k++ { // idle: the boss doesn't fall
+		r.HP = RaidMaxHP
+		r.Step()
+	}
+	if r.Completed != 0 || r.BossHP != r.BossMax {
+		t.Fatalf("idle for 30 s: cleared %d, boss %.0f/%.0f", r.Completed, r.BossHP, r.BossMax)
+	}
+	r.SetInput(FireInput{Attack: true})
+	m0, b0 := r.Mana, r.BossHP
+	r.Step()
+	if !r.Channeling || r.Mana >= m0 || r.BossHP >= b0 {
+		t.Fatalf("attacking: channeling %v, mana %.1f→%.1f, boss %.1f→%.1f", r.Channeling, m0, r.Mana, b0, r.BossHP)
+	}
+	for k := 0; k < int(60/Tick) && r.Completed == 0; k++ {
+		r.HP = RaidMaxHP
+		r.Step()
+	}
+	if r.Completed != 1 {
+		t.Fatal("attacking brings the boss down")
+	}
+	// Slower while casting.
+	a, b := NewRaid(3, false, 1, 1), NewRaid(3, false, 1, 1)
+	for a.Phase != "fight" {
+		a.Step()
+		b.Step()
+	}
+	a.SetInput(FireInput{Dir: DirRight})
+	b.SetInput(FireInput{Dir: DirRight, Attack: true})
+	x0 := a.X
+	a.Step()
+	b.Step()
+	if !(b.X-x0 < a.X-x0) {
+		t.Fatal("channeling slows you")
+	}
+	// A mana potion refills.
+	c := NewRaid(3, false, 1, 1)
+	for c.Phase != "fight" {
+		c.Step()
+	}
+	c.Mana = 10
+	c.Pickups = append(c.Pickups, &Pickup{Kind: "mana", X: c.X, Y: c.Y, End: c.T() + 5})
+	c.Step()
+	if c.Mana < 10+RaidManaPotion-1 || c.ManaPots != 1 {
+		t.Fatalf("mana potion: %.0f", c.Mana)
+	}
+	// Spell power and level raise Adventure damage.
+	h := NewHero(1)
+	adv := NewAdventure(h, "x")
+	base := adv.DPS()
+	h.Level = 10
+	if adv.DPS() <= base {
+		t.Fatal("levels raise damage")
 	}
 }

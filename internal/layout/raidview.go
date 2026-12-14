@@ -43,6 +43,21 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 	T := Theme
 	f := s.Fire
 	var O []Op
+	y0 := y
+	// The boss (founder, 2026-12-14): its health across the top.
+	if f.BossMax > 0 && (f.Phase == "fight" || f.Phase == "announce") {
+		bh := f.BossHP / f.BossMax
+		lbl := "BOSS · " + f.Encounter().Name
+		pct := fmt.Sprintf("%.0f%%", math.Ceil(100*bh))
+		O = append(O, Op{Kind: OpText, X: x, Y: y, Text: line1(m, lbl, FontSmallB, w-60), Font: FontSmallB, Color: 0xFCA5A5},
+			Op{Kind: OpText, X: x + w - m.Width(pct, FontSmallB), Y: y, Text: pct, Font: FontSmallB, Color: T.Text})
+		y += lineH(FontSmallB) + 3
+		O = append(O, Op{Kind: OpRoundRect, X: x, Y: y, W: w, H: 12, Radius: 4, Fill: 0x1E1B29, Border: 0x3F1D1D, HasBorder: true})
+		if bh > 0 {
+			O = append(O, Op{Kind: OpRoundRect, X: x + 1, Y: y + 1, W: math.Max(3, (w-2)*bh), H: 10, Radius: 3, Fill: 0xB91C1C})
+		}
+		y += 20
+	}
 	r := 21.0
 	cx, cy := x+r, y+r
 	ring := Mix(TokBrandAfkPurple, 0x0D0B14, 0.7)
@@ -87,6 +102,13 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 		ht += fmt.Sprintf("  +%.0f shield", f.Shield)
 	}
 	O = append(O, Op{Kind: OpText, X: bx + (bw-m.Width(ht, FontSmallB))/2, Y: y + 4, Text: ht, Font: FontSmallB, Color: 0xFFFFFF})
+	// Mana: attacking drains it, mana potions refill it.
+	if f.MaxMana > 0 {
+		O = append(O, Op{Kind: OpRoundRect, X: bx, Y: y + 21, W: bw, H: 6, Radius: 3, Fill: 0x1E1B29})
+		if f.Mana > 0 {
+			O = append(O, Op{Kind: OpRoundRect, X: bx, Y: y + 21, W: math.Max(3, bw*f.Mana/f.MaxMana), H: 6, Radius: 3, Fill: 0x3B82F6})
+		}
+	}
 	enc := f.Enc + 1
 	line := fmt.Sprintf("Tier %d %s  ·  Encounter %02d/20  ·  %d:%02d", f.Tier, arcade.TierName(f.Tier), enc, int(f.FightT)/60, int(f.FightT)%60)
 	if h := f.Hero; h != nil {
@@ -99,7 +121,7 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 	if f.Tier > 1 {
 		line += fmt.Sprintf("  ·  Damage ×%.1f", arcade.TierDamage(f.Tier)) // tiers hit harder (founder, 2026-12-14)
 	}
-	O = append(O, Op{Kind: OpText, X: bx, Y: y + 25, Text: line1(m, line, FontSmall, bw), Font: FontSmall, Color: T.Text2})
+	O = append(O, Op{Kind: OpText, X: bx, Y: y + 29, Text: line1(m, line, FontSmall, bw), Font: FontSmall, Color: T.Text2})
 	// Buffs and debuffs.
 	var chips []struct {
 		t string
@@ -110,6 +132,16 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 			t string
 			c Color
 		}{t, c})
+	}
+	if f.Phase == "fight" {
+		switch {
+		case f.Channeling:
+			add("Attacking", 0x93C5FD)
+		case f.Mana <= 0.5:
+			add("Out of mana: grab a blue potion", 0x60A5FA)
+		default:
+			add("Hold Space: attack", 0xC4B5FD)
+		}
 	}
 	if f.Bomb > 0 {
 		add(fmt.Sprintf("Bomb %.1f", f.Bomb), arcFire)
@@ -142,7 +174,7 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 	}
 	if cd := f.BlinkCD(); cd > 0 {
 		if f.Ready("blink") {
-			add("Space: Blink ready", 0xC4B5FD)
+			add("Shift: Blink ready", 0xC4B5FD)
 		} else {
 			add(fmt.Sprintf("Blink %.0f", math.Ceil(f.CD["blink"])), 0x8B8BA3)
 		}
@@ -170,7 +202,7 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 			cx += cw + 6
 		}
 	}
-	return O, h + 24
+	return O, h + 24 + (y - y0)
 }
 
 func raidView(m Measurer, s *ArcadeState, a [4]float64, reduce bool) []Op {
@@ -337,6 +369,9 @@ func raidView(m Measurer, s *ArcadeState, a [4]float64, reduce bool) []Op {
 				O = append(O, ring(x, y, r+3, 0xFDE68A, 2, 0))
 			}
 			O = append(O, disc(x, y, r, 0xDC2626, 0), Op{Kind: OpRoundRect, X: x - r*0.55, Y: y - 1.5, W: r * 1.1, H: 3, Fill: 0xFFFFFF}, Op{Kind: OpRoundRect, X: x - 1.5, Y: y - r*0.55, W: 3, H: r * 1.1, Fill: 0xFFFFFF})
+		case "mana": // a blue flask: refills mana
+			O = append(O, disc(x, y+2, 8, 0x2563EB, 0), Op{Kind: OpRoundRect, X: x - 3, Y: y - 9, W: 6, H: 7, Radius: 2, Fill: 0x93C5FD},
+				disc(x-2.5, y, 2.2, 0xBFDBFE, 0))
 		case "poison":
 			O = append(O, Op{Kind: OpRoundRect, X: x - 6, Y: y - 9, W: 12, H: 18, Radius: 5, Fill: 0x65A30D, Border: 0xD9F99D, HasBorder: true})
 		case "spore":
@@ -453,6 +488,9 @@ func raidBanner(m Measurer, f *arcade.RaidRun, a [4]float64) []Op {
 		}
 		if f.Practice > 0 || f.Tier == 1 && f.Completed < RaidHintsFor {
 			add(e.Hint, FontSmall, 0xE5E5F0)
+		}
+		if f.Practice > 0 || f.Completed < 2 {
+			add("Hold Space to attack: it falls at 0 HP. Attacking slows you and uses mana.", FontSmallB, 0x93C5FD)
 		}
 		left := arcade.RaidAnnounce - f.PhaseT
 		if left < 1.8 {

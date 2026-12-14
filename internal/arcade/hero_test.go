@@ -117,6 +117,7 @@ func TestHeroGear(t *testing.T) {
 func TestAdventure(t *testing.T) {
 	h := NewHero(21)
 	r := NewAdventure(h, "2026-12-13")
+	r.SetInput(FireInput{Attack: true})
 	for r.Tick < 60*60*10 && !r.CampWait {
 		r.HP = r.MaxHP
 		r.Step()
@@ -137,6 +138,7 @@ func TestAdventure(t *testing.T) {
 	// Replaying tier 1 can't drop again.
 	h.Tier = 1
 	r2 := NewAdventure(h, "2026-12-13")
+	r2.SetInput(FireInput{Attack: true})
 	for r2.Tick < 60*60*10 && !r2.CampWait {
 		r2.HP = r2.MaxHP
 		r2.Step()
@@ -159,7 +161,7 @@ func TestAdventure(t *testing.T) {
 			rr := NewAdventure(hh, "x")
 			for !rr.Dead && rr.Tick < 60*400 && !rr.CampWait {
 				x, y := raidBot(rr)
-				rr.SetInput(FireInput{Mouse: true, MX: x, MY: y})
+				rr.SetInput(FireInput{Mouse: true, MX: x, MY: y, Attack: true})
 				rr.Step()
 			}
 			if gear {
@@ -253,6 +255,7 @@ func TestLegendaryEffects(t *testing.T) {
 func TestLootStaysVisible(t *testing.T) {
 	h := NewHero(21)
 	r := NewAdventure(h, "2026-12-13")
+	r.SetInput(FireInput{Attack: true})
 	for r.Tick < 60*60*10 && len(r.Drops) == 0 && !r.CampWait {
 		r.HP = r.MaxHP
 		r.Step()

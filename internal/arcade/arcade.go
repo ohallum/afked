@@ -25,7 +25,7 @@ const RulesVersion = 1
 // its old seconds bests are set aside.
 func RulesFor(g GameID) int {
 	if g == Fire {
-		return 2
+		return 3 // boss fights (2026-12-14): earlier bests were timed rounds
 	}
 	return RulesVersion
 }

@@ -162,6 +162,15 @@ type RaidRun struct {
 	Practice int // encounter repeated in practice (0 = the raid)
 	Strikes  int // practice: times a mechanic hit you; PracticeStrikes ends it
 
+	// The boss (founder, 2026-12-14: "hit space bar while you are avoiding
+	// and that is what DPS's the boss and you see boss health at the
+	// top"): an encounter ends when its boss reaches 0 HP. Holding Space
+	// channels damage, slows you and drains mana; mana potions refill it.
+	BossHP, BossMax float64
+	Mana, MaxMana   float64
+	Channeling      bool
+	ManaPots        int
+
 	Completed int     // encounters survived
 	Phase     string  // announce, fight, camp
 	FightT    float64 // seconds spent fighting (the clock the player sees)
@@ -236,7 +245,8 @@ type RaidRun struct {
 type FireInput struct {
 	Tick   int
 	Dir    uint8
-	Act    bool // Space: Blink / Shadowstep (Adventure)
+	Act    bool // Shift: Blink / Shadowstep (Adventure)
+	Attack bool // Space held: channel damage into the boss (founder, 2026-12-14)
 	Mouse  bool
 	MX, MY float64
 }
@@ -345,7 +355,10 @@ func (r *RaidRun) Progress() float64 {
 	if r.Phase != "fight" {
 		return 0
 	}
-	return math.Min(1, r.PhaseT/r.Dur())
+	if r.BossMax <= 0 {
+		return 0
+	}
+	return math.Min(1, 1-r.BossHP/r.BossMax) // the boss's health taken
 }
 
 // Score ranks runs (spec §19): encounters completed, then progress through
@@ -363,7 +376,7 @@ func RaidScore(score int) (tier, enc int) {
 // SetInput changes what the player holds (logged when it changes).
 func (r *RaidRun) SetInput(in FireInput) {
 	in.Tick = r.Tick
-	if in.Dir == r.in.Dir && in.Mouse == r.in.Mouse && (!in.Mouse || (math.Abs(in.MX-r.in.MX) < 0.004 && math.Abs(in.MY-r.in.MY) < 0.004)) {
+	if in.Dir == r.in.Dir && in.Mouse == r.in.Mouse && in.Attack == r.in.Attack && in.Act == r.in.Act && (!in.Mouse || (math.Abs(in.MX-r.in.MX) < 0.004 && math.Abs(in.MY-r.in.MY) < 0.004)) {
 		return
 	}
 	r.in = in
@@ -378,6 +391,11 @@ func (r *RaidRun) startEncounter() {
 	r.HealBlock, r.Haste = false, 0
 	r.clock = map[string]float64{}
 	r.encHurt, r.struck = false, false
+	r.BossMax = RaidBossBase * bossScale(r.Tier)
+	if r.Enc == RaidEncounters-1 {
+		r.BossMax *= 1.8 // the finale
+	}
+	r.BossHP, r.MaxMana, r.Mana, r.Channeling = r.BossMax, RaidManaMax, RaidManaMax, false
 	e := r.Encounter()
 	r.New = nil
 	n := r.extras()
@@ -396,6 +414,21 @@ func (r *RaidRun) extras() int { return min(extrasAt(r.Tier), len(r.Encounter().
 
 // On: whether the encounter's ability i (0-based) is unlocked.
 func (r *RaidRun) On(i int) bool { return i < r.extras() }
+
+// Boss fights.
+const (
+	RaidBossBase    = 110.0 // a tier-1 boss's health
+	RaidAttackDPS   = 14.0  // damage per second while channeling
+	RaidManaMax     = 100.0
+	RaidManaCost    = 18.0 // mana per second channeling
+	RaidManaRegen   = 5.0  // mana per second not channeling
+	RaidChannelSlow = 0.55 // movement while channeling
+	RaidManaPotion  = 45.0
+)
+
+// bossScale: bosses grow tougher with the tier, so fights last longer as
+// the mechanics speed up.
+func bossScale(t int) float64 { return softCap(math.Pow(1.10, float64(t-1)), 4.0) }
 
 // PracticeStrikes: practice ends, failed, on the third time a mechanic
 // hits you (audit 2026-12-14 v0.81.1 P0-3: rounds refilled HP, so
@@ -421,6 +454,7 @@ func (r *RaidRun) Step() {
 	r.Flash = math.Max(0, r.Flash-dt)
 	r.Glow = math.Max(0, r.Glow-dt)
 	r.PoisonBuff = math.Max(0, r.PoisonBuff-dt)
+	r.Channeling = r.Phase == "fight" && r.in.Attack && r.Mana > 0 // casting slows this tick's step
 	r.move()
 	switch r.Phase {
 	case "announce":
@@ -460,12 +494,14 @@ func (r *RaidRun) Step() {
 	r.potions()
 	r.world(dt)
 	r.collect()
+	r.channel(dt)
 	r.debuffs(dt)
 	if r.HP <= 0 {
 		r.HP, r.Dead = 0, true
 		return
 	}
-	if r.PhaseT >= r.Dur() {
+	if r.BossHP <= 0 {
+		r.BossHP = 0
 		r.endEncounter()
 	}
 }
@@ -537,6 +573,9 @@ func (r *RaidRun) move() {
 		if r.Hero.Has("stormforged") {
 			slow = 0.8
 		}
+	}
+	if r.Channeling {
+		speed *= RaidChannelSlow // casting: greed against safety
 	}
 	for _, z := range r.Zones { // sand slows
 		if z.Kind == "sand" && !z.Burst && r.active(z) && r.inZone(z, r.X, r.Y) {
@@ -894,6 +933,9 @@ func (r *RaidRun) collect() {
 			case "greater":
 				r.Potions++
 				r.heal(50 * eff)
+			case "mana":
+				r.ManaPots++
+				r.Mana = math.Min(r.MaxMana, r.Mana+RaidManaPotion*eff)
 			case "poison":
 				r.PoisonBuff = 5
 			case "spore":
@@ -910,8 +952,11 @@ func (r *RaidRun) collect() {
 func (r *RaidRun) potions() {
 	if r.every("potion", 4.2/tierPotion(r.Tier)) {
 		k := "potion"
-		if r.rng.Float() < 0.15 {
+		switch f := r.rng.Float(); {
+		case f < 0.15:
 			k = "greater"
+		case f < 0.5:
+			k = "mana" // refills what attacking drains
 		}
 		x, y := r.free(0.08)
 		life := math.Max(3, 6*math.Pow(0.97, float64(r.Tier-1)))
@@ -1302,4 +1347,26 @@ func (r *RaidRun) Continue() {
 	r.Enc = 0
 	r.Drops = nil
 	r.startEncounter()
+}
+
+// DPS: damage per second while channeling. In Adventure your level and
+// Spell power raise it, so loot matters.
+func (r *RaidRun) DPS() float64 {
+	d := RaidAttackDPS
+	if h := r.Hero; h != nil {
+		d *= 1 + 0.05*float64(h.Level-1) + h.Stat(StPower)
+	}
+	return d
+}
+
+// channel: Space held spends mana to damage the boss; letting go
+// regenerates it.
+func (r *RaidRun) channel(dt float64) {
+	r.Channeling = r.in.Attack && r.Mana > 0
+	if r.Channeling {
+		r.Mana = math.Max(0, r.Mana-RaidManaCost*dt)
+		r.BossHP -= r.DPS() * dt
+		return
+	}
+	r.Mana = math.Min(r.MaxMana, r.Mana+RaidManaRegen*dt)
 }
