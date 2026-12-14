@@ -301,3 +301,13 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 8. While playing WoW Forever, search "elden ring" and open it: Watch shows thumbnails without a manual refresh.
 9. Search "honkai star rail" (no colon): Honkai: Star Rail is found. In a game, search something with no results: the count names your query.
 10. Minimize to the pill and wait until it reads "powered by afked.ai"; click it: AFKed opens (no browser).
+
+## AG. v0.84.0: boss fights
+1. Side Quests › Don't Stand in the Fire (Ranked, Practice or Endless Adventure): a red boss bar sits at the top. Not pressing anything, the encounter never ends on its own.
+2. Hold Space: the boss bar drops, you move slower, the blue mana bar under your health drains. Let go: mana slowly refills. At 0 mana the chip says "Out of mana: grab a blue potion".
+3. Walk over a blue flask: mana refills. The red cross still heals.
+4. The boss at 0 HP ends the encounter and the next one starts.
+5. Endless Adventure: Shift blinks (with the Blink upgrade or the Shadowstep Ring); Space only attacks.
+6. WoW Forever › Catch Up › For WoW Forever: click Best Builds and Farming Spots: both show, each under its name. Click Best Builds again: only Farming Spots. Click it off: every topic shows.
+7. Call of Duty › Catch Up: switch every title chip off one by one: when the last goes, all titles are lit and all news shows.
+8. Menu › Help make AFKed better: the banner at the top reads "Players' ideas shape every AFKed update. Add yours."

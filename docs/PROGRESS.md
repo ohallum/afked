@@ -8,6 +8,15 @@
 
 
 
+## 2026-12-14 — v0.84.0: boss fights, multi-select topics, feedback banner
+- **Raid boss fights:**
+  - The boss health bar ends the encounter at 0 HP.
+  - Holding Space attacks: slower movement, drains mana.
+  - Mana potions; Spell power gear stat; Blink on Shift; rules v3.
+- **Topic chips:** toggle, several at once; none on shows every topic.
+- **CoD titles:** none on shows every title.
+- **"Help make AFKed better":** a top banner with true wording.
+
 ## 2026-12-14 — v0.83.0: founder audit v0.81.1 fixes (P0, most of P1) + live reports
 - **P0:**
   - CoD share codes round-trip all attachments.

@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.84.0",
+  "date": "2026-12-14",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Boss fights in Don't Stand in the Fire: hold Space to attack the boss's health bar while you dodge; attacking slows you and drains mana"
+   },
+   {
+    "kind": "new",
+    "text": "Mana potions drop on the raid floor; Spell power gear makes your attacks hit harder in Endless Adventure"
+   },
+   {
+    "kind": "new",
+    "text": "Catch Up topics can be switched on and off, several at once"
+   },
+   {
+    "kind": "fix",
+    "text": "Call of Duty: switching off every title shows all of them"
+   }
+  ]
+ },
+ {
   "version": "0.83.0",
   "date": "2026-12-14",
   "changes": [
