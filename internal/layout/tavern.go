@@ -255,6 +255,12 @@ func tavernLanding(m Measurer, s *ArcadeState, st UIState, pad, w float64, now t
 	if len(pop) > 0 {
 		O = append(O, pop...)
 		H = append(append(popH, Hit{X: pad - 400, Y: -1000, W: w + 800, H: y + 4000, Action: ActArcade, Index: hitIndex("modesclose"), URL: "modesclose"}), H...)
+		// The page reaches past the picker, so its last mode can be
+		// scrolled to and clicked (founder, 2026-12-14: Loremaster's
+		// "3 Minutes" under the bottom row couldn't be clicked).
+		for _, o := range pop {
+			y = math.Max(y, o.Y+o.H+16)
+		}
 	}
 	return O, H, y
 }
@@ -617,4 +623,17 @@ func progressColumn(m Measurer, s *ArcadeState, st UIState, O *[]Op, H *[]Hit, t
 	}
 	_ = recs
 	return y + lh + float64(len(foot)-1)*lineH(FontBadge) + 14
+}
+
+// ModeMenuBottom: the bottom of the open mode picker in content
+// coordinates (0 when none is open), so the overlay can scroll it into
+// view when it opens.
+func ModeMenuBottom(L Layout) float64 {
+	b := 0.0
+	for _, h := range L.Hits {
+		if h.InContent && h.Action == ActArcade && strings.HasPrefix(h.URL, "mode:") {
+			b = math.Max(b, h.Y+h.H)
+		}
+	}
+	return b
 }

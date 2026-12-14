@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"image"
 	"image/png"
+	"math"
 	"strings"
 	"time"
 
@@ -95,6 +96,14 @@ func (o *Overlay) arcadeCommand(cmd string) {
 		o.st.Scroll = 0
 	}
 	o.relayout()
+	// A mode picker opening below the fold scrolls into view (founder,
+	// 2026-12-14: Loremaster's modes under the bottom row "didn't work").
+	if verb == "modes" {
+		if b := layout.ModeMenuBottom(o.L); b > o.st.Scroll+o.L.ViewH-12 {
+			o.st.Scroll = math.Min(o.L.MaxScroll, b-o.L.ViewH+12)
+			o.relayout()
+		}
+	}
 }
 
 func (o *Overlay) arcadeEffect(eff layout.ArcadeEffect) {

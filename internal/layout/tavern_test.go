@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -282,5 +283,45 @@ func TestSideQuestsSameLayout(t *testing.T) {
 	}
 	if !hasArt {
 		t.Fatal("Side Quests header art")
+	}
+}
+
+// TestEveryModeClickable (founder, 2026-12-14: "when I click some of the
+// games, like loremaster, it doesnt work"): at every width, every game's
+// picker opens on a click and each of its modes can be reached (inside the
+// page) and clicked.
+func TestEveryModeClickable(t *testing.T) {
+	x := xp.New(arcNow)
+	th := arcade.ThemeByID("tavern")
+	for _, w := range []float64{480, 760, 1000} {
+		for _, g := range th.Games {
+			if !arcade.Playable(g) {
+				continue
+			}
+			for _, md := range GameModes(th, g) {
+				s := tavern()
+				s.Do("modes:"+string(g), arcNow)
+				L := tavBuild(s, &x, w)
+				url := "mode:" + md.Cmd
+				var h Hit
+				for _, hh := range L.Hits {
+					if hh.URL == url {
+						h = hh
+					}
+				}
+				if h.URL == "" || h.Y+h.H > L.ContentH {
+					t.Fatalf("w=%v %s: %q is missing or below the page's end (%.0f > %.0f)", w, g, md.Label, h.Y+h.H, L.ContentH)
+				}
+				scroll := math.Max(0, ModeMenuBottom(L)-L.ViewH+12)
+				got, ok := L.HitTest(h.X+h.W/2, L.ViewY+h.Y+h.H/2-scroll, scroll)
+				if !ok || got.URL != url {
+					t.Fatalf("w=%v %s: clicking %q hits %q", w, g, md.Label, got.URL)
+				}
+				s.Do(got.URL, arcNow)
+				if s.Screen == "" || s.Screen == "home" {
+					t.Fatalf("w=%v %s: %q didn't start (screen %q)", w, g, md.Label, s.Screen)
+				}
+			}
+		}
 	}
 }
