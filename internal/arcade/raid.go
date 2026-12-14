@@ -55,12 +55,18 @@ func TierName(t int) string {
 
 // Tier scaling with soft caps (spec §5: targets, never uncapped).
 func tierSpeed(t int) float64  { return softCap(math.Pow(1.15, float64(t-1)), 2.2) }
-func tierDamage(t int) float64 { return softCap(math.Pow(1.10, float64(t-1)), 3.2) }
+func tierDamage(t int) float64 { return softCap(math.Pow(1.15, float64(t-1)), 4.0) }
+
+// TierDamage: how hard this tier hits, against tier 1 (the HUD shows it).
+func TierDamage(t int) float64 { return tierDamage(t) }
 func tierPotion(t int) float64 { return math.Max(0.40, math.Pow(0.95, float64(t-1))) }
-func tierWarn(t int) float64   { return math.Max(0.75, 2.4*math.Pow(0.93, float64(t-1))) }
+
+// Tiers are faster, not shorter (founder, 2026-12-14): warnings and
+// countdowns keep their tier-1 length so they stay readable; mechanics
+// come more often and move faster, and they hit harder.
+func tierWarn(t int) float64 { return 2.4 }
 func tierDensity(t int) float64 {
-	// Past the speed cap, pressure grows through more of everything.
-	return 1 + 0.08*math.Max(0, float64(t-1))
+	return 1 + 0.12*math.Max(0, float64(t-1))
 }
 
 // softCap: grows freely below the cap, then ever more slowly toward 2×cap.

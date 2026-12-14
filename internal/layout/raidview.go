@@ -96,6 +96,9 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 	} else if best := s.Rec.Rec(arcade.Fire).Best; best > 0 && s.Rec.Rec(arcade.Fire).Rules == arcade.RulesFor(arcade.Fire) {
 		line += "  ·  Best " + arcade.Pretty(arcade.Fire, best)
 	}
+	if f.Tier > 1 {
+		line += fmt.Sprintf("  ·  Damage ×%.1f", arcade.TierDamage(f.Tier)) // tiers hit harder (founder, 2026-12-14)
+	}
 	O = append(O, Op{Kind: OpText, X: bx, Y: y + 25, Text: line1(m, line, FontSmall, bw), Font: FontSmall, Color: T.Text2})
 	// Buffs and debuffs.
 	var chips []struct {

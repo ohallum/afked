@@ -237,7 +237,10 @@
         "free-to-play"
       ],
       "blurb": "Free-to-play realistic battle royale",
-      "feeds": []
+      "feeds": [],
+      "youtube": [
+        "@PUBG"
+      ]
     },
     {
       "id": "steam-1172470",
@@ -285,6 +288,9 @@
           "url": "https://discord.gg/apexlegends",
           "verified": "2026-12-07"
         }
+      ],
+      "youtube": [
+        "@playapex"
       ]
     },
     {
@@ -796,6 +802,9 @@
       ],
       "creators": [
         "KingGeorge"
+      ],
+      "youtube": [
+        "@rainbow6game"
       ]
     },
     {
@@ -1274,7 +1283,10 @@
         {
           "id": "forever",
           "name": "WoW Forever",
-          "aliases": ["World of Warcraft Forever", "Warcraft Forever"],
+          "aliases": [
+            "World of Warcraft Forever",
+            "Warcraft Forever"
+          ],
           "path": [
             "_forever_",
             "/forever/",
@@ -1418,7 +1430,10 @@
       ],
       "blurb": "Classic-era fantasy MMORPG",
       "feeds": [],
-      "canonical": "bnet-wow@classic"
+      "canonical": "bnet-wow@classic",
+      "youtube": [
+        "@Warcraft"
+      ]
     },
     {
       "id": "riot-lor",
@@ -4014,6 +4029,9 @@
           "linkPattern": "^/en-us/news/game-updates/[a-z0-9-]+/?$",
           "max": 8
         }
+      ],
+      "youtube": [
+        "@playtft"
       ]
     },
     {

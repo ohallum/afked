@@ -157,7 +157,7 @@ func encounterList() []Encounter {
 			Hint: "A countdown sits on you. Reach the marked containment ring before it hits zero.",
 			Tick: func(r *RaidRun) {
 				if r.Bomb == 0 && r.every("bomb", 4.6) {
-					r.Bomb = math.Max(2.5, 4.5-0.1*float64(r.Tier))
+					r.Bomb = 4.5 // the countdown never shrinks; casts come faster
 					x, y := r.free(0.3)
 					z := Zone{Shape: "circle", X: x, Y: y, R: 0.1, Life: r.Bomb + 0.3, Warn: 0.01, Kind: "arcane", Label: "safe"}
 					if r.On(2) {
@@ -247,7 +247,7 @@ func encounterList() []Encounter {
 			Tick: func(r *RaidRun) {
 				if r.every("siphon", 5) {
 					// The siphon lands two seconds after the vials.
-					r.clock["siphonAt"] = r.PhaseT + math.Max(1.4, 2.4-0.05*float64(r.Tier))
+					r.clock["siphonAt"] = r.PhaseT + 2.4
 					n := 1
 					if r.On(3) {
 						n = 3
@@ -452,7 +452,7 @@ func encounterList() []Encounter {
 			Hint: "When the countdown on you ends, a poison cloud drops where you stand. Drop it away from where you need to be.",
 			Tick: func(r *RaidRun) {
 				if r.Inject == 0 && r.every("inject", 3.6) {
-					r.Inject = math.Max(2, 3.5-0.08*float64(r.Tier))
+					r.Inject = 3.5
 				}
 			},
 			Borrow: func(r *RaidRun) {},

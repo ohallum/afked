@@ -147,10 +147,24 @@ func TestRaidTiers(t *testing.T) {
 		if s < prev[0] || d < prev[1] || p > prev[2] || w > prev[3] {
 			t.Fatalf("tier %d: scaling must only get harder", tier)
 		}
-		if s > 4.4 || d > 6.4 || p < 0.4 || w < 0.75 {
+		if s > 4.4 || d > 8.0 || p < 0.4 || w != 2.4 {
 			t.Fatalf("tier %d: past the soft caps (speed %.2f, damage %.2f, potions %.2f, warning %.2f)", tier, s, d, p, w)
 		}
 		prev = [4]float64{s, d, p, w}
+	}
+	// Faster, not shorter (founder, 2026-12-14): warnings keep their
+	// length, mechanics come more often, damage grows 15% a tier.
+	if math.Abs(tierDamage(2)-1.15) > 1e-9 || tierDensity(5) <= tierDensity(4) {
+		t.Fatalf("damage %.3f at tier 2, density %.2f→%.2f", tierDamage(2), tierDensity(4), tierDensity(5))
+	}
+	for _, tier := range []int{1, 8, 20} {
+		r := NewRaid(3, false, 4, tier) // Living Bomb
+		for k := 0; k < int(12/Tick) && r.Bomb == 0; k++ {
+			r.Step()
+		}
+		if r.Bomb < 4.3 {
+			t.Fatalf("tier %d: Living Bomb's countdown %.2f s shrank", tier, r.Bomb)
+		}
 	}
 	if len(Encounters) != RaidEncounters || Encounters[0].Name != "Don't Stand in the Fire" || Encounters[19].Name != "Everything Is on Fire" {
 		t.Fatal("the raid opens with Don't Stand in the Fire and ends with Everything Is on Fire")
