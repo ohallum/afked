@@ -97,8 +97,16 @@ func joinsNext(p, next string) bool {
 		return true // "Battle.net", "v1.2": a dot inside a word
 	}
 	p = strings.TrimSpace(p)
-	return reAbbrevEnd.MatchString(p) || (reDigitEnd.MatchString(p) && reDigitHead.MatchString(next))
+	return reAbbrevEnd.MatchString(p) || reInitialEnd.MatchString(p) || (reDigitEnd.MatchString(p) && reDigitHead.MatchString(next))
 }
+
+// reGreeting: a greeting or a slogan, not a point.
+var reGreeting = regexp.MustCompile(`(?i)^((hello|hi|hey|greetings|dear|good (morning|evening|afternoon))\b|welcome (to|back)\b[^.!?]{0,30}[.!?]$)`)
+
+// reInitialEnd: a lone capital initial ("E. Honda", "J. Allen Brack") is
+// a name, not a sentence end (audit 2026-12-14: "New Outfits for Ed, Lily,
+// and E.").
+var reInitialEnd = regexp.MustCompile(`(^|[\s(])[A-Z]\.$`)
 
 // keyPointOK: a reader line must say something on its own (rule 29: the
 // catch-up's rules apply to every surface).
@@ -474,6 +482,8 @@ func cardLineOK(t string, game []string) bool {
 	switch {
 	case len(r) < 8, reNarrative.MatchString(t), reGlued.MatchString(t):
 		return false
+	case reGreeting.MatchString(t):
+		return false // "Hello, PUBG Esports fans.", "Welcome to the Club." (audit 2026-12-14 P1-14)
 	case strings.HasSuffix(t, "?"), strings.HasSuffix(t, "\""), strings.HasSuffix(t, "”"):
 		return false // a question or a pull-quote, not a point
 	case strings.HasSuffix(t, "!") && !reExclaimOK.MatchString(t):

@@ -525,6 +525,21 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 			return
 		}
 		if !still {
+			// Not on screen now, but this is still the briefing the hotkey
+			// and the small icon reopen: never leave it saying "checking"
+			// (audit 2026-12-14 P1-6).
+			a.mu.Lock()
+			if a.active != nil && a.active.game.Key == g.Key {
+				nb := a.buildLocked(g, a.active.base, cached, cachedAt, false, true)
+				if err == nil {
+					nb = a.buildLocked(g, a.active.base, items, a.Now(), false, false)
+				}
+				a.active.current = nb
+				if a.last.GameKey == g.Key {
+					a.last = nb
+				}
+			}
+			a.mu.Unlock()
 			return
 		}
 		if err != nil {
@@ -995,6 +1010,7 @@ func (a *App) ShowGame(key string) bool {
 			go func() {
 				defer a.bg.Done()
 				a.RefreshNow(context.Background(), key)
+				a.settleShown(key)
 			}()
 		}()
 	}
@@ -1013,6 +1029,7 @@ func (a *App) ShowGame(key string) bool {
 			go func() {
 				defer a.bg.Done()
 				a.RefreshInPlace(context.Background(), key)
+				a.settleShown(key)
 			}()
 		}()
 	}
@@ -1775,7 +1792,22 @@ func (a *App) refreshNow(ctx context.Context, key string, animate bool) bool {
 		a.UI.Update(lb)
 	}
 
-	items, err := a.refresh(ctx, key, g.SteamAppID)
+	// The loading screen's progress bar moves with every source checked,
+	// as on launch (audit 2026-12-14 P1-13: a first open from search sat
+	// 4-7 s on a screen with no progress).
+	var plast time.Time
+	var pmu sync.Mutex
+	pctx := sources.WithProgress(ctx, &sources.Progress{OnChange: func(done, total int) {
+		pmu.Lock()
+		defer pmu.Unlock()
+		if t := time.Now(); t.Sub(plast) > 120*time.Millisecond || done == total {
+			plast = t
+			if pu, ok := a.UI.(ProgressUI); ok {
+				pu.Progress(key, done, total)
+			}
+		}
+	}})
+	items, err := a.refresh(pctx, key, g.SteamAppID)
 	a.mu.Lock()
 	var b briefing.Briefing
 	if err != nil {
@@ -1803,6 +1835,46 @@ func (a *App) refreshNow(ctx context.Context, key string, animate bool) bool {
 	}
 	a.saveState()
 	return err == nil
+}
+
+// settleShown: a briefing shown as "checking" always resolves. When the
+// check it waited on was skipped (another refresh of the same game was
+// already running, such as the background sweep), that run's result is
+// shown here once it ends, or the saved state with its real age (audit
+// 2026-12-14 P1-6: Elden Ring and BG3 stayed on "Checking what changed…").
+func (a *App) settleShown(key string) {
+	for i := 0; i < 600; i++ { // ≤60 s; a refresh has its own timeouts
+		a.mu.Lock()
+		busy := a.refreshing[key]
+		a.mu.Unlock()
+		if !busy {
+			break
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	a.mu.Lock()
+	checking := a.last.GameKey == key && (a.last.State == briefing.StateLoading || a.last.State == briefing.StateRefreshing)
+	gs := a.state.Games[key]
+	a.mu.Unlock()
+	if !checking || gs == nil {
+		return
+	}
+	var items []sources.Item
+	var at time.Time
+	if c := a.Store.LoadNews(key); c != nil {
+		items, at = c.Items, c.FetchedAt
+	}
+	g := detect.Game{Key: key, Name: gs.Name, SteamAppID: gs.SteamAppID}
+	a.mu.Lock()
+	b := a.buildLocked(g, cloneGame(gs), items, at, false, at.IsZero())
+	if a.active != nil && a.active.game.Key == key {
+		a.active.current = b
+	}
+	a.last = b
+	a.mu.Unlock()
+	if a.visibleFor(key) {
+		a.UI.Update(b)
+	}
 }
 
 // visibleFor: the overlay is showing this game's briefing (never reopen a

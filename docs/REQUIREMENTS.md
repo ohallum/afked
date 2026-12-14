@@ -179,3 +179,15 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Hall of Legends with validated scores | **Blocked**: founder approval of the score server; personal bests and accuracy shown | docs/proposals/ARCADE-LEADERBOARDS.md |
 | Tavern titles (10) | 9 implemented; Tavern Legend blocked on leaderboards | xp:TestTavernXP |
 | Guess the Loot, Lost in Azeroth, Name That Spell | Deferred (future expansion) | — |
+
+## Obie's v0.79.0 beta audit (2026-12-14): the 9 news rules
+| Requirement | Status | Evidence |
+|---|---|---|
+| Rule 9: every news fix in the shared pipeline (one relevance step, one clean-up pass) for all games and surfaces | Implemented | layout:TestNewsRulesEverySurface; sources:TestBO7TitleScope |
+| Rules 3–5: balance lines name their subject with numbers, no prefixes/timestamps/typos, Catch Up rows state the change | Implemented | layout:TestNewsRulesEverySurface; briefing:TestCatchUpRowsStateSomething; layout:TestPatchCardWholeLines |
+| Rule 1: leaks/disputed below confirmed; never established | Implemented | briefing:TestLeaksRankLast |
+| Rule 8: right game/edition only (CoD titles, RS3, comparisons, communities) | Implemented | sources:TestOSRSNoRS3, TestLeaksAndComparisons; catalog:TestCommunitiesOwnGameOnly |
+| Honest states: checking resolves, failed checks and empty sources say so | Implemented | app:TestCheckingAlwaysResolves; layout:TestHeaderNeverFalselyChecking, TestEmptyCatchUpExplains, TestWatchEmptyExplains, TestMetaOnlyMeta |
+| Cold load ≤ 2.5 s with progress | Partial: progress shows from the first frame; prefetching other games is blocked by the founder's "never all the games at once" rule | app:TestFirstOpenShowsProgress |
+| Build Lab audit items (focus, loadouts, class gear, talents, compare/share/import, stats, enchants) | Implemented; item icons and BiS enchant data depend on the weekly data jobs | layout:TestLabFieldFocus and the 2026-12-14 rows in REGRESSIONS.md |
+| FC 25 install shows FC 27 news | Deferred: product decision | — |

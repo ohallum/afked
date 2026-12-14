@@ -65,3 +65,64 @@ func TestBO7TitleScope(t *testing.T) {
 		t.Error("the player's choice of Modern Warfare 4 shows it")
 	}
 }
+
+// TestOSRSNoRS3 (audit 2026-12-14 P1-8): an RS3 promo on Jagex's shared
+// feed ("Room For RuneScape? Free Trial & Major Updates!") never reaches
+// Old School RuneScape, on any tab (one relevance step for all of them);
+// Old School's own posts stay.
+func TestOSRSNoRS3(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := []Item{
+		{ID: "a", Title: "Room For RuneScape? Free Trial & Major Updates!", Role: "site", Kind: "press"},
+		{ID: "b", Title: "RS3 Necromancy rework lands", Role: "site", Kind: "press"},
+		{ID: "c", Title: "Old School RuneScape: Varlamore Part 3 is live", Role: "official", Kind: "official", Official: true},
+		{ID: "d", Title: "Sailing skill update and Christmas event", Role: "official", Kind: "official", Official: true},
+	}
+	var got []string
+	for _, it := range Relevant(cat, "jagex-osrs", "", nil, in) {
+		got = append(got, it.ID)
+	}
+	if strings.Join(got, ",") != "c,d" {
+		t.Fatalf("kept %v", got)
+	}
+}
+
+// TestLeaksAndComparisons (audit 2026-12-14 P1-15): a headline that names
+// the game only as a comparison ("Genshin Impact-style") is another game's
+// story; the game's own headlines stay.
+func TestLeaksAndComparisons(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := []Item{
+		{ID: "marvel", Title: "New Marvel gacha game leak reveals co-op ARPG with Genshin Impact-style mechanics", Role: "site", Kind: "press"},
+		{ID: "like", Title: "This open-world game plays just like Genshin Impact", Role: "site", Kind: "press"},
+		{ID: "own", Title: "Genshin Impact 6.3 banners: every character coming", Role: "site", Kind: "press"},
+		{ID: "own2", Title: "Genshin Impact-style co-op comes to Genshin Impact in 6.4", Role: "site", Kind: "press"},
+	}
+	var got []string
+	for _, it := range Relevant(cat, "mihoyo-genshin", "", nil, in) {
+		got = append(got, it.ID)
+	}
+	if strings.Join(got, ",") != "own,own2" {
+		t.Fatalf("kept %v", got)
+	}
+}
+
+// TestChapterBuildQualifiers (audit 2026-12-14 P2, Warframe): a chapter's
+// build qualifier ("No Forma", "Upgraded") is not the weapon's name.
+func TestChapterBuildQualifiers(t *testing.T) {
+	for title, want := range map[string]string{
+		"No Forma Build & Kit Explained": "",
+		"Upgraded Brysko Builds":         "Brysko",
+		"Budget Soma Prime Build":        "Soma Prime",
+	} {
+		if got := ChapterWeapon(title, false); got != want {
+			t.Errorf("%q → %q, want %q", title, got, want)
+		}
+	}
+}

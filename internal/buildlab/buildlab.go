@@ -382,6 +382,7 @@ func (l *Library) Import(p Payload, gameName string, now time.Time) (Build, erro
 	if b.Name == "" {
 		b.Name = "Shared build"
 	}
+	b.Name = l.freeName(b.Name) // never two builds with one name (audit 2026-12-14 P2)
 	if b.Source == nil {
 		b.Source = &Source{Kind: "shared"}
 	}
@@ -389,6 +390,29 @@ func (l *Library) Import(p Payload, gameName string, now time.Time) (Build, erro
 		b.Tags = append(b.Tags, "data "+p.Data)
 	}
 	return l.Save(b, now), nil
+}
+
+// freeName: name, or "name (imported)", "name (imported 2)"… when taken.
+func (l *Library) freeName(name string) string {
+	taken := map[string]bool{}
+	for _, b := range l.Builds {
+		taken[strings.ToLower(b.Name)] = true
+	}
+	if !taken[strings.ToLower(name)] {
+		return name
+	}
+	if r := []rune(name); len(r) > MaxNameLen-16 {
+		name = string(r[:MaxNameLen-16]) // room for the suffix
+	}
+	for i := 1; ; i++ {
+		n := name + " (imported)"
+		if i > 1 {
+			n = fmt.Sprintf("%s (imported %d)", name, i)
+		}
+		if !taken[strings.ToLower(n)] {
+			return n
+		}
+	}
 }
 
 func trimName(s string) string {
@@ -443,6 +467,17 @@ func Compare(a, b Build) []Diff {
 		va, vb := a.Config[f.ID], b.Config[f.ID]
 		if strings.TrimSpace(va) != strings.TrimSpace(vb) {
 			out = append(out, Diff{Field: f.ID, Label: f.Label, A: show(va), B: show(vb)})
+		}
+	}
+	if a.Tool == ForeverTalentToolID {
+		// WoW Forever builds differ in their talents, not only their class
+		// and points (audit 2026-12-14 P2: compare showed Class/Points only).
+		if d := Classic(); d != nil {
+			na, nb := d.TalentNames(ReadCAlloc(a.Config)), d.TalentNames(ReadCAlloc(b.Config))
+			onlyA, onlyB := minus(na, nb), minus(nb, na)
+			if len(onlyA)+len(onlyB) > 0 {
+				out = append(out, Diff{Field: "talents", Label: "Different talents", A: show(strings.Join(onlyA, ", ")), B: show(strings.Join(onlyB, ", "))})
+			}
 		}
 	}
 	if a.Tool == RetailToolID {

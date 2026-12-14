@@ -359,3 +359,44 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | Loremaster Trivia fills the window and a right answer celebrates (sparks, rising points, streak), still with reduced motion; founder: "use up more space… create animations when I get something right" | internal/layout:TestTriviaCelebrates |
 | 2026-12-13 | Loot Goblin "not working" (founder): Pass started a drag instead of passing; clicking an item then a cell did nothing; a drop a little off failed silently; no rotate hint. Now: Pass works, click-then-click places, drops snap to the nearest spot within a cell, a full spot says so, the HUD shows how to turn items | internal/layout:TestLootGoblinQA |
 | 2026-12-13 | Raid: Polarity Shift and The Four Marks were hard to read (founder). Polarity: the half that doesn't match your charge glows red and blows, with call-outs when your charge flips; The Four Marks: one lit SAFE corner, the NEXT one glows and is safe at once, moving clockwise. Following the rule takes no damage | internal/arcade:TestRaidReadable |
+| 2026-12-14 | Audit P0-1: CoD Loadout Builder trapped the keyboard: a click put the caret in a field it wasn't in, Tab jumped to the menu, Esc left Build Lab. Now a click outside a field blurs it, Tab walks the fields in screen order, Esc blurs, then closes, then leaves | internal/layout:TestLabFieldFocus |
+| 2026-12-14 | Audit P0-2: CoD "Top loadouts right now" empty when Build Lab opened over another game; the picked game's own briefing gives its loadouts, another game's never does | internal/layout:TestGunsmithBench |
+| 2026-12-14 | Audit P0-3: MW4 news in Black Ops 7, Battle.net recaps in CoD; one shared relevance step (app and audit tool) with title chips (BO7/BO6/MW4/Warzone) | internal/sources:TestBO7TitleScope |
+| 2026-12-14 | Audit P0-3: CoD's title chips show the titles in effect; classes get no pin control | internal/layout:TestPinControl |
+| 2026-12-14 | Audit P0-4: WoW weapon slots list only what each class can wield (dual wield for Warrior, Rogue, Hunter) | internal/buildlab:TestClassWeapons |
+| 2026-12-14 | Audit P0-5 and rules 4, 5, 9: no "Buffed:"/"Nerfed:" prefixes, no chapter timestamps, no source typos ("Crpyto"), every balance line names its subject, Catch Up carries What's New's numbers, on every tab | internal/layout:TestNewsRulesEverySurface |
+| 2026-12-14 | Audit P1-1: right-click takes a talent rank back (refused with a reason when others depend on it); switching class with talents spent asks first | internal/layout:TestForeverRightClickAndClassSwitch |
+| 2026-12-14 | Audit P1-2: BiS · Fury wore Blackhand's Breadth in both trinket slots; a set never wears the same ring or trinket twice | internal/buildlab:TestNoDuplicateUniqueGear |
+| 2026-12-14 | Audit P1-2: the builds file pools each ring/trinket pair and names two different items | cmd/afked-wcl:TestGearPickPairs |
+| 2026-12-14 | Audit P1-3: Rogue was missing from Gear Progression; every class and spec is listed, "(no list yet)" where honest, a spec opens the phase that has its list | internal/layout:TestGearProgressionEveryClass |
+| 2026-12-14 | Audit P1-4: a foot-mouse story sat in CS2's Meta ("counter" in "Counter-Strike"); hardware isn't meta; an empty Meta says so with the YouTube link | internal/layout:TestMetaOnlyMeta |
+| 2026-12-14 | Audit P1-5: TFT/Hearthstone Catch Up blank under "All caught up"; an empty check says its sources had nothing, and both games have an official news source | internal/layout:TestEmptyCatchUpExplains |
+| 2026-12-14 | Audit P1-6: Elden Ring/BG3 stuck on "Checking what changed…" when opened while the background check ran; the checking briefing always resolves | internal/app:TestCheckingAlwaysResolves |
+| 2026-12-14 | Audit P1-6: a failed check with nothing saved says so, never "Checking…" | internal/layout:TestHeaderNeverFalselyChecking |
+| 2026-12-14 | Audit P1-7: empty Watch says why first, then the YouTube/Twitch links; no bare "No recent videos" | internal/layout:TestWatchEmptyExplains |
+| 2026-12-14 | Audit P1-8: an RS3 promo never reaches Old School RuneScape, on any tab | internal/sources:TestOSRSNoRS3 |
+| 2026-12-14 | Audit P1-10: searching another game ("escape from tarkov" with Star Rail open) never says "0 results for Honkai: Star Rail"; web links search the query alone | internal/layout:TestSearchScopeFollowsQuery |
+| 2026-12-14 | Audit P1-11: "wow forever", "wow", "warcraft" find World of Warcraft; "wow forever" opens the Forever edition | internal/layout:TestSearchWoWNames |
+| 2026-12-14 | Audit P1-13: a first open from search shows the loading screen's progress as each source is checked | internal/app:TestFirstOpenShowsProgress |
+| 2026-12-14 | Audit P1-14: Catch Up rows state something (the summary's first real sentence), never greetings or slogans; "E. Honda" doesn't end a sentence | internal/briefing:TestCatchUpRowsStateSomething |
+| 2026-12-14 | Audit P1-15: leaks and disputed claims sit below confirmed news and are never ESTABLISHED Library material | internal/briefing:TestLeaksRankLast |
+| 2026-12-14 | Audit P1-15: a headline naming the game only as a comparison ("Genshin Impact-style") is another game's story | internal/sources:TestLeaksAndComparisons |
+| 2026-12-14 | Rule 8: another game's community (the GTA VI Discord) never lists under GTA V; series-wide servers stay | internal/catalog:TestCommunitiesOwnGameOnly |
+| 2026-12-14 | Rule 8: an outside game's name inside this one's ("dark souls" in DARK SOULS III) never hides its news; "GTA VI" stays another game | internal/catalog:TestOwnNameInsideOutsideName |
+| 2026-12-14 | Rules 3 and 4: a voice-line removal isn't a nerf; the patch card shows whole lines first | internal/layout:TestPatchCardWholeLines |
+| 2026-12-14 | Audit P2: CoD TTK over a second reads "1,280 ms" | internal/buildlab:TestTTKThousands |
+| 2026-12-14 | Audit P2: "Best range" once in the Loadout Builder (the field says "Range you play it at") | internal/layout:TestGunsmithBench |
+| 2026-12-14 | Audit P2: the weapon field suggests weapons from published loadouts; one click sets it | internal/layout:TestWeaponSuggestions |
+| 2026-12-14 | Audit P2: header "N min read" and body "N minutes away" are one figure | internal/layout:TestReadTimeOneFigure |
+| 2026-12-14 | Audit P2: Destiny 2's end-of-support story was masked as a spoiler ("ending"); spoiler words are story words | internal/layout:TestSpoilerWordsAreStoryWords |
+| 2026-12-14 | Audit P2: Warframe creator picks "No Forma"/"Upgraded" were build qualifiers, not weapons | internal/sources:TestChapterBuildQualifiers |
+| 2026-12-14 | Audit P2: "+25 XP" at 300/300 Side Quests XP says it came from outside the cap | internal/layout:TestArcadeXPNoteAtCap |
+| 2026-12-14 | Audit P2: the raid clock doesn't run during the encounter intro's count | internal/arcade:TestRaidClockWaitsForIntro |
+| 2026-12-14 | Audit P2: Living Bomb practice rounds start at full health | internal/arcade:TestPracticeRoundsStartFull |
+| 2026-12-14 | Audit P2: WoW Forever compare names the talents that differ; the share card shows the tree split | internal/buildlab:TestForeverCompareAndShare |
+| 2026-12-14 | Audit P2: an imported build with a taken name becomes "name (imported)" | internal/buildlab:TestImportFreeName |
+| 2026-12-14 | Audit P2: one stat bucket per stat (hit spellings, spell power spellings, All Stats counted in each base stat) | internal/buildlab:TestStatBucketsOnce |
+| 2026-12-14 | Audit P2: enchant chips are the class's own (no Agility or Haste for a Mage) | internal/buildlab:TestEnchantChipsByClass |
+| 2026-12-14 | Audit P2: long enchant names show whole on the doll ("Spell Power +6 and Armor +40") | internal/layout:TestEnchantNamesWhole |
+| 2026-12-14 | Audit P2: Esc in an item picker blurs its search, then closes the picker, then leaves Build Lab | internal/layout:TestEscClosesPickerFirst |
+| 2026-12-14 | Audit P2: My Builds icons show the tool's shape on the class's colour | internal/layout:TestBuildIconsDiffer |

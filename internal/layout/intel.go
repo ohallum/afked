@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -264,7 +265,13 @@ func intelRow(m Measurer, b briefing.Briefing, mb briefing.MetaBrief, r briefing
 			}
 		}
 	} else if s.Unmasked == nil {
-		for _, f := range s.Facts {
+		// Complete lines first: a line the source cut off ("…") only when
+		// nothing whole is left (audit 2026-12-14, rule 4).
+		facts := append([]intel.Fact(nil), s.Facts...)
+		sort.SliceStable(facts, func(i, j int) bool {
+			return !strings.HasSuffix(facts[i].Text, "…") && strings.HasSuffix(facts[j].Text, "…")
+		})
+		for _, f := range facts {
 			if f.Text == text || len(parts) == 3 {
 				continue
 			}
@@ -293,10 +300,10 @@ func intelRow(m Measurer, b briefing.Briefing, mb briefing.MetaBrief, r briefing
 			ops = append(ops, Op{Kind: OpText, X: 0, Y: y, Text: mk, Font: FontSmall, Color: mc})
 			x = 16
 		}
-		for _, ln := range Wrap(m, p, FontSmall, w-x, 1) {
+		for _, ln := range Wrap(m, p, FontSmall, w-x, 2) {
 			ops = append(ops, Op{Kind: OpText, X: x, Y: y, Text: ln, Font: FontSmall, Color: T.Text})
+			y += lineH(FontSmall)
 		}
-		y += lineH(FontSmall)
 	}
 	meta := s.Source
 	if !s.Published.IsZero() {

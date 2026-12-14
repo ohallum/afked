@@ -651,8 +651,21 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		if !vidsFirst {
 			drawVids(map[string]string{"meta": "Meta videos", "guides": "Guide videos"}[id])
 		}
-		if len(tabIdx) == 0 && len(lib) == 0 && len(vids) == 0 && id != "meta" && id != "guides" && !(id == "updates" && b.LatestPatch != nil) {
+		noMeta := false
+		if id == "meta" && len(tabIdx) == 0 && len(lib) == 0 && len(vids) == 0 && b.ClassBuilds == nil {
+			mb := briefing.MetaFor(b)
+			noMeta = len(mb.Picks) == 0 && len(mb.Rising) == 0 && len(mb.Falling) == 0
+		}
+		if noMeta || (len(tabIdx) == 0 && len(lib) == 0 && len(vids) == 0 && id != "meta" && id != "guides" && !(id == "updates" && b.LatestPatch != nil)) {
 			msg := "Nothing here in the last 30 days. AFKed checks this game's sources every launch."
+			if noMeta {
+				// Audit 2026-12-14 P1-4: an honest empty Meta, never an
+				// off-topic story to fill it.
+				msg = "No meta content for " + briefing.ShortName(b.GameName) + " yet: no builds, tier lists or balance changes from its sources in the last 30 days. The YouTube link above searches creators' latest."
+				if b.YouTubeMeta == "" {
+					msg = "No meta content for " + briefing.ShortName(b.GameName) + " yet: no builds, tier lists or balance changes from its sources in the last 30 days."
+				}
+			}
 			lines := Wrap(m, msg, FontBody, inner-32, 3)
 			h := float64(len(lines))*lineH(FontBody) + 32
 			addOps([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: inner, H: h, Radius: T.CardRadius, Fill: T.CardBg}}, pad, cyy)

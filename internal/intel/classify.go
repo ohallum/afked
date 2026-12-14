@@ -25,6 +25,19 @@ var (
 	reFlairTalk = regexp.MustCompile(`(?i)(discussion|feedback|question|complaint|rant|opinion|suggestion|news|leak|speculation)`)
 )
 
+// Game names that contain a meta word ("Counter-Strike" has "counter",
+// "Builders"…). They say which game, not that a story is about the meta
+// (audit 2026-12-14 P1-4: a foot-operated mouse story sat in CS2's Meta
+// because its headline ended "in Counter-Strike").
+var reMetaNames = regexp.MustCompile(`(?i)\bcounter[- ]?strike\b|\bdragon quest builders\b|\bpc building simulator\b|\bthe builders?\b`)
+
+// isMeta: the headline is about builds, tiers, picks or counters.
+func isMeta(t string) bool { return reMeta.MatchString(reMetaNames.ReplaceAllString(t, " ")) }
+
+// reHardware: peripherals and PC parts are hardware news, not the game's
+// meta, unless the headline is about settings (audit 2026-12-14 P1-4).
+var reHardware = regexp.MustCompile(`(?i)\b(mouse|mice|keyboard|headset|monitor|gpu|graphics card|controller|3d[- ]printed|gaming chair|cpu|ssd)\b`)
+
 var reNotAnOffer = regexp.MustCompile(`(?i)\b(pulled|misleading|scam(med)?|backlash|refund(s|ed)?|lawsuit|sued|banned|fake)\b`)
 
 // Classify assigns an item to one section. A patch that mentions an event
@@ -70,10 +83,10 @@ func Classify(it sources.Item) Section {
 			return Health // a widely felt issue
 		}
 	}
-	if role == "community" && it.Media && !reMeta.MatchString(t) && !reGuide.MatchString(t) && !reDiscover.MatchString(t) {
+	if role == "community" && it.Media && !isMeta(t) && !reGuide.MatchString(t) && !reDiscover.MatchString(t) {
 		return Viral // a clip or image post with no build/guide angle
 	}
-	if role == "community" && reViral.MatchString(t) && !reMeta.MatchString(t) && !reDiscover.MatchString(t) {
+	if role == "community" && reViral.MatchString(t) && !isMeta(t) && !reDiscover.MatchString(t) {
 		return Viral
 	}
 	// Esports news (interviews, rosters, results, tournament announcements)
@@ -101,7 +114,7 @@ func Classify(it sources.Item) Section {
 		return Events // "how to claim free drops" is an opportunity first
 	case reDiscover.MatchString(t):
 		return Discoveries
-	case it.Category == sources.CatMeta || reMeta.MatchString(t):
+	case it.Category == sources.CatMeta || (isMeta(t) && !reHardware.MatchString(t)):
 		return Meta
 	case it.Category == sources.CatGuide || role == "guide" || (reGuide.MatchString(t) && reGuideIntent.MatchString(t)):
 		return Guides
@@ -129,9 +142,9 @@ func Classify(it sources.Item) Section {
 
 // IsMetaTitle / IsGuideTitle: a title about builds, loadouts and tiers, or
 // a how-to (used to surface creator videos in the Meta and Get Ahead tabs).
-func IsMetaTitle(t string) bool { return reMeta.MatchString(t) }
+func IsMetaTitle(t string) bool { return isMeta(t) }
 func IsGuideTitle(t string) bool {
-	return reGuideIntent.MatchString(t) && !reMeta.MatchString(t)
+	return reGuideIntent.MatchString(t) && !isMeta(t)
 }
 
 // reGuideIntent: a title must say it teaches something to be shown as a

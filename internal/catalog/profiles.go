@@ -114,7 +114,10 @@ var Kinds = map[string]string{
 
 // Spoiler words: a story naming these is a possible spoiler in a
 // story-driven game (hidden by default; the player can reveal it).
-var SpoilerWords = regexp.MustCompile(`(?i)\b(spoilers?|endings?|final boss|true ending|secret ending|plot|twist|dies|death of|who is|identity|reveal(ed|s)?|post-?game|epilogue|lore explained)\b`)
+// SpoilerWords: story spoilers, not ordinary news words. "Ending" as a
+// verb ("support was ending") and "reveals" ("reveals a new raid") are news
+// (audit 2026-12-14 P2: Destiny 2's end-of-support story was masked).
+var SpoilerWords = regexp.MustCompile(`(?i)\b(spoilers?|(the|true|secret|good|bad|alternate|alternative|hidden|final|every|all|both|multiple|campaign|story) endings?|endings? explained|final boss|plot|twist|dies|death of|identity (of|revealed)|reveals? (the )?(identity|villain|traitor|killer)|story reveal|post-?game|epilogue|lore explained)\b`)
 
 var (
 	profOnce sync.Once

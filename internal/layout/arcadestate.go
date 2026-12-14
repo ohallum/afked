@@ -55,6 +55,7 @@ type ArcadeState struct {
 	Res     arcade.Result
 	Out     arcade.Outcome
 	XP      int
+	XPNote  string // where the XP came from when the daily cap was reached (audit 2026-12-14 P2)
 	Unlocks []string
 	Copied  bool
 	Saved   string

@@ -1,5 +1,31 @@
 [
  {
+  "version": "0.81.0",
+  "date": "2026-12-14",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "News reads cleaner in every game: balance lines name what changed with ▲ and ▼ and their numbers, no video timestamps or source typos, and Catch Up rows say what each post changes instead of repeating its headline."
+   },
+   {
+    "kind": "fix",
+    "text": "Each game shows only its own news: Call of Duty filters by the titles you play (Black Ops 7, Black Ops 6, MW4, Warzone), Old School RuneScape no longer shows RuneScape 3 promos, and stories about other games, leaks and hardware stay out of the way."
+   },
+   {
+    "kind": "fix",
+    "text": "Briefings opened from search or My Games never stay on \"Checking what changed…\", show their progress while loading, and say plainly when a game's sources had nothing new."
+   },
+   {
+    "kind": "new",
+    "text": "Search finds editions by name (\"wow forever\") and opens them; searching another game no longer talks about the one you had open."
+   },
+   {
+    "kind": "fix",
+    "text": "Build Lab: the Loadout Builder's fields behave (click, Tab and Esc), its top loadouts load, the weapon field suggests guns from published loadouts, and WoW Forever gear lists cover every class with each class's own weapons and enchants."
+   }
+  ]
+ },
+ {
   "version": "0.80.2",
   "date": "2026-12-13",
   "changes": [

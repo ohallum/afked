@@ -157,3 +157,19 @@ func intelChipTexts(t *testing.T) []string {
 	}
 	return out
 }
+
+// TestSpoilerWordsAreStoryWords (audit 2026-12-14 P2, Destiny 2): news
+// that uses "ending" as a verb or "reveals" for a feature isn't masked;
+// story spoilers still are.
+func TestSpoilerWordsAreStoryWords(t *testing.T) {
+	for _, news := range []string{"Destiny 2 devs found out support was ending when players did", "Bungie reveals the next raid's release date", "Who is ready for the new season?"} {
+		if catalog.SpoilerWords.MatchString(news) {
+			t.Errorf("masked as a spoiler: %q", news)
+		}
+	}
+	for _, sp := range []string{"Elden Ring secret ending explained", "The Final Shape campaign ending: who dies", "Story reveal: the traitor's identity revealed"} {
+		if !catalog.SpoilerWords.MatchString(sp) {
+			t.Errorf("not masked: %q", sp)
+		}
+	}
+}

@@ -196,7 +196,7 @@ func init() {
 				Field{ID: "perks", Label: "Perks", Kind: "text", Group: "Loadout", Hint: "Comma separated"},
 				Field{ID: "lethal", Label: "Lethal", Kind: "text", Group: "Loadout"},
 				Field{ID: "tactical", Label: "Tactical", Kind: "text", Group: "Loadout"},
-				Field{ID: "range", Label: "Best range", Kind: "choice", Options: []string{"Close", "Mid", "Long", "Any"}, Group: "Loadout"},
+				Field{ID: "range", Label: "Range you play it at", Kind: "choice", Options: []string{"Close", "Mid", "Long", "Any"}, Group: "Loadout"},
 				Field{ID: "why", Label: "Why it works", Kind: "text", Group: "Loadout"})
 			return fs
 		},

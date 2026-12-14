@@ -49,3 +49,62 @@ func TestCommunitiesForEditionFallback(t *testing.T) {
 		t.Fatalf("edition should fall back to base game, got %v", got)
 	}
 }
+
+// TestCommunitiesOwnGameOnly (audit 2026-12-14, rule 8): GTA V's community
+// list never shows the GTA VI Discord; its own servers stay.
+func TestCommunitiesOwnGameOnly(t *testing.T) {
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cs := c.CommunitiesFor("steam-271590")
+	if len(cs) == 0 {
+		t.Fatal("GTA V has no communities")
+	}
+	for _, cm := range cs {
+		if cm.Name == "GTA VI" {
+			t.Fatal("GTA VI's Discord in GTA V")
+		}
+	}
+	// Series-wide servers stay; another game's doesn't.
+	has := func(key, name string) bool {
+		for _, cm := range c.CommunitiesFor(key) {
+			if cm.Name == name {
+				return true
+			}
+		}
+		return false
+	}
+	if !has("steam-2246340", "Monster Hunter Gathering Hall") || !has("bnet-wowclassic", "Wowhead: World of Warcraft (WoW)") {
+		t.Fatal("a series-wide server was dropped")
+	}
+	if has("riot-lol", "Teamfight Tactics") {
+		t.Fatal("TFT's server in League of Legends")
+	}
+	// No game loses its own communities to the check.
+	for _, g := range c.Games {
+		if len(c.top[g.ID]) > 0 && len(c.CommunitiesFor(g.ID)) == 0 {
+			t.Errorf("%s lost all its communities", g.ID)
+		}
+	}
+}
+
+// TestOwnNameInsideOutsideName: an outside game's name that is part of
+// this game's own ("dark souls" in DARK SOULS III) never hides its news;
+// an outside game that contains this one's ("GTA VI" holds "GTA") is
+// still another game.
+func TestOwnNameInsideOutsideName(t *testing.T) {
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.OffTopic("steam-374320", "Dark Souls III patch 1.15 balance changes") {
+		t.Fatal("DARK SOULS III's own news marked off-topic")
+	}
+	if !c.OffTopic("steam-271590", "GTA VI trailer 3 breakdown") {
+		t.Fatal("GTA VI news kept in GTA V")
+	}
+	if c.OffTopic("steam-1716740", "Starfield update 1.15 adds new ships") {
+		t.Fatal("Starfield's own news marked off-topic")
+	}
+}

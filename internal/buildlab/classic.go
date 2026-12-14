@@ -450,7 +450,7 @@ func init() {
 				return nil
 			}
 			sp := d.Spent(a)
-			r := []Result{{Label: "Class", Value: cl.Name, Emph: true}, {Label: "Points", Value: fmt.Sprintf("%s (%d of %d)", d.TreeSplit(a), sp, ForeverPoints)}}
+			r := []Result{{Label: "Class", Value: cl.Name, Emph: true}, {Label: "Points", Value: fmt.Sprintf("%s (%d of %d)", d.TreeSplit(a), sp, ForeverPoints), Emph: true}}
 			if sp > 0 {
 				r = append(r, Result{Label: "Needs level", Value: strconv.Itoa(9 + sp)})
 			}

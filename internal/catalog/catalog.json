@@ -1208,7 +1208,9 @@
         "wow.exe"
       ],
       "aliases": [
-        "World of Warcraft®"
+        "World of Warcraft®",
+        "WoW",
+        "Warcraft"
       ],
       "subreddits": [
         "wow"
@@ -1272,6 +1274,7 @@
         {
           "id": "forever",
           "name": "WoW Forever",
+          "aliases": ["World of Warcraft Forever", "Warcraft Forever"],
           "path": [
             "_forever_",
             "/forever/",
@@ -1358,6 +1361,15 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        },
+        {
+          "id": "blizzard-hs-news",
+          "name": "Blizzard (Hearthstone)",
+          "url": "https://news.blizzard.com/en-us/hearthstone",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/en-us/(article|hearthstone)/[0-9]+/[a-z0-9-]+",
+          "max": 8
         }
       ],
       "creators": [
@@ -3992,6 +4004,15 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        },
+        {
+          "id": "riot-tft-updates",
+          "name": "Teamfight Tactics (Riot)",
+          "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/en-us/news/game-updates/[a-z0-9-]+/?$",
+          "max": 8
         }
       ]
     },

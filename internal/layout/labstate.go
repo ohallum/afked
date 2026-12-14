@@ -64,6 +64,8 @@ type LabState struct {
 	// GearSlot: the slot whose item list is open.
 	ForeverView string
 	GearSlot    string
+	// SwitchClass: a class switch waiting for a second click (talents spent).
+	SwitchClass int
 	// Picks: the ranked published loadouts (Gunsmith, set by the layout
 	// from the briefing); GsCmp: the rank compared with the draft (0 none).
 	Picks []buildlab.LoadoutPick
@@ -253,6 +255,15 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 	case "fview":
 		s.ForeverView, s.GearSlot = arg, ""
 		return Effect{}
+	case "gsweapon":
+		// A suggested weapon picked: set it and leave the field.
+		before := s.Draft.Config.Clone()
+		if s.Draft.Config == nil {
+			s.Draft.Config = buildlab.Config{}
+		}
+		s.Draft.Config["weapon"], s.Field = arg, ""
+		s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
+		return Effect{}
 	case "gslot":
 		if s.GearSlot == arg {
 			arg = ""
@@ -337,7 +348,7 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 		s.TalCmp = arg
 		return Effect{}
 	}
-	if name == "fclass" || name == "ftal" {
+	if name == "fclass" || name == "ftal" || name == "ftalrm" {
 		s.forever(name, arg)
 		return Effect{}
 	}
@@ -671,6 +682,17 @@ func (s *LabState) gear(name, arg string) {
 	case "gearspec":
 		class, spec = s.GearClass, arg
 		s.GearClass = ""
+		// Keep the phase when it has this spec's list; otherwise open the
+		// first phase that does (audit 2026-12-14 P1-3: Rogue's only list
+		// was Dungeon gear).
+		if buildlab.GearFor(phase, class, spec) == nil {
+			for _, p := range buildlab.GearPhases {
+				if buildlab.GearFor(p.ID, class, spec) != nil {
+					phase = p.ID
+					break
+				}
+			}
+		}
 	case "gearphase":
 		phase = arg
 	}
@@ -710,15 +732,29 @@ func (s *LabState) forever(name, arg string) {
 	switch name {
 	case "fclass":
 		if id != a.Class {
+			// Spent talents aren't thrown away silently (audit 2026-12-14
+			// P2): the first click asks, the second switches.
+			spent := 0
+			for _, r := range a.Rank {
+				spent += r
+			}
+			if spent > 0 && s.SwitchClass != id {
+				s.SwitchClass = id
+				s.Notice = "Switching class clears your talents. Click the class again to switch, or Ctrl+Z after."
+				return
+			}
+			s.SwitchClass = 0
 			apply(buildlab.CAlloc{Class: id, Rank: map[int]int{}})
 			if c := d.Class(id); c != nil && (s.Draft.Name == "" || strings.HasPrefix(s.Draft.Name, "My ") || strings.HasSuffix(s.Draft.Name, " talents")) {
 				s.Draft.Name = c.Name + " talents"
 			}
 		}
-	case "ftal":
+	case "ftal", "ftalrm":
 		var b buildlab.CAlloc
 		var err error
-		if s.TalRemove {
+		// Right-click takes a rank back (audit 2026-12-14 P1-1), as remove
+		// mode does; a talent others depend on says so.
+		if s.TalRemove || name == "ftalrm" {
 			b, err = d.CRemove(a, id)
 		} else {
 			b, err = d.CAdd(a, id)

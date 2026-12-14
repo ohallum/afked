@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"afked/internal/briefing"
+	"afked/internal/catalog"
 	"afked/internal/sources"
 	"afked/internal/store"
 )
@@ -62,6 +64,110 @@ func TestNewsRulesEverySurface(t *testing.T) {
 		for _, w := range c.want {
 			if !strings.Contains(cu, w) {
 				t.Errorf("%s catch-up lacks %q:\n%s", c.name, w, cu)
+			}
+		}
+	}
+}
+
+// TestMetaOnlyMeta (audit 2026-12-14 P1-4): a hardware story whose
+// headline ends "in Counter-Strike" is not CS2's meta; with nothing else,
+// Meta says so honestly and keeps the YouTube way in.
+func TestMetaOnlyMeta(t *testing.T) {
+	foot := item("pcg", "You use this 3D-printed mouse with your foot, and I really wanna try this in Counter-Strike", "PC Gamer", "", 4*24*time.Hour,
+		"A foot-operated mouse for players with mobility issues.")
+	b := briefing.Build(briefing.Input{GameKey: "steam-730", GameName: "Counter-Strike 2", Items: []sources.Item{foot}, Now: catchNow, CachedAt: catchNow,
+		Intel: catalog.ProfileFor("steam-730"), Settings: store.Settings{FirstRunLookbackD: 30}})
+	b.YouTubeMeta = "https://www.youtube.com/results?search_query=cs2+meta"
+	tx := texts(Build(b, UIState{Tab: tabID("meta")}, ApproxMeasurer{}, 560, 1e5, catchNow))
+	if strings.Contains(tx, "3D-printed mouse") {
+		t.Fatal("a hardware story is on Meta")
+	}
+	for _, want := range []string{"No meta content for", "builds & meta on YouTube"} {
+		if !strings.Contains(tx, want) {
+			t.Fatalf("missing %q in %s", want, tx)
+		}
+	}
+	// A real CS2 meta story still lands there ("counter-strafing" is not the game's name).
+	b = intelBrief(t, "steam-730", "Counter-Strike 2", store.IntelPrefs{}, item("tier", "CS2 rifle tier list: the best AK-47 and M4 picks", "HLTV", "", 24*time.Hour, "Rankings."))
+	if tx := texts(Build(b, UIState{Tab: tabID("meta")}, ApproxMeasurer{}, 560, 1e5, catchNow)); !strings.Contains(tx, "tier list") || strings.Contains(tx, "No meta content") {
+		t.Fatal("a tier list stays on Meta")
+	}
+}
+
+// TestHeaderNeverFalselyChecking (audit 2026-12-14 P1-6): a failed check
+// with nothing saved says so; "Checking what changed…" only while one runs.
+func TestHeaderNeverFalselyChecking(t *testing.T) {
+	b := briefing.Build(briefing.Input{GameKey: "steam-1245620", GameName: "ELDEN RING", Now: catchNow, Offline: true,
+		Intel: catalog.ProfileFor("steam-1245620"), Settings: store.Settings{FirstRunLookbackD: 30}})
+	tx := texts(Build(b, UIState{}, ApproxMeasurer{}, 560, 1e5, catchNow))
+	if strings.Contains(tx, "Checking what changed") || !strings.Contains(tx, "Couldn't") {
+		t.Fatalf("a failed check shows as checking (state %v): %s", b.State, tx)
+	}
+}
+
+// TestEmptyCatchUpExplains (audit 2026-12-14 P1-5): TFT's and
+// Hearthstone's checks succeeded with no items; Catch Up says why instead
+// of a bare "All caught up" over a blank page.
+func TestEmptyCatchUpExplains(t *testing.T) {
+	b := briefing.Build(briefing.Input{GameKey: "riot-tft", GameName: "Teamfight Tactics", Now: catchNow, CachedAt: catchNow,
+		Intel: catalog.ProfileFor("riot-tft"), Settings: store.Settings{FirstRunLookbackD: 30}})
+	tx := texts(Build(b, UIState{}, ApproxMeasurer{}, 560, 1e5, catchNow))
+	if !strings.Contains(strings.ReplaceAll(tx, "\n", " "), "Teamfight Tactics' news sources just now: nothing from the last 30 days") {
+		t.Fatalf("an empty check doesn't explain itself: %s", tx)
+	}
+	if cat, err := catalog.Load(); err == nil {
+		for _, id := range []string{"riot-tft", "bnet-hearthstone"} {
+			official := false
+			for _, f := range cat.LookupKey(id).Feeds {
+				official = official || f.Kind == "official"
+			}
+			if !official {
+				t.Errorf("%s has no official news source", id)
+			}
+		}
+	}
+}
+
+// TestWatchEmptyExplains (audit 2026-12-14 P1-7): with no videos, Watch
+// says why first and the YouTube/Twitch links follow, never a bare "No
+// recent videos" under them.
+func TestWatchEmptyExplains(t *testing.T) {
+	b := briefing.Build(briefing.Input{GameKey: "steam-381210", GameName: "Dead by Daylight", Now: catchNow, CachedAt: catchNow,
+		Items:    []sources.Item{item("p", "Dead by Daylight patch 9.4.0", "Steam", sources.CatPatch, 24*time.Hour, "Killer changes.")},
+		Intel:    catalog.ProfileFor("steam-381210"),
+		Settings: store.Settings{FirstRunLookbackD: 30}})
+	tx := texts(Build(b, UIState{Tab: tabID("media")}, ApproxMeasurer{}, 560, 1e5, catchNow))
+	i, j := strings.Index(tx, "video sources have nothing about Dead by Daylight"), strings.Index(tx, "on YouTube ↗")
+	if i < 0 || j < 0 || i > j || strings.Contains(tx, "No recent videos") {
+		t.Fatalf("empty Watch: %s", tx)
+	}
+}
+
+// TestReadTimeOneFigure (audit 2026-12-14 P2): the header's "N min read"
+// and the body's "N minutes away" are the same number.
+func TestReadTimeOneFigure(t *testing.T) {
+	b := briefing.Demo(catchNow)
+	tx := texts(Build(b, UIState{}, ApproxMeasurer{}, 760, 1e5, catchNow))
+	h := regexp.MustCompile(`(\d+) min read`).FindStringSubmatch(tx)
+	a := regexp.MustCompile(`You're (\d+) minutes? away`).FindStringSubmatch(strings.ReplaceAll(tx, "\n", " "))
+	if h == nil || a == nil || h[1] != a[1] {
+		t.Fatalf("read time: header %v, body %v", h, a)
+	}
+}
+
+// TestPatchCardWholeLines (audit 2026-12-14, rules 3 and 4): a voice-line
+// removal isn't a nerf, and the patch card shows whole lines before ones
+// the source cut off.
+func TestPatchCardWholeLines(t *testing.T) {
+	b := intelBrief(t, "riot-valorant", "VALORANT", store.IntelPrefs{},
+		item("v", "VALORANT Patch Notes 11.11", "VALORANT (Riot)", sources.CatPatch, 3*24*time.Hour, "Agent and weapon updates.",
+			"We’ve removed some lines from Agents who say the word “hush” in their voice lines because players found them confusing in combat",
+			"Warden: Fire rate increased from 6.5 to 7 rounds per second",
+			"Warden: Wall penetration increased from Medium to High"))
+	for _, st := range b.Stories {
+		for _, f := range st.Facts {
+			if strings.Contains(f.Text, "hush") && f.Kind == "nerf" {
+				t.Fatalf("voice lines marked a nerf: %+v", f)
 			}
 		}
 	}

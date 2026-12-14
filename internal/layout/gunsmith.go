@@ -62,6 +62,25 @@ func labGunsmith(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, 
 	O = append(O, ops...)
 	H = append(H, hit)
 	y += hh + 12
+	// Suggestions while typing: the weapons in published loadouts (audit
+	// 2026-12-14 P2: the field was free text with no suggestions). AFKed
+	// bundles no weapon list, so these are the ones its sources name.
+	if s.Field == "weapon" {
+		if sug := WeaponSuggestions(s, s.Draft.Config["weapon"]); len(sug) > 0 {
+			cx := pad
+			for _, wn := range sug {
+				cw := m.Width(wn, FontSmallB) + 22
+				if cx+cw > pad+w {
+					break
+				}
+				O = append(O, Op{Kind: OpRoundRect, X: cx, Y: y - 6, W: cw, H: 26, Radius: 13, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.3)},
+					Op{Kind: OpText, X: cx + 11, Y: y - 6 + (26-lineH(FontSmallB))/2, Text: wn, Font: FontSmallB, Color: T.Text})
+				H = append(H, Hit{X: cx, Y: y - 6, W: cw, H: 26, Action: ActLab, URL: "gsweapon:" + wn, Key: true, Tip: "Use the " + wn})
+				cx += cw + 6
+			}
+			y += 30
+		}
+	}
 
 	// The bench: a dark panel, the weapon's name across the middle and a
 	// slot box for each attachment above and below, joined to it.
@@ -346,4 +365,25 @@ func gunsmithCompare(m Measurer, s *LabState, mine buildlab.RangeRead, p buildla
 	y += lineH(FontSmallB) + 2
 	O = append(O, Op{Kind: OpText, X: c0, Y: y, Text: trimTo(m, "From the attachments' names and what each source says, not game stats.", FontBadge, w-28), Font: FontBadge, Color: T.Text3})
 	return O, H, h + (y0 - y0)
+}
+
+// WeaponSuggestions: weapons from the published loadouts on screen that
+// match what's typed (all of them when nothing is), at most six.
+func WeaponSuggestions(s *LabState, typed string) []string {
+	q := strings.ToLower(strings.TrimSpace(typed))
+	seen := map[string]bool{}
+	var out []string
+	for _, p := range s.Picks {
+		wn := strings.TrimSpace(p.Weapon)
+		k := strings.ToLower(wn)
+		if wn == "" || seen[k] || k == q || (q != "" && !strings.Contains(k, q)) {
+			continue
+		}
+		seen[k] = true
+		out = append(out, wn)
+		if len(out) == 6 {
+			break
+		}
+	}
+	return out
 }

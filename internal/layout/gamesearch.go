@@ -43,6 +43,20 @@ func loadGameIndex() []GameHit {
 				h.names = append(h.names, strings.ToLower(a))
 			}
 			gameIndex = append(gameIndex, h)
+			// Each edition is findable by its own name, and opens that
+			// edition (audit 2026-12-14 P1-11: "wow forever" found nothing).
+			for _, e := range g.Editions {
+				en := strings.ToLower(e.Name)
+				if e.ID == "" || en == "" || seen[en] {
+					continue
+				}
+				seen[en] = true
+				eh := GameHit{Key: g.ID + "@" + e.ID, Name: e.Name, Blurb: g.Blurb, SteamAppID: g.SteamAppID, names: []string{en}}
+				for _, a := range e.Aliases {
+					eh.names = append(eh.names, strings.ToLower(a))
+				}
+				gameIndex = append(gameIndex, eh)
+			}
 		}
 	})
 	return gameIndex

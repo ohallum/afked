@@ -152,14 +152,20 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			add(videoSection(m, b, st, w, now, sec.title, sec.filter, shown, len(keep), favs))
 			y += 6
 		}
+		if len(b.TopVideos) == 0 && len(b.Creators) == 0 {
+			// Said first, with the reason, and the ways to find videos
+			// right under it (audit 2026-12-14 P1-7).
+			msg := "AFKed's video sources have nothing about " + briefing.ShortName(b.GameName) + " from the last 30 days. These links find the newest on YouTube and Twitch:"
+			for _, ln := range Wrap(m, msg, FontBody, w-4, 3) {
+				ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+				y += lineH(FontBody)
+			}
+			y += 10
+		}
 		add(moreToWatch(m, b, st, w))
 		if len(b.Creators) > 0 {
 			y += 10
 			add(creatorsList(m, b, st, w, now, favs))
-		}
-		if len(b.TopVideos) == 0 && len(b.Creators) == 0 {
-			ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: line1(m, "No recent videos for "+briefing.ShortName(b.GameName)+" yet.", FontBody, w), Font: FontBody, Color: T.Text2})
-			y += lineH(FontBody) + 10
 		}
 	}
 	return ops, y, hits

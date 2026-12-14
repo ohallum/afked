@@ -8,6 +8,28 @@
 
 
 
+## 2026-12-14 — v0.81.0: Obie's v0.79.0 beta audit (9 news rules, P0–P2)
+- **Every news fix in the shared pipeline (rule 9):**
+  - One relevance step (`sources.Relevant`) used by the app and by `cmd/afked-audit`, which now dumps every tab (`-dump`) from a real cache.
+  - One clean-up pass over every story list.
+  - ▲/▼ balance lines that name their subject.
+- **Verified on Obie's own cache (44 files from his PC, kept outside the repo):** every game's tabs replayed before and after.
+  - Gone: "Buffed:/Nerfed:", timestamps, "Crpyto".
+  - Gone: MW4 in BO7, RS3 in OSRS, Starfield in Roblox, GTA 6 in Minecraft, the Marvel leak in Genshin, the GTA VI Discord in GTA V.
+- **Honest states:**
+  - "Checking what changed…" always resolves (a check skipped because the background check was running left it forever).
+  - Empty sources and empty Meta/Watch explain themselves.
+  - TFT and Hearthstone gain official news pages.
+- **Build Lab:**
+  - The Loadout Builder's keyboard (focus, Tab, Esc).
+  - Loadouts for the picked game; weapon suggestions.
+  - Class weapons and enchants; no duplicate unique trinkets.
+  - Every class in Gear Progression.
+  - Talent right-click; class switch confirm.
+  - Compare/share/import polish.
+- **Arcade:** the raid clock waits for the intro; practice rounds at full health; capped-XP note.
+- **Open:** P1-13 prefetch (founder rule), FC 25/27 (product call), item icons and BiS enchant data (weekly data jobs).
+
 ## 2026-12-13 — v0.80.2: Polarity Shift and The Four Marks redesigned (founder: "I don't understand how the + minus boss fight works… and the 4 horseman one")
 - **Polarity Shift:**
   - Before: a hidden timer checked whether you stood on the side matching your charge.

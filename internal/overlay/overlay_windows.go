@@ -1853,6 +1853,14 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.relayout()
 			return 0
 		}
+		// Right-click on a spent talent takes a rank back (audit 2026-12-14 P1-1).
+		if x, y := o.point(l); o.visible && o.st.Page == layout.PageBuildLab {
+			if h, ok := o.L.HitTest(x, y, o.st.Scroll); ok && h.Action == layout.ActLab && strings.HasPrefix(h.URL, "ftal:") {
+				o.labCommand("ftalrm:" + strings.TrimPrefix(h.URL, "ftal:"))
+				o.relayout()
+				return 0
+			}
+		}
 		// Right-click in a text box: Cut, Copy, Paste, Select all (founder,
 		// 2026-12-11). An unfocused box is focused first.
 		if x, y := o.point(l); o.visible {

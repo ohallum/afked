@@ -133,7 +133,7 @@ var (
 	reNotWeapon = regexp.MustCompile(`(?i)\b(perks?|equipment|intro|outro|update|patch|news|settings|tier|gameplay|thoughts|conclusion|sponsor|announcement|tool|chart|ttk|stk|support|exciting|tips?|summary|recap|after|season|reloaded|data|spreadsheet|analysis)\b`)
 	reNameSplit = regexp.MustCompile(`\s*(?:&|,|\band\b|/|\+)\s*`)
 	// Words around weapon names in chapter titles ("WARZONE Best X META").
-	reChapNoise = regexp.MustCompile(`(?i)\b(warzone|wz|mw\d|bo\d|black ops \d|modern warfare \d|cod|best|new|meta|top|the|my|our|final|easy|resurgence|ranked|multiplayer|mp|dmz|br|long range|close range|mid range|sniper support)\b`)
+	reChapNoise = regexp.MustCompile(`(?i)\b(warzone|wz|mw\d|bo\d|black ops \d|modern warfare \d|cod|best|new|meta|top|the|my|our|final|easy|resurgence|ranked|multiplayer|mp|dmz|br|long range|close range|mid range|sniper support|(no|zero|0|\d) forma|forma|upgraded|budget|starter|beginner|endgame|full|cheap|f2p|kit|explained)\b`)
 )
 
 // ChapterWeapons returns the weapons/classes a chapter is about

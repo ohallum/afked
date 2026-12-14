@@ -1,6 +1,7 @@
 package buildlab
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -82,5 +83,71 @@ func TestClassWeapons(t *testing.T) {
 		if !CanWear(class, "Main Hand", w("Two-Hand", "Staff")) && !CanWear(class, "Main Hand", w("One-Hand", "Sword")) && !CanWear(class, "Main Hand", w("One-Hand", "Mace")) {
 			t.Errorf("%s has no main hand", class)
 		}
+	}
+}
+
+// TestTTKThousands (audit 2026-12-14 P2, CoD): a TTK over a second reads
+// "1,280 ms", never "1.280 ms".
+func TestTTKThousands(t *testing.T) {
+	// 30 damage, 375 RPM (160 ms apart), 250 HP: 9 shots, 8 gaps = 1,280 ms.
+	res := ttkResults("steam-1938090", Config{"dmg": "30", "rpm": "375", "hp": "250"})
+	if len(res) < 3 || res[2].Value != "1,280 ms" {
+		t.Fatalf("TTK %+v", res)
+	}
+}
+
+// TestForeverCompareAndShare (audit 2026-12-14 P2): comparing two WoW
+// Forever talent builds names the talents that differ, and the share card
+// carries the tree split, not only the class.
+func TestForeverCompareAndShare(t *testing.T) {
+	d := SyntheticClassic(time.Now())
+	SetClassic(d)
+	defer SetClassic(nil)
+	cl := d.Classes[0]
+	mk := func(id int) Build {
+		a := CAlloc{Class: cl.ID, Rank: map[int]int{id: 1}}
+		c := Config{}
+		a.Write(c)
+		return Build{Tool: ForeverTalentToolID, Game: ForeverKey, Config: c}
+	}
+	x, y := mk(cl.Trees[0].Nodes[0]), mk(cl.Trees[0].Nodes[1])
+	found := false
+	for _, df := range Compare(x, y) {
+		found = found || (df.Field == "talents" && df.A != "—" && df.B != "—")
+	}
+	if !found {
+		t.Fatalf("no talent difference: %+v", Compare(x, y))
+	}
+	emph := 0
+	for _, r := range Tools[ForeverTalentToolID].Results(ForeverKey, x.Config) {
+		if r.Emph {
+			emph++
+		}
+	}
+	if emph < 2 {
+		t.Fatal("the share card shows the class only")
+	}
+}
+
+// TestImportFreeName (audit 2026-12-14 P2): importing a build whose name
+// is taken keeps both, the new one marked imported.
+func TestImportFreeName(t *testing.T) {
+	l := &Library{}
+	now := time.Now()
+	p := Payload{V: 1, Name: "QA Test Mage A", Game: ForeverKey, Tool: "ttk", Config: Config{"dmg": "30", "rpm": "750", "hp": "250"}}
+	a, err := l.Import(p, "WoW Forever", now)
+	if err != nil {
+		t.Skipf("payload: %v", err)
+	}
+	b, _ := l.Import(p, "WoW Forever", now)
+	c, _ := l.Import(p, "WoW Forever", now)
+	if a.Name != "QA Test Mage A" || b.Name != "QA Test Mage A (imported)" || c.Name != "QA Test Mage A (imported 2)" {
+		t.Fatalf("names %q %q %q", a.Name, b.Name, c.Name)
+	}
+	long := strings.Repeat("x", MaxNameLen)
+	p.Name = long
+	l.Import(p, "", now)
+	if d, _ := l.Import(p, "", now); d.Name == long || len([]rune(d.Name)) > MaxNameLen {
+		t.Fatalf("long name %q", d.Name)
 	}
 }

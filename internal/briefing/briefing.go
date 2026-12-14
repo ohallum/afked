@@ -31,10 +31,12 @@ const (
 	SubtitleCaughtUp = "All caught up. Time to play."
 	// SubtitleArchive: a quiet game with nothing in the last two months.
 	SubtitleArchive = "All caught up. Nothing new lately, so here's the latest from the archive."
-	SubtitleRecap   = "Nothing new since your last session. Here's where the game stands right now."
-	RecapStatus     = "No new updates · current state"
-	SubtitleLoading = "Welcome back. Checking what you missed…"
-	SubtitleFailed  = "Couldn't check for updates right now."
+	// SubtitleQuietFor: a successful check whose sources had nothing.
+	SubtitleQuietFor = "All caught up. Time to play. AFKed checked %s news sources just now: nothing from the last 30 days."
+	SubtitleRecap    = "Nothing new since your last session. Here's where the game stands right now."
+	RecapStatus      = "No new updates · current state"
+	SubtitleLoading  = "Welcome back. Checking what you missed…"
+	SubtitleFailed   = "Couldn't check for updates right now."
 	// SubtitleStale: the one banner over a saved briefing (v0.71 P0.3 E7).
 	SubtitleStale    = "Couldn't check right now. Showing your saved briefing from %s."
 	SubtitleNoSource = "No briefing sources for this game yet. Game on."
@@ -787,6 +789,16 @@ func Build(in Input) Briefing {
 		b.Subtitle = fmt.Sprintf(SubtitleNoSourceFor, name)
 	case StateCaughtUp:
 		b.Subtitle = SubtitleCaughtUp
+		if len(in.Items) == 0 {
+			// The check worked and its sources had nothing at all: say
+			// that, not just "caught up" over a blank page (audit
+			// 2026-12-14 P1-5, TFT and Hearthstone).
+			name := ShortName(in.GameName)
+			if name == "" {
+				name = "this game"
+			}
+			b.Subtitle = fmt.Sprintf(SubtitleQuietFor, Possessive(name))
+		}
 		b.Complete = true
 	case StateLoading:
 		b.Subtitle = SubtitleLoading
@@ -1273,6 +1285,9 @@ func library(in Input, fresh []Story) map[intel.Section][]Story {
 	}
 	out := map[intel.Section][]Story{}
 	for _, s := range analyze(items, in) {
+		if s.Claim == intel.ClaimSpeculation || s.Claim == intel.ClaimDisputed {
+			continue // a leak is never established material (audit 2026-12-14 P1-15)
+		}
 		if s.Section == intel.Meta || s.Section == intel.Guides {
 			if len(out[s.Section]) < 12 {
 				out[s.Section] = append(out[s.Section], s)
@@ -1307,7 +1322,7 @@ func library(in Input, fresh []Story) map[intel.Section][]Story {
 func mostRecent(in Input, sec intel.Section, skip map[string]bool, n int) []Story {
 	var items []sources.Item
 	for _, it := range in.Items {
-		if skip[it.ID] || it.Published.Before(in.Now.Add(-evergreenLookback(in))) || intel.Classify(it) != sec || intel.IsJunkTitle(it.Title) {
+		if skip[it.ID] || it.Published.Before(in.Now.Add(-evergreenLookback(in))) || intel.Classify(it) != sec || intel.IsJunkTitle(it.Title) || intel.IsSpeculation(it.Title) {
 			continue
 		}
 		items = append(items, it)
@@ -2232,4 +2247,12 @@ func simpleSize(t string) bool {
 		return false
 	}
 	return reFromToNo.MatchString(t) || reToWasNo.MatchString(t) || (strings.Count(t, "%") == 1 && strings.Contains(strings.ToLower(t), " by "))
+}
+
+// Possessive: "Teamfight Tactics'", "Elden Ring's".
+func Possessive(name string) string {
+	if strings.HasSuffix(name, "s") || strings.HasSuffix(name, "S") {
+		return name + "'"
+	}
+	return name + "'s"
 }

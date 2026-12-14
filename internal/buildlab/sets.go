@@ -56,6 +56,16 @@ func GearSets(class string) []GearSet {
 				}
 				gs.Names[sl] = g.Name
 			}
+			// The same ring or trinket twice is almost always a unique-
+			// equipped item (audit 2026-12-14 P1-2): the second slot stays
+			// open rather than wearing a copy the game won't allow.
+			for _, pair := range [][2]string{{"Finger 1", "Finger 2"}, {"Trinket 1", "Trinket 2"}} {
+				a, b := pair[0], pair[1]
+				if (gs.Gear[a] != 0 && gs.Gear[a] == gs.Gear[b]) || (gs.Names[a] != "" && strings.EqualFold(gs.Names[a], gs.Names[b])) {
+					delete(gs.Gear, b)
+					delete(gs.Names, b)
+				}
+			}
 			for _, e := range sp.Enchant {
 				gs.Enchants[DollSlot(e.Slot)] = e.Name
 			}
@@ -93,14 +103,33 @@ func EnchantsOf(c Config) map[string]string {
 }
 
 // EnchantOptions: the enchants top players use on a slot, most used first.
-func EnchantOptions(slot string) []string {
+func EnchantOptions(slot string) []string { return EnchantOptionsFor("", slot) }
+
+// EnchantOptionsFor: the enchants this class's top players use on a slot
+// (every class's when it has none recorded): a Mage isn't offered
+// Strength or Attack Speed (audit 2026-12-14 P2).
+func EnchantOptionsFor(class, slot string) []string {
 	score := map[string]float64{}
-	for _, b := range gearBlocks() {
-		for _, sp := range b.Gear {
-			for _, e := range sp.Enchant {
-				if DollSlot(e.Slot) == slot {
-					score[e.Name] += e.Share * float64(max(sp.Sample, 1))
+	tally := func(only string) {
+		for _, b := range gearBlocks() {
+			for _, sp := range b.Gear {
+				if only != "" && !strings.EqualFold(sp.Class, only) {
+					continue
 				}
+				for _, e := range sp.Enchant {
+					if DollSlot(e.Slot) == slot {
+						score[e.Name] += e.Share * float64(max(sp.Sample, 1))
+					}
+				}
+			}
+		}
+	}
+	tally(class)
+	if len(score) == 0 && class != "" {
+		tally("")
+		for n := range score {
+			if !enchantFits(class, n) {
+				delete(score, n)
 			}
 		}
 	}
@@ -115,6 +144,21 @@ func EnchantOptions(slot string) []string {
 		return out[i] < out[j]
 	})
 	return out
+}
+
+// enchantFits: an enchant whose stats the class can use (the fallback
+// when its own players' choices aren't recorded).
+func enchantFits(class, name string) bool {
+	caster := map[string]bool{"Mage": true, "Priest": true, "Warlock": true}[class]
+	physical := map[string]bool{"Warrior": true, "Rogue": true}[class]
+	l := strings.ToLower(name)
+	switch {
+	case caster && (strings.Contains(l, "strength") || strings.Contains(l, "agility") || strings.Contains(l, "attack") || strings.Contains(l, "haste") || strings.Contains(l, "crusader") || strings.Contains(l, "weapon damage")):
+		return false
+	case physical && (strings.Contains(l, "spell") || strings.Contains(l, "healing") || strings.Contains(l, "intellect") || strings.Contains(l, "mana")):
+		return false
+	}
+	return true
 }
 
 var reEnchantPart = regexp.MustCompile(`(?:^|\band\s+|,\s*)([A-Za-z][A-Za-z '’-]*?)\s*\+(\d+)(%)?`)
@@ -181,15 +225,49 @@ func canonStat(label string) string {
 		return "Spell Damage"
 	case l == "all resistances", l == "all resistance":
 		return "All Resistances"
+	// Hit, said four ways (audit 2026-12-14 P2): "+1% Hit", "Hit chance",
+	// "chance to hit", "hit chance (spells and attacks)".
+	case l == "spell hit", l == "spell hit chance", l == "hit chance (spells)", l == "hit chance with spells", l == "spell hit rating":
+		return "Spell hit chance"
+	case l == "hit", l == "hit chance", l == "chance to hit", l == "hit rating", l == "hit chance (spells and attacks)", l == "hit chance (attacks)", l == "melee hit":
+		return "Hit chance"
+	case l == "spellpower", l == "spell damage and healing done":
+		return "Spell Damage and Healing"
 	}
 	return label
+}
+
+// allStats: "+4 All Stats" counts toward each base stat (audit 2026-12-14
+// P2: "All Stats" was a bucket of its own beside Strength…Spirit).
+var allStats = []string{"Strength", "Agility", "Stamina", "Intellect", "Spirit"}
+
+func isAllStats(label string) bool {
+	switch strings.ToLower(strings.TrimSpace(label)) {
+	case "all stats", "all attributes", "stats", "all stat":
+		return true
+	}
+	return false
 }
 
 // MergeStats: lines with the same label and unit added together, sorted.
 func MergeStats(parts ...[]StatLine) []StatLine {
 	by := map[string]*StatLine{}
 	var order []string
+	var flat []StatLine
 	for _, p := range parts {
+		for _, l := range p {
+			if isAllStats(l.Label) && l.Unit == "" {
+				for _, st := range allStats {
+					c := l
+					c.Label = st
+					flat = append(flat, c)
+				}
+				continue
+			}
+			flat = append(flat, l)
+		}
+	}
+	for _, p := range [][]StatLine{flat} {
 		for _, l := range p {
 			l.Label = canonStat(l.Label)
 			k := l.Label + "|" + l.Unit

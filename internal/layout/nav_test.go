@@ -631,3 +631,46 @@ func TestArrowKeysWalkTheTabs(t *testing.T) {
 		t.Fatal("Up/Down scroll step")
 	}
 }
+
+// TestSearchScopeFollowsQuery (audit 2026-12-14 P1-10): with Honkai: Star
+// Rail open, "escape from tarkov" lists Tarkov and never "0 results in
+// AFKed for Honkai: Star Rail"; the web links search the query alone.
+func TestSearchScopeFollowsQuery(t *testing.T) {
+	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
+	b := briefing.Briefing{GameKey: "mihoyo-hsr", GameName: "Honkai: Star Rail", State: briefing.StateFresh, Generated: now}
+	L := Build(b, UIState{Page: PageSearch, Query: "escape from tarkov"}, ApproxMeasurer{}, 760, 1200, now)
+	tx := texts(L)
+	if !strings.Contains(tx, "Escape from Tarkov") || strings.Contains(tx, "for Honkai") || strings.Contains(tx, "Nothing in AFKed's intelligence") {
+		t.Fatalf("search scope: %s", tx)
+	}
+	for _, h := range L.Hits {
+		if strings.Contains(h.URL, "youtube.com/results") && strings.Contains(h.URL, "Honkai") {
+			t.Fatalf("the YouTube link names the open game: %s", h.URL)
+		}
+	}
+	// Searching the open game's own content keeps its scope.
+	if tx := texts(Build(b, UIState{Page: PageSearch, Query: "relic"}, ApproxMeasurer{}, 760, 1200, now)); !strings.Contains(tx, "0 results in AFKed for Honkai: Star Rail") {
+		t.Fatalf("own scope: %s", tx)
+	}
+}
+
+// TestSearchWoWNames (audit 2026-12-14 P1-11): "wow forever", "wow" and
+// "warcraft" find World of Warcraft, and "wow forever" opens the Forever
+// edition itself.
+func TestSearchWoWNames(t *testing.T) {
+	first := func(q string) GameHit {
+		hs := SearchGames(q, 6)
+		if len(hs) == 0 {
+			t.Fatalf("%q finds nothing", q)
+		}
+		return hs[0]
+	}
+	if h := first("wow forever"); h.Key != "bnet-wow@forever" || h.Name != "WoW Forever" {
+		t.Fatalf("wow forever → %+v", h)
+	}
+	for _, q := range []string{"wow", "warcraft", "world of warcraft"} {
+		if h := first(q); h.Key != "bnet-wow" && !strings.HasPrefix(h.Key, "bnet-wow") {
+			t.Fatalf("%q → %+v", q, h)
+		}
+	}
+}

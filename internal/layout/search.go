@@ -76,7 +76,17 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 	}
 	if st.Query != "" {
 		// Games first: any game in AFKed's catalog, whichever is open.
-		if games := SearchGames(st.Query, 6); len(games) > 0 {
+		// The query names another game (audit 2026-12-14 P1-10: "escape
+		// from tarkov" with Honkai: Star Rail open said "0 results in AFKed
+		// for Honkai: Star Rail"): that game is the scope, not the open one.
+		games := SearchGames(st.Query, 6)
+		otherGame := len(games) > 0
+		for _, g := range games {
+			if g.Key == b.GameKey || strings.HasPrefix(b.GameKey, g.Key+"@") {
+				otherGame = false
+			}
+		}
+		if len(games) > 0 {
 			add([]Op{{Kind: OpText, X: 2, Y: 0, Text: "Games", Font: FontTitle, Color: T.Text}}, nil, lineH(FontTitle)-4)
 			for k, g := range games {
 				rh := 52.0
@@ -108,8 +118,10 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 		}
 		res := b.Search(st.Query)
 		n := len(res)
-		hd := count(n, "result", "results") + " in AFKed for " + briefing.ShortName(b.GameName)
-		add([]Op{{Kind: OpText, X: 2, Y: 0, Text: hd, Font: FontSmallB, Color: T.Text2}}, nil, lineH(FontSmallB))
+		if n > 0 || !otherGame {
+			hd := count(n, "result", "results") + " in AFKed for " + briefing.ShortName(b.GameName)
+			add([]Op{{Kind: OpText, X: 2, Y: 0, Text: hd, Font: FontSmallB, Color: T.Text2}}, nil, lineH(FontSmallB))
+		}
 		// Grouped by kind, best group first (founder, 2026-12-11: "videos,
 		// builds, etc, everything").
 		for _, g := range GroupSearch(b, res) {
@@ -139,7 +151,10 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 				}
 			}
 		}
-		if n == 0 {
+		if n == 0 && otherGame {
+			msg := "Open a game above for its briefing: news, patch notes, builds and videos."
+			add([]Op{{Kind: OpText, X: 2, Y: 0, Text: trimTo(m, msg, FontSmall, inner), Font: FontSmall, Color: T.Text2}}, nil, lineH(FontSmall))
+		} else if n == 0 {
 			msg := "Nothing in AFKed's intelligence for \"" + st.Query + "\" yet. AFKed won't guess: look further here."
 			lines := Wrap(m, msg, FontBody, inner-32, 3)
 			h := float64(len(lines))*lineH(FontBody) + 32
@@ -151,6 +166,9 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 		}
 		// Look further (always offered, clearly outside AFKed's own results).
 		qq := url.QueryEscape(st.Query + " " + briefing.ShortName(b.GameName))
+		if otherGame {
+			qq = url.QueryEscape(st.Query) // the query already names its game
+		}
 		for _, l := range []struct{ label, u string }{
 			{"▶  Search YouTube for \"" + st.Query + "\" →", "https://www.youtube.com/results?search_query=" + qq},
 			{"Search Reddit for \"" + st.Query + "\" →", "https://www.reddit.com/search/?q=" + qq},

@@ -132,6 +132,7 @@ func (o *Overlay) arcadeFinish() {
 	out, r := o.Arcade.Finish(s.Res)
 	s.Out = out
 	s.XP = r.XP + r.Bonus
+	s.XPNote = layout.ArcadeXPNote(r)
 	s.Unlocks = nil
 	for _, id := range r.Achievements {
 		for _, a := range xp.AllAchievements() {

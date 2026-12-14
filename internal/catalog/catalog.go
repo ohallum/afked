@@ -51,12 +51,36 @@ func DiscordCandidates() (map[string][]DiscordCandidate, error) {
 // CommunitiesFor returns the verified top Discord servers for a game key
 // (edition keys fall back to the base game), most members first.
 func (c *Catalog) CommunitiesFor(key string) []Community {
+	// Another game's community never lists here (audit 2026-12-14: a GTA
+	// VI Discord in GTA V's Community tab): the same off-topic check as
+	// the news.
+	g0 := c.LookupKey(key)
+	own := func(cs []Community) []Community {
+		var out []Community
+		for _, cm := range cs {
+			// A series-wide server ("Age of Empires" for Age of Empires II)
+			// is the game's own.
+			series := false
+			if g0 != nil {
+				own, name := topicWords(g0.Name), " "+topicWords(cm.Name)+" "
+				base := own
+				if i := strings.LastIndexByte(own, ' '); i > 0 {
+					base = own[:i] // "monster hunter wilds" → "monster hunter"
+				}
+				series = strings.HasPrefix(" "+own+" ", name) || (strings.Contains(base, " ") && strings.Contains(name, " "+base+" "))
+			}
+			if series || !c.OffTopic(key, cm.Name) {
+				out = append(out, cm)
+			}
+		}
+		return out
+	}
 	if cs, ok := c.top[key]; ok {
-		return cs
+		return own(cs)
 	}
 	if i := strings.Index(key, "@"); i > 0 {
 		if cs, ok := c.top[key[:i]]; ok {
-			return cs
+			return own(cs)
 		}
 	}
 	if g := c.LookupKey(key); g != nil {
@@ -66,7 +90,7 @@ func (c *Catalog) CommunitiesFor(key string) []Community {
 				out = append(out, cm)
 			}
 		}
-		return out
+		return own(out)
 	}
 	return nil
 }
@@ -318,6 +342,7 @@ func (c *Catalog) IgnoredSteamApp(id int) bool { return c.ignoreApps[id] }
 type Edition struct {
 	ID      string   `json:"id"`
 	Name    string   `json:"name"`
+	Aliases []string `json:"aliases,omitempty"` // other names players search by
 	Path    []string `json:"path"`
 	Include []string `json:"include,omitempty"`
 	Exclude []string `json:"exclude,omitempty"`

@@ -43,7 +43,7 @@ import (
 )
 
 var (
-	version = "0.80.2"
+	version = "0.81.0"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -408,6 +408,9 @@ func main() {
 	a.Family = func(key string) string { f, _ := cat.FamilyOf(key); return f }
 	a.CatalogGame = func(key string) (string, int, bool) {
 		if g := cat.LookupKey(key); g != nil {
+			if e := g.EditionOf(key); e != nil && e.Name != "" {
+				return e.Name, g.SteamAppID, true // "WoW Forever", not "World of Warcraft"
+			}
 			return g.Name, g.SteamAppID, true
 		}
 		return "", 0, false

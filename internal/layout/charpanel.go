@@ -106,10 +106,13 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 		// below in green.
 		names := Wrap(m, name, FontSmall, lw, 2)
 		e := ench[slot]
-		total := float64(len(names)) * lineH(FontSmall)
+		// The enchant whole too, on up to two lines (audit 2026-12-14 P2:
+		// "Spell Power +6 and Armo…").
+		var elines []string
 		if e != "" {
-			total += lineH(FontBadge)
+			elines = Wrap(m, e, FontBadge, lw, 2)
 		}
+		total := float64(len(names))*lineH(FontSmall) + float64(len(elines))*lineH(FontBadge)
 		ty := sy + (sz-total)/2
 		for _, ln := range names {
 			tx := lx
@@ -119,13 +122,13 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 			O = append(O, Op{Kind: OpText, X: tx, Y: ty, Text: ln, Font: FontSmall, Color: col})
 			ty += lineH(FontSmall)
 		}
-		if e != "" {
-			el := trimTo(m, e, FontBadge, lw)
+		for _, el := range elines {
 			ex := lx
 			if !labelRight {
 				ex = sx - 8 - m.Width(el, FontBadge)
 			}
 			O = append(O, Op{Kind: OpText, X: ex, Y: ty, Text: el, Font: FontBadge, Color: 0x1EFF00})
+			ty += lineH(FontBadge)
 		}
 		tipText := "Choose an item for " + slot
 		H = append(H, Hit{X: sx, Y: sy, W: sz, H: sz, Action: ActLab, Index: slotHit(slot), URL: "gslot:" + slot, Key: true, Tip: tipText})
@@ -181,9 +184,10 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 				ty += lineH(FontSmall)
 			}
 			if e := ench[sl]; e != "" {
-				el := trimTo(m, e, FontBadge, cw-8)
-				O = append(O, Op{Kind: OpText, X: cx - m.Width(el, FontBadge)/2, Y: ty, Text: el, Font: FontBadge, Color: 0x1EFF00})
-				ty += lineH(FontBadge)
+				for _, el := range Wrap(m, e, FontBadge, cw-8, 2) {
+					O = append(O, Op{Kind: OpText, X: cx - m.Width(el, FontBadge)/2, Y: ty, Text: el, Font: FontBadge, Color: 0x1EFF00})
+					ty += lineH(FontBadge)
+				}
 			}
 			weaponsH = math.Max(weaponsH, ty-by)
 			tipText := "Choose an item for " + sl
@@ -296,7 +300,7 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 			ly += 28
 		}
 		// Enchants top players put on this slot.
-		if opts := buildlab.EnchantOptions(s.GearSlot); len(opts) > 0 {
+		if opts := buildlab.EnchantOptionsFor(className, s.GearSlot); len(opts) > 0 {
 			ly += 4
 			O = append(O, Op{Kind: OpText, X: x, Y: ly, Text: "Enchant", Font: FontSmallB, Color: T.Text})
 			ly += lineH(FontSmallB) + 4

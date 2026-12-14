@@ -243,3 +243,77 @@ func TestFounderCatchUpReview(t *testing.T) {
 		t.Fatalf("tier tokens: groups in the dropdown, Wowhead kept: %+v", tierRow)
 	}
 }
+
+// TestCatchUpRowsStateSomething (audit 2026-12-14 P1-14, rule 5): an
+// official post with only a headline and a summary gets the summary's
+// first complete sentence that states something; greetings and slogans
+// ("Hello, PUBG Esports fans.", "Welcome to the Club.") are never that
+// line, and "E. Honda" doesn't end a sentence.
+func TestCatchUpRowsStateSomething(t *testing.T) {
+	mk := func(id, title, sum string, h time.Duration) sources.Item {
+		return sources.Item{ID: id, Title: title, Summary: sum, URL: "https://example.com/" + id, Source: "Official", Kind: "official", Role: "official", Official: true, Published: composeNow.Add(-h)}
+	}
+	b := Build(Input{GameKey: "steam-578080", GameName: "PUBG: BATTLEGROUNDS", Now: composeNow, CachedAt: composeNow, Settings: store.Settings{FirstRunLookbackD: 30},
+		Items: []sources.Item{
+			mk("a", "Update 44.2 Is Live on Live Servers", "Hello, PUBG fans. Erangel gets a rebuilt bridge district and two new vehicles. More soon", 24*time.Hour),
+			mk("b", "New Outfit 4 for Ed, Lily, and E. Honda coming Dec 17!", "Welcome to the Club. Ed's beachwear captures his cool yet edgy side. More", 30*time.Hour),
+		}})
+	p := Compose(b, composeNow)
+	got := map[string]string{}
+	for _, r := range p.CatchUp {
+		if len(r.Detail) > 0 {
+			got[r.Text] = r.Detail[0]
+		}
+	}
+	for title, want := range map[string]string{
+		"Update 44.2 Is Live on Live Servers":                    "Erangel gets a rebuilt bridge district and two new vehicles.",
+		"New Outfit 4 for Ed, Lily, and E. Honda coming Dec 17!": "Ed's beachwear captures his cool yet edgy side.",
+	} {
+		found := false
+		for k, v := range got {
+			if strings.Contains(k, title[:20]) {
+				found = true
+				if v != want {
+					t.Errorf("%q states %q, want %q", title, v, want)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("%q has no stated line: %v", title, got)
+		}
+	}
+	if s := sentences("New Outfits for Ed, Lily, and E. Honda. More here."); len(s) != 2 {
+		t.Errorf("initials split a sentence: %q", s)
+	}
+}
+
+// TestLeaksRankLast (audit 2026-12-14 P1-15): a leak never sits above
+// confirmed news in Catch Up, and is never "established" Library material.
+func TestLeaksRankLast(t *testing.T) {
+	mk := func(id, title, role string, h time.Duration, eng int) sources.Item {
+		return sources.Item{ID: id, Title: title, Summary: "Details in the post.", URL: "https://example.com/" + id, Source: "Dexerto", Kind: "press", Role: role, Published: composeNow.Add(-h), Engagement: eng}
+	}
+	b := Build(Input{GameKey: "epic-fortnite", GameName: "Fortnite", Now: composeNow, CachedAt: composeNow, Settings: store.Settings{FirstRunLookbackD: 30},
+		Items: []sources.Item{
+			mk("leak", "Fortnite leak reveals huge anime collab skins for next season", "site", 2*time.Hour, 90000),
+			mk("news", "Fortnite Chapter 7 Season 1 patch notes: new map and weapons", "site", 40*time.Hour, 10),
+			mk("meta", "Fortnite leak: best loadout in the next season, tier list", "site", 40*24*time.Hour, 10),
+		}})
+	p := Compose(b, composeNow)
+	seenLeak := false
+	for _, r := range p.CatchUp {
+		st, _ := b.StoryAt(r.Index)
+		if st.Claim == intel.ClaimSpeculation {
+			seenLeak = true
+		} else if seenLeak {
+			t.Fatalf("confirmed row %q below a leak", r.Text)
+		}
+	}
+	for _, sec := range b.Library {
+		for _, s := range sec {
+			if intel.IsSpeculation(s.Title) {
+				t.Fatalf("leak in the Library: %q", s.Title)
+			}
+		}
+	}
+}

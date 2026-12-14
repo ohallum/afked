@@ -1009,6 +1009,11 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 		line = b.Subtitle // "All caught up. Nothing new lately, so here's the latest from the archive."
 	case b.Recap:
 		line = "All caught up since your last session. Here's where the game stands right now."
+	case b.State == briefing.StateUnavailable:
+		// Audit 2026-12-14 P1-6: a failed check says so, never "checking".
+		line = "Couldn't reach this game's sources just now. AFKed tries again next launch."
+	case b.State == briefing.StateNoSource:
+		line = "AFKed has no news source for this game yet."
 	case !b.CachedAt.IsZero():
 		// v0.71 P0.3: said once, only after a successful check.
 		line = "All caught up since your last session. Time to play."
@@ -1030,7 +1035,9 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 	}
 	// Your session brief: what's new, and how long catching up takes.
 	if n := b.NewsCount(); n > 0 {
-		mins := briefing.ReadMinutes(b.Stories)
+		// The same figure as the header's "N min read" (audit 2026-12-14
+		// P2: "3 min read" above "4 minutes away").
+		_, mins := unreadSummary(b)
 		if mins < 1 {
 			mins = 1
 		}

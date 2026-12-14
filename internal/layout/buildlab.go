@@ -572,7 +572,7 @@ func labLibrary(m Measurer, s *LabState, st UIState, pad, w float64, now time.Ti
 		if t != nil {
 			tn = t.Name
 		}
-		O = append(O, labToolIcon(pad+12, y+13, 40, b.Tool)...)
+		O = append(O, buildIcon(pad+12, y+13, 40, b)...)
 		O = append(O, Op{Kind: OpText, X: pad + 64, Y: y + 11, Text: trimTo(m, b.Name, FontBodyB(), w-340), Font: FontBodyB(), Color: T.Text})
 		meta := firstNonEmptyS(b.GameName, b.Game) + " · " + tn
 		if b.Mode != "" {
@@ -616,6 +616,29 @@ func labLibrary(m Measurer, s *LabState, st UIState, pad, w float64, now time.Ti
 }
 
 // labToolIcon: a small original glyph per tool.
+// buildIcon: a saved build's icon: its tool's shape, on its class's
+// colour when it has one (audit 2026-12-14 P2: My Builds all looked alike).
+func buildIcon(x, y, s float64, b buildlab.Build) []Op {
+	ops := labToolIcon(x, y, s, b.Tool)
+	cls := b.Config["class"]
+	if d := buildlab.Classic(); d != nil && b.Tool == buildlab.ForeverTalentToolID {
+		if c := d.Class(buildlab.ReadCAlloc(b.Config).Class); c != nil {
+			cls = c.Name
+		}
+	}
+	if col, ok := wowClassColor[cls]; ok && len(ops) > 0 {
+		ops[0].Fill = Mix(col, Theme.CardBg, 0.35)
+	}
+	return ops
+}
+
+// wowClassColor: the classes' customary colours.
+var wowClassColor = map[string]Color{
+	"Druid": 0xFF7C0A, "Hunter": 0xAAD372, "Mage": 0x3FC7EB, "Paladin": 0xF48CBA, "Priest": 0xFFFFFF,
+	"Rogue": 0xFFF468, "Shaman": 0x0070DD, "Warlock": 0x8788EE, "Warrior": 0xC69B6D,
+	"Death Knight": 0xC41E3A, "Demon Hunter": 0xA330C9, "Monk": 0x00FF98, "Evoker": 0x33937F,
+}
+
 func labToolIcon(x, y, s float64, tool string) []Op {
 	T := Theme
 	ops := []Op{{Kind: OpRoundRect, X: x, Y: y, W: s, H: s, Radius: 10, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.25)}}
@@ -645,11 +668,14 @@ func labToolIcon(x, y, s float64, tool string) []Op {
 		for i := 0; i < 5; i++ {
 			add(poly(22+float64(i)*14, 50, 7, 16, 0, 0), acc)
 		}
-	case "wow-talents":
+	case "wow-talents", buildlab.ForeverTalentToolID, buildlab.RetailToolID:
 		add(poly(50, 26, 9, 6, 0, 0), acc)
 		add(poly(30, 60, 9, 6, 0, 0), acc)
 		add(poly(70, 60, 9, 6, 0, 0), acc)
 		add([]pt{{48, 34}, {52, 34}, {52, 52}, {48, 52}}, acc)
+	case buildlab.GearToolID:
+		// A helm (audit 2026-12-14 P2: gear lists had the generic icon).
+		add([]pt{{28, 66}, {28, 44}, {34, 30}, {50, 24}, {66, 30}, {72, 44}, {72, 66}, {58, 66}, {58, 48}, {42, 48}, {42, 66}}, acc)
 	default:
 		add([]pt{{26, 24}, {74, 24}, {74, 30}, {26, 30}}, acc)
 		add([]pt{{26, 42}, {74, 42}, {74, 48}, {26, 48}}, acc)
@@ -687,13 +713,21 @@ func labCompare(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []Hi
 		y += 30
 	}
 	for i, d := range diffs {
+		// Long values (a talent list) wrap instead of being cut.
+		la, lb := Wrap(m, d.A, FontSmall, colW-10, 8), Wrap(m, d.B, FontSmall, colW-10, 8)
+		rows := max(1, max(len(la), len(lb)))
+		rh := 30 + float64(rows-1)*lineH(FontSmall)
 		if i%2 == 0 {
-			O = append(O, Op{Kind: OpRoundRect, X: pad, Y: y - 4, W: w, H: 30, Radius: 6, Fill: Mix(0xFFFFFF, T.PanelBg, 0.03)})
+			O = append(O, Op{Kind: OpRoundRect, X: pad, Y: y - 4, W: w, H: rh, Radius: 6, Fill: Mix(0xFFFFFF, T.PanelBg, 0.03)})
 		}
-		O = append(O, Op{Kind: OpText, X: pad + 8, Y: y, Text: trimTo(m, d.Label, FontSmallB, 150), Font: FontSmallB, Color: T.Text2},
-			Op{Kind: OpText, X: pad + 160, Y: y, Text: trimTo(m, d.A, FontSmall, colW-10), Font: FontSmall, Color: T.Text},
-			Op{Kind: OpText, X: pad + 160 + colW, Y: y, Text: trimTo(m, d.B, FontSmall, colW-10), Font: FontSmall, Color: TokBrandAfkPurple + 0})
-		y += 30
+		O = append(O, Op{Kind: OpText, X: pad + 8, Y: y, Text: trimTo(m, d.Label, FontSmallB, 150), Font: FontSmallB, Color: T.Text2})
+		for k, ln := range la {
+			O = append(O, Op{Kind: OpText, X: pad + 160, Y: y + float64(k)*lineH(FontSmall), Text: ln, Font: FontSmall, Color: T.Text})
+		}
+		for k, ln := range lb {
+			O = append(O, Op{Kind: OpText, X: pad + 160 + colW, Y: y + float64(k)*lineH(FontSmall), Text: ln, Font: FontSmall, Color: TokBrandAfkPurple + 0})
+		}
+		y += rh
 	}
 	y += 10
 	O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: "Done comparing", Font: FontSmallB, Color: T.AccentSoft})

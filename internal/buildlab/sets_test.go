@@ -1,6 +1,7 @@
 package buildlab
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -78,5 +79,61 @@ func TestClassArmor(t *testing.T) {
 	}
 	if !CanWear("Mage", "Back", Item{Kind: "Cloth"}) || !CanWear("Mage", "Head", Item{}) {
 		t.Fatal("cloaks, and items of unknown type, stay listed")
+	}
+}
+
+// TestNoDuplicateUniqueGear (audit 2026-12-14 P1-2): BiS · Fury wore
+// Blackhand's Breadth in both trinket slots; a set never wears the same
+// ring or trinket twice, for every class and set.
+func TestNoDuplicateUniqueGear(t *testing.T) {
+	SetGearData(map[string]GearBlock{ForeverKey + ":raid": {Gear: []GearSpec{{Class: "Warrior", Spec: "Fury", Sample: 6,
+		Gear: []GearSlot{{Slot: "Trinket 1", Name: "Blackhand's Breadth", ID: 13965}, {Slot: "Trinket 2", Name: "Blackhand's Breadth", ID: 13965},
+			{Slot: "Ring 1", Name: "Magni's Will", ID: 4}, {Slot: "Ring 2", Name: "Don Julio's Band", ID: 5}}}}}})
+	defer SetGearData(nil)
+	for _, gs := range GearSets("Warrior") {
+		if gs.Gear["Trinket 1"] == gs.Gear["Trinket 2"] || gs.Names["Trinket 2"] == "Blackhand's Breadth" {
+			t.Fatalf("%s wears a unique trinket twice: %+v", gs.Label, gs.Gear)
+		}
+		if gs.Gear["Finger 1"] != 4 || gs.Gear["Finger 2"] != 5 {
+			t.Fatalf("two different rings are both kept: %+v", gs.Gear)
+		}
+	}
+}
+
+// TestStatBucketsOnce (audit 2026-12-14 P2): one bucket per stat: hit in
+// all its spellings, spell power in all of its, and "All Stats" counted
+// in each base stat.
+func TestStatBucketsOnce(t *testing.T) {
+	got := map[string]float64{}
+	for _, l := range MergeStats(
+		[]StatLine{{Label: "Hit", Value: 1, Unit: "%"}, {Label: "Hit chance", Value: 2, Unit: "%"}, {Label: "Hit chance (spells and attacks)", Value: 1, Unit: "%"}},
+		[]StatLine{{Label: "Spell power", Value: 6}, {Label: "Healing and Spell Damage", Value: 8}},
+		[]StatLine{{Label: "All Stats", Value: 4}, {Label: "Strength", Value: 10}},
+	) {
+		got[l.Label] += l.Value
+	}
+	if got["Hit chance"] != 4 || got["Spell Damage and Healing"] != 14 || got["Strength"] != 14 || got["Spirit"] != 4 || got["All Stats"] != 0 || got["Hit"] != 0 {
+		t.Fatalf("buckets %v", got)
+	}
+}
+
+// TestEnchantChipsByClass (audit 2026-12-14 P2): a Mage's enchant chips
+// are what Mages use; with none recorded, physical enchants are left out.
+func TestEnchantChipsByClass(t *testing.T) {
+	SetGearData(map[string]GearBlock{ForeverKey + ":raid": {Gear: []GearSpec{
+		{Class: "Warrior", Spec: "Fury", Sample: 6, Enchant: []GearSlot{{Slot: "Hands", Name: "Agility +7", Share: 60}, {Slot: "Hands", Name: "Minor Haste +4", Share: 30}}},
+		{Class: "Mage", Spec: "Frost", Sample: 6, Enchant: []GearSlot{{Slot: "Head", Name: "Healing and Spell Damage +8", Share: 50}}},
+	}}})
+	defer SetGearData(nil)
+	if got := EnchantOptionsFor("Mage", "Head"); len(got) != 1 || got[0] != "Healing and Spell Damage +8" {
+		t.Fatalf("Mage head %v", got)
+	}
+	for _, e := range EnchantOptionsFor("Mage", "Hands") {
+		if strings.Contains(e, "Agility") || strings.Contains(e, "Haste") {
+			t.Fatalf("Mage hands offered %q", e)
+		}
+	}
+	if got := EnchantOptionsFor("Warrior", "Hands"); len(got) != 2 {
+		t.Fatalf("Warrior hands %v", got)
 	}
 }

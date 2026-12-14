@@ -88,7 +88,7 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 	}
 	O = append(O, Op{Kind: OpText, X: bx + (bw-m.Width(ht, FontSmallB))/2, Y: y + 4, Text: ht, Font: FontSmallB, Color: 0xFFFFFF})
 	enc := f.Enc + 1
-	line := fmt.Sprintf("Tier %d %s  ·  Encounter %02d/20  ·  %d:%02d", f.Tier, arcade.TierName(f.Tier), enc, int(f.T())/60, int(f.T())%60)
+	line := fmt.Sprintf("Tier %d %s  ·  Encounter %02d/20  ·  %d:%02d", f.Tier, arcade.TierName(f.Tier), enc, int(f.FightT)/60, int(f.FightT)%60)
 	if h := f.Hero; h != nil {
 		line = fmt.Sprintf("Adventure  ·  Level %d  ·  Tier %d %s  ·  Encounter %02d/20", h.Level, f.Tier, arcade.TierName(f.Tier), enc)
 	} else if f.Practice > 0 {

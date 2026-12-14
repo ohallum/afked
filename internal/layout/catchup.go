@@ -216,7 +216,7 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 		// A headline alone isn't a catch-up (tester P1, 2026-12-13: CS2,
 		// OW2, PUBG, OSRS, D4, PoE 2 and Warframe rows were bare headlines):
 		// a closed row that isn't a summary carries its first key line.
-		if !open && k > 0 && r.Why == "" && len(r.Detail) > 0 && !reDistilled.MatchString(r.Text) && !strings.HasPrefix(r.Text, "▲") && !strings.HasPrefix(r.Text, "▼") {
+		if !open && r.Why == "" && len(r.Detail) > 0 && !reDistilled.MatchString(r.Text) && !strings.HasPrefix(r.Text, "▲") && !strings.HasPrefix(r.Text, "▼") {
 			d := strings.TrimPrefix(strings.TrimPrefix(r.Detail[0], "▲ "), "▼ ")
 			for _, ln := range Wrap(m, d, FontBody, tw, 2) {
 				ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 2, Text: ln, Font: FontBody, Color: T.Text2})

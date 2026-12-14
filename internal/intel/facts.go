@@ -15,7 +15,7 @@ var (
 	// Update classification (intelligence upgrade §14): visual, performance,
 	// quality-of-life and new content are not gameplay buffs or nerfs.
 	reFixLead      = regexp.MustCompile(`(?i)^\s*(fixed|fixes|fix|resolved|addressed)\b`)
-	reVisual       = regexp.MustCompile(`(?i)\b(visual(s|ly)?|lighting|textures?|graphics?|animations?|shaders?|hdr|cosmetics?|skins?|models?|vfx|particle|appearance|looks?)\b`)
+	reVisual       = regexp.MustCompile(`(?i)\b(visual(s|ly)?|lighting|textures?|graphics?|animations?|shaders?|hdr|cosmetics?|skins?|models?|vfx|particle|appearance|looks?|voice ?lines?|voice-?overs?|vo lines?|lines from|dialogue|audio|sound effects?|sfx|music|emotes?|sprays?|player cards?)\b`)
 	rePerf         = regexp.MustCompile(`(?i)\b(performance|fps|frame ?rates?|stutter(s|ing)?|memory usage|load(ing)? times?|cpu usage|gpu usage|optimi[sz](ed|ation))\b`)
 	reQoL          = regexp.MustCompile(`(?i)\b(quality of life|qol|added an? option|new option|settings? menu|keybinds?|tooltips?|now (shows|displays)|ui (improvements?|changes?))\b`)
 	reContent      = regexp.MustCompile(`(?i)\b(new (maps?|modes?|weapons?|heroes|hero|characters?|operators?|events?|seasons?|quests?|zones?|dungeons?|raids?|items?|cards?)|added (a|an|the|new) )`)

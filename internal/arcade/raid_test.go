@@ -277,3 +277,35 @@ func TestRaidReadable(t *testing.T) {
 		t.Fatal("no safe corner appeared")
 	}
 }
+
+// TestRaidClockWaitsForIntro (audit 2026-12-14 P2): the raid's clock
+// doesn't run during the encounter intro's count.
+func TestRaidClockWaitsForIntro(t *testing.T) {
+	r := NewRaid(1, false, 0, 1)
+	if r.Phase != "announce" {
+		t.Skipf("starts in %q", r.Phase)
+	}
+	for r.Phase == "announce" {
+		r.Step()
+	}
+	if r.FightT != 0 {
+		t.Fatalf("clock ran %.2f s during the intro", r.FightT)
+	}
+	for i := 0; i < int(1/Tick); i++ {
+		r.Step()
+	}
+	if r.FightT < 0.9 {
+		t.Fatalf("clock %.2f s after a second of fighting", r.FightT)
+	}
+}
+
+// TestPracticeRoundsStartFull (audit 2026-12-14 P2): each practice round
+// starts at full health.
+func TestPracticeRoundsStartFull(t *testing.T) {
+	r := NewRaid(1, false, 6, 3) // Living Bomb, tier 3
+	r.HP = 4
+	r.endEncounter()
+	if r.HP != r.MaxHP || r.Completed != 1 {
+		t.Fatalf("HP %v after a practice round", r.HP)
+	}
+}

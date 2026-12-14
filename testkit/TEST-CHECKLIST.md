@@ -193,7 +193,7 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 1. WoW Forever › Build Lab › Character: click "BiS · <spec>". Under the doll, Main Hand, Off Hand and Ranged show their item names (and the main-hand enchant in green).
 
 ## T. v0.76.0: AFK Arcade
-1. Menu (☰) › Arcade (controller icon). You see "AFK Arcade", your level and XP bar, The Daily Sweat, and five games. Name That NPC and Flight Path Trivia say their questions are being checked.
+1. Menu (☰) › Arcade (controller icon). You see "AFK Arcade", your level and XP bar, The Daily Sweat, and four games: Don't Stand in the Fire, Skill Issue, Loot Goblin and Loremaster Trivia. (Name That NPC and Flight Path Trivia became Loremaster Trivia in v0.80.)
 2. Don't Stand in the Fire › Practice: "Ready… Go!", then WASD or the arrows move the purple dot. Every orange shape warns before it turns red. Esc pauses and resumes. Click into your game: the run pauses. Die: the results show your time, XP and Copy result / Save score card.
 3. Skill Issue › Daily: click the targets for 30 s. The results show hits, missed targets, missed clicks, accuracy, reaction times and streak.
 4. Loot Goblin › Practice: drag drops into the bag, R or right-click rotates, Pass replaces a drop, and dragging a bag item onto the strip throws it away. The bag's gold is the score.
@@ -259,3 +259,16 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 1. Practice Arena › Polarity Shift (once reached, or in a raid). Your character shows + or −. The left half is the + side and the right half the − side. The side that doesn't match your charge glows red, then blows. Stand on your own sign's side. A message says when your charge flips.
 2. Practice Arena › The Four Marks: one corner says SAFE (green), the rest burns purple. The next corner (clockwise) glows NEXT in yellow: walk to it. It's already safe.
 3. Did both make sense without reading anything else? Tell us.
+
+## AB. v0.81.0: Obie's v0.79.0 audit fixes
+1. Call of Duty › Build Lab › Loadout Builder: click the Weapon field, type "XM", click a suggestion. Click a blank area: the caret leaves. Tab moves Weapon → Optic → Muzzle…; Esc first leaves the field, then closes what's open, then leaves Build Lab. "Top loadouts right now" lists loadouts even if Build Lab was opened over another game.
+2. Call of Duty Catch Up: the chips read Black Ops 7 / Black Ops 6 / MW4 / Warzone; no MW4-only or Battle.net stories while BO7 and Warzone are lit.
+3. Any game with patch notes: balance lines start with ▲ or ▼ and name what changed; no "Buffed:", no video timestamps like "6:52", no "Crpyto".
+4. Open Elden Ring and Baldur's Gate 3 from search: the header never stays on "Checking what changed…"; the loading bar moves while it checks.
+5. Teamfight Tactics and Hearthstone: Catch Up shows news from their official pages, or says their sources had nothing from the last 30 days.
+6. Counter-Strike 2 › Meta: no hardware story; with no meta content it says so beside the YouTube link. Dead by Daylight › Watch: the reason comes first, then the YouTube/Twitch links.
+7. Ctrl+K: "wow forever" opens WoW Forever; "wow" and "warcraft" find World of Warcraft. With Honkai: Star Rail open, "escape from tarkov" shows Tarkov and no "0 results for Honkai: Star Rail".
+8. WoW Forever › Build Lab: right-click a talent takes a rank back; switching class with talents spent asks first. Gear Progression lists Rogue; specs without a list say "(no list yet)". BiS · Fury never wears the same trinket twice. A Mage's enchant chips have no Agility or Haste.
+9. My Builds: compare two WoW Forever talent builds: "Different talents" lists them. Share: the card shows Class and Points. Import a build whose name exists: it becomes "… (imported)".
+10. Arcade › Don't Stand in the Fire: the clock stays at 0:00 during the "ENCOUNTER 01/20" count. Practice Mechanic › Living Bomb: each round starts at 100 HP.
+

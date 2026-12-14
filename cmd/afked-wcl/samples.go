@@ -167,8 +167,7 @@ func aggregate(ed Edition, samples []Sample, window string, fights int) EditionO
 				if slot == 3 || slot == 18 { // shirt, tabard
 					continue
 				}
-				if m := a.gear[slot]; len(m) > 0 {
-					name, n := top(m)
+				if name, n := gearPick(a.gear, slot, top); name != "" {
 					g.Gear = append(g.Gear, SlotPick{Slot: slotNames[slot], Name: name, Share: round1(100 * float64(n) / float64(a.n)), ID: a.gearID[name]})
 				}
 				if m := a.ench[slot]; len(m) > 0 {
@@ -192,8 +191,7 @@ func aggregate(ed Edition, samples []Sample, window string, fights int) EditionO
 			if slot == 3 || slot == 18 { // shirt, tabard
 				continue
 			}
-			if m := a.gear[slot]; len(m) > 0 {
-				name, n := top(m)
+			if name, n := gearPick(a.gear, slot, top); name != "" {
 				bo.Gear = append(bo.Gear, SlotPick{Slot: slotNames[slot], Name: name, Share: round1(100 * float64(n) / float64(a.n)), ID: a.gearID[name]})
 			}
 			if m := a.ench[slot]; len(m) > 0 {
@@ -222,4 +220,38 @@ func aggregate(ed Edition, samples []Sample, window string, fights int) EditionO
 		return eo.Thin[i].Spec < eo.Thin[j].Spec
 	})
 	return eo
+}
+
+// gearPick: the most worn item in a slot. Rings and trinkets come in pairs
+// whose slot order is arbitrary, so both slots' counts are pooled and the
+// second slot gets the second most worn item, never the first again
+// (audit 2026-12-14 P1-2: BiS · Fury wore Blackhand's Breadth twice, and
+// most rings and trinkets are unique-equipped).
+func gearPick(gear map[int]map[string]int, slot int, top func(map[string]int) (string, int)) (string, int) {
+	pair := map[int]int{10: 11, 11: 10, 12: 13, 13: 12}
+	o, ok := pair[slot]
+	if !ok {
+		if m := gear[slot]; len(m) > 0 {
+			return top(m)
+		}
+		return "", 0
+	}
+	pool := map[string]int{}
+	for _, s := range []int{slot, o} {
+		for k, v := range gear[s] {
+			pool[k] += v
+		}
+	}
+	if len(pool) == 0 {
+		return "", 0
+	}
+	first, n := top(pool)
+	if slot < o {
+		return first, n
+	}
+	delete(pool, first)
+	if len(pool) == 0 {
+		return "", 0
+	}
+	return top(pool)
 }

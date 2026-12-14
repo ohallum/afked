@@ -16,6 +16,25 @@ func (c *Catalog) OffTopic(key, title string) bool {
 	}
 	c.topicOnce.Do(c.buildTopics)
 	t := " " + topicWords(title) + " "
+	// Another game's name that contains this game's ("GTA VI" holds
+	// "GTA"): that mention isn't this game's (audit 2026-12-14: the GTA
+	// VI Discord in GTA V's communities).
+	other := false
+	for _, k := range otherGames {
+		mine := false // "dark souls" is part of DARK SOULS III's own name
+		for _, ok := range c.topicOwn[g.ID] {
+			if strings.Contains(" "+ok+" ", " "+k+" ") {
+				mine = true
+			}
+		}
+		if !mine && strings.Contains(t, " "+k+" ") {
+			t = strings.ReplaceAll(t, " "+k+" ", " ~ ")
+			other = true
+		}
+	}
+	if other && strings.TrimSpace(strings.ReplaceAll(t, "~", "")) == "" {
+		return true // nothing but another game's name
+	}
 	fam := g.Family
 	ownAt := -1
 	for _, o := range c.Games {
@@ -26,6 +45,12 @@ func (c *Catalog) OffTopic(key, title string) bool {
 				}
 			}
 		}
+	}
+	if ownAt >= 0 && c.onlyAsComparison(g, t) {
+		// "New Marvel gacha game leak reveals co-op ARPG with Genshin
+		// Impact-style mechanics" is about the Marvel game (audit
+		// 2026-12-14 P1-15, in Genshin's Meta as ESTABLISHED).
+		return true
 	}
 	if ownAt >= 0 {
 		// The game is named, but another game leads and this one is only
@@ -68,6 +93,9 @@ func (c *Catalog) OffTopic(key, title string) bool {
 			}
 		}
 	}
+	if other {
+		return true // an outside game named, this one not
+	}
 	// Games AFKed doesn't cover that share a publisher or a world with one
 	// it does (tester P1, 2026-12-13: Armored Core in Elden Ring's Meta).
 	for _, k := range otherGames {
@@ -78,12 +106,51 @@ func (c *Catalog) OffTopic(key, title string) bool {
 	return false
 }
 
+// onlyAsComparison: every mention of the game is a comparison
+// ("Genshin Impact-style", "Genshin-like", "like Genshin Impact", "a
+// Genshin killer"), so the headline is about something else.
+func (c *Catalog) onlyAsComparison(g *Game, t string) bool {
+	fam := g.Family
+	seen := false
+	for _, o := range c.Games {
+		if o.ID != g.ID && (fam == "" || o.Family != fam) {
+			continue
+		}
+		for _, k := range c.topicOwn[o.ID] {
+			for i := 0; ; {
+				j := strings.Index(t[i:], " "+k+" ")
+				if j < 0 {
+					break
+				}
+				at := i + j
+				end := at + len(k) + 1
+				seen = true
+				after, before := t[end:], t[:at+1]
+				cmp := false
+				for _, w := range []string{" style ", " like ", " inspired ", " esque ", " killer ", " clone "} {
+					if strings.HasPrefix(after, w) {
+						cmp = true
+					}
+				}
+				if strings.HasSuffix(before, " like ") || strings.HasSuffix(before, " a la ") {
+					cmp = true
+				}
+				if !cmp {
+					return false
+				}
+				i = end
+			}
+		}
+	}
+	return seen
+}
+
 // otherGames: names of games outside the catalog that press coverage of a
 // catalog game's publisher often mentions.
 var otherGames = []string{"armored core", "runescape 3", "rs3", "dark souls", "bloodborne", "duskbloods",
 	// Big games outside the catalog that general gaming press tags widely
 	// (audit 2026-12-14: a Starfield mods story in Roblox's Catch Up).
-	"starfield", "gta 6", "gta vi", "grand theft auto vi", "hollow knight silksong", "silksong", "doki doki literature club", "the witcher 4", "witcher 4"}
+	"gta 6", "gta vi", "grand theft auto vi", "hollow knight silksong", "silksong", "doki doki literature club", "the witcher 4", "witcher 4"}
 
 // Words that are also game names or initialisms but appear in ordinary
 // titles; they never mark a title as another game's.

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"afked/internal/intel"
+	"afked/internal/sources"
 )
 
 // Intelligence Engine 2.0, Phase 1 (docs/proposals/intelligence-2.md): one
@@ -418,7 +419,45 @@ func Compose(b Briefing, now time.Time) Plan {
 		use(m.Index)
 	}
 	p.CatchUp = onceAcrossRows(p.CatchUp, gamePrefixes(b.GameName))
+	// Leaks and disputed claims come after everything confirmed (audit
+	// 2026-12-14 P1-15: a Fortnite leak was the second row).
+	unsure := func(r CatchRow) bool {
+		st, ok := b.StoryAt(r.Index)
+		return ok && r.Index >= 0 && (st.Claim == intel.ClaimSpeculation || st.Claim == intel.ClaimDisputed)
+	}
+	sort.SliceStable(p.CatchUp, func(i, j int) bool { return !unsure(p.CatchUp[i]) && unsure(p.CatchUp[j]) })
+	for i := range p.CatchUp {
+		statedLine(b, &p.CatchUp[i], gamePrefixes(b.GameName))
+	}
 	return p
+}
+
+// statedLine (audit 2026-12-14 P1-14, rule 5): a row left with only its
+// headline ("Season 16 Now Live!", "Playoffs at the PGL Singapore Major")
+// takes the first complete sentence of its story that states something
+// (same sanitizer and line checks as every other line), never a cut-off
+// one. Outlets' articles stay link-out (founder, 2026-12-10).
+func statedLine(b Briefing, r *CatchRow, game []string) {
+	if len(r.Detail) > 0 || r.Article || r.Index < 0 || r.Index >= len(b.Stories) || reSumLabel.MatchString(r.Text) {
+		return
+	}
+	s := b.Stories[r.Index]
+	// The story's own summary first (its lead says what this post is),
+	// then its key lines.
+	cands := sentences(sources.CleanText(s.Summary))
+	cands = append(cands, s.Highlights...)
+	for _, c := range cands {
+		c = strings.TrimSpace(c)
+		clean, ok := Sanitize(c)
+		if !ok || !cardLineOK(clean, game) || normKey(clean) == normKey(r.Text) || strings.Contains(normKey(r.Text), normKey(clean)) {
+			continue
+		}
+		if ow := significantWords(r.Text); len(ow) > 0 && overlapShare(significantWords(clean), ow) >= 0.6 {
+			continue // the headline again in other words
+		}
+		r.Detail = []string{clean}
+		return
+	}
 }
 
 // catchable: stories that can lead the catch-up. Sponsored, culture,

@@ -1742,3 +1742,91 @@ func TestIncompleteBuildEarnsNothing(t *testing.T) {
 		t.Fatalf("empty builds earned %d XP", got-before)
 	}
 }
+
+// TestCheckingAlwaysResolves (audit 2026-12-14 P1-6): Elden Ring and BG3
+// opened from My Games while the background sweep was already checking
+// them stayed on "Checking what changed…". The shown briefing resolves to
+// the sweep's result once it ends.
+func TestCheckingAlwaysResolves(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	a, ui, p, _ := newApp(t, f)
+	const bg3 = "steam-1086940"
+	p.lib = []detect.InstalledGame{{Key: bg3, Name: "Baldur's Gate 3", SteamAppID: 1086940}}
+	a.mu.Lock()
+	a.refreshing = map[string]bool{bg3: true} // the sweep is checking it
+	a.mu.Unlock()
+	if !a.ShowGame(bg3) {
+		t.Fatal("an installed game opens")
+	}
+	ui.mu.Lock()
+	shown := ui.shows[len(ui.shows)-1].State
+	ui.mu.Unlock()
+	if shown != briefing.StateLoading && shown != briefing.StateRefreshing {
+		t.Fatalf("opens as checking first, got %v", shown)
+	}
+	time.Sleep(150 * time.Millisecond)
+	if err := a.Store.SaveNews(bg3, store.CachedNews{FetchedAt: a.Now(), Items: f.items}); err != nil {
+		t.Fatal(err)
+	}
+	a.mu.Lock()
+	delete(a.refreshing, bg3) // the sweep ends
+	a.mu.Unlock()
+	a.Wait()
+	ui.mu.Lock()
+	defer ui.mu.Unlock()
+	if len(ui.updates) == 0 {
+		t.Fatal("the checking briefing was never replaced")
+	}
+	last := ui.updates[len(ui.updates)-1]
+	if last.State == briefing.StateLoading || last.State == briefing.StateRefreshing || len(last.Stories) == 0 {
+		t.Fatalf("still checking: state %v, %d stories", last.State, len(last.Stories))
+	}
+}
+
+type progFetcher struct{ fakeFetcher }
+
+func (f *progFetcher) Fetch(ctx context.Context, key string, id int) ([]sources.Item, error) {
+	if p := sources.ProgressFrom(ctx); p != nil {
+		p.Add(2)
+		p.Step()
+		p.Step()
+	}
+	return f.fakeFetcher.Fetch(ctx, key, id)
+}
+
+type progUI struct {
+	*fakeUI
+	mu    sync.Mutex
+	steps []string
+}
+
+func (p *progUI) Progress(key string, done, total int) {
+	p.mu.Lock()
+	p.steps = append(p.steps, fmt.Sprintf("%s %d/%d", key, done, total))
+	p.mu.Unlock()
+}
+
+// TestFirstOpenShowsProgress (audit 2026-12-14 P1-13): a game opened from
+// search for the first time shows the loading screen at once and its
+// progress bar moves as each source is checked, as on launch.
+func TestFirstOpenShowsProgress(t *testing.T) {
+	f := &progFetcher{fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}}
+	a, ui, p, _ := newApp(t, &f.fakeFetcher)
+	a.Fetchers = []sources.Fetcher{f}
+	pu := &progUI{fakeUI: ui}
+	a.UI = pu
+	p.lib = []detect.InstalledGame{{Key: "steam-252950", Name: "Rocket League", SteamAppID: 252950}}
+	if !a.ShowGame("steam-252950") {
+		t.Fatal("opens")
+	}
+	a.Wait()
+	pu.mu.Lock()
+	defer pu.mu.Unlock()
+	var done, total int
+	if len(pu.steps) > 0 {
+		fmt.Sscanf(pu.steps[len(pu.steps)-1], "steam-252950 %d/%d", &done, &total)
+	}
+	if len(pu.steps) < 2 || done == 0 || done != total {
+		t.Fatalf("progress %v", pu.steps)
+	}
+}

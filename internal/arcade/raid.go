@@ -157,6 +157,7 @@ type RaidRun struct {
 
 	Completed int     // encounters survived
 	Phase     string  // announce, fight, camp
+	FightT    float64 // seconds spent fighting (the clock the player sees)
 	PhaseT    float64 // seconds into the phase
 	Enc       int     // 0..19
 	Tier      int
@@ -428,6 +429,7 @@ func (r *RaidRun) Step() {
 		return
 	}
 	// Fighting.
+	r.FightT += dt // the HUD clock: never during the intro or camp (audit 2026-12-14 P2)
 	e := r.Encounter()
 	e.Tick(r)
 	for i, a := range e.Extras {
@@ -478,7 +480,11 @@ func (r *RaidRun) endEncounter() {
 	}
 	r.encHurt = r.encHurt || false
 	if r.Practice > 0 {
-		r.startEncounter() // practice repeats it
+		// Practice repeats it, from full health: each round is a fresh try
+		// at the mechanic (audit 2026-12-14 P2: Living Bomb's second round
+		// started at 4 HP after the first cost 96).
+		r.HP = r.MaxHP
+		r.startEncounter()
 		return
 	}
 	if r.Enc == RaidEncounters-1 {

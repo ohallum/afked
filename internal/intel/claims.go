@@ -25,6 +25,9 @@ var (
 	reRecom   = regexp.MustCompile(`(?i)\b(best|should|must|recommend(ed)?|use this|try this|tier list|top \d+|you need|strongest|meta)\b`)
 )
 
+// IsSpeculation: a headline that reports a leak, rumour or datamine.
+func IsSpeculation(title string) bool { return reSpec.MatchString(title) }
+
 func claimOf(st Story) Claim {
 	t := st.Lead.Title + " " + st.Lead.Flair
 	for _, m := range st.Members {

@@ -193,7 +193,8 @@ func TestHonestFreshnessStates(t *testing.T) {
 		{"stale cache while refreshing", Input{Game: g, Items: items, CachedAt: cached, Fetching: true}, StateRefreshing, SubtitleNews, "Saved 3h ago · checking for more"},
 		{"stale cache, refresh failed", Input{Game: g, Items: items, CachedAt: cached, Offline: true}, StateCached, SubtitleNews, "Saved 3h ago · Couldn't check for updates right now"},
 		{"fresh", Input{Game: g, Items: items, CachedAt: now}, StateFresh, SubtitleNews, "1 new update"},
-		{"fresh, nothing new", Input{Game: g, CachedAt: now}, StateCaughtUp, SubtitleCaughtUp, ""},
+		// Audit 2026-12-14 P1-5: sources with nothing at all say so.
+		{"fresh, nothing new", Input{Game: g, CachedAt: now}, StateCaughtUp, fmt.Sprintf(SubtitleQuietFor, "this game's"), ""},
 		{"no source", Input{Game: g, NoSources: true}, StateNoSource, fmt.Sprintf(SubtitleNoSourceFor, "this game"), ""},
 	}
 	for _, c := range cases {

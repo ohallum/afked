@@ -454,6 +454,11 @@ func TestGunsmithBench(t *testing.T) {
 	if slots != 10 || len(s.Picks) < 2 || !strings.Contains(tx, "Top loadouts right now") || !strings.Contains(tx, "#1") {
 		t.Fatalf("bench: %d slots, %d picks", slots, len(s.Picks))
 	}
+	// "Best range" once: the meter; the field says what it is (audit P2).
+	s.Draft.Config["weapon"] = "XM4"
+	if n := strings.Count(texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 3000, labNow)), "Best range"); n != 1 {
+		t.Fatalf("\"Best range\" %d times", n)
+	}
 	// Another game's briefing on screen: not its loadouts (audit P0-2).
 	other := briefing.Demo(labNow)
 	other.GameKey = "jagex-osrs"
@@ -602,5 +607,180 @@ func TestLabFieldFocus(t *testing.T) {
 	}
 	if s.EscBack() {
 		t.Fatal("with nothing open, Esc leaves Build Lab")
+	}
+}
+
+// TestForeverRightClickAndClassSwitch (audit 2026-12-14 P1-1, P2): a
+// right-click ("ftalrm") takes one rank back without remove mode, and is
+// refused with a reason when a later talent depends on it; switching class
+// with talents spent asks first.
+func TestForeverRightClickAndClassSwitch(t *testing.T) {
+	d := buildlab.SyntheticClassic(time.Now())
+	buildlab.SetClassic(d)
+	defer buildlab.SetClassic(nil)
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+buildlab.ForeverKey, nil)
+	cl := d.Classes[0]
+	s.Do("fclass:"+strconv.Itoa(cl.ID), nil)
+	first := cl.Trees[0].Nodes[0]
+	for i := 0; i < 5; i++ {
+		s.Do("ftal:"+strconv.Itoa(first), nil)
+	}
+	n := buildlab.ReadCAlloc(s.Draft.Config).Rank[first]
+	s.Do("ftalrm:"+strconv.Itoa(first), nil)
+	if got := buildlab.ReadCAlloc(s.Draft.Config).Rank[first]; got != n-1 || s.TalRemove {
+		t.Fatalf("right-click: %d → %d", n, got)
+	}
+	// Exactly 5 points in row 1, one in row 2: taking a row-1 point back
+	// would leave row 2 without its 5, so it's refused with a reason.
+	s.Do("reset", nil)
+	s.Do("fclass:"+strconv.Itoa(cl.ID), nil)
+	spent := 0
+	for _, id := range cl.Trees[0].Nodes[:4] {
+		for spent < 5 {
+			before := buildlab.ReadCAlloc(s.Draft.Config).Rank[id]
+			s.Do("ftal:"+strconv.Itoa(id), nil)
+			if buildlab.ReadCAlloc(s.Draft.Config).Rank[id] == before {
+				break // this talent is full
+			}
+			spent++
+		}
+	}
+	row2 := cl.Trees[0].Nodes[4]
+	s.Do("ftal:"+strconv.Itoa(row2), nil)
+	if buildlab.ReadCAlloc(s.Draft.Config).Rank[row2] != 1 {
+		t.Fatalf("row 2 didn't open with 5 points (%q)", s.Notice)
+	}
+	s.Do("ftalrm:"+strconv.Itoa(cl.Trees[0].Nodes[0]), nil)
+	if buildlab.ReadCAlloc(s.Draft.Config).Rank[cl.Trees[0].Nodes[0]] == 0 || !strings.Contains(s.Notice, "depend") {
+		t.Fatalf("taking a point a later talent needs must be refused with a reason (%q)", s.Notice)
+	}
+	// Class switch with talents spent: asks, then switches.
+	other := d.Classes[1].ID
+	s.Do("fclass:"+strconv.Itoa(other), nil)
+	if buildlab.ReadCAlloc(s.Draft.Config).Class == other || !strings.Contains(s.Notice, "clears your talents") {
+		t.Fatal("switching class silently discarded talents")
+	}
+	s.Do("fclass:"+strconv.Itoa(other), nil)
+	if buildlab.ReadCAlloc(s.Draft.Config).Class != other {
+		t.Fatal("the second click switches")
+	}
+}
+
+// TestGearProgressionEveryClass (audit 2026-12-14 P1-3): Rogue was
+// missing because its only list was in the dungeon block. Every class is
+// listed; a spec without a list says so; picking one opens the phase that
+// has its list.
+func TestGearProgressionEveryClass(t *testing.T) {
+	buildlab.SetGearData(map[string]buildlab.GearBlock{
+		buildlab.ForeverKey: {Window: "level-60 dungeon logs", Gear: []buildlab.GearSpec{
+			{Class: "Rogue", Spec: "Combat", Sample: 5, Gear: []buildlab.GearSlot{{Slot: "Head", Name: "Mask of the Unforgiven", Share: 60, ID: 13404}}}}},
+		buildlab.ForeverKey + ":raid": {Window: "raid logs", Gear: []buildlab.GearSpec{
+			{Class: "Warrior", Spec: "Fury", Sample: 6, Gear: []buildlab.GearSlot{{Slot: "Head", Name: "Lionheart Helm", Share: 70, ID: 12640}}}}},
+	})
+	defer buildlab.SetGearData(nil)
+	cls := buildlab.GearClasses()
+	if len(cls) != 9 || strings.Join(cls, ",") != "Druid,Hunter,Mage,Paladin,Priest,Rogue,Shaman,Warlock,Warrior" {
+		t.Fatalf("classes %v", cls)
+	}
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+buildlab.ForeverKey, nil)
+	s.Do("gearclass:Rogue", nil)
+	b := briefing.Demo(labNow)
+	tx := texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 760, 1400, labNow))
+	for _, want := range []string{"Combat", "Assassination (no list yet)", "Subtlety (no list yet)"} {
+		if !strings.Contains(tx, want) {
+			t.Fatalf("missing %q in %s", want, tx)
+		}
+	}
+	if strings.Contains(tx, "Combat (no list yet)") {
+		t.Fatal("Combat has a list")
+	}
+	s.Do("gearspec:Combat", nil)
+	tx = texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 760, 1400, labNow))
+	if s.Draft.Config["phase"] != "dungeon" || !strings.Contains(tx, "Mask of the Unforgiven") {
+		t.Fatalf("Combat opens its dungeon list: phase %q", s.Draft.Config["phase"])
+	}
+	s.Do("gearphase:preraid", nil)
+	tx = texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 760, 1400, labNow))
+	if !strings.Contains(tx, "This spec has a list under Dungeon gear.") {
+		t.Fatal("an empty phase points to the one with a list")
+	}
+}
+
+// TestEnchantNamesWhole (audit 2026-12-14 P2): the doll shows a long
+// enchant whole ("Spell Power +6 and Armor +40"), never cut with "…".
+func TestEnchantNamesWhole(t *testing.T) {
+	d := buildlab.SyntheticClassic(time.Now())
+	buildlab.SetClassic(d)
+	defer buildlab.SetClassic(nil)
+	buildlab.SetItems(&buildlab.ItemFile{Fetched: time.Now().UTC().Format(time.RFC3339), Items: map[string]buildlab.Item{
+		"10041": {ID: 10041, Name: "Dreamweave Circlet", Quality: "RARE", Slot: "Head", Level: 60, Stats: []buildlab.ItemStat{{Name: "Intellect", Value: 15}}},
+	}})
+	defer buildlab.SetItems(nil)
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+buildlab.ForeverKey, nil)
+	s.Do("fclass:"+strconv.Itoa(d.Classes[0].ID), nil)
+	s.Do("fview:char", nil)
+	s.Draft.Config["g.Head"] = "10041"
+	s.Draft.Config["e.Head"] = "Spell Power +6 and Armor +40"
+	tx := texts(Build(briefing.Demo(labNow), UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 1900, labNow))
+	if strings.Contains(tx, "Armo…") || !strings.Contains(strings.ReplaceAll(tx, "\n", " "), "Armor +40") {
+		t.Fatalf("enchant cut: %s", tx)
+	}
+}
+
+// TestEscClosesPickerFirst (audit 2026-12-14 P2): Esc in an item picker
+// closes the picker (after blurring its search), not Build Lab.
+func TestEscClosesPickerFirst(t *testing.T) {
+	s := &LabState{GearSlot: "Head", Field: "gq"}
+	if !s.EscBack() || s.Field != "" || s.GearSlot != "Head" {
+		t.Fatal("first Esc blurs the picker's search")
+	}
+	if !s.EscBack() || s.GearSlot != "" {
+		t.Fatal("second Esc closes the picker")
+	}
+	if s.EscBack() {
+		t.Fatal("only then does Esc leave Build Lab")
+	}
+}
+
+// TestBuildIconsDiffer (audit 2026-12-14 P2): My Builds' icons show the
+// tool's shape and the class's colour.
+func TestBuildIconsDiffer(t *testing.T) {
+	mage := buildIcon(0, 0, 40, buildlab.Build{Tool: buildlab.GearToolID, Config: buildlab.Config{"class": "Mage"}})
+	war := buildIcon(0, 0, 40, buildlab.Build{Tool: buildlab.GearToolID, Config: buildlab.Config{"class": "Warrior"}})
+	plain := labToolIcon(0, 0, 40, "")
+	if mage[0].Fill == war[0].Fill || len(mage) == len(plain) && mage[1].Text == plain[1].Text {
+		t.Fatal("gear builds look generic or alike")
+	}
+}
+
+// TestWeaponSuggestions (audit 2026-12-14 P2): typing in the weapon field
+// suggests the weapons published loadouts name; one click sets it.
+func TestWeaponSuggestions(t *testing.T) {
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+labGames()[0].Key, nil)
+	s.Do("tool:loadout", nil)
+	b := briefing.Demo(labNow)
+	b.GameKey = labGames()[0].Key
+	Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 3000, labNow)
+	if len(s.Picks) == 0 {
+		t.Skip("no picks in the demo")
+	}
+	w := s.Picks[0].Weapon
+	s.Field = "weapon"
+	s.Draft.Config["weapon"] = w[:2]
+	L := Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 3000, labNow)
+	found := false
+	for _, h := range L.Hits {
+		found = found || h.URL == "gsweapon:"+w
+	}
+	if !found {
+		t.Fatalf("no suggestion for %q", w)
+	}
+	s.Do("gsweapon:"+w, nil)
+	if s.Draft.Config["weapon"] != w || s.Field != "" {
+		t.Fatal("a suggestion sets the weapon")
 	}
 }

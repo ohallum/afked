@@ -58,7 +58,11 @@ func labGear(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, []Hi
 		if s.GearClass != "" {
 			items = nil
 			for _, sp := range buildlab.GearSpecs(s.GearClass) {
-				items = append(items, [2]string{buildlab.SpecName(sp), "gearspec:" + sp})
+				lbl := buildlab.SpecName(sp)
+				if !buildlab.GearHas(s.GearClass, sp) {
+					lbl += " (no list yet)"
+				}
+				items = append(items, [2]string{lbl, "gearspec:" + sp})
 			}
 			row(items, func(string) bool { return false })
 		}
@@ -99,6 +103,12 @@ func labGear(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, []Hi
 		msg := "Not enough logged players with this spec yet. The list appears once 3 top players are logged."
 		if blk == nil && phase == "raid" {
 			msg = "Raids opened on December 9: the first raid lists arrive with AFKed's next weekly update."
+		}
+		for _, p := range buildlab.GearPhases {
+			if p.ID != phase && (blk != nil || phase != "raid") && buildlab.GearFor(p.ID, c["class"], c["spec"]) != nil {
+				msg = "No list in this phase yet. This spec has a list under " + p.Label + "."
+				break
+			}
 		}
 		for _, ln := range Wrap(m, msg, FontSmall, w, 3) {
 			O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})

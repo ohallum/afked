@@ -633,3 +633,14 @@ func TestLootGoblinQA(t *testing.T) {
 }
 
 type arcadeItem struct{ W, H int }
+
+// TestArcadeXPNoteAtCap (audit 2026-12-14 P2): XP shown at 300/300 says
+// it came from outside the cap.
+func TestArcadeXPNoteAtCap(t *testing.T) {
+	if ArcadeXPNote(xp.Result{XP: 0, Bonus: 25, Reason: "Arcade daily cap"}) == "" {
+		t.Fatal("capped run with achievement XP has no note")
+	}
+	if ArcadeXPNote(xp.Result{XP: 35}) != "" {
+		t.Fatal("note under the cap")
+	}
+}

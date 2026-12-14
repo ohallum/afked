@@ -1132,6 +1132,9 @@ func arcadeResult(m Measurer, s *ArcadeState, st UIState, pad, w float64, now ti
 		xt := fmt.Sprintf("+%d XP", s.XP)
 		O = append(O, Op{Kind: OpText, X: pad + w - 18 - m.Width(xt, FontTitle), Y: y + 18, Text: xt, Font: FontTitle, Color: TokAccent})
 	}
+	if s.XPNote != "" {
+		O = append(O, Op{Kind: OpText, X: pad + w - 18 - m.Width(s.XPNote, FontBadge), Y: y + 44, Text: s.XPNote, Font: FontBadge, Color: T.Text2})
+	}
 	y += 132
 	// Statistics.
 	var rows [][2]string
@@ -1326,4 +1329,14 @@ func flameOps(x, y, s, t float64, reduce bool) []Op {
 		{Kind: OpPath, X: x, Y: y, W: s, Text: "M0.5 0 C0.75 0.3 1 0.45 0.9 0.75 C0.8 1 0.2 1 0.1 0.75 C0 0.5 0.3 0.35 0.5 0", Fill: 0xF97316},
 		{Kind: OpPath, X: x + s*0.25, Y: y + s*(0.35+f), W: s * 0.5, Text: "M0.5 0 C0.75 0.3 1 0.45 0.9 0.75 C0.8 1 0.2 1 0.1 0.75 C0 0.5 0.3 0.35 0.5 0", Fill: 0xFDE68A},
 	}
+}
+
+// ArcadeXPNote: when today's Side Quests cap is reached, the results say
+// where the XP shown came from, so "+25 XP" beside "300 / 300" isn't a
+// contradiction (audit 2026-12-14 P2).
+func ArcadeXPNote(r xp.Result) string {
+	if r.Reason != "Arcade daily cap" || r.XP+r.Bonus <= 0 {
+		return ""
+	}
+	return "Today's Side Quests XP is maxed: this is from achievements and daily quests"
 }

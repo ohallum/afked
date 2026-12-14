@@ -28,6 +28,7 @@ const ForeverKey = "bnet-wow@forever"
 var GearPhases = []struct{ ID, Label, Block string }{
 	{"preraid", "Pre-raid BiS", ForeverKey + ":preraid"},
 	{"raid", "BiS", ForeverKey + ":raid"},
+	{"dungeon", "Dungeon gear", ForeverKey}, // audit 2026-12-14 P1-3: Rogue's lists were only here
 	{"pvp", "PvP BiS", ""},
 }
 
@@ -113,9 +114,27 @@ func refreshGear() {
 	}
 }
 
-// GearClasses: classes with at least one list in any phase, sorted.
+// ForeverSpecs: every WoW Forever class and its specs, as Warcraft Logs
+// names them. Gear Progression lists them all, saying so honestly where a
+// spec has no list yet (audit 2026-12-14 P1-3: Rogue was missing).
+var ForeverSpecs = map[string][]string{
+	"Druid":   {"Balance", "Feral", "Restoration"},
+	"Hunter":  {"BeastMastery", "Marksmanship", "Survival"},
+	"Mage":    {"Arcane", "Fire", "Frost"},
+	"Paladin": {"Holy", "Protection", "Retribution"},
+	"Priest":  {"Discipline", "Holy", "Shadow"},
+	"Rogue":   {"Assassination", "Combat", "Subtlety"},
+	"Shaman":  {"Elemental", "Enhancement", "Restoration"},
+	"Warlock": {"Affliction", "Demonology", "Destruction"},
+	"Warrior": {"Arms", "Fury", "Protection"},
+}
+
+// GearClasses: every class, sorted (lists or not).
 func GearClasses() []string {
 	seen := map[string]bool{}
+	for c := range ForeverSpecs {
+		seen[c] = true
+	}
 	for _, p := range GearPhases {
 		if g := Gear(p.ID); g != nil {
 			for _, s := range g.Gear {
@@ -131,24 +150,39 @@ func GearClasses() []string {
 	return out
 }
 
-// GearSpecs: a class's specs with any list.
+// GearSpecs: a class's specs, those with a list in any phase first.
 func GearSpecs(class string) []string {
-	seen := map[string]bool{}
+	has := map[string]bool{}
 	for _, p := range GearPhases {
 		if g := Gear(p.ID); g != nil {
 			for _, s := range g.Gear {
 				if s.Class == class {
-					seen[s.Spec] = true
+					has[s.Spec] = true
 				}
 			}
 		}
 	}
 	var out []string
-	for s := range seen {
+	for s := range has {
 		out = append(out, s)
 	}
 	sort.Strings(out)
+	for _, s := range ForeverSpecs[class] {
+		if !has[s] {
+			out = append(out, s)
+		}
+	}
 	return out
+}
+
+// GearHas: whether a spec has a list in any phase.
+func GearHas(class, spec string) bool {
+	for _, p := range GearPhases {
+		if GearFor(p.ID, class, spec) != nil {
+			return true
+		}
+	}
+	return false
 }
 
 // GearFor: one spec's list in a phase.
