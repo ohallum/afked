@@ -193,6 +193,11 @@
     {
       "id": "steam-570",
       "name": "Dota 2",
+      "creators": [
+        "BananaSlamJamma",
+        "Gorgc",
+        "PurgeGamers"
+      ],
       "youtube": [
         "@dota2"
       ],
@@ -381,7 +386,8 @@
       "id": "steam-271590",
       "name": "Grand Theft Auto V",
       "creators": [
-        "RockstarGames"
+        "RockstarGames",
+        "GTASeriesVideos"
       ],
       "steamAppID": 271590,
       "exe": [
@@ -632,6 +638,9 @@
     {
       "id": "steam-381210",
       "name": "Dead by Daylight",
+      "creators": [
+        "Otzdarva"
+      ],
       "youtube": ["@DeadbyDaylight"],
       "steamAppID": 381210,
       "exe": [
@@ -1399,7 +1408,8 @@
       ],
       "creators": [
         "Kripparrian",
-        "TrumpSC"
+        "TrumpSC",
+        "Zalae"
       ]
     },
     {
@@ -1501,6 +1511,9 @@
     {
       "id": "mihoyo-genshin",
       "name": "Genshin Impact",
+      "creators": [
+        "Zy0x"
+      ],
       "youtube": [
         "@GenshinImpact"
       ],
@@ -2527,13 +2540,16 @@
       "feeds": []
     },
     {
-      "id": "steam-2669320",
-      "name": "EA SPORTS FC 25",
+      "id": "steam-4080220",
+      "name": "EA SPORTS FC 27",
+      "aliases": ["EA FC 27", "FC 27", "FC27"],
       "creators": [
         "easportsfc"
       ],
-      "steamAppID": 2669320,
+      "steamAppID": 4080220,
       "exe": [
+        "fc27.exe",
+        "fc26.exe",
         "fc25.exe"
       ],
       "subreddits": [
@@ -2650,6 +2666,10 @@
     {
       "id": "jagex-osrs",
       "name": "Old School RuneScape",
+      "creators": [
+        "Settled",
+        "B0aty"
+      ],
       "steamAppID": 1343370,
       "exe": [
         "osclient.exe",
@@ -4081,6 +4101,9 @@
     {
       "id": "steam-1364780",
       "name": "Street Fighter 6",
+      "creators": [
+        "Sajam"
+      ],
       "youtube": ["@StreetFighter"],
       "steamAppID": 1364780,
       "exe": [

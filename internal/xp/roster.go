@@ -75,7 +75,7 @@ var OriginalRoster = map[string]bool{
 	"steam-2050650":    true,
 	"steam-2420110":    true,
 	"steam-1817190":    true,
-	"steam-2669320":    true,
+	"steam-4080220":    true,
 	"steam-976730":     true,
 	"steam-2623190":    true,
 	"epic-fallguys":    true,

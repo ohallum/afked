@@ -1863,7 +1863,9 @@ func quietGame(in Input) bool {
 }
 
 // archiveLookback: how far a quiet game's briefing reaches back for
-// history when nothing recent exists.
+// history when nothing recent exists (founder 2026-12-10, Oblivion). It is
+// the labelled archive the content audit allows (2026-12-14 R7): dated,
+// never new, and never a catch-up row past a year (quietOK).
 const archiveLookback = 3 * 365 * 24 * time.Hour
 
 func evergreenLookback(in Input) time.Duration {

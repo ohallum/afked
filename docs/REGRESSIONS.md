@@ -501,3 +501,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Content audit R3: buff/nerf from meaning (recharge time down is a buff; TFT "200/300 → 235/350" was "300 → 235 (−22%)") | internal/intel:TestDirectionFromSemantics |
 | 2026-12-14 | Content audit R1/R2: change lines without a subject or with a missing number ("scale by for each", "Akshan, W - Brushmaker" tails) | internal/briefing:TestChangeLinesHaveSubjectAndNumber |
 | 2026-12-14 | Content audit §6: Dexerto capped at 3 newest stories from 30 days, never Meta | internal/briefing:TestGeneralSiteCapped |
+| 2026-12-14 | Content audit §5: Watch said "nothing in 30 days" on 11 games; YouTube search videos fill it, labelled | internal/layout:TestWatchFromYouTubeSearch |
+| 2026-12-14 | Content audit P0-4: the FC briefing was FC 25; the live game is FC 27 (Steam 4080220) | internal/catalog:TestFCIsCurrent |

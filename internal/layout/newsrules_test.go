@@ -194,3 +194,26 @@ func TestWatchEmptyHonest(t *testing.T) {
 		t.Fatalf("old videos only: %s", tx)
 	}
 }
+
+// TestWatchFromYouTubeSearch: content audit 2026-12-14 §5. Eleven games
+// said "nothing in 30 days"; AFKed's daily YouTube search fills Watch with
+// the week's most-viewed videos from any creator, labelled as such.
+func TestWatchFromYouTubeSearch(t *testing.T) {
+	file := []byte(`{"steam-381210":{"updated":"` + catchNow.Add(-6*time.Hour).Format(time.RFC3339) + `","videos":[
+	 {"id":"a1","title":"Dead by Daylight new killer is broken","channel":"Otzdarva","views":410000,"published":"` + catchNow.Add(-48*time.Hour).Format(time.RFC3339) + `","thumb":"https://i.ytimg.com/vi/a1/hq.jpg"},
+	 {"id":"b2","title":"Dead by Daylight best perks this patch","channel":"Hens","views":120000,"published":"` + catchNow.Add(-72*time.Hour).Format(time.RFC3339) + `","thumb":"https://i.ytimg.com/vi/b2/hq.jpg"}]}}`)
+	vids := sources.TopVideoItems(file, "steam-381210", catchNow)
+	if len(vids) != 2 {
+		t.Fatalf("videos from the file: %d", len(vids))
+	}
+	b := briefing.Build(briefing.Input{GameKey: "steam-381210", GameName: "Dead by Daylight", Now: catchNow, CachedAt: catchNow,
+		Items: vids, Intel: catalog.ProfileFor("steam-381210"), Settings: store.Settings{FirstRunLookbackD: 30}})
+	ops, _, _ := watchTab(ApproxMeasurer{}, b, UIState{}, 560, catchNow)
+	tx := texts(Layout{Content: ops})
+	if strings.Contains(tx, "nothing about") || strings.Contains(tx, "doesn't follow") {
+		t.Fatalf("false empty state with videos found: %s", tx)
+	}
+	if !strings.Contains(tx, "From YouTube search") {
+		t.Fatalf("search videos not labelled: %s", tx)
+	}
+}

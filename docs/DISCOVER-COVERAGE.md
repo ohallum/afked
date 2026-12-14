@@ -109,7 +109,7 @@ Games: 156 · fully populated: 0 · partial: 92 · link-out only: 64
 | ELDEN RING NIGHTREIGN | `steam-2622380` | 0/4 | link-out only | Nightfarer Builds & Relics ✗, Nightlord Guides ✗, Expedition Routes ✗, Patches & Balance ✗ | 15 |
 | The Elder Scrolls IV: Oblivion Remastered | `steam-2623190` | 0/4 | link-out only | Mods & Load Orders ✗, Character Builds ✗, Walkthrough & Guides ✗, Secrets & Unique Items ✗ | 6 |
 | iRacing | `steam-266410` | 2/5 | partial | Race Schedule ✓, Car Setups ✗, Track Guides ✗, Builds & Updates ✓, iRating & Safety ✗ | 15 |
-| EA SPORTS FC 25 | `steam-2669320` | 1/5 | partial | Best Players & Cards ✓, SBCs & Evolutions ✗, Formations & Tactics ✗, Patches & Title Updates ✗, Skills & Tips ✗ | 15 |
+| EA SPORTS FC 27 | `steam-4080220` | 1/5 | partial | Best Players & Cards ✓, SBCs & Evolutions ✗, Formations & Tactics ✗, Patches & Title Updates ✗, Skills & Tips ✗ | 15 |
 | Grand Theft Auto V | `steam-271590` | 2/5 | partial | Weekly Bonuses ✗, Best Money Making ✓, Vehicle Discounts & Podium ✗, DLC & Updates ✗, Events & Freebies ✓ | 35 |
 | No Man's Sky | `steam-275850` | 0/4 | link-out only | Big Updates & Expeditions ✗, Money Making ✗, Ships & Multitools ✗, Base Building ✗ | 20 |
 | Marvel Rivals | `steam-2767030` | 2/5 | partial | Best Heroes ✗, Team Comps & Counters ✗, Balance Changes ✓, Seasons & Events ✓, Ranked Tips ✗ | 36 |

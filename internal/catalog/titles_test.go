@@ -56,3 +56,19 @@ func TestCoDTitleLabels(t *testing.T) {
 		t.Error("a Black Ops 7 install filtered titles without a choice")
 	}
 }
+
+// TestFCIsCurrent: content audit 2026-12-14 P0-4. The live game is EA
+// SPORTS FC 27 (Steam 4080220, Sep 25 2026), not FC 25.
+func TestFCIsCurrent(t *testing.T) {
+	cat, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := cat.BySteamAppID(4080220)
+	if g == nil || g.Name != "EA SPORTS FC 27" || g.ID != "steam-4080220" {
+		t.Fatalf("FC entry: %+v", g)
+	}
+	if cat.LookupKey("steam-2669320") != nil && cat.LookupKey("steam-2669320").Name == "EA SPORTS FC 25" {
+		t.Fatal("FC 25 is still a catalog game")
+	}
+}

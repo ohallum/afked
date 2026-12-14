@@ -837,9 +837,9 @@ Marvel's Spider-Man: Miles Morales: walkthroughs and collectibles, builds and ge
 - **Notification-worthy:** updates
 - **Trusted sources:** [Marvel's Spider-Man: Miles Morales wiki](https://marvelsspiderman.fandom.com/wiki/Marvel%27s_Spider-Man:_Miles_Morales) (wiki, link)
 
-## EA SPORTS FC 25 (`steam-2669320`)
+## EA SPORTS FC 27 (`steam-4080220`)
 
-FC 25 Ultimate Team: meta cards, SBCs and evolutions, formations and tactics, promos and patches.
+FC 27 Ultimate Team: meta cards, SBCs and evolutions, formations and tactics, promos and patches.
 
 - **Primary:** Best Players & Cards · SBCs & Evolutions · Formations & Tactics · Patches & Title Updates · Skills & Tips
 - **Secondary:** Market & Trading
