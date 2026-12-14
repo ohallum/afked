@@ -50,8 +50,8 @@ func texts(L Layout) string {
 func TestDiscoverIsBuiltForTheGame(t *testing.T) {
 	// Call of Duty: a loadout, a Zombies guide, Double XP and a patch.
 	b := intelBrief(t, "steam-1938090", "Call of Duty", store.IntelPrefs{},
-		item("a", "Best Warzone long range loadout after the Reloaded update", "Dexerto", sources.CatGuide, 3*time.Hour, "The meta long range build."),
-		item("b", "Black Ops 7 Zombies Easter egg guide: how to get the wonder weapon", "Dexerto", sources.CatGuide, 5*time.Hour),
+		item("a", "Best Warzone long range loadout after the Reloaded update", "Dot Esports", sources.CatGuide, 3*time.Hour, "The meta long range build."),
+		item("b", "Black Ops 7 Zombies Easter egg guide: how to get the wonder weapon", "Dot Esports", sources.CatGuide, 5*time.Hour),
 		item("c", "Double XP weekend is live across Black Ops 7 and Warzone", "Call of Duty", sources.CatEvent, 2*time.Hour),
 		item("d", "Black Ops 7 and Warzone patch notes: SMG nerfs and AR buffs", "Call of Duty", sources.CatPatch, 1*time.Hour))
 	ts := b.IntelTopics(nil, "", catchNow)
@@ -132,7 +132,7 @@ func TestIntelTabsHaveNoCounts(t *testing.T) {
 
 func intelChipTexts(t *testing.T) []string {
 	b := intelBrief(t, "steam-1938090", "Call of Duty", store.IntelPrefs{},
-		item("a", "Best Warzone long range loadout after the Reloaded update", "Dexerto", sources.CatGuide, 3*time.Hour, "The meta long range build."),
+		item("a", "Best Warzone long range loadout after the Reloaded update", "Dot Esports", sources.CatGuide, 3*time.Hour, "The meta long range build."),
 		item("a2", "Best SMG loadout for close range", "Dexerto", sources.CatGuide, 4*time.Hour),
 		item("c", "Double XP weekend is live across Black Ops 7 and Warzone", "Call of Duty", sources.CatEvent, 2*time.Hour),
 		item("d", "Black Ops 7 and Warzone patch notes: SMG nerfs and AR buffs", "Call of Duty", sources.CatPatch, 1*time.Hour))
@@ -251,8 +251,8 @@ func TestFeedbackBanner(t *testing.T) {
 // grey label) and a rule sets it apart from the one above.
 func TestTopicsAreSeparateBlocks(t *testing.T) {
 	b := intelBrief(t, "steam-1938090", "Call of Duty", store.IntelPrefs{},
-		item("a", "Best Warzone long range loadout after the Reloaded update", "Dexerto", sources.CatGuide, 3*time.Hour, "The meta long range build."),
-		item("b", "Black Ops 7 Zombies Easter egg guide: how to get the wonder weapon", "Dexerto", sources.CatGuide, 5*time.Hour),
+		item("a", "Best Warzone long range loadout after the Reloaded update", "Dot Esports", sources.CatGuide, 3*time.Hour, "The meta long range build."),
+		item("b", "Black Ops 7 Zombies Easter egg guide: how to get the wonder weapon", "Dot Esports", sources.CatGuide, 5*time.Hour),
 		item("d", "Black Ops 7 and Warzone patch notes: SMG nerfs and AR buffs", "Call of Duty", sources.CatPatch, 1*time.Hour))
 	ts := b.IntelTopics(nil, "", catchNow)
 	shown, _ := intelShownTopics(b, ts)
@@ -280,8 +280,8 @@ func TestTopicsAreSeparateBlocks(t *testing.T) {
 // longer have the new bubble by it when I click it").
 func TestReadStoriesLoseNew(t *testing.T) {
 	b := intelBrief(t, "steam-1938090", "Call of Duty", store.IntelPrefs{},
-		item("a", "Best Warzone long range loadout after the Reloaded update", "Dexerto", sources.CatGuide, 3*time.Hour, "The meta long range build."),
-		item("b", "Black Ops 7 Zombies Easter egg guide: how to get the wonder weapon", "Dexerto", sources.CatGuide, 5*time.Hour))
+		item("a", "Best Warzone long range loadout after the Reloaded update", "Dot Esports", sources.CatGuide, 3*time.Hour, "The meta long range build."),
+		item("b", "Black Ops 7 Zombies Easter egg guide: how to get the wonder weapon", "Dot Esports", sources.CatGuide, 5*time.Hour))
 	count := func(b briefing.Briefing) int {
 		ops, _, _ := intelModule(ApproxMeasurer{}, b, UIState{}, nil, 620, catchNow)
 		n := 0

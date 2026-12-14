@@ -21,9 +21,9 @@ func TestEdgeOpportunitiesWarnings(t *testing.T) {
 		{ID: "l2", Title: "Feng 82 is the new meta after the buff", Role: "community", Kind: "community", Source: "r/CODWarzone", Publisher: "r/CODWarzone", Engagement: 3800, Comments: 412, Published: h(10), URL: "https://x/l2",
 			TLDR: []string{"It's great but only works if you run the long barrel, otherwise the recoil is rough."}, TLDRVotes: 900},
 		{ID: "v1", Title: "Feng 82 loadout is BROKEN now", Kind: "video", Role: "creator", Source: "JGOD", Views: 412000, Published: h(30), URL: "https://y/v1"},
-		{ID: "g", Title: "Old Kar98k sniper build guide", Category: sources.CatGuide, Role: "site", Kind: "press", Source: "Dexerto", Published: h(24 * 10), URL: "https://x/g"},
+		{ID: "g", Title: "Old Kar98k sniper build guide", Category: sources.CatGuide, Role: "site", Kind: "press", Source: "Dot Esports", Published: h(24 * 10), URL: "https://x/g"},
 		{ID: "e", Title: "Double XP weekend ends Dec 3", Category: sources.CatEvent, Role: "site", Kind: "press", Source: "CharlieIntel", Published: h(24 * 5), URL: "https://x/e"},
-		{ID: "b", Title: "Gold camo glitch patched out", Role: "site", Kind: "press", Source: "Dexerto", Published: h(6), URL: "https://x/b"},
+		{ID: "b", Title: "Gold camo glitch patched out", Role: "site", Kind: "press", Source: "Dot Esports", Published: h(6), URL: "https://x/b"},
 	}
 	g := &store.GameState{Launches: 3, LastEnd: now.AddDate(0, 0, -7), Shown: map[string]int64{"g": 1}}
 	b := Build(Input{GameName: "Call of Duty", Items: items, Game: g, Settings: store.DefaultSettings(), Now: now, CachedAt: now})

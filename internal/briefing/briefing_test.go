@@ -433,7 +433,7 @@ func TestTimeAwayModesAndBeforeYouPlay(t *testing.T) {
 }
 
 func TestGuidesNeverEmptyWhenOlderExist(t *testing.T) {
-	old := sources.Item{ID: "g1", Title: "Fastest way to level weapons guide", Category: sources.CatGuide, Role: "site", Kind: "press", Source: "Dexerto", Published: now.AddDate(0, 0, -75), URL: "https://x/g1"}
+	old := sources.Item{ID: "g1", Title: "Fastest way to level weapons guide", Category: sources.CatGuide, Role: "site", Kind: "press", Source: "Dot Esports", Published: now.AddDate(0, 0, -75), URL: "https://x/g1"}
 	older := old
 	older.ID, older.Title, older.Published, older.URL = "g2", "Best camo grind route guide", now.AddDate(0, 0, -120), "https://x/g2"
 	meta := sources.Item{ID: "m1", Title: "Best SMG loadout tier list", Role: "site", Kind: "press", Source: "CharlieIntel", Published: now.AddDate(0, 0, -50), URL: "https://x/m1"}

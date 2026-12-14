@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"afked/internal/intel"
 	"afked/internal/sources"
 	"afked/internal/store"
 )
@@ -125,6 +126,37 @@ func TestTidyHeadline(t *testing.T) {
 		}
 		if got := TidyHeadline(in, g); got != want {
 			t.Errorf("%q → %q, want %q", in, got, want)
+		}
+	}
+}
+
+// TestGeneralSiteCapped: content audit 2026-12-14 §6. A general news
+// site's game tag (Dexerto) adds at most its 3 newest stories from the
+// last 30 days, and never Meta.
+func TestGeneralSiteCapped(t *testing.T) {
+	var items []sources.Item
+	for i, age := range []int{1, 2, 3, 4, 5, 200} {
+		it := auditItem("dexerto:"+string(rune('a'+i)), "Best loadout tier list number "+string(rune('a'+i)), "Details.", time.Duration(age)*24*time.Hour)
+		it.Source, it.Official, it.Kind, it.Role = "Dexerto", false, "press", "press"
+		items = append(items, it)
+	}
+	for i := range items {
+		items[i].Title = "Patch reaction number " + string(rune('a'+i))
+	}
+	got := capGeneralSites(items, composeNow)
+	if len(got) != 3 || got[0].ID != "dexerto:a" {
+		t.Fatalf("kept %d general-site items", len(got))
+	}
+	for i := range items {
+		items[i].Title = "Best loadout tier list number " + string(rune('a'+i))
+	}
+	if got := capGeneralSites(items, composeNow); len(got) != 0 {
+		t.Fatalf("general-site meta kept: %d", len(got))
+	}
+	b := Build(Input{GameKey: "g", GameName: "Some Game", Now: composeNow, CachedAt: composeNow, Settings: store.Settings{FirstRunLookbackD: 30}, Items: items})
+	for _, s := range append(b.Stories, b.Library[intel.Meta]...) {
+		if GeneralSite(s) && s.Section == intel.Meta {
+			t.Fatalf("a general-site story is Meta: %q", s.Title)
 		}
 	}
 }

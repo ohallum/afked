@@ -28,7 +28,7 @@ var (
 	// Stats where less is better (tester P0, 2026-12-13, Elden Ring:
 	// "Reduced the stamina consumption" is a buff; "Increased the time
 	// before an attack can be performed" is a nerf).
-	reBadStat = regexp.MustCompile(`(?i)\b(recoil|cooldowns?|spread|bloom|sway|costs?|prices?|cast time|reload( time)?|wind-?up|delay|respawn time|queue times?|downtime|loss|penalty|drop-?off|fall-?off|kick|flinch|debuff|vulnerability|damage taken|(stamina|mana|fp|focus|ammo|energy) (consumption|usage|drain|use)|consumption|recovery time|startup|time before|equip time|stagger taken)\b`)
+	reBadStat = regexp.MustCompile(`(?i)\b(recoil|cooldowns?|spread|bloom|sway|costs?|prices?|cast time|reload( time)?|wind-?up|delay|respawn time|queue times?|downtime|loss|penalty|drop-?off|fall-?off|kick|flinch|debuff|vulnerability|damage taken|(stamina|mana|fp|focus|ammo|energy) (consumption|usage|drain|use)|consumption|recovery time|startup|time before|equip time|stagger taken|recharge( time)?|time (for|to|until) .{0,40}(recharge|refill|charge)|charge time)\b`)
 	reLess    = regexp.MustCompile(`(?i)\b(reduced?|decreased?|lowered|shortened|nerf(ed|s)?|removed)\b`)
 	reMore    = regexp.MustCompile(`(?i)\b(increased?|raised|extended|buff(ed|s)?|longer|higher)\b`)
 )

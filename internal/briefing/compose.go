@@ -463,7 +463,62 @@ func Compose(b Briefing, now time.Time) Plan {
 		}
 	}
 	p.CatchUp = kept
+	for i := range p.CatchUp {
+		r := &p.CatchUp[i]
+		if t := CleanChangeText(r.Text); t != "" {
+			r.Text = t
+		} else if st, ok := b.StoryAt(r.Index); ok && r.Index >= 0 {
+			r.Text = st.Title
+		}
+		det := r.Detail[:0]
+		for _, d := range r.Detail {
+			if t := CleanChangeText(d); t != "" {
+				det = append(det, t)
+			}
+		}
+		r.Detail = det
+	}
 	return p
+}
+
+var (
+	// reEmptySlot: a sentence whose number didn't parse ("scale by for each
+	// difficulty level", "reduces your maximum Barrier by (was by a flat
+	// 30)", "Power Word: Shield (up to").
+	reEmptySlot = regexp.MustCompile(`(?i)\bby\s+(for|to|from|of|on|per|each|\(|,|\.|$)|\(\s*was\s+by\b|\(up to\s*\)?\s*$|\(\s*\)`)
+	// reJunkTail: after a change's size, a run of names without numbers
+	// is leftover ("Akshan: Damage 8 → 12 (+50%), Akshan, W - Brushmaker").
+	reJunkTail = regexp.MustCompile(`(\([+−-]\d+(?:[.,]\d+)?%\))(,[^0-9·]*)$`)
+	// reBareStat: a change line that names only a stat ("Decreased damage
+	// to 13 (was 14)", "Damage 300 → 235"): which weapon, which unit?
+	reBareStat = regexp.MustCompile(`(?i)^[▲▼]?\s*(?:(?:increased|decreased|reduced|raised|lowered)\s+)?(?:the\s+)?(damage|base damage|health|hp|cooldown|duration|fire rate|reload( time| speed)?|range|speed|cost|mana cost|shield( value)?|armor|recoil|magazine( size)?|ammo)\s*(?::|to|from|\d)`)
+)
+
+// CleanChangeText: a catch-up line as a reader can use it (content audit
+// 2026-12-14 R1/R2): every number has a subject and no number is missing.
+// Parts that fail are dropped; "" when nothing is left.
+func CleanChangeText(t string) string {
+	parts := strings.Split(t, " · ")
+	keep := parts[:0]
+	for _, p := range parts {
+		p = strings.TrimSpace(p)
+		p = reJunkTail.ReplaceAllString(p, "$1")
+		if p == "" || reEmptySlot.MatchString(p) {
+			continue
+		}
+		body := p
+		if i := strings.Index(body, ". "); i > 0 && strings.HasPrefix(strings.ToLower(body), "patch ") {
+			body = body[i+2:] // "Patch 26.24 is live. ▲ …"
+		}
+		if reBareStat.MatchString(strings.TrimSpace(body)) {
+			if body == p {
+				continue
+			}
+			p = strings.TrimSpace(strings.TrimSuffix(p, body))
+		}
+		keep = append(keep, p)
+	}
+	return strings.Join(keep, " · ")
 }
 
 // statedLine (audit 2026-12-14 P1-14, rule 5): a row left with only its

@@ -24,7 +24,7 @@ func TestMetaForPicksMoversAndLabels(t *testing.T) {
 		t.Errorf("movers from official patch facts: rising %v falling %v", mb.Rising, mb.Falling)
 	}
 	txt := BuildText(p)
-	if !strings.Contains(txt, "Muzzle: Hush-9 Compensator") || !strings.Contains(txt, "Source: Dexerto") {
+	if !strings.Contains(txt, "Muzzle: Hush-9 Compensator") || !strings.Contains(txt, "Source: Dot Esports") {
 		t.Errorf("copy text: %q", txt)
 	}
 }
@@ -134,7 +134,7 @@ func TestStorySigMaterialChangesOnly(t *testing.T) {
 
 func TestLatestPatchFromPressNotes(t *testing.T) {
 	now := time.Date(2026, 12, 8, 12, 0, 0, 0, time.UTC)
-	press := sources.Item{ID: "pr", Title: "Palworld update 0.6.2 patch notes: every change", Category: sources.CatPatch, Role: "press", Kind: "press", Source: "Dexerto",
+	press := sources.Item{ID: "pr", Title: "Palworld update 0.6.2 patch notes: every change", Category: sources.CatPatch, Role: "press", Kind: "press", Source: "Dot Esports",
 		Published: now.Add(-48 * time.Hour), URL: "https://example.com/p", Highlights: []string{"Increased base capacity to 30", "Fixed a crash in co-op", "Reduced egg hatch time by 20%", "Added two new Pals"}}
 	st, _ := latestPatch(Input{Items: []sources.Item{press}, Now: now})
 	if st == nil || st.ID != "pr" || st.Confidence == intel.Official {

@@ -62,19 +62,20 @@ func TestGameDiscoveryOpensYourGames(t *testing.T) {
 		{Key: "epic-fortnite", Name: "Fortnite", LastPlayed: now.Add(-72 * time.Hour)},
 		{Key: "steam-1", Name: "Installed Only", Installed: true},
 	}
-	// v0.72 (handoff §3.7): Game Discovery ends What's New.
+	// Content audit 2026-12-14 §6: no Game Discovery inside What's New (it
+	// isn't news and broke the scroll); the card itself still opens games.
 	wn := 0
 	for _, td := range gameTabs(b) {
 		if td.label == "What's New" {
 			wn = td.id
 		}
 	}
-	L := Build(b, UIState{Tab: wn}, ApproxMeasurer{}, 760, 1e5, now)
-	if !strings.Contains(allText(L), "Game Discovery") {
-		t.Fatal("no Game Discovery card")
+	if L := Build(b, UIState{Tab: wn}, ApproxMeasurer{}, 760, 1e5, now); strings.Contains(allText(L), "Game Discovery") {
+		t.Fatal("Game Discovery is back inside What's New")
 	}
+	_, _, cardHits := yourGamesCard(ApproxMeasurer{}, b, 700, UIState{})
 	got := map[int]bool{}
-	for _, h := range L.Hits {
+	for _, h := range cardHits {
 		if h.Action == ActGame && h.Key {
 			got[h.Index] = true
 		}

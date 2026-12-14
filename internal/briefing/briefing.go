@@ -473,6 +473,7 @@ func Build(in Input) Briefing {
 	// Text cached before a cleaning fix still shows clean (founder,
 	// 2026-12-14: "Winterspring Blood Sample ()" in a stored highlight).
 	var undated []string
+	in.Items = capGeneralSites(in.Items, in.Now)
 	if len(in.Items) > 0 {
 		items := make([]sources.Item, 0, len(in.Items))
 		for _, it := range in.Items {
@@ -680,6 +681,15 @@ func Build(in Input) Briefing {
 	}
 	b.TopVideos = vk
 	b.Library = library(in, b.Stories)
+	if lib := b.Library[intel.Meta]; len(lib) > 0 {
+		keep := lib[:0]
+		for _, s := range lib {
+			if !GeneralSite(s) {
+				keep = append(keep, s)
+			}
+		}
+		b.Library[intel.Meta] = keep
+	}
 	b.Mode = modeFor(b.AwayFrom, in.Now)
 	b.StillOpen = stillOpen(in, b.Stories)
 	if b.Mode == ModeReturning {
@@ -2578,4 +2588,47 @@ func TidyHeadline(t, game string) string {
 		}
 	}
 	return strings.TrimSpace(reTrailingSep.ReplaceAllString(t, ""))
+}
+
+// capGeneralSites: a general news site's game tag (Dexerto) brings codes,
+// TikTok and drama to 13 games; at most its 3 newest stories from the
+// last 30 days count, and none is ever Meta (content audit 2026-12-14 §6:
+// Genshin's Dexerto items had a median age of 220 days).
+func capGeneralSites(items []sources.Item, now time.Time) []sources.Item {
+	general := func(it sources.Item) bool {
+		return strings.HasPrefix(it.ID, "dexerto") || strings.EqualFold(it.Source, "Dexerto")
+	}
+	var gen []int
+	for i, it := range items {
+		if general(it) {
+			gen = append(gen, i)
+		}
+	}
+	if len(gen) == 0 {
+		return items
+	}
+	sort.SliceStable(gen, func(a, b int) bool { return items[gen[a]].Published.After(items[gen[b]].Published) })
+	keep := map[int]bool{}
+	for _, i := range gen {
+		if len(keep) == 3 {
+			break
+		}
+		if !now.IsZero() && now.Sub(items[i].Published) > 30*24*time.Hour {
+			continue
+		}
+		keep[i] = true
+	}
+	out := make([]sources.Item, 0, len(items))
+	for i, it := range items {
+		if general(it) && (!keep[i] || intel.Classify(it) == intel.Meta) {
+			continue // never Meta
+		}
+		out = append(out, it)
+	}
+	return out
+}
+
+// GeneralSite: a story from a general news site, never Meta.
+func GeneralSite(s Story) bool {
+	return strings.HasPrefix(s.ID, "dexerto") || strings.EqualFold(s.Source, "Dexerto")
 }

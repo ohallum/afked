@@ -498,3 +498,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Content audit R7: Catch Up rows older than 60 days (an Oct 9 CoD teaser in December) | internal/briefing:TestCatchUpMaxAge |
 | 2026-12-14 | Content audit R8: hashtags and dangling game names in headlines | internal/briefing:TestTidyHeadline |
 | 2026-12-14 | Content audit §1: no MW4 filter (a current CoD title); every CoD story labelled MW4/BO7/WZ/BO6/CDL | internal/catalog:TestCoDTitleLabels |
+| 2026-12-14 | Content audit R3: buff/nerf from meaning (recharge time down is a buff; TFT "200/300 → 235/350" was "300 → 235 (−22%)") | internal/intel:TestDirectionFromSemantics |
+| 2026-12-14 | Content audit R1/R2: change lines without a subject or with a missing number ("scale by for each", "Akshan, W - Brushmaker" tails) | internal/briefing:TestChangeLinesHaveSubjectAndNumber |
+| 2026-12-14 | Content audit §6: Dexerto capped at 3 newest stories from 30 days, never Meta | internal/briefing:TestGeneralSiteCapped |

@@ -93,7 +93,19 @@ func Quantify(f Fact) Change {
 			c.Subject = strings.TrimSpace(c.Subject[:48]) + "…"
 		}
 	}
-	if subj, a, b, ok := arrowSides(f.Text); ok && strings.Contains(f.Text[strings.Index(f.Text, ":")+1:], "(") {
+	if m := reSlashArrow.FindStringSubmatch(f.Text); m != nil {
+		// Per-rank or per-star values ("Final Strike Damage: 200/300 →
+		// 235/350"): the top rank's pair, never one side's last against the
+		// other's first (content audit 2026-12-14 R3: TFT read "300 → 235
+		// (−22%)" for a buff).
+		l, r := strings.Split(m[1], "/"), strings.Split(m[3], "/")
+		c.From, c.To = num(l[len(l)-1]), num(r[len(r)-1])
+		c.Unit = strings.ToLower(firstNonEmpty(m[4], m[2]))
+		if c.From != 0 && c.From != c.To {
+			c.Pct = (c.To - c.From) / math.Abs(c.From) * 100
+			c.Numeric = true
+		}
+	} else if subj, a, b, ok := arrowSides(f.Text); ok && strings.Contains(f.Text[strings.Index(f.Text, ":")+1:], "(") {
 		// Riot style with ratios in brackets: use the base values.
 		c.From, c.To = a, b
 		if subj != "" {
@@ -145,6 +157,8 @@ var (
 	reRankWord   = regexp.MustCompile(`(?i)\branks?\b`)
 	reBlizzPath  = regexp.MustCompile(`^(Dungeons and Raids|Classes|Professions|Items|General|PvP|Quests|Rewards|Creatures and NPCs|World Events)\s+(\p{Lu})`)
 )
+
+var reSlashArrow = regexp.MustCompile(`(\d+(?:[.,]\d+)?(?:\s*/\s*\d+(?:[.,]\d+)?)+)\s*(%|s)?\s*(?:→|->|=>|⇒|\bto\b)\s*(\d+(?:[.,]\d+)?(?:\s*/\s*\d+(?:[.,]\d+)?)+)\s*(%|s)?`)
 
 var reVerbFirst = regexp.MustCompile(`(?i)^\s*(?:increased|decreased|reduced|raised|lowered|improved|adjusted|buffed|nerfed|lengthened|shortened)\s+(?:the\s+)?(.{3,60}?)\s+(?:from|by|to)\b`)
 

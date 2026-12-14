@@ -670,16 +670,8 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			}
 			cyy += h + 10
 		}
-		// Game Discovery ends What's New (handoff §3.7: not on Catch Up).
-		if id == "updates" && st.TabFilter == "" {
-			if ops, h, hits := yourGamesCard(m, b, inner, st); h > 0 {
-				addOps(ops, pad, cyy)
-				for _, h2 := range hits {
-					addHit(h2, pad, cyy)
-				}
-				cyy += h + 12
-			}
-		}
+		// No Game Discovery inside What's New (content audit 2026-12-14
+		// §6: it isn't news and broke the scroll; Discover is its own page).
 	}
 	L.ContentH = cyy + 4
 
