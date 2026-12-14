@@ -31,6 +31,11 @@
 | P1-10 | TF2 Catch Up has no rows; Genshin has no 30-second section | Empty core screen | S | — | — | ⏭ |
 | P1-11 | Discover "Your games" omits WoW Forever (playing now); Fortnite, Halo Infinite and HSR have no art | Discover looks broken for the game you're in | S | — | — | ⏭ |
 
+## Done (founder-approved, 2026-12-14)
+| Item | Evidence |
+|---|---|
+| The Tavern only through WoW Forever: menu entry removed (the tab stays); site copy and FAQ corrected | `layout.TestTavern`, `layout.TestArcadeLanding` |
+
 ## P2: refinement
 | # | Item | Effort |
 |---|---|---|

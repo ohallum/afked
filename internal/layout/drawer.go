@@ -79,9 +79,9 @@ func navItems(b briefing.Briefing) []navItem {
 	}
 	// Build Lab: its own place, for every game (founder, 2026-12-12).
 	items = append(items, navItem{id: NavBuildLab, label: "Build Lab"})
-	// Side Quests (The Tavern handoff §2): one sidebar entry, named and
-	// iconed for the game on screen (The Tavern on WoW Forever).
-	items = append(items, navItem{id: NavArcade, label: arcade.ThemeFor(b.GameKey).Name})
+	// No Side Quests entry (founder, 2026-12-14: "remove the tavern from
+	// the slider bar, should only be accessed through wow"): The Tavern
+	// opens from WoW Forever's own Side Quests tab.
 	return append(items, navItem{id: NavFeedback, label: "Help make AFKed better"}, navItem{id: NavSettings, label: "Settings"}, navItem{id: NavAbout, label: "About AFKed"})
 }
 

@@ -85,8 +85,8 @@ func TestArcadeLanding(t *testing.T) {
 			found = true
 		}
 	}
-	if !found {
-		t.Fatal("no Arcade tab in the menu")
+	if found {
+		t.Fatal("the menu has no Side Quests entry (founder, 2026-12-14): The Tavern opens from WoW Forever only")
 	}
 }
 
@@ -350,12 +350,24 @@ func TestTavern(t *testing.T) {
 			t.Errorf("the Tavern shows %s (WoW games only)", not)
 		}
 	}
+	// Only through WoW (founder, 2026-12-14: "remove the tavern from the
+	// slider bar, should only be accessed through wow"): the menu has no
+	// entry; WoW Forever's own tab is the way in.
 	d := Build(b, UIState{DrawerT: 1}, ApproxMeasurer{}, 560, 1100, arcNow)
-	if !strings.Contains(texts(d), "The Tavern") {
-		t.Fatal("the menu says The Tavern on WoW Forever")
+	for _, h := range d.Hits {
+		if h.Action == ActNav && h.Index == NavArcade {
+			t.Fatal("the menu has a Side Quests entry")
+		}
 	}
-	if !strings.Contains(texts(Build(briefing.Demo(arcNow), UIState{DrawerT: 1}, ApproxMeasurer{}, 560, 1100, arcNow)), "Side Quests") {
-		t.Fatal("the menu says Side Quests elsewhere")
+	if strings.Contains(texts(Build(briefing.Demo(arcNow), UIState{DrawerT: 1}, ApproxMeasurer{}, 560, 1100, arcNow)), "Side Quests") {
+		t.Fatal("the menu shows Side Quests on another game")
+	}
+	tabs := false
+	for _, td := range gameTabs(b) {
+		tabs = tabs || td.id == TabSideQuests
+	}
+	if !tabs {
+		t.Fatal("WoW Forever keeps its Tavern tab")
 	}
 	// The full page: the header's exit, then a run in the Tavern's words.
 	s.Theme = "tavern"
