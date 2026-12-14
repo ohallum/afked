@@ -1,5 +1,39 @@
 [
  {
+  "version": "0.86.0",
+  "date": "2026-12-14",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Steam news works for every Steam game again: one refused request no longer blocks Steam for everyone"
+   },
+   {
+    "kind": "fix",
+    "text": "Opening several games in a row stays fast: AFKed stops checking the game you left"
+   },
+   {
+    "kind": "fix",
+    "text": "Test builds like Halo Infinite – Insider count as the game itself"
+   },
+   {
+    "kind": "new",
+    "text": "Narrow overlays keep minimize, settings, lock and Discord on the bar when they fit, and the tab arrows scroll"
+   },
+   {
+    "kind": "new",
+    "text": "Catch Up ends with what's left in What's New, one tap away"
+   },
+   {
+    "kind": "new",
+    "text": "Fresher videos in Worth Watching, and new heroes lead the catch-up"
+   },
+   {
+    "kind": "new",
+    "text": "Build Lab focuses on Call of Duty and WoW Forever; more popular games are coming soon"
+   }
+  ]
+ },
+ {
   "version": "0.85.0",
   "date": "2026-12-14",
   "changes": [

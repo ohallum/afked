@@ -312,6 +312,16 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Call of Duty › Catch Up: switch every title chip off one by one: when the last goes, all titles are lit and all news shows.
 8. Menu › Help make AFKed better: the banner at the top reads "Players' ideas shape every AFKed update. Add yours."
 
+## AI. v0.86.0: Steam news, briefs in a row, narrow overlay
+1. Open ARK: Survival Ascended, Dota 2 and Apex from My Games: each shows Steam news (no "Couldn't check"). afked.log has no "source cooling down" for api.steampowered.com.
+2. Open ten games from My Games in a row, quickly: the last one loads as fast as the first; the shortcut reopens the last game, not an earlier one.
+3. My Games: no "Halo Infinite - Insider"; launching the Insider build briefs Halo Infinite.
+4. Build Lab: the game picker lists Call of Duty and WoW Forever first, then popular games marked "Coming soon" (Path of Exile 2 among them). No Bad Company 2. Picking a "Coming soon" game says so, with no tools.
+5. At the default compact size: minimize and settings are on the header bar; wider overlays add lock and Discord. "›" on the tab bar shows the next tabs; "‹" comes back.
+6. Dota 2 › Catch Up: "New Hero: Bex & Bogg" first, above "Dota 2 Update - 12/7/2026".
+7. The end of Catch Up: "You're caught up on what matters" and "See the rest in What's New ›" opens What's New.
+8. WoW Forever › Worth Watching: a video from the last day or two, not last week's.
+
 ## AH. v0.85.0: briefing quality
 1. Path of Exile 2 › Catch Up: the first row is "1.0 Full Release is Here!" with GGG's own line about the new classes and Ascendancies. No "958,000 Concurrent Players!", no Nov 29 interview at the top, no "91GB" line under GGG's post.
 2. Path of Exile 2 › What's New: "Fully Releases Soon - What You Need to Know" is gone. Meta: the Knight Sword guide has no "Free PC games : Freebie fest" line.

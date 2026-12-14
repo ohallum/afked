@@ -8,6 +8,15 @@
 
 
 
+## 2026-12-14 — v0.86.0: Steam news unblocked, briefs in a row, narrow overlay, Build Lab focus
+- **Critical:** one Steam app's 403 blocked every game's Steam news for a week. A refused address now blocks only itself; old blocks are cleared.
+- **Briefs in a row:** opening a game stops the last game's check (no pile-up, no false cooldown, no stale current briefing).
+- **Detection:** test builds (Halo Infinite – Insider) are the main game.
+- **Narrow overlay:** header buttons fit to space; "›" scrolls the tabs.
+- **Intelligence:** Dota 2's new hero leads; the developer's post leads its trailer; Worth Watching favours fresh videos; Fortnite gets Epic's YouTube channel.
+- **Build Lab:** CoD and WoW Forever live; popular games "Coming soon".
+- **Catch Up's end:** "You're caught up on what matters", with a link to What's New.
+
 ## 2026-12-14 — v0.85.0: product excellence, week 1 (benchmark, accuracy, relevance, Path of Exile 2)
 - **Directive:** saved (`docs/PRODUCT-EXCELLENCE-DIRECTIVE.md`); audit in `docs/AUDIT-2026-12-14-product-excellence.md`; single backlog in `docs/BACKLOG.md`.
 - **Benchmark (P1-1):**
