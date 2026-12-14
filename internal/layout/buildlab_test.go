@@ -1003,3 +1003,45 @@ func TestLabComingSoon(t *testing.T) {
 		t.Fatalf("coming-soon workspace: %q, %d hits", txt, len(H))
 	}
 }
+
+// TestUnsavedWorkSurvives (audit v0.86 P0-4): Gear Progression with
+// unsaved changes, open another saved build, come back to Gear
+// Progression: the changes are still there. The confirm offers Save and
+// open, Discard and open, Keep editing.
+func TestUnsavedWorkSurvives(t *testing.T) {
+	g := labGames()[0]
+	lib := []buildlab.Build{{ID: "m1", Name: "QA Test Mage A", Game: g.Key, Tool: "notes", Config: buildlab.Config{"note": "mage"}}}
+	s := &LabState{Games: labGames(), Game: g, Tool: "loadout", View: "edit"}
+	s.Ensure()
+	s.Draft.Config["weapon"] = "XM4"
+	s.Dirty = true
+	s.Do("view:library", lib)
+	s.Do("open:m1", lib)
+	tx := texts(Build(briefing.Demo(labNow), UIState{Page: PageBuildLab, Lab: s, LabLibrary: lib}, ApproxMeasurer{}, 900, 2000, labNow))
+	for _, want := range []string{"Save and open", "Discard and open", "Keep editing"} {
+		if !strings.Contains(tx, want) {
+			t.Fatalf("the confirm has no %q", want)
+		}
+	}
+	if e := s.Do("opensave:m1", lib); !e.Save || e.OpenAfter != "m1" {
+		t.Fatalf("Save and open: %+v", e)
+	}
+	// Opened without saving (another path), then back to the tool: kept.
+	s.Open(lib[0])
+	s.Do("tool:loadout", lib)
+	if s.Draft.Config["weapon"] != "XM4" || !s.Dirty {
+		t.Fatalf("Gear Progression's unsaved work was reset: %v", s.Draft.Config)
+	}
+	// Switching tools and back keeps it too; discarding really discards.
+	s.Do("tool:notes", lib)
+	s.Do("tool:loadout", lib)
+	if s.Draft.Config["weapon"] != "XM4" {
+		t.Fatal("switching tools reset the work")
+	}
+	s.Do("open:m1", lib)
+	s.Do("openok:m1", lib)
+	s.Do("tool:loadout", lib)
+	if s.Draft.Config["weapon"] == "XM4" {
+		t.Fatal("Discard and open kept the discarded work")
+	}
+}

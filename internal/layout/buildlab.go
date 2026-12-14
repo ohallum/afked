@@ -617,11 +617,26 @@ func labLibrary(m Measurer, s *LabState, st UIState, pad, w float64, now time.Ti
 		H = append(H, Hit{X: pad, Y: y, W: w - 150, H: rh, Action: ActLab, URL: "open:" + b.ID, Key: true, Tip: "Open in the Workspace"})
 		y += rh + 8
 		if s.ConfirmOpen == b.ID {
-			O = append(O, xcard(pad, y-4, w, 44, Mix(TokAccent, T.CardBg, 0.1), Mix(TokAccent, T.CardBg, 0.5)),
-				Op{Kind: OpText, X: pad + 14, Y: y + 8, Text: trimTo(m, "Your current build has unsaved changes. Open “"+b.Name+"” anyway?", FontSmall, w-250), Font: FontSmall, Color: T.Text})
-			O = append(O, Op{Kind: OpText, X: pad + w - 220, Y: y + 8, Text: "Discard and open", Font: FontSmallB, Color: T.Danger}, Op{Kind: OpText, X: pad + w - 80, Y: y + 8, Text: "Keep editing", Font: FontSmallB, Color: T.Text2})
-			H = append(H, Hit{X: pad + w - 226, Y: y, W: 136, H: 32, Action: ActLab, URL: "openok:" + b.ID, Key: true, Tip: "Your unsaved changes are lost"}, Hit{X: pad + w - 86, Y: y, W: 84, H: 32, Action: ActLab, URL: "openno", Key: true, Tip: "Go back to it and save"})
-			y += 48
+			O = append(O, xcard(pad, y-4, w, 68, Mix(TokAccent, T.CardBg, 0.1), Mix(TokAccent, T.CardBg, 0.5)),
+				Op{Kind: OpText, X: pad + 14, Y: y + 8, Text: trimTo(m, "Your current build has unsaved changes. Save it first?", FontSmall, w-28), Font: FontSmall, Color: T.Text})
+			// Save / Discard / Cancel (audit v0.86 P0-4), on their own row.
+			bx := pad + 14
+			by := y + 30
+			for _, a := range []struct {
+				label, cmd, tip string
+				col             Color
+			}{
+				{"Save and open", "opensave:" + b.ID, "Save your changes to My Builds, then open " + b.Name, TokBrandAfkPurple},
+				{"Discard and open", "openok:" + b.ID, "Your unsaved changes are lost", T.Danger},
+				{"Keep editing", "openno", "Go back to your build", T.Text2},
+			} {
+				bw := m.Width(a.label, FontSmallB) + 20
+				O = append(O, Op{Kind: OpRoundRect, X: bx, Y: by, W: bw, H: 28, Radius: 14, Fill: Mix(a.col, T.CardBg, 0.18)},
+					Op{Kind: OpText, X: bx + 10, Y: by + (28-lineH(FontSmallB))/2, Text: a.label, Font: FontSmallB, Color: a.col})
+				H = append(H, Hit{X: bx, Y: by, W: bw, H: 28, Action: ActLab, URL: a.cmd, Key: true, Tip: a.tip})
+				bx += bw + 8
+			}
+			y += 72
 		}
 		if s.ConfirmDel == b.ID {
 			O = append(O, xcard(pad, y-4, w, 44, Mix(T.Danger, T.CardBg, 0.1), Mix(T.Danger, T.CardBg, 0.5)),

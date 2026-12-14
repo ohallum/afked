@@ -193,6 +193,17 @@ func (o *Overlay) labCommand(cmd string) {
 	case eff.Save && o.Lab.Save != nil:
 		s.Draft = o.Lab.Save(cur)
 		s.Dirty = false
+		if eff.OpenAfter != "" { // Save and open (audit v0.86 P0-4)
+			for _, b := range lib {
+				if b.ID == eff.OpenAfter {
+					s.Open(b)
+					s.Notice = "Saved, then opened " + b.Name
+				}
+			}
+			if o.Lab.UseTool != nil {
+				go o.Lab.UseTool(s.Tool, s.Game.Key)
+			}
+		}
 	case eff.Duplicate && o.Lab.Duplicate != nil:
 		if b, ok := o.Lab.Duplicate(eff.ID); ok {
 			s.Open(b)

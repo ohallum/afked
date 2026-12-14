@@ -44,6 +44,10 @@ type LabState struct {
 	CmpA, CmpB  string
 	ConfirmDel  string
 	ConfirmOpen string // a saved build waiting while the draft has unsaved changes
+	// Kept: each game and tool's unsaved draft, set aside when the player
+	// switches tool or game and given back on return (audit v0.86 P0-4:
+	// going back to Gear Progression had silently reset it).
+	Kept map[string]KeptDraft
 	SugIdx      int    // the highlighted weapon suggestion
 	ImportText  string
 	ImportErr   string
@@ -147,6 +151,7 @@ type Effect struct {
 	CopyCode, CopyLink, SaveFile, SaveImage            bool
 	Compared                                           bool
 	ID                                                 string
+	OpenAfter                                          string // after saving, open this saved build
 	Text                                               string
 }
 
@@ -169,8 +174,37 @@ func (s *LabState) Ensure() {
 		s.Tool = ts[0].ID
 	}
 	if s.Draft.Tool != s.Tool || s.Draft.Game != s.Game.Key {
-		s.newDraft()
+		s.restoreOrNew()
 	}
+}
+
+// KeptDraft: an unsaved draft and its undo history.
+type KeptDraft struct {
+	Draft      buildlab.Build
+	Undo, Redo []buildlab.Config
+}
+
+// keep sets an unsaved draft aside (nothing to keep when it's saved).
+func (s *LabState) keep() {
+	if !s.Dirty || s.Draft.Tool == "" {
+		return
+	}
+	if s.Kept == nil {
+		s.Kept = map[string]KeptDraft{}
+	}
+	s.Kept[s.Draft.Game+"|"+s.Draft.Tool] = KeptDraft{Draft: s.Draft, Undo: s.Undo, Redo: s.Redo}
+}
+
+// restoreOrNew gives back the tool's kept draft, or starts a new one.
+func (s *LabState) restoreOrNew() {
+	k := s.Game.Key + "|" + s.Tool
+	if d, ok := s.Kept[k]; ok {
+		delete(s.Kept, k)
+		s.Draft, s.Undo, s.Redo, s.Dirty, s.Field = d.Draft, d.Undo, d.Redo, true, ""
+		s.Notice = "Your unsaved changes are back"
+		return
+	}
+	s.newDraft()
 }
 
 func (s *LabState) newDraft() {
@@ -280,6 +314,10 @@ func (s *LabState) PickListed() {
 
 // Open a saved build in the editor.
 func (s *LabState) Open(b buildlab.Build) {
+	if b.ID == "" || b.ID != s.Draft.ID {
+		s.keep() // another build: unsaved work waits for its tool
+	}
+	delete(s.Kept, b.Game+"|"+b.Tool) // the opened build is this tool's draft now
 	s.Draft = b
 	s.Draft.Config = b.Config.Clone()
 	s.Tool, s.View, s.Undo, s.Redo, s.Dirty, s.Field = b.Tool, "edit", nil, nil, false, ""
@@ -431,6 +469,7 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 	case "pickgame":
 		s.PickGame = !s.PickGame
 	case "game":
+		s.keep()
 		for _, g := range s.Games {
 			if g.Key == arg {
 				s.Game = g
@@ -441,8 +480,12 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 		s.Ensure()
 		return Effect{UseTool: true}
 	case "tool":
+		if arg == s.Draft.Tool && s.Draft.Game == s.Game.Key {
+			return Effect{} // already here: nothing to reset
+		}
+		s.keep()
 		s.Tool = arg
-		s.newDraft()
+		s.restoreOrNew()
 		return Effect{UseTool: true}
 	case "choice":
 		id, v, _ := strings.Cut(arg, "=")
@@ -547,16 +590,24 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 		return Effect{SaveImage: true}
 	case "open", "openok":
 		// Unsaved changes ask first (audit 2026-12-14 v0.81.1: opening a
-		// saved build silently threw them away).
+		// saved build silently threw them away): Save and open, Discard
+		// and open, or Keep editing (audit v0.86 P0-4).
 		if name == "open" && s.Dirty && arg != s.Draft.ID {
 			s.ConfirmOpen = arg
 			return Effect{}
 		}
 		s.ConfirmOpen = ""
 		if b, ok := find(arg); ok {
+			if name == "openok" {
+				s.Dirty = false // discarded: nothing to set aside
+			}
 			s.Open(b)
 			return Effect{UseTool: true}
 		}
+	case "opensave":
+		// Save the current build, then open the other one.
+		s.ConfirmOpen = ""
+		return Effect{Save: true, OpenAfter: arg}
 	case "openno":
 		s.ConfirmOpen, s.View = "", "edit" // back to the unsaved build
 	case "fav":
