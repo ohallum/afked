@@ -156,6 +156,11 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			// Said first, with the reason, and the ways to find videos
 			// right under it (audit 2026-12-14 P1-7).
 			msg := "AFKed's video sources have nothing about " + briefing.ShortName(b.GameName) + " from the last 30 days. These links find the newest on YouTube and Twitch:"
+			if b.VideosSeen == 0 {
+				// No videos at all: not "nothing in 30 days" (audit v0.86:
+				// 12 games claimed that with no channel followed).
+				msg = "AFKed doesn't follow a video channel for " + briefing.ShortName(b.GameName) + " yet, or couldn't reach it on this check. These links find the newest on YouTube and Twitch:"
+			}
 			for _, ln := range Wrap(m, msg, FontBody, w-4, 3) {
 				ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
 				y += lineH(FontBody)

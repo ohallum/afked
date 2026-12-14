@@ -137,7 +137,9 @@ func TestWatchEmptyExplains(t *testing.T) {
 		Intel:    catalog.ProfileFor("steam-381210"),
 		Settings: store.Settings{FirstRunLookbackD: 30}})
 	tx := texts(Build(b, UIState{Tab: tabID("media")}, ApproxMeasurer{}, 560, 1e5, catchNow))
-	i, j := strings.Index(tx, "video sources have nothing about Dead by Daylight"), strings.Index(tx, "on YouTube ↗")
+	// No video came at all: it says AFKed follows no channel or couldn't
+	// reach it, never "nothing in 30 days" (audit v0.86).
+	i, j := strings.Index(tx, "doesn't follow a video channel for Dead by Daylight yet"), strings.Index(tx, "on YouTube ↗")
 	if i < 0 || j < 0 || i > j || strings.Contains(tx, "No recent videos") {
 		t.Fatalf("empty Watch: %s", tx)
 	}
@@ -170,5 +172,25 @@ func TestPatchCardWholeLines(t *testing.T) {
 				t.Fatalf("voice lines marked a nerf: %+v", f)
 			}
 		}
+	}
+}
+
+// TestWatchEmptyHonest (audit v0.86: 12 games said "nothing … from the last
+// 30 days" with no channel followed): "nothing in 30 days" only when the
+// sources did return videos, all older.
+func TestWatchEmptyHonest(t *testing.T) {
+	old := item("v", "Dead by Daylight killer tier list", "Otzdarva", sources.CatVideo, 60*24*time.Hour)
+	old.Kind, old.Role, old.Views = "video", "creator", 1000
+	b := briefing.Build(briefing.Input{GameKey: "steam-381210", GameName: "Dead by Daylight", Now: catchNow, CachedAt: catchNow,
+		Items: []sources.Item{old, item("p", "Dead by Daylight patch 9.4.0", "Steam", sources.CatPatch, 24*time.Hour, "Killer changes.")},
+		Intel: catalog.ProfileFor("steam-381210"), Settings: store.Settings{FirstRunLookbackD: 30}})
+	if b.VideosSeen != 1 {
+		t.Fatalf("videos seen %d", b.VideosSeen)
+	}
+	b.TopVideos, b.Creators = nil, nil
+	ops, _, _ := watchTab(ApproxMeasurer{}, b, UIState{}, 560, catchNow)
+	tx := texts(Layout{Content: ops})
+	if !strings.Contains(tx, "video sources have nothing about") || strings.Contains(tx, "doesn't follow") {
+		t.Fatalf("old videos only: %s", tx)
 	}
 }

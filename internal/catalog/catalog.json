@@ -328,6 +328,7 @@
     {
       "id": "steam-1086940",
       "name": "Baldur's Gate 3",
+      "youtube": ["@larianstudios"],
       "creators": [
         "LarianStudios"
       ],
@@ -637,6 +638,7 @@
     {
       "id": "steam-381210",
       "name": "Dead by Daylight",
+      "youtube": ["@DeadbyDaylight"],
       "steamAppID": 381210,
       "exe": [
         "deadbydaylight-win64-shipping.exe"
@@ -1368,6 +1370,7 @@
     {
       "id": "bnet-hearthstone",
       "name": "Hearthstone",
+      "youtube": ["@Hearthstone"],
       "exe": [
         "hearthstone.exe"
       ],
@@ -3970,6 +3973,7 @@
     {
       "id": "steam-3932890",
       "name": "Escape from Tarkov",
+      "youtube": ["@BattlestateGames"],
       "steamAppID": 3932890,
       "exe": [
         "EscapeFromTarkov.exe"
@@ -4073,6 +4077,7 @@
     {
       "id": "steam-1364780",
       "name": "Street Fighter 6",
+      "youtube": ["@StreetFighter"],
       "steamAppID": 1364780,
       "exe": [
         "StreetFighter6.exe"

@@ -313,6 +313,9 @@ type Briefing struct {
 	Art            string // game art URL (Steam header) when available
 	// Creators: this game's top creators and their links (Creators tab).
 	Creators []Creator
+	// VideosSeen: videos the sources returned for the game, any age (0:
+	// AFKed follows no channel for it, or couldn't reach them this time).
+	VideosSeen int
 	// CreatorDays: the window the creators list covers (30, or 90 when
 	// 30 days found fewer than 10).
 	CreatorDays int
@@ -732,6 +735,11 @@ func Build(in Input) Briefing {
 		b.Stories = append(b.Stories[:pos], append([]Story{sp}, b.Stories[pos:]...)...)
 	}
 	b.Creators, b.CreatorDays = creators(in, b) // after the sponsored slot: story indices are final
+	for _, it := range in.Items {
+		if it.Kind == "video" || it.Category == sources.CatVideo {
+			b.VideosSeen++
+		}
+	}
 	for s := range srcSet {
 		b.Sources = append(b.Sources, s)
 	}
