@@ -425,3 +425,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.81.1 P1: the TTK (body) value changed with accuracy | internal/buildlab:TestTTKBodyIgnoresAccuracy |
 | 2026-12-14 | Audit v0.81.1 P1 (acceptance 10): a "Buff" chip held a ▼ line; mixed stories read "Buffs & nerfs", and a Buff/Nerf row shows its change or is dropped | internal/briefing:TestChipPolarity |
 | 2026-12-14 | Audit v0.81.1 P1: "Winterspring Blood Sample ()": a URL stripped from inside brackets left them empty (the URL also ate the closing bracket) | internal/sources:TestNoEmptyBrackets |
+| 2026-12-14 | Audit v0.81.1 P1: HSR's Catch Up said "5 new stories", showed 2 and ended "That's everything new"; at the default width the unread rest is now linked | internal/layout:TestNarrowCatchUpLinksTheRest |
+| 2026-12-14 | Audit v0.81.1 P1 (acceptance 9): "honkai star rail" (no colon) found nothing | internal/layout:TestSearchIgnoresPunctuation |
+| 2026-12-14 | Audit v0.81.1 P1 (acceptance 9): a stale "0 results in AFKed for Baldur's Gate 3" label; the count names the query | internal/layout:TestSearchScopeFollowsQuery |

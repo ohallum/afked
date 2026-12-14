@@ -159,7 +159,7 @@ func shareEnd(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, flo
 	}
 	if b.NewsCount() > 0 { // a nothing-new briefing already says it's caught up, up top
 		var o []Op
-		o, y = caughtUpEnd(m, b, f, w, y)
+		o, y = caughtUpEnd(m, b, f, w, y, st.MoreLinked)
 		ops = append(ops, o...)
 	}
 	center(f.Share.Headline, FontHeadline, T.Text, 2)
@@ -204,7 +204,7 @@ func xpBadgeOps(m Measurer, x, y float64) []Op {
 
 // caughtUpEnd: "✓ You're all caught up." / "Less scrolling. More gaming."
 // and a short rule, from y. Returns the ops and the y below.
-func caughtUpEnd(m Measurer, b briefing.Briefing, f personality.FooterCopy, w, y float64) ([]Op, float64) {
+func caughtUpEnd(m Measurer, b briefing.Briefing, f personality.FooterCopy, w, y float64, moreLinked bool) ([]Op, float64) {
 	T := Theme
 	var ops []Op
 	// The freshness line stays honest: "All caught up" only after a
@@ -216,6 +216,9 @@ func caughtUpEnd(m Measurer, b briefing.Briefing, f personality.FooterCopy, w, y
 		// at the end of a list of new stories, the list has ended.
 		if n, _ := unreadSummary(b); n > 0 {
 			status = "That's everything new"
+			if moreLinked {
+				status = "That's the catch-up" // the rest is one tap above
+			}
 		}
 	}
 	sw := m.Width(status, FontSmall)

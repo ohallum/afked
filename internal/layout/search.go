@@ -119,7 +119,9 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 		res := b.Search(st.Query)
 		n := len(res)
 		if n > 0 || !otherGame {
-			hd := count(n, "result", "results") + " in AFKed for " + briefing.ShortName(b.GameName)
+			// The query it's for, always (audit 2026-12-14 v0.81.1: a stale
+			// "0 results in AFKed for Baldur's Gate 3" under a new query).
+			hd := count(n, "result", "results") + " for “" + trimTo(m, strings.TrimSpace(st.Query), FontSmallB, inner*0.5) + "” in " + briefing.ShortName(b.GameName)
 			add([]Op{{Kind: OpText, X: 2, Y: 0, Text: hd, Font: FontSmallB, Color: T.Text2}}, nil, lineH(FontSmallB))
 		}
 		// Grouped by kind, best group first (founder, 2026-12-11: "videos,

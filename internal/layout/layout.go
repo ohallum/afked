@@ -272,6 +272,7 @@ type UIState struct {
 	// SkipVideos: the curated top already showed Worth Watching, so the
 	// sections below don't repeat it.
 	SkipVideos bool
+	MoreLinked bool // Catch Up linked the unread rest to What's New above its end
 	// LoadFrac: the loading bar's displayed fill (eased by the overlay).
 	LoadFrac float64
 	// Signature loading animation clock (seconds): AnimT since the loading

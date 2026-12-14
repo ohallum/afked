@@ -90,3 +90,26 @@ func TestCatchUpExpands(t *testing.T) {
 		t.Fatalf("the patch row names its changes with sizes once (closed %d, open %d arrows); opened, it adds the counts", countIn(closed, "→"), countIn(open, "→"))
 	}
 }
+
+// TestNarrowCatchUpLinksTheRest (audit 2026-12-14 v0.81.1): at the
+// default 400 px width, Catch Up never ends "That's everything new" over
+// unread stories it didn't show: it links "N more in What's New ›".
+func TestNarrowCatchUpLinksTheRest(t *testing.T) {
+	b := briefing.Demo(catchNow)
+	L := Build(b, UIState{}, ApproxMeasurer{}, 400, 1e5, catchNow)
+	if countIn(L, "more in what's new") != 1 {
+		t.Fatal("narrow Catch Up must link the unread rest")
+	}
+	if countIn(L, "that's everything new") != 0 {
+		t.Fatal("\"That's everything new\" over stories not shown")
+	}
+	linked := false
+	for _, h := range L.Hits {
+		if h.Action == ActTab && strings.Contains(h.Tip, "What's New") {
+			linked = true
+		}
+	}
+	if !linked {
+		t.Fatal("the link opens What's New")
+	}
+}

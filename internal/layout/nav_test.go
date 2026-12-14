@@ -649,8 +649,21 @@ func TestSearchScopeFollowsQuery(t *testing.T) {
 		}
 	}
 	// Searching the open game's own content keeps its scope.
-	if tx := texts(Build(b, UIState{Page: PageSearch, Query: "relic"}, ApproxMeasurer{}, 760, 1200, now)); !strings.Contains(tx, "0 results in AFKed for Honkai: Star Rail") {
+	// The count names the query it's for (audit 2026-12-14 v0.81.1).
+	if tx := texts(Build(b, UIState{Page: PageSearch, Query: "relic"}, ApproxMeasurer{}, 760, 1200, now)); !strings.Contains(tx, "0 results for “relic” in Honkai: Star Rail") {
 		t.Fatalf("own scope: %s", tx)
+	}
+}
+
+// TestSearchIgnoresPunctuation (audit 2026-12-14 v0.81.1, acceptance 9):
+// "honkai star rail" finds Honkai: Star Rail; "baldurs gate" finds
+// Baldur's Gate 3.
+func TestSearchIgnoresPunctuation(t *testing.T) {
+	for q, want := range map[string]string{"honkai star rail": "Honkai: Star Rail", "Honkai Star Rail": "Honkai: Star Rail", "baldurs gate": "Baldur's Gate 3"} {
+		hits := SearchGames(q, 3)
+		if len(hits) == 0 || hits[0].Name != want {
+			t.Errorf("%q → %v, want %s", q, hits, want)
+		}
 	}
 }
 

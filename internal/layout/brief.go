@@ -340,6 +340,43 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		}
 		cy += g.ContentH
 	}
+	// Narrow overlays (the default 400 px) have no "Everything else"
+	// section: unread stories not shown above are one tap away, never
+	// "That's everything new" over them (audit 2026-12-14 v0.81.1: HSR
+	// said 5 new stories, showed 2 and called it everything).
+	if !wide && depthOf(st) != DepthQuick { // Important view trims it, as on wide
+		shown := map[string]bool{}
+		for _, h := range L.Hits {
+			if h.InContent && h.Index >= 0 && h.Index < len(b.Stories) {
+				shown[storyKey(b.Stories[h.Index])] = true
+			}
+		}
+		if b.Edge != nil && b.Edge.Index >= 0 && b.Edge.Index < len(b.Stories) {
+			shown[storyKey(b.Stories[b.Edge.Index])] = true
+		}
+		more := 0
+		for _, sx := range b.Stories {
+			if k := storyKey(sx); !sx.Sponsored && isNewIntel(sx) && !b.IsViewed(sx) && !shown[k] {
+				shown[k] = true
+				more++
+			}
+		}
+		wn := -1
+		for _, td := range gameTabs(b) {
+			if td.label == "What's New" {
+				wn = td.id
+			}
+		}
+		if wn >= 0 && more > 0 {
+			lbl := fmt.Sprintf("%d more in What's New ›", more)
+			lw := m.Width(lbl, FontBodyB()) + 32
+			add([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: lw, H: 40, Radius: 20, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.2), Border: T.Divider, HasBorder: true},
+				{Kind: OpText, X: 16, Y: (40 - lineH(FontBodyB())) / 2, Text: lbl, Font: FontBodyB(), Color: T.Text}}, pad, cy)
+			addHit(Hit{X: 0, Y: 0, W: lw, H: 40, Action: ActTab, Index: wn, Key: true, Tip: "Open What's New"}, pad, cy)
+			cy += 56
+			st.MoreLinked = true
+		}
+	}
 	// The end of the briefing: caught up, then share (founder handoff,
 	// 2026-12-11).
 	if eo, eh, eh2 := shareEnd(m, b, st, inner); eh > 0 {

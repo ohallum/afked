@@ -4,6 +4,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"unicode"
 
 	"afked/internal/catalog"
 )
@@ -65,7 +66,7 @@ func loadGameIndex() []GameHit {
 // SearchGames: catalog games matching q (a name or alias that starts with
 // it ranks first, then one containing it), at most n.
 func SearchGames(q string, n int) []GameHit {
-	q = strings.ToLower(strings.TrimSpace(q))
+	q = foldName(q)
 	if len([]rune(q)) < 2 {
 		return nil
 	}
@@ -77,6 +78,7 @@ func SearchGames(q string, n int) []GameHit {
 	for _, h := range loadGameIndex() {
 		best := 0
 		for _, nm := range h.names {
+			nm = foldName(nm)
 			switch {
 			case nm == q:
 				best = max(best, 3)
@@ -104,4 +106,22 @@ func SearchGames(q string, n int) []GameHit {
 		res = append(res, o.h)
 	}
 	return res
+}
+
+// foldName: a name as typed or listed, compared without case or
+// punctuation ("honkai star rail" finds "Honkai: Star Rail"; audit
+// 2026-12-14 v0.81.1).
+func foldName(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(s) {
+		switch {
+		case unicode.IsLetter(r) || unicode.IsDigit(r):
+			b.WriteRune(r)
+		case r == '\'' || r == '’':
+			// "baldur's" = "baldurs"
+		default:
+			b.WriteRune(' ')
+		}
+	}
+	return strings.Join(strings.Fields(b.String()), " ")
 }
