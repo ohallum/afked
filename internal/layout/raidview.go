@@ -15,7 +15,7 @@ import (
 var arenaBg = map[string]Color{"molten": 0x1A0E0B, "dragon": 0x170C12, "jungle": 0x0B150F, "desert": 0x18130B, "necropolis": 0x100D17, "frozen": 0x0B1219, "void": 0x130B1C}
 
 var kindCol = map[string]Color{"fire": arcFire, "poison": 0x7BD34A, "frost": 0x6EC8FF, "shadow": 0x8B5CF6, "sand": 0xD9B26F, "nature": 0x4ADE80, "arcane": 0xE879F9,
-	"blood": 0xE11D48, "void": 0xA855F7, "holy": 0xFDE68A}
+	"blood": 0xE11D48, "void": 0xA855F7, "holy": 0xFDE68A, "polarity": 0xF43F5E, "marks": 0x8B5CF6}
 
 var enemyCol = map[string]Color{"whelp": 0xF97316, "elemental": 0xFF6B35, "zombie": 0x9CA3AF, "skeleton": 0xD6D3D1, "panther": 0x334155, "scarab": 0xA16207,
 	"slime": 0x84CC16, "son": 0xB91C1C, "guard": 0x64748B, "spinner": 0xCBD5E1, "swarm": 0x57534E, "tentacle": 0x7C3AED}
@@ -117,10 +117,10 @@ func raidHUD(m Measurer, s *ArcadeState, x, y, w float64, reduce bool) ([]Op, fl
 	if f.Doom > 0 {
 		add(fmt.Sprintf("Doom %.1f", f.Doom), 0x8B5CF6)
 	}
-	if f.Polarity > 0 {
-		add("Charge +", 0xE879F9)
-	} else if f.Polarity < 0 {
-		add("Charge −", 0x6EC8FF)
+	if f.Polarity > 0 && f.Enc == 14 {
+		add("Your charge: +  (stand on the + side)", 0xE879F9)
+	} else if f.Polarity < 0 && f.Enc == 14 {
+		add("Your charge: −  (stand on the − side)", 0x6EC8FF)
 	}
 	if f.Stacks >= 1 {
 		add(fmt.Sprintf("Buffet ×%d", int(f.Stacks)), arcFire)
@@ -187,15 +187,13 @@ func raidView(m Measurer, s *ArcadeState, a [4]float64, reduce bool) []Op {
 		g := float64(i) / 8
 		O = append(O, Op{Kind: OpRoundRect, X: a[0], Y: py(g), W: S, H: 1, Fill: grid}, Op{Kind: OpRoundRect, X: px(g), Y: a[1], W: 1, H: S, Fill: grid})
 	}
-	// The Four Marks: each corner's hold on you.
-	if f.Enc == 15 && f.Phase == "fight" {
-		for q, mk := range f.Marks {
-			qx, qy := float64(q&1)*0.5, float64(q>>1)*0.5
-			if mk > 0.2 {
-				O = append(O, Op{Kind: OpRoundRect, X: px(qx), Y: py(qy), W: S / 2, H: S / 2, Fill: 0x8B5CF6, Alpha: math.Min(0.35, mk*0.07)})
-			}
-			lbl := fmt.Sprintf("×%d", int(mk))
-			O = append(O, Op{Kind: OpText, X: px(qx + 0.02 + 0.42*float64(q&1)), Y: py(qy + 0.02 + 0.42*float64(q>>1)), Text: lbl, Font: FontSmallB, Color: 0xC4B5FD})
+	// The Four Marks: a rider in each corner (original shapes).
+	if f.Enc == 15 {
+		riders := []Color{0xE5E7EB, 0xEF4444, 0x8B5CF6, 0x22C55E}
+		for q := 0; q < 4; q++ {
+			cx, cy := 0.06+0.88*float64(q&1), 0.06+0.88*float64(q>>1)
+			O = append(O, disc(px(cx), py(cy), 13, 0x0D0B14, 0), ring(px(cx), py(cy), 13, riders[q], 2.5, 0), disc(px(cx), py(cy)-3, 5, riders[q], 0),
+				Op{Kind: OpRoundRect, X: px(cx) - 7, Y: py(cy) + 3, W: 14, H: 6, Radius: 3, Fill: riders[q]})
 		}
 	}
 	for _, z := range f.Zones {
@@ -217,8 +215,10 @@ func raidView(m Measurer, s *ArcadeState, a [4]float64, reduce bool) []Op {
 				O = append(O, Op{Kind: OpText, X: px(x) - m.Width("SAFE", FontSmallB)/2, Y: py(y) - 9, Text: "SAFE", Font: FontSmallB, Color: 0x34D399})
 			default:
 				O = append(O, Op{Kind: OpRoundRect, X: px(z.X), Y: py(z.Y), W: z.W * S, H: z.H * S, Fill: c, Alpha: 0.07})
-				big := Font{Size: 40, Line: 46, Weight: 800}
-				O = append(O, Op{Kind: OpText, X: px(z.X+z.W/2) - m.Width(z.Label, big)/2, Y: py(0.5) - 23, Text: z.Label, Font: big, Color: Mix(c, 0x0D0B14, 0.5)})
+				big := Font{Size: 48, Line: 54, Weight: 800}
+				O = append(O, Op{Kind: OpText, X: px(z.X+z.W/2) - m.Width(z.Label, big)/2, Y: py(0.5) - 27, Text: z.Label, Font: big, Color: Mix(c, 0x0D0B14, 0.6)})
+				side := z.Label + " side"
+				O = append(O, Op{Kind: OpText, X: px(z.X+z.W/2) - m.Width(side, FontSmallB)/2, Y: py(0.5) + 30, Text: side, Font: FontSmallB, Color: Mix(c, 0x0D0B14, 0.6)})
 			}
 			continue
 		}
@@ -259,10 +259,19 @@ func raidView(m Measurer, s *ArcadeState, a [4]float64, reduce bool) []Op {
 			O = append(O, Op{Kind: OpRoundRect, X: px(float64(z.Q) * 0.25), Y: a[1], W: S / 4, H: S, Fill: fill, Alpha: al})
 		case "quad":
 			for q := 0; q < 4; q++ {
-				if q != z.Q {
+				if q != z.Q && !warn && !(z.Safe2 && q == z.Q2) {
 					O = append(O, Op{Kind: OpRoundRect, X: px(float64(q&1) * 0.5), Y: py(float64(q>>1) * 0.5), W: S / 2, H: S / 2, Fill: fill, Alpha: al})
 				}
 			}
+			// The safe corner, said plainly: SAFE now, NEXT while it warns.
+			qx, qy := px(float64(z.Q&1)*0.5), py(float64(z.Q>>1)*0.5)
+			lbl, lc, la := "SAFE", Color(0x34D399), 0.16
+			if warn {
+				lbl, lc, la = "NEXT", 0xFDE68A, 0.08+0.14*prog
+			}
+			O = append(O, Op{Kind: OpRoundRect, X: qx + 3, Y: qy + 3, W: S/2 - 6, H: S/2 - 6, Radius: 8, Fill: lc, Alpha: la, Border: lc, HasBorder: true})
+			bf := Font{Size: 22, Line: 26, Weight: 800}
+			O = append(O, Op{Kind: OpText, X: qx + (S/2-m.Width(lbl, bf))/2, Y: qy + S/4 - 13, Text: lbl, Font: bf, Color: lc})
 		case "half":
 			hx, hy, hw, hh := 0.0, 0.0, 1.0, 1.0
 			switch z.Q {
@@ -530,7 +539,7 @@ func CauseName(c string) string {
 	if n, ok := map[string]string{"fire": "Stood in the fire", "nature": "Missed a step in the Safety Dance", "poison": "Poison", "frost": "Frost",
 		"shadow": "A shadow fissure", "sand": "A sand trap", "arcane": "Arcane charge", "blood": "Blood bolts", "void": "The void", "holy": "Holy bolts",
 		"beam": "Caught in the glare", "living bomb": "Went off outside the safe zone", "adrenaline": "Burned out on adrenaline", "flame buffet": "Flame buffet (break line of sight!)",
-		"blood siphon": "Blood siphon without the poison", "decimate": "Decimate", "polarity": "Wrong charge", "marks": "Too many marks",
+		"blood siphon": "Blood siphon without the poison", "decimate": "Decimate", "polarity": "On the wrong side for your charge", "marks": "Outside the safe corner",
 		"doom": "Inevitable doom", "frost blast": "Frost blast (hide behind the ice)", "whelp": "Whelps", "panther": "Panthers", "zombie": "The dead",
 		"skeleton": "The dead", "spinner": "A whirlwind", "swarm": "The swarm", "scarab": "Scarabs", "slime": "Slimes", "son": "The sons", "guard": "A crypt guard",
 		"elemental": "A fire elemental"}[c]; ok {

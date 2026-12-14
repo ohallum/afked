@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.80.2",
+  "date": "2026-12-13",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Endless Raid: Polarity Shift now lights up the side that doesn't match your charge before it blows, and The Four Marks shows a SAFE corner and the NEXT one, moving clockwise."
+   }
+  ]
+ },
+ {
   "version": "0.80.1",
   "date": "2026-12-13",
   "changes": [

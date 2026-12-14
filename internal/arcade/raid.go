@@ -94,6 +94,8 @@ type Zone struct {
 	R0         float64
 	W, H       float64
 	Q          int
+	Safe2      bool // quad: a second safe quadrant, Q2 (the next one, while it glows)
+	Q2         int
 	VX, VY, VR float64 // drift and growth per second
 	Start      float64 // run time the warning starts
 	Warn, Life float64
@@ -728,7 +730,7 @@ func (r *RaidRun) inZone(z *Zone, px, py float64) bool {
 		if py >= 0.5 {
 			q |= 2
 		}
-		return q != z.Q
+		return q != z.Q && !(z.Safe2 && q == z.Q2)
 	case "half": // Q 0 top, 1 right, 2 bottom, 3 left
 		switch z.Q {
 		case 0:
@@ -933,21 +935,7 @@ func (r *RaidRun) debuffs(dt float64) {
 			}
 		}
 	}
-	if r.Polarity != 0 {
-		r.PolarityCheck -= dt
-		if r.PolarityCheck <= 0 {
-			// + on the left, − on the right (also marked with symbols).
-			ok := (r.Polarity > 0) == (r.X < 0.5)
-			if !ok {
-				r.Inv = 0
-				r.hurt(28, "polarity")
-			}
-			r.PolarityCheck = math.Max(2.5, 5-0.2*float64(r.Tier))
-			if r.rng.Intn(2) == 0 {
-				r.Polarity = -r.Polarity
-			}
-		}
-	}
+	// Polarity is checked by its own zones (Polarity Shift).
 }
 
 // --- helpers for encounters ---

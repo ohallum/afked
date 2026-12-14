@@ -219,3 +219,61 @@ func TestRaidEndless(t *testing.T) {
 		t.Fatalf("practice moved on to encounter %d", p.Enc+1)
 	}
 }
+
+// TestRaidReadable (founder, 2026-12-13: "I don't understand how the +
+// minus boss fight works… and the 4 horseman one"): both now follow a
+// rule you can see. Polarity Shift: only the half that doesn't match your
+// charge blows, so standing on your own sign's side never hurts. The Four
+// Marks: one lit corner is safe and the next one moves clockwise to an
+// adjacent corner, so following the safe corner never hurts.
+func TestRaidReadable(t *testing.T) {
+	r := NewRaid(3, false, 15, 1)
+	for r.Tick < 60*40 {
+		x := 0.25
+		if r.Polarity < 0 {
+			x = 0.75
+		}
+		r.SetInput(FireInput{Mouse: true, MX: x, MY: 0.5})
+		r.Step()
+		if r.Cause == "polarity" || r.DamageTaken > 0 {
+			t.Fatalf("standing on your own sign's side hurt (%s)", r.Cause)
+		}
+	}
+	m := NewRaid(4, false, 16, 1)
+	last, done, seen := -1, 0, false
+	for m.Tick < 60*40 {
+		if m.Completed != done { // practice restarts the encounter (and its rotation)
+			last, done = -1, m.Completed
+		}
+		// Stand in the corner of the most recent safe zone that's active.
+		safe := -1 // walk to the corner marked NEXT as soon as it glows
+		for _, z := range m.Zones {
+			if z.Shape == "quad" && m.ZonePhase(z) >= 1 {
+				safe = z.Q
+			}
+		}
+		if safe >= 0 {
+			if last >= 0 && safe != last {
+				order := []int{0, 1, 3, 2}
+				i := 0
+				for k, q := range order {
+					if q == last {
+						i = k
+					}
+				}
+				if order[(i+1)%4] != safe {
+					t.Fatalf("the safe corner jumped from %d to %d (not clockwise)", last, safe)
+				}
+			}
+			last, seen = safe, true
+			m.SetInput(FireInput{Mouse: true, MX: 0.25 + 0.5*float64(safe&1), MY: 0.25 + 0.5*float64(safe>>1)})
+		}
+		m.Step()
+		if m.DamageTaken > 0 { // tier 1: the corners are the only hazard
+			t.Fatal("following the safe corner hurt")
+		}
+	}
+	if !seen {
+		t.Fatal("no safe corner appeared")
+	}
+}
