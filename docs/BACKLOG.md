@@ -46,6 +46,12 @@
 - **Path of Exile 1 (steam-238960):** not checked yet; it gets the same rules.
 - **The Conquerors of Wraeclast league:** no league summary from GGG's own post (the Steam summary is clipped at source).
 
+## From the founder's live test, 2026-12-14 (v0.86.0): still open
+- **Fortnite logo:** needs Epic's official logo file from its press kit, plus its usage terms (founder to supply the file; same process as the WoW, League and VALORANT logos).
+- **Path of Exile (original):** its catch-up shows Path of Exile 2 guides ("Path of Exile" matches both). Low priority: PoE 2 is what players play.
+- **Watch rework and a Creators tab:** founder asked; plan proposed. Ranking every video AFKed finds needs a YouTube API key (credential decision).
+- **New sources:** any permitted feed or official channel can be added per game (catalog + docs/SOURCES.md); the founder to say which games feel thin.
+
 ## P2: refinement
 | # | Item | Effort |
 |---|---|---|
