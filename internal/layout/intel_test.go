@@ -275,3 +275,33 @@ func TestTopicsAreSeparateBlocks(t *testing.T) {
 		t.Fatalf("%d topics, %d headings, %d markers", len(shown), heads, markers)
 	}
 }
+
+// TestReadStoriesLoseNew (founder, 2026-12-14: "the new things should no
+// longer have the new bubble by it when I click it").
+func TestReadStoriesLoseNew(t *testing.T) {
+	b := intelBrief(t, "steam-1938090", "Call of Duty", store.IntelPrefs{},
+		item("a", "Best Warzone long range loadout after the Reloaded update", "Dexerto", sources.CatGuide, 3*time.Hour, "The meta long range build."),
+		item("b", "Black Ops 7 Zombies Easter egg guide: how to get the wonder weapon", "Dexerto", sources.CatGuide, 5*time.Hour))
+	count := func(b briefing.Briefing) int {
+		ops, _, _ := intelModule(ApproxMeasurer{}, b, UIState{}, nil, 620, catchNow)
+		n := 0
+		for _, op := range ops {
+			if op.Kind == OpText && op.Text == "NEW" {
+				n++
+			}
+		}
+		return n
+	}
+	if count(b) == 0 {
+		t.Skip("no NEW rows")
+	}
+	b.Viewed = map[string]bool{}
+	for _, s := range b.Stories {
+		for _, id := range briefing.ViewIDs(s) {
+			b.Viewed[id] = true
+		}
+	}
+	if n := count(b); n != 0 {
+		t.Fatalf("%d read stories still say NEW", n)
+	}
+}

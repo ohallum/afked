@@ -663,7 +663,7 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 		winapi.SetTimer(o.hwnd, animID, 33)
 		return
 	}
-	if keepScroll && o.st.Minimized && o.visible && b.GameKey == o.b.GameKey && b.NewsCount() > o.b.NewsCount() && b.NewsCount() > o.st.MiniSeen && !o.miniLaunch {
+	if keepScroll && o.st.Minimized && o.visible && b.GameKey == o.b.GameKey && layout.UnreadCount(b) > layout.UnreadCount(o.b) && layout.UnreadCount(b) > o.st.MiniSeen && !o.miniLaunch {
 		o.notifyMinimized(b)
 	}
 	o.b = b
@@ -3065,7 +3065,7 @@ func (o *Overlay) minimize() {
 	o.miniScroll = o.st.Scroll // reopening returns exactly here (founder, 2026-12-11)
 	o.closeSearch()
 	o.st.Minimized = true
-	o.st.MiniSeen = o.b.NewsCount()
+	o.st.MiniSeen = layout.UnreadCount(o.b)
 	o.st.Fresh = nil
 	o.st.Hover = layout.HoverKey{}
 	o.rememberStories()
@@ -3128,7 +3128,7 @@ func (o *Overlay) quickRestore() {
 		o.show(o.b, false)
 		return
 	}
-	hasNew := o.b.NewsCount() > o.st.MiniSeen
+	hasNew := layout.UnreadCount(o.b) > o.st.MiniSeen
 	o.restoreFromMini()
 	o.miniDX = 0
 	o.relayout()
@@ -3211,7 +3211,20 @@ func (o *Overlay) notifyMinimized(b briefing.Briefing) {
 // up (never taking focus) with the pulse, teaser and sound; otherwise
 // nothing appears (handoff 2026-12-11: closed counts as minimized).
 func (o *Overlay) notifyClosed(b briefing.Briefing) {
-	if o.visible || o.loading || o.b.GameKey != b.GameKey {
+	route := routeClosed(o.visible, o.st.Minimized, o.loading, o.b.GameKey == b.GameKey)
+	if route == routeMinimized {
+		// Time to Play minimizes, and the app counts that as closed: its
+		// finds arrive here. Update the small icon as a minimized one
+		// (count, pulse, teaser, sound) instead of dropping them (founder,
+		// 2026-12-14: "notification sound doesnt seem to be working when
+		// new things come in"; the icon's count went stale too).
+		o.show(b, true)
+		return
+	}
+	if route == routeDrop {
+		if o.Logf != nil {
+			o.Logf("notify: %s update not shown (AFKed open or busy, or another game)", b.GameName)
+		}
 		return // open (updates in place), or another game
 	}
 	known := map[string]bool{}
@@ -3236,7 +3249,7 @@ func (o *Overlay) notifyClosed(b briefing.Briefing) {
 	if !any {
 		return
 	}
-	prevCount := o.b.NewsCount()
+	prevCount := layout.UnreadCount(o.b)
 	o.b = b
 	o.st = layout.UIState{Expanded: map[int]bool{}, Minimized: true, MiniSeen: prevCount}
 	o.miniKnown = known

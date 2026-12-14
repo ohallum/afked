@@ -865,7 +865,7 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 		Op{Kind: OpRoundRect, X: ip, Y: y, W: lw, H: 20, Radius: 4, Fill: Mix(TokAccent, bg, 0.22)},
 		Op{Kind: OpText, X: ip + 6, Y: y + 2, Text: lbl, Font: FontBadge, Color: T.AccentSoft},
 	)
-	if b.LatestPatchNew {
+	if b.LatestPatchNew && !b.IsViewed(*b.LatestPatch) {
 		nw := m.Width("NEW", FontBadge) + 12
 		ops = append(ops,
 			Op{Kind: OpRoundRect, X: ip + lw + 8, Y: y, W: nw, H: 20, Radius: 4, Fill: Mix(T.Success, bg, 0.2)},
@@ -1460,10 +1460,12 @@ func patchSummaryCard(m Measurer, b briefing.Briefing, st UIState, w float64, no
 	ops = append(ops,
 		Op{Kind: OpRoundRect, X: ip, Y: y, W: lw, H: 20, Radius: 4, Fill: Mix(TokAccent, bg, 0.22)},
 		Op{Kind: OpText, X: ip + 6, Y: y + 2, Text: lbl, Font: FontBadge, Color: T.AccentSoft})
-	nw := m.Width("NEW", FontBadge) + 12
-	ops = append(ops,
-		Op{Kind: OpRoundRect, X: ip + lw + 8, Y: y, W: nw, H: 20, Radius: 4, Fill: Mix(T.Success, bg, 0.2)},
-		Op{Kind: OpText, X: ip + lw + 14, Y: y + 2, Text: "NEW", Font: FontBadge, Color: T.Success})
+	if b.LatestPatchNew && !b.IsViewed(*p) { // read: no NEW (founder, 2026-12-14)
+		nw := m.Width("NEW", FontBadge) + 12
+		ops = append(ops,
+			Op{Kind: OpRoundRect, X: ip + lw + 8, Y: y, W: nw, H: 20, Radius: 4, Fill: Mix(T.Success, bg, 0.2)},
+			Op{Kind: OpText, X: ip + lw + 14, Y: y + 2, Text: "NEW", Font: FontBadge, Color: T.Success})
+	}
 	when := "Released " + briefing.Ago(p.Published, now)
 	ops = append(ops, Op{Kind: OpText, X: w - ip - m.Width(when, FontSmall), Y: y + 2, Text: when, Font: FontSmall, Color: T.Text2})
 	y += 30

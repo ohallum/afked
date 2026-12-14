@@ -246,10 +246,39 @@ func TestMiniCountOpensWhatsNew(t *testing.T) {
 		t.Fatalf("clicking the count hits %+v", got)
 	}
 	nothing := b
-	nothing.Stories = nil
+	nothing.Stories, nothing.LatestPatch = nil, nil
 	for _, h := range Build(nothing, UIState{Minimized: true}, ApproxMeasurer{}, 760, 900, now).Hits {
-		if h.Action == ActMinimize && h.Index == 2 && nothing.NewsCount() == 0 {
+		if h.Action == ActMinimize && h.Index == 2 && UnreadCount(nothing) == 0 {
 			t.Fatal("no count, no count button")
 		}
 	}
+}
+
+// TestMiniCountIsUnread (founder, 2026-12-14: "the totals for
+// notifications on the minimize arent adding up to totals in that game"):
+// the small icon counts unread stories, as the header does; read stories
+// lose their NEW chip.
+func TestMiniCountIsUnread(t *testing.T) {
+	b := briefing.Demo(catchNow)
+	b.Viewed = map[string]bool{}
+	for _, id := range briefing.ViewIDs(b.Stories[0]) {
+		b.Viewed[id] = true
+	}
+	want := UnreadCount(b)
+	if want >= b.NewsCount() {
+		t.Fatalf("demo: unread %d, all %d", want, b.NewsCount())
+	}
+	L := Build(b, UIState{Minimized: true}, ApproxMeasurer{}, 760, 900, catchNow)
+	if !strings.Contains(allText(L), "\n"+fmt.Sprint(want)+"\n") && !hasOpText(L, fmt.Sprint(want)) {
+		t.Fatalf("icon count isn't the unread %d: %q", want, allText(L))
+	}
+}
+
+func hasOpText(L Layout, s string) bool {
+	for _, op := range append(append([]Op{}, L.Header...), L.Content...) {
+		if op.Text == s {
+			return true
+		}
+	}
+	return false
 }

@@ -354,3 +354,10 @@ func TabSignals(b briefing.Briefing, now time.Time) map[int]TabSignal {
 func NewVideo(b briefing.Briefing, v briefing.Story) bool {
 	return isNewIntel(v) && !b.AwayFrom.IsZero() && v.Published.After(b.AwayFrom) && !b.IsViewed(v)
 }
+
+// UnreadCount: unread stories, as the header's "N new stories" and the
+// minimized icon's badge count them.
+func UnreadCount(b briefing.Briefing) int {
+	n, _ := unreadSummary(b)
+	return n
+}

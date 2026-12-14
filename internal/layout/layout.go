@@ -1353,7 +1353,10 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 		{Kind: OpPath, X: 16, Y: wy, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple}}
 	tip := "Open AFKed"
 	var badge Hit
-	if n := b.NewsCount(); n > 0 {
+	// Unread stories, the same count as the header's "N new stories"
+	// (founder, 2026-12-14: "the totals for notifications on the minimize
+	// arent adding up": it counted read stories too).
+	if n, _ := unreadSummary(b); n > 0 {
 		lbl := fmt.Sprint(n)
 		if n > 99 {
 			lbl = "99+"

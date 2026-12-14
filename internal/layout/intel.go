@@ -297,7 +297,10 @@ func intelRow(m Measurer, b briefing.Briefing, mb briefing.MetaBrief, r briefing
 		cops, cw := chipOp(m, 0, y, "ESTABLISHED", T.Text2, T.CardBg)
 		ops = append(ops, cops...)
 		tx = cw + 8
-	} else if s.Fresh || (!s.Earlier && !s.Older) {
+	} else if (s.Fresh || (!s.Earlier && !s.Older)) && !b.IsViewed(s) {
+		// Read stories lose NEW (founder, 2026-12-14: "when I scroll
+		// through and see it, the new things should no longer have the new
+		// bubble by it when I click it").
 		cops, cw := chipOp(m, 0, y, "NEW", T.Success, T.CardBg)
 		ops = append(ops, cops...)
 		tx = cw + 8
