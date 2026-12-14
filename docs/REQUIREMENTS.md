@@ -188,6 +188,6 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Rule 1: leaks/disputed below confirmed; never established | Implemented | briefing:TestLeaksRankLast |
 | Rule 8: right game/edition only (CoD titles, RS3, comparisons, communities) | Implemented | sources:TestOSRSNoRS3, TestLeaksAndComparisons; catalog:TestCommunitiesOwnGameOnly |
 | Honest states: checking resolves, failed checks and empty sources say so | Implemented | app:TestCheckingAlwaysResolves; layout:TestHeaderNeverFalselyChecking, TestEmptyCatchUpExplains, TestWatchEmptyExplains, TestMetaOnlyMeta |
-| Cold load ≤ 2.5 s with progress | Partial: progress shows from the first frame; prefetching other games is blocked by the founder's "never all the games at once" rule | app:TestFirstOpenShowsProgress |
+| Cold load ≤ 2.5 s with progress | Decided (founder, 2026-12-14): no prefetch, only the game you're in ("dont want lots of API calls"). Progress shows from the first frame | app:TestFirstOpenShowsProgress |
 | Build Lab audit items (focus, loadouts, class gear, talents, compare/share/import, stats, enchants) | Implemented; item icons and BiS enchant data depend on the weekly data jobs | layout:TestLabFieldFocus and the 2026-12-14 rows in REGRESSIONS.md |
 | FC 25 install shows FC 27 news | Deferred: product decision | — |
