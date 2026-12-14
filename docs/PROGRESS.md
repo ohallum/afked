@@ -8,6 +8,21 @@
 
 
 
+## 2026-12-14 — v0.88.0: v0.86 audit P0s and first P1s, Discover search, seasonal loading screen
+- **P0:**
+  - one edition guard (retail WoW vs Forever; DMZ as MW4);
+  - every gear list cleaned (unique rings/trinkets, no neck enchants);
+  - All Side Quests reachable;
+  - unsaved Build Lab work kept per tool, with Save / Discard / Keep editing.
+- **P1:**
+  - Practice Arena progress survives rule changes;
+  - one event, one row;
+  - no player-count brags (PoE2 leads with GGG);
+  - no Insider in Discover;
+  - one CoD entry and PoE2 first in the Build Lab picker;
+  - Esc does nothing on home.
+- **Added:** Discover search; the seasonal theme on the loading screen.
+
 ## 2026-12-14 — v0.87.0: animated seasonal logos, notifications after Time to Play
 - **Seasonal logos (ADR 0032):** 11 new animated themes on the header and the awake small icon. Automatic Seasonal follows the approved calendar; any theme can be picked in the Locker; Inferno stays level 100.
 - **Lightweight:** a frame swaps only the logo's shapes and repaints only its box: 51 ms → 17 µs. The Inferno outline cache leak is fixed.

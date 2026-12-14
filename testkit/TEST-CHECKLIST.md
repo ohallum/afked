@@ -312,6 +312,19 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Call of Duty › Catch Up: switch every title chip off one by one: when the last goes, all titles are lit and all news shows.
 8. Menu › Help make AFKed better: the banner at the top reads "Players' ideas shape every AFKed update. Add yours."
 
+## AK. v0.88.0: v0.86 audit fixes, Discover search, seasonal loading screen
+1. World of Warcraft (retail) › Catch Up: no WoW Forever items (no Hyjal Summit, Barrow Deeps or Forever hotfixes). Call of Duty: no MW4 or DMZ (the "MW4 and Warzone Season 1 Reloaded" post may stay: it's Warzone's season too).
+2. Build Lab › WoW Forever › Gear Progression: Combat Rogue Dungeon gear and every other list: no trinket or ring twice, no neck enchant, enchants read "Agility +9".
+3. The Tavern tab › All Side Quests ›: the full list opens; Loot Goblin and Don't Stand in the Fire start.
+4. Gear Progression with "Unsaved changes" › My Builds › open another build: Save and open / Discard and open / Keep editing. Open it with Discard? Your gear changes are gone. Open via any other way, then Gear Progression: your changes are back.
+5. Don't Stand in the Fire › Practice Arena: tiers 1–2 fully open (your best tier was 3); Living Bomb at tier 1 or 2 practises; standing still fails it.
+6. Escape from Tarkov: one outage row with "+ N more sources". Warframe: one Tau row. WoW Forever What's New: the podcast once, no "Ditto…" caption.
+7. Path of Exile 2: first row GGG's "1.0 Full Release is Here!"; no 958,000 or "Million Players" anywhere.
+8. Discover: no Halo Infinite - Insider; a search box at the top: type "path", Path of Exile 2 appears; click it, its briefing opens.
+9. Build Lab › game picker: one Call of Duty entry; Path of Exile 2 is the first "Coming soon" game.
+10. A briefing: Esc closes what's open, goes back to Catch Up from another tab, and then does nothing (no collapse).
+11. Open a game: the loading screen's big logo has the Christmas lights and snow.
+
 ## AJ. v0.87.0: seasonal logos, notifications
 1. Open any game: the header logo shows Christmas (lights flickering one by one, snow falling, a glow on the letters) and keeps moving while AFKed is open. Note CPU in Task Manager with AFKed open: it should stay low (a fraction of a percent).
 2. Locker › Logo effect: Automatic Seasonal is equipped; pick Cosmic, then Haunted, then Classic: the header changes at once, no restart. AFKed Inferno shows locked below level 100.

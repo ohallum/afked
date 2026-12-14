@@ -1,5 +1,39 @@
 [
  {
+  "version": "0.88.0",
+  "date": "2026-12-14",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Search in Discover: find any game and open its briefing"
+   },
+   {
+    "kind": "new",
+    "text": "The seasonal logo now dresses up the loading screen too"
+   },
+   {
+    "kind": "fix",
+    "text": "World of Warcraft's briefing no longer shows WoW Forever news"
+   },
+   {
+    "kind": "fix",
+    "text": "Gear lists never wear the same ring or trinket twice, and necks aren't enchanted"
+   },
+   {
+    "kind": "fix",
+    "text": "Opening another build or switching tools keeps your unsaved changes"
+   },
+   {
+    "kind": "fix",
+    "text": "One story per event: an outage reported by four sites is one row"
+   },
+   {
+    "kind": "fix",
+    "text": "All Side Quests from The Tavern opens every game"
+   }
+  ]
+ },
+ {
   "version": "0.87.0",
   "date": "2026-12-14",
   "changes": [
