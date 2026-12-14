@@ -982,8 +982,7 @@
         "Vandiril",
         "lolesports",
         "Caedrel",
-        "Doublelift",
-        "YamatoCannon"
+        "Doublelift"
       ],
       "communities": [
         {
@@ -1054,7 +1053,7 @@
       "id": "mojang-minecraft",
       "name": "Minecraft",
       "creators": [
-        "MumboJumbo",
+        "ThatMumboJumbo",
         "xisumavoid",
         "Grian",
         "ilmango"
@@ -1249,7 +1248,6 @@
         "KarQ",
         "Flats",
         "Emongg",
-        "Spilo",
         "Jay3"
       ],
       "communities": [
@@ -1697,7 +1695,6 @@
       "name": "Rocket League",
       "creators": [
         "SunlessKhan",
-        "JSTN",
         "Musty"
       ],
       "steamAppID": 252950,
@@ -2598,7 +2595,6 @@
       "aliases": ["EA FC 27", "FC 27", "FC27"],
       "creators": [
         "easportsfc",
-        "Tekkz",
         "Nepenthez",
         "Bateson87"
       ],
@@ -2723,8 +2719,7 @@
       "id": "jagex-osrs",
       "name": "Old School RuneScape",
       "creators": [
-        "Settled",
-        "B0aty",
+        "settledrs",
         "Mmorpg"
       ],
       "steamAppID": 1343370,
@@ -4105,10 +4100,8 @@
       "name": "Teamfight Tactics",
       "creators": [
         "Mortdog",
-        "Frodan",
         "k3soju",
-        "Dishsoap",
-        "Setsuko"
+        "Dishsoap"
       ],
       "aliases": [
         "TFT"
@@ -4170,9 +4163,6 @@
     {
       "id": "steam-1364780",
       "name": "Street Fighter 6",
-      "creators": [
-        "Sajam"
-      ],
       "youtube": ["@StreetFighter"],
       "steamAppID": 1364780,
       "exe": [
