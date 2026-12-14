@@ -73,7 +73,7 @@ func main() {
 			break
 		}
 		searches++
-		vids, err := top(key, g.Name, since)
+		vids, err := top(key, g.Name, matchTerms(g.Name, g.Aliases), since)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "%s: %v\n", g.Name, err)
 			if strings.Contains(err.Error(), "HTTP 403") {
@@ -114,7 +114,7 @@ func get(u string, v any) error {
 	return json.NewDecoder(resp.Body).Decode(v)
 }
 
-func top(key, game, since string) ([]Video, error) {
+func top(key, game string, terms []string, since string) ([]Video, error) {
 	q := url.Values{"part": {"snippet"}, "type": {"video"}, "order": {"viewCount"}, "maxResults": {"15"},
 		"q": {game}, "publishedAfter": {since}, "relevanceLanguage": {"en"}, "safeSearch": {"moderate"}, "key": {key}}
 	var s struct {
@@ -135,7 +135,7 @@ func top(key, game, since string) ([]Video, error) {
 	var out []Video
 	for _, it := range s.Items {
 		// The game must be in the title: search also returns loosely related videos.
-		if !strings.Contains(strings.ToLower(it.Snippet.Title), strings.ToLower(strings.SplitN(game, ":", 2)[0])) {
+		if !titleNames(it.Snippet.Title, terms) {
 			continue
 		}
 		th := it.Snippet.Thumbnails["high"].URL
@@ -169,4 +169,63 @@ func top(key, game, since string) ([]Video, error) {
 		out = out[:10]
 	}
 	return out, nil
+}
+
+// matchTerms: the names a video title may use for the game. Creators write
+// "CS2", "FFXIV" or "Rainbow Six Siege", not the store name, so the
+// catalog's aliases count, as do the name without its brand prefix or
+// edition suffix and with roman numerals as digits.
+func matchTerms(name string, aliases []string) []string {
+	var out []string
+	add := func(s string) {
+		s = strings.ToLower(strings.TrimSpace(s))
+		if len(s) >= 3 {
+			out = append(out, s)
+		}
+	}
+	base := strings.SplitN(name, ":", 2)[0]
+	for _, n := range append([]string{name, base}, aliases...) {
+		add(n)
+		t := n
+		for _, p := range []string{"Tom Clancy's ", "Marvel's ", "Sid Meier's "} {
+			t = strings.TrimPrefix(t, p)
+		}
+		for _, sfx := range []string{" DIRECTOR'S CUT", " Online", " Remastered"} {
+			t = strings.TrimSuffix(t, sfx)
+		}
+		add(t)
+		f := strings.Fields(t)
+		if len(f) > 1 {
+			if d, ok := roman[strings.ToUpper(f[len(f)-1])]; ok {
+				add(strings.Join(f[:len(f)-1], " ") + " " + d)
+			}
+		}
+	}
+	return out
+}
+
+var roman = map[string]string{"II": "2", "III": "3", "IV": "4", "V": "5", "VI": "6", "VII": "7", "VIII": "8", "IX": "9", "X": "10", "XI": "11", "XII": "12", "XIV": "14", "XVI": "16"}
+
+// titleNames: the title names the game as a whole word or phrase.
+func titleNames(title string, terms []string) bool {
+	t := " " + strings.ToLower(title) + " "
+	for _, w := range terms {
+		i := strings.Index(t, w)
+		for i >= 0 {
+			before, after := t[i-1], t[i+len(w)]
+			if !isWordByte(before) && !isWordByte(after) {
+				return true
+			}
+			j := strings.Index(t[i+1:], w)
+			if j < 0 {
+				break
+			}
+			i += 1 + j
+		}
+	}
+	return false
+}
+
+func isWordByte(c byte) bool {
+	return c >= 'a' && c <= 'z' || c >= '0' && c <= '9'
 }

@@ -780,6 +780,7 @@
     {
       "id": "steam-359550",
       "name": "Tom Clancy's Rainbow Six Siege",
+      "aliases": ["Rainbow Six Siege", "R6 Siege"],
       "steamAppID": 359550,
       "exe": [
         "rainbowsix.exe",
@@ -1410,6 +1411,7 @@
     {
       "id": "bnet-sc2",
       "name": "StarCraft II",
+      "aliases": ["StarCraft 2", "SC2"],
       "youtube": [
         "@StarCraft"
       ],
@@ -2376,6 +2378,7 @@
     {
       "id": "steam-39210",
       "name": "FINAL FANTASY XIV Online",
+      "aliases": ["Final Fantasy XIV", "FFXIV", "FF14"],
       "steamAppID": 39210,
       "exe": [
         "ffxiv_dx11.exe"
@@ -2425,6 +2428,7 @@
     {
       "id": "steam-2208920",
       "name": "Assassin's Creed Valhalla",
+      "aliases": ["AC Valhalla"],
       "creators": [
         "assassinscreed"
       ],
@@ -2509,6 +2513,7 @@
     {
       "id": "steam-1817190",
       "name": "Marvel's Spider-Man: Miles Morales",
+      "aliases": ["Miles Morales"],
       "creators": [
         "InsomniacGames"
       ],
@@ -2693,6 +2698,7 @@
     {
       "id": "steam-440",
       "name": "Team Fortress 2",
+      "aliases": ["TF2"],
       "creators": [
         "Valve"
       ],
@@ -3235,6 +3241,7 @@
     {
       "id": "steam-2622380",
       "name": "ELDEN RING NIGHTREIGN",
+      "aliases": ["Nightreign"],
       "steamAppID": 2622380,
       "exe": [
         "nightreign.exe"
@@ -3334,6 +3341,7 @@
     {
       "id": "steam-236850",
       "name": "Europa Universalis IV",
+      "aliases": ["EU4"],
       "steamAppID": 236850,
       "exe": [
         "eu4.exe"
@@ -3569,6 +3577,7 @@
     {
       "id": "steam-374320",
       "name": "DARK SOULS III",
+      "aliases": ["Dark Souls 3"],
       "steamAppID": 374320,
       "exe": [
         "DarkSoulsIII.exe"
@@ -3723,6 +3732,7 @@
     {
       "id": "steam-2215430",
       "name": "Ghost of Tsushima DIRECTOR'S CUT",
+      "aliases": ["Ghost of Tsushima"],
       "steamAppID": 2215430,
       "exe": [
         "GhostOfTsushima.exe"

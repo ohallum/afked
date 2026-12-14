@@ -490,3 +490,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.86: Watch with no videos at all says AFKed follows no channel or couldn't reach it, never "nothing in 30 days" (kept only when the sources returned older videos); official channels added for Dead by Daylight, Tarkov, SF6, BG3, Hearthstone | internal/layout:TestWatchEmptyHonest |
 | 2026-12-14 | Watch kept one video per game: the duplicate check dropped ?v= so every YouTube link looked the same | internal/briefing:TestEveryVideoIsItsOwnLink |
 | 2026-12-14 | Top videos from any creator come from the daily afked.ai file (no key on the PC; 30-day limit; edition uses base game) | internal/sources:TestTopVideosFromDailyFile |
+| 2026-12-14 | First YouTube run found nothing for 11 games: creators write "CS2", "FFXIV", "Dark Souls 3", not the store name | cmd/videosnap:TestVideoTitlesUseNicknames |
