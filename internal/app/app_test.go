@@ -1830,3 +1830,52 @@ func TestFirstOpenShowsProgress(t *testing.T) {
 		t.Fatalf("progress %v", pu.steps)
 	}
 }
+
+type countingImages struct {
+	mu   sync.Mutex
+	urls []string
+}
+
+func (r *countingImages) Prefetch(ctx context.Context, urls []string) int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.urls = append(r.urls, urls...)
+	return len(urls)
+}
+
+// TestShowGameFetchesThumbnails (founder, 2026-12-14): Elden Ring opened
+// from search (its cache recent, so no refresh) showed blank video
+// thumbnails until a refresh; opening it now fetches them, Shorts past
+// the 40 newest stories included, and redraws.
+func TestShowGameFetchesThumbnails(t *testing.T) {
+	a, ui, _, _ := newApp(t, &fakeFetcher{})
+	rec := &countingImages{}
+	a.Images = rec
+	key := "steam-1245620"
+	a.state.Games[key] = &store.GameState{Name: "ELDEN RING", SteamAppID: 1245620, Shown: map[string]int64{}}
+	var items []sources.Item
+	for i := 0; i < 50; i++ {
+		items = append(items, sources.Item{ID: fmt.Sprint("n", i), Title: fmt.Sprint("News ", i), URL: fmt.Sprint("https://example.com/", i), Published: a.Now().Add(-time.Duration(i) * time.Minute)})
+	}
+	short := sources.Item{ID: "s", Title: "Who is Ensha? | Lore Shorts", URL: "https://www.youtube.com/shorts/Y9zzGCslnag", Image: "https://i2.ytimg.com/vi/Y9zzGCslnag/hqdefault.jpg", Published: a.Now().Add(-5 * time.Hour)}
+	items = append(items, short)
+	if err := a.Store.SaveNews(key, store.CachedNews{FetchedAt: a.Now(), Items: items}); err != nil {
+		t.Fatal(err)
+	}
+	if !a.ShowGame(key) {
+		t.Fatal("not shown")
+	}
+	a.bg.Wait()
+	rec.mu.Lock()
+	got := strings.Join(rec.urls, " ")
+	rec.mu.Unlock()
+	if !strings.Contains(got, short.Image) {
+		t.Fatalf("the Short's thumbnail wasn't fetched: %s", got)
+	}
+	ui.mu.Lock()
+	n := len(ui.updates)
+	ui.mu.Unlock()
+	if n == 0 {
+		t.Fatal("the briefing isn't redrawn once its pictures arrive")
+	}
+}

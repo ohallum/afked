@@ -1040,6 +1040,26 @@ func (a *App) ShowGame(key string) bool {
 	a.mu.Unlock()
 	a.setOnScreen(b.GameKey)
 	a.UI.Show(b)
+	if !stale && !fresh && len(items) > 0 {
+		// A briefing from the cache never went through a refresh, which is
+		// what downloads pictures (founder, 2026-12-14: Elden Ring opened
+		// from search in WoW Forever showed blank thumbnails until a
+		// refresh). Fetch them now and redraw.
+		appID := gs.SteamAppID
+		a.bg.Add(1)
+		go func() {
+			defer a.bg.Done()
+			if a.prefetchImages(key, appID, items) == 0 {
+				return
+			}
+			a.mu.Lock()
+			cur, on := a.last, a.lastVisible
+			a.mu.Unlock()
+			if on && cur.GameKey == key {
+				a.UI.Update(cur)
+			}
+		}()
+	}
 	return true
 }
 
@@ -1204,9 +1224,9 @@ func (a *App) refresh(ctx context.Context, key string, appID int) ([]sources.Ite
 
 // prefetchImages caches the pictures a briefing for this game can show:
 // game art, the newest stories' thumbnails and Game Discovery art.
-func (a *App) prefetchImages(key string, appID int, items []sources.Item) {
+func (a *App) prefetchImages(key string, appID int, items []sources.Item) int {
 	if a.Images == nil {
-		return
+		return 0
 	}
 	urls := []string{sources.SteamLogo(appID), sources.SteamHero(appID), sources.SteamHeader(appID), a.brandLogo(key)}
 	recent := append([]sources.Item(nil), items...)
@@ -1227,6 +1247,18 @@ func (a *App) prefetchImages(key string, appID int, items []sources.Item) {
 			break
 		}
 		urls = append(urls, it.Image)
+	}
+	// Every video the Watch tab can list, Shorts included (founder,
+	// 2026-12-14: Shorts beyond the 40 newest stories had no thumbnail).
+	nv := 0
+	for _, it := range recent {
+		if nv == 36 {
+			break
+		}
+		if it.Image != "" && strings.Contains(it.URL, "youtube.com/") {
+			urls = append(urls, it.Image)
+			nv++
+		}
 	}
 	// Official entity icons named in recent stories (e.g. LoL champions).
 	if icons := a.entityIcons(key); len(icons) > 0 {
@@ -1268,10 +1300,12 @@ func (a *App) prefetchImages(key string, appID int, items []sources.Item) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 	defer cancel()
-	if n := a.Images.Prefetch(ctx, urls); n > 0 {
+	n := a.Images.Prefetch(ctx, urls)
+	if n > 0 {
 		a.Log("images: cached %d for %s", n, key)
 	}
 	a.lookupArt(ctx) // My Games entries still without a picture
+	return n
 }
 
 func mergeItems(fresh []sources.Item, cached *store.CachedNews) []sources.Item {
