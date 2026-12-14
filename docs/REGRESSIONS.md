@@ -485,3 +485,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.86 AI3: an installed test build (Halo Infinite - Insider) isn't listed in Discover | internal/app:TestInsiderNotInDiscover |
 | 2026-12-14 | Audit v0.86 AI4: Build Lab's picker has one Call of Duty entry and Path of Exile 2 leads Coming soon | internal/app:TestLabPickerOneCoDPoE2First |
 | 2026-12-14 | Audit v0.86: Esc closes one layer, then goes back to Catch Up from another tab, and does nothing on the briefing's home (no collapse to the small icon) | internal/layout:TestEscIsAStack |
+| 2026-12-14 | Founder: Discover has a search box: it filters your games and suggestions and finds any other game AFKed knows, with an honest empty result | internal/layout:TestDiscoverSearch |

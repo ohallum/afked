@@ -1186,7 +1186,10 @@ func (o *Overlay) activate(h layout.Hit) {
 		case layout.NavGames:
 			o.st.Page, o.st.Scroll = layout.PageGames, 0
 		case layout.NavDiscover:
-			o.st.Page, o.st.Scroll = layout.PageDiscover, 0
+			o.st.Query = ""
+			o.openTextPage(layout.PageDiscover) // its search box takes typing
+			o.relayout()
+			return
 		case layout.NavBuildLab:
 			o.openLab("")
 			return
@@ -1566,7 +1569,7 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.relayout()
 			break
 		}
-		if o.st.Page == layout.PageFix || o.st.Page == layout.PageResources {
+		if o.st.Page == layout.PageFix || o.st.Page == layout.PageResources || o.st.Page == layout.PageDiscover {
 			o.st.SearchFocus = true // the box on "Which game is this?"
 			o.relayout()
 			break

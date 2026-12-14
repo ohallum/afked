@@ -386,7 +386,14 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Discover games", Font: Font{Size: 22, Line: 28, Weight: 700}, Color: T.Text})
 	y += 30
 	L.Header = append(L.Header, Op{Kind: OpText, X: pad, Y: y, Text: "Click a game to open its briefing.", Font: FontSmall, Color: T.Text2})
-	headerH := y + 28
+	y += 26
+	// Search (founder, 2026-12-14: "In the discovery games is there a search
+	// bar? Needs to be"): filters your games and the suggestions, and finds
+	// any other game AFKed knows.
+	y = searchBox(&L, st, m, pad, inner, y, "Search games")
+	headerH := y
+	q := foldName(strings.TrimSpace(st.Query))
+	matches := func(name string) bool { return q == "" || strings.Contains(foldName(name), q) }
 
 	var O []Op
 	cy := 0.0
@@ -455,10 +462,12 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	}
 
 	var mine []row
+	shown := map[string]bool{}
 	for i, g := range b.MyGames {
-		if g.Key == b.GameKey {
+		if g.Key == b.GameKey || !matches(g.Name) {
 			continue
 		}
+		shown[g.Key] = true
 		sub := "Installed · not played with AFKed yet"
 		if !g.LastPlayed.IsZero() {
 			sub = briefing.LastPlayed(g.LastPlayed, now)
@@ -478,6 +487,10 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	}
 	var sug []row
 	for i, s := range b.Discover {
+		if !matches(s.Name) {
+			continue
+		}
+		shown[s.GameID] = true
 		art := s.Image
 		if art == "" {
 			art = sources.SteamHeader(s.SteamAppID)
@@ -492,7 +505,25 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 		section("Worth a look, if you like " + briefing.ShortName(b.GameName))
 		grid(sug)
 	}
-	if len(mine) == 0 && len(sug) == 0 {
+	// Any other game AFKed knows, when searching.
+	var more []row
+	if q != "" {
+		for k, g := range SearchGames(st.Query, 12) {
+			if shown[g.Key] || g.Key == b.GameKey {
+				continue
+			}
+			more = append(more, row{g.Name, "Open its briefing", sources.SteamHeader(g.SteamAppID), Hit{Action: ActDiscoverGame, Index: 1000 + k, URL: g.Key, Tip: "Open the " + g.Name + " briefing"}, -1, false})
+		}
+	}
+	if len(more) > 0 {
+		section("More games")
+		grid(more)
+	}
+	switch {
+	case q != "" && len(mine)+len(sug)+len(more) == 0:
+		O = append(O, Op{Kind: OpText, X: pad, Y: cy, Text: Wrap(m, "No game matches “"+strings.TrimSpace(st.Query)+"”.", FontBody, inner, 1)[0], Font: FontBody, Color: T.Text2})
+		cy += lineH(FontBody) + 12
+	case len(mine) == 0 && len(sug) == 0 && q == "":
 		O = append(O, Op{Kind: OpText, X: pad, Y: cy, Text: "Play a few games with AFKed running and they'll show up here.", Font: FontBody, Color: T.Text2})
 		cy += lineH(FontBody) + 12
 	}

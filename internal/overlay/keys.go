@@ -48,5 +48,5 @@ func labShortcut(page string, ctrl bool, vk uint32, typing bool) string {
 }
 
 func textPage(p string) bool {
-	return p == layout.PageSearch || p == layout.PageFix || p == layout.PageFeedback || p == layout.PageResources
+	return p == layout.PageSearch || p == layout.PageFix || p == layout.PageFeedback || p == layout.PageResources || p == layout.PageDiscover
 }
