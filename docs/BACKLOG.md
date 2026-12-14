@@ -1,52 +1,53 @@
-# AFKed backlog: Phase 2 + Retention (prioritised)
+# AFKed product excellence backlog (single, prioritized)
 
-Sources: `docs/spec/phase2-indispensable.md` and `docs/spec/retention-instant-access.md`. Status: ✅ done (with evidence), 🔨 in progress, ⏭ next, ⏸ blocked (reason).
+**Governing rules:**
+- Governed by `docs/PRODUCT-EXCELLENCE-DIRECTIVE.md`.
+- Built from `docs/AUDIT-2026-12-14-product-excellence.md`, which holds the evidence, scorecard and roadmap.
+- **P3 needs founder approval.** Ideas found mid-work go to P3, never into the code.
+- The previous backlog is archived in `docs/archive/BACKLOG-phase2-2026-12-08.md`.
 
-## Retention P0, done first per the handoff
-| Item | Status | Evidence |
+**Legend:**
+- **Effort:** S is under one session, M is 1–2 sessions, L is 3 or more.
+- **Status:** ⏭ next, 🔨 in progress, ✅ done (with evidence), ⏸ blocked (reason).
+
+## P0: critical (inaccurate intelligence, broken core functions)
+| # | Item | Evidence | Effort | Status |
+|---|---|---|---|---|
+| P0-1 | Fact provenance: a story's lines come from the article shown. Merged stories mixed facts ("Druid Arcane Shot", a Hunter ability) | Founder's cache, 2026-12-14; INTEL-RULES | M | ⏭ |
+| P0-2 | Game name and edition: "EA SPORTS FC 25" while EA sells FC 26/27 | Founder audit rule 8 | S | ⏸ founder answer: show the series name or the current edition? |
+
+## P1: high impact (quality, relevance, personalization, speed, reliability)
+| # | Item | Expected user impact | Effort | Dependencies | Risk | Status |
+|---|---|---|---|---|---|---|
+| P1-1 | Briefing quality benchmark: the checker finds what humans find; per-game score each run | Makes every intelligence fix measurable; catches classes of regression | M | — | False positives | ⏭ first |
+| P1-2 | Lead-story relevance for the 15 most-played games (no promotion, drama, TikTok or leak leads; fewer rows, not filler) | First 45 s for most new users | M | P1-1 | Over-filtering | ⏭ |
+| P1-3 | Cold load ≤ 2.5 s for any game: per-source time budgets, progressive first paint (no prefetch, per founder) | Slow first loads read as broken (3.6–6.3 s now) | M | — | Late items must update in place | ⏭ |
+| P1-4 | Category coverage for the top 15 games from approved sources, or one uniform honest empty state | 0/156 fully populated; 65 link-out only | L | SOURCES.md approvals | Scope creep into new sources | ⏭ |
+| P1-5 | Navigation: Esc on home collapses to mini; tab clicks re-show Catch Up (PoE 2, GTA, ARC, DbD); raider page Esc | Friction every session | S–M | — | Low | ⏭ |
+| P1-6 | Real-Windows round: kits AE/AF/AG, re-measure CPU and memory (Tavern art, boss fights), exclusive-fullscreen hotkey | Stability claims stay true | S + founder 30 min | Founder's PC | — | ⏸ founder |
+| P1-7 | Personalization from existing signals (opens, viewed, ignored) to order topics and stories; must-know items always kept | Value grows with use | M | P1-1 | Filter bubble | ⏭ |
+| P1-8 | Watch: verified official channels for Hearthstone, OSRS, FC, TF2, Deadlock and SF6, or a uniform honest empty state | Empty tab on 6 games | S | — | Wrong handles (verify each) | ⏭ |
+| P1-9 | Founder decision: publish the shared edge cache (legal per source, DNS api.afked.ai, `EDGE_PUBLISH=yes`) | Scales without per-user source load; faster loads | Decision | Founder | Redistribution terms | ⏸ founder |
+| P1-10 | TF2 Catch Up has no rows; Genshin has no 30-second section | Empty core screen | S | — | — | ⏭ |
+| P1-11 | Discover "Your games" omits WoW Forever (playing now); Fortnite, Halo Infinite and HSR have no art | Discover looks broken for the game you're in | S | — | — | ⏭ |
+
+## P2: refinement
+| # | Item | Effort |
 |---|---|---|
-| Repair Settings: real in-overlay Settings page (same commands as the tray) | ✅ v0.17.0 | `TestRetentionControls`, `docs/design/overlay-settings.svg` |
-| Hotkey: configurable or off, conflict fallback, restores the last tab, no animation replay, hint beside Time to Play, not counted as a launch | ✅ v0.17.0 | tray `SetHotkey`, overlay `kept`, metrics `hotkeyOpens` |
-| Manual refresh: real check, orbital animation, refresh humor, back to the same tab, NEW chips, caught-up/failure notes, one at a time, never reopens after dismissal | ✅ v0.17.0 | `TestManualRefresh` |
-| Hotkey on real fullscreen games (exclusive vs borderless) | ⏸ needs the founder's PC run | existing Covered fallback notification |
+| P2-1 | Build Lab data: CoD loadouts with attachments from more than one creator; WoW pickers filtered by armour type and primary stat (Warrior cloth, Mage Strength sword) | M |
+| P2-2 | Text polish: "ELDEN RING ." spacing; Apex "time increased" names no weapon; ARC repeats "Our take:"; Story View "and…" cuts; filler "Reported by 2 sources" | S |
+| P2-3 | Search suggestion chips aren't game-aware | S |
+| P2-4 | WoW item icons missing; "Where it's from" truncated; legacy import labelled "World of Warcraft"; Creator builds tab empty | S |
+| P2-5 | XP popover blank area; "Daily challenges 0 of 3" shows only 1 | S |
+| P2-6 | The What's New badge count matches the list | S |
+| P2-7 | Uniform empty-state rule across tabs (hide vs. link-out vs. "no list yet") | S |
+| P2-8 | Boss fight balance after the founder plays it (boss HP, mana numbers) | S |
+| P2-9 | CoD "Hunter:" trailing colon (not reproduced on current data; needs a screenshot) | S |
 
-## Zero-friction direction (2026-12-07), P1 convenience
-| Item | Status | Evidence |
-|---|---|---|
-| Cached intelligence shows instantly; the check runs underneath and updates in place ("1 new just came in"); animation only for a first look or a manual refresh | ✅ v0.18.0 | `TestCachedLaunchIsInstant`, `TestLoadingScreen` |
-| Functional Quick Intel search (header icon, Ctrl+K while focused): local, synonyms, suggestions, honest no-results with YouTube/Reddit link-outs; keyboard returned to the game after | ✅ v0.18.0 | `TestSearch`, `docs/design/overlay-search*.svg` |
-| Fewer background requests (top 4 games, no Reddit comment threads in background) | ✅ v0.18.0 | COST-MODEL §5 |
-| Gaming Radar (Steam charts: most played, best sellers, rising) | ⏭ P3 | needs a source review (Steam charts endpoints) |
-
-## Phase 2, Priority 1: reliability
-| Item | Status | Evidence |
-|---|---|---|
-| Cross-game quality gate (all sources and cached items, franchise words, videos naming another game excluded) | ✅ v0.17.0 | `TestCrossGameContamination`, `TestCallOfDutyNeverShowsGTA` |
-| Centralised dedupe | ✅ (engine clustering + canonical URL + normalized title + Overview exclusion) | `TestDedupeByCanonicalURL`, `TestOverviewNoDuplicates` |
-| Source coverage matrix (official, community, video, builds/meta, optimization, events) per game, with blockers | ✅ v0.17.0 | CI `flagship.md` › Source coverage matrix |
-| 10-game live validation (WoW, CoD, Fortnite, Minecraft, CS2, Rust, GTA, LoL, OSRS, Elden Ring) | ✅ in CI | `validate.Flagship` |
-| Close coverage gaps shown by the matrix | ⏭ | per-game source additions, each recorded in SOURCES.md |
-
-## Phase 2, Priority 2: Optimize
-| Item | Status | Notes |
-|---|---|---|
-| Optimization classifier | ✅ (`intel.IsOptimizeTitle`) | used by the coverage matrix |
-| Hardware identification (CPU, GPU, VRAM, RAM, display, refresh, driver) via the registry and Win32 | ⏭ next | local only, never uploaded |
-| Optimize tab: profiles, sourced settings ("Setting: value" lines quoted from sources with date), copy and save | ⏭ next | no invented values or FPS numbers |
-| Verified pro-player configurations | ⏸ needs a licensed source | e.g. a site with permission or an API |
-
-## Later (Phase 2 P3–P5, Retention P1–P2)
-- Quick Intel search (Ctrl+K) over the local index.
-- Personal library: saved builds, settings, videos and rewards, with flags when a patch outdates them.
-- Saved opportunities with deadlines.
-- Personalization priorities from local signals (with a reset, already in Settings).
-- Returning-player first steps.
-- YouTube takeaways (needs authorized transcripts or the API: founder credential).
-- Optional weekly brief, inside the app only.
-- Background preparation tuned by play frequency.
-
-## From the genuine-briefing capture (2026-12-07)
-- **WoW Forever edition leak:** a 2nd capture showed a retail item ("1.24.16 Mythic Plus updates", Blizzard) and a retail podcast video ("12.1.7! 12.2 News!"). Add retail markers (Mythic+, 12.x patch numbers, Midnight) to the Forever exclusion for Blizzard news and creator feeds.
-- **Weak Before You Play lines:** sentence extraction produced fragments, e.g. "In the video, he provides the example of Improved Serpent Sting" and "Blizzard has been promising (or threatening?) it since…". Require a self-contained sentence (subject plus the change), or fall back to the headline.
-- **No AFKed Edge and no latest patch for WoW Forever,** despite an official "WoW: Forever Hotfixes - December 4, 2026" post. Treat hotfix posts as patches.
-- **Destructoid returns 403 to automated requests:** check whether the Fortnite feed items still open in a browser, and keep them only if they do.
+## P3: future opportunities (approval required; do not build)
+- Referral codes or tracking (sharing exists; the no-referral design is deliberate).
+- Gaming Radar (Steam charts); leaderboards (wait on score verification).
+- More catalog games: hold until the top 15 are excellent.
+- New Tavern games or systems (feature freeze).
+- A counted "how many players gave feedback" stat: needs a way to count submissions first (architecture and cost decision).
+- Hold-to-channel boss "abilities" or classes beyond Space attack.

@@ -5,6 +5,13 @@
 **Governing specs (in order):** `docs/spec/master-handoff-v1.0.md` → `docs/spec/brand-afked.md` → earlier specs (history only). Approved visual: `docs/design/approved-overlay-reference.png` (direction, not literal: single column, no tabs).
 
 ## Hard rules
+- **`docs/PRODUCT-EXCELLENCE-DIRECTIVE.md` (founder, 2026-12-14, permanent): refine, optimize, perfect.**
+  - **No new major features, tabs, nav items, systems or categories without explicit approval.** Don't remove features or rebuild working systems.
+  - **Priorities:** intelligence 40%, UI/UX 20%, performance/reliability 20%, personalization/retention 15%, refinements 5%. Critical bugs come first.
+  - **Before any improvement:** state the problem, why, change, benefit, files, regressions and verification, then stay in scope.
+  - **One backlog:** `docs/BACKLOG.md` (P0–P3). P3 needs approval. Ideas go to P3, not into the code.
+  - **Each session:** read the directive, review the backlog, pick the highest-impact item, scope it, test it, document it, update the backlog. End by reporting improved / why / tested / before-after / remaining / next / deferred ideas.
+  - **Push back:** on ideas that distract from the core product.
 - **`docs/FOUNDER_COST_MANDATE.md` comes first and overrides any conflicting instruction.** Before any feature, integration, dependency or architecture change, answer the §17 cost questions. Never incur expenses, activate billing, use free trials that convert, or enter commercial agreements without explicit founder approval. Every release ships a cost report (`docs/releases/vX.Y.Z-cost.md`, template in `docs/releases/TEMPLATE-cost.md`) and keeps `docs/COST-REGISTRY.md` current.
 - **`docs/CONTINUOUS_ITERATION_MANDATE.md`:** every request is an increment on the current app. Inspect first, reuse and extend existing systems, never duplicate or redesign unrelated parts. Each release reports improved / added / fixed / reused / regressions / cost change / unresolved.
 - **Scope of the cost mandate (founder, 2026-12-07):** it governs hosting, infrastructure, paid services, APIs and source licensing. It never limits how the app looks or animates (launch/refresh animations, visuals and UI polish are always welcome).
