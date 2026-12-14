@@ -311,3 +311,12 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 6. WoW Forever › Catch Up › For WoW Forever: click Best Builds and Farming Spots: both show, each under its name. Click Best Builds again: only Farming Spots. Click it off: every topic shows.
 7. Call of Duty › Catch Up: switch every title chip off one by one: when the last goes, all titles are lit and all news shows.
 8. Menu › Help make AFKed better: the banner at the top reads "Players' ideas shape every AFKed update. Add yours."
+
+## AH. v0.85.0: briefing quality
+1. Path of Exile 2 › Catch Up: the first row is "1.0 Full Release is Here!" with GGG's own line about the new classes and Ascendancies. No "958,000 Concurrent Players!", no Nov 29 interview at the top, no "91GB" line under GGG's post.
+2. Path of Exile 2 › What's New: "Fully Releases Soon - What You Need to Know" is gone. Meta: the Knight Sword guide has no "Free PC games : Freebie fest" line.
+3. Path of Exile 2 › For Path of Exile 2: no topic heading with nothing under it.
+4. WoW Forever / World of Warcraft › Catch Up: "Hunter Arcane Shot" (never "Druid Arcane Shot"); "Druid Lacerate".
+5. WoW Forever › For WoW Forever › Best Builds: no raid boss or Tier 0.5 gear guides (they're under Raid Guides).
+6. Minecraft › Catch Up: no TikTok story at the top.
+7. The menu (☰) has no Tavern or Side Quests entry; WoW Forever's own tab opens The Tavern.

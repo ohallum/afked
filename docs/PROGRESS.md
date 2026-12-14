@@ -8,6 +8,20 @@
 
 
 
+## 2026-12-14 — v0.85.0: product excellence, week 1 (benchmark, accuracy, relevance, Path of Exile 2)
+- **Directive:** saved (`docs/PRODUCT-EXCELLENCE-DIRECTIVE.md`); audit in `docs/AUDIT-2026-12-14-product-excellence.md`; single backlog in `docs/BACKLOG.md`.
+- **Benchmark (P1-1):**
+  - `briefing.Quality` scores each game's first screen.
+  - Baseline 65.6/100, r = 0.54 against the founder's hand scores.
+- **Accuracy (P0-1):** facts know their article; abilities name their class ("Hunter Arcane Shot").
+- **Relevance (P1-2):** social, drama and collab-teaser stories never lead.
+- **Path of Exile 2:**
+  - The launch leads with its own words.
+  - Older stories never lead.
+  - Superseded "soon" posts go.
+  - Menu text and empty topics are gone.
+- **After:** benchmark 67.2.
+
 ## 2026-12-14 — v0.84.0: boss fights, multi-select topics, feedback banner
 - **Raid boss fights:**
   - The boss health bar ends the encounter at 0 HP.
