@@ -73,3 +73,6 @@ These rules are enforced by tests. Read them before changing extraction, cluster
 - Build the test from the real headlines in the screenshot or report, not invented ones.
 - Run the briefing end to end (`briefing.Build` → `Compose` → `layout.Build`), not only the unit.
 - Add the regression to `docs/REGRESSIONS.md` before the fix ships.
+
+## Quality benchmark (2026-12-14)
+`briefing.Quality` scores what a player sees first: the lead, chip polarity, bare change rows, broken text, misfiled topics, empty Catch Up and Watch, and primary-topic coverage. It never blocks; `Audit` above enforces the rules. Run it before and after any intelligence change (`go run ./cmd/afked-audit -cache …`) and quote both numbers.

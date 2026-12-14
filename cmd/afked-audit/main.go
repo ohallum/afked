@@ -30,6 +30,7 @@ import (
 func main() {
 	dir := flag.String("cache", "", "AFKed cache folder (news-*.json)")
 	verbose := flag.Bool("v", false, "print each game's catch-up too")
+	quality := flag.Bool("q", true, "the quality benchmark: findings and a 0–100 score per game")
 	dump := flag.String("dump", "", "write every tab's rendered text to this folder")
 	flag.Parse()
 	cat, err := catalog.Load()
@@ -39,6 +40,13 @@ func main() {
 	files, _ := filepath.Glob(filepath.Join(*dir, "news-*.json"))
 	sort.Strings(files)
 	total, games := 0, 0
+	var scores []float64
+	type scored struct {
+		name  string
+		score float64
+		n     int
+	}
+	var table []scored
 	for _, f := range files {
 		key := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(f), "news-"), ".json")
 		key = strings.Replace(key, "_", "@", 1) // cacheName turns @ into _
@@ -69,8 +77,32 @@ func main() {
 		for _, v := range vs {
 			fmt.Println("   ✗ " + v.String())
 		}
+		if *quality {
+			q := briefing.Quality(br, now)
+			fmt.Printf("   quality %.0f/100 · primary topics %d/%d · %d finding(s)\n", q.Score, q.PrimaryPopulated, q.PrimaryTopics, len(q.Findings))
+			for _, f := range q.Findings {
+				fmt.Println("   · " + f.String())
+			}
+			scores = append(scores, q.Score)
+			table = append(table, scored{cat.NameFor(key), q.Score, len(q.Findings)})
+		}
 	}
 	fmt.Printf("\n%d game(s), %d issue(s)\n", games, total)
+	if len(scores) > 0 {
+		// The benchmark summary: weakest first (what to fix next).
+		sum := 0.0
+		for _, s := range scores {
+			sum += s
+		}
+		sort.SliceStable(table, func(i, j int) bool { return table[i].score < table[j].score })
+		fmt.Printf("quality benchmark: average %.1f/100 over %d games (automated; not the founder's hand scores)\n", sum/float64(len(scores)), len(scores))
+		for i, t := range table {
+			if i == 10 {
+				break
+			}
+			fmt.Printf("  %5.0f  %s (%d)\n", t.score, t.name, t.n)
+		}
+	}
 }
 
 func fail(err error) {

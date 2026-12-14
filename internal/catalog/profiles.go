@@ -483,3 +483,13 @@ func (p *IntelProfile) Excludes(title string) bool {
 	}
 	return false
 }
+
+// OwnWords: whether text names a topic by the topic's own words (not its
+// kind's generic words).
+func (p *IntelProfile) OwnWords(t Topic, text string) bool {
+	if p == nil {
+		return false
+	}
+	r := ownMatcher(p.Game, t)
+	return r != nil && r.MatchString(text)
+}

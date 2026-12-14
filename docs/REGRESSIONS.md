@@ -441,3 +441,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Founder: "remove the tavern from the slider bar, should only be accessed through wow": no Side Quests menu entry; WoW Forever's own tab is the way in | internal/layout:TestTavern |
 | 2026-12-14 | Founder: For WoW Forever's "Best Builds" listed a raid boss guide and a Tier 0.5 gear guide ("gear" is a generic build word); a topic's own words decide first | internal/catalog:TestTopicOwnWordsFirst |
 | 2026-12-14 | Founder: "Winterspring Blood Sample ()" still showed from a highlight cached before the cleaning fix; stored text is tidied when the briefing is built | internal/briefing:TestStoredTextTidied |
+| 2026-12-14 | BACKLOG P1-1: the replay checker reported 0 issues where the founder found dozens; the quality benchmark finds the founder's defect kinds | internal/briefing:TestQualityFindsFounderDefects |

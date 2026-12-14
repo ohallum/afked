@@ -19,7 +19,7 @@
 ## P1: high impact (quality, relevance, personalization, speed, reliability)
 | # | Item | Expected user impact | Effort | Dependencies | Risk | Status |
 |---|---|---|---|---|---|---|
-| P1-1 | Briefing quality benchmark: the checker finds what humans find; per-game score each run | Makes every intelligence fix measurable; catches classes of regression | M | — | False positives | ⏭ first |
+| P1-1 | Briefing quality benchmark: the checker finds what humans find; per-game score each run | Makes every intelligence fix measurable | M | — | False positives | ✅ 2026-12-14: `briefing.Quality` + `afked-audit` (default) + CI flagship report. Baseline on founder cache: **65.6/100 over 47 games; correlation with founder hand scores r = 0.54 (36 games)**; 38 findings (18 empty Watch, 7 text artifacts, 5 empty Catch Up, 4 misfiled topics, 3 low-value leads, 1 leak near top). `briefing.TestQualityFindsFounderDefects` |
 | P1-2 | Lead-story relevance for the 15 most-played games (no promotion, drama, TikTok or leak leads; fewer rows, not filler) | First 45 s for most new users | M | P1-1 | Over-filtering | ⏭ |
 | P1-3 | Cold load ≤ 2.5 s for any game: per-source time budgets, progressive first paint (no prefetch, per founder) | Slow first loads read as broken (3.6–6.3 s now) | M | — | Late items must update in place | ⏭ |
 | P1-4 | Category coverage for the top 15 games from approved sources, or one uniform honest empty state | 0/156 fully populated; 65 link-out only | L | SOURCES.md approvals | Scope creep into new sources | ⏭ |

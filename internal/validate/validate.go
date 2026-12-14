@@ -65,9 +65,13 @@ type GameReport struct {
 	GenMS         int64
 	// Audit: the intelligence rules this game's live briefing breaks
 	// (briefing.Audit; founder 2026-12-12: every rule, every game).
-	Audit    []string
-	Dropped  map[string]int
-	Examples map[string][]string
+	Audit []string
+	// Quality: the briefing quality benchmark (BACKLOG P1-1): a 0–100
+	// score and what cost points. Reported, never failing.
+	Quality         float64
+	QualityFindings []string
+	Dropped         map[string]int
+	Examples        map[string][]string
 	// Coverage: the source coverage matrix row (Phase 2 §23): per intelligence
 	// family, items/stories found or the blocker.
 	Coverage map[string]string
@@ -160,6 +164,11 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 		rep.Stories = len(b.Stories)
 		for _, v := range briefing.Audit(b, now) {
 			rep.Audit = append(rep.Audit, v.String())
+		}
+		q := briefing.Quality(b, now)
+		rep.Quality = q.Score
+		for _, f := range q.Findings {
+			rep.QualityFindings = append(rep.QualityFindings, f.String())
 		}
 		// Useful: everything the briefing shows (a quiet week still has the
 		// latest patch, current guides/meta and relevant videos).
@@ -277,6 +286,10 @@ func Markdown(reps []GameReport) string {
 			for _, v := range r.Audit {
 				fmt.Fprintf(&b, "- ✗ %s\n", v)
 			}
+		}
+		fmt.Fprintf(&b, "\n**Quality benchmark:** %.0f/100 (automated, BACKLOG P1-1)\n", r.Quality)
+		for _, f := range r.QualityFindings {
+			fmt.Fprintf(&b, "- · %s\n", f)
 		}
 		if len(r.Dropped) > 0 {
 			fmt.Fprintf(&b, "\n**Not shown, and why:**\n")

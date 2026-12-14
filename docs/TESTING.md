@@ -216,3 +216,12 @@ Acceptance criteria from the approved 09E handoff, with where each is checked:
 
 - **Recording:** `AFKed-soft-landing-before-after.mp4`, 60 fps at real speed, rendered from the real layout code (v0.58.2 vs v0.59.0) with the SVG renderer, not captured from Windows.
 - **Real-Windows feel** (GDI+ frame pacing on the founder's PC, drag area hover, Focus Assist): NOT VERIFIED.
+
+## Briefing quality benchmark baseline (2026-12-14, Linux replay of the founder's cache)
+- **Method:** `go run ./cmd/afked-audit -cache <founder cache, staged 2026-12-14 02:17>` (v0.84.0 + main). Same data, no fetching.
+- **Result:**
+  - Average 65.6/100 over 47 games.
+  - Weakest: Escape from Tarkov 30, TF2 30, Genshin 40, VALORANT 47, Fortnite 49, Minecraft 50, Roblox 50.
+- **Agreement with the founder's v0.81.1 hand scores:** Pearson r = 0.54 over 36 games both scored. Founder average 48.4; the benchmark is more generous because it can't judge depth or load time.
+- **Findings (38):** 18 empty Watch, 7 text artifacts, 5 empty Catch Up, 4 misfiled topics, 3 low-value leads, 1 leak near the top.
+- **Caveat:** automated and deterministic. It is not a substitute for a hand audit, and it's labelled that way everywhere it prints.
