@@ -21,6 +21,7 @@ const PageBuildLab = "buildlab"
 // LabGame: a game Build Lab can work on.
 type LabGame struct {
 	Key, Name string
+	Soon      bool // a popular game whose Build Lab is coming soon
 	Tags      []string
 	Kinds     []string // the game's intelligence topic kinds
 	Modes     []string // modes whose advice doesn't mix
@@ -259,6 +260,22 @@ func (s *LabState) FieldValue(id string) string {
 		return s.Draft.Name
 	}
 	return s.Draft.Config[id]
+}
+
+// PickListed: the game shown is one the list offers; otherwise the first
+// (a live one). A game no longer listed (Bad Company 2 picked before
+// v0.86) isn't kept.
+func (s *LabState) PickListed() {
+	if len(s.Games) == 0 {
+		return
+	}
+	for _, g := range s.Games {
+		if g.Key == s.Game.Key {
+			s.Game = g
+			return
+		}
+	}
+	s.Game = s.Games[0]
 }
 
 // Open a saved build in the editor.

@@ -328,7 +328,7 @@ func main() {
 		Games: func(cur string) []layout.LabGame {
 			var out []layout.LabGame
 			for _, g := range a.LabGames(cur, labAll) {
-				out = append(out, layout.LabGame{Key: g.Key, Name: g.Name, Tags: g.Tags, Kinds: g.Kinds, Modes: g.Modes})
+				out = append(out, layout.LabGame{Key: g.Key, Name: g.Name, Soon: g.Soon, Tags: g.Tags, Kinds: g.Kinds, Modes: g.Modes})
 			}
 			return out
 		},

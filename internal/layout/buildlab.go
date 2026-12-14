@@ -140,7 +140,14 @@ func labGamePicker(L *Layout, m Measurer, s *LabState, right, y, width float64) 
 		if g.Key == s.Game.Key {
 			L.Top = append(L.Top, Op{Kind: OpRoundRect, X: x + 6, Y: gy, W: w - 12, H: 32, Radius: 8, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.35)})
 		}
-		L.Top = append(L.Top, Op{Kind: OpText, X: x + 16, Y: gy + (32-lineH(FontSmall))/2, Text: trimTo(m, g.Name, FontSmall, w-40), Font: FontSmall, Color: col})
+		nw := w - 40
+		if g.Soon {
+			col = T.Text2
+			sw := m.Width("Coming soon", FontBadge)
+			nw -= sw + 10
+			L.Top = append(L.Top, Op{Kind: OpText, X: x + w - 16 - sw, Y: gy + (32-lineH(FontBadge))/2, Text: "Coming soon", Font: FontBadge, Color: T.Text3})
+		}
+		L.Top = append(L.Top, Op{Kind: OpText, X: x + 16, Y: gy + (32-lineH(FontSmall))/2, Text: trimTo(m, g.Name, FontSmall, nw), Font: FontSmall, Color: col})
 		hits = append(hits, Hit{X: x + 6, Y: gy, W: w - 12, H: 32, Action: ActLab, URL: "game:" + g.Key, Key: true, Tip: g.Name})
 	}
 	L.Hits = append(hits, L.Hits...)
@@ -197,6 +204,11 @@ func labWorkspace(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []
 	if s.Game.Key == "" {
 		O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: "Pick a game (top right) to see its tools.", Font: FontBody, Color: T.Text2})
 		return O, H, 30
+	}
+	if s.Game.Soon {
+		O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: "Build Lab for " + trimTo(m, s.Game.Name, FontHeadline, w-160) + " is coming soon.", Font: FontHeadline, Color: T.Text})
+		O = append(O, Op{Kind: OpText, X: pad, Y: y + 28, Text: "For now it's ready for Call of Duty and WoW Forever.", Font: FontSmall, Color: T.Text2})
+		return O, H, 60
 	}
 	tools := s.Tools()
 	// Tool chips.

@@ -518,8 +518,10 @@ func TestTestBuildsUseMainGameNews(t *testing.T) {
 	sys.procs = []Process{{PID: 80, Exe: "HaloInfinite.exe"}}
 	sys.paths[80] = filepath.Join(steam, "steamapps", "common", "Halo Infinite Insider", "HaloInfinite.exe")
 	ev := w.Poll(time.Unix(1_765_000_000, 0))
-	if len(ev) != 1 || ev[0].Game.Key != "steam-1695310" || ev[0].Game.SteamAppID != 1240440 {
-		t.Fatalf("insider build should get Halo Infinite's news (1240440): %+v", ev)
+	// Founder, 2026-12-14: "halo infinite insider isnt a game": the test
+	// build is Halo Infinite, by name and key, not a game of its own.
+	if len(ev) != 1 || ev[0].Game.Key != "steam-1240440" || ev[0].Game.SteamAppID != 1240440 || ev[0].Game.Name != "Halo Infinite" {
+		t.Fatalf("insider build should be Halo Infinite (1240440): %+v", ev)
 	}
 }
 
@@ -875,16 +877,16 @@ func TestOneIdentityPerGame(t *testing.T) {
 	}
 }
 
-// TestNotAGame (founder, 2026-12-14: "halo infinite insider isnt a game"):
-// test builds, servers and tools aren't games; real games with such words
-// in their name still are.
+// TestNotAGame: servers and tools aren't games; real games with such
+// words in their name still are. (Test builds are the main game:
+// TestTestBuildsUseMainGameNews.)
 func TestNotAGame(t *testing.T) {
-	for _, n := range []string{"Halo Infinite - Insider", "Halo Infinite – Insider", "World of Warcraft Public Test", "Overwatch 2 PTS", "ARK Dedicated Server", "Skyrim Creation Kit", "Source SDK", "DOOM Soundtrack", "Some Game Playtest"} {
+	for _, n := range []string{"ARK Dedicated Server", "Palworld Dedicated Server", "Skyrim Creation Kit", "Source SDK", "DOOM Soundtrack"} {
 		if !NotAGame(n) {
 			t.Errorf("%q isn't a game", n)
 		}
 	}
-	for _, n := range []string{"Halo Infinite", "Insider Trading Simulator", "Counter-Strike 2", "Test Drive Unlimited Solar Crown", "Escape from Tarkov", "Server Simulator"} {
+	for _, n := range []string{"Halo Infinite", "Insider Trading Simulator", "Counter-Strike 2", "Test Drive Unlimited Solar Crown", "Escape from Tarkov", "Server Simulator", "Halo Infinite - Insider"} {
 		if NotAGame(n) {
 			t.Errorf("%q is a game", n)
 		}

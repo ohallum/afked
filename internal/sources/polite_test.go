@@ -1,6 +1,7 @@
 package sources
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -59,4 +60,36 @@ func TestPoliteTransport(t *testing.T) {
 	if fu := p.FreshUntil(srv.URL + "/feed"); !fu.Equal(now.Add(10 * time.Minute)) {
 		t.Fatalf("Cache-Control max-age recorded: %v", fu)
 	}
+}
+
+// TestCancelledIsNotAFailure (founder, 2026-12-14: briefing ten games in a
+// row): requests AFKed stops itself never put a site on cooldown.
+func TestCancelledIsNotAFailure(t *testing.T) {
+	block := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-block:
+		case <-r.Context().Done():
+		}
+		w.Write([]byte("ok"))
+	}))
+	defer srv.Close()
+	defer close(block)
+	p := &Polite{}
+	c := &http.Client{Transport: p}
+	for i := 0; i < 5; i++ {
+		ctx, cancel := context.WithCancel(context.Background())
+		req, _ := http.NewRequestWithContext(ctx, "GET", srv.URL+"/feed", nil)
+		go func() { time.Sleep(20 * time.Millisecond); cancel() }()
+		if resp, err := c.Do(req); err == nil {
+			resp.Body.Close()
+		}
+	}
+	req, _ := http.NewRequest("GET", srv.URL+"/feed", nil)
+	go func() { time.Sleep(20 * time.Millisecond); block <- struct{}{} }()
+	resp, err := c.Do(req)
+	if err != nil {
+		t.Fatalf("five stopped requests put the site on cooldown: %v", err)
+	}
+	resp.Body.Close()
 }

@@ -76,6 +76,10 @@ type App struct {
 	// fix: "Which game is this?" searches by detected game key.
 	fix        map[string]briefing.FixSearch
 	refreshing map[string]bool // manual refreshes in flight (one per game)
+	// showCancel stops the background checks started for the game opened
+	// before this one (founder, 2026-12-14: briefing ten games in a row
+	// left ten refreshes competing with the one on screen).
+	showCancel context.CancelFunc
 	arcadeRec  *arcade.Records // AFK Arcade records (arcade.json), loaded on first use
 	Store      *store.Store
 	Watcher    Poller
@@ -861,6 +865,16 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 
 // myGamesLocked lists every game AFKed has seen, most recently played
 // first (drawer › My Games). a.mu held.
+// hasGameNamedLocked: a remembered game has this exact name.
+func (a *App) hasGameNamedLocked(name string) bool {
+	for _, gs := range a.state.Games {
+		if gs.Name == name {
+			return true
+		}
+	}
+	return false
+}
+
 func (a *App) myGamesLocked() []briefing.GameRef {
 	var out []briefing.GameRef
 	for k, gs := range a.state.Games {
@@ -874,7 +888,18 @@ func (a *App) myGamesLocked() []briefing.GameRef {
 			continue // a launcher once mistaken for a game (fixed in v0.29.4)
 		}
 		if detect.NotAGame(gs.Name) {
-			continue // a test build or tool remembered before v0.86 (founder: "Halo Infinite - Insider")
+			continue // a server or tool remembered before v0.86
+		}
+		if base := detect.BaseGameName(gs.Name); base != gs.Name && base != "" {
+			// A test build remembered before v0.86 is the main game
+			// (founder, 2026-12-14: "halo infinite insider isnt a game"):
+			// listed once, under the game's own name.
+			if a.hasGameNamedLocked(base) {
+				continue
+			}
+			cp := *gs
+			cp.Name = base
+			gs = &cp
 		}
 		if strings.HasPrefix(k, "local-") && a.SteamAppFor != nil {
 			// A guess from before the catalog knew the game ("cod25" is
@@ -1007,12 +1032,19 @@ func (a *App) ShowGame(key string) bool {
 	if gs == nil {
 		return false
 	}
+	a.mu.Lock()
+	if a.showCancel != nil {
+		a.showCancel()
+	}
+	sctx, scancel := context.WithCancel(context.Background())
+	a.showCancel = scancel
+	a.mu.Unlock()
 	if fresh {
 		defer func() {
 			a.bg.Add(1)
 			go func() {
 				defer a.bg.Done()
-				a.RefreshNow(context.Background(), key)
+				a.RefreshNow(sctx, key)
 				a.settleShown(key)
 			}()
 		}()
@@ -1031,7 +1063,7 @@ func (a *App) ShowGame(key string) bool {
 			a.bg.Add(1)
 			go func() {
 				defer a.bg.Done()
-				a.RefreshInPlace(context.Background(), key)
+				a.RefreshInPlace(sctx, key)
 				a.settleShown(key)
 			}()
 		}()
@@ -1208,6 +1240,9 @@ func (a *App) refresh(ctx context.Context, key string, appID int) ([]sources.Ite
 		}
 		ok = true
 		all = append(all, items...)
+	}
+	if !ok && errors.Is(ctx.Err(), context.Canceled) {
+		return nil, ctx.Err() // stopped, not failed
 	}
 	if !ok {
 		a.mu.Lock()
@@ -1845,6 +1880,9 @@ func (a *App) refreshNow(ctx context.Context, key string, animate bool) bool {
 		}
 	}})
 	items, err := a.refresh(pctx, key, g.SteamAppID)
+	if errors.Is(ctx.Err(), context.Canceled) {
+		return false // the player moved on: nothing to show, nothing failed
+	}
 	a.mu.Lock()
 	var b briefing.Briefing
 	if err != nil {
@@ -1865,7 +1903,9 @@ func (a *App) refreshNow(ctx context.Context, key string, animate bool) bool {
 	if active && a.active != nil && a.active.game.Key == key {
 		a.active.current = b
 	}
-	a.last = b
+	if a.last.GameKey == key || a.last.GameKey == "" {
+		a.last = b // never the game the player already left
+	}
 	a.mu.Unlock()
 	if a.visibleFor(key) {
 		a.UI.Update(b)
@@ -1903,6 +1943,12 @@ func (a *App) settleShown(key string) {
 	}
 	g := detect.Game{Key: key, Name: gs.Name, SteamAppID: gs.SteamAppID}
 	a.mu.Lock()
+	// Still this game's check on screen? Another game opened since then
+	// keeps its own briefing (founder, 2026-12-14: briefing games in a row).
+	if a.last.GameKey != key || (a.last.State != briefing.StateLoading && a.last.State != briefing.StateRefreshing) {
+		a.mu.Unlock()
+		return
+	}
 	b := a.buildLocked(g, cloneGame(gs), items, at, false, at.IsZero())
 	if a.active != nil && a.active.game.Key == key {
 		a.active.current = b

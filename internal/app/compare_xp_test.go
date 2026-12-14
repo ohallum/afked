@@ -30,8 +30,8 @@ func TestCompareXPOncePerPair(t *testing.T) {
 }
 
 // TestInsiderNotInMyGames (founder, 2026-12-14: "halo infinite insider
-// isnt a game"): a test build remembered from earlier detection isn't
-// listed as a game.
+// isnt a game"): a test build remembered from earlier detection is listed
+// as the main game, once.
 func TestInsiderNotInMyGames(t *testing.T) {
 	a, _, _, _ := newApp(t, &fakeFetcher{})
 	a.state.Games["steam-2140670"] = &store.GameState{Name: "Halo Infinite - Insider", Launches: 1}
@@ -43,7 +43,14 @@ func TestInsiderNotInMyGames(t *testing.T) {
 	for _, g := range gs {
 		names += g.Name + "; "
 	}
-	if strings.Contains(names, "Insider") || !strings.Contains(names, "Halo Infinite") {
+	if strings.Contains(names, "Insider") || strings.Count(names, "Halo Infinite") != 1 {
 		t.Fatalf("My Games: %s", names)
+	}
+	delete(a.state.Games, "steam-1240440")
+	a.mu.Lock()
+	gs = a.myGamesLocked()
+	a.mu.Unlock()
+	if len(gs) != 1 || gs[0].Name != "Halo Infinite" {
+		t.Fatalf("alone, the insider entry shows as Halo Infinite: %+v", gs)
 	}
 }

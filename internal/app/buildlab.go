@@ -228,9 +228,48 @@ func safeName(s string) string {
 	return out
 }
 
-// LabGames: games Build Lab can work on, yours first (played, then the
-// rest of the catalog, alphabetically), with their tags and profile.
+// labLive: the games Build Lab's tools are ready for (founder, 2026-12-14:
+// "I only want COD and WOW Forever build lab showing right now").
+func labLive(key string) bool {
+	base, _, _ := strings.Cut(key, "@")
+	return base == "steam-1938090" || key == "bnet-wow@forever"
+}
+
+// labSoon: popular games listed as "Coming soon"; any other game isn't
+// listed at all ("it should only be popular games, not like bad company
+// 2"). Path of Exile 2, not the original: "path of exile 2 is what most
+// people play now".
+var labSoon = map[string]bool{
+	"bnet-wow": true, "ggg-poe2": true, "epic-fortnite": true, "riot-lol": true, "riot-valorant": true, "riot-tft": true,
+	"steam-730": true, "steam-570": true, "steam-1172470": true, "bnet-overwatch2": true, "steam-2767030": true,
+	"steam-1085660": true, "bnet-diablo4": true, "steam-1422450": true, "steam-359550": true, "steam-578080": true,
+	"steam-230410": true, "steam-3932890": true, "steam-252490": true, "steam-1245620": true, "steam-553850": true,
+	"steam-2246340": true, "steam-1808500": true, "steam-2073850": true, "bnet-wowclassic": true,
+}
+
+// LabSoon: a popular game whose Build Lab is still to come.
+func LabSoon(key string) bool {
+	base, _, _ := strings.Cut(key, "@")
+	return !labLive(key) && labSoon[base]
+}
+
+// LabGames: games Build Lab can work on (the live ones, the current game
+// first), then the popular games still to come; yours first in each.
 func (a *App) LabGames(current string, all []LabGameInfo) []LabGameInfo {
+	var live, soon []LabGameInfo
+	for _, g := range a.labGamesAll(current, all) {
+		switch {
+		case labLive(g.Key):
+			live = append(live, g)
+		case LabSoon(g.Key):
+			g.Soon = true
+			soon = append(soon, g)
+		}
+	}
+	return append(live, soon...)
+}
+
+func (a *App) labGamesAll(current string, all []LabGameInfo) []LabGameInfo {
 	a.mu.Lock()
 	mine := a.myGamesLocked()
 	a.mu.Unlock()
@@ -281,6 +320,7 @@ func (a *App) LabGames(current string, all []LabGameInfo) []LabGameInfo {
 // LabGameInfo: a game as Build Lab sees it.
 type LabGameInfo struct {
 	Key, Name string
+	Soon      bool // listed, its tools still to come
 	Tags      []string
 	Kinds     []string
 	Modes     []string

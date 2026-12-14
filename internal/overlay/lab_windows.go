@@ -88,9 +88,7 @@ func (o *Overlay) openLab(game string) {
 			s.Game = g
 		}
 	}
-	if s.Game.Key == "" && len(s.Games) > 0 {
-		s.Game = s.Games[0]
-	}
+	s.PickListed()
 	s.Ensure()
 	o.st.Page, o.st.Scroll = layout.PageBuildLab, 0
 	o.syncLab()

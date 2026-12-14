@@ -983,3 +983,23 @@ func TestTalentTipStaysVisible(t *testing.T) {
 		t.Fatalf("card %.0f–%.0f, view %.0f–%.0f", top, bottom, st.Scroll, st.Scroll+L.ViewH)
 	}
 }
+
+// TestLabComingSoon: a popular game not ready yet says so, with no tools,
+// and a game no longer listed isn't kept (founder, 2026-12-14).
+func TestLabComingSoon(t *testing.T) {
+	s := &LabState{Games: []LabGame{{Key: "steam-1938090@bo7", Name: "Black Ops 7"}, {Key: "ggg-poe2", Name: "Path of Exile 2", Soon: true}}}
+	s.Game = LabGame{Key: "steam-24960", Name: "Battlefield: Bad Company 2"}
+	s.PickListed()
+	if s.Game.Key != "steam-1938090@bo7" {
+		t.Fatalf("an unlisted game was kept: %s", s.Game.Key)
+	}
+	s.Game = s.Games[1]
+	O, H, _ := labWorkspace(ApproxMeasurer{}, s, UIState{}, 0, 600)
+	txt := ""
+	for _, o := range O {
+		txt += o.Text + "|"
+	}
+	if !strings.Contains(txt, "Path of Exile 2 is coming soon") || len(H) != 0 {
+		t.Fatalf("coming-soon workspace: %q, %d hits", txt, len(H))
+	}
+}

@@ -69,7 +69,7 @@ type Event struct {
 // Watcher polls the process list and emits start/stop events. One game is
 // "active" at a time; that is the game the overlay briefs.
 type Watcher struct {
-	notGames     map[int]bool    // library apps that are test builds or tools by name (Halo Infinite - Insider)
+	notGames     map[int]bool    // library apps that are servers or tools by name
 	staleSteamID int             // Steam still flags an app whose processes exited
 	activePIDs   map[uint32]bool // processes of the active game (exit/relaunch detection)
 	sys          System
@@ -171,7 +171,7 @@ func (w *Watcher) ensureLibrary(now time.Time, force bool) {
 	w.notGames = map[int]bool{}
 	for i := range lib {
 		if NotAGame(lib[i].Name) {
-			lib[i].Tool = true // a test build, server or tool, never briefed (founder, 2026-12-14)
+			lib[i].Tool = true // a server or tool, never briefed (founder, 2026-12-14)
 			if lib[i].SteamAppID != 0 {
 				w.notGames[lib[i].SteamAppID] = true
 			}
@@ -235,8 +235,11 @@ func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 				} else if base := BaseGameName(g.Name); base != g.Name {
 					// Test builds (e.g. "Halo Infinite - Insider") have their own,
 					// usually empty, Steam news page: use the main game's news.
+					// It isn't a game of its own (founder, 2026-12-14: "halo
+					// infinite insider isnt a game"): it is briefed, and
+					// listed, as the main game.
 					if main := w.steamIDFor(base); main != 0 {
-						id = main
+						return &Game{Key: "steam-" + strconv.Itoa(main), Name: base, SteamAppID: main, PID: p.PID, Source: "library"}, nil
 					}
 				}
 				return &Game{Key: g.Key, Name: w.displayName(g), SteamAppID: id, PID: p.PID, Source: "library"}, nil
@@ -710,15 +713,15 @@ func exeStem(exe string) string {
 }
 
 // ignored: a Steam app that is never a game: the catalog's list, or a
-// library app named as a test build, server or tool.
+// library app named as a server or tool.
 func (w *Watcher) ignored(id int) bool {
 	return id != 0 && (w.cat.IgnoredSteamApp(id) || w.notGames[id])
 }
 
-// reNotAGame: launcher entries that install a game's test build, server or
-// tools rather than the game ("Halo Infinite - Insider": founder,
-// 2026-12-14).
-var reNotAGame = regexp.MustCompile(`(?i)(\s[-–:]\s*insider$|\binsider (build|program|preview)\b|\b(public )?test (server|realm|build|client)s?\b|\bpublic test$|\bPTS\b|\bdedicated server\b|\bserver (tool|manager)s?\b|\b(mod|creation|level|map) (kit|tools?|editor)\b|\bSDK\b|\bbenchmark( tool)?$|\bsoundtrack\b|\bplaytest$)`)
+// reNotAGame: launcher entries that install a game's server or tools
+// rather than the game. Test builds (Insider, PTR, Playtest) are the game
+// itself: see BaseGameName.
+var reNotAGame = regexp.MustCompile(`(?i)(\bdedicated server\b|\bserver (tool|manager)s?\b|\b(mod|creation|level|map) (kit|tools?|editor)\b|\bSDK\b|\bbenchmark( tool)?$|\bsoundtrack\b)`)
 
-// NotAGame: the launcher entry is a test build, server or tool.
+// NotAGame: the launcher entry is a server or tool, never a game.
 func NotAGame(name string) bool { return reNotAGame.MatchString(strings.TrimSpace(name)) }

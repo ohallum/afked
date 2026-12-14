@@ -448,5 +448,10 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Founder (PoE 2): a "Crafting" heading (WoW Forever "Gear Progression") showed with nothing under it | internal/briefing:TestNoEmptyTopic |
 | 2026-12-14 | Founder (PoE 2): PC Gamer's menu ("Free PC games : Freebie fest") showed as an article line | internal/sources:TestNavLine |
 | 2026-12-14 | Founder audits: "ELDEN RING ." and "Path of Exile 2 , where": a space before punctuation | internal/sources:TestSpaceBeforePunct |
-| 2026-12-14 | Founder: "halo infinite insider isnt a game": launcher entries for test builds, servers and tools (Insider, Public Test, PTS, Dedicated Server, SDK, kits, soundtracks) aren't games, in detection and My Games | internal/detect:TestNotAGame |
-| 2026-12-14 | Founder: a remembered "Halo Infinite - Insider" stays out of My Games | internal/app:TestInsiderNotInMyGames |
+| 2026-12-14 | Founder: "halo infinite insider isnt a game": launcher entries for servers and tools (Dedicated Server, SDK, kits, editors, soundtracks) are never games | internal/detect:TestNotAGame |
+| 2026-12-14 | Founder: "halo infinite insider isnt a game": a test build (Insider, PTR, Playtest) is detected and briefed as the main game, by name and key | internal/detect:TestTestBuildsUseMainGameNews |
+| 2026-12-14 | Founder: a remembered "Halo Infinite - Insider" is listed once, as Halo Infinite | internal/app:TestInsiderNotInMyGames |
+| 2026-12-14 | Founder: "I only want COD and WOW Forever build lab showing": only those are live, popular games (Path of Exile 2, not the original) say Coming soon, others aren't listed | internal/app:TestLabGamesLiveAndSoon |
+| 2026-12-14 | Build Lab: a coming-soon game shows no tools, and a game no longer listed isn't kept | internal/layout:TestLabComingSoon |
+| 2026-12-14 | Founder: "brief like 10 games in a row… slowing down": opening a game stops the last game's check, which never takes over the current briefing or counts as a failure | internal/app:TestNextBriefStopsTheLast |
+| 2026-12-14 | Stopped requests never put a site on cooldown (5 stopped Steam requests blocked the next brief) | internal/sources:TestCancelledIsNotAFailure |

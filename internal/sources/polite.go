@@ -1,6 +1,7 @@
 package sources
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"net/url"
@@ -75,6 +76,12 @@ func (p *Polite) RoundTrip(req *http.Request) (*http.Response, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	now := p.now()
+	if err != nil && errors.Is(req.Context().Err(), context.Canceled) {
+		// AFKed stopped asking (the player moved to another game): not
+		// the site's failure, so no cooldown (founder, 2026-12-14: ten
+		// briefs in a row left the next one unable to check).
+		return resp, err
+	}
 	fail := err != nil
 	if resp != nil {
 		switch {
