@@ -521,3 +521,115 @@ func TestTriviaCelebrates(t *testing.T) {
 		t.Fatalf("sparks: %d moving, %d with reduced motion", moving, still)
 	}
 }
+
+// TestLootGoblinQA (founder, 2026-12-13: "loot goblin not working - needs
+// lots more QA"): every way of playing works through the real layout and
+// pointer: drag into the bag, click-then-click, a drop a little off still
+// lands, Pass, moving and turning bag items, throwing out, a drop that
+// doesn't fit says so, and the run ends and scores.
+func TestLootGoblinQA(t *testing.T) {
+	x := xp.New(arcNow)
+	s := &ArcadeState{}
+	s.norm()
+	s.Do("practice:loot", arcNow)
+	for i := 0; i < 240; i++ {
+		s.Advance(1.0 / 60)
+	}
+	arcBuild(s, &x)
+	g := LootGeomFor(s.Arena)
+	l := s.Loot
+	centre := func(cx, cy int, it arcadeItem) (float64, float64) {
+		return g.Bag[0] + (float64(cx)+float64(it.W)/2)*g.C, g.Bag[1] + (float64(cy)+float64(it.H)/2)*g.C
+	}
+	// 1. Drag an offer into the bag.
+	it := *l.Offers[0]
+	r := g.Offers[0]
+	s.Pointer(r[0]+r[2]/2, r[1]+r[3]/3, "down")
+	px, py := centre(0, 0, arcadeItem{it.W, it.H})
+	s.Pointer(px, py, "move")
+	arcBuild(s, &x)
+	s.Pointer(px, py, "up")
+	if len(l.Bag) != 1 || l.Bag[0].CX != 0 || l.Bag[0].CY != 0 {
+		t.Fatalf("drag into the bag: %+v", l.Bag)
+	}
+	// 2. Click, then click a cell (dropped a third of a cell off: still lands).
+	it = *l.Offers[1]
+	r = g.Offers[1]
+	s.Pointer(r[0]+r[2]/2, r[1]+r[3]/3, "down")
+	s.Pointer(r[0]+r[2]/2, r[1]+r[3]/3, "up")
+	if s.Drag == nil || !s.Drag.Held {
+		t.Fatal("a click picks the item up")
+	}
+	cx := 7 - it.W
+	px, py = centre(cx, 5-it.H, arcadeItem{it.W, it.H})
+	s.Pointer(px+g.C*0.35, py+g.C*0.3, "move")
+	arcBuild(s, &x)
+	s.Pointer(px+g.C*0.35, py+g.C*0.3, "down")
+	s.Pointer(px+g.C*0.35, py+g.C*0.3, "up")
+	if len(l.Bag) != 2 || s.Drag != nil {
+		t.Fatalf("click-then-click (a little off) didn't place it: %d in the bag", len(l.Bag))
+	}
+	// 3. Pass.
+	L := arcBuild(s, &x)
+	h, ok := arcHit(L, "skip:2")
+	before := l.Offers[2]
+	if !ok || !s.Pointer(h.X+h.W/2, h.Y+h.H/2, "down") || l.Offers[2] == before || s.Drag != nil {
+		t.Fatal("Pass swaps the drop (and doesn't start a drag)")
+	}
+	s.Pointer(h.X+h.W/2, h.Y+h.H/2, "up")
+	// 4. Turn a bag item in place (R over it), move it, throw it out.
+	p := l.Bag[0]
+	s.MX, s.MY = g.Bag[0]+float64(p.CX)*g.C+4, g.Bag[1]+float64(p.CY)*g.C+4
+	w0, h0 := p.W, p.H
+	s.Key('R', true)
+	if w0 != h0 && (l.Bag[0].W != h0 || l.Bag[0].H != w0) && l.Fits(h0, w0, p.CX, p.CY, 0) {
+		t.Fatal("R turns the bag item under the pointer")
+	}
+	s.Pointer(s.MX, s.MY, "down")
+	s.Pointer(g.Trash[0]+30, g.Trash[1]+g.Trash[3]/2, "move")
+	arcBuild(s, &x)
+	s.Pointer(g.Trash[0]+30, g.Trash[1]+g.Trash[3]/2, "up")
+	if len(l.Bag) != 1 {
+		t.Fatal("throw it out")
+	}
+	// 5. A drop that can't fit says so and goes back to the pile.
+	for i := 0; i < 40; i++ {
+		for k := range l.Offers {
+			if o := l.Offers[k]; o != nil {
+				for cy := 0; cy < 5; cy++ {
+					for cx := 0; cx < 7; cx++ {
+						if l.Fits(o.W, o.H, cx, cy, -1) {
+							l.Take(k, cx, cy, false)
+						}
+					}
+				}
+			}
+		}
+	}
+	big := -1
+	for k, o := range l.Offers {
+		if o != nil && o.W*o.H > 1 {
+			big = k
+		}
+	}
+	if big >= 0 {
+		r = g.Offers[big]
+		n := len(l.Bag)
+		s.Pointer(r[0]+r[2]/2, r[1]+r[3]/3, "down")
+		s.Pointer(g.Bag[0]+g.C*3, g.Bag[1]+g.C*2, "move")
+		s.Pointer(g.Bag[0]+g.C*3, g.Bag[1]+g.C*2, "up")
+		if len(l.Bag) != n || !strings.Contains(s.Notice, "doesn't fit") || !strings.Contains(texts(arcBuild(s, &x)), "doesn't fit") {
+			t.Fatalf("a full bag should say so (%q)", s.Notice)
+		}
+	}
+	// 6. The run ends at 60 seconds and scores what's in the bag.
+	var e ArcadeEffect
+	for i := 0; i < 60*70 && !e.Finished; i++ {
+		e = s.Advance(1.0 / 60)
+	}
+	if !e.Finished || s.Res.Score != l.Value() || s.Res.Score == 0 {
+		t.Fatalf("finish: %+v", s.Res)
+	}
+}
+
+type arcadeItem struct{ W, H int }

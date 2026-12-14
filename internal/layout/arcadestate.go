@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -68,6 +69,17 @@ type LootDrag struct {
 	Idx    int
 	Rot    bool    // rotated from how it lies
 	DX, DY float64 // grab offset inside the item (px)
+	SX, SY float64 // where the press started (a click, not a drag, picks it up)
+	Held   bool    // picked up by a click: the next click places it
+}
+
+// lootPassRect: an offer slot's "Pass" button (it must not start a drag).
+func lootPassRect(r [4]float64) [4]float64 {
+	return [4]float64{r[0] + r[2] - 46, r[1] + r[3] - 26, 46, 26}
+}
+
+func inRect(px, py float64, r [4]float64) bool {
+	return px >= r[0] && py >= r[1] && px < r[0]+r[2] && py < r[1]+r[3]
 }
 
 // ArcadeEffect: what the overlay must do after a command.
@@ -534,44 +546,107 @@ func (s *ArcadeState) lootPointer(px, py float64, event string) bool {
 		if s.Ready > 0 {
 			return true
 		}
+		if d := s.Drag; d != nil && d.Held {
+			// Click to place what you picked up (QA 2026-12-13: click,
+			// then click a cell, has to work as well as dragging).
+			s.lootPlace(d, px, py)
+			return true
+		}
 		for i, r := range g.Offers {
-			if l.Offers[i] != nil && px >= r[0] && py >= r[1] && px < r[0]+r[2] && py < r[1]+r[3] {
+			if l.Offers[i] != nil && inRect(px, py, r) {
+				if inRect(px, py, lootPassRect(r)) {
+					s.Loot.Skip(i) // "Pass" (it used to start a drag instead)
+					s.Notice = ""
+					return true
+				}
 				// Grab it at its centre (offers are drawn smaller).
 				it := l.Offers[i]
-				s.Drag = &LootDrag{From: "offer", Idx: i, DX: float64(it.W) * g.C / 2, DY: float64(it.H) * g.C / 2}
+				s.Drag = &LootDrag{From: "offer", Idx: i, DX: float64(it.W) * g.C / 2, DY: float64(it.H) * g.C / 2, SX: px, SY: py}
 				return true
 			}
 		}
 		if cx, cy, ok := g.Cell(px, py); ok {
 			if j := l.At(cx, cy); j >= 0 {
 				p := l.Bag[j]
-				s.Drag = &LootDrag{From: "bag", Idx: j, DX: px - (g.Bag[0] + float64(p.CX)*g.C), DY: py - (g.Bag[1] + float64(p.CY)*g.C)}
+				s.Drag = &LootDrag{From: "bag", Idx: j, DX: px - (g.Bag[0] + float64(p.CX)*g.C), DY: py - (g.Bag[1] + float64(p.CY)*g.C), SX: px, SY: py}
 				return true
 			}
 		}
 		return false
 	case "up":
 		d := s.Drag
-		s.Drag = nil
 		if d == nil {
 			return false
 		}
-		if d.From == "bag" && g.InTrash(px, py) {
-			l.Drop(d.Idx)
+		if d.Held {
+			return true // placed (or not) on the press
+		}
+		if math.Hypot(px-d.SX, py-d.SY) < 8 {
+			// A click, not a drag: hold it until the next click.
+			d.Held = true
+			s.Notice = "Click a spot in the bag to place it (right-click or R turns it)"
 			return true
 		}
-		// Snap the item's top-left to the nearest cell.
-		x0, y0 := px-d.DX, py-d.DY
-		cx := int((x0-g.Bag[0])/g.C + 0.5)
-		cy := int((y0-g.Bag[1])/g.C + 0.5)
-		if d.From == "offer" {
-			l.Take(d.Idx, cx, cy, d.Rot)
-		} else {
-			l.Move(d.Idx, cx, cy, d.Rot)
-		}
+		s.lootPlace(d, px, py)
 		return true
 	}
 	return s.Drag != nil
+}
+
+// lootPlace drops the item in hand at a point: into the bag (snapping to
+// the nearest spot it fits, within a cell), into the throw-away strip, or
+// back where it came from.
+func (s *ArcadeState) lootPlace(d *LootDrag, px, py float64) {
+	g := LootGeomFor(s.Arena)
+	l := s.Loot
+	s.Drag = nil
+	if d.From == "bag" && g.InTrash(px, py) {
+		l.Drop(d.Idx)
+		s.Notice = ""
+		return
+	}
+	var it arcade.Item
+	skip := -1
+	if d.From == "offer" {
+		it = *l.Offers[d.Idx]
+	} else {
+		it, skip = l.Bag[d.Idx].Item, d.Idx
+	}
+	if d.Rot {
+		it.W, it.H = it.H, it.W
+	}
+	cx, cy, ok := lootSnap(l, it, skip, px-d.DX, py-d.DY, g)
+	if !ok {
+		if inRect(px, py, g.Bag) {
+			s.Notice = "It doesn't fit there. Move or throw something out, or turn it (R)"
+		}
+		return
+	}
+	if d.From == "offer" {
+		l.Take(d.Idx, cx, cy, d.Rot)
+	} else {
+		l.Move(d.Idx, cx, cy, d.Rot)
+	}
+	s.Notice = ""
+}
+
+// lootSnap: the cell for an item whose top-left is at (x0, y0): the
+// nearest cell, or the closest one within a cell where it fits.
+func lootSnap(l *arcade.LootRun, it arcade.Item, skip int, x0, y0 float64, g LootGeom) (int, int, bool) {
+	fx, fy := (x0-g.Bag[0])/g.C, (y0-g.Bag[1])/g.C
+	if fx < -1 || fy < -1 || fx > float64(arcade.BagW) || fy > float64(arcade.BagH) {
+		return 0, 0, false
+	}
+	best, bx, by := math.MaxFloat64, 0, 0
+	for cy := int(math.Floor(fy)) - 1; cy <= int(math.Ceil(fy))+1; cy++ {
+		for cx := int(math.Floor(fx)) - 1; cx <= int(math.Ceil(fx))+1; cx++ {
+			dd := math.Hypot(float64(cx)-fx, float64(cy)-fy)
+			if dd <= 1.25 && dd < best && l.Fits(it.W, it.H, cx, cy, skip) {
+				best, bx, by = dd, cx, cy
+			}
+		}
+	}
+	return bx, by, best < math.MaxFloat64
 }
 
 // LootGeom: Loot Goblin's board inside the arena.

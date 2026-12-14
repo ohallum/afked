@@ -556,7 +556,10 @@ func arcadeHUD(s *ArcadeState) string {
 		return fmt.Sprintf("%.0f s left  ·  %s  ·  %.0f%% accuracy  ·  streak %d", math.Max(0, arcade.AimLength-a.T()), arcade.Pretty(arcade.Aim, a.Score), a.Accuracy(), a.Streak)
 	case s.Loot != nil:
 		l := s.Loot
-		return fmt.Sprintf("%.0f s left  ·  %s in the bag", math.Max(0, arcade.LootLength-l.T()), arcade.Pretty(arcade.Loot, l.Value()))
+		if s.Notice != "" {
+			return s.Notice
+		}
+		return fmt.Sprintf("%.0f s left  ·  %s in the bag  ·  drag or click to move · R / right-click turns", math.Max(0, arcade.LootLength-l.T()), arcade.Pretty(arcade.Loot, l.Value()))
 	case s.Trivia != nil && s.Trivia.Quiz:
 		t := s.Trivia
 		l := int(t.Left())
@@ -654,7 +657,8 @@ func lootView(m Measurer, s *ArcadeState, st UIState, a [4]float64) ([]Op, []Hit
 			pc = T.Text
 		}
 		O = append(O, Op{Kind: OpText, X: px, Y: r[1] + r[3] - 20, Text: "Pass", Font: FontSmallB, Color: pc})
-		H = append(H, Hit{X: px - 6, Y: r[1] + r[3] - 26, W: 44, H: 26, Action: ActArcade, Index: hitIndex(fmt.Sprintf("skip:%d", i)), URL: fmt.Sprintf("skip:%d", i), Tip: "Pass on this one; the next drop takes its place"})
+		pr := lootPassRect(r)
+		H = append(H, Hit{X: pr[0], Y: pr[1], W: pr[2], H: pr[3], Action: ActArcade, Index: hitIndex(fmt.Sprintf("skip:%d", i)), URL: fmt.Sprintf("skip:%d", i), Tip: "Pass on this one; the next drop takes its place"})
 	}
 	// Throw-away strip.
 	tr := g.Trash

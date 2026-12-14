@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.80.1",
+  "date": "2026-12-13",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Loot Goblin: Pass works, you can click an item and then click where it goes, drops snap into the nearest spot that fits, and it tells you when something doesn't fit."
+   }
+  ]
+ },
+ {
   "version": "0.80.0",
   "date": "2026-12-13",
   "changes": [
