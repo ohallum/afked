@@ -230,9 +230,16 @@ func LoadoutConfig(p LoadoutPick) Config {
 // P0-2: the pool held only creator picks, so "XM4" found nothing).
 // Season additions arrive through the published loadouts. Names as
 // Activision lists them:
+//   - Modern Warfare 4 (released 2026-10-23): callofduty.com/blog/2026/10/call-of-duty-modern-warfare-4-launch-multiplayer-operators-weapons-equipment-create-a-class
 //   - Black Ops 7: callofduty.com/blog/2025/11/call-of-duty-black-ops-7-ready-for-launch-weapons-equipment
 //   - Black Ops 6 (Warzone shares it): callofduty.com/blog/2024/10/call-of-duty-black-ops-6-launch-comms-weapons-attachments-intel
 var CoDLaunchWeapons = []string{
+	// Modern Warfare 4 (the current title).
+	"Han 86", "M4", "Hyeon Burst", "Patriot XMR", "Kastov 762", "Oden", "Axion", "Cronen Squall",
+	"ISO Nightshade", "VEL 46", "Wz.55 Striga", "PPSh-41", "X-58 Nyx", "Rezi 12", "Warlord",
+	"FiNN LMG", "Type 73", "APOC-338", "MAR-9", "Oris 8.6", "Mosin-Nagant",
+	"KG-7 Vulcan", "Astaroth .57", "Signal 50", "Sang 9mm", "Krait P68", ".50 GS", "Mojave .357",
+	"PILA", "RPG-8", "JOKR", "PM-40 Anvil",
 	// Black Ops 7.
 	"M15 Mod 0", "MXR-17", "Peacekeeper Mk1", "X9 Maverick", "DS20 Mirage", "AK-27",
 	"Ryden 45K", "Dravec 45", "Razor 9mm", "Carbon 57", "MPC-25", "RK-9",

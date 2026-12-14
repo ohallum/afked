@@ -144,5 +144,6 @@ Blizzard Developer API Terms (read 2026-12-12) and how AFKed meets them:
 
 ### Bundled reference: Call of Duty launch weapon names (2026-12-14)
 Weapon names only (facts, no text or art), bundled in `internal/buildlab/gunsmith.go` (`CoDLaunchWeapons`) so the Loadout weapon field can suggest every current gun. Nothing is fetched at runtime. Lists from Activision's launch posts:
+- Modern Warfare 4 (current title, released 2026-10-23): https://www.callofduty.com/blog/2026/10/call-of-duty-modern-warfare-4-launch-multiplayer-operators-weapons-equipment-create-a-class
 - Black Ops 7: https://www.callofduty.com/blog/2025/11/call-of-duty-black-ops-7-ready-for-launch-weapons-equipment
 - Black Ops 6 / Warzone: https://www.callofduty.com/blog/2024/10/call-of-duty-black-ops-6-launch-comms-weapons-attachments-intel
