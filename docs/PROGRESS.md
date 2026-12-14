@@ -8,6 +8,20 @@
 
 
 
+## 2026-12-13 — v0.80.2: Polarity Shift and The Four Marks redesigned (founder: "I don't understand how the + minus boss fight works… and the 4 horseman one")
+- **Polarity Shift:**
+  - Before: a hidden timer checked whether you stood on the side matching your charge.
+  - Now: the half that doesn't match your charge glows red, then blows, like every other warning in the raid.
+  - Big + and − side labels; your sign is on your character and in the HUD ("Your charge: + (stand on the + side)").
+  - Call-outs: "Your charge flipped to −! Leave the + side".
+- **The Four Marks:**
+  - Before: invisible marks stacked per corner.
+  - Now: four riders hold the corners, and one corner is lit SAFE while the rest of the room burns.
+  - The next safe corner glows NEXT and is safe from that moment, moving clockwise to an adjacent corner, so you can always walk there.
+  - A bug found on the way: at the start of the fight two safe corners were set at once and the rotation skipped one.
+- **Clearer causes of death:** "On the wrong side for your charge" and "Outside the safe corner".
+- New test: TestRaidReadable (following each rule takes no damage; the corner always moves clockwise).
+
 ## 2026-12-13 — v0.80.1: Loot Goblin QA pass (founder: "loot goblin not working - needs lots more QA")
 - A scripted QA pass drove the game through the real layout and mouse path and found:
   - **Pass** never worked with the mouse. Its button sat inside the item's slot, so clicking it started a drag.

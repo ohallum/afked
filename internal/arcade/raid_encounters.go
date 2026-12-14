@@ -506,15 +506,35 @@ func encounterList() []Encounter {
 				}},
 				{Announce: "FEWER POTIONS!"},
 			}},
-		{Name: "Polarity Shift", Announce: "CHECK YOUR POLARITY!", Arena: "frozen",
-			Hint: "You carry + or −. Be on the matching side (+ left, − right) when the charge checks.",
+		{Name: "Polarity Shift", Announce: "MATCH YOUR CHARGE!", Arena: "frozen",
+			Hint: "You carry a charge: + or −. The half of the room with the other sign lights up and blows. Stand on your own sign's side.",
 			Setup: func(r *RaidRun) {
+				// The two halves, marked with their signs (markers, not hazards).
+				r.Zones = append(r.Zones, &Zone{Shape: "rect", X: 0, Y: 0, W: 0.5, H: 1, Life: 1e9, Kind: "arcane", Label: "+"},
+					&Zone{Shape: "rect", X: 0.5, Y: 0, W: 0.5, H: 1, Life: 1e9, Kind: "frost", Label: "−"})
 				r.Polarity = []int{1, -1}[r.rng.Intn(2)]
-				r.PolarityCheck = RaidAnnounce + 3
-				r.Zones = append(r.Zones, &Zone{Shape: "rect", X: 0, Y: 0, W: 0.5, H: 1, Start: 0, Warn: 0, Life: 1e9, Kind: "arcane", Label: "+"},
-					&Zone{Shape: "rect", X: 0.5, Y: 0, W: 0.5, H: 1, Start: 0, Warn: 0, Life: 1e9, Kind: "frost", Label: "−"})
 			},
-			Tick:   func(r *RaidRun) {},
+			Tick: func(r *RaidRun) {
+				period := 4.2
+				if r.On(2) {
+					period = 3
+				}
+				if r.every("polarity", period) {
+					// A new charge (or the same one), then the wrong half blows.
+					old := r.Polarity
+					r.Polarity = []int{1, -1}[r.rng.Intn(2)]
+					sign, other, q := "+", "−", 1 // + is safe on the left: the right half blows
+					if r.Polarity < 0 {
+						sign, other, q = "−", "+", 3
+					}
+					r.zone(Zone{Shape: "half", Q: q, Life: 0.45, Burst: true, Dmg: 30, Kind: "polarity", Warn: math.Max(1.6, tierWarn(r.Tier)+0.4)})
+					if r.Polarity != old {
+						r.toast("Your charge flipped to "+sign+"! Leave the "+other+" side", 0xFDE68A)
+					} else {
+						r.toast("Still "+sign+": stay on the "+sign+" side", 0xC4B5FD)
+					}
+				}
+			},
 			Borrow: func(r *RaidRun) {},
 			Extras: []Ability{
 				{Announce: "CHAIN LIGHTNING!", Tick: func(r *RaidRun) {
@@ -528,28 +548,30 @@ func encounterList() []Encounter {
 						r.pool("arcane", x, y, 0.07, 3, 22)
 					}
 				}},
-				{Announce: "FASTER SHIFTS!", Tick: func(r *RaidRun) {
-					r.PolarityCheck -= Tick * 0.4
-				}},
+				{Announce: "FASTER SHIFTS!"},
 			}},
-		{Name: "The Four Marks", Announce: "WATCH YOUR MARKS!", Arena: "necropolis",
-			Hint: "Each corner of the room marks you while you stay in its quarter. Rotate before the marks stack up.",
+		{Name: "The Four Marks", Announce: "FOLLOW THE SAFE CORNER!", Arena: "necropolis",
+			Hint: "Four riders hold the corners. Only the lit corner is safe; the rest of the room burns. The safe corner moves clockwise: when the next one starts to glow, walk to it.",
+			Setup: func(r *RaidRun) {
+				r.clock["safeQ"] = float64(r.rng.Intn(4))
+			},
 			Tick: func(r *RaidRun) {
-				q := 0
-				if r.X >= 0.5 {
-					q |= 1
-				}
-				if r.Y >= 0.5 {
-					q |= 2
-				}
-				for i := range r.Marks {
-					if i == q {
-						r.Marks[i] += Tick * 0.9
-					} else {
-						r.Marks[i] = math.Max(0, r.Marks[i]-Tick*0.7)
+				period := math.Max(2.6, 4.2-0.1*float64(r.Tier))
+				if r.PhaseT >= r.clock["nextRot"] {
+					r.clock["nextRot"] = r.PhaseT + period
+					// Clockwise: top-left → top-right → bottom-right → bottom-left.
+					order := []int{0, 1, 3, 2}
+					i := int(r.clock["safeIdx"])
+					r.clock["safeIdx"] = float64((i + 1) % 4)
+					q := order[i%4]
+					r.clock["safeQ"] = float64(q)
+					for _, z := range r.Zones {
+						if z.Shape == "quad" && r.ZonePhase(z) == 2 {
+							z.Safe2, z.Q2 = true, q // the next corner is safe the moment it glows
+						}
 					}
+					r.zone(Zone{Shape: "quad", Q: q, Life: period, Dmg: 26, Kind: "marks", Warn: math.Max(1.4, tierWarn(r.Tier))})
 				}
-				r.burn(1.6*math.Pow(r.Marks[q], 1.6), "marks")
 			},
 			Borrow: func(r *RaidRun) {},
 			Extras: []Ability{

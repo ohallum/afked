@@ -254,3 +254,8 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Try to drop a big item where it can't fit: the line above the bag says it doesn't fit.
 8. At 60 seconds the run ends and scores the gold in the bag.
 9. Please tell us anything else that feels off.
+
+## AA. v0.80.2: Polarity Shift and The Four Marks
+1. Practice Arena › Polarity Shift (once reached, or in a raid). Your character shows + or −. The left half is the + side and the right half the − side. The side that doesn't match your charge glows red, then blows. Stand on your own sign's side. A message says when your charge flips.
+2. Practice Arena › The Four Marks: one corner says SAFE (green), the rest burns purple. The next corner (clockwise) glows NEXT in yellow: walk to it. It's already safe.
+3. Did both make sense without reading anything else? Tell us.
