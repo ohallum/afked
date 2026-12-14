@@ -2,6 +2,7 @@ package briefing
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -574,5 +575,61 @@ func TestDota2NewHeroLeads(t *testing.T) {
 	}
 	if intel.Classify(post) == intel.ComingSoon {
 		t.Fatal("Valve's release post filed as coming soon")
+	}
+}
+
+// TestOneEventOneRow (audit v0.86, rule 2): Tarkov's outage from four
+// outlets is one row with the others as sources; WoW Forever's podcast
+// episode as a video and a post is one; a caption is no story; Warframe's
+// "Tau Arrives Next Week" goes once Tau is out; distinct events and
+// recurring patch headlines stay apart.
+func TestOneEventOneRow(t *testing.T) {
+	at := func(title, src string, h int, cat sources.Category, official bool) sources.Item {
+		return sources.Item{ID: title, Title: title, URL: "https://x/" + url.PathEscape(title), Source: src, Category: cat, Official: official, Published: impNow.Add(-time.Duration(h) * time.Hour)}
+	}
+	build := func(game string, items ...sources.Item) Briefing {
+		return Build(Input{GameName: game, Items: items, Settings: store.DefaultSettings(), Now: impNow, CachedAt: impNow})
+	}
+	titles := func(b Briefing) []string {
+		var out []string
+		for _, s := range b.Stories {
+			out = append(out, s.Title)
+		}
+		return out
+	}
+	b := build("Escape from Tarkov",
+		at("Escape from Tarkov servers down 'indefinitely' as unscheduled maintenance lasts over 12 hours", "PC Gamer", 3, sources.CatMaintenance, false),
+		at("Escape from Tarkov goes offline \"indefinitely,\" devs promise \"compensation\" for downtime in the FPS", "GamesRadar+", 4, sources.CatMaintenance, false),
+		at("Escape From Tarkov Has Been Offline For Almost A Day, With Downtime 'Extended Indefinitely'", "Kotaku", 5, sources.CatMaintenance, false),
+		at("Escape from Tarkov still unplayable as sudden maintenance \"extended indefinitely\"", "Eurogamer", 6, sources.CatMaintenance, false),
+		at("Escape from Tarkov x Gray Zone Warfare bundle!", "Steam News", 8, sources.CatNews, true))
+	if len(b.Stories) != 2 {
+		t.Fatalf("Tarkov: %q", titles(b))
+	}
+	for _, s := range b.Stories {
+		if strings.Contains(s.Title, "indefinitely") && len(s.Sources) < 4 {
+			t.Fatalf("the outage lost its sources: %v", s.Sources)
+		}
+	}
+	w := build("WoW Forever",
+		at("Watch the WoW: Forever Podcast – Design Philosophy and More", "Blizzard", 30, sources.CatNews, true),
+		at("The WoW: Forever design philosophy episode is live!", "World of Warcraft", 33, sources.CatVideo, true),
+		at("Ditto, we were thinking about playing WoW: Forever while writing this caption 🧠", "World of Warcraft", 31, sources.CatVideo, true),
+		at("Watch the WoW: Forever Podcast – Get Ready for Raiding", "Blizzard", 100, sources.CatNews, true))
+	if len(w.Stories) != 2 {
+		t.Fatalf("WoW Forever podcast: %q", titles(w))
+	}
+	f := build("Warframe",
+		at("Warframe: Tau - Free Update Available Now", "Steam News", 100, sources.CatUpdate, true),
+		at("Warframe: Tau Arrives Next Week", "Steam News", 220, sources.CatNews, true),
+		at("Tau Bundles Available Now", "Steam News", 10, sources.CatNews, true))
+	if len(f.Stories) != 2 {
+		t.Fatalf("Warframe: %q", titles(f))
+	}
+	c := build("Call of Duty",
+		at("Black Ops 7 and Warzone patch notes: SMG nerfs and AR buffs", "Call of Duty", 1, sources.CatPatch, true),
+		at("Double XP weekend is live across Black Ops 7 and Warzone", "Call of Duty", 2, sources.CatEvent, true))
+	if len(c.Stories) != 2 {
+		t.Fatalf("distinct CoD news merged: %q", titles(c))
 	}
 }

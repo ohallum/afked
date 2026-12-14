@@ -105,8 +105,10 @@ func TestSoftLandingContainerAndMotion(t *testing.T) {
 		if !strings.Contains(txt, "powered by") || !strings.Contains(txt, " ai ") && !strings.Contains(txt, "{ai") && !strings.Contains(txt, "ai ") {
 			t.Fatal("standby shows powered by … ai")
 		}
-		if strings.Contains(txt, fmt.Sprint(" ", b.NewsCount(), " ")) {
-			t.Fatal("the badge fades away with the controls")
+		for _, o := range L.Header {
+			if o.Kind == OpText && o.Text == fmt.Sprint(UnreadCount(b)) {
+				t.Fatal("the badge fades away with the controls")
+			}
 		}
 		// Centred: equal space either side of "powered by … ai".
 		m := ApproxMeasurer{}

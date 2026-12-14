@@ -469,8 +469,11 @@ func Build(in Input) Briefing {
 	// Text cached before a cleaning fix still shows clean (founder,
 	// 2026-12-14: "Winterspring Blood Sample ()" in a stored highlight).
 	if len(in.Items) > 0 {
-		items := make([]sources.Item, len(in.Items))
-		for i, it := range in.Items {
+		items := make([]sources.Item, 0, len(in.Items))
+		for _, it := range in.Items {
+			if reCaption.MatchString(it.Title) {
+				continue // a social caption, no news (audit v0.86: "Ditto, we were thinking about playing…")
+			}
 			it.Title, it.Summary = sources.TidyCaps(sources.TidyBrackets(it.Title)), sources.TidyBrackets(it.Summary)
 			if strings.EqualFold(strings.TrimSpace(it.Summary), "null") {
 				it.Summary = "" // a feed's empty field, as text
@@ -485,7 +488,7 @@ func Build(in Input) Briefing {
 				}
 				it.Highlights = hl
 			}
-			items[i] = it
+			items = append(items, it)
 		}
 		in.Items = items
 	}
@@ -673,6 +676,7 @@ func Build(in Input) Briefing {
 		b.Dropped["superseded by its launch"]++
 		b.Examples["superseded by its launch"] = append(b.Examples["superseded by its launch"], t)
 	})
+	b.Stories = sameEvent(b.Stories, in.GameName) // one event, one row
 	for i := range b.Stories {
 		linkRelated(&b.Stories[i], in.Items, in.GameName)
 	}
@@ -2291,7 +2295,7 @@ func Possessive(name string) string {
 // of Exile 2 still showed "Fully Releases Soon - What You Need to Know"
 // next to "1.0 Full Release is Here!"). Never present outdated news.
 var (
-	reSoon    = regexp.MustCompile(`(?i)\b(soon|upcoming|coming|countdown|approaching|ahead of|before (the )?(launch|release)|pre-?launch|what you need to know)\b`)
+	reSoon    = regexp.MustCompile(`(?i)\b(soon|upcoming|coming|countdown|approaching|ahead of|before (the )?(launch|release)|pre-?launch|what you need to know|arrives next week|next week|has a release date|release date (revealed|announced|set)?|arriv(es|ing) (on|in|next))\b`)
 	reArrived = regexp.MustCompile(`(?i)\b(is (here|live|out)|are (here|live|out)|now live|out now|has (launched|arrived|released)|(fully )?released|launch(ed)? today|available now)\b`)
 )
 
@@ -2303,8 +2307,14 @@ func dropSuperseded(ss []Story, game string, dropped func(string)) []Story {
 	words := func(t string) map[string]bool {
 		out := map[string]bool{}
 		for _, w := range significantWords(t) {
-			if !ign[w] && !reSoon.MatchString(w) && !reArrived.MatchString(w) {
+			if !ign[w] && !reSoon.MatchString(w) && !reArrived.MatchString(w) && !timingWord[strings.ToLower(w)] {
 				out[stem(w)] = true // "Fully Releases" = "Full Release"
+			}
+		}
+		// Short names count too ("Tau", "Ana"): capitalised, three letters.
+		for _, w := range reShortName.FindAllString(t, -1) {
+			if lw := strings.ToLower(w); !ign[lw] && !timingWord[lw] && !shortCommon[lw] {
+				out[lw] = true
 			}
 		}
 		return out
@@ -2328,7 +2338,9 @@ func dropSuperseded(ss []Story, game string, dropped func(string)) []Story {
 						}
 					}
 				}
-				if shared >= 2 {
+				// Two shared words, or every one the announcement has ("Tau
+				// Arrives Next Week" is "Tau": audit v0.86, Warframe).
+				if shared >= 2 || (shared >= 1 && shared == len(ws)) {
 					gone = true
 					break
 				}
@@ -2342,6 +2354,132 @@ func dropSuperseded(ss []Story, game string, dropped func(string)) []Story {
 	}
 	return out
 }
+
+var reShortName = regexp.MustCompile(`\b[A-Z][a-z]{2}\b`)
+
+// shortCommon: three-letter title-case words that aren't names.
+var shortCommon = map[string]bool{}
+
+func init() {
+	for _, w := range strings.Fields("the new now has are and for you its out get all one two big top how why who set day end off our may can see try buy win use own big bad old any few let got had was his her him she they yes not but per via way war") {
+		shortCommon[w] = true
+	}
+}
+
+// timingWord: words that only say when ("next week", "release date").
+var timingWord = map[string]bool{"next": true, "week": true, "date": true, "arrives": true, "arriving": true, "has": true}
+
+// sameEvent folds stories that report one event (audit v0.86, rule 2: say
+// it once): Tarkov's outage came from 5 outlets as 5 rows; WoW Forever's
+// podcast episode came as a video and a post. Within three days, two
+// stories are one event when both report an outage, or both name the same
+// distinctive two-word phrase ("Design Philosophy"). The later-listed one
+// joins the first as a source; the official telling leads.
+func sameEvent(ss []Story, game string) []Story {
+	ign := nameWords(game)
+	phrases := func(t string) map[string]bool {
+		ws := significantWords(t)
+		out := map[string]bool{}
+		for i := 0; i+1 < len(ws); i++ {
+			a, b := strings.ToLower(ws[i]), strings.ToLower(ws[i+1])
+			if ign[a] || ign[b] || genericWord[a] || genericWord[b] || len(a) < 4 || len(b) < 4 {
+				continue
+			}
+			out[stem(a)+" "+stem(b)] = true
+		}
+		return out
+	}
+	gone := make([]bool, len(ss))
+	for i := range ss {
+		if gone[i] || ss[i].Sponsored {
+			continue
+		}
+		pi := phrases(ss[i].Title)
+		for j := i + 1; j < len(ss); j++ {
+			if gone[j] || ss[j].Sponsored {
+				continue
+			}
+			a, b := ss[i], ss[j]
+			if a.Published.IsZero() || b.Published.IsZero() || math.Abs(a.Published.Sub(b.Published).Hours()) > 72 {
+				continue
+			}
+			same := reOutage.MatchString(a.Title) && reOutage.MatchString(b.Title)
+			// A shared phrase makes one event only when the headlines are
+			// mostly the same words, and never for patch posts or a
+			// recurring headline ("Counter-Strike 2 Update" each week).
+			if !same && a.Category != sources.CatPatch && b.Category != sources.CatPatch && !strings.EqualFold(a.Title, b.Title) && wordOverlap(a.Title, b.Title, ign) >= 0.6 {
+				for p := range phrases(b.Title) {
+					if pi[p] {
+						same = true
+						break
+					}
+				}
+			}
+			if !same {
+				continue
+			}
+			if b.Official && !a.Official { // the developer's own telling leads
+				ss[i], ss[j] = ss[j], ss[i]
+				a, b = ss[i], ss[j]
+				pi = phrases(a.Title)
+			}
+			m := &ss[i]
+			m.Sources = uniq(append(append([]string{}, m.Sources...), b.Sources...))
+			if b.Source != "" && !contains(m.Sources, b.Source) {
+				m.Sources = append(m.Sources, b.Source)
+			}
+			m.MemberIDs = append(append([]string{}, m.MemberIDs...), append([]string{b.ID}, b.MemberIDs...)...)
+			if len(m.Sources) >= 2 && m.Confidence < intel.Confirmed {
+				m.Confidence = intel.Confirmed
+			}
+			gone[j] = true
+		}
+	}
+	out := ss[:0:0]
+	for i, s := range ss {
+		if !gone[i] {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// wordOverlap: shared content words over the shorter headline's count.
+func wordOverlap(a, b string, ign map[string]bool) float64 {
+	set := func(t string) map[string]bool {
+		out := map[string]bool{}
+		for _, w := range significantWords(t) {
+			if lw := strings.ToLower(w); !ign[lw] && !genericWord[lw] {
+				out[stem(lw)] = true
+			}
+		}
+		return out
+	}
+	x, y := set(a), set(b)
+	if len(x) == 0 || len(y) == 0 {
+		return 0
+	}
+	n := 0
+	for w := range x {
+		if y[w] {
+			n++
+		}
+	}
+	return float64(n) / float64(min(len(x), len(y)))
+}
+
+// reCaption: a channel's social caption posted as a video title.
+var reCaption = regexp.MustCompile(`(?i)^(ditto|pov|me when|tfw)\b|\bthis caption\b`)
+
+// reOutage: a report that the game is down.
+var reOutage = regexp.MustCompile(`(?i)\b(servers? (are |go |went )?(down|offline)|offline|outage|unplayable|downtime|taken offline|can'?t (log ?in|connect)|login (issues|problems)|unscheduled maintenance)\b`)
+
+// genericWord: words too common to make two headlines one event.
+var genericWord = map[string]bool{"patch": true, "notes": true, "update": true, "updates": true, "season": true, "hotfix": true, "hotfixes": true,
+	"raid": true, "raids": true, "event": true, "events": true, "guide": true, "best": true, "build": true, "builds": true, "players": true,
+	"game": true, "live": true, "release": true, "launch": true, "week": true, "changes": true, "change": true, "server": true, "servers": true,
+	"maintenance": true, "available": true, "free": true, "bundle": true, "bundles": true, "watch": true, "video": true, "trailer": true,
+	"news": true, "today": true, "weekly": true, "class": true, "classes": true, "tuning": true, "buffs": true, "nerfs": true, "coming": true}
 
 // stem: a word without its common English ending ("releases" → "releas",
 // "fully" → "full", "release" → "releas").

@@ -1178,7 +1178,7 @@ func importanceIn(b Briefing, s Story) int {
 // 2026-12-12: Major Sticker Shop, PoE 2 Mystery Box / Twitch Drops /
 // Discord avatar, a free holiday costume, a purple campfire toy). Kept in
 // What's New; never in Catch Up or Meta.
-var rePromo = regexp.MustCompile(`(?i)\b(sticker (shop|capsule)|mystery box|twitch drops?|prime gaming|discord (nitro|avatar|quest)|avatar decoration|unlock .{0,30}(costume|skin) for free|store (update|refresh)|item shop|bundle|supporter packs?|toy\b|mount (sale|bundle)|battle\.net (turns?|turned|recap|anniversary|30)` +
+var rePromo = regexp.MustCompile(`(?i)^(ditto|pov|me when|tfw)\b|\bthis caption\b|\b(sticker (shop|capsule)|mystery box|twitch drops?|prime gaming|discord (nitro|avatar|quest)|avatar decoration|unlock .{0,30}(costume|skin) for free|store (update|refresh)|item shop|bundle|supporter packs?|toy\b|mount (sale|bundle)|battle\.net (turns?|turned|recap|anniversary|30)` +
 	// Merchandise and speculation sit low too (tester P1, 2026-12-13:
 	// Elden Ring led with a keycap and figures; Fortnite led with a leak;
 	// PoE 2 with Refer-a-Friend; VALORANT with a player card).
