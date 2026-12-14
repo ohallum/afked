@@ -110,7 +110,7 @@ func registerUninstall(target string) {
 		"DisplayIcon":     target,
 		"InstallLocation": filepath.Dir(target),
 		"UninstallString": `"` + target + `" --uninstall`,
-		"Comments":        brand.Slogan + " " + brand.Tagline,
+		"Comments":        brand.Slogan + " " + brand.Support + " " + brand.Tagline,
 	}, map[string]uint32{"NoModify": 1, "NoRepair": 1, "EstimatedSize": sizeKB})
 }
 

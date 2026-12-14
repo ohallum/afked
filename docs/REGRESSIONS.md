@@ -465,3 +465,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Founder: "discord minimize, settings are gone… and lock button": header buttons appear whenever they fit (close, profile, Pulse, then minimize, settings, lock, Discord), not at fixed widths | internal/layout:TestChromeAllSizes |
 | 2026-12-14 | Founder: "the more tabs button when compressed doesnt work": › scrolls the narrow tab bar even with the first tab open | internal/layout:TestTabArrowScrolls |
 | 2026-12-14 | Founder: "why is worth watching still showing old videos?": video views fade every 3 days, so a 2-day video beats last week's hit | internal/briefing:TestTopVideosByViews |
+| 2026-12-14 | Founder: "Every game starts here." is the headline, "You were AFK. We weren't." the support line, the company tagline unchanged | internal/brand:TestApprovedLines |

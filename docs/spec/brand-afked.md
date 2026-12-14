@@ -12,7 +12,8 @@ Replace all previous GameIntel branding across the entire project, including the
 |---|---|
 | Brand | AFKed |
 | Website | AFKed.ai |
-| Primary slogan | You were AFK. We weren't. |
+| Positioning headline | Every game starts here. (founder, 2026-12-14) |
+| Support line | You were AFK. We weren't. |
 | Company tagline | Built by sweaty no-lifers. For hardcore casuals. |
 | Brand promise | We keep up. You just play. |
 | Signature experience | While You Were AFK... |
@@ -535,3 +536,13 @@ Approved lines (exact wording, capitalization and punctuation; constants in `int
 Audience: the hardcore casual, who loves gaming and wants to stay competitive but has a life outside it. We do the homework. They get to play. Voice: 90% premium product, 10% gamer humor; never make players feel inferior for having less time. Logo and colors are unchanged.
 
 Marketing video closing frame: AFKed. / You were AFK. We weren't. / Built by sweaty no-lifers. For hardcore casuals. / AFKed.ai
+
+## Positioning update (founder, 2026-12-14)
+
+"I want the brand to be positioned to 'every game starts here'." The founder chose it as the new main headline:
+
+- Headline: **Every game starts here.** The dominant line (site hero, page title, About).
+- Support line: **You were AFK. We weren't.** Directly under the headline; says what AFKed does for you.
+- Company tagline: **Built by sweaty no-lifers. For hardcore casuals.** Unchanged.
+
+Marketing video closing frame: AFKed. / Every game starts here. / You were AFK. We weren't. / AFKed.ai

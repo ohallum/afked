@@ -1,4 +1,4 @@
-// AFKed for Windows. You were AFK. We weren't.
+// AFKed for Windows. Every game starts here.
 // Install once, launch a game, see what you missed, get back to playing.
 package main
 
@@ -585,7 +585,7 @@ func main() {
 			showDemo()
 		case cmdUpdates:
 			go func() {
-				msg := "You're running AFKed " + version + ".\n" + brand.Slogan + "\n" + brand.Tagline + "\n\n"
+				msg := "You're running AFKed " + version + ".\n" + brand.Slogan + " " + brand.Support + "\n" + brand.Tagline + "\n\n"
 				switch {
 				case packaged:
 					msg += "The Microsoft Store keeps AFKed up to date."
