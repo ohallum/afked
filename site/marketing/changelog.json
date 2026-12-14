@@ -1,5 +1,39 @@
 [
  {
+  "version": "0.89.0",
+  "date": "2026-12-14",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Watch shows the week's most-viewed videos for each game from any creator, found by AFKed's daily YouTube search"
+   },
+   {
+    "kind": "new",
+    "text": "Call of Duty stories say which title they're about (MW4, BO7, Warzone, BO6, CDL), and every title shows until you choose"
+   },
+   {
+    "kind": "fix",
+    "text": "Real publish dates only: an old patch is never 'released 8h ago'"
+   },
+   {
+    "kind": "fix",
+    "text": "Finished events show their result (CS2's Major winner), not the preview"
+   },
+   {
+    "kind": "fix",
+    "text": "Catch Up leaves out leaks, player counts, sales news, giveaways, cosmetics and anything older than 60 days"
+   },
+   {
+    "kind": "fix",
+    "text": "Patch changes name what changed and keep their numbers; buffs and nerfs follow what the change does"
+   },
+   {
+    "kind": "fix",
+    "text": "Hearthstone and Minecraft read their developers' own dated news; EA SPORTS FC 27 replaces FC 25"
+   }
+  ]
+ },
+ {
   "version": "0.88.0",
   "date": "2026-12-14",
   "changes": [

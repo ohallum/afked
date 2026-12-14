@@ -8,6 +8,13 @@
 
 
 
+## 2026-12-14: v0.89.0 (content-value audit, YouTube API)
+- The founder connected a YouTube Data API key (Google Cloud project `AFKed`, no billing). The daily `top-videos-snapshot` job publishes `afked.ai/data/top-videos.json` (77 games on the first run), and Watch reads it.
+- Content audit P0: real dates, past events and results, editions (FC 27, 60-day Catch Up), distillation rules R1–R8.
+- Content audit P1: CoD title labels (the MW4 filter is undone), Watch search videos, Dexerto cap, Game Discovery out of What's New, copy fixes.
+- Founder cache replay: CS2 leads with FURIA's Major win, CoD with MW4 Season 1 Reloaded, WoW with Patch 12.2 delayed.
+- Open: the remaining official changelogs, Meta providers (approval), other languages (BACKLOG).
+
 ## 2026-12-14 — v0.88.0: v0.86 audit P0s and first P1s, Discover search, seasonal loading screen
 - **P0:**
   - one edition guard (retail WoW vs Forever; DMZ as MW4);
