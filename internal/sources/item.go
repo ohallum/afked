@@ -169,7 +169,7 @@ var (
 	reBBTag    = regexp.MustCompile(`(?is)\[(img|previewyoutube|video)[^\]]*\].*?\[/(img|previewyoutube|video)\]|\[/?[a-z0-9*]+(=[^\]]*)?(\s+[a-z_-]+=("[^"\]]*"|&quot;[^\]]*?&quot;|[^\s\]]+))*\s*\]`)
 	reHTMLTag  = regexp.MustCompile(`(?s)<[^>]+>`)
 	reClanImg  = regexp.MustCompile(`\{STEAM_CLAN_(LOC_)?IMAGE\}\S*`)
-	reURL      = regexp.MustCompile(`https?://\S+`)
+	reURL      = regexp.MustCompile(`https?://[^\s)\]]+`) // a URL ends at a closing bracket
 	reSpace    = regexp.MustCompile(`\s+`)
 	reDots     = regexp.MustCompile(`(\s*\.\s*){2,}|([:!?])\s*\.\s`)
 	reBlockEnd = regexp.MustCompile(`(?i)\[/(h1|h2|h3|h4|h5|h6|p|list|olist|\*)\]|</(h1|h2|h3|h4|h5|h6|p|li|ul|ol|div)>|<br\s*/?>|\[br\]`)
@@ -191,10 +191,15 @@ func CleanText(s string) string {
 	s = htmlEntities.Replace(s)
 	s = html.UnescapeString(html.UnescapeString(s)) // numeric (&#8217;) and double-escaped entities
 	s = reSpace.ReplaceAllString(s, " ")
+	// "Winterspring Blood Sample ()": a link stripped from inside
+	// brackets leaves them empty (audit 2026-12-14 v0.81.1).
+	s = reEmptyBrackets.ReplaceAllString(s, "")
 	s = reDots.ReplaceAllString(s, ". ")
 	s = strings.TrimLeft(strings.TrimSpace(s), ". ")
 	return strings.TrimSpace(s)
 }
+
+var reEmptyBrackets = regexp.MustCompile(`\s*(\(\s*\)|\[\s*\])`)
 
 // Truncate shortens s to at most max runes on a word boundary, adding "…".
 func Truncate(s string, max int) string {

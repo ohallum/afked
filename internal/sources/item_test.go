@@ -78,3 +78,15 @@ func TestHighlightsKeepSubjectHeading(t *testing.T) {
 		t.Errorf("category headings are not subjects: %v", h)
 	}
 }
+
+// TestNoEmptyBrackets (audit 2026-12-14 v0.81.1): a link stripped from
+// inside brackets doesn't leave "()" behind.
+func TestNoEmptyBrackets(t *testing.T) {
+	got := CleanText(`Loot a Winterspring Blood Sample (https://www.wowhead.com/item=1 ) from oozes (<img src="x.png">).`)
+	if g2 := CleanText("A Blood Sample (https://www.wowhead.com/item=1) drops."); g2 != "A Blood Sample drops." {
+		t.Fatalf("%q", g2)
+	}
+	if strings.Contains(got, "()") || strings.Contains(got, "[]") || !strings.Contains(got, "Winterspring Blood Sample from oozes") {
+		t.Fatalf("%q", got)
+	}
+}
