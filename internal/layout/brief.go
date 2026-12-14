@@ -161,9 +161,15 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 				intelShown = true
 				// Rows on screen aren't repeated below (each story once).
 				if ts := b.IntelTopics(skip, b.IntelPrefs.Mode, now); len(ts) > 0 {
-					for k, r := range ts[intelTopicOf(b, ts)].Rows {
-						if k < intelRowsMax && r.Story != nil && !r.Established {
-							plan.Used[r.Index] = true
+					if len(ts) > 6 {
+						ts = ts[:6]
+					}
+					shown, rowsMax := intelShownTopics(b, ts)
+					for _, ti := range shown {
+						for k, r := range ts[ti].Rows {
+							if k < rowsMax && r.Story != nil && !r.Established {
+								plan.Used[r.Index] = true
+							}
 						}
 					}
 				}

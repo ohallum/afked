@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"afked/internal/store"
 	"fmt"
 	"sort"
 	"strings"
@@ -19,14 +20,52 @@ import (
 
 const intelRowsMax = 4
 
-// intelTopicOf: the chosen topic if it has content, else the first.
-func intelTopicOf(b briefing.Briefing, ts []briefing.IntelTopic) int {
+// intelTopicsOn: the indexes of the topics switched on; none on (or none
+// of them here) means every topic shows (founder, 2026-12-14).
+func intelTopicsOn(b briefing.Briefing, ts []briefing.IntelTopic) (on map[int]bool, all bool) {
+	on = map[int]bool{}
 	for i, t := range ts {
-		if t.Topic.ID == b.IntelPrefs.Topic {
-			return i
+		for _, id := range b.IntelPrefs.Topics {
+			if t.Topic.ID == id {
+				on[i] = true
+			}
 		}
 	}
-	return 0
+	return on, len(on) == 0
+}
+
+// intelShownTopics: the topics whose rows the module shows, and how many
+// rows each.
+func intelShownTopics(b briefing.Briefing, ts []briefing.IntelTopic) ([]int, int) {
+	on, all := intelTopicsOn(b, ts)
+	var shown []int
+	for i := range ts {
+		if all || on[i] {
+			shown = append(shown, i)
+		}
+	}
+	if len(shown) > 1 {
+		return shown, 2
+	}
+	return shown, intelRowsMax
+}
+
+// ToggleTopic switches a topic on or off; several can be on.
+func ToggleTopic(p store.IntelPrefs, id string) store.IntelPrefs {
+	var out []string
+	found := false
+	for _, t := range p.Topics {
+		if t == id {
+			found = true
+			continue
+		}
+		out = append(out, t)
+	}
+	if !found {
+		out = append(out, id)
+	}
+	p.Topics, p.Topic = out, id
+	return p
 }
 
 // intelModule draws the module; zero height when the game has no profile
@@ -67,8 +106,8 @@ func intelModule(m Measurer, b briefing.Briefing, st UIState, skip map[int]bool,
 		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
 	}
 	y += lineH(FontSmall) + 10
-	// Topic chips, wrapping.
-	sel := intelTopicOf(b, ts)
+	// Topic chips, wrapping: each switches on or off, several at once.
+	on, _ := intelTopicsOn(b, ts)
 	x := ip
 	ch := 28.0
 	for i, t := range ts {
@@ -82,66 +121,74 @@ func intelModule(m Measurer, b briefing.Briefing, st UIState, skip map[int]bool,
 		}
 		fill := Mix(0xFFFFFF, bg, 0.04)
 		col := T.Text2
-		if i == sel {
+		if on[i] {
 			fill = Mix(TokBrandAfkPurple, bg, 0.45)
 			col = T.Text
 		} else if st.Hover.Action == ActIntelTopic && st.Hover.Index == i {
 			col = T.Text
 		}
-		ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y, W: cw, H: ch, Radius: ch / 2, Fill: fill, Border: T.Divider, HasBorder: i != sel},
+		ops = append(ops, Op{Kind: OpRoundRect, X: x, Y: y, W: cw, H: ch, Radius: ch / 2, Fill: fill, Border: T.Divider, HasBorder: !on[i]},
 			Op{Kind: OpText, X: x + 11, Y: y + (ch-lineH(FontSmallB))/2, Text: label, Font: FontSmallB, Color: col})
-		hits = append(hits, Hit{X: x, Y: y, W: cw, H: ch, Action: ActIntelTopic, Index: i, URL: t.Topic.ID, Tip: "Show " + t.Topic.Label, Key: true})
+		hits = append(hits, Hit{X: x, Y: y, W: cw, H: ch, Action: ActIntelTopic, Index: i, URL: t.Topic.ID, Tip: map[bool]string{true: "Hide ", false: "Show "}[on[i]] + t.Topic.Label, Key: true})
 		x += cw + 6
 	}
 	y += ch + 12
-	// Rows for the chosen topic.
-	t := ts[sel]
+	// Rows for each topic switched on (every topic when none is), each
+	// under its name when more than one shows.
+	shown, rowsMax := intelShownTopics(b, ts)
 	mb := briefing.MetaFor(b)
-	for k, r := range t.Rows {
-		if k == intelRowsMax {
-			break
+	for _, ti := range shown {
+		t := ts[ti]
+		if len(shown) > 1 {
+			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: t.Topic.Label, Font: FontSmallB, Color: T.Text2})
+			y += lineH(FontSmallB) + 6
 		}
-		if k > 0 {
-			ops = append(ops, Op{Kind: OpLine, X: ip, Y: y - 6, W: w - 2*ip, H: 1, Fill: T.Divider})
-		}
-		rops, rh, rhit := intelRow(m, b, mb, r, t.Topic, st, w-2*ip, now)
-		for _, op := range rops {
-			op.X += ip
-			op.Y += y
-			if op.Kind == OpEdit && op.W == -1 && strings.HasPrefix(op.Text, "lab:") {
-				hits = append(hits, Hit{X: op.X, Y: op.Y, W: w - ip - op.X, H: op.H, Action: ActLab, URL: "fromstory:" + strings.TrimPrefix(op.Text, "lab:"), Key: true, Tip: "Open this build in Build Lab"})
-				continue
-			}
-			ops = append(ops, op)
-		}
-		rhit.X, rhit.Y, rhit.W, rhit.H = 0, y-4, w, rh+6
-		hits = append(hits, rhit)
-		y += rh + 12
-	}
-	if more := len(t.Rows) - intelRowsMax; more > 0 {
-		ops = append(ops, Op{Kind: OpText, X: ip, Y: y - 4, Text: fmt.Sprintf("+%d more in %s", more, t.Topic.Label), Font: FontSmall, Color: T.Text2})
-		y += lineH(FontSmall) + 4
-	}
-	// Where this game's players look for more on the topic (link-out,
-	// secondary; read in AFKed first).
-	if len(t.Sources) > 0 {
-		x := ip
-		lbl := "More on"
-		ops = append(ops, Op{Kind: OpText, X: x, Y: y + 2, Text: lbl, Font: FontSmall, Color: T.Text2})
-		x += m.Width(lbl, FontSmall) + 8
-		for k, s := range t.Sources {
-			if k == 3 {
+		for k, r := range t.Rows {
+			if k == rowsMax {
 				break
 			}
-			lw := m.Width(s.Name, FontSmallB)
-			if x+lw > w-ip {
-				break
+			if k > 0 {
+				ops = append(ops, Op{Kind: OpLine, X: ip, Y: y - 6, W: w - 2*ip, H: 1, Fill: T.Divider})
 			}
-			ops = append(ops, Op{Kind: OpText, X: x, Y: y + 2, Text: s.Name, Font: FontSmallB, Color: T.AccentSoft})
-			hits = append(hits, Hit{X: x - 4, Y: y - 2, W: lw + 8, H: 24, Action: ActOpen, Index: -1, URL: s.URL, Tip: "Open " + s.Name})
-			x += lw + 14
+			rops, rh, rhit := intelRow(m, b, mb, r, t.Topic, st, w-2*ip, now)
+			for _, op := range rops {
+				op.X += ip
+				op.Y += y
+				if op.Kind == OpEdit && op.W == -1 && strings.HasPrefix(op.Text, "lab:") {
+					hits = append(hits, Hit{X: op.X, Y: op.Y, W: w - ip - op.X, H: op.H, Action: ActLab, URL: "fromstory:" + strings.TrimPrefix(op.Text, "lab:"), Key: true, Tip: "Open this build in Build Lab"})
+					continue
+				}
+				ops = append(ops, op)
+			}
+			rhit.X, rhit.Y, rhit.W, rhit.H = 0, y-4, w, rh+6
+			hits = append(hits, rhit)
+			y += rh + 12
 		}
-		y += lineH(FontSmallB) + 6
+		if more := len(t.Rows) - rowsMax; more > 0 {
+			ops = append(ops, Op{Kind: OpText, X: ip, Y: y - 4, Text: fmt.Sprintf("+%d more in %s", more, t.Topic.Label), Font: FontSmall, Color: T.Text2})
+			y += lineH(FontSmall) + 4
+		}
+		// Where this game's players look for more on the topic (link-out,
+		// secondary; read in AFKed first).
+		if len(t.Sources) > 0 && len(shown) == 1 {
+			x := ip
+			lbl := "More on"
+			ops = append(ops, Op{Kind: OpText, X: x, Y: y + 2, Text: lbl, Font: FontSmall, Color: T.Text2})
+			x += m.Width(lbl, FontSmall) + 8
+			for k, s := range t.Sources {
+				if k == 3 {
+					break
+				}
+				lw := m.Width(s.Name, FontSmallB)
+				if x+lw > w-ip {
+					break
+				}
+				ops = append(ops, Op{Kind: OpText, X: x, Y: y + 2, Text: s.Name, Font: FontSmallB, Color: T.AccentSoft})
+				hits = append(hits, Hit{X: x - 4, Y: y - 2, W: lw + 8, H: 24, Action: ActOpen, Index: -1, URL: s.URL, Tip: "Open " + s.Name})
+				x += lw + 14
+			}
+			y += lineH(FontSmallB) + 6
+		}
 	}
 	y += ip - 6
 	bgOp := Op{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: bg, Border: T.Divider, HasBorder: true}

@@ -266,8 +266,11 @@ type GameState struct {
 // IntelPrefs: a game's optional filters and what the player opens most.
 // Local only; nothing is inferred about their character, rank or gear.
 type IntelPrefs struct {
-	Mode   string         `json:"mode,omitempty"`   // "" = all modes
-	Topic  string         `json:"topic,omitempty"`  // last topic chosen on Catch Up
+	Mode  string `json:"mode,omitempty"`  // "" = all modes
+	Topic string `json:"topic,omitempty"` // last topic chosen on Catch Up
+	// Topics: the topics switched on (founder, 2026-12-14: "click on or
+	// click off and click multiple"); none on shows every topic.
+	Topics []string       `json:"topics,omitempty"`
 	Opens  map[string]int `json:"opens,omitempty"`  // topic id -> times opened
 	Reveal bool           `json:"reveal,omitempty"` // show possible spoilers
 	// Pins: values pinned to come first (a WoW class); changes about them

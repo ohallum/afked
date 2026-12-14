@@ -173,3 +173,56 @@ func TestSpoilerWordsAreStoryWords(t *testing.T) {
 		}
 	}
 }
+
+// TestTitlesNoneMeansAll (founder, 2026-12-14: "for COD, when I unclick
+// all of them it goes away, it needs to show all"): switching the last
+// title off shows every title, not the install's defaults and not
+// nothing; every headline passes the filter.
+func TestTitlesNoneMeansAll(t *testing.T) {
+	ps := &catalog.PinSet{Filter: true, Values: []string{"Black Ops 7", "Warzone", "Modern Warfare 4"},
+		Terms: map[string][]string{"Black Ops 7": {"BO7"}, "Warzone": {"Warzone"}, "Modern Warfare 4": {"MW4"}},
+		Defaults: map[string][]string{"bo7": {"Black Ops 7", "Warzone"}}}
+	pins := ToggleTitle([]string{"Warzone"}, ps.Values, "Warzone") // the last one off
+	if len(pins) != 1 || pins[0] != catalog.AllTitles {
+		t.Fatalf("pins %v", pins)
+	}
+	if got := ps.Chosen(pins, "bo7"); got != nil {
+		t.Fatalf("none on must mean every title, got %v (the defaults)", got)
+	}
+	if !ps.Keeps(pins, "MW4 weapon tuning") || !ps.Keeps(pins, "BO7 Season 2") {
+		t.Fatal("with every title shown, nothing is filtered")
+	}
+	// From "all", clicking one switches that one off; the rest stay.
+	if got := ToggleTitle(nil, ps.Values, "Warzone"); len(got) != 2 {
+		t.Fatalf("from all: %v", got)
+	}
+}
+
+// TestTopicsMultiSelect (founder, 2026-12-14: "need to be able to click
+// on or click off and click multiple"): topics toggle; several can be on;
+// none on shows every topic.
+func TestTopicsMultiSelect(t *testing.T) {
+	p := store.IntelPrefs{}
+	p = ToggleTopic(p, "builds")
+	p = ToggleTopic(p, "farming")
+	if len(p.Topics) != 2 {
+		t.Fatalf("two on: %v", p.Topics)
+	}
+	p = ToggleTopic(p, "builds")
+	if len(p.Topics) != 1 || p.Topics[0] != "farming" {
+		t.Fatalf("click off: %v", p.Topics)
+	}
+	p = ToggleTopic(p, "farming")
+	if len(p.Topics) != 0 {
+		t.Fatalf("all off: %v", p.Topics)
+	}
+	ts := []briefing.IntelTopic{{Topic: catalog.Topic{ID: "builds"}}, {Topic: catalog.Topic{ID: "farming"}}, {Topic: catalog.Topic{ID: "raids"}}}
+	b := briefing.Briefing{}
+	if shown, _ := intelShownTopics(b, ts); len(shown) != 3 {
+		t.Fatalf("none on shows every topic: %v", shown)
+	}
+	b.IntelPrefs.Topics = []string{"farming", "raids"}
+	if shown, n := intelShownTopics(b, ts); len(shown) != 2 || n != 2 {
+		t.Fatalf("two on: %v (%d rows each)", shown, n)
+	}
+}

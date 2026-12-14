@@ -348,18 +348,27 @@ func (p *PinSet) Chosen(chosen []string, edition string) []string {
 	if p == nil || !p.Filter {
 		return nil
 	}
+	if len(chosen) == 1 && chosen[0] == AllTitles {
+		return nil // every title: nothing filtered
+	}
 	if len(chosen) > 0 {
 		return chosen
 	}
 	return p.Defaults[edition]
 }
 
+// AllTitles: the player switched every title off, which shows them all
+// (founder, 2026-12-14: "when I unclick all of them it goes away, it
+// needs to show all"); distinct from never choosing (the install's
+// defaults).
+const AllTitles = "*"
+
 // Keeps: with a filter pin set and the player's choices, whether a
 // headline stays. Nothing chosen keeps everything; a headline naming a
 // chosen title stays; one naming only titles not chosen goes; one naming
 // no title (general news) stays.
 func (p *PinSet) Keeps(chosen []string, title string) bool {
-	if p == nil || !p.Filter || len(chosen) == 0 {
+	if p == nil || !p.Filter || len(chosen) == 0 || (len(chosen) == 1 && chosen[0] == AllTitles) {
 		return true
 	}
 	on := map[string]bool{}

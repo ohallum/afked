@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"afked/internal/catalog"
 	"regexp"
 	"strings"
 	"time"
@@ -437,6 +438,21 @@ func TogglePin(pins []string, v string) []string {
 	}
 	if !found && v != "" {
 		out = append(out, v)
+	}
+	return out
+}
+
+// ToggleTitle: a hub's title chip clicked (Warzone, BO7…). effective is
+// what shows now (nil = every title). Switching the last one off shows
+// every title again, never nothing and never the install's defaults.
+func ToggleTitle(effective, values []string, v string) []string {
+	cur := effective
+	if len(cur) == 0 {
+		cur = values // all were showing
+	}
+	out := TogglePin(cur, v)
+	if len(out) == 0 || len(out) == len(values) {
+		return []string{catalog.AllTitles}
 	}
 	return out
 }

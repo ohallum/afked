@@ -1368,9 +1368,7 @@ func (o *Overlay) activate(h layout.Hit) {
 			o.takeKeys()
 		}
 	case layout.ActIntelTopic:
-		p := o.b.IntelPrefs
-		p.Topic = h.URL
-		o.setIntel(p)
+		o.setIntel(layout.ToggleTopic(o.b.IntelPrefs, h.URL)) // on or off, several at once
 		o.relayout()
 	case layout.ActIntelMode:
 		p := o.b.IntelPrefs
@@ -1383,6 +1381,13 @@ func (o *Overlay) activate(h layout.Hit) {
 	case layout.ActIntelPin:
 		// Pin / unpin a value (a WoW class); saved per game like the mode.
 		p := o.b.IntelPrefs
+		if ps := o.b.Intel; ps != nil && ps.Pins != nil && ps.Pins.Filter {
+			// A hub's titles: none switched on shows them all.
+			p.Pins = layout.ToggleTitle(o.b.Titles, ps.Pins.Values, h.URL)
+			o.setIntel(p)
+			o.relayout()
+			break
+		}
 		if len(p.Pins) == 0 && len(o.b.Titles) > 0 {
 			// The install's titles were in effect: toggle from those.
 			p.Pins = append([]string(nil), o.b.Titles...)
