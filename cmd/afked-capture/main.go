@@ -11,6 +11,7 @@ package main
 
 import (
 	"afked/internal/arcade"
+	"afked/internal/art"
 	"afked/internal/xp"
 	"bytes"
 	"context"
@@ -87,6 +88,11 @@ func main() {
 	ic.Prefetch(ictx, urls)
 	icancel()
 	layout.SVGImage = func(u string) string {
+		if b := art.Bytes(u); b != nil {
+			// AFKed's own artwork (ADR 0031): embedded as its JPEG, which
+			// the marketing blur (for third-party PNGs) leaves sharp.
+			return "data:image/jpeg;base64," + base64.StdEncoding.EncodeToString(b)
+		}
 		img, ok := ic.Get(u)
 		if !ok {
 			return ""
