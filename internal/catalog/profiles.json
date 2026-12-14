@@ -1395,6 +1395,23 @@
   "pins": {
    "label": "Titles",
    "filter": true,
+   "defaults": {
+    "bo7": [
+     "Black Ops 7",
+     "Warzone"
+    ],
+    "bo6": [
+     "Black Ops 6",
+     "Warzone"
+    ],
+    "mw4": [
+     "Modern Warfare 4",
+     "Warzone"
+    ],
+    "warzone": [
+     "Warzone"
+    ]
+   },
    "values": [
     "Black Ops 7",
     "Black Ops 6",
@@ -1422,7 +1439,25 @@
      "Resurgence"
     ]
    }
-  }
+  },
+  "exclude": [
+   {
+    "terms": [
+     "battle.net",
+     "blizzard"
+    ],
+    "unless": [
+     "call of duty",
+     "black ops",
+     "warzone",
+     "modern warfare",
+     "cod",
+     "bo7",
+     "bo6",
+     "mw4"
+    ]
+   }
+  ]
  },
  {
   "game": "steam-230410",
@@ -8264,7 +8299,25 @@
    }
   ],
   "assets": "Weapon images: Activision permission needed; until then cards show the weapon name and class.",
-  "limits": "Statistical loadout rankings (WZStats) are link-out; in-app loadouts come from permitted articles that publish complete attachment lists."
+  "limits": "Statistical loadout rankings (WZStats) are link-out; in-app loadouts come from permitted articles that publish complete attachment lists.",
+  "exclude": [
+   {
+    "terms": [
+     "battle.net",
+     "blizzard"
+    ],
+    "unless": [
+     "call of duty",
+     "black ops",
+     "warzone",
+     "modern warfare",
+     "cod",
+     "bo7",
+     "bo6",
+     "mw4"
+    ]
+   }
+  ]
  },
  {
   "game": "steam-1938090@bo7",
@@ -8437,7 +8490,25 @@
    }
   ],
   "assets": "Weapon images: Activision permission needed; until then cards show the weapon name and class.",
-  "limits": "Statistical loadout rankings (WZStats) are link-out; in-app loadouts come from permitted articles that publish complete attachment lists."
+  "limits": "Statistical loadout rankings (WZStats) are link-out; in-app loadouts come from permitted articles that publish complete attachment lists.",
+  "exclude": [
+   {
+    "terms": [
+     "battle.net",
+     "blizzard"
+    ],
+    "unless": [
+     "call of duty",
+     "black ops",
+     "warzone",
+     "modern warfare",
+     "cod",
+     "bo7",
+     "bo6",
+     "mw4"
+    ]
+   }
+  ]
  },
  {
   "game": "steam-1817070",
@@ -10571,7 +10642,21 @@
     "access": "link"
    }
   ],
-  "limits": "Money-making GP/hr figures live on the OSRS Wiki (CC BY-NC-SA); AFKed links out instead of copying."
+  "limits": "Money-making GP/hr figures live on the OSRS Wiki (CC BY-NC-SA); AFKed links out instead of copying.",
+  "exclude": [
+   {
+    "terms": [
+     "runescape",
+     "rs3",
+     "runescape 3"
+    ],
+    "unless": [
+     "old school",
+     "osrs",
+     "oldschool"
+    ]
+   }
+  ]
  },
  {
   "game": "steam-440",

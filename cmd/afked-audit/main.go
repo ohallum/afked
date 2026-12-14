@@ -3,7 +3,11 @@
 // folder (the app's %LOCALAPPDATA%\AFKed\cache, or a copy). Nothing is
 // fetched: it reads the saved news exactly as the app would show it.
 //
-//	go run ./cmd/afked-audit -cache path/to/cache [-v]
+//	go run ./cmd/afked-audit -cache path/to/cache [-v] [-dump dir]
+//
+// -dump writes every tab of every game, rendered as the app lays it out,
+// to dir/<game>.txt (what a player reads; audit 2026-12-14 rule 9: check
+// every surface, not only the catch-up).
 package main
 
 import (
@@ -18,6 +22,7 @@ import (
 
 	"afked/internal/briefing"
 	"afked/internal/catalog"
+	"afked/internal/layout"
 	"afked/internal/store"
 	"afked/internal/validate"
 )
@@ -25,6 +30,7 @@ import (
 func main() {
 	dir := flag.String("cache", "", "AFKed cache folder (news-*.json)")
 	verbose := flag.Bool("v", false, "print each game's catch-up too")
+	dump := flag.String("dump", "", "write every tab's rendered text to this folder")
 	flag.Parse()
 	cat, err := catalog.Load()
 	if err != nil {
@@ -49,6 +55,9 @@ func main() {
 		now := c.FetchedAt.Add(10 * time.Minute)
 		br := validate.BuildFor(cat, g, key, cat.NameFor(key), c.Items, now)
 		vs := briefing.Audit(br, now)
+		if *dump != "" {
+			writeDump(*dump, key, br, now)
+		}
 		games++
 		total += len(vs)
 		fmt.Printf("## %s: %d issue(s)\n", cat.NameFor(key), len(vs))
@@ -67,4 +76,21 @@ func main() {
 func fail(err error) {
 	fmt.Fprintln(os.Stderr, err)
 	os.Exit(1)
+}
+
+// writeDump renders every tab of a game's briefing and writes its text.
+func writeDump(dir, key string, b briefing.Briefing, now time.Time) {
+	_ = os.MkdirAll(dir, 0o755)
+	var sb strings.Builder
+	for _, t := range layout.GameTabs(b) {
+		fmt.Fprintf(&sb, "\n===== %s =====\n", t.Label)
+		L := layout.Build(b, layout.UIState{Tab: t.ID}, layout.ApproxMeasurer{}, 560, 40000, now)
+		for _, op := range append(append([]layout.Op{}, L.Header...), L.Content...) {
+			if op.Kind == layout.OpText && strings.TrimSpace(op.Text) != "" {
+				sb.WriteString(op.Text + "\n")
+			}
+		}
+	}
+	name := strings.NewReplacer("@", "_", "/", "_").Replace(key)
+	_ = os.WriteFile(filepath.Join(dir, name+".txt"), []byte(sb.String()), 0o644)
 }

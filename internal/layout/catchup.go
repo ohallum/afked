@@ -97,7 +97,7 @@ func chip(ops *[]Op, m Measurer, label string, col Color, bg Color, x, y float64
 }
 
 // reDistilled: a catch-up row that sums up changes ("Buffed: …").
-var reDistilled = regexp.MustCompile(`(^|\. )(Buffed|Nerfed|Easier|Harder|Retuned): `)
+var reDistilled = regexp.MustCompile(`(^|\. )((Buffed|Nerfed|Easier|Harder|Retuned): |[▲▼] )`)
 
 // alertCard: a confirmed outage, maintenance or major issue.
 func alertCard(m Measurer, r briefing.CatchRow, st UIState, w float64) ([]Op, float64, []Hit) {
@@ -363,8 +363,8 @@ func nextMoveCard(m Measurer, moves []briefing.Action, st UIState, w float64, no
 // changes lead; nothing else is hidden. Returns extra height below the
 // title (0 closed), or -1 when the game has nothing to pin.
 func pinControl(m Measurer, b briefing.Briefing, st UIState, x, y, w float64) ([]Op, float64, []Hit) {
-	if b.Intel == nil || b.Intel.Pins == nil || len(b.Intel.Pins.Values) == 0 {
-		return nil, -1, nil
+	if b.Intel == nil || b.Intel.Pins == nil || len(b.Intel.Pins.Values) == 0 || b.Intel.Pins.Filter {
+		return nil, -1, nil // a hub's titles are the chips now (intel.go titleChips)
 	}
 	T := Theme
 	ps := b.Intel.Pins

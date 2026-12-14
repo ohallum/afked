@@ -142,9 +142,27 @@ func TestPinControl(t *testing.T) {
 	if strings.Contains(opsText(ops), "Pin ") || hasHitIn(hits, ActIntelPinMenu) || hasHitIn(hits, ActIntelPin) {
 		t.Fatalf("classes still have a pin control:\n%s", opsText(ops))
 	}
-	cod := briefing.Briefing{GameName: "Call of Duty", Intel: catalog.ProfileFor("steam-1938090")}
-	if _, _, hits := catchUpCard(ApproxMeasurer{}, cod, rows, UIState{}, 700); !hasHitIn(hits, ActIntelPinMenu) {
-		t.Error("Call of Duty's titles keep their control")
+	// Call of Duty's titles are chips now (audit 2026-12-14 P0-3): BO7,
+	// BO6, MW4, Warzone, the install's lit; each toggles.
+	cod := briefing.Briefing{GameName: "Call of Duty", Intel: catalog.ProfileFor("steam-1938090"), Titles: []string{"Black Ops 7", "Warzone"}}
+	ops2, hits2, _ := titleChips(ApproxMeasurer{}, cod, 0, 0, 700)
+	tx := opsText(ops2)
+	for _, want := range []string{"BO7", "BO6", "MW4", "Warzone"} {
+		if !strings.Contains(tx, want) {
+			t.Errorf("title chips lack %s: %s", want, tx)
+		}
+	}
+	if !hasHitIn(hits2, ActIntelPin) {
+		t.Error("each title toggles")
+	}
+	lit := 0
+	for _, o := range ops2 {
+		if o.Kind == OpRoundRect && o.Y == 2 {
+			lit++
+		}
+	}
+	if lit != 2 {
+		t.Errorf("%d titles lit, want the install's two", lit)
 	}
 	if got := TogglePin(TogglePin([]string{"Mage"}, "Priest"), "mage"); len(got) != 1 || got[0] != "Priest" {
 		t.Errorf("toggle: %v", got)

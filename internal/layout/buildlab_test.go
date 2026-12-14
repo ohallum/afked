@@ -442,6 +442,7 @@ func TestGunsmithBench(t *testing.T) {
 	s.Do("game:"+labGames()[0].Key, nil)
 	s.Do("tool:loadout", nil)
 	b := briefing.Demo(labNow)
+	b.GameKey = labGames()[0].Key // the loadouts are the picked game's own (audit P0-2)
 	L := Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 3000, labNow)
 	slots := 0
 	for _, h := range L.Hits {
@@ -452,6 +453,21 @@ func TestGunsmithBench(t *testing.T) {
 	tx := texts(L)
 	if slots != 10 || len(s.Picks) < 2 || !strings.Contains(tx, "Top loadouts right now") || !strings.Contains(tx, "#1") {
 		t.Fatalf("bench: %d slots, %d picks", slots, len(s.Picks))
+	}
+	// Another game's briefing on screen: not its loadouts (audit P0-2).
+	other := briefing.Demo(labNow)
+	other.GameKey = "jagex-osrs"
+	s2 := &LabState{Games: labGames()}
+	s2.Do("game:"+labGames()[0].Key, nil)
+	s2.Do("tool:loadout", nil)
+	Build(other, UIState{Page: PageBuildLab, Lab: s2}, ApproxMeasurer{}, 900, 3000, labNow)
+	if len(s2.Picks) != 0 {
+		t.Fatal("another game's briefing gave Call of Duty loadouts")
+	}
+	s2.Src = &b // the picked game's own saved briefing arrives
+	Build(other, UIState{Page: PageBuildLab, Lab: s2}, ApproxMeasurer{}, 900, 3000, labNow)
+	if len(s2.Picks) == 0 {
+		t.Fatal("the picked game's own briefing gives its loadouts")
 	}
 	s.Do("gsuse:1", nil)
 	if s.Draft.Config["weapon"] != s.Picks[0].Weapon || len(buildlab.GunsmithOf(s.Draft.Config)) == 0 {
@@ -551,5 +567,40 @@ func TestSetWeaponsShow(t *testing.T) {
 		if !strings.Contains(tx, want) {
 			t.Errorf("worn set's weapon %q not shown", want)
 		}
+	}
+}
+
+// TestLabFieldFocus (audit P0-1): Tab moves through the Loadout Builder's
+// fields in visual order (weapon, attachments, name), and Esc closes one
+// layer at a time: the field, then a picker or panel, then Build Lab.
+// (The overlay's click handling, which sends typing to the clicked field
+// and blurs on empty space, is covered by its Windows build and the
+// real-Windows checklist.)
+func TestLabFieldFocus(t *testing.T) {
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+labGames()[0].Key, nil)
+	s.Do("tool:loadout", nil)
+	L := Build(briefing.Demo(labNow), UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 3000, labNow)
+	order := FieldOrder(L)
+	want := []string{"name", "weapon", "gs.Optic", "gs.Muzzle", "gs.Barrel", "gs.Underbarrel", "gs.Magazine", "gs.Rear Grip", "gs.Stock", "gs.Laser", "gs.Fire Mods", "gs.Ammunition"}
+	for i, id := range want {
+		if i >= len(order) || order[i] != id {
+			t.Fatalf("Tab order %v, want it to start %v", order, want)
+		}
+	}
+	s.Field = "gs.Muzzle"
+	s.GearSlot = "head"
+	if !s.EscBack() || s.Field != "" || s.GearSlot != "head" {
+		t.Fatal("Esc blurs the field first")
+	}
+	if !s.EscBack() || s.GearSlot != "" {
+		t.Fatal("then closes the picker")
+	}
+	s.View = "share"
+	if !s.EscBack() || s.View != "edit" {
+		t.Fatal("then the panel")
+	}
+	if s.EscBack() {
+		t.Fatal("with nothing open, Esc leaves Build Lab")
 	}
 }

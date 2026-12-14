@@ -993,13 +993,13 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 				continue
 			}
 			c := intel.Quantify(f)
-			if c.Subject != "" && !seenSub[c.Subject] && len(subjects) < 5 {
+			if c.Subject != "" && briefing.GoodSubject(c.Subject) && !seenSub[c.Subject] && len(subjects) < 5 {
 				seenSub[c.Subject] = true
 				subjects = append(subjects, c.Subject)
 			}
 		}
 		for _, c := range sum.Biggest {
-			if c.Kind == "buff" && c.Subject != "" {
+			if c.Kind == "buff" && c.Subject != "" && briefing.GoodSubject(c.Subject) {
 				tryLine = "the buffed " + c.Subject + " (" + c.PctLabel() + ")"
 				break
 			}

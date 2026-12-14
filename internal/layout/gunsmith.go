@@ -175,8 +175,15 @@ func labGunsmith(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, 
 	}
 	y += 8
 	if len(s.Picks) == 0 {
-		O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: "No published loadouts in your sources yet. They appear here as guides and creators post them.", Font: FontSmall, Color: T.Text2})
-		y += lineH(FontSmall) + 8
+		msg := "No published loadouts in your sources yet. They appear here as guides and creators post them."
+		if s.Src == nil && s.Game.Key != "" && s.OnScreen != "" && !SameGame(s.OnScreen, s.Game.Key) {
+			msg = "Loading " + s.Game.Name + "'s loadouts… (open its briefing once if this stays empty)"
+		}
+		for _, ln := range Wrap(m, msg, FontSmall, w, 2) {
+			O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
+			y += lineH(FontSmall)
+		}
+		y += 8
 	}
 	for i, p := range s.Picks {
 		if i == 10 {

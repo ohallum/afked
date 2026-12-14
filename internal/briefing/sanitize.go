@@ -12,7 +12,7 @@ import (
 // dates), leftover labels ("ADJUSTMENTS:", "Blizzard News World of
 // Warcraft ."), stray ". .", and cut-off fragments ("…" mid-sentence).
 func Sanitize(line string) (string, bool) {
-	t := strings.TrimSpace(line)
+	t := FixTypos(strings.TrimSpace(line))
 	// A change with its subject lost ("→ Reduced the stamina…") or a name
 	// cut out of the sentence ("has been released for . This patch aims to
 	// bring support the , …") says nothing (tester P0, 2026-12-13).
@@ -52,3 +52,59 @@ var (
 	reKindLabel   = regexp.MustCompile(`(?i)^(buffed|nerfed|buff|nerf|changed|fixed)\s*:\s*`) // a raw "Nerfed:" prefix
 	reReportedBy  = regexp.MustCompile(`(?i)\s*reported by \d+ sources:?\s*`)
 )
+
+// cleanStories runs every story's shown text through the one sanitizer:
+// highlights (dropped when nothing's left), change lines, the summary,
+// and the headline's known typos. In place.
+func cleanStories(ss []Story) {
+	for i := range ss {
+		s := &ss[i]
+		s.Title = FixTypos(s.Title)
+		var hl []string
+		for _, h := range s.Highlights {
+			if t, ok := Sanitize(h); ok {
+				hl = append(hl, t)
+			}
+		}
+		s.Highlights = hl
+		for k := range s.Facts {
+			if t, ok := Sanitize(s.Facts[k].Text); ok {
+				s.Facts[k].Text = t
+			}
+		}
+		if s.Summary != "" {
+			if t, ok := Sanitize(s.Summary); ok {
+				s.Summary = t
+			} else {
+				s.Summary = ""
+			}
+		}
+	}
+}
+
+// FixTypos corrects source typos AFKed has seen in official notes
+// (audit 2026-12-14: "Crpyto's drone"). Whole words, case kept.
+func FixTypos(t string) string {
+	if !reTypo.MatchString(t) {
+		return t
+	}
+	return reTypo.ReplaceAllStringFunc(t, func(w string) string {
+		if r, ok := typos[strings.ToLower(w)]; ok {
+			if w[0] >= 'A' && w[0] <= 'Z' {
+				return strings.ToUpper(r[:1]) + r[1:]
+			}
+			return r
+		}
+		return w
+	})
+}
+
+var typos = map[string]string{"crpyto": "crypto", "wraith's'": "wraith's", "valkryie": "valkyrie", "bloodhoud": "bloodhound", "pathfidner": "pathfinder", "caustic's's": "caustic's", "teh": "the", "dmaage": "damage", "damge": "damage"}
+
+var reTypo = func() *regexp.Regexp {
+	var ws []string
+	for k := range typos {
+		ws = append(ws, regexp.QuoteMeta(k))
+	}
+	return regexp.MustCompile(`(?i)\b(` + strings.Join(ws, "|") + `)\b`)
+}()

@@ -17,14 +17,46 @@ func (c *Catalog) OffTopic(key, title string) bool {
 	c.topicOnce.Do(c.buildTopics)
 	t := " " + topicWords(title) + " "
 	fam := g.Family
+	ownAt := -1
 	for _, o := range c.Games {
 		if o.ID == g.ID || (fam != "" && o.Family == fam) {
 			for _, k := range c.topicOwn[o.ID] {
-				if strings.Contains(t, " "+k+" ") {
-					return false
+				if i := strings.Index(t, " "+k+" "); i >= 0 && (ownAt < 0 || i < ownAt) {
+					ownAt = i
 				}
 			}
 		}
+	}
+	if ownAt >= 0 {
+		// The game is named, but another game leads and this one is only
+		// the comparison (audit 2026-12-14: "Path of Exile 2 Is Exploding
+		// While Diablo 4 Struggles" in Diablo IV's Watch).
+		otherAt := -1
+		for _, o := range c.Games {
+			if o.ID == g.ID || (fam != "" && o.Family == fam) {
+				continue
+			}
+			for _, k := range c.topicOther[o.ID] {
+				if i := strings.Index(t, " "+k+" "); i >= 0 && (otherAt < 0 || i < otherAt) {
+					otherAt = i
+				}
+			}
+		}
+		if otherAt >= 0 && otherAt < ownAt {
+			// A headline that opens with another game is about that game
+			// ("GTA 6 mod lets players … play Minecraft"), unless it's a
+			// collaboration of the two.
+			if otherAt == 0 && !strings.Contains(t, " x ") && !strings.Contains(t, " collab") && !strings.Contains(t, " crossover ") && !strings.Contains(t, " vs ") && !strings.Contains(t, " versus ") {
+				return true
+			}
+			between := t[otherAt : ownAt+1]
+			for _, w := range []string{" while ", " than ", " compared ", " instead of ", " over ", " beats ", " killer ", " competing with ", " compete with ", " rival "} {
+				if strings.Contains(between, w) {
+					return true
+				}
+			}
+		}
+		return false
 	}
 	for _, o := range c.Games {
 		if o.ID == g.ID || (fam != "" && o.Family == fam) {
@@ -48,7 +80,10 @@ func (c *Catalog) OffTopic(key, title string) bool {
 
 // otherGames: names of games outside the catalog that press coverage of a
 // catalog game's publisher often mentions.
-var otherGames = []string{"armored core", "runescape 3", "rs3", "dark souls", "bloodborne", "duskbloods"}
+var otherGames = []string{"armored core", "runescape 3", "rs3", "dark souls", "bloodborne", "duskbloods",
+	// Big games outside the catalog that general gaming press tags widely
+	// (audit 2026-12-14: a Starfield mods story in Roblox's Catch Up).
+	"starfield", "gta 6", "gta vi", "grand theft auto vi", "hollow knight silksong", "silksong", "doki doki literature club", "the witcher 4", "witcher 4"}
 
 // Words that are also game names or initialisms but appear in ordinary
 // titles; they never mark a title as another game's.
@@ -138,3 +173,18 @@ func initialism(base string) string {
 	}
 	return b.String()
 }
+
+// Unsafe: a headline AFKed never shows, on any surface (audit 2026-12-14
+// P1-4: a CS2 story ranked a pet name after a notorious abuser). Plain
+// words only; a short list of names and terms no game news needs.
+func Unsafe(text string) bool {
+	t := " " + topicWords(text) + " "
+	for _, w := range unsafeWords {
+		if strings.Contains(t, " "+w+" ") {
+			return true
+		}
+	}
+	return false
+}
+
+var unsafeWords = []string{"epstein", "porn", "porno", "pornhub", "onlyfans", "nsfw", "hentai", "nude", "nudes", "naked", "sex", "sexual", "rape", "pedophile", "paedophile", "nazi", "hitler", "suicide", "gore"}

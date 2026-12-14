@@ -501,7 +501,6 @@
             "/cod25/",
             "cod25"
           ],
-          "strict": true,
           "include": [
             "Black Ops 7",
             "BO7",
@@ -524,7 +523,6 @@
             "cod24",
             "blackops6"
           ],
-          "strict": true,
           "include": [
             "Black Ops 6",
             "BO6"
@@ -1097,6 +1095,10 @@
     {
       "id": "ggg-poe2",
       "name": "Path of Exile 2",
+      "aliases": [
+        "PoE 2",
+        "PoE2"
+      ],
       "steamAppID": 2694490,
       "exe": [
         "pathofexile_x64steam.exe",

@@ -25,7 +25,7 @@ func TestCatchUpSumsUp(t *testing.T) {
 			f("buff", "Fire Ward and Frost Ward base points of Ranks 1-3 increased by 30% and Rank 4 by 15%"),
 			f("buff", "Priest Power Word: Shield base points of Ranks 1-6 increased by 30%, Rank 7 increased 20%, Rank 8 by 15%, and Rank 9 by 7%"),
 			f("buff", "Warlock Drain Life base points of Ranks 1-4 increased by 20% and Rank 5 by 9%"),
-		}, "Buffed: Mage and Priest absorbs, Warlock Drain Life"},
+		}, "▲ Mage and Priest absorbs, Warlock Drain Life"},
 		{"raid enemies are easier, not a class nerf; NPCs aren't classes", []intel.Fact{
 			f("nerf", "Barrow Deeps All enemies’ melee damage reduced by 25%"),
 			f("nerf", "Deepfrost Webspinner’s Poison Spray damage reduced by 12%"),
@@ -41,12 +41,12 @@ func TestCatchUpSumsUp(t *testing.T) {
 			f("buff", "Health granted by bandages, food, and healing potions (including rejuvenation and discolored potions) increased by 25%"),
 			f("buff", "Mana gained from drinks increased by 25%"),
 			f("nerf", "Shaman: Stormstrike damage reduced to 100% weapon damage (was 150%), and cooldown increased to 8 seconds (was 6 seconds)"),
-		}, "Buffed: Druid Lacerate, consumable health and mana · Nerfed: Shaman Stormstrike"},
+		}, "▲ Druid Lacerate, consumable health and mana · ▼ Shaman Stormstrike"},
 		{"pets", []intel.Fact{
 			f("buff", "All Pet Base Health increased by 25%"),
 			f("buff", "Mend Pet healing increased by 25%"),
 			f("nerf", "Pet auto attack damage reduced by 20%"),
-		}, "Buffed: pet health and healing · Nerfed: pet damage"},
+		}, "▲ pet health and healing · ▼ pet damage"},
 	}
 	for _, c := range cases {
 		if got := Distill(c.facts); got != c.want {
@@ -65,7 +65,7 @@ func TestCatchUpSumsUp(t *testing.T) {
 		f("nerf", "Lunar Mark cooldown increased by 7 seconds"),
 		f("buff", "Lunar Fire cooldown decreased by 2 seconds"),
 	}}
-	if got := DistillStory(anara); got != "Buffed: Mage and Priest absorbs, Warlock Drain Life · Easier: Hyjal Summit" {
+	if got := DistillStory(anara); got != "▲ Mage and Priest absorbs, Warlock Drain Life · Easier: Hyjal Summit" {
 		t.Errorf("Anara: %q", got)
 	}
 	// Call of Duty has no classes: "Hunter" is a perk, and the notes say so
@@ -73,7 +73,7 @@ func TestCatchUpSumsUp(t *testing.T) {
 	wz := Story{Item: sources.Item{Title: "Call of Duty: Warzone Season 1 Reloaded Patch Notes", GameKey: "steam-1938090",
 		Highlights: []string{"Hunter: Decreased the enemy detection radius from 30 meters to 22 meters", "This adjustment affects the maximum distance at which nearby enemies can be detected by the Perk"}},
 		Facts: []intel.Fact{f("buff", "Extreme Resurgence: Increased the number of squads on Zodiac and Rebirth Island from 11 to 25 in Quads"), f("nerf", "Hunter: Decreased the enemy detection radius from 30 meters to 22 meters")}}
-	if got := DistillStory(wz); got != "Buffed: Extreme Resurgence · Nerfed: Hunter perk" {
+	if got := DistillStory(wz); got != "▲ Extreme Resurgence 11 → 25 (+127%) · ▼ Hunter perk 30m → 22m (−27%)" {
 		t.Errorf("Warzone: %q", got)
 	}
 	if got := StorySummary(wz); !strings.Contains(got, "Hunter perk") {
@@ -81,7 +81,7 @@ func TestCatchUpSumsUp(t *testing.T) {
 	}
 	// Other games: no classes or raids, the names themselves.
 	s := Story{Facts: []intel.Fact{f("buff", "Groot: Thorned Spores damage increased from 10 to 12"), f("nerf", "Peni Parker: Cyber-Bond health reduced from 350 to 300")}}
-	if got := DistillStory(s); got != "Buffed: Groot · Nerfed: Peni Parker" {
+	if got := DistillStory(s); got != "▲ Groot: Thorned Spores damage 10 → 12 (+20%) · ▼ Peni Parker: Cyber-Bond health 350 → 300 (−14%)" {
 		t.Errorf("heroes: %q", got)
 	}
 }

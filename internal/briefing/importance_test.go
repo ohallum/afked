@@ -48,7 +48,7 @@ func TestCatchUpLeadsWithWhatMatters(t *testing.T) {
 	got := rowTexts(Compose(b, impNow))
 	// The catch-up sums up (founder, 2026-12-12): "Mage absorbs", not the
 	// first line of the notes.
-	for _, want := range []string{"Buffed: Mage absorbs", "Deepfrost Webspinner’s Poison Spray", "Significant Reduction to Consumable Cost"} {
+	for _, want := range []string{"▲ Mage absorbs", "Deepfrost Webspinner’s Poison Spray", "Significant Reduction to Consumable Cost"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("catch-up misses %q:\n%s", want, got)
 		}

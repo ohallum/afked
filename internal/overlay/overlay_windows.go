@@ -36,6 +36,7 @@ const (
 	msgNotify
 	msgMinimize
 	msgXP
+	msgLabSrc // a game's saved briefing for Build Lab arrived
 	timerID   = 1
 	animID    = 2  // loading bar + fade-in (30 ms, only while animating)
 	pulseID   = 3  // AFKed Pulse: close the confirmation after a moment
@@ -168,10 +169,11 @@ type Callbacks struct {
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
 type Overlay struct {
-	xpBar         barAnim     // the XP bar's fill animation
-	iconsLoading  atomic.Bool // talent icons being fetched
-	fireOn        bool        // AFKed Inferno flames running
-	fireStart     time.Time   // their clock
+	labSrc        *briefing.Briefing // Build Lab: the picked game's saved briefing (guarded by mu)
+	xpBar         barAnim            // the XP bar's fill animation
+	iconsLoading  atomic.Bool        // talent icons being fetched
+	fireOn        bool               // AFKed Inferno flames running
+	fireStart     time.Time          // their clock
 	CB            Callbacks
 	Lab           LabCallbacks
 	Arcade        ArcadeCallbacks
@@ -1373,6 +1375,10 @@ func (o *Overlay) activate(h layout.Hit) {
 	case layout.ActIntelPin:
 		// Pin / unpin a value (a WoW class); saved per game like the mode.
 		p := o.b.IntelPrefs
+		if len(p.Pins) == 0 && len(o.b.Titles) > 0 {
+			// The install's titles were in effect: toggle from those.
+			p.Pins = append([]string(nil), o.b.Titles...)
+		}
 		p.Pins = layout.TogglePin(p.Pins, h.URL)
 		o.setIntel(p)
 		o.relayout()
@@ -1641,6 +1647,15 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			o.show(it.b, it.update)
 		}
 		return 0
+	case msgLabSrc:
+		o.mu.Lock()
+		src := o.labSrc
+		o.mu.Unlock()
+		if s := o.st.Lab; s != nil && src != nil {
+			s.Src = src
+			o.relayout()
+		}
+		return 0
 	case msgXP:
 		o.relayout()
 		o.xpFrames()
@@ -1797,6 +1812,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			}
 			if o.textMouseDown(h, ok, x, y) {
 				return 0
+			}
+			if s := o.st.Lab; s != nil && o.st.Page == layout.PageBuildLab && s.Field != "" && !(ok && isTextBox(h)) {
+				// A click anywhere else leaves the field (audit P0-1).
+				s.Field, o.st.SearchFocus = "", false
+				o.relayout()
 			}
 			// The scrollbar's thumb or track drags the content (founder,
 			// 2026-12-11: "click and drag the scroll bar").
@@ -2151,6 +2171,39 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		}
 		if o.arcadeKey(uint32(w), true) {
 			return 0
+		}
+		if w == 0x1B && l&(1<<30) != 0 {
+			return 0 // a held Esc repeats: one press closes one layer (audit P1-12)
+		}
+		if s := o.st.Lab; s != nil && o.visible && o.st.Page == layout.PageBuildLab {
+			if w == 0x1B && s.EscBack() {
+				// Esc blurs the field, closes a picker or a panel; only with
+				// nothing open does the next Esc leave Build Lab (audit P0-1).
+				o.st.SearchFocus = s.Field != ""
+				o.relayout()
+				return 0
+			}
+			if w == 0x09 && s.Field != "" {
+				// Tab moves through the fields in visual order (audit P0-1).
+				order := layout.FieldOrder(o.L)
+				i := -1
+				for k, id := range order {
+					if id == s.Field {
+						i = k
+					}
+				}
+				step := 1
+				if winapi.KeyDown(winapi.VK_SHIFT) {
+					step = -1
+				}
+				if len(order) > 0 {
+					s.Field = order[(i+step+len(order))%len(order)]
+					o.st.SearchFocus = true
+					o.st.Sel = layout.SelectAllOf(s.FieldValue(s.Field))
+					o.relayout()
+				}
+				return 0
+			}
 		}
 		if text, ok := o.editText(); ok {
 			// Caret keys in a text box: arrows, Home, End (Shift selects), Delete.
@@ -3284,8 +3337,11 @@ func (o *Overlay) textMouseDown(h layout.Hit, ok bool, x, y float64) bool {
 		return false
 	}
 	text, focused := o.editText()
-	if !focused {
-		return false // the click focuses it (on button-up), caret at the end
+	if !focused || !o.isFocusedBox(h) {
+		// Another box (audit P0-1: clicking field B while A had focus
+		// moved the caret but kept typing in A): the click focuses B on
+		// button-up, caret at the end.
+		return false
 	}
 	n := len([]rune(text))
 	if dbl {
@@ -3381,6 +3437,17 @@ func (o *Overlay) syncDiscordZ() {
 func (o *Overlay) watchDiscord() {
 	o.discordChecks = 12 // ~1.8 s
 	winapi.SetTimer(o.hwnd, discordID, 150)
+}
+
+// isFocusedBox: whether a text-box hit is the box that has the keyboard.
+func (o *Overlay) isFocusedBox(h layout.Hit) bool {
+	if h.Action == layout.ActLabField {
+		return o.st.Lab != nil && o.st.Lab.Field == h.URL && o.st.SearchFocus
+	}
+	if o.st.Page == layout.PageBuildLab && o.st.Lab != nil && o.st.Lab.Field != "" {
+		return false
+	}
+	return true
 }
 
 // isTextBox: a hit that focuses one of AFKed's text boxes.

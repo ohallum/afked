@@ -117,7 +117,7 @@ func TestCatchUpShowsTheWholeSummary(t *testing.T) {
 	// Closed, it sums up every change; opened, it gives their sizes.
 	p := briefing.Compose(b, catchNow)
 	tx := strings.Join(strings.Fields(allText(Build(b, UIState{}, ApproxMeasurer{}, 440, 1e5, catchNow))), " ")
-	if !strings.Contains(tx, "Buffed: Mage and Priest absorbs, Warlock Drain Life") {
+	if !strings.Contains(tx, "▲ Mage and Priest absorbs, Warlock Drain Life") {
 		t.Fatalf("the catch-up doesn't sum up: %s", tx)
 	}
 	open := strings.Join(strings.Fields(allText(Build(b, UIState{Expanded: map[int]bool{p.CatchUp[0].Index: true}}, ApproxMeasurer{}, 440, 1e5, catchNow))), " ")

@@ -2,6 +2,8 @@ package layout
 
 import (
 	"fmt"
+	"math"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -69,6 +71,67 @@ type LabState struct {
 	// StatScope: what the build stats count and compare: "" talents and
 	// gear together, "talents", "gear".
 	StatScope string
+	// Src: the picked game's own briefing when it isn't the one on screen
+	// (its top loadouts; audit P0-2). Set by the overlay.
+	Src *briefing.Briefing
+	// OnScreen: the game whose briefing is on screen (set by the layout).
+	OnScreen string
+}
+
+// SameGame: two game keys name the same game (editions "@bo7" aside).
+func SameGame(a, b string) bool {
+	x, _, _ := strings.Cut(a, "@")
+	y, _, _ := strings.Cut(b, "@")
+	return x != "" && x == y
+}
+
+// EscBack closes Build Lab's innermost layer, one per Esc (audit P0-1,
+// P2: Esc in a field or a picker used to leave the whole Build Lab).
+// Reports false when nothing is open (the next Esc leaves Build Lab).
+func (s *LabState) EscBack() bool {
+	switch {
+	case s.Field != "":
+		s.Field = "" // blur the field; the text stays
+	case s.ConfirmDel != "":
+		s.ConfirmDel = ""
+	case s.PickGame:
+		s.PickGame = false
+	case s.GearSlot != "":
+		s.GearSlot = ""
+	case s.TalClass != "":
+		s.TalClass = ""
+	case s.GearClass != "":
+		s.GearClass = ""
+	case s.View == "compare" || s.View == "share" || s.View == "import" || s.View == "creators":
+		s.View, s.Preview, s.ImportErr = "edit", nil, ""
+	default:
+		return false
+	}
+	return true
+}
+
+// FieldOrder: the text fields on screen, in visual order (Tab moves
+// through them; audit P0-1: Tab used to jump to the menu).
+func FieldOrder(L Layout) []string {
+	var hs []Hit
+	seen := map[string]bool{}
+	for _, h := range L.Hits {
+		if h.Action == ActLabField && !seen[h.URL] {
+			seen[h.URL] = true
+			hs = append(hs, h)
+		}
+	}
+	sort.SliceStable(hs, func(i, j int) bool {
+		if math.Abs(hs[i].Y-hs[j].Y) > 4 {
+			return hs[i].Y < hs[j].Y
+		}
+		return hs[i].X < hs[j].X
+	})
+	out := make([]string, len(hs))
+	for i, h := range hs {
+		out[i] = h.URL
+	}
+	return out
 }
 
 // Effect: what the overlay must do after a command.

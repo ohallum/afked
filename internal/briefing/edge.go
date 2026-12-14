@@ -281,7 +281,7 @@ func opportunities(b Briefing, now time.Time) []Opportunity {
 	if p := b.LatestPatch; p != nil {
 		for _, c := range intel.Summarize(p.Facts).Biggest {
 			if c.Kind == "buff" && c.Subject != "" && !intel.GenericStat(c.Subject) {
-				cs = append(cs, cand{Opportunity{Kind: "Try", Text: "Buffed: " + c.Compact(), Why: "Changed in " + firstNonEmptyS(VersionOf(b), "the latest patch"), Source: p.Source, Index: -1}, 70})
+				cs = append(cs, cand{Opportunity{Kind: "Try", Text: "▲ " + c.Compact(), Why: "Changed in " + firstNonEmptyS(VersionOf(b), "the latest patch"), Source: p.Source, Index: -1}, 70})
 			}
 		}
 	}
@@ -312,7 +312,7 @@ func warnings(b Briefing, in Input, now time.Time) []Warning {
 			if c.Kind == "nerf" && c.Subject != "" && n < 2 {
 				n++
 				nerfed = append(nerfed, strings.ToLower(c.Subject))
-				add(Warning{Text: "Nerfed: " + c.Compact(), Why: "Builds that rely on it got weaker in " + ver, Source: p.Source, Index: -1})
+				add(Warning{Text: "▼ " + c.Compact(), Why: "Builds that rely on it got weaker in " + ver, Source: p.Source, Index: -1})
 			}
 		}
 		// Guides and builds written before the patch that mention what it nerfed.
@@ -500,11 +500,14 @@ func PatchTLDR(p *Story) []string {
 		if added == 3 {
 			break
 		}
-		verb := "Buffed"
-		if c.Kind == "nerf" {
-			verb = "Nerfed"
+		if !GoodSubject(c.Subject) {
+			continue // "Wall Damage 140 → 120": names nothing (audit P0-5)
 		}
-		out = append(out, verb+": "+c.Compact())
+		mark := "▲"
+		if c.Kind == "nerf" {
+			mark = "▼"
+		}
+		out = append(out, mark+" "+c.Compact())
 		added++
 	}
 	// No sized balance changes: the most consequential listed changes.

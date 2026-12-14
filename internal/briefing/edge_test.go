@@ -61,7 +61,7 @@ func TestEdgeOpportunitiesWarnings(t *testing.T) {
 	for _, o := range b.Opportunities {
 		opp = append(opp, o.Kind+":"+o.Text)
 	}
-	if !strings.Contains(strings.Join(opp, "|"), "Buffed: Feng 82 damage 30 → 36 (+20%)") {
+	if !strings.Contains(strings.Join(opp, "|"), "▲ Feng 82 damage 30 → 36 (+20%)") {
 		t.Fatalf("buff opportunity: %v", opp)
 	}
 	var ws []string
@@ -69,7 +69,7 @@ func TestEdgeOpportunitiesWarnings(t *testing.T) {
 		ws = append(ws, w.Text)
 	}
 	j := strings.Join(ws, "|")
-	for _, want := range []string{"Nerfed: Kar98k headshot multiplier", "Possibly outdated: Old Kar98k sniper build guide", "Gold camo glitch patched out", "Ended Dec 3: Double XP weekend"} {
+	for _, want := range []string{"▼ Kar98k headshot multiplier", "Possibly outdated: Old Kar98k sniper build guide", "Gold camo glitch patched out", "Ended Dec 3: Double XP weekend"} {
 		if !strings.Contains(j, want) {
 			t.Errorf("warning %q missing: %v", want, ws)
 		}

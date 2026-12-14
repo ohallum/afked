@@ -94,6 +94,9 @@ type App struct {
 	// OffTopic reports a creator video clearly about another game (catalog;
 	// nil = keep everything).
 	OffTopic func(key, title string) bool
+	// Relevant: the shared relevance step (sources.Relevant); when set it
+	// replaces OffTopic, InScope and the title filter.
+	Relevant func(key, edition string, chosen []string, items []sources.Item) []sources.Item
 	// GameStatus: the catalog's curated status line for a game (nil: none).
 	GameStatus func(key string) *catalog.GameStatus
 	// InScope keeps a hub title's own stories (v0.71 P0.2: Black Ops 7
@@ -696,11 +699,22 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 }
 
 func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.Item, cachedAt time.Time, fetching, failed bool) briefing.Briefing {
-	items = a.onTopic(g.Key, items)
+	if a.Relevant != nil {
+		// The one shared relevance step (audit 2026-12-14 rule 9): unsafe
+		// headlines, other games, other editions, titles not played (the
+		// player's choice, else the install's edition).
+		var chosen []string
+		if base != nil {
+			chosen = base.Intel.Pins
+		}
+		items = a.Relevant(g.Key, a.playedEditionLocked(g.Key), chosen, items)
+	} else {
+		items = a.onTopic(g.Key, items)
+	}
 	// The titles the player plays (a hub like Call of Duty; founder,
 	// 2026-12-12: "some people only play a few"): headlines naming only
 	// titles they didn't choose are left out. Nothing chosen: all.
-	if a.IntelProfile != nil && base != nil {
+	if a.Relevant == nil && a.IntelProfile != nil && base != nil {
 		if p := a.IntelProfile(g.Key); p != nil && p.Pins != nil && p.Pins.Filter && len(base.Intel.Pins) > 0 {
 			kept := items[:0:0]
 			for _, it := range items {
@@ -767,7 +781,7 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 		Now: a.Now(), Offline: failed, NoSources: !a.hasSource(g), Sponsored: sp,
 		Fetching: fetching, CachedAt: cachedAt,
 		GameTerms: gt, OtherGames: og, Subreddits: subs, Communities: comms,
-		MetaStats: stats, ClassBuilds: cbs, Intel: prof, IntelPrefs: iprefs, EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key), Status: a.gameStatus(g.Key),
+		MetaStats: stats, ClassBuilds: cbs, Intel: prof, IntelPrefs: iprefs, PlayedEdition: a.playedEditionLocked(g.Key), EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key), Status: a.gameStatus(g.Key),
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	b.Footer = a.footerLocked(g.Key)
@@ -2229,6 +2243,26 @@ func showKind(b briefing.Briefing) string {
 // onTopic drops creator videos that are clearly about a different game
 // (founder 2026-12-09: GTA 6 videos from Call of Duty creators showed in the
 // Call of Duty briefing). Official and press items are never filtered here.
+// playedEditionLocked: for a key without an edition (the umbrella Call of
+// Duty entry), the edition of the same game played most recently ("" for
+// none). a.mu held.
+func (a *App) playedEditionLocked(key string) string {
+	if strings.Contains(key, "@") {
+		return ""
+	}
+	best, at := "", int64(0)
+	for k, gs := range a.state.Games {
+		base, ed, ok := strings.Cut(k, "@")
+		if !ok || base != key || gs == nil {
+			continue
+		}
+		if t := gs.LastEnd.Unix(); best == "" || t > at {
+			best, at = ed, t
+		}
+	}
+	return best
+}
+
 func (a *App) onTopic(key string, items []sources.Item) []sources.Item {
 	if a.OffTopic == nil && a.InScope == nil {
 		return items

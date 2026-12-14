@@ -47,12 +47,85 @@ var armorBySlot = map[string]bool{"Head": true, "Shoulder": true, "Chest": true,
 // 40 for mail and plate, which the picker doesn't model).
 var classArmor = map[string]int{"Mage": 1, "Priest": 1, "Warlock": 1, "Druid": 2, "Rogue": 2, "Hunter": 3, "Shaman": 3, "Warrior": 4, "Paladin": 4}
 
+var weaponSlot = map[string]bool{"Main Hand": true, "Off Hand": true, "Ranged": true}
+
+// weaponSkills: what each class can wield in WoW Forever (the original
+// game's rules; audit 2026-12-14 P0-4: a Mage's main hand listed
+// two-handed maces and axes). "1H"/"2H" for weapons that come in both.
+var weaponSkills = map[string][]string{
+	"Warrior": {"1H Axe", "2H Axe", "1H Mace", "2H Mace", "1H Sword", "2H Sword", "Dagger", "Fist Weapon", "Polearm", "Staff", "Bow", "Crossbow", "Gun", "Thrown", "Shield"},
+	"Paladin": {"1H Axe", "2H Axe", "1H Mace", "2H Mace", "1H Sword", "2H Sword", "Polearm", "Shield", "Libram"},
+	"Hunter":  {"1H Axe", "2H Axe", "1H Sword", "2H Sword", "Dagger", "Fist Weapon", "Polearm", "Staff", "Bow", "Crossbow", "Gun", "Thrown"},
+	"Rogue":   {"Dagger", "Fist Weapon", "1H Mace", "1H Sword", "Bow", "Crossbow", "Gun", "Thrown"},
+	"Priest":  {"1H Mace", "Dagger", "Staff", "Wand"},
+	"Shaman":  {"1H Axe", "2H Axe", "1H Mace", "2H Mace", "Dagger", "Fist Weapon", "Staff", "Shield", "Totem"},
+	"Mage":    {"Dagger", "1H Sword", "Staff", "Wand"},
+	"Warlock": {"Dagger", "1H Sword", "Staff", "Wand"},
+	"Druid":   {"Dagger", "Fist Weapon", "1H Mace", "2H Mace", "Staff", "Idol"},
+}
+
+// dualWield: classes that can hold a weapon in the off hand.
+var dualWield = map[string]bool{"Warrior": true, "Rogue": true, "Hunter": true}
+
+// CanWield: whether a class can use a weapon (or shield, relic, off-hand
+// item) in a slot. Unknown types stay listed.
+func CanWield(className, slot string, it Item) bool {
+	skills, ok := weaponSkills[className]
+	if !ok {
+		return true
+	}
+	k := strings.TrimSpace(it.Kind)
+	switch strings.ToLower(k) {
+	case "miscellaneous", "held in off-hand", "":
+		return true // caster off-hand items: everyone
+	case "fist", "fist weapons":
+		k = "Fist Weapon"
+	case "polearms":
+		k = "Polearm"
+	case "staves":
+		k = "Staff"
+	}
+	two := strings.EqualFold(it.Slot, "Two-Hand")
+	switch k {
+	case "Axe", "Mace", "Sword":
+		if two {
+			k = "2H " + k
+		} else {
+			k = "1H " + k
+		}
+	}
+	known := false
+	for _, list := range weaponSkills {
+		for _, w := range list {
+			known = known || w == k
+		}
+	}
+	if !known {
+		return true // a type the table doesn't cover (fishing poles…)
+	}
+	can := false
+	for _, w := range skills {
+		can = can || w == k
+	}
+	if !can {
+		return false
+	}
+	// A weapon in the off hand needs dual wield; two-handers never go there.
+	if slot == "Off Hand" && k != "Shield" && k != "Libram" && k != "Idol" && k != "Totem" {
+		return !two && dualWield[className]
+	}
+	return true
+}
+
 var armorRank = map[string]int{"cloth": 1, "leather": 2, "mail": 3, "plate": 4}
 
 // CanWear: whether a class can wear an item in a slot (tester, 2026-12-13:
 // the Mage head list offered Lionheart Helm and Black Dragonscale). Items
 // whose type isn't known yet stay listed.
 func CanWear(className, slot string, it Item) bool {
+	if weaponSlot[slot] && it.Kind != "" {
+		return CanWield(className, slot, it)
+	}
 	if !armorBySlot[slot] || it.Kind == "" {
 		return true
 	}

@@ -238,6 +238,9 @@ func main() {
 		}
 		return nil
 	}
+	a.Relevant = func(key, ed string, chosen []string, items []sources.Item) []sources.Item {
+		return sources.Relevant(cat, key, ed, chosen, items)
+	}
 	a.InScope = sources.ScopeFilter(cat) // v0.71 P0.2: a title's own stories
 	xp.MasteryKey = cat.MasteryKey       // a hub's titles share its mastery
 	a.GroupKey = cat.MasteryKey          // and one My Games entry
@@ -331,6 +334,7 @@ func main() {
 		},
 		Creators: func() []buildlab.Build { return nil }, // approved creator manifests only (none yet)
 		Reveal:   func(p string) { winapi.OpenURL(filepath.Dir(p)) },
+		Briefing: a.LabBriefing,
 	}
 	ov.Arcade = overlay.ArcadeCallbacks{
 		Records: a.ArcadeRecords, Finish: a.ArcadeFinish, Save: a.ArcadeSave, SaveImage: a.ExportArcadeImage,

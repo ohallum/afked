@@ -30,8 +30,18 @@ func buildBuildLab(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	if b.ClassBuilds != nil && (b.ClassBuilds.Edition == "WoW Forever" || b.GameKey == buildlab.ForeverKey) {
 		st.LabTop = b.ClassBuilds
 	}
+	s.OnScreen = b.GameKey
 	if s.Tool == "loadout" {
-		s.Picks = gunsmithPicks(b, now)
+		// The picked game's own published loadouts (audit P0-2: another
+		// game's briefing gave none).
+		switch {
+		case s.Src != nil && SameGame(s.Src.GameKey, s.Game.Key):
+			s.Picks = gunsmithPicks(*s.Src, now)
+		case s.Game.Key == "" || SameGame(b.GameKey, s.Game.Key):
+			s.Picks = gunsmithPicks(b, now)
+		default:
+			s.Picks = nil
+		}
 	}
 	y := headerBar(&L, b, st, m, width)
 	L.Header = append(L.Header, Op{Kind: OpLine, X: 0, Y: y, W: width, H: 1, Fill: T.Divider})

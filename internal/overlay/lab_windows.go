@@ -1,6 +1,7 @@
 package overlay
 
 import (
+	"afked/internal/briefing"
 	"bytes"
 	"context"
 	"image"
@@ -33,6 +34,35 @@ type LabCallbacks struct {
 	Games     func(current string) []layout.LabGame
 	Creators  func() []buildlab.Build
 	Reveal    func(path string) // show a saved file in Explorer
+	// Briefing: a game's saved briefing, for a Build Lab game that isn't
+	// the one on screen (its top loadouts; audit P0-2).
+	Briefing func(key string) (briefing.Briefing, bool)
+}
+
+// labSource makes sure Build Lab reads the picked game's own briefing.
+func (o *Overlay) labSource() {
+	s := o.st.Lab
+	if s == nil || s.Game.Key == "" || o.Lab.Briefing == nil {
+		return
+	}
+	if layout.SameGame(s.Game.Key, o.b.GameKey) {
+		s.Src = nil
+		return
+	}
+	if s.Src != nil && layout.SameGame(s.Game.Key, s.Src.GameKey) {
+		return
+	}
+	key := s.Game.Key
+	go func() {
+		b, ok := o.Lab.Briefing(key)
+		if !ok {
+			return
+		}
+		o.mu.Lock()
+		o.labSrc = &b
+		o.mu.Unlock()
+		winapi.PostMessage(o.hwnd, msgLabSrc, 0, 0)
+	}()
 }
 
 // OpenBuildLab opens Build Lab with a build ready to customize (from
@@ -64,6 +94,7 @@ func (o *Overlay) openLab(game string) {
 	s.Ensure()
 	o.st.Page, o.st.Scroll = layout.PageBuildLab, 0
 	o.syncLab()
+	o.labSource()
 	if o.Lab.UseTool != nil && s.Tool != "" {
 		go o.Lab.UseTool(s.Tool, s.Game.Key)
 	}
@@ -155,6 +186,7 @@ func (o *Overlay) labCommand(cmd string) {
 		}
 	}
 	eff := s.Do(cmd, lib)
+	o.labSource()
 	o.prefetchTalentIcons()
 	cur := s.Draft
 	switch {

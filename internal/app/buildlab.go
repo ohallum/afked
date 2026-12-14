@@ -1,6 +1,8 @@
 package app
 
 import (
+	"afked/internal/briefing"
+	"afked/internal/detect"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -282,4 +284,33 @@ type LabGameInfo struct {
 	Tags      []string
 	Kinds     []string
 	Modes     []string
+}
+
+// LabBriefing: a game's saved briefing for Build Lab, when the game picked
+// in Build Lab isn't the one on screen (audit P0-2: "Top loadouts right
+// now" read the open game's briefing, so another game showed none). From
+// the local cache only: nothing is fetched.
+func (a *App) LabBriefing(key string) (briefing.Briefing, bool) {
+	base, _, _ := strings.Cut(key, "@")
+	a.mu.Lock()
+	if a.active != nil && a.active.current.GameKey != "" {
+		if k, _, _ := strings.Cut(a.active.current.GameKey, "@"); k == base {
+			b := a.active.current
+			a.mu.Unlock()
+			return b, true
+		}
+	}
+	gs := a.state.Games[base]
+	if gs == nil {
+		gs = a.state.Games[key]
+	}
+	a.mu.Unlock()
+	if gs == nil {
+		return briefing.Briefing{}, false
+	}
+	c := a.Store.LoadNews(base)
+	if c == nil || len(c.Items) == 0 {
+		return briefing.Briefing{}, false
+	}
+	return a.build(detect.Game{Key: base, Name: gs.Name, SteamAppID: gs.SteamAppID}, c.Items, c.FetchedAt, false, false), true
 }

@@ -29,6 +29,10 @@ type IntelProfile struct {
 	Primary []Topic `json:"primary"`
 	// Secondary: supporting categories, shown after the primary ones.
 	Secondary []Topic `json:"secondary,omitempty"`
+	// Exclude: headlines that belong to another game or platform even on
+	// this game's own feeds (audit 2026-12-14: an RS3 promo on OSRS's
+	// official news, a Battle.net recap in Call of Duty), every surface.
+	Exclude []ExcludeRule `json:"exclude,omitempty"`
 	// Modes: game modes whose advice doesn't mix (Warzone vs Multiplayer).
 	Modes []Mode `json:"modes,omitempty"`
 	// Pins: what a player can pin to see first (WoW: classes). Pinned
@@ -135,6 +139,21 @@ func Profiles() (map[string]*IntelProfile, error) {
 				return
 			}
 			profs[p.Game] = p
+		}
+		// An edition shares its game's titles and exclusions unless it has
+		// its own (audit 2026-12-14 P0-3: a Black Ops 7 install had no
+		// title filter, so Modern Warfare 4 filled it).
+		for k, p := range profs {
+			if i := strings.Index(k, "@"); i > 0 {
+				if base := profs[k[:i]]; base != nil {
+					if p.Pins == nil {
+						p.Pins = base.Pins
+					}
+					if len(p.Exclude) == 0 {
+						p.Exclude = base.Exclude
+					}
+				}
+			}
 		}
 	})
 	return profs, profErr
@@ -315,6 +334,21 @@ type PinSet struct {
 	// only coming first. Terms: how each value is named in headlines.
 	Filter bool                `json:"filter,omitempty"`
 	Terms  map[string][]string `json:"terms,omitempty"`
+	// Defaults: what an install of an edition plays when the player hasn't
+	// chosen (audit 2026-12-14 P0-3: a Black Ops 7 install showed
+	// Modern Warfare 4 everywhere because nothing was chosen).
+	Defaults map[string][]string `json:"defaults,omitempty"`
+}
+
+// Chosen: the player's choice, else the edition's defaults, else none.
+func (p *PinSet) Chosen(chosen []string, edition string) []string {
+	if p == nil || !p.Filter {
+		return nil
+	}
+	if len(chosen) > 0 {
+		return chosen
+	}
+	return p.Defaults[edition]
 }
 
 // Keeps: with a filter pin set and the player's choices, whether a
@@ -375,4 +409,35 @@ func wordAt(s, t string) bool {
 
 func isAlnum(c byte) bool {
 	return c >= 'a' && c <= 'z' || c >= '0' && c <= '9'
+}
+
+// ExcludeRule: a headline naming any of Terms and none of Unless goes.
+type ExcludeRule struct {
+	Terms  []string `json:"terms"`
+	Unless []string `json:"unless,omitempty"`
+}
+
+// Excludes: whether a headline goes by the profile's exclude rules.
+func (p *IntelProfile) Excludes(title string) bool {
+	if p == nil {
+		return false
+	}
+	t := " " + topicWords(title) + " "
+	for _, r := range p.Exclude {
+		hit := false
+		for _, w := range r.Terms {
+			hit = hit || strings.Contains(t, " "+topicWords(w)+" ")
+		}
+		if !hit {
+			continue
+		}
+		keep := false
+		for _, w := range r.Unless {
+			keep = keep || strings.Contains(t, " "+topicWords(w)+" ")
+		}
+		if !keep {
+			return true
+		}
+	}
+	return false
 }

@@ -83,9 +83,10 @@ func TestCatchUpExpands(t *testing.T) {
 	if countIn(closed, "full patch notes") != 0 || countIn(open, "full patch notes") != 1 {
 		t.Fatal("the patch row should open to its details and the full notes link")
 	}
-	// The row names every change with its size; opened, it adds the
-	// counts and never says a change twice (founder, 2026-12-12).
-	if countIn(closed, "3 buffs") != 0 || countIn(open, "3 buffs") != 1 || countIn(closed, "→") != 0 || countIn(open, "→") == 0 {
-		t.Fatal("the patch row names its changes once; opened, it adds the counts")
+	// The row names every change with its size, closed too (audit
+	// 2026-12-14 P0-5: "Catch Up reuses numbers already extracted for What's
+	// New"); opened, it adds the counts and never says a change twice.
+	if countIn(closed, "3 buffs") != 0 || countIn(open, "3 buffs") != 1 || countIn(closed, "→") == 0 || countIn(open, "→")-countIn(open, "full patch notes") != countIn(closed, "→") {
+		t.Fatalf("the patch row names its changes with sizes once (closed %d, open %d arrows); opened, it adds the counts", countIn(closed, "→"), countIn(open, "→"))
 	}
 }

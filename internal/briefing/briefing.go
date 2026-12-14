@@ -295,10 +295,16 @@ type Briefing struct {
 	Examples map[string][]string
 	// MetaStats: a permitted statistics snapshot (Meta V2), when the game
 	// has one (e.g. Dota 2 via OpenDota).
-	MetaStats      *MetaStats
-	ClassBuilds    *ClassBuilds // top players' builds for this exact edition
-	Intel          *catalog.IntelProfile
-	IntelPrefs     store.IntelPrefs
+	MetaStats   *MetaStats
+	ClassBuilds *ClassBuilds // top players' builds for this exact edition
+	Intel       *catalog.IntelProfile
+	// PlayedEdition: the edition played, for a key without one (the
+	// umbrella Call of Duty entry played as Black Ops 7).
+	PlayedEdition string
+	IntelPrefs    store.IntelPrefs
+	// Titles: a hub's titles in effect (the player's choice, else the
+	// install's edition; none = every title).
+	Titles         []string
 	EntityIcons    map[string]string // official entity icons (e.g. LoL champions via Data Dragon)
 	LatestPatch    *Story
 	LatestPatchNew bool   // not shown to this player before
@@ -390,6 +396,9 @@ type Input struct {
 	ClassBuilds *ClassBuilds
 	// Intel: this game's intelligence profile (nil: none).
 	Intel *catalog.IntelProfile
+	// PlayedEdition: the edition played, for a key without one (the
+	// umbrella Call of Duty entry played as Black Ops 7).
+	PlayedEdition string
 	// IntelPrefs: the player's remembered mode and topic choices, and
 	// which topics they open most (local only).
 	IntelPrefs store.IntelPrefs
@@ -638,7 +647,30 @@ func Build(in Input) Briefing {
 	for i := range b.Stories {
 		linkRelated(&b.Stories[i], in.Items, in.GameName)
 	}
+	// One clean-up pass over everything a surface can show (audit
+	// 2026-12-14 rule 9: OW2's "7:03 WIRETAP" chapter times reached the
+	// topic rows, which skipped the sanitizer).
+	cleanStories(b.Stories)
+	cleanStories(b.TopVideos)
+	for k := range b.Library {
+		cleanStories(b.Library[k])
+	}
+	if b.LatestPatch != nil {
+		one := []Story{*b.LatestPatch}
+		cleanStories(one)
+		*b.LatestPatch = one[0]
+	}
+	cleanStories(b.SincePatches)
 	b.Intel, b.IntelPrefs = in.Intel, in.IntelPrefs
+	if in.Intel != nil && in.Intel.Pins != nil && in.Intel.Pins.Filter {
+		// The titles in effect: the player's choice, else what the install
+		// plays (audit 2026-12-14 P0-3; the chips show these).
+		ed := in.PlayedEdition
+		if _, e := catalog.SplitKey(in.GameKey); e != "" {
+			ed = e
+		}
+		b.Titles = in.Intel.Pins.Chosen(in.IntelPrefs.Pins, ed)
+	}
 	b.GameStatus = in.Status
 	tagIntel(b.Stories, in.Intel, in.IntelPrefs.Reveal)
 	for k := range b.Library {
@@ -2117,8 +2149,9 @@ func changeItem(f intel.Fact) (item, k string) {
 		return "", "" // a sentence's pieces ("Slightly", "popular and reliable weapon despite recent"), not a name
 	}
 	k = strings.ToLower(subj)
-	if subj == "" || reHeadingSubj.MatchString(subj) || genericSubject(subj) {
-		return "", "" // a section heading or a bare stat ("Damage") names nothing
+	subj = strings.TrimSpace(reHeadingLead.ReplaceAllString(subj, ""))
+	if subj == "" || reHeadingSubj.MatchString(subj) || genericSubject(subj) || !GoodSubject(subj) {
+		return "", "" // a section heading, a bare stat ("Damage") or a sentence's middle names nothing
 	}
 	// With its size when the source states it (tester audit
 	// 2026-12-12: "Sentinel Strike" with no numbers).

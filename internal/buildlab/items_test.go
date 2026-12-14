@@ -31,3 +31,56 @@ func TestGearStats(t *testing.T) {
 		t.Fatal("slots")
 	}
 }
+
+// TestClassWeapons (audit 2026-12-14 P0-4): each class's weapon pickers
+// list only what it can wield in WoW Forever, for main hand, off hand and
+// ranged: a Mage sees no two-handed maces or axes.
+func TestClassWeapons(t *testing.T) {
+	w := func(slot, kind string) Item { return Item{Slot: slot, Kind: kind} }
+	cases := []struct {
+		class, slot string
+		it          Item
+		want        bool
+	}{
+		{"Mage", "Main Hand", w("Two-Hand", "Mace"), false},
+		{"Mage", "Main Hand", w("Two-Hand", "Axe"), false},
+		{"Mage", "Main Hand", w("Two-Hand", "Sword"), false},
+		{"Mage", "Main Hand", w("Two-Hand", "Staff"), true},
+		{"Mage", "Main Hand", w("One-Hand", "Dagger"), true},
+		{"Mage", "Main Hand", w("Main Hand", "Sword"), true},
+		{"Mage", "Off Hand", w("Held In Off-hand", "Miscellaneous"), true},
+		{"Mage", "Off Hand", w("Off Hand", "Shield"), false},
+		{"Mage", "Ranged", w("Ranged", "Wand"), true},
+		{"Mage", "Ranged", w("Ranged", "Bow"), false},
+		{"Priest", "Main Hand", w("One-Hand", "Mace"), true},
+		{"Priest", "Main Hand", w("Main Hand", "Sword"), false},
+		{"Rogue", "Main Hand", w("Two-Hand", "Sword"), false},
+		{"Rogue", "Off Hand", w("One-Hand", "Dagger"), true},
+		{"Rogue", "Ranged", w("Ranged", "Wand"), false},
+		{"Warrior", "Main Hand", w("Two-Hand", "Mace"), true},
+		{"Warrior", "Off Hand", w("Two-Hand", "Sword"), false},
+		{"Warrior", "Off Hand", w("Off Hand", "Shield"), true},
+		{"Paladin", "Main Hand", w("One-Hand", "Dagger"), false},
+		{"Paladin", "Ranged", w("Relic", "Libram"), true},
+		{"Paladin", "Off Hand", w("One-Hand", "Sword"), false},
+		{"Shaman", "Off Hand", w("Off Hand", "Shield"), true},
+		{"Shaman", "Ranged", w("Relic", "Totem"), true},
+		{"Druid", "Ranged", w("Relic", "Idol"), true},
+		{"Druid", "Main Hand", w("One-Hand", "Sword"), false},
+		{"Hunter", "Ranged", w("Ranged", "Gun"), true},
+		{"Hunter", "Main Hand", w("One-Hand", "Mace"), false},
+		{"Warlock", "Main Hand", w("Two-Hand", "Staff"), true},
+		{"Warlock", "Main Hand", w("One-Hand", "Axe"), false},
+	}
+	for _, c := range cases {
+		if got := CanWear(c.class, c.slot, c.it); got != c.want {
+			t.Errorf("%s %s %s %s: %v, want %v", c.class, c.slot, c.it.Slot, c.it.Kind, got, c.want)
+		}
+	}
+	// Every class has a weapon for each of its slots in the real data's types.
+	for class := range weaponSkills {
+		if !CanWear(class, "Main Hand", w("Two-Hand", "Staff")) && !CanWear(class, "Main Hand", w("One-Hand", "Sword")) && !CanWear(class, "Main Hand", w("One-Hand", "Mace")) {
+			t.Errorf("%s has no main hand", class)
+		}
+	}
+}

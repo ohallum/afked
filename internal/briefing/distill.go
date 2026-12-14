@@ -222,11 +222,20 @@ func distill(facts []intel.Fact, wow bool, place0 string, pins ...string) string
 	var parts []string
 	add := func(label string, list []*group) {
 		if p := phrase(list); len(p) > 0 {
-			parts = append(parts, label+": "+strings.Join(p, ", "))
+			sep := ": "
+			if label == "▲" || label == "▼" {
+				sep = " " // an arrow, never the word (audit 2026-12-14 P0-5)
+			}
+			parts = append(parts, label+sep+strings.Join(p, ", "))
 		}
 	}
-	add("Buffed", buffs)
-	add("Nerfed", nerfs)
+	// A short patch: every change with its numbers, as What's New has them
+	// (audit 2026-12-14 P0-5: "Catch Up reuses numbers already extracted").
+	if q := sizedChanges(facts); q != "" && !wow {
+		return q // WoW's notes group by class and raid instead
+	}
+	add("▲", buffs)
+	add("▼", nerfs)
 	add("Easier", easier)
 	add("Harder", harder)
 	add("Retuned", tuned)
@@ -266,6 +275,123 @@ func plainName(subj string) string {
 	return a
 }
 
+// sizedChanges: outside WoW (whose notes group by class and raid), each
+// change that names something, with its numbers when the source gives
+// them, three a side and "N more" ("▲ Akshan: Damage 8 → 12 (+50%) · ▼
+// Kai'Sa: Damage 40 → 35 (−12%)"; audit 2026-12-14 P0-5). "" for fewer
+// than two.
+func sizedChanges(facts []intel.Fact) string {
+	var up, down []string
+	seen := map[string]bool{}
+	for _, f := range facts {
+		if f.Kind != "buff" && f.Kind != "nerf" {
+			continue
+		}
+		q := intel.Quantify(f)
+		subj := summarySubject(f)
+		if subj == "" {
+			continue // names nothing: dropped (audit P0-5)
+		}
+		line := subj
+		if q.Numeric {
+			// With numbers, say what the numbers are ("Groot: Thorned
+			// Spores damage 10 → 12", not "Groot 10 → 12").
+			if full := strings.Join(strings.Fields(q.Subject), " "); full != "" && len(full) > len(subj) && strings.HasPrefix(strings.ToLower(full), strings.ToLower(subj)) && len([]rune(full)) <= 48 {
+				line = full
+			}
+			line = strings.TrimRight(line, ": ")
+			if v := q.Values(); v != "" {
+				line += " " + v
+			}
+			if pl := q.PctLabel(); pl != "" {
+				line += " (" + pl + ")"
+			}
+		}
+		k := strings.ToLower(line)
+		if seen[k] {
+			continue
+		}
+		seen[k] = true
+		if f.Kind == "buff" {
+			up = append(up, line)
+		} else {
+			down = append(down, line)
+		}
+	}
+	if len(up)+len(down) < 2 {
+		return ""
+	}
+	list := func(xs []string) string {
+		if len(xs) > 3 {
+			return strings.Join(xs[:3], ", ") + fmt.Sprintf(" and %d more", len(xs)-3)
+		}
+		return strings.Join(xs, ", ")
+	}
+	var parts []string
+	if len(up) > 0 {
+		parts = append(parts, "▲ "+list(up))
+	}
+	if len(down) > 0 {
+		parts = append(parts, "▼ "+list(down))
+	}
+	return strings.Join(parts, " · ")
+}
+
+// GoodSubject: a change's subject a line can lead with (audit 2026-12-14
+// P0-5, one check for every summary): it names something, isn't a
+// sentence's middle ("that the resource costs…", "Bike Horn: We’ve"), and
+// isn't a bare label ("Buffed").
+func GoodSubject(subj string) bool {
+	s := strings.TrimSpace(subj)
+	if s == "" || reFragment.MatchString(s) || reKindWord.MatchString(s) || strings.Contains(s, " and and ") {
+		return false
+	}
+	if r := []rune(s)[0]; r >= 'a' && r <= 'z' && len(strings.Fields(s)) > 2 {
+		return false // lower-case and long: the middle of a sentence
+	}
+	if strings.HasSuffix(strings.ToLower(s), " is") || strings.HasSuffix(strings.ToLower(s), " are") || strings.HasSuffix(s, " and") {
+		return false
+	}
+	return NamesSomething(s)
+}
+
+var reKindWord = regexp.MustCompile(`(?i)^(buffed|nerfed|buffs|nerfs|changes|fixes|adjusted|also)$|we[’']ve|we[’']re|\bwe\b`)
+
+// NamesSomething: a change's subject names a thing (a hero, a weapon, an
+// ability), not only generic stat words (audit 2026-12-14 P0-5: "Wall
+// Damage", "Maximum Damage", "fog density", "The vehicle's Secondary
+// Weapon", "Even further back, we had also" named nothing).
+func NamesSomething(subj string) bool {
+	for _, w := range strings.FieldsFunc(strings.ToLower(subj), func(r rune) bool {
+		return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '\'' || r == '-' || r > 127)
+	}) {
+		w = strings.TrimSuffix(strings.TrimSuffix(w, "'s"), "’s")
+		if len(w) >= 2 && !genericWords[w] {
+			return true
+		}
+	}
+	return false
+}
+
+var genericWords = map[string]bool{}
+
+var (
+	reFragment    = regexp.MustCompile(`(?i)\b(you|your|we|our|us|they|their|has|have|had|applied|includes?|including|which|video|channel|youtube|stream|article|post|announced|mentioned|ptr)\b|^(that|this|these|those|there|here|it|in|on|at|for|with|as|if|when|while|after|before)\b`)
+	reHeadingLead = regexp.MustCompile(`^(Classes|Class Changes|General|Items|Systems|Gameplay|Balance|Heroes|Agents|Champions|Legends|Weapons)\s+`)
+)
+
+func init() {
+	for _, w := range strings.Fields(`the a an of to and or for in on at by with from into this that its it we had also even further back
+		damage dmg maximum max minimum min base bonus total wall time times duration cooldown cd range speed rate fire firing health hp armor armour
+		reload recoil spread accuracy ads sprint movement move mobility handling stability magazine mag size ammo capacity radius area aoe effect effects
+		vehicle vehicles vehicle's secondary primary weapon weapons gun guns ability abilities item items
+		fog density brightness first draw pick-up pickup deploy deployment enter exit initialization state disabled enabled general overall
+		value values amount number scaling ratio multiplier falloff headshot body limb critical crit chance per stack stacks level levels rank ranks
+		cost costs price resource tick ticks interval delay window threshold cap caps limit limits new old now`) {
+		genericWords[w] = true
+	}
+}
+
 // summarySubject: what a change is to, as the summary names it.
 func summarySubject(f intel.Fact) string {
 	subj := intel.ChangeSubject(f.Text)
@@ -279,7 +405,11 @@ func summarySubject(f intel.Fact) string {
 	subj = strings.TrimSpace(strings.TrimLeft(subj, "○●•◦-–*· "))
 	subj = strings.TrimSpace(strings.TrimRight(reVerbLead.ReplaceAllString(subj, ""), ":"))
 	subj = strings.Join(strings.Fields(subj), " ")
-	if subj == "" || reHeadingSubj.MatchString(subj) || genericSubject(subj) || reNotName.MatchString(subj) || reNotSubjectD.MatchString(subj) {
+	subj = strings.TrimSpace(reHeadingLead.ReplaceAllString(subj, ""))
+	if !GoodSubject(subj) {
+		return "" // a sentence, not a name (audit 2026-12-14: "Blizzard has applied", "video on Dave on Dev's YouTube channel")
+	}
+	if subj == "" || reHeadingSubj.MatchString(subj) || genericSubject(subj) || reNotName.MatchString(subj) || reNotSubjectD.MatchString(subj) || !NamesSomething(subj) {
 		return ""
 	}
 	if r := []rune(subj)[0]; r >= 'a' && r <= 'z' && (len(strings.Fields(subj)) > 3 || len(strings.Fields(subj)) == 1) {

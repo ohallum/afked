@@ -158,8 +158,8 @@ func MetaFor(b Briefing) MetaBrief {
 				continue
 			}
 			c := intel.Quantify(f)
-			if c.Subject == "" || !c.Numeric {
-				continue
+			if c.Subject == "" || !c.Numeric || !GoodSubject(c.Subject) {
+				continue // Patch movers name what moved (audit P0-5)
 			}
 			mv := Mover{Subject: c.Subject, Kind: c.Kind, Text: f.Text, Change: c.PctLabel()}
 			if e := sources.EntityIn(f.Text, b.EntityIcons); e != "" {

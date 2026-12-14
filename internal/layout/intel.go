@@ -152,6 +152,9 @@ func intelModes(m Measurer, b briefing.Briefing, st UIState, x, y, w float64) ([
 	T := Theme
 	f := FontSmallB
 	h := 26.0
+	if ps := b.Intel.Pins; ps != nil && ps.Filter {
+		return titleChips(m, b, x, y, w)
+	}
 	labels := []string{"All"}
 	vals := []string{""}
 	for _, md := range b.Intel.Modes {
@@ -326,4 +329,57 @@ func intelHasPicks(b briefing.Briefing, now time.Time) bool {
 		}
 	}
 	return false
+}
+
+// titleChips: a hub's titles as toggles (audit 2026-12-14 P0-3: "filter
+// offers titles (BO7 / MW4 / Warzone / BO6)", not modes). Lit: the titles
+// in effect (yours, else what the install plays); none lit = every title.
+func titleChips(m Measurer, b briefing.Briefing, x, y, w float64) ([]Op, []Hit, float64) {
+	T := Theme
+	f := FontSmallB
+	h := 26.0
+	ps := b.Intel.Pins
+	on := map[string]bool{}
+	for _, t := range b.Titles {
+		on[strings.ToLower(t)] = true
+	}
+	short := func(v string) string {
+		// The shortest of its names that reads as a title ("BO7", "MW4").
+		best := v
+		for _, t := range ps.Terms[v] {
+			if len(t) >= 3 && len(t) < len(best) && strings.ToUpper(t) == t {
+				best = t
+			}
+		}
+		return best
+	}
+	var ws []float64
+	total := 4.0
+	for _, v := range ps.Values {
+		lw := m.Width(short(v), f) + 18
+		ws = append(ws, lw)
+		total += lw
+	}
+	if total > w*0.7 {
+		return nil, nil, 0
+	}
+	cx := x + w - total
+	ops := []Op{{Kind: OpRoundRect, X: cx, Y: y, W: total, H: h, Radius: h / 2, Fill: T.CardBg, Border: T.Divider, HasBorder: true}}
+	var hits []Hit
+	px := cx + 2
+	for i, v := range ps.Values {
+		col := T.Text3
+		if on[strings.ToLower(v)] || len(on) == 0 {
+			ops = append(ops, Op{Kind: OpRoundRect, X: px, Y: y + 2, W: ws[i], H: h - 4, Radius: (h - 4) / 2, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.45)})
+			col = T.Text
+		}
+		ops = append(ops, Op{Kind: OpText, X: px + 9, Y: y + (h-lineH(f))/2, Text: short(v), Font: f, Color: col})
+		tip := "Show " + v + " news"
+		if on[strings.ToLower(v)] {
+			tip = "Hide " + v + " news"
+		}
+		hits = append(hits, Hit{X: px, Y: y, W: ws[i], H: h, Action: ActIntelPin, URL: v, Tip: tip, Key: true})
+		px += ws[i]
+	}
+	return ops, hits, total
 }

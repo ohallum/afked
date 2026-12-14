@@ -142,7 +142,7 @@ func Compose(b Briefing, now time.Time) Plan {
 		// 2026-12-12: the Dec 11 hotfixes row was its headline only).
 		if d := DistillStory(e.Story, pins...); d != "" {
 			r.Text = d
-			r.Detail = append(r.Detail, sizedLines(e.Story)...)
+			r.Detail = append(r.Detail, notSaid(r.Text, sizedLines(e.Story))...)
 		} else if cs := StorySummary(e.Story, pins...); cs != "" {
 			r.Text = cs
 		}
@@ -270,7 +270,7 @@ func Compose(b Briefing, now time.Time) Plan {
 				r.Pinned = true
 			}
 			if distilled != "" {
-				r.Detail = append(r.Detail, sizedLines(c.s)...)
+				r.Detail = append(r.Detail, notSaid(r.Text, sizedLines(c.s))...)
 			}
 			for _, f := range c.s.Facts {
 				if len(r.Detail) >= 3 || distilled != "" {
@@ -616,7 +616,7 @@ func patchRow(b Briefing, now time.Time, pins ...string) (CatchRow, bool) {
 		} else {
 			r.Text = d
 		}
-		r.Detail = append(r.Detail, sizedLines(*pt)...)
+		r.Detail = append(r.Detail, notSaid(r.Text, sizedLines(*pt))...)
 		cs = d + " " + cs // the TL;DR lines below never repeat either
 	} else if cs != "" {
 		if b.Version != "" {
@@ -640,8 +640,8 @@ func patchRow(b Briefing, now time.Time, pins ...string) (CatchRow, bool) {
 		}
 	}
 	for _, ln := range tl {
-		bare := strings.TrimPrefix(strings.TrimPrefix(ln, "Buffed: "), "Nerfed: ")
-		if strings.Contains(ln, " · ") || (r.Why != "" && strings.Contains(r.Why, bare)) || (cs != "" && strings.Contains(cs, bare)) {
+		bare := strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(ln, "Buffed: "), "Nerfed: "), "▲ "), "▼ ")
+		if strings.Contains(ln, " · ") || (r.Why != "" && strings.Contains(r.Why, bare)) || (cs != "" && strings.Contains(cs, bare)) || strings.Contains(r.Text, bare) {
 			continue
 		}
 		r.Detail = append(r.Detail, ln)
@@ -1114,7 +1114,7 @@ func saidBy(sum string, rows []CatchRow) bool {
 }
 
 var (
-	reSumLabel = regexp.MustCompile(`(Buffed|Nerfed|Easier|Harder|Retuned): `)
+	reSumLabel = regexp.MustCompile(`(Buffed|Nerfed|Easier|Harder|Retuned): |[▲▼] `)
 	reSumSplit = regexp.MustCompile(`, | · | and `)
 )
 
@@ -1197,4 +1197,18 @@ func overlapShare(a, b []string) float64 {
 		}
 	}
 	return float64(n) / float64(len(a))
+}
+
+// notSaid: the lines a row's text doesn't already say (rule 2: each change
+// once; the row now carries the sizes too, audit 2026-12-14 P0-5).
+func notSaid(text string, lines []string) []string {
+	var out []string
+	for _, ln := range lines {
+		bare := strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(ln, "▲ "), "▼ "))
+		if bare != "" && strings.Contains(text, bare) {
+			continue
+		}
+		out = append(out, ln)
+	}
+	return out
 }
