@@ -231,6 +231,12 @@ func canonStat(label string) string {
 		return "Spell hit chance"
 	case l == "hit", l == "hit chance", l == "chance to hit", l == "hit rating", l == "hit chance (spells and attacks)", l == "hit chance (attacks)", l == "melee hit":
 		return "Hit chance"
+	// Crit, said three ways (audit 2026-12-14 v0.81.1: "Critical Strike
+	// +70" and "Critical strike chance +6%" were two rows).
+	case l == "critical strike", l == "critical strike chance", l == "critical strike rating", l == "crit", l == "crit chance", l == "chance to crit", l == "critical strike chance (attacks)":
+		return "Critical strike chance"
+	case l == "spell critical strike", l == "spell critical strike chance", l == "spell crit", l == "spell critical strike rating", l == "critical strike chance (spells)":
+		return "Spell critical strike chance"
 	case l == "spellpower", l == "spell damage and healing done":
 		return "Spell Damage and Healing"
 	}
@@ -282,9 +288,25 @@ func MergeStats(parts ...[]StatLine) []StatLine {
 			order = append(order, k)
 		}
 	}
+	// One row per stat (audit 2026-12-14 v0.81.1: "Hit chance +30" beside
+	// "Hit chance +4%"): the same stat in another unit joins its row. The
+	// percent leads; no conversion is guessed.
 	out := make([]StatLine, 0, len(order))
+	row := map[string]int{}
 	for _, k := range order {
-		out = append(out, *by[k])
+		l := *by[k]
+		if i, ok := row[l.Label]; ok {
+			m := &out[i]
+			if l.Unit == "%" && m.Unit != "%" {
+				l.More, l.From, l.Detail = m.Text(), append(l.From, m.From...), firstNonEmpty(l.Detail, m.Detail)
+				*m = l
+			} else {
+				m.More, m.From = joinMore(m.More, l.Text()), append(m.From, l.From...)
+			}
+			continue
+		}
+		row[l.Label] = len(out)
+		out = append(out, l)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Label < out[j].Label })
 	return out
@@ -423,4 +445,21 @@ func DedupePairs(c Config, prefix string) {
 			delete(c, prefix+second)
 		}
 	}
+}
+
+func joinMore(a, b string) string {
+	if a == "" {
+		return b
+	}
+	if b == "" {
+		return a
+	}
+	return a + " · " + b
+}
+
+func firstNonEmpty(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
 }

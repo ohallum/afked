@@ -42,3 +42,48 @@ func TestNoItemTwice(t *testing.T) {
 		t.Fatalf("dedupe: %v", c)
 	}
 }
+
+// TestOneRowPerStat (audit 2026-12-14 v0.81.1): a stat in points and in
+// percent is one row ("Critical strike chance +6% · +70"), however the
+// source names it.
+func TestOneRowPerStat(t *testing.T) {
+	got := MergeStats([]StatLine{
+		{Label: "Critical Strike", Value: 70},
+		{Label: "Critical strike chance", Value: 6, Unit: "%"},
+		{Label: "Hit chance", Value: 30},
+		{Label: "Hit chance", Value: 4, Unit: "%"},
+		{Label: "Hit Rating", Value: 10},
+		{Label: "Stamina", Value: 12},
+	})
+	rows := map[string]string{}
+	for _, l := range got {
+		if _, dup := rows[l.Label]; dup {
+			t.Fatalf("%s twice: %v", l.Label, got)
+		}
+		rows[l.Label] = l.Text()
+	}
+	want := map[string]string{"Critical strike chance": "+6% · +70", "Hit chance": "+4% · +40", "Stamina": "+12"}
+	for k, v := range want {
+		if rows[k] != v {
+			t.Fatalf("%s: %q, want %q (all %v)", k, rows[k], v, rows)
+		}
+	}
+	if len(rows) != len(want) {
+		t.Fatalf("rows %v", rows)
+	}
+}
+
+// TestCompareOneRowPerStat: comparing a build whose crit is in percent
+// with one whose crit is in points gives one row and no made-up difference.
+func TestCompareOneRowPerStat(t *testing.T) {
+	a := MergeStats([]StatLine{{Label: "Critical strike chance", Value: 6, Unit: "%"}, {Label: "Critical Strike", Value: 70}})
+	b := MergeStats([]StatLine{{Label: "Critical Strike", Value: 35}})
+	d := CompareStats(a, b)
+	if len(d) != 1 || d[0].TA != "+6% · +70" || d[0].TB != "+35" || !d[0].Mixed {
+		t.Fatalf("%+v", d)
+	}
+	same := CompareStats(MergeStats([]StatLine{{Label: "Stamina", Value: 12}}), MergeStats([]StatLine{{Label: "Stamina", Value: 5}}))
+	if len(same) != 1 || same[0].Mixed || same[0].A-same[0].B != 7 {
+		t.Fatalf("%+v", same)
+	}
+}

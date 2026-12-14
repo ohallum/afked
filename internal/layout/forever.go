@@ -475,6 +475,9 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 		}
 	}
 	vw := 52.0
+	for _, rw := range rows { // room for "+6% · +70"
+		vw = math.Max(vw, math.Max(m.Width(rw.TA, FontSmallB), m.Width(rw.TB, FontSmallB))+10)
+	}
 	for _, rw := range rows {
 		lw := in - vw
 		if otherName != "" {
@@ -488,27 +491,27 @@ func foreverStats(m Measurer, d *buildlab.ClassicData, cl *buildlab.CClass, a bu
 		for i, l := range ls {
 			body = append(body, Op{Kind: OpText, X: x + pad, Y: cy + float64(i)*lineH(FontSmall), Text: l, Font: FontSmall, Color: T.Text2})
 		}
-		val := func(v float64, vx float64, col Color) {
-			t := "—"
-			if v != 0 {
-				t = buildlab.FormatStat(v, rw.Unit)
+		val := func(t string, vx float64, col Color) {
+			if t == "" {
+				t = "—"
 			}
 			body = append(body, Op{Kind: OpText, X: vx - m.Width(t, FontSmallB), Y: cy, Text: t, Font: FontSmallB, Color: col})
 		}
 		if otherName == "" {
-			val(rw.A, x+w-pad, 0x86EFAC)
+			val(rw.TA, x+w-pad, 0x86EFAC)
 		} else {
 			ca, cb := Color(T.Text), Color(T.Text)
 			switch {
+			case rw.Mixed:
 			case better(rw.A, rw.B, rw.Label):
 				ca = 0x86EFAC
 			case better(rw.B, rw.A, rw.Label):
 				cb = 0x86EFAC
 			}
-			val(rw.A, x+w-pad-2*vw, ca)
-			val(rw.B, x+w-pad-vw, cb)
+			val(rw.TA, x+w-pad-2*vw, ca)
+			val(rw.TB, x+w-pad-vw, cb)
 			// The difference, yours minus theirs: green when yours is better.
-			if dlt := rw.A - rw.B; dlt != 0 {
+			if dlt := rw.A - rw.B; dlt != 0 && !rw.Mixed {
 				t := buildlab.FormatStat(dlt, rw.Unit)
 				if dlt > 0 && !strings.HasPrefix(t, "+") {
 					t = "+" + t

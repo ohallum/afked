@@ -24,10 +24,11 @@ type StatLine struct {
 	Unit   string   // "%", "s", "yd", "" (points)
 	From   []string // "Arcane Impact 3/3"
 	Detail string   // a condition the text states ("while a shield is equipped")
+	More   string   // the same stat in another unit ("+70" beside "+6%")
 }
 
 // Text: "+6%", "−0.5 s", "+20".
-func (l StatLine) Text() string { return FormatStat(l.Value, l.Unit) }
+func (l StatLine) Text() string { return joinMore(FormatStat(l.Value, l.Unit), l.More) }
 
 // FormatStat signs and units a value.
 func FormatStat(v float64, unit string) string {
@@ -210,23 +211,32 @@ func (d *ClassicData) TalentStats(a CAlloc) []StatLine {
 type StatDiff struct {
 	Label, Unit, Detail string
 	A, B                float64
+	TA, TB              string // each side as it reads ("+6% · +70"; "" for none)
+	Mixed               bool   // the sides aren't one number in one unit: no difference
 }
 
-// CompareStats lines up two builds' stats (missing = 0).
+// CompareStats lines up two builds' stats (missing = 0), one row per stat
+// whatever its units (audit 2026-12-14 v0.81.1).
 func CompareStats(a, b []StatLine) []StatDiff {
 	idx := map[string]int{}
 	var out []StatDiff
-	key := func(l StatLine) string { return l.Label + "|" + l.Unit + "|" + l.Detail }
+	key := func(l StatLine) string { return l.Label + "|" + l.Detail }
 	for _, l := range a {
 		idx[key(l)] = len(out)
-		out = append(out, StatDiff{Label: l.Label, Unit: l.Unit, Detail: l.Detail, A: l.Value})
+		out = append(out, StatDiff{Label: l.Label, Unit: l.Unit, Detail: l.Detail, A: l.Value, TA: l.Text(), Mixed: l.More != ""})
 	}
 	for _, l := range b {
 		if i, ok := idx[key(l)]; ok {
-			out[i].B = l.Value
+			d := &out[i]
+			d.TB = l.Text()
+			if l.Unit != d.Unit || l.More != "" || d.Mixed {
+				d.Mixed = true
+			} else {
+				d.B = l.Value
+			}
 			continue
 		}
-		out = append(out, StatDiff{Label: l.Label, Unit: l.Unit, Detail: l.Detail, B: l.Value})
+		out = append(out, StatDiff{Label: l.Label, Unit: l.Unit, Detail: l.Detail, B: l.Value, TB: l.Text(), Mixed: l.More != ""})
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Label < out[j].Label })
 	return out

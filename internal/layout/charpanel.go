@@ -265,7 +265,7 @@ func charPanel(m Measurer, s *LabState, st UIState, x, y, w float64) ([]Op, []Hi
 			shown := 0
 			for _, d := range diffs {
 				delta := d.A - d.B
-				if delta == 0 || shown == 4 {
+				if delta == 0 || d.Mixed || shown == 4 { // different units: no honest difference
 					continue
 				}
 				t := strings.TrimSpace(buildlab.FormatStat(delta, d.Unit)) + " " + shortStat(d.Label)

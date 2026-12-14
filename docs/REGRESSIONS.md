@@ -417,3 +417,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.81.1 P1: Combat Rogue's Dungeon gear wore Blackhand's Breadth in both trinket slots; no list, set or hand pick may equip a ring or trinket twice | internal/buildlab:TestNoItemTwice |
 | 2026-12-14 | Audit v0.81.1 P1: picking the trinket already in the other slot is refused with the reason | internal/layout:TestUniqueByHand |
 | 2026-12-14 | Audit v0.81.1 P1: the set was named "Combat Rogue Dungeon gear gear" | internal/layout:TestGearProgressionEveryClass |
+| 2026-12-14 | Audit v0.81.1 P1: "Critical Strike +70" and "Critical strike chance +6%" (and Hit +30 / +4%) were separate rows: one row per stat, both units in it | internal/buildlab:TestOneRowPerStat |
+| 2026-12-14 | Audit v0.81.1 P1: comparing a stat in different units gives one row and no made-up difference | internal/buildlab:TestCompareOneRowPerStat |
