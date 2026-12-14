@@ -352,6 +352,10 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 			}
 			if name == "gclear" {
 				delete(s.Draft.Config, "g."+s.GearSlot)
+			} else if o := buildlab.PairedSlot(s.GearSlot); o != "" && buildlab.SameItem(s.Draft.Config["g."+o], arg) {
+				// Unique: one copy per character (audit 2026-12-14 v0.81.1).
+				s.Notice = "That item is unique-equipped: it's already in " + o + "."
+				return Effect{}
 			} else {
 				s.Draft.Config["g."+s.GearSlot] = arg
 			}
@@ -747,7 +751,10 @@ func (s *LabState) gear(name, arg string) {
 				label = p.Label
 			}
 		}
-		s.Draft.Name = buildlab.SpecName(spec) + " " + class + " " + label + " gear"
+		s.Draft.Name = buildlab.SpecName(spec) + " " + class + " " + label
+		if !strings.HasSuffix(strings.ToLower(label), "gear") {
+			s.Draft.Name += " gear" // "Dungeon gear" isn't "Dungeon gear gear" (audit v0.81.1)
+		}
 	}
 	s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
 }

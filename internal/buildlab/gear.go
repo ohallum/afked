@@ -250,6 +250,7 @@ func WriteGear(c Config, phase, class, spec string) {
 			c["slot."+s.Slot] = s.Name + "|" + itoa(s.ID)
 		}
 	}
+	DedupePairs(c, "slot.")
 }
 
 func init() {

@@ -701,6 +701,9 @@ func TestGearProgressionEveryClass(t *testing.T) {
 	if s.Draft.Config["phase"] != "dungeon" || !strings.Contains(tx, "Mask of the Unforgiven") {
 		t.Fatalf("Combat opens its dungeon list: phase %q", s.Draft.Config["phase"])
 	}
+	if s.Draft.Name != "Combat Rogue Dungeon gear" {
+		t.Fatalf("name %q (audit v0.81.1: was \"…Dungeon gear gear\")", s.Draft.Name)
+	}
 	s.Do("gearphase:preraid", nil)
 	tx = texts(Build(b, UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 760, 1400, labNow))
 	if !strings.Contains(tx, "This spec has a list under Dungeon gear.") {
@@ -873,5 +876,21 @@ func TestWeaponPickByClickAndEnter(t *testing.T) {
 	}
 	if n != len(buildlab.CoDLaunchWeapons) {
 		t.Fatalf("%d of %d launch weapons findable", n, len(buildlab.CoDLaunchWeapons))
+	}
+}
+
+// TestUniqueByHand (audit 2026-12-14 v0.81.1): picking the trinket
+// that's already in the other trinket slot is refused, with the reason.
+func TestUniqueByHand(t *testing.T) {
+	s := &LabState{Games: labGames()}
+	s.Draft.Config = buildlab.Config{"g.Trinket 1": "13965"}
+	s.GearSlot = "Trinket 2"
+	s.Do("gpick:13965", nil)
+	if s.Draft.Config["g.Trinket 2"] != "" || !strings.Contains(s.Notice, "unique-equipped") || s.Dirty {
+		t.Fatalf("second copy: %v, notice %q", s.Draft.Config, s.Notice)
+	}
+	s.Do("gpick:11815", nil)
+	if s.Draft.Config["g.Trinket 2"] != "11815" {
+		t.Fatal("a different trinket is fine")
 	}
 }

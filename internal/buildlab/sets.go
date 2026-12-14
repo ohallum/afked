@@ -318,6 +318,7 @@ func ApplySet(c Config, s GearSet) Config {
 	for sl, e := range s.Enchants {
 		out["e."+sl] = e
 	}
+	DedupePairs(out, "g.")
 	return out
 }
 
@@ -384,4 +385,42 @@ func (d *ClassicData) CompareTalents(a, b CAlloc) []TalentDiff {
 		}
 	}
 	return out
+}
+
+// PairedSlot: the other ring or trinket slot ("" for every other slot).
+func PairedSlot(slot string) string {
+	for _, p := range [][2]string{{"Finger 1", "Finger 2"}, {"Ring 1", "Ring 2"}, {"Trinket 1", "Trinket 2"}} {
+		if strings.EqualFold(slot, p[0]) {
+			return p[1]
+		}
+		if strings.EqualFold(slot, p[1]) {
+			return p[0]
+		}
+	}
+	return ""
+}
+
+// SameItem: whether two stored slot values ("Name|id", an id, or a name)
+// are the same item.
+func SameItem(a, b string) bool {
+	key := func(v string) string {
+		v = strings.TrimSpace(v)
+		if i := strings.LastIndex(v, "|"); i >= 0 && strings.Trim(v[i+1:], "0") != "" {
+			return v[i+1:]
+		}
+		return strings.ToLower(strings.TrimSuffix(v, "|0"))
+	}
+	return a != "" && b != "" && key(a) == key(b)
+}
+
+// DedupePairs: a ring or trinket pair never holds the same item twice
+// (audit 2026-12-14 v0.81.1: Combat Rogue's Dungeon gear wore
+// Blackhand's Breadth in both trinket slots). The second slot stays
+// empty. Keys are prefix+slot ("slot." or "g.").
+func DedupePairs(c Config, prefix string) {
+	for _, second := range []string{"Finger 2", "Ring 2", "Trinket 2"} {
+		if SameItem(c[prefix+PairedSlot(second)], c[prefix+second]) {
+			delete(c, prefix+second)
+		}
+	}
 }

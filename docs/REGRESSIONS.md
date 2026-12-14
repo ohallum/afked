@@ -414,3 +414,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.81.1 P0-2: CoD weapon suggestions couldn't be picked by click (the field blurred first) or Enter, and held only creator-pick guns (no XM4) | internal/layout:TestWeaponPickByClickAndEnter |
 | 2026-12-14 | Audit v0.81.1 P0-3: Living Bomb practice could never fail: each round refilled HP and counted as cleared, so standing still showed 100/100 | internal/arcade:TestPracticeCanFail |
 | 2026-12-14 | Audit v0.81.1 P0-3: a practice run that fails on its third strike says "PRACTICE FAILED." with the cause | internal/layout:TestPracticeFailedScreen |
+| 2026-12-14 | Audit v0.81.1 P1: Combat Rogue's Dungeon gear wore Blackhand's Breadth in both trinket slots; no list, set or hand pick may equip a ring or trinket twice | internal/buildlab:TestNoItemTwice |
+| 2026-12-14 | Audit v0.81.1 P1: picking the trinket already in the other slot is refused with the reason | internal/layout:TestUniqueByHand |
+| 2026-12-14 | Audit v0.81.1 P1: the set was named "Combat Rogue Dungeon gear gear" | internal/layout:TestGearProgressionEveryClass |
