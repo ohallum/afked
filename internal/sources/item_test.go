@@ -110,7 +110,7 @@ func TestNavLine(t *testing.T) {
 // Exile 2 , where" lose the stray space; numbers and ellipses stay.
 func TestSpaceBeforePunct(t *testing.T) {
 	for in, want := range map[string]string{
-		"Patch 1.17 has been released for ELDEN RING .":    "Patch 1.17 has been released for ELDEN RING.",
+		"Patch 1.17 has been released for ELDEN RING .":     "Patch 1.17 has been released for ELDEN RING.",
 		"the Shadow in Path of Exile 2 , where to put them": "the Shadow in Path of Exile 2, where to put them",
 		"Version 1.0 is live.":                              "Version 1.0 is live.",
 	} {

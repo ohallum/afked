@@ -669,7 +669,10 @@ func Build(in Input) Briefing {
 	b.Stories = keep
 	b.Stories = mergeRelated(b.Stories, in.GameName)
 	b.Stories = foldRepeats(b.Stories, b.LatestPatch, in.GameName) // the same change is said once
-	b.Stories = dropSuperseded(b.Stories, in.GameName, func(t string) { b.Dropped["superseded by its launch"]++; b.Examples["superseded by its launch"] = append(b.Examples["superseded by its launch"], t) })
+	b.Stories = dropSuperseded(b.Stories, in.GameName, func(t string) {
+		b.Dropped["superseded by its launch"]++
+		b.Examples["superseded by its launch"] = append(b.Examples["superseded by its launch"], t)
+	})
 	for i := range b.Stories {
 		linkRelated(&b.Stories[i], in.Items, in.GameName)
 	}
