@@ -410,5 +410,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Tavern redesign: no invented leaderboard players, ranks or scores; only real personal records | internal/layout:TestTavernNoFictionalBoards |
 | 2026-12-14 | Tavern redesign: the four newest achievements as glyph badges with their description on hover; every Side Quests achievement has a glyph | internal/layout:TestTavernBadges |
 | 2026-12-14 | Tavern redesign: every other game's Side Quests use the same layout, themed | internal/layout:TestSideQuestsSameLayout |
-| 2026-12-14 | Audit v0.81.1 P0-1: a 6-attachment CoD share code (253 chars) failed to import ("damaged"): the import box was capped at 200 chars and the key "gs.Rear Grip" failed validation; the share card dropped the 6th attachment | `TestCoDCodeRoundTrip` |
-| 2026-12-14 | Audit v0.81.1 P0-2: CoD weapon suggestions couldn't be picked by click (the field blurred first) or Enter, and held only creator-pick guns (no XM4) | `TestWeaponPickByClickAndEnter` |
+| 2026-12-14 | Audit v0.81.1 P0-1: a 6-attachment CoD share code (253 chars) failed to import ("damaged"): the import box was capped at 200 chars and the key "gs.Rear Grip" failed validation; the share card dropped the 6th attachment | internal/layout:TestCoDCodeRoundTrip |
+| 2026-12-14 | Audit v0.81.1 P0-2: CoD weapon suggestions couldn't be picked by click (the field blurred first) or Enter, and held only creator-pick guns (no XM4) | internal/layout:TestWeaponPickByClickAndEnter |
