@@ -42,7 +42,8 @@ type LabState struct {
 	FavOnly     bool
 	CmpA, CmpB  string
 	ConfirmDel  string
-	SugIdx      int // the highlighted weapon suggestion
+	ConfirmOpen string // a saved build waiting while the draft has unsaved changes
+	SugIdx      int    // the highlighted weapon suggestion
 	ImportText  string
 	ImportErr   string
 	Preview     *buildlab.Payload
@@ -97,6 +98,8 @@ func (s *LabState) EscBack() bool {
 		s.Field = "" // blur the field; the text stays
 	case s.ConfirmDel != "":
 		s.ConfirmDel = ""
+	case s.ConfirmOpen != "":
+		s.ConfirmOpen = ""
 	case s.PickGame:
 		s.PickGame = false
 	case s.GearSlot != "":
@@ -525,11 +528,20 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 		return Effect{SaveFile: true}
 	case "image":
 		return Effect{SaveImage: true}
-	case "open":
+	case "open", "openok":
+		// Unsaved changes ask first (audit 2026-12-14 v0.81.1: opening a
+		// saved build silently threw them away).
+		if name == "open" && s.Dirty && arg != s.Draft.ID {
+			s.ConfirmOpen = arg
+			return Effect{}
+		}
+		s.ConfirmOpen = ""
 		if b, ok := find(arg); ok {
 			s.Open(b)
 			return Effect{UseTool: true}
 		}
+	case "openno":
+		s.ConfirmOpen, s.View = "", "edit" // back to the unsaved build
 	case "fav":
 		return Effect{Favorite: true, ID: arg}
 	case "del":

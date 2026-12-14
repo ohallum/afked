@@ -419,3 +419,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.81.1 P1: the set was named "Combat Rogue Dungeon gear gear" | internal/layout:TestGearProgressionEveryClass |
 | 2026-12-14 | Audit v0.81.1 P1: "Critical Strike +70" and "Critical strike chance +6%" (and Hit +30 / +4%) were separate rows: one row per stat, both units in it | internal/buildlab:TestOneRowPerStat |
 | 2026-12-14 | Audit v0.81.1 P1: comparing a stat in different units gives one row and no made-up difference | internal/buildlab:TestCompareOneRowPerStat |
+| 2026-12-14 | Audit v0.81.1 P1: opening a saved build silently discarded unsaved changes; it now asks (Discard and open / Keep editing) | internal/layout:TestOpenAsksWhenUnsaved |
+| 2026-12-14 | Audit v0.81.1 P1: compare XP pays once per pair of builds (either order), never again for the same pair | internal/app:TestCompareXPOncePerPair |

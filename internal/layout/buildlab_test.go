@@ -894,3 +894,34 @@ func TestUniqueByHand(t *testing.T) {
 		t.Fatal("a different trinket is fine")
 	}
 }
+
+// TestOpenAsksWhenUnsaved (audit 2026-12-14 v0.81.1): opening a saved
+// build while the draft has unsaved changes asks first; keeping returns
+// to the draft untouched, discarding opens the saved one.
+func TestOpenAsksWhenUnsaved(t *testing.T) {
+	lib := []buildlab.Build{{ID: "b1", Name: "Saved one", Game: labGames()[0].Key, Tool: "loadout", Config: buildlab.Config{"weapon": "M4"}}}
+	s := &LabState{Games: labGames(), View: "library"}
+	s.Draft.Config = buildlab.Config{"weapon": "XM4"}
+	s.Dirty = true
+	if e := s.Do("open:b1", lib); e.UseTool || s.ConfirmOpen != "b1" || s.Draft.Config["weapon"] != "XM4" {
+		t.Fatal("unsaved changes must ask before opening")
+	}
+	tx := texts(Build(briefing.Demo(labNow), UIState{Page: PageBuildLab, Lab: s, LabLibrary: lib}, ApproxMeasurer{}, 900, 2000, labNow))
+	if !strings.Contains(tx, "unsaved changes") || !strings.Contains(tx, "Discard and open") {
+		t.Fatalf("no confirm shown:\n%s", tx)
+	}
+	s.Do("openno", lib)
+	if s.ConfirmOpen != "" || s.View != "edit" || s.Draft.Config["weapon"] != "XM4" {
+		t.Fatal("keep editing returns to the draft")
+	}
+	s.Do("open:b1", lib)
+	s.Do("openok:b1", lib)
+	if s.Draft.ID != "b1" || s.Draft.Config["weapon"] != "M4" {
+		t.Fatal("discard opens the saved build")
+	}
+	// Nothing unsaved: opens at once.
+	s.Dirty = false
+	if e := s.Do("open:b1", lib); !e.UseTool || s.ConfirmOpen != "" {
+		t.Fatal("a clean draft opens without asking")
+	}
+}

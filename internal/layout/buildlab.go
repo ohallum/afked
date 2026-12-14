@@ -604,6 +604,13 @@ func labLibrary(m Measurer, s *LabState, st UIState, pad, w float64, now time.Ti
 		}
 		H = append(H, Hit{X: pad, Y: y, W: w - 150, H: rh, Action: ActLab, URL: "open:" + b.ID, Key: true, Tip: "Open in the Workspace"})
 		y += rh + 8
+		if s.ConfirmOpen == b.ID {
+			O = append(O, xcard(pad, y-4, w, 44, Mix(TokAccent, T.CardBg, 0.1), Mix(TokAccent, T.CardBg, 0.5)),
+				Op{Kind: OpText, X: pad + 14, Y: y + 8, Text: trimTo(m, "Your current build has unsaved changes. Open “"+b.Name+"” anyway?", FontSmall, w-250), Font: FontSmall, Color: T.Text})
+			O = append(O, Op{Kind: OpText, X: pad + w - 220, Y: y + 8, Text: "Discard and open", Font: FontSmallB, Color: T.Danger}, Op{Kind: OpText, X: pad + w - 80, Y: y + 8, Text: "Keep editing", Font: FontSmallB, Color: T.Text2})
+			H = append(H, Hit{X: pad + w - 226, Y: y, W: 136, H: 32, Action: ActLab, URL: "openok:" + b.ID, Key: true, Tip: "Your unsaved changes are lost"}, Hit{X: pad + w - 86, Y: y, W: 84, H: 32, Action: ActLab, URL: "openno", Key: true, Tip: "Go back to it and save"})
+			y += 48
+		}
 		if s.ConfirmDel == b.ID {
 			O = append(O, xcard(pad, y-4, w, 44, Mix(T.Danger, T.CardBg, 0.1), Mix(T.Danger, T.CardBg, 0.5)),
 				Op{Kind: OpText, X: pad + 14, Y: y + 8, Text: "Delete “" + trimTo(m, b.Name, FontSmall, 220) + "”? This can't be undone.", Font: FontSmall, Color: T.Text})
