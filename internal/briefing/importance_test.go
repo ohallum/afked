@@ -478,3 +478,29 @@ func TestStoredTextTidied(t *testing.T) {
 		t.Fatal("no story")
 	}
 }
+
+// TestNoLowValueLeads (BACKLOG P1-2; founder audits v0.79–v0.81.1): a
+// TikTok story or a collab trailer never leads over a real change; a free
+// item stays (it's something to claim) but ranks below changes.
+func TestNoLowValueLeads(t *testing.T) {
+	for _, title := range []string{"'Minecraft Mommy' goes viral on TikTok for giving good boys gaming tips", "Fortnite Officially Teams Up With Avengers: Doomsday for Exclusive Trailer", "OnlyFangs guild drama explodes after raid night"} {
+		if Importance(st(0, title, intel.Viral, 99, "press", nil)) != ImportanceAside {
+			t.Errorf("%q isn't an aside", title)
+		}
+	}
+	free := st(0, "Enjoy the Holidays in GTA Online with a Free Maibatsu MonstroCiti", intel.Events, 99, "official", nil)
+	if Importance(free) == ImportanceAside {
+		t.Error("a free item to claim isn't an aside")
+	}
+	b := Briefing{GameName: "Minecraft", Stories: []Story{
+		st(0, "'Minecraft Mommy' goes viral on TikTok for giving good boys gaming tips", intel.Guides, 99, "press", nil),
+		st(1, "Minecraft reveals new throwing disc weapon and off-hand support for Bedrock", intel.Updates, 80, "press", nil),
+	}}
+	rows := Compose(b, impNow).CatchUp
+	if len(rows) == 0 || strings.Contains(rows[0].Text, "TikTok") {
+		t.Fatalf("lead: %v", rowTexts(Compose(b, impNow)))
+	}
+	if q := Quality(b, impNow); hasCheck(q, "low-value lead") {
+		t.Fatalf("benchmark still sees a low-value lead: %v", q.Findings)
+	}
+}

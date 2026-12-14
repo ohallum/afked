@@ -21,11 +21,11 @@ func hasCheck(r QualityReport, check string) bool {
 // real changes scores higher than a noisy one.
 func TestQualityFindsFounderDefects(t *testing.T) {
 	noisy := Briefing{GameName: "Minecraft", Stories: []Story{
-		st(0, "'Minecraft Mommy' goes viral on TikTok for giving good boys gaming tips", intel.Guides, 99, "press", nil),
+		st(0, "EA SPORTS FC 27 pre-order bonuses revealed", intel.Guides, 99, "press", nil),
 	}}
 	r := Quality(noisy, impNow)
 	if !hasCheck(r, "low-value lead") {
-		t.Fatalf("the TikTok lead isn't flagged: %v", r.Findings)
+		t.Fatalf("the pre-order lead isn't flagged: %v", r.Findings)
 	}
 	clean := Briefing{GameName: "WoW Forever", Stories: []Story{
 		st(0, "Mage Buffs in Hotfixes", intel.Updates, 99, "press", []intel.Fact{{Kind: "buff", Text: "Frostbolt damage increased by 5%"}}),

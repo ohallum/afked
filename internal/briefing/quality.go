@@ -54,7 +54,9 @@ const (
 var (
 	// Low-value leads the founder flagged: promotions, store posts, social
 	// clips, drama (v0.79–v0.81.1 audits).
-	reLowLead = regexp.MustCompile(`(?i)\b(free (car|vehicle|skin|gift)s?|(with|get|claim) (a|your) free|store update|item shop|% off|discount|bundle|pre-?order|tiktok|mommy|drama|meme|cosplay|giveaway|sweepstakes|merch)\b|\b(teams? up with|collab(oration)?|crossover)\b.{0,60}\b(trailer|teaser)\b`)
+	reLowLead = regexp.MustCompile(`(?i)\b(store update|item shop|% off|discount|bundle|pre-?order|tiktok|mommy|drama|meme|cosplay|giveaway|sweepstakes|merch)\b|\b(teams? up with|collab(oration)?|crossover)\b.{0,60}\b(trailer|teaser)\b`)
+	// A freebie leads fairly when it's the news; not above real changes.
+	reFreebie = regexp.MustCompile(`(?i)\b(free (car|vehicle|skin|gift)s?|(with|get|claim) (a|your) free)\b`)
 	// Text that looks broken on screen.
 	reSpaceBeforePunct = regexp.MustCompile(`\S \.(\s|$)|\S ,(\s|$)`)
 	reEmptyBracket     = regexp.MustCompile(`\(\s*\)|\[\s*[.…]?\s*\]`)
@@ -88,6 +90,8 @@ func Quality(b Briefing, now time.Time) QualityReport {
 			switch {
 			case reLowLead.MatchString(st.Title) || reLowLead.MatchString(row.Text):
 				add("low-value lead", where, st.Title, wLowLead)
+			case reFreebie.MatchString(st.Title) && strongerBelow(b, p):
+				add("low-value lead", where, st.Title+" (a freebie above real changes)", wLowLead)
 			case Importance(st) == ImportanceAside:
 				add("low-value lead", where, st.Title+" (an aside)", wLowLead)
 			case st.Claim == intel.ClaimSpeculation && hasConfirmed(b, p):
@@ -180,10 +184,21 @@ func artifacts(add func(check, where, text string, w float64), where, l string) 
 	}
 }
 
-// hasConfirmed: the catch-up holds a confirmed or official story.
+// strongerBelow: a later catch-up row is a change or new content.
+func strongerBelow(b Briefing, p Plan) bool {
+	for _, row := range p.CatchUp[1:] {
+		if st, ok := b.StoryAt(row.Index); ok && Importance(st) >= ImportanceContent {
+			return true
+		}
+	}
+	return false
+}
+
+// hasConfirmed: the catch-up holds a confirmed or official story (a
+// disputed claim isn't one).
 func hasConfirmed(b Briefing, p Plan) bool {
 	for _, row := range p.CatchUp {
-		if st, ok := b.StoryAt(row.Index); ok && st.Claim != intel.ClaimSpeculation && st.Confidence >= intel.Confirmed {
+		if st, ok := b.StoryAt(row.Index); ok && st.Claim != intel.ClaimSpeculation && st.Claim != intel.ClaimDisputed && st.Confidence >= intel.Confirmed {
 			return true
 		}
 	}

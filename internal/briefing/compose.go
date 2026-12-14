@@ -1136,7 +1136,12 @@ var rePromo = regexp.MustCompile(`(?i)\b(sticker (shop|capsule)|mystery box|twit
 	`|refer.a.friend|player card|special drops?` +
 	// Tech help isn't news (tester P1, 2026-12-13: PoE 2 led with "How to
 	// fix … crashing").
-	`|how to fix .{0,60}(crash|crashing|disconnect|error|stutter|lag)|best .{0,40}(graphics|pc) settings)`)
+	`|how to fix .{0,60}(crash|crashing|disconnect|error|stutter|lag)|best .{0,40}(graphics|pc) settings` +
+	// Social clips and collab teasers aren't what a player needs first
+	// (founder audits v0.79–v0.81.1, BACKLOG P1-2: Minecraft's TikTok
+	// story, Fortnite's collab trailer). A free item stays: it ranks below
+	// changes, and alone it's something to claim before it's gone.
+	`|tiktok|goes viral|mommy|memes?|cosplay|drama|(teams? up with|collab(oration)?|crossover)\b.{0,60}\b(trailer|teaser))`)
 
 // sizedLines: a story's changes for its opened catch-up row, one a line
 // with its size ("▲ Warlock Drain Life (up to +20%)"), the headline's first.
