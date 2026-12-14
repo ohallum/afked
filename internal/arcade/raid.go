@@ -1209,7 +1209,10 @@ func (r *RaidRun) adventureTick(dt float64) {
 	// Loot on the floor: picked up by touch, or when the fight starts.
 	keep := r.Drops[:0]
 	for _, d := range r.Drops {
-		if math.Hypot(r.X-d.X, r.Y-d.Y) > 0.05 && r.PhaseT < 0.6 {
+		// It lies there through the next boss's whole intro (founder,
+		// 2026-12-14: "not seeing the bosses dropping any loot": it was
+		// gone 0.6 s after it fell).
+		if math.Hypot(r.X-d.X, r.Y-d.Y) > 0.05 && (r.Phase == "announce" || r.Phase == "camp" || r.CampWait) {
 			keep = append(keep, d)
 		}
 	}

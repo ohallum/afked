@@ -323,3 +323,38 @@ func TestPracticeRoundsStartFull(t *testing.T) {
 		t.Fatalf("HP %v after a practice round", r.HP)
 	}
 }
+
+// TestPracticeCanFail (audit 2026-12-14 v0.81.1 P0-3): standing still
+// through Living Bomb practice loses HP at each detonation and fails on
+// the third, instead of clearing round after round at full HP.
+func TestPracticeCanFail(t *testing.T) {
+	lb := 0
+	for i, e := range Encounters {
+		if e.Name == "Living Bomb" {
+			lb = i + 1
+		}
+	}
+	r := NewRaid(5, false, lb, 1)
+	lost := false
+	for k := 0; k < int(120/Tick) && !r.Dead; k++ {
+		hp := r.HP
+		r.Step()
+		lost = lost || r.HP < hp
+	}
+	if !lost || !r.Dead || r.Strikes != PracticeStrikes || r.Cause != "living bomb" || r.Completed != 0 {
+		t.Fatalf("standing still: lost HP %v, dead %v, strikes %d, cause %q, cleared %d", lost, r.Dead, r.Strikes, r.Cause, r.Completed)
+	}
+	// Dodging every bomb clears rounds and costs no strike.
+	r = NewRaid(5, false, lb, 1)
+	for k := 0; k < int(40/Tick); k++ {
+		for _, z := range r.Zones {
+			if z.Label == "safe" {
+				r.X, r.Y = z.X, z.Y
+			}
+		}
+		r.Step()
+	}
+	if r.Dead || r.Strikes != 0 || r.Completed < 2 {
+		t.Fatalf("dodging: dead %v, strikes %d, cleared %d", r.Dead, r.Strikes, r.Completed)
+	}
+}

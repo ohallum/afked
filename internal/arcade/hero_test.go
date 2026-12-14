@@ -246,3 +246,26 @@ func TestLegendaryEffects(t *testing.T) {
 		t.Fatal("legendary combinations made the character invulnerable")
 	}
 }
+
+// TestLootStaysVisible (founder, 2026-12-14: "I'm not seeing the bosses
+// dropping any loot?"): a drop lies on the floor through the next boss's
+// whole intro instead of vanishing 0.6 s after it fell.
+func TestLootStaysVisible(t *testing.T) {
+	h := NewHero(21)
+	r := NewAdventure(h, "2026-12-13")
+	for r.Tick < 60*60*10 && len(r.Drops) == 0 && !r.CampWait {
+		r.HP = r.MaxHP
+		r.Step()
+	}
+	if len(r.Drops) == 0 {
+		t.Fatal("no boss dropped anything in a whole tier")
+	}
+	r.X, r.Y = 0.02, 0.98 // nowhere near it
+	for r.Phase == "announce" && r.PhaseT < RaidAnnounce-0.1 {
+		r.HP = r.MaxHP
+		r.Step()
+	}
+	if len(r.Drops) == 0 {
+		t.Fatalf("the drop vanished %.1f s into the intro", r.PhaseT)
+	}
+}
