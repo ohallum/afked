@@ -563,7 +563,11 @@ func arcadeHUD(s *ArcadeState) string {
 	case s.Trivia != nil && s.Trivia.Quiz:
 		t := s.Trivia
 		l := int(t.Left())
-		return fmt.Sprintf("Landing in %d:%02d  ·  %d pts  ·  %d right  ·  streak %d", l/60, l%60, t.Score, t.Result().Correct, t.Streak)
+		when := fmt.Sprintf("Landing in %d:%02d", l/60, l%60)
+		if t.Left() <= 0 {
+			when = "Last question" // time's up: this one still counts
+		}
+		return fmt.Sprintf("%s  ·  %d pts  ·  %d right  ·  streak %d", when, t.Score, t.Result().Correct, t.Streak)
 	case s.Trivia != nil:
 		t := s.Trivia
 		return fmt.Sprintf("Mystery %d of %d  ·  %d pts  ·  %.0f s", min(t.Cur+1, len(t.Qs)), len(t.Qs), t.Score, float64(t.Tick)*arcade.Tick)

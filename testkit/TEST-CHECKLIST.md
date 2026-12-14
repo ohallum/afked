@@ -274,3 +274,7 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 
 ## AC. v0.81.1
 1. Minecraft: no "GTA 6 mod lets players browse the internet…" story on any tab.
+
+## AD. v0.81.2
+1. Loremaster Trivia, 1-minute run: let the clock reach 0:00 during a question. The HUD says "Last question"; answer it: it counts, then the results show.
+2. Start three practice runs: the first questions differ, and easy and hard ones are mixed.

@@ -8,6 +8,11 @@
 
 
 
+## 2026-12-14 — v0.81.2: Loremaster timing and order (founder)
+- The question on screen at 0:00 can still be answered; then the run lands.
+- Question order is fully random (it went easiest first).
+- Decision: no prefetch of other games (only the game you're in).
+
 ## 2026-12-14 — v0.81.1: a regression found by replaying Obie's cache
 - v0.81.0's "outside game names" step hid GTA 6 from the "another game leads the headline" check, so the GTA 6 mod story was back in Minecraft. Fixed, with TestOutsideGameLeads.
 - `cmd/afked-audit -dump` now includes Story View for every story: 452 stories replayed clean.

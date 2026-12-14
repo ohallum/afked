@@ -293,7 +293,7 @@ func TestArcadeTrivia(t *testing.T) {
 	for s.Ready > 0 {
 		s.Advance(0.1)
 	}
-	for i := 0; i < 60*130 && s.Screen == "play"; i++ {
+	for i := 0; i < 60*140 && s.Screen == "play"; i++ { // 120 s + the last question (12 s) + its answer
 		if e := s.Advance(1.0 / 60); e.Finished {
 			s.Out = s.Rec.Record(s.Res, arcNow)
 		}

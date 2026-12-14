@@ -192,8 +192,8 @@ func NewQuiz(g GameID, seed uint64, daily bool, length float64) *TriviaRun {
 
 // NewTriviaAvoiding starts a run that, in practice, asks questions not in
 // asked first (The Tavern handoff: no repeats within a session). A daily
-// run is the same for everyone, so it ignores asked. The run's questions
-// go from easier to harder (difficulty rises through the session).
+// run is the same for everyone, so it ignores asked. Questions come in a
+// random order.
 func NewTriviaAvoiding(g GameID, seed uint64, daily bool, length float64, asked []string) *TriviaRun {
 	b := BankOf(g)
 	quiz := b.Quiz()
@@ -216,7 +216,8 @@ func NewTriviaAvoiding(g GameID, seed uint64, daily bool, length float64, asked 
 	if !quiz && len(pool) > TriviaPerRun {
 		pool = pool[:TriviaPerRun]
 	}
-	sort.SliceStable(pool, func(i, j int) bool { return tierOf(pool[i].Difficulty) < tierOf(pool[j].Difficulty) })
+	// The order stays random (founder, 2026-12-14: "all questions need to
+	// be randomized"); it used to go easiest first, so runs began alike.
 	t := &TriviaRun{Game: g, Seed: seed, Daily: daily, Quiz: quiz, Qs: pool, Length: length}
 	n := len(pool)
 	t.Clues, t.Right, t.Done = make([]int, n), make([]bool, n), make([]bool, n)
@@ -306,7 +307,14 @@ func (t *TriviaRun) T() float64 { return float64(t.Tick) * Tick }
 // Finished: every mystery answered (clues), or landed (quiz).
 func (t *TriviaRun) Finished() bool {
 	if t.Quiz {
-		return t.T() >= t.Length || len(t.Qs) == 0 || (t.Cur >= len(t.Qs)-1 && t.Done[len(t.Qs)-1] && t.Reveal <= 0)
+		// At 0:00 the question on screen can still be answered (or run
+		// out) and its answer shown; then the run lands (founder,
+		// 2026-12-14: the 1-minute run cut off the last question).
+		if len(t.Qs) == 0 {
+			return true
+		}
+		curDone := t.Cur < len(t.Done) && t.Done[t.Cur] && t.Reveal <= 0
+		return (t.T() >= t.Length && curDone) || (t.Cur >= len(t.Qs)-1 && t.Done[len(t.Qs)-1] && t.Reveal <= 0)
 	}
 	for _, d := range t.Done {
 		if !d {
@@ -350,6 +358,9 @@ func (t *TriviaRun) Step() {
 }
 
 func (t *TriviaRun) advance() {
+	if t.T() >= t.Length {
+		return // time's up: no new question after the last one
+	}
 	if t.Cur+1 < len(t.Qs) {
 		t.Cur++
 		t.Asked++
