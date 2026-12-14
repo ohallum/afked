@@ -25,3 +25,4 @@ site/public/data/wow-talents-forever.json
 /resourcecheck
 /videosnap
 tools/artgen/out/
+__pycache__/
