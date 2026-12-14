@@ -340,6 +340,11 @@ func (s *State) norm() {
 	if s.Names == nil {
 		s.Names = map[string]string{}
 	}
+	for _, l := range FreeLogos {
+		if _, ok := s.Unlocked[l.ID]; !ok {
+			s.Unlocked[l.ID] = 1 // everyone's, from the start (not a new unlock)
+		}
+	}
 	s.migrate()
 }
 
@@ -917,3 +922,7 @@ func (s State) UnsignedHistory() int {
 	}
 	return n
 }
+
+// Normalize: fills missing maps and grants what everyone owns (the free
+// logo themes) for a state saved by an earlier version.
+func (s *State) Normalize() { s.norm() }

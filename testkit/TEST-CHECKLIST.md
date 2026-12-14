@@ -312,6 +312,14 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Call of Duty › Catch Up: switch every title chip off one by one: when the last goes, all titles are lit and all news shows.
 8. Menu › Help make AFKed better: the banner at the top reads "Players' ideas shape every AFKed update. Add yours."
 
+## AJ. v0.87.0: seasonal logos, notifications
+1. Open any game: the header logo shows Christmas (lights flickering one by one, snow falling, a glow on the letters) and keeps moving while AFKed is open. Note CPU in Task Manager with AFKed open: it should stay low (a fraction of a percent).
+2. Locker › Logo effect: Automatic Seasonal is equipped; pick Cosmic, then Haunted, then Classic: the header changes at once, no restart. AFKed Inferno shows locked below level 100.
+3. Press Time to Play (minimized): the small icon shows the same moving theme. After 6 s it lands to "powered by afked.ai" exactly as before, with no theme; hover to wake it and the theme moves again.
+4. With the small icon up during play, wait for a background check that finds something new: the icon glows, the teaser slides out and the sound plays (check Settings › Notifications if it doesn't). The count equals the header's "N new stories".
+5. Open a story marked NEW, go back: its NEW chip is gone.
+6. Windows Settings › Accessibility › Visual effects › Animation effects off: the logo shows a still frame.
+
 ## AI. v0.86.0: Steam news, briefs in a row, narrow overlay
 1. Open ARK: Survival Ascended, Dota 2 and Apex from My Games: each shows Steam news (no "Couldn't check"). afked.log has no "source cooling down" for api.steampowered.com.
 2. Open ten games from My Games in a row, quickly: the last one loads as fast as the first; the shortcut reopens the last game, not an earlier one.

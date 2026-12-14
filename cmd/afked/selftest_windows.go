@@ -263,6 +263,29 @@ func runSelfTest(outDir string) int {
 			"orbital frame %dx%d, %d brand-purple samples; %.1f ms per frame (build + GDI+ draw, 30 fps budget 33 ms)", frame.Bounds().Dx(), frame.Bounds().Dy(), purple, float64(per.Microseconds())/1000)
 		check("reduced motion", true, "Windows animations setting read: reduce motion = %v", winapi.ReduceMotion())
 	}
+	// Animated seasonal logos (founder brief, 2026-12-14): every theme draws
+	// with GDI+ (shapes with transparency), and one frame (the logo's shapes
+	// only) stays far under a millisecond.
+	{
+		themes := []string{layout.LogoChristmas, layout.LogoFrostbite, layout.LogoHaunted, layout.LogoLucky, layout.LogoFireworks, layout.LogoCosmic,
+			layout.LogoOvercharged, layout.LogoAutumn, layout.LogoValentines, layout.LogoEaster, layout.LogoSummer, layout.LogoInferno}
+		drawn, worst := 0, time.Duration(0)
+		for _, id := range themes {
+			st := layout.UIState{Logo: id, FireT: 1.1}
+			if img, _ := ov.RenderImage(demo, st, 400, 300, 1); img != nil {
+				drawn++
+			}
+			L := layout.Build(demo, st, layout.ApproxMeasurer{}, 400, 300, time.Now())
+			t0 := time.Now()
+			for k := 0; k < 24; k++ {
+				layout.AnimateLogo(&L, float64(k)*0.083)
+			}
+			if d := time.Since(t0) / 24; d > worst {
+				worst = d
+			}
+		}
+		check("animated logos", drawn == len(themes) && worst < time.Millisecond, "%d of %d themes drawn with GDI+; slowest frame %d µs (logo shapes only, ~12 fps)", drawn, len(themes), worst.Microseconds())
+	}
 
 	ws2, _ := winapi.MemoryInfo()
 	r.WorkingSetShowMB = float64(ws2) / (1 << 20)

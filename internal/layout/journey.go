@@ -375,12 +375,16 @@ func previewOps(m Measurer, r xp.Reward, x, y, size float64) []Op {
 		sc := (size - 16) / WordmarkWidth
 		wh := (WordmarkBottom - WordmarkTop) * sc
 		wy := y + size/2 + wh/2 - WordmarkBottom*sc
-		if r.ID == "logo:inferno" {
-			ops = append(ops, InfernoOps(x+8, y+size/2-wh/2, size-16, wh, 0.6)...)
+		id := r.ID
+		if id == LogoSeasonal {
+			id = SeasonalLogo(time.Now()) // shows today's theme
 		}
+		back, front := LogoFX(id, x+8, y+size/2-wh/2, size-16, wh, 2.3, x+2, y+size*0.2, size-4, size*0.6)
+		ops = append(ops, back...)
 		ops = append(ops, Op{Kind: OpPath, X: x + 8, Y: wy, W: sc, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
 			Op{Kind: OpPath, X: x + 8, Y: wy, W: sc, Text: WordmarkEd, Fill: TokBrandCloudWhite},
 			Op{Kind: OpPath, X: x + 8, Y: wy, W: sc, Text: WordmarkDot, Fill: TokBrandAfkPurple})
+		ops = append(ops, front...)
 	case "badge":
 		if strings.HasPrefix(r.ID, "insignia:") {
 			n := 0

@@ -8,6 +8,12 @@
 
 
 
+## 2026-12-14 — v0.87.0: animated seasonal logos, notifications after Time to Play
+- **Seasonal logos (ADR 0032):** 11 new animated themes on the header and the awake small icon. Automatic Seasonal follows the approved calendar; any theme can be picked in the Locker; Inferno stays level 100.
+- **Lightweight:** a frame swaps only the logo's shapes and repaints only its box: 51 ms → 17 µs. The Inferno outline cache leak is fixed.
+- **Notifications:** finds after Time to Play reach the small icon (count, pulse, sound). The icon counts unread stories; read stories lose NEW.
+- **For <game>:** topics are separate blocks. The banner calls AFKed a community project.
+
 ## 2026-12-14 — v0.86.0: Steam news unblocked, briefs in a row, narrow overlay, Build Lab focus
 - **Critical:** one Steam app's 403 blocked every game's Steam news for a week. A refused address now blocks only itself; old blocks are cleared.
 - **Briefs in a row:** opening a game stops the last game's check (no pile-up, no false cooldown, no stale current briefing).

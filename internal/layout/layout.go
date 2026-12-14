@@ -285,6 +285,9 @@ type UIState struct {
 	// screen appeared; ReadyT since the briefing became ready (Ready).
 	AnimT, ReadyT float64
 	Ready         bool
+	// Logo: the logo theme being drawn (ActiveLogo, settled by the
+	// overlay); empty means work it out now.
+	Logo string
 	// ReduceMotion: Windows "Show animations" is off (accessibility).
 	ReduceMotion bool
 	// DrawerT: navigation drawer slide (0 closed … 1 open, eased by the overlay).
@@ -378,9 +381,12 @@ func (st UIState) img(url string) bool { return url != "" && st.HasImage != nil 
 
 // Layout is the computed overlay.
 type Layout struct {
-	W, H             float64
-	Panel            []Op // panel background (not clipped)
-	Header           []Op
+	W, H   float64
+	Panel  []Op // panel background (not clipped)
+	Header []Op
+	// Logo: where the logo theme sits in Header, so each animation frame
+	// swaps only its shapes (AnimateLogo) instead of laying out the page.
+	Logo             *LogoSlot
 	Content          []Op // y is in content space; renderer offsets by ViewY-Scroll and clips
 	Footer           []Op
 	Top              []Op    // drawn last, above everything (navigation drawer)
@@ -1453,7 +1459,16 @@ func buildMini(b briefing.Briefing, st UIState, m Measurer) Layout {
 		}
 	}
 	if land.Zero() {
-		L.Header = append(logo, L.Header...)
+		// The logo theme, as in the main window, around the small
+		// wordmark; never once Soft Landing starts (Standby's "powered by"
+		// stays exactly as it is: founder brief, 2026-12-14).
+		wmW := WordmarkWidth * wmScale
+		slot := &LogoSlot{Theme: logoOf(st), At: 0, X: 16, Y: (MiniH - wmH) / 2, W: wmW, H: wmH, BX: 6, BY: 3, BW: wmW + 18, BH: MiniH - 6}
+		back, front := slot.fx(st.FireT)
+		slot.NBack, slot.NFront = len(back), len(front)
+		head := append(append(append([]Op{}, back...), logo...), front...)
+		L.Header = append(head, L.Header...)
+		L.Logo = slot
 		return L
 	}
 	return softLand(L, logo, land, W, tip, st, m)

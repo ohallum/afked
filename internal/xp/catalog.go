@@ -70,6 +70,26 @@ var Slots = []struct{ ID, Name string }{
 	{"logo", "Logo effect"},
 }
 
+// FreeLogos: the animated logo themes everyone owns (AFKed Inferno stays
+// the level 100 reward).
+var FreeLogos = []struct {
+	ID, Name string
+	Pal      [3]uint32
+}{
+	{"logo:seasonal", "Automatic Seasonal", [3]uint32{0x6944CC, 0x1A1A26, 0xFDE047}},
+	{"logo:christmas", "Christmas", [3]uint32{0xEF4444, 0x14532D, 0xFBBF24}},
+	{"logo:frostbite", "Frostbite", [3]uint32{0x7DD3FC, 0x0C1A2E, 0xE0F2FE}},
+	{"logo:haunted", "Haunted", [3]uint32{0xEA580C, 0x1F1530, 0xFDE68A}},
+	{"logo:lucky", "Lucky", [3]uint32{0x16A34A, 0x052E16, 0xFDE047}},
+	{"logo:fireworks", "Fireworks", [3]uint32{0xF472B6, 0x0B1026, 0xFDE047}},
+	{"logo:cosmic", "Cosmic", [3]uint32{0x818CF8, 0x0E0B2E, 0xFFFFFF}},
+	{"logo:overcharged", "Overcharged", [3]uint32{0xA855F7, 0x14052A, 0xE9D5FF}},
+	{"logo:autumn", "Autumn", [3]uint32{0xEA580C, 0x2A1505, 0xFCD34D}},
+	{"logo:valentines", "Valentine's", [3]uint32{0xEC4899, 0x2A0A1A, 0xFDA4AF}},
+	{"logo:easter", "Easter", [3]uint32{0xC4B5FD, 0x1E1B2E, 0xFDE68A}},
+	{"logo:summer", "Summer", [3]uint32{0xFACC15, 0x2A1F05, 0xFFFBEB}},
+}
+
 // Reward is one cosmetic. Every unlock is deterministic (no loot boxes).
 type Reward struct {
 	ID         string
@@ -121,6 +141,11 @@ func init() {
 	rew("background:original", "background", "Midnight", "original", "Common", "Level 1", palOriginal)
 	rew("card:original", "card", "You Were AFK", "original", "Common", "Level 1", palOriginal)
 	rew("logo:original", "logo", "Classic", "original", "Common", "Level 1", palOriginal)
+	// Seasonal logos (founder, 2026-12-14): free for everyone, any time;
+	// Automatic Seasonal follows the calendar and is the default.
+	for _, l := range FreeLogos {
+		rew(l.ID, "logo", l.Name, "seasonal", "Common", "Free", l.Pal)
+	}
 	// Day-streak rewards (daily.go StreakRewards).
 	rew("title:warming-up", "title", "Warming Up", "streak", "Uncommon", "3-day streak", palInferno)
 	rew("bar:streak", "bar", "Hot Streak", "streak", "Rare", "7-day streak", palInferno)
@@ -314,6 +339,9 @@ func (s State) EquippedIn(slot string) string {
 	}
 	if slot == "badge" {
 		return ""
+	}
+	if slot == "logo" {
+		return "logo:seasonal" // Automatic Seasonal unless the player picked one
 	}
 	return slot + ":original"
 }

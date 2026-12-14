@@ -173,7 +173,9 @@ type Overlay struct {
 	xpBar         barAnim            // the XP bar's fill animation
 	iconsLoading  atomic.Bool        // talent icons being fetched
 	fireOn        bool               // AFKed Inferno flames running
-	fireStart     time.Time          // their clock
+	paintTop      float64            // this paint's rows (device px): ops outside are skipped
+	paintBottom   float64
+	fireStart     time.Time // their clock
 	CB            Callbacks
 	Lab           LabCallbacks
 	Arcade        ArcadeCallbacks
@@ -429,6 +431,7 @@ func (o *Overlay) markOnScreen() {
 
 func (o *Overlay) relayout() {
 	o.markOnScreen()
+	o.logoSync() // the theme for today, animated only while it shows
 	set := o.Settings()
 	if o.Images != nil {
 		o.st.HasImage = o.Images.Has
@@ -2388,6 +2391,13 @@ func (o *Overlay) paint() {
 	if w <= 0 || h <= 0 {
 		return
 	}
+	// Only the rows Windows asked for (a logo frame: the logo's own box);
+	// everything else is already on screen.
+	o.paintTop, o.paintBottom = float64(ps.RcPaint.Top), float64(ps.RcPaint.Bottom)
+	if o.fading || ps.RcPaint.Bottom <= ps.RcPaint.Top {
+		o.paintTop, o.paintBottom = 0, float64(h)
+	}
+	defer func() { o.paintTop, o.paintBottom = 0, 0 }()
 	mem := winapi.CreateCompatibleDC(dc)
 	bmp := winapi.CreateCompatibleBitmap(dc, w, h)
 	old := winapi.SelectObject(mem, bmp)
@@ -2629,7 +2639,22 @@ func (o *Overlay) RenderImage(b briefing.Briefing, st layout.UIState, width, max
 
 func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy float64) {
 	S := o.scale
+	partial := o.paintBottom > o.paintTop
 	for _, op := range ops {
+		if partial {
+			// Outside the rows being repainted: skip (paths and strokes
+			// are few and their extent isn't known here, so always drawn).
+			top, hh := (op.Y+dy)*S, 0.0
+			switch op.Kind {
+			case layout.OpRoundRect, layout.OpLine, layout.OpImage, layout.OpCheck:
+				hh = math.Max(op.H, 1) * S
+			case layout.OpText:
+				hh = math.Max(op.Font.Line, op.Font.Size*1.4) * S
+			}
+			if hh > 0 && (top+hh < o.paintTop-2 || top > o.paintBottom+2) {
+				continue
+			}
+		}
 		switch op.Kind {
 		case layout.OpRoundRect:
 			fill := uint32(op.Fill) & 0xFFFFFF
@@ -2642,7 +2667,11 @@ func (o *Overlay) drawOps(dc uintptr, g *winapi.Graphics, ops []layout.Op, dy fl
 			g.FillRect(op.X*S, (op.Y+dy)*S, op.W*S, math.Max(1, op.H*S), uint32(op.Fill))
 			g.Flush()
 		case layout.OpPath:
-			g.FillPath(uint32(op.Fill), op.X*S, (op.Y+dy)*S, op.W*S, pathCmds(op.Text))
+			fill := uint32(op.Fill) & 0xFFFFFF
+			if op.Alpha > 0 && op.Alpha < 1 { // logo themes: snow, glows, fog
+				fill |= uint32(op.Alpha*255) << 24
+			}
+			g.FillPath(fill, op.X*S, (op.Y+dy)*S, op.W*S, pathCmds(op.Text))
 			g.Flush()
 		case layout.OpImage:
 			if px, ok := o.pixels(op.Text); ok {
@@ -2732,6 +2761,11 @@ var pathCache = map[string][]winapi.PathCmd{}
 func pathCmds(d string) []winapi.PathCmd {
 	if c, ok := pathCache[d]; ok {
 		return c
+	}
+	if len(pathCache) > 1024 {
+		// Animated logos (AFKed Inferno's flames) make new outlines every
+		// frame: a bounded cache, or memory grows for as long as they run.
+		pathCache = map[string][]winapi.PathCmd{}
 	}
 	segs := layout.ParsePath(d)
 	out := make([]winapi.PathCmd, len(segs))
@@ -3300,6 +3334,7 @@ func (o *Overlay) landSync() {
 		return
 	}
 	o.st.MiniLand = pose
+	o.logoSync() // Soft Landing stops the logo's animation; waking resumes it
 	// Same container every frame: rebuild and repaint, no window change.
 	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, now)
 	winapi.InvalidateRect(o.hwnd)
@@ -3604,7 +3639,7 @@ func (o *Overlay) syncXP() {
 		o.st.XP = nil
 	}
 	o.st.ShareXPEligible = s.Enabled && s.ShareEligible(time.Now())
-	o.fireSync(s)
+	o.logoSync()
 	// The XP bar's animation: slide to the new value, or fill and carry
 	// over on a level-up.
 	if s.Enabled {
@@ -3663,13 +3698,16 @@ func (o *Overlay) xpFrames() bool {
 	return true
 }
 
-// fireSync starts the AFKed Inferno flames when the level 100 logo effect
-// is equipped and AFKed is in front (reduced motion: still flames).
-func (o *Overlay) fireSync(s xp.State) {
-	on := s.Enabled && s.EquippedIn("logo") == "logo:inferno" && o.visible && !o.st.Minimized
-	if !on || winapi.ReduceMotion() {
+// logoSync settles the logo theme (seasonal, picked, or AFKed Inferno)
+// and runs its animation only while the logo is on screen: the main window
+// open, or the small icon awake. Soft Landing's Standby ("powered by"),
+// hidden, or Windows' reduced motion: no frames (founder brief,
+// 2026-12-14). Reuses the Inferno timer (~12 fps).
+func (o *Overlay) logoSync() {
+	o.st.Logo = layout.ActiveLogo(o.st, time.Now())
+	if !o.logoLive() || winapi.ReduceMotion() {
 		o.fireOn = false
-		o.st.FireT = 0.6
+		o.st.FireT = 0.6 // one still frame
 		return
 	}
 	if !o.fireOn {
@@ -3678,14 +3716,42 @@ func (o *Overlay) fireSync(s xp.State) {
 	}
 }
 
-// fireFrame: one flame frame; false stops the timer.
+// logoLive: the themed logo is on screen and moves.
+func (o *Overlay) logoLive() bool {
+	if !o.visible || !layout.LogoAnimated(o.st.Logo) {
+		return false
+	}
+	if o.st.Minimized {
+		return o.st.MiniLand.Zero() // awake: no part of Soft Landing showing
+	}
+	return true
+}
+
+// fireFrame: one logo frame; false stops the timer.
 func (o *Overlay) fireFrame() bool {
-	if !o.fireOn || !o.visible || o.st.Minimized {
+	logo := layout.ActiveLogo(o.st, time.Now()) // a new day can bring a new theme
+	if logo != o.st.Logo {
+		o.st.Logo = logo
+		o.relayout()
+	}
+	if !o.fireOn || !o.logoLive() || winapi.ReduceMotion() {
 		o.fireOn = false
 		return false
 	}
 	o.st.FireT = time.Since(o.fireStart).Seconds()
-	o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
-	winapi.InvalidateRect(o.hwnd)
+	// Only the logo's shapes change, and only its box is repainted: a
+	// frame is a few dozen shapes, not the page (founder brief, 2026-12-14:
+	// lightweight while games run).
+	if o.loading {
+		return true // the loading screen redraws itself (and shows no header)
+	}
+	if o.fading || !layout.AnimateLogo(&o.L, o.st.FireT) {
+		o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+		winapi.InvalidateRect(o.hwnd)
+		return true
+	}
+	S := o.scale
+	x, y, w, h := o.L.Logo.Box()
+	winapi.InvalidateArea(o.hwnd, int32(math.Floor(x*S)), int32(math.Floor(y*S)), int32(math.Ceil((x+w)*S)), int32(math.Ceil((y+h)*S)))
 	return true
 }

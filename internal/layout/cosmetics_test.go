@@ -32,8 +32,8 @@ func TestEveryItemShows(t *testing.T) {
 	}
 	base := xp.Sample(100, 0, now)
 	for _, r := range xp.AllRewards() {
-		if strings.HasSuffix(r.ID, ":original") || r.ID == "title:fresh-spawn" {
-			continue // the defaults: what "unchanged" looks like
+		if strings.HasSuffix(r.ID, ":original") || r.ID == "title:fresh-spawn" || r.ID == "logo:seasonal" {
+			continue // the defaults: what "unchanged" looks like (Seasonal: TestSeasonalLogos)
 		}
 		s := base
 		s.Equipped = map[string]string{}
@@ -43,6 +43,9 @@ func TestEveryItemShows(t *testing.T) {
 		s.Unlocked = map[string]int64{}
 		for k, v := range base.Unlocked {
 			s.Unlocked[k] = v
+		}
+		if r.Slot == "logo" {
+			s.Equipped["logo"] = "logo:original" // compare with the plain logo, whatever the date
 		}
 		ref := render(s, r.Slot)
 		s.Unlocked[r.ID] = 1

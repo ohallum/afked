@@ -1,5 +1,31 @@
 [
  {
+  "version": "0.87.0",
+  "date": "2026-12-14",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Animated seasonal logos: snow and lights now, fireworks at New Year, and a new look each season. Pick any theme in your Locker"
+   },
+   {
+    "kind": "fix",
+    "text": "Notification sound and glow work again after Time to Play"
+   },
+   {
+    "kind": "fix",
+    "text": "The small icon's count matches the game's unread stories"
+   },
+   {
+    "kind": "fix",
+    "text": "Stories you've read lose their NEW badge"
+   },
+   {
+    "kind": "new",
+    "text": "Each topic in a game's own section (like For WoW Forever) is now clearly separated"
+   }
+  ]
+ },
+ {
   "version": "0.86.0",
   "date": "2026-12-14",
   "changes": [

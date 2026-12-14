@@ -470,3 +470,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Founder: "the totals for notifications on the minimize arent adding up": the small icon counts unread stories, as the header does | internal/layout:TestMiniCountIsUnread |
 | 2026-12-14 | Founder: "notification sound doesnt seem to be working": after Time to Play (minimized, counted as closed by the app) new finds update the small icon with its pulse and sound | internal/overlay:TestMinimizedGetsClosedFinds |
 | 2026-12-14 | Founder: "the new things should no longer have the new bubble by it when I click it": read stories lose NEW | internal/layout:TestReadStoriesLoseNew |
+| 2026-12-14 | Founder brief: seasonal logos follow the approved calendar (Lucky keeps its week over Easter's fortnight); Automatic Seasonal is the default; a pick is kept; AFKed Inferno stays level 100 | internal/layout:TestSeasonalLogos |
+| 2026-12-14 | Every logo theme is animated, stays inside its box and reuses a fixed set of outlines; the standard logo is unchanged | internal/layout:TestLogoThemesMove |
+| 2026-12-14 | The theme shows on the awake small icon and never changes Standby's "powered by" | internal/layout:TestLogoOnSmallIconUntilStandby |
+| 2026-12-14 | A logo frame swaps only the logo's shapes and matches a full layout (51 ms → 17 µs a frame) | internal/layout:TestAnimateLogoMatchesBuild |

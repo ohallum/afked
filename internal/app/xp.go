@@ -30,6 +30,7 @@ func (a *App) xpInitLocked() {
 	if a.state.XP.Version == 0 {
 		a.state.XP = xp.New(a.Now())
 	}
+	a.state.XP.Normalize() // the free logo themes, for players from before them
 }
 
 // awardLocked applies one event (a.mu held).

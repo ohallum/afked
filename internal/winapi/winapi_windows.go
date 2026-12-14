@@ -327,13 +327,19 @@ func ShowWindow(h uintptr, cmd int)                   { pShowWindow.Call(h, uint
 func PostMessage(h uintptr, msg uint32, w, l uintptr) { pPostMessageW.Call(h, uintptr(msg), w, l) }
 func PostQuitMessage(code int)                        { pPostQuitMessage.Call(uintptr(code)) }
 func InvalidateRect(h uintptr)                        { pInvalidateRect.Call(h, 0, 0) }
-func SetCursor(c uintptr)                             { pSetCursor.Call(c) }
-func SetCapture(hwnd uintptr)                         { pSetCapture.Call(hwnd) }
-func ReleaseCapture()                                 { pReleaseCapture.Call() }
-func SetForegroundWindow(h uintptr)                   { pSetForegroundWindow.Call(h) }
-func IsWindowVisible(h uintptr) bool                  { r, _, _ := pIsWindowVisible.Call(h); return r != 0 }
-func SetTimer(h, id uintptr, ms uint32)               { pSetTimer.Call(h, id, uintptr(ms), 0) }
-func KillTimer(h, id uintptr)                         { pKillTimer.Call(h, id) }
+
+// InvalidateArea: repaint only this part of the window (device pixels).
+func InvalidateArea(h uintptr, l, t, r, b int32) {
+	rc := RECT{l, t, r, b}
+	pInvalidateRect.Call(h, uintptr(unsafe.Pointer(&rc)), 0)
+}
+func SetCursor(c uintptr)               { pSetCursor.Call(c) }
+func SetCapture(hwnd uintptr)           { pSetCapture.Call(hwnd) }
+func ReleaseCapture()                   { pReleaseCapture.Call() }
+func SetForegroundWindow(h uintptr)     { pSetForegroundWindow.Call(h) }
+func IsWindowVisible(h uintptr) bool    { r, _, _ := pIsWindowVisible.Call(h); return r != 0 }
+func SetTimer(h, id uintptr, ms uint32) { pSetTimer.Call(h, id, uintptr(ms), 0) }
+func KillTimer(h, id uintptr)           { pKillTimer.Call(h, id) }
 
 func SetWindowPos(h, after uintptr, x, y, w, hh int32, flags uint32) {
 	pSetWindowPos.Call(h, after, uintptr(x), uintptr(y), uintptr(w), uintptr(hh), uintptr(flags))

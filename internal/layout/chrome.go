@@ -84,14 +84,18 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	wmScale := wmH / (WordmarkBottom - WordmarkTop)
 	wmW := WordmarkWidth * wmScale
 	wy := (c.HeaderH-wmH)/2 - WordmarkTop*wmScale
-	// Level 100's AFKed Inferno: flames behind the wordmark (FireT clock).
-	if st.XP != nil && st.XP.Enabled && st.XP.EquippedIn("logo") == "logo:inferno" {
-		L.Header = append(L.Header, InfernoOps(x+2, (c.HeaderH-wmH)/2, wmW, wmH, st.FireT)...)
-	}
+	// The logo theme (seasonal, picked in the Locker, or level 100's AFKed
+	// Inferno): animated by the FireT clock, inside the logo's own space.
+	slot := &LogoSlot{Theme: logoOf(st), At: len(L.Header), X: x + 2, Y: (c.HeaderH - wmH) / 2, W: wmW, H: wmH, BX: x - 4, BY: 2, BW: wmW + 12, BH: c.HeaderH - 4}
+	back, front := slot.fx(st.FireT)
+	slot.NBack, slot.NFront = len(back), len(front)
+	L.Header = append(L.Header, back...)
 	L.Header = append(L.Header,
 		Op{Kind: OpPath, X: x + 2, Y: wy, W: wmScale, Text: WordmarkAfk, Fill: TokBrandAfkPurple},
 		Op{Kind: OpPath, X: x + 2, Y: wy, W: wmScale, Text: WordmarkEd, Fill: TokBrandCloudWhite},
 		Op{Kind: OpPath, X: x + 2, Y: wy, W: wmScale, Text: WordmarkDot, Fill: TokBrandAfkPurple})
+	L.Header = append(L.Header, front...)
+	L.Logo = slot
 	// Founder (2026-12-10): the logo refreshes, like the refresh button
 	// (and returns to Catch Up). Index 1 = "from the logo".
 	logo := Hit{X: x, Y: top, W: wmW + 4, H: c.Hit, Action: ActRefresh, Index: 1, Tip: "Refresh", Key: true}
