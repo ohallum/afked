@@ -428,3 +428,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.81.1 P1: HSR's Catch Up said "5 new stories", showed 2 and ended "That's everything new"; at the default width the unread rest is now linked | internal/layout:TestNarrowCatchUpLinksTheRest |
 | 2026-12-14 | Audit v0.81.1 P1 (acceptance 9): "honkai star rail" (no colon) found nothing | internal/layout:TestSearchIgnoresPunctuation |
 | 2026-12-14 | Audit v0.81.1 P1 (acceptance 9): a stale "0 results in AFKed for Baldur's Gate 3" label; the count names the query | internal/layout:TestSearchScopeFollowsQuery |
+| 2026-12-14 | Audit v0.81.1 P1 (acceptance 11): clicking the resting "powered by afked.ai" pill opened a website: the pointer's wake slid a site icon under it; a click within 0.9 s of that wake opens AFKed | internal/overlay:TestRestClickOpensAFKed |

@@ -821,6 +821,11 @@ func (o *Overlay) hover(x, y float64) {
 func (o *Overlay) click(x, y float64) {
 	h, ok := o.L.HitTest(x, y, o.st.Scroll)
 	o.st.FocusOn = false // the mouse took over; hide the keyboard focus ring
+	// A click on the resting "powered by afked.ai" lockup opens AFKed,
+	// never the icon its wake slid under the pointer (audit v0.81.1).
+	if o.st.Minimized && ok && restRedirect(h) && o.land.restClick(time.Now()) {
+		h = layout.Hit{Action: layout.ActMinimize, Index: 1}
+	}
 	if !ok {
 		if o.st.ProfileOpen {
 			o.st.ProfileOpen = false

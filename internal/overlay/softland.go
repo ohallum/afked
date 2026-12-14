@@ -35,7 +35,19 @@ type lander struct {
 	notifyUntil time.Time // awake until at least here (latest eligible notification + 10 s)
 	start       time.Time // current animation began
 	from        layout.MiniLand
-	reduce      bool // reduced motion: change state at once
+	reduce      bool      // reduced motion: change state at once
+	restWoke    time.Time // the pointer woke it from the "powered by afked.ai" lockup
+}
+
+// RestClickWindow: a click this soon after the pointer woke the resting
+// lockup was aimed at the lockup, so it opens AFKed, whatever icon the
+// wake slid under the pointer (audit 2026-12-14 v0.81.1: clicking the
+// pill opened a website in the browser).
+const RestClickWindow = 900 * time.Millisecond
+
+// restClick: whether a click now belongs to the lockup the pointer woke.
+func (l *lander) restClick(now time.Time) bool {
+	return !l.restWoke.IsZero() && now.Sub(l.restWoke) < RestClickWindow
 }
 
 func newLander(now time.Time, reduce bool) lander {
@@ -59,6 +71,9 @@ func (l *lander) due() time.Time {
 func (l *lander) enter(now time.Time) {
 	l.hovered = true
 	l.lastAct = now
+	if l.phase == landStandby || l.phase == landCollapsing {
+		l.restWoke = now
+	}
 	l.wake(now)
 }
 
@@ -131,4 +146,15 @@ func (l *lander) step(now time.Time) (layout.MiniLand, bool) {
 		}
 	}
 	return l.at(now), l.phase == landCollapsing || l.phase == landWaking
+}
+
+// restRedirect: the small icon's hits a click on the waking lockup must
+// not reach (a site, Discord, refresh); the new-items count and the
+// restore itself stay as they are.
+func restRedirect(h layout.Hit) bool {
+	switch h.Action {
+	case layout.ActResOpen, layout.ActOpenDiscord, layout.ActRefresh, layout.ActOpen:
+		return true
+	}
+	return false
 }

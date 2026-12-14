@@ -200,3 +200,33 @@ func TestShareBringsDiscordForward(t *testing.T) {
 		t.Fatalf("share must call ShowDiscord, never the toggle:\n%s", block)
 	}
 }
+
+// TestRestClickOpensAFKed (audit 2026-12-14 v0.81.1, acceptance 11): a
+// click right after the pointer wakes the resting lockup opens AFKed,
+// not the site icon the wake slid under the pointer; later clicks reach
+// the icons, and an icon that never rested isn't redirected.
+func TestRestClickOpensAFKed(t *testing.T) {
+	t0 := time.Unix(1000, 0)
+	l := newLander(t0, false)
+	l.step(t0.Add(LandDelay))
+	l.step(t0.Add(LandDelay + LandDur))
+	if l.phase != landStandby {
+		t.Fatalf("phase %v", l.phase)
+	}
+	woke := t0.Add(LandDelay + LandDur + time.Second)
+	l.enter(woke)
+	if !l.restClick(woke.Add(300 * time.Millisecond)) {
+		t.Fatal("a click while it wakes belongs to the lockup")
+	}
+	if l.restClick(woke.Add(2 * time.Second)) {
+		t.Fatal("later clicks reach the icons")
+	}
+	if !restRedirect(layout.Hit{Action: layout.ActResOpen}) || restRedirect(layout.Hit{Action: layout.ActMinimize, Index: 2}) {
+		t.Fatal("sites redirect; the new-items count doesn't")
+	}
+	fresh := newLander(t0, false)
+	fresh.enter(t0.Add(time.Second))
+	if fresh.restClick(t0.Add(time.Second + 100*time.Millisecond)) {
+		t.Fatal("an awake icon's clicks are never redirected")
+	}
+}
