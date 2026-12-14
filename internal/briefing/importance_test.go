@@ -504,3 +504,46 @@ func TestNoLowValueLeads(t *testing.T) {
 		t.Fatalf("benchmark still sees a low-value lead: %v", q.Findings)
 	}
 }
+
+// TestPoE2Launch (founder, 2026-12-14: "we really need to work on path of
+// exile"): the 1.0 launch leads over a director's interview from before
+// the last session; milestone brags are asides; a "releases soon" post
+// goes once the release is here; the launch row shows its own article's
+// words, never another outlet's.
+func TestPoE2Launch(t *testing.T) {
+	away := impNow.AddDate(0, 0, -7)
+	interview := st(0, "Path of Exile 2's Director reveals his 1.0 priorities, and what GGG still wants to deliver for the ARPG's future", intel.ComingSoon, 99, "press", nil)
+	interview.Published = away.AddDate(0, 0, -8)
+	launch := st(1, "Path of Exile 2 1.0 Full Release is Here!", intel.Dev, 80, "official", []intel.Fact{{Kind: "change", Text: "It’s a massive update that clocked in at 91GB in size, which is as big as some games", Src: "destructoid"}})
+	launch.Summary = "Path of Exile 2 is now fully released! With the epic conclusion to the campaign, two new playable classes, four new Ascendancy Classes, an ambitious new league and a wealth of improvements across the game, there's never been a better time…"
+	launch.Published = away.AddDate(0, 0, 5)
+	brag := st(2, "958,000 Concurrent Players!", intel.Dev, 90, "official", nil)
+	if Importance(brag) != ImportanceAside || Importance(launch) < ImportanceContent {
+		t.Fatalf("importance: brag %d, launch %d", Importance(brag), Importance(launch))
+	}
+	b := Briefing{GameName: "Path of Exile 2", AwayFrom: away, Stories: []Story{interview, launch, brag}}
+	rows := Compose(b, impNow).CatchUp
+	if len(rows) == 0 || rows[0].Text != launch.Title {
+		t.Fatalf("lead: %v", rowTexts(Compose(b, impNow)))
+	}
+	for _, d := range rows[0].Detail {
+		if strings.Contains(d, "91GB") {
+			t.Fatalf("another outlet's line under GGG's post: %q", d)
+		}
+	}
+	if len(rows[0].Detail) == 0 || !strings.Contains(rows[0].Detail[0], "two new playable classes") {
+		t.Fatalf("the launch row says nothing of its own: %v", rows[0].Detail)
+	}
+	if q := Quality(b, impNow); hasCheck(q, "stale lead") {
+		t.Fatal("benchmark flags a stale lead")
+	}
+	soon := st(3, "Path of Exile 2 Fully Releases Soon - What You Need to Know", intel.Updates, 70, "official", nil)
+	soon.Published = launch.Published.AddDate(0, 0, -2)
+	var dropped []string
+	if kept := dropSuperseded([]Story{soon, launch}, "Path of Exile 2", func(s string) { dropped = append(dropped, s) }); len(kept) != 1 || len(dropped) != 1 {
+		t.Fatalf("superseded announcement kept: %v", dropped)
+	}
+	if kept := dropSuperseded([]Story{soon}, "Path of Exile 2", func(string) {}); len(kept) != 1 {
+		t.Fatal("an announcement with no launch yet stays")
+	}
+}

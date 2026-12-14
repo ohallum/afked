@@ -472,10 +472,16 @@ func Build(in Input) Briefing {
 		items := make([]sources.Item, len(in.Items))
 		for i, it := range in.Items {
 			it.Title, it.Summary = sources.TidyBrackets(it.Title), sources.TidyBrackets(it.Summary)
+			if strings.EqualFold(strings.TrimSpace(it.Summary), "null") {
+				it.Summary = "" // a feed's empty field, as text
+			}
 			if len(it.Highlights) > 0 {
-				hl := make([]string, len(it.Highlights))
-				for k, h := range it.Highlights {
-					hl[k] = sources.TidyBrackets(h)
+				hl := make([]string, 0, len(it.Highlights))
+				for _, h := range it.Highlights {
+					if sources.NavLine(h) {
+						continue // the site's menu, not the article
+					}
+					hl = append(hl, sources.TidyBrackets(h))
 				}
 				it.Highlights = hl
 			}
@@ -663,6 +669,7 @@ func Build(in Input) Briefing {
 	b.Stories = keep
 	b.Stories = mergeRelated(b.Stories, in.GameName)
 	b.Stories = foldRepeats(b.Stories, b.LatestPatch, in.GameName) // the same change is said once
+	b.Stories = dropSuperseded(b.Stories, in.GameName, func(t string) { b.Dropped["superseded by its launch"]++; b.Examples["superseded by its launch"] = append(b.Examples["superseded by its launch"], t) })
 	for i := range b.Stories {
 		linkRelated(&b.Stories[i], in.Items, in.GameName)
 	}
@@ -2272,4 +2279,72 @@ func Possessive(name string) string {
 		return name + "'"
 	}
 	return name + "'s"
+}
+
+// Announcements overtaken by their own launch (founder, 2026-12-14: Path
+// of Exile 2 still showed "Fully Releases Soon - What You Need to Know"
+// next to "1.0 Full Release is Here!"). Never present outdated news.
+var (
+	reSoon    = regexp.MustCompile(`(?i)\b(soon|upcoming|coming|countdown|approaching|ahead of|before (the )?(launch|release)|pre-?launch|what you need to know)\b`)
+	reArrived = regexp.MustCompile(`(?i)\b(is (here|live|out)|are (here|live|out)|now live|out now|has (launched|arrived|released)|(fully )?released|launch(ed)? today|available now)\b`)
+)
+
+// dropSuperseded removes a "coming soon" story when a later story names
+// the same thing as arrived (two or more shared words beyond the game's
+// own name and the timing words).
+func dropSuperseded(ss []Story, game string, dropped func(string)) []Story {
+	ign := nameWords(game)
+	words := func(t string) map[string]bool {
+		out := map[string]bool{}
+		for _, w := range significantWords(t) {
+			if !ign[w] && !reSoon.MatchString(w) && !reArrived.MatchString(w) {
+				out[stem(w)] = true // "Fully Releases" = "Full Release"
+			}
+		}
+		return out
+	}
+	out := ss[:0:0]
+	for i, s := range ss {
+		gone := false
+		if reSoon.MatchString(s.Title) && !reArrived.MatchString(s.Title) && !s.Published.IsZero() {
+			ws := words(s.Title)
+			for j, o := range ss {
+				if j == i || !reArrived.MatchString(o.Title) || !o.Published.After(s.Published) {
+					continue
+				}
+				shared := 0
+				for w := range words(o.Title) {
+					for v := range ws {
+						// "ful"/"full", "releas"/"releas": the same word.
+						if w == v || (len(w) >= 3 && len(v) >= 3 && (strings.HasPrefix(w, v) || strings.HasPrefix(v, w)) && min(len(w), len(v)) >= 3 && max(len(w), len(v))-min(len(w), len(v)) <= 2) {
+							shared++
+							break
+						}
+					}
+				}
+				if shared >= 2 {
+					gone = true
+					break
+				}
+			}
+		}
+		if gone {
+			dropped(s.Title)
+			continue
+		}
+		out = append(out, s)
+	}
+	return out
+}
+
+// stem: a word without its common English ending ("releases" → "releas",
+// "fully" → "full", "release" → "releas").
+func stem(w string) string {
+	w = strings.ToLower(w)
+	for _, suf := range []string{"ly", "es", "ed", "s", "e"} {
+		if len(w) > len(suf)+2 && strings.HasSuffix(w, suf) {
+			return strings.TrimSuffix(w, suf)
+		}
+	}
+	return w
 }

@@ -47,6 +47,7 @@ const (
 	wMisfiled   = 4  // a raid guide under Best Builds
 	wUnsureHigh = 8  // a leak or disputed claim in the top two (Fortnite, audit v0.81.1)
 	wEmptyWatch = 10 // Watch has nothing (12 games, audit v0.81.1)
+	wStaleLead  = 15 // the lead predates the last session while newer news waits (PoE 2, 2026-12-14)
 	wEmptyCatch = 25 // stories exist, Catch Up says nothing
 	wCoverage   = 35 // all primary categories empty costs this much (65 games link out only)
 )
@@ -92,6 +93,8 @@ func Quality(b Briefing, now time.Time) QualityReport {
 				add("low-value lead", where, st.Title, wLowLead)
 			case reFreebie.MatchString(st.Title) && strongerBelow(b, p):
 				add("low-value lead", where, st.Title+" (a freebie above real changes)", wLowLead)
+			case !b.AwayFrom.IsZero() && !st.Published.IsZero() && st.Published.Before(b.AwayFrom) && newerBelow(b, p):
+				add("stale lead", where, st.Title+" (from before your last session)", wStaleLead)
 			case Importance(st) == ImportanceAside:
 				add("low-value lead", where, st.Title+" (an aside)", wLowLead)
 			case st.Claim == intel.ClaimSpeculation && hasConfirmed(b, p):
@@ -199,6 +202,16 @@ func strongerBelow(b Briefing, p Plan) bool {
 func hasConfirmed(b Briefing, p Plan) bool {
 	for _, row := range p.CatchUp {
 		if st, ok := b.StoryAt(row.Index); ok && st.Claim != intel.ClaimSpeculation && st.Claim != intel.ClaimDisputed && st.Confidence >= intel.Confirmed {
+			return true
+		}
+	}
+	return false
+}
+
+// newerBelow: a later catch-up row is from the time away.
+func newerBelow(b Briefing, p Plan) bool {
+	for _, row := range p.CatchUp[1:] {
+		if st, ok := b.StoryAt(row.Index); ok && !st.Published.IsZero() && !st.Published.Before(b.AwayFrom) {
 			return true
 		}
 	}

@@ -199,14 +199,30 @@ func CleanText(s string) string {
 	return strings.TrimSpace(s)
 }
 
+// NavLine: a site's navigation scraped as text ("Best PC games : Our
+// all-time favorites", "Free PC games : Freebie fest"): a short label, a
+// spaced colon, a short tagline (founder, 2026-12-14, PoE 2 Knight Sword).
+func NavLine(s string) bool {
+	return reNavLine.MatchString(strings.TrimSpace(s))
+}
+
+var reNavLine = regexp.MustCompile(`^[A-Z][\w'’&-]*( [\w'’&-]+){0,4} : [\w'’&,-]+( [\w'’&,-]+){0,5}$`)
+
 // TidyBrackets drops brackets left empty where a link or icon was
 // stripped ("Winterspring Blood Sample ()"), for text already stored.
 func TidyBrackets(s string) string {
+	if strings.Contains(s, " ,") || strings.Contains(s, " .") {
+		// "Path of Exile 2 , where", "ELDEN RING .": a stripped link left a
+		// space before the punctuation (founder audits).
+		s = reSpacePunct.ReplaceAllString(s, "$1$2$3")
+	}
 	if !strings.Contains(s, "()") && !strings.Contains(s, "( )") && !strings.Contains(s, "[]") {
 		return s
 	}
 	return strings.TrimSpace(reEmptyBrackets.ReplaceAllString(s, ""))
 }
+
+var reSpacePunct = regexp.MustCompile(`([\p{L}\p{N})”"']) ([,.])(\s|$)`)
 
 var reEmptyBrackets = regexp.MustCompile(`\s*(\(\s*\)|\[\s*\])`)
 

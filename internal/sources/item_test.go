@@ -90,3 +90,32 @@ func TestNoEmptyBrackets(t *testing.T) {
 		t.Fatalf("%q", got)
 	}
 }
+
+// TestNavLine (founder, 2026-12-14): a site's menu scraped as highlights
+// isn't article text; real lines with colons are.
+func TestNavLine(t *testing.T) {
+	for _, l := range []string{"Best PC games : Our all-time favorites", "Free PC games : Freebie fest"} {
+		if !NavLine(l) {
+			t.Errorf("%q is navigation", l)
+		}
+	}
+	for _, l := range []string{"Hunter: Decreased the enemy detection radius from 30 meters to 22 meters", "Patch 1.17 is live.", "Lone Wolf now increases damage done while the Hunter has no pet by 15% (was 20%)", "Note: servers restart at 3 PM"} {
+		if NavLine(l) {
+			t.Errorf("%q isn't navigation", l)
+		}
+	}
+}
+
+// TestSpaceBeforePunct (founder audits): "ELDEN RING ." and "Path of
+// Exile 2 , where" lose the stray space; numbers and ellipses stay.
+func TestSpaceBeforePunct(t *testing.T) {
+	for in, want := range map[string]string{
+		"Patch 1.17 has been released for ELDEN RING .":    "Patch 1.17 has been released for ELDEN RING.",
+		"the Shadow in Path of Exile 2 , where to put them": "the Shadow in Path of Exile 2, where to put them",
+		"Version 1.0 is live.":                              "Version 1.0 is live.",
+	} {
+		if got := TidyBrackets(in); got != want {
+			t.Errorf("%q → %q, want %q", in, got, want)
+		}
+	}
+}

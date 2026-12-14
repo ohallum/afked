@@ -216,6 +216,9 @@ func (b Briefing) IntelTopics(skip map[int]bool, mode string, now time.Time) []I
 			keptRows = append(keptRows, r)
 		}
 		it.Rows = keptRows
+		if len(it.Rows) == 0 {
+			continue // every row was said above: no empty heading (PoE 2 "Crafting", 2026-12-14)
+		}
 		out = append(out, it)
 	}
 	// New patch notes lead as soon as they're found (founder brief §4, §13):
@@ -250,7 +253,15 @@ func (b Briefing) IntelTopics(skip map[int]bool, mode string, now time.Time) []I
 		}
 		out[i].Rows = kept
 	}
-	return out
+	// A topic left with nothing (its only pick shows in an earlier topic)
+	// isn't shown: no heading over nothing (PoE 2 "Crafting", 2026-12-14).
+	nonEmpty := out[:0]
+	for _, t := range out {
+		if len(t.Rows) > 0 {
+			nonEmpty = append(nonEmpty, t)
+		}
+	}
+	return nonEmpty
 }
 
 func modeOK(modes []string, mode string) bool {

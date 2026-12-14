@@ -444,3 +444,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | BACKLOG P1-1: the replay checker reported 0 issues where the founder found dozens; the quality benchmark finds the founder's defect kinds | internal/briefing:TestQualityFindsFounderDefects |
 | 2026-12-14 | BACKLOG P0-1: "▼ Druid Arcane Shot": a class carried from Druid lines onto a Hunter ability (lost heading, or another article in the story); facts record their article and an ability names its own class, never on a boss's line | internal/briefing:TestClassNeverCarriesWrong |
 | 2026-12-14 | BACKLOG P1-2: low-value leads (Minecraft TikTok, Fortnite collab trailer, WoW Classic drama) led the catch-up; they're asides now, and a freebie stays but ranks below changes | internal/briefing:TestNoLowValueLeads |
+| 2026-12-14 | Founder ("we really need to work on path of exile"): PoE 2 led with a Nov 29 interview above "1.0 Full Release is Here!"; the launch showed Destructoid's "91GB" under GGG's post; "958,000 Concurrent Players!" filled a row; "Fully Releases Soon" stayed after the release | internal/briefing:TestPoE2Launch |
+| 2026-12-14 | Founder (PoE 2): a "Crafting" heading (WoW Forever "Gear Progression") showed with nothing under it | internal/briefing:TestNoEmptyTopic |
+| 2026-12-14 | Founder (PoE 2): PC Gamer's menu ("Free PC games : Freebie fest") showed as an article line | internal/sources:TestNavLine |
+| 2026-12-14 | Founder audits: "ELDEN RING ." and "Path of Exile 2 , where": a space before punctuation | internal/sources:TestSpaceBeforePunct |

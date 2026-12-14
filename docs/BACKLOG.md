@@ -38,7 +38,13 @@
 |---|---|
 | For <game> topics: a topic's own words decide before generic kind words (a raid guide sat under Best Builds) | `catalog.TestTopicOwnWordsFirst` |
 | Empty "()" from text cached before the cleaning fix | `briefing.TestStoredTextTidied`; 0 "()" in all 47 replayed games |
+| Path of Exile 2 (founder, 2026-12-14). **Before:** a Nov 29 interview led, the 1.0 launch row showed Destructoid's "91GB", "958,000 Concurrent Players!" filled a row, "Fully Releases Soon" stayed, "Free PC games : Freebie fest" sat under a guide, and a "Crafting" heading had nothing under it. **After:** "1.0 Full Release is Here!" leads with GGG's own "With the epic conclusion to the campaign, two new playable classes, four new Ascendancy Classes."; the rest is gone. Benchmark 75 → 79. The same rules fixed WoW (superseded "Consumable Cost Coming", empty "Gear Progression") and ELDEN RING's spacing | `briefing.TestPoE2Launch`, `TestNoEmptyTopic`, `sources.TestNavLine`, `TestSpaceBeforePunct` |
 | The Tavern only through WoW Forever: menu entry removed (the tab stays); site copy and FAQ corrected | `layout.TestTavern`, `layout.TestArcadeLanding` |
+
+## Path of Exile 2: still open
+- **Currency Farming, Crafting, Endgame & Bosses:** no rows (primary topics 2/5). Their sources need checking against SOURCES.md (P1-4).
+- **Path of Exile 1 (steam-238960):** not checked yet; it gets the same rules.
+- **The Conquerors of Wraeclast league:** no league summary from GGG's own post (the Steam summary is clipped at source).
 
 ## P2: refinement
 | # | Item | Effort |

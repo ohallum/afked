@@ -273,7 +273,7 @@ func Compose(b Briefing, now time.Time) Plan {
 			if distilled != "" {
 				r.Detail = append(r.Detail, notSaid(r.Text, sizedLines(c.s))...)
 			}
-			for _, f := range c.s.Facts {
+			for _, f := range ownFacts(c.s).Facts { // its own article's (INTEL rule; PoE 2 "91GB")
 				if len(r.Detail) >= 3 || distilled != "" {
 					break
 				}
@@ -298,7 +298,18 @@ func Compose(b Briefing, now time.Time) Plan {
 		}
 		return ImportanceUseful
 	}
+	// What happened while you were away comes before anything from
+	// before your last session (founder, 2026-12-14: Path of Exile 2 led
+	// with a Nov 29 interview above "1.0 Full Release is Here!"). Older
+	// unseen stories still show; they never lead.
+	beforeAway := func(r CatchRow) bool {
+		st, ok := b.StoryAt(r.Index)
+		return ok && r.Index >= 0 && !b.AwayFrom.IsZero() && !st.Published.IsZero() && st.Published.Before(b.AwayFrom)
+	}
 	sort.SliceStable(p.CatchUp, func(i, j int) bool {
+		if a, c := beforeAway(p.CatchUp[i]), beforeAway(p.CatchUp[j]); a != c {
+			return c
+		}
 		if a, c := rowImp(p.CatchUp[i]), rowImp(p.CatchUp[j]); a != c {
 			return a > c
 		}
@@ -460,6 +471,20 @@ func statedLine(b Briefing, r *CatchRow, game []string) {
 	// then its key lines.
 	cands := sentences(sources.CleanText(s.Summary))
 	cands = append(cands, s.Highlights...)
+	// A sentence the source clipped ("…a wealth of improvements across the
+	// game, there's never been a better time…") still says something up to
+	// its last complete clause (founder, 2026-12-14: Path of Exile 2's 1.0
+	// row had nothing of GGG's own to show).
+	if clean := sources.CleanText(s.Summary); clean != "" {
+		whole := strings.Join(sentences(clean), "")
+		tail := clean
+		if strings.HasPrefix(clean, whole) {
+			tail = clean[len(whole):] // what follows the last complete sentence
+		}
+		if cl := clauseOf(tail); cl != "" {
+			cands = append(cands, cl)
+		}
+	}
 	for _, c := range cands {
 		c = strings.TrimSpace(c)
 		clean, ok := Sanitize(c)
@@ -753,7 +778,12 @@ func fillDetail(b Briefing, r *CatchRow, s Story, now time.Time) {
 	if len(r.Detail) > 0 {
 		return
 	}
-	d := DigestFor(b, s, now)
+	// The row's details come from the article its headline is (INTEL rule
+	// "a headline's details come from its own article"; founder,
+	// 2026-12-14: GGG's "1.0 Full Release is Here!" showed Destructoid's
+	// "91GB in size"). With nothing of its own, statedLine uses its own
+	// summary.
+	d := DigestFor(b, ownFacts(s), now)
 	for _, kp := range d.KeyPoints {
 		if len(r.Detail) == 2 {
 			break
@@ -809,8 +839,12 @@ const (
 
 var (
 	reGameplayChange = regexp.MustCompile(`(?i)\b(buffs?|buffed|nerfs?|nerfed|hotfix(es)?|patch notes?|tuning|balanc(e|ing)|rework(ed)?|adjust(ed|ments?)|increased?|reduc(ed|tions?)|removed|changes? to|weapon changes|class changes)\b`)
-	reNewContent     = regexp.MustCompile(`(?i)\b(new (game )?mode|gets [\w\s]{0,20}\bmode|new (map|raid|dungeon|zone|season|hero|champion|agent|operator|class|expansion)|(raids?|season|mode|map|expansion|update|dungeon|zone) (is |are )?(now )?(live|out now|available)|now live|launch(es|ed)?\b|returns?\b|begins?\b|starts?\b|joins( the roster)?\b|arrives?\b)`)
-	reAside          = regexp.MustCompile(`(?i)\b(recap|apologi[sz](e|es|ed)|backlash|controvers(y|ial)|lawsuit|legal (trouble|action)|layoffs?|earnings|stock|interview|podcast|short story|anniversary|awards?|charity|merch(andise)?|caption|tragedy|audio drama|omnibus|novels?|comics?|tv (show|series)|animated series|soundtrack|vinyl|penalt(y|ies)|ban waves?|banned|anti-?cheat|rmt|violations?|secret level|competitive integrity|modified (consoles?|playstation)|bans? notice|weekly bans|ban list|online store|benchmark|end of .{0,30}support|system requirements|macos)\b`)
+	reNewContent     = regexp.MustCompile(`(?i)\b(full release|(release|update|expansion|season|league|patch) is (here|live|out)|\d+\.0 (is )?(here|live|out)|new (game )?mode|gets [\w\s]{0,20}\bmode|new (map|raid|dungeon|zone|season|hero|champion|agent|operator|class|expansion)|(raids?|season|mode|map|expansion|update|dungeon|zone) (is |are )?(now )?(live|out now|available)|now live|launch(es|ed)?\b|returns?\b|begins?\b|starts?\b|joins( the roster)?\b|arrives?\b)`)
+	reAside          = regexp.MustCompile(`(?i)\b(recap|apologi[sz](e|es|ed)|backlash|controvers(y|ial)|lawsuit|legal (trouble|action)|layoffs?|earnings|stock|interview|podcast|short story|anniversary|awards?|charity|merch(andise)?|caption|tragedy|audio drama|omnibus|novels?|comics?|tv (show|series)|animated series|soundtrack|vinyl|penalt(y|ies)|ban waves?|banned|anti-?cheat|rmt|violations?|secret level|competitive integrity|modified (consoles?|playstation)|bans? notice|weekly bans|ban list|online store|benchmark|end of .{0,30}support|system requirements|macos` +
+		// Milestone brags and director talk aren't news to act on (founder,
+		// 2026-12-14, Path of Exile 2: "958,000 Concurrent Players!" and a
+		// director's priorities piece filled the catch-up).
+		`|concurrent players|peak (concurrent )?players|player count|copies sold|sales milestone|(director|developer|devs?|producer|ceo) (reveals|talks|discusses|shares|explains) .{0,40}(priorities|plans|vision|thoughts|future))\b`)
 )
 
 // Importance: how much a story matters to someone about to play.
@@ -1306,3 +1340,43 @@ func HasBody(r CatchRow) bool {
 }
 
 var reDistilledRow = regexp.MustCompile(`(^|\. |· )((Buffed|Nerfed|Easier|Harder|Retuned|Changed): |[▲▼] )|\bis live: `)
+
+// ownFacts: the story with only its lead article's facts (facts from an
+// unknown article are kept: older caches carry no source).
+func ownFacts(s Story) Story {
+	keep := func(fs []intel.Fact) []intel.Fact {
+		var out []intel.Fact
+		for _, f := range fs {
+			if f.Src == "" || f.Src == s.ID {
+				out = append(out, f)
+			}
+		}
+		return out
+	}
+	s.Facts, s.Echo = keep(s.Facts), keep(s.Echo)
+	return s
+}
+
+// clauseOf: a clipped sentence cut back to its last complete clause, at
+// least eight words ("" when it isn't clipped or nothing complete is left).
+func clauseOf(c string) string {
+	c = strings.TrimSpace(c)
+	if !strings.HasSuffix(c, "…") && !strings.HasSuffix(c, "...") {
+		return ""
+	}
+	c = strings.TrimRight(c, "….")
+	for {
+		// Back to a comma until it fits a card line (120).
+		i := strings.LastIndex(c, ", ")
+		if i < 0 {
+			return ""
+		}
+		c = strings.TrimSpace(c[:i])
+		if len(strings.Fields(c)) < 8 {
+			return ""
+		}
+		if len([]rune(c)) <= 119 {
+			return c + "."
+		}
+	}
+}
