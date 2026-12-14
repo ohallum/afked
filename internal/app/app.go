@@ -873,6 +873,9 @@ func (a *App) myGamesLocked() []briefing.GameRef {
 		if strings.HasPrefix(k, "local-") && detect.LauncherName(gs.Name) {
 			continue // a launcher once mistaken for a game (fixed in v0.29.4)
 		}
+		if detect.NotAGame(gs.Name) {
+			continue // a test build or tool remembered before v0.86 (founder: "Halo Infinite - Insider")
+		}
 		if strings.HasPrefix(k, "local-") && a.SteamAppFor != nil {
 			// A guess from before the catalog knew the game ("cod25" is
 			// Black Ops 7): hidden once the recognised entry exists.

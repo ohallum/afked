@@ -1,6 +1,7 @@
 package detect
 
 import (
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -68,6 +69,7 @@ type Event struct {
 // Watcher polls the process list and emits start/stop events. One game is
 // "active" at a time; that is the game the overlay briefs.
 type Watcher struct {
+	notGames     map[int]bool    // library apps that are test builds or tools by name (Halo Infinite - Insider)
 	staleSteamID int             // Steam still flags an app whose processes exited
 	activePIDs   map[uint32]bool // processes of the active game (exit/relaunch detection)
 	sys          System
@@ -166,7 +168,14 @@ func (w *Watcher) ensureLibrary(now time.Time, force bool) {
 	sort.SliceStable(lib, func(i, j int) bool { return len(lib[i].InstallDir) > len(lib[j].InstallDir) })
 	w.library = lib
 	w.byAppID = map[int]InstalledGame{}
+	w.notGames = map[int]bool{}
 	for i := range lib {
+		if NotAGame(lib[i].Name) {
+			lib[i].Tool = true // a test build, server or tool, never briefed (founder, 2026-12-14)
+			if lib[i].SteamAppID != 0 {
+				w.notGames[lib[i].SteamAppID] = true
+			}
+		}
 		if lib[i].SteamAppID != 0 && w.cat.IgnoredSteamApp(lib[i].SteamAppID) {
 			lib[i].Tool = true
 		}
@@ -208,7 +217,7 @@ func (w *Watcher) identify(p Process, now time.Time) (*Game, *Game) {
 		//    Battle.net, Riot, Xbox).
 		for _, g := range w.library {
 			if g.InstallDir != "" && strings.HasPrefix(full, g.InstallDir+"/") {
-				if w.cat.IgnoredSteamApp(g.SteamAppID) {
+				if w.ignored(g.SteamAppID) {
 					return nil, nil
 				}
 				// Hubs install several games in one folder (Call of Duty HQ:
@@ -306,7 +315,7 @@ func (w *Watcher) steamIDFor(name string) int {
 		return cg.SteamAppID
 	}
 	for _, g := range w.library {
-		if g.SteamAppID != 0 && NormName(g.Name) == n && !w.cat.IgnoredSteamApp(g.SteamAppID) {
+		if g.SteamAppID != 0 && NormName(g.Name) == n && !w.ignored(g.SteamAppID) {
 			return g.SteamAppID
 		}
 	}
@@ -384,7 +393,7 @@ func (w *Watcher) Poll(now time.Time) []Event {
 	if sid != w.staleSteamID {
 		w.staleSteamID = 0 // Steam cleared (or changed) its flag
 	}
-	if id := sid; id != 0 && !w.cat.IgnoredSteamApp(id) && id != w.staleSteamID {
+	if id := sid; id != 0 && !w.ignored(id) && id != w.staleSteamID {
 		key := w.cat.Canonical("steam-" + strconv.Itoa(id))
 		kb, _ := catalog.SplitKey(key)
 		has := false
@@ -699,3 +708,17 @@ func exeStem(exe string) string {
 	}
 	return e
 }
+
+// ignored: a Steam app that is never a game: the catalog's list, or a
+// library app named as a test build, server or tool.
+func (w *Watcher) ignored(id int) bool {
+	return id != 0 && (w.cat.IgnoredSteamApp(id) || w.notGames[id])
+}
+
+// reNotAGame: launcher entries that install a game's test build, server or
+// tools rather than the game ("Halo Infinite - Insider": founder,
+// 2026-12-14).
+var reNotAGame = regexp.MustCompile(`(?i)(\s[-–:]\s*insider$|\binsider (build|program|preview)\b|\b(public )?test (server|realm|build|client)s?\b|\bpublic test$|\bPTS\b|\bdedicated server\b|\bserver (tool|manager)s?\b|\b(mod|creation|level|map) (kit|tools?|editor)\b|\bSDK\b|\bbenchmark( tool)?$|\bsoundtrack\b|\bplaytest$)`)
+
+// NotAGame: the launcher entry is a test build, server or tool.
+func NotAGame(name string) bool { return reNotAGame.MatchString(strings.TrimSpace(name)) }

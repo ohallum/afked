@@ -874,3 +874,19 @@ func TestOneIdentityPerGame(t *testing.T) {
 		t.Errorf("library: %v", keys)
 	}
 }
+
+// TestNotAGame (founder, 2026-12-14: "halo infinite insider isnt a game"):
+// test builds, servers and tools aren't games; real games with such words
+// in their name still are.
+func TestNotAGame(t *testing.T) {
+	for _, n := range []string{"Halo Infinite - Insider", "Halo Infinite – Insider", "World of Warcraft Public Test", "Overwatch 2 PTS", "ARK Dedicated Server", "Skyrim Creation Kit", "Source SDK", "DOOM Soundtrack", "Some Game Playtest"} {
+		if !NotAGame(n) {
+			t.Errorf("%q isn't a game", n)
+		}
+	}
+	for _, n := range []string{"Halo Infinite", "Insider Trading Simulator", "Counter-Strike 2", "Test Drive Unlimited Solar Crown", "Escape from Tarkov", "Server Simulator"} {
+		if NotAGame(n) {
+			t.Errorf("%q is a game", n)
+		}
+	}
+}

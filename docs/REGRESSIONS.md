@@ -448,3 +448,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Founder (PoE 2): a "Crafting" heading (WoW Forever "Gear Progression") showed with nothing under it | internal/briefing:TestNoEmptyTopic |
 | 2026-12-14 | Founder (PoE 2): PC Gamer's menu ("Free PC games : Freebie fest") showed as an article line | internal/sources:TestNavLine |
 | 2026-12-14 | Founder audits: "ELDEN RING ." and "Path of Exile 2 , where": a space before punctuation | internal/sources:TestSpaceBeforePunct |
+| 2026-12-14 | Founder: "halo infinite insider isnt a game": launcher entries for test builds, servers and tools (Insider, Public Test, PTS, Dedicated Server, SDK, kits, soundtracks) aren't games, in detection and My Games | internal/detect:TestNotAGame |
+| 2026-12-14 | Founder: a remembered "Halo Infinite - Insider" stays out of My Games | internal/app:TestInsiderNotInMyGames |

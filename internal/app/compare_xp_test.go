@@ -1,6 +1,9 @@
 package app
 
 import (
+	"strings"
+
+	"afked/internal/store"
 	"testing"
 
 	"afked/internal/buildlab"
@@ -23,5 +26,24 @@ func TestCompareXPOncePerPair(t *testing.T) {
 	xp3 := a.XPState().Lifetime
 	if xp1 <= xp0 || xp2 != xp1 || xp3 <= xp2 {
 		t.Fatalf("XP %d → %d (first) → %d (same pair again) → %d (new pair)", xp0, xp1, xp2, xp3)
+	}
+}
+
+// TestInsiderNotInMyGames (founder, 2026-12-14: "halo infinite insider
+// isnt a game"): a test build remembered from earlier detection isn't
+// listed as a game.
+func TestInsiderNotInMyGames(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	a.state.Games["steam-2140670"] = &store.GameState{Name: "Halo Infinite - Insider", Launches: 1}
+	a.state.Games["steam-1240440"] = &store.GameState{Name: "Halo Infinite", Launches: 1}
+	a.mu.Lock()
+	gs := a.myGamesLocked()
+	a.mu.Unlock()
+	names := ""
+	for _, g := range gs {
+		names += g.Name + "; "
+	}
+	if strings.Contains(names, "Insider") || !strings.Contains(names, "Halo Infinite") {
+		t.Fatalf("My Games: %s", names)
 	}
 }
