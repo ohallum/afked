@@ -278,3 +278,14 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 ## AD. v0.81.2
 1. Loremaster Trivia, 1-minute run: let the clock reach 0:00 during a question. The HUD says "Last question"; answer it: it counts, then the results show.
 2. Start three practice runs: the first questions differ, and easy and hard ones are mixed.
+
+## AE. v0.82.0: The Tavern redesign
+1. WoW Forever › The Tavern (tab and menu page): tavern artwork with the title; Endless Adventure next to Today's Tavern Quest (stacked when the window is narrow); then Tavern Games, Your Progress, Recently Unlocked and Hall of Legends. Only one XP bar on screen (the top one).
+2. Click Play Trivia: a small menu offers Ranked, 1, 2 and 3 Minutes. Pick 2 Minutes: the game starts (two clicks). Back in The Tavern the card shows Quick Play; one click starts 2 Minutes again.
+3. Open a mode menu and press Esc, or click elsewhere: it closes and the page doesn't jump.
+4. With a saved raider: Continue Adventure starts at your checkpoint in one click; My Character opens your gear. The card shows your real level and furthest tier.
+5. Today's Tavern Quest: Play Challenge; after a run without finishing it says Continue Challenge with your best; once complete, "Quest complete" and the next reset time, no button.
+6. Recently Unlocked shows badges; hover one for its description and date. View all opens Your Journey at Achievements.
+7. Windows display scaling 100%, 125% and 150%: nothing clipped or overlapping, no sideways scrolling. Tab moves through the buttons; Enter activates.
+8. With a game running, CPU stays low while The Tavern is open (nothing animates on its own).
+

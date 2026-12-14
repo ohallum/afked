@@ -14,39 +14,6 @@ import (
 
 func gearCol(r int) Color { return Color(arcade.GearColors[r]) }
 
-// adventureCard: the landing's Endless Adventure card. Returns its height.
-func adventureCard(m Measurer, s *ArcadeState, st UIState, O *[]Op, H *[]Hit, pad, y, w float64) float64 {
-	T := Theme
-	h := s.Rec.Hero
-	ch := 112.0
-	arcCard(O, pad, y, w, ch, true)
-	*O = append(*O, gameGlyph(arcade.Fire, pad+16, y+14, 34)...)
-	tx := pad + 62
-	*O = append(*O, Op{Kind: OpText, X: tx, Y: y + 12, Text: "Endless Adventure", Font: FontTitle, Color: T.Text})
-	sub := "Your own raider: bosses drop loot, gear makes you stronger, the raid never ends."
-	if h != nil {
-		sub = fmt.Sprintf("Level %d raider  ·  Tier %d checkpoint  ·  Item level %d  ·  %d/10 Legendaries", h.Level, h.Tier, h.ItemLevel(), len(h.Found))
-	}
-	*O = append(*O, Op{Kind: OpText, X: tx, Y: y + 36, Text: line1(m, sub, FontSmall, w-78), Font: FontSmall, Color: T.Text2})
-	by := y + ch - 46
-	bx := tx
-	lbl := "Start adventure"
-	if h != nil {
-		lbl = fmt.Sprintf("Continue: Tier %d", h.Tier)
-	}
-	bx += arcBtn(O, H, m, st, bx, by, lbl, "adventure", "Pull from your checkpoint. Gear and levels carry over.", true) + 8
-	cl := "Character"
-	if h != nil {
-		if n := h.NewCount(); n > 0 {
-			cl = fmt.Sprintf("Character (%d new)", n)
-		} else if h.Pending > 0 {
-			cl = "Character (upgrade!)"
-		}
-	}
-	arcBtn(O, H, m, st, bx, by, cl, "hero", "Your gear, stats and loot", false)
-	return ch
-}
-
 // slotIcon: a simple original glyph per slot, framed in the item's rarity.
 func slotIcon(slot int, x, y, sz float64, it *arcade.Gear) []Op {
 	T := Theme

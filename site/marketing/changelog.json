@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.82.0",
+  "date": "2026-12-14",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "The Tavern is redesigned: original tavern artwork, Endless Adventure up front with Continue Adventure for returning raiders, Today's Tavern Quest beside it, and illustrated game cards with one Play button each."
+   },
+   {
+    "kind": "new",
+    "text": "Pick a mode in a small menu on the card, and next time use Quick Play to start the mode you chose last in one click."
+   },
+   {
+    "kind": "new",
+    "text": "Your progress, your four newest achievements as badges, and your personal records in one place. Every game's Side Quests use the same layout."
+   }
+  ]
+ },
+ {
   "version": "0.81.2",
   "date": "2026-12-14",
   "changes": [

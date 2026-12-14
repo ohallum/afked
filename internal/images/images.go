@@ -4,6 +4,7 @@
 package images
 
 import (
+	"afked/internal/art"
 	"bytes"
 	"context"
 	"crypto/sha1"
@@ -61,7 +62,7 @@ func (c *Cache) Has(url string) bool {
 	c.mu.Lock()
 	_, ok := c.mem[url]
 	c.mu.Unlock()
-	if ok {
+	if ok || art.Bytes(url) != nil {
 		return true
 	}
 	info, err := os.Stat(c.file(url))
@@ -100,6 +101,18 @@ func (c *Cache) Get(url string) (*image.RGBA, bool) {
 	c.mu.Unlock()
 	if ok {
 		return img, true
+	}
+	if b := art.Bytes(url); b != nil {
+		// AFKed's own bundled artwork: decoded once, kept in memory.
+		dec, _, err := image.Decode(bytes.NewReader(b))
+		if err != nil {
+			return nil, false
+		}
+		rgba := toRGBA(dec)
+		c.mu.Lock()
+		c.mem[url] = rgba
+		c.mu.Unlock()
+		return rgba, true
 	}
 	f, err := os.Open(c.file(url))
 	if err != nil {

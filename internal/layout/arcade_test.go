@@ -51,21 +51,28 @@ func TestArcadeLanding(t *testing.T) {
 	s := &ArcadeState{}
 	L := arcBuild(s, &x)
 	tx := texts(L)
-	for _, want := range []string{"Side Quests", "Your game is loading. Your XP doesn't have to.", "Level 1", "The Daily Sweat", "+100 XP",
+	// (The Tavern redesign, 2026-12-14: one Play button per game; its
+	// modes open in a picker.)
+	for _, want := range []string{"Side Quests", "Your game is loading. Your XP doesn't have to.", "The Daily Sweat", "+100 XP",
 		"Don't Stand in the Fire", "Skill Issue", "Loot Goblin", "Loremaster Trivia", "Its questions are being checked"} {
 		if !strings.Contains(tx, want) {
 			t.Errorf("landing lacks %q", want)
 		}
 	}
 	for _, g := range []arcade.GameID{arcade.Fire, arcade.Aim, arcade.Loot} {
-		if _, ok := arcHit(L, "daily:"+string(g)); !ok {
-			t.Errorf("no Daily button for %s", g)
+		if _, ok := arcHit(L, "modes:"+string(g)); !ok {
+			t.Errorf("no Play button for %s", g)
 		}
-		if _, ok := arcHit(L, "practice:"+string(g)); !ok {
-			t.Errorf("no Practice button for %s", g)
+		s.ModeFor = g
+		P := arcBuild(s, &x)
+		for _, c := range []string{"mode:daily:" + string(g), "mode:practice:" + string(g)} {
+			if _, ok := arcHit(P, c); !ok {
+				t.Errorf("%s's picker lacks %s", g, c)
+			}
 		}
+		s.ModeFor = ""
 	}
-	if _, ok := arcHit(L, "practice:flight:60"); ok {
+	if _, ok := arcHit(L, "modes:flight"); ok {
 		t.Error("unverified questions are playable")
 	}
 	if strings.Contains(tx, "Name That NPC") {
@@ -242,12 +249,14 @@ func TestArcadeTrivia(t *testing.T) {
 	arcade.SetBank(b)
 	x := xp.New(arcNow)
 	s := &ArcadeState{}
+	s.Do("modes:flight", arcNow)
 	L := arcBuild(s, &x)
 	for _, cmd := range []string{"daily:flight", "practice:flight:60", "practice:flight:120", "practice:flight:180"} {
-		if _, ok := arcHit(L, cmd); !ok {
-			t.Errorf("no %s button", cmd)
+		if _, ok := arcHit(L, "mode:"+cmd); !ok {
+			t.Errorf("no %s in the picker", cmd)
 		}
 	}
+	s.Do("modesclose", arcNow)
 	s.Do("practice:flight:60", arcNow)
 	if s.Trivia == nil || !s.Trivia.Quiz || s.Trivia.Length != 60 {
 		t.Fatal("a 60 s flight")
@@ -307,9 +316,8 @@ func TestArcadeTrivia(t *testing.T) {
 
 // TestTavern (founder handoff "The Tavern", 2026-12-13): on WoW Forever
 // the Side Quests are The Tavern, in the menu (tankard) and as a tab of
-// the briefing with the WoW games only; the header shows the streak, the
-// quest, a best and the XP to earn; Today's Tavern Quest; Hall of Legends;
-// Back to Azeroth; every other game stays one tap away.
+// the briefing with the WoW games only; Today's Tavern Quest; Hall of
+// Legends; Back to Azeroth; every other game stays one tap away.
 func TestTavern(t *testing.T) {
 	b := briefing.Demo(arcNow)
 	b.GameKey = "bnet-wow@forever"
@@ -331,8 +339,8 @@ func TestTavern(t *testing.T) {
 	s := &ArcadeState{}
 	L := Build(b, UIState{Tab: TabSideQuests, Arcade: s, XP: &x}, ApproxMeasurer{}, 560, 2400, arcNow)
 	tx := texts(L)
-	for _, want := range []string{"THE TAVERN", "Where adventurers go AFK.", "Streak 0", "XP to earn today", "Today's Tavern Quest", "Ranked: the same for everyone",
-		"Loremaster Trivia", "Think you know Azeroth? Prove it.", "Don't Stand in the Fire", "Hall of Legends", "All Side Quests"} {
+	for _, want := range []string{"The Tavern", "Where adventurers go AFK.", "Today's Tavern Quest", "Reward: +100 XP",
+		"Loremaster Trivia", "Think you know Azeroth? Prove it.", "Don't Stand in the Fire", "Hall of Legends", "All Side Quests", "Endless Adventure"} {
 		if !strings.Contains(tx, want) {
 			t.Errorf("the Tavern tab lacks %q", want)
 		}

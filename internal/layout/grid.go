@@ -363,11 +363,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		}
 		th := arcade.ThemeFor(b.GameKey)
 		as.Theme = th.ID
-		head := []Op{{Kind: OpText, X: 0, Y: 0, Text: strings.ToUpper(th.Name), Font: arcTitle, Color: Color(th.Accent)},
-			{Kind: OpText, X: 0, Y: 30, Text: th.Tagline, Font: FontSmall, Color: Theme.Text2}}
-		addOps(head, pad, cyy)
-		cyy += 30 + lineH(FontSmall) + 12
-		ops, hits, h := arcadeLanding(m, as, st, 0, inner, now, b.GameKey)
+		ops, hits, h := tavernLanding(m, as, st, 0, inner, now, b.GameKey, true)
 		setArcAccent(arcade.Universal)
 		addOps(ops, pad, cyy)
 		for _, h2 := range hits {

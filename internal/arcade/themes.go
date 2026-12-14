@@ -24,6 +24,45 @@ type Theme struct {
 	Accent, Accent2      uint32 // 0 = AFKed purple
 	// Lines for answers and results (handoff §9: sparing humor).
 	Right, Wrong, Perfect, Complete []string
+	// The redesign (founder handoff "The Tavern UI/UX Redesign",
+	// 2026-12-14): artwork and words per theme, one layout for all.
+	HeaderArt  string            // bundled artwork behind the title ("" = the Side Quests sky)
+	GameArts   map[GameID]string // a game's card artwork (defaults in GameArt)
+	PlayLabels map[GameID]string // "Play Trivia" (default "Play")
+	GameTitle  string            // the games section ("Tavern Games")
+	GameIntro  string            // one line under it
+}
+
+// GameArt: a game's card artwork in this theme.
+func (t Theme) GameArt(g GameID) string {
+	if a := t.GameArts[g]; a != "" {
+		return a
+	}
+	return map[GameID]string{Fire: "card-fire", Aim: "card-aim", Loot: "card-loot", Flight: "card-trivia", NPC: "card-trivia"}[g]
+}
+
+// PlayLabel: a game card's button.
+func (t Theme) PlayLabel(g GameID) string {
+	if l := t.PlayLabels[g]; l != "" {
+		return l
+	}
+	return "Play"
+}
+
+// Header: the theme's header artwork.
+func (t Theme) Header() string {
+	if t.HeaderArt != "" {
+		return t.HeaderArt
+	}
+	return "sidequests-header"
+}
+
+// GamesTitle: the games section's heading.
+func (t Theme) GamesTitle() string {
+	if t.GameTitle != "" {
+		return t.GameTitle
+	}
+	return "Games"
 }
 
 // Universal is Side Quests for every game.
@@ -31,7 +70,8 @@ var Universal = Theme{
 	Name: "Side Quests", Tagline: "Your game is loading. Your XP doesn't have to.", Icon: "controller",
 	Games:     []GameID{Fire, Aim, Loot, Flight},
 	DailyName: "The Daily Sweat", DailyNew: "One challenge a day, the same for everyone.",
-	Complete: []string{"Run complete."},
+	GameIntro: "Quick games while you wait.",
+	Complete:  []string{"Run complete."},
 }
 
 // Tavern is World of Warcraft Forever's Side Quests.
@@ -44,7 +84,9 @@ var Tavern = Theme{
 		Flight: "Think you know Azeroth? Prove it. NPCs, bosses, zones and more.",
 	},
 	DailyName: "Today's Tavern Quest", DailyNew: "A new quest awaits, adventurer.",
-	BoardName: "Hall of Legends", Exit: "Back to Azeroth",
+	HeaderArt: "tavern-header", GameTitle: "Tavern Games", GameIntro: "Quick games, real rewards.",
+	PlayLabels: map[GameID]string{Flight: "Play Trivia", Fire: "Play Challenge"},
+	BoardName:  "Hall of Legends", Exit: "Back to Azeroth",
 	Accent: 0xC9A227, Accent2: 0xE0A84A, // antique gold, amber
 	Right:    []string{"Well played, adventurer.", "That's some serious lore knowledge.", "Critical hit.", "The Loremaster approves.", "Knowledge is your legendary weapon."},
 	Wrong:    []string{"Too much Dwarven Ale?", "Even Murlocs knew that one.", "You stood in the fire again, didn't you?", "Skill issue, adventurer.", "Your raid leader is disappointed.", "Perhaps consult the quest log."},

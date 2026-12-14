@@ -25,7 +25,7 @@ func EscStep(st UIState, drawerOpen bool) EscLayer {
 		return EscNone
 	case st.Page == PageSearch || st.Page == PageFix || st.Page == PageFeedback:
 		return EscSearch
-	case st.ProfileOpen || st.PinOpen:
+	case st.ProfileOpen || st.PinOpen || (st.Arcade != nil && st.Arcade.ModeFor != "" && st.Arcade.Screen != "play"):
 		return EscMenu
 	case st.Reader != 0:
 		return EscReader

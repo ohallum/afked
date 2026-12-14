@@ -24,7 +24,8 @@ type ArcadeState struct {
 	// FromTab: opened from the game's briefing tab (leaving goes back there).
 	Theme   string
 	FromTab bool
-	Screen  string // "" landing, "play", "result"
+	Screen  string        // "" landing, "play", "result"
+	ModeFor arcade.GameID // the game whose mode picker is open on the landing ("" none)
 	Game    arcade.GameID
 	Daily   bool
 	RunID   string
@@ -272,6 +273,29 @@ func (s *ArcadeState) Do(cmd string, now time.Time) ArcadeEffect {
 	s.Notice = ""
 	verb, arg, _ := strings.Cut(cmd, ":")
 	switch verb {
+	case "modes": // a game card's mode picker, open or closed
+		if s.ModeFor == arcade.GameID(arg) {
+			s.ModeFor = ""
+		} else {
+			s.ModeFor = arcade.GameID(arg)
+		}
+		return ArcadeEffect{}
+	case "modesclose":
+		s.ModeFor = ""
+		return ArcadeEffect{}
+	case "modesnone": // a click on the picker's own panel
+		return ArcadeEffect{}
+	case "mode": // a mode chosen (or Quick Play): remembered, then played
+		_, rest, _ := strings.Cut(arg, ":")
+		g, _, _ := strings.Cut(rest, ":")
+		if s.Rec.LastMode == nil {
+			s.Rec.LastMode = map[arcade.GameID]string{}
+		}
+		s.Rec.LastMode[arcade.GameID(g)] = arg
+		s.ModeFor = ""
+		e := s.Do(arg, now)
+		e.Save = true
+		return e
 	case "daily":
 		return s.Start(arcade.GameID(arg), true, now)
 	case "adventure": // Endless Adventure from the checkpoint

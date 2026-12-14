@@ -1282,7 +1282,10 @@ func (o *Overlay) activate(h layout.Hit) {
 			}
 		}
 	case layout.ActJourney:
-		if h.Index < 0 {
+		if h.Index >= 10 {
+			// Open Your Journey at a tab (The Tavern's "View all").
+			o.st.Page, o.st.JourneyTab, o.st.Scroll = layout.PageJourney, h.Index-10, 0
+		} else if h.Index < 0 {
 			if o.st.Page == layout.PageJourney {
 				o.st.Page = ""
 			} else {
@@ -2319,6 +2322,9 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 				o.closeSearch()
 			case layout.EscMenu:
 				o.st.ProfileOpen, o.st.PinOpen = false, false
+				if o.st.Arcade != nil {
+					o.st.Arcade.ModeFor = "" // The Tavern's mode picker
+				}
 			case layout.EscReader:
 				o.closeReader()
 				return 0

@@ -403,3 +403,10 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | v0.81.0 regression: hiding outside games' names (for "GTA VI" vs GTA V) also hid GTA 6 from the "another game leads" check; the GTA 6 mod story returned to Minecraft | internal/catalog:TestOutsideGameLeads |
 | 2026-12-14 | Founder: the 1-minute Loremaster run cut off the last question at 0:00; the question on screen can still be answered, then the run lands | internal/arcade:TestQuizLastQuestionFinishes |
 | 2026-12-14 | Founder: "all questions need to be randomized"; the order is random (it went easiest first) | internal/arcade:TestQuizOrderRandom |
+| 2026-12-14 | Tavern redesign: header art, Endless Adventure + quest, games, then progress/achievements/records; one global XP bar; nothing past the edge at 480/760/1000 px | internal/layout:TestTavernHierarchy |
+| 2026-12-14 | Tavern redesign: a game is two clicks from The Tavern (Play, then a mode), one with Quick Play; the mode is remembered; Esc or a click outside closes the picker | internal/layout:TestTavernTwoClicks |
+| 2026-12-14 | Tavern redesign: Start Adventure for new players, Continue Adventure (one click, at the checkpoint) and My Character with real level and furthest tier for returning ones | internal/layout:TestTavernAdventure |
+| 2026-12-14 | Tavern redesign: the quest card's available / in progress / complete states; no claiming twice | internal/layout:TestTavernQuestStates |
+| 2026-12-14 | Tavern redesign: no invented leaderboard players, ranks or scores; only real personal records | internal/layout:TestTavernNoFictionalBoards |
+| 2026-12-14 | Tavern redesign: the four newest achievements as glyph badges with their description on hover; every Side Quests achievement has a glyph | internal/layout:TestTavernBadges |
+| 2026-12-14 | Tavern redesign: every other game's Side Quests use the same layout, themed | internal/layout:TestSideQuestsSameLayout |

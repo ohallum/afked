@@ -191,3 +191,15 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | Cold load ≤ 2.5 s with progress | Decided (founder, 2026-12-14): no prefetch, only the game you're in ("dont want lots of API calls"). Progress shows from the first frame | app:TestFirstOpenShowsProgress |
 | Build Lab audit items (focus, loadouts, class gear, talents, compare/share/import, stats, enchants) | Implemented; item icons and BiS enchant data depend on the weekly data jobs | layout:TestLabFieldFocus and the 2026-12-14 rows in REGRESSIONS.md |
 | FC 25 install shows FC 27 news | Deferred: product decision | — |
+
+## The Tavern UI/UX Redesign (founder, 2026-12-14)
+| Requirement | Status | Evidence |
+|---|---|---|
+| New hierarchy, one global XP bar, works at the overlay's sizes | Implemented; real-Windows scaling pending | layout:TestTavernHierarchy |
+| Gameplay in one or two clicks; mode picker; Quick Play | Implemented | layout:TestTavernTwoClicks |
+| Endless Adventure featured; returning players resume | Implemented | layout:TestTavernAdventure |
+| Daily quest states, no repeat claims | Implemented | layout:TestTavernQuestStates |
+| Achievements as recognizable badges | Implemented | layout:TestTavernBadges |
+| No fictional leaderboards | Implemented | layout:TestTavernNoFictionalBoards |
+| Reusable for every game | Implemented | layout:TestSideQuestsSameLayout |
+| Original, bundled, lightweight artwork | Implemented (ADR 0031) | internal/art, tools/artgen |

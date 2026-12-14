@@ -8,6 +8,17 @@
 
 
 
+## 2026-12-14 — v0.82.0: The Tavern redesign (founder handoff)
+- **One themed layout** for every game's Side Quests (`internal/layout/tavern.go`), in this order:
+  - header art;
+  - Endless Adventure next to Today's Tavern Quest;
+  - illustrated game cards, each with one Play button, an anchored mode picker and Quick Play;
+  - Your Progress, Recently Unlocked badges, and the Hall of Legends with real records only.
+- **One global XP bar:** the second one is removed.
+- **Original artwork** bundled (ADR 0031, `tools/artgen`, 128 KB).
+- **Tests:** seven new (hierarchy at 480/760/1000 px, two clicks to play, adventure resume, quest states, no fictional boards, badges, same layout everywhere).
+- **Pending:** real-Windows checks at 125/150% scaling.
+
 ## 2026-12-14 — v0.81.2: Loremaster timing and order (founder)
 - The question on screen at 0:00 can still be answered; then the run lands.
 - Question order is fully random (it went easiest first).

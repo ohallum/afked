@@ -29,6 +29,9 @@ type Records struct {
 	Practice map[string]int `json:"practice,omitempty"`
 	// Hero: the Endless Adventure character (level, gear, checkpoint).
 	Hero *Hero `json:"hero,omitempty"`
+	// LastMode: each game's last chosen mode command ("practice:flight:120"),
+	// for Quick Play (The Tavern redesign §9).
+	LastMode map[GameID]string `json:"last_mode,omitempty"`
 }
 
 // Adventurer: the Adventure character, made on first use.

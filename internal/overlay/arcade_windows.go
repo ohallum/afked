@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"image"
 	"image/png"
+	"strings"
 	"time"
 
 	"afked/internal/arcade"
@@ -86,7 +87,11 @@ func (o *Overlay) arcadeCommand(cmd string) {
 	case s.FromTab:
 		o.st.Page, o.st.Tab = "", layout.TabSideQuests
 	}
-	if s.Screen != "play" {
+	// Opening or closing a mode picker (or the steering toggle) keeps the
+	// page where it is; anything that changes screen starts at the top.
+	verb, _, _ := strings.Cut(cmd, ":")
+	stay := verb == "modes" || verb == "modesclose" || verb == "modesnone" || verb == "mouse"
+	if s.Screen != "play" && !stay {
 		o.st.Scroll = 0
 	}
 	o.relayout()
