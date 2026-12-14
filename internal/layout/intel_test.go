@@ -246,7 +246,7 @@ func TestFeedbackBanner(t *testing.T) {
 }
 
 // TestTopicsAreSeparateBlocks (founder, 2026-12-14, WoW Forever: "the
-// article / catch up briefings need to be seperated, it feels like one big
+// article / catch up briefings need to be [separated], it feels like one big
 // mesh"): with several topics shown, each has a real heading (not a small
 // grey label) and a rule sets it apart from the one above.
 func TestTopicsAreSeparateBlocks(t *testing.T) {
