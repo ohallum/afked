@@ -421,3 +421,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.81.1 P1: comparing a stat in different units gives one row and no made-up difference | internal/buildlab:TestCompareOneRowPerStat |
 | 2026-12-14 | Audit v0.81.1 P1: opening a saved build silently discarded unsaved changes; it now asks (Discard and open / Keep editing) | internal/layout:TestOpenAsksWhenUnsaved |
 | 2026-12-14 | Audit v0.81.1 P1: compare XP pays once per pair of builds (either order), never again for the same pair | internal/app:TestCompareXPOncePerPair |
+| 2026-12-14 | Audit v0.81.1 P1: comparing with a creator pick that names only the gun showed every slot "Empty" and a made-up range verdict | internal/layout:TestCompareWithVideoOnlyPick |
+| 2026-12-14 | Audit v0.81.1 P1: the TTK (body) value changed with accuracy | internal/buildlab:TestTTKBodyIgnoresAccuracy |

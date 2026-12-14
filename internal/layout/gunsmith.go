@@ -305,6 +305,7 @@ func gunsmithCompare(m Measurer, s *LabState, mine buildlab.RangeRead, p buildla
 	if yours == "" {
 		yours = "Yours"
 	}
+	noAtt := len(p.Slots) == 0 // the creator named the gun; the rest is in the video
 	rows := 0
 	for _, sl := range buildlab.GunsmithSlots {
 		if slots[sl] != "" || p.Slots[sl] != "" {
@@ -331,6 +332,9 @@ func gunsmithCompare(m Measurer, s *LabState, mine buildlab.RangeRead, p buildla
 		}
 		if b == "" {
 			b, cb = "Empty", T.Text3
+			if noAtt {
+				b = "In the video" // not published, not empty (audit v0.81.1)
+			}
 		}
 		O = append(O, Op{Kind: OpText, X: c0, Y: y, Text: label, Font: FontSmall, Color: T.Text2},
 			Op{Kind: OpText, X: c1, Y: y, Text: trimTo(m, a, FontSmall, cw1), Font: FontSmall, Color: ca},
@@ -344,8 +348,13 @@ func gunsmithCompare(m Measurer, s *LabState, mine buildlab.RangeRead, p buildla
 		}
 		line(sl, a, b, !strings.EqualFold(a, b))
 	}
-	line("Attachments", fmt.Sprint(len(slots)), fmt.Sprint(len(p.Slots)), len(slots) != len(p.Slots))
-	line("Best range", mine.Range, p.Range.Range, mine.Range != p.Range.Range)
+	if noAtt {
+		line("Attachments", fmt.Sprint(len(slots)), "", false)
+		line("Best range", mine.Range, "", false)
+	} else {
+		line("Attachments", fmt.Sprint(len(slots)), fmt.Sprint(len(p.Slots)), len(slots) != len(p.Slots))
+		line("Best range", mine.Range, p.Range.Range, mine.Range != p.Range.Range)
+	}
 	// The verdict per range: the one leaning further that way suits it.
 	var verdict []string
 	switch {
@@ -364,6 +373,9 @@ func gunsmithCompare(m Measurer, s *LabState, mine buildlab.RangeRead, p buildla
 			mid = "both"
 		}
 		verdict = append(verdict, "Mid range: "+mid)
+	}
+	if noAtt {
+		verdict = []string{p.Weapon + "'s attachments are only in the creator's video: open it from the list"}
 	}
 	y += 4
 	O = append(O, Op{Kind: OpText, X: c0, Y: y, Text: trimTo(m, strings.Join(verdict, " · "), FontSmallB, w-28), Font: FontSmallB, Color: T.Text})

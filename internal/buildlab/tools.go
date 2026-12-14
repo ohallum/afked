@@ -215,8 +215,10 @@ func init() {
 			n := attachments(c)
 			rs := []Result{{Label: "Attachments", Value: fmt.Sprint(n), Emph: true}}
 			if n > 0 || strings.TrimSpace(c["weapon"]) != "" {
-				r := LoadoutRange(c["weapon"], c["range"], GunsmithOf(c))
-				rs = append(rs, Result{Label: "Range", Value: r.Range})
+				// What the attachments suit, apart from the range you said you
+				// play (audit 2026-12-14 v0.81.1: the two read as duplicates).
+				r := LoadoutRange(c["weapon"], "", GunsmithOf(c))
+				rs = append(rs, Result{Label: "Attachments suit", Value: r.Range})
 			}
 			return rs
 		},
@@ -421,12 +423,14 @@ func ttkResults(g string, c Config) []Result {
 	stkBody := math.Ceil(hp / dmg)
 	stkAvg := math.Ceil(hp / per)
 	interval := 60000 / rpm
-	ttk := func(shots float64) float64 { return (shots-1)*interval/(acc/100) + delay }
+	// Body TTK is every shot landing; only "your mix" uses your accuracy
+	// (audit 2026-12-14 v0.81.1: the body value moved with accuracy).
+	ttk := func(shots, accuracy float64) float64 { return (shots-1)*interval/(accuracy/100) + delay }
 	return []Result{
 		{Label: "Shots to kill (body)", Value: fmtNum(stkBody)},
 		{Label: "Shots to kill (your headshot mix)", Value: fmtNum(stkAvg), Emph: true},
-		{Label: "TTK (body)", Value: fmtNum(math.Round(ttk(stkBody))) + " ms"},
-		{Label: "TTK (your mix and accuracy)", Value: fmtNum(math.Round(ttk(stkAvg))) + " ms", Emph: true},
+		{Label: "TTK (body, every shot hits)", Value: fmtNum(math.Round(ttk(stkBody, 100))) + " ms"},
+		{Label: "TTK (your mix and accuracy)", Value: fmtNum(math.Round(ttk(stkAvg, acc))) + " ms", Emph: true},
 		{Label: "Time between shots", Value: fmtNum(math.Round(interval)) + " ms"},
 	}
 }

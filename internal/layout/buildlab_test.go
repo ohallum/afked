@@ -925,3 +925,20 @@ func TestOpenAsksWhenUnsaved(t *testing.T) {
 		t.Fatal("a clean draft opens without asking")
 	}
 }
+
+// TestCompareWithVideoOnlyPick (audit 2026-12-14 v0.81.1): a creator pick
+// that names only the gun reads "In the video", never "Empty", and gets
+// no made-up range verdict.
+func TestCompareWithVideoOnlyPick(t *testing.T) {
+	s := &LabState{Games: labGames()}
+	s.Draft.Config = buildlab.Config{"weapon": "M4", "gs.Optic": "Red dot", "gs.Muzzle": "Brake"}
+	p := buildlab.LoadoutPick{Weapon: "Kastov 762", Rank: 1, Slots: map[string]string{}}
+	O, _, _ := gunsmithCompare(ApproxMeasurer{}, s, buildlab.LoadoutRange("M4", "", buildlab.GunsmithOf(s.Draft.Config)), p, 0, 0, 700)
+	tx := ""
+	for _, o := range O {
+		tx += o.Text + "\n"
+	}
+	if strings.Contains(tx, "Empty") || !strings.Contains(tx, "In the video") || !strings.Contains(tx, "only in the creator's video") || strings.Contains(tx, "Longer fights") {
+		t.Fatalf("video-only pick:\n%s", tx)
+	}
+}

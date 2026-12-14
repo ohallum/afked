@@ -87,3 +87,24 @@ func TestCompareOneRowPerStat(t *testing.T) {
 		t.Fatalf("%+v", same)
 	}
 }
+
+// TestTTKBodyIgnoresAccuracy (audit 2026-12-14 v0.81.1): the body TTK is
+// every shot landing; only "your mix and accuracy" moves with accuracy.
+func TestTTKBodyIgnoresAccuracy(t *testing.T) {
+	get := func(acc string) (body, mix string) {
+		for _, r := range ttkResults("", Config{"dmg": "25", "rpm": "750", "hp": "100", "acc": acc}) {
+			switch r.Label {
+			case "TTK (body, every shot hits)":
+				body = r.Value
+			case "TTK (your mix and accuracy)":
+				mix = r.Value
+			}
+		}
+		return
+	}
+	b100, m100 := get("100")
+	b50, m50 := get("50")
+	if b100 == "" || b100 != b50 || m100 == m50 {
+		t.Fatalf("body %s/%s, mix %s/%s", b100, b50, m100, m50)
+	}
+}
