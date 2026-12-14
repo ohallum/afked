@@ -63,6 +63,12 @@ func iconButton(ops *[]Op, hits *[]Hit, st UIState, x, y float64, c Chrome, act 
 // panel and returns its bottom edge.
 func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width float64) float64 {
 	c := ChromeFor(width)
+	if width < 600 {
+		// Compact and narrow standard: icons sit closer (their 36 px targets touch, the icons
+		// keep 18 px between them) so settings and lock fit beside
+		// minimize (founder, 2026-12-14).
+		c.Gap = 0
+	}
 	T := Theme
 	top := (c.HeaderH - c.Hit) / 2
 	inset := (c.Hit - c.Icon) / 2 // icons line up visually with the padding
@@ -110,17 +116,35 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 		L.Header = append(L.Header, Op{Kind: OpLine, X: gx, Y: top + c.Hit*0.25, W: 1, H: c.Hit * 0.5, Fill: T.Divider})
 		rx -= 6
 	}
+	// Which buttons fit (founder, 2026-12-14: "discord minimize, settings
+	// are gone… and lock button"): close, profile and the Pulse sparkle
+	// always; then minimize, settings, lock and Discord, in that order,
+	// while there's room. Fixed width cut-offs hid them with room to spare.
+	step := c.Hit + c.Gap
+	room := rx - (leftEnd + c.Gap) - 3*step // close, profile, Pulse (rx: the close button's left edge)
+	fits := func(want bool) bool {
+		if want && room >= step {
+			room -= step
+			return true
+		}
+		return false
+	}
+	showMin := fits(b.GameKey != "")
+	showSettings := fits(true)
+	showLock := fits(true)
+	showDiscord := fits(st.HasDiscord)
+	showDivider := room >= 6 && (showMin || showLock)
+
 	iconButton(&L.Header, &L.Hits, st, rx, top, c, ActClose, 0, "Close (Esc)", false, closeIcon)
 	rx -= c.Hit + c.Gap
 	// Minimize (founder, 2026-12-10): a small icon stays on screen; click
 	// it to open the briefing again, no shortcut needed.
-	if b.GameKey != "" && width >= 380 { // narrower: no room (the tray and shortcut still work)
+	if showMin {
 		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActMinimize, 0, "Minimize", false, minimizeIcon)
 		rx -= c.Hit + c.Gap
 	}
-	// Lock / unlock moving the overlay. Narrow overlays keep it in the
-	// profile menu only (no overlap).
-	if width >= 520 {
+	// Lock / unlock moving the overlay (also in the profile menu).
+	if showLock {
 		lockTip := "Unlock to move the overlay (or hold " + MoveKeyLabel(st.MoveKey) + " and drag it)"
 		if st.Unlocked {
 			lockTip = "Lock overlay position"
@@ -128,21 +152,19 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActLock, 1, lockTip, st.Unlocked, func(cx, cy float64, col Color) []Op { return lockIcon(cx, cy, col, st.Unlocked) })
 		rx -= c.Hit + c.Gap
 	}
-	if width >= 440 {
-		divider() // compact: the room goes to the Pulse sparkle
+	if showDivider {
+		divider()
 	}
 	profileButton(L, b, st, m, rx, top, c)
 	rx -= c.Hit + c.Gap
-	// Compact: Settings stays in the profile menu, so the AFKed Pulse
-	// sparkle keeps its place on the bar (founder, 2026-12-13: "symbol not
-	// showing in compact on bar at the top").
-	if width >= 440 {
+	// Settings (also in the profile menu).
+	if showSettings {
 		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSettings, 0, "Settings", st.Page == PageSettings, gear)
 		rx -= c.Hit + c.Gap
 	}
 	// Discord (founder, 2026-12-11): open the player's Discord without
-	// Alt+Tab. Only when Discord is installed; only where there's room.
-	if st.HasDiscord && width >= 560 {
+	// Alt+Tab. Only when Discord is installed.
+	if showDiscord {
 		dtip := "Open Discord"
 		if st.DiscordUp {
 			dtip = "Minimize Discord"

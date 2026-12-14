@@ -374,11 +374,17 @@ func TestTopVideosByViews(t *testing.T) {
 	for _, v := range b.TopVideos {
 		ids = append(ids, v.ID)
 	}
-	// Creators and the official channel, last 30 days, by views with a
-	// two-week decay; seen included (founder, 2026-12-10: "a lot more
-	// videos and a lot more shorts").
-	if strings.Join(ids, ",") != "official,old,big,mid,small" {
+	// Creators and the official channel, last 30 days, by views fading
+	// every 3 days (founder, 2026-12-14: "why is worth watching still
+	// showing old videos?"); seen included (2026-12-10).
+	if strings.Join(ids, ",") != "official,big,mid,small,old" {
 		t.Fatalf("videos by views: %v", ids)
+	}
+	// The founder's WoW Forever case: 2.7 days and 205K views beats 5.9
+	// days and 419K.
+	b = Build(Input{Items: []sources.Item{mk("week", 419148, 142, "creator"), mk("fresh", 204902, 65, "creator")}, Game: &store.GameState{Shown: map[string]int64{}}, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	if len(b.TopVideos) == 0 || b.TopVideos[0].ID != "fresh" {
+		t.Fatalf("a week-old hit leads Worth Watching")
 	}
 }
 

@@ -1545,7 +1545,7 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.SettingsAdvanced = !o.st.SettingsAdvanced
 		o.relayout()
 	case layout.ActTabScroll:
-		o.st.TabFirst, o.st.TabFirstSet = h.Index, true
+		o.st.TabFirst, o.st.TabFirstSet, o.st.TabFirstFor = h.Index, true, o.st.Tab
 		o.relayout()
 	case layout.ActResize:
 		// Handled on mouse down (drag); a plain click does nothing.

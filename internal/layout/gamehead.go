@@ -221,11 +221,16 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		if st.TabFirstSet {
 			first = int(Clamp(float64(st.TabFirst), 0, float64(len(cells)-1)))
 		}
-		if active < first {
-			first = active
+		if !st.TabFirstSet || st.TabFirstFor != tab {
+			if active < first {
+				first = active
+			}
+			for first < active && !fits(first, active) {
+				first++ // a newly opened tab is always in view
+			}
 		}
-		for first < active && !fits(first, active) {
-			first++ // the active tab is always in view
+		for first > 0 && fits(first-1, len(cells)-1) {
+			first-- // never scrolled past the end
 		}
 		last = first
 		for last+1 < len(cells) && fits(first, last+1) {

@@ -164,3 +164,34 @@ func TestSiteWindowShowsTimeToPlay(t *testing.T) {
 		t.Fatal("440×750 render has no Time to Play label")
 	}
 }
+
+// TestTabArrowScrolls (founder, 2026-12-14: "the more tabs button when
+// compressed doesnt work"): on a narrow bar, › shows the next tabs even
+// while Catch Up (the first) is open; ‹ comes back.
+func TestTabArrowScrolls(t *testing.T) {
+	b := briefing.Demo(catchNow)
+	tabsShown := func(st UIState) (first int, next *Hit) {
+		L := Build(b, st, ApproxMeasurer{}, 400, 1000, catchNow)
+		first = -1
+		for i, h := range L.Hits {
+			if h.Action == ActTab && first < 0 {
+				first = h.Index
+			}
+			if h.Action == ActTabScroll && h.Tip == "More tabs" && h.X > 200 {
+				next = &L.Hits[i]
+			}
+		}
+		return first, next
+	}
+	f0, next := tabsShown(UIState{})
+	if next == nil {
+		t.Skip("all tabs fit at 400 px")
+	}
+	f1, _ := tabsShown(UIState{TabFirst: next.Index, TabFirstSet: true, TabFirstFor: 0})
+	if f1 == f0 {
+		t.Fatalf("› didn't move the bar: first tab still %d", f1)
+	}
+	if f2, _ := tabsShown(UIState{Tab: 0, TabFirst: next.Index, TabFirstSet: true, TabFirstFor: 3}); f2 != f0 {
+		t.Fatalf("a tab opened after scrolling isn't brought into view: %d", f2)
+	}
+}

@@ -1249,7 +1249,10 @@ func topVideos(in Input, shown []Story) []Story {
 		if age < 0 {
 			age = 0
 		}
-		vs = append(vs, v{it, float64(it.Views) * math.Exp(-age/14)})
+		// Fresh first (founder, 2026-12-14: "why is worth watching still
+		// showing old videos?": a 6-day-old 419K-view video beat a 2-day
+		// one): views fade by e every 3 days, not every 14.
+		vs = append(vs, v{it, float64(it.Views) * math.Exp(-age/3)})
 	}
 	if len(vs) < 20 {
 		// Few videos in the last 30 days: top up with the most recent

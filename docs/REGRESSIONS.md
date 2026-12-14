@@ -462,3 +462,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Site-wide blocks saved before v0.86 (one refused address) are cleared once on upgrade | internal/sources:TestOldSiteDenialsCleared |
 | 2026-12-14 | A failing feed is written to the log (Fortnite's official page was refused silently) | internal/sources:TestFeedErrorsLogged |
 | 2026-12-14 | Founder, Fortnite: Epic's official YouTube channel is a source (fortnite.com refuses automated readers) | internal/catalog:TestFortniteOfficialChannel |
+| 2026-12-14 | Founder: "discord minimize, settings are gone… and lock button": header buttons appear whenever they fit (close, profile, Pulse, then minimize, settings, lock, Discord), not at fixed widths | internal/layout:TestChromeAllSizes |
+| 2026-12-14 | Founder: "the more tabs button when compressed doesnt work": › scrolls the narrow tab bar even with the first tab open | internal/layout:TestTabArrowScrolls |
+| 2026-12-14 | Founder: "why is worth watching still showing old videos?": video views fade every 3 days, so a 2-day video beats last week's hit | internal/briefing:TestTopVideosByViews |

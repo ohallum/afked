@@ -177,6 +177,11 @@ type UIState struct {
 	// scrolls it with ‹ › (otherwise it follows the active tab).
 	TabFirst    int
 	TabFirstSet bool
+	// TabFirstFor: the tab that was open when the player scrolled the bar.
+	// While it stays open the bar stays where they put it, even with it out
+	// of view (founder, 2026-12-14: "the more tabs button when compressed
+	// doesnt work": the bar snapped back to keep Catch Up in view).
+	TabFirstFor int
 	// SettingsAdvanced: Settings' Advanced group is open.
 	SettingsAdvanced bool
 	// Minimized: the overlay is collapsed to a pill in its corner.
