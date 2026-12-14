@@ -739,3 +739,18 @@ func TestShortNameKeepsTheGame(t *testing.T) {
 		}
 	}
 }
+
+// TestEveryVideoIsItsOwnLink: YouTube links differ only by ?v=, and the
+// duplicate check dropped the query, so a game kept one video per check
+// (founder: "Lots of games are not showing anything in the watch section").
+func TestEveryVideoIsItsOwnLink(t *testing.T) {
+	if canonicalURL("https://www.youtube.com/watch?v=abc") == canonicalURL("https://youtube.com/watch?v=def") {
+		t.Fatal("two videos must not be one link")
+	}
+	if canonicalURL("https://www.youtube.com/watch?v=abc&utm_source=x") != canonicalURL("https://m.youtube.com/watch?v=abc#t=3") {
+		t.Fatal("the same video linked two ways must still be one link")
+	}
+	if canonicalURL("https://site.com/news/?utm=1") != canonicalURL("http://www.site.com/news") {
+		t.Fatal("tracking parameters must still be ignored")
+	}
+}

@@ -217,7 +217,11 @@ func main() {
 	feeds.Disabled = cat.SourceDisabled // per-source kill switch (reddit, youtube, site IDs)
 	feedGuard := sources.NewGuard(feeds, "game-feeds")
 	feedGuard.Disabled = cat.SourceDisabled
-	a := app.New(st, watcher, ov, steam, feedGuard)
+	// Top videos from any creator (YouTube Data API, built daily in CI and
+	// served on afked.ai: no key or YouTube call here). Empty until the
+	// daily job publishes the file.
+	topv := &sources.TopVideos{File: &sources.DataFile{ID: "top-videos", URL: "https://afked.ai/data/top-videos.json", Path: filepath.Join(st.Dir(), "top-videos.json"), TTL: 12 * time.Hour, Disabled: cat.SourceDisabled}}
+	a := app.New(st, watcher, ov, steam, feedGuard, topv)
 	imgCache := images.New(filepath.Join(st.Dir(), "images"))
 	a.Images = imgCache
 	ov.Images = imgCache

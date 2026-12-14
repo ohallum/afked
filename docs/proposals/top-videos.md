@@ -1,3 +1,13 @@
+# Top videos from any creator
+
+**Status (2026-12-14):** approved and in progress. The founder is creating the key, and the code is ready.
+- **Key:** Google Cloud project `AFKed` (afked-517722), restricted to YouTube Data API v3, with no billing. It is stored as the GitHub secret `YT_API_KEY`, and the variable `TOP_VIDEOS_ENABLED=true` turns the job on.
+- **Host:** afked.ai itself (`site/public/data/top-videos.json`). The daily job commits the file, and pages.yml republishes the site after it runs. There is no new service and no new cost.
+- **Quota:** YouTube allows 100 search calls a day. Each run therefore covers half the catalog and stops at 95 searches, so every game is at most two days old. videos.list costs 1 unit per call.
+- **App:** `sources.TopVideos` reads the file every 12 hours and Watch ranks those videos alongside the rest. Videos over 30 days old are dropped, as YouTube's terms require.
+
+---
+
 # Proposal — "Top videos from any creator" (needs founder approval)
 
 **Today (no key):**

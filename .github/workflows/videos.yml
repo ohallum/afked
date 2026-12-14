@@ -1,10 +1,17 @@
 name: top-videos-snapshot
 # Daily "top videos this week" per game (any creator) from the YouTube Data
-# API. OFF until the founder approves: (1) a YouTube Data API key stored as
-# the YT_API_KEY secret, (2) a public host for the JSON (docs/proposals/top-videos.md).
+# API, published as site/public/data/top-videos.json on afked.ai (the app
+# reads it; players' PCs never call YouTube or hold a key). Needs the
+# YT_API_KEY secret and the TOP_VIDEOS_ENABLED=true variable (founder,
+# 2026-12-14). Half the catalog per day: YouTube allows 100 searches a day.
 on:
   schedule: [{ cron: "17 9 * * *" }]
   workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: top-videos
+  cancel-in-progress: false
 jobs:
   snapshot:
     if: ${{ vars.TOP_VIDEOS_ENABLED == 'true' }}
@@ -13,7 +20,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with: { go-version: "1.24", cache-dependency-path: go.mod }
-      - run: go run ./cmd/videosnap -out snapshot
+      - run: go run ./cmd/videosnap -out site/public/data/top-videos.json
         env: { YT_API_KEY: "${{ secrets.YT_API_KEY }}" }
-      - uses: actions/upload-artifact@v4
-        with: { name: top-videos, path: snapshot/ }
+      - name: Publish
+        run: |
+          git config user.name "afked-videos"
+          git config user.email "actions@users.noreply.github.com"
+          if [ ! -s site/public/data/top-videos.json ] || [ "$(wc -c < site/public/data/top-videos.json)" -lt 50 ]; then echo "empty result: not publishing"; exit 0; fi
+          git add site/public/data/top-videos.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -qm "Daily top videos ($(date -u +%F))"
+          git pull --rebase -q && git push

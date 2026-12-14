@@ -4,10 +4,11 @@
 //
 //	YT_API_KEY=... go run ./cmd/videosnap -out snapshot/
 //
-// Quota: search.list (100 units) + videos.list (1 unit) per game: ~7,500 of
-// the free 10,000 units/day for 74 games. Runs once a day in CI (see
-// .github/workflows/videos.yml); OFF until the founder approves the key and
-// the public host for the JSON (docs/proposals/top-videos.md).
+// Quota: one search and one videos.list per game. YouTube allows 100
+// searches a day, so each run refreshes half the catalog (every game is at
+// most two days old) and stops at 95. Runs once a day in CI
+// (.github/workflows/videos.yml), publishing site/public/data/top-videos.json
+// on afked.ai; the app reads that file (sources.TopVideos).
 package main
 
 import (
@@ -23,6 +24,7 @@ import (
 	"time"
 
 	"afked/internal/catalog"
+	"afked/internal/sources"
 )
 
 // Video is one entry in a game's snapshot (the app reads this format).
@@ -36,33 +38,68 @@ type Video struct {
 }
 
 func main() {
-	out := flag.String("out", "snapshot", "output folder")
+	out := flag.String("out", "site/public/data/top-videos.json", "the published file (all games)")
 	only := flag.String("game", "", "one catalog game ID (testing)")
 	flag.Parse()
 	key := os.Getenv("YT_API_KEY")
 	if key == "" {
-		fmt.Fprintln(os.Stderr, "YT_API_KEY not set: nothing to do (feature off until the founder approves a key)")
+		fmt.Fprintln(os.Stderr, "YT_API_KEY not set: nothing to do")
 		return
 	}
 	cat, err := catalog.Load()
 	if err != nil {
 		panic(err)
 	}
-	os.MkdirAll(*out, 0o755)
-	since := time.Now().AddDate(0, 0, -7).UTC().Format(time.RFC3339)
-	for _, g := range cat.Games {
+	// Keep what earlier days found: each run refreshes half the catalog
+	// (YouTube allows 100 searches a day; the catalog has more games), so
+	// every game is at most two days old.
+	file := sources.TopVideoFile{}
+	if b, err := os.ReadFile(*out); err == nil {
+		json.Unmarshal(b, &file)
+	}
+	now := time.Now().UTC()
+	since := now.AddDate(0, 0, -7).Format(time.RFC3339)
+	half := now.YearDay() % 2
+	searches := 0
+	for i, g := range cat.Games {
 		if *only != "" && g.ID != *only {
 			continue
 		}
+		if *only == "" && i%2 != half {
+			continue
+		}
+		if searches >= 95 {
+			fmt.Fprintln(os.Stderr, "95 searches today: the rest wait for tomorrow")
+			break
+		}
+		searches++
 		vids, err := top(key, g.Name, since)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "%s: %v\n", g.Name, err)
+			if strings.Contains(err.Error(), "HTTP 403") {
+				break // quota or key problem: stop, keep what we have
+			}
 			continue
 		}
-		b, _ := json.MarshalIndent(vids, "", " ")
-		os.WriteFile(filepath.Join(*out, g.ID+".json"), b, 0o644)
+		set := sources.TopVideoSet{Updated: now}
+		for _, v := range vids {
+			set.Videos = append(set.Videos, sources.TopVideo{ID: v.ID, Title: v.Title, Channel: v.Channel, Views: v.Views, Published: v.Published, Thumb: v.Thumb})
+		}
+		file[g.ID] = set
 		fmt.Printf("%s: %d videos\n", g.Name, len(vids))
 	}
+	// YouTube's terms: nothing older than 30 days is kept.
+	for k, set := range file {
+		if now.Sub(set.Updated) > 30*24*time.Hour {
+			delete(file, k)
+		}
+	}
+	os.MkdirAll(filepath.Dir(*out), 0o755)
+	b, _ := json.Marshal(file)
+	if err := os.WriteFile(*out, b, 0o644); err != nil {
+		panic(err)
+	}
+	fmt.Printf("%d games in %s (%d searches)\n", len(file), *out, searches)
 }
 
 func get(u string, v any) error {

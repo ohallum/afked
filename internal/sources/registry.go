@@ -56,6 +56,19 @@ var Registry = map[string]SourceInfo{
 		TTL:           24 * time.Hour,
 		MaxPerDay:     4,
 	},
+	// Top videos per game from the YouTube Data API, built once a day in CI
+	// (cmd/videosnap) and served as one file on afked.ai: players' PCs
+	// never call YouTube or hold a key (founder, 2026-12-14).
+	"top-videos": {
+		ID:            "top-videos",
+		Name:          "Top videos (YouTube Data API, via afked.ai)",
+		TermsURL:      "https://developers.google.com/youtube/terms/api-services-terms-of-service",
+		TermsChecked:  "2026-12-14",
+		AllowedFields: []string{"video title, channel name, view count, publish date and thumbnail, unaltered, linked to the video on YouTube; refreshed within 30 days"},
+		Attribution:   "YouTube and the channel on every video",
+		TTL:           12 * time.Hour,
+		MaxPerDay:     4,
+	},
 	// Riot Data Dragon: League of Legends official static data (no key).
 	"ddragon": {
 		ID:            "ddragon",

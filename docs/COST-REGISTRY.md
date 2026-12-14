@@ -10,6 +10,7 @@ Labels: **[measured]** from code/CI, **[published]** provider's price page or do
 | 1 | Steam News API (keyless) | In use | $0 at every scale [published] | None (no key, no account) | Approved (2026-12-06 public feeds) |
 | 2 | Steam CDN images | In use | $0 | None | In use; terms to confirm (SOURCES.md) |
 | 3 | Publisher news pages/feeds (Blizzard, Riot, Activision, Jagex, Halo Waypoint, Bungie, Wowhead, HLTV…) | In use | $0 | None | Approved (public feeds); legal review pending |
+| 3b | YouTube Data API key (CI only, top videos) | In use once the key is added | $0 at every scale: one daily CI job, independent of user count [Google free quota 10,000 units/day; search 100 calls/day] | None (project has no billing account; going over quota fails safely, it never bills) | Approved 2026-12-14 (founder created the key) |
 | 4 | Gaming press RSS (17 general + per-game sites) | In use | $0 | None | Approved (public feeds); legal review pending |
 | 5 | YouTube channel RSS + @handle page | In use | $0 | None (keyless) | Approved (official/creator feeds) |
 | 6 | Reddit | **Link-out only** since v0.19.0 | $0 | None while `RedditDataAuthorized=false`. Data access would cost $0.24/1,000 calls [published] | Data access **not approved** (mandate §9) |

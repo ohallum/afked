@@ -903,8 +903,25 @@ func canonicalURL(u string) string {
 		u = strings.TrimPrefix(u, p)
 	}
 	u = strings.TrimPrefix(u, "www.")
-	if i := strings.IndexAny(u, "?#"); i >= 0 {
+	u = strings.TrimPrefix(u, "m.")
+	if i := strings.IndexByte(u, '#'); i >= 0 {
 		u = u[:i]
+	}
+	// Keep the parameters that name the page itself (YouTube's ?v=, a
+	// blog's ?p=, a forum's ?id=): every YouTube video is "youtube.com/
+	// watch", so dropping them made all of a game's videos one duplicate.
+	if i := strings.IndexByte(u, '?'); i >= 0 {
+		q, keep := u[i+1:], ""
+		for _, kv := range strings.Split(q, "&") {
+			if k, _, _ := strings.Cut(kv, "="); k == "v" || k == "p" || k == "id" {
+				keep += "&" + kv
+			}
+		}
+		u = strings.TrimRight(u[:i], "/")
+		if keep != "" {
+			return u + "?" + keep[1:]
+		}
+		return u
 	}
 	return strings.TrimRight(u, "/")
 }
