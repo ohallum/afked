@@ -65,6 +65,12 @@
 | P2-8 | Boss fight balance after the founder plays it (boss HP, mana numbers) | S |
 | P2-9 | CoD "Hunter:" trailing colon (not reproduced on current data; needs a screenshot) | S |
 
+- **Other languages** (founder request, 2026-12-14: "we need other language support as well"). Before building, agree on the scope:
+  - App text: overlay, tray and settings strings, which today are hard-coded English. They would move to per-language tables, starting with the most-played languages (ES, PT-BR, DE, FR).
+  - Content: briefings in the player's language. That means the sources' own localized feeds (Blizzard, Riot, Steam and others publish per locale), not machine translation, because a paid translation API would break the Cost Mandate.
+  - Distillation: the buff/nerf and number rules are English patterns, so each language needs its own patterns and tests.
+  - Marketing site and SEO pages per language.
+
 ## P3: future opportunities (approval required; do not build)
 - Referral codes or tracking (sharing exists; the no-referral design is deliberate).
 - Gaming Radar (Steam charts); leaderboards (wait on score verification).

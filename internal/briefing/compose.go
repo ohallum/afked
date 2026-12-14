@@ -157,6 +157,7 @@ func Compose(b Briefing, now time.Time) Plan {
 			}
 		}
 		fillDetail(b, &r, e.Story, now)
+		labelTitle(b, &r, e.Story)
 		p.CatchUp = append(p.CatchUp, r)
 		use(e.Index)
 	}
@@ -270,6 +271,7 @@ func Compose(b Briefing, now time.Time) Plan {
 				r.Label += " · " + pin // "Buff · Mage"
 				r.Pinned = true
 			}
+			labelTitle(b, &r, c.s)
 			if distilled != "" {
 				r.Detail = append(r.Detail, notSaid(r.Text, sizedLines(c.s))...)
 			}
@@ -330,7 +332,7 @@ func Compose(b Briefing, now time.Time) Plan {
 	if len(p.CatchUp) == 0 && quietSince(b, now, 14*24*time.Hour) {
 		var hist []int
 		for i, s := range b.Stories {
-			if s.Earlier && !s.Sponsored && catchOK(s, now) && !otherInSeries(b.GameName, s.Title) && s.Section != intel.Media && s.Section != intel.Viral {
+			if s.Earlier && !s.Sponsored && quietOK(s, now) && !otherInSeries(b.GameName, s.Title) && s.Section != intel.Media && s.Section != intel.Viral {
 				hist = append(hist, i)
 			}
 		}
@@ -851,7 +853,11 @@ var (
 		// Milestone brags and director talk aren't news to act on (founder,
 		// 2026-12-14, Path of Exile 2: "958,000 Concurrent Players!" and a
 		// director's priorities piece filled the catch-up).
-		`|concurrent players|peak (concurrent )?players|player count|copies sold|sales milestone|(director|developer|devs?|producer|ceo) (reveals|talks|discusses|shares|explains) .{0,40}(priorities|plans|vision|thoughts|future))\b`)
+		`|concurrent players|peak (concurrent )?players|player count|players online|copies sold|sales milestone|sells? [\d.,]+ (million|copies)|` +
+		// Never in Catch Up (content audit 2026-12-14 R6): leaks and
+		// speculation, giveaways and code drops, cosmetic variants,
+		// collector boxes, GPU drivers and server-admin settings.
+		`leak(s|ed)?|rumou?r(s|ed)?|speculation|datamin(e|ed|ing|ers?)|giveaways?|g-coin|colou?r variants?|new outfits?|outfit \d|collector'?s box|convars?|server (owners|admins)|game ready driver|gpu drivers?|(director|developer|devs?|producer|ceo) (reveals|talks|discusses|shares|explains) .{0,40}(priorities|plans|vision|thoughts|future))\b`)
 )
 
 // Importance: how much a story matters to someone about to play.
@@ -1118,8 +1124,72 @@ func tagTitle(t string) bool {
 }
 
 // catchOK: the filters every catch-up row passes, the lead included.
+// Nothing older than 60 days is news (content audit 2026-12-14 R7: an Oct
+// 9 Call of Duty teaser was still "useful" in December).
 func catchOK(s Story, now time.Time) bool {
-	return Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now)
+	return Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now) &&
+		!EventPassed(s, now) && (s.Published.IsZero() || now.Sub(s.Published) <= catchMaxAge)
+}
+
+// catchMaxAge: the oldest story a catch-up row may be (a quiet game's
+// dated "Latest" rows reach back a year).
+const catchMaxAge = 60 * 24 * time.Hour
+
+var (
+	// reScheduled: a story about something that happens on a date (a
+	// final, a maintenance window, a stream, a planned update).
+	reScheduled = regexp.MustCompile(`(?i)\b(grand finals?|finals?|playoffs|major|semi-?finals?|quarter-?finals?|match(es)? (day|on)|maintenance|downtime|livestream|stream(s|ing)? (on|at)|broadcast|tune in|watch (it )?live|planning an update|will (go live|launch|release|begin|start)|kicks off|predictions?|preview|countdown|schedule)\b`)
+	reMonthDay  = regexp.MustCompile(`(?i)\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? (\d{1,2})(?:st|nd|rd|th)?(?:\s*(?:and|&|-|–|to)\s*(\d{1,2})(?:st|nd|rd|th)?)?(?:,? (20\d\d))?\b`)
+	rePredict   = regexp.MustCompile(`(?i)\b(predictions?|preview|pick'?em|who will win)\b`)
+)
+
+// EventPassed: a story about a scheduled thing whose dates have all gone
+// by (content audit 2026-12-14 P0-2: CS2 still promised "the best of five
+// Grand Finals on Sunday, December 13th" on the 14th; Delta Force was
+// "planning an update on November 26 and 27"). Predictions for an event
+// are stale a fortnight on, dated or not (R6's Osaka Major picks).
+func EventPassed(s Story, now time.Time) bool {
+	text := s.Title + " " + s.Summary
+	if len(s.Highlights) > 0 {
+		text += " " + s.Highlights[0]
+	}
+	if !reScheduled.MatchString(text) {
+		return false
+	}
+	if rePredict.MatchString(s.Title) && !s.Published.IsZero() && now.Sub(s.Published) > 14*24*time.Hour {
+		return true
+	}
+	ms := reMonthDay.FindAllStringSubmatch(text, -1)
+	if len(ms) == 0 || s.Published.IsZero() {
+		return false
+	}
+	var last time.Time
+	for _, m := range ms {
+		mo, err := time.Parse("Jan", strings.Title(strings.ToLower(m[1][:3])))
+		if err != nil {
+			continue
+		}
+		day, _ := strconv.Atoi(m[2])
+		if m[3] != "" {
+			day, _ = strconv.Atoi(m[3])
+		}
+		if day < 1 || day > 31 {
+			continue
+		}
+		y := s.Published.Year()
+		if m[4] != "" {
+			y, _ = strconv.Atoi(m[4])
+		}
+		at := time.Date(y, mo.Month(), day, 23, 59, 0, 0, now.Location())
+		if m[4] == "" && at.Before(s.Published.AddDate(0, -2, 0)) {
+			at = at.AddDate(1, 0, 0) // "January 14" in a December post
+		}
+		if at.After(last) {
+			last = at
+		}
+	}
+	// A day's grace: time zones, and "today" stories posted the evening before.
+	return !last.IsZero() && now.After(last.Add(12*time.Hour))
 }
 
 var reParens = regexp.MustCompile(`\s*\([^)]*\)`)
@@ -1394,5 +1464,39 @@ func clauseOf(c string) string {
 		if len([]rune(c)) <= 119 {
 			return c + "."
 		}
+	}
+}
+
+// quietOK: a quiet game's dated "Latest" row: the catch-up rules except
+// age, up to a year (nothing older than a year is shown as current;
+// content audit 2026-12-14 R7).
+func quietOK(s Story, now time.Time) bool {
+	return Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now) &&
+		!EventPassed(s, now) && (s.Published.IsZero() || now.Sub(s.Published) <= 365*24*time.Hour)
+}
+
+// labelTitle: on a hub with titles (Call of Duty), every row says which
+// title it is about ("Official · MW4"), shown or filtered (content audit
+// 2026-12-14 §1: stories weren't labelled with their title).
+func labelTitle(b Briefing, r *CatchRow, s Story) {
+	if b.Intel == nil || b.Intel.Pins == nil || !b.Intel.Pins.Filter {
+		return
+	}
+	ps := b.Intel.Pins
+	v := ps.TitleOf(s.Title)
+	if v == "" {
+		v = ps.TitleOf(s.Summary + " " + s.URL)
+	}
+	if v == "" {
+		return
+	}
+	sh := ps.Short(v)
+	if strings.Contains(r.Label, sh) {
+		return
+	}
+	if r.Label == "" {
+		r.Label = sh
+	} else {
+		r.Label += " · " + sh
 	}
 }

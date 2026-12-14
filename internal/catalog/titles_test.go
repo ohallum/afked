@@ -8,7 +8,7 @@ import "testing"
 // nothing chosen shows everything.
 func TestHubTitles(t *testing.T) {
 	p := ProfileFor("steam-1938090")
-	if p == nil || p.Pins == nil || !p.Pins.Filter || len(p.Pins.Values) != 4 {
+	if p == nil || p.Pins == nil || !p.Pins.Filter || len(p.Pins.Values) != 5 {
 		t.Fatalf("CoD hub titles: %+v", p)
 	}
 	ps := p.Pins
@@ -19,7 +19,8 @@ func TestHubTitles(t *testing.T) {
 		"All weapon buffs and nerfs in Modern Warfare 4 & Warzone Season 1": true,
 		"Black Ops 7 Season 1 patch notes":                                  true,
 		"Best BO6 loadouts":                                                 false,
-		"Call of Duty League 2027 schedule":                                 true,
+		"Call of Duty League 2027 schedule":                                 false, // CDL is a title of its own now
+		"Season 1 Reloaded is live":                                         true,
 		"BO70 is not a title":                                               true,
 	} {
 		if got := ps.Keeps(mine, title); got != want {
@@ -28,5 +29,30 @@ func TestHubTitles(t *testing.T) {
 	}
 	if !ps.Keeps(nil, "Call of Duty: Modern Warfare 4 Season 1 Reloaded") {
 		t.Error("nothing chosen shows everything")
+	}
+}
+
+// TestCoDTitleLabels: content audit 2026-12-14 §1. Every Call of Duty story
+// says its title: DMZ is Modern Warfare 4, the Kickoff Classic is CDL.
+func TestCoDTitleLabels(t *testing.T) {
+	ps := ProfileFor("steam-1938090").Pins
+	for title, want := range map[string]string{
+		"DMZ gets PvE mode in Season 1 Reloaded":  "MW4",
+		"#CDL2027 Kickoff Classic | Day 2":        "CDL",
+		"Black Ops 7 Season 1 patch notes":        "BO7",
+		"Warzone Resurgence playlist update":      "WZ",
+		"Call of Duty: Season 1 Reloaded is live": "",
+	} {
+		v := ps.TitleOf(title)
+		got := ""
+		if v != "" {
+			got = ps.Short(v)
+		}
+		if got != want {
+			t.Errorf("%q: %q, want %q", title, got, want)
+		}
+	}
+	if ps.Chosen(nil, "bo7") != nil {
+		t.Error("a Black Ops 7 install filtered titles without a choice")
 	}
 }

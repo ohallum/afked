@@ -491,3 +491,10 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Watch kept one video per game: the duplicate check dropped ?v= so every YouTube link looked the same | internal/briefing:TestEveryVideoIsItsOwnLink |
 | 2026-12-14 | Top videos from any creator come from the daily afked.ai file (no key on the PC; 30-day limit; edition uses base game) | internal/sources:TestTopVideosFromDailyFile |
 | 2026-12-14 | First YouTube run found nothing for 11 games: creators write "CS2", "FFXIV", "Dark Souls 3", not the store name | cmd/videosnap:TestVideoTitlesUseNicknames |
+| 2026-12-14 | Content audit P0-1: undated pages ("first seen") read as new: Hearthstone's September 36.6.3 was "Released 8h ago" | internal/briefing:TestUndatedNeverNews |
+| 2026-12-14 | Content audit P0-1/P0-5: Hearthstone news from Blizzard's dated article list (37.2.2 Dec 10, with its changes) | internal/sources:TestBlizzardArticleListDated |
+| 2026-12-14 | Content audit P0-2: past scheduled events (CS2 Major final, Delta Force's Nov 26 update) stayed as upcoming | internal/briefing:TestPastEventsLeaveCatchUp |
+| 2026-12-14 | Content audit R6: leaks, player counts, sales PR, giveaways, cosmetics, collector boxes, ban notices, convars in Catch Up | internal/briefing:TestNeverInCatchUp |
+| 2026-12-14 | Content audit R7: Catch Up rows older than 60 days (an Oct 9 CoD teaser in December) | internal/briefing:TestCatchUpMaxAge |
+| 2026-12-14 | Content audit R8: hashtags and dangling game names in headlines | internal/briefing:TestTidyHeadline |
+| 2026-12-14 | Content audit §1: no MW4 filter (a current CoD title); every CoD story labelled MW4/BO7/WZ/BO6/CDL | internal/catalog:TestCoDTitleLabels |

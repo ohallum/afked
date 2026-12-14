@@ -410,19 +410,21 @@ func titleChips(m Measurer, b briefing.Briefing, x, y, w float64) ([]Op, []Hit, 
 	for _, t := range b.Titles {
 		on[strings.ToLower(t)] = true
 	}
-	short := func(v string) string {
-		// The shortest of its names that reads as a title ("BO7", "MW4").
-		best := v
-		for _, t := range ps.Terms[v] {
-			if len(t) >= 3 && len(t) < len(best) && strings.ToUpper(t) == t {
-				best = t
-			}
+	short := ps.Short
+	// The install's own titles first (content audit 2026-12-14 §1).
+	vals := append([]string{}, b.TitleFirst...)
+	for _, v := range ps.Values {
+		dup := false
+		for _, f := range vals {
+			dup = dup || f == v
 		}
-		return best
+		if !dup {
+			vals = append(vals, v)
+		}
 	}
 	var ws []float64
 	total := 4.0
-	for _, v := range ps.Values {
+	for _, v := range vals {
 		lw := m.Width(short(v), f) + 18
 		ws = append(ws, lw)
 		total += lw
@@ -434,7 +436,7 @@ func titleChips(m Measurer, b briefing.Briefing, x, y, w float64) ([]Op, []Hit, 
 	ops := []Op{{Kind: OpRoundRect, X: cx, Y: y, W: total, H: h, Radius: h / 2, Fill: T.CardBg, Border: T.Divider, HasBorder: true}}
 	var hits []Hit
 	px := cx + 2
-	for i, v := range ps.Values {
+	for i, v := range vals {
 		col := T.Text3
 		if on[strings.ToLower(v)] || len(on) == 0 {
 			ops = append(ops, Op{Kind: OpRoundRect, X: px, Y: y + 2, W: ws[i], H: h - 4, Radius: (h - 4) / 2, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.45)})

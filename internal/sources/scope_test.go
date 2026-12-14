@@ -9,11 +9,11 @@ import (
 	"afked/internal/catalog"
 )
 
-// TestBO7TitleScope (v0.71 P0.2; audit 2026-12-14 P0-3): a Black Ops 7
-// install shows Black Ops 7, Warzone and general Call of Duty stories and
-// never a story naming only Modern Warfare 4 or Black Ops 6, through the
-// shared relevance step (titles: the edition's defaults). The hub with a
-// player's choice filters the same way; nothing chosen shows everything.
+// TestBO7TitleScope (v0.71 P0.2; content audit 2026-12-14 §1, which
+// overrides audit 2026-12-14 P0-3): Modern Warfare 4 launched Oct 23,
+// 2026 and is a current Call of Duty, so a Black Ops 7 install shows every
+// title until the player chooses (no MW4 filter); its own title comes
+// first and every row is labelled. A player's choice filters.
 func TestBO7TitleScope(t *testing.T) {
 	cat, err := catalog.Load()
 	if err != nil {
@@ -41,9 +41,11 @@ func TestBO7TitleScope(t *testing.T) {
 	}
 	for _, c := range cases {
 		got := keep("steam-1938090@bo7", "", nil, c.T)
-		otherOnly := names(c.T, "MW4", "Modern Warfare 4", "BO6", "Black Ops 6") && !names(c.T, "BO7", "Black Ops 7", "Warzone", "WZ", "Verdansk")
-		if got && otherOnly {
-			t.Errorf("another title's story in Black Ops 7: %q", c.T)
+		if names(c.T, "MW4", "Modern Warfare 4") && !cat.OffTopic("steam-1938090", c.T) && !got {
+			t.Errorf("a Modern Warfare 4 story hidden without a choice: %q", c.T)
+		}
+		if got && !keep("steam-1938090@bo7", "", []string{"Black Ops 7", "Warzone"}, c.T) && !names(c.T, "MW4", "Modern Warfare 4", "BO6", "Black Ops 6", "DMZ", "CDL", "Call of Duty League") {
+			t.Errorf("choosing BO7 + Warzone dropped a story naming neither another title: %q", c.T)
 		}
 		if c.BO7 && !got {
 			t.Errorf("a Black Ops 7 story left out: %q", c.T)
@@ -57,9 +59,9 @@ func TestBO7TitleScope(t *testing.T) {
 			t.Errorf("filtered without a choice: %q", c.T)
 		}
 	}
-	// Black Ops 6 the same way; a player's own choice wins.
-	if keep("steam-1938090@bo6", "", nil, "Black Ops 7 Season 1 patch notes") || !keep("steam-1938090@bo6", "", nil, "BO6 Zombies Directed Mode guide") {
-		t.Error("BO6 scope")
+	// A player's own choice wins.
+	if keep("steam-1938090@bo7", "", []string{"Black Ops 7"}, "MW4 DMZ gets a PvE mode in Season 1 Reloaded") {
+		t.Error("a choice of Black Ops 7 still showed Modern Warfare 4")
 	}
 	if !keep("steam-1938090@bo7", "", []string{"Modern Warfare 4"}, "Modern Warfare 4 open beta PC specs") {
 		t.Error("the player's choice of Modern Warfare 4 shows it")
@@ -159,8 +161,8 @@ func TestEditionGuard(t *testing.T) {
 			t.Errorf("retail WoW lost its own story: %q", in)
 		}
 	}
-	if keep("steam-1938090", "bo7", "DMZ Deep Dive, Part 2: DMZ Early Access Confirmed") {
-		t.Error("Call of Duty (Black Ops 7) shows MW4's DMZ")
+	if !keep("steam-1938090", "bo7", "DMZ gets PvE mode in Modern Warfare 4 Season 1 Reloaded") {
+		t.Error("Call of Duty (Black Ops 7) hid a current Modern Warfare 4 story (content audit 2026-12-14 §1)")
 	}
 	if !keep("steam-1938090", "bo7", "Warzone Season 1 Reloaded patch notes") {
 		t.Error("Call of Duty lost Warzone")

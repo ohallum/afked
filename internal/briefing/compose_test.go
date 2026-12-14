@@ -160,8 +160,10 @@ func TestComposeLeakLabelled(t *testing.T) {
 	b.Opportunities = nil
 	b.Stories[0].Claim = intel.ClaimSpeculation
 	p := Compose(b, composeNow)
-	if len(p.CatchUp) != 1 || p.CatchUp[0].Label != "Speculation" {
-		t.Fatalf("got %+v", p.CatchUp)
+	// Content audit 2026-12-14 R6: a leak is never in Catch Up (Fortnite's
+	// row 1 was a DDLC leak); it stays labelled Speculation elsewhere.
+	if len(p.CatchUp) != 0 {
+		t.Fatalf("a leak took a catch-up row: %+v", p.CatchUp)
 	}
 }
 
@@ -256,7 +258,7 @@ func TestCatchUpRowsStateSomething(t *testing.T) {
 	b := Build(Input{GameKey: "steam-578080", GameName: "PUBG: BATTLEGROUNDS", Now: composeNow, CachedAt: composeNow, Settings: store.Settings{FirstRunLookbackD: 30},
 		Items: []sources.Item{
 			mk("a", "Update 44.2 Is Live on Live Servers", "Hello, PUBG fans. Erangel gets a rebuilt bridge district and two new vehicles. More soon", 24*time.Hour),
-			mk("b", "New Outfit 4 for Ed, Lily, and E. Honda coming Dec 17!", "Welcome to the Club. Ed's beachwear captures his cool yet edgy side. More", 30*time.Hour),
+			mk("b", "New stage Snowfall Shrine coming Dec 17!", "Welcome to the Club. The shrine stage adds breakable walls on both sides. More", 30*time.Hour),
 		}})
 	p := Compose(b, composeNow)
 	got := map[string]string{}
@@ -266,8 +268,8 @@ func TestCatchUpRowsStateSomething(t *testing.T) {
 		}
 	}
 	for title, want := range map[string]string{
-		"Update 44.2 Is Live on Live Servers":                    "Erangel gets a rebuilt bridge district and two new vehicles.",
-		"New Outfit 4 for Ed, Lily, and E. Honda coming Dec 17!": "Ed's beachwear captures his cool yet edgy side.",
+		"Update 44.2 Is Live on Live Servers":      "Erangel gets a rebuilt bridge district and two new vehicles.",
+		"New stage Snowfall Shrine coming Dec 17!": "The shrine stage adds breakable walls on both sides.",
 	} {
 		found := false
 		for k, v := range got {

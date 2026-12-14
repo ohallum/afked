@@ -304,9 +304,10 @@ type Briefing struct {
 	// umbrella Call of Duty entry played as Black Ops 7).
 	PlayedEdition string
 	IntelPrefs    store.IntelPrefs
-	// Titles: a hub's titles in effect (the player's choice, else the
-	// install's edition; none = every title).
+	// Titles: a hub's titles in effect (the player's choice; none = every
+	// title). TitleFirst: the install's own titles, listed first.
 	Titles         []string
+	TitleFirst     []string
 	EntityIcons    map[string]string // official entity icons (e.g. LoL champions via Data Dragon)
 	LatestPatch    *Story
 	LatestPatchNew bool   // not shown to this player before
@@ -471,6 +472,7 @@ func Score(it sources.Item, clicks map[sources.Category]int, now time.Time) floa
 func Build(in Input) Briefing {
 	// Text cached before a cleaning fix still shows clean (founder,
 	// 2026-12-14: "Winterspring Blood Sample ()" in a stored highlight).
+	var undated []string
 	if len(in.Items) > 0 {
 		items := make([]sources.Item, 0, len(in.Items))
 		for _, it := range in.Items {
@@ -480,7 +482,21 @@ func Build(in Input) Briefing {
 			if reBrag.MatchString(it.Title) && !reBragUseful.MatchString(it.Title) {
 				continue // a player-count brag, nothing to act on (audit v0.86 AH1: "958,000 Concurrent Players!")
 			}
+			// Real publish dates only (content audit 2026-12-14 P0-1): a
+			// page without dates was stamped "first seen", so a September
+			// Hearthstone patch read "Released 8h ago". A headline's
+			// "[Updated 9/29/2026]" is a date; anything else undated is
+			// never new and never shown as news.
+			if it.Undated {
+				if d := sources.UpdatedPrefixDate(it.Title); !d.IsZero() {
+					it.Published, it.Undated = d, false
+				} else {
+					undated = append(undated, it.Title)
+					continue
+				}
+			}
 			it.Title, it.Summary = sources.TidyCaps(sources.TidyBrackets(it.Title)), sources.TidyBrackets(it.Summary)
+			it.Title = TidyHeadline(it.Title, in.GameName)
 			if strings.EqualFold(strings.TrimSpace(it.Summary), "null") {
 				it.Summary = "" // a feed's empty field, as text
 			}
@@ -547,6 +563,9 @@ func Build(in Input) Briefing {
 		if len(b.Examples[r]) < 3 {
 			b.Examples[r] = append(b.Examples[r], t)
 		}
+	}
+	for _, t := range undated {
+		drop("no publish date", t)
 	}
 	// Founder Cost Mandate §9: no Reddit content without authorization.
 	{
@@ -709,6 +728,7 @@ func Build(in Input) Briefing {
 			ed = e
 		}
 		b.Titles = in.Intel.Pins.Chosen(in.IntelPrefs.Pins, ed)
+		b.TitleFirst = in.Intel.Pins.Defaults[ed]
 	}
 	b.GameStatus = in.Status
 	tagIntel(b.Stories, in.Intel, in.IntelPrefs.Reveal)
@@ -2527,4 +2547,35 @@ func stem(w string) string {
 		}
 	}
 	return w
+}
+
+var (
+	reHashtag     = regexp.MustCompile(`\s#[\p{L}_][\p{L}\p{N}_]*`)
+	reTrailingSep = regexp.MustCompile(`[\s|\-–—:]+$`)
+	reLeadingSep  = regexp.MustCompile(`^[\s|\-–—:]+`)
+)
+
+// TidyHeadline: a headline as a reader wants it (content audit 2026-12-14
+// R8): no hashtags ("Anastasya's Character Trailer #Anastasya
+// #TeyvatVSPhanes"), no game name hanging off either end ("ELDEN RING -
+// Community Quests", "… | Genshin Impact") when the rest says enough, and
+// no dangling separator. Numbers after "#" ("Community Update #36") stay.
+func TidyHeadline(t, game string) string {
+	t = strings.TrimSpace(reHashtag.ReplaceAllString(" "+t, ""))
+	if game != "" {
+		g := strings.ToLower(game)
+		lt := strings.ToLower(t)
+		if i := strings.LastIndex(lt, g); i > 0 && i+len(g) == len(lt) {
+			if rest := reTrailingSep.ReplaceAllString(t[:i], ""); len(rest) < len(t[:i]) && strings.ContainsAny(t[len(rest):i], "|-–—") && len(strings.Fields(rest)) >= 3 {
+				t = rest
+			}
+		}
+		if strings.HasPrefix(strings.ToLower(t), g) {
+			rest := t[len(g):]
+			if r := reLeadingSep.ReplaceAllString(rest, ""); len(r) < len(rest) && strings.ContainsAny(rest[:len(rest)-len(r)], "|-–—") && len(strings.Fields(r)) >= 2 {
+				t = r
+			}
+		}
+	}
+	return strings.TrimSpace(reTrailingSep.ReplaceAllString(t, ""))
 }

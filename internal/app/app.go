@@ -1357,6 +1357,9 @@ func mergeItems(fresh []sources.Item, cached *store.CachedNews) []sources.Item {
 	}
 	for _, it := range fresh {
 		if old, ok := byID[it.ID]; ok && it.Undated {
+			if !old.Undated {
+				continue // an earlier fetch read its real date (and its changes): keep that
+			}
 			it.Published = old.Published // keep "first seen", don't make old news new
 		}
 		byID[it.ID] = it

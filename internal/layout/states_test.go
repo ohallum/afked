@@ -147,7 +147,7 @@ func TestPinControl(t *testing.T) {
 	cod := briefing.Briefing{GameName: "Call of Duty", Intel: catalog.ProfileFor("steam-1938090"), Titles: []string{"Black Ops 7", "Warzone"}}
 	ops2, hits2, _ := titleChips(ApproxMeasurer{}, cod, 0, 0, 700)
 	tx := opsText(ops2)
-	for _, want := range []string{"BO7", "BO6", "MW4", "Warzone"} {
+	for _, want := range []string{"BO7", "BO6", "MW4", "WZ", "CDL"} {
 		if !strings.Contains(tx, want) {
 			t.Errorf("title chips lack %s: %s", want, tx)
 		}

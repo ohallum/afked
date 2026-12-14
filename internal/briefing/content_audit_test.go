@@ -1,0 +1,130 @@
+package briefing
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"afked/internal/sources"
+	"afked/internal/store"
+)
+
+func auditItem(id, title, sum string, age time.Duration) sources.Item {
+	return sources.Item{ID: id, Title: title, Summary: sum, URL: "https://example.com/" + id, Source: "Official", Kind: "official", Role: "official", Official: true, Published: composeNow.Add(-age)}
+}
+
+func catchTexts(items []sources.Item, game string) []string {
+	b := Build(Input{GameKey: "g", GameName: game, Now: composeNow, CachedAt: composeNow, Settings: store.Settings{FirstRunLookbackD: 30}, Items: items})
+	var out []string
+	for _, r := range Compose(b, composeNow).CatchUp {
+		out = append(out, r.Text)
+	}
+	return out
+}
+
+// TestUndatedNeverNews: content audit 2026-12-14 P0-1. A page without
+// dates was stamped "first seen", so Hearthstone's September 36.6.3 patch
+// read "Released 8h ago". Undated items are never news; "[Updated
+// 9/29/2026]" is a real date.
+func TestUndatedNeverNews(t *testing.T) {
+	old := auditItem("a", "36.6.3 Patch Notes", "Fixed a bug with Arena drafts.", time.Hour)
+	old.Undated = true
+	upd := auditItem("b", "[Updated 9/29/2026] 36.6 Patch Notes", "Fixed a bug with Arena drafts.", time.Hour)
+	upd.Undated = true
+	b := Build(Input{GameKey: "bnet-hearthstone", GameName: "Hearthstone", Now: composeNow, CachedAt: composeNow, Settings: store.Settings{FirstRunLookbackD: 30}, Items: []sources.Item{old, upd}})
+	for _, s := range b.Stories {
+		if s.ID == "a" {
+			t.Fatal("an undated item became a story")
+		}
+		if s.ID == "b" && s.Published.Year() == composeNow.Year() && s.Published.Month() == composeNow.Month() && s.Published.Day() == composeNow.Day() {
+			t.Fatal("the [Updated] date was ignored")
+		}
+	}
+	if b.LatestPatch != nil && b.LatestPatch.ID == "a" {
+		t.Fatal("an undated patch became the latest patch")
+	}
+	if d := sources.UpdatedPrefixDate("[Updated 9/29/2026] 36.6 Patch Notes"); d.Month() != time.September || d.Day() != 29 {
+		t.Fatalf("prefix date: %v", d)
+	}
+}
+
+// TestPastEventsLeaveCatchUp: content audit 2026-12-14 P0-2. CS2 still
+// promised Sunday's Grand Finals on Monday; Delta Force was "planning an
+// update on November 26 and 27" in December.
+func TestPastEventsLeaveCatchUp(t *testing.T) {
+	now := time.Date(2026, 12, 14, 18, 0, 0, 0, time.UTC)
+	cases := []struct {
+		s    Story
+		want bool
+	}{
+		{Story{Item: sources.Item{Title: "The PGL Singapore Major Grand Finals", Summary: "Both teams have everything to play for in the best of five Grand Finals on Sunday, December 13th.", Published: now.Add(-50 * time.Hour)}}, true},
+		{Story{Item: sources.Item{Title: "Update schedule", Summary: "We're planning an update on November 26 and 27.", Published: now.AddDate(0, 0, -20)}}, true},
+		{Story{Item: sources.Item{Title: "Osaka Major predictions", Published: now.AddDate(0, 0, -48)}}, true},
+		{Story{Item: sources.Item{Title: "BCCA: Fury of the Sunwell Arrives January 14", Summary: "Maintenance and launch on January 14.", Published: now.AddDate(0, 0, -3)}}, false},
+		{Story{Item: sources.Item{Title: "Grand Finals tonight", Summary: "Tune in December 14 at 7pm.", Published: now.Add(-3 * time.Hour)}}, false},
+		{Story{Item: sources.Item{Title: "Patch 12.1.7 hotfixes", Summary: "Barrier reduced by 30 on December 2.", Published: now.AddDate(0, 0, -10)}}, false},
+	}
+	for _, c := range cases {
+		if got := EventPassed(c.s, now); got != c.want {
+			t.Errorf("%q: got %v want %v", c.s.Title, got, c.want)
+		}
+	}
+}
+
+// TestNeverInCatchUp: content audit 2026-12-14 R6. Leaks, player counts,
+// sales PR, giveaways, cosmetics, merch, ban notices and server-admin
+// settings never take a catch-up row; a real change still does.
+func TestNeverInCatchUp(t *testing.T) {
+	for _, title := range []string{
+		"Fortnite leak reveals Doki Doki Literature Club collab",
+		"Path of Exile 2 Sees Nearly a Million Players Online",
+		"Street Fighter 6 Sells 8 Million Worldwide!",
+		"Creator giveaways: 10x 1,000 G-Coin codes",
+		"Two new colour variants for the Rachetta Outfit",
+		"Max players now just looks at the convar you set on your server",
+		"Madrinas x DayZ Collector's Box",
+		"Weekly Bans Notice",
+	} {
+		got := catchTexts([]sources.Item{auditItem("x", title, "Details inside.", 5*time.Hour)}, "Some Game")
+		if len(got) != 0 {
+			t.Errorf("%q took a catch-up row: %v", title, got)
+		}
+	}
+	if got := catchTexts([]sources.Item{auditItem("y", "Season 6 is now live with a new hero", "Hudson joins the roster.", 5*time.Hour)}, "Overwatch 2"); len(got) == 0 {
+		t.Error("a real season launch lost its row")
+	}
+}
+
+// TestCatchUpMaxAge: content audit 2026-12-14 R7. Nothing older than 60
+// days takes a catch-up row (an Oct 9 CoD teaser was "still useful" in
+// December).
+func TestCatchUpMaxAge(t *testing.T) {
+	s := Story{Item: sources.Item{Title: "New map Ministry arrives in Season 1", Published: composeNow.AddDate(0, 0, -66)}}
+	if catchOK(s, composeNow) {
+		t.Fatal("a 66-day-old story passed the catch-up filter")
+	}
+	s.Published = composeNow.AddDate(0, 0, -20)
+	if !catchOK(s, composeNow) {
+		t.Fatal("a 20-day-old content story was refused")
+	}
+}
+
+// TestTidyHeadline: content audit 2026-12-14 R8. No hashtags, no game name
+// hanging off a headline, no dangling separators.
+func TestTidyHeadline(t *testing.T) {
+	for in, want := range map[string]string{
+		"Anastasya's Character Trailer (Extract 6) | Genshin Impact #Anastasya #TeyvatVSPhanes": "Anastasya's Character Trailer (Extract 6)",
+		"ELDEN RING - Community Quests":               "Community Quests",
+		"Community Update #36 A Very Moddy Christmas": "Community Update #36 A Very Moddy Christmas",
+		"ELDEN RING -":                 "ELDEN RING",
+		"ELDEN RING NIGHTREIGN is out": "ELDEN RING NIGHTREIGN is out",
+	} {
+		g := "Genshin Impact"
+		if strings.Contains(in, "ELDEN") {
+			g = "ELDEN RING"
+		}
+		if got := TidyHeadline(in, g); got != want {
+			t.Errorf("%q → %q, want %q", in, got, want)
+		}
+	}
+}

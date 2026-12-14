@@ -1413,10 +1413,11 @@
     ]
    },
    "values": [
-    "Black Ops 7",
-    "Black Ops 6",
     "Modern Warfare 4",
-    "Warzone"
+    "Black Ops 7",
+    "Warzone",
+    "Black Ops 6",
+    "CDL"
    ],
    "terms": {
     "Black Ops 7": [
@@ -1438,6 +1439,13 @@
      "WZ",
      "Verdansk",
      "Resurgence"
+    ],
+    "CDL": [
+     "CDL",
+     "Call of Duty League",
+     "CDL2027",
+     "Kickoff Classic",
+     "Champs"
     ]
    }
   },

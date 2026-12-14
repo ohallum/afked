@@ -514,9 +514,6 @@
             "Black Ops VII"
           ],
           "exclude": [
-            "Modern Warfare 4",
-            "MW4",
-            "DMZ",
             "Black Ops 6",
             "BO6",
             "Modern Warfare III",
@@ -536,9 +533,6 @@
             "BO6"
           ],
           "exclude": [
-            "Modern Warfare 4",
-            "MW4",
-            "DMZ",
             "Black Ops 7",
             "BO7"
           ]
@@ -1396,11 +1390,11 @@
         {
           "id": "blizzard-hs-news",
           "name": "Blizzard (Hearthstone)",
-          "url": "https://news.blizzard.com/en-us/hearthstone",
+          "url": "https://hearthstone.blizzard.com/en-us/api/blog/articleList/?page=1&pageSize=12",
           "kind": "official",
           "role": "official",
           "linkPattern": "^/en-us/(article|hearthstone)/[0-9]+/[a-z0-9-]+",
-          "max": 8
+          "max": 10
         }
       ],
       "creators": [

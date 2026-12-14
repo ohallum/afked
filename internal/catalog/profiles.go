@@ -373,7 +373,10 @@ type PinSet struct {
 	Defaults map[string][]string `json:"defaults,omitempty"`
 }
 
-// Chosen: the player's choice, else the edition's defaults, else none.
+// Chosen: the player's choice, else none (every title). An install's
+// own title only comes first (content audit 2026-12-14 §1, overriding
+// the earlier default filter: Modern Warfare 4 is a current Call of Duty
+// and a Black Ops 7 install hid it).
 func (p *PinSet) Chosen(chosen []string, edition string) []string {
 	if p == nil || !p.Filter {
 		return nil
@@ -384,7 +387,54 @@ func (p *PinSet) Chosen(chosen []string, edition string) []string {
 	if len(chosen) > 0 {
 		return chosen
 	}
-	return p.Defaults[edition]
+	return nil
+}
+
+// Short: a title's shortest name that reads as one ("BO7", "MW4"), for
+// chips and story labels.
+func (p *PinSet) Short(v string) string {
+	best := v
+	if p == nil {
+		return best
+	}
+	for _, t := range p.Terms[v] {
+		if len(t) >= 2 && len(t) < len(best) && strings.ToUpper(t) == t {
+			best = t
+		}
+	}
+	return best
+}
+
+// TitleOf: the title a headline is about, by any of its names ("DMZ gets
+// PvE mode" is Modern Warfare 4), or "" (general news).
+func (p *PinSet) TitleOf(text string) string {
+	if p == nil {
+		return ""
+	}
+	t := " " + strings.ToLower(text) + " "
+	for _, v := range p.Values {
+		for _, n := range append([]string{v}, p.Terms[v]...) {
+			n = strings.ToLower(strings.TrimSpace(n))
+			if n == "" {
+				continue
+			}
+			for i := strings.Index(t, n); i >= 0; {
+				a, z := t[i-1], byte(' ')
+				if i+len(n) < len(t) {
+					z = t[i+len(n)]
+				}
+				if !isAlnum(a) && !isAlnum(z) {
+					return v
+				}
+				j := strings.Index(t[i+1:], n)
+				if j < 0 {
+					break
+				}
+				i += 1 + j
+			}
+		}
+	}
+	return ""
 }
 
 // AllTitles: the player switched every title off, which shows them all

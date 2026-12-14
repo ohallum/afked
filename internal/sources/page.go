@@ -2,6 +2,7 @@ package sources
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -55,12 +56,29 @@ func (f *FeedFetcher) fetchPage(ctx context.Context, fd Feed) ([]Item, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", fd.Name, err)
 	}
+	if t := strings.TrimSpace(page); strings.HasPrefix(t, "[") || strings.HasPrefix(t, "{") {
+		// Blizzard's own article list (hearthstone.blizzard.com/…/api/blog/
+		// articleList): real publish times and the full post, no page to
+		// open (content audit 2026-12-14 P0-1/P0-5: the news page has no
+		// dates and stopped weeks back).
+		if items := ParseBlizzardArticles([]byte(t), fd); len(items) > 0 {
+			return items, nil
+		}
+		return nil, fmt.Errorf("%s: no articles in the list", fd.Name)
+	}
 	items := ParsePageLinks(page, fd)
 	if len(items) == 0 {
 		return nil, fmt.Errorf("%s: no article links matched", fd.Name)
 	}
-	// Open the newest two articles: changes, image, real publish date.
-	for i := 0; i < len(items) && i < 2; i++ {
+	// Open the newest two articles (changes, image, real publish date),
+	// and up to four more that the list gives no date for: an undated item
+	// is never shown as news (content audit 2026-12-14 P0-1).
+	opened := 0
+	for i := 0; i < len(items) && opened < 6; i++ {
+		if i >= 2 && !items[i].Undated {
+			continue
+		}
+		opened++
 		art, err := f.get(ctx, items[i].URL, 4<<20)
 		if err != nil {
 			continue
@@ -137,6 +155,9 @@ func ParsePageLinks(page string, fd Feed) []Item {
 			}
 		}
 		if it.Published.IsZero() {
+			it.Published = UpdatedPrefixDate(title)
+		}
+		if it.Published.IsZero() {
 			it.Published, it.Undated = time.Now(), true
 		}
 		it.Category = Classify(it.Title, "", nil)
@@ -161,6 +182,24 @@ func EnrichFromArticle(it *Item, html string) {
 			it.Published, it.Undated = t, false
 		}
 	}
+	// Sites without the meta tag (Blizzard's news) put the date in their
+	// structured data ("datePublished", or Blizzard's "publish").
+	if it.Undated {
+		if m := reLDDate.FindStringSubmatch(html); m != nil {
+			if t := parseDate(m[1]); !t.IsZero() {
+				it.Published, it.Undated = t, false
+			}
+		}
+	}
+	if it.Undated {
+		if m := reMsDate.FindStringSubmatch(html); m != nil {
+			var ms int64
+			fmt.Sscan(m[1], &ms)
+			if t := time.UnixMilli(ms).UTC(); t.Year() >= 2015 && t.Before(time.Now().Add(48*time.Hour)) {
+				it.Published, it.Undated = t, false
+			}
+		}
+	}
 	body := reScripts.ReplaceAllString(html, " ")
 	if m := reArticle.FindStringSubmatch(body); m != nil {
 		body = m[2]
@@ -180,4 +219,91 @@ func EnrichFromArticle(it *Item, html string) {
 		it.Summary = Excerpt(CleanText(body))
 	}
 	it.Category = Classify(it.Title, CleanText(body), nil)
+}
+
+// reLDDate: a page's own publish date in its structured data.
+var reLDDate = regexp.MustCompile(`"(?:datePublished|publish|publishedAt|published_at)"\s*:\s*"(20\d\d-\d\d-\d\dT[^"]+)"`)
+
+// reMsDate: Blizzard's page data gives the publish time in Unix ms.
+var reMsDate = regexp.MustCompile(`"publish"\s*:\s*(1[6-9]\d{11})\b`)
+
+// reUpdatedPrefix: "[Updated 9/29/2026] 36.6 Patch Notes".
+var reUpdatedPrefix = regexp.MustCompile(`(?i)^\[updated (\d{1,2})/(\d{1,2})/(20\d\d)\]`)
+
+// UpdatedPrefixDate: the date in an "[Updated M/D/YYYY]" headline prefix,
+// or zero. A real date beats "first seen" (audit 2026-12-14 P0-1: a
+// September Hearthstone patch was "Released 8h ago").
+func UpdatedPrefixDate(title string) time.Time {
+	m := reUpdatedPrefix.FindStringSubmatch(strings.TrimSpace(title))
+	if m == nil {
+		return time.Time{}
+	}
+	t, err := time.Parse("1/2/2006", m[1]+"/"+m[2]+"/"+m[3])
+	if err != nil {
+		return time.Time{}
+	}
+	return t.Add(12 * time.Hour)
+}
+
+// ParseBlizzardArticles reads a Blizzard site's article list (JSON): title,
+// summary, publish time (Unix ms), image and the post's own text for its
+// changes. Links go to the post on news.blizzard.com.
+func ParseBlizzardArticles(b []byte, fd Feed) []Item {
+	var list []struct {
+		ID        json.Number `json:"id"`
+		BlogID    json.Number `json:"blogId"`
+		Title     string      `json:"title"`
+		Slug      string      `json:"slug"`
+		Summary   string      `json:"summary"`
+		Content   string      `json:"content"`
+		Publish   int64       `json:"publish"`
+		URL       string      `json:"defaultUrl"`
+		Thumbnail struct {
+			URL string `json:"url"`
+		} `json:"thumbnail"`
+	}
+	if json.Unmarshal(b, &list) != nil {
+		return nil
+	}
+	max := fd.Max
+	if max <= 0 {
+		max = 10
+	}
+	var out []Item
+	for _, a := range list {
+		id := string(a.BlogID)
+		if id == "" {
+			id = string(a.ID)
+		}
+		title := CleanText(a.Title)
+		if id == "" || len(title) < 4 || a.Publish <= 0 {
+			continue
+		}
+		path := "/en-us/article/" + id
+		if a.Slug != "" {
+			path += "/" + a.Slug
+		}
+		it := Item{ID: fd.ID + ":" + path, Title: title, Summary: Truncate(CleanText(a.Summary), 260), URL: "https://news.blizzard.com" + path,
+			Source: fd.Name, Publisher: fd.Name, Kind: fd.Kind, Role: fd.Role, Official: fd.Kind == "official",
+			Published: time.UnixMilli(a.Publish).UTC(), Image: CleanImageURL(a.Thumbnail.URL)}
+		if strings.HasPrefix(it.Image, "//") {
+			it.Image = "https:" + it.Image
+		}
+		it.Category = Classify(it.Title, it.Summary, nil)
+		if a.Content != "" {
+			n := HighlightLimit(it.Category, it.Title)
+			if it.Category == CatPatch {
+				n = 12
+			}
+			it.Highlights = ExtractHighlights(a.Content, n)
+			if g := ExtractGroups(a.Content); len(g) > 0 {
+				it.Groups = g
+			}
+		}
+		out = append(out, it)
+		if len(out) == max {
+			break
+		}
+	}
+	return out
 }
