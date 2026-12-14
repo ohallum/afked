@@ -515,6 +515,7 @@
           "exclude": [
             "Modern Warfare 4",
             "MW4",
+            "DMZ",
             "Black Ops 6",
             "BO6",
             "Modern Warfare III",
@@ -536,6 +537,7 @@
           "exclude": [
             "Modern Warfare 4",
             "MW4",
+            "DMZ",
             "Black Ops 7",
             "BO7"
           ]
@@ -1339,7 +1341,20 @@
             "Classic Era",
             "Anniversary",
             "Hardcore",
-            "Season of Discovery"
+            "Season of Discovery",
+            "Barrow Deeps",
+            "Hyjal Summit",
+            "Blackmaw Hold",
+            "Anara Chillwind",
+            "Tier 0.5"
+          ],
+          "include": [
+            "Midnight",
+            "The War Within",
+            "Patch 12.",
+            "Delves",
+            "Mythic+",
+            "Retail"
           ]
         }
       ],

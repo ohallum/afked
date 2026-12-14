@@ -22,13 +22,35 @@ func InScope(ed *catalog.Edition, it Item) bool {
 	return MentionsAny(it.Title, ed.Include) || MentionsAny(Truncate(it.Summary, 400), ed.Include)
 }
 
-// ScopeFilter: InScope for a game key through the catalog (nil-safe).
+// ScopeFilter: InScope for a game key through the catalog (nil-safe);
+// a plain key gets the base guard (BaseInScope).
 func ScopeFilter(cat *catalog.Catalog) func(key string, it Item) bool {
 	return func(key string, it Item) bool {
 		g := cat.LookupKey(key)
 		if g == nil {
 			return true
 		}
-		return InScope(g.EditionOf(key), it)
+		if ed := g.EditionOf(key); ed != nil {
+			return InScope(ed, it)
+		}
+		return BaseInScope(g, it)
 	}
+}
+
+// BaseInScope: the edition guard for a game's plain key (audit v0.86 P0-1,
+// rule 8: retail World of Warcraft showed WoW Forever raids and hotfixes).
+// A game with a "retail" edition: its plain key is retail, so a headline
+// naming another edition (Forever, Classic, their raids) goes unless it
+// also names retail's own (Midnight, Patch 12). Hubs with titles (Call of
+// Duty) filter by the player's titles instead (catalog pins).
+func BaseInScope(g *catalog.Game, it Item) bool {
+	if g == nil {
+		return true
+	}
+	for _, e := range g.Editions {
+		if e.ID == "retail" {
+			return !MentionsAny(it.Title, e.Exclude) || MentionsAny(it.Title, e.Include)
+		}
+	}
+	return true
 }

@@ -39,7 +39,7 @@ func Relevant(cat *catalog.Catalog, key, edition string, chosen []string, items 
 		if !it.Official && it.Role != "official" && cat.OffTopic(key, it.Title) {
 			continue
 		}
-		if !InScope(ed, it) {
+		if !InScope(ed, it) || (ed == nil && !BaseInScope(g, it)) {
 			continue
 		}
 		if len(titles) > 0 && !pins.Keeps(titles, it.Title) {

@@ -126,3 +126,43 @@ func TestChapterBuildQualifiers(t *testing.T) {
 		}
 	}
 }
+
+// TestEditionGuard (audit v0.86 P0-1, rule 8): retail World of Warcraft
+// shows no WoW Forever raids or hotfixes; Call of Duty played as Black
+// Ops 7 shows no MW4 or its DMZ, even when the headline doesn't say MW4.
+func TestEditionGuard(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	keep := func(key, ed, title string) bool {
+		return len(Relevant(cat, key, ed, nil, []Item{{Title: title, Official: true}})) == 1
+	}
+	for _, out := range []string{
+		"More Changes to Anara Chillwind in Hyjal Summit - WoW: Forever Hotfixes for December 11th",
+		"Massive WoW: Forever Raid Nerfs to Barrow Deeps and Hyjal Summit - 25% Melee Damage Across the Board",
+		"Blizzard Increasing Item Level of Some Drops in Barrow Deeps and Hyjal Summit Raids",
+		"How to Earn Tier 0.5 Gear in WoW: Forever - Gear Up for Raid",
+	} {
+		if keep("bnet-wow", "forever", out) {
+			t.Errorf("retail WoW shows a Forever story: %q", out)
+		}
+		if !keep("bnet-wow@forever", "", out) {
+			t.Errorf("WoW Forever lost its own story: %q", out)
+		}
+	}
+	for _, in := range []string{
+		"More Talebound Nerfs on Normal Difficulty - Patch 12.1.7 Hotfixes for December 11th",
+		"Discover Midnight: Echoes of the Worldcore, Talebound, the WoW: Forever Podcast, and More in WoW Weekly",
+	} {
+		if !keep("bnet-wow", "", in) {
+			t.Errorf("retail WoW lost its own story: %q", in)
+		}
+	}
+	if keep("steam-1938090", "bo7", "DMZ Deep Dive, Part 2: DMZ Early Access Confirmed") {
+		t.Error("Call of Duty (Black Ops 7) shows MW4's DMZ")
+	}
+	if !keep("steam-1938090", "bo7", "Warzone Season 1 Reloaded patch notes") {
+		t.Error("Call of Duty lost Warzone")
+	}
+}
