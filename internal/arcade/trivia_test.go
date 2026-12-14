@@ -63,3 +63,31 @@ func TestQuizOrderRandom(t *testing.T) {
 		t.Fatalf("10 runs started with only %d different questions", len(firsts))
 	}
 }
+
+// TestAnswerPositionsEven (audit v0.86 P1: "pressing 1 on every question
+// scored 6/11"): over many runs the right answer sits in each of the four
+// places about equally (24–26%), so always pressing one key scores about
+// 25%. (6 of 11 is a ~3% streak at 25%.)
+func TestAnswerPositionsEven(t *testing.T) {
+	cnt := make([]int, TriviaChoices)
+	n := 0
+	for seed := uint64(1); seed < 300; seed++ {
+		r := NewTrivia(Flight, seed*104729+3, false)
+		for i, q := range r.Qs {
+			if len(r.Opts[i]) != TriviaChoices {
+				t.Fatalf("%s has %d choices", q.ID, len(r.Opts[i]))
+			}
+			for k, o := range r.Opts[i] {
+				if o == q.Answer {
+					cnt[k]++
+				}
+			}
+			n++
+		}
+	}
+	for k, c := range cnt {
+		if f := float64(c) / float64(n); f < 0.24 || f > 0.26 {
+			t.Fatalf("answer in place %d %.1f%% of the time: %v", k+1, 100*f, cnt)
+		}
+	}
+}
