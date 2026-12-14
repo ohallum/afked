@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.81.1",
+  "date": "2026-12-14",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "A story led by another game (\"GTA 6 mod lets players … play Minecraft\") no longer shows in the game it only mentions."
+   }
+  ]
+ },
+ {
   "version": "0.81.0",
   "date": "2026-12-14",
   "changes": [

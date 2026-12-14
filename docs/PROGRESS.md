@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-14 — v0.81.1: a regression found by replaying Obie's cache
+- v0.81.0's "outside game names" step hid GTA 6 from the "another game leads the headline" check, so the GTA 6 mod story was back in Minecraft. Fixed, with TestOutsideGameLeads.
+- `cmd/afked-audit -dump` now includes Story View for every story: 452 stories replayed clean.
+
 ## 2026-12-14 — v0.81.0: Obie's v0.79.0 beta audit (9 news rules, P0–P2)
 - **Every news fix in the shared pipeline (rule 9):**
   - One relevance step (`sources.Relevant`) used by the app and by `cmd/afked-audit`, which now dumps every tab (`-dump`) from a real cache.

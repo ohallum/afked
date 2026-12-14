@@ -272,3 +272,5 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 9. My Builds: compare two WoW Forever talent builds: "Different talents" lists them. Share: the card shows Class and Points. Import a build whose name exists: it becomes "… (imported)".
 10. Arcade › Don't Stand in the Fire: the clock stays at 0:00 during the "ENCOUNTER 01/20" count. Practice Mechanic › Living Bomb: each round starts at 100 HP.
 
+## AC. v0.81.1
+1. Minecraft: no "GTA 6 mod lets players browse the internet…" story on any tab.

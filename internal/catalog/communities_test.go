@@ -108,3 +108,19 @@ func TestOwnNameInsideOutsideName(t *testing.T) {
 		t.Fatal("Starfield's own news marked off-topic")
 	}
 }
+
+// TestOutsideGameLeads: an outside game leading the headline is still that
+// game's story even when this one is named later ("GTA 6 mod lets players
+// browse the internet and play Minecraft").
+func TestOutsideGameLeads(t *testing.T) {
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.OffTopic("mojang-minecraft", "GTA 6 mod lets players browse the internet and play Minecraft") {
+		t.Fatal("GTA 6 story kept in Minecraft")
+	}
+	if c.OffTopic("mojang-minecraft", "Minecraft x GTA 6 crossover map is wild") {
+		t.Fatal("a crossover is both games'")
+	}
+}

@@ -91,6 +91,17 @@ func writeDump(dir, key string, b briefing.Briefing, now time.Time) {
 			}
 		}
 	}
+	// Story View for every story (audit 2026-12-14 §4: "open a story and
+	// check the 9 rules there").
+	for i := range b.Stories {
+		fmt.Fprintf(&sb, "\n===== Story %d =====\n", i+1)
+		L := layout.Build(b, layout.UIState{Reader: i + 1}, layout.ApproxMeasurer{}, 560, 40000, now)
+		for _, op := range append(append(append([]layout.Op{}, L.Header...), L.Content...), L.Top...) {
+			if op.Kind == layout.OpText && strings.TrimSpace(op.Text) != "" {
+				sb.WriteString(op.Text + "\n")
+			}
+		}
+	}
 	name := strings.NewReplacer("@", "_", "/", "_").Replace(key)
 	_ = os.WriteFile(filepath.Join(dir, name+".txt"), []byte(sb.String()), 0o644)
 }

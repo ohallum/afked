@@ -400,3 +400,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit P2: long enchant names show whole on the doll ("Spell Power +6 and Armor +40") | internal/layout:TestEnchantNamesWhole |
 | 2026-12-14 | Audit P2: Esc in an item picker blurs its search, then closes the picker, then leaves Build Lab | internal/layout:TestEscClosesPickerFirst |
 | 2026-12-14 | Audit P2: My Builds icons show the tool's shape on the class's colour | internal/layout:TestBuildIconsDiffer |
+| 2026-12-14 | v0.81.0 regression: hiding outside games' names (for "GTA VI" vs GTA V) also hid GTA 6 from the "another game leads" check; the GTA 6 mod story returned to Minecraft | internal/catalog:TestOutsideGameLeads |

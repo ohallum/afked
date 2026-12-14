@@ -57,6 +57,9 @@ func (c *Catalog) OffTopic(key, title string) bool {
 		// the comparison (audit 2026-12-14: "Path of Exile 2 Is Exploding
 		// While Diablo 4 Struggles" in Diablo IV's Watch).
 		otherAt := -1
+		if other {
+			otherAt = strings.Index(t, " ~ ") // an outside game's name, taken out above
+		}
 		for _, o := range c.Games {
 			if o.ID == g.ID || (fam != "" && o.Family == fam) {
 				continue
