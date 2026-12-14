@@ -47,8 +47,8 @@ type LabState struct {
 	// Kept: each game and tool's unsaved draft, set aside when the player
 	// switches tool or game and given back on return (audit v0.86 P0-4:
 	// going back to Gear Progression had silently reset it).
-	Kept map[string]KeptDraft
-	SugIdx      int    // the highlighted weapon suggestion
+	Kept        map[string]KeptDraft
+	SugIdx      int // the highlighted weapon suggestion
 	ImportText  string
 	ImportErr   string
 	Preview     *buildlab.Payload

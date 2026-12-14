@@ -3,8 +3,8 @@ package buildlab
 import (
 	"encoding/json"
 	"net/url"
-	"sort"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 )
