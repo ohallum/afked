@@ -224,3 +224,36 @@ func LoadoutConfig(p LoadoutPick) Config {
 	}
 	return c
 }
+
+// CoDLaunchWeapons: every launch weapon of AFKed's current Call of Duty
+// titles, for the weapon field's suggestions (audit 2026-12-14 v0.81.1
+// P0-2: the pool held only creator picks, so "XM4" found nothing).
+// Season additions arrive through the published loadouts. Names as
+// Activision lists them:
+//   - Black Ops 7: callofduty.com/blog/2025/11/call-of-duty-black-ops-7-ready-for-launch-weapons-equipment
+//   - Black Ops 6 (Warzone shares it): callofduty.com/blog/2024/10/call-of-duty-black-ops-6-launch-comms-weapons-attachments-intel
+var CoDLaunchWeapons = []string{
+	// Black Ops 7.
+	"M15 Mod 0", "MXR-17", "Peacekeeper Mk1", "X9 Maverick", "DS20 Mirage", "AK-27",
+	"Ryden 45K", "Dravec 45", "Razor 9mm", "Carbon 57", "MPC-25", "RK-9",
+	"M10 Breacher", "Echo 12", "Akita", "MK.78", "XM325", "M8A1", "Warden 308", "M34 Novaline",
+	"VS Recon", "XR-3 Ion", "Shadow SK", "Jäger 45", "Coda 9", "Velox 5.7", "A.R.C. M1", "AAROW 109",
+	// Black Ops 6.
+	"XM4", "AK-74", "AMES 85", "GPR 91", "Model L", "Goblin Mk 2", "AS VAL",
+	"C9", "KSV", "Tanto .22", "PP-919", "Jackal PDW", "Kompakt 92", "Marine SP", "ASG-89",
+	"PU-21", "XMG", "GPMG-7", "SWAT 5.56", "Tsarkov 7.62", "AEK-973", "DM-10",
+	"LW3A1 Frostline", "SVD", "LR 7.62", "9mm PM", "Grekhova", "GS45", "Stryder .22", "CIGMA 2B", "HE-1",
+}
+
+// WeaponKey: a weapon name folded for matching ("xm4" finds "XM4",
+// "mk78" finds "MK.78", "jager" finds "Jäger 45").
+func WeaponKey(s string) string {
+	s = strings.ToLower(strings.NewReplacer("ä", "a", "ö", "o", "ü", "u").Replace(s))
+	var b strings.Builder
+	for _, r := range s {
+		if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}

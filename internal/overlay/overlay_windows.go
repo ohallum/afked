@@ -1816,7 +1816,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			if o.textMouseDown(h, ok, x, y) {
 				return 0
 			}
-			if s := o.st.Lab; s != nil && o.st.Page == layout.PageBuildLab && s.Field != "" && !(ok && isTextBox(h)) {
+			if s := o.st.Lab; s != nil && o.st.Page == layout.PageBuildLab && s.Field != "" && !(ok && isTextBox(h)) && !(ok && layout.LabKeepsField(h)) {
 				// A click anywhere else leaves the field (audit P0-1).
 				s.Field, o.st.SearchFocus = "", false
 				o.relayout()
@@ -2135,7 +2135,11 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 		if target == charLab {
 			// Typing, Backspace, Ctrl+A/C/X/V in a Build Lab field.
 			cur := o.labFieldText()
-			t, sel, cp := layout.EditText(cur, o.st.Sel, rune(w), func() string { return winapi.ClipboardText(o.hwnd, 200) }, false, 200)
+			// The Import box takes a whole build code or link (audit
+			// 2026-12-14 P0-1: a 253-character code was cut to 200 and
+			// "damaged"); other fields keep their 200-character limit.
+			lim := layout.LabFieldLimit(o.st.Lab.Field)
+			t, sel, cp := layout.EditText(cur, o.st.Sel, rune(w), func() string { return winapi.ClipboardText(o.hwnd, lim) }, false, lim)
 			if cp != "" {
 				winapi.SetClipboardText(o.hwnd, cp)
 			}
@@ -2190,6 +2194,13 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			if w == 0x1B && s.EscBack() {
 				// Esc blurs the field, closes a picker or a panel; only with
 				// nothing open does the next Esc leave Build Lab (audit P0-1).
+				o.st.SearchFocus = s.Field != ""
+				o.relayout()
+				return 0
+			}
+			if s.Field == "weapon" && s.WeaponKey(uint32(w)) {
+				// Enter picks the highlighted weapon suggestion; Up/Down move it
+				// (audit 2026-12-14 v0.81.1 P0-2).
 				o.st.SearchFocus = s.Field != ""
 				o.relayout()
 				return 0

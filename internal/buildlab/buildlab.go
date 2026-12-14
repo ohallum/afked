@@ -226,7 +226,7 @@ func Check(p Payload) error {
 		return errors.New("too many fields")
 	}
 	for k, v := range p.Config {
-		if !idOK(k) || utf8.RuneCountInString(v) > MaxFieldLen || strings.ContainsAny(v, "\x00\x1b") {
+		if !keyOK(k) || utf8.RuneCountInString(v) > MaxFieldLen || strings.ContainsAny(v, "\x00\x1b") {
 			return errors.New("a field in this build isn't valid")
 		}
 	}
@@ -242,6 +242,13 @@ func Check(p Payload) error {
 		}
 	}
 	return nil
+}
+
+// keyOK: a config key. Like an ID, plus inner spaces: CoD's slots are
+// "gs.Rear Grip" and "gs.Fire Mods" (audit 2026-12-14 v0.81.1 P0-1: a
+// build with a rear grip was refused on import).
+func keyOK(s string) bool {
+	return s == strings.TrimSpace(s) && !strings.Contains(s, "  ") && idOK(strings.ReplaceAll(s, " ", "_"))
 }
 
 func idOK(s string) bool {

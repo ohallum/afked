@@ -141,3 +141,8 @@ Blizzard Developer API Terms (read 2026-12-12) and how AFKed meets them:
 - **Blizzard Game Data API, `static-forever-us`:** WoW Forever talent trees (9 classes, 27 trees, 467 talents). Same client, terms and handling as Retail: built in CI at each deploy, never committed, credited, and never older than 30 days in the app.
 - **Warcraft Logs (existing source):** the weekly job also reads Forever raid zones (discovered from expansion 3001) for raid BiS. It keeps a frozen pre-raid snapshot from dungeon logs dated before 2026-12-09. Gear lists are published once a spec has at least 3 players, and the count is shown.
 - **Wowhead (link-out only):** item links `https://www.wowhead.com/forever/item=ID`, plus a PvP gear search link. Nothing from Wowhead is fetched or copied.
+
+### Bundled reference: Call of Duty launch weapon names (2026-12-14)
+Weapon names only (facts, no text or art), bundled in `internal/buildlab/gunsmith.go` (`CoDLaunchWeapons`) so the Loadout weapon field can suggest every current gun. Nothing is fetched at runtime. Lists from Activision's launch posts:
+- Black Ops 7: https://www.callofduty.com/blog/2025/11/call-of-duty-black-ops-7-ready-for-launch-weapons-equipment
+- Black Ops 6 / Warzone: https://www.callofduty.com/blog/2024/10/call-of-duty-black-ops-6-launch-comms-weapons-attachments-intel

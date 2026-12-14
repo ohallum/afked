@@ -42,6 +42,7 @@ type LabState struct {
 	FavOnly     bool
 	CmpA, CmpB  string
 	ConfirmDel  string
+	SugIdx      int // the highlighted weapon suggestion
 	ImportText  string
 	ImportErr   string
 	Preview     *buildlab.Payload
@@ -177,6 +178,44 @@ func (s *LabState) newDraft() {
 	s.Undo, s.Redo, s.Dirty, s.Field = nil, nil, false, ""
 }
 
+// WeaponKey: Enter takes the highlighted suggestion, Up/Down move the
+// highlight. Reports whether the key was used.
+func (s *LabState) WeaponKey(vk uint32) bool {
+	sug := WeaponSuggestions(s, s.Draft.Config["weapon"])
+	if len(sug) == 0 {
+		return false
+	}
+	switch vk {
+	case 0x28: // Down
+		s.SugIdx = (s.SugIdx + 1) % len(sug)
+		return true
+	case 0x26: // Up
+		s.SugIdx = (s.SugIdx - 1 + len(sug)) % len(sug)
+		return true
+	case 0x0D: // Enter
+		s.Do("gsweapon:"+sug[min(s.SugIdx, len(sug)-1)], nil)
+		return true
+	}
+	return false
+}
+
+// LabKeepsField: a click that belongs to the focused field (a weapon
+// suggestion) doesn't blur it first (audit 2026-12-14 v0.81.1 P0-2: the
+// blur removed the suggestions before the click could land).
+func LabKeepsField(h Hit) bool {
+	return h.Action == ActLab && strings.HasPrefix(h.URL, "gsweapon:")
+}
+
+// LabFieldLimit: how many characters a Build Lab text box takes. The
+// Import box holds a whole code or link (up to buildlab.MaxCode plus the
+// link's address).
+func LabFieldLimit(field string) int {
+	if field == "import" {
+		return buildlab.MaxCode + 100
+	}
+	return buildlab.MaxFieldLen
+}
+
 // SetField changes one value (undo-able).
 func (s *LabState) SetField(id, v string) {
 	if id == "name" {
@@ -188,6 +227,9 @@ func (s *LabState) SetField(id, v string) {
 	}
 	if len([]rune(v)) > buildlab.MaxFieldLen {
 		return
+	}
+	if id == "weapon" {
+		s.SugIdx = 0 // typing starts the suggestions over
 	}
 	if s.Draft.Config == nil {
 		s.Draft.Config = buildlab.Config{}
@@ -261,7 +303,7 @@ func (s *LabState) Do(cmd string, lib []buildlab.Build) Effect {
 		if s.Draft.Config == nil {
 			s.Draft.Config = buildlab.Config{}
 		}
-		s.Draft.Config["weapon"], s.Field = arg, ""
+		s.Draft.Config["weapon"], s.Field, s.SugIdx = arg, "", 0
 		s.Undo, s.Redo, s.Dirty = append(s.Undo, before), nil, true
 		return Effect{}
 	case "gslot":

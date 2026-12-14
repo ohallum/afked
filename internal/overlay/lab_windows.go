@@ -265,8 +265,9 @@ func (o *Overlay) labCommand(cmd string) {
 // shareImage renders the build's share card to PNG bytes (2× for crisp
 // text), off screen, with the same painter as the overlay.
 func (o *Overlay) shareImage(b buildlab.Build) []byte {
-	const w, h, k = 560.0, 290.0, 2.0
+	const w, k = 560.0, 2.0
 	ops := layout.ShareCardOps(o.m, b, 0, 0, w, o.st)
+	h := ops[0].H // the card grows with the build's fields
 	pw, ph := int(w*k), int(h*k)
 	dc, pix, release := winapi.NewDIB(pw, ph)
 	if dc == 0 {

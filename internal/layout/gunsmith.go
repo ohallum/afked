@@ -2,6 +2,7 @@ package layout
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -68,12 +69,16 @@ func labGunsmith(m Measurer, s *LabState, st UIState, pad, y, w float64) ([]Op, 
 	if s.Field == "weapon" {
 		if sug := WeaponSuggestions(s, s.Draft.Config["weapon"]); len(sug) > 0 {
 			cx := pad
-			for _, wn := range sug {
+			for i, wn := range sug {
 				cw := m.Width(wn, FontSmallB) + 22
 				if cx+cw > pad+w {
 					break
 				}
-				O = append(O, Op{Kind: OpRoundRect, X: cx, Y: y - 6, W: cw, H: 26, Radius: 13, Fill: Mix(TokBrandAfkPurple, T.CardBg, 0.3)},
+				fill, border := Mix(TokBrandAfkPurple, T.CardBg, 0.3), Color(0)
+				if i == s.SugIdx {
+					fill, border = Mix(TokBrandAfkPurple, T.CardBg, 0.6), Color(0xA78BFA) // Enter takes this one
+				}
+				O = append(O, Op{Kind: OpRoundRect, X: cx, Y: y - 6, W: cw, H: 26, Radius: 13, Fill: fill, Border: border, HasBorder: border != 0},
 					Op{Kind: OpText, X: cx + 11, Y: y - 6 + (26-lineH(FontSmallB))/2, Text: wn, Font: FontSmallB, Color: T.Text})
 				H = append(H, Hit{X: cx, Y: y - 6, W: cw, H: 26, Action: ActLab, URL: "gsweapon:" + wn, Key: true, Tip: "Use the " + wn})
 				cx += cw + 6
@@ -367,23 +372,49 @@ func gunsmithCompare(m Measurer, s *LabState, mine buildlab.RangeRead, p buildla
 	return O, H, h + (y0 - y0)
 }
 
-// WeaponSuggestions: weapons from the published loadouts on screen that
-// match what's typed (all of them when nothing is), at most six.
+// WeaponSuggestions: weapons matching what's typed (all of them when
+// nothing is), at most six: the published loadouts' weapons first, then
+// every launch weapon of the current titles.
 func WeaponSuggestions(s *LabState, typed string) []string {
-	q := strings.ToLower(strings.TrimSpace(typed))
+	q := buildlab.WeaponKey(typed)
 	seen := map[string]bool{}
 	var out []string
-	for _, p := range s.Picks {
-		wn := strings.TrimSpace(p.Weapon)
-		k := strings.ToLower(wn)
-		if wn == "" || seen[k] || k == q || (q != "" && !strings.Contains(k, q)) {
-			continue
+	add := func(wn string) bool {
+		wn = strings.TrimSpace(wn)
+		k := buildlab.WeaponKey(wn)
+		if wn == "" || seen[k] || (q != "" && !strings.Contains(k, q)) {
+			return false
 		}
 		seen[k] = true
 		out = append(out, wn)
-		if len(out) == 6 {
-			break
+		return false
+	}
+	for _, p := range s.Picks {
+		if add(p.Weapon) {
+			return out
 		}
+	}
+	for _, wn := range buildlab.CoDLaunchWeapons {
+		if add(wn) {
+			return out
+		}
+	}
+	// Best first.
+	rank := func(wn string) int { // exact, then starts-with (shortest first), then contains
+		k := buildlab.WeaponKey(wn)
+		switch {
+		case k == q:
+			return 0
+		case strings.HasPrefix(k, q):
+			return 1 + len(k)
+		}
+		return 100
+	}
+	if q != "" {
+		sort.SliceStable(out, func(i, j int) bool { return rank(out[i]) < rank(out[j]) })
+	}
+	if len(out) > 6 {
+		out = out[:6]
 	}
 	return out
 }

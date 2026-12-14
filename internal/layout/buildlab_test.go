@@ -784,3 +784,94 @@ func TestWeaponSuggestions(t *testing.T) {
 		t.Fatal("a suggestion sets the weapon")
 	}
 }
+
+// TestCoDCodeRoundTrip (audit 2026-12-14 v0.81.1 P0-1): a CoD build with
+// six attachments shares as a code over 200 characters; pasted into
+// Import it comes back identical, and its share card lists all six.
+func TestCoDCodeRoundTrip(t *testing.T) {
+	c := buildlab.Config{"weapon": "XM4", "gs.Optic": "Kepler Microflex Sight", "gs.Muzzle": "Monolithic Suppressor (long)", "gs.Barrel": "Gain-Twist Barrel Extended",
+		"gs.Underbarrel": "Vertical Foregrip Mk.II Heavy", "gs.Magazine": "Extended Mag II (45 rounds)", "gs.Rear Grip": "Commando Grip Precision"}
+	b := buildlab.Build{Name: "QA Test XM4 six attachments", Game: "steam-1938090", GameName: "Call of Duty", Tool: "loadout", Config: c}
+	code, err := buildlab.Encode(buildlab.PayloadOf(b))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(code) <= 200 {
+		t.Logf("code is %d characters", len(code))
+	}
+	lim := LabFieldLimit("import")
+	pasted, _, _ := EditText("", TextSel{}, 0x16, func() string {
+		if len(code) > lim {
+			return code[:lim]
+		}
+		return code
+	}, false, lim)
+	if pasted != code {
+		t.Fatalf("the Import box cut the code: %d of %d characters", len(pasted), len(code))
+	}
+	p, err := buildlab.Decode(pasted)
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	for k, v := range c {
+		if p.Config[k] != v {
+			t.Fatalf("%s came back %q, want %q", k, p.Config[k], v)
+		}
+	}
+	tx := texts(Layout{Content: ShareCardOps(ApproxMeasurer{}, b, 0, 0, 560, UIState{})})
+	for _, v := range []string{"Kepler Microflex", "Monolithic Suppressor", "Gain-Twist", "Vertical Foregrip", "Extended Mag II", "Commando Grip"} {
+		if !strings.Contains(tx, v) {
+			t.Errorf("the share card drops %q", v)
+		}
+	}
+	if LabFieldLimit("weapon") != buildlab.MaxFieldLen {
+		t.Fatal("other fields keep their limit")
+	}
+}
+
+// TestWeaponPickByClickAndEnter (audit 2026-12-14 v0.81.1 P0-2): "XM4"
+// is suggested though no creator pick uses it; a click on the suggestion
+// doesn't blur the field first; Enter takes the highlighted one, Down
+// moves the highlight.
+func TestWeaponPickByClickAndEnter(t *testing.T) {
+	s := &LabState{Games: labGames()}
+	s.Do("game:"+labGames()[0].Key, nil)
+	s.Do("tool:loadout", nil)
+	s.Field = "weapon"
+	s.SetField("weapon", "xm")
+	sug := WeaponSuggestions(s, "xm")
+	if len(sug) == 0 || sug[0] != "XM4" {
+		t.Fatalf("xm → %v", sug)
+	}
+	if got := WeaponSuggestions(s, "XM4"); len(got) == 0 || got[0] != "XM4" {
+		t.Fatalf("XM4 typed in full → %v", got)
+	}
+	if got := WeaponSuggestions(s, "jager"); len(got) == 0 || got[0] != "Jäger 45" {
+		t.Fatalf("jager → %v", got)
+	}
+	L := Build(briefing.Demo(labNow), UIState{Page: PageBuildLab, Lab: s}, ApproxMeasurer{}, 900, 3000, labNow)
+	var hit Hit
+	for _, h := range L.Hits {
+		if h.URL == "gsweapon:XM4" {
+			hit = h
+		}
+	}
+	if hit.URL == "" || !LabKeepsField(hit) {
+		t.Fatal("the suggestion is on screen and a click on it keeps the field")
+	}
+	s.SetField("weapon", "m")
+	s.WeaponKey(0x28) // Down
+	want := WeaponSuggestions(s, "m")[1]
+	if !s.WeaponKey(0x0D) || s.Draft.Config["weapon"] != want || s.Field != "" {
+		t.Fatalf("Enter took %q, want %q", s.Draft.Config["weapon"], want)
+	}
+	n := 0
+	for _, wn := range buildlab.CoDLaunchWeapons {
+		if got := WeaponSuggestions(&LabState{}, wn); len(got) > 0 && got[0] == wn {
+			n++
+		}
+	}
+	if n != len(buildlab.CoDLaunchWeapons) {
+		t.Fatalf("%d of %d launch weapons findable", n, len(buildlab.CoDLaunchWeapons))
+	}
+}

@@ -794,7 +794,7 @@ func labShare(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []Hit,
 	y += 24
 	card := ShareCardOps(m, d, pad, y, math.Min(w, 560), st)
 	O = append(O, card...)
-	y += 300
+	y += card[0].H + 10
 	O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: "← Back to the build", Font: FontSmallB, Color: T.AccentSoft})
 	H = append(H, Hit{X: pad - 4, Y: y - 4, W: 160, H: 26, Action: ActLab, URL: "view:edit", Key: true, Tip: "Back to the Workspace"})
 	return O, H, y + 30
@@ -804,7 +804,23 @@ func labShare(m Measurer, s *LabState, st UIState, pad, w float64) ([]Op, []Hit,
 // the build's summary, AFKed branding, optional level and title.
 func ShareCardOps(m Measurer, d buildlab.Build, x, y, w float64, st UIState) []Op {
 	T := Theme
-	h := 290.0
+	// Every filled field shows (audit 2026-12-14: a weapon and six
+	// attachments lost the sixth); the card grows to hold them.
+	type kv struct{ k, v string }
+	var rows, res []kv
+	if t := buildlab.Tools[d.Tool]; t != nil {
+		for _, f := range t.Fields(d.Game, d.Config) {
+			if v := strings.TrimSpace(d.Config[f.ID]); v != "" && len(rows) < 12 {
+				rows = append(rows, kv{f.Label, strings.TrimSpace(v + " " + f.Unit)})
+			}
+		}
+		for _, r := range t.Results(d.Game, d.Config) {
+			if r.Emph {
+				res = append(res, kv{r.Label, r.Value})
+			}
+		}
+	}
+	h := math.Max(290, 118+22*float64(len(rows)+len(res))+60)
 	ops := []Op{{Kind: OpRoundRect, X: x, Y: y, W: w, H: h, Radius: 16, Fill: 0x0E0B1C, Border: Mix(TokBrandAfkPurple, 0x0E0B1C, 0.6), HasBorder: true},
 		{Kind: OpRoundRect, X: x, Y: y, W: w, H: 6, Radius: 3, Fill: TokBrandAfkPurple}}
 	// Wordmark.
@@ -825,29 +841,17 @@ func ShareCardOps(m Measurer, d buildlab.Build, x, y, w float64, st UIState) []O
 		sub += " · " + d.Mode
 	}
 	ops = append(ops, Op{Kind: OpText, X: x + 74, Y: y + 82, Text: trimTo(m, sub, FontSmall, w-100), Font: FontSmall, Color: T.Text2})
-	// Summary lines: filled fields (first 6) and results.
+	// Summary lines: the filled fields, then the key results.
 	yy := y + 118
-	t := buildlab.Tools[d.Tool]
-	n := 0
-	if t != nil {
-		for _, f := range t.Fields(d.Game, d.Config) {
-			v := strings.TrimSpace(d.Config[f.ID])
-			if v == "" || n == 6 {
-				continue
-			}
-			ops = append(ops, Op{Kind: OpText, X: x + 18, Y: yy, Text: trimTo(m, f.Label, FontSmall, 140), Font: FontSmall, Color: T.Text2},
-				Op{Kind: OpText, X: x + 160, Y: yy, Text: trimTo(m, v+" "+f.Unit, FontSmallB, w-180), Font: FontSmallB, Color: 0xFFFFFF})
-			yy += 22
-			n++
-		}
-		for _, r := range t.Results(d.Game, d.Config) {
-			if !r.Emph || yy > y+h-50 {
-				continue
-			}
-			ops = append(ops, Op{Kind: OpText, X: x + 18, Y: yy, Text: trimTo(m, r.Label, FontSmall, 140), Font: FontSmall, Color: Mix(TokBrandAfkPurple, 0xFFFFFF, 0.5)},
-				Op{Kind: OpText, X: x + 160, Y: yy, Text: trimTo(m, r.Value, FontSmallB, w-180), Font: FontSmallB, Color: Mix(TokBrandAfkPurple, 0xFFFFFF, 0.6)})
-			yy += 22
-		}
+	for _, r := range rows {
+		ops = append(ops, Op{Kind: OpText, X: x + 18, Y: yy, Text: trimTo(m, r.k, FontSmall, 140), Font: FontSmall, Color: T.Text2},
+			Op{Kind: OpText, X: x + 160, Y: yy, Text: trimTo(m, r.v, FontSmallB, w-180), Font: FontSmallB, Color: 0xFFFFFF})
+		yy += 22
+	}
+	for _, r := range res {
+		ops = append(ops, Op{Kind: OpText, X: x + 18, Y: yy, Text: trimTo(m, r.k, FontSmall, 140), Font: FontSmall, Color: Mix(TokBrandAfkPurple, 0xFFFFFF, 0.5)},
+			Op{Kind: OpText, X: x + 160, Y: yy, Text: trimTo(m, r.v, FontSmallB, w-180), Font: FontSmallB, Color: Mix(TokBrandAfkPurple, 0xFFFFFF, 0.6)})
+		yy += 22
 	}
 	foot := "Import it: afked.ai/build"
 	if d.Source != nil && d.Source.Creator != "" {
