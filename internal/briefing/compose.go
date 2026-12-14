@@ -291,6 +291,13 @@ func Compose(b Briefing, now time.Time) Plan {
 	// (the patch row and the lead are gameplay changes or news first).
 	rowImp := func(r CatchRow) int {
 		if r.Index == PatchIndex {
+			// Its own weight: a roundup of fixes ranks below a new hero
+			// (founder, 2026-12-14: Dota 2), never below content.
+			if b.LatestPatch != nil {
+				if imp := Importance(*b.LatestPatch); imp == ImportanceContent {
+					return ImportanceContent
+				}
+			}
 			return ImportanceChange
 		}
 		if st, ok := b.StoryAt(r.Index); ok {
@@ -859,6 +866,8 @@ func Importance(s Story) int {
 		return ImportanceChange
 	case reGameplayChange.MatchString(t):
 		return ImportanceChange
+	case s.Section == intel.Updates && reNewPlayable.MatchString(t):
+		return ImportanceChange // a new hero is out (founder, 2026-12-14: Dota 2's Bex & Bogg)
 	}
 	for _, f := range s.Facts {
 		if f.Kind == "buff" || f.Kind == "nerf" {
@@ -873,7 +882,11 @@ func Importance(s Story) int {
 		if bareUpdateLine(s) == "" {
 			return ImportanceAside
 		}
-		return ImportanceChange
+		// A dated roundup of fixes and tuning: below a real gameplay
+		// change or a new hero (founder, 2026-12-14: Dota 2's "12/7/2026:
+		// 9 fixes" led above its new hero). Its buffs and nerfs, if any,
+		// already made it a change above.
+		return ImportanceContent
 	}
 	switch s.Section {
 	case intel.Events, intel.Updates, intel.Health, intel.Dev, intel.ComingSoon:
@@ -971,6 +984,9 @@ func samePatch(b Briefing, s Story) bool {
 // capitalised name, the update words, maybe a date ("Counter-Strike 2
 // Update", "Apex Legends: Latest Update - 12/09/2026", "Team Fortress 2
 // Update Released"). "Best SMG loadout after Patch 2.1" says more.
+// reNewPlayable: a new hero, champion, map or class.
+var reNewPlayable = regexp.MustCompile(`(?i)\bnew (hero|heroes|champion|agent|legend|operator|character|class|map)\b`)
+
 var reBareUpdate = regexp.MustCompile(`^(?:(?:[\p{Lu}\d][\w'’.&-]*:?|of|the|and|[|–-])\s+){0,6}(?i:update|patch(?: notes)?|hotfix(?:es)?|release notes)(?i:\s+(?:released|is live|now live|notes))?[\s\d./,:|–-]*(?i:notes)?[\s\d./,:|–-]*(?i:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.? \d{1,2},? \d{4})?$`)
 
 // reFixLine: a line that only fixes something.

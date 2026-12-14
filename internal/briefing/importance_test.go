@@ -547,3 +547,32 @@ func TestPoE2Launch(t *testing.T) {
 		t.Fatal("an announcement with no launch yet stays")
 	}
 }
+
+// TestDota2NewHeroLeads (founder, 2026-12-14, Dota 2: "this isnt looking
+// good for following the rule"): a new hero out while you were away leads
+// above a dated roundup of fixes; Valve's post, not its trailer, is the
+// story; the shouted headline reads normally.
+func TestDota2NewHeroLeads(t *testing.T) {
+	away := impNow.AddDate(0, 0, -7)
+	fixes := st(0, "Dota 2 Update - 12/7/2026", intel.Updates, 90, "official", []intel.Fact{{Kind: "change", Text: "Midway of Madness: Cogs earned now scale by 10% for each difficulty level above Difficulty 1"}})
+	fixes.Category = sources.CatPatch
+	fixes.Published = away.AddDate(0, 0, 1)
+	hero := st(1, "New Hero: Bex & Bogg", intel.Updates, 80, "official", nil)
+	hero.Published = away.AddDate(0, 0, 3)
+	if Importance(hero) != ImportanceChange || Importance(fixes) != ImportanceContent {
+		t.Fatalf("importance: hero %d, fixes %d", Importance(hero), Importance(fixes))
+	}
+	b := Briefing{GameName: "Dota 2", AwayFrom: away, Stories: []Story{fixes, hero}, LatestPatch: &fixes}
+	rows := Compose(b, impNow).CatchUp
+	if len(rows) == 0 || rows[0].Text != hero.Title {
+		t.Fatalf("lead: %v", rowTexts(Compose(b, impNow)))
+	}
+	post := sources.Item{ID: "p", Title: "NEW HERO: BEX & BOGG", Source: "Steam News", Category: sources.CatUpdate, Engagement: 10}
+	trailer := sources.Item{ID: "v", Title: "New Hero - Bex & Bogg", Source: "dota2", Category: sources.CatVideo, Kind: "video", Official: true, Engagement: 900000}
+	if got := intel.LeadOf([]sources.Item{trailer, post}); got.ID != "p" {
+		t.Fatalf("the trailer led its story over Valve's post")
+	}
+	if intel.Classify(post) == intel.ComingSoon {
+		t.Fatal("Valve's release post filed as coming soon")
+	}
+}

@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // Category is the kind of thing that happened.
@@ -288,4 +289,47 @@ func sentenceEnd(s string) int {
 		}
 	}
 	return len(s)
+}
+
+// TidyCaps: a headline written in capitals reads in title case ("NEW
+// HERO: BEX & BOGG" -> "New Hero: Bex & Bogg"; founder, 2026-12-14: Dota
+// 2). Acronyms, numerals and words with digits stay as written; a title
+// with lowercase words is left alone.
+func TidyCaps(s string) string {
+	letters, upper := 0, 0
+	for _, r := range s {
+		if unicode.IsLetter(r) {
+			letters++
+			if unicode.IsUpper(r) {
+				upper++
+			}
+		}
+	}
+	if letters < 8 || upper < letters*9/10 {
+		return s
+	}
+	words := strings.Fields(s)
+	for i, w := range words {
+		core := strings.Trim(w, `:;,.!?()[]"'“”‘’-–`)
+		if core == "" || keepCaps[core] || strings.ContainsAny(core, "0123456789") {
+			continue
+		}
+		lw := []rune(strings.ToLower(w))
+		for j, r := range lw {
+			if unicode.IsLetter(r) {
+				lw[j] = unicode.ToUpper(r)
+				break
+			}
+		}
+		words[i] = string(lw)
+	}
+	return strings.Join(words, " ")
+}
+
+var keepCaps = map[string]bool{}
+
+func init() {
+	for _, w := range strings.Fields("PTR PTS DLC XP FPS MMR PVP PVE NPC UI II III IV VI VII VIII IX XI XII XIII MMO RPG BR LTM TI DPS HP AI EU NA US UK PC PS5 PS4 OG NFL NBA FC EA AFK GTA COD WOW BO6 BO7 MW3 MW4 CS2 TFT LOL R6 RTX DLSS HDR VR TV") {
+		keepCaps[w] = true
+	}
 }

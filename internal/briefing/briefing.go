@@ -471,7 +471,7 @@ func Build(in Input) Briefing {
 	if len(in.Items) > 0 {
 		items := make([]sources.Item, len(in.Items))
 		for i, it := range in.Items {
-			it.Title, it.Summary = sources.TidyBrackets(it.Title), sources.TidyBrackets(it.Summary)
+			it.Title, it.Summary = sources.TidyCaps(sources.TidyBrackets(it.Title)), sources.TidyBrackets(it.Summary)
 			if strings.EqualFold(strings.TrimSpace(it.Summary), "null") {
 				it.Summary = "" // a feed's empty field, as text
 			}

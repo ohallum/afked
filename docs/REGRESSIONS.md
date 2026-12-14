@@ -455,3 +455,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Build Lab: a coming-soon game shows no tools, and a game no longer listed isn't kept | internal/layout:TestLabComingSoon |
 | 2026-12-14 | Founder: "brief like 10 games in a row… slowing down": opening a game stops the last game's check, which never takes over the current briefing or counts as a failure | internal/app:TestNextBriefStopsTheLast |
 | 2026-12-14 | Stopped requests never put a site on cooldown (5 stopped Steam requests blocked the next brief) | internal/sources:TestCancelledIsNotAFailure |
+| 2026-12-14 | Founder, Dota 2: a new hero out while you were away leads above a dated roundup of fixes; the developer's post (not its trailer) tells the story and isn't filed as "coming soon" | internal/briefing:TestDota2NewHeroLeads |
+| 2026-12-14 | Headlines written in capitals read in title case ("NEW HERO: BEX & BOGG"), acronyms kept | internal/sources:TestTidyCaps |

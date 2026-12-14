@@ -249,7 +249,22 @@ func roleOf(it sources.Item) string {
 func lead(c []sources.Item) sources.Item {
 	best := c[0]
 	for _, it := range c[1:] {
-		if trust(it) > trust(best) || (trust(it) == trust(best) && it.Engagement > best.Engagement) {
+		if trust(it) != trust(best) {
+			if trust(it) > trust(best) {
+				best = it
+			}
+			continue
+		}
+		// Equally trusted: the written post leads its own trailer, as it
+		// carries the details (founder, 2026-12-14: Dota 2's new hero was
+		// filed as a video and never reached the catch-up).
+		if v, bv := it.Category == sources.CatVideo, best.Category == sources.CatVideo; v != bv {
+			if !v {
+				best = it
+			}
+			continue
+		}
+		if it.Engagement > best.Engagement {
 			best = it
 		}
 	}
@@ -421,3 +436,6 @@ func velocity(st Story, now time.Time) float64 {
 	}
 	return best
 }
+
+// LeadOf: the item a merged story is told from (exported for tests).
+func LeadOf(c []sources.Item) sources.Item { return lead(c) }

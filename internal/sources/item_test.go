@@ -119,3 +119,18 @@ func TestSpaceBeforePunct(t *testing.T) {
 		}
 	}
 }
+
+// TestTidyCaps (founder, 2026-12-14: Dota 2's "NEW HERO: BEX & BOGG").
+func TestTidyCaps(t *testing.T) {
+	for in, want := range map[string]string{
+		"NEW HERO: BEX & BOGG":              "New Hero: Bex & Bogg",
+		"PATCH 7.42 IS LIVE":                "Patch 7.42 Is Live",
+		"NEW PTR CHANGES FOR DLC 2":         "New PTR Changes For DLC 2",
+		"Dota 2 Update - 12/7/2026":         "Dota 2 Update - 12/7/2026",
+		"The Dark Carnival Returns: COSMIC": "The Dark Carnival Returns: COSMIC",
+	} {
+		if got := TidyCaps(in); got != want {
+			t.Errorf("TidyCaps(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
