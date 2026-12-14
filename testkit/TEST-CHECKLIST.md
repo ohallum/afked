@@ -289,3 +289,15 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Windows display scaling 100%, 125% and 150%: nothing clipped or overlapping, no sideways scrolling. Tab moves through the buttons; Enter activates.
 8. With a game running, CPU stays low while The Tavern is open (nothing animates on its own).
 
+
+## AF. v0.83.0: audit v0.81.1 fixes
+1. Call of Duty › Build Lab › Loadout: fill six attachments (including Rear Grip), Share › Copy code, then Import it: all six come back, and the share card shows all six.
+2. In the Weapon field type "xm": XM4 is suggested first. Click it; or type "m", press Down, then Enter: the highlighted gun is set.
+3. Side Quests › Don't Stand in the Fire › Practice › Living Bomb: stand still. Each detonation costs HP and a strike; the third ends with "PRACTICE FAILED."
+4. Raid (Ranked) at tier 5+: the HUD shows "Damage ×…"; the Living Bomb countdown is as long as at tier 1, but mechanics come faster.
+5. WoW Forever › Build Lab › Gear Progression › Rogue › Combat: the two trinket slots never hold the same item; the build is named "Combat Rogue Dungeon gear".
+6. Talent calculator: hover a bottom-row talent with the page scrolled so it's at the bottom: the card is shown whole.
+7. The Tavern at full width: open Loremaster's modes on the bottom row; 2 Minutes and 3 Minutes can be clicked.
+8. While playing WoW Forever, search "elden ring" and open it: Watch shows thumbnails without a manual refresh.
+9. Search "honkai star rail" (no colon): Honkai: Star Rail is found. In a game, search something with no results: the count names your query.
+10. Minimize to the pill and wait until it reads "powered by afked.ai"; click it: AFKed opens (no browser).

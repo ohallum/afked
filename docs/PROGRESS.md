@@ -8,6 +8,31 @@
 
 
 
+## 2026-12-14 — v0.83.0: founder audit v0.81.1 fixes (P0, most of P1) + live reports
+- **P0:**
+  - CoD share codes round-trip all attachments.
+  - The weapon field is pickable by click and Enter, and covers every MW4, BO7 and BO6 launch gun.
+  - Raid practice can fail (3 strikes).
+  - MW4 is real: released 2026-10-23, so nothing to filter.
+- **P1:**
+  - No ring or trinket equipped twice, and no "gear gear" names.
+  - One row per stat.
+  - Opening a build over unsaved changes asks first.
+  - Gunsmith compare with video-only creator picks.
+  - TTK body ignores accuracy.
+  - Buff/Nerf chip polarity.
+  - Empty brackets removed.
+  - Catch Up links the unread rest at 400 px.
+  - Search ignores punctuation and names the query.
+  - The compact pill opens AFKed.
+  - Five verified YouTube channels.
+- **Founder reports:**
+  - Raid tiers faster, not shorter (+15% damage per tier, shown in the HUD).
+  - Hover cards stay in view.
+  - Every Tavern mode is clickable.
+  - Thumbnails fetched for games opened from cache.
+- **Report:** `docs/releases/v0.83.0-cost.md` lists what's still open.
+
 ## 2026-12-14 — v0.82.0: The Tavern redesign (founder handoff)
 - **One themed layout** for every game's Side Quests (`internal/layout/tavern.go`), in this order:
   - header art;

@@ -203,3 +203,19 @@ Last updated 2026-12-06 · build 0.4.0 (reproducible; SHA-256 in the test kit's 
 | No fictional leaderboards | Implemented | layout:TestTavernNoFictionalBoards |
 | Reusable for every game | Implemented | layout:TestSideQuestsSameLayout |
 | Original, bundled, lightweight artwork | Implemented (ADR 0031) | internal/art, tools/artgen |
+
+## Founder audit v0.81.1 (2026-12-14)
+| Acceptance | Status | Evidence |
+|---|---|---|
+| 1. 6-attachment build round-trips; card shows all 6 | Implemented | layout:TestCoDCodeRoundTrip |
+| 2. XM4 selectable by click and Enter; pool covers current-title guns | Implemented | layout:TestWeaponPickByClickAndEnter |
+| 3. Living Bomb standing still fails with HP loss | Implemented | arcade:TestPracticeCanFail |
+| 4. No MW4 strings unless announced | Not a defect: MW4 released 2026-10-23 (Activision); per-title filtering applies to every edition game | — |
+| 5. No unique item twice | Implemented | buildlab:TestNoItemTwice, layout:TestUniqueByHand |
+| 6. One stat row per stat | Implemented | buildlab:TestOneRowPerStat |
+| 7. Unsaved changes ask before opening | Implemented | layout:TestOpenAsksWhenUnsaved |
+| 8. Compare XP once per pair per day | Implemented (once per pair, ever) | app:TestCompareXPOncePerPair |
+| 9. "honkai star rail" matches; zero label names the query | Implemented | layout:TestSearchIgnoresPunctuation |
+| 10. Chip polarity; rows have a body | Implemented for Buff/Nerf rows (other rows keep their stated line by earlier decisions) | briefing:TestChipPolarity |
+| 11. Compact pill restores AFKed | Implemented | overlay:TestRestClickOpensAFKed |
+| 12. Watch empty → widen or hide | Partly: 5 verified channels added; 6 games still link out | — |

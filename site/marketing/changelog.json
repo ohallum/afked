@@ -1,5 +1,39 @@
 [
  {
+  "version": "0.83.0",
+  "date": "2026-12-14",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Raid tiers get faster and hit harder (the HUD shows the damage), while countdowns stay readable"
+   },
+   {
+    "kind": "new",
+    "text": "Call of Duty weapon suggestions cover every Modern Warfare 4, Black Ops 7 and Black Ops 6 launch gun"
+   },
+   {
+    "kind": "fix",
+    "text": "Call of Duty share codes keep every attachment"
+   },
+   {
+    "kind": "fix",
+    "text": "Practice runs can now fail: three strikes and you're out"
+   },
+   {
+    "kind": "fix",
+    "text": "Gear lists never equip the same ring or trinket twice; one row per stat"
+   },
+   {
+    "kind": "fix",
+    "text": "Opening a saved build asks before throwing away unsaved changes"
+   },
+   {
+    "kind": "fix",
+    "text": "Video thumbnails load for games you open from search"
+   }
+  ]
+ },
+ {
   "version": "0.82.0",
   "date": "2026-12-14",
   "changes": [
