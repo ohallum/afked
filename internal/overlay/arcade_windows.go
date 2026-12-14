@@ -82,6 +82,12 @@ func (o *Overlay) arcadeCommand(cmd string) {
 	case eff.Exit:
 		// Back to Azeroth: the game's briefing.
 		o.st.Page, o.st.Tab = "", 0
+	case eff.Page:
+		// "All Side Quests ›" (or a game's own set): its own page. From
+		// the Tavern tab it stayed on the tab, which always draws the
+		// Tavern (audit v0.86 P0-3: Loot Goblin, Polarity Shift and Four
+		// Marks were unreachable).
+		o.st.Page = layout.PageArcade
 	case s.Screen != "" && s.Screen != "home":
 		// A run, its results, the Practice Arena, the character, the camp.
 		o.st.Page = layout.PageArcade

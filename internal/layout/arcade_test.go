@@ -694,3 +694,29 @@ func TestPracticeFailedScreen(t *testing.T) {
 		}
 	}
 }
+
+// TestAllSideQuestsFromTavern (audit v0.86 P0-3): "All Side Quests ›" on
+// the Tavern tab opens the full list, where Loot Goblin, Polarity Shift and
+// Four Marks start.
+func TestAllSideQuestsFromTavern(t *testing.T) {
+	b := briefing.Demo(arcNow)
+	b.GameKey, b.GameName = "bnet-wow@forever", "WoW Forever"
+	s := &ArcadeState{Rec: arcade.NewRecords(), Now: arcNow}
+	L := Build(b, UIState{Tab: TabSideQuests, Arcade: s}, ApproxMeasurer{}, 560, 2400, arcNow)
+	h, ok := arcHit(L, "theme:")
+	if !ok {
+		t.Fatal("no All Side Quests button on the Tavern tab")
+	}
+	if e := s.Do(h.URL, arcNow); !e.Page || s.Theme != "" {
+		t.Fatalf("All Side Quests doesn't open the list: page=%v theme=%q", e.Page, s.Theme)
+	}
+	P := Build(b, UIState{Page: PageArcade, Arcade: s}, ApproxMeasurer{}, 560, 2400, arcNow)
+	txt := texts(P)
+	// Polarity Shift and The Four Marks are encounters inside Don't Stand
+	// in the Fire (its Practice Arena), which this list opens.
+	for _, g := range []string{"Loot Goblin", "Don't Stand in the Fire"} {
+		if !strings.Contains(txt, g) {
+			t.Errorf("%s isn't in All Side Quests", g)
+		}
+	}
+}

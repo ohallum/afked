@@ -96,6 +96,9 @@ type ArcadeEffect struct {
 	Timer     bool // the frame clock should run
 	Exit      bool // Back to Azeroth: the game's briefing
 	Save      bool // the records changed (Adventure loot, gear): save them
+	// Page: show the Side Quests page (a set of games was picked, e.g. "All
+	// Side Quests ›" from the Tavern tab: audit v0.86 P0-3).
+	Page bool
 }
 
 // Running: a run is on screen and its clock moves.
@@ -413,6 +416,7 @@ func (s *ArcadeState) Do(cmd string, now time.Time) ArcadeEffect {
 		return ArcadeEffect{GiveBack: true, Save: true}
 	case "theme":
 		*s = ArcadeState{Rec: s.Rec, Theme: arcade.ThemeByID(arg).ID, Now: now}
+		return ArcadeEffect{Page: true}
 	case "exit":
 		*s = ArcadeState{Rec: s.Rec, Theme: s.Theme, Now: now}
 		return ArcadeEffect{Exit: true, GiveBack: true}
