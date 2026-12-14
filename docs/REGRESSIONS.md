@@ -482,3 +482,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.86 P1: a rules change keeps how far the raid got (Practice Arena) and shows the earlier best in Hall of Legends as such; best tier is a floor | internal/arcade:TestRaidProgressSurvivesRules |
 | 2026-12-14 | Audit v0.86 P1 (rule 2): one event, one row: an outage from several outlets merges (others as sources); the same episode as a video and a post merges; social captions are no story; "Arrives Next Week" goes once it's out; distinct news and recurring patch headlines stay apart | internal/briefing:TestOneEventOneRow |
 | 2026-12-14 | Founder: the loading screen's wordmark wears the season's theme too, on the loading clock | internal/layout:TestLoadingScreenWearsTheme |
+| 2026-12-14 | Audit v0.86 AI3: an installed test build (Halo Infinite - Insider) isn't listed in Discover | internal/app:TestInsiderNotInDiscover |
+| 2026-12-14 | Audit v0.86 AI4: Build Lab's picker has one Call of Duty entry and Path of Exile 2 leads Coming soon | internal/app:TestLabPickerOneCoDPoE2First |
+| 2026-12-14 | Audit v0.86: Esc closes one layer, then goes back to Catch Up from another tab, and does nothing on the briefing's home (no collapse to the small icon) | internal/layout:TestEscIsAStack |

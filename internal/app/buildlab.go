@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 
@@ -239,33 +240,66 @@ func labLive(key string) bool {
 // listed at all ("it should only be popular games, not like bad company
 // 2"). Path of Exile 2, not the original: "path of exile 2 is what most
 // people play now".
-var labSoon = map[string]bool{
-	"bnet-wow": true, "ggg-poe2": true, "epic-fortnite": true, "riot-lol": true, "riot-valorant": true, "riot-tft": true,
-	"steam-730": true, "steam-570": true, "steam-1172470": true, "bnet-overwatch2": true, "steam-2767030": true,
-	"steam-1085660": true, "bnet-diablo4": true, "steam-1422450": true, "steam-359550": true, "steam-578080": true,
-	"steam-230410": true, "steam-3932890": true, "steam-252490": true, "steam-1245620": true, "steam-553850": true,
-	"steam-2246340": true, "steam-1808500": true, "steam-2073850": true, "bnet-wowclassic": true,
+var labSoonOrder = []string{
+	"ggg-poe2", "bnet-wow", "epic-fortnite", "riot-lol", "riot-valorant", "steam-730", "bnet-overwatch2", "steam-2767030",
+	"steam-570", "steam-1172470", "bnet-diablo4", "steam-1085660", "riot-tft", "steam-1422450", "steam-359550", "steam-578080",
+	"steam-230410", "steam-3932890", "steam-252490", "steam-1245620", "steam-553850", "steam-2246340", "steam-1808500",
+	"steam-2073850", "bnet-wowclassic",
 }
+
+// labSoon: rank+1 of each popular game (Path of Exile 2 first).
+var labSoon = func() map[string]int {
+	m := map[string]int{}
+	for i, k := range labSoonOrder {
+		m[k] = i + 1
+	}
+	return m
+}()
 
 // LabSoon: a popular game whose Build Lab is still to come.
 func LabSoon(key string) bool {
 	base, _, _ := strings.Cut(key, "@")
-	return !labLive(key) && labSoon[base]
+	return !labLive(key) && labSoon[base] > 0
 }
 
 // LabGames: games Build Lab can work on (the live ones, the current game
 // first), then the popular games still to come; yours first in each.
 func (a *App) LabGames(current string, all []LabGameInfo) []LabGameInfo {
 	var live, soon []LabGameInfo
+	liveSeen := map[string]bool{}
 	for _, g := range a.labGamesAll(current, all) {
+		base, _, _ := strings.Cut(g.Key, "@")
 		switch {
 		case labLive(g.Key):
+			// One entry per game (audit v0.86: Call of Duty, Black Ops 6
+			// and Black Ops 7 were three): the first, i.e. the current or
+			// most played, of its editions; WoW Forever is its own game.
+			id := base
+			if g.Key == "bnet-wow@forever" {
+				id = g.Key
+			}
+			if liveSeen[id] {
+				continue
+			}
+			liveSeen[id] = true
 			live = append(live, g)
 		case LabSoon(g.Key):
+			if liveSeen["soon:"+base] {
+				continue
+			}
+			liveSeen["soon:"+base] = true
 			g.Soon = true
 			soon = append(soon, g)
 		}
 	}
+	// Coming soon: the most played first (Path of Exile 2 leads), so the
+	// list's first rows are the ones players look for (audit v0.86: it
+	// stopped at Dota 2 and Path of Exile 2 couldn't be reached).
+	sort.SliceStable(soon, func(i, j int) bool {
+		bi, _, _ := strings.Cut(soon[i].Key, "@")
+		bj, _, _ := strings.Cut(soon[j].Key, "@")
+		return labSoon[bi] < labSoon[bj]
+	})
 	return append(live, soon...)
 }
 

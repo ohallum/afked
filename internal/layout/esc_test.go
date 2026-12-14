@@ -36,6 +36,8 @@ func TestEscIsAStack(t *testing.T) {
 			drawer = false
 		case EscPage:
 			st.Page = ""
+		case EscTab:
+			st.Tab = 0
 		}
 		return st, drawer, l
 	}
@@ -52,6 +54,7 @@ func TestEscIsAStack(t *testing.T) {
 		{"expanded card", UIState{Expanded: map[int]bool{2: true}}, false, 1},
 		{"search text", UIState{Page: PageSearch, Query: "mage"}, false, 2},
 		{"settings over a story", UIState{Page: PageSettings, Reader: 3, XPPanel: true}, true, 4},
+		{"another tab", UIState{Tab: 3}, false, 1},
 	}
 	for _, c := range cases {
 		st, d := c.st, c.drawer
@@ -62,8 +65,9 @@ func TestEscIsAStack(t *testing.T) {
 				t.Fatalf("%s: press %d collapsed early", c.name, i+1)
 			}
 		}
-		if l := EscStep(st, d); l != EscCollapse {
-			t.Errorf("%s: after %d presses got %v, want collapse", c.name, c.presses, l)
+		// Back on the briefing's home: Esc does nothing (audit v0.86).
+		if l := EscStep(st, d); l != EscNone {
+			t.Errorf("%s: after %d presses got %v, want nothing", c.name, c.presses, l)
 		}
 	}
 }

@@ -2,10 +2,12 @@ package app
 
 import (
 	"context"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"afked/internal/detect"
 	"afked/internal/sources"
 	"afked/internal/store"
 )
@@ -79,5 +81,46 @@ func TestLabGamesLiveAndSoon(t *testing.T) {
 	}
 	if len(got) != 4 || !labLive(got[0].Key) || !labLive(got[1].Key) {
 		t.Fatalf("want the 2 live games first, then the 2 popular ones: %v", keys)
+	}
+}
+
+// TestInsiderNotInDiscover (audit v0.86 AI3): an installed test build
+// isn't listed as a game of its own.
+func TestInsiderNotInDiscover(t *testing.T) {
+	a, _, p, _ := newApp(t, &fakeFetcher{})
+	p.lib = []detect.InstalledGame{{Key: "steam-1695310", Name: "Halo Infinite - Insider", SteamAppID: 1695310}, {Key: "steam-1240440", Name: "Halo Infinite", SteamAppID: 1240440}}
+	a.mu.Lock()
+	gs := a.myGamesLocked()
+	a.mu.Unlock()
+	for _, g := range gs {
+		if strings.Contains(g.Name, "Insider") {
+			t.Fatalf("listed: %+v", g)
+		}
+	}
+}
+
+// TestLabPickerOneCoDPoE2First (audit v0.86 AI4): one Call of Duty entry,
+// and Path of Exile 2 is the first "Coming soon" game (the picker shows
+// 12 rows: it used to stop at Dota 2).
+func TestLabPickerOneCoDPoE2First(t *testing.T) {
+	a, _, _, _ := newApp(t, &fakeFetcher{})
+	all := []LabGameInfo{
+		{Key: "steam-1938090", Name: "Call of Duty"}, {Key: "steam-1938090@bo6", Name: "Black Ops 6"}, {Key: "steam-1938090@bo7", Name: "Black Ops 7"},
+		{Key: "bnet-wow@forever", Name: "WoW Forever"}, {Key: "steam-570", Name: "Dota 2"}, {Key: "steam-730", Name: "Counter-Strike 2"},
+		{Key: "ggg-poe2", Name: "Path of Exile 2"}, {Key: "steam-1172470", Name: "Apex Legends"},
+	}
+	got := a.LabGames("", all)
+	cod := 0
+	firstSoon := ""
+	for _, g := range got {
+		if strings.HasPrefix(g.Key, "steam-1938090") {
+			cod++
+		}
+		if g.Soon && firstSoon == "" {
+			firstSoon = g.Key
+		}
+	}
+	if cod != 1 || firstSoon != "ggg-poe2" {
+		t.Fatalf("CoD entries %d, first coming soon %q", cod, firstSoon)
 	}
 }

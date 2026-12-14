@@ -2361,6 +2361,10 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 				return 0
 			case layout.EscPage:
 				o.st.Page, o.st.Scroll = "", 0
+			case layout.EscTab:
+				o.st.Tab, o.st.Scroll = 0, 0
+			case layout.EscNone:
+				return 0 // the briefing's home: Esc does nothing
 			case layout.EscCollapse:
 				// Nothing open: like "-", the small icon. Never quits (P0.7).
 				if o.b.GameKey != "" && !o.loading {

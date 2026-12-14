@@ -974,7 +974,9 @@ func (a *App) installedLocked(played []briefing.GameRef) []briefing.GameRef {
 	}
 	var out []briefing.GameRef
 	for _, lg := range a.Watcher.Library(a.Now()) {
-		if lg.Tool || lg.Key == "" || have[group(lg.Key)] || detect.LauncherName(lg.Name) {
+		if lg.Tool || lg.Key == "" || have[group(lg.Key)] || detect.LauncherName(lg.Name) || detect.BaseGameName(lg.Name) != lg.Name {
+			// Test builds ("Halo Infinite - Insider") are their main game,
+			// not a game of their own (audit v0.86 AI3).
 			continue
 		}
 		if _, aliased := a.settings.GameAliases[lg.Key]; aliased {

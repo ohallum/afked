@@ -14,7 +14,8 @@ const (
 	EscPopover           // the XP / daily challenges panel
 	EscDrawer            // the side menu
 	EscPage              // Settings, My Games, Your Journey… back to the briefing
-	EscCollapse          // nothing open: collapse to the small icon
+	EscCollapse          // (no longer chosen: audit v0.86, Esc on home does nothing)
+	EscTab               // another tab: back to Catch Up
 )
 
 // EscStep picks the layer for this press. drawerOpen: the side menu is
@@ -37,8 +38,12 @@ func EscStep(st UIState, drawerOpen bool) EscLayer {
 		return EscDrawer
 	case st.Page != "":
 		return EscPage
+	case st.Tab != 0:
+		return EscTab
 	}
-	return EscCollapse
+	// The briefing's home: nothing (audit v0.86: three presses collapsed
+	// it to the small icon; Time to Play and "–" do that).
+	return EscNone
 }
 
 func anyTrue(m map[int]bool) bool {
