@@ -423,3 +423,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.81.1 P1: compare XP pays once per pair of builds (either order), never again for the same pair | internal/app:TestCompareXPOncePerPair |
 | 2026-12-14 | Audit v0.81.1 P1: comparing with a creator pick that names only the gun showed every slot "Empty" and a made-up range verdict | internal/layout:TestCompareWithVideoOnlyPick |
 | 2026-12-14 | Audit v0.81.1 P1: the TTK (body) value changed with accuracy | internal/buildlab:TestTTKBodyIgnoresAccuracy |
+| 2026-12-14 | Audit v0.81.1 P1 (acceptance 10): a "Buff" chip held a ▼ line; mixed stories read "Buffs & nerfs", and a Buff/Nerf row shows its change or is dropped | internal/briefing:TestChipPolarity |

@@ -425,3 +425,37 @@ func TestCatchUpStretchesForChanges(t *testing.T) {
 		t.Errorf("guides stretched the catch-up to %d lines", n)
 	}
 }
+
+// TestChipPolarity (audit 2026-12-14 v0.81.1, acceptance 10): a story
+// with buffs and nerfs is labelled "Buffs & nerfs", never "Buff" with a
+// ▼ line; a Buff or Nerf row that would be a bare headline shows its
+// change, or is dropped when it has none.
+func TestChipPolarity(t *testing.T) {
+	mixed := st(0, "Shaman Buffs and Hunter Nerfs in Hotfixes", intel.Updates, 99, "press", []intel.Fact{
+		{Kind: "buff", Text: "Earth Shock damage increased by 10%"}, {Kind: "nerf", Text: "Stormstrike damage reduced by 15%"}})
+	bare := st(1, "Hunter nerfs are here", intel.Updates, 98, "press", nil)
+	one := st(2, "Mage Buffs in Hotfixes", intel.Updates, 97, "press", []intel.Fact{{Kind: "buff", Text: "Frostbolt damage increased by 5%"}})
+	p := Compose(Briefing{GameName: "WoW Forever", Stories: []Story{mixed, bare, one}}, impNow)
+	for _, r := range p.CatchUp {
+		lines := append([]string{r.Text}, r.Detail...)
+		for _, l := range lines {
+			if strings.HasPrefix(r.Label, "Buff") && !strings.HasPrefix(r.Label, "Buffs & nerfs") && strings.HasPrefix(l, "▼") {
+				t.Errorf("Buff row holds %q", l)
+			}
+			if strings.HasPrefix(r.Label, "Nerf") && strings.HasPrefix(l, "▲") {
+				t.Errorf("Nerf row holds %q", l)
+			}
+		}
+		if r.Text == "Hunter nerfs are here" && claimsChange(r.Label) && len(r.Detail) == 0 {
+			t.Errorf("a Nerf row with nothing but its headline: %+v", r)
+		}
+		if strings.Contains(r.Text, "Shaman Buffs") || strings.Contains(r.Text, "Earth Shock") || strings.Contains(r.Text, "Stormstrike") {
+			if r.Label != "Buffs & nerfs" {
+				t.Errorf("mixed story labelled %q", r.Label)
+			}
+		}
+	}
+	if !strings.Contains(rowTexts(p), "Frostbolt") && !strings.Contains(rowTexts(p), "Mage Buffs") {
+		t.Errorf("the plain buff story is missing:\n%s", rowTexts(p))
+	}
+}

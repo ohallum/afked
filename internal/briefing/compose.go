@@ -429,6 +429,20 @@ func Compose(b Briefing, now time.Time) Plan {
 	for i := range p.CatchUp {
 		statedLine(b, &p.CatchUp[i], gamePrefixes(b.GameName))
 	}
+	// A row that says Buff or Nerf shows what changed, or isn't a row
+	// (audit 2026-12-14 v0.81.1: a "Nerf" row was a GamesRadar headline
+	// and nothing else). Other rows keep their stated line (statedLine).
+	kept := p.CatchUp[:0]
+	for _, r := range p.CatchUp {
+		headlineOnly := false
+		if st, ok := b.StoryAt(r.Index); ok && r.Index >= 0 {
+			headlineOnly = normKey(r.Text) == normKey(st.Title)
+		}
+		if !claimsChange(r.Label) || !headlineOnly || HasBody(r) {
+			kept = append(kept, r)
+		}
+	}
+	p.CatchUp = kept
 	return p
 }
 
@@ -539,14 +553,25 @@ func impactOf(s Story, now time.Time) (Impact, string) {
 	// Buff / Nerf only for a story that is about balance (founder: a CoD
 	// season announcement was labelled "Buff" because one line in it
 	// mentioned a buff).
+	// A chip only says Buff or Nerf when every change agrees (audit
+	// 2026-12-14 v0.81.1: a "Buff" chip held a ▼ Stormstrike line).
 	if reBalanceTitle.MatchString(s.Title) {
+		buffs, nerfs := 0, 0
 		for _, f := range s.Facts {
 			switch f.Kind {
 			case "buff":
-				return ImpactFavorable, "Buff"
+				buffs++
 			case "nerf":
-				return ImpactUnfavorable, "Nerf"
+				nerfs++
 			}
+		}
+		switch {
+		case buffs > 0 && nerfs > 0:
+			return ImpactInfo, "Buffs & nerfs"
+		case buffs > 0:
+			return ImpactFavorable, "Buff"
+		case nerfs > 0:
+			return ImpactUnfavorable, "Nerf"
 		}
 	}
 	switch s.Confidence {
@@ -710,6 +735,18 @@ func fillDetail(b Briefing, r *CatchRow, s Story, now time.Time) {
 		r.Detail = nil
 		if len(s.Groups) >= 2 {
 			r.Detail = append(r.Detail, s.Groups[:min(4, len(s.Groups))]...)
+		}
+		// A Buff or Nerf row shows the change itself (AFKed's condensed
+		// fact; the row links the source), so it's more than a headline
+		// (audit 2026-12-14 v0.81.1); none and the row is dropped later.
+		for _, f := range s.Facts {
+			if len(r.Detail) > 0 {
+				break
+			}
+			want := map[string]string{"Buff": "buff", "Nerf": "nerf"}[r.Label] // "" for any
+			if t := strings.TrimSpace(f.Text); len(r.Detail) == 0 && claimsChange(r.Label) && (f.Kind == "buff" || f.Kind == "nerf") && (want == "" || f.Kind == want) && t != "" && len([]rune(t)) <= 200 && !strings.Contains(normKey(r.Text), normKey(t)) {
+				r.Detail = append(r.Detail, map[string]string{"buff": "▲ ", "nerf": "▼ "}[f.Kind]+t)
+			}
 		}
 		return
 	}
@@ -1251,3 +1288,16 @@ func notSaid(text string, lines []string) []string {
 	}
 	return out
 }
+
+func claimsChange(label string) bool {
+	return strings.HasPrefix(label, "Buff") || strings.HasPrefix(label, "Nerf")
+}
+
+// HasBody: a catch-up row says something beyond a headline: a summary of
+// changes, a why, or a line of detail.
+func HasBody(r CatchRow) bool {
+	t := strings.TrimSpace(r.Text)
+	return r.Why != "" || len(r.Detail) > 0 || strings.HasPrefix(t, "▲") || strings.HasPrefix(t, "▼") || reDistilledRow.MatchString(t)
+}
+
+var reDistilledRow = regexp.MustCompile(`(^|\. |· )((Buffed|Nerfed|Easier|Harder|Retuned|Changed): |[▲▼] )|\bis live: `)
