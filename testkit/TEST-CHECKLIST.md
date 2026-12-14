@@ -312,6 +312,17 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Call of Duty › Catch Up: switch every title chip off one by one: when the last goes, all titles are lit and all news shows.
 8. Menu › Help make AFKed better: the banner at the top reads "Players' ideas shape every AFKed update. Add yours."
 
+## AL. v0.89.0: content-value audit, YouTube top videos
+1. Hearthstone › Catch Up: no "36.6.3 … Released 8h ago". If 37.2.2 shows, it's dated Dec 10 with its changes.
+2. Counter-Strike 2 › Catch Up: "FURIA crowned PGL Major Singapore champions…" and the map-pool change. No "Grand Finals on Sunday", no "Playoffs at the PGL Singapore Major".
+3. Call of Duty › Catch Up: the MW4 Season 1 Reloaded row is labelled "MW4". The title chips read MW4 · BO7 · WZ · BO6 · CDL, all lit until you pick; your install's title is first. Pick BO7 only: MW4 rows go.
+4. Fortnite › Catch Up: no "leak" row. Street Fighter 6: no "Sells 8 Million", no "New Outfit". Genshin: no #hashtags in any title.
+5. Watch on Dead by Daylight, Hearthstone or Deadlock: videos from several creators, some saying "From YouTube search". No "nothing in 30 days" message.
+6. League of Legends › Catch Up patch row: no trailing ", Akshan, W - Brushmaker".
+7. What's New on any game: no "Game Discovery / Your games" carousel at the end.
+8. EA SPORTS FC: the game is called "EA SPORTS FC 27".
+9. GTA V with one story: no "You're 1 minute away from being caught up".
+
 ## AK. v0.88.0: v0.86 audit fixes, Discover search, seasonal loading screen
 1. World of Warcraft (retail) › Catch Up: no WoW Forever items (no Hyjal Summit, Barrow Deeps or Forever hotfixes). Call of Duty: no MW4 or DMZ (the "MW4 and Warzone Season 1 Reloaded" post may stay: it's Warzone's season too).
 2. Build Lab › WoW Forever › Gear Progression: Combat Rogue Dungeon gear and every other list: no trinket or ring twice, no neck enchant, enchants read "Agility +9".
