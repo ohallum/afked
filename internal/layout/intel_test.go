@@ -244,3 +244,34 @@ func TestFeedbackBanner(t *testing.T) {
 		t.Fatal("no invented statistics")
 	}
 }
+
+// TestTopicsAreSeparateBlocks (founder, 2026-12-14, WoW Forever: "the
+// article / catch up briefings need to be seperated, it feels like one big
+// mesh"): with several topics shown, each has a real heading (not a small
+// grey label) and a rule sets it apart from the one above.
+func TestTopicsAreSeparateBlocks(t *testing.T) {
+	b := intelBrief(t, "steam-1938090", "Call of Duty", store.IntelPrefs{},
+		item("a", "Best Warzone long range loadout after the Reloaded update", "Dexerto", sources.CatGuide, 3*time.Hour, "The meta long range build."),
+		item("b", "Black Ops 7 Zombies Easter egg guide: how to get the wonder weapon", "Dexerto", sources.CatGuide, 5*time.Hour),
+		item("d", "Black Ops 7 and Warzone patch notes: SMG nerfs and AR buffs", "Call of Duty", sources.CatPatch, 1*time.Hour))
+	ts := b.IntelTopics(nil, "", catchNow)
+	shown, _ := intelShownTopics(b, ts)
+	if len(shown) < 2 {
+		t.Skip("one topic only")
+	}
+	ops, _, _ := intelModule(ApproxMeasurer{}, b, UIState{}, nil, 620, catchNow)
+	heads, markers := 0, 0
+	for _, op := range ops {
+		for _, ti := range shown {
+			if op.Kind == OpText && op.Text == ts[ti].Topic.Label && op.Font == FontHeadline {
+				heads++
+			}
+		}
+		if op.Kind == OpRoundRect && op.W == 3 && op.Fill == TokBrandAfkPurple {
+			markers++
+		}
+	}
+	if heads != len(shown) || markers != len(shown) {
+		t.Fatalf("%d topics, %d headings, %d markers", len(shown), heads, markers)
+	}
+}

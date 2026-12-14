@@ -137,18 +137,28 @@ func intelModule(m Measurer, b briefing.Briefing, st UIState, skip map[int]bool,
 	// under its name when more than one shows.
 	shown, rowsMax := intelShownTopics(b, ts)
 	mb := briefing.MetaFor(b)
-	for _, ti := range shown {
+	for n, ti := range shown {
 		t := ts[ti]
 		if len(shown) > 1 {
-			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: t.Topic.Label, Font: FontSmallB, Color: T.Text2})
-			y += lineH(FontSmallB) + 6
+			// Each topic its own block (founder, 2026-12-14: "it feels
+			// like one big mesh"): a full-width rule between topics, and
+			// a real heading with a purple marker, not a grey label.
+			if n > 0 {
+				y += 6
+				ops = append(ops, Op{Kind: OpLine, X: ip, Y: y, W: w - 2*ip, H: 1, Fill: Mix(0xFFFFFF, bg, 0.14)})
+				y += 18
+			}
+			hh := lineH(FontHeadline)
+			ops = append(ops, Op{Kind: OpRoundRect, X: ip, Y: y + 2, W: 3, H: hh - 4, Radius: 1.5, Fill: TokBrandAfkPurple},
+				Op{Kind: OpText, X: ip + 11, Y: y, Text: t.Topic.Label, Font: FontHeadline, Color: T.Text})
+			y += hh + 10
 		}
 		for k, r := range t.Rows {
 			if k == rowsMax {
 				break
 			}
 			if k > 0 {
-				ops = append(ops, Op{Kind: OpLine, X: ip, Y: y - 6, W: w - 2*ip, H: 1, Fill: T.Divider})
+				ops = append(ops, Op{Kind: OpLine, X: ip, Y: y - 8, W: w - 2*ip, H: 1, Fill: T.Divider})
 			}
 			rops, rh, rhit := intelRow(m, b, mb, r, t.Topic, st, w-2*ip, now)
 			for _, op := range rops {
@@ -162,7 +172,7 @@ func intelModule(m Measurer, b briefing.Briefing, st UIState, skip map[int]bool,
 			}
 			rhit.X, rhit.Y, rhit.W, rhit.H = 0, y-4, w, rh+6
 			hits = append(hits, rhit)
-			y += rh + 12
+			y += rh + 16
 		}
 		if more := len(t.Rows) - rowsMax; more > 0 {
 			ops = append(ops, Op{Kind: OpText, X: ip, Y: y - 4, Text: fmt.Sprintf("+%d more in %s", more, t.Topic.Label), Font: FontSmall, Color: T.Text2})

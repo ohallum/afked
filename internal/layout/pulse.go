@@ -12,8 +12,10 @@ import (
 )
 
 // PulseBanner: the feedback page's top line. True by construction: no
-// invented statistics (CLAUDE.md: claim only what's real).
-const PulseBanner = "Players' ideas shape every AFKed update. Add yours."
+// invented statistics (CLAUDE.md: claim only what's real; founder asked
+// for "7/10 gamers", 2026-12-14: AFKed has no such figure). A community
+// project, in true words.
+const PulseBanner = "AFKed is a community project: players' ideas shape every update. Add yours."
 
 // PageFeedback is AFKed Pulse's "Make AFKed Better" page.
 const PageFeedback = "feedback"
