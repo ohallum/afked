@@ -633,3 +633,27 @@ func TestOneEventOneRow(t *testing.T) {
 		t.Fatalf("distinct CoD news merged: %q", titles(c))
 	}
 }
+
+// TestNoPlayerCountBrags (audit v0.86 AH1): Path of Exile 2's catch-up
+// leads with GGG's 1.0 post, not "Sees Nearly a Million Players Online";
+// player-count brags are nowhere; a queue story stays.
+func TestNoPlayerCountBrags(t *testing.T) {
+	mk := func(title, src string, h int, official bool) sources.Item {
+		return sources.Item{ID: title, Title: title, URL: "https://x/" + url.PathEscape(title), Source: src, Category: sources.CatNews, Official: official, Published: impNow.Add(-time.Duration(h) * time.Hour)}
+	}
+	b := Build(Input{GameName: "Path of Exile 2", Settings: store.DefaultSettings(), Now: impNow, CachedAt: impNow, Items: []sources.Item{
+		mk("Path of Exile 2 Sees Nearly a Million Players Online After 1.0 Launch", "Polygon", 2, false),
+		mk("958,000 Concurrent Players!", "Steam News", 20, true),
+		mk("Path of Exile 2's 1.0 release crushes player count records, reaches Steam's most-played podium", "Destructoid", 40, false),
+		mk("Path of Exile 2 1.0 Full Release is Here!", "Steam News", 50, true),
+		mk("Path of Exile 2 login queues: servers at capacity for the 1.0 launch", "Steam News", 30, true),
+	}})
+	for _, s := range b.Stories {
+		if strings.Contains(s.Title, "Million Players") || strings.Contains(s.Title, "958,000") || strings.Contains(s.Title, "player count") {
+			t.Fatalf("a player-count brag is shown: %q", s.Title)
+		}
+	}
+	if len(b.Stories) != 2 {
+		t.Fatalf("stories: %d", len(b.Stories))
+	}
+}

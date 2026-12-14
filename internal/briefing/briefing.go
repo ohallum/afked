@@ -474,6 +474,9 @@ func Build(in Input) Briefing {
 			if reCaption.MatchString(it.Title) {
 				continue // a social caption, no news (audit v0.86: "Ditto, we were thinking about playing…")
 			}
+			if reBrag.MatchString(it.Title) && !reBragUseful.MatchString(it.Title) {
+				continue // a player-count brag, nothing to act on (audit v0.86 AH1: "958,000 Concurrent Players!")
+			}
 			it.Title, it.Summary = sources.TidyCaps(sources.TidyBrackets(it.Title)), sources.TidyBrackets(it.Summary)
 			if strings.EqualFold(strings.TrimSpace(it.Summary), "null") {
 				it.Summary = "" // a feed's empty field, as text
@@ -2467,6 +2470,14 @@ func wordOverlap(a, b string, ign map[string]bool) float64 {
 	}
 	return float64(n) / float64(min(len(x), len(y)))
 }
+
+// reBrag: how many people are playing ("958,000 Concurrent Players!",
+// "Sees Nearly a Million Players Online"); reBragUseful: unless it's about
+// getting in (queues, servers).
+var (
+	reBrag       = regexp.MustCompile(`(?i)\b(concurrent players|players online|million players|player count|player records?|most-played|peak (of )?[\d,.]+ ?(k|players)?|copies sold|sold [\d,.]+ ?(million|copies))\b|^[\d,.]+ (concurrent )?players!?$`)
+	reBragUseful = regexp.MustCompile(`(?i)\b(queue|queues|server|servers|login|log in|capacity|realm)\b`)
+)
 
 // reCaption: a channel's social caption posted as a video title.
 var reCaption = regexp.MustCompile(`(?i)^(ditto|pov|me when|tfw)\b|\bthis caption\b`)
