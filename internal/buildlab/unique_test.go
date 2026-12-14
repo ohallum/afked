@@ -108,3 +108,40 @@ func TestTTKBodyIgnoresAccuracy(t *testing.T) {
 		t.Fatalf("body %s/%s, mix %s/%s", b100, b50, m100, m50)
 	}
 }
+
+// TestEveryListWearable (audit v0.86 P0-2, rule 9; gear P1): whatever the
+// data says, no list wears a unique ring or trinket twice, no neck/ring/
+// trinket is enchanted, and enchants read one way. Uses the Dec 12 data
+// pattern (Blackhand's Breadth twice, "Agility +5" on the neck).
+func TestEveryListWearable(t *testing.T) {
+	s := GearSpec{Class: "Rogue", Spec: "Combat",
+		Gear: []GearSlot{{Slot: "Trinket 1", Name: "Blackhand's Breadth", ID: 13965}, {Slot: "Trinket 2", Name: "Blackhand's Breadth", ID: 13965},
+			{Slot: "Ring 1", Name: "Fordring's Seal", ID: 1}, {Slot: "Ring 2", Name: "Fordring's Seal", ID: 1}, {Slot: "Neck", Name: "Mark of Fordring", ID: 2},
+			{Slot: "Main hand", Name: "Dal'Rend's Sacred Charge", ID: 3}, {Slot: "Off hand", Name: "Dal'Rend's Tribal Guardian", ID: 4}},
+		Enchant: []GearSlot{{Slot: "Neck", Name: "Agility +5"}, {Slot: "Wrist", Name: "+9 Agility"}, {Slot: "Back", Name: "+5 Agility"},
+			{Slot: "Hands", Name: "Agility +10"}, {Slot: "Main hand", Name: "Crusader"}, {Slot: "Head", Name: "Healing Spells +11, Damage Spells +4"}}}
+	CleanGearSpec(&s)
+	seen := map[int]bool{}
+	for _, g := range s.Gear {
+		if seen[g.ID] {
+			t.Fatalf("%s worn twice", g.Name)
+		}
+		seen[g.ID] = true
+	}
+	if len(s.Gear) != 5 {
+		t.Fatalf("other slots lost: %+v", s.Gear)
+	}
+	got := map[string]string{}
+	for _, e := range s.Enchant {
+		got[e.Slot] = e.Name
+	}
+	if _, ok := got["Neck"]; ok {
+		t.Fatal("the neck is enchanted")
+	}
+	if got["Wrist"] != "Agility +9" || got["Back"] != "Agility +5" || got["Main hand"] != "Crusader" || got["Head"] != "Healing Spells +11, Damage Spells +4" {
+		t.Fatalf("enchants: %v", got)
+	}
+	if EnchantOptionsFor("Rogue", "Neck") != nil {
+		t.Fatal("the neck offers enchants")
+	}
+}

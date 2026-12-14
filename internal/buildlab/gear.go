@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/url"
 	"sort"
+	"regexp"
 	"strings"
 	"sync"
 )
@@ -107,6 +108,12 @@ func refreshGear() {
 		if b := gearSrc(); len(b) > 0 && (len(b) != len(gearSeen) || &b[0] != &gearSeen[0]) {
 			var m map[string]GearBlock
 			if json.Unmarshal(b, &m) == nil {
+				for k, blk := range m {
+					for i := range blk.Gear {
+						CleanGearSpec(&blk.Gear[i])
+					}
+					m[k] = blk
+				}
 				gearData = m
 			}
 			gearSeen = b
@@ -291,4 +298,65 @@ func init() {
 			return r
 		},
 	})
+}
+
+// CleanGearSpec makes a published list wearable, whatever data produced it
+// (audit v0.86 P0-2, rule 9: Combat Rogue's Dungeon gear wore Blackhand's
+// Breadth in both trinkets; 14 such pairs in the Dec 12 data):
+//   - a ring or trinket pair never holds the same item twice (the second
+//     slot is left out: the list has no other pick for it);
+//   - no enchant on a slot WoW Forever can't enchant (neck, rings,
+//     trinkets, waist, shirt, tabard);
+//   - enchants read one way: "Agility +9", not "+9 Agility".
+func CleanGearSpec(s *GearSpec) {
+	slots := map[string]GearSlot{}
+	for _, g := range s.Gear {
+		slots[strings.ToLower(g.Slot)] = g
+	}
+	var gear []GearSlot
+	for _, g := range s.Gear {
+		if p := PairedSlot(g.Slot); p != "" && strings.HasSuffix(g.Slot, "2") {
+			if o, ok := slots[strings.ToLower(p)]; ok && sameGear(o, g) {
+				continue
+			}
+		}
+		gear = append(gear, g)
+	}
+	s.Gear = gear
+	var ench []GearSlot
+	for _, e := range s.Enchant {
+		if !Enchantable(e.Slot) {
+			continue
+		}
+		e.Name = EnchantName(e.Name)
+		ench = append(ench, e)
+	}
+	s.Enchant = ench
+}
+
+func sameGear(a, b GearSlot) bool {
+	if a.ID != 0 && b.ID != 0 {
+		return a.ID == b.ID
+	}
+	return strings.EqualFold(strings.TrimSpace(a.Name), strings.TrimSpace(b.Name))
+}
+
+// Enchantable: whether WoW Forever lets a slot be enchanted.
+func Enchantable(slot string) bool {
+	switch strings.ToLower(strings.TrimSpace(slot)) {
+	case "neck", "ring 1", "ring 2", "finger 1", "finger 2", "trinket 1", "trinket 2", "waist", "shirt", "tabard":
+		return false
+	}
+	return true
+}
+
+var reEnchPlus = regexp.MustCompile(`^\+(\d+(?:\.\d+)?%?)\s+(.+)$`)
+
+// EnchantName: "+9 Agility" → "Agility +9" (the way most enchants read).
+func EnchantName(n string) string {
+	n = strings.TrimSpace(n)
+	if m := reEnchPlus.FindStringSubmatch(n); m != nil && !strings.Contains(m[2], ",") {
+		return m[2] + " +" + m[1]
+	}
+	return n
 }

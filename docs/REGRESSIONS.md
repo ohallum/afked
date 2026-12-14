@@ -475,3 +475,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | The theme shows on the awake small icon and never changes Standby's "powered by" | internal/layout:TestLogoOnSmallIconUntilStandby |
 | 2026-12-14 | A logo frame swaps only the logo's shapes and matches a full layout (51 ms → 17 µs a frame) | internal/layout:TestAnimateLogoMatchesBuild |
 | 2026-12-14 | Audit v0.86 P0-1 (rule 8): retail WoW shows no WoW Forever raids or hotfixes (the plain key is retail); Call of Duty as Black Ops 7 shows no MW4 or its DMZ (DMZ is an MW4 title term) | internal/sources:TestEditionGuard |
+| 2026-12-14 | Audit v0.86 P0-2 (rule 9): every Gear Progression list, whatever its data: no ring or trinket worn twice, no neck/ring/trinket enchant, enchants read 'Agility +9' | internal/buildlab:TestEveryListWearable |

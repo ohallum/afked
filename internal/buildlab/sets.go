@@ -109,6 +109,9 @@ func EnchantOptions(slot string) []string { return EnchantOptionsFor("", slot) }
 // (every class's when it has none recorded): a Mage isn't offered
 // Strength or Attack Speed (audit 2026-12-14 P2).
 func EnchantOptionsFor(class, slot string) []string {
+	if !Enchantable(slot) {
+		return nil // necks, rings and trinkets take no enchant (audit v0.86)
+	}
 	score := map[string]float64{}
 	tally := func(only string) {
 		for _, b := range gearBlocks() {

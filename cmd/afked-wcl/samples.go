@@ -1,6 +1,8 @@
 package main
 
 import (
+	"afked/internal/buildlab"
+
 	"crypto/sha1"
 	"encoding/hex"
 	"encoding/json"
@@ -170,9 +172,9 @@ func aggregate(ed Edition, samples []Sample, window string, fights int) EditionO
 				if name, n := gearPick(a.gear, slot, top); name != "" {
 					g.Gear = append(g.Gear, SlotPick{Slot: slotNames[slot], Name: name, Share: round1(100 * float64(n) / float64(a.n)), ID: a.gearID[name]})
 				}
-				if m := a.ench[slot]; len(m) > 0 {
+				if m := a.ench[slot]; len(m) > 0 && buildlab.Enchantable(slotNames[slot]) {
 					name, n := top(m)
-					g.Enchant = append(g.Enchant, SlotPick{Slot: slotNames[slot], Name: name, Share: round1(100 * float64(n) / float64(a.n))})
+					g.Enchant = append(g.Enchant, SlotPick{Slot: slotNames[slot], Name: buildlab.EnchantName(name), Share: round1(100 * float64(n) / float64(a.n))})
 				}
 			}
 			eo.Gear = append(eo.Gear, g)
@@ -194,9 +196,9 @@ func aggregate(ed Edition, samples []Sample, window string, fights int) EditionO
 			if name, n := gearPick(a.gear, slot, top); name != "" {
 				bo.Gear = append(bo.Gear, SlotPick{Slot: slotNames[slot], Name: name, Share: round1(100 * float64(n) / float64(a.n)), ID: a.gearID[name]})
 			}
-			if m := a.ench[slot]; len(m) > 0 {
+			if m := a.ench[slot]; len(m) > 0 && buildlab.Enchantable(slotNames[slot]) {
 				name, n := top(m)
-				bo.Enchant = append(bo.Enchant, SlotPick{Slot: slotNames[slot], Name: name, Share: round1(100 * float64(n) / float64(a.n))})
+				bo.Enchant = append(bo.Enchant, SlotPick{Slot: slotNames[slot], Name: buildlab.EnchantName(name), Share: round1(100 * float64(n) / float64(a.n))})
 			}
 		}
 		eo.Specs = append(eo.Specs, bo)
