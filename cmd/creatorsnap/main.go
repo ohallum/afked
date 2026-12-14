@@ -7,7 +7,7 @@
 //	YT_API_KEY=... go run ./cmd/creatorsnap
 //
 // Quota: one search.list (100 units) and one videos.list (1 unit) per game.
-// Each run spends at most -budget units (default 9,000 of the free 10,000
+// Each run spends at most -budget units (default 2,500 of the free 10,000,
 // per day) and continues where the last run stopped, so with two runs a
 // week every game refreshes weekly. Off until the founder adds the key.
 package main
@@ -44,7 +44,7 @@ type file struct {
 
 func main() {
 	path := flag.String("out", "internal/catalog/top_creators.json", "output file")
-	budget := flag.Int("budget", 9000, "quota units to spend this run")
+	budget := flag.Int("budget", 2500, "quota units to spend this run (the daily 10,000 is shared with videosnap: see cmd/videosnap)")
 	flag.Parse()
 	key := os.Getenv("YT_API_KEY")
 	if key == "" {

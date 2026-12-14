@@ -505,3 +505,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Content audit P0-4: the FC briefing was FC 25; the live game is FC 27 (Steam 4080220) | internal/catalog:TestFCIsCurrent |
 | 2026-12-14 | Content audit P0-2/§8: CS2 tournament results were junk-filtered and the Grand Finals preview stayed after FURIA won | internal/briefing:TestEsportsResultReplacesPreview |
 | 2026-12-14 | Content audit §7: "N minutes away" beside one story or "All caught up" | internal/layout:TestNoMinutesAwayWhenFew |
+| 2026-12-14 | Content plan S2: Watch from creator uploads first (1 unit), search fallback; no Shorts, no doom titles, one official video at most | cmd/videosnap:TestWatchRules |

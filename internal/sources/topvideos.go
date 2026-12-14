@@ -33,6 +33,11 @@ type TopVideo struct {
 	Views     int       `json:"views"`
 	Published time.Time `json:"published"`
 	Thumb     string    `json:"thumb"`
+	// Official: the game's own channel (one at most is shown). Via: how it
+	// was found: "creator" (a followed channel) or "search".
+	Official bool   `json:"official,omitempty"`
+	Via      string `json:"via,omitempty"`
+	Seconds  int    `json:"seconds,omitempty"`
 }
 
 // Name implements Fetcher.
@@ -73,9 +78,16 @@ func TopVideoItems(b []byte, gameKey string, now time.Time) []Item {
 		if v.ID == "" || v.Title == "" {
 			continue
 		}
+		id, role := "yt:", "creator"
+		if v.Via == "search" {
+			id = "yts:" // found by search: labelled so in Watch
+		}
+		if v.Official {
+			role = "official"
+		}
 		out = append(out, Item{
-			ID: "yt:" + v.ID, GameKey: gameKey, Title: v.Title, URL: "https://www.youtube.com/watch?v=" + v.ID,
-			Source: v.Channel, Publisher: "YouTube", Category: CatVideo, Kind: "video", Role: "creator",
+			ID: id + v.ID, GameKey: gameKey, Title: v.Title, URL: "https://www.youtube.com/watch?v=" + v.ID,
+			Source: v.Channel, Publisher: "YouTube", Category: CatVideo, Kind: "video", Role: role, Official: v.Official,
 			Views: v.Views, Published: v.Published, Image: v.Thumb,
 		})
 	}

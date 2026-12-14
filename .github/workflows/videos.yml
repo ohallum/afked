@@ -1,12 +1,18 @@
 name: top-videos-snapshot
-# Daily "top videos this week" per game (any creator) from the YouTube Data
-# API, published as site/public/data/top-videos.json on afked.ai (the app
-# reads it; players' PCs never call YouTube or hold a key). Needs the
-# YT_API_KEY secret and the TOP_VIDEOS_ENABLED=true variable (founder,
-# 2026-12-14). Half the catalog per day: YouTube allows 100 searches a day.
+# Watch videos per game from the YouTube Data API, published as
+# site/public/data/top-videos.json on afked.ai (the app reads it; players'
+# PCs never call YouTube or hold a key). Content plan 2026-12-14 (S2):
+# each game's creators through their uploads (about 1 unit a call) every
+# 4 hours; once a day, search.list (100 units) for games with fewer than 3
+# creators. The 10,000 daily units are shared with top-creators (2,500).
+# Needs the YT_API_KEY secret and TOP_VIDEOS_ENABLED=true (founder, 2026-12-14).
 on:
-  schedule: [{ cron: "17 9 * * *" }]
-  workflow_dispatch: {}
+  schedule: [{ cron: "17 1,5,9,13,17,21 * * *" }]
+  workflow_dispatch:
+    inputs:
+      search:
+        description: "games that may fall back to search (100 units each)"
+        default: "0"
 permissions:
   contents: write
 concurrency:
@@ -19,15 +25,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
-        with: { go-version: "1.24", cache-dependency-path: go.mod }
-      - run: go run ./cmd/videosnap -out site/public/data/top-videos.json
-        env: { YT_API_KEY: "${{ secrets.YT_API_KEY }}" }
+        with: { go-version-file: go.mod }
+      - name: Snapshot
+        env:
+          YT_API_KEY: "${{ secrets.YT_API_KEY }}"
+          SEARCH_INPUT: "${{ github.event.inputs.search }}"
+        run: |
+          n="${SEARCH_INPUT:-0}"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%H)" = "09" ]; then n=30; fi
+          go run ./cmd/videosnap -out site/public/data/top-videos.json -search "$n" -budget $((1500 + n * 100))
       - name: Publish
         run: |
           git config user.name "afked-videos"
           git config user.email "actions@users.noreply.github.com"
           if [ ! -s site/public/data/top-videos.json ] || [ "$(wc -c < site/public/data/top-videos.json)" -lt 50 ]; then echo "empty result: not publishing"; exit 0; fi
-          git add site/public/data/top-videos.json
+          git add site/public/data/top-videos.json data/yt-channels.json
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -qm "Daily top videos ($(date -u +%F))"
+          git commit -qm "Watch videos ($(date -u +%F\ %H:%M))"
           git pull --rebase -q && git push

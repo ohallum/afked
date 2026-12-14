@@ -181,7 +181,10 @@
       ],
       "creators": [
         "3kliksphilip",
-        "ohnePixel"
+        "ohnePixel",
+        "Anomaly",
+        "Thorin",
+        "HLTVorg"
       ],
       "communities": [
         {
@@ -229,6 +232,11 @@
     {
       "id": "steam-578080",
       "name": "PUBG: BATTLEGROUNDS",
+      "creators": [
+        "chocoTaco",
+        "WackyJacky101",
+        "TGLTN"
+      ],
       "steamAppID": 578080,
       "exe": [
         "tslgame.exe"
@@ -285,7 +293,8 @@
       ],
       "creators": [
         "iiTzTimmy",
-        "HalApex"
+        "HalApex",
+        "Faide"
       ],
       "communities": [
         {
@@ -371,7 +380,9 @@
       ],
       "blurb": "Open-world soulslike action RPG",
       "creators": [
-        "VaatiVidya"
+        "VaatiVidya",
+        "Distortion2",
+        "ZullieTheWitch"
       ],
       "feeds": [],
       "communities": [
@@ -639,7 +650,10 @@
       "id": "steam-381210",
       "name": "Dead by Daylight",
       "creators": [
-        "Otzdarva"
+        "Otzdarva",
+        "Hens333",
+        "ScottJund",
+        "TRU3TA1ENT"
       ],
       "youtube": ["@DeadbyDaylight"],
       "steamAppID": 381210,
@@ -701,7 +715,9 @@
       ],
       "creators": [
         "Datto",
-        "FalloutPlays"
+        "FalloutPlays",
+        "Aztecross",
+        "Esoterickk"
       ],
       "communities": [
         {
@@ -809,7 +825,8 @@
         }
       ],
       "creators": [
-        "KingGeorge"
+        "KingGeorge",
+        "VarsityGaming"
       ],
       "youtube": [
         "@rainbow6game"
@@ -902,7 +919,10 @@
         }
       ],
       "creators": [
-        "tarik"
+        "tarik",
+        "TenZ",
+        "Sideshow",
+        "Sliggy"
       ],
       "communities": [
         {
@@ -960,7 +980,10 @@
       ],
       "creators": [
         "Vandiril",
-        "lolesports"
+        "lolesports",
+        "Caedrel",
+        "Doublelift",
+        "YamatoCannon"
       ],
       "communities": [
         {
@@ -1030,6 +1053,12 @@
     {
       "id": "mojang-minecraft",
       "name": "Minecraft",
+      "creators": [
+        "MumboJumbo",
+        "xisumavoid",
+        "Grian",
+        "ilmango"
+      ],
       "exe": [
         "minecraft.windows.exe"
       ],
@@ -1161,7 +1190,9 @@
       "creators": [
         "ZiggyDGaming",
         "Mathil",
-        "GhazzyTV"
+        "GhazzyTV",
+        "Fubgun",
+        "Zizaran"
       ],
       "communities": [
         {
@@ -1217,7 +1248,9 @@
       "creators": [
         "KarQ",
         "Flats",
-        "Emongg"
+        "Emongg",
+        "Spilo",
+        "Jay3"
       ],
       "communities": [
         {
@@ -1293,7 +1326,8 @@
         "zackrawrr",
         "TaliesinEvitel",
         "BellularNews",
-        "MrGM"
+        "MrGM",
+        "Venruki"
       ],
       "editions": [
         {
@@ -1487,6 +1521,11 @@
     {
       "id": "roblox",
       "name": "Roblox",
+      "creators": [
+        "KreekCraft",
+        "Flamingo",
+        "ItsFunneh"
+      ],
       "youtube": [
         "@Roblox"
       ],
@@ -1520,7 +1559,8 @@
       "id": "mihoyo-genshin",
       "name": "Genshin Impact",
       "creators": [
-        "Zy0x"
+        "Zy0x",
+        "Mtashed"
       ],
       "youtube": [
         "@GenshinImpact"
@@ -1655,6 +1695,11 @@
     {
       "id": "steam-252950",
       "name": "Rocket League",
+      "creators": [
+        "SunlessKhan",
+        "JSTN",
+        "Musty"
+      ],
       "steamAppID": 252950,
       "exe": [
         "rocketleague.exe"
@@ -2552,7 +2597,10 @@
       "name": "EA SPORTS FC 27",
       "aliases": ["EA FC 27", "FC 27", "FC27"],
       "creators": [
-        "easportsfc"
+        "easportsfc",
+        "Tekkz",
+        "Nepenthez",
+        "Bateson87"
       ],
       "steamAppID": 4080220,
       "exe": [
@@ -2676,7 +2724,8 @@
       "name": "Old School RuneScape",
       "creators": [
         "Settled",
-        "B0aty"
+        "B0aty",
+        "Mmorpg"
       ],
       "steamAppID": 1343370,
       "exe": [
@@ -4005,6 +4054,11 @@
     {
       "id": "steam-3932890",
       "name": "Escape from Tarkov",
+      "creators": [
+        "Pestily",
+        "LVNDMARK",
+        "GloriousE"
+      ],
       "youtube": ["@BattlestateGames"],
       "steamAppID": 3932890,
       "exe": [
@@ -4049,6 +4103,13 @@
     {
       "id": "riot-tft",
       "name": "Teamfight Tactics",
+      "creators": [
+        "Mortdog",
+        "Frodan",
+        "k3soju",
+        "Dishsoap",
+        "Setsuko"
+      ],
       "aliases": [
         "TFT"
       ],

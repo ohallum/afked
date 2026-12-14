@@ -345,7 +345,7 @@ func videoSection(m Measurer, b briefing.Briefing, st UIState, w float64, now ti
 			if v.Views > 0 {
 				meta += " · " + views(v.Views)
 			}
-			if strings.HasPrefix(v.ID, "yt:") {
+			if strings.HasPrefix(v.ID, "yts:") {
 				meta += " · From YouTube search" // found by AFKed's daily search, not a followed channel
 			}
 			ops = append(ops, Op{Kind: OpText, X: x + 8, Y: cy + ch - lineH(FontSmall) - 6, Text: line1(m, meta, FontSmall, cw-16), Font: FontSmall, Color: T.Text2})
@@ -381,7 +381,7 @@ func videoSection(m Measurer, b briefing.Briefing, st UIState, w float64, now ti
 		if v.Views > 0 {
 			meta += " · " + views(v.Views)
 		}
-		if strings.HasPrefix(v.ID, "yt:") {
+		if strings.HasPrefix(v.ID, "yts:") {
 			meta += " · From YouTube search"
 		}
 		meta += " · " + briefing.Ago(v.Published, now)

@@ -1,14 +1,23 @@
-// Command videosnap builds the daily "top videos this week" snapshot for
-// every catalog game from the YouTube Data API (any creator, ranked by
-// views), so the desktop app needs no API key and makes no API calls.
+// Command videosnap builds each game's Watch list from the YouTube Data
+// API, in CI only, so the desktop app needs no key and makes no API calls
+// (it reads site/public/data/top-videos.json on afked.ai).
 //
-//	YT_API_KEY=... go run ./cmd/videosnap -out snapshot/
+//	YT_API_KEY=... go run ./cmd/videosnap [-search 30] [-budget 1500]
 //
-// Quota: one search and one videos.list per game. YouTube allows 100
-// searches a day, so each run refreshes half the catalog (every game is at
-// most two days old) and stops at 95. Runs once a day in CI
-// (.github/workflows/videos.yml), publishing site/public/data/top-videos.json
-// on afked.ai; the app reads that file (sources.TopVideos).
+// Content plan 2026-12-14 (S2): creators first, search second.
+//   - Each game's creators (catalog "creators", YouTube handles) are read
+//     through their uploads playlist: channels.list once per handle
+//     (cached in data/yt-channels.json), playlistItems.list per run and
+//     one batched videos.list. About 1 quota unit each.
+//   - A game with fewer than 3 independent creators with a video in the
+//     last 14 days falls back to search.list (100 units), at most -search
+//     games a run, oldest-searched first.
+//   - Ranked by views; no Shorts (under 61 s), no doom or clickbait titles,
+//     at most one video from the game's own channel.
+//
+// Quota (10,000 units a day, shared with cmd/creatorsnap): the registry
+// pass costs about 400 units, so runs every 4 hours stay near 2,400; the
+// daily run with -search 30 adds up to 3,000.
 package main
 
 import (
@@ -19,7 +28,9 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -27,21 +38,20 @@ import (
 	"afked/internal/sources"
 )
 
-// Video is one entry in a game's snapshot (the app reads this format).
-type Video struct {
-	ID        string    `json:"id"`
-	Title     string    `json:"title"`
-	Channel   string    `json:"channel"`
-	Views     int       `json:"views"`
-	Published time.Time `json:"published"`
-	Thumb     string    `json:"thumb"`
-}
+var (
+	key    string
+	spent  int
+	budget int
+)
 
 func main() {
 	out := flag.String("out", "site/public/data/top-videos.json", "the published file (all games)")
+	chFile := flag.String("channels", "data/yt-channels.json", "handle → channel cache")
 	only := flag.String("game", "", "one catalog game ID (testing)")
+	searchN := flag.Int("search", 0, "games that may fall back to search this run (100 units each)")
+	flag.IntVar(&budget, "budget", 6000, "quota units this run may spend")
 	flag.Parse()
-	key := os.Getenv("YT_API_KEY")
+	key = os.Getenv("YT_API_KEY")
 	if key == "" {
 		fmt.Fprintln(os.Stderr, "YT_API_KEY not set: nothing to do")
 		return
@@ -50,43 +60,91 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	// Keep what earlier days found: each run refreshes half the catalog
-	// (YouTube allows 100 searches a day; the catalog has more games), so
-	// every game is at most two days old.
 	file := sources.TopVideoFile{}
 	if b, err := os.ReadFile(*out); err == nil {
 		json.Unmarshal(b, &file)
 	}
+	chans := map[string]channel{}
+	if b, err := os.ReadFile(*chFile); err == nil {
+		json.Unmarshal(b, &chans)
+	}
 	now := time.Now().UTC()
-	since := now.AddDate(0, 0, -7).Format(time.RFC3339)
-	half := now.YearDay() % 2
-	searches := 0
-	for i, g := range cat.Games {
+	since := now.AddDate(0, 0, -14)
+
+	// Games most in need of search first: no creators, then the oldest.
+	type need struct {
+		g       *catalog.Game
+		vids    []sources.TopVideo
+		indep   int
+		updated time.Time
+	}
+	var needs []need
+	for i := range cat.Games {
+		g := &cat.Games[i]
 		if *only != "" && g.ID != *only {
 			continue
 		}
-		if *only == "" && i%2 != half {
-			continue
+		terms := matchTerms(g.Name, g.Aliases)
+		var vids []sources.TopVideo
+		for _, h := range g.Creators {
+			if spent+3 > budget {
+				break
+			}
+			ch, ok := chans[strings.ToLower(strings.TrimPrefix(h, "@"))]
+			if !ok {
+				ch = resolve(h)
+				chans[strings.ToLower(strings.TrimPrefix(h, "@"))] = ch
+			}
+			if ch.Uploads == "" {
+				continue
+			}
+			for _, v := range uploads(ch, since) {
+				// A creator who covers several games: the video must name
+				// this one (title or the start of its description).
+				if !titleNames(v.Title+" "+v.desc, terms) && !ch.Dedicated(g.ID, cat) {
+					continue
+				}
+				v.Official = isOfficial(h, ch.Title, g.Name)
+				v.Via = "creator"
+				vids = append(vids, v.TopVideo)
+			}
 		}
-		if searches >= 95 {
-			fmt.Fprintln(os.Stderr, "95 searches today: the rest wait for tomorrow")
+		vids = finish(vids)
+		set := file[g.ID]
+		if len(vids) > 0 || set.Updated.IsZero() {
+			set = sources.TopVideoSet{Updated: now, Videos: vids}
+		}
+		file[g.ID] = set
+		needs = append(needs, need{g, vids, independent(vids), set.Updated})
+		fmt.Printf("%s: %d videos from %d creators\n", g.Name, len(vids), independent(vids))
+	}
+	// Search fallback for thin games.
+	sort.SliceStable(needs, func(i, j int) bool {
+		if needs[i].indep != needs[j].indep {
+			return needs[i].indep < needs[j].indep
+		}
+		return needs[i].updated.Before(needs[j].updated)
+	})
+	searched := 0
+	for _, n := range needs {
+		if searched >= *searchN || spent+101 > budget {
 			break
 		}
-		searches++
-		vids, err := top(key, g.Name, matchTerms(g.Name, g.Aliases), since)
+		if n.indep >= 3 {
+			continue
+		}
+		searched++
+		found, err := search(n.g.Name, matchTerms(n.g.Name, n.g.Aliases), since)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "%s: %v\n", g.Name, err)
+			fmt.Fprintf(os.Stderr, "%s search: %v\n", n.g.Name, err)
 			if strings.Contains(err.Error(), "HTTP 403") {
-				break // quota or key problem: stop, keep what we have
+				break
 			}
 			continue
 		}
-		set := sources.TopVideoSet{Updated: now}
-		for _, v := range vids {
-			set.Videos = append(set.Videos, sources.TopVideo{ID: v.ID, Title: v.Title, Channel: v.Channel, Views: v.Views, Published: v.Published, Thumb: v.Thumb})
-		}
-		file[g.ID] = set
-		fmt.Printf("%s: %d videos\n", g.Name, len(vids))
+		vids := finish(append(n.vids, found...))
+		file[n.g.ID] = sources.TopVideoSet{Updated: now, Videos: vids}
+		fmt.Printf("%s: +search → %d videos from %d creators\n", n.g.Name, len(vids), independent(vids))
 	}
 	// YouTube's terms: nothing older than 30 days is kept.
 	for k, set := range file {
@@ -99,10 +157,50 @@ func main() {
 	if err := os.WriteFile(*out, b, 0o644); err != nil {
 		panic(err)
 	}
-	fmt.Printf("%d games in %s (%d searches)\n", len(file), *out, searches)
+	os.MkdirAll(filepath.Dir(*chFile), 0o755)
+	cb, _ := json.MarshalIndent(chans, "", " ")
+	os.WriteFile(*chFile, cb, 0o644)
+	fmt.Printf("%d games in %s; %d searches; about %d quota units\n", len(file), *out, searched, spent)
 }
 
-func get(u string, v any) error {
+// channel: a creator's YouTube channel.
+type channel struct {
+	ID      string `json:"id"`
+	Title   string `json:"title"`
+	Uploads string `json:"uploads"`
+	Handle  string `json:"handle"`
+}
+
+// Dedicated: a creator listed for this game only (a DbD channel talks
+// about DbD without naming it every time).
+func (c channel) Dedicated(gameID string, cat *catalog.Catalog) bool {
+	n := 0
+	for _, g := range cat.Games {
+		for _, h := range g.Creators {
+			if strings.EqualFold(strings.TrimPrefix(h, "@"), c.Handle) {
+				n++
+				if g.ID != gameID && !sameFamily(g.ID, gameID, cat) {
+					return false
+				}
+			}
+		}
+	}
+	return n > 0
+}
+
+// sameFamily: Call of Duty's entries share creators.
+func sameFamily(a, b string, cat *catalog.Catalog) bool {
+	ga, gb := cat.LookupKey(a), cat.LookupKey(b)
+	return ga != nil && gb != nil && strings.HasPrefix(ga.Name, "Call of Duty") && strings.HasPrefix(gb.Name, "Call of Duty")
+}
+
+type upload struct {
+	sources.TopVideo
+	desc string
+}
+
+func get(u string, v any, cost int) error {
+	spent += cost
 	resp, err := http.Get(u)
 	if err != nil {
 		return err
@@ -114,9 +212,68 @@ func get(u string, v any) error {
 	return json.NewDecoder(resp.Body).Decode(v)
 }
 
-func top(key, game string, terms []string, since string) ([]Video, error) {
-	q := url.Values{"part": {"snippet"}, "type": {"video"}, "order": {"viewCount"}, "maxResults": {"15"},
-		"q": {game}, "publishedAfter": {since}, "relevanceLanguage": {"en"}, "safeSearch": {"moderate"}, "key": {key}}
+func resolve(handle string) channel {
+	h := strings.TrimPrefix(handle, "@")
+	c := channel{Handle: strings.ToLower(h)}
+	var r struct {
+		Items []struct {
+			ID             string
+			Snippet        struct{ Title string }
+			ContentDetails struct {
+				RelatedPlaylists struct{ Uploads string }
+			}
+		}
+	}
+	q := url.Values{"part": {"snippet,contentDetails"}, "forHandle": {"@" + h}, "key": {key}}
+	if err := get("https://www.googleapis.com/youtube/v3/channels?"+q.Encode(), &r, 1); err != nil || len(r.Items) == 0 {
+		fmt.Fprintf(os.Stderr, "handle @%s: not found\n", h)
+		return c
+	}
+	it := r.Items[0]
+	c.ID, c.Title, c.Uploads = it.ID, it.Snippet.Title, it.ContentDetails.RelatedPlaylists.Uploads
+	return c
+}
+
+// uploads: a channel's videos since a time, with views and length.
+func uploads(c channel, since time.Time) []upload {
+	var r struct {
+		Items []struct {
+			Snippet struct {
+				Title, Description string
+				PublishedAt        time.Time
+				ResourceID         struct{ VideoID string } `json:"resourceId"`
+				Thumbnails         map[string]struct{ URL string }
+			}
+		}
+	}
+	q := url.Values{"part": {"snippet"}, "playlistId": {c.Uploads}, "maxResults": {"15"}, "key": {key}}
+	if err := get("https://www.googleapis.com/youtube/v3/playlistItems?"+q.Encode(), &r, 1); err != nil {
+		return nil
+	}
+	var out []upload
+	for _, it := range r.Items {
+		s := it.Snippet
+		if s.PublishedAt.Before(since) || s.ResourceID.VideoID == "" {
+			continue
+		}
+		th := s.Thumbnails["high"].URL
+		if th == "" {
+			th = s.Thumbnails["medium"].URL
+		}
+		d := s.Description
+		if len(d) > 300 {
+			d = d[:300]
+		}
+		out = append(out, upload{TopVideo: sources.TopVideo{ID: s.ResourceID.VideoID, Title: s.Title, Channel: c.Title, Published: s.PublishedAt, Thumb: th}, desc: d})
+	}
+	return out
+}
+
+// search: the most-viewed videos naming the game since a time.
+func search(game string, terms []string, since time.Time) ([]sources.TopVideo, error) {
+	q := url.Values{"part": {"snippet"}, "type": {"video"}, "order": {"viewCount"}, "maxResults": {"25"},
+		"q": {game}, "publishedAfter": {since.Format(time.RFC3339)}, "relevanceLanguage": {"en"}, "safeSearch": {"moderate"},
+		"videoDuration": {"medium"}, "key": {key}}
 	var s struct {
 		Items []struct {
 			ID      struct{ VideoID string } `json:"id"`
@@ -127,14 +284,11 @@ func top(key, game string, terms []string, since string) ([]Video, error) {
 			}
 		}
 	}
-	if err := get("https://www.googleapis.com/youtube/v3/search?"+q.Encode(), &s); err != nil {
+	if err := get("https://www.googleapis.com/youtube/v3/search?"+q.Encode(), &s, 100); err != nil {
 		return nil, err
 	}
-	var ids []string
-	byID := map[string]*Video{}
-	var out []Video
+	var out []sources.TopVideo
 	for _, it := range s.Items {
-		// The game must be in the title: search also returns loosely related videos.
 		if !titleNames(it.Snippet.Title, terms) {
 			continue
 		}
@@ -142,33 +296,113 @@ func top(key, game string, terms []string, since string) ([]Video, error) {
 		if th == "" {
 			th = it.Snippet.Thumbnails["medium"].URL
 		}
-		out = append(out, Video{ID: it.ID.VideoID, Title: it.Snippet.Title, Channel: it.Snippet.ChannelTitle, Published: it.Snippet.PublishedAt, Thumb: th})
-		ids = append(ids, it.ID.VideoID)
-	}
-	for i := range out {
-		byID[out[i].ID] = &out[i]
-	}
-	if len(ids) > 0 {
-		var st struct {
-			Items []struct {
-				ID         string
-				Statistics struct{ ViewCount string }
-			}
-		}
-		u := "https://www.googleapis.com/youtube/v3/videos?part=statistics&id=" + strings.Join(ids, ",") + "&key=" + url.QueryEscape(key)
-		if err := get(u, &st); err == nil {
-			for _, it := range st.Items {
-				if v := byID[it.ID]; v != nil {
-					fmt.Sscan(it.Statistics.ViewCount, &v.Views)
-				}
-			}
-		}
-	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].Views > out[j].Views })
-	if len(out) > 10 {
-		out = out[:10]
+		out = append(out, sources.TopVideo{ID: it.ID.VideoID, Title: it.Snippet.Title, Channel: it.Snippet.ChannelTitle,
+			Published: it.Snippet.PublishedAt, Thumb: th, Via: "search", Official: isOfficial("", it.Snippet.ChannelTitle, game)})
 	}
 	return out, nil
+}
+
+// finish: views and length for every video (one batched call per 50),
+// then the rules: no Shorts, no doom or clickbait, one official video at
+// most, newest duplicates dropped, ranked by views, 10 kept.
+func finish(vids []sources.TopVideo) []sources.TopVideo {
+	seen := map[string]bool{}
+	uniq := vids[:0]
+	for _, v := range vids {
+		if !seen[v.ID] {
+			seen[v.ID] = true
+			uniq = append(uniq, v)
+		}
+	}
+	vids = uniq
+	byID := map[string]*sources.TopVideo{}
+	for i := range vids {
+		byID[vids[i].ID] = &vids[i]
+	}
+	for i := 0; key != "" && i < len(vids); i += 50 {
+		var ids []string
+		for _, v := range vids[i:min(i+50, len(vids))] {
+			ids = append(ids, v.ID)
+		}
+		var st struct {
+			Items []struct {
+				ID             string
+				Statistics     struct{ ViewCount string }
+				ContentDetails struct{ Duration string }
+			}
+		}
+		u := "https://www.googleapis.com/youtube/v3/videos?part=statistics,contentDetails&id=" + strings.Join(ids, ",") + "&key=" + url.QueryEscape(key)
+		if get(u, &st, 1) != nil {
+			continue
+		}
+		for _, it := range st.Items {
+			if v := byID[it.ID]; v != nil {
+				v.Views, _ = strconv.Atoi(it.Statistics.ViewCount)
+				v.Seconds = isoSeconds(it.ContentDetails.Duration)
+			}
+		}
+	}
+	var out []sources.TopVideo
+	official := false
+	sort.SliceStable(vids, func(i, j int) bool { return vids[i].Views > vids[j].Views })
+	for _, v := range vids {
+		if v.Seconds > 0 && v.Seconds < 61 || reDoom.MatchString(v.Title) {
+			continue
+		}
+		if v.Official {
+			if official {
+				continue
+			}
+			official = true
+		}
+		out = append(out, v)
+		if len(out) == 10 {
+			break
+		}
+	}
+	return out
+}
+
+// reDoom: filler that teaches nothing (content plan S2: "Is CS2 Dying?").
+var reDoom = regexp.MustCompile(`(?i)\b(is ([\w'.-]+ ){0,3}(dead|dying)\b|is dying|died|ruined|worst (update|patch|game)|why i quit|i quit|it'?s over|rip \w+|quitting|uninstall(ed|ing)?|exposed|scam(med)?|clickbait)\b`)
+
+var reISO = regexp.MustCompile(`^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$`)
+
+func isoSeconds(d string) int {
+	m := reISO.FindStringSubmatch(d)
+	if m == nil {
+		return 0
+	}
+	h, _ := strconv.Atoi(m[1])
+	mi, _ := strconv.Atoi(m[2])
+	s, _ := strconv.Atoi(m[3])
+	return h*3600 + mi*60 + s
+}
+
+// officialHandles: studios' and publishers' own channels in the catalog.
+var officialHandles = map[string]bool{"rockstargames": true, "bethesda": true, "easportsfc": true, "larianstudios": true, "valve": true, "battlefield": true,
+	"halo": true, "pocketpair": true, "arrowheadgamestudios": true, "supergiantgames": true, "concernedape": true, "footballmanager": true,
+	"insomniacgames": true, "ubisoft": true, "assassinscreed": true, "residentevil": true, "playstation": true, "warcraft": true, "lolesports": true,
+	"zeekerssrblx": true, "deadbydaylight": true, "battlestategames": true, "streetfighter": true, "hearthstone": true, "fortnite": true}
+
+func isOfficial(handle, channelTitle, game string) bool {
+	if officialHandles[strings.ToLower(strings.TrimPrefix(handle, "@"))] {
+		return true
+	}
+	ct := strings.ToLower(channelTitle)
+	g := strings.ToLower(strings.SplitN(game, ":", 2)[0])
+	return ct != "" && (ct == g || strings.HasPrefix(g, ct) && len(ct) >= 4)
+}
+
+// independent: distinct non-official channels.
+func independent(vids []sources.TopVideo) int {
+	ch := map[string]bool{}
+	for _, v := range vids {
+		if !v.Official {
+			ch[v.Channel] = true
+		}
+	}
+	return len(ch)
 }
 
 // matchTerms: the names a video title may use for the game. Creators write
