@@ -47,10 +47,15 @@ func (r *Records) Adventurer(now time.Time) *Hero {
 // (what the Practice Arena unlocks).
 func (r *Records) RaidReached() (tier, enc int) {
 	b := r.Rec(Fire)
-	if b.Rules != RulesFor(Fire) || b.Best == 0 {
-		return 1, 1
+	if p := max(b.Best, b.Reached); p > 0 {
+		tier, enc = RaidScore(p)
+	} else {
+		tier, enc = 1, 1
 	}
-	return RaidScore(b.Best)
+	if b.BestTier > tier { // lifetime stat, kept through every rules change
+		tier, enc = b.BestTier, 1
+	}
+	return tier, enc
 }
 
 // RaidUnlocked: whether an encounter (1..20) at a tier can be practised.
@@ -81,6 +86,14 @@ type GameRecord struct {
 	BestReact  int     `json:"bestReact,omitempty"` // ms
 	BestAcc    float64 `json:"bestAcc,omitempty"`
 	BestTier   int     `json:"bestTier,omitempty"`
+	// Reached: the furthest raid point (a tier-and-encounter score) under
+	// any rules since they became tiers (v2): a rules change resets the
+	// best, never how far you got (audit v0.86: Practice Arena reset to
+	// tier 1 after the boss-fight update).
+	Reached int `json:"reached,omitempty"`
+	// PrevBest: the best under the rules before the current ones, shown
+	// in Hall of Legends as such until a new best (never compared).
+	PrevBest int `json:"prevBest,omitempty"`
 	Correct    int     `json:"correct,omitempty"`
 	Answered   int     `json:"answered,omitempty"` // trivia: questions answered (accuracy)
 	// Trivia: consecutive UTC days with the daily run finished.
@@ -140,7 +153,12 @@ func (r *Records) Rec(g GameID) *GameRecord {
 		r.Games[g] = &GameRecord{Rules: RulesFor(g)}
 	}
 	if gr := r.Games[g]; gr.Rules != RulesFor(g) && (gr.Best > 0 || gr.Runs > 0) {
-		// Old rules (seconds-based fire records): set aside, like with like.
+		// Old rules: the best is set aside (like with like). Since v2 the
+		// Fire score is tier and encounter, so how far you got carries.
+		if g == Fire && gr.Rules >= 2 && gr.Best > 0 {
+			gr.Reached = max(gr.Reached, gr.Best)
+			gr.PrevBest = gr.Best
+		}
 		gr.Best, gr.BestAt, gr.DailyBest, gr.Rules = 0, "", nil, RulesFor(g)
 	}
 	return r.Games[g]

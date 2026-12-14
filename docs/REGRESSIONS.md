@@ -479,3 +479,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.86 P0-3: "All Side Quests ›" on the Tavern tab opens the full list (Loot Goblin, Don't Stand in the Fire with Polarity Shift and The Four Marks) | internal/layout:TestAllSideQuestsFromTavern |
 | 2026-12-14 | Audit v0.86 P0-4: unsaved Build Lab work survives opening another build or switching tool/game (kept per tool, given back on return); the confirm offers Save and open / Discard and open / Keep editing | internal/layout:TestUnsavedWorkSurvives |
 | 2026-12-14 | Audit v0.86 P1: Loremaster's right answer sits in each place ~25% of the time (always pressing 1 scores ~25%) | internal/arcade:TestAnswerPositionsEven |
+| 2026-12-14 | Audit v0.86 P1: a rules change keeps how far the raid got (Practice Arena) and shows the earlier best in Hall of Legends as such; best tier is a floor | internal/arcade:TestRaidProgressSurvivesRules |

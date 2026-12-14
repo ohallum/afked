@@ -612,6 +612,10 @@ func progressColumn(m Measurer, s *ArcadeState, st UIState, O *[]Op, H *[]Hit, t
 			if r.Answered > 0 {
 				v += fmt.Sprintf("  ·  %.0f%%", 100*float64(r.Correct)/float64(r.Answered))
 			}
+		} else if r.PrevBest > 0 {
+			// The best before a rules change (audit v0.86: "No record yet"
+			// over a 59,205), shown as such until a new one.
+			v, vc = "Best "+arcade.Pretty(g, r.PrevBest)+" (earlier rules)", T.Text2
 		}
 		*O = append(*O, Op{Kind: OpText, X: x + 14, Y: ry, Text: line1(m, th.GameName(g), FontSmall, w*0.55), Font: FontSmall, Color: T.Text2},
 			Op{Kind: OpText, X: x + w - 14 - m.Width(v, FontSmallB), Y: ry, Text: v, Font: FontSmallB, Color: vc})
