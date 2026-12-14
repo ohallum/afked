@@ -481,3 +481,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Audit v0.86 P1: Loremaster's right answer sits in each place ~25% of the time (always pressing 1 scores ~25%) | internal/arcade:TestAnswerPositionsEven |
 | 2026-12-14 | Audit v0.86 P1: a rules change keeps how far the raid got (Practice Arena) and shows the earlier best in Hall of Legends as such; best tier is a floor | internal/arcade:TestRaidProgressSurvivesRules |
 | 2026-12-14 | Audit v0.86 P1 (rule 2): one event, one row: an outage from several outlets merges (others as sources); the same episode as a video and a post merges; social captions are no story; "Arrives Next Week" goes once it's out; distinct news and recurring patch headlines stay apart | internal/briefing:TestOneEventOneRow |
+| 2026-12-14 | Founder: the loading screen's wordmark wears the season's theme too, on the loading clock | internal/layout:TestLoadingScreenWearsTheme |

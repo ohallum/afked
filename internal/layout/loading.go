@@ -224,11 +224,22 @@ func buildLoading(b briefing.Briefing, st UIState, m Measurer, width, maxH float
 	oy := cy - (WordmarkTop+WordmarkBottom)/2*sc
 	_ = glow // no glow shape: the wordmark pulses by opacity only (founder)
 	op := 1 - 0.3*pulse
+	// The season's logo theme around the big wordmark too (founder,
+	// 2026-12-14: "can you do the loading screens too for the seasonal?"):
+	// the same theme as the header, on the loading screen's own clock.
+	ft := t
+	if !motion {
+		ft = 0.6
+	}
+	wh := (WordmarkBottom - WordmarkTop) * sc
+	fxBack, fxFront := LogoFXAt(logoOf(st), ox, oy+WordmarkTop*sc, wmW, wh, ft, cx-118, cy-82, 236, 164)
+	H = append(H, fxBack...)
 	H = append(H,
 		Op{Kind: OpPath, X: ox, Y: oy, W: sc, Text: WordmarkAfk, Fill: Mix(TokBrandAfkPurple, bg, op)},
 		Op{Kind: OpPath, X: ox, Y: oy, W: sc, Text: WordmarkEd, Fill: Mix(TokBrandCloudWhite, bg, op)},
 		Op{Kind: OpPath, X: ox, Y: oy, W: sc, Text: WordmarkDot, Fill: Mix(TokBrandAfkPurple, bg, op)},
 	)
+	H = append(H, fxFront...)
 
 	// One sentence at a time (reveal: fade in while rising 5 px).
 	ty := cy + 150 // under the rings, whatever the window height

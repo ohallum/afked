@@ -163,3 +163,24 @@ func BenchmarkLogoFrame(b *testing.B) {
 		AnimateLogo(&L, float64(i)*0.083)
 	}
 }
+
+// TestLoadingScreenWearsTheme (founder, 2026-12-14: "can you do the
+// loading screens too for the seasonal?"): the loading screen's wordmark
+// wears the same theme, moving on the loading clock; the standard logo's
+// loading screen is unchanged.
+func TestLoadingScreenWearsTheme(t *testing.T) {
+	b := LoadingFor(briefing.Demo(catchNow))
+	svg := func(id string, at float64) string {
+		return Build(b, UIState{Logo: id, AnimT: at}, ApproxMeasurer{}, 420, 520, catchNow).SVG(0)
+	}
+	plain := svg(LogoOriginal, 1.3)
+	for _, id := range []string{LogoChristmas, LogoHaunted, LogoSummer} {
+		a := svg(id, 1.3)
+		if a == plain {
+			t.Errorf("%s: the loading screen has no theme", id)
+		}
+		if a == svg(id, 1.9) {
+			t.Errorf("%s: the loading theme doesn't move", id)
+		}
+	}
+}

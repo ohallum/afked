@@ -676,3 +676,44 @@ func AnimateLogo(L *Layout, t float64) bool {
 	L.Logo = &s
 	return true
 }
+
+// LogoFXAt draws a theme around a wordmark of any size: the theme is
+// drawn at the header's size (h0 = 20 px tall) and scaled up, so its
+// snow, sparks and leaves keep their proportions (the loading screen's
+// 86 px wordmark: founder, 2026-12-14, "do the loading screens too").
+func LogoFXAt(id string, x, y, w, h, t, bx, by, bw, bh float64) (back, front []Op) {
+	const h0 = 20.0
+	k := h / h0
+	if k <= 0 {
+		return nil, nil
+	}
+	b, f := LogoFX(id, 0, 0, w/k, h0, t, (bx-x)/k, (by-y)/k, bw/k, bh/k)
+	return scaleFX(b, x, y, k), scaleFX(f, x, y, k)
+}
+
+// scaleFX: ops drawn around (0,0) moved to (x,y) and scaled by k.
+func scaleFX(ops []Op, x, y, k float64) []Op {
+	out := make([]Op, len(ops))
+	for i, o := range ops {
+		switch o.Kind {
+		case OpStroke:
+			pts := make([]float64, len(o.Pts))
+			for j := range o.Pts {
+				if j%2 == 0 {
+					pts[j] = x + o.Pts[j]*k
+				} else {
+					pts[j] = y + o.Pts[j]*k
+				}
+			}
+			o.Pts = pts
+			o.X, o.Y = o.X*k, o.Y*k
+			o.W *= k
+		case OpPath:
+			o.X, o.Y, o.W = x+o.X*k, y+o.Y*k, o.W*k
+		default:
+			o.X, o.Y, o.W, o.H, o.Radius = x+o.X*k, y+o.Y*k, o.W*k, o.H*k, o.Radius*k
+		}
+		out[i] = o
+	}
+	return out
+}
