@@ -1,5 +1,35 @@
 [
  {
+  "version": "0.90.0",
+  "date": "2026-12-14",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Watch reads each game's creators first, with the week's most-viewed videos from YouTube search filling in for quieter games"
+   },
+   {
+    "kind": "new",
+    "text": "Official patch feeds for Deadlock, Rust, Destiny 2, Roblox, Euro Truck Simulator 2, FFXIV and Warframe; WoW Classic gets its own news"
+   },
+   {
+    "kind": "fix",
+    "text": "Briefings no longer show news about a sibling game (a sequel, spin-off or the publisher's other games)"
+   },
+   {
+    "kind": "fix",
+    "text": "Dates from another year show the year; a header that counts an update always shows it"
+   },
+   {
+    "kind": "fix",
+    "text": "Your Next Move is only something you can do, with its date"
+   },
+   {
+    "kind": "fix",
+    "text": "Patch names, mod limits and security fixes are no longer read as buffs; ban lists, sales and award votes stay out of Catch Up"
+   }
+  ]
+ },
+ {
   "version": "0.89.0",
   "date": "2026-12-14",
   "changes": [
