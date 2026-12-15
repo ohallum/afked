@@ -513,3 +513,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | PQ-12: dates from another year shown without the year (Stardew "Dec 20" = 2025); ended events kept for a week | internal/briefing:TestOldDatesShowTheYear |
 | 2026-12-14 | PQ-14/15: patch names and mod limits as changes, boilerplate TL;DRs, ban lists/forum closures/AI statements/Steam Awards/sales in Catch Up | internal/briefing:TestParserAndFillerPQ14PQ15 |
 | 2026-12-14 | PQ-14: security and crash fixes counted as buffs (Civ VI, Sims 4) | internal/intel:TestSafetyFixesAreFixes |
+| 2026-12-14 | Source intel B1-02: Steam "patchnotes" tag read for 21 apps (latest patch lost behind event posts) | internal/sources:TestSteamPatchTag |
+| 2026-12-14 | Source intel B1-06: developer RSS for Deadlock, Rust, Destiny 2, Roblox, ETS2, FFXIV topics | internal/catalog:TestOfficialFeedsB106 |

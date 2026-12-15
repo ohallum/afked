@@ -306,7 +306,17 @@
       "creators": [
         "Willjum"
       ],
-      "feeds": [],
+      "feeds": [
+        {
+          "id": "facepunch-rust",
+          "name": "Facepunch (Rust)",
+          "url": "https://rust.facepunch.com/rss/news",
+          "kind": "official",
+          "role": "official",
+          "verified": "2026-12-14",
+          "max": 10
+        }
+      ],
       "communities": [
         {
           "name": "Rust Discord",
@@ -657,6 +667,15 @@
       ],
       "blurb": "Free-to-play looter shooter",
       "feeds": [
+        {
+          "id": "bungie-news",
+          "name": "Bungie",
+          "url": "https://www.bungie.net/en/Rss/NewsByCategory",
+          "kind": "official",
+          "role": "official",
+          "verified": "2026-12-14",
+          "max": 10
+        },
         {
           "id": "dexerto",
           "name": "Dexerto",
@@ -1418,6 +1437,15 @@
       ],
       "blurb": "Platform of player-made games",
       "feeds": [
+        {
+          "id": "roblox-devforum",
+          "name": "Roblox (DevForum announcements)",
+          "url": "https://devforum.roblox.com/c/updates/announcements/36.rss",
+          "kind": "official",
+          "role": "official",
+          "verified": "2026-12-14",
+          "max": 10
+        },
         {
           "id": "dexerto",
           "name": "Dexerto",
@@ -2287,6 +2315,15 @@
       "blurb": "Story-driven fantasy MMORPG",
       "feeds": [
         {
+          "id": "lodestone-topics",
+          "name": "Lodestone (Topics)",
+          "url": "https://na.finalfantasyxiv.com/lodestone/news/topics.xml",
+          "kind": "official",
+          "role": "official",
+          "verified": "2026-12-14",
+          "max": 10
+        },
+        {
           "id": "lodestone",
           "name": "The Lodestone",
           "url": "https://na.finalfantasyxiv.com/lodestone/news/news.xml",
@@ -2640,7 +2677,17 @@
         "multiplayer"
       ],
       "blurb": "Hero shooter meets MOBA",
-      "feeds": []
+      "feeds": [
+        {
+          "id": "deadlock-changelog",
+          "name": "Deadlock Changelog (Valve forums)",
+          "url": "https://forums.playdeadlock.com/forums/changelog.10/index.rss",
+          "kind": "official",
+          "role": "official",
+          "verified": "2026-12-14",
+          "max": 10
+        }
+      ]
     },
     {
       "id": "steam-236390",
@@ -2825,7 +2872,17 @@
         "driving"
       ],
       "blurb": "Trucking across Europe",
-      "feeds": []
+      "feeds": [
+        {
+          "id": "scs-blog",
+          "name": "SCS Software blog",
+          "url": "https://blog.scssoft.com/feeds/posts/default",
+          "kind": "official",
+          "role": "official",
+          "verified": "2026-12-14",
+          "max": 10
+        }
+      ]
     },
     {
       "id": "steam-990080",

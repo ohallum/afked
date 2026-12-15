@@ -28,6 +28,8 @@ type SteamNews struct {
 
 	mu        sync.Mutex
 	validator map[int][2]string // appID -> {ETag, Last-Modified} for conditional GET
+	// PatchTags: also read the newest "patchnotes" posts of PatchTagApps.
+	PatchTags bool
 }
 
 // NewSteamNews returns a client with conservative defaults.
@@ -131,6 +133,60 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) (ret [
 	if err := json.NewDecoder(http.MaxBytesReader(nil, resp.Body, 8<<20)).Decode(&r); err != nil {
 		return nil, fmt.Errorf("steam news: %w", err)
 	}
+	out := steamItems(r, gameKey, false)
+	// Games whose publisher tags every patch post (source intel B1-02,
+	// 2026-12-14): the newest patches too, even when 15 event and store
+	// posts came after them. One extra small call; the tagged post is the
+	// same item (the gid), marked as a patch.
+	if s.PatchTags && PatchTagApps[appID] {
+		if tagged := s.patchTagged(ctx, gameKey, appID); len(tagged) > 0 {
+			have := map[string]int{}
+			for i, it := range out {
+				have[it.ID] = i
+			}
+			for _, it := range tagged {
+				if i, ok := have[it.ID]; ok {
+					out[i].Category = CatPatch
+					continue
+				}
+				out = append(out, it)
+			}
+		}
+	}
+	return out, nil
+}
+
+// PatchTagApps: Steam apps whose "patchnotes" tag is reliable (source intel
+// B1-02, checked 2026-12-14 against each game's newest patch).
+var PatchTagApps = map[int]bool{730: true, 570: true, 1938090: true, 1422450: true, 381210: true, 1808500: true, 4080220: true,
+	252950: true, 440: true, 1091500: true, 2246340: true, 108600: true, 1623730: true, 394360: true, 739630: true, 553850: true,
+	1086940: true, 1245620: true, 236390: true, 2807960: true, 413150: true}
+
+// patchTagged: the app's newest posts tagged "patchnotes".
+func (s *SteamNews) patchTagged(ctx context.Context, gameKey string, appID int) []Item {
+	q := url.Values{"appid": {strconv.Itoa(appID)}, "count": {"5"}, "maxlength": {"0"}, "tags": {"patchnotes"}, "format": {"json"}}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.BaseURL+"/ISteamNews/GetNewsForApp/v2/?"+q.Encode(), nil)
+	if err != nil {
+		return nil
+	}
+	req.Header.Set("User-Agent", "AFKed/0.3 (+https://afked.ai; local desktop app)")
+	resp, err := s.Client.Do(req)
+	if err != nil {
+		return nil
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil
+	}
+	var r steamResp
+	if json.NewDecoder(http.MaxBytesReader(nil, resp.Body, 8<<20)).Decode(&r) != nil {
+		return nil
+	}
+	return steamItems(r, gameKey, true)
+}
+
+// steamItems: Steam posts as items (patch: tagged as patch notes).
+func steamItems(r steamResp, gameKey string, patch bool) []Item {
 	var out []Item
 	for _, n := range r.AppNews.NewsItems {
 		if n.FeedType != 1 && n.FeedName != "steam_community_announcements" {
@@ -157,6 +213,9 @@ func (s *SteamNews) Fetch(ctx context.Context, gameKey string, appID int) (ret [
 			Image:      FirstImage(n.Contents),
 			Discord:    DiscordInvites(n.Contents),
 		})
+		if patch {
+			out[len(out)-1].Category = CatPatch
+		}
 	}
-	return out, nil
+	return out
 }

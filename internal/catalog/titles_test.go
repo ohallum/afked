@@ -111,3 +111,28 @@ func TestSourceRegistryB101(t *testing.T) {
 		t.Error("Warframe doesn't read warframe.com/updates")
 	}
 }
+
+// TestOfficialFeedsB106: source intel B1-06 (2026-12-14). Games whose Steam
+// tag is stale read their developer's own feed.
+func TestOfficialFeedsB106(t *testing.T) {
+	cat, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, url := range map[string]string{
+		"steam-1422450": "https://forums.playdeadlock.com/forums/changelog.10/index.rss",
+		"steam-252490":  "https://rust.facepunch.com/rss/news",
+		"steam-1085660": "https://www.bungie.net/en/Rss/NewsByCategory",
+		"roblox":        "https://devforum.roblox.com/c/updates/announcements/36.rss",
+		"steam-227300":  "https://blog.scssoft.com/feeds/posts/default",
+		"steam-39210":   "https://na.finalfantasyxiv.com/lodestone/news/topics.xml",
+	} {
+		ok := false
+		for _, f := range cat.LookupKey(id).Feeds {
+			ok = ok || f.URL == url && f.Kind == "official"
+		}
+		if !ok {
+			t.Errorf("%s lacks %s", id, url)
+		}
+	}
+}

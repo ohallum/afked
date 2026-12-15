@@ -210,6 +210,7 @@ func main() {
 	// disk so restarts don't reset the intervals.
 	sources.DefaultSchedule.Path = filepath.Join(st.Dir(), "refresh-schedule.json")
 	sn := sources.NewSteamNews()
+	sn.PatchTags = true // source intel B1-02
 	sn.NewsApp = cat.NewsAppFor
 	steam := sources.NewGuard(sn, "steam-news")
 	steam.Disabled = cat.SourceDisabled
