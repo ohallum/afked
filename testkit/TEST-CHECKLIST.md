@@ -312,6 +312,15 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Call of Duty › Catch Up: switch every title chip off one by one: when the last goes, all titles are lit and all news shows.
 8. Menu › Help make AFKed better: the banner at the top reads "Players' ideas shape every AFKed update. Add yours."
 
+## AM. v0.90.0: identity guard, empty Catch Up, Watch creators, official feeds
+1. Slay the Spire: no "Slay the Spire 2" items. Monster Hunter: World: no Stories 3 or Wilds. Fallout 4: no TV show or Shelter. Cities: Skylines Watch: no CS2 tutorials.
+2. Team Fortress 2, Left 4 Dead 2, Resident Evil 4: if the header counts an update, Catch Up shows a row.
+3. Stardew Valley: an old patch reads "Dec 20, 2025"-style dates with the year.
+4. Fortnite: Your Next Move has no "Join Fortnite Shatters Records…". Roblox: no "Claim … codes" moves.
+5. Watch on Dead by Daylight, TFT, Minecraft: several creators; search-found videos say "From YouTube search"; no Shorts.
+6. Deadlock, Rust, Destiny 2: What's New shows the developer's own posts (changelog, Facepunch, Bungie). WoW Classic shows Wowhead Classic news.
+7. A briefing: press Esc three times: the window stays open (only closes overlays).
+
 ## AL. v0.89.0: content-value audit, YouTube top videos
 1. Hearthstone › Catch Up: no "36.6.3 … Released 8h ago". If 37.2.2 shows, it's dated Dec 10 with its changes.
 2. Counter-Strike 2 › Catch Up: "FURIA crowned PGL Major Singapore champions…" and the map-pool change. No "Grand Finals on Sunday", no "Playoffs at the PGL Singapore Major".

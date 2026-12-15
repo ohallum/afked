@@ -8,6 +8,13 @@
 
 
 
+## 2026-12-14 (evening): v0.90.0 (content plan S2, source intel B1, product quality PQ)
+- Watch from creators' uploads first, search as fallback (CI, YouTube key).
+- B1-01 dead feeds out; B1-02 Steam patch tag; B1-06 developer RSS.
+- PQ-11 identity guard; PQ-12/13/04/14/15 fixes.
+- Answers to the source-intel questions: docs/SOURCE-INTEL-ANSWERS.md.
+- Meta source decisions for the founder: docs/proposals/meta-sources.md.
+
 ## 2026-12-14: v0.89.0 (content-value audit, YouTube API)
 - The founder connected a YouTube Data API key (Google Cloud project `AFKed`, no billing). The daily `top-videos-snapshot` job publishes `afked.ai/data/top-videos.json` (77 games on the first run), and Watch reads it.
 - Content audit P0: real dates, past events and results, editions (FC 27, 60-day Catch Up), distillation rules R1–R8.
