@@ -510,3 +510,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | PQ-11: sibling games in a game's briefing (MH World: Stories 3; StS: StS2; CS1: CS2; FM2024: FM26), official posts included | internal/briefing:TestGameIdentityGuard |
 | 2026-12-14 | PQ-13: "1 new update" with an empty Catch Up (TF2, L4D2, RE4) | internal/briefing:TestNoEmptyCatchUp |
 | 2026-12-14 | PQ-04: press event headlines and "codes" articles as Your Next Move | internal/briefing:TestNextMoveIsAnAction |
+| 2026-12-14 | PQ-12: dates from another year shown without the year (Stardew "Dec 20" = 2025); ended events kept for a week | internal/briefing:TestOldDatesShowTheYear |

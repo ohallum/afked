@@ -159,7 +159,7 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			// "nothing in 30 days".
 			msg := "No creator videos about " + briefing.ShortName(b.GameName) + " in the last 14 days"
 			if !b.NewestVideo.IsZero() {
-				msg += " (the newest is from " + b.NewestVideo.Format("Jan 2") + ")"
+				msg += " (the newest is from " + briefing.DayLabel(b.NewestVideo, now) + ")"
 			}
 			msg += ". These links find the newest on YouTube and Twitch:"
 			if b.VideosSeen == 0 {

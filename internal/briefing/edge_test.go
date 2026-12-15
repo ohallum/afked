@@ -22,7 +22,7 @@ func TestEdgeOpportunitiesWarnings(t *testing.T) {
 			TLDR: []string{"It's great but only works if you run the long barrel, otherwise the recoil is rough."}, TLDRVotes: 900},
 		{ID: "v1", Title: "Feng 82 loadout is BROKEN now", Kind: "video", Role: "creator", Source: "JGOD", Views: 412000, Published: h(30), URL: "https://y/v1"},
 		{ID: "g", Title: "Old Kar98k sniper build guide", Category: sources.CatGuide, Role: "site", Kind: "press", Source: "Dot Esports", Published: h(24 * 10), URL: "https://x/g"},
-		{ID: "e", Title: "Double XP weekend ends Dec 3", Category: sources.CatEvent, Role: "site", Kind: "press", Source: "CharlieIntel", Published: h(24 * 5), URL: "https://x/e"},
+		{ID: "e", Title: "Double XP weekend ends Dec 5", Category: sources.CatEvent, Role: "site", Kind: "press", Source: "CharlieIntel", Published: h(24 * 5), URL: "https://x/e"},
 		{ID: "b", Title: "Gold camo glitch patched out", Role: "site", Kind: "press", Source: "Dot Esports", Published: h(6), URL: "https://x/b"},
 	}
 	g := &store.GameState{Launches: 3, LastEnd: now.AddDate(0, 0, -7), Shown: map[string]int64{"g": 1}}
@@ -69,7 +69,7 @@ func TestEdgeOpportunitiesWarnings(t *testing.T) {
 		ws = append(ws, w.Text)
 	}
 	j := strings.Join(ws, "|")
-	for _, want := range []string{"▼ Kar98k headshot multiplier", "Possibly outdated: Old Kar98k sniper build guide", "Gold camo glitch patched out", "Ended Dec 3: Double XP weekend"} {
+	for _, want := range []string{"▼ Kar98k headshot multiplier", "Possibly outdated: Old Kar98k sniper build guide", "Gold camo glitch patched out", "Ended Dec 5: Double XP weekend"} {
 		if !strings.Contains(j, want) {
 			t.Errorf("warning %q missing: %v", want, ws)
 		}

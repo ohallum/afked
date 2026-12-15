@@ -140,7 +140,7 @@ func sinceYouLeftCard(m Measurer, b briefing.Briefing, w float64, now time.Time)
 		Op{Kind: OpText, X: ip + 12, Y: y, Text: fmt.Sprintf("Since you left: %d patches", len(b.SincePatches)), Font: FontTitle, Color: T.Text})
 	y += lineH(FontTitle) + 8
 	for _, p := range b.SincePatches {
-		when := p.Published.Format("Jan 2")
+		when := briefing.DayLabel(p.Published, now)
 		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: when, Font: FontSmallB, Color: T.Text2})
 		bold := Font{Size: FontBody.Size, Line: FontBody.Line, Weight: 600}
 		for _, ln := range Wrap(m, p.Title, bold, w-2*ip-70, 1) {

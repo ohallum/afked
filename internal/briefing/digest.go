@@ -286,7 +286,7 @@ func DigestFor(b Briefing, s Story, now time.Time) Digest {
 		}
 	}
 	if !s.Ends.IsZero() && s.Ends.After(now) {
-		d.KeyPoints = append(d.KeyPoints, DigestPoint{"deadline", s.EndsIn(now) + " (" + s.Ends.Format("Jan 2") + ")"})
+		d.KeyPoints = append(d.KeyPoints, DigestPoint{"deadline", s.EndsIn(now) + " (" + DayLabel(s.Ends, now) + ")"})
 	}
 	if n := len(s.Sources); n > 1 {
 		d.KeyPoints = append(d.KeyPoints, DigestPoint{"point", fmt.Sprintf("Reported by %d sources: %s", n, strings.Join(s.Sources, ", "))})

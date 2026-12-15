@@ -2639,3 +2639,12 @@ func capGeneralSites(items []sources.Item, now time.Time) []sources.Item {
 func GeneralSite(s Story) bool {
 	return strings.HasPrefix(s.ID, "dexerto") || strings.EqualFold(s.Source, "Dexerto")
 }
+
+// DayLabel: "Dec 20", or "Dec 20, 2025" when it isn't this year (PQ-12,
+// 2026-12-14: Stardew's "Latest · Dec 20" was a 2025 patch).
+func DayLabel(t, now time.Time) string {
+	if t.Year() == now.Year() {
+		return t.Format("Jan 2")
+	}
+	return t.Format("Jan 2, 2006")
+}

@@ -380,7 +380,7 @@ func Compose(b Briefing, now time.Time) Plan {
 			} else {
 				histSk[k] = true
 			}
-			r := CatchRow{Kind: "latest", Text: CatchLine(s), Impact: ImpactInfo, Label: "Latest · " + s.Published.Format("Jan 2"), Source: articleSource(s), Article: s.IsArticle(), Index: i}
+			r := CatchRow{Kind: "latest", Text: CatchLine(s), Impact: ImpactInfo, Label: "Latest · " + DayLabel(s.Published, now), Source: articleSource(s), Article: s.IsArticle(), Index: i}
 			p.CatchUp = append(p.CatchUp, r)
 			use(i)
 		}

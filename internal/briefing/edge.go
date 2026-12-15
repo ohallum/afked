@@ -368,15 +368,17 @@ func warnings(b Briefing, in Input, now time.Time) []Warning {
 			add(Warning{Text: s.Title, Why: "Known issue right now", Source: attribution(s), Index: i})
 		}
 	}
-	// Rewards that ended in the last week: don't go looking for them.
+	// Rewards that ended in the last two days: don't go looking for them.
+	// Older ones are just gone (PQ-12, 2026-12-14: FH5's "Ended Dec 10"
+	// still took a catch-up slot on Dec 14).
 	seen := map[string]bool{}
 	for _, it := range recentItems(in, 21) {
 		if intel.Classify(it) != intel.Events || seen[strings.ToLower(it.Title)] {
 			continue
 		}
-		if end := intel.EndDate(it, now); !end.IsZero() && end.Before(now) && now.Sub(end) < 7*24*time.Hour {
+		if end := intel.EndDate(it, now); !end.IsZero() && end.Before(now) && now.Sub(end) < 48*time.Hour {
 			seen[strings.ToLower(it.Title)] = true
-			add(Warning{Text: "Ended " + end.Format("Jan 2") + ": " + it.Title, Why: "No longer available: don't go looking for it", Source: it.Source, Index: -2})
+			add(Warning{Text: "Ended " + DayLabel(end, now) + ": " + it.Title, Why: "No longer available: don't go looking for it", Source: it.Source, Index: -2})
 		}
 	}
 	return out

@@ -261,3 +261,15 @@ func TestNextMoveIsAnAction(t *testing.T) {
 		}
 	}
 }
+
+// TestOldDatesShowTheYear: product-quality PQ-12 (2026-12-14). Stardew's
+// "Latest · Dec 20" was a 2025 patch: any date not from this year says it.
+func TestOldDatesShowTheYear(t *testing.T) {
+	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
+	if got := DayLabel(time.Date(2025, 12, 20, 0, 0, 0, 0, time.UTC), now); got != "Dec 20, 2025" {
+		t.Fatalf("last year: %q", got)
+	}
+	if got := DayLabel(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), now); got != "Dec 1" {
+		t.Fatalf("this year: %q", got)
+	}
+}
