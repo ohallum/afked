@@ -163,10 +163,18 @@ func buildExit(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		sc := 0.86 * wmS
 		ox := cx - WordmarkWidth*sc/2
 		oy := cy - (WordmarkTop+WordmarkBottom)/2*sc
+		// The season's logo theme rides the wordmark into the collapse
+		// (founder, 2026-12-15: "time to play … the animation doesn't show
+		// seasonal logo"), fading with it.
+		wmW := WordmarkWidth * sc
+		wh := (WordmarkBottom - WordmarkTop) * sc
+		fxBack, fxFront := LogoFXAt(logoOf(st), ox, oy+WordmarkTop*sc, wmW, wh, 0.6+t, cx-118*wmS, cy-82*wmS, 236*wmS, 164*wmS)
+		O = append(O, fadeOps(fxBack, bg, wmA)...)
 		O = append(O,
 			Op{Kind: OpPath, X: ox, Y: oy, W: sc, Text: WordmarkAfk, Fill: Mix(TokBrandAfkPurple, bg, wmA)},
 			Op{Kind: OpPath, X: ox, Y: oy, W: sc, Text: WordmarkEd, Fill: Mix(TokBrandCloudWhite, bg, wmA)},
 			Op{Kind: OpPath, X: ox, Y: oy, W: sc, Text: WordmarkDot, Fill: Mix(TokBrandAfkPurple, bg, wmA)})
+		O = append(O, fadeOps(fxFront, bg, wmA)...)
 	}
 	// Presenting partner: "AFKed × <partner> / Time to play." vanish with
 	// the wordmark (same opacity track; no added time).
@@ -236,4 +244,20 @@ func scaleLayout(L *Layout, s, cx, cy, scroll float64) {
 	L.Content = content
 	L.ViewY, L.ViewH = viewY, L.ViewH*s
 	L.BarH = 0
+}
+
+// fadeOps fades shapes toward the background by a (1: as drawn, 0: gone).
+func fadeOps(ops []Op, bg Color, a float64) []Op {
+	out := make([]Op, len(ops))
+	for i, o := range ops {
+		o.Fill = Mix(o.Fill, bg, a)
+		if o.HasBorder {
+			o.Border = Mix(o.Border, bg, a)
+		}
+		if o.Alpha > 0 {
+			o.Alpha = math.Max(0.004, o.Alpha*a)
+		}
+		out[i] = o
+	}
+	return out
 }

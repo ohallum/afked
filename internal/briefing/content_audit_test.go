@@ -485,4 +485,22 @@ func TestSharedLineSaidOnce(t *testing.T) {
 	if n > 1 {
 		t.Errorf("shared line shown %d times", n)
 	}
+	// Parsed changes too, within one story and across stories.
+	b.Stories[0].Facts = []intel.Fact{{Kind: "info", Text: line}, {Kind: "info", Text: line}}
+	if len(b.Stories) > 1 {
+		b.Stories[1].Facts = []intel.Fact{{Kind: "info", Text: line}}
+	}
+	b2 := b
+	saidOnce(&b2)
+	m := 0
+	for _, s := range b2.Stories {
+		for _, f := range s.Facts {
+			if f.Text == line {
+				m++
+			}
+		}
+	}
+	if m > 1 {
+		t.Errorf("shared change shown %d times", m)
+	}
 }

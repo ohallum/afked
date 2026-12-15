@@ -546,3 +546,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-15 | Refresh after a close: the check knows the briefing is on screen and answers (founder: stuck on the loading screen) | internal/app:TestRefreshAfterCloseEndsTheLoadingScreen |
 | 2026-12-15 | Refresh's loading screen falls back to the briefing before it when no answer comes | internal/overlay:TestRefreshLoadingHasAWayOut |
 | 2026-12-15 | R6: a line two posts share (Rocket League "Season Start…") is said once | internal/briefing:TestSharedLineSaidOnce |
+| 2026-12-15 | The Time to Play animation carries the season's logo theme (founder) | internal/layout:TestTimeToPlayShowsTheSeasonalLogo |

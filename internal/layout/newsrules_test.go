@@ -277,3 +277,26 @@ func TestNoGameplaySaysSo(t *testing.T) {
 		t.Fatalf("no-gameplay briefing:\n%s", tx)
 	}
 }
+
+// TestTimeToPlayShowsTheSeasonalLogo (founder, 2026-12-15): the Time to
+// Play animation carries the season's logo theme, as the header and the
+// loading screen do.
+func TestTimeToPlayShowsTheSeasonalLogo(t *testing.T) {
+	now := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	count := func(logo string) int {
+		st := UIState{Exiting: true, ExitT: ExitDur * 0.3, Logo: logo}
+		if logo == "" {
+			st.Logo = LogoOriginal
+		}
+		L := Build(b, st, ApproxMeasurer{}, 560, 960, now)
+		return len(L.Top) // the animation's own layer (the page header has its own logo)
+	}
+	themed := SeasonalLogo(time.Date(2026, 12, 20, 12, 0, 0, 0, time.UTC)) // December: the Christmas theme
+	if themed == "" || !LogoAnimated(themed) {
+		t.Fatalf("no seasonal logo for December: %q", themed)
+	}
+	if count(themed) <= count("") {
+		t.Errorf("the %s theme adds nothing to the Time to Play animation", themed)
+	}
+}

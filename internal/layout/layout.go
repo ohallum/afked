@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
 
 	"afked/internal/briefing"
 	"afked/internal/buildlab"
@@ -979,6 +980,21 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 	if st.brief != nil {
 		pts = briefing.CardPoints(*st.brief, s, now)
 	}
+	// One card never says the same line twice (R6, 2026-12-15: the live
+	// gate found Rocket League's "Season Start" line twice): the quotes
+	// above and the title count as said.
+	drawn := map[string]bool{lineKey(s.Title): true}
+	for _, t := range s.TLDR {
+		drawn[lineKey(t)] = true
+	}
+	once := func(t string) bool {
+		k := lineKey(t)
+		if len(k) >= 16 && drawn[k] {
+			return false
+		}
+		drawn[k] = true
+		return true
+	}
 	if st.brief != nil {
 		y += 2
 		// A story that changes several things leads with the same summary
@@ -996,6 +1012,9 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		}
 		bw := m.Width("▲  ", FontBody)
 		for _, p := range pts {
+			if !once(p.Text) {
+				continue
+			}
 			mk, mc := factMark(p.Kind)
 			lines := map[bool]int{false: 2, true: 4}[expanded]
 			if p.Kind == "summary" {
@@ -1029,6 +1048,9 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 			bw = m.Width("▲  ", FontBody)
 		}
 		for _, h := range hl {
+			if !once(h) {
+				continue
+			}
 			lines := Wrap(m, h, FontBody, tw-bw, map[bool]int{false: 2, true: 5}[expanded])
 			for j, ln := range lines {
 				if j == 0 {
@@ -1659,4 +1681,9 @@ func fitFloats(L *Layout, scroll float64) {
 			L.Content[i].Y += d
 		}
 	}
+}
+
+// lineKey: a line's words, lower case, for "said already?".
+func lineKey(t string) string {
+	return strings.ToLower(strings.Join(strings.FieldsFunc(t, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }), " "))
 }

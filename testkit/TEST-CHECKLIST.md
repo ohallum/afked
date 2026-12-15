@@ -321,6 +321,8 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 6. ARC Raiders, Fallout 4, Marvel Rivals, OW2: no "&#39;" or "&amp;". WoW: no "Chathoa Chathoa".
 7. Press Alt+Shift+A with the briefing open: it hides, a tray message says how to get it back, and no Time to Play XP is awarded.
 8. Hide and show the overlay 5 times (hotkey and tray): the logo animation plays every time.
+9. Close the briefing, open AFKed from its small icon and press Refresh: the loading screen ends (with the news, or after ~12 s with "Couldn't refresh right now").
+10. Press Time to Play: the closing animation shows the seasonal (Christmas) logo, not the plain one.
 
 ## AO. v0.92.0: gameplay-only catch-up, own-game news, recovery
 1. Any 5 games: every line of "The 30-second catch-up" is a balance change or new content (mode, map, season, class). No trailer, store post, giveaway, codes, event, esports or headline. Same for Your Next Move.
