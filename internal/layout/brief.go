@@ -1042,6 +1042,10 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 		line = strings.ToUpper(line[:1]) + line[1:]
 	case stale:
 		line = "Here's where the game stood when AFKed last checked."
+	case (b.State == briefing.StateLoading || b.State == briefing.StateRefreshing) && len(b.Stories) > 0:
+		// One state (B23, v0.90: GTA and Hearthstone kept "Checking what
+		// changed…" above stories already shown).
+		line = "Here's what AFKed has. Checking for anything newer…"
 	case b.State == briefing.StateLoading || b.State == briefing.StateRefreshing:
 		line = "Checking what changed…"
 	case b.NoteKind == "new" && b.Note != "":
@@ -1060,6 +1064,8 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 	case !b.CachedAt.IsZero():
 		// v0.71 P0.3: said once, only after a successful check.
 		line = "All caught up since your last session. Time to play."
+	case len(b.Stories) > 0:
+		line = "Here's where the game stands."
 	default:
 		line = "Checking what changed…"
 	}

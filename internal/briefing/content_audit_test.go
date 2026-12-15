@@ -345,3 +345,78 @@ func TestStrictTLDRCard(t *testing.T) {
 		t.Error("hotfix title not recognised")
 	}
 }
+
+// TestRelativeEventsExpire: B72 (v0.90 test, 2026-12-14).
+func TestRelativeEventsExpire(t *testing.T) {
+	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
+	for _, c := range []struct {
+		title string
+		age   time.Duration
+		want  bool
+	}{
+		{"2v2 Tavern Brawl Starts Tomorrow!", 6 * 24 * time.Hour, true},
+		{"2v2 Tavern Brawl Starts Tomorrow!", 20 * time.Hour, false},
+		{"Playoffs at the PGL Singapore Major", 10 * 24 * time.Hour, true},
+		{"Playoffs at the PGL Singapore Major", 2 * 24 * time.Hour, false},
+		{"Patch 32.4 is live", 10 * 24 * time.Hour, false},
+	} {
+		s := Story{Item: sources.Item{Title: c.title, Published: now.Add(-c.age)}}
+		if got := EventPassed(s, now); got != c.want {
+			t.Errorf("%q at %v: passed=%v, want %v", c.title, c.age, got, c.want)
+		}
+	}
+}
+
+// TestHearthstoneHeadingsAreNotChanges: B67 (v0.90 test, 2026-12-14).
+func TestHearthstoneHeadingsAreNotChanges(t *testing.T) {
+	for _, h := range []string{"Minion Updates: Old", "Minion Updates: New", "Dev Comment", "Removed", "Fogsail Freebooter (Removed"} {
+		if !reHeadingSubj.MatchString(h) {
+			t.Errorf("%q reads as a change", h)
+		}
+	}
+	for _, n := range []string{"Fogsail Freebooter", "Old Murk-Eye", "New Kid"} {
+		if reHeadingSubj.MatchString(n) {
+			t.Errorf("%q dropped", n)
+		}
+	}
+}
+
+// TestRobloxBuilderPostsStayOut: B68 (v0.90 test, 2026-12-14).
+func TestRobloxBuilderPostsStayOut(t *testing.T) {
+	for _, c := range []struct {
+		t    string
+		keep bool
+	}{
+		{"Open Cloud Memory Stores: Hash Map", false}, {"Badges Updates", false},
+		{"Character Controller Library", false}, {"Materials: Coat, Occlusion", false},
+		{"The Hatch holiday event starts Friday", true}, {"New parental controls for players", true},
+	} {
+		drop := reBuilderPost.MatchString(c.t) && !rePlayerFacing.MatchString(c.t)
+		if drop == c.keep {
+			t.Errorf("%q: dropped=%v", c.t, drop)
+		}
+	}
+}
+
+// TestSponsorReadIsNotTheSummary: B71 (v0.90 test, 2026-12-14).
+func TestSponsorReadIsNotTheSummary(t *testing.T) {
+	got := StripPromo("Download Invokers here: Your free Lusis Welcome Pack awaits\nThe best builds for Season 11 ranked by clear speed")
+	if strings.Contains(got, "Invokers") || !strings.Contains(got, "Season 11") {
+		t.Errorf("got %q", got)
+	}
+	if s := "Barbarian whirlwind damage increased by 20%."; StripPromo(s) != s {
+		t.Errorf("plain text changed: %q", StripPromo(s))
+	}
+}
+
+// TestNextMoveIsNotAHeadline: B49 (v0.90 test, 2026-12-14).
+func TestNextMoveIsNotAHeadline(t *testing.T) {
+	ends := time.Now().Add(48 * time.Hour)
+	ss := []Story{
+		{Item: sources.Item{Title: "Fortnite Shatters Records With Out of Time Event", Source: "Game Rant"}, Section: intel.Events, Ends: ends},
+		{Item: sources.Item{Title: "Apex Legends: Breach Gameplay Trailer"}, Section: intel.Events, Ends: ends},
+	}
+	if o := opportunities(Briefing{Stories: ss}, time.Now()); len(o) != 0 {
+		t.Errorf("headlines became moves: %+v", o)
+	}
+}

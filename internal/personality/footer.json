@@ -980,7 +980,6 @@
    "id": "racing",
    "tags": [
     "racing",
-    "sports",
     "sim"
    ],
    "label": "team",
@@ -1011,6 +1010,46 @@
      "id": "g-racing-b2",
      "headline": "You’re caught up. Engines on.",
      "subtitle": "Go race."
+    }
+   ]
+  },
+  {
+   "id": "sports",
+   "tags": [
+    "sports",
+    "football",
+    "soccer",
+    "basketball",
+    "hockey"
+   ],
+   "label": "squad",
+   "button": "Brief your squad with AFKed",
+   "confirms": [
+    "Link copied. Squad briefed.",
+    "Link copied. Kick-off."
+   ],
+   "share": [
+    {
+     "id": "g-sports-s1",
+     "headline": "Your squad still hasn’t read the patch.",
+     "subtitle": "Start them with the briefing."
+    },
+    {
+     "id": "g-sports-s2",
+     "headline": "Every win starts in training.",
+     "subtitle": "Share the notes."
+    }
+   ],
+   "brief": [
+    {
+     "id": "g-sports-b1",
+     "headline": "Briefing done. Kick-off.",
+     "subtitle": "Go play."
+    },
+    {
+     "id": "g-sports-b2",
+     "headline": "You’re caught up. Boots on.",
+     "subtitle": "Time to play."
     }
    ]
   },

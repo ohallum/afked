@@ -248,3 +248,18 @@ func TestSlayTheSpire2IsItsOwnGame(t *testing.T) {
 		}
 	}
 }
+
+// TestNoCheckingBesideStories: B23 (v0.90 test, 2026-12-14).
+func TestNoCheckingBesideStories(t *testing.T) {
+	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
+	b := briefing.Demo(now)
+	for _, st := range []briefing.State{briefing.StateRefreshing, briefing.StateLoading} {
+		b.State, b.CachedAt = st, time.Time{}
+		ops, _ := awayHeader(ApproxMeasurer{}, b, 520, now)
+		for _, op := range ops {
+			if strings.HasPrefix(op.Text, "Checking what changed") {
+				t.Errorf("state %v: %q beside %d stories", st, op.Text, len(b.Stories))
+			}
+		}
+	}
+}

@@ -1,5 +1,35 @@
 [
  {
+  "version": "0.91.0",
+  "date": "2026-12-14",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Slay the Spire 2 has its own briefing, apart from the first game."
+   },
+   {
+    "kind": "new",
+    "text": "The 30-second card is a strict TL;DR: three lines at most, no trailers."
+   },
+   {
+    "kind": "fix",
+    "text": "Each game shows only its own news: WoW Classic, Monster Hunter World, Cities: Skylines, Resident Evil 4 and Slay the Spire no longer show their sequels or siblings."
+   },
+   {
+    "kind": "fix",
+    "text": "Call of Duty's catch-up shows the season, never a video caption."
+   },
+   {
+    "kind": "fix",
+    "text": "Past events (\"starts tomorrow\", tournament playoffs) drop once they're over."
+   },
+   {
+    "kind": "fix",
+    "text": "Cleaner rows: no developer-tool posts on Roblox, no sponsor reads, no news headlines as your next move, no account recaps in Meta."
+   }
+  ]
+ },
+ {
   "version": "0.90.0",
   "date": "2026-12-14",
   "changes": [

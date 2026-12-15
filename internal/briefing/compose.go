@@ -1267,6 +1267,19 @@ func EventPassed(s Story, now time.Time) bool {
 	if len(s.Highlights) > 0 {
 		text += " " + s.Highlights[0]
 	}
+	// "Starts Tomorrow!", "this weekend", "Playoffs at the … Major": relative
+	// to the post, so a few days later it has happened (B72, 2026-12-14:
+	// HS "2v2 Tavern Brawl Starts Tomorrow!" six days on, CS2 "Playoffs"
+	// after the final).
+	if !s.Published.IsZero() && !intel.IsEsportsResult(s.Title) {
+		age := now.Sub(s.Published)
+		if reRelDay.MatchString(s.Title) && age > 4*24*time.Hour {
+			return true
+		}
+		if reStage.MatchString(s.Title) && age > 7*24*time.Hour {
+			return true
+		}
+	}
 	if !reScheduled.MatchString(text) || intel.IsEsportsResult(s.Title) {
 		return false // a result is what happened, not something still to come
 	}
@@ -1623,4 +1636,9 @@ func isVideo(s Story) bool {
 var (
 	reTrailer     = regexp.MustCompile(`(?i)\b(trailer|teaser|cinematic|music video|launch video)\b`)
 	reHotfixTitle = regexp.MustCompile(`(?i)\bhotfix(es)?\b`)
+)
+
+var (
+	reRelDay = regexp.MustCompile(`(?i)\b(starts?|begins?|kicks? off|arrives?|launch(es)?|goes live|live|returns?|coming)\s+(tomorrow|tonight|today|this weekend|in \d+ (hours?|days))\b|\b(tomorrow|tonight)!?$`)
+	reStage  = regexp.MustCompile(`(?i)\b(playoffs?|grand finals?|semi-?finals?|quarter-?finals?|group stage|swiss stage|stage [1-3]|opening stage|elimination stage|main event)\b`)
 )

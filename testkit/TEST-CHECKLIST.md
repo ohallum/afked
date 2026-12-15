@@ -312,6 +312,17 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Call of Duty › Catch Up: switch every title chip off one by one: when the last goes, all titles are lit and all news shows.
 8. Menu › Help make AFKed better: the banner at the top reads "Players' ideas shape every AFKed update. Add yours."
 
+## AN. v0.91.0: v0.90 test fixes
+1. WoW Classic: no WoW Forever video or Midnight/War Within items; Wowhead Classic news shows. MH World: no Wilds/Stories. Cities: Skylines: no CS2. Resident Evil 4: no Veronica/Requiem.
+2. Slay the Spire 2 launches its own briefing; Slay the Spire 1 has no StS2 or Neowsletter posts.
+3. Call of Duty with everything read: Catch Up shows the season as "Latest · date", never "Fast hands, heavy fire."
+4. Any game: the 30-second card has three lines at most and no trailer.
+5. Hearthstone: no "Minion Updates: Old" or "Dev Comment" as a buff; no "2v2 Tavern Brawl Starts Tomorrow!" days later. CS2: no "Playoffs at the PGL Singapore Major" after the final.
+6. Roblox: no "Open Cloud", "Badges Updates" or "Materials" rows. Diablo IV: no "Download Invokers here" summary. Fortnite/Apex: no headline or trailer as Your Next Move. OW2/WoW Meta: no Battle.net recap.
+7. GTA V / Hearthstone: never "Checking what changed…" above loaded stories.
+8. EA SPORTS FC: no "Engines on. Go race." outro.
+9. If AFKed ever exits on its own: send %LOCALAPPDATA%\AFKed\crash.log (also in the diagnostics bundle).
+
 ## AM. v0.90.0: identity guard, empty Catch Up, Watch creators, official feeds
 1. Slay the Spire: no "Slay the Spire 2" items. Monster Hunter: World: no Stories 3 or Wilds. Fallout 4: no TV show or Shelter. Cities: Skylines Watch: no CS2 tutorials.
 2. Team Fortress 2, Left 4 Dead 2, Resident Evil 4: if the header counts an update, Catch Up shows a row.

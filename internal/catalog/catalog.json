@@ -1459,7 +1459,7 @@
           "name": "Roblox (DevForum announcements)",
           "url": "https://devforum.roblox.com/c/updates/announcements/36.rss",
           "kind": "official",
-          "role": "official",
+          "role": "dev",
           "verified": "2026-12-14",
           "max": 10
         },
