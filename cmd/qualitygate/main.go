@@ -138,6 +138,17 @@ func main() {
 		fmt.Println("baseline updated")
 	}
 	if len(broke) > 0 {
+		// The findings behind each broken rule, in the log itself (CI's
+		// report artifact isn't always reachable).
+		for _, r := range results {
+			for _, f := range r.Findings {
+				for _, b := range broke {
+					if strings.HasPrefix(b, f.Rule+":") {
+						fmt.Fprintf(os.Stderr, "  %s  %s: %s\n", f.Rule, r.Name, f.Detail)
+					}
+				}
+			}
+		}
 		fail("QUALITY GATE FAILED: %s", strings.Join(broke, "; "))
 	}
 	fmt.Println("QUALITY GATE PASSED")

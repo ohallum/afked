@@ -97,8 +97,8 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 		if !ok {
 			continue // a row AFKed wrote from data (a module), not from a story
 		}
-		if ty := intel.TypeOf(s.Item); !ty.Gameplay() {
-			add(RCardGameplay, "%s row from a %s item: %q", row.Kind, ty, clip(s.Title))
+		if !briefing.Gameplay(s) { // the app's own rule, not a stricter copy
+			add(RCardGameplay, "%s row from a %s item: %q", row.Kind, intel.TypeOf(s.Item), clip(s.Title))
 		}
 		if intel.TypeOf(s.Item) == intel.TypeBalance && !reNumber.MatchString(line+" "+strings.Join(row.Detail, " ")) {
 			add(RCardNumber, "%q", clip(line))
@@ -111,8 +111,8 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 			add(RMoveVerb, "%q", clip(text))
 		}
 		if s, ok := story(mv.Index); ok {
-			if ty := intel.TypeOf(s.Item); !ty.Gameplay() {
-				add(RMoveGameplay, "from a %s item: %q", ty, clip(s.Title))
+			if !briefing.Gameplay(s) {
+				add(RMoveGameplay, "from a %s item: %q", intel.TypeOf(s.Item), clip(s.Title))
 			}
 		}
 	}
