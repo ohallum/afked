@@ -28,7 +28,7 @@
  },
  "d2foundry": {
   "checked": "2026-12-10",
-  "failures": 1,
+  "failures": 2,
   "last": "Get \"https://d2foundry.gg/\": lookup d2foundry.gg on 127.0.0.53:53: no such host"
  },
  "d4-official": {
@@ -299,15 +299,15 @@
   "checked": "2026-12-15"
  },
  "profile:callofduty.com/blog?": {
-  "failures": 1,
+  "failures": 2,
   "last": "Get \"https://www.callofduty.com/blog\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
  },
  "profile:callofduty.com/patchnotes?": {
-  "failures": 1,
+  "failures": 2,
   "last": "Get \"https://www.callofduty.com/patchnotes\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
  },
  "profile:celeste.ink/wiki/Main_Page?": {
-  "failures": 1,
+  "failures": 2,
   "last": "Get \"https://celeste.ink/wiki/Main_Page\": tls: failed to verify certificate: x509: certificate is valid for domainrenew.register.ca, not celeste.ink"
  },
  "profile:civilization.fandom.com/wiki/Civilization_VI?": {
@@ -347,7 +347,7 @@
   "checked": "2026-12-15"
  },
  "profile:d2foundry.gg?": {
-  "failures": 1,
+  "failures": 2,
   "last": "Get \"https://d2foundry.gg\": lookup d2foundry.gg on 127.0.0.53:53: no such host"
  },
  "profile:d4builds.gg?": {
@@ -381,7 +381,7 @@
   "checked": "2026-12-15"
  },
  "profile:deeprockgalactic.com/news?": {
-  "failures": 1,
+  "failures": 2,
   "last": "HTTP 404"
  },
  "profile:deeprockgalactic.wiki.gg?": {
@@ -502,19 +502,19 @@
   "checked": "2026-12-15"
  },
  "profile:forum.lastepoch.com/c/announcements?": {
-  "failures": 1,
+  "failures": 2,
   "last": "HTTP 404"
  },
  "profile:forum.paradoxplaza.com/forum/forums/stellaris.900?": {
   "checked": "2026-12-15"
  },
  "profile:forums.crateentertainment.com/c/grim-dawn?": {
-  "failures": 1,
+  "failures": 2,
   "last": "HTTP 404"
  },
  "profile:forums.iracing.com?": {
-  "failures": 1,
-  "last": "Get \"https://oauth.iracing.com/oauth2/authorize?client_id=vanilla_oauth2\u0026redirect_uri=https%3A%2F%2Fforums.iracing.com%2Fentry%2Foauth2\u0026scope=iracing.profile%3Aextended\u0026response_type=code\u0026state=dmVuYzo1eEdsR3NXT0ZTNjh6MjM2bjZoL3FaK1ZOV011emdKVkhMM1Vna1ZJQ2ZROFJBRGxGRFNLcTJabGd3M29QYW96T3AwWGRDWVJPNmVOQjQ4MjB3MHdScFQ5NjBFbHFPQ3o5ejhqa3lnZVMrRzE1RzBmN2JQc0JoazlsZUtEN2c2OTFuM3NSK2V2aFJhcTNDRUxUNEJveDcxancrUVVZRFQyVUIwM2cxQlpBR1RtQnFEVDJxK3ZDL1ljek15ME9EcHhlTENCOC9YTnhJSWNwaE5UR1MzeVZBaG1pSFB2Visyb216cUFJVkNzWWh0bXBFU3ZKRThHSnJ6Z1M0VW9tdWNmRUZRYmZyajFWLzg5MncrTmFHNnNsK0VZdDczcTZlT25HYTBGcDkvNWQxRlZLdXp3ZXpQRDR0SVZzMjdVUTU1eUQ3dVk3N0pmdExkY0dPOGc2SmdkZFVwOXVDanJ2cEtzVnlna0lnUT0%3D\u0026prompt=login\": too many redirects"
+  "failures": 2,
+  "last": "Get \"https://oauth.iracing.com/oauth2/authorize?client_id=vanilla_oauth2\u0026redirect_uri=https%3A%2F%2Fforums.iracing.com%2Fentry%2Foauth2\u0026scope=iracing.profile%3Aextended\u0026response_type=code\u0026state=dmVuYzo1eEdsR2l4ZDF0bHNtRUpON0krOGdlcW42L3FjOHJySmZwQTd5MVNjYWVFZlJZL21RWjVvUVV5V2lWOUswWXlrRmdwbisyUjZOMUN0OCtFYlk3ZVNpQ3F0SVgwR2VkTGtaRmluNnFKUEJmSDRzSkl1eFhTTWpjQzM3eStRd1FScG1peldxcFpEcm1Ia3VyaC9CdmEzVDBDdDBmdkJPNzJzdlRwQVNqQmV3Sk44T3FqdUxCQndPemF6a3lDMjhPM01rTnFQY0U1ZlhoUnhEQU5OM3dHbjN2cE9scHBBNnhpQk9hQWxRMmFRVXBsQkE3Mm1xanBzVkRtR0E0alBTQ3lLaXc2ZktVNTd4dUJKcFJQQnl1bW5WQUlTSUt6L0xDcTl2MnRTNmY1OFdHSi85V0FjL203WlBJOU44V1RmbXU5UG9XT2c0eUFhNmtpc2krblcwZGtkZWIyWEY0SjBRYVkwVGl3RDhnQT0%3D\u0026prompt=login\": too many redirects"
  },
  "profile:forums.kleientertainment.com/forums/forum/73-dont-starve-together?": {
   "checked": "2026-12-15"
@@ -643,7 +643,7 @@
   "checked": "2026-12-15"
  },
  "profile:innersloth.com/category/news?": {
-  "failures": 1,
+  "failures": 2,
   "last": "HTTP 404"
  },
  "profile:insurgencysandstorm.fandom.com/wiki/Insurgency:_Sandstorm_Wiki?": {
@@ -653,7 +653,7 @@
   "checked": "2026-12-15"
  },
  "profile:iracing.com/season-schedules?": {
-  "failures": 1,
+  "failures": 2,
   "last": "HTTP 404"
  },
  "profile:ittakestwo.fandom.com/wiki/It_Takes_Two_Wiki?": {
@@ -720,7 +720,7 @@
   "checked": "2026-12-15"
  },
  "profile:manorlords.wiki.gg?": {
-  "failures": 1,
+  "failures": 2,
   "last": "HTTP 401"
  },
  "profile:map.projectzomboid.com?": {
@@ -766,7 +766,7 @@
   "checked": "2026-12-15"
  },
  "profile:minecraft.net/en-us/articles?": {
-  "failures": 1,
+  "failures": 2,
   "last": "Get \"https://www.minecraft.net/en-us/articles\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
  },
  "profile:minecraft.wiki?": {
@@ -1019,7 +1019,7 @@
   "checked": "2026-12-15"
  },
  "profile:rustcalculator.net?": {
-  "failures": 1,
+  "failures": 2,
   "last": "Get \"https://rustcalculator.net\": lookup rustcalculator.net on 127.0.0.53:53: no such host"
  },
  "profile:rustlabs.com?": {
@@ -1029,7 +1029,7 @@
   "checked": "2026-12-15"
  },
  "profile:satisfactorygame.com/news?": {
-  "failures": 1,
+  "failures": 2,
   "last": "HTTP 404"
  },
  "profile:satisfactorytools.com?": {
@@ -1066,7 +1066,7 @@
   "checked": "2026-12-15"
  },
  "profile:spacemarine2.wiki.gg?": {
-  "failures": 1,
+  "failures": 2,
   "last": "HTTP 401"
  },
  "profile:split-fiction.fandom.com/wiki/Split_Fiction_Wiki?": {
@@ -1268,7 +1268,7 @@
   "checked": "2026-12-15"
  },
  "profile:wavu.wiki?": {
-  "failures": 1,
+  "failures": 2,
   "last": "Get \"http://wavu.wiki/t/Main_Page\": not https: http://wavu.wiki/t/Main_Page"
  },
  "profile:wiki.facepunch.com/gmod?": {
