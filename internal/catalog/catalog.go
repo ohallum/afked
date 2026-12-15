@@ -355,6 +355,9 @@ type Edition struct {
 	// P0.2: Black Ops 7 showed Modern Warfare 4 news). Applied to every
 	// source, Steam News included.
 	Strict bool `json:"strict,omitempty"`
+	// Feeds: sources for this edition only (Wowhead Classic for WoW
+	// Classic), read in full: they aren't held to the include terms.
+	Feeds []FeedSource `json:"feeds,omitempty"`
 }
 
 // SplitKey separates "bnet-wow@forever" into the game key and edition ID.

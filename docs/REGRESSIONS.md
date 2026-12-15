@@ -516,3 +516,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Source intel B1-02: Steam "patchnotes" tag read for 21 apps (latest patch lost behind event posts) | internal/sources:TestSteamPatchTag |
 | 2026-12-14 | Source intel B1-06: developer RSS for Deadlock, Rust, Destiny 2, Roblox, ETS2, FFXIV topics | internal/catalog:TestOfficialFeedsB106 |
 | 2026-12-14 | Source intel B1-13: stale feeds went unnoticed (press 7 days, patch feeds 45 days; daily check) | internal/validate:TestSourceCadence |
+| 2026-12-14 | B66: CoD Catch Up was a video caption ("Fast hands, heavy fire.") once the season news was read | internal/briefing:TestVideoNeverACatchUpRow |
+| 2026-12-14 | B66: with everything read, Catch Up still shows the current season (dated "Latest") | internal/briefing:TestAllReadStillShowsTheSeason |
+| 2026-12-14 | B54/B32: WoW Classic showed a WoW Forever video and no Wowhead Classic news (the edition had no feed) | internal/sources:TestClassicEdition |
+| 2026-12-14 | B65: Slay the Spire 2 is its own game; Neowsletter/StS2 posts stay out of Slay the Spire | internal/layout:TestSlayTheSpire2IsItsOwnGame |
+| 2026-12-14 | B69/B73: the 30-second card is a strict TL;DR (3 lines, no trailers); hotfix posts say hotfix | internal/briefing:TestStrictTLDRCard |

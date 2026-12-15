@@ -1,6 +1,7 @@
 package briefing
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -294,5 +295,53 @@ func TestParserAndFillerPQ14PQ15(t *testing.T) {
 		if !intel.JunkLine(line) {
 			t.Errorf("boilerplate kept: %q", line)
 		}
+	}
+}
+
+// TestVideoNeverACatchUpRow: B66 (v0.90 test, 2026-12-14). With the season
+// news already read, CoD's Catch Up was the official video caption "Fast
+// hands, heavy fire." A video is never a catch-up row (Watch has it).
+func TestVideoNeverACatchUpRow(t *testing.T) {
+	v := auditItem("youtube:yt:video:x", "Fast hands, heavy fire.", "Get a first look at the JAK-12, live in Call of Duty Season 1 Reloaded.", 3*time.Hour)
+	v.Kind, v.Category, v.Source = "video", sources.CatVideo, "Call of Duty"
+	for _, r := range catchTexts([]sources.Item{v}, "Call of Duty") {
+		t.Errorf("video as a catch-up row: %q", r)
+	}
+}
+
+// TestAllReadStillShowsTheSeason: B66. When the season news was read
+// already and only a video is new, Catch Up shows the season (dated
+// "Latest"), not nothing and not the video.
+func TestAllReadStillShowsTheSeason(t *testing.T) {
+	v := auditItem("youtube:yt:video:x", "Fast hands, heavy fire.", "A first look at the JAK-12.", 3*time.Hour)
+	v.Kind, v.Category, v.Source = "video", sources.CatVideo, "Call of Duty"
+	s1 := auditItem("s1r", "Call of Duty: Modern Warfare 4 and Warzone - Season 1 Reloaded", "Snowball fights, holiday skins and DMZ PvE.", 10*24*time.Hour)
+	g := &store.GameState{Shown: map[string]int64{"s1r": composeNow.Add(-9 * 24 * time.Hour).Unix()}}
+	b := Build(Input{GameKey: "steam-1938090", GameName: "Call of Duty", Now: composeNow, CachedAt: composeNow, Game: g, Settings: store.Settings{FirstRunLookbackD: 30}, Items: []sources.Item{v, s1}})
+	rows := Compose(b, composeNow).CatchUp
+	if len(rows) == 0 || !strings.Contains(rows[0].Text, "Season 1 Reloaded") {
+		t.Fatalf("rows: %+v", rows)
+	}
+}
+
+// TestStrictTLDRCard: B69/B73 (v0.90 test, 2026-12-14). The card has three
+// lines at most, no trailers, and a hotfix post says it's a hotfix.
+func TestStrictTLDRCard(t *testing.T) {
+	var items []sources.Item
+	for i, title := range []string{"Season 6 is live with a new hero", "New map Snow Peak arrives", "Ranked rewards revealed", "Hero rework: Lucio", "Spring event returns"} {
+		items = append(items, auditItem(fmt.Sprint("n", i), title, "Details inside.", time.Duration(i+2)*time.Hour))
+	}
+	items = append(items, auditItem("tr", "Season 6 Official Trailer", "Watch it.", time.Hour))
+	got := catchTexts(items, "Overwatch 2")
+	if len(got) > 3 {
+		t.Errorf("%d lines: %v", len(got), got)
+	}
+	for _, r := range got {
+		if strings.Contains(r, "Trailer") {
+			t.Errorf("trailer in the card: %q", r)
+		}
+	}
+	if !reHotfixTitle.MatchString("Hotfixes: December 12, 2026") {
+		t.Error("hotfix title not recognised")
 	}
 }

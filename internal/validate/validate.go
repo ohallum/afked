@@ -390,7 +390,7 @@ var OlderGames = map[string]bool{"steam-489830": true, "steam-292030": true, "st
 // last played 7 days ago (the validation profile), from fetched items.
 func BuildFor(cat *catalog.Catalog, g *catalog.Game, id, name string, all []sources.Item, now time.Time) briefing.Briefing {
 	gs := &store.GameState{Name: name, Launches: 2, LastEnd: now.AddDate(0, 0, -7), Shown: map[string]int64{}}
-	terms, others := sources.GameTerms(cat, g)
+	terms, others := sources.GameTermsForKey(cat, g, id)
 	all = sources.Relevant(cat, id, "", nil, all) // exactly the app's relevance step
 	return briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
 		Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),

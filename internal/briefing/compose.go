@@ -87,9 +87,12 @@ func (p Plan) Has(i int) bool { return p.Used[i] }
 var reAlert = regexp.MustCompile(`(?i)\b(outage|servers? (are )?down|down for|maintenance|downtime|login (issues|problems)|can'?t (log ?in|connect)|disconnect(s|ing|ions)?|crash(es|ing)? on launch|game-?breaking|critical (bug|issue)|rollback|disabled|known issue)`)
 
 const (
-	catchMax = 5
+	// The card is a strict TL;DR: three lines at most (v0.90 test, B69,
+	// 2026-12-14: 26 of 30 cards repeated the rows below them). The rest
+	// is in the game's topics and What's New.
+	catchMax = 3
 	// catchStretch: the most lines, used only for more gameplay changes.
-	catchStretch = 7
+	catchStretch = 3
 	moveMax      = 3
 	urgentFor    = 72 * time.Hour
 )
@@ -606,8 +609,10 @@ func catchable(b Briefing, s Story, now time.Time) bool {
 		return false // a tournament result is news (content audit 2026-12-14 §8)
 	case s.Section == intel.Media:
 		return false // Worth Watching shows videos; a title alone isn't a takeaway
-	case s.Kind == "video" && intel.LowContextTitle(s.Title):
-		return false // a caption that doesn't say what the video is (Watch still has it)
+	case reTrailer.MatchString(s.Title):
+		return false // a trailer or teaser is for Watch, not the TL;DR (B69)
+	case isVideo(s):
+		return false // videos live in Watch; a caption is never a catch-up row (B66, 2026-12-14: CoD's "Fast hands, heavy fire.")
 	case s.Section == intel.Health && intel.StaleNotice(s.Title, s.Summary, s.Published, s.Ends, now):
 		return false
 	case s.Section == intel.Updates && (onlyFixes(s) || lineIsFix(s)):
@@ -777,8 +782,8 @@ func patchRow(b Briefing, now time.Time, pins ...string) (CatchRow, bool) {
 	// Named by its version, else by its own headline ("A new patch is
 	// live." said nothing: founder review 2026-12-12).
 	text := b.Version + " is live"
-	if b.Version == "" {
-		text = strings.TrimSpace(pt.Title)
+	if b.Version == "" || reHotfixTitle.MatchString(pt.Title) {
+		text = strings.TrimSpace(pt.Title) // a hotfix post isn't "Patch 12.1.7 is live" (B73)
 	}
 	if c := countsLine(sum); c != "" {
 		text += ": " + c + "."
@@ -1236,7 +1241,7 @@ func tagTitle(t string) bool {
 // Nothing older than 60 days is news (content audit 2026-12-14 R7: an Oct
 // 9 Call of Duty teaser was still "useful" in December).
 func catchOK(s Story, now time.Time) bool {
-	return Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now) &&
+	return !isVideo(s) && Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now) &&
 		!EventPassed(s, now) && (s.Published.IsZero() || now.Sub(s.Published) <= catchMaxAge)
 }
 
@@ -1580,7 +1585,7 @@ func clauseOf(c string) string {
 // age, up to a year (nothing older than a year is shown as current;
 // content audit 2026-12-14 R7).
 func quietOK(s Story, now time.Time) bool {
-	return Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now) &&
+	return !isVideo(s) && Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now) &&
 		!EventPassed(s, now) && (s.Published.IsZero() || now.Sub(s.Published) <= 365*24*time.Hour)
 }
 
@@ -1609,3 +1614,13 @@ func labelTitle(b Briefing, r *CatchRow, s Story) {
 		r.Label += " · " + sh
 	}
 }
+
+// isVideo: a video story, whatever section its description earned it.
+func isVideo(s Story) bool {
+	return s.Kind == "video" || s.Category == sources.CatVideo || s.Section == intel.Media
+}
+
+var (
+	reTrailer     = regexp.MustCompile(`(?i)\b(trailer|teaser|cinematic|music video|launch video)\b`)
+	reHotfixTitle = regexp.MustCompile(`(?i)\bhotfix(es)?\b`)
+)

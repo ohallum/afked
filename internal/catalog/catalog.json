@@ -811,7 +811,7 @@
     {
       "id": "steam-582010",
       "name": "Monster Hunter: World",
-      "siblings": ["Monster Hunter Stories", "Monster Hunter Wilds", "Monster Hunter Rise", "Monster Hunter Now", "Monster Hunter Outlanders"],
+      "siblings": ["Monster Hunter Stories", "Monster Hunter Wilds", "Monster Hunter Rise", "Monster Hunter Now", "Monster Hunter Outlanders", "Wilds", "Stories 3", "Stories Version", "MH Wilds", "MHWilds", "Outlanders"],
       "youtube": [
         "@monsterhunter"
       ],
@@ -1260,10 +1260,27 @@
             "Hardcore",
             "Season of Discovery",
             "Cataclysm Classic",
-            "Mists of Pandaria Classic"
+            "Mists of Pandaria Classic",
+            "Burning Crusade",
+            "TBC",
+            "Classic Era"
           ],
           "exclude": [
-            "Forever"
+            "Forever",
+            "Midnight",
+            "The War Within",
+            "Mythic+",
+            "Delves"
+          ],
+          "feeds": [
+            {
+              "id": "wowhead-classic",
+              "name": "Wowhead (Classic)",
+              "url": "https://www.wowhead.com/news/rss/classic",
+              "kind": "press",
+              "role": "site",
+              "max": 20
+            }
           ]
         },
         {
@@ -2400,6 +2417,7 @@
     {
       "id": "steam-2050650",
       "name": "Resident Evil 4",
+      "siblings": ["Resident Evil Veronica", "Code: Veronica", "Code Veronica", "Veronica", "Resident Evil Requiem", "Requiem", "Resident Evil Village", "Resident Evil 9", "Resident Evil 2", "Resident Evil 3"],
       "creators": [
         "residentevil"
       ],
@@ -3250,7 +3268,7 @@
     {
       "id": "steam-255710",
       "name": "Cities: Skylines",
-      "siblings": ["Cities: Skylines II", "Cities Skylines 2"],
+      "siblings": ["Cities: Skylines II", "Cities Skylines 2", "Cities: Skylines 2", "Skylines II", "Skylines 2", "CS2", "Park Adventures"],
       "steamAppID": 255710,
       "exe": [
         "Cities.exe"
@@ -3637,7 +3655,7 @@
     {
       "id": "steam-646570",
       "name": "Slay the Spire",
-      "siblings": ["Slay the Spire 2"],
+      "siblings": ["Slay the Spire 2", "StS2", "Slay the Spire II", "Neowsletter", "beta branch"],
       "steamAppID": 646570,
       "exe": [
         "SlayTheSpire.exe"
@@ -3647,6 +3665,22 @@
         "card"
       ],
       "blurb": "Roguelike deckbuilder",
+      "feeds": []
+    },
+    {
+      "id": "steam-2868840",
+      "name": "Slay the Spire 2",
+      "aliases": ["StS2", "Slay the Spire II"],
+      "siblings": ["Slay the Spire 1", "StS1"],
+      "steamAppID": 2868840,
+      "exe": [
+        "SlayTheSpire2.exe"
+      ],
+      "tags": [
+        "roguelike",
+        "card"
+      ],
+      "blurb": "Roguelike deckbuilder, the sequel (Early Access)",
       "feeds": []
     },
     {

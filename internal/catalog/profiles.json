@@ -16200,7 +16200,120 @@
  },
  {
   "game": "steam-646570",
-  "why": "Slay the Spire: character archetypes, card tier lists, Ascension 20 tips, mods and Slay the Spire 2 news.",
+  "why": "Slay the Spire: character archetypes, card tier lists, Ascension 20 tips and mods.",
+  "primary": [
+   {
+    "id": "archetypes",
+    "label": "Deck Archetypes",
+    "kind": "deck",
+    "match": [
+     "archetype",
+     "archetypes",
+     "deck",
+     "ironclad",
+     "silent",
+     "defect",
+     "watcher",
+     "build",
+     "strength",
+     "poison",
+     "shiv",
+     "orb",
+     "frost",
+     "stance"
+    ]
+   },
+   {
+    "id": "cards",
+    "label": "Cards & Relics",
+    "kind": "meta",
+    "match": [
+     "card",
+     "cards",
+     "relic",
+     "relics",
+     "tier list",
+     "best card"
+    ]
+   },
+   {
+    "id": "ascension",
+    "label": "Ascension 20 Tips",
+    "kind": "progression",
+    "match": [
+     "ascension",
+     "a20",
+     "heart",
+     "tips",
+     "pathing"
+    ]
+   },
+   {
+    "id": "mods",
+    "label": "Mods",
+    "kind": "mods",
+    "match": [
+     "mod",
+     "mods",
+     "downfall",
+     "the packmaster",
+     "workshop"
+    ]
+   },
+   {
+    "id": "sequel",
+    "label": "Slay the Spire 2",
+    "kind": "event",
+    "match": [
+     "slay the spire 2",
+     "sts2",
+     "early access"
+    ]
+   }
+  ],
+  "secondary": [
+   {
+    "id": "updates",
+    "label": "Updates",
+    "kind": "patch"
+   }
+  ],
+  "terms": [
+   "A20",
+   "archetype",
+   "relic",
+   "heart",
+   "run"
+  ],
+  "evergreen": true,
+  "notify": [
+   "updates"
+  ],
+  "sources": [
+   {
+    "name": "Slay the Spire wiki",
+    "url": "https://slay-the-spire.fandom.com/wiki/Slay_the_Spire_Wiki",
+    "topics": [
+     "archetypes",
+     "cards"
+    ],
+    "kind": "wiki",
+    "access": "link"
+   },
+   {
+    "name": "Steam Workshop (StS)",
+    "url": "https://steamcommunity.com/app/646570/workshop/",
+    "topics": [
+     "mods"
+    ],
+    "kind": "community",
+    "access": "link"
+   }
+  ]
+ },
+ {
+  "game": "steam-2868840",
+  "why": "Slay the Spire 2 (Early Access): new characters, card and relic tier lists, beta-branch patches and co-op tips.",
   "primary": [
    {
     "id": "archetypes",

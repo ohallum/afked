@@ -230,3 +230,21 @@ func TestNoMinutesAwayWhenFew(t *testing.T) {
 		t.Fatal("minutes-away line with one story")
 	}
 }
+
+// TestSlayTheSpire2IsItsOwnGame: v0.90 test (Obie approved, 2026-12-14).
+// "slay the spire 2" finds Slay the Spire 2 first; its news stays out of
+// Slay the Spire.
+func TestSlayTheSpire2IsItsOwnGame(t *testing.T) {
+	hits := SearchGames("slay the spire 2", 3)
+	if len(hits) == 0 || hits[0].Key != "steam-2868840" {
+		t.Fatalf("search: %+v", hits)
+	}
+	cat, _ := catalog.Load()
+	g := cat.LookupKey("steam-646570")
+	terms, other := sources.GameTermsForKey(cat, g, "steam-646570")
+	for _, title := range []string{"Neowsletter: December beta branch notes", "Slay the Spire 2 Early Access patch 0.115"} {
+		if !sources.AboutAnotherGame(sources.Item{Title: title, Official: true, Role: "official"}, terms, other) {
+			t.Errorf("%q stayed in Slay the Spire", title)
+		}
+	}
+}

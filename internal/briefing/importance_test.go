@@ -408,21 +408,21 @@ func TestEsportsByGame(t *testing.T) {
 }
 
 // TestCatchUpStretchesForChanges (founder: 3–5 lines, up to 7 when the
-// relevant changes need it): more than five gameplay changes use up to
-// seven lines; other news never stretches it.
+// relevant changes need it; replaced 2026-12-14 by the strict TL;DR, B69:
+// "max 3 named changes"): three lines at most, changes or not.
 func TestCatchUpStretchesForChanges(t *testing.T) {
 	var ss []Story
 	for i, c := range []string{"Warrior", "Paladin", "Hunter", "Rogue", "Priest", "Shaman", "Mage", "Warlock"} {
 		ss = append(ss, st(i, c+" Buffed in Latest Hotfixes", intel.Updates, float64(100-i), "press", []intel.Fact{{Kind: "buff", Text: c + " core ability damage increased by 10%"}}))
 	}
-	if n := len(Compose(Briefing{GameName: "WoW Forever", Stories: ss}, impNow).CatchUp); n != 7 {
-		t.Errorf("8 class changes: %d lines, want 7", n)
+	if n := len(Compose(Briefing{GameName: "WoW Forever", Stories: ss}, impNow).CatchUp); n != 3 {
+		t.Errorf("8 class changes: %d lines, want 3", n)
 	}
 	var news []Story
 	for i := 0; i < 8; i++ {
 		news = append(news, st(i, fmt.Sprintf("New raid guide part %d for the best builds", i), intel.Guides, float64(90-i), "press", nil))
 	}
-	if n := len(Compose(Briefing{GameName: "WoW Forever", Stories: news}, impNow).CatchUp); n > 5 {
+	if n := len(Compose(Briefing{GameName: "WoW Forever", Stories: news}, impNow).CatchUp); n > 3 {
 		t.Errorf("guides stretched the catch-up to %d lines", n)
 	}
 }

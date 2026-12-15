@@ -122,6 +122,9 @@ func pickEdge(b Briefing, now time.Time) *Edge {
 		default:
 			continue
 		}
+		if isVideo(s) {
+			continue
+		}
 		if s.Claim == intel.ClaimSpeculation || s.Claim == intel.ClaimDisputed {
 			continue
 		}

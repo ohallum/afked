@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	"afked/internal/catalog"
 )
 
 // TestBlizzardArticleListDated: content audit 2026-12-14 P0-1/P0-5.
@@ -57,5 +59,32 @@ func TestSteamPatchTag(t *testing.T) {
 		if it.Category != CatPatch {
 			t.Errorf("%q not marked as a patch", it.Title)
 		}
+	}
+}
+
+// TestClassicEdition: v0.90 test B54/B32 (2026-12-14). WoW Classic (the
+// bnet-wow@classic edition) reads Wowhead Classic in full, and a WoW
+// Forever video is never in it.
+func TestClassicEdition(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	has := false
+	for _, f := range CatalogFeeds(cat)("bnet-wow@classic") {
+		if f.URL == "https://www.wowhead.com/news/rss/classic" {
+			has = len(f.Keywords) == 0 && len(f.Exclude) == 0
+		}
+	}
+	if !has {
+		t.Error("WoW Classic doesn't read Wowhead Classic in full")
+	}
+	g := cat.LookupKey("bnet-wow@classic")
+	terms, other := GameTermsForKey(cat, g, "bnet-wow@classic")
+	if !AboutAnotherGame(Item{Title: "I Have a Problem With WoW Forever Raid Loot", Kind: "video", Role: "creator"}, terms, other) {
+		t.Error("a WoW Forever video stayed in WoW Classic")
+	}
+	if AboutAnotherGame(Item{Title: "TBC Anniversary Phase 4 arrives January 14", Kind: "press", Role: "site"}, terms, other) {
+		t.Error("a Classic story was dropped")
 	}
 }

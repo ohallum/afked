@@ -4,6 +4,7 @@ import (
 	"afked/internal/personality"
 	"fmt"
 	"net/url"
+	"regexp"
 	"strings"
 
 	"afked/internal/catalog"
@@ -23,10 +24,21 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 			// Edition scoping: every source keeps only this edition's items.
 			// Strict titles (Call of Duty's) are scoped later, on every
 			// source at once (InScope), Steam News included.
-			if ed == nil || ed.Strict {
+			if ed == nil {
+				return
+			}
+			own := map[string]bool{}
+			for _, f := range ed.Feeds {
+				out = append(out, Feed{ID: f.ID, Name: f.Name, URL: f.URL, Kind: f.Kind, Role: f.Role, Max: f.Max, LinkPattern: f.LinkPattern})
+				own[f.ID] = true
+			}
+			if ed.Strict {
 				return
 			}
 			for i := range out {
+				if own[out[i].ID] {
+					continue // the edition's own source
+				}
 				if len(ed.Include) > 0 {
 					if len(out[i].Keywords) > 0 {
 						out[i].Require = ed.Include // general site: game AND edition
@@ -183,18 +195,36 @@ func AboutAnotherGame(it Item, terms, other []string) bool {
 	}
 	// Siblings apply to official posts too: a publisher's feed carries its
 	// other games (Capcom's Monster Hunter Stories 3 in World's news).
-	var sib []string
+	var sib, own []string
 	plain := other[:0:0]
 	for _, o := range other {
 		if s, ok := strings.CutPrefix(o, SiblingMark); ok {
 			sib = append(sib, s)
+		} else if s, ok := strings.CutPrefix(o, OwnMark); ok {
+			own = append(own, s)
 		} else {
 			plain = append(plain, o)
 		}
 	}
 	other = plain
-	if len(sib) > 0 && MentionsAny(it.Title, sib) && !MentionsAny(it.Title, terms) {
-		return true
+	ownTerms := terms
+	if len(own) > 0 {
+		ownTerms = own // an edition: "WoW Forever" names World of Warcraft, not WoW Classic
+	}
+	if len(sib) > 0 && MentionsAny(it.Title, sib) && !MentionsAny(withoutAny(it.Title, sib), ownTerms) {
+		return true // "Slay the Spire 2 …" names Slay the Spire only inside the sibling's name
+	}
+	// A headline that doesn't name this game, over a summary about a
+	// sibling ("Monster Hunter news": "Monster Hunter Stories 3 … is
+	// available from today"; v0.90 test B65, 2026-12-14).
+	if len(sib) > 0 && !MentionsAny(it.Title, ownTerms) {
+		sum := it.Summary
+		if len(sum) > 300 {
+			sum = sum[:300]
+		}
+		if MentionsAny(sum, sib) && !MentionsAny(sum, ownTerms) {
+			return true
+		}
 	}
 	if it.Official || it.Role == "official" || it.Role == "dev" || it.DevPost {
 		return false
@@ -257,3 +287,41 @@ func CreatorRefFromURL(s string) (CreatorRef, bool) {
 
 // SiblingMark prefixes a sibling title in the "other games" list.
 const SiblingMark = "!sib:"
+
+// OwnMark prefixes an edition's own names in the "other games" list: the
+// names that keep an item when it also names a sibling.
+const OwnMark = "!own:"
+
+// GameTermsForKey: GameTerms, plus an edition's other editions as
+// siblings, on every source, official posts and creators' videos included
+// (v0.90 test B54, 2026-12-14: WoW Classic's only item was a WoW Forever
+// video).
+func GameTermsForKey(cat *catalog.Catalog, g *catalog.Game, key string) (terms, other []string) {
+	terms, other = GameTerms(cat, g)
+	ed := g.EditionOf(key)
+	if ed == nil || len(ed.Exclude) == 0 {
+		return terms, other
+	}
+	for _, o := range append(append([]string{ed.Name}, ed.Aliases...), ed.Include...) {
+		other = append(other, OwnMark+o)
+	}
+	for _, e := range ed.Exclude {
+		other = append(other, SiblingMark+e)
+	}
+	return terms, other
+}
+
+// withoutAny: text with every (case-insensitive) occurrence of the phrases
+// removed.
+func withoutAny(text string, phrases []string) string {
+	for _, p := range phrases {
+		if p == "" {
+			continue
+		}
+		re, err := regexp.Compile(`(?i)` + regexp.QuoteMeta(p))
+		if err == nil {
+			text = re.ReplaceAllString(text, " ")
+		}
+	}
+	return text
+}

@@ -350,7 +350,7 @@ func main() {
 	a.OriginalRoster = xp.OriginalRoster
 	a.Terms = func(key string) ([]string, []string) {
 		if g := cat.LookupKey(key); g != nil {
-			return sources.GameTerms(cat, g)
+			return sources.GameTermsForKey(cat, g, key)
 		}
 		return nil, nil
 	}
