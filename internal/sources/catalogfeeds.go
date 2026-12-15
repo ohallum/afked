@@ -166,7 +166,11 @@ var extraFranchise = map[string][]string{
 // checks (UI handoff §22, Phase 2 §21).
 func GameTerms(cat *catalog.Catalog, g *catalog.Game) (terms, other []string) {
 	terms = append(append(append([]string{g.Name}, g.Aliases...), g.Keywords...), personality.Default().Terms(g.Name)...)
-	return terms, otherGames(cat, g, terms)
+	other = otherGames(cat, g, terms)
+	for _, s := range g.Siblings {
+		other = append(other, SiblingMark+s)
+	}
+	return terms, other
 }
 
 // AboutAnotherGame is the cross-game quality gate (Phase 2 §20–§21): an
@@ -174,7 +178,25 @@ func GameTerms(cat *catalog.Catalog, g *catalog.Game) (terms, other []string) {
 // other game. A creator's video must also name this game somewhere.
 // Official and developer posts are always kept.
 func AboutAnotherGame(it Item, terms, other []string) bool {
-	if len(terms) == 0 || it.Official || it.Role == "official" || it.Role == "dev" || it.DevPost {
+	if len(terms) == 0 {
+		return false
+	}
+	// Siblings apply to official posts too: a publisher's feed carries its
+	// other games (Capcom's Monster Hunter Stories 3 in World's news).
+	var sib []string
+	plain := other[:0:0]
+	for _, o := range other {
+		if s, ok := strings.CutPrefix(o, SiblingMark); ok {
+			sib = append(sib, s)
+		} else {
+			plain = append(plain, o)
+		}
+	}
+	other = plain
+	if len(sib) > 0 && MentionsAny(it.Title, sib) && !MentionsAny(it.Title, terms) {
+		return true
+	}
+	if it.Official || it.Role == "official" || it.Role == "dev" || it.DevPost {
 		return false
 	}
 	if it.Kind == "video" || it.Role == "creator" {
@@ -232,3 +254,6 @@ func CreatorRefFromURL(s string) (CreatorRef, bool) {
 	}
 	return CreatorRef{}, false
 }
+
+// SiblingMark prefixes a sibling title in the "other games" list.
+const SiblingMark = "!sib:"

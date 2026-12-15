@@ -792,6 +792,7 @@
     {
       "id": "steam-582010",
       "name": "Monster Hunter: World",
+      "siblings": ["Monster Hunter Stories", "Monster Hunter Wilds", "Monster Hunter Rise", "Monster Hunter Now", "Monster Hunter Outlanders"],
       "youtube": [
         "@monsterhunter"
       ],
@@ -1318,6 +1319,7 @@
     {
       "id": "bnet-sc2",
       "name": "StarCraft II",
+      "siblings": ["StarCraft: Remastered", "StarCraft Remastered", "Warcraft III", "Warcraft 3"],
       "aliases": ["StarCraft 2", "SC2"],
       "youtube": [
         "@StarCraft"
@@ -1528,6 +1530,7 @@
     {
       "id": "steam-292030",
       "name": "The Witcher 3: Wild Hunt",
+      "siblings": ["The Witcher 4", "Witcher 4", "The Witcher IV"],
       "youtube": [
         "@thewitcher"
       ],
@@ -2227,6 +2230,7 @@
     {
       "id": "steam-377160",
       "name": "Fallout 4",
+      "siblings": ["Fallout Shelter", "Fallout 76", "Fallout TV", "Fallout Season", "Prime Video"],
       "creators": [
         "bethesda"
       ],
@@ -2847,6 +2851,7 @@
     {
       "id": "steam-2358720",
       "name": "Black Myth: Wukong",
+      "siblings": ["Zhong Kui"],
       "youtube": [
         "@BlackMythGame"
       ],
@@ -2910,6 +2915,7 @@
     {
       "id": "steam-1238840",
       "name": "Battlefield 1",
+      "siblings": ["REDSEC", "Battlefield 6", "Battlefield 2042"],
       "creators": [
         "Battlefield"
       ],
@@ -3036,6 +3042,7 @@
     {
       "id": "steam-1771300",
       "name": "Kingdom Come: Deliverance II",
+      "siblings": ["Dawn of War"],
       "youtube": [
         "@WarhorseStudios"
       ],
@@ -3186,6 +3193,7 @@
     {
       "id": "steam-255710",
       "name": "Cities: Skylines",
+      "siblings": ["Cities: Skylines II", "Cities Skylines 2"],
       "steamAppID": 255710,
       "exe": [
         "Cities.exe"
@@ -3238,6 +3246,7 @@
     {
       "id": "steam-236850",
       "name": "Europa Universalis IV",
+      "siblings": ["Europa Universalis V", "Project Caesar", "EU5"],
       "aliases": ["EU4"],
       "steamAppID": 236850,
       "exe": [
@@ -3503,6 +3512,7 @@
     {
       "id": "steam-548430",
       "name": "Deep Rock Galactic",
+      "siblings": ["Rogue Core", "Solid Boat"],
       "steamAppID": 548430,
       "exe": [
         "FSD-Win64-Shipping.exe"
@@ -3570,6 +3580,7 @@
     {
       "id": "steam-646570",
       "name": "Slay the Spire",
+      "siblings": ["Slay the Spire 2"],
       "steamAppID": 646570,
       "exe": [
         "SlayTheSpire.exe"

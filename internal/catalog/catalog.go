@@ -102,6 +102,10 @@ type Game struct {
 	SteamAppID int      `json:"steamAppID,omitempty"`
 	Exe        []string `json:"exe,omitempty"`
 	Aliases    []string `json:"aliases,omitempty"`
+	// Siblings: other games of the same franchise or publisher whose news
+	// lands in this game's sources (official posts included): a headline
+	// naming one and not this game is about that one (PQ-11, 2026-12-14).
+	Siblings []string `json:"siblings,omitempty"`
 	// Content sources beyond Steam News (founder decision 2026-12-06).
 	Subreddits []string `json:"subreddits,omitempty"`
 	YouTube    []string `json:"youtube,omitempty"` // channel usernames (feeds/videos.xml?user=)

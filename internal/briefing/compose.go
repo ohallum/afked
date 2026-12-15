@@ -1068,35 +1068,58 @@ var reBareUpdate = regexp.MustCompile(`^(?:(?:[\p{Lu}\d][\w'’.&-]*:?|of|the|an
 // reFixLine: a line that only fixes something.
 var reFixLine = regexp.MustCompile(`(?i)^(fixed|fixes|resolved|addressed)\b`)
 
-var reSeriesNumber = regexp.MustCompile(`^(.*\S)\s+(\d{1,2}|[IVX]{1,5})(?:\s*[:\-–].*)?$`)
+var reSeriesNumber = regexp.MustCompile(`^(.*\S)\s+(\d{1,2}|20\d\d|[IVX]{1,5})(?:\s*[:\-–].*)?$`)
 
 // otherInSeries: the headline is about another numbered game of the same
 // series ("GTA 6" in a GTA V briefing; "Diablo 3" in Diablo IV's). Roman
 // and arabic numbers are the same; "GTA" is "Grand Theft Auto" (tester P1,
 // 2026-12-13: 4 of 5 GTA V catch-up rows were GTA 6 rumours).
 func otherInSeries(game, title string) bool {
-	m := reSeriesNumber.FindStringSubmatch(strings.TrimSpace(game))
-	if m == nil {
-		return false
-	}
-	own := seriesNum(m[2])
-	if own == 0 {
-		return false
-	}
-	names := []string{regexp.QuoteMeta(m[1])}
-	if w := strings.Fields(m[1]); len(w) >= 2 {
-		ini := ""
-		for _, x := range w {
-			ini += string([]rune(x)[0])
+	game = strings.TrimSpace(game)
+	own := 0
+	var stems []string
+	if m := reSeriesNumber.FindStringSubmatch(game); m != nil {
+		own = seriesNum(m[2])
+		stems = append(stems, m[1])
+	} else {
+		// An unnumbered game of two words or more (content plan PQ-11,
+		// 2026-12-14): "Slay the Spire 2" and "Cities: Skylines II" are
+		// other games. A one-word name ("Overwatch") is often the series.
+		if len(strings.Fields(game)) < 2 {
+			return false
 		}
-		names = append(names, regexp.QuoteMeta(ini)) // "GTA"
+		stems = append(stems, game)
+		if b, _, ok := strings.Cut(game, ":"); ok && len(strings.Fields(b)) >= 2 {
+			stems = append(stems, b)
+		}
 	}
-	re, err := regexp.Compile(`(?i)\b(?:` + strings.Join(names, "|") + `)\s*(\d{1,2}|[ivx]{1,5})\b`)
+	if own >= 1990 {
+		own %= 100 // "Football Manager 2024" is FM 24
+	}
+	var names []string
+	for _, st := range stems {
+		names = append(names, regexp.QuoteMeta(st))
+		if w := strings.Fields(st); len(w) >= 2 && own != 0 {
+			ini := ""
+			for _, x := range w {
+				ini += string([]rune(x)[0])
+			}
+			names = append(names, regexp.QuoteMeta(ini)) // "GTA", "FM"
+		}
+	}
+	re, err := regexp.Compile(`(?i)\b(?:` + strings.Join(names, "|") + `)\s*(\d{1,2}|20\d\d|19\d\d|[ivx]{1,5})\b`)
 	if err != nil {
 		return false
 	}
 	for _, x := range re.FindAllStringSubmatch(title, -1) {
-		if n := seriesNum(x[1]); n != 0 && n != own {
+		if strings.EqualFold(x[1], "x") {
+			continue // "Tarkov x Gray Zone Warfare": a collab, not a tenth game
+		}
+		n := seriesNum(x[1])
+		if n >= 1990 {
+			n %= 100
+		}
+		if own == 0 && n >= 2 && n < 1990 || own != 0 && n != 0 && n != own {
 			return true
 		}
 	}

@@ -195,3 +195,37 @@ func TestChangeLinesHaveSubjectAndNumber(t *testing.T) {
 		}
 	}
 }
+
+// TestGameIdentityGuard: product-quality PQ-11 (2026-12-14). A headline
+// about a sibling game never shows, official posts included: Monster
+// Hunter: World showed Stories 3, Slay the Spire showed StS2, Cities:
+// Skylines showed CS2 tutorials, Football Manager 2024 showed FM26.
+func TestGameIdentityGuard(t *testing.T) {
+	for _, c := range []struct {
+		game, title string
+		other       bool
+	}{
+		{"Slay the Spire", "Slay the Spire 2 Neowsletter: December", true},
+		{"Cities: Skylines", "Cities: Skylines II road tutorial", true},
+		{"Football Manager 2024", "Football Manager 26 launch trailer", true},
+		{"Football Manager 2024", "FM24 tactics that still work", false},
+		{"Battlefield 1", "Battlefield 2042 Season 9", true},
+		{"Slay the Spire", "Slay the Spire mod spotlight", false},
+		{"Escape from Tarkov", "Escape from Tarkov x Gray Zone Warfare bundle", false},
+		{"Overwatch", "Overwatch 2 Season 6", false},
+	} {
+		if got := otherInSeries(c.game, c.title); got != c.other {
+			t.Errorf("%s / %q: %v", c.game, c.title, got)
+		}
+	}
+	terms := []string{"Monster Hunter: World", "MHW"}
+	other := []string{sources.SiblingMark + "Monster Hunter Stories", sources.SiblingMark + "Monster Hunter Wilds"}
+	off := sources.Item{Title: "Monster Hunter Stories 3 launches today", Official: true, Kind: "official", Role: "official"}
+	if !sources.AboutAnotherGame(off, terms, other) {
+		t.Error("an official post about a sibling game passed")
+	}
+	own := sources.Item{Title: "Monster Hunter: World free title update", Official: true, Role: "official"}
+	if sources.AboutAnotherGame(own, terms, other) {
+		t.Error("the game's own official post was dropped")
+	}
+}

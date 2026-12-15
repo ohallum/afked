@@ -507,3 +507,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Content audit §7: "N minutes away" beside one story or "All caught up" | internal/layout:TestNoMinutesAwayWhenFew |
 | 2026-12-14 | Content plan S2: Watch from creator uploads first (1 unit), search fallback; no Shorts, no doom titles, one official video at most | cmd/videosnap:TestWatchRules |
 | 2026-12-14 | Source intel B1-01: dead/never-polled feeds (Dot Esports, PC Invasion, Warframe forum XML 403) removed; WoW Classic gets Wowhead Classic | internal/catalog:TestSourceRegistryB101 |
+| 2026-12-14 | PQ-11: sibling games in a game's briefing (MH World: Stories 3; StS: StS2; CS1: CS2; FM2024: FM26), official posts included | internal/briefing:TestGameIdentityGuard |
