@@ -547,3 +547,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-15 | Refresh's loading screen falls back to the briefing before it when no answer comes | internal/overlay:TestRefreshLoadingHasAWayOut |
 | 2026-12-15 | R6: a line two posts share (Rocket League "Season Start…") is said once | internal/briefing:TestSharedLineSaidOnce |
 | 2026-12-15 | The Time to Play animation carries the season's logo theme (founder) | internal/layout:TestTimeToPlayShowsTheSeasonalLogo |
+| 2026-12-15 | R6: a sentence is drawn once per screen, whichever story or field it comes from (live gate: Rocket League "Season Start" twice) | internal/layout:TestNoSentenceTwiceOnAScreen |

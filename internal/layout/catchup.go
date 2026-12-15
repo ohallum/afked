@@ -217,8 +217,8 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 		// A headline alone isn't a catch-up (tester P1, 2026-12-13: CS2,
 		// OW2, PUBG, OSRS, D4, PoE 2 and Warframe rows were bare headlines):
 		// a closed row that isn't a summary carries its first key line.
-		if !open && r.Why == "" && len(r.Detail) > 0 && !reDistilled.MatchString(r.Text) && !strings.HasPrefix(r.Text, "▲") && !strings.HasPrefix(r.Text, "▼") {
-			d := strings.TrimPrefix(strings.TrimPrefix(r.Detail[0], "▲ "), "▼ ")
+		sayOnce(st, r.Text)
+		if d := strings.TrimPrefix(strings.TrimPrefix(firstOr(r.Detail), "▲ "), "▼ "); !open && r.Why == "" && len(r.Detail) > 0 && !reDistilled.MatchString(r.Text) && !strings.HasPrefix(r.Text, "▲") && !strings.HasPrefix(r.Text, "▼") && sayOnce(st, d) {
 			for _, ln := range Wrap(m, d, FontBody, tw, 2) {
 				ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 2, Text: ln, Font: FontBody, Color: T.Text2})
 				y += lineH(FontBody)
@@ -240,6 +240,9 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 			}
 			more = append(more, r.Detail...)
 			for _, d := range more {
+				if !sayOnce(st, d) {
+					continue // said already on this screen (R6)
+				}
 				// A sized change carries its own ▲ / ▼, in colour.
 				mark := ""
 				if strings.HasPrefix(d, "▲ ") || strings.HasPrefix(d, "▼ ") {
@@ -493,4 +496,25 @@ func noChangeNote(m Measurer, line string, w float64) ([]Op, float64) {
 		y += lineH(FontBody)
 	}
 	return ops, y + 4
+}
+
+// sayOnce records a line as said on this screen and reports whether it's
+// new (R6: no sentence twice on one screen). Short lines always pass.
+func sayOnce(st UIState, t string) bool {
+	k := lineKey(strings.TrimPrefix(strings.TrimPrefix(t, "▲ "), "▼ "))
+	if st.said == nil || len(strings.Fields(k)) < 7 { // a sentence, not a label ("Ends in 4 days (Dec 18)")
+		return true
+	}
+	if st.said[k] {
+		return false
+	}
+	st.said[k] = true
+	return true
+}
+
+func firstOr(s []string) string {
+	if len(s) == 0 {
+		return ""
+	}
+	return s[0]
 }

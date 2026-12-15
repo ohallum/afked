@@ -333,6 +333,10 @@ type UIState struct {
 	// brief: the briefing being drawn (set by Build), so a card can say
 	// each change once across it.
 	brief *briefing.Briefing
+	// said: every sentence already drawn on this screen (set by Build), so
+	// none is drawn twice (R6, 2026-12-15: Rocket League's "Season Start"
+	// line twice in What's New, from two different stories' text).
+	said map[string]bool
 	// NoTip: tooltips hidden until the pointer moves again (v0.71 P0.6:
 	// they stuck after scroll, Esc and clicks).
 	NoTip bool
@@ -413,6 +417,7 @@ type Layout struct {
 func Build(b briefing.Briefing, st UIState, m Measurer, width, maxH float64, now time.Time) Layout {
 	st.Now = now
 	st.brief = &b // cards condense against the whole briefing
+	st.said = map[string]bool{}
 	var L Layout
 	if st.Minimized && b.GameKey != "" {
 		L = buildMini(b, st, m)
@@ -962,6 +967,13 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		}
 		y += 4
 		for _, t := range s.TLDR {
+			if st.said != nil {
+				k := lineKey(t)
+				if len(strings.Fields(k)) >= 7 && st.said[k] {
+					continue
+				}
+				st.said[k] = true
+			}
 			for k, ln := range Wrap(m, "“"+t+"”", FontBody, tw-14, map[bool]int{false: 2, true: 5}[expanded]) {
 				if k == 0 {
 					ops = append(ops, Op{Kind: OpRoundRect, X: x0, Y: y + 3, W: 3, H: lineH(FontBody) - 6, Radius: 1.5, Fill: T.AccentSoft})
@@ -980,20 +992,30 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 	if st.brief != nil {
 		pts = briefing.CardPoints(*st.brief, s, now)
 	}
-	// One card never says the same line twice (R6, 2026-12-15: the live
-	// gate found Rocket League's "Season Start" line twice): the quotes
-	// above and the title count as said.
-	drawn := map[string]bool{lineKey(s.Title): true}
-	for _, t := range s.TLDR {
-		drawn[lineKey(t)] = true
+	// No sentence is drawn twice on a screen (R6): a line already said,
+	// by this card or another, is left out; a paragraph keeps its new
+	// sentences only.
+	said := st.said
+	if said == nil {
+		said = map[string]bool{}
 	}
+	said[lineKey(s.Title)] = true
 	once := func(t string) bool {
 		k := lineKey(t)
-		if len(k) >= 16 && drawn[k] {
+		if len(strings.Fields(k)) >= 7 && said[k] {
 			return false
 		}
-		drawn[k] = true
+		said[k] = true
 		return true
+	}
+	fresh := func(text string) string {
+		var keep []string
+		for _, sn := range splitSentences(text) {
+			if once(sn) {
+				keep = append(keep, sn)
+			}
+		}
+		return strings.Join(keep, " ")
 	}
 	if st.brief != nil {
 		y += 2
@@ -1061,16 +1083,16 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 				y += lineH(FontBody)
 			}
 		}
-		if expanded && s.Summary != "" {
+		if sum := fresh(s.Summary); expanded && sum != "" {
 			y += 4
-			for _, ln := range Wrap(m, s.Summary, FontBody, tw, maxB) {
+			for _, ln := range Wrap(m, sum, FontBody, tw, maxB) {
 				ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
 				y += lineH(FontBody)
 			}
 		}
-	} else if s.Summary != "" {
+	} else if sum := fresh(s.Summary); sum != "" {
 		y += 2
-		for _, ln := range Wrap(m, s.Summary, FontBody, tw, maxB) {
+		for _, ln := range Wrap(m, sum, FontBody, tw, maxB) {
 			ops = append(ops, Op{Kind: OpText, X: x0, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
 			y += lineH(FontBody)
 		}
@@ -1686,4 +1708,18 @@ func fitFloats(L *Layout, scroll float64) {
 // lineKey: a line's words, lower case, for "said already?".
 func lineKey(t string) string {
 	return strings.ToLower(strings.Join(strings.FieldsFunc(t, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }), " "))
+}
+
+var reSentenceEnd = regexp.MustCompile(`([.!?])\s+`)
+
+// splitSentences splits a paragraph at sentence ends (keeping them).
+func splitSentences(t string) []string {
+	t = reSentenceEnd.ReplaceAllString(strings.TrimSpace(t), "$1\x00")
+	var out []string
+	for _, s := range strings.Split(t, "\x00") {
+		if s = strings.TrimSpace(s); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
 }

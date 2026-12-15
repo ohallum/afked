@@ -1,6 +1,8 @@
 package layout
 
 import (
+	"afked/internal/intel"
+	"fmt"
 	"regexp"
 	"strings"
 	"testing"
@@ -298,5 +300,27 @@ func TestTimeToPlayShowsTheSeasonalLogo(t *testing.T) {
 	}
 	if count(themed) <= count("") {
 		t.Errorf("the %s theme adds nothing to the Time to Play animation", themed)
+	}
+}
+
+// TestNoSentenceTwiceOnAScreen (R6, 2026-12-15, the live gate: Rocket
+// League's "Season Start" line twice in What's New, from two stories'
+// text): a sentence is drawn once per screen, whichever field it's in.
+func TestNoSentenceTwiceOnAScreen(t *testing.T) {
+	now := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
+	line := "Season Start - December 14, 2026 @ 9am PT / 5pm UTC."
+	var b briefing.Briefing
+	b.GameName, b.GameKey, b.CachedAt = "Rocket League", "steam-252950", now
+	for i, title := range []string{"Season 21 is live", "Season 21 Rocket Pass revealed"} {
+		var s briefing.Story
+		s.ID, s.Title, s.Section, s.Published = fmt.Sprint(i), title, intel.Updates, now.Add(-time.Hour)
+		s.Summary = line + " " + title + " brings new things to try."
+		b.Stories = append(b.Stories, s)
+	}
+	for _, sc := range Render(b, now) {
+		all := strings.Join(sc.Content, " ")
+		if n := strings.Count(all, "Season Start"); n > 1 {
+			t.Errorf("%s: the shared sentence is drawn %d times", sc.Tab.Label, n)
+		}
 	}
 }
