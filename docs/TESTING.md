@@ -225,3 +225,7 @@ Acceptance criteria from the approved 09E handoff, with where each is checked:
 - **Agreement with the founder's v0.81.1 hand scores:** Pearson r = 0.54 over 36 games both scored. Founder average 48.4; the benchmark is more generous because it can't judge depth or load time.
 - **Findings (38):** 18 empty Watch, 7 text artifacts, 5 empty Catch Up, 4 misfiled topics, 3 low-value leads, 1 leak near the top.
 - **Caveat:** automated and deterministic. It is not a substitute for a hand audit, and it's labelled that way everywhere it prints.
+
+### Smooth scrolling — CI real Windows (GitHub windows-latest), 2026-12-15, commit df852be3
+Method: `AFKed.exe --selftest`, check "smooth scrolling": the demo briefing with every story open, 760×960 at 100 %, 120 scroll frames a quarter wheel step apart, painted directly (old path) and from the content cache.
+Result: cached p95 11.3 ms, worst 13.7 ms, 0 frames over 50 ms (cache build 16.3 ms, once); direct p95 17.0 ms, worst 54.0 ms, 1 frame over 50 ms. Not measured here: the old per-notch `layout.Build` (removed from the wheel path), which is the larger cost on long pages. Founder's feel test on WoW Forever Catch Up still to do.
