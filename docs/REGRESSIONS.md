@@ -529,3 +529,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | B38: a Battle.net account recap isn't Meta | internal/intel:TestAccountRecapIsNotMeta |
 | 2026-12-14 | B23: never "Checking what changed…" above stories already shown | internal/layout:TestNoCheckingBesideStories |
 | 2026-12-14 | B70: EA SPORTS FC gets football copy, not racing's "Engines on. Go race." | internal/personality:TestFootballIsNotRacing |
+| 2026-12-15 | A link-check timeout or 401/403 never hides a tool (Call of Duty hub lost its tools after callofduty.com timed out from CI) | internal/resources:TestTimeoutIsNotGone |

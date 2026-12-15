@@ -281,3 +281,14 @@ func TestPinScope(t *testing.T) {
 		t.Error("ShortFamily")
 	}
 }
+
+// TestTimeoutIsNotGone (2026-12-15): callofduty.com timed out twice from
+// the CI link checker and the Call of Duty hub lost its tools.
+func TestTimeoutIsNotGone(t *testing.T) {
+	if (linkStatus{Failures: 2, Last: `Get "https://www.callofduty.com/blog": context deadline exceeded`}).gone() {
+		t.Error("a timeout hid a tool")
+	}
+	if !(linkStatus{Failures: 2, Last: "HTTP 404"}).gone() {
+		t.Error("a 404 page stays")
+	}
+}

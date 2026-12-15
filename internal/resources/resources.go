@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -91,7 +92,22 @@ var (
 type linkStatus struct {
 	Checked  string
 	Failures int
+	Last     string
 }
+
+// gone: two failures in a row that say the page is gone (404/410, the
+// host no longer exists, a broken certificate). A timeout or a 401/403
+// from the link checker's datacenter IP says nothing about players
+// (2026-12-15: callofduty.com timed out from CI and Call of Duty lost its
+// patch-notes and blog tools).
+func (s linkStatus) gone() bool {
+	if s.Failures < 2 {
+		return false
+	}
+	return !reTransient.MatchString(s.Last)
+}
+
+var reTransient = regexp.MustCompile(`(?i)deadline exceeded|timeout|timed out|connection reset|EOF|HTTP (401|403|429|5\d\d)\b|too many redirects`)
 
 // Load returns the bundled registry (parsed once).
 func Load() (*Registry, error) {
@@ -110,7 +126,7 @@ func Load() (*Registry, error) {
 		for i, x := range r.Resources {
 			if s, ok := st[x.ID]; ok {
 				switch {
-				case s.Failures >= 2:
+				case s.gone():
 					x.Status = "unavailable"
 				case s.Checked != "":
 					x.Status, x.Checked = "verified", s.Checked
@@ -524,8 +540,8 @@ func ProfileResources(p *catalog.IntelProfile) []Resource {
 		if reg != nil {
 			if st, ok := reg.status[x.ID]; ok {
 				switch {
-				case st.Failures >= 2:
-					continue // twice unreachable: not shown
+				case st.gone():
+					continue // twice gone: not shown
 				case st.Checked != "":
 					x.Status, x.Checked = "verified", st.Checked
 				}
