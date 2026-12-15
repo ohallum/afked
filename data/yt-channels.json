@@ -133,7 +133,7 @@
  },
  "datto": {
   "id": "UC5x_QtFePQUPxGK52PSXvsw",
-  "title": "\u9ad8\u6a4bDatto",
+  "title": "高橋Datto",
   "uploads": "UU5x_QtFePQUPxGK52PSXvsw",
   "handle": "datto"
  },
@@ -271,7 +271,7 @@
  },
  "halapex": {
   "id": "UCHdFU3OwNJnXFlatuKwn-Dw",
-  "title": "\u306f\u308b",
+  "title": "はる",
   "uploads": "UUHdFU3OwNJnXFlatuKwn-Dw",
   "handle": "halapex"
  },
@@ -307,7 +307,7 @@
  },
  "iflynn": {
   "id": "UC8tk05xcd3D6iN8eh9FFOEQ",
-  "title": "iFlynn \u201cCley\u201d",
+  "title": "iFlynn “Cley”",
   "uploads": "UU8tk05xcd3D6iN8eh9FFOEQ",
   "handle": "iflynn"
  },
@@ -463,7 +463,7 @@
  },
  "neowiz": {
   "id": "UCPxSQrpLyon5LA_19oYmaDQ",
-  "title": "\ub124\uc624\uc704\uc988",
+  "title": "네오위즈",
   "uploads": "UUPxSQrpLyon5LA_19oYmaDQ",
   "handle": "neowiz"
  },
@@ -569,6 +569,12 @@
   "uploads": "UUb9XDB0X13EEqUqCSsOhonQ",
   "handle": "scssoftware"
  },
+ "settledrs": {
+  "id": "UCs-w7E2HZWwXmjt9RTvBB_A",
+  "title": "Settled",
+  "uploads": "UUs-w7E2HZWwXmjt9RTvBB_A",
+  "handle": "settledrs"
+ },
  "sideshow": {
   "id": "UCp6EEzEw3VOAZzTYcZv7HNg",
   "title": "sideshow",
@@ -607,7 +613,7 @@
  },
  "taliesinevitel": {
   "id": "UCiHdR2hAyFEXWCbNQgbu_Dg",
-  "title": "Taliesin & Evitel",
+  "title": "Taliesin \u0026 Evitel",
   "uploads": "UUiHdR2hAyFEXWCbNQgbu_Dg",
   "handle": "taliesinevitel"
  },
@@ -634,6 +640,12 @@
   "title": "TGLTN",
   "uploads": "UUQ5rj33Q-QhIpPE2KmoEs2A",
   "handle": "tgltn"
+ },
+ "thatmumbojumbo": {
+  "id": "UChFur_NwVSbUozOcF_F2kMg",
+  "title": "Mumbo Jumbo",
+  "uploads": "UUhFur_NwVSbUozOcF_F2kMg",
+  "handle": "thatmumbojumbo"
  },
  "thexclusiveace": {
   "id": "UCaN1rig0bL7SUod2WN0P8XA",
