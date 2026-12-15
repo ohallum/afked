@@ -273,3 +273,26 @@ func TestOldDatesShowTheYear(t *testing.T) {
 		t.Fatalf("this year: %q", got)
 	}
 }
+
+// TestParserAndFillerPQ14PQ15: product-quality PQ-14/PQ-15 (2026-12-14).
+// A patch name or a mod limit is never a change; security and crash fixes
+// aren't buffs; boilerplate isn't a summary; ban lists, forum closures, AI
+// statements, Steam Award votes and sales never take a catch-up row.
+func TestParserAndFillerPQ14PQ15(t *testing.T) {
+	if got := CleanChangeText("▲ Hotfix 16.1 (+10%) · ▼ Heavy bolter: damage 40 → 35 (−12%)"); got != "▼ Heavy bolter: damage 40 → 35 (−12%)" {
+		t.Errorf("patch name as a change: %q", got)
+	}
+	if GoodSubject("Modding") || GoodSubject("Hotfix 16.1") {
+		t.Error("a mod limit or a patch name is a subject")
+	}
+	for _, title := range []string{"NARAKA weekly ban list", "Our forums are closing on January 1", "A statement on AI use in Crusader Kings III", "Vote for Valheim in the Steam Awards", "Kingdom Come Deliverance II is 50% off"} {
+		if got := catchTexts([]sources.Item{auditItem("x", title, "Details inside.", 5*time.Hour)}, "Some Game"); len(got) != 0 {
+			t.Errorf("%q took a catch-up row: %v", title, got)
+		}
+	}
+	for _, line := range []string{"Report: Patch notes reflect only key changes", "Please continue leaving feedback on the forums", "Five $10 donations with #Giganotosaurus = 50 votes"} {
+		if !intel.JunkLine(line) {
+			t.Errorf("boilerplate kept: %q", line)
+		}
+	}
+}

@@ -511,7 +511,8 @@ var (
 	// reEmptySlot: a sentence whose number didn't parse ("scale by for each
 	// difficulty level", "reduces your maximum Barrier by (was by a flat
 	// 30)", "Power Word: Shield (up to").
-	reEmptySlot = regexp.MustCompile(`(?i)\bby\s+(for|to|from|of|on|per|each|\(|,|\.|$)|\(\s*was\s+by\b|\(up to\s*\)?\s*$|\(\s*\)`)
+	reVersionPart = regexp.MustCompile(`(?i)^[▲▼]\s*(hotfix|patch|update|version|build|v)\s*\d[\d.]*\s*(\(|→|$)`)
+	reEmptySlot   = regexp.MustCompile(`(?i)\bby\s+(for|to|from|of|on|per|each|\(|,|\.|$)|\(\s*was\s+by\b|\(up to\s*\)?\s*$|\(\s*\)`)
 	// reJunkTail: after a change's size, a run of names without numbers
 	// is leftover ("Akshan: Damage 8 → 12 (+50%), Akshan, W - Brushmaker").
 	reJunkTail = regexp.MustCompile(`(\([+−-]\d+(?:[.,]\d+)?%\))(,[^0-9·]*)$`)
@@ -535,6 +536,9 @@ func CleanChangeText(t string) string {
 		body := p
 		if i := strings.Index(body, ". "); i > 0 && strings.HasPrefix(strings.ToLower(body), "patch ") {
 			body = body[i+2:] // "Patch 26.24 is live. ▲ …"
+		}
+		if reVersionPart.MatchString(strings.TrimSpace(body)) {
+			continue // "▲ Hotfix 16.1 (+10%)": a patch name, not a change
 		}
 		if reBareStat.MatchString(strings.TrimSpace(body)) {
 			if body == p {
@@ -938,6 +942,7 @@ var (
 		// Never in Catch Up (content audit 2026-12-14 R6): leaks and
 		// speculation, giveaways and code drops, cosmetic variants,
 		// collector boxes, GPU drivers and server-admin settings.
+		`steam awards?|vote (for|in) the steam|nominat(e|ion)s? .{0,30}(award|steam)|ban ?(list|wave)s?|banned accounts|accounts? (were )?banned|forums? (are |is )?(closing|closure|shutting|shut down|moving)|(generative )?ai[- ](use|usage|policy|statement)|use of (generative )?ai|generative ai|world congestion|congested worlds?|(mog ?station|online store) (outage|maintenance)|% off\b|on sale\b|sale (ends|is live|now on)|weekend deal|publisher sale|` +
 		`leak(s|ed)?|rumou?r(s|ed)?|speculation|datamin(e|ed|ing|ers?)|giveaways?|g-coin|colou?r variants?|new outfits?|outfit \d|collector'?s box|convars?|server (owners|admins)|game ready driver|gpu drivers?|(director|developer|devs?|producer|ceo) (reveals|talks|discusses|shares|explains) .{0,40}(priorities|plans|vision|thoughts|future))\b`)
 )
 

@@ -76,7 +76,7 @@ func extractFactsN(c []sources.Item, max int) []Fact {
 				add("nerf", h) // "damage reduced …, and cooldown increased": worse twice
 			case reBothBetter.MatchString(h):
 				add("buff", h)
-			case reFixLead.MatchString(h):
+			case reFixLead.MatchString(h) || reSafetyFix.MatchString(h):
 				add("fix", h) // "Fixed an issue where damage was reduced" is a fix, not a nerf
 			case reVisual.MatchString(h) && !reGameplayStat.MatchString(h):
 				add("visual", h) // never a gameplay buff
@@ -247,9 +247,19 @@ func JunkLine(s string) bool {
 	s = strings.TrimSpace(s)
 	// A change whose subject was lost ("→ Reduced the stamina…") is never a
 	// fact: the summary would read "Buffed: →" (tester P0, 2026-12-13).
-	return reGluedByline.MatchString(s) || reEditorNote.MatchString(s) || strings.HasPrefix(s, "→") || strings.HasPrefix(s, "->")
+	return reGluedByline.MatchString(s) || reEditorNote.MatchString(s) || strings.HasPrefix(s, "→") || strings.HasPrefix(s, "->") || reBoilerplate.MatchString(s)
 }
+
+// reBoilerplate: lines every post carries, never a change or a summary
+// (PQ-14, 2026-12-14: War Thunder's "Patch notes reflect only key
+// changes", a download size, "Please continue leaving feedback", ARK's
+// donation-vote rules).
+var reBoilerplate = regexp.MustCompile(`(?i)^(report:\s*)?(the )?patch ?notes (reflect|include|list) only|\bdownload size\b|^(please )?(continue|keep) (leaving|sharing|sending) (your )?feedback|\bdonations? with #|\b\$\d+ donations?\b|^you can also discuss this update|^(the )?update (size|will be) (approximately|about|around) \d`)
 
 // reLeadIn: a sentence lead-in before the change itself ("With hotfixes
 // that are now live: Barrow Deeps…", "As of today: …").
 var reLeadIn = regexp.MustCompile(`(?i)^(with|as of|following|after|in) [^:]{0,40}\b(live|today|now|update|patch|hotfix(es)?|reset|maintenance)\s*:\s+`)
+
+// reSafetyFix: security, crash and stability work is a fix, never a buff
+// (PQ-14, 2026-12-14: Civ VI's security hotfix read "1 buff").
+var reSafetyFix = regexp.MustCompile(`(?i)\b(security|vulnerabilit(y|ies)|exploit(s|able)?|crash(es|ed|ing)?|stability|freez(e|es|ing)|hang(s|ing)?)\b`)

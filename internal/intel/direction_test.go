@@ -34,3 +34,14 @@ func TestDirectionFromSemantics(t *testing.T) {
 		t.Fatalf("per-star values: %+v", c)
 	}
 }
+
+// TestSafetyFixesAreFixes: PQ-14 (2026-12-14). Civ VI's security hotfix and
+// Sims 4's Mac crash fix each read "1 buff".
+func TestSafetyFixesAreFixes(t *testing.T) {
+	for _, h := range []string{"Improved security of the multiplayer handshake", "Improved stability: resolved a crash on Mac when loading saves"} {
+		fs := extractFactsN([]sources.Item{{ID: "x", Highlights: []string{h}}}, 5)
+		if len(fs) == 0 || fs[0].Kind != "fix" {
+			t.Errorf("%q: %+v", h, fs)
+		}
+	}
+}

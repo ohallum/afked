@@ -511,3 +511,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | PQ-13: "1 new update" with an empty Catch Up (TF2, L4D2, RE4) | internal/briefing:TestNoEmptyCatchUp |
 | 2026-12-14 | PQ-04: press event headlines and "codes" articles as Your Next Move | internal/briefing:TestNextMoveIsAnAction |
 | 2026-12-14 | PQ-12: dates from another year shown without the year (Stardew "Dec 20" = 2025); ended events kept for a week | internal/briefing:TestOldDatesShowTheYear |
+| 2026-12-14 | PQ-14/15: patch names and mod limits as changes, boilerplate TL;DRs, ban lists/forum closures/AI statements/Steam Awards/sales in Catch Up | internal/briefing:TestParserAndFillerPQ14PQ15 |
+| 2026-12-14 | PQ-14: security and crash fixes counted as buffs (Civ VI, Sims 4) | internal/intel:TestSafetyFixesAreFixes |

@@ -359,7 +359,7 @@ func sizedChanges(facts []intel.Fact) string {
 // isn't a bare label ("Buffed").
 func GoodSubject(subj string) bool {
 	s := strings.TrimSpace(subj)
-	if s == "" || reFragment.MatchString(s) || reKindWord.MatchString(s) || strings.Contains(s, " and and ") {
+	if s == "" || reFragment.MatchString(s) || reKindWord.MatchString(s) || strings.Contains(s, " and and ") || reNotASubjectPQ.MatchString(s) {
 		return false
 	}
 	if r := []rune(s)[0]; r >= 'a' && r <= 'z' && len(strings.Fields(s)) > 2 {
@@ -548,3 +548,8 @@ func contains(xs []string, x string) bool {
 	}
 	return false
 }
+
+// reNotASubjectPQ: a patch name or a technical limit is never "the biggest
+// buff" (PQ-14, 2026-12-14: Space Marine 2 "Hotfix 16.1 (+10%)",
+// Factorio "Modding 32 → 255 (+697%)").
+var reNotASubjectPQ = regexp.MustCompile(`(?i)^(hotfix|patch|update|version|build|season|v)\s*\d|\bmod(s|ding)?\b|\blimits?\b|\bmax(imum)? players\b|\bconvars?\b|\bserver\b`)
