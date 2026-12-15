@@ -22,3 +22,17 @@ func TestRewardsNoDuplicateEvents(t *testing.T) {
 		t.Fatalf("want 2 events (trailer merged), got %d", len(got))
 	}
 }
+
+// TestNoEmptyEventsPicture (2026-12-15): with nothing to miss, the
+// marketing capture draws no "Don't Miss Out" box, as the app doesn't.
+func TestNoEmptyEventsPicture(t *testing.T) {
+	now := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
+	var b briefing.Briefing
+	b.GameName, b.CachedAt = "Game", now
+	s := briefing.Story{Section: intel.Events} // no end date: not something to miss
+	s.Title = "Watch the new trailer"
+	b.Stories = []briefing.Story{s}
+	if svg := CardSVG(b, UIState{}, ApproxMeasurer{}, 430, "events", now); svg != "" {
+		t.Fatal("an empty Don't Miss Out box was drawn")
+	}
+}

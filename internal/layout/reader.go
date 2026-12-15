@@ -373,6 +373,9 @@ func CardSVG(b briefing.Briefing, st UIState, m Measurer, w float64, kind string
 		}
 		ops, h, _ = bypCard(m, b, b.BeforeYouPlay, st, w)
 	case "events":
+		if len(rewardsShown(b, st)) == 0 {
+			return "" // nothing to miss: no picture, as in the app (2026-12-15: an empty "Don't Miss Out" box was captured)
+		}
 		ops, h, _ = rewardsModule(m, b, st, w, now)
 	case "catch-up", "next-move":
 		// Intelligence 2.0: the Overview's top as the player sees it.
