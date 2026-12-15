@@ -256,6 +256,9 @@ func opportunities(b Briefing, now time.Time) []Opportunity {
 		if reFuturePatch.MatchString(s.Title) || Importance(s) == ImportanceAside {
 			continue // nothing to try before it's live; asides aren't moves (founder review 2026-12-12)
 		}
+		if reNewsHeadline.MatchString(s.Title) {
+			continue // a report about the game, not something to do (B49, v0.90: "Join Fortnite Shatters Records…", Apex "Join … Trailer")
+		}
 		switch {
 		case s.Section == intel.Events && !s.Official && s.Confidence < intel.Official && (s.Ends.IsZero() || reCodesPost.MatchString(s.Title)):
 			// A press headline about an event isn't a move without its end
@@ -592,3 +595,7 @@ func isLatestPatch(b Briefing, s Story) bool {
 
 // reCodesPost: a "codes" article (lists of redeem codes for experiences).
 var reCodesPost = regexp.MustCompile(`(?i)\bcodes?\b`)
+
+// reNewsHeadline: reporting, not an action ("Shatters Records", "Trailer",
+// "Revealed", "Everything we know").
+var reNewsHeadline = regexp.MustCompile(`(?i)\b(shatters?|breaks?|smashes|sets?) (\w+ )?records?\b|\b(trailer|teaser|cinematic|revealed|announced|leaks?|leaked|everything (we know|you need to know)|explained|reportedly|rumou?rs?|review|reacts?|players (are|react)|fans (are|react)|record-breaking)\b`)

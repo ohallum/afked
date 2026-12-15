@@ -91,3 +91,11 @@ func TestPlainWordsGameChangeIsAnUpdate(t *testing.T) {
 		t.Fatal("community chatter about a change stays community")
 	}
 }
+
+// TestAccountRecapIsNotMeta: B38 (v0.90 test, 2026-12-14).
+func TestAccountRecapIsNotMeta(t *testing.T) {
+	it := sources.Item{Title: "How to get your Battle.net 30-year recap", Category: sources.CatMeta, Official: true}
+	if Classify(it) == Meta {
+		t.Error("a Battle.net recap is in Meta")
+	}
+}

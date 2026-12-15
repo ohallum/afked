@@ -485,6 +485,9 @@ func Build(in Input) Briefing {
 			if reBrag.MatchString(it.Title) && !reBragUseful.MatchString(it.Title) {
 				continue // a player-count brag, nothing to act on (audit v0.86 AH1: "958,000 Concurrent Players!")
 			}
+			if it.Role == "dev" && reBuilderPost.MatchString(it.Title) && !rePlayerFacing.MatchString(it.Title) {
+				continue // for the people who make games, not who play them (B68: Roblox DevForum "Open Cloud Memory Stores: Hash Map")
+			}
 			// Real publish dates only (content audit 2026-12-14 P0-1): a
 			// page without dates was stamped "first seen", so a September
 			// Hearthstone patch read "Released 8h ago". A headline's
@@ -500,6 +503,7 @@ func Build(in Input) Briefing {
 			}
 			it.Title, it.Summary = sources.TidyCaps(sources.TidyBrackets(it.Title)), sources.TidyBrackets(it.Summary)
 			it.Title = TidyHeadline(it.Title, in.GameName)
+			it.Summary = StripPromo(it.Summary)
 			if strings.EqualFold(strings.TrimSpace(it.Summary), "null") {
 				it.Summary = "" // a feed's empty field, as text
 			}
@@ -2171,7 +2175,10 @@ var (
 	reLongAside   = regexp.MustCompile(`\s*\((?:[^)\s]+\s+){2,}[^)]*\)\s*`) // "(time between pick-up and fire)"
 )
 
-var reHeadingSubj = regexp.MustCompile(`(?i)\b(adjustments|changes|updates|balance|tuning)$`)
+// reHeadingSubj: a section heading, not a name. Hearthstone's notes add
+// "Old:"/"New:" card text, "Dev Comment" and "(Removed" (B67, 2026-12-14:
+// "▲ Minion Updates: Old, Minion Updates: New ▼ Dev Comment, Removed").
+var reHeadingSubj = regexp.MustCompile(`(?i)\b(adjustments|changes|updates|balance|tuning)$|(^|:\s*)(old|new|before|after)$|^(dev(eloper)?|designer)('s)? (comments?|notes?|insights?)$|^(removed|added|reverted|unchanged|bug fixes|known issues)$|\(\s*(removed|added|old|new)\b[^)]*$`)
 
 // genericSubject: a stat without what it belongs to ("Damage", "Range
 // Falloff Multiplier", "Hearing Range").
@@ -2537,7 +2544,7 @@ func wordOverlap(a, b string, ign map[string]bool) float64 {
 // "Sees Nearly a Million Players Online"); reBragUseful: unless it's about
 // getting in (queues, servers).
 var (
-	reBrag       = regexp.MustCompile(`(?i)\b(concurrent players|players online|million players|player count|player records?|most-played|peak (of )?[\d,.]+ ?(k|players)?|copies sold|sold [\d,.]+ ?(million|copies))\b|^[\d,.]+ (concurrent )?players!?$`)
+	reBrag       = regexp.MustCompile(`(?i)\b(concurrent players|players online|million players|player count|player records?|most-played|peak (of )?[\d,.]+ ?(k|players)?|copies sold|sold (over |more than |nearly )?[\d,.]+ ?(million|copies))\b|^[\d,.]+ (concurrent )?players!?$`)
 	reBragUseful = regexp.MustCompile(`(?i)\b(queue|queues|server|servers|login|log in|capacity|realm)\b`)
 )
 
@@ -2648,3 +2655,32 @@ func DayLabel(t, now time.Time) string {
 	}
 	return t.Format("Jan 2, 2006")
 }
+
+// reBuilderPost: a developer forum's tooling news (Roblox DevForum: "Open
+// Cloud Memory Stores: Hash Map", "Character Controller Library",
+// "Materials: Coat, Occlusion", "Badges Updates"). Players don't act on it.
+var (
+	reBuilderPost  = regexp.MustCompile(`(?i)\b(open cloud|api|apis|sdk|luau|studio|scripting|library|libraries|engine|creator (hub|store|dashboard|analytics|rewards)|developer|devex|memory stores?|datastores?|materials?|badges?|assets?|plugins?|terrain|rendering|physics|avatar (creation|auto[- ]setup)|monetization|analytics|ugc|beta (feature|program)|deprecat\w*|migration|rollout of|text ?chat|in-experience|experience (events|guidelines)|marketplace fees?|commissions?|toolbox)\b`)
+	rePlayerFacing = regexp.MustCompile(`(?i)\b(event|hunt|holiday|free item|codes?|safety for (players|users)|parental|age (check|verification)|outage|down)\b`)
+)
+
+// StripPromo drops a creator's sponsor read from a summary (B71,
+// 2026-12-14: a Diablo IV tier list summed up as "Download Invokers here:
+// Your free Lusis Welcome Pack…"). The video's own text stays.
+func StripPromo(s string) string {
+	if !reSponsorRead.MatchString(s) {
+		return s
+	}
+	var keep []string
+	for _, ln := range reSentenceSplit.Split(s, -1) {
+		if ln = strings.TrimSpace(ln); ln != "" && !reSponsorRead.MatchString(ln) {
+			keep = append(keep, ln)
+		}
+	}
+	return strings.Join(keep, " ")
+}
+
+var (
+	reSponsorRead   = regexp.MustCompile(`(?i)\b(download [\w' -]{1,30} (here|now|for free)|(free|exclusive) [\w' -]{0,30}(welcome|starter) (pack|bundle|kit)|sponsored by|thanks to [\w' -]{1,30} for sponsoring|this video is sponsored|use (my |the )?code\b|promo code|affiliate link|link (is )?in (the )?description|join (my|the) (discord|patreon|channel membership)|become a member|support (me|the channel) on|patreon\.com|\bmerch\b|% off)`)
+	reSentenceSplit = regexp.MustCompile(`(?:[.!?]\s+|\n+)`)
+)

@@ -8,6 +8,12 @@
 
 
 
+## 2026-12-14 (night): v0.91.0 (v0.90 test fixes)
+- P0: the edition and sibling guard now applies to every source; Slay the Spire 2 is its own game; CoD's Catch Up is never a video caption.
+- P1: strict 3-line TL;DR card; Hearthstone headings; expiring relative events; Roblox DevForum, sponsor reads, sales brags, headline moves and account recaps filtered; crash.log on fatal errors; no "Checking" above loaded stories.
+- P2: football outro, hotfix label, accurate tab copy on the site.
+- Open: freshness (B30/32/33/34/42), parsing (B18/36/39/43/45/46), Meta coverage (B37), cold load (B27/63). See docs/releases/v0.91.0-cost.md.
+
 ## 2026-12-14 (evening): v0.90.0 (content plan S2, source intel B1, product quality PQ)
 - Watch from creators' uploads first, search as fallback (CI, YouTube key).
 - B1-01 dead feeds out; B1-02 Steam patch tag; B1-06 developer RSS.

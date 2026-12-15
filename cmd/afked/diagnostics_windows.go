@@ -40,7 +40,7 @@ func writeDiagnostics(a *app.App, w *detect.Watcher, dataDir, dir string) (strin
 			wr.Write(b)
 		}
 	}
-	for _, n := range []string{"afked.log", "settings.json"} {
+	for _, n := range []string{"afked.log", "settings.json", "crash.log"} {
 		if b, err := os.ReadFile(filepath.Join(dataDir, n)); err == nil {
 			add(n, b)
 		}

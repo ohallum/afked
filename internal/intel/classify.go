@@ -116,6 +116,8 @@ func Classify(it sources.Item) Section {
 		return Events // "how to claim free drops" is an opportunity first
 	case reDiscover.MatchString(t):
 		return Discoveries
+	case reAccountRecap.MatchString(t):
+		return Viral // a platform recap is about the player's account, not the meta (B38: "Battle.net 30-year recap" in OW2/WoW Meta)
 	case it.Category == sources.CatMeta || (isMeta(t) && !reHardware.MatchString(t)):
 		return Meta
 	case it.Category == sources.CatGuide || role == "guide" || (reGuide.MatchString(t) && reGuideIntent.MatchString(t)):
@@ -246,3 +248,5 @@ var reOver = regexp.MustCompile(`(?i)(\b(removed from|(has been|have been|was|we
 // IsOver: the headline says the thing (event, item, offer) has ended or
 // was removed, so it can't be joined or claimed any more.
 func IsOver(title string) bool { return reOver.MatchString(title) }
+
+var reAccountRecap = regexp.MustCompile(`(?i)\b(year[- ]in[- ]review|wrapped|\d+[- ]year recap|your (year|recap|stats)|battle\.net recap|recap of your)\b`)

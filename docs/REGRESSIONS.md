@@ -521,3 +521,11 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | B54/B32: WoW Classic showed a WoW Forever video and no Wowhead Classic news (the edition had no feed) | internal/sources:TestClassicEdition |
 | 2026-12-14 | B65: Slay the Spire 2 is its own game; Neowsletter/StS2 posts stay out of Slay the Spire | internal/layout:TestSlayTheSpire2IsItsOwnGame |
 | 2026-12-14 | B69/B73: the 30-second card is a strict TL;DR (3 lines, no trailers); hotfix posts say hotfix | internal/briefing:TestStrictTLDRCard |
+| 2026-12-14 | B72: "Starts Tomorrow!" and tournament stages ("Playoffs at the … Major") expire after the post | internal/briefing:TestRelativeEventsExpire |
+| 2026-12-14 | B67: Hearthstone section headings ("Minion Updates: Old", "Dev Comment", "Removed") aren't buffs/nerfs | internal/briefing:TestHearthstoneHeadingsAreNotChanges |
+| 2026-12-14 | B68: Roblox DevForum tooling posts stay out of the briefing | internal/briefing:TestRobloxBuilderPostsStayOut |
+| 2026-12-14 | B71: a creator's sponsor read is never the row summary | internal/briefing:TestSponsorReadIsNotTheSummary |
+| 2026-12-14 | B49: a news headline (records, trailer) is never a Next Move | internal/briefing:TestNextMoveIsNotAHeadline |
+| 2026-12-14 | B38: a Battle.net account recap isn't Meta | internal/intel:TestAccountRecapIsNotMeta |
+| 2026-12-14 | B23: never "Checking what changed…" above stories already shown | internal/layout:TestNoCheckingBesideStories |
+| 2026-12-14 | B70: EA SPORTS FC gets football copy, not racing's "Engines on. Go race." | internal/personality:TestFootballIsNotRacing |

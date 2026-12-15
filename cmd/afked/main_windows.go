@@ -23,6 +23,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -43,7 +44,7 @@ import (
 )
 
 var (
-	version = "0.90.0"
+	version = "0.91.0"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -193,6 +194,7 @@ func main() {
 		return
 	}
 	logf := openLog(dataDir)
+	captureCrashes(dataDir, logf)
 	st.AppVersion, st.Logf = version, logf // state migrations (v0.71 P0.1)
 	xp.SetInstallSalt(st.InstallSalt())    // signed XP history (v0.71 P0.4)
 	_, statErr := os.Stat(filepath.Join(dataDir, "settings.json"))
@@ -1290,4 +1292,24 @@ func titleOf(ws []discordapp.Window, h uintptr) string {
 		}
 	}
 	return ""
+}
+
+// captureCrashes: a fatal error in any goroutine writes its stack to
+// crash.log in the data folder (v0.90 test B64, 2026-12-14: AFKed exited
+// with nothing in afked.log). The file is kept small and sent with
+// diagnostics; the next start notes that a crash happened.
+func captureCrashes(dir string, logf func(string, ...any)) {
+	p := filepath.Join(dir, "crash.log")
+	if fi, err := os.Stat(p); err == nil {
+		logf("previous run crashed at %s: details in crash.log", fi.ModTime().Format(time.RFC3339))
+		if fi.Size() > 256<<10 {
+			_ = os.Rename(p, p+".old")
+		}
+	}
+	f, err := os.OpenFile(p, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		return
+	}
+	fmt.Fprintf(f, "\n--- AFKed %s started %s ---\n", version, time.Now().Format(time.RFC3339))
+	_ = debug.SetCrashOutput(f, debug.CrashOptions{})
 }
