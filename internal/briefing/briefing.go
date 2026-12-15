@@ -317,6 +317,8 @@ type Briefing struct {
 	// VideosSeen: videos the sources returned for the game, any age (0:
 	// AFKed follows no channel for it, or couldn't reach them this time).
 	VideosSeen int
+	// NewestVideo: the newest of those, for an honest empty Watch.
+	NewestVideo time.Time
 	// CreatorDays: the window the creators list covers (30, or 90 when
 	// 30 days found fewer than 10).
 	CreatorDays int
@@ -768,6 +770,9 @@ func Build(in Input) Briefing {
 	for _, it := range in.Items {
 		if it.Kind == "video" || it.Category == sources.CatVideo {
 			b.VideosSeen++
+			if it.Published.After(b.NewestVideo) && !it.Published.After(in.Now.Add(time.Hour)) {
+				b.NewestVideo = it.Published
+			}
 		}
 	}
 	for s := range srcSet {

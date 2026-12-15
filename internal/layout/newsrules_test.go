@@ -190,7 +190,7 @@ func TestWatchEmptyHonest(t *testing.T) {
 	b.TopVideos, b.Creators = nil, nil
 	ops, _, _ := watchTab(ApproxMeasurer{}, b, UIState{}, 560, catchNow)
 	tx := texts(Layout{Content: ops})
-	if !strings.Contains(tx, "video sources have nothing about") || strings.Contains(tx, "doesn't follow") {
+	if !strings.Contains(tx, "No creator videos about Dead by Daylight in the last 14 days (the newest is") || strings.Contains(tx, "nothing about") || strings.Contains(tx, "doesn't follow") {
 		t.Fatalf("old videos only: %s", tx)
 	}
 }

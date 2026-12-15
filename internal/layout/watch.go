@@ -155,7 +155,13 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 		if len(b.TopVideos) == 0 && len(b.Creators) == 0 {
 			// Said first, with the reason, and the ways to find videos
 			// right under it (audit 2026-12-14 P1-7).
-			msg := "AFKed's video sources have nothing about " + briefing.ShortName(b.GameName) + " from the last 30 days. These links find the newest on YouTube and Twitch:"
+			// Content plan 2026-12-14 S2: say when the newest one was, never
+			// "nothing in 30 days".
+			msg := "No creator videos about " + briefing.ShortName(b.GameName) + " in the last 14 days"
+			if !b.NewestVideo.IsZero() {
+				msg += " (the newest is from " + b.NewestVideo.Format("Jan 2") + ")"
+			}
+			msg += ". These links find the newest on YouTube and Twitch:"
 			if b.VideosSeen == 0 {
 				// No videos at all: not "nothing in 30 days" (audit v0.86:
 				// 12 games claimed that with no channel followed).

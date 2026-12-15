@@ -119,7 +119,12 @@ func main() {
 		fmt.Printf("%s: %d videos from %d creators\n", g.Name, len(vids), independent(vids))
 	}
 	// Search fallback for thin games.
+	// The games the content audit scores first (content plan 2026-12-14),
+	// then the fewest creators, then the longest since a search.
 	sort.SliceStable(needs, func(i, j int) bool {
+		if a, b := audited[needs[i].g.ID], audited[needs[j].g.ID]; a != b {
+			return a
+		}
 		if needs[i].indep != needs[j].indep {
 			return needs[i].indep < needs[j].indep
 		}
@@ -463,3 +468,15 @@ func titleNames(title string, terms []string) bool {
 func isWordByte(c byte) bool {
 	return c >= 'a' && c <= 'z' || c >= '0' && c <= '9'
 }
+
+// audited: the 43 games of the content-value audit (content plan
+// 2026-12-14), searched first when they're thin.
+var audited = map[string]bool{"epic-fortnite": true, "riot-lol": true, "steam-730": true, "steam-570": true, "riot-valorant": true,
+	"mojang-minecraft": true, "ggg-poe2": true, "bnet-wow": true, "roblox": true, "steam-578080": true, "riot-tft": true,
+	"steam-271590": true, "steam-1938090": true, "bnet-overwatch2": true, "steam-1172470": true, "steam-1422450": true,
+	"steam-252490": true, "mihoyo-genshin": true, "steam-381210": true, "bnet-hearthstone": true, "jagex-osrs": true,
+	"steam-230410": true, "steam-2767030": true, "steam-359550": true, "steam-4080220": true, "bnet-diablo4": true,
+	"steam-2507950": true, "steam-1808500": true, "bnet-wowclassic": true, "mihoyo-hsr": true, "steam-1245620": true,
+	"steam-3932890": true, "steam-252950": true, "steam-221100": true, "steam-1364780": true, "steam-440": true,
+	"steam-1091500": true, "steam-413150": true, "steam-2246340": true, "steam-1086940": true, "steam-1085660": true,
+	"steam-2399830": true}
