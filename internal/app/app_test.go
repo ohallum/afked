@@ -129,7 +129,7 @@ func waitUpdate(t *testing.T, a *App, ui *fakeUI) {
 	t.Helper()
 	select {
 	case <-ui.upd:
-	case <-time.After(2 * time.Second):
+	case <-time.After(10 * time.Second): // a cold Windows CI runner took >2 s (2026-12-15)
 		t.Fatal("expected a background update")
 	}
 	a.Wait()

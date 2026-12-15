@@ -214,7 +214,9 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 			tabLines = append(tabLines, sc.Content...)
 		}
 		for _, d := range dupSentences(sc.Content) {
-			add(RDupSentence, "%s: %q", sc.Tab.Label, clip(d))
+			// With the lines around each copy, so a live-only duplicate can
+			// be traced from the CI log (2026-12-15, Rocket League).
+			add(RDupSentence, "%s: %q%s", sc.Tab.Label, clip(d), dupContext(sc.Content, d))
 		}
 		if sc.Tab.ID == 0 {
 			for _, h := range sc.Header {
@@ -445,3 +447,19 @@ var (
 	reSentence  = regexp.MustCompile(`[.!?]\s+|\n`)
 	reToken     = regexp.MustCompile(`[\pL\pN]+`)
 )
+
+// dupContext: the two lines before each line that starts the duplicate.
+func dupContext(lines []string, d string) string {
+	key := norm(first(d, 30))
+	var b strings.Builder
+	for i, l := range lines {
+		if key != "" && strings.Contains(norm(l), key) {
+			lo := i - 2
+			if lo < 0 {
+				lo = 0
+			}
+			b.WriteString(" | at: " + clip(strings.Join(lines[lo:i+1], " / ")))
+		}
+	}
+	return b.String()
+}
