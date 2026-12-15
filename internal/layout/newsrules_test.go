@@ -131,15 +131,17 @@ func TestEmptyCatchUpExplains(t *testing.T) {
 // TestWatchEmptyExplains (audit 2026-12-14 P1-7): with no videos, Watch
 // says why first and the YouTube/Twitch links follow, never a bare "No
 // recent videos" under them.
+// A game with no top-creators snapshot (2026-12-15: the bot added Dead by
+// Daylight's creators, which fill Watch).
 func TestWatchEmptyExplains(t *testing.T) {
-	b := briefing.Build(briefing.Input{GameKey: "steam-381210", GameName: "Dead by Daylight", Now: catchNow, CachedAt: catchNow,
-		Items:    []sources.Item{item("p", "Dead by Daylight patch 9.4.0", "Steam", sources.CatPatch, 24*time.Hour, "Killer changes.")},
-		Intel:    catalog.ProfileFor("steam-381210"),
+	b := briefing.Build(briefing.Input{GameKey: "steam-413150", GameName: "Stardew Valley", Now: catchNow, CachedAt: catchNow,
+		Items:    []sources.Item{item("p", "Stardew Valley 1.6.16 patch", "Steam", sources.CatPatch, 24*time.Hour, "Fixes.")},
+		Intel:    catalog.ProfileFor("steam-413150"),
 		Settings: store.Settings{FirstRunLookbackD: 30}})
 	tx := texts(Build(b, UIState{Tab: tabID("media")}, ApproxMeasurer{}, 560, 1e5, catchNow))
 	// No video came at all: it says AFKed follows no channel or couldn't
 	// reach it, never "nothing in 30 days" (audit v0.86).
-	i, j := strings.Index(tx, "doesn't follow a video channel for Dead by Daylight yet"), strings.Index(tx, "on YouTube ↗")
+	i, j := strings.Index(tx, "doesn't follow a video channel for Stardew Valley yet"), strings.Index(tx, "on YouTube ↗")
 	if i < 0 || j < 0 || i > j || strings.Contains(tx, "No recent videos") {
 		t.Fatalf("empty Watch: %s", tx)
 	}
