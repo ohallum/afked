@@ -104,7 +104,7 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 		if !briefing.Gameplay(s) { // the app's own rule, not a stricter copy
 			add(RCardGameplay, "%s row from a %s item: %q", row.Kind, intel.TypeOf(s.Item), clip(s.Title))
 		}
-		if intel.TypeOf(s.Item) == intel.TypeBalance && !reNumber.MatchString(line+" "+strings.Join(row.Detail, " ")) {
+		if row.Kind != "latest" && intel.TypeOf(s.Item) == intel.TypeBalance && !reNumber.MatchString(line+" "+strings.Join(row.Detail, " ")) {
 			add(RCardNumber, "%q", clip(line))
 		}
 	}
@@ -190,7 +190,13 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 			for _, lib := range b.Library { // established rows (guides, meta) are shown too
 				all = append(all, lib...)
 			}
-			for _, f := range CheckCatchUp(sc.Content, b.GameName, all, now) {
+			own := map[string]bool{}
+			for _, row := range plan.CatchUp {
+				if st, ok := story(row.Index); ok {
+					own[st.Title] = true
+				}
+			}
+			for _, f := range CheckCatchUp(sc.Content, b.GameName, all, now, own) {
 				f.Game = key
 				r.Findings = append(r.Findings, f)
 			}
@@ -236,7 +242,10 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 
 // CheckCatchUp checks every story shown in each block of a rendered
 // Catch Up screen against that block's rule (R1).
-func CheckCatchUp(lines []string, game string, stories []briefing.Story, now time.Time) []Finding {
+//
+// cardOwn, when not nil, names the stories the card's rows come from: a
+// title quoted inside a row (a related link) isn't a row of its own.
+func CheckCatchUp(lines []string, game string, stories []briefing.Story, now time.Time, cardOwn map[string]bool) []Finding {
 	var out []Finding
 	for _, bl := range blocks(lines, game) {
 		text := norm(strings.Join(bl.lines, " "))
@@ -260,7 +269,10 @@ func CheckCatchUp(lines []string, game string, stories []briefing.Story, now tim
 			ok := true
 			switch bl.name {
 			case "card":
-				ok = briefing.Gameplay(s)
+				if cardOwn != nil && !cardOwn[s.Title] {
+					continue
+				}
+				ok = briefing.Gameplay(s) || s.Section == intel.Health // an outage or exploit warning is news to act on
 			case "move":
 				ok = briefing.MoveOK(s)
 			case "dontmiss":

@@ -1831,6 +1831,26 @@ func (a *App) profile() briefing.Profile {
 // reopened by it.
 func (a *App) RefreshNow(ctx context.Context, key string) bool { return a.refreshNow(ctx, key, true) }
 
+// RefreshFromOverlay is the overlay's own Refresh button.
+func (a *App) RefreshFromOverlay(ctx context.Context, key string) bool {
+	// The player pressed Refresh in the overlay, so it's on screen whatever
+	// AFKed last recorded (founder, 2026-12-15: closed at 13:10, refreshed
+	// from the small icon at 14:06, the check thought nothing was showing
+	// and the loading screen never ended).
+	a.setOnScreen(key)
+	a.mu.Lock()
+	a.lastVisible = true
+	if a.active != nil && a.active.game.Key == key {
+		a.active.visible = true
+	}
+	busy := a.refreshing[key]
+	a.mu.Unlock()
+	if busy {
+		return false // the check already running will update the screen
+	}
+	return a.refreshNow(ctx, key, true)
+}
+
 // StaleAfter: a saved briefing older than this is checked again in the
 // background when the player opens it (v0.71 P0.3, default 3 h).
 const StaleAfter = 3 * time.Hour

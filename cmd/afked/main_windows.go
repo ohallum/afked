@@ -775,7 +775,7 @@ func main() {
 	// The in-overlay Settings page: the same commands as the tray menu.
 	ov.CB.Command = func(cmd int) { t.OnCmd(uint32(cmd)) }
 	ov.CB.SettingsRows = func() []layout.SettingRow { return settingsRows(a, t, ov, packaged) }
-	ov.CB.Refresh = func(key string) { go a.RefreshNow(context.Background(), key) }
+	ov.CB.Refresh = func(key string) { safe.Go("refresh", func() { a.RefreshFromOverlay(context.Background(), key) }) }
 	// Opening from the small icon: stale-while-revalidate (v0.71 P0.6). Each
 	// source follows its schedule; it never forces a re-read of every feed
 	// (the log showed the same 141 items re-read every ~11 min).

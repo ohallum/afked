@@ -492,6 +492,24 @@ func Build(in Input) Briefing {
 	if b.LatestPatch != nil {
 		unescapeStory(b.LatestPatch)
 	}
+	// A line two posts share is said once, by the higher-ranked one
+	// (Rocket League: "Season Start - December 14 @ 9am PT" twice in
+	// What's New; LEARNED_RULES R6, 2026-12-15).
+	{
+		said := map[string]bool{}
+		for i := range b.Stories {
+			hs := b.Stories[i].Highlights[:0:0]
+			for _, h := range b.Stories[i].Highlights {
+				k := strings.ToLower(strings.Join(strings.Fields(h), " "))
+				if len(k) >= 24 && said[k] {
+					continue
+				}
+				said[k] = true
+				hs = append(hs, h)
+			}
+			b.Stories[i].Highlights = hs
+		}
+	}
 	// An event that has happened is shown on no tab (LEARNED_RULES R4,
 	// 2026-12-15, B29/B84: CS2 "Playoffs at the PGL Major" in Events after
 	// the final, Hearthstone's "Starts Tomorrow!" video in Watch six days

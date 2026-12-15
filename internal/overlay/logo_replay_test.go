@@ -24,3 +24,18 @@ func TestLogoReplaysAfterHide(t *testing.T) {
 		}
 	}
 }
+
+// TestRefreshLoadingHasAWayOut (founder, 2026-12-15): the loading screen
+// Refresh draws keeps the briefing from before it, and the slow-check
+// reveal falls back to it, so no answer can't trap the player.
+func TestRefreshLoadingHasAWayOut(t *testing.T) {
+	src, err := os.ReadFile("overlay_windows.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"o.beforeLoad = o.b", "saved := o.beforeLoad", "Couldn't refresh right now"} {
+		if !regexp.MustCompile(regexp.QuoteMeta(want)).Match(src) {
+			t.Errorf("missing %q", want)
+		}
+	}
+}

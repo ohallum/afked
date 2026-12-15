@@ -71,6 +71,7 @@
 ## P2: refinement
 | # | Item | Effort |
 |---|---|---|
+| P2-0 | **Blank popup after scrolling** (founder, 2026-12-15, v0.92 WoW Forever Catch Up): the "daily" hover popup stays drawn as an empty black box over the stories when you scroll down. Close or re-place hover popups on scroll; repaint the region they covered. | S |
 | P2-1 | Build Lab data: CoD loadouts with attachments from more than one creator; WoW pickers filtered by armour type and primary stat (Warrior cloth, Mage Strength sword) | M |
 | P2-2 | Text polish: "ELDEN RING ." spacing; Apex "time increased" names no weapon; ARC repeats "Our take:"; Story View "and…" cuts; filler "Reported by 2 sources" | S |
 | P2-3 | Search suggestion chips aren't game-aware | S |

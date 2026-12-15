@@ -463,3 +463,26 @@ func TestNoRepeatedName(t *testing.T) {
 		}
 	}
 }
+
+// TestSharedLineSaidOnce (R6, 2026-12-15, Rocket League): a line two posts
+// share is shown by the first only.
+func TestSharedLineSaidOnce(t *testing.T) {
+	now := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
+	line := "Season Start - December 14, 2026 @ 9am PT / 5pm UTC"
+	mk := func(id, title string) sources.Item {
+		return sources.Item{ID: id, Title: title, URL: "https://example.com/" + id, Source: "Official", Official: true, Category: sources.CatNews, Published: now.Add(-24 * time.Hour), Highlights: []string{line, title + " details here"}}
+	}
+	b := Build(Input{GameKey: "g", GameName: "Rocket League", Now: now, CachedAt: now, Settings: store.Settings{FirstRunLookbackD: 30},
+		Items: []sources.Item{mk("a", "Season 21 is live: new arena"), mk("b", "Season 21 ranked rewards revealed")}})
+	n := 0
+	for _, s := range b.Stories {
+		for _, h := range s.Highlights {
+			if h == line {
+				n++
+			}
+		}
+	}
+	if n > 1 {
+		t.Errorf("shared line shown %d times", n)
+	}
+}

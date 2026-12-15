@@ -66,7 +66,7 @@ func TestGateSeesWhatTheTesterSaw(t *testing.T) {
 		{"Overwatch 2", []string{"For Overwatch 2", "Heroes", "Hudson | New Hero Trailer | Overwatch 2"}, story("Hudson | New Hero Trailer | Overwatch 2", intel.Media)},
 		{"Path of Exile 2", []string{"Your Next Move", "1", "Try", "Table of contents: All Path of Exile 2 Act 5 buffs"}, story("Table of contents: All Path of Exile 2 Act 5 buffs", intel.Meta)},
 	} {
-		if f := CheckCatchUp(c.lines, c.game, []briefing.Story{c.s}, now); len(f) != 1 {
+		if f := CheckCatchUp(c.lines, c.game, []briefing.Story{c.s}, now, nil); len(f) != 1 {
 			t.Errorf("%s: %q not caught (%v)", c.game, c.s.Title, f)
 		}
 	}
@@ -75,7 +75,13 @@ func TestGateSeesWhatTheTesterSaw(t *testing.T) {
 	}
 	// A real change on the card is fine.
 	ok := story("Patch 3.2 notes: Warden fire rate 6.5 → 7", intel.Updates)
-	if f := CheckCatchUp([]string{"The 30-second catch-up", "Patch 3.2 notes: Warden fire rate 6.5 → 7"}, "VALORANT", []briefing.Story{ok}, now); len(f) != 0 {
+	if f := CheckCatchUp([]string{"The 30-second catch-up", "Patch 3.2 notes: Warden fire rate 6.5 → 7"}, "VALORANT", []briefing.Story{ok}, now, nil); len(f) != 0 {
 		t.Errorf("a patch row flagged: %v", f)
 	}
+	// A title quoted inside a gameplay row isn't a row of its own.
+	quoted := story("Finder’s Feast - Holiday Skin Event!", intel.Events)
+	if f := CheckCatchUp([]string{"The 30-second catch-up", "Patch 3.2 notes: Warden fire rate 6.5 → 7", "Also: Finder’s Feast - Holiday Skin Event!"}, "VALORANT", []briefing.Story{ok, quoted}, now, map[string]bool{ok.Title: true}); len(f) != 0 {
+		t.Errorf("a quoted title flagged as a row: %v", f)
+	}
+
 }

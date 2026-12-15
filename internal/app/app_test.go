@@ -1902,3 +1902,22 @@ func TestHotkeyHideEarnsNothingAndSaysHowBack(t *testing.T) {
 		t.Fatalf("no way back said: %q", told)
 	}
 }
+
+// TestRefreshAfterCloseEndsTheLoadingScreen (founder, 2026-12-15): the
+// briefing was closed, then Refresh was pressed on the overlay; the check
+// must still answer, or the loading screen never ends.
+func TestRefreshAfterCloseEndsTheLoadingScreen(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{{ID: "n1", Title: "Patch notes", Published: t0, Source: "steam-news"}}}
+	a, ui, p, _ := newApp(t, f)
+	g := detect.Game{Key: "steam-730", Name: "Counter-Strike 2", SteamAppID: 730, PID: 1, Source: "catalog"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: g}}}
+	a.Tick(context.Background())
+	waitUpdate(t, a, ui)
+	a.Dismiss() // closed by the player
+	count := func() int { ui.mu.Lock(); defer ui.mu.Unlock(); return len(ui.updates) }
+	n := count()
+	a.RefreshFromOverlay(context.Background(), "steam-730")
+	if count() <= n {
+		t.Fatal("Refresh after a close showed nothing: the loading screen would never end")
+	}
+}

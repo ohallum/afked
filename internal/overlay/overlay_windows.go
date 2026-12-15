@@ -213,6 +213,7 @@ type Overlay struct {
 	// Loading screen and fade-in (UI thread only).
 	loading       bool
 	loadShownAt   time.Time
+	beforeLoad    briefing.Briefing // what was on screen when Refresh showed the loading screen
 	readyAt       time.Time
 	loadFrac      float64
 	readyPending  *briefing.Briefing
@@ -805,6 +806,7 @@ func (o *Overlay) hide() {
 	// from where it was, so the intro never replayed).
 	winapi.KillTimer(o.hwnd, fireID)
 	o.fireOn = false
+	o.beforeLoad = briefing.Briefing{}
 	o.land, o.st.MiniLand = lander{}, layout.MiniLand{}
 	winapi.ShowWindow(o.hwnd, winapi.SW_HIDE)
 	o.st = layout.UIState{Expanded: map[int]bool{}}
@@ -1615,6 +1617,7 @@ func (o *Overlay) activate(h layout.Hit) {
 			winapi.KillTimer(o.hwnd, miniID)
 			o.freshKnown, o.miniKnown = o.miniKnown, nil // "New while minimized" after loading
 			o.st.Tab, o.st.Page = 0, ""                  // lands on Catch Up
+			o.beforeLoad = o.b
 			o.show(layout.LoadingFor(o.b), false)
 		}
 		if refresh {
@@ -2535,6 +2538,18 @@ func (o *Overlay) animate() {
 	// A slow check never blocks what AFKed already has: after 12 s the
 	// saved briefing is revealed (the game's name, no "Update Complete"),
 	// and the check's result updates it in place when it arrives.
+	// The loading screen Refresh drew itself has the briefing from before
+	// it to fall back on (founder, 2026-12-15: stuck on the loading screen
+	// after Refresh when no answer came).
+	if o.readyPending == nil && o.st.AnimT > slowCheck && !(o.b.Animate && len(o.b.Stories) > 0) && len(o.beforeLoad.Stories) > 0 {
+		saved := o.beforeLoad
+		saved.Note, saved.NoteKind = "Couldn't refresh right now: showing what AFKed already had", "failed"
+		o.beforeLoad = briefing.Briefing{}
+		saved.Animate = false
+		o.readyPending = &saved
+		o.readyAt = time.Now().Add(-time.Duration(layout.TransitionStart * float64(time.Second)))
+		o.st.TransitionTo = briefing.ShortName(saved.GameName)
+	}
 	if o.readyPending == nil && o.st.AnimT > slowCheck && o.b.Animate && len(o.b.Stories) > 0 {
 		saved := o.b
 		saved.Animate = false
