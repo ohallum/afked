@@ -515,3 +515,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | PQ-14: security and crash fixes counted as buffs (Civ VI, Sims 4) | internal/intel:TestSafetyFixesAreFixes |
 | 2026-12-14 | Source intel B1-02: Steam "patchnotes" tag read for 21 apps (latest patch lost behind event posts) | internal/sources:TestSteamPatchTag |
 | 2026-12-14 | Source intel B1-06: developer RSS for Deadlock, Rust, Destiny 2, Roblox, ETS2, FFXIV topics | internal/catalog:TestOfficialFeedsB106 |
+| 2026-12-14 | Source intel B1-13: stale feeds went unnoticed (press 7 days, patch feeds 45 days; daily check) | internal/validate:TestSourceCadence |

@@ -5,7 +5,7 @@
 # as an artifact. $0 (public repo).
 name: source-health
 on:
-  schedule: [{cron: "41 6 * * 1"}]
+  schedule: [{cron: "41 6 * * *"}]  # daily (source intel B1-13)
   workflow_dispatch:
 permissions:
   contents: read

@@ -40,10 +40,23 @@ func (h SourceHealth) Status(now time.Time) string {
 		return "error"
 	case h.Items == 0:
 		return "empty"
-	case now.Sub(h.Newest) > StaleAfter:
+	case now.Sub(h.Newest) > h.cadence():
 		return "stale"
 	}
 	return "ok"
+}
+
+// cadence: how long a source may go quiet before it's flagged (source
+// intel B1-13, 2026-12-14): press and news sites publish weekly at least,
+// a developer's patch feed every 45 days; anything else 60 days.
+func (h SourceHealth) cadence() time.Duration {
+	switch h.Kind {
+	case "Gaming press", "Game sites":
+		return 7 * 24 * time.Hour
+	case "Official (non-Steam)", "Steam":
+		return 45 * 24 * time.Hour
+	}
+	return StaleAfter
 }
 
 // Health checks every source once (concurrency 8, 25 s each).
