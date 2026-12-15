@@ -1,6 +1,10 @@
 package catalog
 
-import "testing"
+import (
+	"os"
+	"strings"
+	"testing"
+)
 
 // TestHubTitles (founder, 2026-12-12: "I have them all, but some people
 // only play a few"): Call of Duty players choose their titles; headlines
@@ -70,5 +74,40 @@ func TestFCIsCurrent(t *testing.T) {
 	}
 	if cat.LookupKey("steam-2669320") != nil && cat.LookupKey("steam-2669320").Name == "EA SPORTS FC 25" {
 		t.Fatal("FC 25 is still a catalog game")
+	}
+}
+
+// TestSourceRegistryB101: source-intel batch 1 (B1-01). No Dot Esports
+// (403, never polled) or PC Invasion (stale) feeds; Warframe reads its own
+// updates page, not the 403 forum XML; WoW Classic has its own Wowhead feed.
+func TestSourceRegistryB101(t *testing.T) {
+	b, err := os.ReadFile("catalog.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(b)
+	for _, gone := range []string{"dotesports.com", "pcinvasion.com", "forums.warframe.com/forum/3-pc-update-notes.xml"} {
+		if strings.Contains(s, gone) {
+			t.Errorf("%s is still in the catalog", gone)
+		}
+	}
+	cat, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	has := func(id, url string) bool {
+		g := cat.LookupKey(id)
+		for _, f := range g.Feeds {
+			if f.URL == url {
+				return true
+			}
+		}
+		return false
+	}
+	if !has("bnet-wowclassic", "https://www.wowhead.com/news/rss/classic") {
+		t.Error("WoW Classic has no Wowhead Classic feed")
+	}
+	if !has("steam-230410", "https://www.warframe.com/updates") {
+		t.Error("Warframe doesn't read warframe.com/updates")
 	}
 }

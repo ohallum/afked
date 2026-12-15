@@ -163,14 +163,6 @@
       "blurb": "Free-to-play tactical 5v5 shooter",
       "feeds": [
         {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/counter-strike/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "hltv-news",
           "name": "HLTV",
           "url": "https://www.hltv.org/rss/news",
@@ -218,16 +210,7 @@
         "free-to-play"
       ],
       "blurb": "Free-to-play 5v5 MOBA",
-      "feeds": [
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/dota-2/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        }
-      ]
+      "feeds": []
     },
     {
       "id": "steam-578080",
@@ -274,14 +257,6 @@
       ],
       "blurb": "Free-to-play hero battle royale",
       "feeds": [
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/apex-legends/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
         {
           "id": "dexerto",
           "name": "Dexerto",
@@ -462,14 +437,6 @@
       ],
       "feeds": [
         {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/call-of-duty/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "dexerto",
           "name": "Dexerto",
           "url": "https://www.dexerto.com/call-of-duty/feed/",
@@ -578,17 +545,11 @@
         {
           "id": "warframe-updates",
           "name": "Warframe Update Notes",
-          "url": "https://forums.warframe.com/forum/3-pc-update-notes.xml",
+          "url": "https://www.warframe.com/updates",
           "kind": "official",
-          "role": "official"
-        },
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/warframe/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
+          "role": "official",
+          "linkPattern": "^/patch-notes/pc/[0-9a-z-]+/?$",
+          "max": 8
         }
       ],
       "creators": [
@@ -697,14 +658,6 @@
       "blurb": "Free-to-play looter shooter",
       "feeds": [
         {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/destiny/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "dexerto",
           "name": "Dexerto",
           "url": "https://www.dexerto.com/destiny/feed/",
@@ -754,14 +707,6 @@
       ],
       "blurb": "Free-to-play 6v6 hero shooter",
       "feeds": [
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/marvel-rivals/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
         {
           "id": "dexerto",
           "name": "Dexerto",
@@ -814,16 +759,7 @@
         "competitive"
       ],
       "blurb": "Tactical 5v5 siege shooter",
-      "feeds": [
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/rainbow-6/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        }
-      ],
+      "feeds": [],
       "creators": [
         "KingGeorge",
         "VarsityGaming"
@@ -893,14 +829,6 @@
       "blurb": "Free-to-play tactical hero shooter",
       "feeds": [
         {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/valorant/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "dexerto",
           "name": "Dexerto",
           "url": "https://www.dexerto.com/valorant/feed/",
@@ -953,14 +881,6 @@
       "blurb": "Free-to-play 5v5 MOBA",
       "feeds": [
         {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/league-of-legends/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "dexerto",
           "name": "Dexerto",
           "url": "https://www.dexerto.com/league-of-legends/feed/",
@@ -1010,14 +930,6 @@
       ],
       "blurb": "Free-to-play battle royale",
       "feeds": [
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/fortnite/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
         {
           "id": "dexerto",
           "name": "Dexerto",
@@ -1084,14 +996,6 @@
           "max": 12
         },
         {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/minecraft/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "dexerto",
           "name": "Dexerto",
           "url": "https://www.dexerto.com/minecraft/feed/",
@@ -1129,16 +1033,7 @@
         "live service"
       ],
       "blurb": "Dark action RPG looter",
-      "feeds": [
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/diablo/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        }
-      ],
+      "feeds": [],
       "creators": [
         "Rhykker",
         "Raxxanterax",
@@ -1176,14 +1071,6 @@
           "kind": "official",
           "role": "official",
           "verified": "2026-12-06"
-        },
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/path-of-exile/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
         }
       ],
       "creators": [
@@ -1227,14 +1114,6 @@
       ],
       "blurb": "Free-to-play hero shooter",
       "feeds": [
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/overwatch/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
         {
           "id": "dexerto",
           "name": "Dexerto",
@@ -1283,14 +1162,6 @@
           "role": "site",
           "verified": "2026-12-06",
           "max": 20
-        },
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/wow/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
         },
         {
           "id": "dexerto",
@@ -1429,14 +1300,6 @@
       "blurb": "Free-to-play digital card game",
       "feeds": [
         {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/hearthstone/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "blizzard-hs-news",
           "name": "Blizzard (Hearthstone)",
           "url": "https://hearthstone.blizzard.com/en-us/api/blog/articleList/?page=1&pageSize=12",
@@ -1493,7 +1356,17 @@
         "raiding"
       ],
       "blurb": "Classic-era fantasy MMORPG",
-      "feeds": [],
+      "feeds": [
+        {
+          "id": "wowhead-classic",
+          "name": "Wowhead (Classic)",
+          "url": "https://www.wowhead.com/news/rss/classic",
+          "kind": "press",
+          "role": "site",
+          "verified": "2026-12-14",
+          "max": 20
+        }
+      ],
       "canonical": "bnet-wow@classic",
       "youtube": [
         "@Warcraft"
@@ -1579,14 +1452,6 @@
       "blurb": "Free-to-play open-world action RPG",
       "feeds": [
         {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/genshin-impact/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "dexerto",
           "name": "Dexerto",
           "url": "https://www.dexerto.com/genshin-impact/feed/",
@@ -1615,16 +1480,7 @@
         "free-to-play"
       ],
       "blurb": "Free-to-play turn-based space RPG",
-      "feeds": [
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/honkai-star-rail/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        }
-      ]
+      "feeds": []
     },
     {
       "id": "steam-1174180",
@@ -1713,16 +1569,7 @@
         "free-to-play"
       ],
       "blurb": "Free-to-play rocket-car soccer",
-      "feeds": [
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/rocket-league/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        }
-      ],
+      "feeds": [],
       "communities": [
         {
           "name": "Rocket League Discord",
@@ -2176,14 +2023,6 @@
       ],
       "feeds": [
         {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/call-of-duty/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "dexerto",
           "name": "Dexerto",
           "url": "https://www.dexerto.com/call-of-duty/feed/",
@@ -2243,14 +2082,6 @@
         "blackops7"
       ],
       "feeds": [
-        {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/call-of-duty/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
         {
           "id": "dexerto",
           "name": "Dexerto",
@@ -4118,14 +3949,6 @@
       "blurb": "Free-to-play auto battler from Riot",
       "feeds": [
         {
-          "id": "dotesports",
-          "name": "Dot Esports",
-          "url": "https://dotesports.com/tft/feed",
-          "kind": "press",
-          "role": "site",
-          "max": 15
-        },
-        {
           "id": "riot-tft-updates",
           "name": "Teamfight Tactics (Riot)",
           "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/",
@@ -4276,13 +4099,6 @@
       "role": "press"
     },
     {
-      "id": "dotesports",
-      "name": "Dot Esports",
-      "url": "https://dotesports.com/feed",
-      "kind": "press",
-      "role": "press"
-    },
-    {
       "id": "ign",
       "name": "IGN",
       "url": "https://feeds.feedburner.com/ign/news",
@@ -4323,16 +4139,7 @@
       "url": "https://www.destructoid.com/feed/",
       "kind": "press",
       "role": "press"
-    },
-    {
-      "id": "pcinvasion",
-      "name": "PC Invasion",
-      "url": "https://www.pcinvasion.com/feed/",
-      "kind": "press",
-      "role": "press"
     }
   ],
-  "disabledSources": [
-    "dotesports"
-  ]
+  "disabledSources": []
 }
