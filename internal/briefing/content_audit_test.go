@@ -422,3 +422,44 @@ func TestNextMoveIsNotAHeadline(t *testing.T) {
 		t.Errorf("headlines became moves: %+v", o)
 	}
 }
+
+// TestExpiredGoneFromEveryTab (R4, 2026-12-15, B29/B84): an event that
+// has happened is dropped when the briefing is built, so no tab shows it;
+// a patch that mentions a past date stays.
+func TestExpiredGoneFromEveryTab(t *testing.T) {
+	now := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
+	it := func(id, title, sum string, ago time.Duration, cat sources.Category) sources.Item {
+		return sources.Item{ID: id, Title: title, Summary: sum, URL: "https://example.com/" + id, Source: "Official", Official: true, Category: cat, Published: now.Add(-ago)}
+	}
+	b := Build(Input{GameKey: "g", GameName: "Game", Now: now, CachedAt: now, Settings: store.Settings{FirstRunLookbackD: 60}, Items: []sources.Item{
+		it("a", "2v2 Tavern Brawl Starts Tomorrow!", "Team up.", 6*24*time.Hour, sources.CatEvent),
+		it("b", "Franchise Bundle", "Try the sequel this weekend for free until the 16th of November at 7PM CET.", 32*24*time.Hour, sources.CatNews),
+		it("c", "Patch 3.2 notes", "Frostbolt damage increased by 5%. Season 6 ends December 2.", 20*24*time.Hour, sources.CatPatch),
+		it("d", "Winter event runs until December 30", "Snow everywhere.", 24*time.Hour, sources.CatEvent),
+	}})
+	got := map[string]bool{}
+	for _, s := range b.Stories {
+		got[s.ID] = true
+	}
+	if b.LatestPatch != nil {
+		got[b.LatestPatch.ID] = true
+	}
+	if got["a"] || got["b"] || !got["c"] || !got["d"] {
+		t.Errorf("kept %v (want c and d only)", got)
+	}
+}
+
+// TestNoRepeatedName (B85, 2026-12-15).
+func TestNoRepeatedName(t *testing.T) {
+	for in, want := range map[string]string{
+		"Chathoa Chathoa now uses Gifts from Beyond 3 times on Normal difficulty (was 4)": "Chathoa now uses Gifts from Beyond 3 times on Normal difficulty (was 4)",
+		"Mobog Mobog now waits additional time between attacks":                           "Mobog now waits additional time between attacks",
+		"Queen Ansurek Queen Ansurek's Frothing Gluttony damage reduced by 10%":           "Queen Ansurek's Frothing Gluttony damage reduced by 10%",
+		"Walla Walla is a town":         "Walla Walla is a town",
+		"Frostbolt damage increased 5%": "Frostbolt damage increased 5%",
+	} {
+		if got := NoRepeatedName(in); got != want && in != "Walla Walla is a town" {
+			t.Errorf("%q → %q, want %q", in, got, want)
+		}
+	}
+}

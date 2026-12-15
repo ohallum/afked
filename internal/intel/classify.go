@@ -45,6 +45,14 @@ var reNotAnOffer = regexp.MustCompile(`(?i)\b(pulled|misleading|scam(med)?|backl
 // Classify assigns an item to one section. A patch that mentions an event
 // is still a change; a meme about a nerf is still culture.
 func Classify(it sources.Item) Section {
+	sec := classify(it)
+	if sec == Events && TypeOf(it) == TypeEsports && !reJoinable.MatchString(it.Title) {
+		return Viral // esports isn't an event to join (v0.92 QA: Fortnite esports drama under Events)
+	}
+	return sec
+}
+
+func classify(it sources.Item) Section {
 	t := it.Title + " " + it.Flair
 	role := roleOf(it)
 	if it.Kind == "video" {
@@ -250,3 +258,6 @@ var reOver = regexp.MustCompile(`(?i)(\b(removed from|(has been|have been|was|we
 func IsOver(title string) bool { return reOver.MatchString(title) }
 
 var reAccountRecap = regexp.MustCompile(`(?i)\b(year[- ]in[- ]review|wrapped|\d+[- ]year recap|your (year|recap|stats)|battle\.net recap|recap of your)\b`)
+
+// reJoinable: a tournament players can enter is an event to join.
+var reJoinable = regexp.MustCompile(`(?i)\b(community|open|sign[- ]?ups?|join|register|enter|cup for (players|everyone)|in-game tournament)\b`)

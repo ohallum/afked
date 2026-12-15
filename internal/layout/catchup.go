@@ -463,15 +463,32 @@ func ToggleTitle(effective, values []string, v string) []string {
 const NoGameplayLine = "No balance changes since you last played."
 
 func noGameplayNews(b briefing.Briefing, plan briefing.Plan, now time.Time) bool {
-	return len(plan.CatchUp) == 0 && b.NewsCount() > 0 && !b.HasGameplay(now)
+	q, _ := b.QuietState(plan, now)
+	return q != briefing.QuietNone
+}
+
+// quietLine: the typed state, in words. Only QuietNoBalance says nothing
+// changed how the game plays; new content is named, and a failed check
+// says so.
+func quietLine(b briefing.Briefing, plan briefing.Plan, now time.Time) string {
+	q, s := b.QuietState(plan, now)
+	switch q {
+	case briefing.QuietNewContent:
+		return "New: " + briefing.TidyHeadline(s.Title, b.GameName) + " (" + briefing.Ago(s.Published, now) + "). No balance changes."
+	case briefing.QuietOfficial:
+		return "New from the developers: " + briefing.TidyHeadline(s.Title, b.GameName) + " (" + briefing.Ago(s.Published, now) + ")."
+	case briefing.QuietUnavailable:
+		return "Couldn't check for news just now, so this may be out of date."
+	}
+	return NoGameplayLine
 }
 
 // noChangeNote: one quiet line where the card would be.
-func noChangeNote(m Measurer, w float64) ([]Op, float64) {
+func noChangeNote(m Measurer, line string, w float64) ([]Op, float64) {
 	T := Theme
 	var ops []Op
 	y := 4.0
-	for _, ln := range Wrap(m, NoGameplayLine, FontBody, w, 2) {
+	for _, ln := range Wrap(m, line, FontBody, w, 3) {
 		ops = append(ops, Op{Kind: OpText, X: 0, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
 		y += lineH(FontBody)
 	}

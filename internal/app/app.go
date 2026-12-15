@@ -1526,7 +1526,16 @@ func (a *App) Covered(notify Notifier) bool {
 
 // Dismiss is the "Time to Play" button or the close button. It only
 // hides our window; it never touches the game.
-func (a *App) Dismiss() {
+func (a *App) Dismiss() { a.dismiss(true) }
+
+// HiddenNotifier tells the player how to bring a hidden briefing back
+// (tray notification; nil in tests).
+var HiddenNotifier Notifier
+
+// dismiss hides the briefing. byPlayer: the player chose Time to Play or
+// close; only that earns Time to Play XP (v0.92 QA B89, 2026-12-15: the
+// hotkey's close awarded it).
+func (a *App) dismiss(byPlayer bool) {
 	a.mu.Lock()
 	if a.onScreen != "" {
 		name := a.onScreen
@@ -1547,7 +1556,7 @@ func (a *App) Dismiss() {
 	}
 	a.state.Metrics.Dismissals++
 	// AFKed XP: Time to Play from a briefing with something new in it.
-	if b := a.last; b.GameKey != "" && b.NewsCount() > 0 && !a.onScreenSince.IsZero() && a.Now().Sub(a.onScreenSince) >= BriefXPAfter {
+	if b := a.last; byPlayer && b.GameKey != "" && b.NewsCount() > 0 && !a.onScreenSince.IsZero() && a.Now().Sub(a.onScreenSince) >= BriefXPAfter {
 		a.awardLocked(xp.Event{ID: "ttp:" + b.GameKey + ":" + b.Generated.Format(time.RFC3339), Kind: xp.TimeToPlay, Game: b.GameKey, Content: b.GameKey + "@" + b.Generated.Format(time.RFC3339)})
 	}
 	a.mu.Unlock()
@@ -1766,8 +1775,18 @@ func (a *App) ToggleLast() bool {
 	if open {
 		a.mu.Lock()
 		a.lastVisible = false
+		key := a.settings.Hotkey
 		a.mu.Unlock()
-		a.Dismiss()
+		a.dismiss(false)
+		// Hidden by the shortcut: say how to get it back (B89: "no
+		// visible way back on screen").
+		if HiddenNotifier != nil {
+			msg := "Press " + HotkeyLabel(key) + " or click the tray icon to bring your briefing back."
+			if strings.EqualFold(key, "off") {
+				msg = "Click the AFKed tray icon to bring your briefing back."
+			}
+			HiddenNotifier("AFKed hidden", msg)
+		}
 		return true
 	}
 	a.mu.Lock()
@@ -3160,4 +3179,15 @@ func (a *App) LateSources(key string) {
 		}
 		time.Sleep(time.Second)
 	}
+}
+
+// HotkeyLabel: the reopen shortcut as the player types it.
+func HotkeyLabel(setting string) string {
+	switch strings.ToLower(setting) {
+	case "ctrl+shift+a":
+		return "Ctrl+Shift+A"
+	case "ctrl+alt+a":
+		return "Ctrl+Alt+A"
+	}
+	return "Alt+Shift+A"
 }

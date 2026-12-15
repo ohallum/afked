@@ -8,6 +8,12 @@
 
 
 
+## 2026-12-15 (afternoon): v0.93.0 (v0.92 QA fixes)
+- B01 (P0) fixed: symmetric edition guard from data; retail has no Forever items. RT-P01 fixtures.
+- Gate reads what the UI shows: every Catch Up block, and a player's own state (`-state`). The tester's six AO.1 cases are now gate tests.
+- Typed quiet states (B81); CoD shows its current season; expiry on every tab; HTML entities; doubled names; Minecraft.net over HTTP/1.1; B89 hotkey; B90 logo replay.
+- Next: adaptive menus (D27–D29).
+
 ## 2026-12-15: v0.92.0 (quality gate + learned rules, checkpoint)
 - Quality gate (`cmd/qualitygate`) on every catalog game; `docs/LEARNED_RULES.md` R1–R7; before/after reports in `docs/quality/`.
 - R1 gameplay-only card and moves: 44 findings → 0 on 58 games (15+ unreported games fixed). R5 wrong-game: 4 → 0.

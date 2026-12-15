@@ -183,6 +183,27 @@ func GameTerms(cat *catalog.Catalog, g *catalog.Game) (terms, other []string) {
 	for _, s := range g.Siblings {
 		other = append(other, SiblingMark+s)
 	}
+	// Symmetric: a game that names this one as its sibling is this one's
+	// sibling too (Cities: Skylines II ↔ Cities: Skylines).
+	mine := map[string]bool{strings.ToLower(g.Name): true}
+	for _, a := range g.Aliases {
+		mine[strings.ToLower(a)] = true
+	}
+	for i := range cat.Games {
+		h := &cat.Games[i]
+		if h == g || h.Name == g.Name {
+			continue
+		}
+		for _, s := range h.Siblings {
+			if mine[strings.ToLower(s)] {
+				other = append(other, SiblingMark+h.Name)
+				for _, a := range h.Aliases {
+					other = append(other, SiblingMark+a)
+				}
+				break
+			}
+		}
+	}
 	return terms, other
 }
 
@@ -215,8 +236,8 @@ func AboutAnotherGame(it Item, terms, other []string) bool {
 	if len(sib) > 0 && MentionsAny(it.Title, sib) {
 		// Sibling names are marked in place, so both positions come from
 		// the same text.
-		marked := markAny(it.Title, sib, " zzsibling ")
-		ownAt := firstMention(marked, ownTerms)
+		marked := tagPhrases(it.Title, ownTerms, sib)
+		ownAt := firstMention(marked, []string{"zzown"})
 		if ownAt < 0 {
 			return true // "Slay the Spire 2 …" names Slay the Spire only inside the sibling's name
 		}
@@ -315,16 +336,65 @@ const OwnMark = "!own:"
 func GameTermsForKey(cat *catalog.Catalog, g *catalog.Game, key string) (terms, other []string) {
 	terms, other = GameTerms(cat, g)
 	ed := g.EditionOf(key)
-	if ed == nil || len(ed.Exclude) == 0 {
+	if ed == nil {
+		ed = defaultEdition(g) // "bnet-wow" is retail: it gets retail's guard too (B01, 2026-12-15)
+	}
+	if ed == nil {
 		return terms, other
 	}
-	for _, o := range append(append([]string{ed.Name}, ed.Aliases...), ed.Include...) {
-		other = append(other, OwnMark+o)
+	// Symmetric editions (LEARNED_RULES R5, 2026-12-15, B01: Forever's
+	// Wowhead post leaked into retail because only Classic listed Forever).
+	// Each edition names its own anchors (Name, Aliases, Include); every
+	// other edition's anchors are this edition's siblings automatically.
+	// The base game's own names are never a sibling.
+	base := map[string]bool{}
+	for _, n := range append([]string{g.Name}, g.Aliases...) {
+		base[strings.ToLower(n)] = true
+	}
+	ownSet := map[string]bool{}
+	ownList := append(append([]string{ed.Name}, ed.Aliases...), ed.Include...)
+	if ed.Name == g.Name { // the default edition also owns the base names ("WoW")
+		ownList = append(ownList, g.Aliases...)
+	}
+	for _, o := range ownList {
+		if o != "" {
+			ownSet[strings.ToLower(o)] = true
+			other = append(other, OwnMark+o)
+		}
+	}
+	seen := map[string]bool{}
+	addSib := func(x string) {
+		k := strings.ToLower(strings.TrimSpace(x))
+		if k == "" || base[k] || ownSet[k] || seen[k] {
+			return
+		}
+		seen[k] = true
+		other = append(other, SiblingMark+x)
+	}
+	for i := range g.Editions {
+		o := &g.Editions[i]
+		if o.ID == ed.ID {
+			continue
+		}
+		for _, x := range append(append([]string{o.Name}, o.Aliases...), o.Include...) {
+			addSib(x)
+		}
 	}
 	for _, e := range ed.Exclude {
-		other = append(other, SiblingMark+e)
+		addSib(e)
 	}
 	return terms, other
+}
+
+// defaultEdition: the edition a base key means (the one named like the
+// game: "World of Warcraft" is retail), or nil.
+func defaultEdition(g *catalog.Game) *catalog.Edition {
+	for i := range g.Editions {
+		if g.Editions[i].Name == g.Name {
+			return &g.Editions[i]
+		}
+	}
+	return nil
 }
 
 // withoutAny: text with every (case-insensitive) occurrence of the phrases
@@ -334,8 +404,7 @@ func withoutAny(text string, phrases []string) string {
 		if p == "" {
 			continue
 		}
-		re, err := regexp.Compile(`(?i)` + regexp.QuoteMeta(p))
-		if err == nil {
+		if re := phraseRE(p); re != nil {
 			text = re.ReplaceAllString(text, " ")
 		}
 	}
@@ -350,7 +419,7 @@ func markAny(text string, phrases []string, mark string) string {
 		if p == "" {
 			continue
 		}
-		if re, err := regexp.Compile(`(?i)` + regexp.QuoteMeta(p)); err == nil {
+		if re := phraseRE(p); re != nil {
 			text = re.ReplaceAllString(text, mark)
 		}
 	}
@@ -371,4 +440,66 @@ func firstMention(text string, keywords []string) int {
 		}
 	}
 	return best
+}
+
+// tagPhrases marks this game's names "zzown" and its siblings' names
+// "zzsibling" in one pass, longest name first, so a name inside a longer
+// one never counts ("Slay the Spire" inside "Slay the Spire 2" is the
+// sequel for Slay the Spire, and the game's own name for StS2).
+func tagPhrases(text string, own, sib []string) string {
+	type ph struct {
+		p, mark string
+	}
+	var all []ph
+	for _, o := range own {
+		all = append(all, ph{o, " zzown "})
+	}
+	for _, x := range sib {
+		all = append(all, ph{x, " zzsibling "})
+	}
+	sort.SliceStable(all, func(i, j int) bool { return len(all[i].p) > len(all[j].p) })
+	for _, x := range all {
+		if re := phraseRE(x.p); re != nil {
+			text = re.ReplaceAllString(text, x.mark)
+		}
+	}
+	return text
+}
+
+// phraseRE matches a phrase case-insensitively with any punctuation or
+// spacing between its words ("WoW Forever" matches "WoW: Forever").
+func phraseRE(p string) *regexp.Regexp {
+	words := strings.Fields(p)
+	if len(words) == 0 {
+		return nil
+	}
+	for i, w := range words {
+		words[i] = regexp.QuoteMeta(w)
+	}
+	re, err := regexp.Compile(`(?i)` + strings.Join(words, `[\s:\-–—·,]+`))
+	if err != nil {
+		return nil
+	}
+	return re
+}
+
+// LeadsWithSibling: the headline names a sibling before this game, or only
+// the sibling (the rule AboutAnotherGame applies to headlines; the quality
+// gate uses the same one). Returns the sibling named, or "".
+func LeadsWithSibling(title string, own, sib []string) string {
+	if len(sib) == 0 || !MentionsAny(title, sib) {
+		return ""
+	}
+	marked := tagPhrases(title, own, sib)
+	ownAt := firstMention(marked, []string{"zzown"})
+	sibAt := firstMention(marked, []string{"zzsibling"})
+	if sibAt < 0 || (ownAt >= 0 && ownAt < sibAt) {
+		return ""
+	}
+	for _, x := range sib {
+		if MentionsAny(title, []string{x}) {
+			return x
+		}
+	}
+	return "a sibling"
 }

@@ -387,6 +387,13 @@ func Compose(b Briefing, now time.Time) Plan {
 			p.CatchUp = append(p.CatchUp, r)
 			use(i)
 		}
+		// Still nothing: the season or patch the game is on, even if read
+		// (v0.92 QA, 2026-12-15: CoD's "17 new stories" were creator
+		// videos, the card said "No balance changes", and MW4 Season 1
+		// Reloaded wasn't on the page).
+		if pt := b.LatestPatch; len(p.CatchUp) == 0 && pt != nil && Gameplay(*pt) && !EventPassed(*pt, now) && now.Sub(pt.Published) < catchMaxAge {
+			p.CatchUp = append(p.CatchUp, CatchRow{Kind: "latest", Text: TidyHeadline(pt.Title, b.GameName), Impact: ImpactInfo, Label: "Latest · " + DayLabel(pt.Published, now), Source: articleSource(*pt), Article: pt.IsArticle(), Index: PatchIndex})
+		}
 	}
 
 	// 5. Your Next Move: verified deadlines first, then claim > try > farm
@@ -396,7 +403,7 @@ func Compose(b Briefing, now time.Time) Plan {
 		if a.Text == "" || p.Used[a.Index] {
 			return
 		}
-		if st, ok := b.StoryAt(a.Index); ok && !Gameplay(st) {
+		if st, ok := b.StoryAt(a.Index); ok && !MoveOK(st) {
 			return // a move is something to do because the game changed (R1: never a headline, trailer, codes post or recap)
 		}
 		if st, ok := b.StoryAt(a.Index); ok && b.IntelClaims(st) {
@@ -1263,9 +1270,10 @@ const catchMaxAge = 60 * 24 * time.Hour
 var (
 	// reScheduled: a story about something that happens on a date (a
 	// final, a maintenance window, a stream, a planned update).
-	reScheduled = regexp.MustCompile(`(?i)\b(grand finals?|finals?|playoffs|major|semi-?finals?|quarter-?finals?|match(es)? (day|on)|maintenance|downtime|livestream|stream(s|ing)? (on|at)|broadcast|tune in|watch (it )?live|planning an update|will (go live|launch|release|begin|start)|kicks off|predictions?|preview|countdown|schedule)\b`)
-	reMonthDay  = regexp.MustCompile(`(?i)\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? (\d{1,2})(?:st|nd|rd|th)?(?:\s*(?:and|&|-|–|to)\s*(\d{1,2})(?:st|nd|rd|th)?)?(?:,? (20\d\d))?\b`)
-	rePredict   = regexp.MustCompile(`(?i)\b(predictions?|preview|pick'?em|who will win)\b`)
+	reScheduled  = regexp.MustCompile(`(?i)\b(grand finals?|finals?|playoffs|major|semi-?finals?|quarter-?finals?|match(es)? (day|on)|maintenance|downtime|livestream|stream(s|ing)? (on|at)|broadcast|tune in|watch (it )?live|planning an update|will (go live|launch|release|begin|start)|kicks off|predictions?|preview|countdown|schedule|until|through|ends?|ending|runs|free (this )?weekend|limited[- ]time|available (from|until))\b`)
+	reDayOfMonth = regexp.MustCompile(`(?i)\b(\d{1,2})(?:st|nd|rd|th)? of (jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:,? (20\d\d))?\b`)
+	reMonthDay   = regexp.MustCompile(`(?i)\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? (\d{1,2})(?:st|nd|rd|th)?(?:\s*(?:and|&|-|–|to)\s*(\d{1,2})(?:st|nd|rd|th)?)?(?:,? (20\d\d))?\b`)
+	rePredict    = regexp.MustCompile(`(?i)\b(predictions?|preview|pick'?em|who will win)\b`)
 )
 
 // EventPassed: a story about a scheduled thing whose dates have all gone
@@ -1298,6 +1306,10 @@ func EventPassed(s Story, now time.Time) bool {
 		return true
 	}
 	ms := reMonthDay.FindAllStringSubmatch(text, -1)
+	// "the 16th of November" → [_, month, day, "", year]
+	for _, m := range reDayOfMonth.FindAllStringSubmatch(text, -1) {
+		ms = append(ms, []string{m[0], m[2], m[1], "", m[3]})
+	}
 	if len(ms) == 0 || s.Published.IsZero() {
 		return false
 	}
@@ -1653,7 +1665,9 @@ func Gameplay(s Story) bool {
 	case intel.TypeBalance, intel.TypeContent:
 		return true
 	case intel.TypeNews:
-		return (s.Section == intel.Updates || s.Section == intel.Meta) && (len(s.Facts) > 0 || len(s.Highlights) > 0 || len(s.Groups) > 0)
+		// Parsed changes or grouped data, not highlights alone (v0.92 QA:
+		// Roblox's ad-revenue post passed on its "Key Takeaways").
+		return (s.Section == intel.Updates || s.Section == intel.Meta) && (len(s.Facts) > 0 || len(s.Groups) > 0)
 	}
 	return false
 }
@@ -1685,3 +1699,122 @@ func (b Briefing) HasGameplay(now time.Time) bool {
 	}
 	return false
 }
+
+// TimeBound: a time-bound thing to do (LEARNED_RULES R1 amended,
+// 2026-12-15): it has a known end in the future, and it isn't a trailer,
+// a video, a guide, platform news, esports or a news report. "End date not
+// stated" is news, not an opportunity (fixture F12).
+func TimeBound(s Story, now time.Time) bool {
+	switch intel.TypeOf(s.Item) {
+	case intel.TypeTrailer, intel.TypeVideo, intel.TypeGuide, intel.TypePlatform, intel.TypeEsports, intel.TypeNews:
+		return false
+	}
+	return !s.Ends.IsZero() && s.Ends.After(now) && !EventPassed(s, now)
+}
+
+// MoveOK: a story may be Your Next Move: a gameplay change, or a meta pick
+// (tier list, best loadout) that tells you what to play now. Never a
+// trailer, store post, platform news, esports or a headline (R1).
+func MoveOK(s Story) bool {
+	if Gameplay(s) {
+		return true
+	}
+	ty := intel.TypeOf(s.Item)
+	return s.Section == intel.Meta && (ty == intel.TypeGuide || ty == intel.TypeNews) && reMetaPick.MatchString(s.Title) && !reCollection.MatchString(s.Title)
+}
+
+var (
+	// reMetaPick: a guide that says what to play ("Best long-range Vanta AR
+	// loadout", "Season 9 tier list"), not a collection ("All Act 5 buffs").
+	reMetaPick   = regexp.MustCompile(`(?i)\b(best|top|tier list|meta|strongest|broken|op|new top pick|builds?|loadouts?|comps?|decks?|setups?|counters?)\b`)
+	reCollection = regexp.MustCompile(`(?i)^table of contents|\ball\b.{0,50}\b(buffs|locations|codes|recipes|rewards|bosses|secrets|collectibles)\b|\bwhere to (find|get)\b|\bhow to (get|unlock|find)\b`)
+)
+
+// Quiet is what Catch Up says when the card has no rows (typed states,
+// v0.92 QA B81, 2026-12-15: "No balance changes since you last played"
+// hid Minecraft's Deep Freeze drop, HSR 4.8 and R6's new operation).
+type Quiet int
+
+const (
+	QuietNone        Quiet = iota // the card has rows
+	QuietNewContent               // new content, but no balance change: name it
+	QuietOfficial                 // the developers posted something we can't type: name it
+	QuietNoBalance                // news, none of it changes how the game plays
+	QuietUnavailable              // couldn't check: say so, never "no changes"
+)
+
+// QuietState reports the state and, for new content, the story to name.
+func (b Briefing) QuietState(plan Plan, now time.Time) (Quiet, Story) {
+	if len(plan.CatchUp) > 0 || b.NewsCount() == 0 {
+		return QuietNone, Story{}
+	}
+	if b.State == StateCached || b.Offline {
+		return QuietUnavailable, Story{} // the check failed: what's shown may be old
+	}
+	var best Story
+	for _, s := range b.Stories {
+		if s.Earlier || s.Sponsored || now.Sub(s.Published) > 21*24*time.Hour || EventPassed(s, now) {
+			continue
+		}
+		if !contentNews(s) {
+			continue
+		}
+		if best.Title == "" || s.Published.After(best.Published) {
+			best = s
+		}
+	}
+	if best.Title != "" {
+		return QuietNewContent, best
+	}
+	for _, s := range b.Stories { // newest first
+		if s.Earlier || s.Sponsored || now.Sub(s.Published) > 14*24*time.Hour || !(s.Official || s.Role == "official" || s.Role == "dev") {
+			continue
+		}
+		switch intel.TypeOf(s.Item) {
+		case intel.TypeNews, intel.TypeEvent:
+			if best.Title == "" || s.Published.After(best.Published) {
+				best = s
+			}
+		}
+	}
+	if best.Title != "" {
+		return QuietOfficial, best
+	}
+	return QuietNoBalance, Story{}
+}
+
+// contentNews: a story announces new content: a content- or event-typed
+// item, or an official/press post or official video naming a version,
+// season, drop or operation ("Version 4.8 … Special Program").
+func contentNews(s Story) bool {
+	switch intel.TypeOf(s.Item) {
+	case intel.TypeContent, intel.TypeEvent:
+		return true
+	case intel.TypeVideo, intel.TypeTrailer, intel.TypeNews:
+		if intel.OtherMedia(s.Title) {
+			return false
+		}
+		return (s.Official || s.Role == "official" || s.Role == "dev" || s.Kind == "press") && reVersionNews.MatchString(s.Title)
+	}
+	return false
+}
+
+var reVersionNews = regexp.MustCompile(`(?i)\b(character (trailer|teaser|demo)|new playable|version \d+(\.\d+)?|season \d+|update \d+(\.\d+)*|\d+\.\d+ (update|release|is live|launch)|game drop|drop\b|operation [A-Z][a-z]+|new (gadget|operator|map|mode|hero|champion|agent|character))`)
+
+// Expired: the story is about an event that has happened, so no tab shows
+// it (R4). A gameplay post that only mentions a past date ("Season 6 ends
+// December 2") stays; its headline has to be the event.
+func Expired(s Story, now time.Time) bool {
+	return EventPassed(s, now) && (!Gameplay(s) || reScheduled.MatchString(s.Title) || reRelDay.MatchString(s.Title))
+}
+
+// StaleWords drops "Today!", "Tomorrow!", "Tonight!" from a headline more
+// than two days old.
+func StaleWords(title string, published, now time.Time) string {
+	if published.IsZero() || now.Sub(published) < 48*time.Hour {
+		return title
+	}
+	return strings.TrimSpace(reStaleTail.ReplaceAllString(title, ""))
+}
+
+var reStaleTail = regexp.MustCompile(`(?i)\s+(today|tomorrow|tonight|this weekend|right now)\s*!*\s*$`)

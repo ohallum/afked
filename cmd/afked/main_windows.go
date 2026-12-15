@@ -46,7 +46,7 @@ import (
 )
 
 var (
-	version = "0.92.0"
+	version = "0.93.0"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -939,6 +939,7 @@ func main() {
 	}
 	t.OnHotkey = ov.Hotkey // full overlay ⇄ small icon, or open/close
 	ov.CB.Covered = func() { a.Covered(t.Notify) }
+	app.HiddenNotifier = t.Notify
 	// Discord (founder, 2026-12-11): its desktop app registers discord://.
 	// Read-only registry check, once; opening only launches or focuses it.
 	hasDiscord := winapi.RegStr(syscall.HKEY_CURRENT_USER, `Software\Classes\discord\shell\open\command`, "") != "" ||

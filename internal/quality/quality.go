@@ -24,6 +24,7 @@ const (
 	RCardGameplay = "R1.card-gameplay" // card rows are balance/content only
 	RMoveGameplay = "R1.move-gameplay" // Next Move cites a gameplay item
 	RMoveVerb     = "R1.move-verb"     // Next Move starts with an action verb
+	RBlockType    = "R1.catchup-block" // every Catch Up block shows only what its rule allows
 	RMetaEmpty    = "R2.meta-coverage" // Meta has items or a labelled fallback
 	RCardNumber   = "R3.card-unit-number"
 	RHeading      = "R3.heading-as-change"
@@ -33,6 +34,7 @@ const (
 	RWrongGame    = "R5.wrong-game"
 	RCardCopies   = "R6.card-copies-tab"
 	RDupSentence  = "R6.duplicate-sentence"
+	REntity       = "R6.html-entity" // no "&#39;", "&amp;" on any screen
 )
 
 // Rules lists every rule with what it means (report headings).
@@ -40,6 +42,7 @@ var Rules = []struct{ ID, What string }{
 	{RCardGameplay, "30-second card rows are gameplay (balance or content), never trailers, store, events, esports, videos or news"},
 	{RMoveGameplay, "every Next Move comes from a gameplay item"},
 	{RMoveVerb, "every Next Move starts with an action verb"},
+	{RBlockType, "every story on the Catch Up screen, in every block, is the kind that block allows (as rendered)"},
 	{RMetaEmpty, "the game has a Meta tab, or says why not"},
 	{RCardNumber, "every card row about a change names it with a number"},
 	{RHeading, "no section heading (Old/New, Dev Comment, Table of contents) is shown as a change"},
@@ -49,6 +52,7 @@ var Rules = []struct{ ID, What string }{
 	{RWrongGame, "no story is about a sibling game or another edition"},
 	{RCardCopies, "the card never repeats a line from another tab word for word"},
 	{RDupSentence, "no sentence appears twice on one screen"},
+	{REntity, "no HTML entity (&#39;, &amp;) on any screen"},
 }
 
 // Finding is one rule broken on one game.
@@ -111,7 +115,7 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 			add(RMoveVerb, "%q", clip(text))
 		}
 		if s, ok := story(mv.Index); ok {
-			if !briefing.Gameplay(s) {
+			if !briefing.MoveOK(s) {
 				add(RMoveGameplay, "from a %s item: %q", intel.TypeOf(s.Item), clip(s.Title))
 			}
 		}
@@ -143,11 +147,11 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 		}
 		mine = append(mine, own...)
 		for _, s := range b.Stories {
-			if n := leadSibling(s.Title, sib, mine); n != "" {
+			if n := sources.LeadsWithSibling(s.Title, mine, sib); n != "" {
 				add(RWrongGame, "%q is about %q", clip(s.Title), n)
 				continue
 			}
-			if leadSibling(s.Title, mine, nil) == "" { // the headline names no game of ours
+			if !sources.MentionsAny(s.Title, mine) && !sources.MentionsAny(s.Title, sib) { // the headline names no game
 				body := first(s.Summary, 300) + " " + strings.Join(s.Highlights, " ")
 				if n := namedSibling(body, sib, mine); n != "" {
 					add(RWrongGame, "%q: its text is about %q", clip(s.Title), n)
@@ -162,6 +166,9 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 	for _, sc := range screens {
 		shown.WriteString(strings.Join(sc.Content, " ") + "\n")
 		for _, l := range sc.Content {
+			if m := reEntity.FindString(l); m != "" {
+				add(REntity, "%s: %q in %q", sc.Tab.Label, m, clip(l))
+			}
 			if reHeading.MatchString(l) {
 				add(RHeading, "%s: %q", sc.Tab.Label, clip(l))
 			}
@@ -169,10 +176,27 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 	}
 	all := strings.ToLower(strings.Join(strings.Fields(shown.String()), " "))
 	for _, s := range b.Stories {
-		if briefing.EventPassed(s, now) && len(s.Title) > 12 && strings.Contains(all, strings.ToLower(strings.Join(strings.Fields(first(s.Title, 40)), " "))) {
+		if briefing.Expired(s, now) && len(s.Title) > 12 && strings.Contains(all, strings.ToLower(strings.Join(strings.Fields(first(s.Title, 40)), " "))) {
 			add(RExpired, "shown: %q (%s)", clip(s.Title), day(s.Published))
 		}
 	}
+	// R1 as the player sees it (v0.92 QA, 2026-12-15: the gate said 0
+	// while Valorant's Don't Miss Out showed a trailer and OW2's topic
+	// module a trailer): split the Catch Up screen into its blocks and
+	// check every story shown in each.
+	for _, sc := range screens {
+		if sc.Tab.ID == 0 {
+			all := append([]briefing.Story(nil), b.Stories...)
+			for _, lib := range b.Library { // established rows (guides, meta) are shown too
+				all = append(all, lib...)
+			}
+			for _, f := range CheckCatchUp(sc.Content, b.GameName, all, now) {
+				f.Game = key
+				r.Findings = append(r.Findings, f)
+			}
+		}
+	}
+
 	hasMeta := false
 	var tabLines []string // lines of the tabs other than Catch Up
 	for _, sc := range screens {
@@ -188,7 +212,8 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 		}
 		if sc.Tab.ID == 0 {
 			for _, h := range sc.Header {
-				if m := reNewCount.FindStringSubmatch(h); m != nil && m[1] != "0" && len(plan.CatchUp) == 0 && !strings.Contains(strings.Join(sc.Content, " "), layout.NoGameplayLine) {
+				q, _ := b.QuietState(plan, now)
+				if m := reNewCount.FindStringSubmatch(h); m != nil && m[1] != "0" && len(plan.CatchUp) == 0 && q == briefing.QuietNone {
 					add(RCountRows, "header %q, no Catch Up rows", h)
 				}
 			}
@@ -209,44 +234,86 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 	return r
 }
 
-// leadSibling returns the sibling a headline names first, before (or
-// without) this game ("" if it names this game first, or none).
-func leadSibling(title string, sib, own []string) string {
-	// Mark the siblings in place (longest first), then compare positions in
-	// the same text.
-	marked := title
-	ps := append([]string(nil), sib...)
-	sort.SliceStable(ps, func(i, j int) bool { return len(ps[i]) > len(ps[j]) })
-	first, name := -1, ""
-	for _, x := range ps {
-		if i := wordAt(title, x); i >= 0 && (first < 0 || i < first) {
-			name = x
-			first = i
+// CheckCatchUp checks every story shown in each block of a rendered
+// Catch Up screen against that block's rule (R1).
+func CheckCatchUp(lines []string, game string, stories []briefing.Story, now time.Time) []Finding {
+	var out []Finding
+	for _, bl := range blocks(lines, game) {
+		text := norm(strings.Join(bl.lines, " "))
+		var hit []briefing.Story
+		var keys []string
+		for _, s := range stories {
+			if key := norm(first(s.Title, 38)); len(key) >= 14 && strings.Contains(text, key) {
+				hit, keys = append(hit, s), append(keys, key)
+			}
 		}
-		marked = replaceWithMark(marked, x)
-	}
-	if name == "" {
-		return ""
-	}
-	sibAt := strings.Index(marked, "\x00")
-	for _, o := range own {
-		if i := wordAt(marked, o); i >= 0 && i < sibAt {
-			return ""
+		for i, s := range hit {
+			inside := false // "Dungeon Dynamics" (a Short) inside "Blizzard Posts Dungeon Dynamics Video: …"
+			for j, k := range keys {
+				if j != i && len(k) > len(keys[i]) && strings.Contains(k, keys[i]) {
+					inside = true
+				}
+			}
+			if inside {
+				continue
+			}
+			ok := true
+			switch bl.name {
+			case "card":
+				ok = briefing.Gameplay(s)
+			case "move":
+				ok = briefing.MoveOK(s)
+			case "dontmiss":
+				ok = briefing.TimeBound(s, now)
+			case "topic":
+				switch intel.TypeOf(s.Item) {
+				case intel.TypeTrailer, intel.TypeVideo, intel.TypeStore, intel.TypePlatform:
+					ok = false
+				}
+			}
+			if !ok {
+				out = append(out, Finding{Rule: RBlockType, Detail: fmt.Sprintf("%s: %s item %q", bl.name, intel.TypeOf(s.Item), clip(s.Title))})
+			}
 		}
 	}
-	return name
+	return out
 }
 
-func replaceWithMark(text, w string) string {
-	if w == "" {
-		return text
-	}
-	re, err := regexp.Compile(`(?i)` + regexp.QuoteMeta(w))
-	if err != nil {
-		return text
-	}
-	return re.ReplaceAllString(text, " \x00 ")
+type block struct {
+	name  string
+	lines []string
 }
+
+// blocks splits the Catch Up screen by its block headings.
+func blocks(lines []string, game string) []block {
+	out := []block{{name: "top"}}
+	for _, l := range lines {
+		t := strings.TrimSpace(l)
+		name := ""
+		switch {
+		case strings.HasPrefix(t, "The 30-second catch-up"):
+			name = "card"
+		case t == "Your Next Move":
+			name = "move"
+		case strings.HasPrefix(t, "Don't Miss Out"), strings.HasPrefix(t, "Don’t Miss Out"):
+			name = "dontmiss"
+		case t == "For "+game:
+			name = "topic"
+		case strings.HasPrefix(t, "Worth Watching"):
+			name = "watch"
+		case strings.HasPrefix(t, "You're caught up"), strings.HasPrefix(t, "Briefing complete"):
+			name = "end"
+		}
+		if name != "" {
+			out = append(out, block{name: name})
+			continue
+		}
+		out[len(out)-1].lines = append(out[len(out)-1].lines, t)
+	}
+	return out
+}
+
+func norm(s string) string { return strings.Join(tokens(s), " ") }
 
 func wordAt(text, w string) int {
 	if w == "" {
@@ -360,6 +427,7 @@ var (
 	reNumber    = regexp.MustCompile(`\d`)
 	reVerb      = regexp.MustCompile(`(?i)^(play|try|claim|grab|farm|run|queue|test|build|pick|switch|swap|craft|level|unlock|complete|finish|redeem|use|equip|learn|practice|check|update|reroll|respec|join|spend|save|buy|collect|watch|read|plan|prepare|push|climb|hunt|explore|clear|ban|counter|abuse|avoid|skip|stack|level|re-?run|go|get|take|start|open|visit|attempt|beat|catch)\b`)
 	reHeading   = regexp.MustCompile(`(?i)(^|[:▲▼•·◇+,]\s*)(dev(eloper)? comments?|designer'?s? notes?)\s*:|\b(minion|card|hero|battlegrounds|weapon|agent|champion|legend) updates:\s*(old|new|dev comment)\b|\bremoved:\s*dev comment\b|\btable of contents\b|\bread the full (announcement|patch notes) here\b|^(buff|nerf|change)s?:\s*(table of contents|read the full)`)
+	reEntity    = regexp.MustCompile(`&(#\d+|#x[0-9a-fA-F]+|amp|lt|gt|quot|apos|nbsp|rsquo|lsquo|ldquo|rdquo|mdash|ndash|hellip);`)
 	reMetaEmpty = regexp.MustCompile(`(?i)\bno meta content\b`)
 	reNewCount  = regexp.MustCompile(`(?i)\b(\d+) new (stor(y|ies)|updates?|things?)\b`)
 	reSentence  = regexp.MustCompile(`[.!?]\s+|\n`)

@@ -1,5 +1,31 @@
 [
  {
+  "version": "0.93.0",
+  "date": "2026-12-15",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Each game and edition keeps its own news, both ways: World of Warcraft no longer shows WoW Forever posts, even ones that don't say Forever in the headline."
+   },
+   {
+    "kind": "fix",
+    "text": "When nothing changed how the game plays, Catch Up says what did arrive (a new version, new characters, a developer post) instead of only \"No balance changes\", and shows the current season."
+   },
+   {
+    "kind": "fix",
+    "text": "Events that have already happened are gone from every tab, not just the catch-up."
+   },
+   {
+    "kind": "fix",
+    "text": "Minecraft news from Minecraft.net loads again."
+   },
+   {
+    "kind": "fix",
+    "text": "Cleaner text: no stray HTML codes or doubled names. The hide shortcut tells you how to get your briefing back, and the logo animation plays every time it opens."
+   }
+  ]
+ },
+ {
   "version": "0.92.0",
   "date": "2026-12-15",
   "changes": [

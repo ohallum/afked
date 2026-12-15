@@ -9,6 +9,7 @@ import (
 	"afked/internal/resources"
 	"fmt"
 	"hash/fnv"
+	"html"
 	"math"
 	"net/url"
 	"regexp"
@@ -16,6 +17,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"afked/internal/sources"
 	"afked/internal/store"
@@ -472,6 +475,53 @@ func Score(it sources.Item, clicks map[sources.Category]int, now time.Time) floa
 // this player for this game (docs/spec/brand-afked.md §5: "Do not manufacture content or repeat
 // irrelevant stories").
 func Build(in Input) Briefing {
+	b := build(in)
+	// Text arrives escaped from some feeds ("&#39;" ARC Raiders and FO4,
+	// "&amp;" Marvel Rivals; v0.92 QA RC9, 2026-12-15): decode every shown
+	// field once, here.
+	for _, list := range [][]Story{b.Stories, b.TopVideos, b.StillOpen, b.SincePatches} {
+		for i := range list {
+			unescapeStory(&list[i])
+		}
+	}
+	for _, lib := range b.Library {
+		for i := range lib {
+			unescapeStory(&lib[i])
+		}
+	}
+	if b.LatestPatch != nil {
+		unescapeStory(b.LatestPatch)
+	}
+	// An event that has happened is shown on no tab (LEARNED_RULES R4,
+	// 2026-12-15, B29/B84: CS2 "Playoffs at the PGL Major" in Events after
+	// the final, Hearthstone's "Starts Tomorrow!" video in Watch six days
+	// on, Cities: Skylines' "free until the 16th of November"). The card
+	// checked this; the tabs didn't.
+	{
+		live := b.Stories[:0]
+		for _, s := range b.Stories {
+			if Expired(s, in.Now) {
+				b.Dropped["event already happened"]++
+				b.Examples["event already happened"] = append(b.Examples["event already happened"], s.Title)
+				continue
+			}
+			live = append(live, s)
+		}
+		b.Stories = live
+	}
+	// A patch that "Launches Today!" three weeks ago is still the patch;
+	// the "Today!" isn't (Terraria 1.4.6, 2026-12-15). Here, so every
+	// path (recap, archive, backfill) is covered.
+	for i := range b.Stories {
+		b.Stories[i].Title = StaleWords(b.Stories[i].Title, b.Stories[i].Published, in.Now)
+	}
+	if b.LatestPatch != nil {
+		b.LatestPatch.Title = StaleWords(b.LatestPatch.Title, b.LatestPatch.Published, in.Now)
+	}
+	return b
+}
+
+func build(in Input) Briefing {
 	// Text cached before a cleaning fix still shows clean (founder,
 	// 2026-12-14: "Winterspring Blood Sample ()" in a stored highlight).
 	var undated []string
@@ -2684,3 +2734,50 @@ var (
 	reSponsorRead   = regexp.MustCompile(`(?i)\b(download [\w' -]{1,30} (here|now|for free)|(free|exclusive) [\w' -]{0,30}(welcome|starter) (pack|bundle|kit)|sponsored by|thanks to [\w' -]{1,30} for sponsoring|this video is sponsored|use (my |the )?code\b|promo code|affiliate link|link (is )?in (the )?description|join (my|the) (discord|patreon|channel membership)|become a member|support (me|the channel) on|patreon\.com|\bmerch\b|% off)`)
 	reSentenceSplit = regexp.MustCompile(`(?:[.!?]\s+|\n+)`)
 )
+
+func unescapeStory(s *Story) {
+	s.Title = unescape(s.Title)
+	s.Summary = unescape(s.Summary)
+	for i := range s.Highlights {
+		s.Highlights[i] = NoRepeatedName(unescape(s.Highlights[i]))
+	}
+	for i := range s.Facts {
+		s.Facts[i].Text = NoRepeatedName(unescape(s.Facts[i].Text))
+	}
+}
+
+func unescape(t string) string {
+	if !strings.Contains(t, "&") {
+		return t
+	}
+	return html.UnescapeString(html.UnescapeString(t)) // "&amp;#39;" too
+}
+
+// NoRepeatedName: a heading joined to its first sentence names the subject
+// twice ("Chathoa Chathoa now uses Gifts from Beyond 3 times", v0.92 QA
+// B85, 2026-12-15). Keeps one.
+func NoRepeatedName(t string) string {
+	w := strings.Fields(t)
+	for n := 4; n >= 1; n-- { // the longest repeated name first
+		if len(w) < 2*n+1 {
+			continue
+		}
+		r, _ := utf8.DecodeRuneInString(w[0])
+		if !unicode.IsUpper(r) {
+			return t
+		}
+		same := true
+		for i := 0; i < n; i++ {
+			a := strings.TrimRight(w[i], "'’s")
+			b := strings.TrimRight(w[n+i], "'’s")
+			if a != b {
+				same = false
+				break
+			}
+		}
+		if same {
+			return strings.Join(w[n:], " ")
+		}
+	}
+	return t
+}

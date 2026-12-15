@@ -535,3 +535,11 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-15 | Quality gate rules detect the v0.91 audit defects (sibling lead, body-only sibling, headings, duplicates, copies, move verbs) | internal/quality:TestRulesDetect |
 | 2026-12-15 | B64/B76: a goroutine panic is recovered and written to crash.log with the last action | internal/safe:TestPanicIsRecovered |
 | 2026-12-15 | Cold load: one slow source doesn't hold a briefing back; it lands later and redraws | internal/sources:TestLoadBudget |
+| 2026-12-15 | RT-P01/B01: edition guard both ways for every edition (the default one too) and every sibling pair | internal/sources:TestEditionGuardBothWays |
+| 2026-12-15 | AO.1: the gate checks every Catch Up block as rendered; the tester's six v0.92 cases are findings | internal/quality:TestGateSeesWhatTheTesterSaw |
+| 2026-12-15 | B29/B84: an event that has happened is dropped from every tab; a patch that mentions a past date stays | internal/briefing:TestExpiredGoneFromEveryTab |
+| 2026-12-15 | Minecraft.net reset every HTTP/2 request: a stream error is asked again over HTTP/1.1 | internal/sources:TestHTTP2RefusalRetriesOverHTTP1 |
+| 2026-12-15 | Fortnite esports under Events: the pro scene is never an event to join | internal/intel:TestEsportsIsNotAnEvent |
+| 2026-12-15 | B85: a name repeated at the start of a change ("Chathoa Chathoa") is said once | internal/briefing:TestNoRepeatedName |
+| 2026-12-15 | B89: the hotkey's close earns no Time to Play XP and says how to bring the briefing back | internal/app:TestHotkeyHideEarnsNothingAndSaysHowBack |
+| 2026-12-15 | B90: hiding the overlay resets the logo's clock, so it replays on every show | internal/overlay:TestLogoReplaysAfterHide |

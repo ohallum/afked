@@ -99,3 +99,12 @@ func TestAccountRecapIsNotMeta(t *testing.T) {
 		t.Error("a Battle.net recap is in Meta")
 	}
 }
+
+// TestEsportsIsNotAnEvent (v0.92 QA, 2026-12-15).
+func TestEsportsIsNotAnEvent(t *testing.T) {
+	for _, title := range []string{"FNCS Global Championship 2026 drama: pros call out the format", "PGC 2026: Survival Stage Day 5 is LIVE!"} {
+		if s := Classify(sources.Item{Title: title, Category: sources.CatEvent}); s == Events {
+			t.Errorf("%q in Events", title)
+		}
+	}
+}

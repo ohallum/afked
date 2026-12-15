@@ -312,6 +312,16 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Call of Duty › Catch Up: switch every title chip off one by one: when the last goes, all titles are lit and all news shows.
 8. Menu › Help make AFKed better: the banner at the top reads "Players' ideas shape every AFKed update. Add yours."
 
+## AP. v0.93.0: v0.92 QA fixes
+1. RT-P01: World of Warcraft (retail): every tab, 0 WoW Forever or Classic items ("Undermine Supply Crates" gone). WoW Forever still shows Forever news. Cities: Skylines: 0 Skylines II posts.
+2. Call of Duty: Catch Up shows the current MW4 season ("Latest · …Season 1 Reloaded…"), never "No balance changes" alone.
+3. Roblox, PUBG, PoE2, Valorant, OW2, Fortnite: no ad-revenue post, PGC, "Table of contents", trailer or esports in the card, Next Move, Don't Miss Out or the "For <game>" block.
+4. Minecraft, Rust, Genshin, HSR, R6: if no balance change is new, Catch Up names what is new ("New: …" or "New from the developers: …").
+5. CS2, Hearthstone, Cities: Skylines: no "Playoffs", "Starts Tomorrow" or "free until the 16th of November" on any tab.
+6. ARC Raiders, Fallout 4, Marvel Rivals, OW2: no "&#39;" or "&amp;". WoW: no "Chathoa Chathoa".
+7. Press Alt+Shift+A with the briefing open: it hides, a tray message says how to get it back, and no Time to Play XP is awarded.
+8. Hide and show the overlay 5 times (hotkey and tray): the logo animation plays every time.
+
 ## AO. v0.92.0: gameplay-only catch-up, own-game news, recovery
 1. Any 5 games: every line of "The 30-second catch-up" is a balance change or new content (mode, map, season, class). No trailer, store post, giveaway, codes, event, esports or headline. Same for Your Next Move.
 2. A game with only events or store news (GTA, Roblox, Fortnite between seasons): no catch-up card; Catch Up says "No balance changes since you last played."

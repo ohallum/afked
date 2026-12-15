@@ -1,16 +1,23 @@
 package quality
 
-import "testing"
+import (
+	"testing"
+	"time"
+
+	"afked/internal/briefing"
+	"afked/internal/intel"
+	"afked/internal/sources"
+)
 
 // TestRulesDetect: the gate's own checks find the v0.91 audit's defects
 // (2026-12-15) and pass the clean versions.
 func TestRulesDetect(t *testing.T) {
 	sib := []string{"WoW Forever", "Forever", "Midnight"}
 	own := []string{"Classic", "MoP Classic"}
-	if leadSibling("New WoW Stats for WoW: Forever, Midnight and MoP Classic", sib, own) == "" {
+	if sources.LeadsWithSibling("New WoW Stats for WoW: Forever, Midnight and MoP Classic", own, sib) == "" {
 		t.Error("a headline led by a sibling passes")
 	}
-	if leadSibling("MoP Classic phase 4 and what it means for Forever", sib, own) != "" {
+	if sources.LeadsWithSibling("MoP Classic phase 4 and what it means for Forever", own, sib) != "" {
 		t.Error("a headline led by this edition is flagged")
 	}
 	if namedSibling("Try Cities: Skylines II this weekend for free", []string{"Cities: Skylines II"}, []string{"Cities: Skylines"}) == "" {
@@ -34,5 +41,41 @@ func TestRulesDetect(t *testing.T) {
 	}
 	if !reVerb.MatchString("Try the new Warden build") || reVerb.MatchString("Fortnite Shatters Records") {
 		t.Error("move verb rule")
+	}
+}
+
+// TestGateSeesWhatTheTesterSaw (v0.92 QA, 2026-12-15): the tester's six
+// AO.1 failures, as the v0.92 screens rendered them, are findings. The
+// gate reported 0 because it only read the card's rows.
+func TestGateSeesWhatTheTesterSaw(t *testing.T) {
+	now := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
+	story := func(title string, sec intel.Section) briefing.Story {
+		var s briefing.Story
+		s.Title, s.Section, s.Published = title, sec, now.Add(-48*time.Hour)
+		return s
+	}
+	for _, c := range []struct {
+		game  string
+		lines []string
+		s     briefing.Story
+	}{
+		{"Roblox", []string{"The 30-second catch-up", "Official", "Pre-Roll Ads: A New Way to Earn on Roblox"}, story("Pre-Roll Ads: A New Way to Earn on Roblox", intel.Updates)},
+		{"PUBG: BATTLEGROUNDS", []string{"The 30-second catch-up", "Official", "PGC 2026: Survival Stage Day 5 is LIVE!"}, story("PGC 2026: Survival Stage Day 5 is LIVE!", intel.Events)},
+		{"Path of Exile 2", []string{"The 30-second catch-up", "Buff", "Table of contents: All Path of Exile 2 Act 5", "buffs"}, story("Table of contents: All Path of Exile 2 Act 5 buffs", intel.Meta)},
+		{"VALORANT", []string{"Don't Miss Out", "View all →", "Watch The OPERATION NIGHTFALL Trailer and Claim a New", "Player Card", "End date not stated"}, story("Watch The OPERATION NIGHTFALL Trailer and Claim a New Player Card", intel.Events)},
+		{"Overwatch 2", []string{"For Overwatch 2", "Heroes", "Hudson | New Hero Trailer | Overwatch 2"}, story("Hudson | New Hero Trailer | Overwatch 2", intel.Media)},
+		{"Path of Exile 2", []string{"Your Next Move", "1", "Try", "Table of contents: All Path of Exile 2 Act 5 buffs"}, story("Table of contents: All Path of Exile 2 Act 5 buffs", intel.Meta)},
+	} {
+		if f := CheckCatchUp(c.lines, c.game, []briefing.Story{c.s}, now); len(f) != 1 {
+			t.Errorf("%s: %q not caught (%v)", c.game, c.s.Title, f)
+		}
+	}
+	if sources.LeadsWithSibling("Slay the Spire 2: For Your Consideration", []string{"Slay the Spire 2", "StS2"}, []string{"Slay the Spire", "StS1"}) != "" {
+		t.Error("a game's own name containing its sibling's is flagged")
+	}
+	// A real change on the card is fine.
+	ok := story("Patch 3.2 notes: Warden fire rate 6.5 → 7", intel.Updates)
+	if f := CheckCatchUp([]string{"The 30-second catch-up", "Patch 3.2 notes: Warden fire rate 6.5 → 7"}, "VALORANT", []briefing.Story{ok}, now); len(f) != 0 {
+		t.Errorf("a patch row flagged: %v", f)
 	}
 }

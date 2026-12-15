@@ -129,7 +129,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 				}
 				lh = h
 			} else if noGameplayNews(b, plan, now) {
-				ops, h := noChangeNote(m, leftW)
+				ops, h := noChangeNote(m, quietLine(b, plan, now), leftW)
 				add(ops, pad, cy)
 				lh = h
 			}
@@ -152,7 +152,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		} else if len(plan.CatchUp) > 0 {
 			place1(catchUpCard(m, b, plan.CatchUp, st, inner))
 		} else if noGameplayNews(b, plan, now) {
-			ops, h := noChangeNote(m, inner)
+			ops, h := noChangeNote(m, quietLine(b, plan, now), inner)
 			place1(ops, h, nil)
 		}
 		// The game's own primary intelligence (ADR-0021), right after what
@@ -902,6 +902,9 @@ func rewardsList(b briefing.Briefing) []int {
 		if s.Section != intel.Events || intel.IsOver(s.Title) { // what's over can't be missed
 			continue
 		}
+		if !briefing.TimeBound(s, rewardsNow(b)) {
+			continue // a trailer, or no end date: it's in Events, not Don't Miss Out (v0.92 QA: Valorant's trailer)
+		}
 		// One row per event: "X Event" and "X Event Trailer" are the same
 		// thing (founder, 2026-12-10: no redundancy).
 		k := eventKey(s.Title)
@@ -1230,4 +1233,13 @@ func hasText(ops []Op) bool {
 		}
 	}
 	return false
+}
+
+// rewardsNow: the briefing's own "now" (when its data was fetched), so a
+// replayed or cached briefing judges end dates against its time.
+func rewardsNow(b briefing.Briefing) time.Time {
+	if !b.CachedAt.IsZero() {
+		return b.CachedAt
+	}
+	return time.Now()
 }

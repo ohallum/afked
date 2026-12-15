@@ -239,7 +239,9 @@ func TestNoDatedLeftoversOrRepeats(t *testing.T) {
 		ss[i].Ends = now.Add(5 * time.Hour)
 	}
 	got := rowTexts(Compose(Briefing{GameName: "PUBG", Stories: ss}, now))
-	if strings.Count(got, "Survival Stage") != 1 {
+	// Esports (PGC) never fills the card (R1, v0.92 QA 2026-12-15); the
+	// rule this test began with (no daily repeats) holds trivially.
+	if strings.Count(got, "Survival Stage") != 0 {
 		t.Errorf("daily posts:\n%s", got)
 	}
 }

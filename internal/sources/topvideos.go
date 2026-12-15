@@ -3,6 +3,7 @@ package sources
 import (
 	"context"
 	"encoding/json"
+	"html"
 	"strings"
 	"time"
 )
@@ -86,8 +87,8 @@ func TopVideoItems(b []byte, gameKey string, now time.Time) []Item {
 			role = "official"
 		}
 		out = append(out, Item{
-			ID: id + v.ID, GameKey: gameKey, Title: v.Title, URL: "https://www.youtube.com/watch?v=" + v.ID,
-			Source: v.Channel, Publisher: "YouTube", Category: CatVideo, Kind: "video", Role: role, Official: v.Official,
+			ID: id + v.ID, GameKey: gameKey, Title: html.UnescapeString(v.Title), URL: "https://www.youtube.com/watch?v=" + v.ID,
+			Source: html.UnescapeString(v.Channel), Publisher: "YouTube", Category: CatVideo, Kind: "video", Role: role, Official: v.Official,
 			Views: v.Views, Published: v.Published, Image: v.Thumb,
 		})
 	}

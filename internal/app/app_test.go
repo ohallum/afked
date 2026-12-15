@@ -1879,3 +1879,26 @@ func TestShowGameFetchesThumbnails(t *testing.T) {
 		t.Fatal("the briefing isn't redrawn once its pictures arrive")
 	}
 }
+
+// TestHotkeyHideEarnsNothingAndSaysHowBack (v0.92 QA B89, 2026-12-15):
+// the shortcut's close isn't Time to Play, and the player is told how to
+// bring the briefing back.
+func TestHotkeyHideEarnsNothingAndSaysHowBack(t *testing.T) {
+	f := &fakeFetcher{items: []sources.Item{{ID: "n1", Title: "Patch notes", Published: t0, Source: "steam-news"}}}
+	a, ui, p, now := newApp(t, f)
+	g := detect.Game{Key: "steam-730", Name: "Counter-Strike 2", SteamAppID: 730, PID: 1, Source: "catalog"}
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: g}}}
+	a.Tick(context.Background())
+	waitUpdate(t, a, ui)
+	var told string
+	HiddenNotifier = func(title, body string) { told = body }
+	defer func() { HiddenNotifier = nil }()
+	now.add(30 * time.Second)
+	a.ToggleLast()
+	if n := a.state.XP.DayCount[string(xp.TimeToPlay)]; n != 0 {
+		t.Fatalf("the hotkey's close paid Time to Play (%d)", n)
+	}
+	if !strings.Contains(told, "Alt+Shift+A") {
+		t.Fatalf("no way back said: %q", told)
+	}
+}

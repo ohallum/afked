@@ -2,6 +2,7 @@ package sources
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"net/http"
 	"net/url"
@@ -22,6 +23,7 @@ var ErrCoolingDown = errors.New("source cooling down (Retry-After / circuit brea
 // 6 h). One site failing never stops the others.
 type Polite struct {
 	Base http.RoundTripper
+	h1   map[string]bool // hosts that reset HTTP/2 streams: ask over HTTP/1.1
 	Now  func() time.Time
 
 	mu    sync.Mutex
@@ -80,8 +82,25 @@ func (p *Polite) RoundTrip(req *http.Request) (*http.Response, error) {
 	base := p.Base
 	if base == nil {
 		base = http.DefaultTransport
+		p.mu.Lock()
+		if p.h1[host] {
+			base = http1Transport // this host refuses HTTP/2
+		}
+		p.mu.Unlock()
 	}
 	resp, err := base.RoundTrip(req)
+	if err != nil && isHTTP2Refusal(err) && req.Body == nil {
+		// Some sites reset Go's HTTP/2 streams (Minecraft.net, every fetch
+		// since v0.89: "stream error: INTERNAL_ERROR"). Ask once more over
+		// HTTP/1.1, and remember the host (2026-12-15).
+		p.mu.Lock()
+		if p.h1 == nil {
+			p.h1 = map[string]bool{}
+		}
+		p.h1[host] = true
+		p.mu.Unlock()
+		resp, err = http1Transport.RoundTrip(req)
+	}
 
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -233,4 +252,18 @@ func urlKey(u *url.URL) string {
 	c.RawQuery = q.Encode()
 	c.Fragment = ""
 	return c.String()
+}
+
+// http1Transport: the default transport with HTTP/2 turned off.
+var http1Transport = func() http.RoundTripper {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.ForceAttemptHTTP2 = false
+	t.TLSNextProto = map[string]func(string, *tls.Conn) http.RoundTripper{}
+	return t
+}()
+
+// isHTTP2Refusal: the server reset or refused the HTTP/2 stream.
+func isHTTP2Refusal(err error) bool {
+	s := err.Error()
+	return strings.Contains(s, "stream error") || strings.Contains(s, "http2:") || strings.Contains(s, "INTERNAL_ERROR") || strings.Contains(s, "PROTOCOL_ERROR")
 }

@@ -140,7 +140,7 @@ func (b Briefing) IntelTopics(skip map[int]bool, mode string, now time.Time) []I
 			// 2026-12-12: "the rule needs to carry forward for
 			// everything"): no asides, no past dates, no tag titles, no
 			// sibling games.
-			if !catchOK(*s, now) || otherInSeries(b.GameName, s.Title) || (t.Kind == "patch" && superseded(b, *s) && !samePatch(b, *s)) {
+			if !topicOK(*s, now) || otherInSeries(b.GameName, s.Title) || (t.Kind == "patch" && superseded(b, *s) && !samePatch(b, *s)) {
 				continue
 			}
 			it.Rows = append(it.Rows, IntelRow{Story: s, Index: i, Score: rowScore(*s, rank, primary, opens, now)})
@@ -150,7 +150,7 @@ func (b Briefing) IntelTopics(skip map[int]bool, mode string, now time.Time) []I
 		for _, sec := range []intel.Section{intel.Meta, intel.Guides} {
 			for k := range b.Library[sec] {
 				s := &b.Library[sec][k]
-				if s.Topic == t.ID && modeOK(s.Modes, mode) && catchOK(*s, now) && !otherInSeries(b.GameName, s.Title) {
+				if s.Topic == t.ID && modeOK(s.Modes, mode) && topicOK(*s, now) && !otherInSeries(b.GameName, s.Title) {
 					it.Rows = append(it.Rows, IntelRow{Story: s, Index: base + k, Established: true, Score: rowScore(*s, rank, primary, opens, now) - 0.2})
 				}
 			}
@@ -302,4 +302,15 @@ func (b Briefing) IntelClaims(s Story) bool {
 		return false
 	}
 	return true
+}
+
+// topicOK: a story may be a row of the game's topic module ("For
+// Overwatch 2: Heroes"): catchOK, and not a trailer, video, store post or
+// platform news (v0.92 QA: OW2's Hudson trailer under Heroes).
+func topicOK(s Story, now time.Time) bool {
+	switch intel.TypeOf(s.Item) {
+	case intel.TypeTrailer, intel.TypeVideo, intel.TypeStore, intel.TypePlatform:
+		return false
+	}
+	return catchOK(s, now)
 }

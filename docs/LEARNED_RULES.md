@@ -53,6 +53,23 @@ Every beta finding becomes a general rule that applies to every game. Each rule 
 - `internal/layout:TestNoGameplaySaysSo`.
 - `internal/quality:TestRulesDetect`.
 
+**Amended v0.93 (v0.92 QA, 2026-12-15: "the gate says class 1 = 0; reconcile it with the UI").**
+- **The gate now reads what the player reads.** It splits the rendered Catch Up screen into its blocks and checks every story in each one (`quality.CheckCatchUp`).
+  - Before, it checked only the card's rows, while trailers and promos sat in Don't Miss Out and the topic module.
+  - `-state` replays a player's own `state.json`. The gate used to build a fresh profile only, so it never saw what a returning player sees.
+- **Block rules:**
+  - Card: gameplay.
+  - Next Move: gameplay, or a meta pick (best build, tier list), never a collection guide.
+  - Don't Miss Out: a time-bound opportunity with a known future end, never a trailer, guide, platform news or esports. "End date not stated" is news (F12).
+  - Topic module: no trailers, videos, store or platform posts.
+- **New types:**
+  - guide ("Table of contents: All … buffs", how-tos);
+  - platform (creator monetisation, developer tooling);
+  - TV, film, books and merch are news.
+- **Pro esports** (PGC, PGS, EWC, FNCS, ALGS…) is never filed as an Event. A tournament players can join still is.
+- **Store needs a selling word:** a cosmetic word alone doesn't make a store post. Rust's monthly update "Skin Deep" isn't a sale.
+- **Evidence (founder's cache and state, 58 games):** every R1 check is at 0. `internal/quality:TestGateSeesWhatTheTesterSaw` runs the tester's six v0.92 screens: Roblox ad revenue, PUBG PGC, PoE2 table of contents (card and Next Move), Valorant trailer, OW2 trailer.
+
 ## R2. Meta is never silently empty
 
 **Found:** B37, B38. Meta was empty on 18 of the top 30; OW2's Meta showed a Battle.net recap.
@@ -106,6 +123,18 @@ Every beta finding becomes a general rule that applies to every game. Each rule 
 
 **Checks:** `R4.latest-patch`, `R4.expired-event`, `R4.count-without-rows`.
 
+**Amended v0.93: typed states and expiry everywhere (B81, B29, B84).**
+- When the card has no rows, Catch Up says one typed state (`briefing.QuietState`):
+  - new content, named ("New: HSR Version 4.8 … Special Program");
+  - new from the developers (an official post AFKed can't type, e.g. Rust's "Skin Deep");
+  - "No balance changes since you last played" only when none of that exists;
+  - "Couldn't check" when the check failed.
+- **A read season still shows.** With nothing new that's gameplay, the card shows the current patch or season as "Latest · date", even if read. Example: CoD on the founder's profile.
+- **Expiry runs when the briefing is built** (`briefing.Expired`), so no tab shows a past event. Before, only the card checked. A gameplay post that merely mentions a past date stays.
+- **Date forms and stale words:** "the 16th of November" and "until…" are read as dates. A headline over two days old drops "Today!" and "Tomorrow!".
+- **Feeds that reject HTTP/2** (Minecraft.net, every fetch since v0.89) are asked again over HTTP/1.1.
+- **Evidence (founder's cache and state):** expired 8 → 0; count without rows 7 → 0.
+
 **Status:** 3, 16 and 6 findings respectively. Not fixed yet.
 
 ## R5. A briefing is about its own game and edition
@@ -123,6 +152,16 @@ Every beta finding becomes a general rule that applies to every game. Each rule 
 - Siblings apply to official and edition feeds too.
 
 **Check:** `R5.wrong-game` (must stay 0).
+
+**Amended v0.93: symmetric, from data (B01 regressed in v0.92).**
+- `bnet-wow` (retail) is a default edition and had no guard at all. A base key now uses the edition named like the game.
+- Each edition lists its own anchors (name, aliases, include: Forever adds Undermine and Reals). Every other edition's anchors are its siblings automatically, and the base game's own names never are.
+- **Game siblings are symmetric too:** if A lists B, B gets A.
+- **Matching:**
+  - Phrases match across punctuation ("WoW: Forever").
+  - Own names and sibling names are tagged in one longest-first pass, so "Slay the Spire 2" is StS2's own name, not StS1 plus "2".
+- The app and the gate share one function (`sources.LeadsWithSibling`).
+- **Fixtures:** `internal/sources:TestEditionGuardBothWays` (retail↔Forever↔Classic, Cities: Skylines↔II, StS↔StS2, both directions).
 
 **Evidence:** v0.91.0 had 4 findings on 3 games (RE4, Fallout 4, MH World); v0.92.0 has 0.
 
@@ -146,6 +185,11 @@ Every beta finding becomes a general rule that applies to every game. Each rule 
 **Checks:** `R6.card-copies-tab`, `R6.duplicate-sentence` (the second must stay 0).
 
 **Evidence:** `R6.card-copies-tab` went from 40 findings (27 games) to 20 (17 games), as a side effect of R1. Not fixed yet.
+
+**Amended v0.93 (RC9, B85):**
+- Every shown field is HTML-decoded once when the briefing is built, the YouTube list included.
+- A name repeated at the start of a change ("Chathoa Chathoa") is said once.
+- **New check:** `R6.html-entity` (must stay 0). On the founder's profile it went from 7 to 0.
 
 ## R7. One failure never ends AFKed; a briefing opens fast
 

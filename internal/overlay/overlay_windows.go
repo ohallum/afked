@@ -800,6 +800,11 @@ func (o *Overlay) hide() {
 	winapi.KillTimer(o.hwnd, veilID)
 	winapi.KillTimer(o.hwnd, discordID)
 	winapi.KillTimer(o.hwnd, shareID)
+	// The logo plays from its start every time the briefing comes back
+	// (v0.92 QA B90, 2026-12-15: hidden and shown again, it carried on
+	// from where it was, so the intro never replayed).
+	winapi.KillTimer(o.hwnd, fireID)
+	o.fireOn = false
 	o.land, o.st.MiniLand = lander{}, layout.MiniLand{}
 	winapi.ShowWindow(o.hwnd, winapi.SW_HIDE)
 	o.st = layout.UIState{Expanded: map[int]bool{}}

@@ -13,6 +13,7 @@
 package main
 
 import (
+	"afked/internal/store"
 	"context"
 	"encoding/json"
 	"flag"
@@ -47,11 +48,23 @@ func main() {
 	basePath := flag.String("baseline", "docs/quality/baseline.json", "per-rule maximums")
 	update := flag.Bool("update", false, "lower the baseline to these counts")
 	top := flag.String("top", "docs/quality/top30.txt", "ranked games (listed first in the report)")
+	statePath := flag.String("state", "", "a player's state.json: replay what they've seen and when they played (with -cache)")
 	flag.Parse()
 
 	cat, err := catalog.Load()
 	if err != nil {
 		fail("catalog: %v", err)
+	}
+	var player *store.State
+	if *statePath != "" {
+		bs, err := os.ReadFile(*statePath)
+		if err != nil {
+			fail("state: %v", err)
+		}
+		player = &store.State{}
+		if err := json.Unmarshal(bs, player); err != nil {
+			fail("state: %v", err)
+		}
 	}
 	var results []quality.Result
 	keys := gameKeys(cat, *cache, *only)
@@ -79,7 +92,11 @@ func main() {
 			}
 			now := at.Add(10 * time.Minute)
 			items = sources.Relevant(cat, key, "", nil, items)
-			b := validate.BuildFor(cat, g, key, name, items, now)
+			var gs *store.GameState
+			if player != nil {
+				gs = player.Games[key]
+			}
+			b := validate.BuildForState(cat, g, key, name, items, now, gs)
 			results = append(results, quality.Check(cat, key, b, now))
 		}
 	}
