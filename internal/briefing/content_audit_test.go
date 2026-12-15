@@ -229,3 +229,35 @@ func TestGameIdentityGuard(t *testing.T) {
 		t.Error("the game's own official post was dropped")
 	}
 }
+
+// TestNoEmptyCatchUp: product-quality PQ-13 (2026-12-14). TF2 said "1 new
+// update" and showed no card: a counted update always has a row.
+func TestNoEmptyCatchUp(t *testing.T) {
+	it := auditItem("s", "Smissmas 2026 event is live with new maps and items", "Festive cosmetics and three new maps.", 30*time.Hour)
+	it.Category = sources.CatEvent
+	b := Build(Input{GameKey: "steam-440", GameName: "Team Fortress 2", Now: composeNow, CachedAt: composeNow, Settings: store.Settings{FirstRunLookbackD: 30}, Items: []sources.Item{it}})
+	if b.NewsCount() == 0 {
+		t.Skip("no counted update in this setup")
+	}
+	if len(Compose(b, composeNow).CatchUp) == 0 {
+		t.Fatalf("header counts %d updates, catch-up is empty", b.NewsCount())
+	}
+}
+
+// TestNextMoveIsAnAction: product-quality PQ-04 (2026-12-14). A press
+// headline about an event with no end date, or a "codes" article, is not a
+// move ("Join Fortnite Shatters Records…", "Claim Dont Get Tagged codes").
+func TestNextMoveIsAnAction(t *testing.T) {
+	press := func(id, title string) sources.Item {
+		it := auditItem(id, title, "Details.", 6*time.Hour)
+		it.Official, it.Kind, it.Role, it.Source, it.Category = false, "press", "site", "Game Rant", sources.CatEvent
+		return it
+	}
+	b := Build(Input{GameKey: "g", GameName: "Fortnite", Now: composeNow, CachedAt: composeNow, Settings: store.Settings{FirstRunLookbackD: 30},
+		Items: []sources.Item{press("a", "Fortnite Shatters Records With Out of Time Event"), press("b", "Dont Get Tagged codes (December 2026): free rewards")}})
+	for _, o := range b.Opportunities {
+		if o.Index >= 0 {
+			t.Errorf("press headline as a move: %s %q", o.Kind, o.Text)
+		}
+	}
+}

@@ -344,10 +344,21 @@ func Compose(b Briefing, now time.Time) Plan {
 	// (founder, 2026-12-12, Destiny 2: Bungie's October update and its
 	// September "next chapter" were further down the page). Newest first,
 	// the developer's own posts first, dated, through the same rules.
-	if len(p.CatchUp) == 0 && quietSince(b, now, 14*24*time.Hour) {
+	// Never an empty catch-up under a header that counts updates (PQ-13,
+	// 2026-12-14: TF2, L4D2 and RE4 said "1 new update" with no card):
+	// the newest real stories, dated, through the same rules.
+	counted := b.NewsCount() > 0
+	if len(p.CatchUp) == 0 && (counted || quietSince(b, now, 14*24*time.Hour)) {
+		moves := map[int]bool{}
+		for _, o := range b.Opportunities {
+			moves[o.Index] = true // shown as a move already
+		}
 		var hist []int
 		for i, s := range b.Stories {
-			if s.Earlier && !s.Sponsored && quietOK(s, now) && !otherInSeries(b.GameName, s.Title) && s.Section != intel.Media && s.Section != intel.Viral {
+			if !s.Earlier && (moves[i] || !s.Ends.IsZero() && s.Ends.Before(now)) {
+				continue
+			}
+			if (s.Earlier || counted) && !p.Used[i] && !s.Sponsored && quietOK(s, now) && !otherInSeries(b.GameName, s.Title) && s.Section != intel.Media && s.Section != intel.Viral {
 				hist = append(hist, i)
 			}
 		}

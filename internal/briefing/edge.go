@@ -254,6 +254,12 @@ func opportunities(b Briefing, now time.Time) []Opportunity {
 			continue // nothing to try before it's live; asides aren't moves (founder review 2026-12-12)
 		}
 		switch {
+		case s.Section == intel.Events && !s.Official && s.Confidence < intel.Official && (s.Ends.IsZero() || reCodesPost.MatchString(s.Title)):
+			// A press headline about an event isn't a move without its end
+			// date, and a "codes" article isn't one either (PQ-04,
+			// 2026-12-14: "Join Fortnite Shatters Records…", "Claim Dont Get
+			// Tagged codes").
+			continue
 		case s.Section == intel.Events && (intel.IsClaimable(s.Title+" "+strings.Join(s.Highlights, " ")) || !s.Ends.IsZero()):
 			// Only something a player can actually claim or join before a
 			// deadline (founder, 2026-12-10: "why should this be my next move?").
@@ -578,3 +584,6 @@ func isLatestPatch(b Briefing, s Story) bool {
 	// An older patch's notes are superseded by the Latest Patch card.
 	return s.Category == sources.CatPatch && s.Published.Before(p.Published)
 }
+
+// reCodesPost: a "codes" article (lists of redeem codes for experiences).
+var reCodesPost = regexp.MustCompile(`(?i)\bcodes?\b`)
