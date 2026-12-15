@@ -312,6 +312,14 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 7. Call of Duty › Catch Up: switch every title chip off one by one: when the last goes, all titles are lit and all news shows.
 8. Menu › Help make AFKed better: the banner at the top reads "Players' ideas shape every AFKed update. Add yours."
 
+## AO. v0.92.0: gameplay-only catch-up, own-game news, recovery
+1. Any 5 games: every line of "The 30-second catch-up" is a balance change or new content (mode, map, season, class). No trailer, store post, giveaway, codes, event, esports or headline. Same for Your Next Move.
+2. A game with only events or store news (GTA, Roblox, Fortnite between seasons): no catch-up card; Catch Up says "No balance changes since you last played."
+3. WoW Classic: no WoW Forever, Midnight or retail item anywhere. Cities: Skylines: no Skylines II free weekend. RE4, Fallout 4, MH World: no sibling posts.
+4. Cold-open WoW Classic, Slay the Spire and StS2 (clear `%LOCALAPPDATA%\AFKed\cache\news-*.json` for them first): words in under 2.5 s; pictures may fill in after. Note the times.
+5. If AFKed ever closes on its own: start it again, then send `crash.log`. It should now hold a "previous run … ended without shutting down" block with Windows' error record (module and exception code).
+6. Normal use: afked.log never says "previous run … ended without shutting down" after a normal quit or restart.
+
 ## AN. v0.91.0: v0.90 test fixes
 1. WoW Classic: no WoW Forever video or Midnight/War Within items; Wowhead Classic news shows. MH World: no Wilds/Stories. Cities: Skylines: no CS2. Resident Evil 4: no Veronica/Requiem.
 2. Slay the Spire 2 launches its own briefing; Slay the Spire 1 has no StS2 or Neowsletter posts.

@@ -13,6 +13,7 @@ import (
 	"afked/internal/layout"
 	"afked/internal/notify"
 	"afked/internal/resources"
+	"afked/internal/safe"
 	"afked/internal/sponsor"
 	"afked/internal/update"
 	"context"
@@ -26,6 +27,7 @@ import (
 	"runtime/debug"
 	"sort"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -44,7 +46,7 @@ import (
 )
 
 var (
-	version = "0.91.0"
+	version = "0.92.0"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -194,7 +196,7 @@ func main() {
 		return
 	}
 	logf := openLog(dataDir)
-	captureCrashes(dataDir, logf)
+	cleanExit := captureCrashes(dataDir, logf)
 	st.AppVersion, st.Logf = version, logf // state migrations (v0.71 P0.1)
 	xp.SetInstallSalt(st.InstallSalt())    // signed XP history (v0.71 P0.4)
 	_, statErr := os.Stat(filepath.Join(dataDir, "settings.json"))
@@ -283,10 +285,11 @@ func main() {
 	}
 	a.Log = logf
 	feeds.OnError = func(key string, fd sources.Feed, err error) { logf("feed %s for %s: %v", fd.Name, key, err) }
+	feeds.OnLate = func(key string) { safe.Go("late sources", func() { a.LateSources(key) }) }
 	// Automatic updates: off for Store builds and until the key is built in.
 	upd := &updater{exe: exe, logf: logf, idle: func() bool { return !a.Playing() && !winapi.IsWindowVisible(ov.Window()) }}
 	if !packaged && update.PublicKey != "" {
-		go upd.run(context.Background())
+		safe.Go("upd.run", func() { upd.run(context.Background()) })
 	}
 	a.Opener = winapi.OpenURL
 	ov.Settings = func() store.OverlaySettings { return a.Settings().Overlay }
@@ -591,7 +594,7 @@ func main() {
 		case cmdDemo:
 			showDemo()
 		case cmdUpdates:
-			go func() {
+			safe.Go("main_windows.go:594", func() {
 				msg := "You're running AFKed " + version + ".\n" + brand.Slogan + " " + brand.Support + "\n" + brand.Tagline + "\n\n"
 				switch {
 				case packaged:
@@ -612,7 +615,7 @@ func main() {
 					}
 				}
 				winapi.MessageBox(appName, msg)
-			}()
+			})
 		case cmdAutostart:
 			if packaged {
 				winapi.OpenURL("ms-settings:startupapps") // Store builds: Windows manages startup
@@ -829,7 +832,7 @@ func main() {
 	}
 	ov.CB.PulsePreview = pc.Preview
 	ov.CB.PulseSend = pc.Send
-	go pc.Loop()
+	safe.Go("pc.Loop", func() { pc.Loop() })
 	ov.CB.FixGame = func(key string, pick briefing.GameRef) { go a.FixGame(context.Background(), key, pick) }
 	ov.CB.HotkeyHint = func() string {
 		if t.ActiveHotkey == "" {
@@ -839,7 +842,7 @@ func main() {
 	}
 	t.OnNotifyClick = func() {
 		if k, _ := mutedKey.Swap("").(string); k != "" {
-			go a.UnmuteAndShow(context.Background(), k)
+			safe.Go("a.UnmuteAndShow", func() { a.UnmuteAndShow(context.Background(), k) })
 			return
 		}
 		a.ShowLast()
@@ -1036,7 +1039,7 @@ func main() {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
-	go func() { a.Run(ctx); close(done) }()
+	safe.Go("main_windows.go:1039", func() { a.Run(ctx); close(done) })
 	logf("started %s (data %s, first run %v)", version, dataDir, firstRun)
 
 	switch {
@@ -1054,6 +1057,7 @@ func main() {
 	case <-time.After(3 * time.Second):
 	}
 	t.Remove()
+	cleanExit()
 	logf("stopped")
 }
 
@@ -1294,22 +1298,78 @@ func titleOf(ws []discordapp.Window, h uintptr) string {
 	return ""
 }
 
-// captureCrashes: a fatal error in any goroutine writes its stack to
-// crash.log in the data folder (v0.90 test B64, 2026-12-14: AFKed exited
-// with nothing in afked.log). The file is kept small and sent with
-// diagnostics; the next start notes that a crash happened.
-func captureCrashes(dir string, logf func(string, ...any)) {
+// captureCrashes (class 7, 2026-12-15; v0.91 B76: crash.log held only
+// start headers, and every start claimed a crash):
+//   - a fatal Go error writes its stack to crash.log (SetCrashOutput);
+//   - a recovered panic (safe.Go, window procedures) goes to crash.log and
+//     afked.log, and AFKed carries on;
+//   - "running" marks a run that hasn't shut down. If it's still there at
+//     the next start, the run ended without stopping (a native crash Go
+//     never sees, a kill, a power cut), and Windows' own Application Error
+//     record for AFKed.exe (faulting module, exception code) is copied into
+//     crash.log. Read locally with wevtutil; nothing leaves the PC.
+func captureCrashes(dir string, logf func(string, ...any)) (clean func()) {
 	p := filepath.Join(dir, "crash.log")
-	if fi, err := os.Stat(p); err == nil {
-		logf("previous run crashed at %s: details in crash.log", fi.ModTime().Format(time.RFC3339))
-		if fi.Size() > 256<<10 {
-			_ = os.Rename(p, p+".old")
-		}
+	if fi, err := os.Stat(p); err == nil && fi.Size() > 256<<10 {
+		_ = os.Rename(p, p+".old")
 	}
 	f, err := os.OpenFile(p, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 	if err != nil {
-		return
+		return func() {}
 	}
-	fmt.Fprintf(f, "\n--- AFKed %s started %s ---\n", version, time.Now().Format(time.RFC3339))
+	var mu sync.Mutex
+	write := func(s string) {
+		mu.Lock()
+		defer mu.Unlock()
+		_, _ = f.WriteString(s)
+		_ = f.Sync()
+	}
+	marker := filepath.Join(dir, "running")
+	if b, err := os.ReadFile(marker); err == nil {
+		since := strings.TrimSpace(string(b))
+		logf("previous run (started %s) ended without shutting down; details in crash.log", since)
+		rec := windowsFaultRecord(since)
+		if rec == "" {
+			rec = "(Windows recorded no application error for AFKed.exe: likely ended by a kill, sign-out or power loss)\n"
+		}
+		write(fmt.Sprintf("\n--- previous run started %s ended without shutting down ---\n%s", since, rec))
+	}
+	_ = os.WriteFile(marker, []byte(time.Now().Format(time.RFC3339)), 0o644)
+	write(fmt.Sprintf("\n--- AFKed %s started %s ---\n", version, time.Now().Format(time.RFC3339)))
 	_ = debug.SetCrashOutput(f, debug.CrashOptions{})
+	safe.SetReporter(func(msg string) {
+		write(time.Now().Format(time.RFC3339) + " " + msg + "\n")
+		logf("%s", strings.SplitN(msg, "\n", 2)[0])
+	})
+	return func() { _ = os.Remove(marker) }
+}
+
+// windowsFaultRecord returns Windows' Application Error / .NET Runtime /
+// Windows Error Reporting entries for AFKed.exe since the run started.
+func windowsFaultRecord(since string) string {
+	t0, err := time.Parse(time.RFC3339, since)
+	if err != nil {
+		return ""
+	}
+	q := "*[System[(EventID=1000 or EventID=1001 or EventID=1002) and TimeCreated[@SystemTime>='" + t0.UTC().Format("2006-01-02T15:04:05") + "']]]"
+	c := exec.Command("wevtutil", "qe", "Application", "/q:"+q, "/f:text", "/c:20")
+	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW
+	out, err := c.Output()
+	if err != nil {
+		return ""
+	}
+	var keep []string
+	for _, ev := range strings.Split(string(out), "Event[") {
+		if strings.Contains(strings.ToLower(ev), "afked.exe") {
+			keep = append(keep, "Event["+strings.TrimSpace(ev))
+		}
+	}
+	if len(keep) == 0 {
+		return ""
+	}
+	s := strings.Join(keep, "\n") + "\n"
+	if len(s) > 16<<10 {
+		s = s[:16<<10] + "…\n"
+	}
+	return s
 }

@@ -96,10 +96,11 @@ func TestHumanInterestAndBareUpdates(t *testing.T) {
 		st(4, "Playoffs at the PGL Singapore Major", intel.Community, 88, "official", []intel.Fact{{Kind: "reward", Text: "Team stickers are available in the Major Shop"}}),
 	}}
 	got := rowTexts(Compose(b, impNow))
-	if !strings.Contains(got, "Removed Boulder, Fachwerk, and Shelter") || !strings.Contains(got, "PGL Singapore Major") {
-		t.Errorf("want the real change and the Major:\n%s", got)
+	// The Major is esports: its own tab, never the card (R1, 2026-12-15).
+	if !strings.Contains(got, "Removed Boulder, Fachwerk, and Shelter") {
+		t.Errorf("want the real change:\n%s", got)
 	}
-	for _, bad := range []string{"chicken", "3D-printed", "avx", "Counter-Strike 2 Update"} {
+	for _, bad := range []string{"chicken", "3D-printed", "avx", "Counter-Strike 2 Update", "PGL Singapore Major"} {
 		if strings.Contains(got, bad) {
 			t.Errorf("catch-up shows %q:\n%s", bad, got)
 		}
@@ -292,8 +293,11 @@ func TestQuietGameLatestWord(t *testing.T) {
 		t.Error("status line lost")
 	}
 	p := Compose(b, now)
-	if len(p.CatchUp) < 2 || !strings.Contains(p.CatchUp[0].Text, "Community Update – October") || !strings.Contains(p.CatchUp[1].Text, "Next Chapter") {
-		t.Fatalf("latest word: %q", rowTexts(p))
+	// No gameplay change in months: the card hides (R1, 2026-12-15, founder:
+	// "If no gameplay item exists, say so and hide the card"); the status
+	// line says where the game stands and What's New has Bungie's posts.
+	if len(p.CatchUp) != 0 {
+		t.Fatalf("card for a quiet game: %q", rowTexts(p))
 	}
 	if n := strings.Count(rowTexts(p), "This Week in Destiny") + strings.Count(rowTexts(p), "This Week In Destiny"); n > 1 {
 		t.Errorf("numbered posts repeated:\n%s", rowTexts(p))

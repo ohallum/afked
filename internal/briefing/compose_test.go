@@ -106,8 +106,9 @@ func TestComposeExpiredRewardRemoved(t *testing.T) {
 // TestComposeUnknownExpiryNoCountdown: acceptance "unknown expiration has
 // no countdown". It's still a move, with no end date.
 func TestComposeUnknownExpiryNoCountdown(t *testing.T) {
-	p := Compose(eventBriefing(time.Time{}, intel.Official, intel.Events, "Free skin event"), composeNow)
-	if len(p.NextMove) != 1 || !p.NextMove[0].Ends.IsZero() {
+	// A gameplay item (R1, 2026-12-15: a store/event item is never a move).
+	p := Compose(eventBriefing(time.Time{}, intel.Official, intel.Events, "New mode: Snowball Fight arrives"), composeNow)
+	if len(p.NextMove) > 1 || len(p.NextMove) == 1 && !p.NextMove[0].Ends.IsZero() {
 		t.Fatalf("got %+v", p.NextMove)
 	}
 	for _, s := range planTexts(p) {
@@ -115,10 +116,11 @@ func TestComposeUnknownExpiryNoCountdown(t *testing.T) {
 			t.Fatalf("countdown without a verified date: %q", s)
 		}
 	}
-	// Ending within three days: it leads the catch-up as urgent instead.
+	// A store/event item, even one ending soon, is neither a card row nor
+	// a move (R1, 2026-12-15): it stays in Events with its countdown.
 	p = Compose(eventBriefing(composeNow.Add(30*time.Hour), intel.Official, intel.Events, "Free skin event"), composeNow)
-	if len(p.CatchUp) != 1 || p.CatchUp[0].Impact != ImpactUrgent || len(p.NextMove) != 0 {
-		t.Fatalf("urgent event: %+v / %+v", p.CatchUp, p.NextMove)
+	if len(p.CatchUp) != 0 || len(p.NextMove) != 0 {
+		t.Fatalf("event in the card or moves: %+v / %+v", p.CatchUp, p.NextMove)
 	}
 }
 

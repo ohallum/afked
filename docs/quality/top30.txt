@@ -1,0 +1,35 @@
+# Re-ranked top 30 (founder audit, 2026-12-15: Steam concurrent players +
+# Twitch 30-day hours). The quality gate checks every catalog game; these
+# are reported first. WoW Classic and Honkai: Star Rail left the top 30
+# (still checked). Next cycle: GTA VI, Escape from Tarkov, World of Tanks,
+# Rocket League, AION 2.
+bnet-wow@forever      # 1 WoW Forever
+steam-730             # 2 Counter-Strike 2
+riot-lol              # 3 League of Legends
+steam-570             # 4 Dota 2
+epic-fortnite         # 5 Fortnite
+steam-271590          # 6 Grand Theft Auto V
+riot-valorant         # 7 VALORANT
+ggg-poe2              # 8 Path of Exile 2
+bnet-overwatch2       # 9 Overwatch 2
+mojang-minecraft      # 10 Minecraft
+steam-578080          # 11 PUBG: BATTLEGROUNDS
+roblox                # 12 Roblox
+bnet-wow              # 13 World of Warcraft (retail)
+steam-1938090         # 14 Call of Duty
+steam-381210          # 15 Dead by Daylight
+steam-2767030         # 16 Marvel Rivals
+steam-1422450         # 17 Deadlock
+steam-1172470         # 18 Apex Legends
+riot-tft              # 19 Teamfight Tactics
+steam-4080220         # 20 EA SPORTS FC 27
+steam-252490          # 21 Rust
+steam-359550          # 22 Rainbow Six Siege
+bnet-hearthstone      # 23 Hearthstone
+steam-2507950         # 24 Delta Force
+steam-230410          # 25 Warframe
+steam-2868840         # 26 Slay the Spire 2
+jagex-osrs            # 27 Old School RuneScape
+steam-1808500         # 28 ARC Raiders
+mihoyo-genshin        # 29 Genshin Impact
+bnet-diablo4          # 30 Diablo IV

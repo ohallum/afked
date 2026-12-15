@@ -9,6 +9,7 @@ import (
 	"afked/internal/notify"
 	"afked/internal/personality"
 	"afked/internal/resources"
+	"afked/internal/safe"
 	"afked/internal/sponsor"
 	"context"
 	"errors"
@@ -268,7 +269,7 @@ func (a *App) SetSettings(s store.Settings) {
 // snapshot and one registry read every PollEvery.
 func (a *App) Run(ctx context.Context) {
 	a.xpAppStart()
-	go a.prefetchLoop(ctx)
+	safe.Go("a.prefetchLoop", func() { a.prefetchLoop(ctx) })
 	t := time.NewTicker(a.PollEvery)
 	defer t.Stop()
 	for {
@@ -399,10 +400,10 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 		// onStart): a fast answer then refreshes what the player sees.
 		defer func() {
 			a.bg.Add(1)
-			go func() {
+			safe.Go("app.go:402", func() {
 				defer a.bg.Done()
 				a.resolveSteam(ctx, g)
-			}()
+			})
 		}()
 	}
 
@@ -497,7 +498,7 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 		return
 	}
 	a.bg.Add(1)
-	go func() {
+	safe.Go("app.go:500", func() {
 		defer a.bg.Done()
 		// The loading bar: every source check advances it (throttled).
 		var last time.Time
@@ -573,7 +574,7 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 			}
 		}
 		a.present(nb, false)
-	}()
+	})
 }
 
 // launcherLastPlayed returns the launcher's last-played time for a game,
@@ -818,7 +819,7 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 		b.Resources = a.mergeFavToolsLocked(g.Key, a.Resources(g.Key)) // a.mu held: no ResourcesFor (it locks)
 	}
 	if a.touchFavoritesLocked(g.Name, items) {
-		go a.saveState()
+		safe.Go("a.saveState", func() { a.saveState() })
 	}
 	if gs := a.state.Games[g.Key]; gs != nil {
 		// Read before and materially changed since: UPDATED, unread again
@@ -995,6 +996,7 @@ func (a *App) installedLocked(played []briefing.GameRef) []briefing.GameRef {
 // ShowGame opens a game's latest briefing from its local cache (drawer ›
 // My Games). Nothing is marked as seen: it's a look, not a launch.
 func (a *App) ShowGame(key string) bool {
+	safe.Did("open briefing " + key)
 	a.mu.Lock()
 	if a.active != nil && a.active.game.Key == key {
 		a.mu.Unlock()
@@ -1044,11 +1046,11 @@ func (a *App) ShowGame(key string) bool {
 	if fresh {
 		defer func() {
 			a.bg.Add(1)
-			go func() {
+			safe.Go("app.go:1047", func() {
 				defer a.bg.Done()
 				a.RefreshNow(sctx, key)
 				a.settleShown(key)
-			}()
+			})
 		}()
 	}
 	var items []sources.Item
@@ -1063,11 +1065,11 @@ func (a *App) ShowGame(key string) bool {
 	if stale {
 		defer func() {
 			a.bg.Add(1)
-			go func() {
+			safe.Go("app.go:1066", func() {
 				defer a.bg.Done()
 				a.RefreshInPlace(sctx, key)
 				a.settleShown(key)
-			}()
+			})
 		}()
 	}
 	g := detect.Game{Key: key, Name: gs.Name, SteamAppID: gs.SteamAppID}
@@ -1084,7 +1086,7 @@ func (a *App) ShowGame(key string) bool {
 		// refresh). Fetch them now and redraw.
 		appID := gs.SteamAppID
 		a.bg.Add(1)
-		go func() {
+		safe.Go("app.go:1087", func() {
 			defer a.bg.Done()
 			if a.prefetchImages(key, appID, items) == 0 {
 				return
@@ -1095,7 +1097,7 @@ func (a *App) ShowGame(key string) bool {
 			if on && cur.GameKey == key {
 				a.UI.Update(cur)
 			}
-		}()
+		})
 	}
 	return true
 }
@@ -1256,9 +1258,29 @@ func (a *App) refresh(ctx context.Context, key string, appID int) ([]sources.Ite
 	if err := a.Store.SaveNews(key, store.CachedNews{FetchedAt: a.Now(), Items: merged}); err != nil {
 		a.Log("save cache: %v", err)
 	}
-	prog.Add(1)
-	a.prefetchImages(key, appID, merged)
-	prog.Step()
+	if sources.IsBackground(ctx) {
+		prog.Add(1)
+		a.prefetchImages(key, appID, merged)
+		prog.Step()
+		return merged, nil
+	}
+	// A player is waiting: the words show now and the pictures fill in
+	// their reserved space as they arrive (class 7, 2026-12-15: every
+	// thumbnail was downloaded before the briefing showed; StS 6.6 s,
+	// WoW Classic 7.4 s cold).
+	a.bg.Add(1)
+	safe.Go("pictures", func() {
+		defer a.bg.Done()
+		if a.prefetchImages(key, appID, merged) == 0 {
+			return
+		}
+		a.mu.Lock()
+		cur, on := a.last, a.lastVisible
+		a.mu.Unlock()
+		if on && cur.GameKey == key {
+			a.UI.Update(cur)
+		}
+	})
 	return merged, nil
 }
 
@@ -1653,7 +1675,7 @@ func (a *App) SetIntelPrefs(key string, p store.IntelPrefs) {
 		if pr := a.IntelProfile(key); pr != nil && pr.Pins != nil && pr.Pins.Filter {
 			defer func() {
 				a.bg.Add(1)
-				go func() { defer a.bg.Done(); a.ShowGame(key) }() // rebuilt with the chosen titles
+				safe.Go("show game", func() { defer a.bg.Done(); a.ShowGame(key) }) // rebuilt with the chosen titles
 			}()
 		}
 	}
@@ -2223,13 +2245,13 @@ func (a *App) FixSearch(ctx context.Context, key, q string) {
 	}
 	a.setFix(key, briefing.FixSearch{Query: q, Searching: true})
 	a.bg.Add(1)
-	go func() {
+	safe.Go("app.go:2226", func() {
 		defer a.bg.Done()
 		ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
 		defer cancel()
 		res, err := a.FixCandidates(ctx, q)
 		a.setFix(key, briefing.FixSearch{Query: q, Results: res, Failed: err != nil && len(res) == 0})
-	}()
+	})
 }
 
 // setFix stores the search state and updates the briefing on screen.
@@ -3126,4 +3148,16 @@ func sameStrings(a, b []string) bool {
 		}
 	}
 	return true
+}
+
+// LateSources: sources still loading when the briefing showed (load
+// budget) have arrived with news; redraw it in place if it's still on
+// screen. A refresh already running for the game is waited out.
+func (a *App) LateSources(key string) {
+	for try := 0; try < 4 && a.visibleFor(key); try++ {
+		if a.RefreshInPlace(context.Background(), key) {
+			return
+		}
+		time.Sleep(time.Second)
+	}
 }

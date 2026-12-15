@@ -140,7 +140,7 @@ func Compose(b Briefing, now time.Time) Plan {
 	}
 
 	// 3. The AFKed Edge (already the strongest single discovery).
-	if e := b.Edge; e != nil && !p.Used[e.Index] && !b.IntelClaims(e.Story) && catchOK(e.Story, now) {
+	if e := b.Edge; e != nil && !p.Used[e.Index] && !b.IntelClaims(e.Story) && cardOK(e.Story, now) {
 		r := CatchRow{Kind: "edge", Text: e.Headline, Do: keepDo(e.Do), Source: articleSource(e.Story), Article: e.Story.IsArticle(), Index: e.Index}
 		// A change story says its changes, as every other row does (founder,
 		// 2026-12-12: the Dec 11 hotfixes row was its headline only).
@@ -238,7 +238,7 @@ func Compose(b Briefing, now time.Time) Plan {
 			if Importance(c.s) == ImportanceAside {
 				continue // asides never take a catch-up slot (an empty catch-up beats filler)
 			}
-			if !catchOK(c.s, now) {
+			if !cardOK(c.s, now) {
 				continue // a hidden spoiler, a title that says nothing, or a date already passed
 			}
 			if sk := skeleton(c.s.Title); seenSkel[sk] && len(changeKeys(c.s.Facts, nameWords(b.GameName))) == 0 {
@@ -395,6 +395,9 @@ func Compose(b Briefing, now time.Time) Plan {
 	addMove := func(a Action) {
 		if a.Text == "" || p.Used[a.Index] {
 			return
+		}
+		if st, ok := b.StoryAt(a.Index); ok && !Gameplay(st) {
+			return // a move is something to do because the game changed (R1: never a headline, trailer, codes post or recap)
 		}
 		if st, ok := b.StoryAt(a.Index); ok && b.IntelClaims(st) {
 			return // shown with its answer in the game's intelligence module
@@ -759,6 +762,9 @@ func doFor(s Story, now time.Time) string {
 // change. Only the patch's own numbers; no numbers, no sizes.
 func patchRow(b Briefing, now time.Time, pins ...string) (CatchRow, bool) {
 	pt := b.LatestPatch
+	if !Gameplay(*pt) {
+		return CatchRow{}, false // a cosmetic store update tagged as a patch (ARC Raiders, 2026-12-15)
+	}
 	tl := PatchTLDR(pt)
 	if len(tl) == 0 {
 		return CatchRow{}, false
@@ -1245,6 +1251,11 @@ func catchOK(s Story, now time.Time) bool {
 		!EventPassed(s, now) && (s.Published.IsZero() || now.Sub(s.Published) <= catchMaxAge)
 }
 
+// cardOK: a story may be a row of the 30-second card: gameplay (R1) and
+// everything catchOK asks. The game's topic module (XP events, guides)
+// uses catchOK alone.
+func cardOK(s Story, now time.Time) bool { return Gameplay(s) && catchOK(s, now) }
+
 // catchMaxAge: the oldest story a catch-up row may be (a quiet game's
 // dated "Latest" rows reach back a year).
 const catchMaxAge = 60 * 24 * time.Hour
@@ -1598,7 +1609,7 @@ func clauseOf(c string) string {
 // age, up to a year (nothing older than a year is shown as current;
 // content audit 2026-12-14 R7).
 func quietOK(s Story, now time.Time) bool {
-	return !isVideo(s) && Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now) &&
+	return Gameplay(s) && !isVideo(s) && Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now) &&
 		!EventPassed(s, now) && (s.Published.IsZero() || now.Sub(s.Published) <= 365*24*time.Hour)
 }
 
@@ -1629,6 +1640,24 @@ func labelTitle(b Briefing, r *CatchRow, s Story) {
 }
 
 // isVideo: a video story, whatever section its description earned it.
+// Gameplay: the story changes how the game plays (LEARNED_RULES R1,
+// 2026-12-15). Only these fill the 30-second card, its first row and Your
+// Next Move; trailers, store posts, events, esports, videos and news keep
+// their own tabs.
+//
+// A story typed as news still counts when the engine filed it as an update
+// or meta guide and parsed changes from it ("Tier Token Grouping": how the
+// new raid tier's loot works).
+func Gameplay(s Story) bool {
+	switch intel.TypeOf(s.Item) {
+	case intel.TypeBalance, intel.TypeContent:
+		return true
+	case intel.TypeNews:
+		return (s.Section == intel.Updates || s.Section == intel.Meta) && (len(s.Facts) > 0 || len(s.Highlights) > 0 || len(s.Groups) > 0)
+	}
+	return false
+}
+
 func isVideo(s Story) bool {
 	return s.Kind == "video" || s.Category == sources.CatVideo || s.Section == intel.Media
 }
@@ -1642,3 +1671,17 @@ var (
 	reRelDay = regexp.MustCompile(`(?i)\b(starts?|begins?|kicks? off|arrives?|launch(es)?|goes live|live|returns?|coming)\s+(tomorrow|tonight|today|this weekend|in \d+ (hours?|days))\b|\b(tomorrow|tonight)!?$`)
 	reStage  = regexp.MustCompile(`(?i)\b(playoffs?|grand finals?|semi-?finals?|quarter-?finals?|group stage|swiss stage|stage [1-3]|opening stage|elimination stage|main event)\b`)
 )
+
+// HasGameplay: some unseen story changes how the game plays (the card
+// shows only those; with none it hides and says so).
+func (b Briefing) HasGameplay(now time.Time) bool {
+	if b.LatestPatch != nil && b.LatestPatchNew && Gameplay(*b.LatestPatch) {
+		return true
+	}
+	for _, s := range b.Stories {
+		if !s.Earlier && !s.Sponsored && Gameplay(s) {
+			return true
+		}
+	}
+	return false
+}

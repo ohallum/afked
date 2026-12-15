@@ -6,6 +6,7 @@ package sources
 // background refresh runs when it is older than TTL; launch never waits.
 
 import (
+	"afked/internal/safe"
 	"context"
 	"fmt"
 	"io"
@@ -50,7 +51,7 @@ func (d *DataFile) Bytes() []byte {
 	}
 	if (d.data == nil || time.Since(d.fetched) > d.TTL) && !d.refreshing && time.Since(d.failedAt) > time.Hour {
 		d.refreshing = true
-		go d.refresh()
+		safe.Go("d.refresh", func() { d.refresh() })
 	}
 	return d.data
 }

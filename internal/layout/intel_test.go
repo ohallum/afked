@@ -80,8 +80,9 @@ func TestDiscoverIsBuiltForTheGame(t *testing.T) {
 	if !strings.Contains(tx, "For Call of Duty") || !strings.Contains(tx, "Best Loadouts") {
 		t.Fatalf("Catch Up has no Call of Duty intelligence module:\n%s", tx)
 	}
-	if !strings.Contains(tx, "Warzone") || !strings.Contains(tx, "Zombies") {
-		t.Fatal("no mode switch for Call of Duty")
+	// Call of Duty switches by title (MW4, BO7, WZ… since v0.89), not mode.
+	if !strings.Contains(tx, "Warzone") || !strings.Contains(tx, "BO7") || !strings.Contains(tx, "WZ") {
+		t.Fatalf("no mode switch for Call of Duty:\n%s", tx)
 	}
 
 	// WoW Forever: the founder's hotfix article lands in Patch Notes with

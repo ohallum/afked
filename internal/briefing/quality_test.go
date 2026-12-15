@@ -24,13 +24,21 @@ func TestQualityFindsFounderDefects(t *testing.T) {
 		st(0, "EA SPORTS FC 27 pre-order bonuses revealed", intel.Guides, 99, "press", nil),
 	}}
 	r := Quality(noisy, impNow)
-	if !hasCheck(r, "low-value lead") {
-		t.Fatalf("the pre-order lead isn't flagged: %v", r.Findings)
+	// A pre-order post can't lead any more (R1, 2026-12-15): the card is
+	// hidden, and that's no defect when nothing gameplay is new.
+	if hasCheck(r, "low-value lead") || hasCheck(r, "empty catch-up") || len(Compose(noisy, impNow).CatchUp) != 0 {
+		t.Fatalf("pre-order: %v", r.Findings)
 	}
+	noisy.Stories = append(noisy.Stories, st(1, "Mage Buffs in Hotfixes", intel.Updates, 50, "press", []intel.Fact{{Kind: "buff", Text: "Frostbolt damage increased by 5%"}}))
+	noisy.Stories[1].Spoiler = true // hides the change, so the card is empty while one exists
+	if r2 := Quality(noisy, impNow); !hasCheck(r2, "empty catch-up") {
+		t.Fatalf("an empty card over a hidden change isn't flagged: %v", r2.Findings)
+	}
+	noisy.Stories = noisy.Stories[:1]
 	clean := Briefing{GameName: "WoW Forever", Stories: []Story{
 		st(0, "Mage Buffs in Hotfixes", intel.Updates, 99, "press", []intel.Fact{{Kind: "buff", Text: "Frostbolt damage increased by 5%"}}),
 	}}
-	if rc := Quality(clean, impNow); rc.Score <= r.Score || hasCheck(rc, "low-value lead") || hasCheck(rc, "chip polarity") {
+	if rc := Quality(clean, impNow); rc.Score < r.Score || hasCheck(rc, "low-value lead") || hasCheck(rc, "chip polarity") {
 		t.Fatalf("clean %.0f %v vs noisy %.0f", rc.Score, rc.Findings, r.Score)
 	}
 	// Broken text, as the founder saw it.
@@ -48,9 +56,10 @@ func TestQualityFindsFounderDefects(t *testing.T) {
 			t.Errorf("a clean line is flagged: %v", got)
 		}
 	}
-	// Stories but no catch-up rows (TF2).
+	// News but no gameplay change: the hidden card is right, not a defect
+	// (R1, 2026-12-15). The spoiler case above covers the real defect.
 	empty := Briefing{GameName: "Team Fortress 2", Stories: []Story{st(0, "Community spotlight: hats of the week", intel.Community, 10, "community", nil)}}
-	if !hasCheck(Quality(empty, impNow), "empty catch-up") && len(Compose(empty, impNow).CatchUp) == 0 {
-		t.Fatal("an empty catch-up over news isn't flagged")
+	if hasCheck(Quality(empty, impNow), "empty catch-up") {
+		t.Fatal("a hidden card with no gameplay change is flagged")
 	}
 }

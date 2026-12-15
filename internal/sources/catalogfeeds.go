@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"sort"
 	"strings"
 
 	"afked/internal/catalog"
@@ -211,18 +212,33 @@ func AboutAnotherGame(it Item, terms, other []string) bool {
 	if len(own) > 0 {
 		ownTerms = own // an edition: "WoW Forever" names World of Warcraft, not WoW Classic
 	}
-	if len(sib) > 0 && MentionsAny(it.Title, sib) && !MentionsAny(withoutAny(it.Title, sib), ownTerms) {
-		return true // "Slay the Spire 2 …" names Slay the Spire only inside the sibling's name
-	}
-	// A headline that doesn't name this game, over a summary about a
-	// sibling ("Monster Hunter news": "Monster Hunter Stories 3 … is
-	// available from today"; v0.90 test B65, 2026-12-14).
-	if len(sib) > 0 && !MentionsAny(it.Title, ownTerms) {
-		sum := it.Summary
-		if len(sum) > 300 {
-			sum = sum[:300]
+	if len(sib) > 0 && MentionsAny(it.Title, sib) {
+		// Sibling names are marked in place, so both positions come from
+		// the same text.
+		marked := markAny(it.Title, sib, " zzsibling ")
+		ownAt := firstMention(marked, ownTerms)
+		if ownAt < 0 {
+			return true // "Slay the Spire 2 …" names Slay the Spire only inside the sibling's name
 		}
-		if MentionsAny(sum, sib) && !MentionsAny(sum, ownTerms) {
+		// The first game a headline names is its subject (LEARNED_RULES R5,
+		// 2026-12-15: WoW Classic kept "New WoW Stats for WoW: Forever,
+		// Midnight and MoP Classic" because Classic came last).
+		if sibAt := firstMention(marked, []string{"zzsibling"}); sibAt >= 0 && sibAt < ownAt {
+			return true
+		}
+	}
+	// A headline that doesn't name this game, over a body about a sibling
+	// ("Monster Hunter news" over "Monster Hunter Stories 3 … is available
+	// from today", B65; Cities: Skylines' "Franchise Bundle" over "Try
+	// Cities: Skylines II this weekend for free", 2026-12-15). The body is
+	// the summary's start and the item's highlights.
+	if len(sib) > 0 && !MentionsAny(it.Title, ownTerms) {
+		body := it.Summary
+		if len(body) > 300 {
+			body = body[:300]
+		}
+		body += " " + strings.Join(it.Highlights, " ")
+		if MentionsAny(body, sib) && !MentionsAny(withoutAny(body, sib), ownTerms) {
 			return true
 		}
 	}
@@ -324,4 +340,35 @@ func withoutAny(text string, phrases []string) string {
 		}
 	}
 	return text
+}
+
+// markAny replaces every phrase (case-insensitive, longest first) with mark.
+func markAny(text string, phrases []string, mark string) string {
+	ps := append([]string(nil), phrases...)
+	sort.SliceStable(ps, func(i, j int) bool { return len(ps[i]) > len(ps[j]) })
+	for _, p := range ps {
+		if p == "" {
+			continue
+		}
+		if re, err := regexp.Compile(`(?i)` + regexp.QuoteMeta(p)); err == nil {
+			text = re.ReplaceAllString(text, mark)
+		}
+	}
+	return text
+}
+
+// firstMention: the word position of the first keyword the text names
+// (-1 if none).
+func firstMention(text string, keywords []string) int {
+	t := " " + normWords(text) + " "
+	best := -1
+	for _, k := range keywords {
+		if k = normWords(k); k == "" {
+			continue
+		}
+		if i := strings.Index(t, " "+k+" "); i >= 0 && (best < 0 || i < best) {
+			best = i
+		}
+	}
+	return best
 }

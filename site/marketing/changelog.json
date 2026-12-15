@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.92.0",
+  "date": "2026-12-15",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "The 30-second catch-up shows only changes to how the game plays: balance changes, new modes, maps and content. Trailers, store posts, events and esports stay in their own tabs, and when nothing changed it says so."
+   },
+   {
+    "kind": "fix",
+    "text": "Each game shows only its own news: a headline that leads with another game or edition, or a post whose text is about a sequel, stays out."
+   },
+   {
+    "kind": "fix",
+    "text": "Briefings open faster: words first, pictures and slow sources fill in as they arrive."
+   },
+   {
+    "kind": "fix",
+    "text": "AFKed recovers from errors instead of closing, and records what went wrong if it ever does."
+   }
+  ]
+ },
+ {
   "version": "0.91.0",
   "date": "2026-12-14",
   "changes": [

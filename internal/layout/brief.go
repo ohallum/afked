@@ -128,6 +128,10 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 					addHit(x, pad, cy)
 				}
 				lh = h
+			} else if noGameplayNews(b, plan, now) {
+				ops, h := noChangeNote(m, leftW)
+				add(ops, pad, cy)
+				lh = h
 			}
 			if rows := watchRows(b, "top", now, favSet(st)); len(rows) > 0 {
 				total := len(rows)
@@ -147,6 +151,9 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			}
 		} else if len(plan.CatchUp) > 0 {
 			place1(catchUpCard(m, b, plan.CatchUp, st, inner))
+		} else if noGameplayNews(b, plan, now) {
+			ops, h := noChangeNote(m, inner)
+			place1(ops, h, nil)
 		}
 		// The game's own primary intelligence (ADR-0021), right after what
 		// changed: what this game's players check before they play.

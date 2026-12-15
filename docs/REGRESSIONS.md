@@ -530,3 +530,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | B23: never "Checking what changed…" above stories already shown | internal/layout:TestNoCheckingBesideStories |
 | 2026-12-14 | B70: EA SPORTS FC gets football copy, not racing's "Engines on. Go race." | internal/personality:TestFootballIsNotRacing |
 | 2026-12-15 | A link-check timeout or 401/403 never hides a tool (Call of Duty hub lost its tools after callofduty.com timed out from CI) | internal/resources:TestTimeoutIsNotGone |
+| 2026-12-15 | R1: one item-type classifier; trailers, store, events, esports and news never fill the card or Next Move (B49/B66/B68…) | internal/intel:TestTypeOf |
+| 2026-12-15 | R1: no gameplay change, no card; Catch Up says "No balance changes since you last played." | internal/layout:TestNoGameplaySaysSo |
+| 2026-12-15 | Quality gate rules detect the v0.91 audit defects (sibling lead, body-only sibling, headings, duplicates, copies, move verbs) | internal/quality:TestRulesDetect |
+| 2026-12-15 | B64/B76: a goroutine panic is recovered and written to crash.log with the last action | internal/safe:TestPanicIsRecovered |
+| 2026-12-15 | Cold load: one slow source doesn't hold a briefing back; it lands later and redraws | internal/sources:TestLoadBudget |

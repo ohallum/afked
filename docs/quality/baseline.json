@@ -1,0 +1,11 @@
+{
+  "updated": "2026-12-15",
+  "max": {},
+  "zero": [
+    "R1.card-gameplay",
+    "R1.move-gameplay",
+    "R1.move-verb",
+    "R5.wrong-game",
+    "R6.duplicate-sentence"
+  ]
+}

@@ -456,3 +456,24 @@ func ToggleTitle(effective, values []string, v string) []string {
 	}
 	return out
 }
+
+// NoGameplayLine: what the card says instead of showing, when news came in
+// but none of it changes how the game plays (founder spec, v0.90/v0.91
+// audits: "hidden when there are no gameplay changes").
+const NoGameplayLine = "No balance changes since you last played."
+
+func noGameplayNews(b briefing.Briefing, plan briefing.Plan, now time.Time) bool {
+	return len(plan.CatchUp) == 0 && b.NewsCount() > 0 && !b.HasGameplay(now)
+}
+
+// noChangeNote: one quiet line where the card would be.
+func noChangeNote(m Measurer, w float64) ([]Op, float64) {
+	T := Theme
+	var ops []Op
+	y := 4.0
+	for _, ln := range Wrap(m, NoGameplayLine, FontBody, w, 2) {
+		ops = append(ops, Op{Kind: OpText, X: 0, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+		y += lineH(FontBody)
+	}
+	return ops, y + 4
+}

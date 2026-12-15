@@ -265,3 +265,15 @@ func TestNoCheckingBesideStories(t *testing.T) {
 		}
 	}
 }
+
+// TestNoGameplaySaysSo (R1, 2026-12-15): news came in but none of it is a
+// gameplay change: no card, one line saying so.
+func TestNoGameplaySaysSo(t *testing.T) {
+	b := briefing.Build(briefing.Input{GameKey: "steam-440", GameName: "Team Fortress 2", Now: catchNow, CachedAt: catchNow,
+		Items:    []sources.Item{item("s", "Community spotlight: the hats of the week", "Steam", sources.CatNews, 24*time.Hour, "Fan art.")},
+		Settings: store.Settings{FirstRunLookbackD: 30}})
+	tx := texts(Build(b, UIState{}, ApproxMeasurer{}, 560, 1e5, catchNow))
+	if b.NewsCount() > 0 && (!strings.Contains(tx, NoGameplayLine) || strings.Contains(tx, "The 30-second catch-up")) {
+		t.Fatalf("no-gameplay briefing:\n%s", tx)
+	}
+}

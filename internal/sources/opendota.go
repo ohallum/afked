@@ -9,6 +9,7 @@ package sources
 // VALIDATION.md (re-review before any paid sponsorship goes live).
 
 import (
+	"afked/internal/safe"
 	"context"
 	"encoding/json"
 	"errors"
@@ -129,7 +130,7 @@ func (o *OpenDota) Snapshot() *OpenDotaSnapshot {
 	stale := o.snap == nil || now.Sub(o.snap.Fetched) > ttl
 	if stale && !o.refreshing && now.Sub(o.failedAt) > time.Hour {
 		o.refreshing = true
-		go o.refresh()
+		safe.Go("o.refresh", func() { o.refresh() })
 	}
 	return o.snap
 }

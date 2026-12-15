@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"afked/internal/briefing"
+	"afked/internal/safe"
 	"bytes"
 	"context"
 	"image"
@@ -53,7 +54,7 @@ func (o *Overlay) labSource() {
 		return
 	}
 	key := s.Game.Key
-	go func() {
+	safe.Go("lab_windows.go:56", func() {
 		b, ok := o.Lab.Briefing(key)
 		if !ok {
 			return
@@ -62,7 +63,7 @@ func (o *Overlay) labSource() {
 		o.labSrc = &b
 		o.mu.Unlock()
 		winapi.PostMessage(o.hwnd, msgLabSrc, 0, 0)
-	}()
+	})
 }
 
 // OpenBuildLab opens Build Lab with a build ready to customize (from
@@ -94,7 +95,7 @@ func (o *Overlay) openLab(game string) {
 	o.syncLab()
 	o.labSource()
 	if o.Lab.UseTool != nil && s.Tool != "" {
-		go o.Lab.UseTool(s.Tool, s.Game.Key)
+		safe.Go("o.Lab.UseTool", func() { o.Lab.UseTool(s.Tool, s.Game.Key) })
 	}
 	o.relayout()
 }
@@ -147,7 +148,7 @@ func (o *Overlay) labCommand(cmd string) {
 			s.Dirty = true
 			s.Notice = "Make it yours, then Save"
 			if o.Lab.UseTool != nil {
-				go o.Lab.UseTool(d.Tool, d.Game)
+				safe.Go("o.Lab.UseTool", func() { o.Lab.UseTool(d.Tool, d.Game) })
 			}
 			o.relayout()
 		}
@@ -189,7 +190,7 @@ func (o *Overlay) labCommand(cmd string) {
 	cur := s.Draft
 	switch {
 	case eff.UseTool && o.Lab.UseTool != nil:
-		go o.Lab.UseTool(s.Tool, s.Game.Key)
+		safe.Go("o.Lab.UseTool", func() { o.Lab.UseTool(s.Tool, s.Game.Key) })
 	case eff.Save && o.Lab.Save != nil:
 		s.Draft = o.Lab.Save(cur)
 		s.Dirty = false
@@ -201,7 +202,7 @@ func (o *Overlay) labCommand(cmd string) {
 				}
 			}
 			if o.Lab.UseTool != nil {
-				go o.Lab.UseTool(s.Tool, s.Game.Key)
+				safe.Go("o.Lab.UseTool", func() { o.Lab.UseTool(s.Tool, s.Game.Key) })
 			}
 		}
 	case eff.Duplicate && o.Lab.Duplicate != nil:
@@ -231,7 +232,7 @@ func (o *Overlay) labCommand(cmd string) {
 				b = x
 			}
 		}
-		go o.Lab.Compared(a, b)
+		safe.Go("o.Lab.Compared", func() { o.Lab.Compared(a, b) })
 	case eff.CopyCode, eff.CopyLink:
 		p := buildlab.PayloadOf(cur)
 		var text string
@@ -244,7 +245,7 @@ func (o *Overlay) labCommand(cmd string) {
 		if err != nil || !winapi.SetClipboardText(o.hwnd, text) {
 			s.Notice = "Couldn't copy (the clipboard was busy)"
 		} else if o.Lab.Shared != nil {
-			go o.Lab.Shared(cur)
+			safe.Go("o.Lab.Shared", func() { o.Lab.Shared(cur) })
 		}
 	case eff.SaveFile && o.Lab.SaveFile != nil:
 		if p, err := o.Lab.SaveFile(cur); err == nil {
@@ -346,11 +347,11 @@ func (o *Overlay) prefetchTalentIcons() {
 	if len(urls) == 0 || !o.iconsLoading.CompareAndSwap(false, true) {
 		return
 	}
-	go func() {
+	safe.Go("lab_windows.go:349", func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		o.Images.Prefetch(ctx, urls)
 		o.iconsLoading.Store(false)
 		winapi.PostMessage(o.hwnd, msgXP, 0, 0) // redraw with the icons
-	}()
+	})
 }

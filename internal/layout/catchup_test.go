@@ -28,7 +28,8 @@ func TestOverviewEachStoryOnce(t *testing.T) {
 	for _, d := range []string{DepthQuick, DepthFull} {
 		for _, w := range []float64{400, 760} {
 			L := Build(b, UIState{Depth: d}, ApproxMeasurer{}, w, 1e5, catchNow)
-			if n := countIn(L, "winter solstice"); n != 1 {
+			// At most once; an event now lives in Events, not the card (R1).
+			if n := countIn(L, "winter solstice"); n > 1 {
 				t.Fatalf("%s at %v: Winter Solstice shown %d times", d, w, n)
 			}
 			if n := countIn(L, "scheduled maintenance"); n != 1 {

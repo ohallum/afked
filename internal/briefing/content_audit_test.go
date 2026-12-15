@@ -176,7 +176,9 @@ func TestEsportsResultReplacesPreview(t *testing.T) {
 		texts = append(texts, r.Text)
 	}
 	got := strings.Join(texts, " | ")
-	if !strings.Contains(got, "FURIA crowned") || strings.Contains(got, "Playoffs at the") {
+	// Esports results and previews are both esports: never the card (R1,
+	// 2026-12-15); they live in their own tab.
+	if strings.Contains(got, "FURIA crowned") || strings.Contains(got, "Playoffs at the") {
 		t.Fatalf("catch-up: %s", got)
 	}
 }

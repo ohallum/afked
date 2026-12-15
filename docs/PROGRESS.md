@@ -8,6 +8,12 @@
 
 
 
+## 2026-12-15: v0.92.0 (quality gate + learned rules, checkpoint)
+- Quality gate (`cmd/qualitygate`) on every catalog game; `docs/LEARNED_RULES.md` R1–R7; before/after reports in `docs/quality/`.
+- R1 gameplay-only card and moves: 44 findings → 0 on 58 games (15+ unreported games fixed). R5 wrong-game: 4 → 0.
+- R7: panic recovery everywhere, Windows fault record in crash.log, cold load no longer waits for pictures or slow feeds.
+- Open: R2 Meta (44/58 empty), R3 headings, R4 freshness, R6 copies, scrolling, FM edition.
+
 ## 2026-12-14 (night): v0.91.0 (v0.90 test fixes)
 - P0: the edition and sibling guard now applies to every source; Slay the Spire 2 is its own game; CoD's Catch Up is never a video caption.
 - P1: strict 3-line TL;DR card; Hearthstone headings; expiring relative events; Roblox DevForum, sponsor reads, sales brags, headline moves and account recaps filtered; crash.log on fatal errors; no "Checking" above loaded stories.

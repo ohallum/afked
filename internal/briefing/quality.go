@@ -74,8 +74,9 @@ func Quality(b Briefing, now time.Time) QualityReport {
 	}
 	p := Compose(b, now)
 
-	// Empty Catch Up while there is news (TF2, audit v0.81.1).
-	if len(p.CatchUp) == 0 && b.NewsCount() > 0 {
+	// Empty Catch Up while there is a gameplay change (TF2, audit v0.81.1).
+	// With none, the card hides by design (R1, 2026-12-15).
+	if len(p.CatchUp) == 0 && b.NewsCount() > 0 && b.HasGameplay(now) {
 		add("empty catch-up", "catch-up", fmt.Sprintf("%d stories, no rows", b.NewsCount()), wEmptyCatch)
 	}
 	// Watch with nothing to watch: the same condition the tab uses.

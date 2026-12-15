@@ -5,6 +5,8 @@ package tray
 
 import (
 	"afked/internal/hotkey"
+	"afked/internal/safe"
+	"fmt"
 	"syscall"
 
 	"afked/internal/winapi"
@@ -181,7 +183,15 @@ func (t *Tray) Notify(title, body string) {
 // Remove deletes the icon (on quit).
 func (t *Tray) Remove() { winapi.NotifyIcon(winapi.NIM_DELETE, t.nid()) }
 
-func wndProc(hwnd, msg, w, l uintptr) uintptr {
+func wndProc(hwnd, msg, w, l uintptr) (ret uintptr) {
+	// A panic while handling one message is reported and that message is
+	// passed to Windows' default handler, so the window survives (class 7).
+	defer func() {
+		if r := recover(); r != nil {
+			safe.Report("tray window message "+fmt.Sprint(msg), r)
+			ret = winapi.DefWindowProc(hwnd, uint32(msg), w, l)
+		}
+	}()
 	t := the
 	if t != nil && hwnd == t.hwnd {
 		switch {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"afked/internal/safe"
 	"context"
 	"path/filepath"
 	"time"
@@ -46,7 +47,7 @@ func (p *pulseClient) Send(cat pulse.Category, text string, diag *pulse.Diagnost
 	note := "Saved on this PC. AFKed sends it once feedback opens."
 	if p.ob.Config().Usable() {
 		note = "On its way to the AFKed team."
-		go p.Flush()
+		safe.Go("p.Flush", func() { p.Flush() })
 	}
 	return pulse.ConfirmationFor(s.ID), note, nil
 }

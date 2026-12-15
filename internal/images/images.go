@@ -5,6 +5,7 @@ package images
 
 import (
 	"afked/internal/art"
+	"afked/internal/safe"
 	"bytes"
 	"context"
 	"crypto/sha1"
@@ -164,7 +165,7 @@ func (c *Cache) Prefetch(ctx context.Context, urls []string) int {
 	for _, u := range todo {
 		wg.Add(1)
 		sem <- struct{}{}
-		go func(u string) {
+		safe.Go("image fetch", func() {
 			defer wg.Done()
 			defer func() { <-sem }()
 			if err := c.fetch(ctx, u); err != nil {
@@ -176,7 +177,7 @@ func (c *Cache) Prefetch(ctx context.Context, urls []string) int {
 			mu.Lock()
 			n++
 			mu.Unlock()
-		}(u)
+		})
 	}
 	wg.Wait()
 	c.prune()

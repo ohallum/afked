@@ -1,6 +1,7 @@
 package sources
 
 import (
+	"afked/internal/safe"
 	"context"
 	"encoding/xml"
 	"fmt"
@@ -58,6 +59,11 @@ type FeedFetcher struct {
 	// (founder, 2026-12-14: Fortnite's official news page gave nothing
 	// and the log never said why).
 	OnError func(gameKey string, fd Feed, err error)
+	// LoadBudget: how long a player's briefing waits for slow sources
+	// before showing what it has (0 waits for all). OnLate: the sources
+	// still loading then have arrived, with news; redraw the briefing.
+	LoadBudget time.Duration
+	OnLate     func(gameKey string)
 
 	mu        sync.Mutex
 	validator map[string][2]string // URL -> {ETag, Last-Modified}
@@ -65,9 +71,12 @@ type FeedFetcher struct {
 	handles   map[string]string    // YouTube @handle -> channel feed URL
 }
 
+// DefaultLoadBudget keeps a cold briefing under the 2.5 s target.
+const DefaultLoadBudget = 2 * time.Second
+
 // NewFeedFetcher returns a fetcher with conservative defaults.
 func NewFeedFetcher(feedsFor func(string) []Feed) *FeedFetcher {
-	return &FeedFetcher{Client: PoliteClient(10 * time.Second), FeedsFor: feedsFor}
+	return &FeedFetcher{Client: PoliteClient(10 * time.Second), FeedsFor: feedsFor, LoadBudget: DefaultLoadBudget}
 }
 
 // Name implements Fetcher.
@@ -168,29 +177,72 @@ func (f *FeedFetcher) Fetch(ctx context.Context, gameKey string, _ int) ([]Item,
 		items []Item
 		err   error
 	}
-	results := make([]res, len(active))
-	var wg sync.WaitGroup
+	type done struct {
+		i int
+		res
+	}
+	ch := make(chan done, len(active))
 	sem := make(chan struct{}, 6)
 	for i, fd := range active {
-		wg.Add(1)
-		go func(i int, fd Feed) {
-			defer wg.Done()
+		safe.Go("feed "+fd.Name, func() {
+			r := done{i: i}
+			defer func() { ch <- r }() // sent even after a recovered panic
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			items, err := f.fetchOne(ctx, gameKey, fd)
-			results[i] = res{items, err}
-			if err != nil && err != ErrNotModified && ctx.Err() == nil && f.OnError != nil {
-				f.OnError(gameKey, fd, err)
+			r.items, r.err = f.fetchOne(ctx, gameKey, fd)
+			if r.err != nil && r.err != ErrNotModified && ctx.Err() == nil && f.OnError != nil {
+				f.OnError(gameKey, fd, r.err)
 			}
 			prog.Step()
-		}(i, fd)
+		})
 	}
-	wg.Wait()
+	// Load budget (class 7, 2026-12-15: WoW Classic took 7.4 s to open
+	// because one slow site held every other source back). A player's
+	// briefing shows what has arrived once LoadBudget passes; the rest
+	// keep loading into the shared feed cache and OnLate redraws the
+	// briefing when they're in. Background refreshes wait for everything.
+	results := make([]res, len(active))
+	got := make([]bool, len(active))
+	n := 0
+	var budget <-chan time.Time
+	if !IsBackground(ctx) && f.LoadBudget > 0 {
+		t := time.NewTimer(f.LoadBudget)
+		defer t.Stop()
+		budget = t.C
+	}
+wait:
+	for n < len(active) {
+		select {
+		case d := <-ch:
+			results[d.i], got[d.i] = d.res, true
+			n++
+		case <-budget:
+			if n == 0 {
+				budget = nil // nothing yet: keep waiting for the first source
+				continue
+			}
+			break wait
+		}
+	}
+	if late := len(active) - n; late > 0 {
+		safe.Go("late feeds", func() {
+			fresh := false
+			for range late {
+				d := <-ch
+				fresh = fresh || (d.err == nil && len(d.items) > 0)
+			}
+			if fresh && ctx.Err() == nil && f.OnLate != nil {
+				f.OnLate(gameKey)
+			}
+		})
+	}
 	var out []Item
 	var lastErr error
 	ok := 0
-	for _, r := range results { // feed order preserved
+	for i, r := range results { // feed order preserved
 		switch {
+		case !got[i]:
+			continue // still loading (load budget)
 		case r.err == ErrNotModified:
 			ok++
 		case r.err != nil:
@@ -267,6 +319,7 @@ type rawFeed struct {
 }
 
 func (f *FeedFetcher) fetchOne(ctx context.Context, gameKey string, fd Feed) ([]Item, error) {
+	safe.Did("fetch " + fd.Name + " for " + gameKey)
 	if fd.Handle != "" {
 		u, err := f.resolveHandle(ctx, fd.Handle)
 		if err != nil {

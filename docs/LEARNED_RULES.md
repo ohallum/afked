@@ -1,0 +1,166 @@
+# Learned rules
+
+Every beta finding becomes a general rule that applies to every game. Each rule has a check in the quality gate (`internal/quality`, run by `cmd/qualitygate`). The founder's north star (2026-12-15): "build a system that writes good briefings for any game, any patch, any day… Stop one-off fixes."
+
+**How a finding becomes a rule:**
+1. Name the class of defect, not the game. "LoL showed 3/3" becomes "counts come from parsed rows and match the source's totals".
+2. Write the rule here with an ID.
+3. Add a check for it in `internal/quality/quality.go` (rule constant + `Rules` entry).
+4. Fix the cause in the code, once, for every game.
+5. Run the gate and record the before → after counts.
+6. List at least 3 games the tester didn't report that the fix changed. That is the proof the fix generalized.
+7. Fixes are scored **generalized** (the class is gone across the catalog) or **one-off** (only the reported game changed).
+
+**Running the gate:**
+- In CI: `go run ./cmd/qualitygate -live` fetches every catalog game. It runs on `rc/*` and `main`, and releases wait for it.
+- Locally: `go run ./cmd/qualitygate -cache <AFKed cache folder>` replays a player's cache.
+- Reports go to `docs/quality/report.md` and `report.json`.
+- `docs/quality/baseline.json`:
+  - Rules in `zero` must stay at 0.
+  - Rules with a `max` may only go down. `-update` lowers `max` and refuses to raise it.
+- Reports: `docs/quality/v0.91.0-report.md` is the v0.91.0 code on the founder's Dec 15 cache, as found. `v0.92.0-report.md` is the same cache after this release.
+
+## R1. Only gameplay fills the card, its first row and Your Next Move
+
+**Found:**
+- B03, B21, B33, B34, B39, B43, B44, B49, B61, B62, B66, B68 (v0.72 → v0.91).
+- Promos, trailers, events, esports and headlines took the 30-second card and Next Move. Examples: GTA's free car, Fortnite's Winterfest, "Join Fortnite Shatters Records", Apex's trailer, Roblox codes, PUBG's PGC.
+
+**Rule:**
+- Every item gets a type: `intel.TypeOf`, one classifier for the whole app. The types are balance, content, event, esports, store, trailer, video or news.
+- Only balance and content (`briefing.Gameplay`) may be a card row (`cardOK`, `quietOK`, `patchRow`) or a Next Move (`addMove`).
+- A news-typed story counts as gameplay when the engine filed it as an update or meta guide with parsed changes or groups.
+- With no gameplay item, the card hides and Catch Up says "No balance changes since you last played."
+- Events, esports, store and videos keep their own tabs. The game's topic module (XP events, guides) still shows them.
+
+**How the type is decided:**
+- In order: video → trailer → esports → store (unless the title also names a balance or content change) → balance → strong content ("new … map/mode/class", "Season N", expansion) → event → weak content ("is live", "out now") → the source's patch tag → news.
+- News about a patch ("Patch 12.2 Delayed", "patch 2.51 writes modders into the credits") isn't patch notes.
+
+**Checks:** `R1.card-gameplay`, `R1.move-gameplay`, `R1.move-verb` (all must stay 0).
+
+**Evidence (58 games, founder cache Dec 15):**
+
+| Check | v0.91.0 | v0.92.0 |
+|---|---|---|
+| `R1.card-gameplay` | 38 findings on 27 games | 0 |
+| `R1.move-gameplay` | 6 findings on 6 games | 0 |
+
+**Generalized.** Games the tester didn't report that it fixed: Terraria, Destiny 2, Cyberpunk 2077, ELDEN RING, Warhammer 40,000: Darktide, Street Fighter 6, THE FINALS, DayZ, Monster Hunter Wilds, ARK: Survival Ascended, FINAL FANTASY XIV Online, Skyrim Special Edition, Dota 2, Dead by Daylight, Warframe.
+
+**Tests:**
+- `internal/intel:TestTypeOf`: 21 reported cases plus 6 from unreported games (Rocket League, Tarkov, World of Tanks, Dota 2 TI, Valheim, Stardew).
+- `internal/layout:TestNoGameplaySaysSo`.
+- `internal/quality:TestRulesDetect`.
+
+## R2. Meta is never silently empty
+
+**Found:** B37, B38. Meta was empty on 18 of the top 30; OW2's Meta showed a Battle.net recap.
+
+**Rule:**
+- Each game has a meta source registry: primary (stats API or tier site), secondary (guide sites), and a fallback.
+- The fallback is the biggest movers from the latest parsed patch plus ranked creator guides, labelled as such.
+- Account recaps are never Meta (`intel.Classify`).
+
+**Check:** `R2.meta-coverage` (Meta shows "No meta content").
+
+**Status:** not fixed yet. 44 of 58 games have an empty Meta in the cache replay. Approved sources: deadlock-api (Deadlock) and tarkov.dev (Tarkov), founder 2026-12-15. Next release.
+
+## R3. Patch changes are parsed rows, checked against the source
+
+**Found:** B15, B16, B17, B18, B35, B36, B42, B45, B60, B67, B74.
+- LoL "3 buffs · 3 nerfs" (the real count was 8/8).
+- Hearthstone headings read as buffs ("Minion Updates: Old", "Dev Comment").
+- TFT −22% under ▲.
+- "First draw time increased" with no weapon named.
+- PoE2 "Buff: Table of contents".
+
+**Rule:**
+- Changes are `{unit, stat, before, after, direction}`.
+- Direction comes from the numbers, not the heading.
+- Every change names its unit.
+- Counts come from the rows and are checked against any totals the source states.
+- A heading is never a change.
+
+**Checks:** `R3.heading-as-change`, `R3.card-unit-number`.
+
+**Status:**
+- Headings: 8 findings on 2 games (Hearthstone; Stardew "Read the full announcement here"). Not fixed yet.
+- Card numbers: 4 findings on 3 games.
+
+## R4. Freshness comes from publish dates; counts come from what's shown
+
+**Found:** B22, B30, B48, B57, B59, B66, B72, B73.
+- CS2 and R6 "latest patch" wasn't the newest post.
+- "N new" was shown with no rows.
+- Events that had already happened were still shown as coming up.
+- A hotfix was labelled as a patch.
+- Tabs came and went between loads.
+
+**Rule:**
+- The publish date comes from the source, not the fetch time.
+- Latest = the newest balance-typed item.
+- Hotfixes are labelled as hotfixes.
+- Event copy expires after its end date, or a few days after a "starts tomorrow" post.
+- The header count matches the rendered rows, or the "no balance changes" line says why there are none.
+
+**Checks:** `R4.latest-patch`, `R4.expired-event`, `R4.count-without-rows`.
+
+**Status:** 3, 16 and 6 findings respectively. Not fixed yet.
+
+## R5. A briefing is about its own game and edition
+
+**Found:** B24, B32, B54, B56, B65.
+- WoW Classic showed WoW Forever and Midnight.
+- Cities: Skylines showed a Cities: Skylines II free weekend.
+- RE4 showed Requiem.
+- Fallout 4 showed Fallout Shelter.
+
+**Rule:**
+- Each entry has a franchise, an edition, aliases and excluded siblings (`sources.GameTermsForKey`).
+- The first game a headline names is its subject. A headline that names a sibling before this game is about the sibling.
+- A headline that names no game is about what its body (summary start and highlights) names.
+- Siblings apply to official and edition feeds too.
+
+**Check:** `R5.wrong-game` (must stay 0).
+
+**Evidence:** v0.91.0 had 4 findings on 3 games (RE4, Fallout 4, MH World); v0.92.0 has 0.
+
+**Generalized.** Unreported games it fixed: Fallout 4 and Monster Hunter: World as reported in this form, plus Resident Evil 4's multi-game Switch 2 trailer posts.
+
+**Tests:**
+- `internal/sources:TestClassicEdition`.
+- `internal/layout:TestSlayTheSpire2IsItsOwnGame`.
+- `internal/quality:TestRulesDetect`.
+
+## R6. The card summarizes; nothing is said twice
+
+**Found:** B46, B69.
+- The card repeated tab lines word for word (LoL, Dota, TFT, DbD).
+- Deadlock printed the same sentence twice.
+
+**Rule:**
+- The card is at most 3 named gameplay changes with numbers, written from parsed rows, never copied.
+- No sentence appears twice on a screen.
+
+**Checks:** `R6.card-copies-tab`, `R6.duplicate-sentence` (the second must stay 0).
+
+**Evidence:** `R6.card-copies-tab` went from 40 findings (27 games) to 20 (17 games), as a side effect of R1. Not fixed yet.
+
+## R7. One failure never ends AFKed; a briefing opens fast
+
+**Found:** B27, B51, B53, B63, B64, B76, B77.
+- AFKed exited silently with an empty crash.log.
+- WoW Classic took 7.4 s to open cold.
+
+**Rule:**
+- Every goroutine starts through `safe.Go`, and every window procedure recovers.
+- A recovered panic is written to crash.log and afked.log with the last action.
+- A run that didn't shut down gets Windows' own Application Error record (faulting module and exception code) copied into crash.log at the next start.
+- A player's briefing shows its words after at most 2 s (`FeedFetcher.LoadBudget`). Slow sources and pictures fill in place.
+
+**Check:** none in the gate yet. It needs the real-Windows self-test, so `TESTING.md` records its evidence.
+
+**Tests:**
+- `internal/safe:TestPanicIsRecovered`.
+- `internal/sources:TestLoadBudget`.

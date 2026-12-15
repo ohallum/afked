@@ -8,7 +8,9 @@ import (
 	"afked/internal/hotkey"
 	"afked/internal/images"
 	"afked/internal/notify"
+	"afked/internal/safe"
 	"afked/internal/sources"
+	"fmt"
 	"image"
 	"math"
 	"os"
@@ -763,7 +765,7 @@ func (o *Overlay) openTextPage(page string) {
 // thread: the app takes its lock).
 func (o *Overlay) activity(kind string) {
 	if o.CB.Activity != nil {
-		go o.CB.Activity(kind)
+		safe.Go("o.CB.Activity", func() { o.CB.Activity(kind) })
 	}
 }
 
@@ -1631,7 +1633,15 @@ func (o *Overlay) activate(h layout.Hit) {
 	}
 }
 
-func wndProc(hwnd, msg, w, l uintptr) uintptr {
+func wndProc(hwnd, msg, w, l uintptr) (ret uintptr) {
+	// A panic while handling one message is reported and that message is
+	// passed to Windows' default handler, so the window survives (class 7).
+	defer func() {
+		if r := recover(); r != nil {
+			safe.Report("overlay window message "+fmt.Sprint(msg), r)
+			ret = winapi.DefWindowProc(hwnd, uint32(msg), w, l)
+		}
+	}()
 	o := the
 	if o == nil || hwnd != o.hwnd {
 		return winapi.DefWindowProc(hwnd, uint32(msg), w, l)
@@ -1710,7 +1720,7 @@ func wndProc(hwnd, msg, w, l uintptr) uintptr {
 			return 0
 		}
 		if o.CB.ToggleLast != nil {
-			go o.CB.ToggleLast()
+			safe.Go("o.CB.ToggleLast", func() { o.CB.ToggleLast() })
 		}
 		return 0
 	case msgHide:
@@ -3179,7 +3189,7 @@ func (o *Overlay) quickRestore() {
 	}
 	if refresh && o.CB.RefreshInPlace != nil && o.b.GameKey != "" {
 		key := o.b.GameKey
-		go o.CB.RefreshInPlace(key)
+		safe.Go("o.CB.RefreshInPlace", func() { o.CB.RefreshInPlace(key) })
 	}
 }
 

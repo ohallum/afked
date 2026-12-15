@@ -43,6 +43,33 @@ jobs:
           cat flagship.md
           cat flagship.md >> "$GITHUB_STEP_SUMMARY"
 
+  quality:
+    # Quality gate (founder, 2026-12-15: "Before shipping, run an eval of the
+    # rubric checks on every game in the catalog. Ship only when it passes,
+    # and include the eval output with the release"). Every catalog game's
+    # real briefing, fetched live, checked against docs/LEARNED_RULES.md.
+    # Runs on release candidates and main; releases wait for it.
+    name: Quality gate (every catalog game, live)
+    if: startsWith(github.ref, 'refs/heads/rc/') || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: go.mod
+      - name: Run the gate
+        run: go run ./cmd/qualitygate -live -out quality-report
+      - name: Summary
+        if: always()
+        run: cat quality-report/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-report
+          path: quality-report/
+
   windows:
     name: Windows build + self-test
     runs-on: windows-latest

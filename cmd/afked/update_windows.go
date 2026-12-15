@@ -1,6 +1,7 @@
 package main
 
 import (
+	"afked/internal/safe"
 	"context"
 	"math/rand"
 	"net/http"
@@ -123,12 +124,12 @@ func (u *updater) run(ctx context.Context) {
 func finishUpdate(exe string) {
 	quitRunning()
 	old := filepath.Join(filepath.Dir(exe), "AFKed.old.exe")
-	go func() {
+	safe.Go("update_windows.go:126", func() {
 		for i := 0; i < 20; i++ { // the old copy may take a moment to exit
 			if err := os.Remove(old); err == nil || os.IsNotExist(err) {
 				return
 			}
 			time.Sleep(500 * time.Millisecond)
 		}
-	}()
+	})
 }
