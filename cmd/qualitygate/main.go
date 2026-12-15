@@ -36,6 +36,7 @@ type Baseline struct {
 	Updated string         `json:"updated"`
 	Max     map[string]int `json:"max"`
 	Zero    []string       `json:"zero"` // rules that must stay at 0
+	Note    string         `json:"note,omitempty"`
 }
 
 func main() {

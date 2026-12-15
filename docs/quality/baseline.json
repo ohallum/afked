@@ -1,11 +1,25 @@
 {
   "updated": "2026-12-15",
-  "max": {},
+  "max": {
+    "R1.card-gameplay": 0,
+    "R1.move-gameplay": 0,
+    "R1.move-verb": 0,
+    "R2.meta-coverage": 113,
+    "R3.card-unit-number": 18,
+    "R3.heading-as-change": 9,
+    "R4.count-without-rows": 2,
+    "R4.expired-event": 39,
+    "R4.latest-patch": 10,
+    "R5.wrong-game": 0,
+    "R6.card-copies-tab": 96,
+    "R6.duplicate-sentence": 0
+  },
   "zero": [
     "R1.card-gameplay",
     "R1.move-gameplay",
     "R1.move-verb",
     "R5.wrong-game",
     "R6.duplicate-sentence"
-  ]
+  ],
+  "note": "Live CI run 49584859251 (v0.92.0, 156 games). Zero rules stay at 0; the others may only go down."
 }
