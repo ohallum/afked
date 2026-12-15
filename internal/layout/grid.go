@@ -918,6 +918,9 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 	// Nothing repeats (upgrade §14): counts and the top 3 are in the TL;DR,
 	// so this shows only the further sized changes.
 	tldr := briefing.PatchTLDR(p)
+	for _, l := range tldr {
+		saySentences(st, l) // the TL;DR has said these (R6: the summary below won't again)
+	}
 	shown := map[string]bool{}
 	if sum := intel.Summarize(p.Facts); sum.Buffs+sum.Nerfs+sum.Fixes > 0 {
 		if len(tldr) > 0 {
@@ -1055,6 +1058,9 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 		if shown[f.Text] || inTLDR(f.Text, tldr) {
 			continue // already in the TL;DR or the balance list (founder, 2026-12-13: "redundant double article")
 		}
+		if !sayOnce(st, f.Text) {
+			continue // said already on this screen (R6)
+		}
 		facts = append(facts, f)
 	}
 	cols := 1
@@ -1111,8 +1117,8 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 			Op{Kind: OpText, X: ip + mark, Y: y, Text: count(fixes, "bug fix", "bug fixes") + " in the full notes", Font: FontSmall, Color: T.Text2})
 		y += lineH(FontSmall)
 	}
-	if len(p.Facts) == 0 && p.Summary != "" {
-		for _, ln := range Wrap(m, p.Summary, FontBody, tw, 3) {
+	if sum := saySentences(st, p.Summary); len(p.Facts) == 0 && sum != "" {
+		for _, ln := range Wrap(m, sum, FontBody, tw, 3) {
 			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
 			y += lineH(FontBody)
 		}

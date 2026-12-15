@@ -518,3 +518,15 @@ func firstOr(s []string) string {
 	}
 	return s[0]
 }
+
+// saySentences keeps a paragraph's sentences not yet said on this screen,
+// recording them (R6).
+func saySentences(st UIState, text string) string {
+	var keep []string
+	for _, sn := range splitSentences(text) {
+		if sayOnce(st, sn) {
+			keep = append(keep, sn)
+		}
+	}
+	return strings.Join(keep, " ")
+}

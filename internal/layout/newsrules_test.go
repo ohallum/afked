@@ -317,6 +317,10 @@ func TestNoSentenceTwiceOnAScreen(t *testing.T) {
 		s.Summary = line + " " + title + " brings new things to try."
 		b.Stories = append(b.Stories, s)
 	}
+	// The latest-patch block at the top of What's New says it too.
+	pt := b.Stories[0]
+	pt.ID, pt.Title, pt.Category = "p", "Rocket League Season 21 patch notes", sources.CatPatch
+	b.LatestPatch, b.LatestPatchNew = &pt, true
 	for _, sc := range Render(b, now) {
 		all := strings.Join(sc.Content, " ")
 		if n := strings.Count(all, "Season Start"); n > 1 {
