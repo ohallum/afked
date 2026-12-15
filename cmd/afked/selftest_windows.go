@@ -263,6 +263,34 @@ func runSelfTest(outDir string) int {
 			"orbital frame %dx%d, %d brand-purple samples; %.1f ms per frame (build + GDI+ draw, 30 fps budget 33 ms)", frame.Bounds().Dx(), frame.Bounds().Dy(), purple, float64(per.Microseconds())/1000)
 		check("reduced motion", true, "Windows animations setting read: reduce motion = %v", winapi.ReduceMotion())
 	}
+	// Smooth scrolling (founder, 2026-12-15: "choppy on pages with lots of
+	// text like WoW Forever Catch Up"; target: no frame over 50 ms). A
+	// text-heavy page, every story open, scrolled frame by frame: the old
+	// direct draw against the content cache.
+	{
+		heavy := briefing.Demo(now)
+		st := layout.UIState{Expanded: map[int]bool{}}
+		for i := range heavy.Stories {
+			st.Expanded[i] = true
+		}
+		direct, cached := ov.ScrollBench(heavy, st, 760, 960, 1, 120)
+		stat := func(d []time.Duration) (p95, worst time.Duration, over int) {
+			s := append([]time.Duration(nil), d...)
+			sort.Slice(s, func(i, j int) bool { return s[i] < s[j] })
+			for _, x := range s {
+				if x > 50*time.Millisecond {
+					over++
+				}
+			}
+			return s[len(s)*95/100], s[len(s)-1], over
+		}
+		dp, dw, dover := stat(direct)
+		cp, cw, cover := stat(cached[1:]) // the first frame builds the cache
+		ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
+		check("smooth scrolling", cover == 0 && cp <= dp,
+			"text-heavy page, 120 scroll frames at 760x960: cached p95 %.1f ms, worst %.1f ms, %d over 50 ms (cache build %.1f ms); direct draw p95 %.1f ms, worst %.1f ms, %d over 50 ms",
+			ms(cp), ms(cw), cover, ms(cached[0]), ms(dp), ms(dw), dover)
+	}
 	// Animated seasonal logos (founder brief, 2026-12-14): every theme draws
 	// with GDI+ (shapes with transparency), and one frame (the logo's shapes
 	// only) stays far under a millisecond.

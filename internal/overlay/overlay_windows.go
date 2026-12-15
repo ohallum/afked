@@ -38,20 +38,22 @@ const (
 	msgNotify
 	msgMinimize
 	msgXP
-	msgLabSrc // a game's saved briefing for Build Lab arrived
-	timerID   = 1
-	animID    = 2  // loading bar + fade-in (30 ms, only while animating)
-	pulseID   = 3  // AFKed Pulse: close the confirmation after a moment
-	miniID    = 4  // minimized: check for news every MiniRefresh
-	scrollID  = 7  // middle-button autoscroll frames
-	sharedID  = 9  // "Copied: paste it in Discord" fades back
-	compactID = 10 // minimized: the one Soft Landing inactivity timer (one-shot)
-	veilID    = 11 // minimized: Soft Landing frames, only while it moves
-	teaserID  = 8  // minimized: hide the new-content teaser
-	discordID = 12 // after the Discord button: quick checks while Discord comes forward
-	shareID   = 13 // Share AFKed: the copied state's frames (only while it changes)
-	xpID      = 14 // AFKed XP: "+XP" float and celebration frames (only while they move)
-	fireID    = 15 // AFKed Inferno logo flames: ~12 fps, only while shown in front
+	msgLabSrc   // a game's saved briefing for Build Lab arrived
+	timerID     = 1
+	animID      = 2  // loading bar + fade-in (30 ms, only while animating)
+	pulseID     = 3  // AFKed Pulse: close the confirmation after a moment
+	miniID      = 4  // minimized: check for news every MiniRefresh
+	scrollID    = 7  // middle-button autoscroll frames
+	sharedID    = 9  // "Copied: paste it in Discord" fades back
+	compactID   = 10 // minimized: the one Soft Landing inactivity timer (one-shot)
+	veilID      = 11 // minimized: Soft Landing frames, only while it moves
+	teaserID    = 8  // minimized: hide the new-content teaser
+	discordID   = 12 // after the Discord button: quick checks while Discord comes forward
+	shareID     = 13 // Share AFKed: the copied state's frames (only while it changes)
+	xpID        = 14 // AFKed XP: "+XP" float and celebration frames (only while they move)
+	fireID      = 15 // AFKed Inferno logo flames: ~12 fps, only while shown in front
+	glideID     = 31 // smooth scrolling: the wheel's glide to its target
+	scrollEndID = 32 // smooth scrolling: 1.5 s after the last scroll, free the content cache
 )
 
 // MiniRefresh: how often a minimized AFKed checks for news (founder,
@@ -214,6 +216,10 @@ type Overlay struct {
 	loading       bool
 	loadShownAt   time.Time
 	beforeLoad    briefing.Briefing // what was on screen when Refresh showed the loading screen
+	cache         contentCache      // the page's content, drawn once for smooth scrolling
+	gliding       bool              // the wheel's glide is moving
+	glideTo       float64           // where it's going (scroll, DIPs)
+	scrolling     bool              // a scroll is under way: frames come from the content cache
 	readyAt       time.Time
 	loadFrac      float64
 	readyPending  *briefing.Briefing
@@ -806,6 +812,9 @@ func (o *Overlay) hide() {
 	// from where it was, so the intro never replayed).
 	winapi.KillTimer(o.hwnd, fireID)
 	o.fireOn = false
+	winapi.KillTimer(o.hwnd, glideID)
+	o.gliding, o.scrolling = false, false
+	o.freeCache() // nothing kept in memory while hidden
 	o.beforeLoad = briefing.Briefing{}
 	o.land, o.st.MiniLand = lander{}, layout.MiniLand{}
 	winapi.ShowWindow(o.hwnd, winapi.SW_HIDE)
@@ -2022,8 +2031,24 @@ func wndProc(hwnd, msg, w, l uintptr) (ret uintptr) {
 		if o.st.XPPanel {
 			o.st.XPPanel = false // the popover closes on scroll (P0.6)
 		}
-		o.st.Scroll = layout.Clamp(o.st.Scroll-delta/120*layout.WheelStep, 0, o.L.MaxScroll)
-		o.relayout()
+		// A glide to the target, not a jump, and no layout rebuild while
+		// it moves (founder, 2026-12-15: "scrolling is still super choppy").
+		base := o.st.Scroll
+		if o.gliding {
+			base = o.glideTo
+		}
+		o.glideTo = layout.Clamp(base-delta/120*layout.WheelStep, 0, o.L.MaxScroll)
+		if winapi.ReduceMotion() {
+			o.scrolling = true
+			o.setScroll(o.glideTo)
+			o.scrolling = false
+			o.relayout()
+			return 0
+		}
+		if !o.gliding {
+			o.gliding, o.scrolling = true, true
+			winapi.SetTimer(hwnd, glideID, 8)
+		}
 		return 0
 	case winapi.WM_TIMER:
 		if w == arcadeID {
@@ -2051,6 +2076,26 @@ func wndProc(hwnd, msg, w, l uintptr) (ret uintptr) {
 			winapi.KillTimer(hwnd, sharedID)
 			o.st.Shared = false
 			o.relayout()
+			return 0
+		}
+		if w == scrollEndID {
+			winapi.KillTimer(hwnd, scrollEndID)
+			if !o.gliding && !o.mdrag {
+				o.scrolling = false
+				o.freeCache() // a few MB, only while scrolling (memory target, B51)
+			}
+			return 0
+		}
+		if w == glideID {
+			d := o.glideTo - o.st.Scroll
+			if math.Abs(d) < 0.5 {
+				winapi.KillTimer(hwnd, glideID)
+				o.setScroll(o.glideTo)
+				o.gliding, o.scrolling = false, false
+				o.relayout() // hover and floating cards catch up once it stops (drawn directly)
+				return 0
+			}
+			o.setScroll(o.st.Scroll + d*0.3)
 			return 0
 		}
 		if w == scrollID {
@@ -2622,7 +2667,21 @@ func (o *Overlay) paintTo(mem uintptr, w, h int32) {
 	saved := winapi.SaveDC(mem)
 	winapi.IntersectClipRect(mem, 0, vy, w, vy+vh)
 	g.Clip(0, vy, w, vh)
-	o.drawOps(mem, g, o.L.Content, o.L.ViewY-o.st.Scroll)
+	// Smooth scrolling (founder, 2026-12-15: "choppy on pages with lots of
+	// text like WoW Forever Catch Up"): the page's content is drawn once
+	// into a cached bitmap a few screens tall, and a scroll frame copies
+	// the visible slice. Only hover cards (Float) are drawn live.
+	if !o.paintContentCached(mem, g, w, vy, vh) {
+		// Off-screen content is skipped, not drawn and clipped.
+		pt, pb := o.paintTop, o.paintBottom
+		top, bottom := float64(vy), float64(vy+vh)
+		if pb > pt {
+			top, bottom = math.Max(top, pt), math.Min(bottom, pb)
+		}
+		o.paintTop, o.paintBottom = top, bottom
+		o.drawOps(mem, g, o.L.Content, o.L.ViewY-o.st.Scroll)
+		o.paintTop, o.paintBottom = pt, pb
+	}
 	g.ResetClip()
 	winapi.RestoreDC(mem, saved)
 	winapi.SetBkTransparent(mem)
@@ -3176,6 +3235,8 @@ func (o *Overlay) setScroll(v float64) {
 		return
 	}
 	o.st.Scroll = v
+	o.scrolling = true // drags and the glide draw from the content cache
+	winapi.SetTimer(o.hwnd, scrollEndID, 1500)
 	if o.L.MaxScroll > 0 && o.L.ViewH > 0 {
 		o.L.ScrollbarY = o.L.ViewY + (o.L.ViewH-o.L.BarH)*(v/o.L.MaxScroll)
 	}

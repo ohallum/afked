@@ -528,6 +528,11 @@ func DeleteDC(dc uintptr)                { pDeleteDC.Call(dc) }
 func BitBlt(dst uintptr, x, y, w, h int32, src uintptr) {
 	pBitBlt.Call(dst, uintptr(x), uintptr(y), uintptr(w), uintptr(h), src, 0, 0, 0x00CC0020) // SRCCOPY
 }
+
+// BitBltFrom copies w×h pixels from src at (sx, sy) to dst at (x, y).
+func BitBltFrom(dst uintptr, x, y, w, h int32, src uintptr, sx, sy int32) {
+	pBitBlt.Call(dst, uintptr(x), uintptr(y), uintptr(w), uintptr(h), src, uintptr(sx), uintptr(sy), 0x00CC0020) // SRCCOPY
+}
 func GetDC(h uintptr) uintptr       { r, _, _ := pGetDC.Call(h); return r }
 func ReleaseDC(h, dc uintptr)       { pReleaseDC.Call(h, dc) }
 func SaveDC(dc uintptr) int32       { r, _, _ := pSaveDC.Call(dc); return int32(r) }

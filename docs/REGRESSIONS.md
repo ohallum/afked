@@ -549,3 +549,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-15 | The Time to Play animation carries the season's logo theme (founder) | internal/layout:TestTimeToPlayShowsTheSeasonalLogo |
 | 2026-12-15 | R6: a sentence is drawn once per screen, whichever story or field it comes from (live gate: Rocket League "Season Start" twice) | internal/layout:TestNoSentenceTwiceOnAScreen |
 | 2026-12-15 | The marketing capture draws no empty "Don't Miss Out" box | internal/layout:TestNoEmptyEventsPicture |
+| 2026-12-15 | Smooth scrolling: the wheel glides with no layout rebuild per notch; scroll frames come from a content cache (founder: "choppy on pages with lots of text like WoW Forever Catch Up") | internal/overlay:TestWheelGlidesWithoutRebuilding |
