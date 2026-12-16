@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.94.0",
+  "date": "2026-12-16",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "A Watch button at the end of the tab bar on every game opens a curated list: current guides, patch videos and the developer's own, no drama or clickbait."
+   },
+   {
+    "kind": "new",
+    "text": "Grand Theft Auto VI joins AFKed, and Dota 2, PUBG, Overwatch 2, Rust, Dead by Daylight, Tarkov, Deadlock, Warframe, Rainbow Six Siege and Rocket League are easier to find (\"r6\", \"dbd\", \"eft\", \"ow2\")."
+   },
+   {
+    "kind": "fix",
+    "text": "Each tab shows only what its name says; Call of Duty keeps its patch notes and meta whichever titles you follow."
+   }
+  ]
+ },
+ {
   "version": "0.93.10",
   "date": "2026-12-16",
   "changes": [

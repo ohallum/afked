@@ -469,3 +469,12 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 1. Retail WoW after one refresh: Coming up shows "The Festive Feast of Winter Veil · Live · ends …" (Blizzard's dates, Dec 15 – Jan 2). afked.log shows `blizzard-wow-site` fetched with no error.
 2. Retail WoW Weekly Reset lists the Winter Veil post.
 3. WoW Forever: no Retail dates shown as Forever's.
+
+## BA. v0.94.0: CoD, tabs match labels, Watch, top-30
+1. Call of Duty (with "Black Ops 7" still chosen): top card is the Warzone Season 1 Reloaded notes with Hunter 30 → 22 and Impact Warhead 25 → 45; tabs include Meta & Loadouts and Patch Notes.
+2. Diablo IV: no "No balance changes since you last played." under the card.
+3. PoE2 Coming up: no "Refer a Friend" or "FAQ". Roblox: "No patch feed for Roblox yet".
+4. No tab opens to content that doesn't match its name (FN Quests, MC Seeds, CoD Zombies, CoD Events, PoE2 Patch Notes); none opens empty.
+5. Every game: "▶ Watch" at the right end of the tab bar, same place; one click opens the list, one click plays. No Watch/Toolkit tabs (Oblivion included).
+6. Search "dota", "pubg", "ow2", "dbd", "tarkov", "eft", "r6", "siege", "rl", "gta 6" each open the game.
+7. GTA Online card starts "This week (Dec 10–Dec 16): …".
