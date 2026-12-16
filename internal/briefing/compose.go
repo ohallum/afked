@@ -1254,7 +1254,7 @@ func tagTitle(t string) bool {
 // Nothing older than 60 days is news (content audit 2026-12-14 R7: an Oct
 // 9 Call of Duty teaser was still "useful" in December).
 func catchOK(s Story, now time.Time) bool {
-	return !isVideo(s) && Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now) &&
+	return !isVideo(s) && Importance(s) != ImportanceAside && !s.Spoiler && !tagTitle(s.Title) && !staleByDate(s.Title, now) && !reFluff.MatchString(s.Title) &&
 		!EventPassed(s, now) && (s.Published.IsZero() || now.Sub(s.Published) <= catchMaxAge)
 }
 
@@ -1870,38 +1870,101 @@ func TopRows(b Briefing, p Plan) []CatchRow {
 		in[r.Index] = true
 	}
 	var out []CatchRow
-	for i, s := range b.Stories {
-		if p.Has(i) || in[i] || !TopRowOK(s) {
-			continue
-		}
-		label := "News"
-		switch intel.TypeOf(s.Item) {
-		case intel.TypeEvent:
-			label = "Event"
-		case intel.TypeContent:
-			label = "New content"
-		case intel.TypeGuide:
-			label = "Guide"
-		case intel.TypeBalance:
-			label = "Update"
-		}
-		out = append(out, CatchRow{Kind: "news", Text: s.Title, Label: label, Source: s.Source, Index: i, Impact: ImpactInfo})
-		if len(out) == need {
-			break
+	add := func(ok func(Story) bool) {
+		for i, s := range b.Stories {
+			if len(out) == need {
+				return
+			}
+			if p.Has(i) || in[i] || !ok(s) {
+				continue
+			}
+			in[i] = true
+			label := "News"
+			switch intel.TypeOf(s.Item) {
+			case intel.TypeEvent:
+				label = "Event"
+			case intel.TypeContent:
+				label = "New content"
+			case intel.TypeBalance:
+				label = "Update"
+			case intel.TypeVideo:
+				label = "Video"
+			}
+			if s.Official || s.Kind == "official" {
+				label = "Official"
+			}
+			out = append(out, CatchRow{Kind: "news", Text: s.Title, Label: label, Source: s.Source, Index: i, Impact: ImpactInfo})
 		}
 	}
+	add(func(s Story) bool { return TopRowOK(s, b.GameName) })
+	// Nothing else happened but videos (Minecraft's and Diablo IV's week:
+	// "10 new updates", all videos): the top videos rather than an empty
+	// block (v0.93.4 QA B03/B66, RT-AFK-nonempty). Never trailers.
+	add(func(s Story) bool { return TopRowLastResort(s, b.GameName) })
 	return out
 }
 
-// TopRowOK: a story may fill "While you were AFK" when nothing gameplay
-// is new.
-func TopRowOK(s Story) bool {
-	if s.Section == intel.Viral || rePromo.MatchString(s.Title) {
-		return false // TikToks, memes, drama and promos are asides (P1-2), never a top row
+// reFluff: headlines that are press filler, opinion or search bait, not
+// something that happened to the game (v0.93.4 QA RC1: "Fortnite
+// Shatters Records…", "Winterfest release countdown: Exact release date
+// and time", "Players Are Realizing…").
+var reFluff = regexp.MustCompile(`(?i)\b(shatters? records?|breaks? records?|release (date )?countdown|exact release (date|time)|everything we know|here'?s when|what time (does|is)|are realizing|have realized|can'?t stop|won'?t stop|fans (are|react)|is (it|this) worth|reasons? why|you need to|should you|hot take|opinion|review\b|ranked:|best .{0,30}ever)\b`)
+
+// reDevPlatform: posts for people who make things on a platform, not
+// players (Roblox's DevForum API notices).
+var reDevPlatform = regexp.MustCompile(`(?i)devforum|developer forum|creator hub|\bAPI\b|sunsetting|deprecat`)
+
+// TopRowOK: a story may fill "While you were AFK" after its gameplay rows.
+// News, events and content only: never trailers, videos, store posts,
+// esports, platform or developer-API posts, guides (tables of contents),
+// TikToks, memes, drama, press filler or opinion. A post that isn't the
+// developer's own must name the game in its headline (Roblox showed
+// "Nintendo announces banning on copycat games").
+func TopRowOK(s Story, game string) bool {
+	if s.Section == intel.Viral || rePromo.MatchString(s.Title) || reFluff.MatchString(s.Title) {
+		return false
+	}
+	if reDevPlatform.MatchString(s.Title) || reDevPlatform.MatchString(s.Source) {
+		return false
 	}
 	switch intel.TypeOf(s.Item) {
 	case intel.TypeTrailer, intel.TypeVideo, intel.TypeStore, intel.TypeEsports, intel.TypePlatform, intel.TypeGuide:
 		return false // guides include tables of contents (v0.93 QA RO-5)
 	}
+	official := s.Official || s.Kind == "official"
+	if !official && game != "" && !namesGame(s.Title, game) {
+		return false
+	}
 	return true
+}
+
+// TopRowLastResort: a video may fill the block when nothing else
+// qualifies: never a trailer, a TikTok or drama, and it names the game
+// unless the developer posted it.
+func TopRowLastResort(s Story, game string) bool {
+	if intel.TypeOf(s.Item) != intel.TypeVideo || s.Section == intel.Viral || rePromo.MatchString(s.Title) || reFluff.MatchString(s.Title) {
+		return false
+	}
+	official := s.Official || s.Kind == "official" || strings.EqualFold(s.Source, ShortName(game)) || strings.EqualFold(s.Source, game)
+	return official || namesGame(s.Title, game)
+}
+
+// namesGame: the headline names the game (its short name or full name,
+// with its number either way: "Diablo 4" names Diablo IV).
+func namesGame(title, game string) bool {
+	t := strings.ToLower(title)
+	names := []string{game, ShortName(game)}
+	for _, n := range names[:2] {
+		for r, a := range map[string]string{" IV": " 4", " III": " 3", " II": " 2", " VI": " 6", " V": " 5"} {
+			if strings.HasSuffix(n, r) {
+				names = append(names, strings.TrimSuffix(n, r)+a)
+			}
+		}
+	}
+	for _, n := range names {
+		if n = strings.ToLower(strings.TrimSpace(n)); n != "" && strings.Contains(t, n) {
+			return true
+		}
+	}
+	return false
 }

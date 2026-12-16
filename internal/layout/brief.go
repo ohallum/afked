@@ -62,6 +62,16 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			add([]Op{{Kind: OpText, X: 16, Y: 16 + float64(k)*24, Text: ln, Font: Font{Size: 16, Line: 24, Weight: 600}, Color: T.Text}}, pad, cy)
 		}
 		cy += h + 14
+		// Coming up still shows with nothing new: an announcement from
+		// before the time away (Diablo III's Season 41, B93).
+		if ups := briefing.ComingUp(b, now); len(ups) > 0 {
+			ops, ch, hits := comingUpCard(m, ups, inner, now)
+			add(ops, pad, cy)
+			for _, x := range hits {
+				addHit(x, pad, cy)
+			}
+			cy += ch + 12
+		}
 		if b.State == briefing.StateNoSource {
 			// E4 (v0.71 P0.3): "Here's what we've got:" — the game's Toolkit,
 			// with its "Suggest a resource" button, right here.

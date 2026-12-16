@@ -560,3 +560,9 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | RT-D29: Discover is the default tab for WoW, CoD, PoE 2, Minecraft and GTA V; it opens "Back from AFK: N days", then "While you were AFK" with 3 items; no catalog game has a "Catch Up" or "What's New" tab | internal/layout:TestDiscoverIsDefault |
 | 2026-12-16 | RT-UP: Diablo III's announced Season 41 (starts Fri Dec 18 2026) shows "Coming up · Season 41: Eternal Conflict · Fri Dec 18 · in 3 days" on Dec 15, "Live" on Dec 18, gone on Dec 19 | internal/layout:TestComingUpSeason41, internal/briefing:TestComingUpRules |
 | 2026-12-15 | "While you were AFK" shows up to 3 rows even with no gameplay news (news, events, content), never a trailer, store post or TikTok aside (founder, RB-1) | internal/layout:TestTop3WithoutGameplay |
+| 2026-12-16 | Ctrl+K opens search after every search close (icon or Ctrl+K), not once per reopen: closing search hands the keyboard back only if search took it (B101) | internal/overlay:TestCtrlKEverySearchClose |
+| 2026-12-16 | Coming up reads announcements from before the time away and shows with nothing new (D3 Season 41 · Fri Dec 18 · in 2 days) (B93) | internal/layout:TestComingUpFromOlderAnnouncement |
+| 2026-12-16 | An article's own description replaces a list page's link text as its summary (the start date reaches Coming up) (B93) | internal/sources:TestArticleDescriptionReachesSummary |
+| 2026-12-16 | "While you were AFK" is never empty when there's news: videos naming the game fill it last (never trailers) (B03/B66) | internal/layout:TestAFKBlockNeverEmptyWithNews |
+| 2026-12-16 | No press filler, opinion, search bait, developer-API notices or other platforms' news in "While you were AFK" (RC1) | internal/layout:TestAFKRowsAreAboutTheGame |
+| 2026-12-16 | Another numbered game of the same series is another game (Diablo V in Diablo III, Elder Scrolls VI in Oblivion) (RC5) | internal/sources:TestOtherInstallment |

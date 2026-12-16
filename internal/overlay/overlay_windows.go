@@ -291,6 +291,7 @@ type Overlay struct {
 	}
 	restoreTab int     // tab to return to when a refresh completes
 	prevFG     uintptr // the window that had focus before search took the keyboard
+	searchTook bool    // search itself took the keyboard (closing it hands the keyboard back); false when AFKed already had it
 	lastW      float64 // last layout width / max height (animation frames reuse them)
 	lastMaxH   float64
 	// pulseFrom: the view the player opened "Make AFKed Better" from.
@@ -775,6 +776,7 @@ func (o *Overlay) openTextPage(page string) {
 	o.st.SearchFocus = true
 	if fg := winapi.ForegroundWindow(); fg != o.hwnd {
 		o.prevFG = fg
+		o.searchTook = true
 		winapi.SetForegroundWindow(o.hwnd)
 	}
 	o.relayout()
@@ -798,10 +800,15 @@ func (o *Overlay) closeSearch() {
 	}
 	o.st.SearchFocus = false
 	o.st.Sel = layout.TextSel{}
-	if o.prevFG != 0 && winapi.ForegroundWindow() == o.hwnd {
+	// Hand the keyboard back only if search took it. When AFKed already
+	// had it (a tray reopen, a tab click), it keeps it: handing it back to
+	// the taskbar killed Ctrl+K after the first search open/close (B101,
+	// v0.93.4 QA). Esc still hands it back to the game (arrowKey).
+	if o.searchTook && o.prevFG != 0 && winapi.ForegroundWindow() == o.hwnd {
 		winapi.SetForegroundWindow(o.prevFG)
+		o.prevFG = 0
 	}
-	o.prevFG = 0
+	o.searchTook = false
 }
 
 func (o *Overlay) hide() {
@@ -1301,6 +1308,7 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.st.SearchFocus = true // the player clicked the box: take the keyboard
 		if fg := winapi.ForegroundWindow(); fg != o.hwnd {
 			o.prevFG = fg
+			o.searchTook = true
 			winapi.SetForegroundWindow(o.hwnd)
 		}
 		o.relayout()

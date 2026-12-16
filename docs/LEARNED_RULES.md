@@ -72,6 +72,8 @@ Every beta finding becomes a general rule that applies to every game. Each rule 
 
 **v0.93.4 amendment (founder, 2026-12-15, RB-1):** "While you were AFK" always shows up to three rows. Gameplay rows come first. When fewer than three are new, the block fills with the top other stories (`briefing.TopRows`): news, events and content, labelled for what they are ("News", "Event", "New content"). Trailers, videos, store posts, esports, platform posts, guides (tables of contents) and TikTok/meme/drama asides are never top rows (`briefing.TopRowOK`). The gate checks fallback rows against TopRowOK and gameplay rows against Gameplay (`quality.CheckCatchUpTop`).
 
+**v0.93.5 amendment (QA v0.93.4 RC1, B03/B66):** a top row must be about the game: no press filler, opinion or search bait (`reFluff`: "Shatters Records", "release countdown", "Players Are Realizing"), no developer-platform notices (DevForum, API, "Sunsetting"), and a post that isn't the developer's own must name the game in its headline. When nothing else qualifies, videos that name the game (or that the developer posted) fill the block last (`TopRowLastResort`); trailers, TikToks and drama never do. Press filler is also kept out of gameplay rows (`catchOK`). Generalized: Fortnite, PoE2, Roblox, Minecraft, Diablo IV.
+
 ## R2. Meta is never silently empty
 
 **Found:** B37, B38. Meta was empty on 18 of the top 30; OW2's Meta showed a Battle.net recap.
@@ -212,3 +214,7 @@ Every beta finding becomes a general rule that applies to every game. Each rule 
 **Tests:**
 - `internal/safe:TestPanicIsRecovered`.
 - `internal/sources:TestLoadBudget`.
+
+
+## R8. Another numbered game of the series is another game (v0.93.5, QA v0.93.4 RC5)
+A headline that names the game's series with a different number ("Diablo V" in Diablo III, "The Elder Scrolls VI" in Oblivion Remastered) is about another game and never reaches the briefing. Versions ("3.27", "1.6") are not numbers of a game. **Check:** `sources.OtherInstallment`, applied with the sibling guard in `briefing.Build`. Generalized: any catalog game whose name ends in a number.

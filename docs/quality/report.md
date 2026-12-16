@@ -1,6 +1,6 @@
 # AFKed quality gate
 
-Checked 58 games. Rules: docs/LEARNED_RULES.md.
+Checked 59 games. Rules: docs/LEARNED_RULES.md.
 
 **PASSED** (no rule worse than the baseline).
 
@@ -17,7 +17,7 @@ Checked 58 games. Rules: docs/LEARNED_RULES.md.
 | R4.expired-event | no event that has already happened is shown as upcoming | 0 | 0 | 39 |
 | R4.latest-patch | the latest patch is the newest patch-typed story | 3 | 3 | 10 |
 | R5.wrong-game | no story is about a sibling game or another edition | 0 | 0 | 0 |
-| R6.card-copies-tab | the card never repeats a line from another tab word for word | 19 | 17 | 96 |
+| R6.card-copies-tab | the card never repeats a line from another tab word for word | 17 | 16 | 96 |
 | R6.duplicate-sentence | no sentence appears twice on one screen | 0 | 0 | 0 |
 | R6.html-entity | no HTML entity (&#39;, &amp;) on any screen | 0 | 0 | 0 |
 
@@ -25,9 +25,9 @@ Checked 58 games. Rules: docs/LEARNED_RULES.md.
 
 ### WoW Forever (top-30 #1): 1 findings
 
-Tabs: Discover, Builds & Talents, Raids & Dungeons, Farming, Events & Resets, Patch Notes, Addons, Watch, Community, Toolkit, The Tavern. Card: "▲ Mage and Priest absorbs, Druid Lacerate · ▼ Shaman Stormstrike and Rage of the Storm" / "Easier: Hyjal Summit, Barrow Deeps" / "▲ Warlock Drain Life · Easier: Hyjal Summit".
+Tabs: Discover, Builds & Talents, Raids & Dungeons, Farming, Events & Resets, Patch Notes, Addons, Watch, Community, Toolkit, The Tavern. Card: "▲ Paladin (3 changes), Druid Lacerate · ▼ Paladin Infusion of Light, Shaman Stormstrike and Rage of the Storm" / "Easier: Barrow Deeps, Hyjal Summit" / "▲ Warlock Drain Life · Easier: Hyjal Summit".
 
-- `R3.card-unit-number` "Easier: Hyjal Summit, Barrow Deeps"
+- `R3.card-unit-number` "Easier: Barrow Deeps, Hyjal Summit"
 
 ### Counter-Strike 2 (top-30 #2): 0 findings
 
@@ -36,7 +36,7 @@ Tabs: Discover, Updates, Smokes & Lineups, Strategies, Premier, Esports, Optimiz
 
 ### League of Legends (top-30 #3): 0 findings
 
-Tabs: Discover, Champion Meta, Builds & Runes, Counters, Patch Notes, Ranked, Esports, Watch, Community, Toolkit. Card: "Patch 26.24 is live. ▲ Akshan: Damage 8 → 12 (+50%) · ▼ Kai'Sa: Damage 40 → 35 (−12%)".
+Tabs: Discover, Champion Meta, Builds & Runes, Counters, Patch Notes, Ranked, Esports, Watch, Community, Toolkit. Card: "▲ Akshan: Damage, Akshan: On-Hit and On-Attack Effects and W - Brushmaker · ▼ Kai'Sa: Damage".
 
 
 ### Dota 2 (top-30 #4): 1 findings
@@ -85,12 +85,10 @@ Tabs: Discover, Builds & Talents, Raids & Mythic+, Weekly Reset, Farming, Patch 
 - `R4.latest-patch` latest is "More Talebound Nerfs on Normal Difficulty - Patch 12.1.7 Hotfixes for December 11th" (Dec 11) but "The Shadow Priest Tier Set is in a Great Spot for Patch 12.2" (Dec 15) is newer
 - `R6.card-copies-tab` "The Shadow Priest Tier Set is in a Great Spot for Patch 12.2" ≈ "The Shadow Priest Tier Set is in a Great Spot for Patch"
 
-### Call of Duty (top-30 #14): 2 findings
+### Call of Duty (top-30 #14): 0 findings
 
-Tabs: Discover, Meta & Loadouts · Warzone, Patch Notes · All modes, Ranked · Warzone & Multiplayer, Events · All modes, Optimize · All modes, Weapon Builds · Multiplayer, Zombies Guides · Zombies, Watch, Community, Toolkit. Card: "Call of Duty: Modern Warfare 4 and Warzone - Season 1 Reloaded" / "▲ Extreme Resurgence 11 → 25 (+127%), Impact Warhead 25m → 45m (+80%), MW4 Weapons · ▼ Hunter perk 30m → 22m (−27%)" / "Modern Warfare 4: Campaign Early Access Now Live".
+Tabs: Discover, Meta & Loadouts · Warzone, Patch Notes · All modes, Ranked · Warzone & Multiplayer, Events · All modes, Optimize · All modes, Weapon Builds · Multiplayer, Zombies Guides · Zombies, Watch, Community, Toolkit. Card: "▲ Extreme Resurgence 11 → 25 (+127%), Impact Warhead 25m → 45m (+80%), MW4 Weapons · ▼ Hunter perk 30m → 22m (−27%)".
 
-- `R6.card-copies-tab` "Call of Duty: Modern Warfare 4 and Warzone - Season 1 Reloaded" ≈ "Call of Duty: Modern Warfare 4 Season 1 Reloaded Patch Notes · Checked just…"
-- `R6.card-copies-tab` "Modern Warfare 4: Campaign Early Access Now Live" ≈ "Modern Warfare 4: Campaign Early Access Now Live"
 
 ### Dead by Daylight (top-30 #15): 0 findings
 
@@ -185,6 +183,11 @@ Tabs: Discover, Gear & Weapons, Loot & Farming, Maps & Conditions, Quests & Prog
 Tabs: Discover, Character Builds, Tier List & Teams, Events & Banners, Progression, Version Updates, Watch, Community, Toolkit. Card: (hidden).
 
 - `R2.meta-coverage` Meta is empty (8 stories)
+
+### Diablo III: 0 findings
+
+Tabs: Discover, Builds, Seasons, Leaderboards, Patch Notes, Watch, Community, Toolkit. Card: (hidden).
+
 
 ### StarCraft II: 0 findings
 
@@ -309,7 +312,7 @@ Tabs: Discover, Mods & Assets, City Designs, Building Guides, Optimize, Watch, C
 
 Tabs: Discover, Meta, Watch, Toolkit. Card: (hidden).
 
-- `R2.meta-coverage` Meta is empty (5 stories)
+- `R2.meta-coverage` Meta is empty (4 stories)
 
 ### Fallout 4: 1 findings
 

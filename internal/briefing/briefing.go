@@ -372,8 +372,11 @@ type Briefing struct {
 	SincePatches []Story
 	// Library: still-current Meta and Guides stories the player has seen
 	// before (reference material; the tabs stay useful between patches).
-	Library  map[intel.Section][]Story
-	AwayFrom time.Time // start of the time away (zero = unknown)
+	Library map[intel.Section][]Story
+	// Announced: official posts from the last 45 days that aren't among
+	// the stories (older than the time away), for Coming up only.
+	Announced []Story
+	AwayFrom  time.Time // start of the time away (zero = unknown)
 }
 
 // Input gathers what Build needs.
@@ -646,7 +649,18 @@ func build(in Input) Briefing {
 	if len(in.GameTerms) > 0 {
 		kept := make([]sources.Item, 0, len(in.Items))
 		for _, it := range in.Items {
-			if sources.AboutAnotherGame(it, in.GameTerms, in.OtherGames) {
+			if sources.AboutAnotherGame(it, in.GameTerms, in.OtherGames) || sources.OtherInstallment(it.Title, in.GameName) {
+				drop("about another game", it.Title)
+				continue
+			}
+			kept = append(kept, it)
+		}
+		in.Items = kept
+	}
+	if len(in.GameTerms) == 0 { // the installment rule needs no catalog terms
+		kept := make([]sources.Item, 0, len(in.Items))
+		for _, it := range in.Items {
+			if sources.OtherInstallment(it.Title, in.GameName) {
 				drop("about another game", it.Title)
 				continue
 			}
@@ -738,6 +752,7 @@ func build(in Input) Briefing {
 	}
 	b.TopVideos = vk
 	b.Library = library(in, b.Stories)
+	b.Announced = announced(in, b.Stories)
 	if lib := b.Library[intel.Meta]; len(lib) > 0 {
 		keep := lib[:0]
 		for _, s := range lib {
@@ -2815,4 +2830,24 @@ func saidOnce(b *Briefing) {
 		}
 		b.Stories[i].Facts = fs
 	}
+}
+
+// announced: official posts from the last 45 days that the stories don't
+// already hold. Coming up reads them for a start date they state (B93).
+func announced(in Input, fresh []Story) []Story {
+	have := map[string]bool{}
+	for _, s := range fresh {
+		have[s.ID] = true
+		for _, id := range s.MemberIDs {
+			have[id] = true
+		}
+	}
+	var out []Story
+	for _, it := range in.Items {
+		if have[it.ID] || it.Undated || it.Published.IsZero() || it.Published.Before(in.Now.AddDate(0, 0, -45)) || !(it.Official || it.Kind == "official") {
+			continue
+		}
+		out = append(out, Story{Item: it})
+	}
+	return out
 }

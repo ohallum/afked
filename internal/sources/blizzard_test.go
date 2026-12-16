@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -86,5 +87,16 @@ func TestClassicEdition(t *testing.T) {
 	}
 	if AboutAnotherGame(Item{Title: "TBC Anniversary Phase 4 arrives January 14", Kind: "press", Role: "site"}, terms, other) {
 		t.Error("a Classic story was dropped")
+	}
+}
+
+// TestArticleDescriptionReachesSummary (B93, v0.93.4 QA): Blizzard's list
+// gave link text as the summary, and the start date in the article's own
+// description never reached Coming up. The description wins.
+func TestArticleDescriptionReachesSummary(t *testing.T) {
+	it := Item{Title: "Season 41: Eternal Conflict", Summary: "Blizzard News Diablo III . Season 41: Eternal Conflict Season 41: Eternal Conflict. Blizzard Entertainment.", Undated: true}
+	EnrichFromArticle(&it, `<html><head><meta name="description" content="Season 41: Eternal Conflict begins on December 18 at 5 p.m. PST."><meta property="og:image" content="https://x/y.png"></head><body><article><p>Hello</p></article></body></html>`)
+	if !strings.Contains(it.Summary, "begins on December 18") {
+		t.Fatalf("summary %q", it.Summary)
 	}
 }

@@ -71,7 +71,11 @@ func comingUpCard(m Measurer, ups []briefing.Upcoming, w float64, now time.Time)
 			ops = append(ops, Op{Kind: OpText, X: ip + 14, Y: y + 2, Text: line1(m, u.Source+" · Official", FontSmall, w-2*ip-14), Font: FontSmall, Color: T.Text3})
 			y += lineH(FontSmall) + 4
 		}
-		hits = append(hits, Hit{X: 0, Y: rowY - 4, W: w, H: y - rowY + 6, Action: ActOpen, Index: u.Index, Key: true, Tip: "Read the announcement"})
+		if u.Index >= 0 {
+			hits = append(hits, Hit{X: 0, Y: rowY - 4, W: w, H: y - rowY + 6, Action: ActOpen, Index: u.Index, Key: true, Tip: "Read the announcement"})
+		} else if u.URL != "" {
+			hits = append(hits, Hit{X: 0, Y: rowY - 4, W: w, H: y - rowY + 6, Action: ActOpen, Index: -3, URL: u.URL, Key: true, Tip: "Read the announcement"})
+		}
 		y += 4
 	}
 	y += ip - 6

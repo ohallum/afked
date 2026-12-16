@@ -77,3 +77,25 @@ func TestForeignShowRecovers(t *testing.T) {
 		}
 	}
 }
+
+// TestCtrlKEverySearchClose (B101, v0.93.4 QA): tray reopen → Ctrl+K →
+// close (icon) → Ctrl+K → close (Ctrl+K) → Ctrl+K opened search only the
+// first time. Cause: the reopen's takeKeys stored the taskbar as the window
+// to return to, and closing search handed the keyboard to it. Closing
+// search now hands the keyboard back only when search itself took it.
+func TestCtrlKEverySearchClose(t *testing.T) {
+	ov, _ := os.ReadFile("overlay_windows.go")
+	s := string(ov)
+	cl := regexp.MustCompile(`(?s)func \(o \*Overlay\) closeSearch\(\) \{.*?\n\}`).FindString(s)
+	if !strings.Contains(cl, "if o.searchTook && o.prevFG != 0") {
+		t.Error("closeSearch hands the keyboard back even when search didn't take it")
+	}
+	op := regexp.MustCompile(`(?s)func \(o \*Overlay\) openTextPage\(page string\) \{.*?\n\}`).FindString(s)
+	if !strings.Contains(op, "o.searchTook = true") {
+		t.Error("openTextPage doesn't record that search took the keyboard")
+	}
+	tk := regexp.MustCompile(`(?s)func \(o \*Overlay\) takeKeys\(\) \{.*?\n\}`).FindString(s)
+	if strings.Contains(tk, "searchTook = true") {
+		t.Error("takeKeys must not mark search as the keyboard's taker")
+	}
+}

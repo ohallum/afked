@@ -25,8 +25,9 @@ type Upcoming struct {
 	Name   string    // "Season 41: Eternal Conflict"
 	Start  time.Time // its start day, 00:00 local
 	End    time.Time // its stated end (zero = not stated)
-	Index  int       // the story that announced it
+	Index  int       // the story that announced it (-1: an older announcement, see Briefing.Announced)
 	Source string    // who announced it ("Blizzard (Diablo III)")
+	URL    string    // the announcement
 }
 
 // reStartWord: the post says something starts (on a date that follows).
@@ -40,7 +41,10 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 	horizon := today.AddDate(0, 0, ComingUpDays)
 	var out []Upcoming
 	seen := map[string]bool{}
-	for i, s := range b.Stories {
+	// Announcements from before the player left still count: Season 41 was
+	// announced Nov 28 for Dec 18, older than a 7-day absence (B93).
+	all := append(append([]Story(nil), b.Stories...), b.Announced...)
+	for i, s := range all {
 		if s.Sponsored || !(s.Official || s.Kind == "official") || s.Published.IsZero() {
 			continue
 		}
@@ -65,7 +69,11 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 			continue
 		}
 		seen[k] = true
-		out = append(out, Upcoming{Name: name, Start: start, End: end, Index: i, Source: s.Source})
+		idx := i
+		if i >= len(b.Stories) {
+			idx = -1
+		}
+		out = append(out, Upcoming{Name: name, Start: start, End: end, Index: idx, Source: s.Source, URL: s.URL})
 	}
 	for i := 1; i < len(out); i++ { // soonest first (stable)
 		for j := i; j > 0 && out[j].Start.Before(out[j-1].Start); j-- {

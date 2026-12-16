@@ -291,7 +291,7 @@ func CheckCatchUpTop(lines []string, game string, stories []briefing.Story, now 
 			switch bl.name {
 			case "card":
 				if top[s.Title] {
-					ok = briefing.TopRowOK(s)
+					ok = briefing.TopRowOK(s, game) || briefing.TopRowLastResort(s, game)
 					break
 				}
 				if cardOwn != nil && !cardOwn[s.Title] {

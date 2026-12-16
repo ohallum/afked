@@ -46,3 +46,25 @@ func TestEditionGuardBothWays(t *testing.T) {
 		}
 	}
 }
+
+// TestOtherInstallment (v0.93.4 QA RC5).
+func TestOtherInstallment(t *testing.T) {
+	for _, c := range []struct {
+		title, game string
+		want        bool
+	}{
+		{"Diablo V: Forging the Next Era", "Diablo III", true},
+		{"Season 41: Eternal Conflict", "Diablo III", false},
+		{"Diablo III Season 41 starts Friday", "Diablo III", false},
+		{"Diablo 3 patch 2.7.8", "Diablo III", false},
+		{"The Elder Scrolls VI: Official Name Reveal", "The Elder Scrolls IV: Oblivion Remastered", true},
+		{"Path of Exile 3.27 patch notes", "Path of Exile 2", false},
+		{"Path of Exile 2 0.4 is live", "Path of Exile 2", false},
+		{"World of Warcraft 12.1.7", "World of Warcraft", false},
+		{"Counter-Strike 2 update", "Counter-Strike 2", false},
+	} {
+		if got := OtherInstallment(c.title, c.game); got != c.want {
+			t.Errorf("%q in %s: %v", c.title, c.game, got)
+		}
+	}
+}

@@ -24,6 +24,7 @@ var (
 	reAria     = regexp.MustCompile(`(?i)\b(?:aria-label|title)\s*=\s*["']([^"']{8,200})["']`)
 	reDatetime = regexp.MustCompile(`(?i)datetime\s*=\s*["']([0-9]{4}-[0-9]{2}-[0-9]{2}[^"']*)["']`)
 	reURLDate  = regexp.MustCompile(`/(20\d\d)/(\d\d)(?:/(\d\d))?/`)
+	reOGDesc   = regexp.MustCompile(`(?i)<meta[^>]+(?:property=["']og:description["']|name=["']description["'])[^>]+content=["']([^"']+)["']|<meta[^>]+content=["']([^"']+)["'][^>]+(?:property=["']og:description["']|name=["']description["'])`)
 	reOGImage  = regexp.MustCompile(`(?i)<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']|<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']`)
 	reOGTime   = regexp.MustCompile(`(?i)<meta[^>]+property=["']article:published_time["'][^>]+content=["']([^"']+)["']`)
 	reHeadTag  = regexp.MustCompile(`(?is)<h[1-4][^>]*>(.*?)</h[1-4]>|<[^>]+(?:data-testid|class)=["'][^"']*(?:title|headline)[^"']*["'][^>]*>([^<]{8,200})<`)
@@ -214,6 +215,16 @@ func EnrichFromArticle(it *Item, html string) {
 	}
 	if lo := ExtractLoadout(it.Title, body); lo != nil {
 		it.Loadout, it.LoadoutName = lo, LoadoutName(it.Title)
+	}
+	// The article's own description beats the list page's link text
+	// (Blizzard's list gave "Blizzard News Diablo III . Season 41 …", and
+	// the start date in the description never reached Coming up: v0.93.4
+	// QA B93).
+	if m := reOGDesc.FindStringSubmatch(html); m != nil {
+		d := CleanText(firstNonEmpty(m[1], m[2]))
+		if len(d) >= 30 && (it.Summary == "" || strings.Contains(it.Summary, it.Title) || len(it.Summary) < len(d)) {
+			it.Summary = Truncate(d, 260)
+		}
 	}
 	if it.Summary == "" {
 		it.Summary = Excerpt(CleanText(body))

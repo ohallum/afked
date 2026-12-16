@@ -1,20 +1,20 @@
 {
-  "checked": 58,
+  "checked": 59,
   "counts": {
     "R2.meta-coverage": 28,
     "R3.card-unit-number": 3,
     "R3.heading-as-change": 8,
     "R4.latest-patch": 3,
-    "R6.card-copies-tab": 19
+    "R6.card-copies-tab": 17
   },
   "results": [
     {
       "key": "bnet-wow@forever",
       "name": "WoW Forever",
-      "stories": 43,
+      "stories": 40,
       "card": [
-        "▲ Mage and Priest absorbs, Druid Lacerate · ▼ Shaman Stormstrike and Rage of the Storm",
-        "Easier: Hyjal Summit, Barrow Deeps",
+        "▲ Paladin (3 changes), Druid Lacerate · ▼ Paladin Infusion of Light, Shaman Stormstrike and Rage of the Storm",
+        "Easier: Barrow Deeps, Hyjal Summit",
         "▲ Warlock Drain Life · Easier: Hyjal Summit"
       ],
       "moves": null,
@@ -35,7 +35,7 @@
         {
           "rule": "R3.card-unit-number",
           "game": "bnet-wow@forever",
-          "detail": "\"Easier: Hyjal Summit, Barrow Deeps\""
+          "detail": "\"Easier: Barrow Deeps, Hyjal Summit\""
         }
       ]
     },
@@ -66,9 +66,11 @@
       "name": "League of Legends",
       "stories": 10,
       "card": [
-        "Patch 26.24 is live. ▲ Akshan: Damage 8 → 12 (+50%) · ▼ Kai'Sa: Damage 40 → 35 (−12%)"
+        "▲ Akshan: Damage, Akshan: On-Hit and On-Attack Effects and W - Brushmaker · ▼ Kai'Sa: Damage"
       ],
-      "moves": null,
+      "moves": [
+        "Try ▲ Akshan: Damage 8 → 12 (+50%)"
+      ],
       "tabs": [
         "Discover",
         "Champion Meta",
@@ -113,7 +115,7 @@
     {
       "key": "epic-fortnite",
       "name": "Fortnite",
-      "stories": 30,
+      "stories": 32,
       "card": null,
       "moves": null,
       "tabs": [
@@ -134,7 +136,7 @@
     {
       "key": "steam-271590",
       "name": "Grand Theft Auto V",
-      "stories": 1,
+      "stories": 6,
       "card": null,
       "moves": null,
       "tabs": [
@@ -155,7 +157,7 @@
     {
       "key": "riot-valorant",
       "name": "VALORANT",
-      "stories": 18,
+      "stories": 17,
       "card": [
         "Warden: Fire rate increased from 6.5 to 7 rounds per second"
       ],
@@ -236,7 +238,7 @@
     {
       "key": "roblox",
       "name": "Roblox",
-      "stories": 27,
+      "stories": 33,
       "card": [
         "Introducing Cloud Play: Smoother, More Stable Gameplay on Lower-End Devices"
       ],
@@ -290,11 +292,9 @@
     {
       "key": "steam-1938090",
       "name": "Call of Duty",
-      "stories": 25,
+      "stories": 27,
       "card": [
-        "Call of Duty: Modern Warfare 4 and Warzone - Season 1 Reloaded",
-        "▲ Extreme Resurgence 11 → 25 (+127%), Impact Warhead 25m → 45m (+80%), MW4 Weapons · ▼ Hunter perk 30m → 22m (−27%)",
-        "Modern Warfare 4: Campaign Early Access Now Live"
+        "▲ Extreme Resurgence 11 → 25 (+127%), Impact Warhead 25m → 45m (+80%), MW4 Weapons · ▼ Hunter perk 30m → 22m (−27%)"
       ],
       "moves": null,
       "tabs": [
@@ -310,18 +310,7 @@
         "Community",
         "Toolkit"
       ],
-      "findings": [
-        {
-          "rule": "R6.card-copies-tab",
-          "game": "steam-1938090",
-          "detail": "\"Call of Duty: Modern Warfare 4 and Warzone - Season 1 Reloaded\" ≈ \"Call of Duty: Modern Warfare 4 Season 1 Reloaded Patch Notes · Checked just…\""
-        },
-        {
-          "rule": "R6.card-copies-tab",
-          "game": "steam-1938090",
-          "detail": "\"Modern Warfare 4: Campaign Early Access Now Live\" ≈ \"Modern Warfare 4: Campaign Early Access Now Live\""
-        }
-      ]
+      "findings": null
     },
     {
       "key": "steam-381210",
@@ -750,6 +739,24 @@
           "detail": "Meta is empty (8 stories)"
         }
       ]
+    },
+    {
+      "key": "bnet-diablo3",
+      "name": "Diablo III",
+      "stories": 0,
+      "card": null,
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Builds",
+        "Seasons",
+        "Leaderboards",
+        "Patch Notes",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
     },
     {
       "key": "bnet-sc2",
@@ -1253,7 +1260,7 @@
     {
       "key": "steam-2623190",
       "name": "The Elder Scrolls IV: Oblivion Remastered",
-      "stories": 5,
+      "stories": 4,
       "card": null,
       "moves": null,
       "tabs": [
@@ -1266,7 +1273,7 @@
         {
           "rule": "R2.meta-coverage",
           "game": "steam-2623190",
-          "detail": "Meta is empty (5 stories)"
+          "detail": "Meta is empty (4 stories)"
         }
       ]
     },

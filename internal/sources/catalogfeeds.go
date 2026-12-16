@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"afked/internal/catalog"
@@ -502,4 +503,48 @@ func LeadsWithSibling(title string, own, sib []string) string {
 		}
 	}
 	return "a sibling"
+}
+
+// reInstallment: a series name followed by its number ("Diablo III",
+// "The Elder Scrolls VI", "Path of Exile 2"), not a version ("3.27").
+var reInstallment = regexp.MustCompile(`^(.*?)\s+(\d{1,2}|[IVX]{1,4})(?:$|[^.\d\w])`)
+
+// OtherInstallment: a headline about another numbered game of the same
+// series, by name ("Diablo V: Forging the Next Era" in Diablo III's news,
+// "The Elder Scrolls VI: Official Name Reveal" in Oblivion's; v0.93.4 QA
+// RC5). Only games whose own name carries a number are checked.
+func OtherInstallment(title, game string) bool {
+	m := reInstallment.FindStringSubmatch(game)
+	if m == nil {
+		return false
+	}
+	base, own := strings.TrimSpace(m[1]), m[2]
+	if len(strings.Fields(base)) == 0 || len(base) < 4 {
+		return false
+	}
+	re := regexp.MustCompile(`(?i)\b` + regexp.QuoteMeta(base) + `\s+(\d{1,2}|[IVX]{1,4})(?:$|[^.\d\w])`)
+	for _, n := range re.FindAllStringSubmatch(title, -1) {
+		if !strings.EqualFold(n[1], own) && romanOrNum(n[1]) != romanOrNum(own) {
+			return true
+		}
+	}
+	return false
+}
+
+// romanOrNum: "III" and "3" are the same installment.
+func romanOrNum(s string) int {
+	v := map[byte]int{'I': 1, 'V': 5, 'X': 10}
+	s = strings.ToUpper(s)
+	if n, err := strconv.Atoi(s); err == nil {
+		return n
+	}
+	t := 0
+	for i := 0; i < len(s); i++ {
+		if i+1 < len(s) && v[s[i]] < v[s[i+1]] {
+			t -= v[s[i]]
+		} else {
+			t += v[s[i]]
+		}
+	}
+	return t
 }

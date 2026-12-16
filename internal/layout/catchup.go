@@ -479,7 +479,7 @@ func quietLine(b briefing.Briefing, plan briefing.Plan, now time.Time) string {
 	if q == briefing.QuietNewContent || q == briefing.QuietOfficial {
 		// Named once per screen (D29): Coming up already shows it.
 		for _, u := range briefing.ComingUp(b, now) {
-			if b.Stories[u.Index].ID == s.ID {
+			if u.Index >= 0 && b.Stories[u.Index].ID == s.ID {
 				return NoGameplayLine
 			}
 		}
