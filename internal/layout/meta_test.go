@@ -69,7 +69,7 @@ func TestOverviewStartsWithWhileYouWereAFK(t *testing.T) {
 			break
 		}
 	}
-	if first != "While you were AFK." {
+	if !strings.HasPrefix(first, "Back from AFK: ") && first != "Since your last session" { // D29
 		t.Fatalf("first content text = %q", first)
 	}
 	// One count everywhere (2026-12-13): the new patch is one of the updates.

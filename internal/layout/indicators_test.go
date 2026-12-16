@@ -171,14 +171,15 @@ func TestOverviewSparkleAndTabBar(t *testing.T) {
 	if sparkles(L) != 1 {
 		t.Fatal("new briefing while on another tab: sparkle on Overview")
 	}
-	tips := 0
+	// D29 (2026-12-15): this game's What's New is on Discover, so no tab
+	// for it; the count stays ready for a profiled game's Patch Notes.
 	for _, h := range L.Hits {
-		if h.Action == ActTab && h.Index == tabOf("updates") && strings.HasSuffix(h.Tip, " important updates since you last played.") {
-			tips++
+		if h.Action == ActTab && h.Index == tabOf("updates") {
+			t.Fatal("a What's New tab on a game without a profile")
 		}
 	}
-	if tips != 1 {
-		t.Fatal("Updates tab tooltip / accessible label")
+	if sig := TabSignals(b, now)[tabOf("updates")]; !strings.HasSuffix(sig.Tip, " important updates since you last played.") {
+		t.Fatal("Updates tooltip / accessible label")
 	}
 	view(&b, OverviewMark(b))
 	if sparkles(Build(b, UIState{Full: true, Tab: TabWatch}, m, 900, 1200, now)) != 0 {

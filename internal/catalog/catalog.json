@@ -1061,6 +1061,48 @@
       ]
     },
     {
+      "id": "bnet-diablo3",
+      "name": "Diablo III",
+      "exe": [
+        "diablo iii64.exe",
+        "diablo iii.exe"
+      ],
+      "aliases": [
+        "Diablo III",
+        "Diablo® III",
+        "Diablo 3",
+        "Diablo III: Reaper of Souls"
+      ],
+      "subreddits": [
+        "Diablo3"
+      ],
+      "youtube": [
+        "@Diablo"
+      ],
+      "tags": [
+        "action rpg",
+        "looter",
+        "seasonal"
+      ],
+      "blurb": "Classic seasonal action RPG",
+      "feeds": [
+        {
+          "id": "blizzard-d3-news",
+          "name": "Blizzard (Diablo III)",
+          "url": "https://news.blizzard.com/en-us/diablo3",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/en-us/(article|diablo3)/[0-9]+/[a-z0-9-]+",
+          "max": 8
+        }
+      ],
+      "creators": [
+        "Wudijo",
+        "Rhykker",
+        "Raxxanterax"
+      ]
+    },
+    {
       "id": "ggg-poe2",
       "name": "Path of Exile 2",
       "aliases": [
@@ -1277,6 +1319,15 @@
           ],
           "feeds": [
             {
+              "id": "blizzard-wowclassic-news",
+              "name": "Blizzard (WoW Classic)",
+              "url": "https://news.blizzard.com/en-us/world-of-warcraft-classic",
+              "kind": "official",
+              "role": "official",
+              "linkPattern": "^/en-us/(article|world-of-warcraft-classic)/[0-9]+/[a-z0-9-]+",
+              "max": 8
+            },
+            {
               "id": "wowhead-classic",
               "name": "Wowhead (Classic)",
               "url": "https://www.wowhead.com/news/rss/classic",
@@ -1398,6 +1449,15 @@
       ],
       "blurb": "Classic-era fantasy MMORPG",
       "feeds": [
+        {
+          "id": "blizzard-wowclassic-news",
+          "name": "Blizzard (WoW Classic)",
+          "url": "https://news.blizzard.com/en-us/world-of-warcraft-classic",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/en-us/(article|world-of-warcraft-classic)/[0-9]+/[a-z0-9-]+",
+          "max": 8
+        },
         {
           "id": "wowhead-classic",
           "name": "Wowhead (Classic)",

@@ -96,6 +96,10 @@
   "Name": "Diablo IV"
  },
  {
+  "Slug": "diablo-iii",
+  "Name": "Diablo III"
+ },
+ {
   "Slug": "path-of-exile-2",
   "Name": "Path of Exile 2"
  },

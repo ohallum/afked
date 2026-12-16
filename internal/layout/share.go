@@ -223,6 +223,11 @@ func caughtUpEnd(m Measurer, b briefing.Briefing, f personality.FooterCopy, w, y
 			status = "That's everything new"
 			if moreLinked {
 				status = "That's the catch-up" // the rest is one tap above
+				if !hasUpdatesTab(b) {
+					// D29: What's New is on Discover above; what's left
+					// unread is in the game's other tabs.
+					status = "You're caught up on what matters"
+				}
 			}
 			// The catch-up read, the rest waits in What's New (founder,
 			// 2026-12-14: "it needs to say you're all caught up, take a

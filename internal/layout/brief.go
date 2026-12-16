@@ -109,6 +109,26 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			}
 			cy += h + 12
 		}
+		// Coming up (D29): announced and dated, right under "Back from
+		// AFK". A story shown here isn't a catch-up row too (once per screen).
+		if ups := briefing.ComingUp(b, now); len(ups) > 0 {
+			place1(comingUpCard(m, ups, inner, now))
+			up := map[int]bool{}
+			for _, u := range ups {
+				up[u.Index] = true
+				if plan.Used == nil {
+					plan.Used = map[int]bool{}
+				}
+				plan.Used[u.Index] = true
+			}
+			rows := plan.CatchUp[:0:0]
+			for _, r := range plan.CatchUp {
+				if !up[r.Index] {
+					rows = append(rows, r)
+				}
+			}
+			plan.CatchUp = rows
+		}
 		if plan.Alert != nil {
 			place1(alertCard(m, *plan.Alert, st, inner))
 		}
@@ -388,6 +408,43 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			addHit(Hit{X: 0, Y: 0, W: lw, H: 40, Action: ActTab, Index: wn, Key: true, Tip: "Open What's New"}, pad, cy)
 			cy += 56
 			st.MoreLinked = true
+		}
+	}
+	// What's New on Discover (D29): a game without a tab for it gets its
+	// patches and developer posts here, after everything above.
+	if depthOf(st) != DepthQuick && !hasUpdatesTab(b) {
+		shown := map[int]bool{}
+		for _, h := range L.Hits {
+			if h.InContent && (h.Action == ActOpen || h.Action == ActToggle) && h.URL == "" && h.Index < len(b.Stories) {
+				shown[h.Index] = true
+			}
+		}
+		if b.Edge != nil {
+			shown[b.Edge.Index] = true
+		}
+		if fo, fh, fhits := discoverFold(m, b, st, shown, inner, now); fh > 0 {
+			cy += 6
+			add(fo, pad, cy)
+			for _, h := range fhits {
+				addHit(h, pad, cy)
+			}
+			cy += fh + 2
+		}
+		// Unread stories still not on this screen live in the other tabs:
+		// never "That's everything new" over them.
+		on := map[string]bool{}
+		for _, h := range L.Hits {
+			if h.InContent && h.Index >= 0 && h.Index < len(b.Stories) {
+				on[storyKey(b.Stories[h.Index])] = true
+			}
+		}
+		if b.Edge != nil && b.Edge.Index >= 0 && b.Edge.Index < len(b.Stories) {
+			on[storyKey(b.Stories[b.Edge.Index])] = true
+		}
+		for _, sx := range b.Stories {
+			if !sx.Sponsored && isNewIntel(sx) && !b.IsViewed(sx) && !on[storyKey(sx)] {
+				st.MoreLinked = true
+			}
 		}
 	}
 	// The end of the briefing: caught up, then share (founder handoff,
@@ -1008,23 +1065,14 @@ func minf(a, b float64) float64 {
 	return b
 }
 
-// awayHeader: "While you were AFK", with what changed since the player
+// awayHeader: "Back from AFK: N days", with what changed since the player
 // last played, in one line (Meta V2 §01: understand it in seconds). Never
 // claims "nothing changed" without a successful check.
 func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op, float64) {
 	T := Theme
 	title := Font{Size: 22, Line: 28, Weight: 700}
-	ops := []Op{{Kind: OpText, X: 2, Y: 0, Text: "While you were AFK.", Font: title, Color: T.Text}}
-	if !b.AwayFrom.IsZero() {
-		away := "for " + briefing.AwayFor(b.AwayFrom, now)
-		if now.Sub(b.AwayFrom) < 24*time.Hour && b.AwayFrom.YearDay() == now.YearDay() {
-			away = "since earlier today"
-		}
-		aw := m.Width(away, FontSmallB)
-		if m.Width("While you were AFK.", title)+aw+24 < w {
-			ops = append(ops, Op{Kind: OpText, X: w - aw - 2, Y: 8, Text: away, Font: FontSmallB, Color: T.Text2})
-		}
-	}
+	// D29 (founder, 2026-12-15): how long the player was away leads.
+	ops := []Op{{Kind: OpText, X: 2, Y: 0, Text: line1(m, awayTitle(b, now), title, w-4), Font: title, Color: T.Text}}
 	var parts []string
 	// One count everywhere (tester P1, 2026-12-13: "N new stories", "N new
 	// updates" and the tab badge disagreed in 10 of 16 games): the header's

@@ -1131,3 +1131,10 @@ Menus from data (spec config + QA's all-games file) for 118 catalog keys; combin
 
 ## 2026-12-15 — v0.93.3: v0.93.1 QA fixes
 Ctrl+K after reopen, foreign-show recovery, mode on menu buttons. Discover + Coming up moves to v0.93.4 (waiting on two founder decisions).
+## 2026-12-16 — D29 Discover merge + Coming up (branch `d29-discover`, not on main)
+- **Discover** is tab 0 for every game. Games without an adaptive profile no longer have a What's New tab: its latest-patch card, patches, health and developer posts follow the catch-up on Discover under "Patches & developer news", leaving out any story already on the screen. Old What's New routes (TabMore, updates, dev, coming, health) open Discover.
+- The page opens **"Back from AFK: N days"** (days since this game was last played; "Since your last session" under a day or on a first session). The 30-second card is now **"While you were AFK"**: the same `briefing.Compose` top 3.
+- **Coming up** (`briefing.ComingUp`) sits right under the header. It lists official posts that state a start date after a start word, within 14 days, with "Fri Dec 18 · in 3 days" / "tomorrow" / "Live" (and "Live · ends in N days" when the post gives an end). A row disappears when the item ends (or after its start day when no end is stated), and the story isn't repeated as a catch-up row. The date reading is `EventPassed`'s, factored into `datesIn`.
+- **Sources** (terms checks in SOURCES.md): Blizzard News for Diablo III and WoW Classic added; new `bnet-diablo3` catalog entry and profile. callofduty.com patch notes were already in the catalog. PoE forum skipped (GGG terms §7 forbid bots and extraction). HoYoverse skipped (no feed or readable page; terms and robots unverified).
+- Tests: `layout.TestDiscoverIsDefault` (RT-D29), `layout.TestComingUpSeason41` + `briefing.TestComingUpRules` (RT-UP); 10 older layout tests updated to the new labels. `quality` recognises the new block headings.
+- Not done here: the marketing-site copy still lists "Catch Up, What's New" (Main.dc.html, "Up to seven tabs"). Update it with the v0.94 release.

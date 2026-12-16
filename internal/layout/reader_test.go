@@ -91,7 +91,7 @@ func TestReaderSourcesCollapsed(t *testing.T) {
 // Navigation handoff (2026-12-10): seven tabs in the approved order for
 // every kind of game, no More; old tab IDs still open their new home.
 func TestSevenTabsAndLegacyRoutes(t *testing.T) {
-	want := "Catch Up|What's New|Meta|Watch|Events|Toolkit" // v0.71 L1: no discussions, no Community tab
+	want := "Discover|Meta|Watch|Events|Toolkit" // D29: What's New is on Discover; v0.71 L1: no discussions, no Community tab
 	for _, tags := range [][]string{nil, {"shooter"}, {"rpg"}, {"sandbox"}} {
 		b := briefing.Demo(now)
 		b.Tags = tags
@@ -104,8 +104,8 @@ func TestSevenTabsAndLegacyRoutes(t *testing.T) {
 		}
 	}
 	b := briefing.Demo(now)
-	for old, home := range map[int]int{TabMore: tabOf("updates"), TabCreators: TabWatch, TabLoadouts: tabOf("meta"), tabOf("guides"): tabOf("meta"),
-		tabOf("media"): TabWatch, tabOf("rewards"): TabEvents, tabOf("culture"): 0 /* Community hidden: no discussions (v0.71 L1) */, tabOf("dev"): tabOf("updates")} {
+	for old, home := range map[int]int{TabMore: 0, tabOf("updates"): 0, TabCreators: TabWatch, TabLoadouts: tabOf("meta"), tabOf("guides"): tabOf("meta"),
+		tabOf("media"): TabWatch, tabOf("rewards"): TabEvents, tabOf("culture"): 0 /* Community hidden: no discussions (v0.71 L1) */, tabOf("dev"): 0} {
 		if got := validTab(b, old); got != home {
 			t.Fatalf("legacy tab %d opens %d, want %d", old, got, home)
 		}

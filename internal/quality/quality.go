@@ -303,15 +303,18 @@ type block struct {
 	lines []string
 }
 
-// blocks splits the Catch Up screen by its block headings.
+// blocks splits the Discover screen by its block headings ("While you
+// were AFK" is the catch-up card since D29; "Coming up" sits above it).
 func blocks(lines []string, game string) []block {
 	out := []block{{name: "top"}}
 	for _, l := range lines {
 		t := strings.TrimSpace(l)
 		name := ""
 		switch {
-		case strings.HasPrefix(t, "The 30-second catch-up"):
+		case strings.HasPrefix(t, "The 30-second catch-up"), t == "While you were AFK":
 			name = "card"
+		case t == "Coming up":
+			name = "coming"
 		case t == "Your Next Move":
 			name = "move"
 		case strings.HasPrefix(t, "Don't Miss Out"), strings.HasPrefix(t, "Don’t Miss Out"):

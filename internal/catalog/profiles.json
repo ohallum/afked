@@ -3847,6 +3847,141 @@
   "assets": "Item and skill icons: Blizzard permission needed."
  },
  {
+  "game": "bnet-diablo3",
+  "why": "Diablo III: a new season every few months (Season Journey, themed buff, fresh characters), class set builds for Greater Rifts, and the patch notes and PTRs that change them.",
+  "primary": [
+   {
+    "id": "builds",
+    "label": "Season Builds",
+    "kind": "build",
+    "match": [
+     "build",
+     "builds",
+     "barbarian",
+     "crusader",
+     "demon hunter",
+     "monk",
+     "necromancer",
+     "witch doctor",
+     "wizard",
+     "set",
+     "sets",
+     "tier list",
+     "speed build",
+     "push build"
+    ]
+   },
+   {
+    "id": "farming",
+    "label": "Greater Rifts & Farming",
+    "kind": "farm",
+    "match": [
+     "greater rift",
+     "grift",
+     "rift",
+     "farm",
+     "farming",
+     "bounties",
+     "paragon",
+     "legendary gems",
+     "kadala",
+     "cube"
+    ]
+   },
+   {
+    "id": "patch",
+    "label": "Patch Notes & Seasons",
+    "kind": "patch",
+    "match": [
+     "patch notes",
+     "season",
+     "ptr",
+     "hotfix",
+     "balance"
+    ]
+   },
+   {
+    "id": "events",
+    "label": "Events & Rewards",
+    "kind": "event",
+    "match": [
+     "event",
+     "season journey",
+     "darkening of tristram",
+     "reward",
+     "rewards",
+     "cosmetic",
+     "portrait",
+     "pet",
+     "wings"
+    ]
+   }
+  ],
+  "secondary": [
+   {
+    "id": "leveling",
+    "label": "Leveling",
+    "kind": "progression",
+    "match": [
+     "leveling",
+     "1-70",
+     "season start",
+     "haedrig",
+     "gift"
+    ]
+   }
+  ],
+  "filters": [
+   "class"
+  ],
+  "terms": [
+   "Season Journey",
+   "Greater Rift",
+   "Paragon",
+   "Haedrig's Gift",
+   "Kanai's Cube",
+   "Darkening of Tristram",
+   "season"
+  ],
+  "notify": [
+   "patch",
+   "events"
+  ],
+  "sources": [
+   {
+    "name": "Diablo III news",
+    "url": "https://news.blizzard.com/en-us/diablo3",
+    "topics": [
+     "patch",
+     "events"
+    ],
+    "kind": "official",
+    "access": "feed"
+   },
+   {
+    "name": "Maxroll Diablo 3",
+    "url": "https://maxroll.gg/d3",
+    "topics": [
+     "builds",
+     "farming"
+    ],
+    "kind": "specialist",
+    "access": "link"
+   },
+   {
+    "name": "Icy Veins Diablo 3",
+    "url": "https://www.icy-veins.com/d3/",
+    "topics": [
+     "builds",
+     "farming"
+    ],
+    "kind": "specialist",
+    "access": "link"
+   }
+  ],
+  "assets": "Item and skill icons: Blizzard permission needed."
+ },
+ {
   "game": "ggg-poe2",
   "why": "Path of Exile 2: league starters by budget, currency farming strategies, crafting, endgame (atlas/maps, pinnacle bosses) and patch notes each league.",
   "primary": [

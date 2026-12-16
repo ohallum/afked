@@ -1,0 +1,129 @@
+package briefing
+
+import (
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// Coming up (founder, D29, 2026-12-15): what the game's own developer has
+// announced for the next two weeks, each with its date and a countdown.
+// Only official posts, only a date the post states, never a guess: an item
+// shows from its announcement until it starts, reads "Live" from its start
+// day, and goes once it ends (its stated end, else the end of its start
+// day, as nothing says how long it runs).
+
+// ComingUpDays: how far ahead Coming up looks.
+const ComingUpDays = 14
+
+// comingUpMax: the most rows the block shows.
+const comingUpMax = 3
+
+// Upcoming is one announced item.
+type Upcoming struct {
+	Name   string    // "Season 41: Eternal Conflict"
+	Start  time.Time // its start day, 00:00 local
+	End    time.Time // its stated end (zero = not stated)
+	Index  int       // the story that announced it
+	Source string    // who announced it ("Blizzard (Diablo III)")
+}
+
+// reStartWord: the post says something starts (on a date that follows).
+var reStartWord = regexp.MustCompile(`(?i)\b(starts?|starting|begins?|beginning|kicks? off|launch(es|ing)?|arrives?|goes live|go live|going live|returns?|opens?|releases?|available (from|on))\b`)
+
+// ComingUp lists the developer's announced items starting within the next
+// ComingUpDays, or live now, soonest first.
+func ComingUp(b Briefing, now time.Time) []Upcoming {
+	loc := now.Location()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, loc)
+	horizon := today.AddDate(0, 0, ComingUpDays)
+	var out []Upcoming
+	seen := map[string]bool{}
+	for i, s := range b.Stories {
+		if s.Sponsored || !(s.Official || s.Kind == "official") || s.Published.IsZero() {
+			continue
+		}
+		start, ok := announcedStart(s, loc)
+		if !ok || start.After(horizon) {
+			continue
+		}
+		end := time.Time{}
+		if !s.Ends.IsZero() && !s.Ends.Before(start) {
+			end = s.Ends
+		}
+		gone := end
+		if gone.IsZero() {
+			gone = start.AddDate(0, 0, 1) // the start day only
+		}
+		if !now.Before(gone) {
+			continue // over
+		}
+		name := upcomingName(s.Title)
+		k := strings.ToLower(name)
+		if name == "" || seen[k] {
+			continue
+		}
+		seen[k] = true
+		out = append(out, Upcoming{Name: name, Start: start, End: end, Index: i, Source: s.Source})
+	}
+	for i := 1; i < len(out); i++ { // soonest first (stable)
+		for j := i; j > 0 && out[j].Start.Before(out[j-1].Start); j-- {
+			out[j], out[j-1] = out[j-1], out[j]
+		}
+	}
+	if len(out) > comingUpMax {
+		out = out[:comingUpMax]
+	}
+	return out
+}
+
+// announcedStart: the date a post says its subject starts on: the first
+// date written after a start word ("Season 41 starts Fri Dec 18"), in the
+// title, the summary or the first highlight.
+func announcedStart(s Story, loc *time.Location) (time.Time, bool) {
+	texts := []string{s.Title, s.Summary}
+	if len(s.Highlights) > 0 {
+		texts = append(texts, s.Highlights[0])
+	}
+	for _, t := range texts {
+		for _, w := range reStartWord.FindAllStringIndex(t, -1) {
+			for _, d := range datesIn(t, s.Published, loc) {
+				// The date follows the start word, in the same sentence.
+				if d.Pos >= w[1] && d.Pos-w[1] <= 40 && !strings.ContainsAny(t[w[1]:d.Pos], ".!?") {
+					return d.First, true
+				}
+			}
+		}
+	}
+	return time.Time{}, false
+}
+
+// reNameCut: where a headline stops naming the thing ("Season 41 starts
+// Friday" → "Season 41").
+var reNameCut = regexp.MustCompile(`(?i)\s+(starts?|begins?|kicks? off|launch(es)?|arrives?|goes live|returns?|opens?|is coming|coming)\b.*$`)
+
+func upcomingName(title string) string {
+	n := reParens.ReplaceAllString(title, "")
+	n = reNameCut.ReplaceAllString(n, "")
+	return strings.Trim(strings.TrimSpace(n), " -–—:|")
+}
+
+// When says where an item stands: "Fri Dec 18 · in 3 days", "Fri Dec 18 ·
+// tomorrow", "Live", or "Live · ends in 5 days" (the end as Warframe's
+// event rows say it).
+func (u Upcoming) When(now time.Time) string {
+	loc := now.Location()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, loc)
+	days := int(u.Start.Sub(today).Hours()/24 + 0.5) // calendar days
+	switch {
+	case days <= 0:
+		if u.End.IsZero() {
+			return "Live"
+		}
+		return "Live · " + strings.ToLower(Story{Ends: u.End}.EndsIn(now))
+	case days == 1:
+		return u.Start.Format("Mon Jan 2") + " · tomorrow"
+	}
+	return u.Start.Format("Mon Jan 2") + " · in " + strconv.Itoa(days) + " days"
+}

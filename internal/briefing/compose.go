@@ -1305,41 +1305,76 @@ func EventPassed(s Story, now time.Time) bool {
 	if rePredict.MatchString(s.Title) && !s.Published.IsZero() && now.Sub(s.Published) > 14*24*time.Hour {
 		return true
 	}
-	ms := reMonthDay.FindAllStringSubmatch(text, -1)
-	// "the 16th of November" → [_, month, day, "", year]
-	for _, m := range reDayOfMonth.FindAllStringSubmatch(text, -1) {
-		ms = append(ms, []string{m[0], m[2], m[1], "", m[3]})
-	}
-	if len(ms) == 0 || s.Published.IsZero() {
+	if s.Published.IsZero() {
 		return false
 	}
 	var last time.Time
-	for _, m := range ms {
-		mo, err := time.Parse("Jan", strings.Title(strings.ToLower(m[1][:3])))
-		if err != nil {
-			continue
-		}
-		day, _ := strconv.Atoi(m[2])
-		if m[3] != "" {
-			day, _ = strconv.Atoi(m[3])
-		}
-		if day < 1 || day > 31 {
-			continue
-		}
-		y := s.Published.Year()
-		if m[4] != "" {
-			y, _ = strconv.Atoi(m[4])
-		}
-		at := time.Date(y, mo.Month(), day, 23, 59, 0, 0, now.Location())
-		if m[4] == "" && at.Before(s.Published.AddDate(0, -2, 0)) {
-			at = at.AddDate(1, 0, 0) // "January 14" in a December post
-		}
-		if at.After(last) {
-			last = at
+	for _, d := range datesIn(text, s.Published, now.Location()) {
+		if d.Last.After(last) {
+			last = d.Last
 		}
 	}
 	// A day's grace: time zones, and "today" stories posted the evening before.
 	return !last.IsZero() && now.After(last.Add(12*time.Hour))
+}
+
+// dated: one date a text states ("Dec 18", "the 16th of November",
+// "December 3 and 4"): First is the first day at 00:00, Last the last day
+// at 23:59; Pos is where it is written in the text.
+type dated struct {
+	First, Last time.Time
+	Pos         int
+}
+
+// datesIn reads every month-and-day date in text. A date without a year
+// takes the post's year, and the next year when that would put it more
+// than two months before the post ("January 14" in a December post).
+func datesIn(text string, pub time.Time, loc *time.Location) []dated {
+	var out []dated
+	add := func(pos int, mon, day, end, year string) {
+		mo, err := time.Parse("Jan", strings.Title(strings.ToLower(mon[:3])))
+		if err != nil {
+			return
+		}
+		d1, _ := strconv.Atoi(day)
+		d2 := d1
+		if end != "" {
+			d2, _ = strconv.Atoi(end)
+		}
+		if d1 < 1 || d1 > 31 || d2 < 1 || d2 > 31 {
+			return
+		}
+		y := pub.Year()
+		if year != "" {
+			y, _ = strconv.Atoi(year)
+		}
+		last := time.Date(y, mo.Month(), d2, 23, 59, 0, 0, loc)
+		first := time.Date(y, mo.Month(), d1, 0, 0, 0, 0, loc)
+		if year == "" && last.Before(pub.AddDate(0, -2, 0)) {
+			last, first = last.AddDate(1, 0, 0), first.AddDate(1, 0, 0)
+		}
+		out = append(out, dated{First: first, Last: last, Pos: pos})
+	}
+	for _, m := range reMonthDay.FindAllStringSubmatchIndex(text, -1) {
+		sub := func(k int) string {
+			if m[2*k] < 0 {
+				return ""
+			}
+			return text[m[2*k]:m[2*k+1]]
+		}
+		add(m[0], sub(1), sub(2), sub(3), sub(4))
+	}
+	// "the 16th of November" → day, month, year
+	for _, m := range reDayOfMonth.FindAllStringSubmatchIndex(text, -1) {
+		sub := func(k int) string {
+			if m[2*k] < 0 {
+				return ""
+			}
+			return text[m[2*k]:m[2*k+1]]
+		}
+		add(m[0], sub(2), sub(1), "", sub(3))
+	}
+	return out
 }
 
 var reParens = regexp.MustCompile(`\s*\([^)]*\)`)
