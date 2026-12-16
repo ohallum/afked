@@ -1,0 +1,343 @@
+{
+ "7DTD": [
+  "steam-251570"
+ ],
+ "AOE2": [
+  "steam-813780"
+ ],
+ "APEX": [
+  "steam-1172470"
+ ],
+ "ARC": [
+  "steam-1808500"
+ ],
+ "ASA": [
+  "steam-2399830"
+ ],
+ "BF1": [
+  "steam-1238840"
+ ],
+ "BF6": [
+  "steam-2807960"
+ ],
+ "BG3": [
+  "steam-1086940"
+ ],
+ "BMW": [
+  "steam-2358720"
+ ],
+ "CIV6": [
+  "steam-289070"
+ ],
+ "CK3": [
+  "steam-1158310"
+ ],
+ "COD": [
+  "steam-1938090",
+  "steam-2933620",
+  "steam-3606480",
+  "local-cod25"
+ ],
+ "CP77": [
+  "steam-1091500"
+ ],
+ "CS2": [
+  "steam-730"
+ ],
+ "CSK": [
+  "steam-255710"
+ ],
+ "CSK2": [
+  "steam-949230"
+ ],
+ "D2": [
+  "steam-1085660"
+ ],
+ "D4": [
+  "bnet-diablo4"
+ ],
+ "DAYZ": [
+  "steam-221100"
+ ],
+ "DBD": [
+  "steam-381210"
+ ],
+ "DF": [
+  "steam-2507950"
+ ],
+ "DL": [
+  "steam-1422450"
+ ],
+ "DOTA": [
+  "steam-570"
+ ],
+ "DRG": [
+  "steam-548430"
+ ],
+ "DST": [
+  "steam-322330"
+ ],
+ "DT": [
+  "steam-1361210"
+ ],
+ "EFB": [
+  "steam-1665460"
+ ],
+ "EFT": [
+  "steam-3932890"
+ ],
+ "ENSH": [
+  "steam-1203620"
+ ],
+ "ER": [
+  "steam-1245620"
+ ],
+ "ESO": [
+  "steam-306130"
+ ],
+ "ETS2": [
+  "steam-227300"
+ ],
+ "EU4": [
+  "steam-236850"
+ ],
+ "FAC": [
+  "steam-427520"
+ ],
+ "FC": [
+  "steam-2669320"
+ ],
+ "FF14": [
+  "steam-39210"
+ ],
+ "FG": [
+  "epic-fallguys"
+ ],
+ "FH5": [
+  "steam-1551360"
+ ],
+ "FIN": [
+  "steam-2073850"
+ ],
+ "FM24": [
+  "steam-2252570"
+ ],
+ "FN": [
+  "epic-fortnite"
+ ],
+ "FO4": [
+  "steam-377160"
+ ],
+ "GI": [
+  "mihoyo-genshin"
+ ],
+ "GMOD": [
+  "steam-4000"
+ ],
+ "GTA": [
+  "steam-271590"
+ ],
+ "HADES": [
+  "steam-1145360"
+ ],
+ "HD2": [
+  "steam-553850"
+ ],
+ "HK": [
+  "steam-367520"
+ ],
+ "HL": [
+  "steam-990080"
+ ],
+ "HOI4": [
+  "steam-394360"
+ ],
+ "HS": [
+  "bnet-hearthstone"
+ ],
+ "HSR": [
+  "mihoyo-hsr"
+ ],
+ "HUNT": [
+  "steam-594650"
+ ],
+ "IRAC": [
+  "steam-266410"
+ ],
+ "ITT": [
+  "steam-1426210"
+ ],
+ "KCD2": [
+  "steam-1771300"
+ ],
+ "L4D2": [
+  "steam-550"
+ ],
+ "LE": [
+  "steam-899770"
+ ],
+ "LOL": [
+  "riot-lol"
+ ],
+ "MC": [
+  "mojang-minecraft"
+ ],
+ "MHW": [
+  "steam-582010"
+ ],
+ "MHWI": [
+  "steam-2246340"
+ ],
+ "MR": [
+  "steam-2767030"
+ ],
+ "NARAKA": [
+  "steam-1203220"
+ ],
+ "NMS": [
+  "steam-275850"
+ ],
+ "NR": [
+  "steam-2622380"
+ ],
+ "OH": [
+  "steam-2139460"
+ ],
+ "OSRS": [
+  "jagex-osrs"
+ ],
+ "OW2": [
+  "bnet-overwatch2"
+ ],
+ "PAL": [
+  "steam-1623730"
+ ],
+ "PHAS": [
+  "steam-739630"
+ ],
+ "POE1": [
+  "steam-238960"
+ ],
+ "POE2": [
+  "ggg-poe2"
+ ],
+ "PUBG": [
+  "steam-578080"
+ ],
+ "PZ": [
+  "steam-108600"
+ ],
+ "R6": [
+  "steam-359550"
+ ],
+ "RBX": [
+  "roblox"
+ ],
+ "RDR2": [
+  "steam-1174180"
+ ],
+ "RE4": [
+  "steam-2050650"
+ ],
+ "RIM": [
+  "steam-294100"
+ ],
+ "RL": [
+  "steam-252950"
+ ],
+ "ROBRUN": [
+  "steam-4262460"
+ ],
+ "RON": [
+  "steam-1144200"
+ ],
+ "RUST": [
+  "steam-252490"
+ ],
+ "SAT": [
+  "steam-526870"
+ ],
+ "SC2": [
+  "bnet-sc2"
+ ],
+ "SDV": [
+  "steam-413150"
+ ],
+ "SF6": [
+  "steam-1364780"
+ ],
+ "SILK": [
+  "steam-1030300"
+ ],
+ "SIMS4": [
+  "steam-1222670"
+ ],
+ "SKY": [
+  "steam-489830"
+ ],
+ "SM2": [
+  "steam-2183900"
+ ],
+ "SOT": [
+  "steam-1172620"
+ ],
+ "SPF": [
+  "steam-2001120"
+ ],
+ "SQ": [
+  "steam-393380"
+ ],
+ "STEL": [
+  "steam-281990"
+ ],
+ "STS": [
+  "steam-646570"
+ ],
+ "STS2": [
+  "steam-2868840"
+ ],
+ "TEK8": [
+  "steam-1778820"
+ ],
+ "TERR": [
+  "steam-105600"
+ ],
+ "TF2": [
+  "steam-440"
+ ],
+ "TFT": [
+  "riot-tft"
+ ],
+ "TWW3": [
+  "steam-1142710"
+ ],
+ "VAL": [
+  "riot-valorant"
+ ],
+ "VALH": [
+  "steam-892970"
+ ],
+ "W3": [
+  "steam-292030"
+ ],
+ "WF": [
+  "steam-230410"
+ ],
+ "WOT": [
+  "steam-1407200"
+ ],
+ "WOW": [
+  "bnet-wow",
+  "bnet-wow@retail"
+ ],
+ "WOWC": [
+  "bnet-wowclassic",
+  "bnet-wow@classic"
+ ],
+ "WOWF": [
+  "bnet-wow@forever"
+ ],
+ "WT": [
+  "steam-236390"
+ ]
+}
