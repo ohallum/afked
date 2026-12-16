@@ -171,8 +171,18 @@ func gameTabs(b briefing.Briefing) []tabDef {
 	// Always in the same order. v0.71 P0.3 (L1): a tab shows only when it
 	// has something (an item or a data module); the bar closes up, no gaps
 	// and no "nothing here" pages. Catch Up is always there.
-	tabs := []tabDef{{0, "Catch Up"}}
 	groups := GroupStories(b)
+	if g, ok := navFor(b.GameKey); ok {
+		tabs := adaptiveTabs(b, g, groups)
+		if th := arcade.ThemeFor(b.GameKey); th.ID != "" {
+			tabs = append(tabs, tabDef{TabSideQuests, th.Name})
+		}
+		if b.Presenter != nil && b.Presenter.Tab {
+			tabs = append(tabs, tabDef{TabPartners, "Partners"})
+		}
+		return tabs
+	}
+	tabs := []tabDef{{0, "Catch Up"}}
 	for _, k := range tabOrder {
 		if id := tabID(k); tabHasContent(b, groups, id) {
 			tabs = append(tabs, tabDef{id, tabLabels[k]})

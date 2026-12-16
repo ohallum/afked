@@ -384,6 +384,15 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			addHit(h2, pad, cyy)
 		}
 		cyy += h
+	case tab >= TabTopic && tab < TabTopic+16:
+		if d, ok := destFor(b, tab); ok {
+			ops, hits, h := topicPage(b, d, st, m, inner, now)
+			addOps(ops, pad, cyy)
+			for _, h2 := range hits {
+				addHit(h2, pad, cyy)
+			}
+			cyy += h
+		}
 	case tab == TabPartners:
 		ops, hits, h := partnerPage(b, st, m, inner)
 		addOps(ops, pad, cyy)

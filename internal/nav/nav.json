@@ -1,0 +1,5340 @@
+{
+ "games": {
+  "bnet-diablo4": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Season tier list",
+      "Endgame builds"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Uniques",
+      "Mats",
+      "XP"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Endgame & Bosses",
+     "mode": "",
+     "subs": [
+      "Pit",
+      "Lair bosses"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Season & Events",
+     "mode": "",
+     "subs": [
+      "Season mechanic",
+      "Helltides",
+      "Events"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "D4"
+  },
+  "bnet-hearthstone": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Meta Decks",
+     "mode": "",
+     "subs": [
+      "Tier list",
+      "Deck codes"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Deck Guides",
+     "mode": "",
+     "subs": [
+      "Mulligans",
+      "Matchups"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Counters",
+     "mode": "",
+     "subs": [
+      "Tech choices"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Card Changes",
+     "mode": "",
+     "subs": [
+      "Balance patches",
+      "New expansion"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked & Battlegrounds",
+     "mode": "",
+     "subs": [
+      "Season",
+      "BG comps"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "HS"
+  },
+  "bnet-overwatch2": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Hero Meta",
+     "mode": "",
+     "subs": [
+      "Tier list",
+      "Pick rates"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Counters",
+     "mode": "",
+     "subs": [
+      "Counter picks",
+      "Matchups"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Season",
+      "Rules"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Hero balance"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "mode": "",
+     "subs": [
+      "OWCS"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "OW2"
+  },
+  "bnet-sc2": {
+   "dests": [
+    {
+     "key": "strats",
+     "label": "Build Orders",
+     "mode": "",
+     "subs": [
+      "By race"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ladder",
+     "mode": "",
+     "subs": [
+      "Season",
+      "Map pool"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "mode": "",
+     "subs": [
+      "EWC",
+      "Majors"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Balance Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "SC2"
+  },
+  "bnet-wow": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds & Talents",
+     "mode": "",
+     "subs": [
+      "Specs",
+      "Talent strings",
+      "BiS gear"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Raids & Mythic+",
+     "mode": "",
+     "subs": [
+      "Raid progress",
+      "M+ affixes & route",
+      "Dungeon tier"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Weekly Reset",
+     "mode": "",
+     "subs": [
+      "Great Vault",
+      "World events",
+      "Holidays"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Gold",
+      "Professions",
+      "Materials"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Hotfixes",
+      "Class tuning"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Addons",
+     "mode": "",
+     "subs": [
+      "Essential addons",
+      "Updates"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "WOW"
+  },
+  "bnet-wow@classic": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds & Talents",
+     "mode": "",
+     "subs": [
+      "Spec guides",
+      "BiS by phase"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Raids & Dungeons",
+     "mode": "",
+     "subs": [
+      "Current phase",
+      "Leveling routes"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Gold Farming",
+     "mode": "",
+     "subs": [
+      "Professions",
+      "AH"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Resets",
+     "mode": "",
+     "subs": [
+      "Raid resets",
+      "World buffs",
+      "Phase dates"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Addons",
+     "mode": "",
+     "subs": [
+      "Classic-compatible addons"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Classic hotfixes"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "WOWC"
+  },
+  "bnet-wow@forever": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds & Talents",
+     "mode": "",
+     "subs": [
+      "Tier-1 builds",
+      "Talent trees"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Raids & Dungeons",
+     "mode": "",
+     "subs": [
+      "Current raid",
+      "Leveling"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Gold",
+      "Professions"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Resets",
+     "mode": "",
+     "subs": [
+      "Holidays",
+      "Resets"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Forever hotfixes"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Addons",
+     "mode": "",
+     "subs": [
+      "Forever-compatible addons"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "WOWF"
+  },
+  "bnet-wow@retail": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds & Talents",
+     "mode": "",
+     "subs": [
+      "Specs",
+      "Talent strings",
+      "BiS gear"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Raids & Mythic+",
+     "mode": "",
+     "subs": [
+      "Raid progress",
+      "M+ affixes & route",
+      "Dungeon tier"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Weekly Reset",
+     "mode": "",
+     "subs": [
+      "Great Vault",
+      "World events",
+      "Holidays"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Gold",
+      "Professions",
+      "Materials"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Hotfixes",
+      "Class tuning"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Addons",
+     "mode": "",
+     "subs": [
+      "Essential addons",
+      "Updates"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "WOW"
+  },
+  "bnet-wowclassic": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds & Talents",
+     "mode": "",
+     "subs": [
+      "Spec guides",
+      "BiS by phase"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Raids & Dungeons",
+     "mode": "",
+     "subs": [
+      "Current phase",
+      "Leveling routes"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Gold Farming",
+     "mode": "",
+     "subs": [
+      "Professions",
+      "AH"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Resets",
+     "mode": "",
+     "subs": [
+      "Raid resets",
+      "World buffs",
+      "Phase dates"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Addons",
+     "mode": "",
+     "subs": [
+      "Classic-compatible addons"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Classic hotfixes"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "WOWC"
+  },
+  "epic-fallguys": {
+   "dests": [
+    {
+     "key": "events",
+     "label": "Events & Shows",
+     "mode": "",
+     "subs": [
+      "Limited shows",
+      "Season"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Rounds & Tips",
+     "mode": "",
+     "subs": [
+      "Round guides"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "FG"
+  },
+  "epic-fortnite": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Weapon Meta",
+     "mode": "FN_BR",
+     "subs": [
+      "Loot pool",
+      "Weapon tier list",
+      "Vaulted & unvaulted"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Quests & Events",
+     "mode": "FN_BR",
+     "subs": [
+      "Weekly quests",
+      "Live events",
+      "Item shop ending soon"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "FN_BR",
+     "subs": [
+      "Hotfixes",
+      "Map changes"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "FN_BR",
+     "subs": [
+      "Ranked reset",
+      "FNCS"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "FN_BR",
+     "subs": [
+      "Settings",
+      "Performance mode"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Guides",
+     "mode": "FN_OTHER",
+     "subs": [
+      "LEGO survival",
+      "Festival",
+      "Island codes"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Creative Islands",
+     "mode": "FN_OTHER",
+     "subs": [
+      "Top UEFN islands",
+      "Island codes"
+     ]
+    }
+   ],
+   "modes": [
+    "FN_BR",
+    "FN_OTHER"
+   ],
+   "profile": "FN"
+  },
+  "ggg-poe2": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "League starters",
+      "Endgame builds",
+      "PoB links"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Economy",
+     "mode": "",
+     "subs": [
+      "poe.ninja prices",
+      "Currency"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Atlas strategies",
+      "Juicing"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Bosses & Endgame",
+     "mode": "",
+     "subs": [
+      "Pinnacles",
+      "Campaign"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Leagues & Events",
+     "mode": "",
+     "subs": [
+      "League mechanic",
+      "Race events"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Hotfixes"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "POE2"
+  },
+  "jagex-osrs": {
+   "dests": [
+    {
+     "key": "farming",
+     "label": "Money Making",
+     "mode": "",
+     "subs": [
+      "GP/hr methods"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Grand Exchange",
+     "mode": "",
+     "subs": [
+      "Prices",
+      "Item changes"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Bosses & Quests",
+     "mode": "",
+     "subs": [
+      "Bossing",
+      "Quest order"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Leagues",
+     "mode": "",
+     "subs": [
+      "Leagues",
+      "Seasonal"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Game Updates",
+     "mode": "",
+     "subs": [
+      "Weekly update"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "RuneLite Plugins",
+     "mode": "",
+     "subs": [
+      "Plugin hub"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "OSRS"
+  },
+  "local-cod25": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Meta & Loadouts",
+     "mode": "COD_WZ",
+     "subs": [
+      "Meta guns",
+      "Attachments",
+      "Perks"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "COD_WZ",
+     "subs": [
+      "Weapon balance",
+      "Playlist"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "COD_WZ",
+     "subs": [
+      "Ranked Play season"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "COD_WZ",
+     "subs": [
+      "Season & Reloaded",
+      "Double XP",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "COD_WZ",
+     "subs": [
+      "Settings",
+      "FPS"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Weapon Builds",
+     "mode": "COD_MP",
+     "subs": [
+      "Class setups",
+      "Attachments"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Zombies Guides",
+     "mode": "COD_ZM",
+     "subs": [
+      "Easter eggs",
+      "Map guides"
+     ]
+    }
+   ],
+   "modes": [
+    "COD_WZ",
+    "COD_MP",
+    "COD_ZM"
+   ],
+   "profile": "COD"
+  },
+  "mihoyo-genshin": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Character Builds",
+     "mode": "",
+     "subs": [
+      "Artifacts",
+      "Weapons",
+      "Teams"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Tier List & Teams",
+     "mode": "",
+     "subs": [
+      "Abyss/Theater teams"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Banners",
+     "mode": "",
+     "subs": [
+      "Banners",
+      "Events",
+      "Codes"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Progression",
+     "mode": "",
+     "subs": [
+      "Daily/weekly",
+      "Spiral Abyss reset"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Version Updates",
+     "mode": "",
+     "subs": [
+      "Livestream codes",
+      "Patch notes"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "GI"
+  },
+  "mihoyo-hsr": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Character Builds",
+     "mode": "",
+     "subs": [
+      "Relics",
+      "Light Cones",
+      "Teams"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Tier List & Teams",
+     "mode": "",
+     "subs": [
+      "MoC/PF/AS teams"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Banners",
+     "mode": "",
+     "subs": [
+      "Banners",
+      "Events",
+      "Codes"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Endgame Resets",
+     "mode": "",
+     "subs": [
+      "MoC/PF/AS rotation"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Version Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "HSR"
+  },
+  "mojang-minecraft": {
+   "dests": [
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Modpacks",
+      "New mods",
+      "Version compatibility"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Build ideas",
+      "Shaders & resource packs"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farms & Redstone",
+     "mode": "",
+     "subs": [
+      "Mob/XP farms",
+      "Redstone"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Seeds & Discoveries",
+     "mode": "",
+     "subs": [
+      "Seeds",
+      "Enchanting",
+      "Structures"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "Drops",
+      "Snapshots",
+      "Java vs Bedrock"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "MC"
+  },
+  "riot-lol": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Champion Meta",
+     "mode": "",
+     "subs": [
+      "Tier list",
+      "Patch winners & losers"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Builds & Runes",
+     "mode": "",
+     "subs": [
+      "Items",
+      "Runes",
+      "Skill order"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Counters",
+     "mode": "",
+     "subs": [
+      "Matchups",
+      "Lane tips"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Champion changes",
+      "Item changes"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Split reset",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "mode": "",
+     "subs": [
+      "LCK/LEC/Worlds"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "LOL"
+  },
+  "riot-tft": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Meta Comps",
+     "mode": "",
+     "subs": [
+      "Top comps",
+      "Tier list"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Augments & Items",
+     "mode": "",
+     "subs": [
+      "Augments",
+      "Item priorities"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Economy",
+     "mode": "",
+     "subs": [
+      "Leveling & rolldown",
+      "Positioning"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "B-patches"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Set reset"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "TFT"
+  },
+  "riot-valorant": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Agent Meta",
+     "mode": "",
+     "subs": [
+      "Agent tier list",
+      "Pick rates"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps & Lineups",
+     "mode": "",
+     "subs": [
+      "Map pool",
+      "Lineups",
+      "Setups"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Team Comps",
+     "mode": "",
+     "subs": [
+      "Per-map comps"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Agent & weapon changes"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Act reset",
+      "Rank rules"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "mode": "",
+     "subs": [
+      "VCT"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "VAL"
+  },
+  "roblox": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Trending Experiences",
+     "mode": "",
+     "subs": [
+      "Rising games",
+      "What to play"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Codes",
+     "mode": "",
+     "subs": [
+      "Live events",
+      "Promo codes"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Platform Updates",
+     "mode": "",
+     "subs": [
+      "Roblox client/news"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "RBX"
+  },
+  "steam-1030300": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Walkthrough & Secrets",
+     "mode": "",
+     "subs": [
+      "Progression",
+      "Tools & crests"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Bosses",
+     "mode": "",
+     "subs": [
+      "Boss guides"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Crests & Tools",
+     "mode": "",
+     "subs": [
+      "Builds"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "DLC",
+      "Patches"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "SILK"
+  },
+  "steam-105600": {
+   "dests": [
+    {
+     "key": "prog",
+     "label": "Progression & Bosses",
+     "mode": "",
+     "subs": [
+      "Boss order",
+      "Class setups"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Equipment",
+     "mode": "",
+     "subs": [
+      "Class loadouts",
+      "Best gear"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Building",
+     "mode": "",
+     "subs": [
+      "Houses",
+      "Arenas"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "tModLoader",
+      "Calamity"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "TERR"
+  },
+  "steam-1085660": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Exotics",
+      "Subclass builds"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Weapons",
+     "mode": "",
+     "subs": [
+      "God rolls",
+      "Meta weapons"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Weekly Reset",
+     "mode": "",
+     "subs": [
+      "Activities",
+      "Featured raid"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Raids & Dungeons",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Loot pinnacles"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "D2"
+  },
+  "steam-108600": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Survival Guides",
+     "mode": "",
+     "subs": [
+      "Beginner",
+      "Traits"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Workshop",
+      "Build 42 compatibility"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Base Building",
+     "mode": "",
+     "subs": [
+      "Bases",
+      "Farming"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "Build 42 unstable"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Map",
+     "mode": "",
+     "subs": [
+      "Locations"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "PZ"
+  },
+  "steam-1086940": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Class builds",
+      "Multiclass"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Party Compositions",
+     "mode": "",
+     "subs": [
+      "Party builds"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Quests & Secrets",
+     "mode": "",
+     "subs": [
+      "Quest guides",
+      "Secrets"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Mod manager",
+      "Compatibility"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "BG3"
+  },
+  "steam-1091500": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Character Builds",
+     "mode": "",
+     "subs": [
+      "Builds",
+      "Cyberware"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Nexus top mods",
+      "Version compatibility"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Secrets",
+     "mode": "",
+     "subs": [
+      "Easter eggs",
+      "Iconic weapons"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": [
+      "Path tracing",
+      "DLSS/FSR"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "CP77"
+  },
+  "steam-1142710": {
+   "dests": [
+    {
+     "key": "strats",
+     "label": "Faction Guides",
+     "mode": "",
+     "subs": [
+      "Legendary lords",
+      "Campaign"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Workshop",
+      "SFO"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Multiplayer Meta",
+     "mode": "",
+     "subs": [
+      "Army lists"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "DLC"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "TWW3"
+  },
+  "steam-1144200": {
+   "dests": [
+    {
+     "key": "strats",
+     "label": "Tactics",
+     "mode": "",
+     "subs": [
+      "Map guides",
+      "SWAT tactics"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Loadouts",
+     "mode": "",
+     "subs": [
+      "Weapons",
+      "Gear"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Nexus/mod.io"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "RON"
+  },
+  "steam-1145360": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Boons",
+      "Weapon aspects"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Progression",
+     "mode": "",
+     "subs": [
+      "Heat",
+      "Keepsakes"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Guides",
+     "mode": "",
+     "subs": [
+      "Secrets",
+      "Prophecies"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "HADES"
+  },
+  "steam-1158310": {
+   "dests": [
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Beginner",
+      "Lifestyles"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Workshop"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Guides",
+     "mode": "",
+     "subs": [
+      "Achievements",
+      "Dynasties"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "DLC"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "CK3"
+  },
+  "steam-1172470": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Legend Meta",
+     "mode": "",
+     "subs": [
+      "Legend tier list"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Map Rotations",
+     "mode": "",
+     "subs": [
+      "Pubs/Ranked maps"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Split",
+      "RP rules"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "APEX"
+  },
+  "steam-1172620": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Voyages",
+     "mode": "",
+     "subs": [
+      "Tall tales",
+      "Voyages"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Rewards",
+     "mode": "",
+     "subs": [
+      "Season",
+      "Events"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "PvP",
+      "Hourglass"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "SOT"
+  },
+  "steam-1174180": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Discoveries & Secrets",
+     "mode": "RDR2_SM",
+     "subs": [
+      "Collectibles",
+      "Easter eggs"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "RDR2_SM",
+     "subs": [
+      "Graphics",
+      "Gameplay"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "RDR2_SM",
+     "subs": []
+    },
+    {
+     "key": "events",
+     "label": "Bonuses",
+     "mode": "RDR2_RDO",
+     "subs": [
+      "Weekly bonuses",
+      "Discounts"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Roles",
+     "mode": "RDR2_RDO",
+     "subs": [
+      "Role progression",
+      "Best role"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Money Making",
+     "mode": "RDR2_RDO",
+     "subs": [
+      "Gold & cash"
+     ]
+    }
+   ],
+   "modes": [
+    "RDR2_SM",
+    "RDR2_RDO"
+   ],
+   "profile": "RDR2"
+  },
+  "steam-1203220": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Hero & Weapon Meta",
+     "mode": "",
+     "subs": [
+      "Tier lists"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Combos & Tech",
+     "mode": "",
+     "subs": [
+      "Combos"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Season"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Season",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "NARAKA"
+  },
+  "steam-1203620": {
+   "dests": [
+    {
+     "key": "prog",
+     "label": "Progression",
+     "mode": "",
+     "subs": [
+      "Biomes",
+      "Bosses"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Building",
+     "mode": "",
+     "subs": [
+      "Base builds"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Builds & Gear",
+     "mode": "",
+     "subs": [
+      "Skill trees",
+      "Weapons"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "ENSH"
+  },
+  "steam-1222670": {
+   "dests": [
+    {
+     "key": "mods",
+     "label": "Mods & CC",
+     "mode": "",
+     "subs": [
+      "Popular mods",
+      "CC",
+      "Compatibility"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Building",
+     "mode": "",
+     "subs": [
+      "Builds",
+      "Lots"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Gameplay Guides",
+     "mode": "",
+     "subs": [
+      "Cheats",
+      "Careers"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates & Packs",
+     "mode": "",
+     "subs": [
+      "Patch breakage"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "SIMS4"
+  },
+  "steam-1238840": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Class Loadouts",
+     "mode": "",
+     "subs": [
+      "Weapons"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Guides",
+     "mode": "",
+     "subs": [
+      "Codex",
+      "Medals"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "BF1"
+  },
+  "steam-1245620": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Weapons & builds",
+      "Stats"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Bosses",
+     "mode": "",
+     "subs": [
+      "Boss guides"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Secrets & Progression",
+     "mode": "",
+     "subs": [
+      "Quest lines",
+      "Locations"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Seamless co-op",
+      "QoL"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Balance patches"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "ER"
+  },
+  "steam-1361210": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Class builds",
+      "Weapons"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Missions",
+     "mode": "",
+     "subs": [
+      "Maelstrom",
+      "Weekly"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Progression",
+     "mode": "",
+     "subs": [
+      "Crafting",
+      "Penances"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "DT"
+  },
+  "steam-1364780": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Character Meta",
+     "mode": "",
+     "subs": [
+      "Tier lists"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Matchups",
+     "mode": "",
+     "subs": [
+      "Matchup guides"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Balance Updates",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "mode": "",
+     "subs": [
+      "CPT",
+      "Evo"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "SF6"
+  },
+  "steam-1407200": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Tank Meta",
+     "mode": "",
+     "subs": [
+      "Best tanks",
+      "Equipment"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Tank Builds",
+     "mode": "",
+     "subs": [
+      "Equipment",
+      "Crew skills"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Rewards",
+     "mode": "",
+     "subs": [
+      "Events",
+      "Battle Pass"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Modpacks"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "WOT"
+  },
+  "steam-1422450": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Hero Builds",
+     "mode": "",
+     "subs": [
+      "Item builds",
+      "Hero tier"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Items",
+     "mode": "",
+     "subs": [
+      "Item changes",
+      "Item tier"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Matchups",
+     "mode": "",
+     "subs": [
+      "Counters",
+      "Laning"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Gameplay updates"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Badge/rank rules"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "DL"
+  },
+  "steam-1426210": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Walkthrough & Secrets",
+     "mode": "",
+     "subs": [
+      "Chapters",
+      "Minigames"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "ITT"
+  },
+  "steam-1551360": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Car Builds & Tuning",
+     "mode": "",
+     "subs": [
+      "Tunes",
+      "Share codes"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Weekly Playlist",
+     "mode": "",
+     "subs": [
+      "Seasonal events",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "FH5"
+  },
+  "steam-1623730": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Pal Builds",
+     "mode": "",
+     "subs": [
+      "Best Pals",
+      "Passives"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Breeding",
+     "mode": "",
+     "subs": [
+      "Combos",
+      "Calculator"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Resources",
+      "Money"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Base Building",
+     "mode": "",
+     "subs": [
+      "Bases",
+      "Automation"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "PAL"
+  },
+  "steam-1665460": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Meta Players & Formations",
+     "mode": "",
+     "subs": [
+      "Best players"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Campaigns",
+     "mode": "",
+     "subs": [
+      "Campaign",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Division"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "EFB"
+  },
+  "steam-1771300": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Quests & Secrets",
+     "mode": "",
+     "subs": [
+      "Quest guides",
+      "Easter eggs"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Builds & Gear",
+     "mode": "",
+     "subs": [
+      "Best armor",
+      "Perks"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Money Making",
+     "mode": "",
+     "subs": [
+      "Groschen"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "KCD2"
+  },
+  "steam-1778820": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Character Meta",
+     "mode": "",
+     "subs": [
+      "Tier list"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Combos & Frame Data",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "patch",
+     "label": "Balance Updates",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "mode": "",
+     "subs": [
+      "TWT",
+      "Evo"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "TEK8"
+  },
+  "steam-1808500": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Gear & Weapons",
+     "mode": "",
+     "subs": [
+      "Weapon tier",
+      "Augments"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Loot & Farming",
+     "mode": "",
+     "subs": [
+      "Valuable loot",
+      "Blueprints"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps & Conditions",
+     "mode": "",
+     "subs": [
+      "Map conditions",
+      "Locations"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Quests & Progression",
+     "mode": "",
+     "subs": [
+      "Trials",
+      "Expeditions"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "ARC"
+  },
+  "steam-1938090": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Meta & Loadouts",
+     "mode": "COD_WZ",
+     "subs": [
+      "Meta guns",
+      "Attachments",
+      "Perks"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "COD_WZ",
+     "subs": [
+      "Weapon balance",
+      "Playlist"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "COD_WZ",
+     "subs": [
+      "Ranked Play season"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "COD_WZ",
+     "subs": [
+      "Season & Reloaded",
+      "Double XP",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "COD_WZ",
+     "subs": [
+      "Settings",
+      "FPS"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Weapon Builds",
+     "mode": "COD_MP",
+     "subs": [
+      "Class setups",
+      "Attachments"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Zombies Guides",
+     "mode": "COD_ZM",
+     "subs": [
+      "Easter eggs",
+      "Map guides"
+     ]
+    }
+   ],
+   "modes": [
+    "COD_WZ",
+    "COD_MP",
+    "COD_ZM"
+   ],
+   "profile": "COD"
+  },
+  "steam-2001120": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Walkthrough & Secrets",
+     "mode": "",
+     "subs": [
+      "Side stories",
+      "Trophies"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "SPF"
+  },
+  "steam-2050650": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Walkthroughs",
+     "mode": "",
+     "subs": [
+      "Chapters"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Weapons",
+     "mode": "",
+     "subs": [
+      "Best weapons",
+      "Upgrades"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "RE4"
+  },
+  "steam-2073850": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Meta & Loadouts",
+     "mode": "",
+     "subs": [
+      "Class loadouts",
+      "Weapon tier"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "World Tour",
+      "Ranked"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Season & Events",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "FIN"
+  },
+  "steam-2139460": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Weapon builds",
+      "Mods"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Resources",
+      "Gear"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Base Building",
+     "mode": "",
+     "subs": [
+      "Territory"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Seasons & Events",
+     "mode": "",
+     "subs": [
+      "Server wipes",
+      "Scenarios"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "OH"
+  },
+  "steam-2183900": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Class Builds",
+     "mode": "",
+     "subs": [
+      "Perks",
+      "Weapons"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Operations & Events",
+     "mode": "",
+     "subs": [
+      "Weekly",
+      "Seasons"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Progression",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "SM2"
+  },
+  "steam-221100": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Survival Guides",
+     "mode": "",
+     "subs": [
+      "Beginner",
+      "Base building"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps & Loot",
+     "mode": "",
+     "subs": [
+      "Map locations",
+      "Loot spawns"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Crafting",
+     "mode": "",
+     "subs": [
+      "Recipes",
+      "Base"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "Patch notes"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods & Servers",
+     "mode": "",
+     "subs": [
+      "Popular servers",
+      "Workshop mods"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "DAYZ"
+  },
+  "steam-2246340": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Weapon Builds",
+     "mode": "",
+     "subs": [
+      "Weapon tier",
+      "Builds"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Monsters",
+     "mode": "",
+     "subs": [
+      "Monster guides",
+      "New monsters"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Decorations",
+      "Materials"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "",
+     "subs": [
+      "Event quests",
+      "Title updates"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "MHWI"
+  },
+  "steam-2252570": {
+   "dests": [
+    {
+     "key": "strats",
+     "label": "Tactics",
+     "mode": "",
+     "subs": [
+      "Meta tactics"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Wonderkids & Signings",
+     "mode": "",
+     "subs": [
+      "Wonderkids",
+      "Bargains"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods & Databases",
+     "mode": "",
+     "subs": [
+      "Facepacks",
+      "Updates"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "FM24"
+  },
+  "steam-227300": {
+   "dests": [
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Maps",
+      "Trucks",
+      "Compatibility"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps",
+     "mode": "",
+     "subs": [
+      "DLC maps",
+      "Routes"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "",
+     "subs": [
+      "World of Trucks events"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Trucks & Guides",
+     "mode": "",
+     "subs": [
+      "Best trucks",
+      "Economy"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "ETS2"
+  },
+  "steam-230410": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Warframe & weapon builds"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Resources",
+      "Relic farming"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Prime Rotations & Events",
+     "mode": "",
+     "subs": [
+      "Prime Resurgence",
+      "Baro",
+      "Nightwave",
+      "Alerts"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Trading",
+     "mode": "",
+     "subs": [
+      "warframe.market prices"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Hotfixes",
+      "Devstreams"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "WF"
+  },
+  "steam-2358720": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Spells",
+      "Staffs"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Bosses",
+     "mode": "",
+     "subs": [
+      "Boss guides"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Secrets",
+     "mode": "",
+     "subs": [
+      "Secret areas",
+      "Endings"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "BMW"
+  },
+  "steam-236390": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Vehicle Meta",
+     "mode": "",
+     "subs": [
+      "Best vehicles by BR"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Grinding SL & RP",
+     "mode": "",
+     "subs": [
+      "Efficient grinding"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "",
+     "subs": [
+      "Events",
+      "Battle Pass"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Major Updates",
+     "mode": "",
+     "subs": [
+      "Dev blogs",
+      "BR changes"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "WT"
+  },
+  "steam-236850": {
+   "dests": [
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Nations",
+      "Ideas"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Achievements",
+     "mode": "",
+     "subs": [
+      "Achievement guides"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Workshop"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "EU4"
+  },
+  "steam-238960": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "League starters",
+      "PoB"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Economy",
+     "mode": "",
+     "subs": [
+      "poe.ninja",
+      "Currency"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Atlas strategies"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Leagues",
+     "mode": "",
+     "subs": [
+      "League mechanic",
+      "Dates"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Endgame",
+     "mode": "",
+     "subs": [
+      "Bosses",
+      "Atlas"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "POE1"
+  },
+  "steam-2399830": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Taming & Breeding",
+     "mode": "",
+     "subs": [
+      "Taming guides",
+      "Breeding"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Base Building",
+     "mode": "",
+     "subs": [
+      "Bases"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Resources"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Bosses",
+     "mode": "",
+     "subs": [
+      "Boss tributes"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "CurseForge mods"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "ASA"
+  },
+  "steam-2507950": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Meta & Loadouts",
+     "mode": "",
+     "subs": [
+      "Gun builds",
+      "Codes"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps & Extraction",
+     "mode": "",
+     "subs": [
+      "Operations maps",
+      "Loot"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Season"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Season",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "DF"
+  },
+  "steam-251570": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Survival Guides",
+     "mode": "",
+     "subs": [
+      "Beginner",
+      "Horde night"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Base Building",
+     "mode": "",
+     "subs": [
+      "Horde bases"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Overhauls",
+      "Compatibility"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "Alpha/1.x"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "7DTD"
+  },
+  "steam-252490": {
+   "dests": [
+    {
+     "key": "events",
+     "label": "Wipes",
+     "mode": "",
+     "subs": [
+      "Wipe dates",
+      "Forced wipe",
+      "Server picks"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "Monthly patch",
+      "Devblog"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Base Designs",
+     "mode": "",
+     "subs": [
+      "Bases",
+      "Building changes"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Raiding",
+     "mode": "",
+     "subs": [
+      "Raid costs",
+      "Defense"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Monuments",
+      "Components"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "RUST"
+  },
+  "steam-252950": {
+   "dests": [
+    {
+     "key": "strats",
+     "label": "Mechanics",
+     "mode": "",
+     "subs": [
+      "Mechanics",
+      "Training packs"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Season",
+      "Distribution"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "Season patch"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Rewards",
+     "mode": "",
+     "subs": [
+      "Item shop",
+      "Tournaments"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Settings",
+     "mode": "",
+     "subs": [
+      "Camera",
+      "Controller"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "RL"
+  },
+  "steam-255710": {
+   "dests": [
+    {
+     "key": "mods",
+     "label": "Mods & Assets",
+     "mode": "",
+     "subs": [
+      "Workshop",
+      "Essentials"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "City Designs",
+     "mode": "",
+     "subs": [
+      "Layouts",
+      "Traffic"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Building Guides",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "CSK"
+  },
+  "steam-2622380": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Nightfarer Builds",
+     "mode": "",
+     "subs": [
+      "Relics",
+      "Characters"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Nightlords",
+     "mode": "",
+     "subs": [
+      "Boss guides"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Route & seeds"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "NR"
+  },
+  "steam-266410": {
+   "dests": [
+    {
+     "key": "events",
+     "label": "Race Schedules",
+     "mode": "",
+     "subs": [
+      "Weekly series",
+      "Season"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Car Setups",
+     "mode": "",
+     "subs": [
+      "Setups"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Tracks",
+     "mode": "",
+     "subs": [
+      "Track guides"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Driving Guides",
+     "mode": "",
+     "subs": [
+      "Licences",
+      "iRating"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "IRAC"
+  },
+  "steam-2669320": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Meta Players & Tactics",
+     "mode": "",
+     "subs": [
+      "Best cards",
+      "Formations",
+      "Custom tactics"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Promos & SBCs",
+     "mode": "",
+     "subs": [
+      "Promo",
+      "SBC solutions",
+      "Objectives"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Market",
+     "mode": "",
+     "subs": [
+      "FUT market prices"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Title Updates",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "guides",
+     "label": "Skill Moves & Guides",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "FC"
+  },
+  "steam-271590": {
+   "dests": [
+    {
+     "key": "events",
+     "label": "Weekly Bonuses",
+     "mode": "GTA_ON",
+     "subs": [
+      "2x/3x money",
+      "Discounts",
+      "Time-limited"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Money Making",
+     "mode": "GTA_ON",
+     "subs": [
+      "Businesses",
+      "Heists",
+      "Best activities"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Vehicles",
+     "mode": "GTA_ON",
+     "subs": [
+      "Free/podium car",
+      "Best vehicles",
+      "Weekly discounts"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Businesses & Guides",
+     "mode": "GTA_ON",
+     "subs": [
+      "Setups",
+      "Heist guides"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "GTA_ON",
+     "subs": [
+      "DLC drops"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "GTA_SM",
+     "subs": [
+      "Script mods",
+      "Graphics mods",
+      "Compatibility"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "GTA_SM",
+     "subs": [
+      "Enhanced edition settings"
+     ]
+    }
+   ],
+   "modes": [
+    "GTA_ON",
+    "GTA_SM"
+   ],
+   "profile": "GTA"
+  },
+  "steam-275850": {
+   "dests": [
+    {
+     "key": "events",
+     "label": "Expeditions",
+     "mode": "",
+     "subs": [
+      "Current expedition",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Units",
+      "Nanites"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Discoveries",
+     "mode": "",
+     "subs": [
+      "Ships",
+      "Planets"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Base Building",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "NMS"
+  },
+  "steam-2767030": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Hero Meta",
+     "mode": "",
+     "subs": [
+      "Tier list",
+      "Pick rates"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Team Comps",
+     "mode": "",
+     "subs": [
+      "Team-ups",
+      "Comps"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Season",
+      "Rules"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Balance"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "MR"
+  },
+  "steam-2807960": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Meta & Loadouts",
+     "mode": "",
+     "subs": [
+      "Best guns",
+      "Attachments"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "maps",
+     "label": "Maps & Modes",
+     "mode": "",
+     "subs": [
+      "Map rotation",
+      "Portal"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Season & Events",
+     "mode": "",
+     "subs": [
+      "Battle pass",
+      "Challenges"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "BF6"
+  },
+  "steam-281990": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Empire Builds",
+     "mode": "",
+     "subs": [
+      "Builds",
+      "Origins"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Beginner",
+      "Crises"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Workshop",
+      "Compatibility"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "Patch",
+      "DLC"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "STEL"
+  },
+  "steam-2868840": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Deck Strategies",
+     "mode": "",
+     "subs": [
+      "Archetypes",
+      "Relics",
+      "Card tier"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Character Guides",
+     "mode": "",
+     "subs": [
+      "Per-character"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Ascension & Unlocks",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Early-access updates"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "STS2"
+  },
+  "steam-289070": {
+   "dests": [
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Victory types"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Civilizations",
+     "mode": "",
+     "subs": [
+      "Civ tier",
+      "Leaders"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Workshop"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "CIV6"
+  },
+  "steam-292030": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Signs/Alchemy/Combat"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Quests & Secrets",
+     "mode": "",
+     "subs": [
+      "Witcher gear",
+      "Choices"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Next-gen mods"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "W3"
+  },
+  "steam-2933620": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Meta & Loadouts",
+     "mode": "COD_WZ",
+     "subs": [
+      "Meta guns",
+      "Attachments",
+      "Perks"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "COD_WZ",
+     "subs": [
+      "Weapon balance",
+      "Playlist"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "COD_WZ",
+     "subs": [
+      "Ranked Play season"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "COD_WZ",
+     "subs": [
+      "Season & Reloaded",
+      "Double XP",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "COD_WZ",
+     "subs": [
+      "Settings",
+      "FPS"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Weapon Builds",
+     "mode": "COD_MP",
+     "subs": [
+      "Class setups",
+      "Attachments"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Zombies Guides",
+     "mode": "COD_ZM",
+     "subs": [
+      "Easter eggs",
+      "Map guides"
+     ]
+    }
+   ],
+   "modes": [
+    "COD_WZ",
+    "COD_MP",
+    "COD_ZM"
+   ],
+   "profile": "COD"
+  },
+  "steam-294100": {
+   "dests": [
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Essential mods",
+      "1.x compatibility"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Colony Management",
+     "mode": "",
+     "subs": [
+      "Beginner",
+      "Storytellers"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Defense",
+      "Ideology"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "DLC"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "RIM"
+  },
+  "steam-306130": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Class builds",
+      "Sets"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Gold",
+      "Mats"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Dungeons & Trials",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "economy",
+     "label": "Trading",
+     "mode": "",
+     "subs": [
+      "Guild trader prices"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "",
+     "subs": [
+      "Event tickets"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "ESO"
+  },
+  "steam-322330": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Character Guides",
+     "mode": "",
+     "subs": [
+      "Characters"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Bosses & Seasons",
+     "mode": "",
+     "subs": [
+      "Bosses",
+      "Survival"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Base Building",
+     "mode": "",
+     "subs": [
+      "Base designs"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Workshop"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "DST"
+  },
+  "steam-359550": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Operator Meta",
+     "mode": "",
+     "subs": [
+      "Operator tier",
+      "Loadouts"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps & Setups",
+     "mode": "",
+     "subs": [
+      "Map pool",
+      "Setups"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Utility",
+      "Roles"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Season",
+      "Rules"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Mid-season reinforcement"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "mode": "",
+     "subs": [
+      "SI/Majors"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "R6"
+  },
+  "steam-3606480": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Meta & Loadouts",
+     "mode": "COD_WZ",
+     "subs": [
+      "Meta guns",
+      "Attachments",
+      "Perks"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "COD_WZ",
+     "subs": [
+      "Weapon balance",
+      "Playlist"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "COD_WZ",
+     "subs": [
+      "Ranked Play season"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "COD_WZ",
+     "subs": [
+      "Season & Reloaded",
+      "Double XP",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "COD_WZ",
+     "subs": [
+      "Settings",
+      "FPS"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Weapon Builds",
+     "mode": "COD_MP",
+     "subs": [
+      "Class setups",
+      "Attachments"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Zombies Guides",
+     "mode": "COD_ZM",
+     "subs": [
+      "Easter eggs",
+      "Map guides"
+     ]
+    }
+   ],
+   "modes": [
+    "COD_WZ",
+    "COD_MP",
+    "COD_ZM"
+   ],
+   "profile": "COD"
+  },
+  "steam-367520": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Walkthrough & Secrets",
+     "mode": "",
+     "subs": [
+      "Progression",
+      "Charms",
+      "Endings"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Bosses",
+     "mode": "",
+     "subs": [
+      "Boss guides"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Randomizer"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "HK"
+  },
+  "steam-377160": {
+   "dests": [
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Nexus",
+      "Next-gen compatibility"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "SPECIAL builds"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Settlements",
+     "mode": "",
+     "subs": [
+      "Settlement builds"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Discoveries & Guides",
+     "mode": "",
+     "subs": [
+      "Bobbleheads",
+      "Quests"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "FO4"
+  },
+  "steam-381210": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Survivor Builds",
+     "mode": "",
+     "subs": [
+      "Perk builds"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Perk Meta",
+     "mode": "",
+     "subs": [
+      "Tier lists"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Chapters",
+     "mode": "",
+     "subs": [
+      "Events",
+      "Shrine of Secrets",
+      "Codes"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "PTB"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "DBD"
+  },
+  "steam-39210": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Job Guides",
+     "mode": "",
+     "subs": [
+      "Rotations",
+      "BiS"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Raids",
+     "mode": "",
+     "subs": [
+      "Savage/Ultimate",
+      "Strats"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Crafting & Gathering",
+     "mode": "",
+     "subs": [
+      "Leveling",
+      "Market"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "",
+     "subs": [
+      "Seasonal",
+      "Weekly"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Live letters"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "FF14"
+  },
+  "steam-3932890": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Gear & Ammo",
+     "mode": "",
+     "subs": [
+      "Ammo chart",
+      "Weapon builds"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Quests",
+     "mode": "",
+     "subs": [
+      "Quest guides",
+      "Hideout"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Economy",
+     "mode": "",
+     "subs": [
+      "Flea prices",
+      "Barters"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps",
+     "mode": "",
+     "subs": [
+      "Extracts",
+      "Loot"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Wipes & Events",
+     "mode": "",
+     "subs": [
+      "Wipe dates",
+      "Events"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "EFT"
+  },
+  "steam-393380": {
+   "dests": [
+    {
+     "key": "strats",
+     "label": "Strategies & Roles",
+     "mode": "",
+     "subs": [
+      "Squad lead",
+      "Roles"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps & Layers",
+     "mode": "",
+     "subs": [
+      "Layers"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Workshop"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "SQ"
+  },
+  "steam-394360": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Country Guides",
+     "mode": "",
+     "subs": [
+      "Focus trees",
+      "Nations"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Division Templates",
+     "mode": "",
+     "subs": [
+      "Templates",
+      "Doctrines"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Achievements",
+      "Meta"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Kaiserreich",
+      "Workshop"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "DLC",
+      "Patch"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "HOI4"
+  },
+  "steam-4000": {
+   "dests": [
+    {
+     "key": "mods",
+     "label": "Addons & Workshop",
+     "mode": "",
+     "subs": [
+      "Top addons",
+      "Collections"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Game Modes",
+     "mode": "",
+     "subs": [
+      "TTT",
+      "DarkRP",
+      "Prop Hunt"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "GMOD"
+  },
+  "steam-413150": {
+   "dests": [
+    {
+     "key": "farming",
+     "label": "Farming & Crops",
+     "mode": "",
+     "subs": [
+      "Best crops by season"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "SMAPI mods",
+      "Compatibility"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Guides & Secrets",
+     "mode": "",
+     "subs": [
+      "Community Center",
+      "Secrets"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "1.7"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "SDV"
+  },
+  "steam-4262460": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Gear & Weapons",
+     "mode": "",
+     "subs": [
+      "Best guns"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Loot & Heists",
+     "mode": "",
+     "subs": [
+      "Valuable loot"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Base Building",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "events",
+     "label": "Wipes & Updates",
+     "mode": "",
+     "subs": [
+      "Early-access patches",
+      "Wipes"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Guides",
+     "mode": "",
+     "subs": [
+      "Beginner"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "ROBRUN"
+  },
+  "steam-427520": {
+   "dests": [
+    {
+     "key": "building",
+     "label": "Blueprints",
+     "mode": "",
+     "subs": [
+      "Blueprint books",
+      "Designs"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "mods.factorio.com",
+      "Space Age compat"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Guides",
+     "mode": "",
+     "subs": [
+      "Space Age",
+      "Achievements"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "FFF",
+      "Patches"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "FAC"
+  },
+  "steam-440": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Loadouts",
+     "mode": "",
+     "subs": [
+      "Class loadouts",
+      "Weapon changes"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "",
+     "subs": [
+      "Halloween",
+      "Smissmas"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Community Maps & Mods",
+     "mode": "",
+     "subs": [
+      "Workshop"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Trading",
+     "mode": "",
+     "subs": [
+      "Item prices"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "TF2"
+  },
+  "steam-489830": {
+   "dests": [
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Modlists",
+      "Compatibility (AE/SE)"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Character Builds",
+     "mode": "",
+     "subs": [
+      "Builds"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Quests & Secrets",
+     "mode": "",
+     "subs": [
+      "Quests",
+      "Unique items"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "SKY"
+  },
+  "steam-526870": {
+   "dests": [
+    {
+     "key": "building",
+     "label": "Factory Designs",
+     "mode": "",
+     "subs": [
+      "Layouts",
+      "Ratios"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Production & Progression",
+     "mode": "",
+     "subs": [
+      "Milestones",
+      "Alternate recipes"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "ficsit.app"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "SAT"
+  },
+  "steam-548430": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Class Builds",
+     "mode": "",
+     "subs": [
+      "Weapon/overclock builds"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Weekly & Events",
+     "mode": "",
+     "subs": [
+      "Deep Dives",
+      "Season"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Progression",
+     "mode": "",
+     "subs": [
+      "Promotions",
+      "Overclocks"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "DRG"
+  },
+  "steam-550": {
+   "dests": [
+    {
+     "key": "mods",
+     "label": "Mods & Maps",
+     "mode": "",
+     "subs": [
+      "Workshop campaigns"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Expert tips",
+      "Infected"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "L4D2"
+  },
+  "steam-553850": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Loadouts",
+     "mode": "",
+     "subs": [
+      "Stratagems",
+      "Weapons",
+      "Armor"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Major Orders",
+     "mode": "",
+     "subs": [
+      "Galactic War",
+      "Liberation"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Weapon Changes",
+     "mode": "",
+     "subs": [
+      "Balance patches",
+      "Warbonds"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Enemy Guides",
+     "mode": "",
+     "subs": [
+      "Weak points",
+      "Factions"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "HD2"
+  },
+  "steam-570": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Hero Meta",
+     "mode": "",
+     "subs": [
+      "Win rates",
+      "Patch winners"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Item Builds",
+     "mode": "",
+     "subs": [
+      "Items",
+      "Facets & talents",
+      "Neutral items"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Counters",
+     "mode": "",
+     "subs": [
+      "Matchups",
+      "Drafting"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": [
+      "Gameplay patch",
+      "New hero"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "mode": "",
+     "subs": [
+      "TI & majors"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "DOTA"
+  },
+  "steam-578080": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Weapons",
+     "mode": "",
+     "subs": [
+      "Weapon tier",
+      "Attachment changes"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps",
+     "mode": "",
+     "subs": [
+      "Rotation",
+      "Loot & routes"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Rotations",
+      "Endgame circles"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Season",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "PUBG"
+  },
+  "steam-582010": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Weapon Builds",
+     "mode": "",
+     "subs": [
+      "Builds"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Monsters",
+     "mode": "",
+     "subs": [
+      "Monster guides"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "mode": "",
+     "subs": [
+      "Decos",
+      "Materials"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Nexus"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "MHW"
+  },
+  "steam-594650": {
+   "dests": [
+    {
+     "key": "meta",
+     "label": "Weapons & Loadouts",
+     "mode": "",
+     "subs": [
+      "Weapon tier"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Traits",
+      "Sound"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events",
+     "mode": "",
+     "subs": [
+      "Event pass"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "HUNT"
+  },
+  "steam-646570": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Deck Strategies",
+     "mode": "",
+     "subs": [
+      "Archetypes",
+      "Card tier"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Relics",
+     "mode": "",
+     "subs": [
+      "Relic guides"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Workshop"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "STS"
+  },
+  "steam-730": {
+   "dests": [
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "Map pool",
+      "Weapon changes"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Smokes & Lineups",
+     "mode": "",
+     "subs": [
+      "Per-map utility",
+      "Callouts"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Economy rounds",
+      "Executes"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Premier",
+     "mode": "",
+     "subs": [
+      "Season",
+      "Rating"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "mode": "",
+     "subs": [
+      "Majors",
+      "HLTV results"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": [
+      "Settings",
+      "Configs"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "CS2"
+  },
+  "steam-739630": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Ghost Guides",
+     "mode": "",
+     "subs": [
+      "Ghost types",
+      "Evidence"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Equipment tiers",
+      "Challenges"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Challenges",
+     "mode": "",
+     "subs": [
+      "Weekly challenge",
+      "Events"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "PHAS"
+  },
+  "steam-813780": {
+   "dests": [
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "mode": "",
+     "subs": [
+      "Build orders",
+      "Civ guides"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Civ Meta",
+     "mode": "",
+     "subs": [
+      "Tier lists"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "mode": "",
+     "subs": [
+      "Ladder"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "mode": "",
+     "subs": [
+      "Tournaments"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "AOE2"
+  },
+  "steam-892970": {
+   "dests": [
+    {
+     "key": "prog",
+     "label": "Progression & Bosses",
+     "mode": "",
+     "subs": [
+      "Boss order",
+      "Biomes"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Building",
+     "mode": "",
+     "subs": [
+      "Base builds"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Crafting & Gear",
+     "mode": "",
+     "subs": [
+      "Best gear",
+      "Food"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Thunderstore",
+      "Compatibility"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": [
+      "Ashlands/Deep North"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "VALH"
+  },
+  "steam-899770": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Masteries",
+      "Tier list"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Loot & Farming",
+     "mode": "",
+     "subs": [
+      "Monoliths",
+      "Loot filters"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Endgame",
+     "mode": "",
+     "subs": [
+      "Corruption",
+      "Bosses"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Cycles",
+     "mode": "",
+     "subs": [
+      "Cycle dates"
+     ]
+    }
+   ],
+   "modes": [],
+   "profile": "LE"
+  },
+  "steam-949230": {
+   "dests": [
+    {
+     "key": "mods",
+     "label": "Mods & Assets",
+     "mode": "",
+     "subs": [
+      "Paradox Mods",
+      "Assets"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "City Designs",
+     "mode": "",
+     "subs": [
+      "Layouts",
+      "Traffic"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Building Guides",
+     "mode": "",
+     "subs": [
+      "Beginner",
+      "Economy"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": [
+      "Performance"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "CSK2"
+  },
+  "steam-990080": {
+   "dests": [
+    {
+     "key": "guides",
+     "label": "Quests & Secrets",
+     "mode": "",
+     "subs": [
+      "Collectibles",
+      "Puzzles"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Builds & Gear",
+     "mode": "",
+     "subs": [
+      "Talents",
+      "Gear"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "mode": "",
+     "subs": [
+      "Nexus"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "HL"
+  }
+ },
+ "note": "generated by scripts/navgen.py; do not edit"
+}

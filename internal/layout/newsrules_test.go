@@ -2,6 +2,7 @@ package layout
 
 import (
 	"afked/internal/intel"
+	"afked/internal/nav"
 	"fmt"
 	"regexp"
 	"strings"
@@ -75,6 +76,10 @@ func TestNewsRulesEverySurface(t *testing.T) {
 // headline ends "in Counter-Strike" is not CS2's meta; with nothing else,
 // Meta says so honestly and keeps the YouTube way in.
 func TestMetaOnlyMeta(t *testing.T) {
+	// CS2's own menu has no Meta (Smokes & Lineups, Strategies…); the Meta
+	// page's filtering is checked with the standard tabs.
+	navFor = func(string) (nav.Game, bool) { return nav.Game{}, false }
+	defer func() { navFor = nav.For }()
 	foot := item("pcg", "You use this 3D-printed mouse with your foot, and I really wanna try this in Counter-Strike", "PC Gamer", "", 4*24*time.Hour,
 		"A foot-operated mouse for players with mobility issues.")
 	b := briefing.Build(briefing.Input{GameKey: "steam-730", GameName: "Counter-Strike 2", Items: []sources.Item{foot}, Now: catchNow, CachedAt: catchNow,
