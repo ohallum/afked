@@ -478,3 +478,13 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 5. Every game: "▶ Watch" at the right end of the tab bar, same place; one click opens the list, one click plays. No Watch/Toolkit tabs (Oblivion included).
 6. Search "dota", "pubg", "ow2", "dbd", "tarkov", "eft", "r6", "siege", "rl", "gta 6" each open the game.
 7. GTA Online card starts "This week (Dec 10–Dec 16): …".
+
+## BB. v0.94.1
+1. TFT (after one refresh): every top-card line names its trait or unit ("Classical: 6-Piece Damage Amp …"); no "No balance changes" line.
+2. TFT, VALORANT, Fortnite, PUBG, Diablo IV: no "No balance changes" under the top card.
+3. Roblox: no DevForum post anywhere (Discover, While you were AFK, tabs).
+4. TFT: no "While you were AFK" row opens a video.
+5. WoW Weekly Reset: no Omnium Folio story. PoE2 Patch Notes: no Refer a Friend.
+6. Overwatch 2: no Hero Meta tab unless it has content. Warframe: top card is the Tau update.
+7. Coming up: Fortnite "Winterfest · reported by Destructoid · no official date yet"; WoW Forever "Winter Veil · reported by Game Rant · no official date yet".
+8. If AFKed ends unexpectedly: crash.log has "last action: …" and, for a native crash, Windows' Application Error record.

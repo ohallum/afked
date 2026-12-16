@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.94.1",
+  "date": "2026-12-16",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Teamfight Tactics' update card names every trait and unit; no game says \"No balance changes\" under its update card."
+   },
+   {
+    "kind": "fix",
+    "text": "Coming up names holidays the press reports when the developer hasn't posted dates yet, and says so."
+   }
+  ]
+ },
+ {
   "version": "0.94.0",
   "date": "2026-12-16",
   "changes": [
