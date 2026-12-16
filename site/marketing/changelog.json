@@ -1,5 +1,15 @@
 [
  {
+  "version": "0.94.2",
+  "date": "2026-12-16",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "PUBG, Rocket League and Rainbow Six Siege now read their developers' own news, so their latest patch is the real latest one."
+   }
+  ]
+ },
+ {
   "version": "0.94.1",
   "date": "2026-12-16",
   "changes": [

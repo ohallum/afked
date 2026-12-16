@@ -488,3 +488,8 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 6. Overwatch 2: no Hero Meta tab unless it has content. Warframe: top card is the Tau update.
 7. Coming up: Fortnite "Winterfest · reported by Destructoid · no official date yet"; WoW Forever "Winter Veil · reported by Game Rant · no official date yet".
 8. If AFKed ends unexpectedly: crash.log has "last action: …" and, for a native crash, Windows' Application Error record.
+
+## BC. v0.94.2: PUBG, Rocket League, Siege official news
+1. PUBG after one refresh: "Patch Notes - Update 44.2" from PUBG: BATTLEGROUNDS (KRAFTON); afked.log has no error for krafton-pubg-news.
+2. Rocket League: "Rocket League S25 Patch Notes v2.80" from Rocket League (Psyonix), dated Dec 14.
+3. Rainbow Six Siege: top card "Y11S4.1 PATCH NOTES", Dec 15, from Ubisoft, "Read more" opens Ubisoft's page.
