@@ -477,6 +477,12 @@ func noGameplayNews(b briefing.Briefing, plan briefing.Plan, now time.Time) bool
 func quietLine(b briefing.Briefing, plan briefing.Plan, now time.Time) string {
 	q, s := b.QuietState(plan, now)
 	if q == briefing.QuietNewContent || q == briefing.QuietOfficial {
+		// Named once per screen: "While you were AFK" already shows it.
+		for _, r := range briefing.TopRows(b, plan) {
+			if r.Index >= 0 && r.Index < len(b.Stories) && b.Stories[r.Index].ID == s.ID {
+				return NoGameplayLine
+			}
+		}
 		// Named once per screen (D29): Coming up already shows it.
 		for _, u := range briefing.ComingUp(b, now) {
 			if u.Index >= 0 && b.Stories[u.Index].ID == s.ID {

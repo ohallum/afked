@@ -1791,7 +1791,7 @@ func (b Briefing) QuietState(plan Plan, now time.Time) (Quiet, Story) {
 		if s.Earlier || s.Sponsored || now.Sub(s.Published) > 21*24*time.Hour || EventPassed(s, now) {
 			continue
 		}
-		if !contentNews(s) {
+		if !contentNews(s) || reFluff.MatchString(s.Title) { // never search bait ("release countdown: exact date and time")
 			continue
 		}
 		if best.Title == "" || s.Published.After(best.Published) {
@@ -1900,7 +1900,15 @@ func TopRows(b Briefing, p Plan) []CatchRow {
 	// Nothing else happened but videos (Minecraft's and Diablo IV's week:
 	// "10 new updates", all videos): the top videos rather than an empty
 	// block (v0.93.4 QA B03/B66, RT-AFK-nonempty). Never trailers.
-	add(func(s Story) bool { return TopRowLastResort(s, b.GameName) })
+	// The developer's own videos first; a creator's only when the block
+	// would otherwise be empty, and never clickbait ("…is a SCAM!",
+	// "I Tested Clickbait…").
+	add(func(s Story) bool {
+		return TopRowLastResort(s, b.GameName) && (s.Role == "official" || s.Kind == "official" || s.Official)
+	})
+	if len(out) == 0 {
+		add(func(s Story) bool { return TopRowLastResort(s, b.GameName) && !reClickbait.MatchString(s.Title) })
+	}
 	return out
 }
 
@@ -1909,6 +1917,9 @@ func TopRows(b Briefing, p Plan) []CatchRow {
 // Shatters Records…", "Winterfest release countdown: Exact release date
 // and time", "Players Are Realizing…").
 var reFluff = regexp.MustCompile(`(?i)\b(shatters? records?|breaks? records?|release (date )?countdown|exact release (date|time)|everything we know|here'?s when|what time (does|is)|are realizing|have realized|can'?t stop|won'?t stop|fans (are|react)|is (it|this) worth|reasons? why|you need to|should you|hot take|opinion|review\b|ranked:|best .{0,30}ever)\b`)
+
+// reClickbait: creator video titles that bait rather than inform.
+var reClickbait = regexp.MustCompile(`(?i)\bscam\b|clickbait|\bi (tested|tried|played|spent|bought)\b|\breacts?\b|\b(insane|crazy|broken|shocking)\b|!{2,}|\?{2,}`)
 
 // reDevPlatform: posts for people who make things on a platform, not
 // players (Roblox's DevForum API notices).
