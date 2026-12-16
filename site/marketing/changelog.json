@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.93.6",
+  "date": "2026-12-16",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Balance changes name the champion, agent or weapon and its ability, like \"Akshan, Q - Avengerang: Damage 8 → 12\"; no more changes without a name or with the same number on both sides"
+   },
+   {
+    "kind": "fix",
+    "text": "Meta pages show the latest balance changes when there are no tier lists yet; single-player games no longer have a Meta tab"
+   },
+   {
+    "kind": "new",
+    "text": "Coming up also reads the developer's own channel, so Fortnite shows what lands next"
+   }
+  ]
+ },
+ {
   "version": "0.93.5",
   "date": "2026-12-16",
   "changes": [

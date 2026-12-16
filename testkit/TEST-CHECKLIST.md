@@ -435,3 +435,9 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 3. B03/B66: CoD, Minecraft and Diablo IV Discover each show "While you were AFK" with at least one row.
 4. RC1: no press filler, opinion, DevForum/API notice or other-platform news in "While you were AFK" on Fortnite, PoE2, Roblox.
 5. RC5: no "Diablo V" story on Diablo III, no "Elder Scrolls VI" story on Oblivion Remastered.
+
+## AV. v0.93.6: named changes, filled meta, Coming up from the developer's channel
+1. LoL, VALORANT, Apex, WoW Forever, TFT (after a refresh): every ▲/▼ change names the champion/agent/weapon/class and, for abilities, the ability; no "45% → 45%", no "Over 250 items buffed", no "Paladin (3 changes)", no "Related Articles" lines.
+2. Marvel Rivals Hero Meta and Apex Legend Meta show "Latest balance changes" when there are no tier lists.
+3. Oblivion Remastered has no Meta tab.
+4. Fortnite Discover: "Coming up · Doctor Doom · Thu Dec 17 · tomorrow" (until Dec 17), from Fortnite's own channel.
