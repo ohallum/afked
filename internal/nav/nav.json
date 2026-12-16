@@ -1,5 +1,46 @@
 {
  "games": {
+  "bnet-diablo3": {
+   "dests": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "mode": "",
+     "subs": [
+      "Season builds",
+      "Class sets",
+      "Greater Rift builds"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Seasons",
+     "mode": "",
+     "subs": [
+      "Current season",
+      "Season journey",
+      "Season theme"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Leaderboards",
+     "mode": "",
+     "subs": [
+      "Greater Rift leaderboards",
+      "Season rankings"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "mode": "",
+     "subs": []
+    }
+   ],
+   "modes": [],
+   "profile": "D3"
+  },
   "bnet-diablo4": {
    "dests": [
     {
@@ -533,17 +574,20 @@
     {
      "key": "meta",
      "label": "Weapon Meta",
-     "mode": "FN_BR",
+     "mode": "Battle Royale",
      "subs": [
       "Loot pool",
       "Weapon tier list",
-      "Vaulted & unvaulted"
+      "Vaulted & unvaulted",
+      "Zero Build",
+      "Reload",
+      "OG"
      ]
     },
     {
      "key": "events",
      "label": "Quests & Events",
-     "mode": "FN_BR",
+     "mode": "Battle Royale",
      "subs": [
       "Weekly quests",
       "Live events",
@@ -553,7 +597,7 @@
     {
      "key": "patch",
      "label": "Patch Notes",
-     "mode": "FN_BR",
+     "mode": "All modes",
      "subs": [
       "Hotfixes",
       "Map changes"
@@ -562,7 +606,7 @@
     {
      "key": "ranked",
      "label": "Ranked",
-     "mode": "FN_BR",
+     "mode": "Battle Royale",
      "subs": [
       "Ranked reset",
       "FNCS"
@@ -571,36 +615,34 @@
     {
      "key": "optimize",
      "label": "Optimize",
-     "mode": "FN_BR",
+     "mode": "All modes",
      "subs": [
       "Settings",
       "Performance mode"
      ]
     },
     {
-     "key": "guides",
-     "label": "Guides",
-     "mode": "FN_OTHER",
-     "subs": [
-      "LEGO survival",
-      "Festival",
-      "Island codes"
-     ]
-    },
-    {
      "key": "mods",
      "label": "Creative Islands",
-     "mode": "FN_OTHER",
+     "mode": "Creative",
      "subs": [
       "Top UEFN islands",
       "Island codes"
      ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Rewards",
+     "mode": "LEGO & Festival",
+     "subs": [
+      "LEGO passes",
+      "Festival passes",
+      "Jam tracks",
+      "Live events"
+     ]
     }
    ],
-   "modes": [
-    "FN_BR",
-    "FN_OTHER"
-   ],
+   "modes": [],
    "profile": "FN"
   },
   "ggg-poe2": {
@@ -725,7 +767,7 @@
     {
      "key": "meta",
      "label": "Meta & Loadouts",
-     "mode": "COD_WZ",
+     "mode": "Warzone",
      "subs": [
       "Meta guns",
       "Attachments",
@@ -735,24 +777,27 @@
     {
      "key": "patch",
      "label": "Patch Notes",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Weapon balance",
-      "Playlist"
+      "Playlist",
+      "Hotfixes"
      ]
     },
     {
      "key": "ranked",
      "label": "Ranked",
-     "mode": "COD_WZ",
+     "mode": "Warzone & Multiplayer",
      "subs": [
-      "Ranked Play season"
+      "Ranked Play season",
+      "Rules",
+      "Rewards"
      ]
     },
     {
      "key": "events",
      "label": "Events",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Season & Reloaded",
       "Double XP",
@@ -762,7 +807,7 @@
     {
      "key": "optimize",
      "label": "Optimize",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Settings",
       "FPS"
@@ -771,27 +816,26 @@
     {
      "key": "builds",
      "label": "Weapon Builds",
-     "mode": "COD_MP",
+     "mode": "Multiplayer",
      "subs": [
       "Class setups",
-      "Attachments"
+      "Attachments",
+      "Camos & challenges"
      ]
     },
     {
      "key": "guides",
      "label": "Zombies Guides",
-     "mode": "COD_ZM",
+     "mode": "Zombies",
      "subs": [
       "Easter eggs",
-      "Map guides"
+      "Map guides",
+      "Wonder weapons",
+      "Augments"
      ]
     }
    ],
-   "modes": [
-    "COD_WZ",
-    "COD_MP",
-    "COD_ZM"
-   ],
+   "modes": [],
    "profile": "COD"
   },
   "mihoyo-genshin": {
@@ -1123,7 +1167,8 @@
      "mode": "",
      "subs": [
       "Rising games",
-      "What to play"
+      "What to play",
+      "Top-experience guides"
      ]
     },
     {
@@ -1133,14 +1178,6 @@
      "subs": [
       "Live events",
       "Promo codes"
-     ]
-    },
-    {
-     "key": "guides",
-     "label": "Guides",
-     "mode": "",
-     "subs": [
-      "Top-experience guides"
      ]
     },
     {
@@ -1163,7 +1200,8 @@
      "mode": "",
      "subs": [
       "Progression",
-      "Tools & crests"
+      "Tools & crests",
+      "Collectibles"
      ]
     },
     {
@@ -1187,7 +1225,7 @@
      "label": "Updates",
      "mode": "",
      "subs": [
-      "DLC",
+      "Sea of Sorrow",
       "Patches"
      ]
     },
@@ -1605,6 +1643,15 @@
      ]
     },
     {
+     "key": "meta",
+     "label": "Weapon Meta",
+     "mode": "",
+     "subs": [
+      "Weapon tier",
+      "Crafting rotation"
+     ]
+    },
+    {
      "key": "maps",
      "label": "Map Rotations",
      "mode": "",
@@ -1681,7 +1728,7 @@
     {
      "key": "guides",
      "label": "Discoveries & Secrets",
-     "mode": "RDR2_SM",
+     "mode": "Story",
      "subs": [
       "Collectibles",
       "Easter eggs"
@@ -1690,7 +1737,7 @@
     {
      "key": "mods",
      "label": "Mods",
-     "mode": "RDR2_SM",
+     "mode": "Story",
      "subs": [
       "Graphics",
       "Gameplay"
@@ -1699,7 +1746,7 @@
     {
      "key": "guides",
      "label": "Guides",
-     "mode": "RDR2_SM",
+     "mode": "Story",
      "subs": [
       "Hunting",
       "Legendary animals",
@@ -1709,13 +1756,13 @@
     {
      "key": "optimize",
      "label": "Optimize",
-     "mode": "RDR2_SM",
+     "mode": "Story",
      "subs": []
     },
     {
      "key": "events",
      "label": "Bonuses",
-     "mode": "RDR2_RDO",
+     "mode": "Online",
      "subs": [
       "Weekly bonuses",
       "Discounts"
@@ -1724,7 +1771,7 @@
     {
      "key": "builds",
      "label": "Roles",
-     "mode": "RDR2_RDO",
+     "mode": "Online",
      "subs": [
       "Role progression",
       "Best role"
@@ -1733,7 +1780,7 @@
     {
      "key": "farming",
      "label": "Money Making",
-     "mode": "RDR2_RDO",
+     "mode": "Online",
      "subs": [
       "Gold & cash"
      ]
@@ -2400,7 +2447,7 @@
     {
      "key": "meta",
      "label": "Meta & Loadouts",
-     "mode": "COD_WZ",
+     "mode": "Warzone",
      "subs": [
       "Meta guns",
       "Attachments",
@@ -2410,24 +2457,27 @@
     {
      "key": "patch",
      "label": "Patch Notes",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Weapon balance",
-      "Playlist"
+      "Playlist",
+      "Hotfixes"
      ]
     },
     {
      "key": "ranked",
      "label": "Ranked",
-     "mode": "COD_WZ",
+     "mode": "Warzone & Multiplayer",
      "subs": [
-      "Ranked Play season"
+      "Ranked Play season",
+      "Rules",
+      "Rewards"
      ]
     },
     {
      "key": "events",
      "label": "Events",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Season & Reloaded",
       "Double XP",
@@ -2437,7 +2487,7 @@
     {
      "key": "optimize",
      "label": "Optimize",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Settings",
       "FPS"
@@ -2446,27 +2496,26 @@
     {
      "key": "builds",
      "label": "Weapon Builds",
-     "mode": "COD_MP",
+     "mode": "Multiplayer",
      "subs": [
       "Class setups",
-      "Attachments"
+      "Attachments",
+      "Camos & challenges"
      ]
     },
     {
      "key": "guides",
      "label": "Zombies Guides",
-     "mode": "COD_ZM",
+     "mode": "Zombies",
      "subs": [
       "Easter eggs",
-      "Map guides"
+      "Map guides",
+      "Wonder weapons",
+      "Augments"
      ]
     }
    ],
-   "modes": [
-    "COD_WZ",
-    "COD_MP",
-    "COD_ZM"
-   ],
+   "modes": [],
    "profile": "COD"
   },
   "steam-2001120": {
@@ -2494,17 +2543,10 @@
    "dests": [
     {
      "key": "guides",
-     "label": "Walkthroughs",
+     "label": "Walkthrough & Secrets",
      "mode": "",
      "subs": [
-      "Chapters"
-     ]
-    },
-    {
-     "key": "guides",
-     "label": "Secrets & Unlockables",
-     "mode": "",
-     "subs": [
+      "Chapters",
       "Treasures",
       "Unlockables",
       "Merchant"
@@ -3485,7 +3527,7 @@
     {
      "key": "events",
      "label": "Weekly Bonuses",
-     "mode": "GTA_ON",
+     "mode": "Online",
      "subs": [
       "2x/3x money",
       "Discounts",
@@ -3495,7 +3537,7 @@
     {
      "key": "farming",
      "label": "Money Making",
-     "mode": "GTA_ON",
+     "mode": "Online",
      "subs": [
       "Businesses",
       "Heists",
@@ -3505,7 +3547,7 @@
     {
      "key": "builds",
      "label": "Vehicles",
-     "mode": "GTA_ON",
+     "mode": "Online",
      "subs": [
       "Free/podium car",
       "Best vehicles",
@@ -3515,7 +3557,7 @@
     {
      "key": "guides",
      "label": "Businesses & Guides",
-     "mode": "GTA_ON",
+     "mode": "Online",
      "subs": [
       "Setups",
       "Heist guides"
@@ -3524,15 +3566,16 @@
     {
      "key": "patch",
      "label": "Updates",
-     "mode": "GTA_ON",
+     "mode": "All modes",
      "subs": [
-      "DLC drops"
+      "DLC drops",
+      "Enhanced edition"
      ]
     },
     {
      "key": "mods",
      "label": "Mods",
-     "mode": "GTA_SM",
+     "mode": "Story",
      "subs": [
       "Script mods",
       "Graphics mods",
@@ -3542,7 +3585,7 @@
     {
      "key": "guides",
      "label": "Secrets & Guides",
-     "mode": "GTA_SM",
+     "mode": "Story",
      "subs": [
       "Collectibles",
       "100%",
@@ -3550,10 +3593,7 @@
      ]
     }
    ],
-   "modes": [
-    "GTA_ON",
-    "GTA_SM"
-   ],
+   "modes": [],
    "profile": "GTA"
   },
   "steam-275850": {
@@ -3854,7 +3894,7 @@
     {
      "key": "meta",
      "label": "Meta & Loadouts",
-     "mode": "COD_WZ",
+     "mode": "Warzone",
      "subs": [
       "Meta guns",
       "Attachments",
@@ -3864,24 +3904,27 @@
     {
      "key": "patch",
      "label": "Patch Notes",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Weapon balance",
-      "Playlist"
+      "Playlist",
+      "Hotfixes"
      ]
     },
     {
      "key": "ranked",
      "label": "Ranked",
-     "mode": "COD_WZ",
+     "mode": "Warzone & Multiplayer",
      "subs": [
-      "Ranked Play season"
+      "Ranked Play season",
+      "Rules",
+      "Rewards"
      ]
     },
     {
      "key": "events",
      "label": "Events",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Season & Reloaded",
       "Double XP",
@@ -3891,7 +3934,7 @@
     {
      "key": "optimize",
      "label": "Optimize",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Settings",
       "FPS"
@@ -3900,27 +3943,26 @@
     {
      "key": "builds",
      "label": "Weapon Builds",
-     "mode": "COD_MP",
+     "mode": "Multiplayer",
      "subs": [
       "Class setups",
-      "Attachments"
+      "Attachments",
+      "Camos & challenges"
      ]
     },
     {
      "key": "guides",
      "label": "Zombies Guides",
-     "mode": "COD_ZM",
+     "mode": "Zombies",
      "subs": [
       "Easter eggs",
-      "Map guides"
+      "Map guides",
+      "Wonder weapons",
+      "Augments"
      ]
     }
    ],
-   "modes": [
-    "COD_WZ",
-    "COD_MP",
-    "COD_ZM"
-   ],
+   "modes": [],
    "profile": "COD"
   },
   "steam-294100": {
@@ -4118,7 +4160,7 @@
     {
      "key": "meta",
      "label": "Meta & Loadouts",
-     "mode": "COD_WZ",
+     "mode": "Warzone",
      "subs": [
       "Meta guns",
       "Attachments",
@@ -4128,24 +4170,27 @@
     {
      "key": "patch",
      "label": "Patch Notes",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Weapon balance",
-      "Playlist"
+      "Playlist",
+      "Hotfixes"
      ]
     },
     {
      "key": "ranked",
      "label": "Ranked",
-     "mode": "COD_WZ",
+     "mode": "Warzone & Multiplayer",
      "subs": [
-      "Ranked Play season"
+      "Ranked Play season",
+      "Rules",
+      "Rewards"
      ]
     },
     {
      "key": "events",
      "label": "Events",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Season & Reloaded",
       "Double XP",
@@ -4155,7 +4200,7 @@
     {
      "key": "optimize",
      "label": "Optimize",
-     "mode": "COD_WZ",
+     "mode": "All modes",
      "subs": [
       "Settings",
       "FPS"
@@ -4164,27 +4209,26 @@
     {
      "key": "builds",
      "label": "Weapon Builds",
-     "mode": "COD_MP",
+     "mode": "Multiplayer",
      "subs": [
       "Class setups",
-      "Attachments"
+      "Attachments",
+      "Camos & challenges"
      ]
     },
     {
      "key": "guides",
      "label": "Zombies Guides",
-     "mode": "COD_ZM",
+     "mode": "Zombies",
      "subs": [
       "Easter eggs",
-      "Map guides"
+      "Map guides",
+      "Wonder weapons",
+      "Augments"
      ]
     }
    ],
-   "modes": [
-    "COD_WZ",
-    "COD_MP",
-    "COD_ZM"
-   ],
+   "modes": [],
    "profile": "COD"
   },
   "steam-367520": {
@@ -5128,18 +5172,12 @@
     },
     {
      "key": "guides",
-     "label": "Relics",
+     "label": "Characters & Relics",
      "mode": "",
      "subs": [
+      "Per-character",
+      "Ascension",
       "Relic guides"
-     ]
-    },
-    {
-     "key": "guides",
-     "label": "Character Guides",
-     "mode": "",
-     "subs": [
-      "Ascension"
      ]
     },
     {

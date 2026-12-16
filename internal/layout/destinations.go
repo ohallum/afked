@@ -28,6 +28,11 @@ var navFor = nav.For
 // topic pages.
 func destRoute(g nav.Game, i int) int {
 	d := g.Dests[i]
+	for j := 0; j < i; j++ {
+		if g.Dests[j].Key == d.Key {
+			return TabTopic + i // a second page of the same kind is a topic page
+		}
+	}
 	switch d.Key {
 	case "meta":
 		return secIndex("meta") + 1
@@ -169,8 +174,8 @@ func topicPage(b briefing.Briefing, d nav.Dest, st UIState, m Measurer, inner fl
 	var ops []Op
 	var hits []Hit
 	y := 0.0
-	if len(d.Subs) > 0 {
-		for _, ln := range Wrap(m, strings.Join(d.Subs, " · "), FontSmall, inner, 2) {
+	if about := append(modeOf(d), d.Subs...); len(about) > 0 {
+		for _, ln := range Wrap(m, strings.Join(about, " · "), FontSmall, inner, 2) {
 			ops = append(ops, Op{Kind: OpText, X: 2, Y: y + 2, Text: ln, Font: FontSmall, Color: T.Text2})
 			y += lineH(FontSmall)
 		}
@@ -208,4 +213,13 @@ func topicPage(b briefing.Briefing, d nav.Dest, st UIState, m Measurer, inner fl
 	hits = append(hits, Hit{X: 0, Y: y, W: inner, H: h, Action: ActOpen, Index: -3, URL: destSearch(b, d)})
 	y += h + 12
 	return ops, hits, y
+}
+
+// modeOf: the mode a destination belongs to, for its page (founder D27:
+// one combined menu, items labeled by mode).
+func modeOf(d nav.Dest) []string {
+	if d.Mode == "" || d.Mode == "All modes" {
+		return nil
+	}
+	return []string{d.Mode}
 }

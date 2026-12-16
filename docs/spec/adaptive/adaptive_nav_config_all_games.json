@@ -1,0 +1,2569 @@
+{
+ "schema": "AFKed adaptive_nav_config v1 (proposal)",
+ "created": "2026-12-15 (America/Chicago)",
+ "note": "All-games menu config by Grok Bot (QA) for Claude, v0.94. Same schema as adaptive_nav_config.json v1. One entry per game in the AFKed test list (games.txt, 45 games incl. Diablo III). Multi-mode games (COD, GTA, FN) have ONE combined entry; each item's mode label is appended to its label after ' · ' (e.g. 'Meta & Loadouts · Warzone'). Discover is always first (universal.first) and merges Catch Up + What's New (D29); its first discover_priorities entry is the 'Coming up' slot (officially announced content in the next 14 days, with date). Per-game notes and uncertain items: ADAPTIVE_MENUS_ALL_GAMES.md.",
+ "destination_library": {
+  "meta": {
+   "family": "competitive",
+   "default_label": "Meta",
+   "questions": [
+    "What is currently strong?",
+    "What changed?",
+    "What should I equip?",
+    "What are the recommended attachments/items/options?",
+    "What alternatives exist?"
+   ],
+   "source_roles": [
+    "meta",
+    "patch"
+   ]
+  },
+  "builds": {
+   "family": "build",
+   "default_label": "Builds",
+   "questions": [
+    "What builds are effective?",
+    "What content are they effective for?",
+    "What talents, equipment, or abilities are required?",
+    "Is the build current?"
+   ],
+   "source_roles": [
+    "meta",
+    "guides"
+   ]
+  },
+  "farming": {
+   "family": "economy",
+   "default_label": "Farming",
+   "questions": [
+    "What should I farm?",
+    "Where should I farm it?",
+    "Why is it valuable?",
+    "Is the method still viable?",
+    "Has a recent patch affected it?"
+   ],
+   "source_roles": [
+    "guides",
+    "economy"
+   ]
+  },
+  "economy": {
+   "family": "economy",
+   "default_label": "Economy & Trade",
+   "questions": [
+    "What is worth buying or selling right now?",
+    "Which prices moved and why?",
+    "Did a patch or event shift the market?",
+    "What is a safe way to make currency this week?"
+   ],
+   "source_roles": [
+    "economy",
+    "guides"
+   ]
+  },
+  "events": {
+   "family": "time_sensitive",
+   "default_label": "Events & Resets",
+   "questions": [
+    "What is happening?",
+    "When does it start and end?",
+    "What can I earn?",
+    "What should I prioritize?",
+    "What am I at risk of missing?"
+   ],
+   "source_roles": [
+    "events",
+    "patch"
+   ]
+  },
+  "patch": {
+   "family": "core",
+   "default_label": "Patch Notes",
+   "questions": [
+    "What changed in the latest patch or hotfix?",
+    "Does it affect what I play (my class/hero/weapon/build/save)?",
+    "What is coming next (PTR/PTB/roadmap)?"
+   ],
+   "source_roles": [
+    "patch"
+   ]
+  },
+  "ranked": {
+   "family": "competitive",
+   "default_label": "Ranked",
+   "questions": [
+    "What ranked season/split is live and when does it reset?",
+    "What changed in ranked rules, maps or rewards?",
+    "What is strong at high rank right now?"
+   ],
+   "source_roles": [
+    "meta",
+    "esports"
+   ]
+  },
+  "esports": {
+   "family": "competitive",
+   "default_label": "Esports",
+   "questions": [
+    "What tournament is on now and who is winning?",
+    "What are pros playing that I can copy?",
+    "When is the next major event?"
+   ],
+   "source_roles": [
+    "esports"
+   ]
+  },
+  "maps": {
+   "family": "competitive",
+   "default_label": "Maps",
+   "questions": [
+    "What is in the map pool or rotation now?",
+    "What lineups, setups or routes matter on each map?",
+    "What changed on a map?"
+   ],
+   "source_roles": [
+    "meta",
+    "guides"
+   ]
+  },
+  "strats": {
+   "family": "competitive",
+   "default_label": "Strategies",
+   "questions": [
+    "How do I beat what I keep losing to?",
+    "What are the current counters or matchups?",
+    "What techniques should I practise?"
+   ],
+   "source_roles": [
+    "meta",
+    "guides",
+    "creators"
+   ]
+  },
+  "prog": {
+   "family": "progression",
+   "default_label": "Progression",
+   "questions": [
+    "What is my next goal and how do I reach it fastest?",
+    "What raid/dungeon/boss developments matter now?",
+    "What is the current endgame loop?"
+   ],
+   "source_roles": [
+    "guides",
+    "patch"
+   ]
+  },
+  "mods": {
+   "family": "creative",
+   "default_label": "Mods",
+   "questions": [
+    "What mods are popular or newly released?",
+    "Which mods improve gameplay?",
+    "Are they compatible with the current game version?",
+    "Are there important compatibility warnings?"
+   ],
+   "source_roles": [
+    "mods",
+    "community"
+   ]
+  },
+  "building": {
+   "family": "creative",
+   "default_label": "Build Ideas",
+   "questions": [
+    "What designs or blueprints are popular right now?",
+    "Which still work in the current version?",
+    "What can I copy into my game today?"
+   ],
+   "source_roles": [
+    "community",
+    "guides",
+    "mods"
+   ]
+  },
+  "guides": {
+   "family": "progression",
+   "default_label": "Guides",
+   "questions": [
+    "What are players trying to accomplish?",
+    "Which guides are current and trustworthy?",
+    "What can save the player time?",
+    "What new discoveries are worth knowing?"
+   ],
+   "source_roles": [
+    "guides",
+    "creators"
+   ]
+  },
+  "optimize": {
+   "family": "technical",
+   "default_label": "Optimize",
+   "questions": [
+    "What settings improve performance?",
+    "Are there recent performance issues?",
+    "Are recommendations relevant to the current game version?",
+    "What can improve FPS without unnecessarily sacrificing visual quality?"
+   ],
+   "source_roles": [
+    "perf"
+   ]
+  }
+ },
+ "universal": {
+  "first": "discover",
+  "utilities_not_counted": [
+   "Watch/creators (fold into destination video slots + Discover \"Worth watching\")",
+   "Community/Reddit links",
+   "Toolkit",
+   "Tavern/social",
+   "Settings"
+  ],
+  "primary_limit": [
+   4,
+   7
+  ]
+ },
+ "games": {
+  "WOWF": {
+   "parent": "WOWF",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Builds & Talents",
+     "subcategories": [
+      "Tier-1 builds",
+      "Talent trees"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Raids & Dungeons",
+     "subcategories": [
+      "Current raid",
+      "Leveling"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "subcategories": [
+      "Gold",
+      "Professions"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Resets",
+     "subcategories": [
+      "Holidays",
+      "Resets"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Forever hotfixes"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Addons",
+     "subcategories": [
+      "Forever-compatible addons"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Changes that break or boost popular builds; a current build to try",
+    "New raid/boss/endgame developments and what to do next",
+    "Best current farming/money method and any patch that killed one"
+   ],
+   "mode_detection": "bnet-wow@forever"
+  },
+  "WOW": {
+   "parent": "WOW",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Builds & Talents",
+     "subcategories": [
+      "Specs",
+      "Talent strings",
+      "BiS gear"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Raids & Mythic+",
+     "subcategories": [
+      "Raid progress",
+      "M+ affixes & route",
+      "Dungeon tier"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Weekly Reset",
+     "subcategories": [
+      "Great Vault",
+      "World events",
+      "Holidays"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "subcategories": [
+      "Gold",
+      "Professions",
+      "Materials"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Hotfixes",
+      "Class tuning"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Addons",
+     "subcategories": [
+      "Essential addons",
+      "Updates"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Changes that break or boost popular builds; a current build to try",
+    "New raid/boss/endgame developments and what to do next",
+    "Best current farming/money method and any patch that killed one"
+   ],
+   "mode_detection": "bnet-wow@retail"
+  },
+  "COD": {
+   "parent": "COD",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Meta & Loadouts · Warzone",
+     "subcategories": [
+      "Meta guns",
+      "Attachments",
+      "Perks"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes · All modes",
+     "subcategories": [
+      "Weapon balance",
+      "Playlist",
+      "Hotfixes"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked · Warzone & Multiplayer",
+     "subcategories": [
+      "Ranked Play season",
+      "Rules",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events · All modes",
+     "subcategories": [
+      "Season & Reloaded",
+      "Double XP",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize · All modes",
+     "subcategories": [
+      "Settings",
+      "FPS"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Weapon Builds · Multiplayer",
+     "subcategories": [
+      "Class setups",
+      "Attachments",
+      "Camos & challenges"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Zombies Guides · Zombies",
+     "subcategories": [
+      "Easter eggs",
+      "Map guides",
+      "Wonder weapons",
+      "Augments"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "A newly dominant or nerfed loadouts and what to use instead",
+    "Latest patch/hotfix lines that change how you play (named unit + number)",
+    "Ranked season/split reset or rule change"
+   ],
+   "mode_detection": "one combined menu; mode auto-detected where possible (D27); when undetectable, every item carries its mode label and mode content is never mixed"
+  },
+  "POE2": {
+   "parent": "POE2",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "subcategories": [
+      "League starters",
+      "Endgame builds",
+      "PoB links"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Economy",
+     "subcategories": [
+      "poe.ninja prices",
+      "Currency"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "subcategories": [
+      "Atlas strategies",
+      "Juicing"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Bosses & Endgame",
+     "subcategories": [
+      "Pinnacles",
+      "Campaign"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Leagues & Events",
+     "subcategories": [
+      "League mechanic",
+      "Race events"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Hotfixes"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Changes that break or boost popular builds; a current build to try",
+    "Big price moves and why (patch, event, league start)",
+    "Best current farming/money method and any patch that killed one"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "FN": {
+   "parent": "FN",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Weapon Meta · Battle Royale",
+     "subcategories": [
+      "Loot pool",
+      "Weapon tier list",
+      "Vaulted & unvaulted",
+      "Zero Build",
+      "Reload",
+      "OG"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Quests & Events · Battle Royale",
+     "subcategories": [
+      "Weekly quests",
+      "Live events",
+      "Item shop ending soon"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes · All modes",
+     "subcategories": [
+      "Hotfixes",
+      "Map changes"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked · Battle Royale",
+     "subcategories": [
+      "Ranked reset",
+      "FNCS"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize · All modes",
+     "subcategories": [
+      "Settings",
+      "Performance mode"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Creative Islands · Creative",
+     "subcategories": [
+      "Top UEFN islands",
+      "Island codes"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Rewards · LEGO & Festival",
+     "subcategories": [
+      "LEGO passes",
+      "Festival passes",
+      "Jam tracks",
+      "Live events"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "A newly dominant or nerfed weapon and what to use instead",
+    "Latest patch/hotfix lines that change how you play (named unit + number)",
+    "Ranked season/split reset or rule change"
+   ],
+   "mode_detection": "one combined menu; mode auto-detected where possible (D27); when undetectable, every item carries its mode label and mode content is never mixed"
+  },
+  "LOL": {
+   "parent": "LOL",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Champion Meta",
+     "subcategories": [
+      "Tier list",
+      "Patch winners & losers"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Builds & Runes",
+     "subcategories": [
+      "Items",
+      "Runes",
+      "Skill order"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Counters",
+     "subcategories": [
+      "Matchups",
+      "Lane tips"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Champion changes",
+      "Item changes"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "subcategories": [
+      "Split reset",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "subcategories": [
+      "LCK/LEC/Worlds"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A newly dominant or nerfed champion and what to use instead",
+    "Changes that break or boost popular builds; a current build to try",
+    "A counter/matchup or technique shift worth practising",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "CS2": {
+   "parent": "CS2",
+   "primary": [
+    {
+     "key": "patch",
+     "label": "Updates",
+     "subcategories": [
+      "Map pool",
+      "Weapon changes"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Smokes & Lineups",
+     "subcategories": [
+      "Per-map utility",
+      "Callouts"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "subcategories": [
+      "Economy rounds",
+      "Executes"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Premier",
+     "subcategories": [
+      "Season",
+      "Rating"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "subcategories": [
+      "Majors",
+      "HLTV results"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "subcategories": [
+      "Settings",
+      "Configs"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Latest patch/hotfix lines that change how you play (named unit + number)",
+    "Map pool or rotation change",
+    "A counter/matchup or technique shift worth practising",
+    "Ranked season/split reset or rule change"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "DOTA": {
+   "parent": "DOTA",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Hero Meta",
+     "subcategories": [
+      "Win rates",
+      "Patch winners"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Item Builds",
+     "subcategories": [
+      "Items",
+      "Facets & talents",
+      "Neutral items"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Counters",
+     "subcategories": [
+      "Matchups",
+      "Drafting"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Gameplay patch",
+      "New hero"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "subcategories": [
+      "TI & majors"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A newly dominant or nerfed hero and what to use instead",
+    "Changes that break or boost popular builds; a current build to try",
+    "A counter/matchup or technique shift worth practising",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "VAL": {
+   "parent": "VAL",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Agent Meta",
+     "subcategories": [
+      "Agent tier list",
+      "Pick rates"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps & Lineups",
+     "subcategories": [
+      "Map pool",
+      "Lineups",
+      "Setups"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Team Comps",
+     "subcategories": [
+      "Per-map comps"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Agent & weapon changes"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "subcategories": [
+      "Act reset",
+      "Rank rules"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "subcategories": [
+      "VCT"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A newly dominant or nerfed agent and what to use instead",
+    "Map pool or rotation change",
+    "A counter/matchup or technique shift worth practising",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "MC": {
+   "parent": "MC",
+   "primary": [
+    {
+     "key": "mods",
+     "label": "Mods",
+     "subcategories": [
+      "Modpacks",
+      "New mods",
+      "Version compatibility"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Builds",
+     "subcategories": [
+      "Build ideas",
+      "Shaders & resource packs"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farms & Redstone",
+     "subcategories": [
+      "Mob/XP farms",
+      "Redstone"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Seeds & Discoveries",
+     "subcategories": [
+      "Seeds",
+      "Enchanting",
+      "Structures"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "subcategories": [
+      "Drops",
+      "Snapshots",
+      "Java vs Bedrock"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Popular new mods and version-compatibility breaks after updates",
+    "A design/blueprint trend that works in the current version",
+    "Best current farming/money method and any patch that killed one",
+    "A discovery or guide that saves real time this session"
+   ],
+   "mode_detection": "javaw.exe = Java; Minecraft.Windows.exe = Bedrock; edition auto-detected, no picker (D27); edition-specific items labeled Java/Bedrock"
+  },
+  "RBX": {
+   "parent": "RBX",
+   "primary": [
+    {
+     "key": "guides",
+     "label": "Trending Experiences",
+     "subcategories": [
+      "Rising games",
+      "What to play",
+      "Top-experience guides"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Codes",
+     "subcategories": [
+      "Live events",
+      "Promo codes"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Platform Updates",
+     "subcategories": [
+      "Roblox client/news"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "A discovery or guide that saves real time this session",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "PUBG": {
+   "parent": "PUBG",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Weapons",
+     "subcategories": [
+      "Weapon tier",
+      "Attachment changes"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps",
+     "subcategories": [
+      "Rotation",
+      "Loot & routes"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "subcategories": [
+      "Rotations",
+      "Endgame circles"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "subcategories": [
+      "Season",
+      "Rewards"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": []
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A newly dominant or nerfed weapons and what to use instead",
+    "Map pool or rotation change",
+    "A counter/matchup or technique shift worth practising",
+    "Ranked season/split reset or rule change"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "TFT": {
+   "parent": "TFT",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Meta Comps",
+     "subcategories": [
+      "Top comps",
+      "Tier list"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Augments & Items",
+     "subcategories": [
+      "Augments",
+      "Item priorities"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Economy",
+     "subcategories": [
+      "Leveling & rolldown",
+      "Positioning"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "B-patches"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "subcategories": [
+      "Set reset"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A newly dominant or nerfed comps and what to use instead",
+    "Changes that break or boost popular builds; a current build to try",
+    "A counter/matchup or technique shift worth practising",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "GTA": {
+   "parent": "GTA",
+   "primary": [
+    {
+     "key": "events",
+     "label": "Weekly Bonuses · Online",
+     "subcategories": [
+      "2x/3x money",
+      "Discounts",
+      "Time-limited"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Money Making · Online",
+     "subcategories": [
+      "Businesses",
+      "Heists",
+      "Best activities"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Vehicles · Online",
+     "subcategories": [
+      "Free/podium car",
+      "Best vehicles",
+      "Weekly discounts"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Businesses & Guides · Online",
+     "subcategories": [
+      "Setups",
+      "Heist guides"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates · All modes",
+     "subcategories": [
+      "DLC drops",
+      "Enhanced edition"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods · Story",
+     "subcategories": [
+      "Script mods",
+      "Graphics mods",
+      "Compatibility"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Secrets & Guides · Story",
+     "subcategories": [
+      "Collectibles",
+      "100%",
+      "Cheats"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Best current farming/money method and any patch that killed one",
+    "Changes that break or boost popular builds; a current build to try",
+    "A discovery or guide that saves real time this session"
+   ],
+   "mode_detection": "one combined menu; mode auto-detected where possible (D27); when undetectable, every item carries its mode label and mode content is never mixed"
+  },
+  "OW2": {
+   "parent": "OW2",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Hero Meta",
+     "subcategories": [
+      "Tier list",
+      "Pick rates"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Counters",
+     "subcategories": [
+      "Counter picks",
+      "Matchups"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Team Comps",
+     "subcategories": [
+      "Dive/Rush/Poke"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "subcategories": [
+      "Season",
+      "Rules"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Hero balance"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "subcategories": [
+      "OWCS"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A newly dominant or nerfed hero and what to use instead",
+    "A counter/matchup or technique shift worth practising",
+    "Ranked season/split reset or rule change"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "APEX": {
+   "parent": "APEX",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Legend Meta",
+     "subcategories": [
+      "Legend tier list"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Weapon Meta",
+     "subcategories": [
+      "Weapon tier",
+      "Crafting rotation"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Map Rotations",
+     "subcategories": [
+      "Pubs/Ranked maps"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "subcategories": [
+      "Split",
+      "RP rules"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": []
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A newly dominant or nerfed legend and what to use instead",
+    "A newly dominant or nerfed weapon and what to use instead",
+    "Map pool or rotation change",
+    "Ranked season/split reset or rule change"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "DL": {
+   "parent": "DL",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Hero Builds",
+     "subcategories": [
+      "Item builds",
+      "Hero tier"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Items",
+     "subcategories": [
+      "Item changes",
+      "Item tier"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Matchups",
+     "subcategories": [
+      "Counters",
+      "Laning"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Gameplay updates"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "subcategories": [
+      "Badge/rank rules"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Changes that break or boost popular builds; a current build to try",
+    "A newly dominant or nerfed items and what to use instead",
+    "A counter/matchup or technique shift worth practising",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "RUST": {
+   "parent": "RUST",
+   "primary": [
+    {
+     "key": "events",
+     "label": "Wipes",
+     "subcategories": [
+      "Wipe dates",
+      "Forced wipe",
+      "Server picks"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "subcategories": [
+      "Monthly patch",
+      "Devblog"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Base Designs",
+     "subcategories": [
+      "Bases",
+      "Building changes"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Raiding",
+     "subcategories": [
+      "Raid costs",
+      "Defense"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "subcategories": [
+      "Monuments",
+      "Components"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Latest patch/hotfix lines that change how you play (named unit + number)",
+    "A design/blueprint trend that works in the current version",
+    "A counter/matchup or technique shift worth practising"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "GI": {
+   "parent": "GI",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Character Builds",
+     "subcategories": [
+      "Artifacts",
+      "Weapons",
+      "Teams"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Tier List & Teams",
+     "subcategories": [
+      "Abyss/Theater teams"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Banners",
+     "subcategories": [
+      "Banners",
+      "Events",
+      "Codes"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Progression",
+     "subcategories": [
+      "Daily/weekly",
+      "Spiral Abyss reset"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Version Updates",
+     "subcategories": [
+      "Livestream codes",
+      "Patch notes"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Changes that break or boost popular builds; a current build to try",
+    "A newly dominant or nerfed tier list  teams and what to use instead",
+    "New raid/boss/endgame developments and what to do next"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "DBD": {
+   "parent": "DBD",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Survivor Builds",
+     "subcategories": [
+      "Perk builds"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Killer Builds",
+     "subcategories": [
+      "Perk builds",
+      "Add-ons"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Perk Meta",
+     "subcategories": [
+      "Tier lists"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Chapters",
+     "subcategories": [
+      "Events",
+      "Shrine of Secrets",
+      "Codes"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "PTB"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Changes that break or boost popular builds; a current build to try",
+    "A newly dominant or nerfed perk and what to use instead"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "HS": {
+   "parent": "HS",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Meta Decks",
+     "subcategories": [
+      "Tier list",
+      "Deck codes"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Deck Guides",
+     "subcategories": [
+      "Mulligans",
+      "Matchups"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Counters",
+     "subcategories": [
+      "Tech choices"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Card Changes",
+     "subcategories": [
+      "Balance patches",
+      "New expansion"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked & Battlegrounds",
+     "subcategories": [
+      "Season",
+      "BG comps"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A newly dominant or nerfed decks and what to use instead",
+    "A discovery or guide that saves real time this session",
+    "A counter/matchup or technique shift worth practising",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "OSRS": {
+   "parent": "OSRS",
+   "primary": [
+    {
+     "key": "farming",
+     "label": "Money Making",
+     "subcategories": [
+      "GP/hr methods"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Grand Exchange",
+     "subcategories": [
+      "Prices",
+      "Item changes"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Bosses & Quests",
+     "subcategories": [
+      "Bossing",
+      "Quest order"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Leagues",
+     "subcategories": [
+      "Leagues",
+      "Seasonal"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Game Updates",
+     "subcategories": [
+      "Weekly update"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "RuneLite Plugins",
+     "subcategories": [
+      "Plugin hub"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Best current farming/money method and any patch that killed one",
+    "Big price moves and why (patch, event, league start)",
+    "New raid/boss/endgame developments and what to do next"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "WF": {
+   "parent": "WF",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "subcategories": [
+      "Warframe & weapon builds"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "subcategories": [
+      "Resources",
+      "Relic farming"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Prime Rotations & Events",
+     "subcategories": [
+      "Prime Resurgence",
+      "Baro",
+      "Nightwave",
+      "Alerts"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Trading",
+     "subcategories": [
+      "warframe.market prices"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Hotfixes",
+      "Devstreams"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Changes that break or boost popular builds; a current build to try",
+    "Best current farming/money method and any patch that killed one",
+    "Big price moves and why (patch, event, league start)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "MR": {
+   "parent": "MR",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Hero Meta",
+     "subcategories": [
+      "Tier list",
+      "Pick rates"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Team Comps",
+     "subcategories": [
+      "Team-ups",
+      "Comps"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Counters",
+     "subcategories": [
+      "Counter picks"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "subcategories": [
+      "Season",
+      "Rules"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Balance"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A newly dominant or nerfed hero and what to use instead",
+    "A counter/matchup or technique shift worth practising",
+    "Ranked season/split reset or rule change"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "R6": {
+   "parent": "R6",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Operator Meta",
+     "subcategories": [
+      "Operator tier",
+      "Loadouts"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps & Setups",
+     "subcategories": [
+      "Map pool",
+      "Setups"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Strategies",
+     "subcategories": [
+      "Utility",
+      "Roles"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "subcategories": [
+      "Season",
+      "Rules"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Mid-season reinforcement"
+     ]
+    },
+    {
+     "key": "esports",
+     "label": "Esports",
+     "subcategories": [
+      "SI/Majors"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A newly dominant or nerfed operator and what to use instead",
+    "Map pool or rotation change",
+    "A counter/matchup or technique shift worth practising",
+    "Ranked season/split reset or rule change"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "FC": {
+   "parent": "FC",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Meta Players & Tactics",
+     "subcategories": [
+      "Best cards",
+      "Formations",
+      "Custom tactics"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Promos & SBCs",
+     "subcategories": [
+      "Promo",
+      "SBC solutions",
+      "Objectives"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Market",
+     "subcategories": [
+      "FUT market prices"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Title Updates",
+     "subcategories": []
+    },
+    {
+     "key": "guides",
+     "label": "Skill Moves & Guides",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "A newly dominant or nerfed players  tactics and what to use instead",
+    "Big price moves and why (patch, event, league start)",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "D4": {
+   "parent": "D4",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "subcategories": [
+      "Season tier list",
+      "Endgame builds"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "subcategories": [
+      "Uniques",
+      "Mats",
+      "XP"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Endgame & Bosses",
+     "subcategories": [
+      "Pit",
+      "Lair bosses"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Season & Events",
+     "subcategories": [
+      "Season mechanic",
+      "Helltides",
+      "Events"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Changes that break or boost popular builds; a current build to try",
+    "Best current farming/money method and any patch that killed one",
+    "New raid/boss/endgame developments and what to do next"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "DF": {
+   "parent": "DF",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Meta & Loadouts",
+     "subcategories": [
+      "Gun builds",
+      "Codes"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps & Extraction",
+     "subcategories": [
+      "Operations maps",
+      "Loot"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "subcategories": [
+      "Season"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Season",
+     "subcategories": []
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": []
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "A newly dominant or nerfed loadouts and what to use instead",
+    "Map pool or rotation change",
+    "Ranked season/split reset or rule change"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "ARC": {
+   "parent": "ARC",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Gear & Weapons",
+     "subcategories": [
+      "Weapon tier",
+      "Augments"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Loot & Farming",
+     "subcategories": [
+      "Valuable loot",
+      "Blueprints"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps & Conditions",
+     "subcategories": [
+      "Map conditions",
+      "Locations"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Quests & Progression",
+     "subcategories": [
+      "Trials",
+      "Expeditions"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A newly dominant or nerfed gear  weapons and what to use instead",
+    "Best current farming/money method and any patch that killed one",
+    "Map pool or rotation change",
+    "New raid/boss/endgame developments and what to do next"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "WOWC": {
+   "parent": "WOWC",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Builds & Talents",
+     "subcategories": [
+      "Spec guides",
+      "BiS by phase"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Raids & Dungeons",
+     "subcategories": [
+      "Current phase",
+      "Leveling routes"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Gold Farming",
+     "subcategories": [
+      "Professions",
+      "AH"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Resets",
+     "subcategories": [
+      "Raid resets",
+      "World buffs",
+      "Phase dates"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Addons",
+     "subcategories": [
+      "Classic-compatible addons"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Classic hotfixes"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Changes that break or boost popular builds; a current build to try",
+    "New raid/boss/endgame developments and what to do next",
+    "Best current farming/money method and any patch that killed one"
+   ],
+   "mode_detection": "bnet-wow@classic / bnet-wowclassic"
+  },
+  "HSR": {
+   "parent": "HSR",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Character Builds",
+     "subcategories": [
+      "Relics",
+      "Light Cones",
+      "Teams"
+     ]
+    },
+    {
+     "key": "meta",
+     "label": "Tier List & Teams",
+     "subcategories": [
+      "MoC/PF/AS teams"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Banners",
+     "subcategories": [
+      "Banners",
+      "Events",
+      "Codes"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Endgame Resets",
+     "subcategories": [
+      "MoC/PF/AS rotation"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Version Updates",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Changes that break or boost popular builds; a current build to try",
+    "A newly dominant or nerfed tier list  teams and what to use instead",
+    "New raid/boss/endgame developments and what to do next"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "D-STS2": {
+   "parent": "STS2",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Deck Strategies",
+     "subcategories": [
+      "Archetypes",
+      "Relics",
+      "Card tier"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Character Guides",
+     "subcategories": [
+      "Per-character"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Ascension & Unlocks",
+     "subcategories": []
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": [
+      "Early-access updates"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Changes that break or boost popular builds; a current build to try",
+    "A discovery or guide that saves real time this session",
+    "New raid/boss/endgame developments and what to do next",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "D-EFT": {
+   "parent": "EFT",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Gear & Ammo",
+     "subcategories": [
+      "Ammo chart",
+      "Weapon builds"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Quests",
+     "subcategories": [
+      "Quest guides",
+      "Hideout"
+     ]
+    },
+    {
+     "key": "economy",
+     "label": "Economy",
+     "subcategories": [
+      "Flea prices",
+      "Barters"
+     ]
+    },
+    {
+     "key": "maps",
+     "label": "Maps",
+     "subcategories": [
+      "Extracts",
+      "Loot"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Wipes & Events",
+     "subcategories": [
+      "Wipe dates",
+      "Events"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "A newly dominant or nerfed gear  ammo and what to use instead",
+    "New raid/boss/endgame developments and what to do next",
+    "Big price moves and why (patch, event, league start)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "D-RL": {
+   "parent": "RL",
+   "primary": [
+    {
+     "key": "strats",
+     "label": "Mechanics",
+     "subcategories": [
+      "Mechanics",
+      "Training packs"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Ranked",
+     "subcategories": [
+      "Season",
+      "Distribution"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "subcategories": [
+      "Season patch"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Rewards",
+     "subcategories": [
+      "Item shop",
+      "Tournaments"
+     ]
+    },
+    {
+     "key": "optimize",
+     "label": "Settings",
+     "subcategories": [
+      "Camera",
+      "Controller"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "A counter/matchup or technique shift worth practising",
+    "Ranked season/split reset or rule change",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "D-WOT": {
+   "parent": "WOT",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Tank Meta",
+     "subcategories": [
+      "Best tanks",
+      "Equipment"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Tank Builds",
+     "subcategories": [
+      "Equipment",
+      "Crew skills"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Events & Rewards",
+     "subcategories": [
+      "Events",
+      "Battle Pass"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": []
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "subcategories": [
+      "Modpacks"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "A newly dominant or nerfed tank and what to use instead",
+    "Changes that break or boost popular builds; a current build to try",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "D-AION2": {
+   "parent": "AION2",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Class Builds",
+     "subcategories": [
+      "Skill builds",
+      "Gear"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Dungeons & Progression",
+     "subcategories": []
+    },
+    {
+     "key": "events",
+     "label": "Events & Resets",
+     "subcategories": []
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Changes that break or boost popular builds; a current build to try",
+    "New raid/boss/endgame developments and what to do next",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "D-GTA6": {
+   "parent": "GTA6",
+   "primary": [
+    {
+     "key": "patch",
+     "label": "News & Announcements",
+     "subcategories": [
+      "Trailers",
+      "Official news",
+      "Release platforms"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "T-ROBRUN": {
+   "parent": "ROBRUN",
+   "primary": [
+    {
+     "key": "meta",
+     "label": "Gear & Weapons",
+     "subcategories": [
+      "Best guns"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Loot & Heists",
+     "subcategories": [
+      "Valuable loot"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Base Building",
+     "subcategories": []
+    },
+    {
+     "key": "events",
+     "label": "Wipes & Updates",
+     "subcategories": [
+      "Early-access patches",
+      "Wipes"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Guides",
+     "subcategories": [
+      "Beginner"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "A newly dominant or nerfed gear  weapons and what to use instead",
+    "Best current farming/money method and any patch that killed one",
+    "A design/blueprint trend that works in the current version"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "T-SILK": {
+   "parent": "SILK",
+   "primary": [
+    {
+     "key": "guides",
+     "label": "Walkthrough & Secrets",
+     "subcategories": [
+      "Progression",
+      "Tools & crests",
+      "Collectibles"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Bosses",
+     "subcategories": [
+      "Boss guides"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Crests & Tools",
+     "subcategories": [
+      "Builds"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Updates",
+     "subcategories": [
+      "Sea of Sorrow",
+      "Patches"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A discovery or guide that saves real time this session",
+    "New raid/boss/endgame developments and what to do next",
+    "Changes that break or boost popular builds; a current build to try",
+    "Latest patch/hotfix lines that change how you play (named unit + number)"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "R-CSK": {
+   "parent": "CSK",
+   "primary": [
+    {
+     "key": "mods",
+     "label": "Mods & Assets",
+     "subcategories": [
+      "Workshop",
+      "Essentials"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "City Designs",
+     "subcategories": [
+      "Layouts",
+      "Traffic"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Building Guides",
+     "subcategories": []
+    },
+    {
+     "key": "optimize",
+     "label": "Optimize",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Popular new mods and version-compatibility breaks after updates",
+    "A design/blueprint trend that works in the current version",
+    "A discovery or guide that saves real time this session",
+    "A known performance issue/fix after the latest update"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "R-RE4": {
+   "parent": "RE4",
+   "primary": [
+    {
+     "key": "guides",
+     "label": "Walkthrough & Secrets",
+     "subcategories": [
+      "Chapters",
+      "Treasures",
+      "Unlockables",
+      "Merchant"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Weapons",
+     "subcategories": [
+      "Best weapons",
+      "Upgrades"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "A discovery or guide that saves real time this session",
+    "Changes that break or boost popular builds; a current build to try",
+    "Popular new mods and version-compatibility breaks after updates"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "R-FO4": {
+   "parent": "FO4",
+   "primary": [
+    {
+     "key": "mods",
+     "label": "Mods",
+     "subcategories": [
+      "Nexus",
+      "Next-gen compatibility"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Builds",
+     "subcategories": [
+      "SPECIAL builds"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Settlements",
+     "subcategories": [
+      "Settlement builds"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Discoveries & Guides",
+     "subcategories": [
+      "Bobbleheads",
+      "Quests"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Popular new mods and version-compatibility breaks after updates",
+    "Changes that break or boost popular builds; a current build to try",
+    "A design/blueprint trend that works in the current version",
+    "A discovery or guide that saves real time this session"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "R-MHW": {
+   "parent": "MHW",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Weapon Builds",
+     "subcategories": [
+      "Builds"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Armor Sets",
+     "subcategories": [
+      "Set skills",
+      "Decorations"
+     ]
+    },
+    {
+     "key": "prog",
+     "label": "Monsters",
+     "subcategories": [
+      "Monster guides"
+     ]
+    },
+    {
+     "key": "farming",
+     "label": "Farming",
+     "subcategories": [
+      "Decos",
+      "Materials"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "subcategories": [
+      "Nexus"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Changes that break or boost popular builds; a current build to try",
+    "New raid/boss/endgame developments and what to do next",
+    "Best current farming/money method and any patch that killed one"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "R-STS": {
+   "parent": "STS",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Deck Strategies",
+     "subcategories": [
+      "Archetypes",
+      "Card tier"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Characters & Relics",
+     "subcategories": [
+      "Per-character",
+      "Ascension",
+      "Relic guides"
+     ]
+    },
+    {
+     "key": "mods",
+     "label": "Mods",
+     "subcategories": [
+      "Workshop"
+     ]
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Changes that break or boost popular builds; a current build to try",
+    "A discovery or guide that saves real time this session",
+    "Popular new mods and version-compatibility breaks after updates"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  },
+  "D-D3": {
+   "parent": "D3",
+   "primary": [
+    {
+     "key": "builds",
+     "label": "Builds",
+     "subcategories": [
+      "Season builds",
+      "Class sets",
+      "Greater Rift builds"
+     ]
+    },
+    {
+     "key": "events",
+     "label": "Seasons",
+     "subcategories": [
+      "Current season",
+      "Season journey",
+      "Season theme"
+     ]
+    },
+    {
+     "key": "ranked",
+     "label": "Leaderboards",
+     "subcategories": [
+      "Greater Rift leaderboards",
+      "Season rankings"
+     ]
+    },
+    {
+     "key": "patch",
+     "label": "Patch Notes",
+     "subcategories": []
+    }
+   ],
+   "discover_priorities": [
+    "Coming up: officially announced seasons, patches, updates or events starting in the next 14 days, each with its date and countdown (official sources only)",
+    "Time-limited opportunities ending soonest (event/reset/bonus with an end date)",
+    "Changes that break or boost popular builds; a current build to try",
+    "Best current farming/money method and any patch that killed one",
+    "New raid/boss/endgame developments and what to do next"
+   ],
+   "mode_detection": "auto-detected from the running process/launcher/library/last session; no picker (D27)"
+  }
+ }
+}

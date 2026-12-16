@@ -8,11 +8,22 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 cfg = json.load(open(os.path.join(root, 'docs/spec/adaptive/adaptive_nav_config.json')))
 keys = json.load(open(os.path.join(root, 'docs/spec/adaptive/catalog_keys.json')))
 lo, hi = cfg['universal']['primary_limit']
+# QA's all-games file (2026-12-15) replaces a game's menu wholesale: its
+# entries are already combined across modes, labels carry the mode after
+# " · " ("Meta & Loadouts · Warzone"). Keyed by test tag; "parent" is the id.
+qa_path = os.path.join(root, 'docs/spec/adaptive/adaptive_nav_config_all_games.json')
+qa = {}
+if os.path.exists(qa_path):
+    for tag, e in json.load(open(qa_path))['games'].items():
+        qa[e.get('parent', tag)] = e
 games = {}
 modes = {}
 for code, e in cfg['games'].items():
     modes.setdefault(e.get('parent', code), []).append((code, e))
+MODE_NAMES = {'SM': 'Story', 'RDO': 'Online', 'ON': 'Online', 'WZ': 'Warzone', 'MP': 'Multiplayer', 'ZM': 'Zombies', 'BR': 'Battle Royale', 'OTHER': 'Other modes'}
 out = {}
+for parent, e in qa.items():
+    modes[parent] = [(parent, dict(e, qa=True))]
 for parent, entries in sorted(modes.items()):
     # One combined menu for every mode (founder D27, 2026-12-15: no picker;
     # items carry mode labels). Shared capabilities (patch, events, meta,
@@ -22,11 +33,14 @@ for parent, entries in sorted(modes.items()):
     dests, seen, labels = [], set(), set()
     for code, e in entries:  # modes in spec order
         for d in e['primary']:
-            if d['label'] in labels or (d['key'] in seen and d['key'] in shared):
+            if not e.get('qa') and (d['label'].split(' · ')[0] in labels or (d['key'] in seen and d['key'] in shared)):
                 continue
             seen.add(d['key'])
-            labels.add(d['label'])
-            dests.append({'key': d['key'], 'label': d['label'], 'subs': d.get('subcategories', []), 'mode': code if len(entries) > 1 else ''})
+            labels.add(d['label'].split(' · ')[0])
+            label, mode = d['label'], MODE_NAMES.get(code.rsplit('_', 1)[-1], code) if len(entries) > 1 else ''
+            if e.get('qa') and ' · ' in label:
+                label, mode = label.split(' · ', 1)
+            dests.append({'key': d['key'], 'label': label, 'subs': d.get('subcategories', []), 'mode': mode})
     dests = dests[:hi]
     for k in keys.get(parent, []):
         out[k] = {'profile': parent, 'modes': [c for c, _ in entries] if len(entries) > 1 else [], 'dests': dests}
