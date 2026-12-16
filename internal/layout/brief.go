@@ -151,15 +151,16 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			leftW := math.Round(inner * 0.6)
 			rightW := inner - leftW - 14
 			lh, rh := 0.0, 0.0
-			if len(plan.CatchUp) > 0 {
-				ops, h, hits := catchUpCard(m, b, append(append([]briefing.CatchRow(nil), plan.CatchUp...), topRows(b, &plan)...), st, leftW)
+			if len(afkRows(b, plan.CatchUp)) > 0 {
+				ops, h, hits := catchUpCard(m, b, afkRows(b, append(append([]briefing.CatchRow(nil), plan.CatchUp...), topRows(b, &plan)...)), st, leftW)
 				add(ops, pad, cy)
 				for _, x := range hits {
 					addHit(x, pad, cy)
 				}
 				lh = h
 			} else {
-				if noGameplayNews(b, plan, now) {
+				quiet := noGameplayNews(b, plan, now)
+				if quiet {
 					ops, h := noChangeNote(m, quietLine(b, plan, now), leftW)
 					add(ops, pad, cy)
 					lh = h + 10
@@ -171,6 +172,10 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 						addHit(x, pad, cy+lh)
 					}
 					lh += h
+				} else if !quiet && len(b.Stories) > 0 {
+					ops, h := noChangeNote(m, NothingSinceLine, leftW)
+					add(ops, pad, cy)
+					lh = h + 10
 				}
 			}
 			if rows := watchRows(b, "top", now, favSet(st)); len(rows) > 0 {
@@ -189,11 +194,12 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			if lh > 0 || rh > 0 {
 				cy += math.Max(lh, rh) + 12
 			}
-		} else if len(plan.CatchUp) > 0 {
+		} else if len(afkRows(b, plan.CatchUp)) > 0 {
 			// Gameplay rows first, then up to three in all (RB-1: the top 3).
-			place1(catchUpCard(m, b, append(append([]briefing.CatchRow(nil), plan.CatchUp...), topRows(b, &plan)...), st, inner))
+			place1(catchUpCard(m, b, afkRows(b, append(append([]briefing.CatchRow(nil), plan.CatchUp...), topRows(b, &plan)...)), st, inner))
 		} else {
-			if noGameplayNews(b, plan, now) {
+			quiet := noGameplayNews(b, plan, now)
+			if quiet {
 				ops, h := noChangeNote(m, quietLine(b, plan, now), inner)
 				place1(ops, h, nil)
 			}
@@ -201,6 +207,10 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			// the top 3 (news, events, content; founder, 2026-12-15).
 			if top := topRows(b, &plan); len(top) > 0 {
 				place1(catchUpCard(m, b, top, st, inner))
+			} else if !quiet && len(b.Stories) > 0 {
+				// Nothing qualifies: said in one line (QA v0.93.5 B113).
+				ops, h := noChangeNote(m, NothingSinceLine, inner)
+				place1(ops, h, nil)
 			}
 		}
 		// The game's own primary intelligence (ADR-0021), right after what
@@ -1331,3 +1341,17 @@ func topRows(b briefing.Briefing, plan *briefing.Plan) []briefing.CatchRow {
 	}
 	return top
 }
+
+// afkRows: the rows since the last session; with none, a quiet game's
+// archive rows stay, under "From the archive" (catchUpCard), never as
+// "While you were AFK" (QA v0.93.5 B114).
+func afkRows(b briefing.Briefing, rows []briefing.CatchRow) []briefing.CatchRow {
+	if fresh := briefing.SinceAway(b, rows); len(fresh) > 0 || !b.Archive {
+		return fresh
+	}
+	return rows
+}
+
+// NothingSinceLine: nothing to catch up on since the last session (the
+// stories are videos, guides or older).
+const NothingSinceLine = "Nothing to catch up on since you last played."

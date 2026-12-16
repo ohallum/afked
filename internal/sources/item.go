@@ -78,6 +78,11 @@ type Item struct {
 	// Highlights are the concrete changes extracted from the full post
 	// ("Damage reduced from 38 to 34"), shown instead of the intro paragraph.
 	Highlights []string `json:"highlights,omitempty"`
+	// Dated: an official post's own lines that carry a date ("December
+	// 17–23: Snow returns…", "The Winter Express Event embarks on
+	// December 8"), kept whole for Coming up (QA v0.93.5 B93: GTA's
+	// holiday schedule was cut off by the summary).
+	Dated []string `json:"dated,omitempty"`
 	// Groups: short grouped facts from the article ("Dreadful: Rogue,
 	// Mage, Warlock"), shown in the overlay with the source linked.
 	Groups []string `json:"groups,omitempty"`

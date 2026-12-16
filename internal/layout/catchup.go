@@ -134,7 +134,11 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 	var ops []Op
 	var hits []Hit
 	y := ip
-	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: CatchUpTitle, Font: FontTitle, Color: T.Text})
+	title := CatchUpTitle
+	if archiveRows(b, rows) {
+		title = ArchiveTitle // nothing since the last session: the archive, said so (QA B114)
+	}
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: title, Font: FontTitle, Color: T.Text})
 	// Only pins that choose what's shown (a game's titles) get a control;
 	// classes all show, as if all pinned (founder, 2026-12-13).
 	if b.Intel == nil || b.Intel.Pins == nil || !b.Intel.Pins.Filter {
@@ -544,4 +548,13 @@ func saySentences(st UIState, text string) string {
 		}
 	}
 	return strings.Join(keep, " ")
+}
+
+// ArchiveTitle: the card's heading when nothing is new since the last
+// session and a quiet game shows its latest from the archive instead.
+const ArchiveTitle = "From the archive"
+
+// archiveRows: every row is older than the last session.
+func archiveRows(b briefing.Briefing, rows []briefing.CatchRow) bool {
+	return len(rows) > 0 && len(briefing.SinceAway(b, rows)) == 0
 }

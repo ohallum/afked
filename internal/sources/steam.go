@@ -210,6 +210,7 @@ func steamItems(r steamResp, gameKey string, patch bool) []Item {
 			Official:   true,
 			Kind:       "official",
 			Highlights: ExtractHighlights(n.Contents, 12), // patch notes: keep the full change list
+			Dated:      ExtractDated(n.Contents),
 			Image:      FirstImage(n.Contents),
 			Discord:    DiscordInvites(n.Contents),
 		})

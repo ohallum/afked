@@ -571,3 +571,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | Change lines name the thing and its part from the notes' headings (Akshan, Q - Avengerang; C.A.R. SMG) (B17, B18) | internal/sources:TestChangeLinesNameThingAndPart |
 | 2026-12-16 | No equal-number changes, tallies, teaser links or stat-first lines as ▲/▼ changes (R9, B15–B18) | internal/quality:TestChangeNamedRule |
 | 2026-12-16 | A meta page with no tier lists or picks shows the latest balance changes (Marvel Rivals Hero Meta, Apex Legend Meta; QA B37) | internal/layout:TestMetaFilledByBalanceChanges |
+| 2026-12-16 | Coming up on every game with an official date: the developer's own video (Roblox Giftsplosion), a published schedule line (GTA holiday event), a dated live event with its end (Apex Winter Express); nothing official, nothing shown | internal/briefing:TestComingUpEveryGame |
+| 2026-12-16 | An official post's dated lines are kept whole for Coming up | internal/sources:TestExtractDated |
+| 2026-12-16 | No videos at all in "While you were AFK" (creators, trailers, the developer's clips); nothing qualifying leaves one line (QA v0.93.5 B113) | internal/layout:TestAFKBlockHasNoVideos |
+| 2026-12-16 | No "While you were AFK" row older than the last session; a quiet game's archive shows as "From the archive" (B114) | internal/layout:TestAFKRowsSinceLastSession |
+| 2026-12-16 | Ctrl+K closes search when open; Esc closes it and hands the keyboard to the game's window (B111, B112) | internal/overlay:TestCtrlKTogglesAndEscReturnsToGame |

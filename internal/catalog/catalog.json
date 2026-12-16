@@ -1053,7 +1053,17 @@
         "live service"
       ],
       "blurb": "Dark action RPG looter",
-      "feeds": [],
+      "feeds": [
+        {
+          "id": "blizzard-d4-news",
+          "name": "Blizzard (Diablo IV)",
+          "url": "https://news.blizzard.com/en-us/diablo4",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/en-us/(article|diablo4)/[0-9]+/[a-z0-9-]+",
+          "max": 8
+        }
+      ],
       "creators": [
         "Rhykker",
         "Raxxanterax",

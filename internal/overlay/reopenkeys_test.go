@@ -99,3 +99,23 @@ func TestCtrlKEverySearchClose(t *testing.T) {
 		t.Error("takeKeys must not mark search as the keyboard's taker")
 	}
 }
+
+// TestCtrlKTogglesAndEscReturnsToGame (QA v0.93.5 B111, B112): Ctrl+K
+// closes search when it's open; Esc closes it and hands the keyboard to
+// the game's window (seen earlier), not just the window before AFKed.
+func TestCtrlKTogglesAndEscReturnsToGame(t *testing.T) {
+	ov, _ := os.ReadFile("overlay_windows.go")
+	s := string(ov)
+	ck := regexp.MustCompile(`(?s)if w == 'K' && winapi\.KeyDown\(winapi\.VK_CONTROL\) && o\.visible \{.*?\n\t\t\}`).FindString(s)
+	if !strings.Contains(ck, "if o.st.Page == layout.PageSearch {") || !strings.Contains(ck, "o.closeSearch()") {
+		t.Error("Ctrl+K doesn't close search")
+	}
+	esc := regexp.MustCompile(`(?s)if w == 0x1B && o\.visible && textPage\(o\.st\.Page\) \{.*?\n\t\t\}`).FindString(s)
+	if !strings.Contains(esc, "o.backToGame()") {
+		t.Error("Esc from search doesn't hand the keyboard back to the game")
+	}
+	gw := regexp.MustCompile(`(?s)func \(o \*Overlay\) gameWindow\(\) uintptr \{.*?\n\}`).FindString(s)
+	if !strings.Contains(gw, "o.lastGame = fg") {
+		t.Error("the game's window isn't remembered")
+	}
+}

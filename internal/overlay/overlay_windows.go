@@ -292,6 +292,7 @@ type Overlay struct {
 	restoreTab int     // tab to return to when a refresh completes
 	prevFG     uintptr // the window that had focus before search took the keyboard
 	searchTook bool    // search itself took the keyboard (closing it hands the keyboard back); false when AFKed already had it
+	lastGame   uintptr // the game's window, last seen in front (Esc hands the keyboard back to it)
 	lastW      float64 // last layout width / max height (animation frames reuse them)
 	lastMaxH   float64
 	// pulseFrom: the view the player opened "Make AFKed Better" from.
@@ -403,10 +404,27 @@ func (o *Overlay) gameWindow() uintptr {
 	fg := winapi.ForegroundWindow()
 	if fg != 0 && o.GamePID != nil {
 		if pid := o.GamePID(); pid != 0 && winapi.WindowPID(fg) == pid {
+			o.lastGame = fg
 			return fg
 		}
 	}
 	return 0
+}
+
+// backToGame hands the keyboard to the game: its window if AFKed has seen
+// it and it's still the running game's, else the window that had it
+// before (QA v0.93.5 B112: Esc closed search but left AFKed in front).
+func (o *Overlay) backToGame() {
+	t := o.prevFG
+	if g := o.lastGame; g != 0 && winapi.IsWindowVisible(g) && o.GamePID != nil {
+		if pid := o.GamePID(); pid != 0 && winapi.WindowPID(g) == pid {
+			t = g
+		}
+	}
+	if t != 0 && winapi.ForegroundWindow() == o.hwnd {
+		winapi.SetForegroundWindow(t)
+	}
+	o.prevFG, o.searchTook = 0, false
 }
 
 // relayout recomputes layout and window geometry.
@@ -2387,7 +2405,14 @@ func wndProc(hwnd, msg, w, l uintptr) (ret uintptr) {
 			return 0
 		}
 		if w == 'K' && winapi.KeyDown(winapi.VK_CONTROL) && o.visible {
-			o.openSearch() // Ctrl+K while AFKed has the keyboard
+			// Ctrl+K opens search and, pressed again, closes it (QA v0.93.5
+			// B111). Closing keeps the keyboard in AFKed: Ctrl+K works again.
+			if o.st.Page == layout.PageSearch {
+				o.closeSearch()
+				o.relayout()
+				return 0
+			}
+			o.openSearch()
 			return 0
 		}
 		if w == 0x0D && o.visible && o.st.Page == "" && o.st.TabFilter == "fav" && o.st.SearchFocus && o.CB.FollowCreator != nil {
@@ -2426,6 +2451,7 @@ func wndProc(hwnd, msg, w, l uintptr) (ret uintptr) {
 				o.st.Query = "" // Escape clears, then closes search
 			} else {
 				o.closeSearch()
+				o.backToGame() // Esc means "back to the game" (B112)
 			}
 			o.relayout()
 			return 0

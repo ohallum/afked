@@ -27,3 +27,36 @@ func TestComingUpFromOfficialChannel(t *testing.T) {
 		t.Errorf("a creator's video dated something: %+v", ups)
 	}
 }
+
+// TestComingUpEveryGame (QA v0.93.5 #1): Roblox's own video, GTA's
+// published holiday schedule and Apex's dated live event each show; a
+// game with nothing official dated shows nothing.
+func TestComingUpEveryGame(t *testing.T) {
+	loc := time.FixedZone("CST", -6*3600)
+	now := time.Date(2026, 12, 16, 8, 0, 0, 0, loc)
+	pub := time.Date(2026, 12, 4, 10, 0, 0, 0, time.UTC)
+	rbx := Story{Item: sources.Item{ID: "r", Title: "bring an umbrella. or don't. Giftsplosion starts Dec 17.", Source: "Roblox", Role: "official", Kind: "video", Published: pub}}
+	gta := Story{Item: sources.Item{ID: "g", Title: "Enjoy the Holidays in GTA Online with a Free Maibatsu MonstroCiti", Source: "Steam News", Official: true, Kind: "official", Published: pub,
+		Dated: []string{"December 3–9: FIB Files are awarding 2X GTA$ and RP.", "December 17–January 6: Snow returns to Southern San Andreas with festive modes."}}}
+	apex := Story{Item: sources.Item{ID: "a", Title: "Apex Legends: Winter Express Event", Source: "Steam News", Official: true, Kind: "official", Published: pub,
+		Dated: []string{"December 8 – January 5: Winter Express returns as a limited-time mode."}}}
+	want := map[string]string{
+		"r": "Giftsplosion · Thu Dec 17 · tomorrow",
+		"g": "Snow returns to Southern San Andreas with festive modes · Thu Dec 17 · tomorrow",
+		"a": "Winter Express returns as a limited-time mode · Live · ends in 20 days",
+	}
+	for _, st := range []Story{rbx, gta, apex} {
+		ups := ComingUp(Briefing{Stories: []Story{st}}, now)
+		if len(ups) == 0 {
+			t.Errorf("%s: nothing", st.ID)
+			continue
+		}
+		if got := ups[0].Name + " · " + ups[0].When(now); got != want[st.ID] {
+			t.Errorf("%s: %q, want %q", st.ID, got, want[st.ID])
+		}
+	}
+	news := Story{Item: sources.Item{ID: "n", Title: "Patch notes for this week", Source: "Steam News", Official: true, Published: pub}}
+	if ups := ComingUp(Briefing{Stories: []Story{news}}, now); len(ups) != 0 {
+		t.Errorf("filler: %+v", ups)
+	}
+}

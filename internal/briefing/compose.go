@@ -1788,7 +1788,7 @@ func (b Briefing) QuietState(plan Plan, now time.Time) (Quiet, Story) {
 	}
 	var best Story
 	for _, s := range b.Stories {
-		if s.Earlier || s.Sponsored || now.Sub(s.Published) > 21*24*time.Hour || EventPassed(s, now) {
+		if s.Earlier || s.Sponsored || now.Sub(s.Published) > 21*24*time.Hour || EventPassed(s, now) || (!b.AwayFrom.IsZero() && s.Published.Before(b.AwayFrom)) {
 			continue
 		}
 		if !contentNews(s) || reFluff.MatchString(s.Title) { // never search bait ("release countdown: exact date and time")
@@ -1802,7 +1802,7 @@ func (b Briefing) QuietState(plan Plan, now time.Time) (Quiet, Story) {
 		return QuietNewContent, best
 	}
 	for _, s := range b.Stories { // newest first
-		if s.Earlier || s.Sponsored || now.Sub(s.Published) > 14*24*time.Hour || !(s.Official || s.Role == "official" || s.Role == "dev") {
+		if s.Earlier || s.Sponsored || now.Sub(s.Published) > 14*24*time.Hour || !(s.Official || s.Role == "official" || s.Role == "dev") || (!b.AwayFrom.IsZero() && s.Published.Before(b.AwayFrom)) {
 			continue
 		}
 		switch intel.TypeOf(s.Item) {
@@ -1861,6 +1861,8 @@ var reStaleTail = regexp.MustCompile(`(?i)\s+(today|tomorrow|tonight|this weeken
 // what it is. They fill the block up to three rows after its gameplay
 // rows (RB-1: the top 3).
 func TopRows(b Briefing, p Plan) []CatchRow {
+	// Only what happened since the last session (QA v0.93.5 B114: GTA's
+	// October Halloween row in December).
 	need := 3 - len(p.CatchUp)
 	if need <= 0 {
 		return nil
@@ -1875,7 +1877,7 @@ func TopRows(b Briefing, p Plan) []CatchRow {
 			if len(out) == need {
 				return
 			}
-			if p.Has(i) || in[i] || !ok(s) {
+			if p.Has(i) || in[i] || !ok(s) || s.Earlier || (!b.AwayFrom.IsZero() && s.Published.Before(b.AwayFrom)) {
 				continue
 			}
 			in[i] = true
@@ -1897,18 +1899,9 @@ func TopRows(b Briefing, p Plan) []CatchRow {
 		}
 	}
 	add(func(s Story) bool { return TopRowOK(s, b.GameName) })
-	// Nothing else happened but videos (Minecraft's and Diablo IV's week:
-	// "10 new updates", all videos): the top videos rather than an empty
-	// block (v0.93.4 QA B03/B66, RT-AFK-nonempty). Never trailers.
-	// The developer's own videos first; a creator's only when the block
-	// would otherwise be empty, and never clickbait ("…is a SCAM!",
-	// "I Tested Clickbait…").
-	add(func(s Story) bool {
-		return TopRowLastResort(s, b.GameName) && (s.Role == "official" || s.Kind == "official" || s.Official)
-	})
-	if len(out) == 0 {
-		add(func(s Story) bool { return TopRowLastResort(s, b.GameName) && !reClickbait.MatchString(s.Title) })
-	}
+	// No videos at all, not even the developer's own: creators, trailers
+	// and clips aren't what happened (QA v0.93.5 B113). With nothing that
+	// qualifies, the block says so in one line (layout).
 	return out
 }
 
@@ -1949,17 +1942,6 @@ func TopRowOK(s Story, game string) bool {
 	return true
 }
 
-// TopRowLastResort: a video may fill the block when nothing else
-// qualifies: never a trailer, a TikTok or drama, and it names the game
-// unless the developer posted it.
-func TopRowLastResort(s Story, game string) bool {
-	if intel.TypeOf(s.Item) != intel.TypeVideo || s.Section == intel.Viral || rePromo.MatchString(s.Title) || reFluff.MatchString(s.Title) {
-		return false
-	}
-	official := s.Official || s.Kind == "official" || strings.EqualFold(s.Source, ShortName(game)) || strings.EqualFold(s.Source, game)
-	return official || namesGame(s.Title, game)
-}
-
 // namesGame: the headline names the game (its short name or full name,
 // with its number either way: "Diablo 4" names Diablo IV).
 func namesGame(title, game string) bool {
@@ -1989,4 +1971,23 @@ func HasChanges(s Story) bool {
 		}
 	}
 	return len(s.Groups) > 0
+}
+
+// SinceAway keeps the rows about something published since the player's
+// last session (QA v0.93.5 B114: no AFK row older than the last session;
+// GTA showed October's Halloween row in December).
+func SinceAway(b Briefing, rows []CatchRow) []CatchRow {
+	if b.AwayFrom.IsZero() {
+		return rows
+	}
+	out := rows[:0:0]
+	for _, r := range rows {
+		if r.Index >= 0 && r.Index < len(b.Stories) {
+			if s := b.Stories[r.Index]; s.Earlier || (!s.Published.IsZero() && s.Published.Before(b.AwayFrom)) {
+				continue
+			}
+		}
+		out = append(out, r)
+	}
+	return out
 }

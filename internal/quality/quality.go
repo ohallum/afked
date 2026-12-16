@@ -305,7 +305,7 @@ func CheckCatchUpTop(lines []string, game string, stories []briefing.Story, now 
 			switch bl.name {
 			case "card":
 				if top[s.Title] {
-					ok = briefing.TopRowOK(s, game) || briefing.TopRowLastResort(s, game)
+					ok = briefing.TopRowOK(s, game)
 					break
 				}
 				if cardOwn != nil && !cardOwn[s.Title] {
@@ -343,7 +343,7 @@ func blocks(lines []string, game string) []block {
 		t := strings.TrimSpace(l)
 		name := ""
 		switch {
-		case strings.HasPrefix(t, "The 30-second catch-up"), t == "While you were AFK":
+		case strings.HasPrefix(t, "The 30-second catch-up"), t == "While you were AFK", t == "From the archive":
 			name = "card"
 		case t == "Coming up":
 			name = "coming"

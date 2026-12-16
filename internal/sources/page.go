@@ -210,6 +210,9 @@ func EnrichFromArticle(it *Item, html string) {
 		n = 12
 	}
 	it.Highlights = ExtractHighlights(body, n)
+	if it.Official || it.Kind == "official" || it.Role == "official" {
+		it.Dated = ExtractDated(body)
+	}
 	if g := ExtractGroups(body); len(g) > 0 {
 		it.Groups = g
 	}

@@ -172,3 +172,5 @@ Free, link-out, each site's terms and rate limits respected, no paid APIs, verba
 - **Status:** the feed `epic-fortnite-news` (https://www.fortnite.com/news) was already in the catalog. On the founder's PC it has answered **HTTP 403 on every fetch since Dec 14** (afked.log). AFKed doesn't work around a refusal, so nothing new is fetched from it.
 - **What carries Epic's word instead:** Fortnite's own YouTube channel, already an approved source (role official). Coming up now reads the developer's own channel ("December 17 🚨 Doctor Doom lands in Fortnite Reload" shows as "Doctor Doom · Thu Dec 17 · tomorrow").
 - **Not inferred:** Winterfest has no official date in any approved source in the cache, so it isn't shown.
+
+| Blizzard News: Diablo IV (`news.blizzard.com/en-us/diablo4`) | as Diablo III above | as Diablo III above | **Added 2026-12-16** (`blizzard-d4-news`, founder-approved Blizzard News): fills Diablo IV's Season & Events with Blizzard's own season posts (QA v0.93.5 B117: "D4 Season & Events shows Season 16"). Same reader and link pattern as `blizzard-d3-news`, max 8. |

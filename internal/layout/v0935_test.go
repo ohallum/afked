@@ -28,10 +28,11 @@ func TestComingUpFromOlderAnnouncement(t *testing.T) {
 	}
 }
 
-// TestAFKBlockNeverEmptyWithNews (B03/B66, RT-AFK-nonempty): a week of
-// only videos (Diablo IV: "3 new updates", all creator videos naming the
-// game as "Diablo 4") still fills "While you were AFK"; a trailer never.
-func TestAFKBlockNeverEmptyWithNews(t *testing.T) {
+// TestAFKBlockHasNoVideos (QA v0.93.5 B113, overriding v0.93.4's
+// RT-AFK-nonempty): a week of only videos (Diablo IV: creator guides and a
+// trailer) puts no video in "While you were AFK"; the screen says in one
+// line that nothing changed.
+func TestAFKBlockHasNoVideos(t *testing.T) {
 	now := catchNow
 	v := func(title, src string, h time.Duration) briefing.Story {
 		return briefing.Story{Item: sources.Item{ID: title, Title: title, URL: "https://www.youtube.com/watch?v=" + strings.ReplaceAll(title, " ", ""), Source: src, Kind: "video", Published: now.Add(-h * time.Hour)}}
@@ -40,19 +41,33 @@ func TestAFKBlockNeverEmptyWithNews(t *testing.T) {
 		Stories: []briefing.Story{
 			v("Diablo IV Season 16 | Official Trailer", "Diablo", 10),
 			v("Top 10 Best Builds for Diablo 4 Season 16 (All Classes)", "Rhykker", 20),
-			v("Diablo 4 Season 16 Ultimate Guide", "Rhykker", 30),
 		}}
+	tx := allText(Build(b, UIState{}, ApproxMeasurer{}, 560, 3000, now))
+	if strings.Contains(tx, "While you were AFK") {
+		t.Errorf("videos filled the block:\n%s", tx)
+	}
+	if !strings.Contains(tx, "No balance changes since you last played.") {
+		t.Errorf("no one-line state:\n%s", tx)
+	}
+}
+
+// TestAFKRowsSinceLastSession (QA v0.93.5 B114): no row older than the
+// player's last session.
+func TestAFKRowsSinceLastSession(t *testing.T) {
+	now := catchNow
+	mk := func(title string, h time.Duration) briefing.Story {
+		return briefing.Story{Item: sources.Item{ID: title, Title: title, URL: "https://example.com/" + strings.ReplaceAll(title, " ", ""), Source: "Rockstar Newswire", Official: true, Kind: "official", Published: now.Add(-h * time.Hour)}}
+	}
+	b := briefing.Briefing{GameKey: "steam-271590", GameName: "Grand Theft Auto V", State: briefing.StateFresh, Generated: now, CachedAt: now, AwayFrom: now.Add(-9 * 24 * time.Hour),
+		Stories: []briefing.Story{mk("GTA Online Halloween Week: Spooky Bonuses", 50*24), mk("Enjoy the Holidays in GTA Online with a Free Maibatsu MonstroCiti", 3*24)}}
 	tx := allText(Build(b, UIState{}, ApproxMeasurer{}, 560, 3000, now))
 	i := strings.Index(tx, "While you were AFK")
 	if i < 0 {
 		t.Fatalf("no block:\n%s", tx)
 	}
-	blk := tx[i:min(len(tx), i+400)]
-	if !strings.Contains(blk, "Top 10 Best Builds for Diablo 4") {
-		t.Errorf("videos naming the game don't fill the block: %s", blk)
-	}
-	if strings.Contains(blk, "Official Trailer") {
-		t.Errorf("a trailer in the block: %s", blk)
+	blk := tx[i:min(len(tx), i+300)]
+	if strings.Contains(blk, "Halloween") || !strings.Contains(blk, "Enjoy the Holidays") {
+		t.Errorf("block: %s", blk)
 	}
 }
 

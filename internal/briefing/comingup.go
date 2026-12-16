@@ -1,6 +1,7 @@
 package briefing
 
 import (
+	"afked/internal/sources"
 	"regexp"
 	"strconv"
 	"strings"
@@ -31,7 +32,7 @@ type Upcoming struct {
 }
 
 // reStartWord: the post says something starts (on a date that follows).
-var reStartWord = regexp.MustCompile(`(?i)\b(starts?|starting|begins?|beginning|kicks? off|launch(es|ing)?|arrives?|goes live|go live|going live|returns?|opens?|releases?|available (from|on)|lands?|landing|drops?|hits|debuts?|comes to)\b`)
+var reStartWord = regexp.MustCompile(`(?i)\b(starts?|starting|begins?|beginning|kicks? off|launch(es|ing)?|arrives?|goes live|go live|going live|returns?|opens?|releases?|available (from|on)|lands?|landing|drops?|hits|debuts?|comes to|embarks?)\b`)
 
 // ComingUp lists the developer's announced items starting within the next
 // ComingUpDays, or live now, soonest first.
@@ -51,32 +52,53 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 		if s.Sponsored || !(s.Official || s.Kind == "official" || s.Role == "official") || s.Published.IsZero() {
 			continue
 		}
-		start, ok := announcedStart(s, loc)
-		if !ok || start.After(horizon) {
-			continue
+		type cand struct {
+			start, end time.Time
+			name       string
 		}
-		end := time.Time{}
-		if !s.Ends.IsZero() && !s.Ends.Before(start) {
-			end = s.Ends
+		var cands []cand
+		if start, ok := announcedStart(s, loc); ok {
+			end := time.Time{}
+			if !s.Ends.IsZero() && !s.Ends.Before(start) {
+				end = s.Ends
+			}
+			cands = append(cands, cand{start, end, upcomingName(s.Title)})
 		}
-		gone := end
-		if gone.IsZero() {
-			gone = start.AddDate(0, 0, 1) // the start day only
+		// The post's own dated lines: a schedule ("December 17–January 6:
+		// Snow returns…", GTA's holiday event) or a dated sentence ("The
+		// Winter Express Event embarks on December 8").
+		for _, line := range s.Dated {
+			if st, en, nm, ok := scheduleLine(line, s.Published, loc); ok {
+				cands = append(cands, cand{st, en, nm})
+			} else if st, ok := announcedStart(Story{Item: sources.Item{Title: line, Published: s.Published}}, loc); ok && len(cands) == 0 {
+				cands = append(cands, cand{st, s.Ends, upcomingName(s.Title)})
+			}
 		}
-		if !now.Before(gone) {
-			continue // over
+		for _, c := range cands {
+			if c.start.After(horizon) {
+				continue
+			}
+			if !c.end.IsZero() && c.end.Before(c.start) {
+				c.end = time.Time{}
+			}
+			gone := c.end
+			if gone.IsZero() {
+				gone = c.start.AddDate(0, 0, 1) // the start day only
+			}
+			if !now.Before(gone) {
+				continue // over
+			}
+			k := strings.ToLower(c.name)
+			if c.name == "" || seen[k] {
+				continue
+			}
+			seen[k] = true
+			idx := i
+			if i >= len(b.Stories) {
+				idx = -1
+			}
+			out = append(out, Upcoming{Name: c.name, Start: c.start, End: c.end, Index: idx, Source: s.Source, URL: s.URL})
 		}
-		name := upcomingName(s.Title)
-		k := strings.ToLower(name)
-		if name == "" || seen[k] {
-			continue
-		}
-		seen[k] = true
-		idx := i
-		if i >= len(b.Stories) {
-			idx = -1
-		}
-		out = append(out, Upcoming{Name: name, Start: start, End: end, Index: idx, Source: s.Source, URL: s.URL})
 	}
 	for i := 1; i < len(out); i++ { // soonest first (stable)
 		for j := i; j > 0 && out[j].Start.Before(out[j-1].Start); j-- {
@@ -124,6 +146,13 @@ var reLeadDate = regexp.MustCompile(`(?i)^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(i
 
 func upcomingName(title string) string {
 	n := reLeadDate.ReplaceAllString(title, "")
+	// "bring an umbrella. or don't. Giftsplosion starts Dec 17.": the
+	// sentence that names it.
+	if cut := reNameCut.FindStringIndex(n); cut != nil {
+		if i := strings.LastIndexAny(n[:cut[0]], ".!?"); i > 0 {
+			n = n[i+1:]
+		}
+	}
 	n = reParens.ReplaceAllString(n, "")
 	n = reNameCut.ReplaceAllString(n, "")
 	return strings.Trim(strings.TrimSpace(n), " -–—:|")
@@ -146,4 +175,38 @@ func (u Upcoming) When(now time.Time) string {
 		return u.Start.Format("Mon Jan 2") + " · tomorrow"
 	}
 	return u.Start.Format("Mon Jan 2") + " · in " + strconv.Itoa(days) + " days"
+}
+
+// reScheduleLead: a schedule line opens with its dates and a colon
+// ("December 17–January 6: Snow returns …", "Dec 17 - 23: …").
+var reScheduleLead = regexp.MustCompile(`^[^:]{4,40}:\s*(.+)$`)
+
+// scheduleLine reads one line of a published schedule: its first date is
+// the start, a date right after a dash the end, and the words after the
+// colon name it. Nothing else is read as a schedule.
+func scheduleLine(line string, pub time.Time, loc *time.Location) (start, end time.Time, name string, ok bool) {
+	ds := datesIn(line, pub, loc)
+	if len(ds) == 0 || ds[0].Pos > 2 {
+		return
+	}
+	m := reScheduleLead.FindStringSubmatch(line)
+	if m == nil {
+		return
+	}
+	head := line[:len(line)-len(m[1])]
+	start, end = ds[0].First, time.Time{}
+	if ds[0].Last.After(ds[0].First.Add(24 * time.Hour)) {
+		end = ds[0].Last
+	}
+	if len(ds) > 1 && ds[1].Pos < len(head) {
+		end = ds[1].Last // "December 17–January 6"
+	}
+	name = m[1]
+	if i := strings.IndexAny(name, ".!;"); i > 0 {
+		name = name[:i]
+	}
+	if w := strings.Fields(name); len(w) > 9 {
+		name = strings.Join(w[:9], " ") + "…"
+	}
+	return start, end, strings.TrimSpace(name), name != ""
 }

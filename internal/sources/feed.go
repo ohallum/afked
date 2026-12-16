@@ -525,10 +525,16 @@ func ParseFeedItems(doc rssDoc, gameKey string, fd Feed) []Item {
 			Kind:       fd.Kind,
 			Role:       fd.Role,
 			Highlights: ExtractHighlights(firstNonEmpty(full, desc), HighlightLimit(cat, title)),
-			Groups:     ExtractGroups(firstNonEmpty(full, desc)),
-			Image:      firstNonEmpty(img, FirstImage(full+" "+desc)),
-			Loadout:    ExtractLoadout(title, firstNonEmpty(full, desc)),
-			Talents:    ExtractTalents(firstNonEmpty(full, desc)),
+			Dated: func() []string {
+				if fd.Kind == "official" || fd.Role == "official" {
+					return ExtractDated(firstNonEmpty(full, desc))
+				}
+				return nil
+			}(),
+			Groups:  ExtractGroups(firstNonEmpty(full, desc)),
+			Image:   firstNonEmpty(img, FirstImage(full+" "+desc)),
+			Loadout: ExtractLoadout(title, firstNonEmpty(full, desc)),
+			Talents: ExtractTalents(firstNonEmpty(full, desc)),
 			Chapters: func() []Chapter {
 				if fd.Kind == "video" {
 					return ExtractChapters(firstNonEmpty(desc, full))
