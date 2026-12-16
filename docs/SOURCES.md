@@ -152,3 +152,7 @@ Weapon names only (facts, no text or art), bundled in `internal/buildlab/gunsmit
 - Modern Warfare 4 (current title, released 2026-10-23): https://www.callofduty.com/blog/2026/10/call-of-duty-modern-warfare-4-launch-multiplayer-operators-weapons-equipment-create-a-class
 - Black Ops 7: https://www.callofduty.com/blog/2025/11/call-of-duty-black-ops-7-ready-for-launch-weapons-equipment
 - Black Ops 6 / Warzone: https://www.callofduty.com/blog/2024/10/call-of-duty-black-ops-6-launch-comms-weapons-attachments-intel
+
+## Approved 2026-12-15 by the founder (not yet built)
+Free, link-out, each site's terms and rate limits respected, no paid APIs, verbatim text within the 3-short-sentence rule:
+callofduty.com patch notes · Path of Exile forum patch-note and hotfix threads · HoYoverse official news (Genshin Impact, Honkai: Star Rail) · Blizzard News (Diablo III, WoW Classic) · a Diablo III catalog entry. Each is checked against the site's terms before it's added to `internal/sources/registry.go`.
