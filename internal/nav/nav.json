@@ -121,6 +121,14 @@
      ]
     },
     {
+     "key": "strats",
+     "label": "Team Comps",
+     "mode": "",
+     "subs": [
+      "Dive/Rush/Poke"
+     ]
+    },
+    {
      "key": "ranked",
      "label": "Ranked",
      "mode": "",
@@ -1128,6 +1136,14 @@
      ]
     },
     {
+     "key": "guides",
+     "label": "Guides",
+     "mode": "",
+     "subs": [
+      "Top-experience guides"
+     ]
+    },
+    {
      "key": "patch",
      "label": "Platform Updates",
      "mode": "",
@@ -1406,6 +1422,15 @@
      ]
     },
     {
+     "key": "builds",
+     "label": "Equipment",
+     "mode": "",
+     "subs": [
+      "Weapons",
+      "Cyberware"
+     ]
+    },
+    {
      "key": "optimize",
      "label": "Optimize",
      "mode": "",
@@ -1669,6 +1694,16 @@
      "subs": [
       "Graphics",
       "Gameplay"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Guides",
+     "mode": "RDR2_SM",
+     "subs": [
+      "Hunting",
+      "Legendary animals",
+      "100%"
      ]
     },
     {
@@ -1965,6 +2000,15 @@
      "mode": "",
      "subs": [
       "Matchup guides"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Combos & Frame Data",
+     "mode": "",
+     "subs": [
+      "Combos",
+      "Frame data"
      ]
     },
     {
@@ -2279,6 +2323,12 @@
      "subs": []
     },
     {
+     "key": "strats",
+     "label": "Matchups",
+     "mode": "",
+     "subs": []
+    },
+    {
      "key": "patch",
      "label": "Balance Updates",
      "mode": "",
@@ -2448,6 +2498,16 @@
      "mode": "",
      "subs": [
       "Chapters"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Secrets & Unlockables",
+     "mode": "",
+     "subs": [
+      "Treasures",
+      "Unlockables",
+      "Merchant"
      ]
     },
     {
@@ -2647,6 +2707,14 @@
      "subs": [
       "Weapon tier",
       "Builds"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Armor Sets",
+     "mode": "",
+     "subs": [
+      "Set skills"
      ]
     },
     {
@@ -2982,6 +3050,14 @@
      "subs": [
       "Bosses",
       "Atlas"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Crafting",
+     "mode": "",
+     "subs": [
+      "Craft of Exile"
      ]
     }
    ],
@@ -3464,11 +3540,13 @@
      ]
     },
     {
-     "key": "optimize",
-     "label": "Optimize",
+     "key": "guides",
+     "label": "Secrets & Guides",
      "mode": "GTA_SM",
      "subs": [
-      "Enhanced edition settings"
+      "Collectibles",
+      "100%",
+      "Cheats"
      ]
     }
    ],
@@ -3541,6 +3619,14 @@
      "subs": [
       "Team-ups",
       "Comps"
+     ]
+    },
+    {
+     "key": "strats",
+     "label": "Counters",
+     "mode": "",
+     "subs": [
+      "Counter picks"
      ]
     },
     {
@@ -4184,6 +4270,15 @@
      ]
     },
     {
+     "key": "builds",
+     "label": "Killer Builds",
+     "mode": "",
+     "subs": [
+      "Perk builds",
+      "Add-ons"
+     ]
+    },
+    {
      "key": "meta",
      "label": "Perk Meta",
      "mode": "",
@@ -4450,6 +4545,15 @@
      ]
     },
     {
+     "key": "farming",
+     "label": "Money Making",
+     "mode": "",
+     "subs": [
+      "Artisan goods",
+      "Profit"
+     ]
+    },
+    {
      "key": "mods",
      "label": "Mods",
      "mode": "",
@@ -4533,6 +4637,15 @@
      "subs": [
       "Blueprint books",
       "Designs"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Factory Designs",
+     "mode": "",
+     "subs": [
+      "Ratios",
+      "Rail"
      ]
     },
     {
@@ -4659,6 +4772,14 @@
      "subs": [
       "Layouts",
       "Ratios"
+     ]
+    },
+    {
+     "key": "building",
+     "label": "Blueprints",
+     "mode": "",
+     "subs": [
+      "Blueprint sharing"
      ]
     },
     {
@@ -4914,6 +5035,15 @@
      ]
     },
     {
+     "key": "builds",
+     "label": "Armor Sets",
+     "mode": "",
+     "subs": [
+      "Set skills",
+      "Decorations"
+     ]
+    },
+    {
      "key": "prog",
      "label": "Monsters",
      "mode": "",
@@ -5002,6 +5132,14 @@
      "mode": "",
      "subs": [
       "Relic guides"
+     ]
+    },
+    {
+     "key": "guides",
+     "label": "Character Guides",
+     "mode": "",
+     "subs": [
+      "Ascension"
      ]
     },
     {
@@ -5227,6 +5365,14 @@
      "subs": [
       "Monoliths",
       "Loot filters"
+     ]
+    },
+    {
+     "key": "builds",
+     "label": "Crafting",
+     "mode": "",
+     "subs": [
+      "Crafting guide"
      ]
     },
     {

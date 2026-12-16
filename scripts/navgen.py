@@ -14,12 +14,18 @@ for code, e in cfg['games'].items():
     modes.setdefault(e.get('parent', code), []).append((code, e))
 out = {}
 for parent, entries in sorted(modes.items()):
-    dests, seen = [], set()
-    for code, e in entries:  # modes in spec order; a key's first label wins
+    # One combined menu for every mode (founder D27, 2026-12-15: no picker;
+    # items carry mode labels). Shared capabilities (patch, events, meta,
+    # ranked, optimize) appear once; a mode's own page with a different
+    # name stays (GTA Online "Businesses & Guides" + Story "Secrets & Guides").
+    shared = {'patch', 'events', 'meta', 'ranked', 'optimize'}
+    dests, seen, labels = [], set(), set()
+    for code, e in entries:  # modes in spec order
         for d in e['primary']:
-            if d['key'] in seen:
+            if d['label'] in labels or (d['key'] in seen and d['key'] in shared):
                 continue
             seen.add(d['key'])
+            labels.add(d['label'])
             dests.append({'key': d['key'], 'label': d['label'], 'subs': d.get('subcategories', []), 'mode': code if len(entries) > 1 else ''})
     dests = dests[:hi]
     for k in keys.get(parent, []):
