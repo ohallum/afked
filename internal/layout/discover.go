@@ -198,7 +198,14 @@ func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) (
 		y += lineH(FontTitle)
 	}
 	y += 6
-	for _, l := range briefing.PatchFirstLines(p, 5) {
+	lines := briefing.PatchFirstLines(p, 5)
+	if wk := briefing.CurrentScheduleLine(p, now); wk != "" {
+		lines = append([]string{wk}, lines...)
+		if len(lines) > 5 {
+			lines = lines[:5]
+		}
+	}
+	for _, l := range lines {
 		col := T.Text
 		switch {
 		case strings.HasPrefix(l, "▲"):

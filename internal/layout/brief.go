@@ -191,8 +191,8 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 				lh = h
 			} else {
 				quiet := noGameplayNews(b, plan, now)
-				if quiet {
-					ops, h := noChangeNote(m, quietLine(b, plan, now), leftW)
+				if ln := quietLine(b, plan, now); quiet && ln != "" {
+					ops, h := noChangeNote(m, ln, leftW)
 					add(ops, pad, cy)
 					lh = h + 10
 				}
@@ -230,8 +230,8 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			place1(catchUpCard(m, b, afkRows(b, append(append([]briefing.CatchRow(nil), plan.CatchUp...), topRows(b, &plan)...)), st, inner))
 		} else {
 			quiet := noGameplayNews(b, plan, now)
-			if quiet {
-				ops, h := noChangeNote(m, quietLine(b, plan, now), inner)
+			if ln := quietLine(b, plan, now); quiet && ln != "" {
+				ops, h := noChangeNote(m, ln, inner)
 				place1(ops, h, nil)
 			}
 			// Nothing gameplay is new: "While you were AFK" still leads with

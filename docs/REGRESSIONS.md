@@ -587,3 +587,14 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | After a check, a tab nothing fills is hidden; a topic a creator video fills shows it | internal/layout:TestNoEmptyTabs |
 | 2026-12-16 | "No patch feed for <game> yet" on top when no source has an update; caught-up games keep the card (Diablo III) | internal/layout:TestNoPatchFeedSaid |
 | 2026-12-16 | Blizzard's "When: December 15 – January 2" is an event's window in Coming up; a second When line (Classic) isn't used (Winter Veil) | internal/briefing:TestComingUpFromBlizzardWhenLine |
+| 2026-12-16 | A hub's title choice ("Black Ops 7 only") hides news and videos only; patch notes and meta stay, so the card and menu cover the game (B122/B126) | internal/sources:TestTitleChoiceFiltersNewsOnly |
+| 2026-12-16 | "is increased to 80 (from 50)" reads 50 → 80; a "Balancing Patch:" heading isn't a subject (R6) | internal/briefing:TestOldNewLinesToFrom |
+| 2026-12-16 | "from 30 meters to 22 meters" is a sized change (CoD Warzone) | internal/briefing:TestOldNewLinesWithUnits |
+| 2026-12-16 | Coming up has no filler (Refer a Friend, FAQ) (B128) | internal/briefing:TestComingUpNoFiller |
+| 2026-12-16 | A DevForum creator post is never the latest update (B127) | internal/briefing:TestRobloxDevPostNotTheUpdate |
+| 2026-12-16 | A monthly event post leads with this week's line (GTA Online, B134) | internal/briefing:TestCurrentScheduleLine |
+| 2026-12-16 | A mode page shows only its mode (CoD Zombies, B119) | internal/layout:TestModePagesShowTheirMode |
+| 2026-12-16 | An events page never lists patch notes; one left empty is hidden (B119) | internal/layout:TestEventsAreNotPatchNotes |
+| 2026-12-16 | No "No balance changes" line under a card that lists changes (B129) | internal/layout:TestNoBalanceLineUnderChanges |
+| 2026-12-16 | Watch is one fixed button at the end of the tab bar on every game; Watch/Toolkit aren't tabs (Oblivion) | internal/layout:TestWatchButtonEveryGame |
+| 2026-12-16 | Video curation: no covers, other languages, drama, vague hooks, esports clips or stale videos | internal/layout:TestVideoCuration |

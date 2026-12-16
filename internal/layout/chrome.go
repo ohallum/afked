@@ -134,8 +134,7 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 		return false
 	}
 	showMin := fits(b.GameKey != "")
-	_, menu := navFor(b.GameKey)
-	showToolkit := fits(b.GameKey != "" && menu && st.Page == "") // Toolkit isn't a tab on simple menus (founder, 2026-12-16)
+	showToolkit := fits(b.GameKey != "" && st.Page == "") // Toolkit isn't a tab on any game (founder, 2026-12-16: Oblivion matches the others)
 	showSettings := fits(true)
 	showLock := fits(true)
 	showDiscord := fits(st.HasDiscord)

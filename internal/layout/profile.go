@@ -188,8 +188,8 @@ func gameTabs(b briefing.Briefing) []tabDef {
 	// (discoverFold), and its old route opens Discover (validTab).
 	tabs := []tabDef{{0, "Discover"}}
 	for _, k := range tabOrder {
-		if k == "updates" {
-			continue
+		if k == "updates" || k == "watch" || k == "toolkit" {
+			continue // Watch and Toolkit are header icons on every game (founder, 2026-12-16)
 		}
 		if k == "meta" && nav.SinglePlayer(b.GameKey) {
 			continue // no approved source can fill it (founder, 2026-12-16; QA B104)

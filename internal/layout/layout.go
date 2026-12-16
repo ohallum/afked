@@ -139,6 +139,7 @@ const (
 	ActIntelPin         // catch-up: pin / unpin a value (URL = "Mage")
 	ActIntelPinMenu     // catch-up: open / close the pin chips
 	ActArcade           // AFK Arcade: a command (URL)
+	ActWatch            // the Watch button at the end of the tab bar: open the Watch page
 )
 
 // Hit is a clickable region.

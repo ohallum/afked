@@ -1,6 +1,14 @@
 package sources
 
-import "afked/internal/catalog"
+import (
+	"regexp"
+
+	"afked/internal/catalog"
+)
+
+// reWholeGame: posts a hub's title choice never hides (patch notes,
+// updates, balance, meta, loadouts, builds).
+var reWholeGame = regexp.MustCompile(`(?i)\b(patch(es)?( notes)?|hotfix(es)?|update|balance|meta|loadouts?|builds?|tier list|best (weapons?|guns?|class(es)?|setups?|attachments?))\b`)
 
 // Relevant keeps the items that belong in a game's briefing, the same way
 // for the app and for every tool that replays a cache (audit 2026-12-14,
@@ -42,10 +50,36 @@ func Relevant(cat *catalog.Catalog, key, edition string, chosen []string, items 
 		if !InScope(ed, it) || (ed == nil && !BaseInScope(g, it)) {
 			continue
 		}
-		if len(titles) > 0 && !pins.Keeps(titles, it.Title) {
+		// The player's title choice filters news and videos only: patch
+		// notes, updates and meta/loadout articles of every title stay, so
+		// the update card and the menu cover the whole game (founder,
+		// 2026-12-16, QA v0.93.9 B122/B126: "Black Ops 7 only" left Call
+		// of Duty with no patch card and two tabs).
+		if len(titles) > 0 && !pins.Keeps(titles, it.Title) && !(it.Kind != "video" && reWholeGame.MatchString(it.Title)) {
 			continue
 		}
-		out = append(out, it)
+		out = append(out, dropBoilerplate(it))
 	}
 	return out
+}
+
+// reBoilerplate: text that only points elsewhere or lists a page's parts
+// (PUBG's Steam posts: "Read the full announcement here."; a guide's
+// "Table of contents"): never a summary or a change line.
+var reBoilerplate = regexp.MustCompile(`(?i)^\s*(read the full (announcement|article|patch notes|post)( here)?\.?|click here.{0,40})\s*$|^\s*[•\-]?\s*table of contents\b`)
+
+func dropBoilerplate(it Item) Item {
+	if reBoilerplate.MatchString(it.Summary) {
+		it.Summary = ""
+	}
+	if len(it.Highlights) > 0 {
+		var hs []string
+		for _, h := range it.Highlights {
+			if !reBoilerplate.MatchString(h) {
+				hs = append(hs, h)
+			}
+		}
+		it.Highlights = hs
+	}
+	return it
 }

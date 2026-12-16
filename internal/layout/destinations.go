@@ -140,6 +140,9 @@ func simpleMenuOf(g nav.Game, ok func(int) bool) []int {
 // pageReachable: pages that aren't tabs on a simple menu but still open
 // from Discover's links and the header (Watch, Community, Toolkit).
 func pageReachable(b briefing.Briefing, tab int) bool {
+	if tab == TabWatch || tab == TabToolkit {
+		return true // fixed buttons on every game (founder, 2026-12-16)
+	}
 	if _, ok := navFor(b.GameKey); !ok {
 		return false
 	}
@@ -213,7 +216,7 @@ func destStories(b briefing.Briefing, d nav.Dest) []int {
 		// The headline must be about it: a gold-farming article that
 		// mentions addons in passing isn't an Add-ons story (QA v0.93.7
 		// B118).
-		if re.MatchString(s.Title) && !isVideoStory(s) && !ended(s, b.Generated) {
+		if re.MatchString(s.Title) && !isVideoStory(s) && !ended(s, b.Generated) && !briefing.Junk(s) && ofMode(d, s.Title) {
 			out = append(out, i)
 		}
 	}
@@ -229,7 +232,7 @@ func destVideos(b briefing.Briefing, d nav.Dest) []int {
 	}
 	var out []int
 	for k, v := range b.TopVideos {
-		if re.MatchString(v.Title) && len(out) < 4 {
+		if re.MatchString(v.Title) && len(out) < 4 && !briefing.Junk(v) && ofMode(d, v.Title) && curatedVideo(v, b.Generated) {
 			out = append(out, k)
 		}
 	}
@@ -245,7 +248,7 @@ func destAnnounced(b briefing.Briefing, d nav.Dest) []briefing.Story {
 	}
 	var out []briefing.Story
 	for _, a := range b.Announced {
-		if re.MatchString(a.Title) && !isVideoStory(a) && !ended(a, b.Generated) && intel.TypeOf(a.Item) != intel.TypeTrailer {
+		if re.MatchString(a.Title) && !isVideoStory(a) && !ended(a, b.Generated) && intel.TypeOf(a.Item) != intel.TypeTrailer && !briefing.Junk(a) && ofMode(d, a.Title) {
 			out = append(out, a)
 		}
 	}
@@ -477,13 +480,47 @@ func destFilled(b briefing.Briefing, g nav.Game, i int, groups [][]int) bool {
 			}
 			return false
 		}
-		if len(groups[secIndex("rewards")]) > 0 {
-			return true
+		for _, i := range groups[secIndex("rewards")] {
+			// The same stories the page keeps (grid: no patch notes, junk
+			// or ended events; QA v0.93.9: Fortnite's Quests opened empty).
+			if s := b.Stories[i]; !briefing.IsPatchPost(&s) && !briefing.Junk(s) && !ended(s, b.Generated) {
+				return true
+			}
 		}
 		d.Subs = append(d.Subs, "season", "holiday", "festival", "event", "reset", "winter veil", "winterfest")
-		return len(destStories(b, d))+len(destAnnounced(b, d)) > 0
+		for _, i := range destStories(b, d) {
+			if !briefing.IsPatchPost(&b.Stories[i]) {
+				return true
+			}
+		}
+		for _, a := range destAnnounced(b, d) {
+			if !briefing.IsPatchPost(&a) {
+				return true
+			}
+		}
+		return false
 	case r >= TabTopic:
 		return len(destStories(b, d)) > 0 || len(destVideos(b, d)) > 0 || (d.Key == "mods" && len(modSites(b)) > 0)
 	}
 	return true
+}
+
+// ofMode: a page for one game mode (Call of Duty's "Zombies Guides ·
+// Zombies") shows only what names that mode (QA v0.93.9 B119: a streamer
+// drama video under Zombies).
+func ofMode(d nav.Dest, title string) bool {
+	m := strings.ToLower(d.Mode)
+	if m == "" || m == "all modes" {
+		return true
+	}
+	t := strings.ToLower(title)
+	for _, w := range strings.FieldsFunc(m, func(r rune) bool { return r == '&' || r == ',' || r == '/' || r == ' ' }) {
+		if w == "and" {
+			continue
+		}
+		if len(w) >= 3 && strings.Contains(t, strings.TrimSuffix(w, "s")) {
+			return true
+		}
+	}
+	return false
 }

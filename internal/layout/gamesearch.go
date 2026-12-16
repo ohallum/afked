@@ -40,7 +40,7 @@ func loadGameIndex() []GameHit {
 			}
 			seen[k] = true
 			h := GameHit{Key: g.ID, Name: g.Name, Blurb: g.Blurb, SteamAppID: g.SteamAppID, names: []string{k}}
-			for _, a := range g.Aliases {
+			for _, a := range append(append([]string{}, g.Aliases...), g.Search...) {
 				h.names = append(h.names, strings.ToLower(a))
 			}
 			gameIndex = append(gameIndex, h)

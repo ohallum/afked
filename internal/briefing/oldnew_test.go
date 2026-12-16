@@ -101,3 +101,31 @@ func TestTopPatchLiveServiceUpdate(t *testing.T) {
 		t.Errorf("a post from 10 weeks ago isn't the latest update: %s", p.Title)
 	}
 }
+
+// TestOldNewLinesToFrom (v0.94: Rainbow Six Siege): "increased to 80
+// (from 50)" reads as 50 → 80; a "…Balancing Patch:" heading isn't the
+// subject.
+func TestOldNewLinesToFrom(t *testing.T) {
+	got := strings.Join(OldNewLines([]string{
+		"Y11S3.2 Balancing Patch: Horus Lance impact damage against an operator is increased to 80 (from 50)",
+		"Captião: Delay between fire expansions reduced to 0.9 seconds (from 1 second)",
+		"REFINEMENT CHANGES: Total ammo increased to 36 (was 31)",
+	}), "\n")
+	for _, want := range []string{"Horus Lance impact damage against an operator 50 → 80", "Captião: Delay between fire expansions 1 → 0.9"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "Balancing Patch") || strings.Contains(got, "Total ammo") {
+		t.Errorf("heading as subject:\n%s", got)
+	}
+}
+
+// TestOldNewLinesWithUnits (v0.94: Call of Duty Warzone): "from 30 meters
+// to 22 meters" is a sized change.
+func TestOldNewLinesWithUnits(t *testing.T) {
+	got := strings.Join(OldNewLines([]string{"PERKS, Hunter: Decreased the enemy detection radius from 30 meters to 22 meters"}), "\n")
+	if !strings.Contains(got, "Hunter: Enemy detection radius 30 → 22") {
+		t.Errorf("got %q", got)
+	}
+}

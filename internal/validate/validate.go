@@ -400,7 +400,10 @@ func BuildForState(cat *catalog.Catalog, g *catalog.Game, id, name string, all [
 		gs = &store.GameState{Name: name, Launches: 2, LastEnd: now.AddDate(0, 0, -7), Shown: map[string]int64{}}
 	}
 	terms, others := sources.GameTermsForKey(cat, g, id)
-	all = sources.Relevant(cat, id, "", nil, all) // exactly the app's relevance step
+	// Exactly the app's relevance step, with the player's own title choice
+	// (QA v0.93.9 B122: replays ignored "Black Ops 7 only", so a card shown
+	// here was missing on the player's screen).
+	all = sources.Relevant(cat, id, "", gs.Intel.Pins, all)
 	return briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
 		Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),
 		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(cat, id), MetaStats: liveMetaStats(id, now), EntityIcons: liveEntityIcons(id), Intel: cat.ProfileForKey(id), Status: g.Status})

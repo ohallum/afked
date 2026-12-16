@@ -91,7 +91,7 @@ func TestReaderSourcesCollapsed(t *testing.T) {
 // Navigation handoff (2026-12-10): seven tabs in the approved order for
 // every kind of game, no More; old tab IDs still open their new home.
 func TestSevenTabsAndLegacyRoutes(t *testing.T) {
-	want := "Discover|Meta|Watch|Events|Toolkit" // D29: What's New is on Discover; v0.71 L1: no discussions, no Community tab
+	want := "Discover|Meta|Events" // D29: What's New is on Discover; v0.71 L1: no Community tab; Watch and Toolkit are fixed buttons (founder, 2026-12-16)
 	for _, tags := range [][]string{nil, {"shooter"}, {"rpg"}, {"sandbox"}} {
 		b := briefing.Demo(now)
 		b.Tags = tags

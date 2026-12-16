@@ -209,7 +209,7 @@ func TestWatchEmptyHonest(t *testing.T) {
 // the week's most-viewed videos from any creator, labelled as such.
 func TestWatchFromYouTubeSearch(t *testing.T) {
 	file := []byte(`{"steam-381210":{"updated":"` + catchNow.Add(-6*time.Hour).Format(time.RFC3339) + `","videos":[
-	 {"id":"a1","title":"Dead by Daylight new killer is broken","channel":"Otzdarva","views":410000,"via":"search","published":"` + catchNow.Add(-48*time.Hour).Format(time.RFC3339) + `","thumb":"https://i.ytimg.com/vi/a1/hq.jpg"},
+	 {"id":"a1","title":"Dead by Daylight new killer guide","channel":"Otzdarva","views":410000,"via":"search","published":"` + catchNow.Add(-48*time.Hour).Format(time.RFC3339) + `","thumb":"https://i.ytimg.com/vi/a1/hq.jpg"},
 	 {"id":"b2","title":"Dead by Daylight best perks this patch","channel":"Hens","views":120000,"published":"` + catchNow.Add(-72*time.Hour).Format(time.RFC3339) + `","thumb":"https://i.ytimg.com/vi/b2/hq.jpg"}]}}`)
 	vids := sources.TopVideoItems(file, "steam-381210", catchNow)
 	if len(vids) != 2 {

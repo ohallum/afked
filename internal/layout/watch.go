@@ -207,17 +207,29 @@ func IsShort(s briefing.Story) bool {
 func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[string]bool) []vrow {
 	base := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
 	var rows []vrow
+	seenV0 := map[string]bool{}
 	if filter == "official" {
 		for i, s := range b.Stories {
-			if isOfficialVideo(s) {
+			if isOfficialVideo(s) && curatedVideo(s, now) && !seenV0[videoKey(s)] {
+				seenV0[videoKey(s)] = true
 				rows = append(rows, vrow{s, i, float64(s.Published.Unix())})
 			}
 		}
+	}
+	seenV := map[string]bool{}
+	for _, r := range rows {
+		seenV[videoKey(r.s)] = true
 	}
 	for k, v := range b.TopVideos {
 		if filter == "official" {
 			break
 		}
+		// Curated (founder, 2026-12-16): current, on the game, in the
+		// player's language, no drama or clickbait, each video once.
+		if !curatedVideo(v, now) || seenV[videoKey(v)] {
+			continue
+		}
+		seenV[videoKey(v)] = true
 		age := now.Sub(v.Published).Hours()
 		short := IsShort(v)
 		sc := float64(v.Views) + 1
@@ -694,4 +706,17 @@ func savedView(m Measurer, b briefing.Briefing, st UIState, w float64, now time.
 		y += rh + 8
 	}
 	return ops, y, hits
+}
+
+// videoKey: one video however it reached the list (its watch id, else its
+// title): Fortnite's trailer came from its channel and from a search.
+func videoKey(s briefing.Story) string {
+	u := s.URL
+	if i := strings.Index(u, "v="); i >= 0 {
+		return "yt:" + strings.SplitN(u[i+2:], "&", 2)[0]
+	}
+	if i := strings.Index(u, "/shorts/"); i >= 0 {
+		return "yt:" + u[i+8:]
+	}
+	return strings.ToLower(strings.Join(strings.Fields(s.Title), " "))
 }

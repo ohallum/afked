@@ -451,6 +451,18 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 				tabIdx = keep
 			}
 		}
+		// An events page lists events, not patch notes or junk (QA v0.93.9
+		// B119: CoD's Events showed its patch notes; Fortnite's Quests showed
+		// a record-count story).
+		if tab == TabEvents {
+			var keep []int
+			for _, i := range tabIdx {
+				if i < 0 || i >= len(b.Stories) || (!briefing.IsPatchPost(&b.Stories[i]) && !briefing.Junk(b.Stories[i]) && !ended(b.Stories[i], b.Generated)) {
+					keep = append(keep, i)
+				}
+			}
+			tabIdx = keep
+		}
 		// Patch Notes lists notes, not videos (QA v0.93.8: WoW Forever).
 		if tab == secIndex("updates")+1 {
 			var keep []int
@@ -459,7 +471,17 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 					keep = append(keep, i)
 				}
 			}
-			tabIdx = keep
+			// The developer's own notes first, then the press (QA v0.93.9:
+			// PoE2's Patch Notes led with a news article).
+			var own, press []int
+			for _, i := range keep {
+				if i >= 0 && i < len(b.Stories) && (b.Stories[i].Official || b.Stories[i].Kind == "official" || b.Stories[i].Role == "official") {
+					own = append(own, i)
+				} else {
+					press = append(press, i)
+				}
+			}
+			tabIdx = append(own, press...)
 		}
 		filtered := st.TabFilter != ""
 		if tab == TabEvents {
@@ -532,6 +554,9 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			// 2026-12-11: the same videos showed under "Tier Lists").
 			if id == "meta" && filtered && !filterKeepsTitle(b, tab, st.TabFilter, v.Title) {
 				continue
+			}
+			if !curatedVideo(v, now) {
+				continue // the same rules as Watch (founder, 2026-12-16)
 			}
 			if (id == "meta" && intel.IsMetaVideo(v.Title)) || (id == "guides" && intel.IsGuideTitle(v.Title)) {
 				vids = append(vids, k)
@@ -696,8 +721,8 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 					if k == 6 {
 						break
 					}
-					if reset && !reResetWords.MatchString(b.Stories[i].Title) {
-						continue
+					if (reset && !reResetWords.MatchString(b.Stories[i].Title)) || briefing.IsPatchPost(&b.Stories[i]) {
+						continue // events, not patch notes (QA v0.93.9: CoD's Events)
 					}
 					k++
 					ops, h, hits := card(m, b.Stories[i], i, st, inner, now)
@@ -715,7 +740,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 					if k == 6 {
 						break
 					}
-					if reset && !reResetWords.MatchString(a.Title) {
+					if (reset && !reResetWords.MatchString(a.Title)) || briefing.IsPatchPost(&a) {
 						continue
 					}
 					k++
@@ -1760,6 +1785,6 @@ func inTLDR(t string, tldr []string) bool {
 }
 
 var (
-	reResetLabel = regexp.MustCompile(`(?i)\breset`)
+	reResetLabel = regexp.MustCompile(`(?i)^[^&]*\breset[^&]*$`) // "Weekly Reset", not "Events & Resets"
 	reResetWords = regexp.MustCompile(`(?i)\b(weekly|reset|great vault|vault|affix(es)?|world boss|world events?|timewalking|bonus event|holiday|darkmoon|winter veil|lunar festival|hallow'?s end|brewfest)\b`)
 )

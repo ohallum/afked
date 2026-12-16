@@ -2104,7 +2104,7 @@ func (b Briefing) TopPatch() *Story {
 		}
 		for i := range list {
 			s := &list[i]
-			if s.Sponsored || s.Published.IsZero() || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) {
+			if s.Sponsored || s.Published.IsZero() || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) || Junk(*s) {
 				continue
 			}
 			switch intel.TypeOf(s.Item) {
@@ -2132,7 +2132,12 @@ func (b Briefing) TopPatch() *Story {
 				if s.Sponsored || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) || !sameGamePost(*s, *best) {
 					continue
 				}
-				if d := best.Published.Sub(s.Published); d >= -48*time.Hour && d <= 48*time.Hour && changeScore(*s) >= changeScore(*pick)+3 {
+				// Within two days, the post naming more changes: clearly more
+				// (3+), or any more when the pick names fewer than three
+				// (Call of Duty: Warzone's Reloaded notes, Dec 2, over MW4's
+				// mostly-fixes notes, Dec 3).
+				cs, cp := changeScore(*s), changeScore(*pick)
+				if d := best.Published.Sub(s.Published); d >= -48*time.Hour && d <= 48*time.Hour && !Junk(*s) && (cs >= cp+3 || (cp < 3 && cs > cp)) {
 					pick = s
 				}
 			}
@@ -2144,20 +2149,31 @@ func (b Briefing) TopPatch() *Story {
 	for _, list := range [][]Story{b.Stories, b.Announced} {
 		for i := range list {
 			s := &list[i]
-			if s.Sponsored || s.Published.IsZero() || isVideo(*s) || !isOfficial(*s) || b.Generated.Sub(s.Published) > 21*24*time.Hour {
+			if s.Sponsored || s.Published.IsZero() || isVideo(*s) || !isOfficial(*s) || Junk(*s) || b.Generated.Sub(s.Published) > 21*24*time.Hour {
 				continue
 			}
 			switch intel.TypeOf(s.Item) {
 			case intel.TypeTrailer, intel.TypeVideo, intel.TypeStore, intel.TypeEsports, intel.TypePlatform:
 				continue
 			}
-			if best == nil || s.Published.After(best.Published) {
+			if reNotUpdatePost.MatchString(s.Title) {
+				continue // a soundtrack, a bundle, a stream: not the update (QA v0.93.9: Warframe)
+			}
+			// An "update available / live" post beats any newer post about
+			// it; then the newest.
+			lb, ls := best != nil && reLiveUpdate.MatchString(best.Title), reLiveUpdate.MatchString(s.Title)
+			if best == nil || (ls && !lb) || (ls == lb && s.Published.After(best.Published)) {
 				best = s
 			}
 		}
 	}
 	return best
 }
+
+var (
+	reLiveUpdate    = regexp.MustCompile(`(?i)\bupdate\b.{0,30}\b(available|live|out now|is here)\b|\b(available now|now live|is live|out now)\b`)
+	reNotUpdatePost = regexp.MustCompile(`(?i)\b(soundtrack|bundles?|wallpapers?|merch|cosplay|devstream|livestream|stream|recap|fan art|art contest|giveaway|sale|discount|interview|podcast|survey)\b`)
+)
 
 // sameGamePost: two posts are about the same update when both come from
 // the same source or the developer.
@@ -2196,7 +2212,7 @@ var (
 	// says what it is now.
 	// reVerbFromTo: "Captain America: Reduce Living Legend Shield Value
 	// from 350 to 300".
-	reVerbFromTo = regexp.MustCompile(`(?i)^(.+?):\s*(?:increase[sd]?|reduce[sd]?|decrease[sd]?|raise[sd]?|lower(?:s|ed)?|adjust(?:s|ed)?|change[sd]?)\s+(?:the\s+)?(.+?)\s+from\s+([+-]?\d+(?:\.\d+)?(?:%|s\b|/s|x\b)?)\s+to\s+([+-]?\d+(?:\.\d+)?(?:%|s\b|/s|x\b)?)`)
+	reVerbFromTo = regexp.MustCompile(`(?i)^(.+?):\s*(?:increase[sd]?|reduce[sd]?|decrease[sd]?|raise[sd]?|lower(?:s|ed)?|adjust(?:s|ed)?|change[sd]?)\s+(?:the\s+)?(.+?)\s+from\s+([+-]?\d+(?:\.\d+)?(?:%|s\b|/s|x\b)?)(?:\s*(?:meters?|m\b|seconds?|secs?|ms\b|hp\b|points?|units?))?\s+to\s+([+-]?\d+(?:\.\d+)?(?:%|s\b|/s|x\b)?)(?:\s*(?:meters?|m\b|seconds?|secs?|ms\b|hp\b|points?|units?))?`)
 	reValue      = regexp.MustCompile(`[+-]?\d+(?:\.\d+)?(?:%|s\b)?`)
 	reTrailVerb  = regexp.MustCompile(`(?i)\s+(increased|decreased|reduced|raised|lowered|changed|adjusted)$`)
 	reNowLine    = regexp.MustCompile(`^(.*?):\s*Now:\s*(.+)$`)
@@ -2211,6 +2227,7 @@ func OldNewLines(hs []string) []string {
 	seen := map[string]bool{}
 	for _, h := range hs {
 		h = strings.TrimSpace(reLeadCategory.ReplaceAllString(h, ""))
+		h = strings.TrimSpace(rePatchHeading.ReplaceAllString(h, ""))
 		var line string
 		switch {
 		case arrowLine(h) != "":
@@ -2231,6 +2248,9 @@ func OldNewLines(hs []string) []string {
 			if tail != "" && len(strings.Fields(tail)) <= 3 {
 				line += " " + tail
 			}
+		case reToFrom.MatchString(h):
+			m := reToFrom.FindStringSubmatch(h)
+			line = strings.TrimSpace(m[1]) + " " + m[3] + " → " + m[2]
 		case reWas.MatchString(h):
 			m := reWas.FindStringSubmatch(h)
 			subj := reTrailVerb.ReplaceAllString(strings.TrimSpace(m[1]), "")
@@ -2241,8 +2261,8 @@ func OldNewLines(hs []string) []string {
 		default:
 			continue
 		}
-		if !strings.Contains(line, ":") && !strings.Contains(h, ":") {
-			continue // no subject named
+		if lead := strings.SplitN(line, " → ", 2)[0]; !strings.Contains(line, ":") && !strings.Contains(h, ":") && (len(strings.Fields(lead)) < 4 || reDeterminer.MatchString(lead)) {
+			continue // no subject named ("Total ammo 31 → 36": of what?)
 		}
 		if i := strings.Index(line, ":"); i > 0 && shouting(line[:i]) {
 			line = titleWords(line[:i]) + line[i:] // "NEW - SPECIALIST" reads as "New - Specialist"
@@ -2397,3 +2417,29 @@ func shouting(s string) bool {
 	}
 	return long
 }
+
+// reJunk: headlines that aren't about playing the game: viral and TikTok
+// stories, streamer drama, music covers, record-count news (QA v0.93.9
+// B119: Minecraft "goes viral on TikTok", CoD "Has Streamers Fighting").
+var reJunk = regexp.MustCompile(`(?i)\b(viral|tiktok|drama|exposed|streamers? (are )?(fighting|beef|feud)|fighting each other|rage ?quit|(music |song |kiiri )?cover\b|lyrics?|reacts? to|merch|giveaway|lawsuit|layoffs?|stock price|sales (top|figures|chart))\b`)
+
+// Junk: a story or video that no topic page, video list or update card
+// shows: fluff, clickbait, drama, off-topic culture, or a post for
+// developers (Roblox DevForum).
+func Junk(s Story) bool {
+	return reJunk.MatchString(s.Title) || reFluff.MatchString(s.Title) || reDevPlatform.MatchString(s.Title+" "+s.Source) ||
+		(s.Kind == "video" && reClickbait.MatchString(s.Title))
+}
+
+var (
+	// reToFrom: "Horus Lance impact damage against an operator is
+	// increased to 80 (from 50)" (Rainbow Six Siege).
+	reToFrom = regexp.MustCompile(`(?i)^(.*?)\s+(?:is\s+|are\s+|has been\s+)?(?:increased|decreased|reduced|raised|lowered|changed|adjusted)\s+to\s+([+-]?\d+(?:\.\d+)?(?:%|s\b|x\b)?)[^()]{0,20}\(\s*(?:from|was)\s+([+-]?\d+(?:\.\d+)?(?:%|s\b|x\b)?)`)
+	// rePatchHeading: "Y11S3.2 Balancing Patch: …" heads a change line;
+	// it isn't the subject.
+	rePatchHeading = regexp.MustCompile(`(?i)^[^:]{0,40}\b(patch|update|hotfix(es)?|changes|balancing)\s*:\s*`)
+)
+
+// reDeterminer: a change line that starts "The …", "Its …" names no thing
+// ("The vehicle's Secondary Weapon damage": which vehicle?).
+var reDeterminer = regexp.MustCompile(`(?i)^(the|a|an|this|that|its|their|all|some|each|every)\b`)

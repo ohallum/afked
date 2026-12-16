@@ -206,6 +206,29 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		total += tw
 	}
 	left, right := pad-10, width-pad+10
+	// Watch (founder, 2026-12-16; QA v0.93.9 §4): one fixed button at the
+	// end of the tab bar on every game, the same place every time. One
+	// click opens the curated list; it isn't a tab.
+	if b.GameKey != "" {
+		lbl := "Watch"
+		wf := Font{Size: 13, Line: 18, Weight: 700}
+		ww := m.Width(lbl, wf) + 36
+		wx := right - ww
+		on := tab == TabWatch
+		hov := st.Hover.Action == ActWatch
+		fill := Mix(actionPurple, T.PanelBg, 0.18)
+		if on || hov {
+			fill = Mix(actionPurple, T.PanelBg, 0.34)
+		}
+		bh2 := th - 8
+		by := y + 4
+		L.Header = append(L.Header,
+			Op{Kind: OpRoundRect, X: wx, Y: by, W: ww, H: bh2, Radius: bh2 / 2, Fill: fill, Border: actionPurple, HasBorder: on},
+			Op{Kind: OpStroke, Pts: []float64{wx + 12, by + bh2/2 - 5, wx + 12, by + bh2/2 + 5, wx + 20, by + bh2/2, wx + 12, by + bh2/2 - 5}, Color: T.Text, W: 2},
+			Op{Kind: OpText, X: wx + 26, Y: by + (bh2-lineH(wf))/2, Text: lbl, Font: wf, Color: T.Text})
+		L.Hits = append(L.Hits, Hit{X: wx, Y: by, W: ww, H: bh2, Action: ActWatch, Index: TabWatch, Key: true, Tip: "Watch: the best current videos"})
+		right = wx - 8
+	}
 	first, last := 0, len(cells)-1
 	const arrowW = 26.0
 	if total > right-left && len(cells) > 1 {

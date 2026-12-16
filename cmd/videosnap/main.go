@@ -274,10 +274,13 @@ func uploads(c channel, since time.Time) []upload {
 	return out
 }
 
-// search: the most-viewed videos naming the game since a time.
+// search: the most-viewed videos naming the game since a time, asked for
+// guides, patches, seasons, builds and tips (founder, 2026-12-16, QA
+// v0.93.9 §4: the game's name alone brought drama and clickbait). Same
+// one call per game: no change to the API quota.
 func search(game string, terms []string, since time.Time) ([]sources.TopVideo, error) {
 	q := url.Values{"part": {"snippet"}, "type": {"video"}, "order": {"viewCount"}, "maxResults": {"25"},
-		"q": {game}, "publishedAfter": {since.Format(time.RFC3339)}, "relevanceLanguage": {"en"}, "safeSearch": {"moderate"},
+		"q": {game + " guide|patch|update|season|build|tier list|tips"}, "publishedAfter": {since.Format(time.RFC3339)}, "relevanceLanguage": {"en"}, "safeSearch": {"moderate"},
 		"videoDuration": {"medium"}, "key": {key}}
 	var s struct {
 		Items []struct {

@@ -99,3 +99,38 @@ func TestComingUpFromBlizzardWhenLine(t *testing.T) {
 		t.Errorf("when %q", w)
 	}
 }
+
+// TestComingUpNoFiller (QA v0.93.9 B128): "Refer a Friend" and a FAQ are
+// not coming up.
+func TestComingUpNoFiller(t *testing.T) {
+	loc := time.UTC
+	now := time.Date(2026, 12, 16, 12, 0, 0, 0, loc)
+	mk := func(title string) Story {
+		return Story{Item: sources.Item{Title: title, Official: true, Source: "Path of Exile", URL: "https://x/" + title, Published: now.Add(-48 * time.Hour), Dated: []string{"Starts December 12, 2026."}}}
+	}
+	ups := ComingUp(Briefing{Stories: []Story{mk("Refer a Friend starts December 12"), mk("1.0 Full Release FAQ starts December 12")}}, now)
+	if len(ups) != 0 {
+		t.Errorf("filler: %+v", ups)
+	}
+}
+
+// TestRobloxDevPostNotTheUpdate (QA v0.93.9 B127): a DevForum post for
+// creators is never the latest update.
+func TestRobloxDevPostNotTheUpdate(t *testing.T) {
+	now := time.Date(2026, 12, 16, 12, 0, 0, 0, time.UTC)
+	dev := Story{Item: sources.Item{Title: "Experiments: Break Down Results by Player Segments", Source: "Roblox (DevForum announcements)", Official: true, Published: now.Add(-24 * time.Hour)}}
+	if p := (Briefing{Generated: now, Stories: []Story{dev}}).TopPatch(); p != nil {
+		t.Errorf("dev post as the update: %s", p.Title)
+	}
+}
+
+// TestCurrentScheduleLine (QA v0.93.9 B134): a monthly event post leads
+// with this week's line.
+func TestCurrentScheduleLine(t *testing.T) {
+	now := time.Date(2026, 12, 16, 12, 0, 0, 0, time.UTC)
+	p := &Story{Item: sources.Item{Title: "Enjoy the Holidays in GTA Online", Published: time.Date(2026, 12, 4, 0, 0, 0, 0, time.UTC),
+		Dated: []string{"December 3–9: FIB Files are awarding 2X GTA$ and RP.", "December 10–16: Take flight with doubled returns on Air Freight Cargo Sales."}}}
+	if l := CurrentScheduleLine(p, now); !strings.Contains(l, "Air Freight") {
+		t.Errorf("line %q", l)
+	}
+}

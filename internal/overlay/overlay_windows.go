@@ -1249,7 +1249,8 @@ func (o *Overlay) activate(h layout.Hit) {
 			}
 			o.relayout()
 		}
-	case layout.ActTab:
+	case layout.ActTab, layout.ActWatch:
+		h.Index = map[bool]int{true: layout.TabWatch, false: h.Index}[h.Action == layout.ActWatch]
 		// Leave any text box without handing the keyboard back to the game
 		// (takeKeys below keeps it for the arrow keys; no focus flicker).
 		keep := o.prevFG

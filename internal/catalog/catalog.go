@@ -114,6 +114,9 @@ type Game struct {
 	Creators []string     `json:"creators,omitempty"`
 	Feeds    []FeedSource `json:"feeds,omitempty"`    // game-specific sites (e.g. Wowhead)
 	Keywords []string     `json:"keywords,omitempty"` // for filtering general news sites; default: name + aliases
+	// Search: extra names players type to find the game in AFKed's search
+	// ("r6", "siege", "dbd"); search only, never detection or news terms.
+	Search []string `json:"search,omitempty"`
 	// Tags describe the game for Game Discovery ("shooter", "battle royale").
 	Tags []string `json:"tags,omitempty"`
 	// Blurb: one factual line used in Game Discovery.

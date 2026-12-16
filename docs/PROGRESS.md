@@ -1155,3 +1155,5 @@ Next, v0.93.6: numbers that name their subject (B15–B18, shared heading-path p
 - Renders now use the founder's state.json as well as his cache. See docs/releases/v0.93.9-cost.md for what's fixed and what isn't (Winter Veil: no official source).
 
 ## 2026-12-16 — v0.93.10: Blizzard's WoW site news as a source (founder-approved), Coming up reads "When:" lines (Winter Veil)
+
+## 2026-12-16 — v0.94.0: CoD root cause (title choice) and fix, tab content matches labels, Watch button + video curation, top-30 games, Oblivion matches the others

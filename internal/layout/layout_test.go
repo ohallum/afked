@@ -64,7 +64,7 @@ func TestBuildFitsAndScrolls(t *testing.T) {
 			tabs++
 		}
 	}
-	if tabs < 4 {
+	if tabs < 3 || !hasHit(L, ActWatch) { // Watch and Toolkit are fixed buttons, not tabs (founder, 2026-12-16)
 		t.Fatalf("persistent tab bar under the banner: %d tabs", tabs)
 	}
 	// Content is clickable and scrolled content maps correctly.
@@ -376,7 +376,7 @@ func TestContextualCategories(t *testing.T) {
 	}
 	// Approved order (founder, 2026-12-07): the same for every kind of
 	// game; tabs with nothing are hidden without reordering the rest.
-	order := []string{"Discover", "Meta", "Watch", "Events", "Community", "Toolkit"} // D29: What's New is on Discover
+	order := []string{"Discover", "Meta", "Events", "Community"} // D29: What's New is on Discover; Watch and Toolkit are fixed buttons (founder, 2026-12-16)
 	pos := map[string]int{}
 	for i, l := range order {
 		pos[l] = i
@@ -387,14 +387,14 @@ func TestContextualCategories(t *testing.T) {
 				t.Fatalf("tabs out of the approved order: %s", strings.Join(got, "|"))
 			}
 		}
-		if len(got) < 4 || len(got) > 6 { // v0.71 L1: empty Events/Community hide
+		if len(got) < 2 || len(got) > 6 { // v0.71 L1: empty Events/Community hide
 			t.Fatalf("tabs: %v", got)
 		}
 		if got[0] != "Discover" {
 			t.Fatalf("Overview first: %v", got)
 		}
 	}
-	if s := strings.Join(tabsOf([]string{"shooter"}), "|"); s != "Discover|Meta|Watch|Events|Toolkit" { // no discussions: no Community (v0.71 L1)
+	if s := strings.Join(tabsOf([]string{"shooter"}), "|"); s != "Discover|Meta|Events" { // no discussions: no Community (v0.71 L1); Watch/Toolkit are fixed buttons
 		t.Fatalf("shooter tabs: %s", s)
 	}
 }
@@ -739,7 +739,7 @@ func TestNarrowTabsScroll(t *testing.T) {
 	rows := func(L Layout) map[float64]bool {
 		ys := map[float64]bool{}
 		for _, h := range L.Hits {
-			if h.Action == ActTab {
+			if h.Action == ActTab && h.Index != TabToolkit { // the header's Toolkit icon isn't a tab
 				ys[h.Y] = true
 			}
 		}
@@ -749,13 +749,14 @@ func TestNarrowTabsScroll(t *testing.T) {
 	if len(rows(L)) != 1 || !hasHit(L, ActTabScroll) {
 		t.Fatalf("one scrolling row at 400px: rows=%d arrows=%v", len(rows(L)), hasHit(L, ActTabScroll))
 	}
-	L = Build(b, UIState{Tab: TabToolkit}, ApproxMeasurer{}, 320, 900, now)
+	last := GameTabs(b)[len(GameTabs(b))-1].ID
+	L = Build(b, UIState{Tab: last}, ApproxMeasurer{}, 320, 900, now)
 	found := false
 	for _, h := range L.Hits {
-		found = found || (h.Action == ActTab && h.Index == TabToolkit)
+		found = found || (h.Action == ActTab && h.Index == last)
 	}
 	if !found {
-		t.Fatal("the active tab (Toolkit, last) must be in view")
+		t.Fatal("the active tab (the last) must be in view")
 	}
 	if L := Build(b, UIState{}, ApproxMeasurer{}, 900, 900, now); hasHit(L, ActTabScroll) || len(rows(L)) != 1 {
 		t.Fatal("wide: all tabs, no arrows")

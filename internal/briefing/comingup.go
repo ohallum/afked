@@ -104,7 +104,7 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 				continue // over
 			}
 			k := strings.ToLower(c.name)
-			if c.name == "" || seen[k] {
+			if c.name == "" || seen[k] || reNotUpcoming.MatchString(c.name+" "+s.Title) {
 				continue
 			}
 			seen[k] = true
@@ -281,4 +281,29 @@ func firstWhen(lines []string) int {
 		}
 	}
 	return -1
+}
+
+// reNotUpcoming: not an event, season or update (QA v0.93.9 B128: Path of
+// Exile 2's "Refer a Friend · Live", "1.0 Full Release FAQ · Live").
+var reNotUpcoming = regexp.MustCompile(`(?i)\b(refer(ral)?( a)? friend|faq|sale|discount|bundle|supporter packs?|store|shop|merch|giveaway|survey|twitch drops?|prime gaming|subscription|membership|pre-?order|pre-?purchase|recap|interview|podcast|q&a)\b`)
+
+// CurrentScheduleLine: the line of an update post's schedule that covers
+// today ("December 10–16: Take flight with doubled returns…"), so a monthly
+// event post leads with this week's bonuses (QA v0.93.9 B134: GTA Online's
+// Dec 4 post looked stale while its Dec 10–16 week was live). "" if none.
+func CurrentScheduleLine(p *Story, now time.Time) string {
+	if p == nil {
+		return ""
+	}
+	loc := now.Location()
+	for _, l := range p.Dated {
+		st, en, nm, ok := scheduleLine(l, p.Published, loc)
+		if !ok || en.IsZero() {
+			continue
+		}
+		if !now.Before(st) && now.Before(en.AddDate(0, 0, 1)) {
+			return "This week (" + st.Format("Jan 2") + "–" + en.Format("Jan 2") + "): " + nm
+		}
+	}
+	return ""
 }

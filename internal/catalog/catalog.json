@@ -188,6 +188,7 @@
     {
       "id": "steam-570",
       "name": "Dota 2",
+      "search": ["dota"],
       "creators": [
         "BananaSlamJamma",
         "Gorgc",
@@ -215,6 +216,7 @@
     {
       "id": "steam-578080",
       "name": "PUBG: BATTLEGROUNDS",
+      "search": ["pubg", "battlegrounds"],
       "creators": [
         "chocoTaco",
         "WackyJacky101",
@@ -285,6 +287,7 @@
     {
       "id": "steam-252490",
       "name": "Rust",
+      "search": ["rust"],
       "steamAppID": 252490,
       "exe": [
         "rustclient.exe"
@@ -376,6 +379,48 @@
           "url": "https://discord.gg/eldenring",
           "verified": "2026-12-07"
         }
+      ]
+    },
+    {
+      "id": "rockstar-gta6",
+      "name": "Grand Theft Auto VI",
+      "aliases": [
+        "GTA VI",
+        "GTA 6",
+        "GTA6"
+      ],
+      "search": [
+        "gta 6",
+        "gta vi",
+        "gta6"
+      ],
+      "creators": [
+        "RockstarGames",
+        "GTASeriesVideos"
+      ],
+      "subreddits": [
+        "GTA6"
+      ],
+      "tags": [
+        "open world",
+        "action"
+      ],
+      "blurb": "Rockstar's open-world crime action in Leonida (PS5 and Xbox Series)",
+      "feeds": [
+        {
+          "id": "dexerto-gta6",
+          "name": "Dexerto",
+          "url": "https://www.dexerto.com/gta/feed/",
+          "kind": "press",
+          "role": "site",
+          "max": 12
+        }
+      ],
+      "keywords": [
+        "GTA 6",
+        "GTA VI",
+        "Grand Theft Auto VI",
+        "Grand Theft Auto 6"
       ]
     },
     {
@@ -536,6 +581,7 @@
     {
       "id": "steam-230410",
       "name": "Warframe",
+      "search": ["warframe", "wf"],
       "steamAppID": 230410,
       "exe": [
         "warframe.x64.exe"
@@ -620,6 +666,7 @@
     {
       "id": "steam-381210",
       "name": "Dead by Daylight",
+      "search": ["dbd"],
       "creators": [
         "Otzdarva",
         "Hens333",
@@ -763,6 +810,7 @@
     {
       "id": "steam-359550",
       "name": "Tom Clancy's Rainbow Six Siege",
+      "search": ["r6", "siege", "r6s", "rainbow six"],
       "aliases": ["Rainbow Six Siege", "R6 Siege"],
       "steamAppID": 359550,
       "exe": [
@@ -1163,6 +1211,7 @@
     {
       "id": "bnet-overwatch2",
       "name": "Overwatch 2",
+      "search": ["ow2", "ow"],
       "steamAppID": 2357570,
       "exe": [
         "overwatch.exe"
@@ -1193,6 +1242,15 @@
           "kind": "press",
           "role": "site",
           "max": 15
+        },
+        {
+          "id": "blizzard-ow2-news",
+          "name": "Blizzard (Overwatch 2)",
+          "url": "https://news.blizzard.com/en-us/overwatch",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/en-us/(article|overwatch)/[0-9]+/[a-z0-9-]+",
+          "max": 8
         }
       ],
       "creators": [
@@ -1679,6 +1737,7 @@
     {
       "id": "steam-252950",
       "name": "Rocket League",
+      "search": ["rl", "rocket league"],
       "creators": [
         "SunlessKhan",
         "Musty"
@@ -2650,6 +2709,9 @@
     {
       "id": "steam-2623190",
       "name": "The Elder Scrolls IV: Oblivion Remastered",
+      "youtube": [
+        "@BethesdaSoftworks"
+      ],
       "creators": [
         "bethesda"
       ],
@@ -2760,6 +2822,7 @@
     {
       "id": "steam-1422450",
       "name": "Deadlock",
+      "search": ["deadlock"],
       "creators": [
         "Valve"
       ],
@@ -4064,6 +4127,7 @@
     {
       "id": "steam-3932890",
       "name": "Escape from Tarkov",
+      "search": ["tarkov", "eft"],
       "creators": [
         "Pestily",
         "LVNDMARK",

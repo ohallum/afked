@@ -1,0 +1,80 @@
+package layout
+
+import (
+	"regexp"
+	"strings"
+	"time"
+	"unicode"
+
+	"afked/internal/briefing"
+	"afked/internal/intel"
+)
+
+// Video curation (founder, 2026-12-16, QA v0.93.9 §4): every video AFKed
+// lists is current, on the game, in the player's language, and not drama,
+// clickbait or off-topic culture.
+
+// videoMaxAge: a live game's videos are from the last two weeks; a guide
+// for the current season may be up to six weeks old.
+const (
+	videoMaxAge      = 14 * 24 * time.Hour
+	videoMaxAgeGuide = 42 * 24 * time.Hour
+)
+
+// reOtherLanguage: common words of the languages that reach English
+// players' lists (Portuguese, Spanish, French, German, Russian in Latin
+// script).
+var reOtherLanguage = regexp.MustCompile(`(?i)(^|\s)(é|não|possível|como|para|com|melhor|subir|ruim|el|los|las|mejor|cómo|que|une|les|meilleur|mit|und|der|das|beste)(\s|$)`)
+
+// curatedVideo: a video may be listed.
+func curatedVideo(v briefing.Story, now time.Time) bool {
+	if briefing.Junk(v) || otherLanguage(v.Title) || !informative(v) {
+		return false
+	}
+	if now.IsZero() || v.Published.IsZero() {
+		return true
+	}
+	age := now.Sub(v.Published)
+	if age <= videoMaxAge {
+		return true
+	}
+	return age <= videoMaxAgeGuide && intel.IsGuideTitle(v.Title) && strings.Contains(strings.ToLower(v.Title), "season")
+}
+
+// otherLanguage: a title in another language than English (the player's
+// locale is English; QA v0.93.9: a Portuguese VALORANT video).
+func otherLanguage(t string) bool {
+	accented := 0
+	for _, r := range t {
+		if r > unicode.MaxASCII && unicode.IsLetter(r) {
+			accented++
+		}
+	}
+	return accented >= 2 || reOtherLanguage.MatchString(t)
+}
+
+// reInformative: a title that says what the video teaches or shows.
+var reInformative = regexp.MustCompile(`(?i)\b(patch|update|hotfix|season|guide|build|builds|tier( list)?|meta|best|how to|tips?|tricks?|new|explained|loadouts?|ranked|class(es)?|heroes?|champions?|agents?|legends?|weapons?|review|trailer|event|first look|changes?|nerfs?|buffs?|reworks?|keystones?|walkthrough|beginners?|settings|combos?|strateg(y|ies)|rotation|farm(ing)?|boss|raid|dungeon|dev(eloper)?s?|overview|showcase|gameplay)\b`)
+
+// reEsportsVideo: match clips and esports shows (they have their own
+// pages; QA v0.93.9: LoL's "Guides" row was an esports clip).
+var reEsportsVideo = regexp.MustCompile(`(?i)\b(esports?|lck|lec|lcs|lpl|vct|grand finals?|major final|regional games|worlds 20\d\d|match highlights)\b`)
+
+// informative: the developer's own video, or a creator video whose title
+// is about something to learn or see, not a vague hook ("Riot made an
+// oopsie.", "😂", "Call Of Duty Has NEVER Done This.").
+func informative(v briefing.Story) bool {
+	if v.Official || v.Kind == "official" || v.Role == "official" {
+		return !reEsportsVideo.MatchString(v.Title + " " + v.Source)
+	}
+	if reEsportsVideo.MatchString(v.Title + " " + v.Source) {
+		return false
+	}
+	words := 0
+	for _, w := range strings.Fields(v.Title) {
+		if strings.IndexFunc(w, unicode.IsLetter) >= 0 {
+			words++
+		}
+	}
+	return words >= 4 && reInformative.MatchString(v.Title)
+}

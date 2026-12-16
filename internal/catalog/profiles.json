@@ -1221,6 +1221,71 @@
   "limits": "Weekly bonuses come from Rockstar's official Newswire (feed). Money-per-hour estimates show only when an article states them."
  },
  {
+  "game": "rockstar-gta6",
+  "why": "Grand Theft Auto VI: Rockstar's updates, missions and story guides, collectibles, money and the cars of Leonida.",
+  "primary": [
+   {
+    "id": "updates",
+    "label": "Updates",
+    "kind": "patch",
+    "match": [
+     "update",
+     "patch",
+     "title update",
+     "fix"
+    ]
+   },
+   {
+    "id": "guides",
+    "label": "Mission & Story Guides",
+    "kind": "progression",
+    "match": [
+     "mission",
+     "walkthrough",
+     "guide",
+     "chapter",
+     "ending",
+     "collectible",
+     "collectibles",
+     "locations"
+    ]
+   },
+   {
+    "id": "money",
+    "label": "Money & Cars",
+    "kind": "economy",
+    "match": [
+     "money",
+     "cash",
+     "car",
+     "cars",
+     "vehicle",
+     "vehicles",
+     "fastest"
+    ]
+   },
+   {
+    "id": "events",
+    "label": "Events",
+    "kind": "event",
+    "match": [
+     "event",
+     "free",
+     "bonus"
+    ]
+   }
+  ],
+  "terms": [
+   "Leonida",
+   "Vice City",
+   "Lucia",
+   "Jason"
+  ],
+  "notify": [
+   "updates"
+  ]
+ },
+ {
   "game": "steam-1938090",
   "why": "Call of Duty HQ: Warzone and Multiplayer players want the loadout to equip next, what changed in the meta and patch, and Double XP windows.",
   "primary": [

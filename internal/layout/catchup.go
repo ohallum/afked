@@ -479,6 +479,21 @@ func noGameplayNews(b briefing.Briefing, plan briefing.Plan, now time.Time) bool
 // changed how the game plays; new content is named, and a failed check
 // says so.
 func quietLine(b briefing.Briefing, plan briefing.Plan, now time.Time) string {
+	if l := quietLine1(b, plan, now); l != NoGameplayLine || !topCardHasChanges(b) {
+		return l
+	}
+	// Never "No balance changes" under a card that lists the latest
+	// update's changes (QA v0.93.9 B129: Diablo IV).
+	return ""
+}
+
+// topCardHasChanges: Discover's top card names changes.
+func topCardHasChanges(b briefing.Briefing) bool {
+	p := b.TopPatch()
+	return p != nil && len(briefing.PatchFirstLines(p, 1)) > 0
+}
+
+func quietLine1(b briefing.Briefing, plan briefing.Plan, now time.Time) string {
 	q, s := b.QuietState(plan, now)
 	if q == briefing.QuietNewContent || q == briefing.QuietOfficial {
 		// Named once per screen: "While you were AFK" already shows it.

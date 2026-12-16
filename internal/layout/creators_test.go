@@ -21,12 +21,11 @@ func TestCreatorsTab(t *testing.T) {
 			Links: [][2]string{{"YouTube", "https://www.youtube.com/@SypherPK"}, {"Twitch", "https://www.twitch.tv/sypherpk"}, {"Discord", "https://discord.gg/SypherPK"}}},
 		{Name: "Lachlan", Videos: 2, Views: 900000, Index: -1, Pending: true, Links: [][2]string{{"YouTube", "https://www.youtube.com/@Lachlan"}}},
 	}}
-	found := false
-	for _, tb := range gameTabs(b) {
-		found = found || (tb.id == TabWatch && tb.label == "Watch")
-	}
-	if !found {
-		t.Fatal("no Watch tab")
+	// Watch is the fixed button at the end of the tab bar on every game
+	// (founder, 2026-12-16), not a tab.
+	b.GameKey = "epic-fortnite"
+	if !hasHit(Build(b, UIState{}, ApproxMeasurer{}, 760, 1200, now), ActWatch) {
+		t.Fatal("no Watch button")
 	}
 	L := Build(b, UIState{Tab: TabCreators}, ApproxMeasurer{}, 760, 3000, now) // legacy route: Watch
 	txt := allText(L)
@@ -115,7 +114,7 @@ func TestTrendingIsNotForThisGame(t *testing.T) {
 		return briefing.Story{Item: sources.Item{ID: id, Title: title, Kind: "video", Role: "creator", Source: "C" + id, Views: views, Published: now.Add(-age), URL: "https://youtu.be/" + id}}
 	}
 	b := briefing.Briefing{GameKey: "steam-2623190", GameName: "The Elder Scrolls IV: Oblivion Remastered", State: briefing.StateFresh, Generated: now,
-		TopVideos: []briefing.Story{mk("big", "Big video from last week", 500000, 6*24*time.Hour), mk("fresh", "Fresh climber", 60000, 5*time.Hour)}}
+		TopVideos: []briefing.Story{mk("big", "Big video from last week: season guide", 500000, 6*24*time.Hour), mk("fresh", "Fresh climber: new patch changes", 60000, 5*time.Hour)}}
 	first := func(filter string) string {
 		L := Build(b, UIState{Tab: TabWatch, TabFilter: filter}, ApproxMeasurer{}, 760, 1400, now)
 		txt := allText(L)
@@ -160,10 +159,10 @@ func TestWatchIsOrganized(t *testing.T) {
 		vids = append(vids, briefing.Story{Item: sources.Item{ID: id, Title: title, Kind: "video", Role: "creator", Source: "C" + id, Views: views, Published: now.Add(-age), URL: u}})
 	}
 	for i := 0; i < 16; i++ {
-		add(fmt.Sprintf("t%d", i), fmt.Sprintf("Raid night recap %d", i), 100000-i*1000, time.Duration(20+i*10)*time.Hour, false)
+		add(fmt.Sprintf("t%d", i), fmt.Sprintf("Raid night recap %d: boss tips", i), 100000-i*1000, time.Duration(20+i*10)*time.Hour, false)
 	}
 	for i := 0; i < 4; i++ {
-		add(fmt.Sprintf("s%d", i), fmt.Sprintf("Funny moment %d", i), 50000, 10*time.Hour, true)
+		add(fmt.Sprintf("s%d", i), fmt.Sprintf("Funny moment %d with the new class", i), 50000, 10*time.Hour, true)
 	}
 	for i := 0; i < 5; i++ {
 		add(fmt.Sprintf("g%d", i), fmt.Sprintf("Complete guide to raid boss %d", i), 8000, 3*24*time.Hour, false)
@@ -261,7 +260,7 @@ func TestCommunityPlacesInToolkit(t *testing.T) {
 func TestVideoStarSavesOneVideo(t *testing.T) {
 	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
 	mk := func(id string, age time.Duration) briefing.Story {
-		return briefing.Story{Item: sources.Item{ID: id, Title: "Video " + id, Kind: "video", Role: "creator", Source: "WhosImmortal",
+		return briefing.Story{Item: sources.Item{ID: id, Title: "Video " + id + " best build guide", Kind: "video", Role: "creator", Source: "WhosImmortal",
 			ChannelURL: "https://www.youtube.com/channel/UCx", Views: 1000, Published: now.Add(-age), URL: "https://www.youtube.com/watch?v=" + id}}
 	}
 	b := briefing.Briefing{GameKey: "cod", GameName: "Call of Duty", State: briefing.StateFresh, Generated: now,
@@ -310,7 +309,7 @@ func TestVideoStarSavesOneVideo(t *testing.T) {
 func TestNewestVideosFirst(t *testing.T) {
 	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
 	mk := func(id string, views int, age time.Duration) briefing.Story {
-		return briefing.Story{Item: sources.Item{ID: id, Title: "Clip " + id, Kind: "video", Role: "creator", Source: "C" + id, Views: views, Published: now.Add(-age), URL: "https://youtu.be/" + id}}
+		return briefing.Story{Item: sources.Item{ID: id, Title: "Clip " + id + " patch guide", Kind: "video", Role: "creator", Source: "C" + id, Views: views, Published: now.Add(-age), URL: "https://youtu.be/" + id}}
 	}
 	b := briefing.Briefing{GameKey: "cod", GameName: "Call of Duty", State: briefing.StateFresh, Generated: now,
 		AwayFrom:  now.Add(-6 * time.Hour),
