@@ -81,6 +81,8 @@ Every beta finding becomes a general rule that applies to every game. Each rule 
 
 **Check:** `R2.meta-coverage` (Meta shows "No meta content").
 
+**v0.93.2 amendment (adaptive menus):** the check finds the meta page by its route, whatever the menu calls it ("Meta Decks", "Builds & Talents"). A game whose menu has no meta page (capability N: Minecraft, GTA V, Roblox) has nothing to cover, as the adaptive-menus spec's R2 says ("Meta is never forced"). Founder cache replay: 28 games with an empty meta page (was 44 of 58 by the old "Meta" label).
+
 **Status:** not fixed yet. 44 of 58 games have an empty Meta in the cache replay. Approved sources: deadlock-api (Deadlock) and tarkov.dev (Tarkov), founder 2026-12-15. Next release.
 
 ## R3. Patch changes are parsed rows, checked against the source

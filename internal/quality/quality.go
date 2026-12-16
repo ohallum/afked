@@ -203,11 +203,16 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 		}
 	}
 
-	hasMeta := false
+	// The meta page is found by its route, whatever the game's menu calls
+	// it ("Meta Decks", "Builds & Talents"). A game whose menu has no meta
+	// page (Minecraft, GTA, Roblox: capability N) has nothing to cover
+	// (adaptive menus spec R2, 2026-12-15).
+	hasMeta, metaPage := false, false
 	var tabLines []string // lines of the tabs other than Catch Up
 	for _, sc := range screens {
 		r.Tabs = append(r.Tabs, sc.Tab.Label)
-		if sc.Tab.Label == "Meta" {
+		if sc.Tab.ID == layout.MetaTabID() {
+			metaPage = true
 			hasMeta = !reMetaEmpty.MatchString(strings.Join(sc.Content, " "))
 		}
 		if sc.Tab.ID != 0 {
@@ -227,7 +232,7 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 			}
 		}
 	}
-	if !hasMeta && len(b.Stories) > 0 {
+	if metaPage && !hasMeta && len(b.Stories) > 0 {
 		add(RMetaEmpty, "Meta is empty (%d stories)", len(b.Stories))
 	}
 	for _, c := range r.Card {

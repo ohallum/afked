@@ -223,3 +223,7 @@ func modeOf(d nav.Dest) []string {
 	}
 	return []string{d.Mode}
 }
+
+// MetaTabID is the meta page's route, whatever a game's menu calls it
+// (the quality gate's R2 finds it by this).
+func MetaTabID() int { return secIndex("meta") + 1 }
