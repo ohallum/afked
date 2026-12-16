@@ -2102,7 +2102,6 @@ func (b Briefing) TopPatch() *Story {
 	return best
 }
 
-
 func dayOf(t time.Time) int { y, m, d := t.Date(); return y*400 + int(m)*32 + d }
 
 // sizedCount: how many named changes with numbers a story gives.

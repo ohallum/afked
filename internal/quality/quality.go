@@ -34,8 +34,8 @@ const (
 	RWrongGame    = "R5.wrong-game"
 	RCardCopies   = "R6.card-copies-tab"
 	RDupSentence  = "R6.duplicate-sentence"
-	REntity       = "R6.html-entity"  // no "&#39;", "&amp;" on any screen
-	RChangeNamed  = "R9.change-named" // every ▲/▼ change names its subject; no equal numbers, tallies or teasers
+	REntity       = "R6.html-entity"   // no "&#39;", "&amp;" on any screen
+	RChangeNamed  = "R9.change-named"  // every ▲/▼ change names its subject; no equal numbers, tallies or teasers
 	RUpdateFirst  = "R10.update-first" // Discover opens with the latest update when the game has one
 )
 
