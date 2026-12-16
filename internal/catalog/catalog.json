@@ -235,7 +235,17 @@
         "free-to-play"
       ],
       "blurb": "Free-to-play realistic battle royale",
-      "feeds": [],
+      "feeds": [
+        {
+          "id": "krafton-pubg-news",
+          "name": "PUBG: BATTLEGROUNDS (KRAFTON)",
+          "url": "https://www.pubg.com/en/news",
+          "kind": "official",
+          "role": "official",
+          "postPath": "/en/news/",
+          "max": 8
+        }
+      ],
       "youtube": [
         "@PUBG"
       ]
@@ -826,7 +836,18 @@
         "competitive"
       ],
       "blurb": "Tactical 5v5 siege shooter",
-      "feeds": [],
+      "feeds": [
+        {
+          "id": "ubisoft-r6-news",
+          "name": "Ubisoft (Rainbow Six Siege)",
+          "url": "https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/en-us/game/rainbow-six/siege/news-updates/[A-Za-z0-9]{10,}/[a-z0-9-]+$",
+          "titlesOnly": true,
+          "max": 8
+        }
+      ],
       "creators": [
         "KingGeorge",
         "VarsityGaming"
@@ -1758,7 +1779,17 @@
         "free-to-play"
       ],
       "blurb": "Free-to-play rocket-car soccer",
-      "feeds": [],
+      "feeds": [
+        {
+          "id": "psyonix-rl-news",
+          "name": "Rocket League (Psyonix)",
+          "url": "https://www.rocketleague.com/en/news",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/(en/)?news/[a-z0-9]+(-[a-z0-9]+)+$",
+          "max": 8
+        }
+      ],
       "communities": [
         {
           "name": "Rocket League Discord",

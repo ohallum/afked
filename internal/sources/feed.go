@@ -43,6 +43,8 @@ type Feed struct {
 	// LinkPattern: an official news page without RSS; article links whose
 	// path matches this regexp are read (see page.go).
 	LinkPattern string `json:"-"`
+	TitlesOnly  bool   `json:"-"` // never open the articles (see catalog.FeedSource)
+	PostPath    string `json:"-"` // a list in the page's data (see catalog.FeedSource)
 	// Exclude: items mentioning any of these belong to another edition.
 	Exclude []string `json:"-"`
 	// Require: additionally the item must mention one of these (edition

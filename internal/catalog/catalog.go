@@ -196,6 +196,13 @@ type FeedSource struct {
 	Max      int    `json:"max,omitempty"`
 	// LinkPattern: for official news pages without RSS (see sources/page.go).
 	LinkPattern string `json:"linkPattern,omitempty"`
+	// TitlesOnly: read only the list's headlines, dates and links; never
+	// open the articles (a site whose terms restrict reproducing content:
+	// Ubisoft, founder 2026-12-16).
+	TitlesOnly bool `json:"titlesOnly,omitempty"`
+	// PostPath: a news page whose list is in its page data (PUBG's Nuxt
+	// state: postId, title, createdAt); articles live at PostPath+postId.
+	PostPath string `json:"postPath,omitempty"`
 }
 
 // Catalog is the parsed catalog with lookup indexes.

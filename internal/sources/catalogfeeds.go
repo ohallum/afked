@@ -31,7 +31,7 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 			}
 			own := map[string]bool{}
 			for _, f := range ed.Feeds {
-				out = append(out, Feed{ID: f.ID, Name: f.Name, URL: f.URL, Kind: f.Kind, Role: f.Role, Max: f.Max, LinkPattern: f.LinkPattern})
+				out = append(out, Feed{ID: f.ID, Name: f.Name, URL: f.URL, Kind: f.Kind, Role: f.Role, Max: f.Max, LinkPattern: f.LinkPattern, TitlesOnly: f.TitlesOnly, PostPath: f.PostPath})
 				own[f.ID] = true
 			}
 			if ed.Strict {
@@ -54,7 +54,7 @@ func CatalogFeeds(cat *catalog.Catalog) func(gameKey string) []Feed {
 		// The game's source profile first: official sites, dedicated game
 		// sites, meta/guide sites (catalog.json "feeds").
 		for _, f := range g.Feeds {
-			out = append(out, Feed{ID: f.ID, Name: f.Name, URL: f.URL, Kind: f.Kind, Role: f.Role, Max: f.Max, LinkPattern: f.LinkPattern})
+			out = append(out, Feed{ID: f.ID, Name: f.Name, URL: f.URL, Kind: f.Kind, Role: f.Role, Max: f.Max, LinkPattern: f.LinkPattern, TitlesOnly: f.TitlesOnly, PostPath: f.PostPath})
 		}
 		for _, sub := range g.Subreddits {
 			if !RedditDataAuthorized {

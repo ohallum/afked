@@ -604,3 +604,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | The last action is kept on disk, so a run that ends without shutting down says what it was doing (B136) | internal/safe:TestDidPersists |
 | 2026-12-16 | No developer-platform (DevForum) post in any briefing (B127) | internal/sources:TestNoDeveloperPosts |
 | 2026-12-16 | Coming up names a press-reported holiday with "no official date yet", never a date (Winterfest, Forever Winter Veil) | internal/briefing:TestComingUpReportedNoDate |
+| 2026-12-16 | Ubisoft's Siege list: headline and date from the card, never the article (B141) | internal/sources:TestUbisoftSiegeList |
+| 2026-12-16 | Rocket League's list and article dates read; heading break trimmed | internal/sources:TestRocketLeagueList |
+| 2026-12-16 | PUBG's news list read from the page's data, articles at /en/news/<id> | internal/sources:TestPUBGNewsData |

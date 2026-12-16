@@ -68,6 +68,15 @@ func (f *FeedFetcher) fetchPage(ctx context.Context, fd Feed) ([]Item, error) {
 		return nil, fmt.Errorf("%s: no articles in the list", fd.Name)
 	}
 	items := ParsePageLinks(page, fd)
+	if fd.PostPath != "" {
+		items = ParsePagePosts(page, fd)
+	}
+	if fd.TitlesOnly {
+		if len(items) == 0 {
+			return nil, fmt.Errorf("%s: no article links matched", fd.Name)
+		}
+		return items, nil // headlines, dates and links only
+	}
 	if len(items) == 0 {
 		return nil, fmt.Errorf("%s: no article links matched", fd.Name)
 	}
@@ -105,7 +114,7 @@ func (f *FeedFetcher) fetchPage(ctx context.Context, fd Feed) ([]Item, error) {
 	for i := 0; i < len(items) && opened < 6; i++ {
 		// Also an event's post, for its dates ("When: December 15 –
 		// January 2": the WoW site's Winter Veil post, 4th on its page).
-		if i >= 2 && !items[i].Undated && !reEventTitle.MatchString(items[i].Title) {
+		if i >= 2 && !items[i].Undated && !reEventTitle.MatchString(items[i].Title) && !rePatchTitle.MatchString(items[i].Title) {
 			continue
 		}
 		opened++
@@ -162,6 +171,7 @@ func ParsePageLinks(page string, fd Feed) []Item {
 			// og:title when it is opened (fetchPage).
 			title = nearTitle(cardBefore(page, m[0]), cardAfter(page, m[1]))
 		}
+		title = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(title), " .")) // a heading's own break ("v2.80 .")
 		if len(title) > 160 {
 			title = Truncate(title, 160)
 		}
@@ -177,6 +187,20 @@ func ParsePageLinks(page string, fd Feed) []Item {
 			it.Published = parseDate(d[1])
 			if it.Published.IsZero() {
 				it.Published, _ = time.Parse("2006-01-02", d[1][:10])
+			}
+		}
+		if it.Published.IsZero() {
+			// Ubisoft's cards: <span class="date__month">12</span>…
+			if d := reSpanDate.FindStringSubmatch(inner + cardAfter(page, m[1])); d != nil {
+				it.Published, _ = time.Parse("2006-1-2", d[3]+"-"+d[1]+"-"+d[2])
+			}
+		}
+		if it.Published.IsZero() {
+			// Rocket League's list: "<span>Dec 14, 2026</span>" right before
+			// the card's link.
+			pre := page[max(0, m[0]-300):m[0]]
+			if ds := reListDate.FindAllStringSubmatch(pre, -1); len(ds) > 0 {
+				it.Published, _ = time.Parse("Jan 2, 2006", ds[len(ds)-1][1])
 			}
 		}
 		if it.Published.IsZero() {
@@ -232,6 +256,13 @@ func EnrichFromArticle(it *Item, html string) {
 		}
 	}
 	if it.Undated {
+		if m := rePubDate.FindStringSubmatch(html); m != nil {
+			if t, err := time.Parse("2006-01-02", m[1]); err == nil {
+				it.Published, it.Undated = t.Add(12*time.Hour), false
+			}
+		}
+	}
+	if it.Undated {
 		if m := reMsDate.FindStringSubmatch(html); m != nil {
 			var ms int64
 			fmt.Sscan(m[1], &ms)
@@ -276,6 +307,46 @@ func EnrichFromArticle(it *Item, html string) {
 
 // reLDDate: a page's own publish date in its structured data.
 var reLDDate = regexp.MustCompile(`"(?:datePublished|publish|publishedAt|published_at)"\s*:\s*"(20\d\d-\d\d-\d\dT[^"]+)"`)
+
+var (
+	reSpanDate = regexp.MustCompile(`date__month">(\d{1,2})<.{0,120}?date__day">(\d{1,2})<.{0,120}?date__year">(\d{4})<`)
+	reListDate = regexp.MustCompile(`>((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, 20\d\d)<`)
+	// rePubDate: a page's data "publicationDate","2026-12-14" (Rocket League).
+	rePubDate = regexp.MustCompile(`publicationDate\W{1,8}(20\d\d-\d\d-\d\d)`)
+	// reNuxtPost: one post in a Nuxt page's data (PUBG's news list).
+	reNuxtPost = regexp.MustCompile(`createdAt:"([0-9: -]{19})"[^{}]{0,400}?postId:(\d+)[^{}]{0,600}?title:"((?:[^"\\]|\\.){4,200})"(?:[^{}]{0,200}?summary:"((?:[^"\\]|\\.){0,400})")?`)
+)
+
+// ParsePagePosts reads a news list kept in the page's data (PUBG): each
+// post's id, title, date and summary; its article is PostPath+id.
+func ParsePagePosts(page string, fd Feed) []Item {
+	base, _ := url.Parse(fd.URL)
+	seen := map[string]bool{}
+	var out []Item
+	for _, m := range reNuxtPost.FindAllStringSubmatch(page, -1) {
+		if seen[m[2]] {
+			continue
+		}
+		seen[m[2]] = true
+		ref, _ := url.Parse(fd.PostPath + m[2])
+		link := base.ResolveReference(ref).String()
+		title := CleanText(strings.NewReplacer(`\u002F`, "/", `\"`, `"`).Replace(m[3]))
+		it := Item{ID: fd.ID + ":" + m[2], Title: title, URL: link, Source: fd.Name, Publisher: fd.Name,
+			Kind: fd.Kind, Role: fd.Role, Official: fd.Kind == "official",
+			Summary: CleanText(strings.NewReplacer(`\u002F`, "/", `\"`, `"`).Replace(m[4]))}
+		if t, err := time.Parse("2006-01-02 15:04:05", m[1]); err == nil {
+			it.Published = t
+		} else {
+			it.Published, it.Undated = time.Now(), true
+		}
+		it.Category = Classify(it.Title, "", nil)
+		out = append(out, it)
+		if len(out) == 12 {
+			break
+		}
+	}
+	return out
+}
 
 // reMsDate: Blizzard's page data gives the publish time in Unix ms.
 var reMsDate = regexp.MustCompile(`"publish"\s*:\s*(1[6-9]\d{11})\b`)
@@ -430,6 +501,10 @@ func OGTitle(html string) string {
 	}
 	return t
 }
+
+// rePatchTitle: patch notes, opened for their changes wherever they sit in
+// the list (PUBG's "Patch Notes - Update 44.2" is 9th, under ban notices).
+var rePatchTitle = regexp.MustCompile(`(?i)\b(patch notes|hotfix(es)?|update \d+(\.\d+)*|balanc(e|ing) (patch|changes|update))\b`)
 
 // reEventTitle: a post about an event, holiday or season, opened for its
 // dates.
