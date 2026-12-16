@@ -553,5 +553,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-15 | No drag outlives its click: button-up ends text/scrollbar/resize drags itself and hide() clears them (v0.93 QA: Settings, Menu and search dead while the wheel scrolled) | internal/overlay:TestNoDragOutlivesTheClick |
 | 2026-12-15 | Adaptive menus: each profiled game's buttons come from its profile (Minecraft has no Meta; Hearthstone says Meta Decks; GTA leads with Weekly Bonuses; editions keep their own menus) | internal/nav:TestAcceptanceMenus |
 | 2026-12-15 | WoW Forever and Classic menus have no Mythic+ (Raids & Dungeons instead) | internal/nav:TestForeverHasNoMythicPlus |
-| 2026-12-15 | No drag outlives its click: button-up ends text/scrollbar/resize drags itself and hide() clears them (v0.93 QA: Settings, Menu and search dead while the wheel scrolled) | internal/overlay:TestNoDragOutlivesTheClick |
 | 2026-12-15 | Every profiled menu: each button opens its own page, and the menu is the same with no news at all | internal/layout:TestEveryMenuRouteOnce |
