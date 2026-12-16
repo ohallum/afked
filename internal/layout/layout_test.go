@@ -228,13 +228,13 @@ func TestLaunchBriefing(t *testing.T) {
 	// Intelligence 2.0: one 30-second catch-up and one Your Next Move
 	// replace Before You Play, the Edge card, Opportunity Radar and What to
 	// Try Today at the top.
-	for _, want := range []string{">The 30-second catch-up<", ">Your Next Move<"} {
+	for _, want := range []string{">While you were AFK<", ">Your Next Move<"} {
 		if n := strings.Count(svg, want); n != 1 {
 			t.Fatalf("want one %s, got %d", want, n)
 		}
 	}
 	// Founder: everything is open on launch; no click on "Open AFKed".
-	for _, want := range []string{"more in What"} {
+	for _, want := range []string{"Patches &amp; developer news"} { // What's New on Discover (D29)
 		if !strings.Contains(svg, want) {
 			t.Fatalf("launch overlay should already show %q", want)
 		}
@@ -250,7 +250,7 @@ func TestLoadingScreen(t *testing.T) {
 	b.State, b.Complete = briefing.StateRefreshing, false
 	b.LoadingPhrases = []string{"Standing in Reddit. Not standing in fire.", "Doing your information dailies."}
 	// Zero-friction: cached intelligence being re-checked shows at once…
-	if IsLoading(b) || !strings.Contains(Build(b, UIState{}, m, 760, 900, now).SVG(0), "The 30-second catch-up") {
+	if IsLoading(b) || !strings.Contains(Build(b, UIState{}, m, 760, 900, now).SVG(0), CatchUpTitle) {
 		t.Fatal("a cached briefing being refreshed shows immediately, without the animation")
 	}
 	// …the animation is for a manual refresh (or a first look, StateLoading).
@@ -376,7 +376,7 @@ func TestContextualCategories(t *testing.T) {
 	}
 	// Approved order (founder, 2026-12-07): the same for every kind of
 	// game; tabs with nothing are hidden without reordering the rest.
-	order := []string{"Catch Up", "What's New", "Meta", "Watch", "Events", "Community", "Toolkit"}
+	order := []string{"Discover", "Meta", "Watch", "Events", "Community", "Toolkit"} // D29: What's New is on Discover
 	pos := map[string]int{}
 	for i, l := range order {
 		pos[l] = i
@@ -387,14 +387,14 @@ func TestContextualCategories(t *testing.T) {
 				t.Fatalf("tabs out of the approved order: %s", strings.Join(got, "|"))
 			}
 		}
-		if len(got) < 5 || len(got) > 7 { // v0.71 L1: empty Events/Community/What's New hide
+		if len(got) < 4 || len(got) > 6 { // v0.71 L1: empty Events/Community hide
 			t.Fatalf("tabs: %v", got)
 		}
-		if got[0] != "Catch Up" {
+		if got[0] != "Discover" {
 			t.Fatalf("Overview first: %v", got)
 		}
 	}
-	if s := strings.Join(tabsOf([]string{"shooter"}), "|"); s != "Catch Up|What's New|Meta|Watch|Events|Toolkit" { // no discussions: no Community (v0.71 L1)
+	if s := strings.Join(tabsOf([]string{"shooter"}), "|"); s != "Discover|Meta|Watch|Events|Toolkit" { // no discussions: no Community (v0.71 L1)
 		t.Fatalf("shooter tabs: %s", s)
 	}
 }
@@ -471,7 +471,12 @@ func TestRetentionControls(t *testing.T) {
 	}
 	nb := b
 	nb.Stories = append([]briefing.Story{}, b.Stories...)
-	nb.Stories[0].Fresh = true
+	// TabMore's old route opens Discover (D29); its hotfix card there is NEW.
+	for i := range nb.Stories {
+		if strings.HasPrefix(nb.Stories[i].Title, "Hotfix 3.2.1") {
+			nb.Stories[i].Fresh = true
+		}
+	}
 	nb.Note, nb.NoteKind = "1 new since you last looked", "new"
 	if s := Build(nb, UIState{Tab: TabMore}, m, 760, 3000, now).SVG(0); !strings.Contains(s, ">NEW<") || !strings.Contains(s, "1 new since you last looked") {
 		t.Fatal("refresh highlights new intelligence")
@@ -531,8 +536,8 @@ func TestUpgradePhase1(t *testing.T) {
 	if strings.Contains(svg, ">100%<") {
 		t.Fatal("the completed bar + 100% belongs to the animation, not the footer")
 	}
-	if !(strings.Contains(svg, ">What's New<") || strings.Contains(svg, ">What&#39;s New<")) || strings.Contains(svg, ">Patches<") {
-		t.Fatal("Patches tab is now What's New")
+	if !strings.Contains(svg, ">Discover<") || strings.Contains(svg, ">What's New<") || strings.Contains(svg, ">What&#39;s New<") || strings.Contains(svg, ">Patches<") {
+		t.Fatal("Patches became What's New, and What's New is on Discover (D29)")
 	}
 	up := Build(b, UIState{Tab: secIndex("updates") + 1}, m, 760, 9000, now).SVG(0)
 	if n := strings.Count(up, "Warden shield health"); n > 2 {
@@ -725,6 +730,12 @@ func TestNarrowTabsScroll(t *testing.T) {
 	b := pulseBriefing()
 	// Enough tabs to overflow 400 px (empty ones hide since v0.71).
 	b.LatestPatch = &briefing.Story{Item: sources.Item{ID: "p", Title: "Patch 1.2", Published: now}}
+	// What's New is on Discover since D29: an event and a discussion bring
+	// the bar back over 320 px.
+	b.Stories = []briefing.Story{
+		{Item: sources.Item{ID: "e", Title: "Winter event is live until January 4", Published: now}, Section: intel.Events},
+		{Item: sources.Item{ID: "r", Title: "Players debate the ranked rework", Published: now, Kind: "community"}, Section: intel.Community},
+	}
 	rows := func(L Layout) map[float64]bool {
 		ys := map[float64]bool{}
 		for _, h := range L.Hits {

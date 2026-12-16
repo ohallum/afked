@@ -182,8 +182,14 @@ func gameTabs(b briefing.Briefing) []tabDef {
 		}
 		return tabs
 	}
-	tabs := []tabDef{{0, "Catch Up"}}
+	// Discover (founder D29, 2026-12-15): Catch Up and What's New are one
+	// page; What's New's patches and dev posts follow the catch-up there
+	// (discoverFold), and its old route opens Discover (validTab).
+	tabs := []tabDef{{0, "Discover"}}
 	for _, k := range tabOrder {
+		if k == "updates" {
+			continue
+		}
 		if id := tabID(k); tabHasContent(b, groups, id) {
 			tabs = append(tabs, tabDef{id, tabLabels[k]})
 		}

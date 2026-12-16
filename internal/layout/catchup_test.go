@@ -49,7 +49,7 @@ func TestOverviewDepths(t *testing.T) {
 	f := Build(b, UIState{}, ApproxMeasurer{}, 760, 1e5, catchNow)
 	n := Build(b, UIState{Depth: DepthNew}, ApproxMeasurer{}, 760, 1e5, catchNow)
 	sw := Build(b, UIState{Depth: DepthSweaty}, ApproxMeasurer{}, 760, 1e5, catchNow)
-	for _, want := range []string{"the 30-second catch-up", "your next move"} {
+	for _, want := range []string{"while you were afk", "your next move"} {
 		if countIn(q, want) != 1 {
 			t.Fatalf("Important is missing %q", want)
 		}
@@ -57,10 +57,10 @@ func TestOverviewDepths(t *testing.T) {
 	if countIn(q, "top picks right now") != 0 || countIn(f, "top picks right now") != 1 {
 		t.Fatal("Top picks belong to All, not Important")
 	}
-	// v0.72 (handoff §3.7, tester audit): Catch Up ends with a link to
-	// What's New instead of the same cards again.
-	if countIn(q, "more in what's new") != 0 || countIn(f, "more in what's new") != 1 || countIn(f, "everything else") != 0 {
-		t.Fatal("All ends with \"N more in What's New\"; Important trims it")
+	// D29 (2026-12-15): a game without a What's New tab gets its patches
+	// and developer posts on Discover under All; Important trims them.
+	if countIn(q, "patches & developer news") != 0 || countIn(f, "patches & developer news") != 1 || countIn(f, "more in what's new") != 0 || countIn(f, "everything else") != 0 {
+		t.Fatal("All folds What's New into Discover; Important trims it")
 	}
 	if !(q.ContentH < f.ContentH && n.ContentH <= f.ContentH) || sw.ContentH != f.ContentH {
 		t.Fatalf("depths: important %v all %v new %v sweaty %v", q.ContentH, f.ContentH, n.ContentH, sw.ContentH)
@@ -93,24 +93,22 @@ func TestCatchUpExpands(t *testing.T) {
 }
 
 // TestNarrowCatchUpLinksTheRest (audit 2026-12-14 v0.81.1): at the
-// default 400 px width, Catch Up never ends "That's everything new" over
-// unread stories it didn't show: it links "N more in What's New ›".
+// default 400 px width, Discover never ends "That's everything new" over
+// unread stories it didn't show. Since D29 (2026-12-15) a game without a
+// What's New tab shows that content on Discover itself, so there is no
+// link to a tab that no longer exists.
 func TestNarrowCatchUpLinksTheRest(t *testing.T) {
 	b := briefing.Demo(catchNow)
 	L := Build(b, UIState{}, ApproxMeasurer{}, 400, 1e5, catchNow)
-	if countIn(L, "more in what's new") != 1 {
-		t.Fatal("narrow Catch Up must link the unread rest")
+	if countIn(L, "patches & developer news") != 1 || countIn(L, "more in what's new") != 0 {
+		t.Fatal("narrow Discover shows What's New's content, with no link to a missing tab")
 	}
 	if countIn(L, "that's everything new") != 0 {
 		t.Fatal("\"That's everything new\" over stories not shown")
 	}
-	linked := false
 	for _, h := range L.Hits {
 		if h.Action == ActTab && strings.Contains(h.Tip, "What's New") {
-			linked = true
+			t.Fatal("a link to a What's New tab the game doesn't have")
 		}
-	}
-	if !linked {
-		t.Fatal("the link opens What's New")
 	}
 }

@@ -125,7 +125,8 @@ func alertCard(m Measurer, r briefing.CatchRow, st UIState, w float64) ([]Op, fl
 	return ops, h, []Hit{{X: 0, Y: 0, W: w, H: h, Action: ActOpen, Index: r.Index, Key: true, Tip: "Read it in AFKed"}}
 }
 
-// catchUpCard: "The 30-second catch-up". Row 1 is the top development
+// catchUpCard: "While you were AFK", the top 3 (D29, 2026-12-15; was "The
+// 30-second catch-up"). Row 1 is the top development
 // (larger type: unequal stories don't get equal prominence).
 func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st UIState, w float64) ([]Op, float64, []Hit) {
 	T := Theme
@@ -133,7 +134,7 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 	var ops []Op
 	var hits []Hit
 	y := ip
-	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "The 30-second catch-up", Font: FontTitle, Color: T.Text})
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: CatchUpTitle, Font: FontTitle, Color: T.Text})
 	// Only pins that choose what's shown (a game's titles) get a control;
 	// classes all show, as if all pinned (founder, 2026-12-13).
 	if b.Intel == nil || b.Intel.Pins == nil || !b.Intel.Pins.Filter {
@@ -475,6 +476,14 @@ func noGameplayNews(b briefing.Briefing, plan briefing.Plan, now time.Time) bool
 // says so.
 func quietLine(b briefing.Briefing, plan briefing.Plan, now time.Time) string {
 	q, s := b.QuietState(plan, now)
+	if q == briefing.QuietNewContent || q == briefing.QuietOfficial {
+		// Named once per screen (D29): Coming up already shows it.
+		for _, u := range briefing.ComingUp(b, now) {
+			if b.Stories[u.Index].ID == s.ID {
+				return NoGameplayLine
+			}
+		}
+	}
 	switch q {
 	case briefing.QuietNewContent:
 		return "New: " + briefing.TidyHeadline(s.Title, b.GameName) + " (" + briefing.Ago(s.Published, now) + "). No balance changes."

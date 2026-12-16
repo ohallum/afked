@@ -189,15 +189,17 @@ func TestCatchUpEndsWithWhatsNew(t *testing.T) {
 	if n, _ := unreadSummary(b); n == 0 {
 		t.Skip("demo has no unread stories")
 	}
-	ops, _, hits := caughtUpEnd(ApproxMeasurer{}, b, personality.FooterCopy{}, 400, 0, false)
+	// D29 (2026-12-15): a game without a What's New tab has that content
+	// on Discover above; the unread rest is in its other tabs.
+	ops, _, hits := caughtUpEnd(ApproxMeasurer{}, b, personality.FooterCopy{}, 400, 0, true)
 	txt := ""
 	for _, o := range ops {
 		txt += o.Text + "|"
 	}
-	if !strings.Contains(txt, "You're caught up on what matters") || !strings.Contains(txt, "See the rest in What's New") || strings.Contains(txt, "That's everything new") {
+	if !strings.Contains(txt, "You're caught up on what matters") || strings.Contains(txt, "What's New") || strings.Contains(txt, "That's everything new") {
 		t.Fatalf("end: %s", txt)
 	}
-	if len(hits) != 1 || hits[0].Action != ActTab || hits[0].W == 0 {
-		t.Fatalf("the What's New line isn't a link: %+v", hits)
+	if len(hits) != 0 {
+		t.Fatalf("no link to a missing What's New tab: %+v", hits)
 	}
 }

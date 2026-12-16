@@ -32,6 +32,7 @@
 | P1-10 | TF2 Catch Up has no rows; Genshin has no 30-second section | Empty core screen | S | — | — | ⏭ |
 | P1-12 | ▲/▼ markers on lines that aren't changes (WoW "Removed and Hidden Talents": a sentence about a video got ▼) | Misleads in the place that says what changed | S | P1-1 | — | ⏭ |
 | P1-13 | Decide where "For <game>" lives (founder question 2026-12-14): it repeats What's New and Meta on Catch Up | Shorter, clearer Catch Up | S | Founder decision | Removes a familiar block | ⏸ founder |
+| P1-14 | **D29 Discover merge + Coming up** (founder, 2026-12-15): one Discover tab with What's New folded in for games without a profile; "Back from AFK: N days"; "While you were AFK" top 3; Coming up (official, dated, next 14 days, countdown → Live → gone) | One page answers "what did I miss, what's next" | M | Adaptive menus (D26) | Fewer tabs on unprofiled games | 🔨 2026-12-16 on branch `d29-discover`: built and tested (`layout.TestDiscoverIsDefault`, `layout.TestComingUpSeason41`, `briefing.TestComingUpRules`). Blizzard D3/Classic news added; PoE forum and HoYoverse skipped (SOURCES.md). **Next:** merge with v0.94; real-PC self-test of the two new Blizzard pages; marketing copy. ⏸ founder: callofduty.com terms §3 C.iii and GGG §7 vs the existing CoD and PoE feeds (SOURCES.md). |
 | P1-11 | Discover "Your games" omits WoW Forever (playing now); Fortnite, Halo Infinite and HSR have no art | Discover looks broken for the game you're in | S | — | — | ⏭ |
 
 ## Done (founder-approved, 2026-12-14)
@@ -96,3 +97,4 @@
 - New Tavern games or systems (feature freeze).
 - A counted "how many players gave feedback" stat: needs a way to count submissions first (architecture and cost decision).
 - Hold-to-channel boss "abilities" or classes beyond Space attack.
+- Coming up from HoYoverse (Genshin, HSR) banners and version dates: needs a readable official feed or written permission (D29 check, 2026-12-16).

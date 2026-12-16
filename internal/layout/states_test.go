@@ -125,7 +125,7 @@ func TestEmptyTabsHidden(t *testing.T) {
 			t.Errorf("empty %s tab shown: %s", never, got)
 		}
 	}
-	if got != "Catch Up,What's New,Meta,Watch,Toolkit" {
+	if got != "Discover,Meta,Watch,Toolkit" { // D29: What's New is on Discover
 		t.Errorf("tabs %s", got)
 	}
 }

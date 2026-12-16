@@ -19,7 +19,7 @@ type tabIntro struct{ Headline, Sub string }
 var tabIntros = map[int]tabIntro{}
 
 func init() {
-	tabIntros[0] = tabIntro{"While you were AFK.", "Everything worth knowing before you play."}
+	tabIntros[0] = tabIntro{"Back from AFK.", "Everything worth knowing before you play."}
 	tabIntros[tabID("updates")] = tabIntro{"The game changed.", "Here's what you missed."}
 	tabIntros[tabID("meta")] = tabIntro{"Play smarter. Sweat less.", "The builds, strategies and settings that give you an edge."}
 	tabIntros[TabEvents] = tabIntro{"Don't miss the good stuff.", "Events, rewards and limited-time opportunities."}
