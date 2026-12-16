@@ -550,3 +550,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-15 | R6: a sentence is drawn once per screen, whichever story or field it comes from (live gate: Rocket League "Season Start" twice) | internal/layout:TestNoSentenceTwiceOnAScreen |
 | 2026-12-15 | The marketing capture draws no empty "Don't Miss Out" box | internal/layout:TestNoEmptyEventsPicture |
 | 2026-12-15 | Smooth scrolling: the wheel glides with no layout rebuild per notch; scroll frames come from a content cache (founder: "choppy on pages with lots of text like WoW Forever Catch Up") | internal/overlay:TestWheelGlidesWithoutRebuilding |
+| 2026-12-15 | No drag outlives its click: button-up ends text/scrollbar/resize drags itself and hide() clears them (v0.93 QA: Settings, Menu and search dead while the wheel scrolled) | internal/overlay:TestNoDragOutlivesTheClick |

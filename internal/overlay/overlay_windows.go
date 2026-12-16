@@ -800,6 +800,12 @@ func (o *Overlay) hide() {
 	o.visible = false
 	o.exiting = false
 	o.drawerTo = 0
+	// No drag survives a hide (see WM_LBUTTONUP).
+	if o.textDrag || o.sbDrag || o.mdrag {
+		winapi.ReleaseCapture()
+	}
+	o.textDrag, o.textUp, o.sbDrag, o.mdrag = false, false, false, false
+	winapi.KillTimer(o.hwnd, scrollID)
 	o.loading, o.fading, o.readyPending = false, false, nil
 	winapi.KillTimer(o.hwnd, animID)
 	winapi.KillTimer(o.hwnd, timerID)
@@ -2007,20 +2013,31 @@ func wndProc(hwnd, msg, w, l uintptr) (ret uintptr) {
 		if x, y := o.point(l); o.arcadePointer(x, y, "up") {
 			return 0
 		}
+		// A drag ends on button-up here, not only when Windows reports the
+		// capture change: a drag whose capture never took (or was lost while
+		// hidden) left its flag set, and every later click was swallowed
+		// while the wheel still scrolled (v0.93 QA, 2026-12-15: "Settings,
+		// Menu, Ctrl+K and the search icon all did nothing").
 		if o.textDrag || o.textUp {
 			// A caret placed, a drag or a double-click in a text box: not a click.
-			o.textUp = false
-			if o.textDrag {
+			drag := o.textDrag
+			o.textUp, o.textDrag = false, false
+			if drag {
 				winapi.ReleaseCapture()
 			}
 			return 0
 		}
 		if o.sbDrag {
-			winapi.ReleaseCapture() // WM_CAPTURECHANGED ends the drag
+			o.sbDrag = false
+			winapi.ReleaseCapture()
+			o.relayout()
 			return 0
 		}
 		if o.resizing {
 			winapi.ReleaseCapture() // WM_CAPTURECHANGED saves the width
+			if o.resizing {
+				o.endResize()
+			}
 			return 0
 		}
 		o.click(o.point(l))
