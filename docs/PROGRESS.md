@@ -1138,3 +1138,6 @@ Ctrl+K after reopen, foreign-show recovery, mode on menu buttons. Discover + Com
 - **Sources** (terms checks in SOURCES.md): Blizzard News for Diablo III and WoW Classic added; new `bnet-diablo3` catalog entry and profile. callofduty.com patch notes were already in the catalog. PoE forum skipped (GGG terms §7 forbid bots and extraction). HoYoverse skipped (no feed or readable page; terms and robots unverified).
 - Tests: `layout.TestDiscoverIsDefault` (RT-D29), `layout.TestComingUpSeason41` + `briefing.TestComingUpRules` (RT-UP); 10 older layout tests updated to the new labels. `quality` recognises the new block headings.
 - Not done here: the marketing-site copy still lists "Catch Up, What's New" (Main.dc.html, "Up to seven tabs"). Update it with the v0.94 release.
+
+## 2026-12-15 — v0.93.4: Discover + Coming up (drop 3)
+D29 Discover merge, Coming up (14 days, countdown), top-3 fill (founder yes), Blizzard News D3/Classic, Diablo III entry; CoD/PoE feeds stay on (founder).

@@ -422,3 +422,9 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 3. Over a running game, Alt+Shift+A reopens without taking the game's keyboard; click a tab, then Ctrl+K opens search.
 4. Hide AFKed, then show its window from outside (any tool that calls ShowWindow on it): the briefing reopens and every header control (X included) responds.
 5. Call of Duty buttons read "Meta & Loadouts · Warzone", "Weapon Builds · Multiplayer", "Zombies Guides · Zombies"; GTA V "Weekly Bonuses · Online", "Mods · Story".
+
+## AT. v0.93.4: Discover + Coming up (RB-1)
+1. WoW, CoD, PoE2, Minecraft, GTA V: Discover is the first tab and opens by default; it reads "Back from AFK: N days" (or "Since your last session"), then "While you were AFK" with up to 3 rows. No "Catch Up" or "What's New" tab on any game.
+2. "While you were AFK" never shows a trailer, a store post, esports, a guide/table of contents or a TikTok/meme story.
+3. Diablo III (launch it, or search "Diablo III"): Discover shows "Coming up · Season 41: Eternal Conflict · Fri Dec 18 · in N days" from Blizzard News; on Dec 18 it reads "Live".
+4. A game without its own menu (e.g. Oblivion Remastered): Discover also lists "Patches & developer news" below, each story once.

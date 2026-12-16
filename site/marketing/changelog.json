@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.93.4",
+  "date": "2026-12-15",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Discover is your home page: \"Back from AFK: N days\", then the top 3 things that happened while you were away, with patches and developer news on the same page"
+   },
+   {
+    "kind": "new",
+    "text": "Coming up: officially announced seasons and patches in the next two weeks, with the date and a countdown (Diablo III's Season 41 is the first)"
+   },
+   {
+    "kind": "new",
+    "text": "Diablo III is now supported"
+   }
+  ]
+ },
+ {
   "version": "0.93.3",
   "date": "2026-12-15",
   "changes": [
