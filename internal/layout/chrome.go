@@ -134,6 +134,8 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 		return false
 	}
 	showMin := fits(b.GameKey != "")
+	_, menu := navFor(b.GameKey)
+	showToolkit := fits(b.GameKey != "" && menu && st.Page == "") // Toolkit isn't a tab on simple menus (founder, 2026-12-16)
 	showSettings := fits(true)
 	showLock := fits(true)
 	showDiscord := fits(st.HasDiscord)
@@ -161,6 +163,10 @@ func headerBar(L *Layout, b briefing.Briefing, st UIState, m Measurer, width flo
 	}
 	profileButton(L, b, st, m, rx, top, c)
 	rx -= c.Hit + c.Gap
+	if showToolkit {
+		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActTab, TabToolkit, "Toolkit: sites, tools and communities", st.Tab == TabToolkit, toolboxIcon)
+		rx -= c.Hit + c.Gap
+	}
 	// Settings (also in the profile menu).
 	if showSettings {
 		iconButton(&L.Header, &L.Hits, st, rx, top, c, ActSettings, 0, "Settings", st.Page == PageSettings, gear)
@@ -563,4 +569,13 @@ func MoveKeyLabel(k string) string {
 		return "Shift"
 	}
 	return "Ctrl"
+}
+
+// toolboxIcon: a small toolbox (Toolkit in the header).
+func toolboxIcon(cx, cy float64, c Color) []Op {
+	return []Op{
+		{Kind: OpStroke, Pts: []float64{cx - 7, cy - 2, cx + 7, cy - 2, cx + 7, cy + 6, cx - 7, cy + 6, cx - 7, cy - 2}, Color: c, W: 1.8},
+		{Kind: OpStroke, Pts: []float64{cx - 3, cy - 2, cx - 3, cy - 5, cx + 3, cy - 5, cx + 3, cy - 2}, Color: c, W: 1.8},
+		{Kind: OpStroke, Pts: []float64{cx - 7, cy + 1.5, cx + 7, cy + 1.5}, Color: c, W: 1.4},
+	}
 }

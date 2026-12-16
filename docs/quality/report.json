@@ -5,7 +5,7 @@
     "R3.card-unit-number": 3,
     "R3.heading-as-change": 8,
     "R4.latest-patch": 3,
-    "R6.card-copies-tab": 17
+    "R6.card-copies-tab": 15
   },
   "results": [
     {
@@ -22,13 +22,9 @@
         "Discover",
         "Builds \u0026 Talents",
         "Raids \u0026 Dungeons",
-        "Farming",
         "Events \u0026 Resets",
         "Patch Notes",
         "Addons",
-        "Watch",
-        "Community",
-        "Toolkit",
         "The Tavern"
       ],
       "findings": [
@@ -53,11 +49,7 @@
         "Smokes \u0026 Lineups",
         "Strategies",
         "Premier",
-        "Esports",
-        "Optimize",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Esports"
       ],
       "findings": null
     },
@@ -77,11 +69,7 @@
         "Builds \u0026 Runes",
         "Counters",
         "Patch Notes",
-        "Ranked",
-        "Esports",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Ranked"
       ],
       "findings": null
     },
@@ -99,10 +87,7 @@
         "Item Builds",
         "Counters",
         "Patch Notes",
-        "Esports",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Esports"
       ],
       "findings": [
         {
@@ -123,13 +108,8 @@
         "Weapon Meta · Battle Royale",
         "Quests \u0026 Events · Battle Royale",
         "Patch Notes · All modes",
-        "Ranked · Battle Royale",
-        "Optimize · All modes",
         "Creative Islands · Creative",
-        "Events \u0026 Rewards · LEGO \u0026 Festival",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Events \u0026 Rewards · LEGO \u0026 Festival"
       ],
       "findings": null
     },
@@ -144,13 +124,8 @@
         "Weekly Bonuses · Online",
         "Money Making · Online",
         "Vehicles · Online",
-        "Businesses \u0026 Guides · Online",
         "Updates · All modes",
-        "Mods · Story",
-        "Secrets \u0026 Guides · Story",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Mods · Story"
       ],
       "findings": null
     },
@@ -170,11 +145,7 @@
         "Maps \u0026 Lineups",
         "Team Comps",
         "Patch Notes",
-        "Ranked",
-        "Esports",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Ranked"
       ],
       "findings": null
     },
@@ -190,10 +161,7 @@
         "Builds",
         "Farms \u0026 Redstone",
         "Seeds \u0026 Discoveries",
-        "Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Updates"
       ],
       "findings": null
     },
@@ -211,11 +179,7 @@
         "Maps",
         "Strategies",
         "Ranked",
-        "Patch Notes",
-        "Optimize",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": [
         {
@@ -247,10 +211,7 @@
         "Discover",
         "Trending Experiences",
         "Events \u0026 Codes",
-        "Platform Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Platform Updates"
       ],
       "findings": null
     },
@@ -269,12 +230,8 @@
         "Builds \u0026 Talents",
         "Raids \u0026 Mythic+",
         "Weekly Reset",
-        "Farming",
         "Patch Notes",
-        "Addons",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Addons"
       ],
       "findings": [
         {
@@ -303,12 +260,7 @@
         "Patch Notes · All modes",
         "Ranked · Warzone \u0026 Multiplayer",
         "Events · All modes",
-        "Optimize · All modes",
-        "Weapon Builds · Multiplayer",
-        "Zombies Guides · Zombies",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Weapon Builds · Multiplayer"
       ],
       "findings": null
     },
@@ -326,10 +278,7 @@
         "Killer Builds",
         "Perk Meta",
         "Events \u0026 Chapters",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": null
     },
@@ -349,10 +298,7 @@
         "Team Comps",
         "Counters",
         "Ranked",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": [
         {
@@ -376,10 +322,7 @@
         "Items",
         "Matchups",
         "Patch Notes",
-        "Ranked",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Ranked"
       ],
       "findings": null
     },
@@ -397,11 +340,7 @@
         "Weapon Meta",
         "Map Rotations",
         "Ranked",
-        "Patch Notes",
-        "Optimize",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": null
     },
@@ -410,7 +349,7 @@
       "name": "Teamfight Tactics",
       "stories": 11,
       "card": [
-        "▲ Final Strike Damage · ▼ 3-Star Level Mana Reduction, Synthwave Shield Duration, Damage Reduction, 3rd Strike Damage, Damage Mitigated Requirement and 2 more"
+        "▲ Final Strike Damage · ▼ 3-Star Level Mana Reduction, Synthwave Shield Duration, 3rd Strike Damage, Physical Damage Required and Collab: Reward value"
       ],
       "moves": null,
       "tabs": [
@@ -419,10 +358,7 @@
         "Augments \u0026 Items",
         "Economy",
         "Patch Notes",
-        "Ranked",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Ranked"
       ],
       "findings": null
     },
@@ -463,10 +399,7 @@
         "Updates",
         "Base Designs",
         "Raiding",
-        "Farming",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Farming"
       ],
       "findings": null
     },
@@ -476,7 +409,7 @@
       "stories": 8,
       "card": [
         "▲ Expansion and Slowdown · ▼ Y11S3.2 Balancing Patch and Precision mode charges",
-        "▲ melee hits 9 → 10 (+11%), battery life and M1014"
+        "Total ammo increased to 36 (was 31)"
       ],
       "moves": null,
       "tabs": [
@@ -485,19 +418,9 @@
         "Maps \u0026 Setups",
         "Strategies",
         "Ranked",
-        "Patch Notes",
-        "Esports",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
-      "findings": [
-        {
-          "rule": "R6.card-copies-tab",
-          "game": "steam-359550",
-          "detail": "\"▲ melee hits 9 → 10 (+11%), battery life and M1014\" ≈ \"▲ melee hits 9 → 10 (+11%), battery life and M1014\""
-        }
-      ]
+      "findings": null
     },
     {
       "key": "bnet-hearthstone",
@@ -513,10 +436,7 @@
         "Deck Guides",
         "Counters",
         "Card Changes",
-        "Ranked \u0026 Battlegrounds",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Ranked \u0026 Battlegrounds"
       ],
       "findings": [
         {
@@ -570,11 +490,7 @@
         "Maps \u0026 Extraction",
         "Ranked",
         "Events \u0026 Season",
-        "Patch Notes",
-        "Optimize",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": [
         {
@@ -598,10 +514,7 @@
         "Farming",
         "Prime Rotations \u0026 Events",
         "Trading",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": [
         {
@@ -626,10 +539,7 @@
         "Deck Strategies",
         "Character Guides",
         "Ascension \u0026 Unlocks",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": null
     },
@@ -649,10 +559,7 @@
         "Loot \u0026 Farming",
         "Maps \u0026 Conditions",
         "Quests \u0026 Progression",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": [
         {
@@ -679,10 +586,7 @@
         "Tier List \u0026 Teams",
         "Events \u0026 Banners",
         "Progression",
-        "Version Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Version Updates"
       ],
       "findings": [
         {
@@ -703,10 +607,7 @@
         "Builds",
         "Seasons",
         "Leaderboards",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": null
     },
@@ -721,10 +622,7 @@
         "Build Orders",
         "Ladder",
         "Esports",
-        "Balance Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Balance Updates"
       ],
       "findings": null
     },
@@ -738,13 +636,9 @@
         "Discover",
         "Builds \u0026 Talents",
         "Raids \u0026 Dungeons",
-        "Gold Farming",
         "Events \u0026 Resets",
         "Addons",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": [
         {
@@ -764,10 +658,7 @@
         "Discover",
         "Events \u0026 Shows",
         "Rounds \u0026 Tips",
-        "Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Updates"
       ],
       "findings": null
     },
@@ -783,10 +674,7 @@
         "Tier List \u0026 Teams",
         "Events \u0026 Banners",
         "Endgame Resets",
-        "Version Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Version Updates"
       ],
       "findings": [
         {
@@ -810,10 +698,7 @@
         "Equipment",
         "Building",
         "Mods",
-        "Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Updates"
       ],
       "findings": [
         {
@@ -834,11 +719,7 @@
         "Builds",
         "Weapons",
         "Weekly Reset",
-        "Raids \u0026 Dungeons",
-        "Farming",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Raids \u0026 Dungeons"
       ],
       "findings": null
     },
@@ -854,10 +735,7 @@
         "Party Compositions",
         "Quests \u0026 Secrets",
         "Mods",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": null
     },
@@ -874,11 +752,7 @@
         "Character Builds",
         "Mods",
         "Secrets",
-        "Equipment",
-        "Optimize",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Equipment"
       ],
       "findings": [
         {
@@ -924,10 +798,7 @@
         "Bosses",
         "Secrets \u0026 Progression",
         "Mods",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": [
         {
@@ -956,10 +827,7 @@
         "Builds",
         "Events \u0026 Missions",
         "Progression",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": [
         {
@@ -983,10 +851,7 @@
         "Matchups",
         "Combos \u0026 Frame Data",
         "Balance Updates",
-        "Esports",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Esports"
       ],
       "findings": [
         {
@@ -1011,10 +876,7 @@
         "Discover",
         "Walkthrough \u0026 Secrets",
         "Weapons",
-        "Mods",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Mods"
       ],
       "findings": null
     },
@@ -1029,10 +891,7 @@
         "Meta \u0026 Loadouts",
         "Ranked",
         "Season \u0026 Events",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": [
         {
@@ -1054,10 +913,7 @@
         "Maps \u0026 Loot",
         "Crafting",
         "Updates",
-        "Mods \u0026 Servers",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Mods \u0026 Servers"
       ],
       "findings": null
     },
@@ -1074,22 +930,13 @@
         "Weapon Builds",
         "Armor Sets",
         "Monsters",
-        "Farming",
-        "Events",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Events"
       ],
       "findings": [
         {
           "rule": "R2.meta-coverage",
           "game": "steam-2246340",
           "detail": "Meta is empty (5 stories)"
-        },
-        {
-          "rule": "R6.card-copies-tab",
-          "game": "steam-2246340",
-          "detail": "\"Update Summary (Ver.1.042.00.03)\" ≈ \"Update Summary (Ver.1.042.00.03)\""
         }
       ]
     },
@@ -1102,14 +949,9 @@
       "tabs": [
         "Discover",
         "Builds",
-        "Economy",
-        "Farming",
         "Leagues",
         "Endgame",
-        "Crafting",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Crafting"
       ],
       "findings": null
     },
@@ -1124,14 +966,10 @@
       "tabs": [
         "Discover",
         "Taming \u0026 Breeding",
-        "Base Building",
         "Farming",
         "Bosses",
         "Mods",
-        "Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Updates"
       ],
       "findings": [
         {
@@ -1155,10 +993,7 @@
         "Ranked",
         "Updates",
         "Events \u0026 Rewards",
-        "Settings",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Settings"
       ],
       "findings": [
         {
@@ -1181,10 +1016,7 @@
         "Mods \u0026 Assets",
         "City Designs",
         "Building Guides",
-        "Optimize",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Optimize"
       ],
       "findings": null
     },
@@ -1212,10 +1044,7 @@
         "Mods",
         "Builds",
         "Settlements",
-        "Discoveries \u0026 Guides",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Discoveries \u0026 Guides"
       ],
       "findings": [
         {
@@ -1239,10 +1068,7 @@
         "Raids",
         "Crafting \u0026 Gathering",
         "Events",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": null
     },
@@ -1259,12 +1085,8 @@
         "Gear \u0026 Ammo",
         "Quests",
         "Economy",
-        "Maps",
         "Wipes \u0026 Events",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Patch Notes"
       ],
       "findings": null
     },
@@ -1280,10 +1102,7 @@
         "Money Making",
         "Mods",
         "Guides \u0026 Secrets",
-        "Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Updates"
       ],
       "findings": null
     },
@@ -1301,10 +1120,7 @@
         "Events",
         "Community Maps \u0026 Mods",
         "Trading",
-        "Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Updates"
       ],
       "findings": [
         {
@@ -1325,10 +1141,7 @@
         "Mods",
         "Character Builds",
         "Quests \u0026 Secrets",
-        "Optimize",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Optimize"
       ],
       "findings": null
     },
@@ -1344,10 +1157,7 @@
         "Discover",
         "Mods \u0026 Maps",
         "Strategies",
-        "Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Updates"
       ],
       "findings": [
         {
@@ -1370,10 +1180,7 @@
         "Loadouts",
         "Major Orders",
         "Weapon Changes",
-        "Enemy Guides",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Enemy Guides"
       ],
       "findings": [
         {
@@ -1394,11 +1201,7 @@
         "Weapon Builds",
         "Armor Sets",
         "Monsters",
-        "Farming",
-        "Mods",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Mods"
       ],
       "findings": null
     },
@@ -1412,10 +1215,7 @@
         "Discover",
         "Deck Strategies",
         "Characters \u0026 Relics",
-        "Mods",
-        "Watch",
-        "Community",
-        "Toolkit"
+        "Mods"
       ],
       "findings": null
     },

@@ -575,3 +575,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | No videos at all in "While you were AFK" (creators, trailers, the developer's clips); nothing qualifying leaves one line (QA v0.93.5 B113) | internal/layout:TestAFKBlockHasNoVideos |
 | 2026-12-16 | No "While you were AFK" row older than the last session; a quiet game's archive shows as "From the archive" (B114) | internal/layout:TestAFKRowsSinceLastSession |
 | 2026-12-16 | Ctrl+K closes search when open; Esc closes it and hands the keyboard to the game's window (B111, B112) | internal/overlay:TestCtrlKTogglesAndEscReturnsToGame |
+| 2026-12-16 | Discover's first block is "Latest patch · <date>" with named changes, above Coming up, even when older than the last session (R10) | internal/layout:TestUpdateFirst |
+| 2026-12-16 | Add-ons opens with CurseForge; a story that only mentions addons isn't under Add-ons (R11, B118) | internal/layout:TestAddonsOpenWithCurseForge |
+| 2026-12-16 | Category headings ("WEAPONS UPDATES") aren't subjects; a heading isn't repeated ("Necromancer, Necromancer") | internal/sources:TestCategoryHeadingsAreNotSubjects |

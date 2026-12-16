@@ -177,7 +177,7 @@ func TestTabArrowScrolls(t *testing.T) {
 		L := Build(b, st, ApproxMeasurer{}, 400, 1000, catchNow)
 		first = -1
 		for i, h := range L.Hits {
-			if h.Action == ActTab && first < 0 {
+			if h.Action == ActTab && first < 0 && h.Index != TabToolkit { // the header's Toolkit icon isn't a tab
 				first = h.Index
 			}
 			if h.Action == ActTabScroll && h.Tip == "More tabs" && h.X > 200 {

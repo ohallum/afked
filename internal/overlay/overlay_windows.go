@@ -14,6 +14,7 @@ import (
 	"image"
 	"math"
 	"os"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -206,6 +207,7 @@ type Overlay struct {
 	// Images is the local thumbnail cache (nil = no images).
 	Images *images.Cache
 	bgra   map[string]bgraImg // UI thread: converted pixels per URL
+	bgraB  int                // bytes in bgra
 
 	mu sync.Mutex
 	// queue: briefings in the order the app sent them. A single "latest"
@@ -416,15 +418,43 @@ func (o *Overlay) gameWindow() uintptr {
 // before (QA v0.93.5 B112: Esc closed search but left AFKed in front).
 func (o *Overlay) backToGame() {
 	t := o.prevFG
-	if g := o.lastGame; g != 0 && winapi.IsWindowVisible(g) && o.GamePID != nil {
-		if pid := o.GamePID(); pid != 0 && winapi.WindowPID(g) == pid {
-			t = g
-		}
+	if g := o.findGameWindow(); g != 0 {
+		t = g
 	}
-	if t != 0 && winapi.ForegroundWindow() == o.hwnd {
-		winapi.SetForegroundWindow(t)
+	if t != 0 {
+		// RaiseWindow also switches the way Alt+Tab does, where Windows'
+		// focus rules refuse a plain SetForegroundWindow (QA v0.93.7: Esc
+		// left AFKed in front with WoW running, 0/3).
+		winapi.RaiseWindow(t)
 	}
 	o.prevFG, o.searchTook = 0, false
+}
+
+// findGameWindow: the running game's main window: the one AFKed last saw
+// in front if it's still the game's, else the game's largest visible
+// top-level window.
+func (o *Overlay) findGameWindow() uintptr {
+	if o.GamePID == nil {
+		return 0
+	}
+	pid := o.GamePID()
+	if pid == 0 {
+		return 0
+	}
+	if g := o.lastGame; g != 0 && winapi.IsWindowVisible(g) && winapi.WindowPID(g) == pid {
+		return g
+	}
+	var best uintptr
+	area := int32(0)
+	for _, w := range winapi.TopWindows() {
+		if w.PID != pid || !w.Visible || w.Owned || w.Tool || w.Cloaked {
+			continue
+		}
+		if a := w.W * w.H; a > area {
+			best, area = w.Handle, a
+		}
+	}
+	return best
 }
 
 // relayout recomputes layout and window geometry.
@@ -860,6 +890,16 @@ func (o *Overlay) hide() {
 	winapi.KillTimer(o.hwnd, glideID)
 	o.gliding, o.scrolling = false, false
 	o.freeCache() // nothing kept in memory while hidden
+	// Pictures too, and give the memory back to Windows (QA v0.93.7 B110:
+	// 295 MB after a 19-game cycle; a hidden overlay keeps none of it).
+	o.bgra, o.bgraB = nil, 0
+	if o.Images != nil {
+		o.Images.Trim()
+	}
+	safe.Go("freeOSMemory", func() {
+		time.Sleep(2 * time.Second)
+		debug.FreeOSMemory()
+	})
 	o.beforeLoad = briefing.Briefing{}
 	o.land, o.st.MiniLand = lander{}, layout.MiniLand{}
 	winapi.ShowWindow(o.hwnd, winapi.SW_HIDE)
@@ -2933,11 +2973,12 @@ func (o *Overlay) pixels(url string) (bgraImg, bool) {
 		r, g, b, a := uint32(img.Pix[i]), uint32(img.Pix[i+1]), uint32(img.Pix[i+2]), uint32(img.Pix[i+3])
 		out[i], out[i+1], out[i+2], out[i+3] = byte(b*a/255), byte(g*a/255), byte(r*a/255), byte(a)
 	}
-	if o.bgra == nil || len(o.bgra) > 64 {
-		o.bgra = map[string]bgraImg{}
+	if o.bgra == nil || len(o.bgra) > 64 || o.bgraB+len(out) > 24<<20 {
+		o.bgra, o.bgraB = map[string]bgraImg{}, 0
 	}
 	px := bgraImg{out, w, h}
 	o.bgra[url] = px
+	o.bgraB += len(out)
 	return px, true
 }
 

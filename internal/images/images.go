@@ -40,6 +40,7 @@ type Cache struct {
 
 	mu     sync.Mutex
 	mem    map[string]*image.RGBA // url -> decoded (small LRU-ish; cleared when large)
+	memB   int                    // bytes decoded in mem (QA v0.93.7 B110: memory grew to 295 MB)
 	failed map[string]time.Time   // url -> last failure (retry after a day)
 }
 
@@ -93,6 +94,21 @@ func (c *Cache) Size(url string) (w, h int, ok bool) {
 }
 
 // Get returns the cached image (decoding from disk once).
+// memBudget: the most decoded picture bytes kept in memory (a briefing's
+// pictures fit; a 19-game session doesn't pile up).
+const memBudget = 24 << 20
+
+// Trim drops the decoded pictures (the overlay is hidden; they're decoded
+// again from disk when shown).
+func (c *Cache) Trim() {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	c.mem, c.memB = map[string]*image.RGBA{}, 0
+	c.mu.Unlock()
+}
+
 func (c *Cache) Get(url string) (*image.RGBA, bool) {
 	if c == nil || url == "" {
 		return nil, false
@@ -126,10 +142,11 @@ func (c *Cache) Get(url string) (*image.RGBA, bool) {
 	}
 	rgba := toRGBA(dec)
 	c.mu.Lock()
-	if len(c.mem) > 96 {
-		c.mem = map[string]*image.RGBA{}
+	if len(c.mem) > 96 || c.memB+len(rgba.Pix) > memBudget {
+		c.mem, c.memB = map[string]*image.RGBA{}, 0
 	}
 	c.mem[url] = rgba
+	c.memB += len(rgba.Pix)
 	c.mu.Unlock()
 	return rgba, true
 }

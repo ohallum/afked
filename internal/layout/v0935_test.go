@@ -7,6 +7,8 @@ import (
 
 	"afked/internal/briefing"
 	"afked/internal/intel"
+	"afked/internal/nav"
+	"afked/internal/resources"
 	"afked/internal/sources"
 )
 
@@ -105,5 +107,50 @@ func TestMetaFilledByBalanceChanges(t *testing.T) {
 	tx := allText(Build(b, UIState{Tab: MetaTabID()}, ApproxMeasurer{}, 560, 3000, now))
 	if !strings.Contains(tx, "Latest balance changes") || strings.Contains(tx, "No meta content") {
 		t.Fatalf("Hero Meta isn't filled:\n%s", tx)
+	}
+}
+
+// TestUpdateFirst (founder, 2026-12-16: "the update changes … should
+// always be the top thing"): the first block under the header is "Latest
+// patch · <date>" with a named change, above Coming up, even when the
+// patch is older than the last session.
+func TestUpdateFirst(t *testing.T) {
+	loc := time.FixedZone("CST", -6*3600)
+	now := time.Date(2026, 12, 16, 9, 0, 0, 0, loc)
+	patch := briefing.Story{Item: sources.Item{ID: "p", Title: "Hotfixes for December 15", URL: "https://example.com/p", Source: "Wowhead", Published: now.Add(-20 * time.Hour)},
+		Facts: []intel.Fact{{Kind: "buff", Text: "Paladin Holy Shock damage increased by 100%"}, {Kind: "nerf", Text: "Shaman Stormstrike damage reduced from 150% to 100%"}}}
+	ann := briefing.Story{Item: sources.Item{ID: "a", Title: "Feast of Winter Veil begins December 18", Source: "Blizzard", Official: true, Kind: "official", Published: now.Add(-48 * time.Hour)}}
+	b := briefing.Briefing{GameKey: "bnet-wow@forever", GameName: "WoW Forever", State: briefing.StateFresh, Generated: now, CachedAt: now,
+		AwayFrom: now.Add(-2 * time.Hour), Stories: []briefing.Story{patch}, Announced: []briefing.Story{ann}}
+	tx := allText(Build(b, UIState{}, ApproxMeasurer{}, 560, 3000, now))
+	lp, cu := strings.Index(tx, "Latest patch · Tue Dec 15"), strings.Index(tx, "Coming up")
+	if lp < 0 || cu < 0 || lp > cu {
+		t.Fatalf("update not first (latest@%d, coming up@%d):\n%s", lp, cu, tx)
+	}
+	if !strings.Contains(tx[lp:], "Stormstrike") {
+		t.Errorf("no named change in the first block:\n%s", tx)
+	}
+}
+
+// TestAddonsOpenWithCurseForge (founder, 2026-12-16: "add-ons should go to
+// CurseForge, and everything under a menu has to match that menu").
+func TestAddonsOpenWithCurseForge(t *testing.T) {
+	now := catchNow
+	gold := briefing.Story{Item: sources.Item{ID: "g", Title: "Best gold farming spots in WoW Forever", Summary: "Use these addons to track your gold.", URL: "https://example.com/g", Source: "Game Rant", Published: now.Add(-24 * time.Hour)}}
+	b := briefing.Briefing{GameKey: "bnet-wow@forever", GameName: "WoW Forever", State: briefing.StateFresh, Generated: now, CachedAt: now, Stories: []briefing.Story{gold},
+		Resources: []resources.Resource{{ID: "cf", Name: "CurseForge", URL: "https://www.curseforge.com/wow", Desc: "Addons for every version."}}}
+	route := -1
+	g, _ := nav.For("bnet-wow@forever")
+	for i, d := range g.Dests {
+		if d.Key == "mods" {
+			route = destRoute(g, i)
+		}
+	}
+	tx := allText(Build(b, UIState{Tab: route}, ApproxMeasurer{}, 560, 3000, now))
+	if !strings.Contains(tx, "CurseForge →") {
+		t.Fatalf("Add-ons doesn't open with CurseForge:\n%s", tx)
+	}
+	if strings.Contains(tx, "gold farming") {
+		t.Errorf("a gold article under Add-ons:\n%s", tx)
 	}
 }

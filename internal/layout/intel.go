@@ -102,15 +102,26 @@ func intelModule(m Measurer, b briefing.Briefing, st UIState, skip map[int]bool,
 		hits = append(hits, mhits...)
 	}
 	y += lineH(FontTitle) + 2
-	for _, ln := range Wrap(m, strings.Join(names, " · "), FontSmall, w-2*ip, 1) {
-		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
+	// A game with its own menu has those topics as tabs: no chip row and
+	// no topic list repeating them (QA v0.93.7: 11 tabs + 5 chips on WoW
+	// Forever; founder: "adaptive menus, but simple").
+	_, menu := navFor(b.GameKey)
+	if !menu {
+		for _, ln := range Wrap(m, strings.Join(names, " · "), FontSmall, w-2*ip, 1) {
+			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontSmall, Color: T.Text2})
+		}
+		y += lineH(FontSmall) + 10
+	} else {
+		y += 6
 	}
-	y += lineH(FontSmall) + 10
 	// Topic chips, wrapping: each switches on or off, several at once.
 	on, _ := intelTopicsOn(b, ts)
 	x := ip
 	ch := 28.0
 	for i, t := range ts {
+		if menu {
+			break
+		}
 		// No counts on the tabs (founder, 2026-12-12: they read like
 		// unread badges).
 		label := t.Topic.Label
@@ -132,7 +143,9 @@ func intelModule(m Measurer, b briefing.Briefing, st UIState, skip map[int]bool,
 		hits = append(hits, Hit{X: x, Y: y, W: cw, H: ch, Action: ActIntelTopic, Index: i, URL: t.Topic.ID, Tip: map[bool]string{true: "Hide ", false: "Show "}[on[i]] + t.Topic.Label, Key: true})
 		x += cw + 6
 	}
-	y += ch + 12
+	if !menu {
+		y += ch + 12
+	}
 	// Rows for each topic switched on (every topic when none is), each
 	// under its name when more than one shows.
 	shown, rowsMax := intelShownTopics(b, ts)

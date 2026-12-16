@@ -20,3 +20,17 @@ func TestChangeLinesNameThingAndPart(t *testing.T) {
 		}
 	}
 }
+
+// TestCategoryHeadingsAreNotSubjects (QA v0.93.7: VALORANT "WEAPONS
+// UPDATES, Warden 6.5 → 7"; Diablo IV "Necromancer, Necromancer").
+func TestCategoryHeadingsAreNotSubjects(t *testing.T) {
+	html := `<h2>WEAPONS UPDATES</h2><h3>Warden</h3><ul><li>Fire rate increased from 6.5 to 7</li></ul>` +
+		`<h2>Necromancer</h2><h3>Necromancer</h3><ul><li>Blood Mist cooldown reduced from 20 to 15 seconds</li></ul>`
+	hl := strings.Join(ExtractHighlights(html, 12), "\n")
+	if strings.Contains(hl, "WEAPONS UPDATES") || !strings.Contains(hl, "Warden: Fire rate increased from 6.5 to 7") {
+		t.Errorf("category as subject:\n%s", hl)
+	}
+	if strings.Contains(hl, "Necromancer, Necromancer") {
+		t.Errorf("a repeated heading:\n%s", hl)
+	}
+}

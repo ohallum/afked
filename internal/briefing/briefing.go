@@ -2862,15 +2862,19 @@ var (
 	reNoOp = regexp.MustCompile(`(\d+(?:\.\d+)?%?)\s*(?:→|->|⇒|to)\s*(\d+(?:\.\d+)?%?)`)
 	// reCountLine: a tally, not a change ("Over 250 items buffed",
 	// "▲ Paladin (3 changes)").
-	reCountLine = regexp.MustCompile(`(?i)^(over|more than|nearly|about|around)?\s*\d+\+?\s+(items?|changes?|buffs?|nerfs?|abilities|talents?|spells?|cards?|heroes|champions?|agents?|weapons?)\b|\(\d+ changes?\)`)
+	reCountLine = regexp.MustCompile(`(?i)^(over|more than|nearly|about|around)?\s*\d+\+?\s+(more\s+)?(items?|changes?|buffs?|nerfs?|abilities|talents?|spells?|cards?|heroes|champions?|agents?|weapons?)\b|\(\d+ changes?\)`)
 	// reTeaser: a link to another article, not a change ("Related
 	// Articles: Warden buffs … coming soon").
 	reTeaser = regexp.MustCompile(`(?i)related articles?|coming soon|read more|learn more|^see also`)
 )
 
+// reStatFirst: a change that starts with the stat, not the thing
+// ("Damage Reduction", "First draw time increased"; R9).
+var reStatFirst = regexp.MustCompile(`(?i)^(increased|decreased|reduced|raised|lowered|damage( reduction| mitigated)?|cooldown|duration|range|cost|first draw|fire rate|reload|movement speed|attack speed)\b`)
+
 // ChangeLineOK: a change line may be shown as a change.
 func ChangeLineOK(t string) bool {
-	if reTeaser.MatchString(t) || reCountLine.MatchString(strings.TrimLeft(t, "▲▼ ")) {
+	if reTeaser.MatchString(t) || reCountLine.MatchString(strings.TrimLeft(t, "▲▼ ")) || reStatFirst.MatchString(strings.TrimLeft(t, "▲▼ ")) {
 		return false
 	}
 	if ms := reNoOp.FindAllStringSubmatch(t, -1); len(ms) > 0 {

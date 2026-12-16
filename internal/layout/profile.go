@@ -256,6 +256,9 @@ func canonTab(id int) int {
 // Catch Up.
 func validTab(b briefing.Briefing, tab int) int {
 	tab = canonTab(tab)
+	if pageReachable(b, tab) {
+		return tab
+	}
 	for _, t := range gameTabs(b) {
 		if t.id == tab {
 			return tab

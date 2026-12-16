@@ -199,6 +199,11 @@ func ExtractHighlights(raw string, max int) []string {
 // Apex, Overwatch): a key or slot, a dash or colon, its name.
 var reAbilityHeading = regexp.MustCompile(`^(Q|W|E|R|C|X|Passive|Innate|Ultimate|Tactical|Signature|Ability \d|Primary Fire|Secondary Fire)\s*[-–—:]\s*\S`)
 
+// reCategoryTail: a heading that's a category by its last word ("WEAPONS
+// UPDATES", "Class Changes", "Agent Adjustments"; QA v0.93.7: VALORANT's
+// "WEAPONS UPDATES, Warden").
+var reCategoryTail = regexp.MustCompile(`(?i)\b(updates?|changes?|adjustments?|notes?|fixes|tuning|balance|improvements?)$`)
+
 // reHeadingLevel: an HTML or BBCode heading's level.
 var reHeadingLevel = regexp.MustCompile(`(?i)(?:<h|\[h)([1-6])`)
 
@@ -215,6 +220,9 @@ func headingPath(path map[int]string) string {
 	}
 	var out []string
 	for _, l := range lv {
+		if len(out) > 0 && strings.EqualFold(out[len(out)-1], path[l]) {
+			continue // "Necromancer, Necromancer" (QA v0.93.7, Diablo IV)
+		}
 		out = append(out, path[l])
 	}
 	return strings.Join(out, ", ")
@@ -234,7 +242,7 @@ func headingSubject(h string) string {
 	if reAbilityHeading.MatchString(h) && len(w) <= 6 && len([]rune(h)) <= 40 {
 		return h // "Q - Icathian Rain", "Passive - Dirty Fighting", "Tactical: Grapple"
 	}
-	if len(w) == 0 || len(w) > 3 || len([]rune(h)) > 28 || reGenericHeading.MatchString(h) {
+	if len(w) == 0 || len(w) > 3 || len([]rune(h)) > 28 || reGenericHeading.MatchString(h) || reCategoryTail.MatchString(h) {
 		return ""
 	}
 	r := []rune(h)

@@ -23,13 +23,25 @@ func TestEveryMenuRouteOnce(t *testing.T) {
 			}
 			seen[tb.ID] = tb.Label
 		}
-		if len(empty) < len(g.Dests)+1 {
-			t.Errorf("%s: %d tabs with no news, menu has %d destinations", k, len(empty), len(g.Dests))
+		menu := simpleMenu(g)
+		if len(empty) < len(menu)+1 {
+			t.Errorf("%s: %d tabs with no news, menu has %d", k, len(empty), len(menu))
 		}
-		for i, d := range g.Dests {
-			if empty[i+1].Label != DestLabel(d) {
-				t.Errorf("%s: tab %d is %q, profile says %q", k, i+1, empty[i+1].Label, DestLabel(d))
+		for j, i := range menu {
+			if empty[j+1].Label != DestLabel(g.Dests[i]) {
+				t.Errorf("%s: tab %d is %q, menu says %q", k, j+1, empty[j+1].Label, DestLabel(g.Dests[i]))
 			}
+		}
+		// Simple (founder, 2026-12-16): Discover, at most four, Patch Notes;
+		// a game's own Side Quests may follow.
+		n := 0
+		for _, tb := range empty {
+			if tb.ID != TabSideQuests && tb.ID != TabPartners {
+				n++
+			}
+		}
+		if n > menuMax+2 {
+			t.Errorf("%s: %d tabs", k, n)
 		}
 	}
 }
@@ -38,8 +50,8 @@ func TestEveryMenuRouteOnce(t *testing.T) {
 // mode on each menu button.
 func TestModeOnTheButton(t *testing.T) {
 	want := map[string][]string{
-		"steam-1938090":    {"Meta & Loadouts · Warzone", "Weapon Builds · Multiplayer", "Zombies Guides · Zombies", "Patch Notes · All modes"},
-		"steam-271590":     {"Weekly Bonuses · Online", "Mods · Story", "Secrets & Guides · Story"},
+		"steam-1938090":    {"Meta & Loadouts · Warzone", "Weapon Builds · Multiplayer", "Patch Notes · All modes"},
+		"steam-271590":     {"Weekly Bonuses · Online", "Mods · Story"},
 		"steam-1174180":    {"Mods · Story", "Bonuses · Online"},
 		"bnet-hearthstone": {"Meta Decks"},
 	}

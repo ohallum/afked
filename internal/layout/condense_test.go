@@ -114,15 +114,16 @@ func TestCatchUpShowsTheWholeSummary(t *testing.T) {
 	if p := briefing.Compose(b, catchNow); len(p.CatchUp) == 0 {
 		t.Skip("no catch-up row for the synthetic story")
 	}
-	// Closed, it sums up every change; opened, it gives their sizes.
-	p := briefing.Compose(b, catchNow)
+	// Since 2026-12-16 the update is Discover's first block: it sums up
+	// every change, each named once (founder: update changes first).
 	tx := strings.Join(strings.Fields(allText(Build(b, UIState{}, ApproxMeasurer{}, 440, 1e5, catchNow))), " ")
-	if !strings.Contains(tx, "▲ Mage and Priest absorbs, Warlock Drain Life") {
-		t.Fatalf("the catch-up doesn't sum up: %s", tx)
+	for _, want := range []string{"Latest patch ·", "Mage Ice Barrier", "Priest Power Word: Shield", "Warlock Drain Life"} {
+		if !strings.Contains(tx, want) {
+			t.Fatalf("missing %q: %s", want, tx)
+		}
 	}
-	open := strings.Join(strings.Fields(allText(Build(b, UIState{Expanded: map[int]bool{p.CatchUp[0].Index: true}}, ApproxMeasurer{}, 440, 1e5, catchNow))), " ")
-	if !strings.Contains(open, "Warlock Drain Life (up to +20%)") {
-		t.Fatalf("opened, the row gives each change's size: %s", open)
+	if strings.Count(tx, "Priest Power Word: Shield") > 1 {
+		t.Fatalf("a change said twice: %s", tx)
 	}
 }
 

@@ -656,6 +656,28 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		if !vidsFirst {
 			drawVids(map[string]string{"meta": "Meta videos", "guides": "Guide videos"}[id])
 		}
+		// An empty events page that its menu names (Diablo IV's "Season &
+		// Events", WoW Forever's "Events & Resets") shows the game's own
+		// season and holiday posts (QA v0.93.7 B117: Season 16 live, page
+		// empty). A page that can be filled is filled (founder, 2026-12-16).
+		filledEvents := false
+		if tab == TabEvents && len(tabIdx) == 0 && len(lib) == 0 {
+			if d, ok := destFor(b, TabEvents); ok {
+				d.Subs = append(d.Subs, "season", "holiday", "festival", "event", "reset", "winter veil", "winterfest")
+				for k, i := range destStories(b, d) {
+					if k == 6 {
+						break
+					}
+					ops, h, hits := card(m, b.Stories[i], i, st, inner, now)
+					addOps(ops, pad, cyy)
+					for _, h2 := range hits {
+						addHit(h2, pad, cyy)
+					}
+					cyy += h + 10
+					filledEvents = true
+				}
+			}
+		}
 		noMeta := false
 		if id == "meta" && len(tabIdx) == 0 && len(lib) == 0 && len(vids) == 0 && b.ClassBuilds == nil {
 			mb := briefing.MetaFor(b)
@@ -686,7 +708,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 				}
 			}
 		}
-		if noMeta || (len(tabIdx) == 0 && len(lib) == 0 && len(vids) == 0 && id != "meta" && id != "guides" && !(id == "updates" && b.LatestPatch != nil)) {
+		if noMeta || (!filledEvents && len(tabIdx) == 0 && len(lib) == 0 && len(vids) == 0 && id != "meta" && id != "guides" && !(id == "updates" && b.LatestPatch != nil)) {
 			msg := "Nothing here in the last 30 days. AFKed checks this game's sources every launch."
 			if noMeta {
 				// Audit 2026-12-14 P1-4: an honest empty Meta, never an

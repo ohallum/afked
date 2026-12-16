@@ -247,7 +247,7 @@ func TestCommunityPlacesInToolkit(t *testing.T) {
 	C := Build(b, UIState{Tab: tabID("reddit")}, ApproxMeasurer{}, 760, 3000, now)
 	ptr := false
 	for _, h := range C.Hits {
-		ptr = ptr || (h.Action == ActTab && h.Index == TabToolkit && h.Y > 100)
+		ptr = ptr || (h.Action == ActTab && h.Index == TabToolkit && h.InContent)
 	}
 	if strings.Contains(allText(C), "WoW Forever Discord") || !ptr {
 		t.Fatal("Community points to Toolkit instead of repeating the links")

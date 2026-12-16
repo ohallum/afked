@@ -1991,3 +1991,127 @@ func SinceAway(b Briefing, rows []CatchRow) []CatchRow {
 	}
 	return out
 }
+
+// SizedChanges: a story's named changes with their sizes ("▲ Akshan, E -
+// Heroic Swing 8 → 12"), the headline's first.
+func SizedChanges(s Story) []string { return sizedLines(s) }
+
+// PatchFirstLines: what the top of every game's Discover says about its
+// latest update (founder, 2026-12-16: "the update changes … should always
+// be the top thing"): the TL;DR, else its named, sized changes, else its
+// highlights that carry numbers, else its first highlights. At most n.
+func PatchFirstLines(p *Story, n int) []string {
+	if p == nil {
+		return nil
+	}
+	var out []string
+	add := func(ls []string) {
+		for _, l := range ls {
+			if len(out) == n {
+				return
+			}
+			if l = strings.TrimSpace(l); l != "" && ChangeLineOK(strings.TrimLeft(l, "▲▼✓ ")) && !reOtherCount.MatchString(l) && !reNotAChange.MatchString(l) {
+				out = append(out, l)
+			}
+		}
+	}
+	// One named, sized change a line ("▲ Priest Power Word: Shield (up to
+	// +30%)"), those with numbers first and only those when there are two
+	// (WoW Forever's "Some stealth", "The official notes" named nothing),
+	// else the card's summary, else the TL;DR.
+	var withN, without []string
+	for _, l := range sizedLines(*p) {
+		if reAnyDigit.MatchString(l) {
+			withN = append(withN, l)
+		} else {
+			without = append(without, l)
+		}
+	}
+	add(withN)
+	if len(withN) < 2 {
+		add(without)
+	}
+	if len(out) == 0 {
+		if sum := CardSummary(*p); sum != "" {
+			add([]string{sum})
+		}
+	}
+	if len(out) == 0 {
+		add(PatchTLDR(p))
+	}
+	if len(out) == 0 {
+		var num []string
+		for _, h := range p.Highlights {
+			if reAnyDigit.MatchString(h) {
+				num = append(num, h)
+			}
+		}
+		add(num)
+	}
+	if len(out) == 0 {
+		add(p.Highlights)
+	}
+	if len(out) == 0 && p.Summary != "" {
+		add([]string{sources.Truncate(p.Summary, 220)})
+	}
+	return out
+}
+
+var reAnyDigit = regexp.MustCompile(`\d`)
+
+// reNotAChange: a link, a comment label or a heading, not a change.
+var reNotAChange = regexp.MustCompile(`(?i)read (the )?(full|more)|full (announcement|patch notes)|click here|dev comment|^[▲▼✓ ]*(removed|added|new|old|minion updates|card updates)\s*:?\s*$`)
+
+// reOtherCount: a tally line that names nothing ("1 other change").
+var reOtherCount = regexp.MustCompile(`(?i)^\d+ (other|more) (changes?|fix(es)?|updates?)\.?$`)
+
+// reUpdateTitle: a post about an update of the game itself.
+var reUpdateTitle = regexp.MustCompile(`(?i)\b(patch(es)?( notes)?|hotfix(es)?|update \d|updates? (notes|\d)|latest update|game update|release notes|version \d|v\d+\.\d|season \d+ (reloaded|update|patch)|title update|balance (post|update|changes))\b|\b\d+\.\d+(\.\d+)*[a-z]?\b.{0,24}\b(full release|release|is (here|live|out)|launch(es|ed)?)\b`)
+
+// TopPatch: the update Discover leads with (founder, 2026-12-16: the
+// latest update's changes first on every game). The briefing's latest
+// patch, else the newest post that is an update of the game: its own
+// notes or hotfixes, from the developer or the press (WoW Forever's
+// hotfixes are Wowhead's), in the stories or the developer's recent posts.
+func (b Briefing) TopPatch() *Story {
+	if b.LatestPatch != nil {
+		return b.LatestPatch
+	}
+	var best *Story
+	consider := func(list []Story) {
+		for i := range list {
+			s := &list[i]
+			if s.Sponsored || s.Published.IsZero() || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) {
+				continue
+			}
+			switch intel.TypeOf(s.Item) {
+			case intel.TypeTrailer, intel.TypeVideo, intel.TypeStore, intel.TypeEsports, intel.TypePlatform:
+				continue
+			}
+			// Newest day first; the same day, the post that names more
+			// sized changes (WoW Forever's Dec 15 hotfixes over the same
+			// day's item-buff article).
+			if best == nil || dayOf(s.Published) > dayOf(best.Published) ||
+				(dayOf(s.Published) == dayOf(best.Published) && sizedCount(*s) > sizedCount(*best)) {
+				best = s
+			}
+		}
+	}
+	consider(b.Stories)
+	consider(b.Announced)
+	return best
+}
+
+
+func dayOf(t time.Time) int { y, m, d := t.Date(); return y*400 + int(m)*32 + d }
+
+// sizedCount: how many named changes with numbers a story gives.
+func sizedCount(s Story) int {
+	n := 0
+	for _, l := range sizedLines(s) {
+		if reAnyDigit.MatchString(l) {
+			n++
+		}
+	}
+	return n
+}

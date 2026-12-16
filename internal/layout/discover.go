@@ -150,3 +150,93 @@ func discoverFold(m Measurer, b briefing.Briefing, st UIState, shown map[int]boo
 	}
 	return ops, y, hits
 }
+
+// latestPatchTop: the first block on every game's Discover (founder,
+// 2026-12-16): "Latest patch · Tue Dec 15", the update's name and its
+// named changes, even when it's older than the last session. Opens the
+// game's Patch Notes.
+func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op, float64, []Hit) {
+	p := b.TopPatch()
+	if p == nil {
+		return nil, 0, nil
+	}
+	T := Theme
+	ip := 16.0
+	var ops []Op
+	y := ip
+	lbl := "Latest patch · " + p.Published.In(now.Location()).Format("Mon Jan 2")
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: lbl, Font: FontSmallB, Color: T.AccentSoft})
+	if p.Fresh || (b.LatestPatchNew && !b.IsViewed(*p)) {
+		x := ip + m.Width(lbl, FontSmallB) + 10
+		nw := m.Width("NEW", FontBadge) + 12
+		ops = append(ops,
+			Op{Kind: OpRoundRect, X: x, Y: y - 1, W: nw, H: 20, Radius: 4, Fill: Mix(T.Success, T.CardHighlight, 0.2)},
+			Op{Kind: OpText, X: x + 6, Y: y + 1, Text: "NEW", Font: FontBadge, Color: T.Success})
+	}
+	y += lineH(FontSmallB) + 4
+	for _, ln := range Wrap(m, briefing.TidyHeadline(p.Title, b.GameName), FontTitle, w-2*ip, 2) {
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontTitle, Color: T.Text})
+		y += lineH(FontTitle)
+	}
+	y += 6
+	for _, l := range briefing.PatchFirstLines(p, 5) {
+		col := T.Text
+		switch {
+		case strings.HasPrefix(l, "▲"):
+			col = T.Success
+		case strings.HasPrefix(l, "▼"):
+			col = T.Danger
+		}
+		for k, ln := range Wrap(m, l, FontBody, w-2*ip, 2) {
+			c := T.Text
+			if k == 0 {
+				c = col
+			}
+			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: c})
+			y += lineH(FontBody)
+		}
+	}
+	src := p.Source
+	more := " · Read all the changes →"
+	if hasUpdatesTab(b) {
+		more = " · All changes in Patch Notes →"
+	}
+	ops = append(ops, Op{Kind: OpText, X: ip, Y: y + 4, Text: src + more, Font: FontSmall, Color: T.Text2})
+	y += lineH(FontSmall) + 4 + ip
+	ops = append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: T.CardHighlight, Border: T.Divider, HasBorder: true}}, ops...)
+	hit := Hit{X: 0, Y: 0, W: w, H: y, Action: ActOpen, Index: briefing.PatchIndex, Key: true, Tip: "Read all the changes"}
+	if b.LatestPatch == nil {
+		hit = Hit{X: 0, Y: 0, W: w, H: y, Action: ActOpen, Index: storyIndex(b, p), URL: p.URL, Key: true, Tip: "Read all the changes"}
+		if hit.Index >= 0 {
+			hit.URL = ""
+		}
+	}
+	if hasUpdatesTab(b) {
+		hit = Hit{X: 0, Y: 0, W: w, H: y, Action: ActTab, Index: patchRoute(b), Key: true, Tip: "All changes in Patch Notes"}
+	}
+	return ops, y, []Hit{hit}
+}
+
+// patchRoute: where a game's patch notes live (its menu's Patch Notes, or
+// Discover's own patches for a game without a menu).
+func patchRoute(b briefing.Briefing) int {
+	if g, ok := navFor(b.GameKey); ok {
+		for i, d := range g.Dests {
+			if d.Key == "patch" {
+				return destRoute(g, i)
+			}
+		}
+	}
+	return secIndex("updates") + 1
+}
+
+// storyIndex: where a story sits in the briefing's stories (-3 when it
+// isn't one of them: opened by its link).
+func storyIndex(b briefing.Briefing, p *briefing.Story) int {
+	for i := range b.Stories {
+		if b.Stories[i].ID == p.ID {
+			return i
+		}
+	}
+	return -3
+}

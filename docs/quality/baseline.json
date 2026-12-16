@@ -15,7 +15,8 @@
     "R6.duplicate-sentence": 0,
     "R1.catchup-block": 0,
     "R6.html-entity": 0,
-    "R9.change-named": 0
+    "R9.change-named": 0,
+    "R10.update-first": 0
   },
   "zero": [
     "R1.card-gameplay",
@@ -26,7 +27,8 @@
     "R1.catchup-block",
     "R6.html-entity",
     "R4.count-without-rows",
-    "R9.change-named"
+    "R9.change-named",
+    "R10.update-first"
   ],
   "note": "Live CI run 49584859251 (v0.92.0, 156 games). Zero rules stay at 0; the others may only go down. v0.93: R1.catchup-block, R6.html-entity, R4.count-without-rows added to zero."
 }

@@ -61,18 +61,76 @@ func hasDest(g nav.Game, key string) bool {
 	return false
 }
 
-// adaptiveTabs: Discover, the game's destinations, then the utilities
-// (Watch, Community when there's talk, Toolkit).
+// adaptiveTabs: simple menus (founder, 2026-12-16: "I want adaptive
+// menus, but simple"): Discover, at most four of the game's own
+// destinations and its Patch Notes. Watch, Community and Toolkit aren't
+// tabs (D28): Worth Watching and the community links live on Discover,
+// Toolkit is a header icon; their pages stay reachable (pageReachable).
+// A game's own Side Quests stay its tab (founder, 2026-12-14).
 func adaptiveTabs(b briefing.Briefing, g nav.Game, groups [][]int) []tabDef {
 	tabs := []tabDef{{0, "Discover"}}
+	for _, i := range simpleMenu(g) {
+		tabs = append(tabs, tabDef{destRoute(g, i), DestLabel(g.Dests[i])})
+	}
+	return tabs
+}
+
+// menuMax: the most destinations a menu shows besides Discover and its
+// Patch Notes.
+const menuMax = 4
+
+// dropFirst: the kinds a full menu gives up first, in order.
+var dropFirst = []string{"optimize", "esports", "maps", "building", "economy", "guides", "farming", "strats", "ranked"}
+
+// simpleMenu: which of a game's destinations its menu shows, in the
+// spec's order: its Mods or Add-ons (CurseForge, Modrinth: founder,
+// 2026-12-16), its core kinds, then the kinds in dropFirst from the last
+// given up, at most menuMax; then its Patch Notes.
+func simpleMenu(g nav.Game) []int {
+	rank := map[string]int{}
+	for i, k := range dropFirst {
+		rank[k] = i + 1 // higher: kept longer (dropFirst lists the first to go)
+	}
+	var core, low []int
 	for i, d := range g.Dests {
-		tabs = append(tabs, tabDef{destRoute(g, i), DestLabel(d)})
+		switch {
+		case d.Key == "patch":
+		case d.Key == "mods" || rank[d.Key] == 0:
+			core = append(core, i)
+		default:
+			low = append(low, i)
+		}
 	}
-	tabs = append(tabs, tabDef{TabWatch, tabLabels["watch"]})
-	if id := tabID("reddit"); tabHasContent(b, groups, id) || len(b.RedditLinks)+len(b.Communities) > 0 {
-		tabs = append(tabs, tabDef{id, tabLabels["reddit"]})
+	for a := 1; a < len(low); a++ { // most kept first, spec order among equals
+		for c := a; c > 0 && rank[g.Dests[low[c]].Key] > rank[g.Dests[low[c-1]].Key]; c-- {
+			low[c], low[c-1] = low[c-1], low[c]
+		}
 	}
-	return append(tabs, tabDef{TabToolkit, tabLabels["toolkit"]})
+	keep := append(core, low...)
+	if len(keep) > menuMax {
+		keep = keep[:menuMax]
+	}
+	for i, d := range g.Dests {
+		if d.Key == "patch" {
+			keep = append(keep, i)
+			break
+		}
+	}
+	for a := 1; a < len(keep); a++ { // back to the spec's order
+		for c := a; c > 0 && keep[c] < keep[c-1]; c-- {
+			keep[c], keep[c-1] = keep[c-1], keep[c]
+		}
+	}
+	return keep
+}
+
+// pageReachable: pages that aren't tabs on a simple menu but still open
+// from Discover's links and the header (Watch, Community, Toolkit).
+func pageReachable(b briefing.Briefing, tab int) bool {
+	if _, ok := navFor(b.GameKey); !ok {
+		return false
+	}
+	return tab == TabWatch || tab == TabToolkit || tab == tabID("reddit")
 }
 
 // destFor: the destination behind a route on this game's menu.
@@ -133,13 +191,56 @@ func destMatcher(d nav.Dest) *regexp.Regexp {
 
 // destStories: this game's stories about a topic destination.
 func destStories(b briefing.Briefing, d nav.Dest) []int {
+	// The game's own name matches every headline ("Forever-compatible
+	// addons" matched every WoW Forever story): never a topic word.
+	var subs []string
+	game := strings.ToLower(b.GameName + " " + b.GameKey)
+	for _, sub := range d.Subs {
+		var kept []string
+		for _, w := range strings.Fields(sub) {
+			lw := strings.ToLower(strings.Trim(w, "-:,.()"))
+			for _, part := range strings.Split(lw, "-") {
+				if part != "" && strings.Contains(game, part) {
+					lw = ""
+				}
+			}
+			if lw != "" {
+				kept = append(kept, w)
+			}
+		}
+		subs = append(subs, strings.Join(kept, " "))
+	}
+	d.Subs = subs
 	re := destMatcher(d)
 	if re == nil {
 		return nil
 	}
 	var out []int
 	for i, s := range b.Stories {
-		if re.MatchString(s.Title + " " + s.Summary) {
+		// The headline must be about it: a gold-farming article that
+		// mentions addons in passing isn't an Add-ons story (QA v0.93.7
+		// B118).
+		if re.MatchString(s.Title) && !isVideoStory(s) {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+func isVideoStory(s briefing.Story) bool {
+	return s.Kind == "video" || strings.Contains(s.URL, "youtube.com/watch")
+}
+
+// reModSites: where a game's mods and add-ons live.
+var reModSites = regexp.MustCompile(`(?i)curseforge|modrinth|nexus ?mods|wago|wowinterface|thunderstore|mod\.io|planet minecraft`)
+
+// modSites: the game's Toolkit resources that are mod or add-on sites,
+// for the top of its Mods/Add-ons page (founder, 2026-12-16: "add-ons
+// should go to CurseForge").
+func modSites(b briefing.Briefing) []int {
+	var out []int
+	for i, r := range b.Resources {
+		if reModSites.MatchString(r.Name + " " + r.URL) {
 			out = append(out, i)
 		}
 	}
@@ -181,8 +282,28 @@ func topicPage(b briefing.Briefing, d nav.Dest, st UIState, m Measurer, inner fl
 		}
 		y += 10
 	}
+	if d.Key == "mods" {
+		for _, i := range modSites(b) {
+			r := b.Resources[i]
+			lines := Wrap(m, r.Name+" →", FontBodyB(), inner-28, 1)
+			desc := Wrap(m, r.Desc, FontSmall, inner-28, 2)
+			h := float64(len(lines))*lineH(FontBodyB()) + float64(len(desc))*lineH(FontSmall) + 22
+			ops = append(ops, Op{Kind: OpRoundRect, X: 0, Y: y, W: inner, H: h, Radius: 8, Fill: Mix(actionPurple, T.CardBg, 0.22), Border: actionPurple, HasBorder: true})
+			yy := y + 10
+			for _, ln := range lines {
+				ops = append(ops, Op{Kind: OpText, X: 14, Y: yy, Text: ln, Font: FontBodyB(), Color: T.Text})
+				yy += lineH(FontBodyB())
+			}
+			for _, ln := range desc {
+				ops = append(ops, Op{Kind: OpText, X: 14, Y: yy, Text: ln, Font: FontSmall, Color: T.Text2})
+				yy += lineH(FontSmall)
+			}
+			hits = append(hits, Hit{X: 0, Y: y, W: inner, H: h, Action: ActOpen, Index: -3, URL: r.URL})
+			y += h + 10
+		}
+	}
 	idx := destStories(b, d)
-	if len(idx) == 0 {
+	if len(idx) == 0 && !(d.Key == "mods" && len(modSites(b)) > 0) {
 		lines := Wrap(m, destEmpty(b, d.Label, now), FontBody, inner-28, 3)
 		h := float64(len(lines))*lineH(FontBody) + 20
 		ops = append(ops, Op{Kind: OpRoundRect, X: 0, Y: y, W: inner, H: h, Radius: 8, Fill: T.CardBg, Border: T.Divider, HasBorder: true})

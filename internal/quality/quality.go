@@ -36,6 +36,7 @@ const (
 	RDupSentence  = "R6.duplicate-sentence"
 	REntity       = "R6.html-entity"  // no "&#39;", "&amp;" on any screen
 	RChangeNamed  = "R9.change-named" // every ▲/▼ change names its subject; no equal numbers, tallies or teasers
+	RUpdateFirst  = "R10.update-first" // Discover opens with the latest update when the game has one
 )
 
 // reUnnamedChange: a change that starts with the stat, not the thing
@@ -59,6 +60,7 @@ var Rules = []struct{ ID, What string }{
 	{RDupSentence, "no sentence appears twice on one screen"},
 	{REntity, "no HTML entity (&#39;, &amp;) on any screen"},
 	{RChangeNamed, "every ▲/▼ change names what changed; no equal numbers, tallies or teasers"},
+	{RUpdateFirst, "Discover's first block is the latest update when the game has one"},
 }
 
 // Finding is one rule broken on one game.
@@ -168,6 +170,21 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 
 	// Screens: tabs, header counts, Meta, duplicates.
 	screens := layout.Render(b, now)
+	// R10 (founder, 2026-12-16): the latest update comes first.
+	if b.TopPatch() != nil && len(screens) > 0 {
+		lp, first := -1, -1
+		for i, l := range screens[0].Content {
+			if strings.HasPrefix(l, "Latest patch · ") && lp < 0 {
+				lp = i
+			}
+			if first < 0 && (l == "Coming up" || l == "While you were AFK" || l == "From the archive" || strings.HasPrefix(l, "Nothing to catch up") || strings.HasPrefix(l, "No balance changes") || strings.HasPrefix(l, "New: ")) {
+				first = i
+			}
+		}
+		if lp < 0 || (first >= 0 && first < lp) {
+			add(RUpdateFirst, "Discover: the latest update (%q) isn't the first block", clip(b.TopPatch().Title))
+		}
+	}
 	var shown strings.Builder // everything on every screen
 	for _, sc := range screens {
 		shown.WriteString(strings.Join(sc.Content, " ") + "\n")

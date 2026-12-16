@@ -92,6 +92,26 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			ops, h := awayHeader(m, b, inner, now)
 			add(ops, pad, cy)
 			cy += h + 10
+			// The latest update's changes come first on every game, even
+			// when it's older than the last session (founder, 2026-12-16).
+			if pops, ph, phits := latestPatchTop(m, b, inner, now); ph > 0 {
+				add(pops, pad, cy)
+				for _, x := range phits {
+					addHit(x, pad, cy)
+				}
+				cy += ph + 12
+				plan.CatchUp = withoutPatch(b, plan.CatchUp)
+				if plan.Used == nil {
+					plan.Used = map[int]bool{}
+				}
+				tp := b.TopPatch()
+				for i, s := range b.Stories {
+					if s.ID == tp.ID || s.URL == tp.URL {
+						plan.Used[i] = true // said once
+					}
+				}
+				plan.Used[briefing.PatchIndex] = true
+			}
 			if fops, fh, fhits := freshStrip(m, b, st, inner); fh > 0 {
 				add(fops, pad, cy)
 				for _, x := range fhits {
@@ -459,6 +479,9 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		}
 		if b.Edge != nil {
 			shown[b.Edge.Index] = true
+		}
+		if b.LatestPatch != nil {
+			shown[briefing.PatchIndex] = true // the first block already
 		}
 		if fo, fh, fhits := discoverFold(m, b, st, shown, inner, now); fh > 0 {
 			cy += 6
@@ -1355,3 +1378,19 @@ func afkRows(b briefing.Briefing, rows []briefing.CatchRow) []briefing.CatchRow 
 // NothingSinceLine: nothing to catch up on since the last session (the
 // stories are videos, guides or older).
 const NothingSinceLine = "Nothing to catch up on since you last played."
+
+// withoutPatch drops the catch-up rows about the latest patch: it's
+// already the first block.
+func withoutPatch(b briefing.Briefing, rows []briefing.CatchRow) []briefing.CatchRow {
+	out := rows[:0:0]
+	for _, r := range rows {
+		if r.Index == briefing.PatchIndex {
+			continue
+		}
+		if tp := b.TopPatch(); r.Index >= 0 && r.Index < len(b.Stories) && tp != nil && (b.Stories[r.Index].ID == tp.ID || b.Stories[r.Index].URL == tp.URL) {
+			continue
+		}
+		out = append(out, r)
+	}
+	return out
+}
