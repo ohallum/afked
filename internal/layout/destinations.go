@@ -66,7 +66,7 @@ func hasDest(g nav.Game, key string) bool {
 func adaptiveTabs(b briefing.Briefing, g nav.Game, groups [][]int) []tabDef {
 	tabs := []tabDef{{0, "Discover"}}
 	for i, d := range g.Dests {
-		tabs = append(tabs, tabDef{destRoute(g, i), d.Label})
+		tabs = append(tabs, tabDef{destRoute(g, i), DestLabel(d)})
 	}
 	tabs = append(tabs, tabDef{TabWatch, tabLabels["watch"]})
 	if id := tabID("reddit"); tabHasContent(b, groups, id) || len(b.RedditLinks)+len(b.Communities) > 0 {
@@ -227,3 +227,13 @@ func modeOf(d nav.Dest) []string {
 // MetaTabID is the meta page's route, whatever a game's menu calls it
 // (the quality gate's R2 finds it by this).
 func MetaTabID() int { return secIndex("meta") + 1 }
+
+// DestLabel: a menu button's text. On a game with several modes the mode
+// is on the button itself ("Meta & Loadouts · Warzone"; founder,
+// 2026-12-15: "put the mode on each menu button itself").
+func DestLabel(d nav.Dest) string {
+	if d.Mode == "" {
+		return d.Label
+	}
+	return d.Label + " · " + d.Mode
+}

@@ -554,3 +554,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-15 | Adaptive menus: each profiled game's buttons come from its profile (Minecraft has no Meta; Hearthstone says Meta Decks; GTA leads with Weekly Bonuses; editions keep their own menus) | internal/nav:TestAcceptanceMenus |
 | 2026-12-15 | WoW Forever and Classic menus have no Mythic+ (Raids & Dungeons instead) | internal/nav:TestForeverHasNoMythicPlus |
 | 2026-12-15 | Every profiled menu: each button opens its own page, and the menu is the same with no news at all | internal/layout:TestEveryMenuRouteOnce |
+| 2026-12-15 | Ctrl+K works after close (X) and a tray or notification reopen: the reopen takes the keyboard (v0.93.1 QA) | internal/overlay:TestCtrlKAfterCloseAndTrayReopen |
+| 2026-12-15 | A hidden window shown by another program recovers (reopens properly or hides), so the header is never dead (v0.93.1 QA) | internal/overlay:TestForeignShowRecovers |
+| 2026-12-15 | Multi-mode games show the mode on each menu button ("Meta & Loadouts · Warzone") | internal/layout:TestModeOnTheButton |

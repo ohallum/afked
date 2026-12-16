@@ -120,6 +120,7 @@ const (
 	WM_PAINT          = 0x000F
 	WM_CLOSE          = 0x0010
 	WM_ERASEBKGND     = 0x0014
+	WM_SHOWWINDOW     = 0x0018
 	WM_SETCURSOR      = 0x0020
 	WM_MOUSEACTIVATE  = 0x0021
 	WM_TIMER          = 0x0113

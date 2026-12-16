@@ -32,6 +32,7 @@ import (
 const (
 	msgShow = winapi.WM_APP + 1 + iota
 	msgUpdate
+	msgWantKeys
 	msgHide
 	msgProgress
 	msgHotkey
@@ -98,6 +99,7 @@ type Callbacks struct {
 	Quit           func()                                                // Quit AFKed
 	NotifyGate     func(fullscreen, osQuiet bool) (bool, string)         // P0.8: may a pulse show now, and why not
 	ToggleLast     func() bool                                           // the shortcut's open/close when not switching to the icon
+	ShowLast       func() bool                                           // reopen the latest briefing (a window shown from outside AFKed recovers through it)
 	FocusSite      func(url string) bool                                 // a browser window already on this site: raise it
 	ToggleGameFav  func(key string)                                      // star a game for the side menu
 	FollowCreator  func(addr string) bool                                // follow a YouTube @handle / channel address
@@ -217,6 +219,7 @@ type Overlay struct {
 	loadShownAt   time.Time
 	beforeLoad    briefing.Briefing // what was on screen when Refresh showed the loading screen
 	cache         contentCache      // the page's content, drawn once for smooth scrolling
+	keysOnShow    bool              // the next show takes the keyboard (a reopen the player asked for: tray, notification, shortcut)
 	gliding       bool              // the wheel's glide is moving
 	glideTo       float64           // where it's going (scroll, DIPs)
 	scrolling     bool              // a scroll is under way: frames come from the content cache
@@ -382,6 +385,12 @@ func (o *Overlay) Notify(b briefing.Briefing) {
 
 // Hotkey: the reopen shortcut was pressed (any thread).
 func (o *Overlay) Hotkey() { winapi.PostMessage(o.hwnd, msgHotkey, 0, 0) }
+
+// WantKeys: the next show is a reopen the player asked for (tray "Open
+// latest briefing", the notification), so AFKed takes the keyboard and
+// Ctrl+K, Tab and the arrows work at once (v0.93.1 QA, 2026-12-15: after
+// X and a tray reopen, Ctrl+K did nothing until a tab was clicked).
+func (o *Overlay) WantKeys() { winapi.PostMessage(o.hwnd, msgWantKeys, 0, 0) }
 
 func bgr(c layout.Color) uint32 {
 	r, g, b := c.RGB()
@@ -710,6 +719,10 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 		o.quickFade(false)
 	}
 	winapi.ShowWindow(o.hwnd, winapi.SW_SHOWNOACTIVATE)
+	if o.keysOnShow {
+		o.keysOnShow = false
+		o.takeKeys()
+	}
 	if !was {
 		o.logOnScreen(b, "briefing")
 	}
@@ -805,6 +818,7 @@ func (o *Overlay) hide() {
 		winapi.ReleaseCapture()
 	}
 	o.textDrag, o.textUp, o.sbDrag, o.mdrag = false, false, false, false
+	o.keysOnShow = false
 	winapi.KillTimer(o.hwnd, scrollID)
 	o.loading, o.fading, o.readyPending = false, false, nil
 	winapi.KillTimer(o.hwnd, animID)
@@ -1726,6 +1740,28 @@ func wndProc(hwnd, msg, w, l uintptr) (ret uintptr) {
 			o.notifyClosed(*b)
 		}
 		return 0
+	case msgWantKeys:
+		o.keysOnShow = true
+		return 0
+	case winapi.WM_SHOWWINDOW:
+		// Shown from outside AFKed's own show paths (another program's
+		// ShowWindow): AFKed thought it was hidden and every header control
+		// was dead until a tray reopen (v0.93.1 QA). Every show of AFKed's
+		// own sets visible first, so this one is foreign: reopen properly,
+		// or hide again when there's nothing to show.
+		if w != 0 && !o.visible {
+			if o.CB.ShowLast != nil {
+				o.keysOnShow = true
+				safe.Go("o.CB.ShowLast", func() {
+					if !o.CB.ShowLast() {
+						o.Hide()
+					}
+				})
+			} else {
+				winapi.PostMessage(hwnd, msgHide, 0, 0)
+			}
+		}
+		break
 	case msgHotkey:
 		// With Time to Play set to minimize (the default), the shortcut
 		// switches between the full overlay and the small icon (founder,
@@ -1743,6 +1779,9 @@ func wndProc(hwnd, msg, w, l uintptr) (ret uintptr) {
 			return 0
 		}
 		if o.CB.ToggleLast != nil {
+			// Reopened by the shortcut outside a game: take the keyboard.
+			// Over a game the game keeps it (a tab click hands it over).
+			o.keysOnShow = !o.visible && o.gameWindow() == 0
 			safe.Go("o.CB.ToggleLast", func() { o.CB.ToggleLast() })
 		}
 		return 0

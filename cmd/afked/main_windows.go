@@ -583,6 +583,7 @@ func main() {
 		}
 		switch id {
 		case cmdShow:
+			ov.WantKeys() // a reopen the player asked for: Ctrl+K works at once
 			a.ShowLast()
 		case cmdPause:
 			a.SetPaused(!a.Paused())
@@ -845,10 +846,12 @@ func main() {
 			safe.Go("a.UnmuteAndShow", func() { a.UnmuteAndShow(context.Background(), k) })
 			return
 		}
+		ov.WantKeys()
 		a.ShowLast()
 	}
 	// Alt+Shift+A: bring the briefing back (or close it), any time.
 	ov.CB.ToggleLast = a.ToggleLast
+	ov.CB.ShowLast = a.ShowLast // a window shown from outside AFKed reopens properly
 	ov.CB.NotifyDeliver = a.NotifyDeliver
 	ov.CB.NotifyShown = a.NotifyShown
 	ov.CB.ToggleGameFav = a.ToggleGameFavorite

@@ -25,8 +25,30 @@ func TestEveryMenuRouteOnce(t *testing.T) {
 			t.Errorf("%s: %d tabs with no news, menu has %d destinations", k, len(empty), len(g.Dests))
 		}
 		for i, d := range g.Dests {
-			if empty[i+1].Label != d.Label {
-				t.Errorf("%s: tab %d is %q, profile says %q", k, i+1, empty[i+1].Label, d.Label)
+			if empty[i+1].Label != DestLabel(d) {
+				t.Errorf("%s: tab %d is %q, profile says %q", k, i+1, empty[i+1].Label, DestLabel(d))
+			}
+		}
+	}
+}
+
+// TestModeOnTheButton (founder, 2026-12-15): multi-mode games carry the
+// mode on each menu button.
+func TestModeOnTheButton(t *testing.T) {
+	want := map[string][]string{
+		"steam-1938090":    {"Meta & Loadouts · Warzone", "Weapon Builds · Multiplayer", "Zombies Guides · Zombies", "Patch Notes · All modes"},
+		"steam-271590":     {"Weekly Bonuses · Online", "Mods · Story", "Secrets & Guides · Story"},
+		"steam-1174180":    {"Mods · Story", "Bonuses · Online"},
+		"bnet-hearthstone": {"Meta Decks"},
+	}
+	for key, labels := range want {
+		got := map[string]bool{}
+		for _, tb := range Tabs(briefing.Briefing{GameKey: key, GameName: key}) {
+			got[tb.Label] = true
+		}
+		for _, l := range labels {
+			if !got[l] {
+				t.Errorf("%s: no button %q", key, l)
 			}
 		}
 	}
