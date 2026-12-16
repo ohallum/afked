@@ -1128,3 +1128,6 @@ Done so far (local, not on main): menus from adaptive_nav_config.json for 117 ca
 
 ## 2026-12-15 — v0.93.2 (drop 2): adaptive menus
 Menus from data (spec config + QA's all-games file) for 118 catalog keys; combined multi-mode menus; honest empty pages. Next: v0.93.3 Discover merge + Coming up (branch d29-discover).
+
+## 2026-12-15 — v0.93.3: v0.93.1 QA fixes
+Ctrl+K after reopen, foreign-show recovery, mode on menu buttons. Discover + Coming up moves to v0.93.4 (waiting on two founder decisions).

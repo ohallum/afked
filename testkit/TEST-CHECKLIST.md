@@ -415,3 +415,10 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 3. Call of Duty: Meta & Loadouts, Patch Notes, Ranked, Events, Optimize, Weapon Builds, Zombies Guides; Weapon Builds says "Multiplayer" at the top.
 4. Hearthstone: Meta Decks. WoW: Raids & Mythic+. WoW Forever: Raids & Dungeons, no Mythic+ anywhere in the menu.
 5. Same tabs on two consecutive opens, and with the PC offline (sources failing): empty pages say "Couldn't check…", tabs don't disappear.
+
+## AS. v0.93.3: v0.93.1 QA fixes
+1. Open a briefing, close it with X, right-click the tray icon › Open latest briefing, press Ctrl+K at once (no click): search opens.
+2. Same with the notification's click, and with Alt+Shift+A from the desktop (no game in front).
+3. Over a running game, Alt+Shift+A reopens without taking the game's keyboard; click a tab, then Ctrl+K opens search.
+4. Hide AFKed, then show its window from outside (any tool that calls ShowWindow on it): the briefing reopens and every header control (X included) responds.
+5. Call of Duty buttons read "Meta & Loadouts · Warzone", "Weapon Builds · Multiplayer", "Zombies Guides · Zombies"; GTA V "Weekly Bonuses · Online", "Mods · Story".

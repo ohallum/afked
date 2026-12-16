@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.93.3",
+  "date": "2026-12-15",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Ctrl+K opens search right after you reopen AFKed from the tray or a notification"
+   },
+   {
+    "kind": "fix",
+    "text": "AFKed's buttons keep working if another program brings its window back"
+   },
+   {
+    "kind": "new",
+    "text": "On games with several modes, each menu button shows its mode, like \"Meta & Loadouts · Warzone\""
+   }
+  ]
+ },
+ {
   "version": "0.93.2",
   "date": "2026-12-15",
   "changes": [
