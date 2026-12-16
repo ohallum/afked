@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.93.8",
+  "date": "2026-12-16",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Every game opens with its latest update: the patch and its named changes come first"
+   },
+   {
+    "kind": "new",
+    "text": "Simpler menus: up to four pages made for each game plus Patch Notes; Toolkit moved to the header"
+   },
+   {
+    "kind": "fix",
+    "text": "Add-ons and Mods open with CurseForge or Modrinth, and every page shows only what its name says"
+   }
+  ]
+ },
+ {
   "version": "0.93.7",
   "date": "2026-12-16",
   "changes": [

@@ -448,3 +448,11 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 3. CoD, D4, FN, MC, VAL: no video, trailer, guide or esports row in "While you were AFK"; with nothing qualifying, one line "Nothing to catch up on since you last played."
 4. GTA, CS2, Oblivion: no row older than the last session in "While you were AFK" (a quiet game's archive reads "From the archive").
 5. Diablo IV Season & Events shows Blizzard's season post.
+
+## AX. v0.93.8: update first, simple menus
+1. Each of the 19 games after one refresh: the first block under the header is "Latest patch · <date>" with at least one named change (numbers when the source gives them), above Coming up and "While you were AFK". Games whose sources have no update post start with Coming up.
+2. WoW Forever: Discover · Builds & Talents · Raids & Dungeons · Events & Resets · Patch Notes · Addons (+ The Tavern); no chip row; Addons opens with CurseForge; Watch/Community aren't tabs; the toolbox icon in the header opens Toolkit.
+3. Every game: at most 6 tabs (plus WoW Forever's Tavern); each tab shows only what its name says.
+4. Esc with search open puts the running game in front, 3/3.
+5. Diablo IV Season & Events shows Blizzard's season post.
+6. Memory after a 19-game cycle: target ≤ 200 MB WS (measure a few seconds after hiding).

@@ -1148,3 +1148,5 @@ Next, v0.93.6: numbers that name their subject (B15–B18, shared heading-path p
 ## 2026-12-16 — v0.93.6: named changes (R9), filled meta pages, single-player Meta hidden, Coming up from the developer's channel
 
 ## 2026-12-16 — v0.93.7: v0.93.5 QA (Coming up on every game, no videos/stale rows in AFK, Ctrl+K toggle + Esc to game, Blizzard News D4)
+
+## 2026-12-16 — v0.93.8: latest update first (R10), simple menus (R11), Add-ons → CurseForge, Esc raises the game, picture memory budget
