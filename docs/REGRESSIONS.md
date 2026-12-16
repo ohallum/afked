@@ -563,7 +563,6 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | Ctrl+K opens search after every search close (icon or Ctrl+K), not once per reopen: closing search hands the keyboard back only if search took it (B101) | internal/overlay:TestCtrlKEverySearchClose |
 | 2026-12-16 | Coming up reads announcements from before the time away and shows with nothing new (D3 Season 41 · Fri Dec 18 · in 2 days) (B93) | internal/layout:TestComingUpFromOlderAnnouncement |
 | 2026-12-16 | An article's own description replaces a list page's link text as its summary (the start date reaches Coming up) (B93) | internal/sources:TestArticleDescriptionReachesSummary |
-| 2026-12-16 | "While you were AFK" is never empty when there's news: videos naming the game fill it last (never trailers) (B03/B66) | internal/layout:TestAFKBlockNeverEmptyWithNews |
 | 2026-12-16 | No press filler, opinion, search bait, developer-API notices or other platforms' news in "While you were AFK" (RC1) | internal/layout:TestAFKRowsAreAboutTheGame |
 | 2026-12-16 | Another numbered game of the same series is another game (Diablo V in Diablo III, Elder Scrolls VI in Oblivion) (RC5) | internal/sources:TestOtherInstallment |
 | 2026-12-16 | Coming up reads the developer's own channel (Fortnite: "December 17 🚨 Doctor Doom lands…" → Doctor Doom · Thu Dec 17 · tomorrow); a creator's video never dates anything | internal/briefing:TestComingUpFromOfficialChannel |
