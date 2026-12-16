@@ -71,12 +71,41 @@ func (f *FeedFetcher) fetchPage(ctx context.Context, fd Feed) ([]Item, error) {
 	if len(items) == 0 {
 		return nil, fmt.Errorf("%s: no article links matched", fd.Name)
 	}
+	// Untitled cards: open them for their og:title (at most 8); one still
+	// untitled is dropped.
+	titled := items[:0:0]
+	opened0, have := 0, 0
+	for _, it := range items {
+		if it.Title != "" {
+			have++
+		}
+	}
+	for _, it := range items {
+		if it.Title == "" && have < 3 && opened0 < 8 {
+			opened0++
+			if art, err := f.get(ctx, it.URL, 4<<20); err == nil {
+				it.Title = OGTitle(art)
+				if it.Title != "" {
+					EnrichFromArticle(&it, art)
+					it.Category = Classify(it.Title, "", nil)
+				}
+			}
+		}
+		if it.Title != "" {
+			titled = append(titled, it)
+		}
+	}
+	if items = titled; len(items) == 0 {
+		return nil, fmt.Errorf("%s: no article titles found", fd.Name)
+	}
 	// Open the newest two articles (changes, image, real publish date),
 	// and up to four more that the list gives no date for: an undated item
 	// is never shown as news (content audit 2026-12-14 P0-1).
 	opened := 0
 	for i := 0; i < len(items) && opened < 6; i++ {
-		if i >= 2 && !items[i].Undated {
+		// Also an event's post, for its dates ("When: December 15 –
+		// January 2": the WoW site's Winter Veil post, 4th on its page).
+		if i >= 2 && !items[i].Undated && !reEventTitle.MatchString(items[i].Title) {
 			continue
 		}
 		opened++
@@ -127,7 +156,11 @@ func ParsePageLinks(page string, fd Feed) []Item {
 			title = CleanText(a[1])
 		}
 		if len(title) < 8 {
-			continue
+			// A card whose link wraps only a picture, its title beside it
+			// (Blizzard's WoW site: QA v0.93.10 B135, "no article links
+			// matched"): the title near the link, else the article's own
+			// og:title when it is opened (fetchPage).
+			title = nearTitle(cardBefore(page, m[0]), cardAfter(page, m[1]))
 		}
 		if len(title) > 160 {
 			title = Truncate(title, 160)
@@ -144,6 +177,12 @@ func ParsePageLinks(page string, fd Feed) []Item {
 			it.Published = parseDate(d[1])
 			if it.Published.IsZero() {
 				it.Published, _ = time.Parse("2006-01-02", d[1][:10])
+			}
+		}
+		if it.Published.IsZero() {
+			// Blizzard's cards: data-props="{&quot;iso8601&quot;:&quot;2026-12-15T18:00:00.000Z&quot;…}"
+			if d := reISOProp.FindAllStringSubmatch(cardBefore(page, m[0])+cardAfter(page, m[1]), -1); len(d) > 0 {
+				it.Published = parseDate(d[len(d)-1][1])
 			}
 		}
 		if it.Published.IsZero() {
@@ -321,3 +360,77 @@ func ParseBlizzardArticles(b []byte, fd Feed) []Item {
 	}
 	return out
 }
+
+// reNearTitle: a card's title element beside its link (a heading, or an
+// element whose class names a title).
+var (
+	reNearTitle = regexp.MustCompile(`(?is)<(h[1-4]|div|span|p)\b[^>]*(?:class="[^"]*(?:title|Title|heading|Heading)[^"]*")?[^>]*>\s*([^<]{8,200}?)\s*</`)
+	reOGTitle   = regexp.MustCompile(`(?i)<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']{4,300})["']|<meta[^>]+content=["']([^"']{4,300})["'][^>]+property=["']og:title["']`)
+)
+
+// nearTitle: the first title-like element after the link, else the last
+// one before it ("" when none).
+func nearTitle(before, after string) string {
+	ms := reNearTitle.FindAllStringSubmatch(before, -1)
+	for k := len(ms) - 1; k >= 0; k-- {
+		m := ms[k]
+		if strings.Contains(strings.ToLower(m[0]), "title") || strings.HasPrefix(strings.ToLower(m[1]), "h") {
+			if t := CleanText(m[2]); len(t) >= 8 {
+				return t
+			}
+		}
+	}
+	for _, m := range reNearTitle.FindAllStringSubmatch(after, 4) {
+		if strings.Contains(strings.ToLower(m[0]), "title") || strings.HasPrefix(strings.ToLower(m[1]), "h") {
+			if t := CleanText(m[2]); len(t) >= 8 {
+				return t
+			}
+		}
+	}
+	return ""
+}
+
+// reISOProp: a date in a card's JSON props, HTML-escaped or not.
+var reISOProp = regexp.MustCompile(`iso8601(?:&quot;|")\s*:\s*(?:&quot;|")([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z?)`)
+
+// cardBefore / cardAfter: the HTML of the card around a link: back to the
+// card's start (its <article>, else the previous link) and on to its end,
+// never into the next card (the WoW site's link closes its card).
+func cardBefore(page string, at int) string {
+	lo := max(0, at-2500)
+	seg := page[lo:at]
+	if i := strings.LastIndex(seg, "<article"); i >= 0 {
+		return seg[i:]
+	}
+	if i := strings.LastIndex(seg, "</a>"); i >= 0 {
+		return seg[i:]
+	}
+	return page[max(0, at-500):at]
+}
+
+func cardAfter(page string, at int) string {
+	seg := page[at:min(len(page), at+900)]
+	for _, end := range []string{"</article>", "<article", "<a "} {
+		if i := strings.Index(seg, end); i >= 0 {
+			seg = seg[:i]
+		}
+	}
+	return seg
+}
+
+// OGTitle: an article page's og:title, without the site's suffix.
+func OGTitle(html string) string {
+	m := reOGTitle.FindStringSubmatch(html)
+	if m == nil {
+		return ""
+	}
+	t := CleanText(firstNonEmpty(m[1], m[2]))
+	for _, sep := range []string{" - World of Warcraft", " | World of Warcraft", " — World of Warcraft", " - WoW"} {
+		t = strings.TrimSuffix(t, sep)
+	}
+	return t
+}
+
+// reEventTitle: a post about an event, holiday or season, opened for its
+// dates.
+var reEventTitle = regexp.MustCompile(`(?i)\b(feast|festival|holiday|event|season|begins?|has begun|now live|is live|returns?|celebrat\w*|winter veil|winterfest|anniversary)\b`)

@@ -598,3 +598,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | No "No balance changes" line under a card that lists changes (B129) | internal/layout:TestNoBalanceLineUnderChanges |
 | 2026-12-16 | Watch is one fixed button at the end of the tab bar on every game; Watch/Toolkit aren't tabs (Oblivion) | internal/layout:TestWatchButtonEveryGame |
 | 2026-12-16 | Video curation: no covers, other languages, drama, vague hooks, esports clips or stale videos | internal/layout:TestVideoCuration |
+| 2026-12-16 | Blizzard's WoW site cards (empty link closing the card) take the card's title and date; event posts are opened for their When: dates (B135) | internal/sources:TestWoWSiteCards |
