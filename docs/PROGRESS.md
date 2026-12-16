@@ -1141,3 +1141,6 @@ Ctrl+K after reopen, foreign-show recovery, mode on menu buttons. Discover + Com
 
 ## 2026-12-15 — v0.93.4: Discover + Coming up (drop 3)
 D29 Discover merge, Coming up (14 days, countdown), top-3 fill (founder yes), Blizzard News D3/Classic, Diablo III entry; CoD/PoE feeds stay on (founder).
+
+## 2026-12-16 — v0.93.5: v0.93.4 QA fixes (B101, B93, B03/B66, RC1, RC5)
+Next, v0.93.6: numbers that name their subject (B15–B18, shared heading-path parser) and empty primary tabs (B37).

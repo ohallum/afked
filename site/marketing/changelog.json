@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.93.5",
+  "date": "2026-12-16",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Ctrl+K opens search every time, not just the first time after reopening"
+   },
+   {
+    "kind": "fix",
+    "text": "Coming up now shows announced seasons even when nothing else is new (Diablo III Season 41)"
+   },
+   {
+    "kind": "fix",
+    "text": "While you were AFK is never empty when something happened, and leaves out press filler, opinion pieces and news about other games"
+   }
+  ]
+ },
+ {
   "version": "0.93.4",
   "date": "2026-12-15",
   "changes": [

@@ -428,3 +428,10 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 2. "While you were AFK" never shows a trailer, a store post, esports, a guide/table of contents or a TikTok/meme story.
 3. Diablo III (launch it, or search "Diablo III"): Discover shows "Coming up · Season 41: Eternal Conflict · Fri Dec 18 · in N days" from Blizzard News; on Dec 18 it reads "Live".
 4. A game without its own menu (e.g. Oblivion Remastered): Discover also lists "Patches & developer news" below, each story once.
+
+## AU. v0.93.5: v0.93.4 QA fixes
+1. B101: tray reopen → Ctrl+K → close (icon) → Ctrl+K → close (Ctrl+K) → Ctrl+K: search opens every time.
+2. B93: Diablo III Discover shows "Coming up · Season 41: Eternal Conflict · Fri Dec 18 · in N days" (after one refresh so the article's description is read).
+3. B03/B66: CoD, Minecraft and Diablo IV Discover each show "While you were AFK" with at least one row.
+4. RC1: no press filler, opinion, DevForum/API notice or other-platform news in "While you were AFK" on Fortnite, PoE2, Roblox.
+5. RC5: no "Diablo V" story on Diablo III, no "Elder Scrolls VI" story on Oblivion Remastered.
