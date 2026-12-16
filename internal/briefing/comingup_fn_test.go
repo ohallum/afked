@@ -78,3 +78,24 @@ func TestComingUpLiveWhileStillNamed(t *testing.T) {
 		t.Errorf("with nothing newer naming it, it's over: %+v", ups2)
 	}
 }
+
+// TestComingUpFromBlizzardWhenLine (founder 2026-12-16: Winter Veil from
+// Blizzard's own post): "When: December 15 – January 2" is the event's
+// window; a second When line (Classic's dates) is not used.
+func TestComingUpFromBlizzardWhenLine(t *testing.T) {
+	loc := time.UTC
+	now := time.Date(2026, 12, 16, 12, 0, 0, 0, loc)
+	post := Story{Item: sources.Item{Title: "The Festive Feast of Winter Veil Fun Has Begun!", Official: true, Source: "Blizzard (World of Warcraft)", URL: "https://x/wv", Published: time.Date(2026, 12, 15, 17, 0, 0, 0, loc),
+		Dated: []string{"When: December 15 – January 2.", "When: December 16 - January 2."}}}
+	ups := ComingUp(Briefing{GameName: "World of Warcraft", Stories: []Story{post}}, now)
+	if len(ups) == 0 || ups[0].Name != "The Festive Feast of Winter Veil" {
+		t.Fatalf("no Winter Veil: %+v", ups)
+	}
+	u := ups[0]
+	if u.Start.Day() != 15 || u.End.Month() != time.January || u.End.Day() != 2 || u.End.Year() != 2027 {
+		t.Errorf("window %v – %v", u.Start, u.End)
+	}
+	if w := u.When(now); !strings.HasPrefix(w, "Live") {
+		t.Errorf("when %q", w)
+	}
+}

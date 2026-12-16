@@ -586,3 +586,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | An event with no stated end stays Live while the developer still names it (Apex Winter Express) | internal/briefing:TestComingUpLiveWhileStillNamed |
 | 2026-12-16 | After a check, a tab nothing fills is hidden; a topic a creator video fills shows it | internal/layout:TestNoEmptyTabs |
 | 2026-12-16 | "No patch feed for <game> yet" on top when no source has an update; caught-up games keep the card (Diablo III) | internal/layout:TestNoPatchFeedSaid |
+| 2026-12-16 | Blizzard's "When: December 15 – January 2" is an event's window in Coming up; a second When line (Classic) isn't used (Winter Veil) | internal/briefing:TestComingUpFromBlizzardWhenLine |

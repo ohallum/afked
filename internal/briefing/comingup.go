@@ -67,7 +67,22 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 		// The post's own dated lines: a schedule ("December 17–January 6:
 		// Snow returns…", GTA's holiday event) or a dated sentence ("The
 		// Winter Express Event embarks on December 8").
-		for _, line := range s.Dated {
+		for k, line := range s.Dated {
+			// Blizzard's "When: December 15 – January 2": the post's own
+			// window for what its title names (the first one only: later
+			// ones are other editions' dates, such as Classic's).
+			if m := reWhenLine.FindStringSubmatch(line); m != nil && k == firstWhen(s.Dated) {
+				if ds := datesIn(m[1], s.Published, loc); len(ds) > 0 {
+					st, en := ds[0].First, time.Time{}
+					if len(ds) > 1 {
+						en = ds[1].Last
+					} else if ds[0].Last.After(ds[0].First.Add(24 * time.Hour)) {
+						en = ds[0].Last
+					}
+					cands = append(cands, cand{st, en, upcomingName(s.Title)})
+					continue
+				}
+			}
 			if st, en, nm, ok := scheduleLine(line, s.Published, loc); ok {
 				cands = append(cands, cand{st, en, nm})
 			} else if st, ok := announcedStart(Story{Item: sources.Item{Title: line, Published: s.Published}}, loc); ok && len(cands) == 0 {
@@ -163,9 +178,12 @@ func upcomingName(title string) string {
 	}
 	n = reParens.ReplaceAllString(n, "")
 	n = reNameCut.ReplaceAllString(n, "")
-	n = reVideoTail.ReplaceAllString(n, "") // "Winter Express Event Trailer": the event, not its trailer
+	n = reVideoTail.ReplaceAllString(n, "")
+	n = reLiveTail.ReplaceAllString(n, "") // "… Winter Veil Fun Has Begun!": the event's name // "Winter Express Event Trailer": the event, not its trailer
 	return strings.Trim(strings.TrimSpace(n), " -–—:|")
 }
+
+var reLiveTail = regexp.MustCompile(`(?i)\s+(fun\s+)?(has (now )?begun|is (now )?live|is here|has arrived|now live)\s*!*\s*$`)
 
 var reVideoTail = regexp.MustCompile(`(?i)\s+(official\s+)?(trailer|teaser|gameplay trailer|launch trailer)\s*$`)
 
@@ -251,4 +269,16 @@ func stillNamed(all []Story, name string, start, now time.Time) bool {
 		}
 	}
 	return false
+}
+
+// reWhenLine: "When: December 15 – January 2" (Blizzard's event posts).
+var reWhenLine = regexp.MustCompile(`(?i)^\s*when:\s*(.+)$`)
+
+func firstWhen(lines []string) int {
+	for i, l := range lines {
+		if reWhenLine.MatchString(l) {
+			return i
+		}
+	}
+	return -1
 }

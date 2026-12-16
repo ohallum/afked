@@ -464,3 +464,8 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 4. Diablo IV: Season & Events shows "Season 16 Now Live"; the top card is dated Dec 15.
 5. Apex: Coming up shows "Winter Express Event · Live".
 6. Memory after a 19-game cycle ≤ 200 MB.
+
+## AZ. v0.93.10: Blizzard's WoW site as a source
+1. Retail WoW after one refresh: Coming up shows "The Festive Feast of Winter Veil · Live · ends …" (Blizzard's dates, Dec 15 – Jan 2). afked.log shows `blizzard-wow-site` fetched with no error.
+2. Retail WoW Weekly Reset lists the Winter Veil post.
+3. WoW Forever: no Retail dates shown as Forever's.

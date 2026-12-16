@@ -1251,6 +1251,15 @@
           "role": "official",
           "linkPattern": "^/en-us/(article|world-of-warcraft)/[0-9]+/[a-z0-9-]+",
           "max": 8
+        },
+        {
+          "id": "blizzard-wow-site",
+          "name": "Blizzard (World of Warcraft)",
+          "url": "https://worldofwarcraft.blizzard.com/en-us/news",
+          "kind": "official",
+          "role": "official",
+          "linkPattern": "^/(en-[a-z]{2}/)?news/[0-9]+",
+          "max": 8
         }
       ],
       "tags": [
