@@ -408,3 +408,10 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 2. Drag the scrollbar thumb and release it far to the left of the overlay. Settings and Menu still respond.
 3. On WoW Forever Catch Up (the longest page), scroll with the wheel: it glides, no visible stutter.
 4. Hide with the close button, reopen from the tray: every header control responds.
+
+## AR. v0.93.2: adaptive menus (RB-2)
+1. Minecraft: Discover · Mods · Builds · Farms & Redstone · Seeds & Discoveries · Updates (+ Watch, Community, Toolkit). No Meta.
+2. Roblox and GTA V: no Meta. GTA V: Weekly Bonuses first; Mods and Secrets & Guides present; open Mods: the page says "Story" at the top.
+3. Call of Duty: Meta & Loadouts, Patch Notes, Ranked, Events, Optimize, Weapon Builds, Zombies Guides; Weapon Builds says "Multiplayer" at the top.
+4. Hearthstone: Meta Decks. WoW: Raids & Mythic+. WoW Forever: Raids & Dungeons, no Mythic+ anywhere in the menu.
+5. Same tabs on two consecutive opens, and with the PC offline (sources failing): empty pages say "Couldn't check…", tabs don't disappear.

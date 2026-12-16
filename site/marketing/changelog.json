@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.93.2",
+  "date": "2026-12-15",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Menus made for each game: the most-played games get their own buttons in their players' words (Mods for Minecraft, Meta Decks for Hearthstone, Weekly Bonuses for GTA Online), the same every time you open them"
+   },
+   {
+    "kind": "new",
+    "text": "Games with several modes (Call of Duty, GTA V, Fortnite, Red Dead 2) get one menu, each page marked with its mode"
+   }
+  ]
+ },
+ {
   "version": "0.93.1",
   "date": "2026-12-15",
   "changes": [

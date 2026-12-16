@@ -1125,3 +1125,6 @@ Frozen-header fix (drags end on button-up; hide clears them) + smooth scrolling.
 ## 2026-12-15 evening — v0.94 scope (founder)
 Decisions: multi-mode games (CoD, GTA, Fortnite, RDR2) get one combined menu, items labeled by mode, mode auto-detected, no picker (D27). Five free link-out sources approved (see SOURCES.md). Computer use on the founder's PC approved for proof only: after 60 s idle, stop on any input, stay inside AFKed, never Alt+Shift+A / relaunch / hide, never during QA. v0.94 = frozen-header fix + adaptive menus (D26) + Discover merge (D29) + Coming up. ETA: Thursday Dec 17 evening CT.
 Done so far (local, not on main): menus from adaptive_nav_config.json for 117 catalog keys; combined multi-mode menus; topic pages with honest empty states; WoW Forever/Classic without Mythic+.
+
+## 2026-12-15 — v0.93.2 (drop 2): adaptive menus
+Menus from data (spec config + QA's all-games file) for 118 catalog keys; combined multi-mode menus; honest empty pages. Next: v0.93.3 Discover merge + Coming up (branch d29-discover).
