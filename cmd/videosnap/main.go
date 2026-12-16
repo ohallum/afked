@@ -356,7 +356,18 @@ func finish(vids []sources.TopVideo) []sources.TopVideo {
 	}
 	var out []sources.TopVideo
 	official := false
-	sort.SliceStable(vids, func(i, j int) bool { return vids[i].Views > vids[j].Views })
+	// Watch-worthy videos first (current, informative, no drama), then by
+	// views (founder, 2026-12-16: 5+ worthy videos a game; ten slots full
+	// of hooks left Watch with 1-3).
+	now := time.Now()
+	sort.SliceStable(vids, func(i, j int) bool {
+		wi := layout.WatchWorthy(vids[i].Title, vids[i].Channel, vids[i].Official, vids[i].Published, now)
+		wj := layout.WatchWorthy(vids[j].Title, vids[j].Channel, vids[j].Official, vids[j].Published, now)
+		if wi != wj {
+			return wi
+		}
+		return vids[i].Views > vids[j].Views
+	})
 	for _, v := range vids {
 		if v.Seconds > 0 && v.Seconds < 61 || reDoom.MatchString(v.Title) {
 			continue
