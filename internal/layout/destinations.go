@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/intel"
 	"afked/internal/nav"
 )
 
@@ -69,7 +70,12 @@ func hasDest(g nav.Game, key string) bool {
 // A game's own Side Quests stay its tab (founder, 2026-12-14).
 func adaptiveTabs(b briefing.Briefing, g nav.Game, groups [][]int) []tabDef {
 	tabs := []tabDef{{0, "Discover"}}
-	for _, i := range simpleMenu(g) {
+	// A tab nothing fills is hidden, not shown empty (founder, 2026-12-16;
+	// QA v0.93.8: "zero empty tabs visible").
+	// Only after a check brought something: before that, nothing is known
+	// to be empty (never invent freshness).
+	known := !b.Generated.IsZero() && b.State != briefing.StateRefreshing && (len(b.Stories)+len(b.TopVideos)+len(b.Announced) > 0 || b.CaughtUp)
+	for _, i := range simpleMenuOf(g, func(i int) bool { return !known || destFilled(b, g, i, groups) }) {
 		tabs = append(tabs, tabDef{destRoute(g, i), DestLabel(g.Dests[i])})
 	}
 	return tabs
@@ -86,13 +92,20 @@ var dropFirst = []string{"optimize", "esports", "maps", "building", "economy", "
 // spec's order: its Mods or Add-ons (CurseForge, Modrinth: founder,
 // 2026-12-16), its core kinds, then the kinds in dropFirst from the last
 // given up, at most menuMax; then its Patch Notes.
-func simpleMenu(g nav.Game) []int {
+func simpleMenu(g nav.Game) []int { return simpleMenuOf(g, func(int) bool { return true }) }
+
+// simpleMenuOf: simpleMenu over the destinations ok keeps (indexes stay
+// the game's own, so every route stays the same).
+func simpleMenuOf(g nav.Game, ok func(int) bool) []int {
 	rank := map[string]int{}
 	for i, k := range dropFirst {
 		rank[k] = i + 1 // higher: kept longer (dropFirst lists the first to go)
 	}
 	var core, low []int
 	for i, d := range g.Dests {
+		if !ok(i) {
+			continue
+		}
 		switch {
 		case d.Key == "patch":
 		case d.Key == "mods" || rank[d.Key] == 0:
@@ -111,7 +124,7 @@ func simpleMenu(g nav.Game) []int {
 		keep = keep[:menuMax]
 	}
 	for i, d := range g.Dests {
-		if d.Key == "patch" {
+		if d.Key == "patch" && ok(i) {
 			keep = append(keep, i)
 			break
 		}
@@ -191,6 +204,65 @@ func destMatcher(d nav.Dest) *regexp.Regexp {
 
 // destStories: this game's stories about a topic destination.
 func destStories(b briefing.Briefing, d nav.Dest) []int {
+	re := topicRE(b, d)
+	if re == nil {
+		return nil
+	}
+	var out []int
+	for i, s := range b.Stories {
+		// The headline must be about it: a gold-farming article that
+		// mentions addons in passing isn't an Add-ons story (QA v0.93.7
+		// B118).
+		if re.MatchString(s.Title) && !isVideoStory(s) && !ended(s, b.Generated) {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// destVideos: the creators' videos about a topic destination (TopVideos
+// indexes), so a page that can be filled is filled (founder, 2026-12-16).
+func destVideos(b briefing.Briefing, d nav.Dest) []int {
+	re := topicRE(b, d)
+	if re == nil {
+		return nil
+	}
+	var out []int
+	for k, v := range b.TopVideos {
+		if re.MatchString(v.Title) && len(out) < 4 {
+			out = append(out, k)
+		}
+	}
+	return out
+}
+
+// destAnnounced: the developer's recent posts (not stories) about a
+// destination, newest first, that haven't ended.
+func destAnnounced(b briefing.Briefing, d nav.Dest) []briefing.Story {
+	re := topicRE(b, d)
+	if re == nil {
+		return nil
+	}
+	var out []briefing.Story
+	for _, a := range b.Announced {
+		if re.MatchString(a.Title) && !isVideoStory(a) && !ended(a, b.Generated) && intel.TypeOf(a.Item) != intel.TypeTrailer {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// ended: an event or offer the source says is over.
+func ended(s briefing.Story, now time.Time) bool {
+	if now.IsZero() {
+		return false
+	}
+	return (!s.Ends.IsZero() && s.Ends.Before(now)) || briefing.Expired(s, now)
+}
+
+// topicRE: what a topic destination's headlines say, without the game's
+// own name.
+func topicRE(b briefing.Briefing, d nav.Dest) *regexp.Regexp {
 	// The game's own name matches every headline ("Forever-compatible
 	// addons" matched every WoW Forever story): never a topic word.
 	var subs []string
@@ -211,20 +283,7 @@ func destStories(b briefing.Briefing, d nav.Dest) []int {
 		subs = append(subs, strings.Join(kept, " "))
 	}
 	d.Subs = subs
-	re := destMatcher(d)
-	if re == nil {
-		return nil
-	}
-	var out []int
-	for i, s := range b.Stories {
-		// The headline must be about it: a gold-farming article that
-		// mentions addons in passing isn't an Add-ons story (QA v0.93.7
-		// B118).
-		if re.MatchString(s.Title) && !isVideoStory(s) {
-			out = append(out, i)
-		}
-	}
-	return out
+	return destMatcher(d)
 }
 
 func isVideoStory(s briefing.Story) bool {
@@ -303,7 +362,8 @@ func topicPage(b briefing.Briefing, d nav.Dest, st UIState, m Measurer, inner fl
 		}
 	}
 	idx := destStories(b, d)
-	if len(idx) == 0 && !(d.Key == "mods" && len(modSites(b)) > 0) {
+	vids := destVideos(b, d)
+	if len(idx) == 0 && len(vids) == 0 && !(d.Key == "mods" && len(modSites(b)) > 0) {
 		lines := Wrap(m, destEmpty(b, d.Label, now), FontBody, inner-28, 3)
 		h := float64(len(lines))*lineH(FontBody) + 20
 		ops = append(ops, Op{Kind: OpRoundRect, X: 0, Y: y, W: inner, H: h, Radius: 8, Fill: T.CardBg, Border: T.Divider, HasBorder: true})
@@ -323,6 +383,30 @@ func topicPage(b briefing.Briefing, d nav.Dest, st UIState, m Measurer, inner fl
 			hits = append(hits, h2)
 		}
 		y += h + 10
+	}
+	if len(vids) > 0 {
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y + 2, Text: "Videos", Font: FontSmallB, Color: T.Text2})
+		y += lineH(FontSmallB) + 10
+		vbase := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
+		for _, k := range vids {
+			v := b.TopVideos[k]
+			x := 0.0
+			if st.img(v.Image) {
+				ops = append(ops, Op{Kind: OpImage, X: 0, Y: y, W: 112, H: 63, Radius: 6, Text: v.Image})
+				for _, op := range playBadge(56, 31) {
+					op.Y += y
+					ops = append(ops, op)
+				}
+				x = 124
+			}
+			for _, ln := range Wrap(m, v.Title, FontBody, inner-x-8, 1) {
+				ops = append(ops, Op{Kind: OpText, X: x, Y: y + 8, Text: ln, Font: FontBody, Color: T.Text})
+			}
+			ops = append(ops, Op{Kind: OpText, X: x, Y: y + 8 + lineH(FontBody), Text: v.Source + " · " + views(v.Views) + " · " + briefing.Ago(v.Published, now), Font: FontSmall, Color: T.Text2})
+			hits = append(hits, Hit{X: 0, Y: y, W: inner, H: 64, Action: ActOpen, Index: vbase + k})
+			y += 64 + 8
+		}
+		y += 8
 	}
 	lbl := "▶  " + briefing.ShortName(b.GameName) + " " + d.Label + " on YouTube →"
 	lines := Wrap(m, lbl, FontSmallB, inner-28, 2)
@@ -357,4 +441,49 @@ func DestLabel(d nav.Dest) string {
 		return d.Label
 	}
 	return d.Label + " · " + d.Mode
+}
+
+// destFilled: whether a destination's page has something to show from the
+// game's sources right now.
+func destFilled(b briefing.Briefing, g nav.Game, i int, groups [][]int) bool {
+	d := g.Dests[i]
+	switch r := destRoute(g, i); {
+	case r == secIndex("updates")+1:
+		return b.LatestPatch != nil || len(groups[secIndex("updates")]) > 0
+	case r == secIndex("meta")+1:
+		if len(groups[secIndex("meta")]) > 0 || len(b.Library[intel.Meta]) > 0 || b.ClassBuilds != nil {
+			return true
+		}
+		for _, v := range b.TopVideos {
+			if intel.IsMetaVideo(v.Title) || intel.IsGuideTitle(v.Title) {
+				return true
+			}
+		}
+		if mb := briefing.MetaFor(b); len(mb.Picks)+len(mb.Rising)+len(mb.Falling) > 0 {
+			return true
+		}
+		for _, s := range b.Stories {
+			if intel.TypeOf(s.Item) == intel.TypeBalance && briefing.HasChanges(s) {
+				return true
+			}
+		}
+		return false
+	case r == TabEvents:
+		if reResetLabel.MatchString(d.Label) {
+			for _, s := range append(append([]briefing.Story{}, b.Stories...), b.Announced...) {
+				if reResetWords.MatchString(s.Title) && !ended(s, b.Generated) && !isVideoStory(s) {
+					return true
+				}
+			}
+			return false
+		}
+		if len(groups[secIndex("rewards")]) > 0 {
+			return true
+		}
+		d.Subs = append(d.Subs, "season", "holiday", "festival", "event", "reset", "winter veil", "winterfest")
+		return len(destStories(b, d))+len(destAnnounced(b, d)) > 0
+	case r >= TabTopic:
+		return len(destStories(b, d)) > 0 || len(destVideos(b, d)) > 0 || (d.Key == "mods" && len(modSites(b)) > 0)
+	}
+	return true
 }

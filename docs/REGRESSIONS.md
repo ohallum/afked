@@ -578,3 +578,11 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | Discover's first block is "Latest patch · <date>" with named changes, above Coming up, even when older than the last session (R10) | internal/layout:TestUpdateFirst |
 | 2026-12-16 | Add-ons opens with CurseForge; a story that only mentions addons isn't under Add-ons (R11, B118) | internal/layout:TestAddonsOpenWithCurseForge |
 | 2026-12-16 | Category headings ("WEAPONS UPDATES") aren't subjects; a heading isn't repeated ("Necromancer, Necromancer") | internal/sources:TestCategoryHeadingsAreNotSubjects |
+| 2026-12-16 | Top-card lines keep old → new in the notes' words, named, no category as subject (B121 LoL/TFT, VAL "Warden 6.5 → 7") | internal/briefing:TestOldNewLines |
+| 2026-12-16 | "Subject: Reduce X from a to b" and "3x → 1.4x" lines read as named changes (Marvel Rivals, CoD) | internal/briefing:TestOldNewLinesVerbFirst |
+| 2026-12-16 | Of two posts for one update, the balance post with named changes leads (Marvel Rivals) | internal/briefing:TestTopPatchPrefersTheChanges |
+| 2026-12-16 | GTA Online's weekly post is the latest update when there are no patch notes; nothing older than 3 weeks | internal/briefing:TestTopPatchLiveServiceUpdate |
+| 2026-12-16 | A living patch-notes page is dated by its newest build (Diablo IV 3.3.1, Dec 15) | internal/briefing:TestPatchDateFromBuilds |
+| 2026-12-16 | An event with no stated end stays Live while the developer still names it (Apex Winter Express) | internal/briefing:TestComingUpLiveWhileStillNamed |
+| 2026-12-16 | After a check, a tab nothing fills is hidden; a topic a creator video fills shows it | internal/layout:TestNoEmptyTabs |
+| 2026-12-16 | "No patch feed for <game> yet" on top when no source has an update; caught-up games keep the card (Diablo III) | internal/layout:TestNoPatchFeedSaid |

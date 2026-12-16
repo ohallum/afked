@@ -63,13 +63,12 @@ func TestAFKRowsSinceLastSession(t *testing.T) {
 	b := briefing.Briefing{GameKey: "steam-271590", GameName: "Grand Theft Auto V", State: briefing.StateFresh, Generated: now, CachedAt: now, AwayFrom: now.Add(-9 * 24 * time.Hour),
 		Stories: []briefing.Story{mk("GTA Online Halloween Week: Spooky Bonuses", 50*24), mk("Enjoy the Holidays in GTA Online with a Free Maibatsu MonstroCiti", 3*24)}}
 	tx := allText(Build(b, UIState{}, ApproxMeasurer{}, 560, 3000, now))
-	i := strings.Index(tx, "While you were AFK")
-	if i < 0 {
-		t.Fatalf("no block:\n%s", tx)
-	}
-	blk := tx[i:min(len(tx), i+300)]
-	if strings.Contains(blk, "Halloween") || !strings.Contains(blk, "Enjoy the Holidays") {
-		t.Errorf("block: %s", blk)
+	// The newest post leads (v0.93.9: GTA Online's weekly update is the
+	// game's latest update, said once on top); the one from before the
+	// time away is nowhere.
+	if strings.Contains(tx, "Halloween") || !strings.Contains(tx, "Latest update") || !strings.Contains(tx, "Enjoy the Holidays") {
+		blk := tx
+		t.Errorf("top: %s", blk)
 	}
 }
 
@@ -152,5 +151,51 @@ func TestAddonsOpenWithCurseForge(t *testing.T) {
 	}
 	if strings.Contains(tx, "gold farming") {
 		t.Errorf("a gold article under Add-ons:\n%s", tx)
+	}
+}
+
+// TestNoEmptyTabs (QA v0.93.8, founder 2026-12-16: fill or hide): after a
+// check, a topic nothing fills is off the menu; one a creator video fills
+// stays and shows it.
+func TestNoEmptyTabs(t *testing.T) {
+	now := catchNow
+	b := briefing.Briefing{GameKey: "riot-lol", GameName: "League of Legends", State: briefing.StateFresh, Generated: now, CachedAt: now,
+		Stories:   []briefing.Story{{Item: sources.Item{ID: "p", Title: "League of Legends Patch 26.24 Notes", URL: "https://example.com/p", Source: "League of Legends", Official: true, Published: now.Add(-24 * time.Hour)}}},
+		TopVideos: []briefing.Story{{Item: sources.Item{ID: "v", Kind: "video", Title: "Best Counters for every lane in 26.24", URL: "https://www.youtube.com/watch?v=x", Source: "Creator", Published: now.Add(-24 * time.Hour)}}}}
+	var labels []string
+	route := -1
+	for _, tb := range Tabs(b) {
+		labels = append(labels, tb.Label)
+		if tb.Label == "Counters" {
+			route = tb.ID
+		}
+	}
+	got := strings.Join(labels, "|")
+	if strings.Contains(got, "Ranked") || strings.Contains(got, "Builds & Runes") {
+		t.Errorf("empty tabs shown: %s", got)
+	}
+	if route < 0 {
+		t.Fatalf("Counters hidden though a video fills it: %s", got)
+	}
+	tx := allText(Build(b, UIState{Tab: route}, ApproxMeasurer{}, 560, 3000, now))
+	if !strings.Contains(tx, "Best Counters for every lane") || strings.Contains(tx, "Nothing new on") {
+		t.Errorf("Counters page:\n%s", tx)
+	}
+}
+
+// TestNoPatchFeedSaid (QA v0.93.8 acceptance 1): a game with no update
+// source says so on top of Discover, and a caught-up game still leads with
+// its latest update (Diablo III had none).
+func TestNoPatchFeedSaid(t *testing.T) {
+	now := catchNow
+	press := briefing.Story{Item: sources.Item{ID: "n", Title: "Fortnite players are ditching Reload", URL: "https://example.com/n", Source: "Dexerto", Published: now.Add(-24 * time.Hour)}}
+	b := briefing.Briefing{GameKey: "epic-fortnite", GameName: "Fortnite", State: briefing.StateFresh, Generated: now, CachedAt: now, AwayFrom: now.Add(-48 * time.Hour), Stories: []briefing.Story{press}}
+	if tx := allText(Build(b, UIState{}, ApproxMeasurer{}, 560, 3000, now)); !strings.Contains(tx, "No patch feed for Fortnite yet") {
+		t.Errorf("no 'No patch feed':\n%s", tx)
+	}
+	season := briefing.Story{Item: sources.Item{ID: "s", Title: "Season 41: Eternal Conflict Patch Notes", URL: "https://example.com/s", Source: "Blizzard (Diablo III)", Official: true, Kind: "official", Published: now.Add(-20 * 24 * time.Hour)}}
+	c := briefing.Briefing{GameKey: "bnet-diablo3", GameName: "Diablo III", State: briefing.StateFresh, Generated: now, CachedAt: now, CaughtUp: true, Subtitle: briefing.SubtitleCaughtUp, Announced: []briefing.Story{season}}
+	if tx := allText(Build(c, UIState{}, ApproxMeasurer{}, 560, 3000, now)); !strings.Contains(tx, "Latest patch") || !strings.Contains(tx, "Season 41") {
+		t.Errorf("caught up without its latest update:\n%s", tx)
 	}
 }

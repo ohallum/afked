@@ -1,6 +1,7 @@
 package briefing
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -58,5 +59,22 @@ func TestComingUpEveryGame(t *testing.T) {
 	news := Story{Item: sources.Item{ID: "n", Title: "Patch notes for this week", Source: "Steam News", Official: true, Published: pub}}
 	if ups := ComingUp(Briefing{Stories: []Story{news}}, now); len(ups) != 0 {
 		t.Errorf("filler: %+v", ups)
+	}
+}
+
+// TestComingUpLiveWhileStillNamed (QA v0.93.8: Apex's Winter Express): an
+// event with no stated end stays "Live" while the developer's newer posts
+// still talk about it, and goes once they stop.
+func TestComingUpLiveWhileStillNamed(t *testing.T) {
+	loc := time.UTC
+	now := time.Date(2026, 12, 16, 12, 0, 0, 0, loc)
+	trailer := Story{Item: sources.Item{Title: "Apex Legends™ Winter Express Event Trailer", Official: true, Source: "Steam News", URL: "https://x/t", Published: time.Date(2026, 12, 3, 0, 0, 0, 0, loc), Dated: []string{"The Winter Express Event embarks on December 8."}}}
+	update := Story{Item: sources.Item{Title: "Apex Legends: Latest Update 12/15/2026", Official: true, Source: "Steam News", URL: "https://x/u", Published: time.Date(2026, 12, 15, 0, 0, 0, 0, loc), Summary: "Made adjustments to Winter Express’ matchmaking to shorten queue times."}}
+	ups := ComingUp(Briefing{Stories: []Story{trailer, update}}, now)
+	if len(ups) == 0 || !strings.Contains(ups[0].Name, "Winter Express") {
+		t.Fatalf("Winter Express not live: %+v", ups)
+	}
+	if ups2 := ComingUp(Briefing{Stories: []Story{trailer}}, now); len(ups2) != 0 {
+		t.Errorf("with nothing newer naming it, it's over: %+v", ups2)
 	}
 }

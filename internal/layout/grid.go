@@ -4,6 +4,7 @@ import (
 	"afked/internal/arcade"
 	"fmt"
 	"math"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -437,6 +438,29 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			secTab = secIndex("rewards")
 		}
 		tabIdx := filterStories(b, tab, st.TabFilter, tabStories(b, groups, tab))
+		// A menu's reset page shows the reset (QA v0.93.8: WoW's "Weekly
+		// Reset" listed a season-delay story): only the stories about it.
+		if tab == TabEvents {
+			if d, ok := destFor(b, TabEvents); ok && reResetLabel.MatchString(d.Label) {
+				var keep []int
+				for _, i := range tabIdx {
+					if i >= 0 && i < len(b.Stories) && reResetWords.MatchString(b.Stories[i].Title) {
+						keep = append(keep, i)
+					}
+				}
+				tabIdx = keep
+			}
+		}
+		// Patch Notes lists notes, not videos (QA v0.93.8: WoW Forever).
+		if tab == secIndex("updates")+1 {
+			var keep []int
+			for _, i := range tabIdx {
+				if i < 0 || i >= len(b.Stories) || !isVideoStory(b.Stories[i]) {
+					keep = append(keep, i)
+				}
+			}
+			tabIdx = keep
+		}
 		filtered := st.TabFilter != ""
 		if tab == TabEvents {
 			if sig := TabSignals(b, now)[TabEvents]; sig.Kind == SigUrgent {
@@ -663,16 +687,42 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		filledEvents := false
 		if tab == TabEvents && len(tabIdx) == 0 && len(lib) == 0 {
 			if d, ok := destFor(b, TabEvents); ok {
-				d.Subs = append(d.Subs, "season", "holiday", "festival", "event", "reset", "winter veil", "winterfest")
-				for k, i := range destStories(b, d) {
+				reset := reResetLabel.MatchString(d.Label)
+				if !reset {
+					d.Subs = append(d.Subs, "season", "holiday", "festival", "event", "reset", "winter veil", "winterfest")
+				}
+				k := 0
+				for _, i := range destStories(b, d) {
 					if k == 6 {
 						break
 					}
+					if reset && !reResetWords.MatchString(b.Stories[i].Title) {
+						continue
+					}
+					k++
 					ops, h, hits := card(m, b.Stories[i], i, st, inner, now)
 					addOps(ops, pad, cyy)
 					for _, h2 := range hits {
 						addHit(h2, pad, cyy)
 					}
+					cyy += h + 10
+					filledEvents = true
+				}
+				// The developer's own season and event posts from before
+				// the time away still say what's live (QA v0.93.8: Diablo
+				// IV's "Season 16 Now Live" was among them, page empty).
+				for _, a := range destAnnounced(b, d) {
+					if k == 6 {
+						break
+					}
+					if reset && !reResetWords.MatchString(a.Title) {
+						continue
+					}
+					k++
+					ops, h, hits := card(m, a, -1, st, inner, now)
+					addOps(ops, pad, cyy)
+					addHit(Hit{X: 0, Y: 0, W: inner, H: h, Action: ActOpen, Index: -3, URL: a.URL}, pad, cyy)
+					_ = hits
 					cyy += h + 10
 					filledEvents = true
 				}
@@ -1708,3 +1758,8 @@ func inTLDR(t string, tldr []string) bool {
 	}
 	return false
 }
+
+var (
+	reResetLabel = regexp.MustCompile(`(?i)\breset`)
+	reResetWords = regexp.MustCompile(`(?i)\b(weekly|reset|great vault|vault|affix(es)?|world boss|world events?|timewalking|bonus event|holiday|darkmoon|winter veil|lunar festival|hallow'?s end|brewfest)\b`)
+)

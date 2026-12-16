@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.93.9",
+  "date": "2026-12-16",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "The top of every game shows its latest update in the notes' own words: who changed, what, and the old and new numbers. Games without a patch feed say so."
+   },
+   {
+    "kind": "fix",
+    "text": "Menu tabs with nothing to show are hidden after a check; WoW's Add-ons open with CurseForge; Diablo IV's Season & Events shows the live season; Apex's Winter Express shows as Live in Coming up."
+   }
+  ]
+ },
+ {
   "version": "0.93.8",
   "date": "2026-12-16",
   "changes": [

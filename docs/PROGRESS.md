@@ -1150,3 +1150,6 @@ Next, v0.93.6: numbers that name their subject (B15–B18, shared heading-path p
 ## 2026-12-16 — v0.93.7: v0.93.5 QA (Coming up on every game, no videos/stale rows in AFK, Ctrl+K toggle + Esc to game, Blizzard News D4)
 
 ## 2026-12-16 — v0.93.8: latest update first (R10), simple menus (R11), Add-ons → CurseForge, Esc raises the game, picture memory budget
+
+## 2026-12-16 — v0.93.9: the update in the notes' own words (R12), no empty tabs, retail Add-ons → CurseForge, D4 Season 16, Apex Winter Express live
+- Renders now use the founder's state.json as well as his cache. See docs/releases/v0.93.9-cost.md for what's fixed and what isn't (Winter Veil: no official source).

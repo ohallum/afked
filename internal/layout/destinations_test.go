@@ -10,8 +10,9 @@ import (
 )
 
 // TestEveryMenuRouteOnce (adaptive menus, 2026-12-15): no two buttons on a
-// game's menu open the same page, for every profiled game, and the menu
-// doesn't depend on what arrived (same tabs with no stories at all).
+// game's menu open the same page, for every profiled game. With nothing
+// arrived, a tab nothing can fill is hidden (founder, 2026-12-16), so the
+// tabs are the menu's, in its order, less the empty ones.
 func TestEveryMenuRouteOnce(t *testing.T) {
 	for _, k := range nav.Keys() {
 		g, _ := nav.For(k)
@@ -23,13 +24,13 @@ func TestEveryMenuRouteOnce(t *testing.T) {
 			}
 			seen[tb.ID] = tb.Label
 		}
-		menu := simpleMenu(g)
-		if len(empty) < len(menu)+1 {
-			t.Errorf("%s: %d tabs with no news, menu has %d", k, len(empty), len(menu))
+		labels := map[string]bool{}
+		for _, d := range g.Dests {
+			labels[DestLabel(d)] = true
 		}
-		for j, i := range menu {
-			if empty[j+1].Label != DestLabel(g.Dests[i]) {
-				t.Errorf("%s: tab %d is %q, menu says %q", k, j+1, empty[j+1].Label, DestLabel(g.Dests[i]))
+		for _, tb := range empty[1:] {
+			if tb.ID != TabSideQuests && tb.ID != TabPartners && !labels[tb.Label] {
+				t.Errorf("%s: tab %q isn't on its menu", k, tb.Label)
 			}
 		}
 		// Simple (founder, 2026-12-16): Discover, at most four, Patch Notes;

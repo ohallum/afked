@@ -69,7 +69,10 @@ func TestEditionsAreSeparate(t *testing.T) {
 		forever["wowhead"] || forever["wowhead-classic"] || forever["warcraftlogs"] || forever["icyveins-classic"] {
 		t.Fatalf("WoW Forever toolkit: %v", forever)
 	}
-	if !unknown["wow-official"] || unknown["curseforge-wow"] || unknown["wowhead-forever"] {
+	// CurseForge serves every WoW edition, so it is shared: Retail WoW
+	// detected without its edition (bnet-wow) gets it too (QA v0.93.8:
+	// retail Add-ons had no CurseForge).
+	if !unknown["wow-official"] || !unknown["curseforge-wow"] || unknown["wowhead-forever"] {
 		t.Fatal("unknown edition: shared resources only")
 	}
 	if c1, c2 := ids(For("steam-238960", c, nil)), ids(For("ggg-poe2", c, nil)); c1["poe2db"] || c2["poe-trade"] || !c1["pob"] || !c2["pob-poe2"] {

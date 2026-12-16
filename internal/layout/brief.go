@@ -62,6 +62,17 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			add([]Op{{Kind: OpText, X: 16, Y: 16 + float64(k)*24, Text: ln, Font: Font{Size: 16, Line: 24, Weight: 600}, Color: T.Text}}, pad, cy)
 		}
 		cy += h + 14
+		// The latest update on top of every game, caught up or not
+		// (founder, 2026-12-16; QA v0.93.8: Diablo III had none).
+		if b.State != briefing.StateNoSource {
+			if pops, ph, phits := latestPatchTop(m, b, inner, now); ph > 0 {
+				add(pops, pad, cy)
+				for _, x := range phits {
+					addHit(x, pad, cy)
+				}
+				cy += ph + 12
+			}
+		}
 		// Coming up still shows with nothing new: an announcement from
 		// before the time away (Diablo III's Season 41, B93).
 		if ups := briefing.ComingUp(b, now); len(ups) > 0 {
@@ -106,7 +117,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 				}
 				tp := b.TopPatch()
 				for i, s := range b.Stories {
-					if s.ID == tp.ID || s.URL == tp.URL {
+					if tp != nil && (s.ID == tp.ID || s.URL == tp.URL) {
 						plan.Used[i] = true // said once
 					}
 				}

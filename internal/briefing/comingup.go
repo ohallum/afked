@@ -85,7 +85,7 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 			if gone.IsZero() {
 				gone = c.start.AddDate(0, 0, 1) // the start day only
 			}
-			if !now.Before(gone) {
+			if !now.Before(gone) && !(c.end.IsZero() && stillNamed(all, c.name, c.start, now)) {
 				continue // over
 			}
 			k := strings.ToLower(c.name)
@@ -97,7 +97,15 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 			if i >= len(b.Stories) {
 				idx = -1
 			}
-			out = append(out, Upcoming{Name: c.name, Start: c.start, End: c.end, Index: idx, Source: s.Source, URL: s.URL})
+			name := c.name
+			if t := TidyHeadline(name, b.GameName); t != "" {
+				name = t
+			}
+			// "Apex Legends Winter Express Event" reads "Winter Express Event".
+			if g := b.GameName; g != "" && len(name) > len(g) && strings.EqualFold(name[:len(g)], g) && len(strings.Fields(name[len(g):])) >= 2 {
+				name = strings.Trim(name[len(g):], " :-–—|")
+			}
+			out = append(out, Upcoming{Name: name, Start: c.start, End: c.end, Index: idx, Source: s.Source, URL: s.URL})
 		}
 	}
 	for i := 1; i < len(out); i++ { // soonest first (stable)
@@ -145,7 +153,7 @@ var reNameCut = regexp.MustCompile(`(?i)\s+(starts?|begins?|kicks? off|launch(es
 var reLeadDate = regexp.MustCompile(`(?i)^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)\.? \d{1,2}(st|nd|rd|th)?[^\p{L}\p{N}]*`)
 
 func upcomingName(title string) string {
-	n := reLeadDate.ReplaceAllString(title, "")
+	n := reLeadDate.ReplaceAllString(strings.NewReplacer("™", "", "®", "").Replace(title), "")
 	// "bring an umbrella. or don't. Giftsplosion starts Dec 17.": the
 	// sentence that names it.
 	if cut := reNameCut.FindStringIndex(n); cut != nil {
@@ -155,8 +163,11 @@ func upcomingName(title string) string {
 	}
 	n = reParens.ReplaceAllString(n, "")
 	n = reNameCut.ReplaceAllString(n, "")
+	n = reVideoTail.ReplaceAllString(n, "") // "Winter Express Event Trailer": the event, not its trailer
 	return strings.Trim(strings.TrimSpace(n), " -–—:|")
 }
+
+var reVideoTail = regexp.MustCompile(`(?i)\s+(official\s+)?(trailer|teaser|gameplay trailer|launch trailer)\s*$`)
 
 // When says where an item stands: "Fri Dec 18 · in 3 days", "Fri Dec 18 ·
 // tomorrow", "Live", or "Live · ends in 5 days" (the end as Warframe's
@@ -209,4 +220,35 @@ func scheduleLine(line string, pub time.Time, loc *time.Location) (start, end ti
 		name = strings.Join(w[:9], " ") + "…"
 	}
 	return start, end, strings.TrimSpace(name), name != ""
+}
+
+// stillNamed: an event with no stated end is still live while the
+// developer's posts from the last week, after it started, still talk about
+// it (Apex's Dec 15 update tuned "Winter Express' matchmaking", so the
+// Dec 8 event is live; QA v0.93.8). Never a guessed end date.
+func stillNamed(all []Story, name string, start, now time.Time) bool {
+	var words []string
+	for _, w := range strings.Fields(strings.ToLower(name)) {
+		w = strings.Trim(w, "™®:!.,'’")
+		if len(w) >= 4 && w != "event" && w != "trailer" && w != "season" {
+			words = append(words, w)
+		}
+	}
+	if len(words) < 2 {
+		return false
+	}
+	for _, s := range all {
+		if !(s.Official || s.Kind == "official" || s.Role == "official") || !s.Published.After(start.Add(24*time.Hour)) || now.Sub(s.Published) > 7*24*time.Hour {
+			continue
+		}
+		text := strings.ToLower(s.Title + " " + s.Summary + " " + strings.Join(s.Dated, " ") + " " + strings.Join(s.Highlights, " "))
+		all := true
+		for _, w := range words {
+			all = all && strings.Contains(text, w)
+		}
+		if all {
+			return true
+		}
+	}
+	return false
 }

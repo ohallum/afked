@@ -456,3 +456,11 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 4. Esc with search open puts the running game in front, 3/3.
 5. Diablo IV Season & Events shows Blizzard's season post.
 6. Memory after a 19-game cycle: target ≤ 200 MB WS (measure a few seconds after hiding).
+
+## AY. v0.93.9: the update in the notes' words, no empty tabs
+1. Every one of the 19 games, after one refresh: the first block is "Latest patch · <date>", "Latest update · <date>" or "No patch feed for <game> yet". LoL/TFT lines show old → new numbers; VALORANT "Warden: Fire rate 6.5 → 7…"; Marvel Rivals leads with the Balance Post; GTA V with GTA Online's weekly post; Fortnite/Minecraft/Roblox say "No patch feed"; Diablo III (caught up) still shows its card.
+2. No tab opens to "Nothing new on…" or "Nothing here in the last 30 days".
+3. Retail WoW: Addons opens with CurseForge; Weekly Reset shows only reset/vault/affix/holiday items.
+4. Diablo IV: Season & Events shows "Season 16 Now Live"; the top card is dated Dec 15.
+5. Apex: Coming up shows "Winter Express Event · Live".
+6. Memory after a 19-game cycle ≤ 200 MB.

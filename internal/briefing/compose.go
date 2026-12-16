@@ -2005,17 +2005,34 @@ func PatchFirstLines(p *Story, n int) []string {
 		return nil
 	}
 	var out []string
+	said := map[string]bool{}
 	add := func(ls []string) {
 		for _, l := range ls {
 			if len(out) == n {
 				return
 			}
+			dup := false
+			for _, pr := range pairsOf(l) {
+				dup = dup || said[pr]
+			}
+			if dup {
+				continue // the same change, already said in the notes' words
+			}
 			if l = strings.TrimSpace(l); l != "" && ChangeLineOK(strings.TrimLeft(l, "▲▼✓ ")) && !reOtherCount.MatchString(l) && !reNotAChange.MatchString(l) {
 				out = append(out, l)
+				for _, pr := range pairsOf(l) {
+					said[pr] = true
+				}
 			}
 		}
 	}
-	// One named, sized change a line ("▲ Priest Power Word: Shield (up to
+	// First, the notes' own change lines that carry old → new, as the
+	// notes word them (champion, ability and stat: "Akshan, E - Heroic
+	// Swing: Damage 8 → 12"), shortened (QA v0.93.8 B121: LoL and TFT lost
+	// their numbers when the summary's compressed lines came first; B124:
+	// VALORANT "Warden 6.5 → 7" lost "Fire rate").
+	add(OldNewLines(p.Highlights))
+	// Then named, sized changes ("▲ Priest Power Word: Shield (up to
 	// +30%)"), those with numbers first and only those when there are two
 	// (WoW Forever's "Some stealth", "The official notes" named nothing),
 	// else the card's summary, else the TL;DR.
@@ -2030,6 +2047,12 @@ func PatchFirstLines(p *Story, n int) []string {
 	add(withN)
 	if len(withN) < 2 {
 		add(without)
+	}
+	if len(out) == 0 {
+		// Changes the notes name without numbers ("GADGETS: Reduced the
+		// delay before firing a weapon after throwing a Supply Pouch"),
+		// before any prose about the update (QA v0.93.8: Battlefield 6).
+		add(NamedChangeLines(p.Highlights))
 	}
 	if len(out) == 0 {
 		if sum := CardSummary(*p); sum != "" {
@@ -2074,11 +2097,11 @@ var reUpdateTitle = regexp.MustCompile(`(?i)\b(patch(es)?( notes)?|hotfix(es)?|u
 // notes or hotfixes, from the developer or the press (WoW Forever's
 // hotfixes are Wowhead's), in the stories or the developer's recent posts.
 func (b Briefing) TopPatch() *Story {
-	if b.LatestPatch != nil {
-		return b.LatestPatch
-	}
-	var best *Story
+	best := b.LatestPatch
 	consider := func(list []Story) {
+		if b.LatestPatch != nil {
+			return
+		}
 		for i := range list {
 			s := &list[i]
 			if s.Sponsored || s.Published.IsZero() || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) {
@@ -2092,15 +2115,56 @@ func (b Briefing) TopPatch() *Story {
 			// sized changes (WoW Forever's Dec 15 hotfixes over the same
 			// day's item-buff article).
 			if best == nil || dayOf(s.Published) > dayOf(best.Published) ||
-				(dayOf(s.Published) == dayOf(best.Published) && sizedCount(*s) > sizedCount(*best)) {
+				(dayOf(s.Published) == dayOf(best.Published) && changeScore(*s) > changeScore(*best)) {
 				best = s
 			}
 		}
 	}
 	consider(b.Stories)
 	consider(b.Announced)
+	// A post within two days that names more changes (Marvel Rivals'
+	// balance post over the same update's fixes post, QA v0.93.8).
+	if best != nil {
+		pick := best
+		for _, list := range [][]Story{b.Stories, b.Announced} {
+			for i := range list {
+				s := &list[i]
+				if s.Sponsored || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) || !sameGamePost(*s, *best) {
+					continue
+				}
+				if d := best.Published.Sub(s.Published); d >= -48*time.Hour && d <= 48*time.Hour && changeScore(*s) >= changeScore(*pick)+3 {
+					pick = s
+				}
+			}
+		}
+		return pick
+	}
+	// No patch notes: the developer's newest post about the game's live
+	// content (GTA Online's weekly update), within three weeks.
+	for _, list := range [][]Story{b.Stories, b.Announced} {
+		for i := range list {
+			s := &list[i]
+			if s.Sponsored || s.Published.IsZero() || isVideo(*s) || !isOfficial(*s) || b.Generated.Sub(s.Published) > 21*24*time.Hour {
+				continue
+			}
+			switch intel.TypeOf(s.Item) {
+			case intel.TypeTrailer, intel.TypeVideo, intel.TypeStore, intel.TypeEsports, intel.TypePlatform:
+				continue
+			}
+			if best == nil || s.Published.After(best.Published) {
+				best = s
+			}
+		}
+	}
 	return best
 }
+
+// sameGamePost: two posts are about the same update when both come from
+// the same source or the developer.
+func sameGamePost(a, b Story) bool { return a.Source == b.Source || (isOfficial(a) && isOfficial(b)) }
+
+// changeScore: how many changes a post names with numbers.
+func changeScore(s Story) int { return len(OldNewLines(s.Highlights)) + sizedCount(s) }
 
 func dayOf(t time.Time) int { y, m, d := t.Date(); return y*400 + int(m)*32 + d }
 
@@ -2113,4 +2177,223 @@ func sizedCount(s Story) int {
 		}
 	}
 	return n
+}
+
+// Change lines as patch notes word them, shortened to "Subject: Stat old →
+// new" (one rule for every game; LEARNED_RULES R9).
+var (
+	// reLeadCategory: a heading in capitals before the subject ("ALL
+	// PLATFORMS, Warden: …", "PC ONLY, …").
+	reLeadCategory = regexp.MustCompile(`^[A-Z0-9 &/+-]{3,}(,\s+|:\s+)`)
+	// reArrowSides: "Stat : 8 / 16 / 24 (+25% AD) ⇒ 12 / 21 / 30 …": the
+	// first value each side.
+	reArrowSides = regexp.MustCompile(`^(.*?)\s*:?\s*([+-]?\d+(?:\.\d+)?%?(?:\s*-\s*\d+(?:\.\d+)?%?)?)[^⇒→]*?(?:⇒|→|->)\s*([+-]?\d+(?:\.\d+)?%?(?:\s*-\s*\d+(?:\.\d+)?%?)?)`)
+	// reFromTo: "Fire rate increased from 6.5 to 7 rounds per second".
+	reFromTo = regexp.MustCompile(`(?i)^(.*?)\s+(?:is\s+|was\s+|has been\s+)?(?:increased|decreased|reduced|raised|lowered|changed|adjusted|buffed|nerfed)\s+from\s+([+-]?\d+(?:\.\d+)?(?:%|x\b)?)\s+to\s+([+-]?\d+(?:\.\d+)?(?:%|x\b)?)(.{0,30})`)
+	// reWas: "Decreased damage to 13 (was 14)" with its subject before.
+	reWas = regexp.MustCompile(`(?i)^(.*?)\bto\s+([+-]?\d+(?:\.\d+)?%?)\s*\(was\s+([+-]?\d+(?:\.\d+)?%?)\)`)
+	// reNowLine: Diablo IV's "Before: … / Now: …" pairs; the "Now" line
+	// says what it is now.
+	// reVerbFromTo: "Captain America: Reduce Living Legend Shield Value
+	// from 350 to 300".
+	reVerbFromTo = regexp.MustCompile(`(?i)^(.+?):\s*(?:increase[sd]?|reduce[sd]?|decrease[sd]?|raise[sd]?|lower(?:s|ed)?|adjust(?:s|ed)?|change[sd]?)\s+(?:the\s+)?(.+?)\s+from\s+([+-]?\d+(?:\.\d+)?(?:%|s\b|/s|x\b)?)\s+to\s+([+-]?\d+(?:\.\d+)?(?:%|s\b|/s|x\b)?)`)
+	reValue      = regexp.MustCompile(`[+-]?\d+(?:\.\d+)?(?:%|s\b)?`)
+	reTrailVerb  = regexp.MustCompile(`(?i)\s+(increased|decreased|reduced|raised|lowered|changed|adjusted)$`)
+	reNowLine    = regexp.MustCompile(`^(.*?):\s*Now:\s*(.+)$`)
+)
+
+// OldNewLines: a story's highlights that state a change with numbers,
+// shortened: "Akshan, E - Heroic Swing: Damage 8 → 12", "Warden: Fire rate
+// 6.5 → 7 rounds per second", "Necromancer: now You gain 5% Critical
+// Strike Chance…". A line whose subject is only a category is skipped.
+func OldNewLines(hs []string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, h := range hs {
+		h = strings.TrimSpace(reLeadCategory.ReplaceAllString(h, ""))
+		var line string
+		switch {
+		case arrowLine(h) != "":
+			line = arrowLine(h)
+			if line == "-" {
+				continue // the first values didn't change: not worth a top line
+			}
+		case reVerbFromTo.MatchString(h):
+			m := reVerbFromTo.FindStringSubmatch(h)
+			line = strings.TrimSpace(m[1]) + ": " + upperFirst(strings.TrimSpace(m[2])) + " " + m[3] + " → " + m[4]
+		case reFromTo.MatchString(h):
+			m := reFromTo.FindStringSubmatch(h)
+			tail := strings.TrimSpace(m[4])
+			if i := strings.IndexAny(tail, ".,;("); i >= 0 {
+				tail = strings.TrimSpace(tail[:i])
+			}
+			line = strings.TrimSpace(m[1]) + " " + m[2] + " → " + m[3]
+			if tail != "" && len(strings.Fields(tail)) <= 3 {
+				line += " " + tail
+			}
+		case reWas.MatchString(h):
+			m := reWas.FindStringSubmatch(h)
+			subj := reTrailVerb.ReplaceAllString(strings.TrimSpace(m[1]), "")
+			line = subj + " " + m[3] + " → " + m[2]
+		case reNowLine.MatchString(h) && reAnyDigit.MatchString(h):
+			m := reNowLine.FindStringSubmatch(h)
+			line = strings.TrimSpace(m[1]) + ": now " + strings.TrimSpace(m[2])
+		default:
+			continue
+		}
+		if !strings.Contains(line, ":") && !strings.Contains(h, ":") {
+			continue // no subject named
+		}
+		if i := strings.Index(line, ":"); i > 0 && shouting(line[:i]) {
+			line = titleWords(line[:i]) + line[i:] // "NEW - SPECIALIST" reads as "New - Specialist"
+		}
+		line = sources.Truncate(line, 110)
+		if seen[line] || !ChangeLineOK(line) {
+			continue
+		}
+		seen[line] = true
+		out = append(out, line)
+	}
+	// One line a subject first (Diablo IV's three Horadric affixes don't
+	// crowd out the Necromancer), then the rest.
+	var first, rest []string
+	subj := map[string]bool{}
+	for _, l := range out {
+		k := l
+		if i := strings.Index(l, ":"); i > 0 {
+			k = l[:i]
+		}
+		if subj[k] {
+			rest = append(rest, l)
+			continue
+		}
+		subj[k] = true
+		first = append(first, l)
+	}
+	return append(first, rest...)
+}
+
+// arrowLine: "Subject: Stat : 8 / 16 (+25% AD) ⇒ 12 / 21 …" shortened to
+// "Subject: Stat 8 → 12"; "-" when the first values are the same; "" when
+// the line has no arrow or names nothing before its numbers.
+func arrowLine(h string) string {
+	i := strings.IndexAny(h, "⇒→")
+	if i < 0 {
+		if i = strings.Index(h, "->"); i < 0 {
+			return ""
+		}
+	}
+	left, right := h[:i], strings.TrimLeft(h[i:], "⇒→->")
+	c := strings.LastIndex(left, ":")
+	if c <= 0 {
+		return ""
+	}
+	stat, lv := strings.TrimSpace(strings.TrimRight(left[:c], " :")), left[c+1:]
+	a, b := reValue.FindString(lv), reValue.FindString(right)
+	if stat == "" || a == "" || b == "" {
+		return ""
+	}
+	if a == b {
+		return "-"
+	}
+	return stat + " " + a + " → " + b
+}
+
+func upperFirst(s string) string {
+	if s == "" {
+		return s
+	}
+	return strings.ToUpper(s[:1]) + s[1:]
+}
+
+// pairs: the "a → b" pairs a line states.
+var rePair = regexp.MustCompile(`([+-]?\d+(?:\.\d+)?)%?s?\s*→\s*([+-]?\d+(?:\.\d+)?)`)
+
+func pairsOf(l string) []string {
+	var out []string
+	for _, m := range rePair.FindAllStringSubmatch(l, -1) {
+		out = append(out, m[1]+">"+m[2])
+	}
+	return out
+}
+
+// reNamedChange: "Heading: Reduced/Increased/Added/Removed/… the thing".
+var reNamedChange = regexp.MustCompile(`(?i)^([^:]{2,40}):\s*((?:reduced|increased|decreased|added|removed|adjusted|improved|raised|lowered|reworked|buffed|nerfed|updated|rebalanced)\b.{8,})$`)
+
+// NamedChangeLines: highlights that name a change without numbers; fixes
+// of issues are left to the full notes.
+func NamedChangeLines(hs []string) []string {
+	var out []string
+	for _, h := range hs {
+		m := reNamedChange.FindStringSubmatch(strings.TrimSpace(h))
+		if m == nil {
+			m = reNamedChange.FindStringSubmatch(h)
+		}
+		if m == nil {
+			continue
+		}
+		head := m[1]
+		if shouting(head) {
+			head = titleWords(head)
+		}
+		out = append(out, sources.Truncate(head+": "+m[2], 110))
+	}
+	return out
+}
+
+// isOfficial: a post from the game's developer or publisher.
+func isOfficial(s Story) bool { return s.Official || s.Kind == "official" || s.Role == "official" }
+
+// rePatchDated: "3.3.1 Build #74542 (All Platforms)—December 15, 2026": a
+// build a living patch-notes page added on that day.
+var rePatchDated = regexp.MustCompile(`(?i)(?:\bbuild\b|\bhotfix|\bpatch\b|^\s*\d+\.\d+(?:\.\d+)?\b).*?((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},\s+\d{4})`)
+
+// PatchDate: when an update post last changed: its newest build date when
+// the notes list builds (Diablo IV's page, first posted Nov 24, added 3.3.1
+// on Dec 15), else when it was posted.
+func PatchDate(p *Story) time.Time {
+	t := p.Published
+	for _, d := range p.Dated {
+		m := rePatchDated.FindStringSubmatch(d)
+		if m == nil {
+			continue
+		}
+		for _, f := range []string{"January 2, 2006", "Jan 2, 2006", "Jan. 2, 2006"} {
+			if x, err := time.Parse(f, m[1]); err == nil {
+				if x.After(t) && x.Before(t.AddDate(0, 6, 0)) {
+					t = x.Add(12 * time.Hour)
+				}
+				break
+			}
+		}
+	}
+	return t
+}
+
+// IsPatchPost: the post is patch notes or a hotfix, not a content update.
+func IsPatchPost(p *Story) bool { return reUpdateTitle.MatchString(p.Title) }
+
+// titleWords: "MAPS & MODES" → "Maps & Modes".
+func titleWords(s string) string {
+	w := strings.Fields(strings.ToLower(s))
+	for i, x := range w {
+		w[i] = upperFirst(x)
+	}
+	return strings.Join(w, " ")
+}
+
+// shouting: a heading in capitals ("NEW - SPECIALIST", "MAPS & MODES"),
+// not a name in capitals ("C.A.R. SMG").
+func shouting(s string) bool {
+	long := false
+	for _, w := range strings.Fields(s) {
+		switch {
+		case w == "-" || w == "&" || w == "/" || w == ",":
+		case regexp.MustCompile(`^[A-Z]{3,},?$`).MatchString(w):
+			long = long || len(w) >= 5
+		default:
+			return false
+		}
+	}
+	return long
 }

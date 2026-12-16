@@ -157,14 +157,33 @@ func discoverFold(m Measurer, b briefing.Briefing, st UIState, shown map[int]boo
 // game's Patch Notes.
 func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op, float64, []Hit) {
 	p := b.TopPatch()
-	if p == nil {
-		return nil, 0, nil
-	}
 	T := Theme
 	ip := 16.0
+	if p == nil {
+		// Said, not left blank (founder, 2026-12-16): the top of every
+		// game is about its latest update, even when no source has one.
+		if b.GameName == "" || len(b.Stories)+len(b.Announced) == 0 {
+			return nil, 0, nil
+		}
+		y := ip
+		var ops []Op
+		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "Latest update", Font: FontSmallB, Color: T.AccentSoft})
+		y += lineH(FontSmallB) + 4
+		for _, ln := range Wrap(m, "No patch feed for "+b.GameName+" yet. New updates show here when an approved source posts them.", FontBody, w-2*ip, 3) {
+			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+			y += lineH(FontBody)
+		}
+		y += ip
+		ops = append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: T.CardHighlight, Border: T.Divider, HasBorder: true}}, ops...)
+		return ops, y, nil
+	}
 	var ops []Op
 	y := ip
-	lbl := "Latest patch · " + p.Published.In(now.Location()).Format("Mon Jan 2")
+	kind := "Latest patch · "
+	if !briefing.IsPatchPost(p) {
+		kind = "Latest update · "
+	}
+	lbl := kind + briefing.PatchDate(p).In(now.Location()).Format("Mon Jan 2")
 	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: lbl, Font: FontSmallB, Color: T.AccentSoft})
 	if p.Fresh || (b.LatestPatchNew && !b.IsViewed(*p)) {
 		x := ip + m.Width(lbl, FontSmallB) + 10
@@ -198,20 +217,23 @@ func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) (
 	}
 	src := p.Source
 	more := " · Read all the changes →"
-	if hasUpdatesTab(b) {
+	notes := briefing.IsPatchPost(p)
+	if hasUpdatesTab(b) && notes {
 		more = " · All changes in Patch Notes →"
+	} else if !notes {
+		more = " · Read more →"
 	}
 	ops = append(ops, Op{Kind: OpText, X: ip, Y: y + 4, Text: src + more, Font: FontSmall, Color: T.Text2})
 	y += lineH(FontSmall) + 4 + ip
 	ops = append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: T.CardHighlight, Border: T.Divider, HasBorder: true}}, ops...)
 	hit := Hit{X: 0, Y: 0, W: w, H: y, Action: ActOpen, Index: briefing.PatchIndex, Key: true, Tip: "Read all the changes"}
-	if b.LatestPatch == nil {
+	if b.LatestPatch == nil || p != b.LatestPatch {
 		hit = Hit{X: 0, Y: 0, W: w, H: y, Action: ActOpen, Index: storyIndex(b, p), URL: p.URL, Key: true, Tip: "Read all the changes"}
 		if hit.Index >= 0 {
 			hit.URL = ""
 		}
 	}
-	if hasUpdatesTab(b) {
+	if hasUpdatesTab(b) && notes {
 		hit = Hit{X: 0, Y: 0, W: w, H: y, Action: ActTab, Index: patchRoute(b), Key: true, Tip: "All changes in Patch Notes"}
 	}
 	return ops, y, []Hit{hit}

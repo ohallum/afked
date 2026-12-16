@@ -171,10 +171,12 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 	// Screens: tabs, header counts, Meta, duplicates.
 	screens := layout.Render(b, now)
 	// R10 (founder, 2026-12-16): the latest update comes first.
-	if b.TopPatch() != nil && len(screens) > 0 {
+	// v0.93.9: every game, "No patch feed for <game> yet" when no source
+	// has one (QA acceptance 1).
+	if len(screens) > 0 && len(b.Stories)+len(b.Announced) > 0 {
 		lp, first := -1, -1
 		for i, l := range screens[0].Content {
-			if strings.HasPrefix(l, "Latest patch · ") && lp < 0 {
+			if (strings.HasPrefix(l, "Latest patch · ") || strings.HasPrefix(l, "Latest update")) && lp < 0 {
 				lp = i
 			}
 			if first < 0 && (l == "Coming up" || l == "While you were AFK" || l == "From the archive" || strings.HasPrefix(l, "Nothing to catch up") || strings.HasPrefix(l, "No balance changes") || strings.HasPrefix(l, "New: ")) {
@@ -182,7 +184,11 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 			}
 		}
 		if lp < 0 || (first >= 0 && first < lp) {
-			add(RUpdateFirst, "Discover: the latest update (%q) isn't the first block", clip(b.TopPatch().Title))
+			what := "no patch feed"
+			if p := b.TopPatch(); p != nil {
+				what = clip(p.Title)
+			}
+			add(RUpdateFirst, "Discover: the latest update (%q) isn't the first block", what)
 		}
 	}
 	var shown strings.Builder // everything on every screen
