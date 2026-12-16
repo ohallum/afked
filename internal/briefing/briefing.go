@@ -2315,6 +2315,9 @@ func headlineFirst(s Story) []intel.Fact {
 // changeItem: one change as the summary names it, sized when the source
 // states it simply; k is its subject key ("" when it names nothing).
 func changeItem(f intel.Fact) (item, k string) {
+	if !ChangeLineOK(f.Text) {
+		return "", ""
+	}
 	subj := intel.ChangeSubject(f.Text)
 	q := intel.Quantify(f)
 	if subj == "" || (q.Subject != "" && len(q.Subject) < len(subj) && strings.HasPrefix(strings.ToLower(subj), strings.ToLower(q.Subject))) {
@@ -2850,4 +2853,36 @@ func announced(in Input, fresh []Story) []Story {
 		out = append(out, Story{Item: it})
 	}
 	return out
+}
+
+// One rule for every change line (v0.93.4 QA B15–B18, LEARNED_RULES R9):
+// a change names what changed and, when it gives numbers, they differ.
+var (
+	// reNoOp: "45% → 45%", "10 ⇒ 10": the same value both sides.
+	reNoOp = regexp.MustCompile(`(\d+(?:\.\d+)?%?)\s*(?:→|->|⇒|to)\s*(\d+(?:\.\d+)?%?)`)
+	// reCountLine: a tally, not a change ("Over 250 items buffed",
+	// "▲ Paladin (3 changes)").
+	reCountLine = regexp.MustCompile(`(?i)^(over|more than|nearly|about|around)?\s*\d+\+?\s+(items?|changes?|buffs?|nerfs?|abilities|talents?|spells?|cards?|heroes|champions?|agents?|weapons?)\b|\(\d+ changes?\)`)
+	// reTeaser: a link to another article, not a change ("Related
+	// Articles: Warden buffs … coming soon").
+	reTeaser = regexp.MustCompile(`(?i)related articles?|coming soon|read more|learn more|^see also`)
+)
+
+// ChangeLineOK: a change line may be shown as a change.
+func ChangeLineOK(t string) bool {
+	if reTeaser.MatchString(t) || reCountLine.MatchString(strings.TrimLeft(t, "▲▼ ")) {
+		return false
+	}
+	if ms := reNoOp.FindAllStringSubmatch(t, -1); len(ms) > 0 {
+		same := true
+		for _, m := range ms {
+			if m[1] != m[2] {
+				same = false
+			}
+		}
+		if same {
+			return false // "Topple Percent To AoE 45% → 45%"
+		}
+	}
+	return true
 }

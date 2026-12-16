@@ -566,3 +566,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | "While you were AFK" is never empty when there's news: videos naming the game fill it last (never trailers) (B03/B66) | internal/layout:TestAFKBlockNeverEmptyWithNews |
 | 2026-12-16 | No press filler, opinion, search bait, developer-API notices or other platforms' news in "While you were AFK" (RC1) | internal/layout:TestAFKRowsAreAboutTheGame |
 | 2026-12-16 | Another numbered game of the same series is another game (Diablo V in Diablo III, Elder Scrolls VI in Oblivion) (RC5) | internal/sources:TestOtherInstallment |
+| 2026-12-16 | Coming up reads the developer's own channel (Fortnite: "December 17 🚨 Doctor Doom lands…" → Doctor Doom · Thu Dec 17 · tomorrow); a creator's video never dates anything | internal/briefing:TestComingUpFromOfficialChannel |
+| 2026-12-16 | A single-player game without a menu profile has no Meta tab (Oblivion Remastered, QA B104) | internal/layout:TestSinglePlayerHasNoMeta |
+| 2026-12-16 | Change lines name the thing and its part from the notes' headings (Akshan, Q - Avengerang; C.A.R. SMG) (B17, B18) | internal/sources:TestChangeLinesNameThingAndPart |
+| 2026-12-16 | No equal-number changes, tallies, teaser links or stat-first lines as ▲/▼ changes (R9, B15–B18) | internal/quality:TestChangeNamedRule |
+| 2026-12-16 | A meta page with no tier lists or picks shows the latest balance changes (Marvel Rivals Hero Meta, Apex Legend Meta; QA B37) | internal/layout:TestMetaFilledByBalanceChanges |

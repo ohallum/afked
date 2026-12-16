@@ -166,3 +166,9 @@ Free, link-out, each site's terms and rate limits respected, no paid APIs, verba
 
 
 **Founder decision (2026-12-15, 22:34 CT):** the existing CoD patch-notes feed (`cod-patchnotes`) and the Path of Exile news RSS stay on. Each keeps its kill switch.
+
+## Epic's Fortnite news (founder approval 2026-12-16)
+- **Terms:** fortnite.com/robots.txt has one group for all crawlers. It disallows only /id/, /login/, /search/, /competitive/search* and tag/creator-code queries, so /news is allowed, with no crawl-delay. Epic's website Terms of Service (legal.epicgames.com/epicgames/tos) have no clause on crawlers or scraping; §4's "bot software" is about gameplay. The terms grant no reuse right either, so AFKed keeps to its rule: title, date and ≤3 short sentences, attributed, linked.
+- **Status:** the feed `epic-fortnite-news` (https://www.fortnite.com/news) was already in the catalog. On the founder's PC it has answered **HTTP 403 on every fetch since Dec 14** (afked.log). AFKed doesn't work around a refusal, so nothing new is fetched from it.
+- **What carries Epic's word instead:** Fortnite's own YouTube channel, already an approved source (role official). Coming up now reads the developer's own channel ("December 17 🚨 Doctor Doom lands in Fortnite Reload" shows as "Doctor Doom · Thu Dec 17 · tomorrow").
+- **Not inferred:** Winterfest has no official date in any approved source in the cache, so it isn't shown.

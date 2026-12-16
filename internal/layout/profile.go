@@ -7,6 +7,7 @@ import (
 
 	"afked/internal/briefing"
 	"afked/internal/intel"
+	"afked/internal/nav"
 	"afked/internal/sources"
 )
 
@@ -189,6 +190,9 @@ func gameTabs(b briefing.Briefing) []tabDef {
 	for _, k := range tabOrder {
 		if k == "updates" {
 			continue
+		}
+		if k == "meta" && nav.SinglePlayer(b.GameKey) {
+			continue // no approved source can fill it (founder, 2026-12-16; QA B104)
 		}
 		if id := tabID(k); tabHasContent(b, groups, id) {
 			tabs = append(tabs, tabDef{id, tabLabels[k]})

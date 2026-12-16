@@ -31,7 +31,7 @@ type Upcoming struct {
 }
 
 // reStartWord: the post says something starts (on a date that follows).
-var reStartWord = regexp.MustCompile(`(?i)\b(starts?|starting|begins?|beginning|kicks? off|launch(es|ing)?|arrives?|goes live|go live|going live|returns?|opens?|releases?|available (from|on))\b`)
+var reStartWord = regexp.MustCompile(`(?i)\b(starts?|starting|begins?|beginning|kicks? off|launch(es|ing)?|arrives?|goes live|go live|going live|returns?|opens?|releases?|available (from|on)|lands?|landing|drops?|hits|debuts?|comes to)\b`)
 
 // ComingUp lists the developer's announced items starting within the next
 // ComingUpDays, or live now, soonest first.
@@ -45,7 +45,10 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 	// announced Nov 28 for Dec 18, older than a 7-day absence (B93).
 	all := append(append([]Story(nil), b.Stories...), b.Announced...)
 	for i, s := range all {
-		if s.Sponsored || !(s.Official || s.Kind == "official") || s.Published.IsZero() {
+		// The developer's own posts: its news, and its own channel's videos
+		// ("December 17 🚨 Doctor Doom lands in Fortnite Reload", Fortnite's
+		// channel, when Epic's news page refuses AFKed with HTTP 403).
+		if s.Sponsored || !(s.Official || s.Kind == "official" || s.Role == "official") || s.Published.IsZero() {
 			continue
 		}
 		start, ok := announcedStart(s, loc)
@@ -97,8 +100,13 @@ func announcedStart(s Story, loc *time.Location) (time.Time, bool) {
 	for _, t := range texts {
 		for _, w := range reStartWord.FindAllStringIndex(t, -1) {
 			for _, d := range datesIn(t, s.Published, loc) {
-				// The date follows the start word, in the same sentence.
+				// The date follows the start word, in the same sentence
+				// ("begins on December 18"), or leads it ("December 17 🚨
+				// Doctor Doom lands in …").
 				if d.Pos >= w[1] && d.Pos-w[1] <= 40 && !strings.ContainsAny(t[w[1]:d.Pos], ".!?") {
+					return d.First, true
+				}
+				if d.Pos < w[0] && w[0]-d.Pos <= 70 && !strings.ContainsAny(t[d.Pos:w[0]], ".!?") {
 					return d.First, true
 				}
 			}
@@ -109,10 +117,14 @@ func announcedStart(s Story, loc *time.Location) (time.Time, bool) {
 
 // reNameCut: where a headline stops naming the thing ("Season 41 starts
 // Friday" → "Season 41").
-var reNameCut = regexp.MustCompile(`(?i)\s+(starts?|begins?|kicks? off|launch(es)?|arrives?|goes live|returns?|opens?|is coming|coming)\b.*$`)
+var reNameCut = regexp.MustCompile(`(?i)\s+(starts?|begins?|kicks? off|launch(es)?|arrives?|goes live|returns?|opens?|is coming|coming|lands?|drops?|debuts?)\b.*$`)
+
+// reLeadDate: a date (and its alarm emoji) opening a headline.
+var reLeadDate = regexp.MustCompile(`(?i)^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)\.? \d{1,2}(st|nd|rd|th)?[^\p{L}\p{N}]*`)
 
 func upcomingName(title string) string {
-	n := reParens.ReplaceAllString(title, "")
+	n := reLeadDate.ReplaceAllString(title, "")
+	n = reParens.ReplaceAllString(n, "")
 	n = reNameCut.ReplaceAllString(n, "")
 	return strings.Trim(strings.TrimSpace(n), " -–—:|")
 }

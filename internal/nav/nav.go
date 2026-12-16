@@ -31,18 +31,42 @@ type Game struct {
 }
 
 var (
-	once  sync.Once
-	games map[string]Game
+	once   sync.Once
+	games  map[string]Game
+	single map[string]bool
 )
 
 func load() {
 	var f struct {
-		Games map[string]Game `json:"games"`
+		Games        map[string]Game `json:"games"`
+		SinglePlayer []string        `json:"singlePlayer"`
 	}
 	if err := json.Unmarshal(raw, &f); err != nil {
 		panic("nav.json: " + err.Error()) // embedded; a test checks it parses
 	}
 	games = f.Games
+	single = map[string]bool{}
+	for _, k := range f.SinglePlayer {
+		single[k] = true
+	}
+}
+
+func base(key string) string {
+	if i := strings.IndexByte(key, '@'); i > 0 {
+		return key[:i]
+	}
+	return key
+}
+
+// SinglePlayer: a single-player game. Without a menu profile of its own,
+// no approved source can ever fill a generic Meta page for it, so that
+// tab is hidden (a profiled game's own menu already says what it has:
+// Slay the Spire keeps its deck meta)
+// (founder, 2026-12-16, overriding D26's empty state for these pages only;
+// QA B104: Oblivion Remastered's Meta tab).
+func SinglePlayer(key string) bool {
+	once.Do(load)
+	return single[key] || single[base(key)]
 }
 
 // For returns the menu for a catalog key ("bnet-wow@forever", "steam-730").

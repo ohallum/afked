@@ -102,8 +102,17 @@ func ExtractHighlights(raw string, max int) []string {
 		}
 		parts = append(parts, p)
 	}
+	// The heading path: a champion's heading, then its ability's under it
+	// ("Akshan" › "Q - Avengerang"), so a change line names both (v0.93.4
+	// QA B17: "Akshan: Damage 8 → 12" lost the ability). Levels come from
+	// h1–h6; a bold line is the deepest level.
+	path := map[int]string{}
 	for i, p := range parts {
-		if m := reHeading.FindStringSubmatch(p); m != nil {
+		for _, m := range reHeading.FindAllStringSubmatch(p, -1) {
+			lvl := 7
+			if lm := reHeadingLevel.FindStringSubmatch(m[0]); lm != nil {
+				lvl = int(lm[1][0] - '0')
+			}
 			for _, h := range m[1:] {
 				if h != "" {
 					heading = strings.ToLower(CleanText(h))
@@ -111,8 +120,17 @@ func ExtractHighlights(raw string, max int) []string {
 					// "Buffs") keeps the hero or weapon above it as the
 					// subject (tester audit 2026-12-12: "Living Legend" with
 					// no hero, "ADJUSTMENTS:" as a subject).
-					if sj := headingSubject(CleanText(h)); sj != "" || !reSubHeading.MatchString(strings.Trim(CleanText(h), " :")) {
-						subject = sj
+					sj := headingSubject(CleanText(h))
+					if sj != "" || !reSubHeading.MatchString(strings.Trim(CleanText(h), " :")) {
+						for l := range path {
+							if l >= lvl {
+								delete(path, l)
+							}
+						}
+						if sj != "" {
+							path[lvl] = sj
+						}
+						subject = headingPath(path)
 					}
 				}
 			}
@@ -121,7 +139,7 @@ func ExtractHighlights(raw string, max int) []string {
 		line = strings.Trim(reLeadBullet.ReplaceAllString(line, ""), " .:-–—")
 		line = tidyLine(line)
 		n := len([]rune(line))
-		if n < 18 || n > 220 || reTooGeneric.MatchString(line) || reAffiliate.MatchString(line) {
+		if n < 18 || n > 220 || reTooGeneric.MatchString(line) || reAffiliate.MatchString(line) || !changeLineOK(line) {
 			continue
 		}
 		key := strings.ToLower(line)
@@ -177,6 +195,31 @@ func ExtractHighlights(raw string, max int) []string {
 	return out
 }
 
+// reAbilityHeading: an ability's heading in patch notes (LoL, VALORANT,
+// Apex, Overwatch): a key or slot, a dash or colon, its name.
+var reAbilityHeading = regexp.MustCompile(`^(Q|W|E|R|C|X|Passive|Innate|Ultimate|Tactical|Signature|Ability \d|Primary Fire|Secondary Fire)\s*[-–—:]\s*\S`)
+
+// reHeadingLevel: an HTML or BBCode heading's level.
+var reHeadingLevel = regexp.MustCompile(`(?i)(?:<h|\[h)([1-6])`)
+
+// headingPath: the subjects above a line, outermost first ("Akshan, Q -
+// Avengerang"). Two levels at most: the thing and its part.
+func headingPath(path map[int]string) string {
+	var lv []int
+	for l := range path {
+		lv = append(lv, l)
+	}
+	sort.Ints(lv)
+	if len(lv) > 2 {
+		lv = lv[len(lv)-2:]
+	}
+	var out []string
+	for _, l := range lv {
+		out = append(out, path[l])
+	}
+	return strings.Join(out, ", ")
+}
+
 // reGenericHeading: section headings that are categories, not subjects.
 // reSubHeading: a category under a subject's heading.
 var reSubHeading = regexp.MustCompile(`(?i)^(adjustments?|buffs?|nerfs?|enhancements?|improvements?|changes?|bug ?fixes|fixes|team-?ups?|abilities|ability changes|stats?|general|other)$`)
@@ -188,6 +231,9 @@ var reGenericHeading = regexp.MustCompile(`(?i)^(adjustments?|buffs?|nerfs?|enha
 func headingSubject(h string) string {
 	h = strings.Trim(strings.TrimSpace(h), ":-–—#*")
 	w := strings.Fields(h)
+	if reAbilityHeading.MatchString(h) && len(w) <= 6 && len([]rune(h)) <= 40 {
+		return h // "Q - Icathian Rain", "Passive - Dirty Fighting", "Tactical: Grapple"
+	}
 	if len(w) == 0 || len(w) > 3 || len([]rune(h)) > 28 || reGenericHeading.MatchString(h) {
 		return ""
 	}
@@ -358,4 +404,27 @@ func nonEmpty(xs []string) []string {
 		}
 	}
 	return out
+}
+
+// The highlight side of briefing.ChangeLineOK (v0.93.4 QA B15–B18): no
+// links to other articles, no tallies, no change whose numbers are equal.
+var (
+	reHLNoOp  = regexp.MustCompile(`(\d+(?:\.\d+)?%?)\s*(?:→|->|⇒)\s*(\d+(?:\.\d+)?%?)`)
+	reHLTally = regexp.MustCompile(`(?i)^(over|more than|nearly|about|around)?\s*\d+\+?\s+(items?|changes?|buffs?|nerfs?|abilities|talents?|spells?|cards?)\s+(were\s+)?(buffed|nerfed|changed|adjusted)\b`)
+	reHLTease = regexp.MustCompile(`(?i)^related articles?\b|\bcoming soon to\b`)
+)
+
+func changeLineOK(t string) bool {
+	if reHLTease.MatchString(t) || reHLTally.MatchString(t) {
+		return false
+	}
+	if ms := reHLNoOp.FindAllStringSubmatch(t, -1); len(ms) > 0 {
+		for _, m := range ms {
+			if m[1] != m[2] {
+				return true
+			}
+		}
+		return false
+	}
+	return true
 }

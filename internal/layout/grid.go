@@ -661,6 +661,31 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			mb := briefing.MetaFor(b)
 			noMeta = len(mb.Picks) == 0 && len(mb.Rising) == 0 && len(mb.Falling) == 0
 		}
+		// A meta page with no tier lists or picks still has the meta's
+		// moves: the balance changes the developer published (Marvel
+		// Rivals' "Balance Post", Apex's legend changes). A page that can
+		// be filled is filled (founder, 2026-12-16; QA B37).
+		if noMeta {
+			var bal []int
+			for i, s := range b.Stories {
+				if intel.TypeOf(s.Item) == intel.TypeBalance && briefing.HasChanges(s) && len(bal) < 6 {
+					bal = append(bal, i)
+				}
+			}
+			if len(bal) > 0 {
+				noMeta = false
+				addOps([]Op{{Kind: OpText, X: 2, Y: 2, Text: "Latest balance changes", Font: FontSmallB, Color: T.Text2}}, pad, cyy)
+				cyy += lineH(FontSmallB) + 10
+				for _, i := range bal {
+					ops, h, hits := card(m, b.Stories[i], i, st, inner, now)
+					addOps(ops, pad, cyy)
+					for _, h2 := range hits {
+						addHit(h2, pad, cyy)
+					}
+					cyy += h + 10
+				}
+			}
+		}
 		if noMeta || (len(tabIdx) == 0 && len(lib) == 0 && len(vids) == 0 && id != "meta" && id != "guides" && !(id == "updates" && b.LatestPatch != nil)) {
 			msg := "Nothing here in the last 30 days. AFKed checks this game's sources every launch."
 			if noMeta {

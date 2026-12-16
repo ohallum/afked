@@ -225,7 +225,9 @@ func distill(facts []intel.Fact, wow bool, place0 string, pins ...string) string
 				case len(g.abilities) == 2:
 					out = append(out, g.class+" "+g.abilities[0]+" and "+g.abilities[1])
 				default:
-					out = append(out, fmt.Sprintf("%s (%d changes)", g.class, len(g.abilities)))
+					// Name what changed, not a tally (v0.93.4 QA B15:
+					// "▲ Paladin (3 changes)" said nothing).
+					out = append(out, fmt.Sprintf("%s %s, %s and %d more", g.class, g.abilities[0], g.abilities[1], len(g.abilities)-2))
 				}
 			}
 		}

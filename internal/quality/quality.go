@@ -34,8 +34,13 @@ const (
 	RWrongGame    = "R5.wrong-game"
 	RCardCopies   = "R6.card-copies-tab"
 	RDupSentence  = "R6.duplicate-sentence"
-	REntity       = "R6.html-entity" // no "&#39;", "&amp;" on any screen
+	REntity       = "R6.html-entity"  // no "&#39;", "&amp;" on any screen
+	RChangeNamed  = "R9.change-named" // every ▲/▼ change names its subject; no equal numbers, tallies or teasers
 )
+
+// reUnnamedChange: a change that starts with the stat, not the thing
+// ("First draw time increased", "Decreased damage to 13", "Damage 8 → 12").
+var reUnnamedChange = regexp.MustCompile(`(?i)^(increased|decreased|reduced|raised|lowered|damage|cooldown|duration|range|health|cost|first draw|fire rate|reload|ability|movement speed)\b`)
 
 // Rules lists every rule with what it means (report headings).
 var Rules = []struct{ ID, What string }{
@@ -53,6 +58,7 @@ var Rules = []struct{ ID, What string }{
 	{RCardCopies, "the card never repeats a line from another tab word for word"},
 	{RDupSentence, "no sentence appears twice on one screen"},
 	{REntity, "no HTML entity (&#39;, &amp;) on any screen"},
+	{RChangeNamed, "every ▲/▼ change names what changed; no equal numbers, tallies or teasers"},
 }
 
 // Finding is one rule broken on one game.
@@ -168,6 +174,14 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 		for _, l := range sc.Content {
 			if m := reEntity.FindString(l); m != "" {
 				add(REntity, "%s: %q in %q", sc.Tab.Label, m, clip(l))
+			}
+			if t, ok := strings.CutPrefix(l, "▲ "); ok || strings.HasPrefix(l, "▼ ") {
+				if !ok {
+					t = strings.TrimPrefix(l, "▼ ")
+				}
+				if !briefing.ChangeLineOK(t) || reUnnamedChange.MatchString(t) {
+					add(RChangeNamed, "%s: %q", sc.Tab.Label, clip(l))
+				}
 			}
 			if reHeading.MatchString(l) {
 				add(RHeading, "%s: %q", sc.Tab.Label, clip(l))

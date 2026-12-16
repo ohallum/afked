@@ -85,3 +85,23 @@ func TestGateSeesWhatTheTesterSaw(t *testing.T) {
 	}
 
 }
+
+// TestChangeNamedRule (R9, v0.93.4 QA B15–B18).
+func TestChangeNamedRule(t *testing.T) {
+	for _, c := range []struct {
+		line string
+		bad  bool
+	}{
+		{"Topple Percent To AoE 45% → 45%", true},
+		{"Over 250 items buffed", true},
+		{"Related Articles: Warden buffs and TPM/Secureboot requirements coming soon to PC", true},
+		{"First draw time increased", true},
+		{"Akshan, Q - Avengerang: Damage 8 → 12", false},
+		{"Paladin Holy Shock, Judgment and 1 more", false},
+	} {
+		got := !briefing.ChangeLineOK(c.line) || reUnnamedChange.MatchString(c.line)
+		if got != c.bad {
+			t.Errorf("%q: flagged %v, want %v", c.line, got, c.bad)
+		}
+	}
+}

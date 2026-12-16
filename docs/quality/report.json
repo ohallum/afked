@@ -1,196 +1,26 @@
 {
   "checked": 59,
   "counts": {
-    "R2.meta-coverage": 28,
+    "R2.meta-coverage": 10,
     "R3.card-unit-number": 3,
     "R3.heading-as-change": 8,
     "R4.latest-patch": 3,
-    "R6.card-copies-tab": 17
+    "R6.card-copies-tab": 17,
+    "R9.change-named": 1
   },
   "results": [
     {
-      "key": "bnet-wow@forever",
-      "name": "WoW Forever",
-      "stories": 40,
-      "card": [
-        "▲ Paladin (3 changes), Druid Lacerate · ▼ Paladin Infusion of Light, Shaman Stormstrike and Rage of the Storm",
-        "Easier: Barrow Deeps, Hyjal Summit",
-        "▲ Warlock Drain Life · Easier: Hyjal Summit"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Builds \u0026 Talents",
-        "Raids \u0026 Dungeons",
-        "Farming",
-        "Events \u0026 Resets",
-        "Patch Notes",
-        "Addons",
-        "Watch",
-        "Community",
-        "Toolkit",
-        "The Tavern"
-      ],
-      "findings": [
-        {
-          "rule": "R3.card-unit-number",
-          "game": "bnet-wow@forever",
-          "detail": "\"Easier: Barrow Deeps, Hyjal Summit\""
-        }
-      ]
-    },
-    {
-      "key": "steam-730",
-      "name": "Counter-Strike 2",
-      "stories": 9,
-      "card": [
-        "Removed Boulder, Fachwerk, and Shelter from official matchmaking pool"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Updates",
-        "Smokes \u0026 Lineups",
-        "Strategies",
-        "Premier",
-        "Esports",
-        "Optimize",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": null
-    },
-    {
-      "key": "riot-lol",
-      "name": "League of Legends",
-      "stories": 10,
-      "card": [
-        "▲ Akshan: Damage, Akshan: On-Hit and On-Attack Effects and W - Brushmaker · ▼ Kai'Sa: Damage"
-      ],
-      "moves": [
-        "Try ▲ Akshan: Damage 8 → 12 (+50%)"
-      ],
-      "tabs": [
-        "Discover",
-        "Champion Meta",
-        "Builds \u0026 Runes",
-        "Counters",
-        "Patch Notes",
-        "Ranked",
-        "Esports",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": null
-    },
-    {
-      "key": "steam-570",
-      "name": "Dota 2",
-      "stories": 6,
-      "card": [
-        "New Hero: Bex \u0026 Bogg"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Hero Meta",
-        "Item Builds",
-        "Counters",
-        "Patch Notes",
-        "Esports",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-570",
-          "detail": "Meta is empty (6 stories)"
-        }
-      ]
-    },
-    {
-      "key": "epic-fortnite",
-      "name": "Fortnite",
-      "stories": 32,
+      "key": "bnet-diablo3",
+      "name": "Diablo III",
+      "stories": 0,
       "card": null,
       "moves": null,
       "tabs": [
         "Discover",
-        "Weapon Meta · Battle Royale",
-        "Quests \u0026 Events · Battle Royale",
-        "Patch Notes · All modes",
-        "Ranked · Battle Royale",
-        "Optimize · All modes",
-        "Creative Islands · Creative",
-        "Events \u0026 Rewards · LEGO \u0026 Festival",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": null
-    },
-    {
-      "key": "steam-271590",
-      "name": "Grand Theft Auto V",
-      "stories": 6,
-      "card": null,
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Weekly Bonuses · Online",
-        "Money Making · Online",
-        "Vehicles · Online",
-        "Businesses \u0026 Guides · Online",
-        "Updates · All modes",
-        "Mods · Story",
-        "Secrets \u0026 Guides · Story",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": null
-    },
-    {
-      "key": "riot-valorant",
-      "name": "VALORANT",
-      "stories": 17,
-      "card": [
-        "Warden: Fire rate increased from 6.5 to 7 rounds per second"
-      ],
-      "moves": [
-        "Try ▲ Warden: Fire rate 6.5 → 7 (+7.7%)"
-      ],
-      "tabs": [
-        "Discover",
-        "Agent Meta",
-        "Maps \u0026 Lineups",
-        "Team Comps",
-        "Patch Notes",
-        "Ranked",
-        "Esports",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": null
-    },
-    {
-      "key": "mojang-minecraft",
-      "name": "Minecraft",
-      "stories": 10,
-      "card": null,
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Mods",
         "Builds",
-        "Farms \u0026 Redstone",
-        "Seeds \u0026 Discoveries",
-        "Updates",
+        "Seasons",
+        "Leaderboards",
+        "Patch Notes",
         "Watch",
         "Community",
         "Toolkit"
@@ -198,56 +28,74 @@
       "findings": null
     },
     {
-      "key": "steam-578080",
-      "name": "PUBG: BATTLEGROUNDS",
-      "stories": 10,
+      "key": "bnet-hearthstone",
+      "name": "Hearthstone",
+      "stories": 8,
       "card": [
-        "Patch Notes - Update 44.2"
+        "Patch 37.2.2 is live: 2 buffs, 4 nerfs, 1 fix."
       ],
       "moves": null,
       "tabs": [
         "Discover",
-        "Weapons",
-        "Maps",
-        "Strategies",
-        "Ranked",
-        "Patch Notes",
-        "Optimize",
+        "Meta Decks",
+        "Deck Guides",
+        "Counters",
+        "Card Changes",
+        "Ranked \u0026 Battlegrounds",
         "Watch",
         "Community",
         "Toolkit"
       ],
       "findings": [
         {
-          "rule": "R2.meta-coverage",
-          "game": "steam-578080",
-          "detail": "Meta is empty (10 stories)"
+          "rule": "R3.heading-as-change",
+          "game": "bnet-hearthstone",
+          "detail": "Card Changes: \"Dev Comment: Due to a bug, Frontline Ironborn remained\""
         },
         {
           "rule": "R3.heading-as-change",
-          "game": "steam-578080",
-          "detail": "Patch Notes: \"Read the full announcement here.\""
+          "game": "bnet-hearthstone",
+          "detail": "Card Changes: \"Removed: Dev Comment: We're also removing a number of cards\""
         },
         {
-          "rule": "R6.card-copies-tab",
-          "game": "steam-578080",
-          "detail": "\"Patch Notes - Update 44.2\" ≈ \"Patch Notes - Update 44.2\""
+          "rule": "R3.heading-as-change",
+          "game": "bnet-hearthstone",
+          "detail": "Card Changes: \"Dev Comment, Removed: Dev Comment, Fogsail Freebooter\""
+        },
+        {
+          "rule": "R3.heading-as-change",
+          "game": "bnet-hearthstone",
+          "detail": "Card Changes: \"(Removed, Hench-Clan Thug (Removed, Minion Updates: Old\""
+        },
+        {
+          "rule": "R3.heading-as-change",
+          "game": "bnet-hearthstone",
+          "detail": "Card Changes: \"Battlegrounds Updates: Dev Comment: We hope you've been\""
+        },
+        {
+          "rule": "R3.heading-as-change",
+          "game": "bnet-hearthstone",
+          "detail": "Card Changes: \"Minion Updates: Old: Mission: End your turn with this at 7\""
+        },
+        {
+          "rule": "R3.heading-as-change",
+          "game": "bnet-hearthstone",
+          "detail": "Card Changes: \"Minion Updates: New: Mission: End your turn with this at 6\""
         }
       ]
     },
     {
-      "key": "roblox",
-      "name": "Roblox",
-      "stories": 33,
-      "card": [
-        "Introducing Cloud Play: Smoother, More Stable Gameplay on Lower-End Devices"
-      ],
+      "key": "bnet-sc2",
+      "name": "StarCraft II",
+      "stories": 1,
+      "card": null,
       "moves": null,
       "tabs": [
         "Discover",
-        "Trending Experiences",
-        "Events \u0026 Codes",
-        "Platform Updates",
+        "Build Orders",
+        "Ladder",
+        "Esports",
+        "Balance Updates",
         "Watch",
         "Community",
         "Toolkit"
@@ -290,202 +138,78 @@
       ]
     },
     {
-      "key": "steam-1938090",
-      "name": "Call of Duty",
-      "stories": 27,
-      "card": [
-        "▲ Extreme Resurgence 11 → 25 (+127%), Impact Warhead 25m → 45m (+80%), MW4 Weapons · ▼ Hunter perk 30m → 22m (−27%)"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Meta \u0026 Loadouts · Warzone",
-        "Patch Notes · All modes",
-        "Ranked · Warzone \u0026 Multiplayer",
-        "Events · All modes",
-        "Optimize · All modes",
-        "Weapon Builds · Multiplayer",
-        "Zombies Guides · Zombies",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": null
-    },
-    {
-      "key": "steam-381210",
-      "name": "Dead by Daylight",
-      "stories": 9,
-      "card": [
-        "▲ Drone deployment cooldown 7s → 6s (−14%) · ▼ Zealous duration 60s → 30s (−50%), Divine Light cooldown 6s → 8s (+33%), Drone initialization time 0.3s → 0.1s (−67%) and 1 more"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Survivor Builds",
-        "Killer Builds",
-        "Perk Meta",
-        "Events \u0026 Chapters",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": null
-    },
-    {
-      "key": "steam-2767030",
-      "name": "Marvel Rivals",
-      "stories": 22,
-      "card": [
-        "Marvel Rivals Version 20261211 Patch Notes - Season 11.5 Begins!",
-        "▲ Sentinel Strike shield throw damage 45 → 50 (+11%), Deadpool (Vanguard), Groot and 2 more · ▼ Living Legend Shield Value 350 → 300 (−14%), Peni Parker 350 → 300 (−14%)",
-        "Season 11.5: Dracula Joins the Roster // Dev Vision Vol. 24"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Hero Meta",
-        "Team Comps",
-        "Counters",
-        "Ranked",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-2767030",
-          "detail": "Meta is empty (22 stories)"
-        },
-        {
-          "rule": "R6.card-copies-tab",
-          "game": "steam-2767030",
-          "detail": "\"Season 11.5: Dracula Joins the Roster // Dev Vision Vol. 24\" ≈ \"Season 11.5: Dracula Joins the Roster // Dev Vision Vol.\""
-        }
-      ]
-    },
-    {
-      "key": "steam-1422450",
-      "name": "Deadlock",
-      "stories": 9,
-      "card": [
-        "Ranked - Beta Season 2"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Hero Builds",
-        "Items",
-        "Matchups",
-        "Patch Notes",
-        "Ranked",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-1422450",
-          "detail": "Meta is empty (9 stories)"
-        }
-      ]
-    },
-    {
-      "key": "steam-1172470",
-      "name": "Apex Legends",
-      "stories": 10,
-      "card": [
-        "We reevaluated our fog density and distances, tuned our color grades and struck a balance for improved visibility while still emphasizing…"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Legend Meta",
-        "Weapon Meta",
-        "Map Rotations",
-        "Ranked",
-        "Patch Notes",
-        "Optimize",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-1172470",
-          "detail": "Meta is empty (10 stories)"
-        }
-      ]
-    },
-    {
-      "key": "riot-tft",
-      "name": "Teamfight Tactics",
-      "stories": 11,
-      "card": [
-        "▲ Final Strike Damage · ▼ 3-Star Level Mana Reduction, Synthwave Shield Duration, Damage Reduction, 3rd Strike Damage, Damage Mitigated Requirement and 2 more"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Meta Comps",
-        "Augments \u0026 Items",
-        "Economy",
-        "Patch Notes",
-        "Ranked",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": null
-    },
-    {
-      "key": "steam-4080220",
-      "name": "EA SPORTS FC 27",
-      "stories": 14,
-      "card": [
-        "EA SPORTS FC 27 version 1.3.1: 2 fixes.",
-        "EA SPORTS FC™ 27 Season 3: Premier League Barclaysmen",
-        "EA SPORTS FC™ 27 | Title Update v1.3.0 Pitch Notes"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Meta",
-        "Watch",
-        "Events",
-        "Toolkit"
-      ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-4080220",
-          "detail": "Meta is empty (14 stories)"
-        },
-        {
-          "rule": "R6.card-copies-tab",
-          "game": "steam-4080220",
-          "detail": "\"EA SPORTS FC™ 27 Season 3: Premier League Barclaysmen\" ≈ \"EA SPORTS FC™ 27 Season 3: Premier League\""
-        }
-      ]
-    },
-    {
-      "key": "steam-252490",
-      "name": "Rust",
-      "stories": 8,
+      "key": "bnet-wow@classic",
+      "name": "WoW Classic",
+      "stories": 2,
       "card": null,
       "moves": null,
       "tabs": [
         "Discover",
-        "Wipes",
-        "Updates",
-        "Base Designs",
-        "Raiding",
+        "Builds \u0026 Talents",
+        "Raids \u0026 Dungeons",
+        "Gold Farming",
+        "Events \u0026 Resets",
+        "Addons",
+        "Patch Notes",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": [
+        {
+          "rule": "R2.meta-coverage",
+          "game": "bnet-wow@classic",
+          "detail": "Meta is empty (2 stories)"
+        }
+      ]
+    },
+    {
+      "key": "bnet-wow@forever",
+      "name": "WoW Forever",
+      "stories": 40,
+      "card": [
+        "▲ Paladin (3 changes), Druid Lacerate · ▼ Paladin Infusion of Light, Shaman Stormstrike and Rage of the Storm",
+        "Easier: Barrow Deeps, Hyjal Summit",
+        "▲ Warlock Drain Life · Easier: Hyjal Summit"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Builds \u0026 Talents",
+        "Raids \u0026 Dungeons",
         "Farming",
+        "Events \u0026 Resets",
+        "Patch Notes",
+        "Addons",
+        "Watch",
+        "Community",
+        "Toolkit",
+        "The Tavern"
+      ],
+      "findings": [
+        {
+          "rule": "R3.card-unit-number",
+          "game": "bnet-wow@forever",
+          "detail": "\"Easier: Barrow Deeps, Hyjal Summit\""
+        },
+        {
+          "rule": "R9.change-named",
+          "game": "bnet-wow@forever",
+          "detail": "Discover: \"▲ Paladin (3 changes), Druid Lacerate\""
+        }
+      ]
+    },
+    {
+      "key": "epic-fallguys",
+      "name": "Fall Guys",
+      "stories": 2,
+      "card": null,
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Events \u0026 Shows",
+        "Rounds \u0026 Tips",
+        "Updates",
         "Watch",
         "Community",
         "Toolkit"
@@ -493,227 +217,25 @@
       "findings": null
     },
     {
-      "key": "steam-359550",
-      "name": "Tom Clancy's Rainbow Six Siege",
-      "stories": 8,
-      "card": [
-        "▲ Expansion and Slowdown · ▼ Y11S3.2 Balancing Patch and Precision mode charges",
-        "▲ melee hits 9 → 10 (+11%), battery life and M1014"
-      ],
+      "key": "epic-fortnite",
+      "name": "Fortnite",
+      "stories": 32,
+      "card": null,
       "moves": null,
       "tabs": [
         "Discover",
-        "Operator Meta",
-        "Maps \u0026 Setups",
-        "Strategies",
-        "Ranked",
-        "Patch Notes",
-        "Esports",
+        "Weapon Meta · Battle Royale",
+        "Quests \u0026 Events · Battle Royale",
+        "Patch Notes · All modes",
+        "Ranked · Battle Royale",
+        "Optimize · All modes",
+        "Creative Islands · Creative",
+        "Events \u0026 Rewards · LEGO \u0026 Festival",
         "Watch",
         "Community",
         "Toolkit"
       ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-359550",
-          "detail": "Meta is empty (8 stories)"
-        },
-        {
-          "rule": "R6.card-copies-tab",
-          "game": "steam-359550",
-          "detail": "\"▲ melee hits 9 → 10 (+11%), battery life and M1014\" ≈ \"▲ melee hits 9 → 10 (+11%), battery life and M1014\""
-        }
-      ]
-    },
-    {
-      "key": "bnet-hearthstone",
-      "name": "Hearthstone",
-      "stories": 8,
-      "card": [
-        "Patch 37.2.2 is live: 2 buffs, 4 nerfs, 1 fix."
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Meta Decks",
-        "Deck Guides",
-        "Counters",
-        "Card Changes",
-        "Ranked \u0026 Battlegrounds",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "bnet-hearthstone",
-          "detail": "Meta is empty (8 stories)"
-        },
-        {
-          "rule": "R3.heading-as-change",
-          "game": "bnet-hearthstone",
-          "detail": "Card Changes: \"Dev Comment: Due to a bug, Frontline Ironborn remained\""
-        },
-        {
-          "rule": "R3.heading-as-change",
-          "game": "bnet-hearthstone",
-          "detail": "Card Changes: \"Removed: Dev Comment: We're also removing a number of cards\""
-        },
-        {
-          "rule": "R3.heading-as-change",
-          "game": "bnet-hearthstone",
-          "detail": "Card Changes: \"Dev Comment, Removed: Dev Comment, Fogsail Freebooter\""
-        },
-        {
-          "rule": "R3.heading-as-change",
-          "game": "bnet-hearthstone",
-          "detail": "Card Changes: \"(Removed, Hench-Clan Thug (Removed, Minion Updates: Old\""
-        },
-        {
-          "rule": "R3.heading-as-change",
-          "game": "bnet-hearthstone",
-          "detail": "Card Changes: \"Battlegrounds Updates: Dev Comment: We hope you've been\""
-        },
-        {
-          "rule": "R3.heading-as-change",
-          "game": "bnet-hearthstone",
-          "detail": "Card Changes: \"Minion Updates: Old: Mission: End your turn with this at 7\""
-        },
-        {
-          "rule": "R3.heading-as-change",
-          "game": "bnet-hearthstone",
-          "detail": "Card Changes: \"Minion Updates: New: Mission: End your turn with this at 6\""
-        }
-      ]
-    },
-    {
-      "key": "steam-2507950",
-      "name": "Delta Force",
-      "stories": 9,
-      "card": [
-        "▲ The vehicle's Secondary Weapon (Stun Grenade) damage 10 → 18 (+80%) · ▼ Deep Space Chrome Barrel 34 → 33 (−2.9%)"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Meta \u0026 Loadouts",
-        "Maps \u0026 Extraction",
-        "Ranked",
-        "Events \u0026 Season",
-        "Patch Notes",
-        "Optimize",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-2507950",
-          "detail": "Meta is empty (9 stories)"
-        },
-        {
-          "rule": "R4.latest-patch",
-          "game": "steam-2507950",
-          "detail": "latest is \"November 12 Update | Balance Adjustments and Bug Fixes\" (Nov 12) but \"Cozy Winter Is Coming \u0026 Mid-Season Balance Adjustments\" (Dec 10) is newer"
-        }
-      ]
-    },
-    {
-      "key": "steam-230410",
-      "name": "Warframe",
-      "stories": 8,
-      "card": [
-        "Warframe: Tau - Free Update Available Now"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Builds",
-        "Farming",
-        "Prime Rotations \u0026 Events",
-        "Trading",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": [
-        {
-          "rule": "R6.card-copies-tab",
-          "game": "steam-230410",
-          "detail": "\"Warframe: Tau - Free Update Available Now\" ≈ \"Warframe: Tau - Free Update Available Now\""
-        }
-      ]
-    },
-    {
-      "key": "steam-2868840",
-      "name": "Slay the Spire 2",
-      "stories": 6,
-      "card": [
-        "▲ Necrobinder: Cost 1 → 0 (−100%), Necrobinder: Buffed Blight Strike card 8 → 9 (+12%), Necrobinder 8 → 12 (+50%) and 3 more · ▼ Necrobinder 8 → 4 (−50%), Necrobinder: Cost 1 → 2 (+100%), Fool 14 → 10 (−29%)",
-        "▲ Fool 2 → 3 (+50%), Fool 13 → 14 (+7.7%), Fool: Buffed Explosive Arrows card 6 → 8 (+33%) · ▼ Fool, Fool 20 → 16 (−20%)",
-        "▲ Thermae Nonupeipe: Gold cost 50 → 25 (−50%), Enemies: Buffed Tunneler 23 → 24 (+4.3%), Silent 2 → 3 (+50%) · ▼ Colorless Cards: Nerfed Salvo card 12 → 10 (−17%), Silent: Nerfed Phantom Blades card 9 → 8 (−11%)"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Deck Strategies",
-        "Character Guides",
-        "Ascension \u0026 Unlocks",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-2868840",
-          "detail": "Meta is empty (6 stories)"
-        }
-      ]
-    },
-    {
-      "key": "steam-1808500",
-      "name": "ARC Raiders",
-      "stories": 15,
-      "card": [
-        "Store Update 2.10.0: 3 fixes.",
-        "Improved loot rewards for the Stacking Yard puzzle and increased loot value in Riven Tides’ harbor and hotel areas",
-        "We have removed the Beachcombing Minor Map Condition from Riven Tides, and expanded the mechanic to all maps"
-      ],
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Gear \u0026 Weapons",
-        "Loot \u0026 Farming",
-        "Maps \u0026 Conditions",
-        "Quests \u0026 Progression",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-1808500",
-          "detail": "Meta is empty (15 stories)"
-        },
-        {
-          "rule": "R3.card-unit-number",
-          "game": "steam-1808500",
-          "detail": "\"Improved loot rewards for the Stacking Yard puzzle and increased loot value in Riven Tide…\""
-        },
-        {
-          "rule": "R3.card-unit-number",
-          "game": "steam-1808500",
-          "detail": "\"We have removed the Beachcombing Minor Map Condition from Riven Tides, and expanded the m…\""
-        }
-      ]
+      "findings": null
     },
     {
       "key": "mihoyo-genshin",
@@ -741,85 +263,6 @@
       ]
     },
     {
-      "key": "bnet-diablo3",
-      "name": "Diablo III",
-      "stories": 0,
-      "card": null,
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Builds",
-        "Seasons",
-        "Leaderboards",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": null
-    },
-    {
-      "key": "bnet-sc2",
-      "name": "StarCraft II",
-      "stories": 1,
-      "card": null,
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Build Orders",
-        "Ladder",
-        "Esports",
-        "Balance Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": null
-    },
-    {
-      "key": "bnet-wow@classic",
-      "name": "WoW Classic",
-      "stories": 2,
-      "card": null,
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Builds \u0026 Talents",
-        "Raids \u0026 Dungeons",
-        "Gold Farming",
-        "Events \u0026 Resets",
-        "Addons",
-        "Patch Notes",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "bnet-wow@classic",
-          "detail": "Meta is empty (2 stories)"
-        }
-      ]
-    },
-    {
-      "key": "epic-fallguys",
-      "name": "Fall Guys",
-      "stories": 2,
-      "card": null,
-      "moves": null,
-      "tabs": [
-        "Discover",
-        "Events \u0026 Shows",
-        "Rounds \u0026 Tips",
-        "Updates",
-        "Watch",
-        "Community",
-        "Toolkit"
-      ],
-      "findings": null
-    },
-    {
       "key": "mihoyo-hsr",
       "name": "Honkai: Star Rail",
       "stories": 4,
@@ -843,6 +286,113 @@
           "detail": "Meta is empty (4 stories)"
         }
       ]
+    },
+    {
+      "key": "mojang-minecraft",
+      "name": "Minecraft",
+      "stories": 10,
+      "card": null,
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Mods",
+        "Builds",
+        "Farms \u0026 Redstone",
+        "Seeds \u0026 Discoveries",
+        "Updates",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
+    },
+    {
+      "key": "riot-lol",
+      "name": "League of Legends",
+      "stories": 10,
+      "card": [
+        "▲ Akshan: Damage, Akshan: On-Hit and On-Attack Effects and W - Brushmaker · ▼ Kai'Sa: Damage"
+      ],
+      "moves": [
+        "Try ▲ Akshan: Damage 8 → 12 (+50%)"
+      ],
+      "tabs": [
+        "Discover",
+        "Champion Meta",
+        "Builds \u0026 Runes",
+        "Counters",
+        "Patch Notes",
+        "Ranked",
+        "Esports",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
+    },
+    {
+      "key": "riot-tft",
+      "name": "Teamfight Tactics",
+      "stories": 11,
+      "card": [
+        "▲ Final Strike Damage · ▼ 3-Star Level Mana Reduction, Synthwave Shield Duration, Damage Reduction, 3rd Strike Damage, Damage Mitigated Requirement and 2 more"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Meta Comps",
+        "Augments \u0026 Items",
+        "Economy",
+        "Patch Notes",
+        "Ranked",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
+    },
+    {
+      "key": "riot-valorant",
+      "name": "VALORANT",
+      "stories": 17,
+      "card": [
+        "Warden: Fire rate increased from 6.5 to 7 rounds per second"
+      ],
+      "moves": [
+        "Try ▲ Warden: Fire rate 6.5 → 7 (+7.7%)"
+      ],
+      "tabs": [
+        "Discover",
+        "Agent Meta",
+        "Maps \u0026 Lineups",
+        "Team Comps",
+        "Patch Notes",
+        "Ranked",
+        "Esports",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
+    },
+    {
+      "key": "roblox",
+      "name": "Roblox",
+      "stories": 33,
+      "card": [
+        "Introducing Cloud Play: Smoother, More Stable Gameplay on Lower-End Devices"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Trending Experiences",
+        "Events \u0026 Codes",
+        "Platform Updates",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
     },
     {
       "key": "steam-105600",
@@ -907,13 +457,7 @@
         "Community",
         "Toolkit"
       ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-1086940",
-          "detail": "Meta is empty (8 stories)"
-        }
-      ]
+      "findings": null
     },
     {
       "key": "steam-1091500",
@@ -936,16 +480,33 @@
       ],
       "findings": [
         {
-          "rule": "R2.meta-coverage",
-          "game": "steam-1091500",
-          "detail": "Meta is empty (7 stories)"
-        },
-        {
           "rule": "R4.latest-patch",
           "game": "steam-1091500",
           "detail": "latest is \"Patch 2.51 hits Cyberpunk 2077!\" (Dec 8) but \"Cyberpunk 2077 patch 2.51 writes 18 modders into the game's credits\" (Dec 12) is newer"
         }
       ]
+    },
+    {
+      "key": "steam-1172470",
+      "name": "Apex Legends",
+      "stories": 10,
+      "card": [
+        "We reevaluated our fog density and distances, tuned our color grades and struck a balance for improved visibility while still emphasizing…"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Legend Meta",
+        "Weapon Meta",
+        "Map Rotations",
+        "Ranked",
+        "Patch Notes",
+        "Optimize",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
     },
     {
       "key": "steam-1240440",
@@ -990,11 +551,6 @@
       ],
       "findings": [
         {
-          "rule": "R2.meta-coverage",
-          "game": "steam-1245620",
-          "detail": "Meta is empty (8 stories)"
-        },
-        {
           "rule": "R6.card-copies-tab",
           "game": "steam-1245620",
           "detail": "\"Tarnished Pack DLC is available now\" ≈ \"Tarnished Pack DLC is available now\""
@@ -1026,11 +582,6 @@
         "Toolkit"
       ],
       "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-1361210",
-          "detail": "Meta is empty (9 stories)"
-        },
         {
           "rule": "R6.card-copies-tab",
           "game": "steam-1361210",
@@ -1069,6 +620,84 @@
           "detail": "\"The third Year 4 character, Tifa, arrives on January 26, 2027!\" ≈ \"The third Year 4 character, Tifa, arrives on January 26,\""
         }
       ]
+    },
+    {
+      "key": "steam-1422450",
+      "name": "Deadlock",
+      "stories": 9,
+      "card": [
+        "Ranked - Beta Season 2"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Hero Builds",
+        "Items",
+        "Matchups",
+        "Patch Notes",
+        "Ranked",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
+    },
+    {
+      "key": "steam-1808500",
+      "name": "ARC Raiders",
+      "stories": 15,
+      "card": [
+        "Store Update 2.10.0: 3 fixes.",
+        "Improved loot rewards for the Stacking Yard puzzle and increased loot value in Riven Tides’ harbor and hotel areas",
+        "We have removed the Beachcombing Minor Map Condition from Riven Tides, and expanded the mechanic to all maps"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Gear \u0026 Weapons",
+        "Loot \u0026 Farming",
+        "Maps \u0026 Conditions",
+        "Quests \u0026 Progression",
+        "Patch Notes",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": [
+        {
+          "rule": "R3.card-unit-number",
+          "game": "steam-1808500",
+          "detail": "\"Improved loot rewards for the Stacking Yard puzzle and increased loot value in Riven Tide…\""
+        },
+        {
+          "rule": "R3.card-unit-number",
+          "game": "steam-1808500",
+          "detail": "\"We have removed the Beachcombing Minor Map Condition from Riven Tides, and expanded the m…\""
+        }
+      ]
+    },
+    {
+      "key": "steam-1938090",
+      "name": "Call of Duty",
+      "stories": 27,
+      "card": [
+        "▲ Extreme Resurgence 11 → 25 (+127%), Impact Warhead 25m → 45m (+80%), MW4 Weapons · ▼ Hunter perk 30m → 22m (−27%)"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Meta \u0026 Loadouts · Warzone",
+        "Patch Notes · All modes",
+        "Ranked · Warzone \u0026 Multiplayer",
+        "Events · All modes",
+        "Optimize · All modes",
+        "Weapon Builds · Multiplayer",
+        "Zombies Guides · Zombies",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
     },
     {
       "key": "steam-2050650",
@@ -1163,6 +792,33 @@
       ]
     },
     {
+      "key": "steam-230410",
+      "name": "Warframe",
+      "stories": 8,
+      "card": [
+        "Warframe: Tau - Free Update Available Now"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Builds",
+        "Farming",
+        "Prime Rotations \u0026 Events",
+        "Trading",
+        "Patch Notes",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": [
+        {
+          "rule": "R6.card-copies-tab",
+          "game": "steam-230410",
+          "detail": "\"Warframe: Tau - Free Update Available Now\" ≈ \"Warframe: Tau - Free Update Available Now\""
+        }
+      ]
+    },
+    {
       "key": "steam-238960",
       "name": "Path of Exile",
       "stories": 1,
@@ -1209,6 +865,53 @@
           "detail": "\"ARK: Dragontopia and ARK Galaxy Wars available now!\" ≈ \"ARK: Dragontopia and ARK Galaxy Wars available now!\""
         }
       ]
+    },
+    {
+      "key": "steam-2507950",
+      "name": "Delta Force",
+      "stories": 9,
+      "card": [
+        "▲ The vehicle's Secondary Weapon (Stun Grenade) damage 10 → 18 (+80%) · ▼ Deep Space Chrome Barrel 34 → 33 (−2.9%)"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Meta \u0026 Loadouts",
+        "Maps \u0026 Extraction",
+        "Ranked",
+        "Events \u0026 Season",
+        "Patch Notes",
+        "Optimize",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": [
+        {
+          "rule": "R4.latest-patch",
+          "game": "steam-2507950",
+          "detail": "latest is \"November 12 Update | Balance Adjustments and Bug Fixes\" (Nov 12) but \"Cozy Winter Is Coming \u0026 Mid-Season Balance Adjustments\" (Dec 10) is newer"
+        }
+      ]
+    },
+    {
+      "key": "steam-252490",
+      "name": "Rust",
+      "stories": 8,
+      "card": null,
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Wipes",
+        "Updates",
+        "Base Designs",
+        "Raiding",
+        "Farming",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
     },
     {
       "key": "steam-252950",
@@ -1265,15 +968,109 @@
       "moves": null,
       "tabs": [
         "Discover",
-        "Meta",
         "Watch",
+        "Toolkit"
+      ],
+      "findings": null
+    },
+    {
+      "key": "steam-271590",
+      "name": "Grand Theft Auto V",
+      "stories": 6,
+      "card": null,
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Weekly Bonuses · Online",
+        "Money Making · Online",
+        "Vehicles · Online",
+        "Businesses \u0026 Guides · Online",
+        "Updates · All modes",
+        "Mods · Story",
+        "Secrets \u0026 Guides · Story",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
+    },
+    {
+      "key": "steam-2767030",
+      "name": "Marvel Rivals",
+      "stories": 22,
+      "card": [
+        "Marvel Rivals Version 20261211 Patch Notes - Season 11.5 Begins!",
+        "▲ Sentinel Strike shield throw damage 45 → 50 (+11%), Deadpool (Vanguard), Groot and 2 more · ▼ Living Legend Shield Value 350 → 300 (−14%), Peni Parker 350 → 300 (−14%)",
+        "Season 11.5: Dracula Joins the Roster // Dev Vision Vol. 24"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Hero Meta",
+        "Team Comps",
+        "Counters",
+        "Ranked",
+        "Patch Notes",
+        "Watch",
+        "Community",
         "Toolkit"
       ],
       "findings": [
         {
-          "rule": "R2.meta-coverage",
-          "game": "steam-2623190",
-          "detail": "Meta is empty (4 stories)"
+          "rule": "R6.card-copies-tab",
+          "game": "steam-2767030",
+          "detail": "\"Season 11.5: Dracula Joins the Roster // Dev Vision Vol. 24\" ≈ \"Season 11.5: Dracula Joins the Roster // Dev Vision Vol.\""
+        }
+      ]
+    },
+    {
+      "key": "steam-2868840",
+      "name": "Slay the Spire 2",
+      "stories": 6,
+      "card": [
+        "▲ Necrobinder: Cost 1 → 0 (−100%), Necrobinder: Buffed Blight Strike card 8 → 9 (+12%), Necrobinder 8 → 12 (+50%) and 3 more · ▼ Necrobinder 8 → 4 (−50%), Necrobinder: Cost 1 → 2 (+100%), Fool 14 → 10 (−29%)",
+        "▲ Fool 2 → 3 (+50%), Fool 13 → 14 (+7.7%), Fool: Buffed Explosive Arrows card 6 → 8 (+33%) · ▼ Fool, Fool 20 → 16 (−20%)",
+        "▲ Thermae Nonupeipe: Gold cost 50 → 25 (−50%), Enemies: Buffed Tunneler 23 → 24 (+4.3%), Silent 2 → 3 (+50%) · ▼ Colorless Cards: Nerfed Salvo card 12 → 10 (−17%), Silent: Nerfed Phantom Blades card 9 → 8 (−11%)"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Deck Strategies",
+        "Character Guides",
+        "Ascension \u0026 Unlocks",
+        "Patch Notes",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
+    },
+    {
+      "key": "steam-359550",
+      "name": "Tom Clancy's Rainbow Six Siege",
+      "stories": 8,
+      "card": [
+        "▲ Expansion and Slowdown · ▼ Y11S3.2 Balancing Patch and Precision mode charges",
+        "▲ melee hits 9 → 10 (+11%), battery life and M1014"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Operator Meta",
+        "Maps \u0026 Setups",
+        "Strategies",
+        "Ranked",
+        "Patch Notes",
+        "Esports",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": [
+        {
+          "rule": "R6.card-copies-tab",
+          "game": "steam-359550",
+          "detail": "\"▲ melee hits 9 → 10 (+11%), battery life and M1014\" ≈ \"▲ melee hits 9 → 10 (+11%), battery life and M1014\""
         }
       ]
     },
@@ -1300,6 +1097,27 @@
           "detail": "Meta is empty (5 stories)"
         }
       ]
+    },
+    {
+      "key": "steam-381210",
+      "name": "Dead by Daylight",
+      "stories": 9,
+      "card": [
+        "▲ Drone deployment cooldown 7s → 6s (−14%) · ▼ Zealous duration 60s → 30s (−50%), Divine Light cooldown 6s → 8s (+33%), Drone initialization time 0.3s → 0.1s (−67%) and 1 more"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Survivor Builds",
+        "Killer Builds",
+        "Perk Meta",
+        "Events \u0026 Chapters",
+        "Patch Notes",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
     },
     {
       "key": "steam-39210",
@@ -1342,11 +1160,30 @@
         "Community",
         "Toolkit"
       ],
+      "findings": null
+    },
+    {
+      "key": "steam-4080220",
+      "name": "EA SPORTS FC 27",
+      "stories": 14,
+      "card": [
+        "EA SPORTS FC 27 version 1.3.1: 2 fixes.",
+        "EA SPORTS FC™ 27 Season 3: Premier League Barclaysmen",
+        "EA SPORTS FC™ 27 | Title Update v1.3.0 Pitch Notes"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Meta",
+        "Watch",
+        "Events",
+        "Toolkit"
+      ],
       "findings": [
         {
-          "rule": "R2.meta-coverage",
-          "game": "steam-3932890",
-          "detail": "Meta is empty (5 stories)"
+          "rule": "R6.card-copies-tab",
+          "game": "steam-4080220",
+          "detail": "\"EA SPORTS FC™ 27 Season 3: Premier League Barclaysmen\" ≈ \"EA SPORTS FC™ 27 Season 3: Premier League\""
         }
       ]
     },
@@ -1390,11 +1227,6 @@
       ],
       "findings": [
         {
-          "rule": "R2.meta-coverage",
-          "game": "steam-440",
-          "detail": "Meta is empty (15 stories)"
-        },
-        {
           "rule": "R6.card-copies-tab",
           "game": "steam-440",
           "detail": "\"Added +1 minute to the round timer\" ≈ \"Added +1 minute to the round timer\""
@@ -1417,13 +1249,7 @@
         "Community",
         "Toolkit"
       ],
-      "findings": [
-        {
-          "rule": "R2.meta-coverage",
-          "game": "steam-489830",
-          "detail": "Meta is empty (4 stories)"
-        }
-      ]
+      "findings": null
     },
     {
       "key": "steam-550",
@@ -1470,14 +1296,74 @@
       ],
       "findings": [
         {
-          "rule": "R2.meta-coverage",
-          "game": "steam-553850",
-          "detail": "Meta is empty (6 stories)"
-        },
-        {
           "rule": "R6.card-copies-tab",
           "game": "steam-553850",
           "detail": "\"Helldivers 2 Releases Helldrivers: an all-new Essential Warbond\" ≈ \"Helldivers 2 Releases Helldrivers: an all-new Essential\""
+        }
+      ]
+    },
+    {
+      "key": "steam-570",
+      "name": "Dota 2",
+      "stories": 6,
+      "card": [
+        "New Hero: Bex \u0026 Bogg"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Hero Meta",
+        "Item Builds",
+        "Counters",
+        "Patch Notes",
+        "Esports",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": [
+        {
+          "rule": "R2.meta-coverage",
+          "game": "steam-570",
+          "detail": "Meta is empty (6 stories)"
+        }
+      ]
+    },
+    {
+      "key": "steam-578080",
+      "name": "PUBG: BATTLEGROUNDS",
+      "stories": 10,
+      "card": [
+        "Patch Notes - Update 44.2"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Weapons",
+        "Maps",
+        "Strategies",
+        "Ranked",
+        "Patch Notes",
+        "Optimize",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": [
+        {
+          "rule": "R2.meta-coverage",
+          "game": "steam-578080",
+          "detail": "Meta is empty (10 stories)"
+        },
+        {
+          "rule": "R3.heading-as-change",
+          "game": "steam-578080",
+          "detail": "Patch Notes: \"Read the full announcement here.\""
+        },
+        {
+          "rule": "R6.card-copies-tab",
+          "game": "steam-578080",
+          "detail": "\"Patch Notes - Update 44.2\" ≈ \"Patch Notes - Update 44.2\""
         }
       ]
     },
@@ -1511,6 +1397,28 @@
         "Deck Strategies",
         "Characters \u0026 Relics",
         "Mods",
+        "Watch",
+        "Community",
+        "Toolkit"
+      ],
+      "findings": null
+    },
+    {
+      "key": "steam-730",
+      "name": "Counter-Strike 2",
+      "stories": 9,
+      "card": [
+        "Removed Boulder, Fachwerk, and Shelter from official matchmaking pool"
+      ],
+      "moves": null,
+      "tabs": [
+        "Discover",
+        "Updates",
+        "Smokes \u0026 Lineups",
+        "Strategies",
+        "Premier",
+        "Esports",
+        "Optimize",
         "Watch",
         "Community",
         "Toolkit"

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/intel"
 	"afked/internal/sources"
 )
 
@@ -75,5 +76,19 @@ func TestAFKRowsAreAboutTheGame(t *testing.T) {
 		if got := briefing.TopRowOK(s, c.game); got != c.want {
 			t.Errorf("%q (%s): %v, want %v", c.title, c.src, got, c.want)
 		}
+	}
+}
+
+// TestMetaFilledByBalanceChanges (QA B37, founder 2026-12-16: tabs that
+// can be filled are filled): Marvel Rivals' Hero Meta, with no tier lists
+// or picks, shows the developer's latest balance changes.
+func TestMetaFilledByBalanceChanges(t *testing.T) {
+	now := catchNow
+	s := briefing.Story{Item: sources.Item{ID: "bal", Title: "Marvel Rivals Version 20261211 Balance Post", URL: "https://example.com/bal", Source: "Steam News", Official: true, Published: now.Add(-48 * time.Hour)},
+		Facts: []intel.Fact{{Text: "Peni Parker: Shield Value 350 → 300", Kind: "nerf"}}}
+	b := briefing.Briefing{GameKey: "steam-2767030", GameName: "Marvel Rivals", State: briefing.StateFresh, Generated: now, CachedAt: now, Stories: []briefing.Story{s}}
+	tx := allText(Build(b, UIState{Tab: MetaTabID()}, ApproxMeasurer{}, 560, 3000, now))
+	if !strings.Contains(tx, "Latest balance changes") || strings.Contains(tx, "No meta content") {
+		t.Fatalf("Hero Meta isn't filled:\n%s", tx)
 	}
 }

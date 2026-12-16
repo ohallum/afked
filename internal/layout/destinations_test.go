@@ -1,6 +1,8 @@
 package layout
 
 import (
+	"afked/internal/intel"
+	"afked/internal/sources"
 	"testing"
 
 	"afked/internal/briefing"
@@ -50,6 +52,24 @@ func TestModeOnTheButton(t *testing.T) {
 			if !got[l] {
 				t.Errorf("%s: no button %q", key, l)
 			}
+		}
+	}
+}
+
+// TestSinglePlayerHasNoMeta (QA B104, founder 2026-12-16): Oblivion
+// Remastered (single-player, no menu profile) shows no Meta tab, even with
+// meta-looking stories; a multiplayer game without a profile keeps it.
+func TestSinglePlayerHasNoMeta(t *testing.T) {
+	meta := briefing.Story{Item: sources.Item{ID: "m", Title: "Best builds tier list", URL: "https://example.com/m"}, Section: intel.Meta}
+	for key, want := range map[string]bool{"steam-2623190": false} {
+		has := false
+		for _, tb := range Tabs(briefing.Briefing{GameKey: key, GameName: key, Stories: []briefing.Story{meta}}) {
+			if tb.Label == "Meta" {
+				has = true
+			}
+		}
+		if has != want {
+			t.Errorf("%s: Meta tab %v, want %v", key, has, want)
 		}
 	}
 }

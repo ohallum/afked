@@ -1968,3 +1968,14 @@ func namesGame(title, game string) bool {
 	}
 	return false
 }
+
+// HasChanges: the story states balance changes (buffs or nerfs), in its
+// facts or its grouped changes.
+func HasChanges(s Story) bool {
+	for _, f := range s.Facts {
+		if f.Kind == "buff" || f.Kind == "nerf" {
+			return true
+		}
+	}
+	return len(s.Groups) > 0
+}
