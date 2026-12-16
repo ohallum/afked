@@ -58,10 +58,18 @@ func Relevant(cat *catalog.Catalog, key, edition string, chosen []string, items 
 		if len(titles) > 0 && !pins.Keeps(titles, it.Title) && !(it.Kind != "video" && reWholeGame.MatchString(it.Title)) {
 			continue
 		}
+		// Posts for game developers (Roblox's DevForum) are not for players:
+		// never in a briefing (QA v0.94.0 B127).
+		if reDevSource.MatchString(it.Source + " " + it.Publisher) {
+			continue
+		}
 		out = append(out, dropBoilerplate(it))
 	}
 	return out
 }
+
+// reDevSource: a source written for the game's developers and creators.
+var reDevSource = regexp.MustCompile(`(?i)devforum|developer forum|creator hub`)
 
 // reBoilerplate: text that only points elsewhere or lists a page's parts
 // (PUBG's Steam posts: "Read the full announcement here."; a guide's

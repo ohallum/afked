@@ -48,8 +48,11 @@ func TestAFKBlockHasNoVideos(t *testing.T) {
 	if strings.Contains(tx, "While you were AFK") {
 		t.Errorf("videos filled the block:\n%s", tx)
 	}
-	if !strings.Contains(tx, "No balance changes since you last played.") {
-		t.Errorf("no one-line state:\n%s", tx)
+	// One way of saying nothing changed (v0.94.1: the update card on top,
+	// never a second "No balance changes" line under it).
+	card, line := strings.Contains(tx, "No patch feed for Diablo IV yet"), strings.Contains(tx, "No balance changes")
+	if card == line {
+		t.Errorf("want exactly one of the card and the line:\n%s", tx)
 	}
 }
 

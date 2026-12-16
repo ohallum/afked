@@ -1054,6 +1054,9 @@ func (o *Overlay) closeReader() {
 
 // activate runs a control (mouse click, or Enter / Space with keyboard focus).
 func (o *Overlay) activate(h layout.Hit) {
+	// What the player did last, kept on disk: a run that ends without
+	// shutting down says what it was doing (QA v0.94.0 B136).
+	safe.Did(fmt.Sprintf("click action %d index %d %q on %s (tab %d)", h.Action, h.Index, h.URL, o.b.GameKey, o.st.Tab))
 	if o.st.Minimized && !o.guard.clickOK(time.Now()) {
 		return // a second click at the spot of "-" right after collapsing (P0.6)
 	}

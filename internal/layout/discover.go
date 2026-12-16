@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"html"
 	"strings"
 	"time"
 
@@ -204,6 +205,9 @@ func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) (
 		if len(lines) > 5 {
 			lines = lines[:5]
 		}
+	}
+	for k := range lines {
+		lines[k] = html.UnescapeString(lines[k]) // "You&#39;ll" (QA v0.94.0, Warframe)
 	}
 	for _, l := range lines {
 		col := T.Text

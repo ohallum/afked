@@ -444,7 +444,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 			if d, ok := destFor(b, TabEvents); ok && reResetLabel.MatchString(d.Label) {
 				var keep []int
 				for _, i := range tabIdx {
-					if i >= 0 && i < len(b.Stories) && reResetWords.MatchString(b.Stories[i].Title) {
+					if i >= 0 && i < len(b.Stories) && resetStory(b.Stories[i].Title) {
 						keep = append(keep, i)
 					}
 				}
@@ -467,7 +467,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		if tab == secIndex("updates")+1 {
 			var keep []int
 			for _, i := range tabIdx {
-				if i < 0 || i >= len(b.Stories) || !isVideoStory(b.Stories[i]) {
+				if i < 0 || i >= len(b.Stories) || (!isVideoStory(b.Stories[i]) && !briefing.NotAnUpdate(b.Stories[i].Title) && !briefing.Junk(b.Stories[i])) {
 					keep = append(keep, i)
 				}
 			}
@@ -721,7 +721,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 					if k == 6 {
 						break
 					}
-					if (reset && !reResetWords.MatchString(b.Stories[i].Title)) || briefing.IsPatchPost(&b.Stories[i]) {
+					if (reset && !resetStory(b.Stories[i].Title)) || briefing.IsPatchPost(&b.Stories[i]) {
 						continue // events, not patch notes (QA v0.93.9: CoD's Events)
 					}
 					k++
@@ -740,7 +740,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 					if k == 6 {
 						break
 					}
-					if (reset && !reResetWords.MatchString(a.Title)) || briefing.IsPatchPost(&a) {
+					if (reset && !resetStory(a.Title)) || briefing.IsPatchPost(&a) {
 						continue
 					}
 					k++
@@ -1786,5 +1786,15 @@ func inTLDR(t string, tldr []string) bool {
 
 var (
 	reResetLabel = regexp.MustCompile(`(?i)^[^&]*\breset[^&]*$`) // "Weekly Reset", not "Events & Resets"
+	// reResetNot: a balance change that lands with the reset is a balance
+	// story, not reset content (QA v0.94.0 B119: "Omnium Folio … Buffed with
+	// Weekly Reset" led WoW's Weekly Reset).
+	reResetNot   = regexp.MustCompile(`(?i)\b(buff(ed|s)?|nerf(ed|s)?|hotfix(es)?|damage|healing|tuning|class changes?)\b`)
 	reResetWords = regexp.MustCompile(`(?i)\b(weekly|reset|great vault|vault|affix(es)?|world boss|world events?|timewalking|bonus event|holiday|darkmoon|winter veil|lunar festival|hallow'?s end|brewfest)\b`)
 )
+
+// resetStory: a story about the reset itself (vault, affixes, world bosses,
+// holidays), not a balance change that came with it.
+func resetStory(title string) bool {
+	return reResetWords.MatchString(title) && !reResetNot.MatchString(title)
+}

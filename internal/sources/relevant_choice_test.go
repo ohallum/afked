@@ -31,3 +31,17 @@ func TestTitleChoiceFiltersNewsOnly(t *testing.T) {
 		t.Errorf("other titles' news and videos must go: %v", got)
 	}
 }
+
+// TestNoDeveloperPosts (QA v0.94.0 B127): Roblox's DevForum posts are for
+// creators; no briefing shows them.
+func TestNoDeveloperPosts(t *testing.T) {
+	cat, _ := catalog.Load()
+	items := []Item{
+		{ID: "d", Title: "[Early Access] Improved Navigation", Source: "Roblox (DevForum announcements)", Official: true},
+		{ID: "g", Title: "Roblox Giftsplosion starts December 17", Source: "Roblox", Official: true},
+	}
+	out := Relevant(cat, "roblox", "", nil, items)
+	if len(out) != 1 || out[0].ID != "g" {
+		t.Errorf("got %+v", out)
+	}
+}

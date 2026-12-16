@@ -599,3 +599,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | Watch is one fixed button at the end of the tab bar on every game; Watch/Toolkit aren't tabs (Oblivion) | internal/layout:TestWatchButtonEveryGame |
 | 2026-12-16 | Video curation: no covers, other languages, drama, vague hooks, esports clips or stale videos | internal/layout:TestVideoCuration |
 | 2026-12-16 | Blizzard's WoW site cards (empty link closing the card) take the card's title and date; event posts are opened for their When: dates (B135) | internal/sources:TestWoWSiteCards |
+| 2026-12-16 | A list item that holds a list names its items: TFT traits and units stay on every change line (B121) | internal/sources:TestNestedListNamesItsItems |
+| 2026-12-16 | The real TFT 19.2 notes: every old → new line names its trait or unit (B121) | internal/sources:TestTFTNotesNameEveryChange |
+| 2026-12-16 | The last action is kept on disk, so a run that ends without shutting down says what it was doing (B136) | internal/safe:TestDidPersists |
+| 2026-12-16 | No developer-platform (DevForum) post in any briefing (B127) | internal/sources:TestNoDeveloperPosts |
+| 2026-12-16 | Coming up names a press-reported holiday with "no official date yet", never a date (Winterfest, Forever Winter Veil) | internal/briefing:TestComingUpReportedNoDate |

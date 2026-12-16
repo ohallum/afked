@@ -907,3 +907,20 @@ func NewDIB(w, h int) (dc uintptr, pix []byte, release func()) {
 		DeleteDC(dc)
 	}
 }
+
+var (
+	pGetErrorMode = kernel32.NewProc("GetErrorMode")
+	pSetErrorMode = kernel32.NewProc("SetErrorMode")
+)
+
+// ReportNativeFaults lets Windows Error Reporting record a crash in native
+// code: the Go runtime sets SEM_NOGPFAULTERRORBOX at start, so an access
+// violation inside a system DLL ended AFKed with no Application Error
+// record (QA v0.94.0 B136). Errors Go handles itself are unchanged.
+func ReportNativeFaults() {
+	const semNoGPFaultErrorBox = 0x0002
+	m, _, _ := pGetErrorMode.Call()
+	if m&semNoGPFaultErrorBox != 0 {
+		pSetErrorMode.Call(m &^ semNoGPFaultErrorBox)
+	}
+}

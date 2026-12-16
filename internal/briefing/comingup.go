@@ -29,6 +29,10 @@ type Upcoming struct {
 	Index  int       // the story that announced it (-1: an older announcement, see Briefing.Announced)
 	Source string    // who announced it ("Blizzard (Diablo III)")
 	URL    string    // the announcement
+	// Reported: no official post dates it; a news site reports it (QA
+	// v0.94.0: "an honest 'no official date' note" for Fortnite's
+	// Winterfest and WoW Forever's Winter Veil).
+	Reported bool
 }
 
 // reStartWord: the post says something starts (on a date that follows).
@@ -131,7 +135,58 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 	if len(out) > comingUpMax {
 		out = out[:comingUpMax]
 	}
+	// Holidays and events the press reports this week that no official
+	// post dates: named, with who reports them and no date (never a
+	// guessed one).
+	if len(out) < comingUpMax {
+		have := map[string]bool{}
+		for _, u := range out {
+			have[strings.ToLower(u.Name)] = true
+		}
+		for i, s := range b.Stories {
+			if len(out) >= comingUpMax {
+				break
+			}
+			if s.Official || s.Kind == "official" || s.Role == "official" || s.Kind == "video" || reJunk.MatchString(s.Title) || now.Sub(s.Published) > 7*24*time.Hour || s.Published.After(now) {
+				continue
+			}
+			m := reEventName.FindString(s.Title + " " + s.Summary)
+			if m == "" || !reEventReport.MatchString(s.Title+" "+s.Summary) {
+				continue
+			}
+			name := eventName(m)
+			dup := false
+			for k := range have {
+				dup = dup || strings.Contains(k, strings.ToLower(name)) || strings.Contains(strings.ToLower(name), k)
+			}
+			if dup {
+				continue
+			}
+			have[strings.ToLower(name)] = true
+			out = append(out, Upcoming{Name: name, Index: i, Source: s.Source, URL: s.URL, Reported: true})
+		}
+	}
 	return out
+}
+
+var (
+	// reEventName: a named holiday or event.
+	reEventName = regexp.MustCompile(`(?i)\b(winterfest|(?:feast of )?winter veil|lunar (?:new year|festival)|hallow'?s end|brewfest|love is in the air|fortnitemares|halloween event|summer games|[A-Z][a-z]+ (?:Express|Festival|Fest))\b`)
+	// reEventReport: the story says it is coming or here.
+	reEventReport = regexp.MustCompile(`(?i)\b(adds?|added|launch(es|ing)?|starts?|begins?|returns?|arrives?|is live|now live|release (date|time|countdown)|countdown|coming)\b`)
+)
+
+// eventName: "winter veil" → "Feast of Winter Veil"-style capitals.
+func eventName(m string) string {
+	w := strings.Fields(m)
+	for i, x := range w {
+		if strings.ToLower(x) != "of" {
+			w[i] = upperFirst(strings.ToLower(x))
+		} else {
+			w[i] = "of"
+		}
+	}
+	return strings.Join(w, " ")
 }
 
 // announcedStart: the date a post says its subject starts on: the first
@@ -194,6 +249,9 @@ func (u Upcoming) When(now time.Time) string {
 	loc := now.Location()
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, loc)
 	days := int(u.Start.Sub(today).Hours()/24 + 0.5) // calendar days
+	if u.Reported {
+		return "reported by " + u.Source + " · no official date yet"
+	}
 	switch {
 	case days <= 0:
 		if u.End.IsZero() {

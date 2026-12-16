@@ -1,6 +1,7 @@
 package winapi
 
 import (
+	"runtime"
 	"syscall"
 	"time"
 	"unsafe"
@@ -433,6 +434,9 @@ func (g *Graphics) DrawImage(bgra []byte, w, h int, x, y, dw, dh, radius float64
 	pGdipDrawImageRectRect.Call(g.g, bmp, F32(x), F32(y), F32(dw), F32(dh), F32(sx), F32(sy), F32(sw), F32(sh), 2 /*UnitPixel*/, 0, 0, 0)
 	pGdipRestoreGraphics.Call(g.g, uintptr(state))
 	pGdipDeletePath.Call(path)
+	// GDI+ reads the pixels through the bitmap until it is drawn: keep the
+	// Go memory alive to here (B136 hardening: the bitmap points into it).
+	runtime.KeepAlive(bgra)
 }
 
 // ---- Global hotkey ------------------------------------------------------------
