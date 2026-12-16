@@ -78,3 +78,12 @@ func informative(v briefing.Story) bool {
 	}
 	return words >= 4 && reInformative.MatchString(v.Title)
 }
+
+// WatchWorthy: whether a video would be listed in Watch (the curation
+// rules above), for tools outside the app (cmd/videosnap decides which
+// games need a search from it).
+func WatchWorthy(title, channel string, official bool, published, now time.Time) bool {
+	v := briefing.Story{}
+	v.Title, v.Source, v.Kind, v.Official, v.Published = title, channel, "video", official, published
+	return curatedVideo(v, now)
+}

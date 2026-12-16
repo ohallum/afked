@@ -479,12 +479,19 @@ func noGameplayNews(b briefing.Briefing, plan briefing.Plan, now time.Time) bool
 // changed how the game plays; new content is named, and a failed check
 // says so.
 func quietLine(b briefing.Briefing, plan briefing.Plan, now time.Time) string {
-	if l := quietLine1(b, plan, now); l != NoGameplayLine || !topCardHasChanges(b) {
+	l := quietLine1(b, plan, now)
+	if q, _ := b.QuietState(plan, now); q == briefing.QuietUnavailable || !topCardShown(b) {
 		return l
 	}
-	// Never "No balance changes" under a card that lists the latest
-	// update's changes (QA v0.93.9 B129: Diablo IV).
+	// The latest-update card on top already says what changed, or that
+	// there's no patch feed: no second line about balance under it (QA
+	// v0.93.9 B129 Diablo IV; v0.94.0: TFT, VALORANT, Fortnite, PUBG).
 	return ""
+}
+
+// topCardShown: Discover leads with the latest-update card (latestPatchTop).
+func topCardShown(b briefing.Briefing) bool {
+	return b.TopPatch() != nil || (b.GameName != "" && len(b.Stories)+len(b.Announced) > 0)
 }
 
 // topCardHasChanges: Discover's top card names changes.

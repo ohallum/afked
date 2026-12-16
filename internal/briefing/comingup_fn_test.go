@@ -134,3 +134,19 @@ func TestCurrentScheduleLine(t *testing.T) {
 		t.Errorf("line %q", l)
 	}
 }
+
+// TestComingUpReportedNoDate (QA v0.94.0): with no official date, a
+// holiday the press reports this week is named honestly, without a date;
+// an official one wins.
+func TestComingUpReportedNoDate(t *testing.T) {
+	now := time.Date(2026, 12, 16, 12, 0, 0, 0, time.UTC)
+	press := Story{Item: sources.Item{Title: "World of Warcraft: Forever Officially Adds New Event, Quests, and Rewards", Summary: "World of Warcraft: Forever adds the Winter Veil event with new quests and rewards to collect.", Source: "Game Rant", Kind: "press", Published: now.Add(-24 * time.Hour)}}
+	ups := ComingUp(Briefing{GameName: "WoW Forever", Stories: []Story{press}}, now)
+	if len(ups) != 1 || ups[0].Name != "Winter Veil" || !ups[0].Reported || ups[0].When(now) != "reported by Game Rant · no official date yet" {
+		t.Fatalf("got %+v", ups)
+	}
+	fn := Story{Item: sources.Item{Title: "Fortnite Winterfest 2026 release countdown: Exact release date and time", Source: "Destructoid", Kind: "press", Published: now.Add(-24 * time.Hour)}}
+	if ups := ComingUp(Briefing{GameName: "Fortnite", Stories: []Story{fn}}, now); len(ups) != 1 || ups[0].Name != "Winterfest" {
+		t.Errorf("got %+v", ups)
+	}
+}

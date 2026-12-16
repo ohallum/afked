@@ -1380,6 +1380,15 @@ func topRows(b briefing.Briefing, plan *briefing.Plan) []briefing.CatchRow {
 // archive rows stay, under "From the archive" (catchUpCard), never as
 // "While you were AFK" (QA v0.93.5 B114).
 func afkRows(b briefing.Briefing, rows []briefing.CatchRow) []briefing.CatchRow {
+	// No video and no developer post in these rows (B138, B127).
+	kept := rows[:0:0]
+	for _, r := range rows {
+		if r.Index >= 0 && r.Index < len(b.Stories) && (isVideoStory(b.Stories[r.Index]) || briefing.Junk(b.Stories[r.Index])) {
+			continue
+		}
+		kept = append(kept, r)
+	}
+	rows = kept
 	if fresh := briefing.SinceAway(b, rows); len(fresh) > 0 || !b.Archive {
 		return fresh
 	}
@@ -1399,6 +1408,13 @@ func withoutPatch(b briefing.Briefing, rows []briefing.CatchRow) []briefing.Catc
 			continue
 		}
 		if tp := b.TopPatch(); r.Index >= 0 && r.Index < len(b.Stories) && tp != nil && (b.Stories[r.Index].ID == tp.ID || b.Stories[r.Index].URL == tp.URL) {
+			continue
+		}
+		// No video and no developer-platform post in the AFK rows, plan
+		// rows included (QA v0.94.0 B138: TFT's "Patch" row opened the
+		// Patch Rundown video; B127: Roblox's DevForum post sat under "No
+		// patch feed").
+		if r.Index >= 0 && r.Index < len(b.Stories) && (isVideoStory(b.Stories[r.Index]) || briefing.Junk(b.Stories[r.Index])) {
 			continue
 		}
 		out = append(out, r)

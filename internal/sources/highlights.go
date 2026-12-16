@@ -1,6 +1,7 @@
 package sources
 
 import (
+	"fmt"
 	"html"
 	"regexp"
 	"sort"
@@ -16,7 +17,7 @@ import (
 var (
 	reListSplit  = regexp.MustCompile(`(?i)\[\*\]|<li[^>]*>|\[/?list\]|\[/?olist\]|</li>|<br\s*/?>|\n|\r|\[br\]|•`)
 	reHeading    = regexp.MustCompile(`(?is)\[h[1-6]\](.*?)\[/h[1-6]\]|<h[1-6][^>]*>(.*?)</h[1-6]>|\[b\](.*?)\[/b\]|^\s*(?:</?[uo]l>\s*)*(?:<p[^>]*>)?\s*<(?:strong|b)>([^<]{2,40})</(?:strong|b)>\s*(?:</p>)?\s*(?:</?[uo]l>)?\s*$`)
-	reNumber     = regexp.MustCompile(`\d+(\.\d+)?\s*(%|s\b|ms\b|hp\b|x\b|seconds?|sec\b)|\d+\s*(→|->|to)\s*\d+|from\s+\d|\bby\s+\d`)
+	reNumber     = regexp.MustCompile(`\d+(\.\d+)?\s*(%|s\b|ms\b|hp\b|x\b|seconds?|sec\b)|\d+\s*(→|->|to)\s*\d+|\d+(\s*[A-Za-z%]{1,4})?\s*(→|->|⇒)\s*&?n?b?s?p?;?\s*[+-]?\d+|from\s+\d|\bby\s+\d`)
 	reChange     = regexp.MustCompile(`(?i)\b(increas|decreas|reduc|buff|nerf|fix|resolv|add|remov|now |no longer|adjust|chang|rework|replac|disabl|enabl|lower|raise|improv|updat|new (map|mode|weapon|hero|agent|operator|perk|item|dungeon|raid|zone|season)|cooldown|damage|health|recoil|range|fire rate|duration)`)
 	reMarketing  = regexp.MustCompile(`(?i)(celebrat|holiday chaos|exciting|don't miss|check out|bundle|store|purchase|buy now|pre-?order|available now in|tune in|watch the|stream|sweepstake|giveaway|thank you|stay tuned|see you|follow us|twitter|x\.com|discord\.gg|full intel|read more|learn more|click here)`)
 	rePlayer     = regexp.MustCompile(`(?i)\b(you can|you'll|you will|players? (can|will|now|should)|available (until|from|now|through)|ends? on|starts?|live (now|until)|free|rewards?|unlock|drop rate|best|strongest|top pick|tier|meta|nerf|buff|loadout|build|class|weapon|perk|map|mode|season|ranked|event|patch|fix|bug|exploit|ban|double xp|xp)\b`)
@@ -69,6 +70,53 @@ func unboldInline(raw string) string {
 	return out.String()
 }
 
+// nestParents turns each list item that holds a list into a heading one
+// level deeper than the list it sits in, so nested names form a path
+// ("Illbeats" › "Gold Outputs" › "Gold Per Kill: Stage 4: 2 → 1").
+func nestParents(raw string) string {
+	if !strings.Contains(raw, "<li") {
+		return raw
+	}
+	var b strings.Builder
+	depth, i := 0, 0
+	for i < len(raw) {
+		j := strings.IndexByte(raw[i:], '<')
+		if j < 0 {
+			b.WriteString(raw[i:])
+			break
+		}
+		b.WriteString(raw[i : i+j])
+		i += j
+		rest := raw[i:]
+		switch {
+		case reListOpen.MatchString(rest):
+			depth++
+		case reListClose.MatchString(rest):
+			if depth > 0 {
+				depth--
+			}
+		case strings.HasPrefix(strings.ToLower(rest), "<li"):
+			if m := reNestedParent.FindStringSubmatchIndex(rest); m != nil && m[0] == 0 {
+				lvl := min(6, 3+depth)
+				b.WriteString(fmt.Sprintf("<h%d>%s</h%d>", lvl, rest[m[2]:m[3]], lvl))
+				i += m[4] // the nested list's own tag is read next
+				continue
+			}
+		}
+		b.WriteByte('<')
+		i++
+	}
+	return b.String()
+}
+
+var (
+	reListOpen  = regexp.MustCompile(`(?i)^<(ul|ol)\b`)
+	reListClose = regexp.MustCompile(`(?i)^</(ul|ol)>`)
+)
+
+// reNestedParent: a list item whose own text is followed by a nested list.
+var reNestedParent = regexp.MustCompile(`(?is)<li[^>]*>\s*(?:<(?:strong|b|span|em|a)[^>]*>\s*)*([^<>]{2,60}?)\s*(?:</(?:strong|b|span|em|a)>\s*)*(<(?:ul|ol)[^>]*>)`)
+
 // reAffiliate: shopping/affiliate/newsletter lines are never "changes".
 var reAffiliate = regexp.MustCompile(`(?i)(\d+% off|\bdeals?\b|discount|buy now|save \$|sponsored|affiliate|subscribe|newsletter|sign up|amazon|best buy|walmart|coupon|price)`)
 
@@ -92,6 +140,10 @@ func ExtractHighlights(raw string, max int) []string {
 	// articles (not just patch-note lists) can be skimmed too.
 	raw = flattenTables(raw)
 	raw = unboldInline(raw)
+	// A list item that holds a list names what its items change ("<li>
+	// Classical<ul><li>6-Piece Damage Amp: 35% → 38%"): it heads them
+	// (QA v0.94.0 B121: TFT lines lost their trait and unit names).
+	raw = nestParents(raw)
 	var parts []string
 	for _, p := range reListSplit.Split(raw, -1) {
 		if len(p) > 120 && !reHeading.MatchString(p) {
@@ -216,7 +268,9 @@ func headingPath(path map[int]string) string {
 	}
 	sort.Ints(lv)
 	if len(lv) > 2 {
-		lv = lv[len(lv)-2:]
+		// The outermost name and the most specific one ("Illbeats, Gold
+		// Per Kill"; QA v0.94.0 B121).
+		lv = []int{lv[0], lv[len(lv)-1]}
 	}
 	var out []string
 	for _, l := range lv {

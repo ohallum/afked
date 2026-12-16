@@ -457,10 +457,17 @@ func destFilled(b briefing.Briefing, g nav.Game, i int, groups [][]int) bool {
 		if len(groups[secIndex("meta")]) > 0 || len(b.Library[intel.Meta]) > 0 || b.ClassBuilds != nil {
 			return true
 		}
+		// Videos alone fill it only when there are at least two current,
+		// curated ones (QA v0.94.0 B139: Overwatch 2's Hero Meta was one
+		// video over "No meta content").
+		nv := 0
 		for _, v := range b.TopVideos {
-			if intel.IsMetaVideo(v.Title) || intel.IsGuideTitle(v.Title) {
-				return true
+			if (intel.IsMetaVideo(v.Title) || intel.IsGuideTitle(v.Title)) && curatedVideo(v, b.Generated) {
+				nv++
 			}
+		}
+		if nv >= 2 {
+			return true
 		}
 		if mb := briefing.MetaFor(b); len(mb.Picks)+len(mb.Rising)+len(mb.Falling) > 0 {
 			return true
@@ -474,7 +481,7 @@ func destFilled(b briefing.Briefing, g nav.Game, i int, groups [][]int) bool {
 	case r == TabEvents:
 		if reResetLabel.MatchString(d.Label) {
 			for _, s := range append(append([]briefing.Story{}, b.Stories...), b.Announced...) {
-				if reResetWords.MatchString(s.Title) && !ended(s, b.Generated) && !isVideoStory(s) {
+				if resetStory(s.Title) && !ended(s, b.Generated) && !isVideoStory(s) {
 					return true
 				}
 			}

@@ -24,7 +24,23 @@ var (
 func SetReporter(f func(string)) { mu.Lock(); report = f; mu.Unlock() }
 
 // Did records the last action, so a crash report says what was happening.
-func Did(action string) { last.Store(time.Now().Format("15:04:05") + " " + action) }
+func Did(action string) {
+	s := time.Now().Format("15:04:05") + " " + action
+	last.Store(s)
+	mu.Lock()
+	p := persist
+	mu.Unlock()
+	if p != nil {
+		p(s)
+	}
+}
+
+// persist: where Did also writes the last action, so it outlives a run
+// that is killed or crashes in native code (QA v0.94.0 B136).
+var persist func(string)
+
+// SetPersist sets where the last action is kept on disk.
+func SetPersist(f func(string)) { mu.Lock(); persist = f; mu.Unlock() }
 
 // Last returns the last recorded action.
 func Last() string { s, _ := last.Load().(string); return s }

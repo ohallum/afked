@@ -1330,22 +1330,34 @@ func captureCrashes(dir string, logf func(string, ...any)) (clean func()) {
 	}
 	marker := filepath.Join(dir, "running")
 	if b, err := os.ReadFile(marker); err == nil {
-		since := strings.TrimSpace(string(b))
-		logf("previous run (started %s) ended without shutting down; details in crash.log", since)
+		lines := strings.SplitN(strings.TrimSpace(string(b)), "\n", 2)
+		since, lastAct := strings.TrimSpace(lines[0]), ""
+		if len(lines) == 2 {
+			lastAct = strings.TrimSpace(lines[1])
+		}
+		logf("previous run (started %s) ended without shutting down (last action: %s); details in crash.log", since, lastAct)
 		rec := windowsFaultRecord(since)
 		if rec == "" {
 			rec = "(Windows recorded no application error for AFKed.exe: likely ended by a kill, sign-out or power loss)\n"
 		}
-		write(fmt.Sprintf("\n--- previous run started %s ended without shutting down ---\n%s", since, rec))
+		write(fmt.Sprintf("\n--- previous run started %s ended without shutting down ---\nlast action: %s\n%s", since, lastAct, rec))
 	}
-	_ = os.WriteFile(marker, []byte(time.Now().Format(time.RFC3339)), 0o644)
+	started := time.Now().Format(time.RFC3339)
+	_ = os.WriteFile(marker, []byte(started), 0o644)
+	// Each action rewrites the marker's second line (QA v0.94.0 B136: two
+	// silent exits with nothing to say what AFKed was doing).
+	safe.SetPersist(func(act string) { _ = os.WriteFile(marker, []byte(started+"\n"+act), 0o644) })
+	// Let Windows record a crash in native code (GDI+, user32) as an
+	// Application Error with its module and code: Go turns that record off
+	// at start, so such a crash left no trace at all (B136).
+	winapi.ReportNativeFaults()
 	write(fmt.Sprintf("\n--- AFKed %s started %s ---\n", version, time.Now().Format(time.RFC3339)))
 	_ = debug.SetCrashOutput(f, debug.CrashOptions{})
 	safe.SetReporter(func(msg string) {
 		write(time.Now().Format(time.RFC3339) + " " + msg + "\n")
 		logf("%s", strings.SplitN(msg, "\n", 2)[0])
 	})
-	return func() { _ = os.Remove(marker) }
+	return func() { safe.SetPersist(nil); _ = os.Remove(marker) }
 }
 
 // windowsFaultRecord returns Windows' Application Error / .NET Runtime /

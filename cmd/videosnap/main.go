@@ -21,6 +21,7 @@
 package main
 
 import (
+	"afked/internal/layout"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -135,7 +136,10 @@ func main() {
 		if searched >= *searchN || spent+101 > budget {
 			break
 		}
-		if n.indep >= 3 {
+		// Search where Watch would list fewer than five videos (founder,
+		// 2026-12-16, QA v0.94.0: 1-3 per game), not only where creators
+		// are few: their titles are often hooks, not guides.
+		if n.indep >= 3 && worthy(n.vids, now) >= 5 {
 			continue
 		}
 		searched++
@@ -483,3 +487,14 @@ var audited = map[string]bool{"epic-fortnite": true, "riot-lol": true, "steam-73
 	"steam-3932890": true, "steam-252950": true, "steam-221100": true, "steam-1364780": true, "steam-440": true,
 	"steam-1091500": true, "steam-413150": true, "steam-2246340": true, "steam-1086940": true, "steam-1085660": true,
 	"steam-2399830": true}
+
+// worthy: how many of a game's videos Watch would list.
+func worthy(vs []sources.TopVideo, now time.Time) int {
+	n := 0
+	for _, v := range vs {
+		if layout.WatchWorthy(v.Title, v.Channel, v.Official, v.Published, now) {
+			n++
+		}
+	}
+	return n
+}

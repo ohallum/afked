@@ -2172,7 +2172,7 @@ func (b Briefing) TopPatch() *Story {
 
 var (
 	reLiveUpdate    = regexp.MustCompile(`(?i)\bupdate\b.{0,30}\b(available|live|out now|is here)\b|\b(available now|now live|is live|out now)\b`)
-	reNotUpdatePost = regexp.MustCompile(`(?i)\b(soundtrack|bundles?|wallpapers?|merch|cosplay|devstream|livestream|stream|recap|fan art|art contest|giveaway|sale|discount|interview|podcast|survey)\b`)
+	reNotUpdatePost = regexp.MustCompile(`(?i)\b(tennogen|customi[sz]ations?|cosmetics?|skins?|store|shop|packs?|soundtrack|bundles?|wallpapers?|merch|cosplay|devstream|livestream|stream|recap|fan art|art contest|giveaway|sale|discount|interview|podcast|survey)\b`)
 )
 
 // sameGamePost: two posts are about the same update when both come from
@@ -2443,3 +2443,10 @@ var (
 // reDeterminer: a change line that starts "The …", "Its …" names no thing
 // ("The vehicle's Secondary Weapon damage": which vehicle?).
 var reDeterminer = regexp.MustCompile(`(?i)^(the|a|an|this|that|its|their|all|some|each|every)\b`)
+
+// NotAnUpdate: a post that isn't about the game's updates (a referral, a
+// FAQ, a store item, a stream), whatever its source (QA v0.94.0 B119: PoE2's
+// Patch Notes listed "Refer a Friend").
+func NotAnUpdate(title string) bool {
+	return reNotUpdatePost.MatchString(title) || reNotUpcoming.MatchString(title)
+}
