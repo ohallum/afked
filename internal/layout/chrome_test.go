@@ -170,6 +170,9 @@ func TestSiteWindowShowsTimeToPlay(t *testing.T) {
 // while Catch Up (the first) is open; ‹ comes back.
 func TestTabArrowScrolls(t *testing.T) {
 	b := briefing.Demo(catchNow)
+	// WoW's full menu overflows 400 px (the demo game's tabs fit since D29
+	// folded What's New into Discover).
+	b.GameKey, b.GameName = "bnet-wow", "World of Warcraft"
 	tabsShown := func(st UIState) (first int, next *Hit) {
 		L := Build(b, st, ApproxMeasurer{}, 400, 1000, catchNow)
 		first = -1
