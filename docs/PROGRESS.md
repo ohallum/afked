@@ -1119,3 +1119,6 @@ See `docs/releases/v0.20.0-cost.md` for the full iteration and cost report.
 ## 2026-12-07: v0.20.4, refresh moved to the footer (founder)
 - **Refresh moved:** "⟳ Refresh" is now in the footer, beside "Update Complete. ▬ 100%", away from the header's window controls (lock, search, settings, close). It's the same real refresh with the full animation.
 - **Fixed:** icon strokes are now positioned relative to their card or footer, so icons always move with what they belong to.
+
+## 2026-12-15 — v0.93.1 (drop 1 of the speed plan)
+Frozen-header fix (drags end on button-up; hide clears them) + smooth scrolling. QA tests within an hour of landing. Next: v0.93.2 adaptive menus (QA's all-games menu file loaded as data), v0.93.3 Discover + Coming up.

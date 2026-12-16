@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.93.1",
+  "date": "2026-12-15",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Buttons stop responding after a drag in the search box or on the scrollbar: fixed (Settings, Menu and search work again)"
+   },
+   {
+    "kind": "new",
+    "text": "Smoother scrolling on long pages: the wheel glides instead of jumping"
+   }
+  ]
+ },
+ {
   "version": "0.93.0",
   "date": "2026-12-15",
   "changes": [

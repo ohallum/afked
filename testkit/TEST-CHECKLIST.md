@@ -402,3 +402,9 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 5. WoW Forever › For WoW Forever › Best Builds: no raid boss or Tier 0.5 gear guides (they're under Raid Guides).
 6. Minecraft › Catch Up: no TikTok story at the top.
 7. The menu (☰) has no Tavern or Side Quests entry; WoW Forever's own tab opens The Tavern.
+
+## AQ. v0.93.1: frozen header + smooth scrolling
+1. Open any game. Click into the search box (Ctrl+K or the search icon), drag-select some text, release outside the box. Then click Settings, the Menu button and the search icon: each responds.
+2. Drag the scrollbar thumb and release it far to the left of the overlay. Settings and Menu still respond.
+3. On WoW Forever Catch Up (the longest page), scroll with the wheel: it glides, no visible stutter.
+4. Hide with the close button, reopen from the tray: every header control responds.
