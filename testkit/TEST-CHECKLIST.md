@@ -441,3 +441,10 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 2. Marvel Rivals Hero Meta and Apex Legend Meta show "Latest balance changes" when there are no tier lists.
 3. Oblivion Remastered has no Meta tab.
 4. Fortnite Discover: "Coming up · Doctor Doom · Thu Dec 17 · tomorrow" (until Dec 17), from Fortnite's own channel.
+
+## AW. v0.93.7: v0.93.5 QA fixes
+1. Tray reopen → Ctrl+K opens → Ctrl+K closes → Ctrl+K opens → Esc: search closes and the game window is in front. 3 cycles.
+2. Coming up (after one refresh so posts are re-read): Roblox "Giftsplosion · Thu Dec 17", GTA holiday event from Dec 17, Apex Winter Express "Live · ends …" if its post states the end, Diablo III Season 41, Fortnite "Doctor Doom · Thu Dec 17" (its own channel). Games with nothing official show no Coming up.
+3. CoD, D4, FN, MC, VAL: no video, trailer, guide or esports row in "While you were AFK"; with nothing qualifying, one line "Nothing to catch up on since you last played."
+4. GTA, CS2, Oblivion: no row older than the last session in "While you were AFK" (a quiet game's archive reads "From the archive").
+5. Diablo IV Season & Events shows Blizzard's season post.

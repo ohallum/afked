@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.93.7",
+  "date": "2026-12-16",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Coming up on more games: dated events from the developer's own posts and schedules (Roblox Giftsplosion, GTA Online's holiday event)"
+   },
+   {
+    "kind": "fix",
+    "text": "While you were AFK shows only what happened since you last played, never videos"
+   },
+   {
+    "kind": "fix",
+    "text": "Ctrl+K closes search too, and Esc takes you straight back to your game"
+   },
+   {
+    "kind": "new",
+    "text": "Diablo IV reads Blizzard's own news"
+   }
+  ]
+ },
+ {
   "version": "0.93.6",
   "date": "2026-12-16",
   "changes": [

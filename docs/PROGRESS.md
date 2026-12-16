@@ -1146,3 +1146,5 @@ D29 Discover merge, Coming up (14 days, countdown), top-3 fill (founder yes), Bl
 Next, v0.93.6: numbers that name their subject (B15–B18, shared heading-path parser) and empty primary tabs (B37).
 
 ## 2026-12-16 — v0.93.6: named changes (R9), filled meta pages, single-player Meta hidden, Coming up from the developer's channel
+
+## 2026-12-16 — v0.93.7: v0.93.5 QA (Coming up on every game, no videos/stale rows in AFK, Ctrl+K toggle + Esc to game, Blizzard News D4)
