@@ -142,16 +142,26 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			rightW := inner - leftW - 14
 			lh, rh := 0.0, 0.0
 			if len(plan.CatchUp) > 0 {
-				ops, h, hits := catchUpCard(m, b, plan.CatchUp, st, leftW)
+				ops, h, hits := catchUpCard(m, b, append(append([]briefing.CatchRow(nil), plan.CatchUp...), topRows(b, &plan)...), st, leftW)
 				add(ops, pad, cy)
 				for _, x := range hits {
 					addHit(x, pad, cy)
 				}
 				lh = h
-			} else if noGameplayNews(b, plan, now) {
-				ops, h := noChangeNote(m, quietLine(b, plan, now), leftW)
-				add(ops, pad, cy)
-				lh = h
+			} else {
+				if noGameplayNews(b, plan, now) {
+					ops, h := noChangeNote(m, quietLine(b, plan, now), leftW)
+					add(ops, pad, cy)
+					lh = h + 10
+				}
+				if top := topRows(b, &plan); len(top) > 0 {
+					ops, h, hits := catchUpCard(m, b, top, st, leftW)
+					add(ops, pad, cy+lh)
+					for _, x := range hits {
+						addHit(x, pad, cy+lh)
+					}
+					lh += h
+				}
 			}
 			if rows := watchRows(b, "top", now, favSet(st)); len(rows) > 0 {
 				total := len(rows)
@@ -170,10 +180,18 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 				cy += math.Max(lh, rh) + 12
 			}
 		} else if len(plan.CatchUp) > 0 {
-			place1(catchUpCard(m, b, plan.CatchUp, st, inner))
-		} else if noGameplayNews(b, plan, now) {
-			ops, h := noChangeNote(m, quietLine(b, plan, now), inner)
-			place1(ops, h, nil)
+			// Gameplay rows first, then up to three in all (RB-1: the top 3).
+			place1(catchUpCard(m, b, append(append([]briefing.CatchRow(nil), plan.CatchUp...), topRows(b, &plan)...), st, inner))
+		} else {
+			if noGameplayNews(b, plan, now) {
+				ops, h := noChangeNote(m, quietLine(b, plan, now), inner)
+				place1(ops, h, nil)
+			}
+			// Nothing gameplay is new: "While you were AFK" still leads with
+			// the top 3 (news, events, content; founder, 2026-12-15).
+			if top := topRows(b, &plan); len(top) > 0 {
+				place1(catchUpCard(m, b, top, st, inner))
+			}
 		}
 		// The game's own primary intelligence (ADR-0021), right after what
 		// changed: what this game's players check before they play.
@@ -1290,4 +1308,16 @@ func rewardsNow(b briefing.Briefing) time.Time {
 		return b.CachedAt
 	}
 	return time.Now()
+}
+
+// topRows: the fallback top 3, marked as shown so nothing below repeats them.
+func topRows(b briefing.Briefing, plan *briefing.Plan) []briefing.CatchRow {
+	top := briefing.TopRows(b, *plan)
+	if len(top) > 0 && plan.Used == nil {
+		plan.Used = map[int]bool{}
+	}
+	for _, r := range top {
+		plan.Used[r.Index] = true
+	}
+	return top
 }

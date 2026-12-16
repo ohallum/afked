@@ -70,6 +70,8 @@ Every beta finding becomes a general rule that applies to every game. Each rule 
 - **Store needs a selling word:** a cosmetic word alone doesn't make a store post. Rust's monthly update "Skin Deep" isn't a sale.
 - **Evidence (founder's cache and state, 58 games):** every R1 check is at 0. `internal/quality:TestGateSeesWhatTheTesterSaw` runs the tester's six v0.92 screens: Roblox ad revenue, PUBG PGC, PoE2 table of contents (card and Next Move), Valorant trailer, OW2 trailer.
 
+**v0.93.4 amendment (founder, 2026-12-15, RB-1):** "While you were AFK" always shows up to three rows. Gameplay rows come first. When fewer than three are new, the block fills with the top other stories (`briefing.TopRows`): news, events and content, labelled for what they are ("News", "Event", "New content"). Trailers, videos, store posts, esports, platform posts, guides (tables of contents) and TikTok/meme/drama asides are never top rows (`briefing.TopRowOK`). The gate checks fallback rows against TopRowOK and gameplay rows against Gameplay (`quality.CheckCatchUpTop`).
+
 ## R2. Meta is never silently empty
 
 **Found:** B37, B38. Meta was empty on 18 of the top 30; OW2's Meta showed a Battle.net recap.

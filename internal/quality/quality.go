@@ -196,7 +196,13 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 					own[st.Title] = true
 				}
 			}
-			for _, f := range CheckCatchUp(sc.Content, b.GameName, all, now, own) {
+			top := map[string]bool{}
+			for _, row := range briefing.TopRows(b, plan) {
+				if st, ok := story(row.Index); ok {
+					top[st.Title] = true
+				}
+			}
+			for _, f := range CheckCatchUpTop(sc.Content, b.GameName, all, now, own, top) {
 				f.Game = key
 				r.Findings = append(r.Findings, f)
 			}
@@ -253,6 +259,14 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 // cardOwn, when not nil, names the stories the card's rows come from: a
 // title quoted inside a row (a related link) isn't a row of its own.
 func CheckCatchUp(lines []string, game string, stories []briefing.Story, now time.Time, cardOwn map[string]bool) []Finding {
+	return CheckCatchUpTop(lines, game, stories, now, cardOwn, nil)
+}
+
+// CheckCatchUpTop is CheckCatchUp with the card's fallback rows: when
+// nothing gameplay is new, "While you were AFK" shows the top 3 other
+// stories (founder, 2026-12-15). Those rows may be news, events or
+// content, never trailers, videos, store posts, esports or platform posts.
+func CheckCatchUpTop(lines []string, game string, stories []briefing.Story, now time.Time, cardOwn, top map[string]bool) []Finding {
 	var out []Finding
 	for _, bl := range blocks(lines, game) {
 		text := norm(strings.Join(bl.lines, " "))
@@ -276,6 +290,10 @@ func CheckCatchUp(lines []string, game string, stories []briefing.Story, now tim
 			ok := true
 			switch bl.name {
 			case "card":
+				if top[s.Title] {
+					ok = briefing.TopRowOK(s)
+					break
+				}
 				if cardOwn != nil && !cardOwn[s.Title] {
 					continue
 				}

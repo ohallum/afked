@@ -5,7 +5,7 @@
     "R3.card-unit-number": 3,
     "R3.heading-as-change": 8,
     "R4.latest-patch": 3,
-    "R6.card-copies-tab": 20
+    "R6.card-copies-tab": 19
   },
   "results": [
     {
@@ -118,13 +118,13 @@
       "moves": null,
       "tabs": [
         "Discover",
-        "Weapon Meta",
-        "Quests \u0026 Events",
-        "Patch Notes",
-        "Ranked",
-        "Optimize",
-        "Creative Islands",
-        "Events \u0026 Rewards",
+        "Weapon Meta · Battle Royale",
+        "Quests \u0026 Events · Battle Royale",
+        "Patch Notes · All modes",
+        "Ranked · Battle Royale",
+        "Optimize · All modes",
+        "Creative Islands · Creative",
+        "Events \u0026 Rewards · LEGO \u0026 Festival",
         "Watch",
         "Community",
         "Toolkit"
@@ -139,13 +139,13 @@
       "moves": null,
       "tabs": [
         "Discover",
-        "Weekly Bonuses",
-        "Money Making",
-        "Vehicles",
-        "Businesses \u0026 Guides",
-        "Updates",
-        "Mods",
-        "Secrets \u0026 Guides",
+        "Weekly Bonuses · Online",
+        "Money Making · Online",
+        "Vehicles · Online",
+        "Businesses \u0026 Guides · Online",
+        "Updates · All modes",
+        "Mods · Story",
+        "Secrets \u0026 Guides · Story",
         "Watch",
         "Community",
         "Toolkit"
@@ -299,13 +299,13 @@
       "moves": null,
       "tabs": [
         "Discover",
-        "Meta \u0026 Loadouts",
-        "Patch Notes",
-        "Ranked",
-        "Events",
-        "Optimize",
-        "Weapon Builds",
-        "Zombies Guides",
+        "Meta \u0026 Loadouts · Warzone",
+        "Patch Notes · All modes",
+        "Ranked · Warzone \u0026 Multiplayer",
+        "Events · All modes",
+        "Optimize · All modes",
+        "Weapon Builds · Multiplayer",
+        "Zombies Guides · Zombies",
         "Watch",
         "Community",
         "Toolkit"
@@ -465,8 +465,7 @@
       ],
       "moves": null,
       "tabs": [
-        "Catch Up",
-        "What's New",
+        "Discover",
         "Meta",
         "Watch",
         "Events",
@@ -482,11 +481,6 @@
           "rule": "R6.card-copies-tab",
           "game": "steam-4080220",
           "detail": "\"EA SPORTS FC™ 27 Season 3: Premier League Barclaysmen\" ≈ \"EA SPORTS FC™ 27 Season 3: Premier League\""
-        },
-        {
-          "rule": "R6.card-copies-tab",
-          "game": "steam-4080220",
-          "detail": "\"EA SPORTS FC™ 27 | Title Update v1.3.0 Pitch Notes\" ≈ \"EA SPORTS FC™ 27 | Title Update v1.3.0 Pitch Notes\""
         }
       ]
     },
@@ -953,7 +947,7 @@
       "card": null,
       "moves": null,
       "tabs": [
-        "Catch Up",
+        "Discover",
         "Meta",
         "Watch",
         "Community",
@@ -1263,8 +1257,7 @@
       "card": null,
       "moves": null,
       "tabs": [
-        "Catch Up",
-        "What's New",
+        "Discover",
         "Meta",
         "Watch",
         "Toolkit"
@@ -1524,7 +1517,7 @@
       "card": null,
       "moves": null,
       "tabs": [
-        "Catch Up",
+        "Discover",
         "Meta",
         "Watch",
         "Toolkit"

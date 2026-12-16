@@ -559,3 +559,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-15 | Multi-mode games show the mode on each menu button ("Meta & Loadouts · Warzone") | internal/layout:TestModeOnTheButton |
 | 2026-12-16 | RT-D29: Discover is the default tab for WoW, CoD, PoE 2, Minecraft and GTA V; it opens "Back from AFK: N days", then "While you were AFK" with 3 items; no catalog game has a "Catch Up" or "What's New" tab | internal/layout:TestDiscoverIsDefault |
 | 2026-12-16 | RT-UP: Diablo III's announced Season 41 (starts Fri Dec 18 2026) shows "Coming up · Season 41: Eternal Conflict · Fri Dec 18 · in 3 days" on Dec 15, "Live" on Dec 18, gone on Dec 19 | internal/layout:TestComingUpSeason41, internal/briefing:TestComingUpRules |
+| 2026-12-15 | "While you were AFK" shows up to 3 rows even with no gameplay news (news, events, content), never a trailer, store post or TikTok aside (founder, RB-1) | internal/layout:TestTop3WithoutGameplay |

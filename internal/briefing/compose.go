@@ -1853,3 +1853,55 @@ func StaleWords(title string, published, now time.Time) string {
 }
 
 var reStaleTail = regexp.MustCompile(`(?i)\s+(today|tomorrow|tonight|this weekend|right now)\s*!*\s*$`)
+
+// TopRows: "While you were AFK" when nothing gameplay is new (founder,
+// 2026-12-15: "yes" to filling the top 3 with news, events and content).
+// The three most important other stories, never trailers, videos, store
+// posts, esports or platform posts (LEARNED_RULES R1), each labelled for
+// what it is. They fill the block up to three rows after its gameplay
+// rows (RB-1: the top 3).
+func TopRows(b Briefing, p Plan) []CatchRow {
+	need := 3 - len(p.CatchUp)
+	if need <= 0 {
+		return nil
+	}
+	in := map[int]bool{}
+	for _, r := range p.CatchUp {
+		in[r.Index] = true
+	}
+	var out []CatchRow
+	for i, s := range b.Stories {
+		if p.Has(i) || in[i] || !TopRowOK(s) {
+			continue
+		}
+		label := "News"
+		switch intel.TypeOf(s.Item) {
+		case intel.TypeEvent:
+			label = "Event"
+		case intel.TypeContent:
+			label = "New content"
+		case intel.TypeGuide:
+			label = "Guide"
+		case intel.TypeBalance:
+			label = "Update"
+		}
+		out = append(out, CatchRow{Kind: "news", Text: s.Title, Label: label, Source: s.Source, Index: i, Impact: ImpactInfo})
+		if len(out) == need {
+			break
+		}
+	}
+	return out
+}
+
+// TopRowOK: a story may fill "While you were AFK" when nothing gameplay
+// is new.
+func TopRowOK(s Story) bool {
+	if s.Section == intel.Viral || rePromo.MatchString(s.Title) {
+		return false // TikToks, memes, drama and promos are asides (P1-2), never a top row
+	}
+	switch intel.TypeOf(s.Item) {
+	case intel.TypeTrailer, intel.TypeVideo, intel.TypeStore, intel.TypeEsports, intel.TypePlatform, intel.TypeGuide:
+		return false // guides include tables of contents (v0.93 QA RO-5)
+	}
+	return true
+}

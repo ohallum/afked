@@ -17,7 +17,7 @@ Checked 58 games. Rules: docs/LEARNED_RULES.md.
 | R4.expired-event | no event that has already happened is shown as upcoming | 0 | 0 | 39 |
 | R4.latest-patch | the latest patch is the newest patch-typed story | 3 | 3 | 10 |
 | R5.wrong-game | no story is about a sibling game or another edition | 0 | 0 | 0 |
-| R6.card-copies-tab | the card never repeats a line from another tab word for word | 20 | 17 | 96 |
+| R6.card-copies-tab | the card never repeats a line from another tab word for word | 19 | 17 | 96 |
 | R6.duplicate-sentence | no sentence appears twice on one screen | 0 | 0 | 0 |
 | R6.html-entity | no HTML entity (&#39;, &amp;) on any screen | 0 | 0 | 0 |
 
@@ -47,12 +47,12 @@ Tabs: Discover, Hero Meta, Item Builds, Counters, Patch Notes, Esports, Watch, C
 
 ### Fortnite (top-30 #5): 0 findings
 
-Tabs: Discover, Weapon Meta, Quests & Events, Patch Notes, Ranked, Optimize, Creative Islands, Events & Rewards, Watch, Community, Toolkit. Card: (hidden).
+Tabs: Discover, Weapon Meta · Battle Royale, Quests & Events · Battle Royale, Patch Notes · All modes, Ranked · Battle Royale, Optimize · All modes, Creative Islands · Creative, Events & Rewards · LEGO & Festival, Watch, Community, Toolkit. Card: (hidden).
 
 
 ### Grand Theft Auto V (top-30 #6): 0 findings
 
-Tabs: Discover, Weekly Bonuses, Money Making, Vehicles, Businesses & Guides, Updates, Mods, Secrets & Guides, Watch, Community, Toolkit. Card: (hidden).
+Tabs: Discover, Weekly Bonuses · Online, Money Making · Online, Vehicles · Online, Businesses & Guides · Online, Updates · All modes, Mods · Story, Secrets & Guides · Story, Watch, Community, Toolkit. Card: (hidden).
 
 
 ### VALORANT (top-30 #7): 0 findings
@@ -87,7 +87,7 @@ Tabs: Discover, Builds & Talents, Raids & Mythic+, Weekly Reset, Farming, Patch 
 
 ### Call of Duty (top-30 #14): 2 findings
 
-Tabs: Discover, Meta & Loadouts, Patch Notes, Ranked, Events, Optimize, Weapon Builds, Zombies Guides, Watch, Community, Toolkit. Card: "Call of Duty: Modern Warfare 4 and Warzone - Season 1 Reloaded" / "▲ Extreme Resurgence 11 → 25 (+127%), Impact Warhead 25m → 45m (+80%), MW4 Weapons · ▼ Hunter perk 30m → 22m (−27%)" / "Modern Warfare 4: Campaign Early Access Now Live".
+Tabs: Discover, Meta & Loadouts · Warzone, Patch Notes · All modes, Ranked · Warzone & Multiplayer, Events · All modes, Optimize · All modes, Weapon Builds · Multiplayer, Zombies Guides · Zombies, Watch, Community, Toolkit. Card: "Call of Duty: Modern Warfare 4 and Warzone - Season 1 Reloaded" / "▲ Extreme Resurgence 11 → 25 (+127%), Impact Warhead 25m → 45m (+80%), MW4 Weapons · ▼ Hunter perk 30m → 22m (−27%)" / "Modern Warfare 4: Campaign Early Access Now Live".
 
 - `R6.card-copies-tab` "Call of Duty: Modern Warfare 4 and Warzone - Season 1 Reloaded" ≈ "Call of Duty: Modern Warfare 4 Season 1 Reloaded Patch Notes · Checked just…"
 - `R6.card-copies-tab` "Modern Warfare 4: Campaign Early Access Now Live" ≈ "Modern Warfare 4: Campaign Early Access Now Live"
@@ -121,13 +121,12 @@ Tabs: Discover, Legend Meta, Weapon Meta, Map Rotations, Ranked, Patch Notes, Op
 Tabs: Discover, Meta Comps, Augments & Items, Economy, Patch Notes, Ranked, Watch, Community, Toolkit. Card: "▲ Final Strike Damage · ▼ 3-Star Level Mana Reduction, Synthwave Shield Duration, Damage Reduction, 3rd Strike Damage, Damage Mitigated Requirement and 2 more".
 
 
-### EA SPORTS FC 27 (top-30 #20): 3 findings
+### EA SPORTS FC 27 (top-30 #20): 2 findings
 
-Tabs: Catch Up, What's New, Meta, Watch, Events, Toolkit. Card: "EA SPORTS FC 27 version 1.3.1: 2 fixes." / "EA SPORTS FC™ 27 Season 3: Premier League Barclaysmen" / "EA SPORTS FC™ 27 | Title Update v1.3.0 Pitch Notes".
+Tabs: Discover, Meta, Watch, Events, Toolkit. Card: "EA SPORTS FC 27 version 1.3.1: 2 fixes." / "EA SPORTS FC™ 27 Season 3: Premier League Barclaysmen" / "EA SPORTS FC™ 27 | Title Update v1.3.0 Pitch Notes".
 
 - `R2.meta-coverage` Meta is empty (14 stories)
 - `R6.card-copies-tab` "EA SPORTS FC™ 27 Season 3: Premier League Barclaysmen" ≈ "EA SPORTS FC™ 27 Season 3: Premier League"
-- `R6.card-copies-tab` "EA SPORTS FC™ 27 | Title Update v1.3.0 Pitch Notes" ≈ "EA SPORTS FC™ 27 | Title Update v1.3.0 Pitch Notes"
 
 ### Rust (top-30 #21): 0 findings
 
@@ -235,7 +234,7 @@ Tabs: Discover, Character Builds, Mods, Secrets, Equipment, Optimize, Watch, Com
 
 ### Halo Infinite: 1 findings
 
-Tabs: Catch Up, Meta, Watch, Community, Toolkit. Card: (hidden).
+Tabs: Discover, Meta, Watch, Community, Toolkit. Card: (hidden).
 
 - `R2.meta-coverage` Meta is empty (8 stories)
 
@@ -308,7 +307,7 @@ Tabs: Discover, Mods & Assets, City Designs, Building Guides, Optimize, Watch, C
 
 ### The Elder Scrolls IV: Oblivion Remastered: 1 findings
 
-Tabs: Catch Up, What's New, Meta, Watch, Toolkit. Card: (hidden).
+Tabs: Discover, Meta, Watch, Toolkit. Card: (hidden).
 
 - `R2.meta-coverage` Meta is empty (5 stories)
 
@@ -372,6 +371,6 @@ Tabs: Discover, Deck Strategies, Characters & Relics, Mods, Watch, Community, To
 
 ### Halo: The Master Chief Collection: 0 findings
 
-Tabs: Catch Up, Meta, Watch, Toolkit. Card: (hidden).
+Tabs: Discover, Meta, Watch, Toolkit. Card: (hidden).
 
 
