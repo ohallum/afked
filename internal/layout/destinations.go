@@ -94,7 +94,7 @@ var destWords = map[string]string{
 	"builds":   `builds?|loadouts?|talents?|specs?|class|setups?|gear|bis`,
 	"optimize": `fps|settings|performance|optimi[sz]|graphics|stutter|crash(es)?|drivers?`,
 	"ranked":   `ranked|ladder|rank|season|competitive|elo|leaderboard|battlegrounds?`,
-	"prog":     `raids?|mythic\+?|dungeons?|boss(es)?|progress(ion)?|world first|delves?|endgame`,
+	"prog":     `raids?|dungeons?|boss(es)?|world first|endgame`, // Mythic+ only where the label says so (not WoW Forever or Classic)
 	"strats":   `counters?|matchups?|strateg(y|ies)|tech|tactics?|how to beat`,
 	"meta":     `meta|tier list|best|strongest|op\b`,
 }

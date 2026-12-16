@@ -1,6 +1,9 @@
 package nav
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // TestAcceptanceMenus (founder QA, 2026-12-15, ADAPTIVE_MENUS_HANDOFF §11).
 func TestAcceptanceMenus(t *testing.T) {
@@ -44,6 +47,22 @@ func TestAcceptanceMenus(t *testing.T) {
 		g, _ := For(k)
 		if n := len(g.Dests); n < 2 || n > 7 { // the spec gives a few small games 2
 			t.Errorf("%s: %d destinations (spec: 4–7)", k, n)
+		}
+	}
+}
+
+// TestForeverHasNoMythicPlus (founder, 2026-12-15: "I hope raids and
+// mythic+ wont be on wow forever"): Forever and Classic get Raids &
+// Dungeons; Raids & Mythic+ is retail's.
+func TestForeverHasNoMythicPlus(t *testing.T) {
+	for _, k := range []string{"bnet-wow@forever", "bnet-wowclassic", "bnet-wow@classic"} {
+		g, _ := For(k)
+		for _, d := range g.Dests {
+			for _, s := range append([]string{d.Label}, d.Subs...) {
+				if strings.Contains(strings.ToLower(s), "mythic") {
+					t.Errorf("%s: %q", k, s)
+				}
+			}
 		}
 	}
 }
