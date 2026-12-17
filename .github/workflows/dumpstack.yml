@@ -48,6 +48,18 @@ jobs:
           $all[$f0..($f0 + 30)]
           "=== fault stack: the original exception (last 120 frames)"
           $all[([Math]::Max($f0, $f1 - 120))..($f1 - 1)]
+          # The first exception: the CONTEXT and EXCEPTION_RECORD that the
+          # deepest KiUserExceptionDispatch frame holds (at its Child-SP,
+          # record at +0x4f0).
+          $deep = $all[$f0..($f1 - 1)] | Select-String -Pattern '^\s*[0-9a-f]+ ([0-9a-f`]+) [0-9a-f`]+\s+ntdll!KiUserExceptionDispatch' | Select-Object -Last 1
+          if ($deep) {
+            $sp = '0x' + ($deep.Matches[0].Groups[1].Value -replace '`', '')
+            "=== first exception (KiUserExceptionDispatch frame at $sp)"
+            & $cdb -z $dmp.FullName -c ".exr $sp+0x4f0; .cxr $sp; .echo ===CTX===; r; kn 40; .echo ===CODE===; u @rip-0x30 L24; .echo ===DMW===; u user32!DispatchMessageWorker+0x1a0 L40; .echo ===MEM===; !address @rcx; !address @rdx; !address @rbx; !address @rsi; !address @rdi; q" | Tee-Object cdb2.txt | Out-Null
+            $c = Get-Content cdb2.txt
+            $i = ($c | Select-String -Pattern 'Reading initial command' | Select-Object -First 1).LineNumber
+            $c[$i..($c.Length - 1)]
+          }
           "=== heap"
           Get-Content cdb.txt | Select-String -Pattern '===HEAP===' -Context 0,120 | ForEach-Object { $_.Context.PostContext }
           "=== analyze"
