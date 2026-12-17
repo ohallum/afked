@@ -8,6 +8,11 @@
 
 
 
+## 2026-12-17: v0.94.5 (QA v0.94.4: crash held; Watch counted the app's way, BF6 logo, BO7 card, no videos on Discover)
+- Founder's v0.94.4 pass: 0 exits in ~100 min. Remaining items traced on his data: his app's video list was 9 h old (12 h cache); the video job's "worth watching" count differed from the app's (editions, game naming); BF6's Steam logo varies by 10 levels (old flat test allowed 6); D27 kept Warzone notes on a BO7 card.
+- Fixed: 2 h list refresh; job counts with the app's code per edition and title; 99%-one-colour placeholder rule + cached copies dropped; chosen title owns the patch card; no video cards on Discover (founder, overrides D28); Oblivion without Watch; Rust excludes the programming language.
+- Waiting on the founder: Fortnite source (Epic 403; status page proposed), a second YouTube key (optional). callofduty.com/patchnotes has never produced items on his PC: diagnosis open.
+
 ## 2026-12-17: v0.94.4 (B136 cause shown by a crash dump; QA v0.94.3 items)
 - v0.94.3's GDI diagnosis was wrong (no stack). A CI crash hunt (page heap, full dumps, restart soaks) reproduced the exit; the dump shows user32!DispatchMessageWorker writing to the message loop's MSG in freed Go stack (the ptr() helper kept it on a stack that a window-procedure callback moved). Fixed by converting every pointer inside the Windows call. Replay test: 6/10 crashes before, 0/10 after.
 - QA items: studio credit on Steam posts, no patch notes in Coming up, reported badge, WoW Weekly Reset, PoE2 card lines, CoD title buttons and filter, time-zone-safe dates, Watch search widening.

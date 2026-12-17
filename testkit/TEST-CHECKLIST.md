@@ -507,3 +507,11 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 6. Call of Duty with "Black Ops 7" chosen: BO7 / WZ / MW4 / BO6 / CDL buttons under "Back from AFK" and on the Watch page; no Modern Warfare 4 article on Discover; Patch Notes still lists every title.
 7. Rainbow Six Siege: Y11S4.1 Patch Notes dated Dec 15.
 8. Watch (after the 09:17 UTC video job): count the list on each of the 30 games.
+
+## BF. v0.94.5: Watch counted the app's way, BF6 logo, BO7 patch card, no videos on Discover
+1. Battlefield 6: the header reads "Battlefield 6" (no gray box).
+2. Call of Duty with "Black Ops 7" chosen: the Latest patch card is a Black Ops 7 item, or says there are no Black Ops 7 patch notes since your last session. No Warzone card under "Showing Black Ops 7". Patch Notes still lists every title.
+3. Every game's Discover: no Worth Watching card, video column or video row. The Watch button opens the videos.
+4. Oblivion Remastered: no Watch button.
+5. Watch on each of the 30 games (after the 09:17 and 21:17 UTC video runs): count; Rust lists no programming videos.
+6. One 30-game session with zero exits.

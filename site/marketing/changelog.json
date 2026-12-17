@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.94.5",
+  "date": "2026-12-17",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Videos now live behind the Watch button; Discover no longer shows video cards."
+   },
+   {
+    "kind": "fix",
+    "text": "With a Call of Duty title chosen, the briefing's patch card shows only that title's notes, or says there are none."
+   },
+   {
+    "kind": "fix",
+    "text": "When a game's store logo is a blank placeholder, the header shows the game's name instead of a gray box."
+   },
+   {
+    "kind": "fix",
+    "text": "The Watch list refreshes every two hours, so new videos reach you sooner."
+   }
+  ]
+ },
+ {
   "version": "0.94.4",
   "date": "2026-12-16",
   "changes": [
