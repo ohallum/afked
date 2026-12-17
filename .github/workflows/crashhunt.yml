@@ -17,6 +17,54 @@ on:
 permissions:
   contents: read
 jobs:
+  repro:
+    # The B136 mechanism, deterministic: a window procedure that grows the
+    # stack while DispatchMessage holds the MSG. Run on the code before the
+    # fix (d360037c, v0.94.3) and on this commit, under page heap.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: go.mod
+      - name: Page heap for the test binaries
+        shell: pwsh
+        run: |
+          foreach ($exe in 'winapi.test.exe', 'before.test.exe') {
+            $ifeo = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\$exe"
+            New-Item $ifeo -Force | Out-Null
+            Set-ItemProperty $ifeo GlobalFlag 0x02000000 -Type DWord
+            Set-ItemProperty $ifeo PageHeapFlags 3 -Type DWord
+          }
+      - name: Before the fix (v0.94.3's message loop)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          git worktree add ../before d360037c
+          Copy-Item internal/winapi/msgloop_windows_test.go ../before/internal/winapi/
+          Push-Location ../before
+          go test -c -o before.test.exe ./internal/winapi
+          $fails = 0
+          foreach ($i in 1..10) {
+            .\before.test.exe -test.run TestDispatchSurvivesStackGrowthInTheWindowProc -test.count 1 2>&1 | Select-Object -Last 3
+            if ($LASTEXITCODE -ne 0) { $fails++; "run ${i}: exit $LASTEXITCODE" }
+          }
+          "BEFORE THE FIX: $fails of 10 runs crashed or failed"
+          Pop-Location
+      - name: With the fix
+        shell: pwsh
+        run: |
+          go test -c -o winapi.test.exe ./internal/winapi
+          $fails = 0
+          foreach ($i in 1..10) {
+            .\winapi.test.exe -test.run TestDispatchSurvivesStackGrowthInTheWindowProc -test.count 1 2>&1 | Select-Object -Last 3
+            if ($LASTEXITCODE -ne 0) { $fails++; "run ${i}: exit $LASTEXITCODE" }
+          }
+          "WITH THE FIX: $fails of 10 runs crashed or failed"
+          if ($fails -gt 0) { exit 1 }
   hunt:
     strategy:
       fail-fast: false

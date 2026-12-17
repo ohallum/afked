@@ -172,11 +172,11 @@ func MessageBox(title, text string) {
 
 // Run starts a program with arguments (no shell, no elevation).
 func Run(path, args string) error {
-	var a uintptr
+	var a *uint16 // nil: no arguments
 	if args != "" {
-		a = uintptr(unsafe.Pointer(U16(args)))
+		a = U16(args)
 	}
-	r, _, _ := pShellExecuteW.Call(0, uintptr(unsafe.Pointer(U16("open"))), uintptr(unsafe.Pointer(U16(path))), a, 0, SW_SHOWNORMAL)
+	r, _, _ := pShellExecuteW.Call(0, uintptr(unsafe.Pointer(U16("open"))), uintptr(unsafe.Pointer(U16(path))), uintptr(unsafe.Pointer(a)), 0, SW_SHOWNORMAL)
 	if r <= 32 {
 		return syscall.Errno(r)
 	}

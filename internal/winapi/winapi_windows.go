@@ -284,7 +284,12 @@ func U16(s string) *uint16 {
 	return p
 }
 
-func ptr[T any](p *T) uintptr { return uintptr(unsafe.Pointer(p)) }
+// (No ptr() helper: a pointer converted to uintptr outside the Call
+// expression lets the compiler keep the value on the goroutine stack and
+// lets the GC forget it, so a call that re-enters Go (DispatchMessage
+// running the window procedure) can have its argument moved or freed
+// under it. B136: user32!DispatchMessageWorker wrote into the old MSG
+// after a callback grew the stack. Always convert inside the Call.)
 
 // F32 encodes a float32 argument. Go's Windows syscall path mirrors the
 // first four integer argument registers into XMM0-3, so float parameters
@@ -303,7 +308,7 @@ func RegisterClass(name string, wndProc uintptr) error {
 		LpszClassName: U16(name),
 	}
 	wc.CbSize = uint32(unsafe.Sizeof(wc))
-	if r, _, err := pRegisterClassExW.Call(ptr(&wc)); r == 0 {
+	if r, _, err := pRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc))); r == 0 {
 		return err
 	}
 	return nil
@@ -352,27 +357,27 @@ func LoadCursor(id uintptr) uintptr { r, _, _ := pLoadCursorW.Call(0, id); retur
 func MessageLoop() {
 	var m MSG
 	for {
-		r, _, _ := pGetMessageW.Call(ptr(&m), 0, 0, 0)
+		r, _, _ := pGetMessageW.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0)
 		if int32(r) <= 0 {
 			return
 		}
-		pTranslateMessage.Call(ptr(&m))
-		pDispatchMessageW.Call(ptr(&m))
+		pTranslateMessage.Call(uintptr(unsafe.Pointer(&m)))
+		pDispatchMessageW.Call(uintptr(unsafe.Pointer(&m)))
 	}
 }
 
 func BeginPaint(h uintptr, ps *PAINTSTRUCT) uintptr {
-	r, _, _ := pBeginPaint.Call(h, ptr(ps))
+	r, _, _ := pBeginPaint.Call(h, uintptr(unsafe.Pointer(ps)))
 	return r
 }
-func EndPaint(h uintptr, ps *PAINTSTRUCT) { pEndPaint.Call(h, ptr(ps)) }
+func EndPaint(h uintptr, ps *PAINTSTRUCT) { pEndPaint.Call(h, uintptr(unsafe.Pointer(ps))) }
 
 // TrackMouseLeaveNC asks for WM_NCMOUSELEAVE when the pointer leaves the
 // window's non-client part (a drag area that answers HTCAPTION).
 func TrackMouseLeaveNC(h uintptr) {
 	t := TRACKMOUSEEVENT{DwFlags: TME_LEAVE | 0x10 /* TME_NONCLIENT */, HwndTrack: h}
 	t.CbSize = uint32(unsafe.Sizeof(t))
-	pTrackMouseEvent.Call(ptr(&t))
+	pTrackMouseEvent.Call(uintptr(unsafe.Pointer(&t)))
 }
 
 // WM_NCMOUSEMOVE / WM_NCMOUSELEAVE: the pointer over / leaving a window's
@@ -385,7 +390,7 @@ const (
 func TrackMouseLeave(h uintptr) {
 	t := TRACKMOUSEEVENT{DwFlags: TME_LEAVE, HwndTrack: h}
 	t.CbSize = uint32(unsafe.Sizeof(t))
-	pTrackMouseEvent.Call(ptr(&t))
+	pTrackMouseEvent.Call(uintptr(unsafe.Pointer(&t)))
 }
 
 // WorkAreaForWindow returns the work area of the monitor showing hwnd (or
@@ -399,7 +404,7 @@ func WorkAreaForWindow(hwnd uintptr) RECT {
 	}
 	mi := MONITORINFO{}
 	mi.CbSize = uint32(unsafe.Sizeof(mi))
-	pGetMonitorInfoW.Call(mon, ptr(&mi))
+	pGetMonitorInfoW.Call(mon, uintptr(unsafe.Pointer(&mi)))
 	return mi.RcWork
 }
 
@@ -407,7 +412,7 @@ func ForegroundWindow() uintptr { r, _, _ := pGetForegroundWindow.Call(); return
 
 func WindowPID(h uintptr) uint32 {
 	var pid uint32
-	pGetWindowThreadProcessId.Call(h, ptr(&pid))
+	pGetWindowThreadProcessId.Call(h, uintptr(unsafe.Pointer(&pid)))
 	return pid
 }
 
@@ -424,11 +429,11 @@ func TryDwmRoundCorners(h uintptr, borderBGR uint32) bool {
 		return false
 	}
 	pref := uint32(2) // DWMWCP_ROUND
-	r, _, _ := pDwmSetWindowAttribute.Call(h, 33, ptr(&pref), 4)
+	r, _, _ := pDwmSetWindowAttribute.Call(h, 33, uintptr(unsafe.Pointer(&pref)), 4)
 	if r != 0 {
 		return false
 	}
-	pDwmSetWindowAttribute.Call(h, 34, ptr(&borderBGR), 4) // DWMWA_BORDER_COLOR
+	pDwmSetWindowAttribute.Call(h, 34, uintptr(unsafe.Pointer(&borderBGR)), 4) // DWMWA_BORDER_COLOR
 	return true
 }
 
@@ -454,7 +459,7 @@ func DPI(h uintptr) uint32 {
 	return 96
 }
 
-func CursorPos() POINT { var p POINT; pGetCursorPos.Call(ptr(&p)); return p }
+func CursorPos() POINT { var p POINT; pGetCursorPos.Call(uintptr(unsafe.Pointer(&p))); return p }
 
 // MenuItem describes a popup menu entry; ID 0 with Text "" is a separator.
 type MenuItem struct {
@@ -567,7 +572,7 @@ func TextWidth(dc uintptr, s string) int32 {
 		return 0
 	}
 	var sz struct{ Cx, Cy int32 }
-	pGetTextExtentPoint32W.Call(dc, uintptr(unsafe.Pointer(&u[0])), uintptr(len(u)-1), ptr(&sz))
+	pGetTextExtentPoint32W.Call(dc, uintptr(unsafe.Pointer(&u[0])), uintptr(len(u)-1), uintptr(unsafe.Pointer(&sz)))
 	return sz.Cx
 }
 
@@ -576,7 +581,7 @@ func CreateIconRGBA(w, h int, rgba []byte) uintptr {
 	bi := BITMAPINFOHEADER{BiWidth: int32(w), BiHeight: -int32(h), BiPlanes: 1, BiBitCount: 32}
 	bi.BiSize = uint32(unsafe.Sizeof(bi))
 	var bits unsafe.Pointer
-	hbm, _, _ := pCreateDIBSection.Call(0, ptr(&bi), 0, uintptr(unsafe.Pointer(&bits)), 0, 0)
+	hbm, _, _ := pCreateDIBSection.Call(0, uintptr(unsafe.Pointer(&bi)), 0, uintptr(unsafe.Pointer(&bits)), 0, 0)
 	if hbm == 0 || bits == nil {
 		return 0
 	}
@@ -590,7 +595,7 @@ func CreateIconRGBA(w, h int, rgba []byte) uintptr {
 	}
 	mask, _, _ := pCreateBitmap.Call(uintptr(w), uintptr(h), 1, 1, 0)
 	ii := ICONINFO{FIcon: 1, HbmMask: mask, HbmColor: hbm}
-	icon, _, _ := pCreateIconIndirect.Call(ptr(&ii))
+	icon, _, _ := pCreateIconIndirect.Call(uintptr(unsafe.Pointer(&ii)))
 	DeleteObject(hbm)
 	DeleteObject(mask)
 	return icon
@@ -608,7 +613,7 @@ func GdiplusInit() bool {
 		SuppressBackgroundThread int32
 		SuppressExternalCodecs   int32
 	}{Version: 1}
-	r, _, _ := pGdiplusStartup.Call(ptr(&gdipToken), ptr(&in), 0)
+	r, _, _ := pGdiplusStartup.Call(uintptr(unsafe.Pointer(&gdipToken)), uintptr(unsafe.Pointer(&in)), 0)
 	return r == 0
 }
 
@@ -617,7 +622,7 @@ type Graphics struct{ g uintptr }
 
 func NewGraphics(dc uintptr) *Graphics {
 	var g uintptr
-	if r, _, _ := pGdipCreateFromHDC.Call(dc, ptr(&g)); r != 0 {
+	if r, _, _ := pGdipCreateFromHDC.Call(dc, uintptr(unsafe.Pointer(&g))); r != 0 {
 		return nil
 	}
 	pGdipSetSmoothingMode.Call(g, 4)   // AntiAlias
@@ -641,7 +646,7 @@ func argb(rgb uint32) uintptr {
 
 func (g *Graphics) roundPath(x, y, w, h, r float64) uintptr {
 	var p uintptr
-	pGdipCreatePath.Call(0, ptr(&p))
+	pGdipCreatePath.Call(0, uintptr(unsafe.Pointer(&p)))
 	if r*2 > w {
 		r = w / 2
 	}
@@ -668,14 +673,14 @@ func (g *Graphics) FillRoundRect(x, y, w, h, r float64, fill uint32, border uint
 	x, y, w, h = Snap(x, y, w, h)
 	p := g.roundPath(x, y, w, h, r)
 	var br uintptr
-	pGdipCreateSolidFill.Call(argb(fill), ptr(&br))
+	pGdipCreateSolidFill.Call(argb(fill), uintptr(unsafe.Pointer(&br)))
 	pGdipFillPath.Call(g.g, br, p)
 	pGdipDeleteBrush.Call(br)
 	pGdipDeletePath.Call(p)
 	if hasBorder && w > 1 && h > 1 {
 		bp := g.roundPath(x+0.5, y+0.5, w-1, h-1, math.Max(0, r-0.5))
 		var pen uintptr
-		pGdipCreatePen1.Call(argb(border), F32(1), 2 /*UnitPixel*/, ptr(&pen))
+		pGdipCreatePen1.Call(argb(border), F32(1), 2 /*UnitPixel*/, uintptr(unsafe.Pointer(&pen)))
 		pGdipDrawPath.Call(g.g, pen, bp)
 		pGdipDeletePen.Call(pen)
 		pGdipDeletePath.Call(bp)
@@ -700,7 +705,7 @@ func Snap(x, y, w, h float64) (float64, float64, float64, float64) {
 func (g *Graphics) FillRect(x, y, w, h float64, fill uint32) {
 	x, y, w, h = Snap(x, y, w, h)
 	var br uintptr
-	pGdipCreateSolidFill.Call(argb(fill), ptr(&br))
+	pGdipCreateSolidFill.Call(argb(fill), uintptr(unsafe.Pointer(&br)))
 	pGdipFillRectangle.Call(g.g, br, F32(x), F32(y), F32(w), F32(h))
 	pGdipDeleteBrush.Call(br)
 }
@@ -745,7 +750,7 @@ func ProcessPath(pid uint32) string {
 	defer syscall.CloseHandle(h)
 	buf := make([]uint16, 1024)
 	n := uint32(len(buf))
-	r, _, _ := pQueryFullProcessImageNameW.Call(uintptr(h), 0, uintptr(unsafe.Pointer(&buf[0])), ptr(&n))
+	r, _, _ := pQueryFullProcessImageNameW.Call(uintptr(h), 0, uintptr(unsafe.Pointer(&buf[0])), uintptr(unsafe.Pointer(&n)))
 	if r == 0 {
 		return ""
 	}
@@ -807,7 +812,7 @@ const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
 func SetAutostart(name, command string, on bool) error {
 	var k syscall.Handle
 	r, _, _ := pRegCreateKeyExW.Call(uintptr(syscall.HKEY_CURRENT_USER), uintptr(unsafe.Pointer(U16(runKey))), 0, 0, 0,
-		uintptr(syscall.KEY_WRITE|syscall.KEY_READ), 0, ptr(&k), 0)
+		uintptr(syscall.KEY_WRITE|syscall.KEY_READ), 0, uintptr(unsafe.Pointer(&k)), 0)
 	if r != 0 {
 		return syscall.Errno(r)
 	}
@@ -842,7 +847,7 @@ func OpenURL(target string) error {
 // NotifyIcon calls Shell_NotifyIconW.
 func NotifyIcon(msg uint32, nid *NOTIFYICONDATAW) bool {
 	nid.CbSize = uint32(unsafe.Sizeof(*nid))
-	r, _, _ := pShellNotifyIconW.Call(uintptr(msg), ptr(nid))
+	r, _, _ := pShellNotifyIconW.Call(uintptr(msg), uintptr(unsafe.Pointer(nid)))
 	return r != 0
 }
 
@@ -894,7 +899,7 @@ func NewDIB(w, h int) (dc uintptr, pix []byte, release func()) {
 	bi := BITMAPINFOHEADER{BiWidth: int32(w), BiHeight: -int32(h), BiPlanes: 1, BiBitCount: 32}
 	bi.BiSize = uint32(unsafe.Sizeof(bi))
 	var bits unsafe.Pointer
-	hbm, _, _ := pCreateDIBSection.Call(0, ptr(&bi), 0, uintptr(unsafe.Pointer(&bits)), 0, 0)
+	hbm, _, _ := pCreateDIBSection.Call(0, uintptr(unsafe.Pointer(&bi)), 0, uintptr(unsafe.Pointer(&bits)), 0, 0)
 	if hbm == 0 || bits == nil {
 		return 0, nil, func() {}
 	}
