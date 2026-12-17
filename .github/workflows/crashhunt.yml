@@ -21,7 +21,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        heap: [page, normal]   # page heap catches the corrupting write; normal keeps the founder's timing
+        # The crashes come early in a process's life (founder: 4 s after a
+        # start; CI run 2: 8 s): many short runs, in parallel, page heap
+        # mostly (it stops at the corrupting write).
+        heap: [page, normal]
+        shard: [1, 2, 3]
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -58,31 +62,36 @@ jobs:
           }
           Copy-Item -Recurse selftest3 selftest
           foreach ($i in 1..3) { Select-String -Path "selftest$i/report.txt" -Pattern 'FAIL' -ErrorAction SilentlyContinue | ForEach-Object { "run ${i}: $($_.Line)" } }
-      - name: Soak (every catalog game's briefing in turn) under page heap, read by a UI Automation client
+      - name: Restart soak (one-minute runs, each opening games from a fresh start), read by a UI Automation client
         shell: pwsh
         continue-on-error: true
         run: |
-          $mins = [int]('${{ github.event.inputs.minutes }}' -replace '^$','20')
+          $runs = [int]('${{ github.event.inputs.minutes }}' -replace '^$','20')
           New-Item -ItemType Directory "$PWD\run" -Force | Out-Null
           Copy-Item dist/AFKed.exe run/AFKed.exe
-          $p = Start-Process -FilePath run/AFKed.exe -ArgumentList '--portable', '--soak', $mins -WorkingDirectory "$PWD\run" -PassThru
           Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-          $until = (Get-Date).AddMinutes($mins + 2)
-          $reads = 0
-          while ((Get-Date) -lt $until -and -not $p.HasExited) {
-            try {
-              $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $p.Id)
-              $wins = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, $cond)
-              foreach ($w in $wins) {
-                $null = $w.Current.Name; $null = $w.Current.HelpText; $null = $w.Current.ControlType
-                $null = $w.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-                $reads++
-              }
-            } catch { "UIA: $($_.Exception.Message)" }
-            Start-Sleep -Milliseconds 200
+          for ($r = 1; $r -le $runs; $r++) {
+            $p = Start-Process -FilePath run/AFKed.exe -ArgumentList '--portable', '--soak', 1 -WorkingDirectory "$PWD\run" -PassThru
+            $until = (Get-Date).AddMinutes(1.5)
+            $reads = 0
+            while ((Get-Date) -lt $until -and -not $p.HasExited) {
+              try {
+                $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $p.Id)
+                foreach ($w in [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, $cond)) {
+                  $null = $w.Current.Name; $null = $w.Current.HelpText
+                  $reads++
+                }
+              } catch { }
+              Start-Sleep -Milliseconds 150
+            }
+            if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Start-Sleep 1 }
+            "run ${r}: exit $($p.ExitCode), UIA reads $reads"
+            if ($p.ExitCode -lt -1) {
+              "CRASH on run $r"
+              Get-Content (Join-Path $env:LOCALAPPDATA 'AFKed\running') -ErrorAction SilentlyContinue
+              break
+            }
           }
-          "UIA reads: $reads; AFKed exited: $($p.HasExited) (code $(if ($p.HasExited) { $p.ExitCode } else { 'running' }))"
-          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
       - name: Windows' record of any crash
         if: always()
         shell: pwsh
