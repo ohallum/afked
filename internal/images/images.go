@@ -135,8 +135,8 @@ func (c *Cache) Get(url string) (*image.RGBA, bool) {
 	if err != nil {
 		return nil, false
 	}
-	defer f.Close()
 	dec, err := png.Decode(f)
+	f.Close() // before any Remove: Windows can't delete an open file (CI caught it)
 	if err != nil {
 		return nil, false
 	}
