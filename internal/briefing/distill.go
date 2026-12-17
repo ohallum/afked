@@ -429,8 +429,16 @@ func GoodSubject(subj string) bool {
 	if strings.HasSuffix(strings.ToLower(s), " is") || strings.HasSuffix(strings.ToLower(s), " are") || strings.HasSuffix(s, " and") {
 		return false
 	}
+	if reProseSubject.MatchString(s) {
+		return false
+	}
 	return NamesSomething(s)
 }
+
+// reProseSubject: a press story's sentence, not a change's subject (QA
+// v0.94.6-RC2: GamesRadar+ quotes became "▼ Blizzard claims the WoW",
+// "The Wild King, who", "A hard-hitting boss that").
+var reProseSubject = regexp.MustCompile(`(?i)\b(claims?|says?|said|who|whom|which|according|reportedly|supposedly|apparently|forums?|posted|sums?)\b|^(a|an) |\b(that|the|of|to)$`)
 
 var reKindWord = regexp.MustCompile(`(?i)^(buffed|nerfed|buffs|nerfs|changes|fixes|adjusted|also)$|we[’']ve|we[’']re|\bwe\b`)
 

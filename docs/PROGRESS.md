@@ -8,6 +8,14 @@
 
 
 
+## 2026-12-17: v0.94.6 RC3 (pre-ship QA of RC2 failed)
+- **Fixes:**
+  - One post number is one post (the WoW Forever Dec 16 card).
+  - Press quotes are never change subjects (GamesRadar+ slop).
+  - A developer's lines fill their tab (CS2 Premier).
+  - The tab log now matches the row (Add-ons).
+- **Replays:** run from the founder's `shown/` snapshots. They reproduced RC2's screen exactly first.
+
 ## 2026-12-17: v0.94.6 RC2 (pre-ship QA of RC1 failed)
 - **Cause, two of the losses:** CS2 Premier and BF6 Optimize were data churn (single-video tabs).
 - **Cause, CoD:** a title-choice change in state.json.

@@ -823,7 +823,6 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 		MetaStats: stats, ClassBuilds: cbs, Intel: prof, IntelPrefs: iprefs, PlayedEdition: a.playedEditionLocked(g.Key), EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key), Status: a.gameStatus(g.Key),
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
-	a.noteTabsLocked(g.Key, b, rawItems)
 	b.Footer = a.footerLocked(g.Key)
 	b.Unrecognised = g.SteamAppID == 0 && !a.hasSource(g)
 	if a.CatalogGame != nil {
@@ -838,6 +837,9 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 	if a.Resources != nil {
 		b.Resources = a.mergeFavToolsLocked(g.Key, a.Resources(g.Key)) // a.mu held: no ResourcesFor (it locks)
 	}
+	// After the Toolkit: the Add-ons tab counts its mod sites (QA
+	// v0.94.6-RC2: the log said "hidden [mods:Addons]" over a visible tab).
+	a.noteTabsLocked(g.Key, b, rawItems)
 	if a.touchFavoritesLocked(g.Name, items) {
 		safe.Go("a.saveState", func() { a.saveState() })
 	}
@@ -1408,7 +1410,9 @@ func mergeItems(fresh []sources.Item, cached *store.CachedNews) []sources.Item {
 		}
 	}
 	for _, it := range fresh {
-		if t, ok := newest[briefing.LivingPostKey(it)]; ok && it.Published.Before(t) {
+		if t, ok := newest[briefing.LivingPostKey(it)]; ok && it.Published.Before(t.Add(-6*time.Hour)) {
+			// Only an older version of a rewritten post (a day apart); a
+			// copy of the same post may carry the notes (QA v0.94.6-RC2).
 			continue // a stale copy of a living post the cache has newer (QA v0.94.5)
 		}
 		if old, ok := byID[it.ID]; ok && it.Undated {

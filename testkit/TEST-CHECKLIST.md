@@ -516,12 +516,11 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 5. Watch on each of the 30 games (after the 09:17 and 21:17 UTC video runs): count; Rust lists no programming videos.
 6. One 30-game session with zero exits.
 
-## BG. v0.94.6 RC2: regressions only (WoW Forever, Call of Duty, Marvel Rivals, Battlefield 6) + tab stability
-Pre-ship pass (ACCEPTANCE_RULES.md) on the RC before it reaches main. Before the pass: set Call of Duty's title choice to Black Ops 7, and copy state.json + cache\ at the start (the replay uses them).
-1. WoW Forever: the Latest patch card is the newest hotfix (Dec 16 or later). Every tab is in the row (short names when the row doesn't fit), Patch Notes included.
-2. Call of Duty with Black Ops 7 chosen: "Showing Black Ops 7", BO7 highlighted; the top card is BO7's own patch or "No Black Ops 7 patch notes…"; the Patch Notes tab is there (all modes). Any change of title choice now appears in afked.log as "title choice for steam-1938090: [...] -> [...]".
-3. Marvel Rivals: "Buffs & nerfs" one change a line, hero + ability, old → new; no "VANGUARD,". Same on Hero Meta and Patch Notes; VALORANT no "ALL PLATFORMS,", CoD no "PERKS,"/"BUY STATIONS,".
-4. Battlefield 6: Latest patch is Game Update 2.1.3.0 (Dec 7).
-5. Tabs never vanish on data alone: a tab that had something in the last 7 days stays (its page says "Nothing new on … since the last check" with links); tabs fill from 30 days of videos. CS2 Premier and BF6 Optimize are back. afked.log lines "tabs <game>: filled …; held …; hidden …" explain every row.
-6. Every other game: every tab from v0.94.5 still in the row or behind ›. Watch unchanged in this build.
-7. One 30-game session with zero exits. After the pass, AppData\Local\AFKed\shown\ holds one file per game opened (what each screen was built from).
+## BG. v0.94.6 RC3: regressions only + tab stability (pre-ship QA of RC2 failed)
+Pre-ship pass (ACCEPTANCE_RULES.md) on the RC before it reaches main. Before the pass: Call of Duty on Black Ops 7, and copy state.json + cache\ at the start.
+1. WoW Forever: the top card is "Latest patch · Wed Dec 16 · WoW: Forever Hotfixes - December 16, 2026" with its changes (Druid Lacerate 10% → 20%, Shaman Stormstrike 150% → 100%), the same post Patch Notes leads with, now also with its change lines. No GamesRadar+ "claims… who" lines anywhere. Events, Addons and The Tavern in the row.
+2. Counter-Strike 2: the Premier tab is back. Its page shows Valve's "Season Five of Premier ends on January 11th…" under "From the developer's posts" (FURIA, Champions of Singapore). Row: Discover, Updates, Strategies, Premier, Esports, Optimize.
+3. Battlefield 6: Optimize kept; Maps & Modes now shows the "MAP UPDATES: BLACKWELL FIELDS + NEW SOBEK CITY" line from REDSEC Season 5.
+4. Call of Duty with Black Ops 7: "Showing Black Ops 7", BO7's own card or "No Black Ops 7 patch notes…", Patch Notes tab there.
+5. Marvel Rivals, VALORANT and CoD named lines; BF6 2.1.3.0; Rust's live update card; zero exits.
+6. afked.log "tabs <game>" lines: Addons now counted as filled on WoW Forever (the log matches the row).

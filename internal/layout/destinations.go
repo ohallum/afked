@@ -5,10 +5,12 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
 
 	"afked/internal/briefing"
 	"afked/internal/intel"
 	"afked/internal/nav"
+	"afked/internal/sources"
 )
 
 // Adaptive menus (founder QA, 2026-12-15, D27–D29): a profiled game's
@@ -259,6 +261,58 @@ func destStories(b briefing.Briefing, d nav.Dest) []int {
 	return out
 }
 
+// destLine: a line of a developer's post about a topic destination.
+type destLine struct {
+	story int
+	text  string
+}
+
+// destLines: lines of the developer's own posts about a topic
+// destination, when the headline is about something else (QA v0.94.6-RC2:
+// Valve's "FURIA, Champions of Singapore" said "Season Five of Premier ends
+// on January 11th…", yet Counter-Strike 2 had no Premier tab). Official
+// posts only: a press article that mentions a topic in passing still
+// doesn't make it a story about it (QA v0.93.7 B118), and patch notes,
+// which fix "smokes" and "maps" in passing, stay on Patch Notes; posts
+// older than 30 days don't count. At most two lines a
+// post (each ≤200 characters, attributed) and four in all.
+func destLines(b briefing.Briefing, d nav.Dest) []destLine {
+	// The tab's own name, not its wider vocabulary: "Premier", "Maps",
+	// "Modes" (a PUBG esports recap's "competitive environment" is not
+	// Ranked; Winter Veil's "bosses" are not Raids & Dungeons).
+	var words []string
+	for _, w := range strings.FieldsFunc(strings.ToLower(d.Label), func(r rune) bool { return !unicode.IsLetter(r) }) {
+		if len(w) >= 3 && w != "and" && w != "the" {
+			words = append(words, regexp.QuoteMeta(strings.TrimSuffix(w, "s"))+"s?")
+		}
+	}
+	if len(words) == 0 {
+		return nil
+	}
+	re := regexp.MustCompile(`(?i)\b(` + strings.Join(words, "|") + `)\b`)
+	in := map[int]bool{}
+	for _, i := range destStories(b, d) {
+		in[i] = true
+	}
+	var out []destLine
+	for i, s := range b.Stories {
+		if !s.Official || in[i] || isVideoStory(s) || ended(s, b.Generated) || briefing.Junk(s) || briefing.IsPatchPost(&s) || s.Category == sources.CatPatch || b.Generated.Sub(s.Published) > videoMaxAgeWide {
+			continue
+		}
+		n := 0
+		for _, h := range s.Highlights {
+			// The line is about it: the topic within its first words
+			// ("Season Five of Premier ends…", "MAP UPDATES: …"), not
+			// in passing ("…a wide range of strategies", PUBG esports).
+			if loc := re.FindStringIndex(h); n < 2 && len(out) < 4 && loc != nil && loc[0] <= 40 && ofMode(d, s.Title+" "+h) {
+				out = append(out, destLine{i, sources.Truncate(strings.TrimSpace(h), 200)})
+				n++
+			}
+		}
+	}
+	return out
+}
+
 // destVideos: the creators' videos about a topic destination (TopVideos
 // indexes), so a page that can be filled is filled (founder, 2026-12-16).
 func destVideos(b briefing.Briefing, d nav.Dest) []int {
@@ -402,7 +456,8 @@ func topicPage(b briefing.Briefing, d nav.Dest, st UIState, m Measurer, inner fl
 	}
 	idx := destStories(b, d)
 	vids := destVideos(b, d)
-	if len(idx) == 0 && len(vids) == 0 && !(d.Key == "mods" && len(modSites(b)) > 0) {
+	dls := destLines(b, d)
+	if len(idx) == 0 && len(vids) == 0 && len(dls) == 0 && !(d.Key == "mods" && len(modSites(b)) > 0) {
 		lines := Wrap(m, destEmpty(b, d.Label, now), FontBody, inner-28, 3)
 		h := float64(len(lines))*lineH(FontBody) + 20
 		ops = append(ops, Op{Kind: OpRoundRect, X: 0, Y: y, W: inner, H: h, Radius: 8, Fill: T.CardBg, Border: T.Divider, HasBorder: true})
@@ -422,6 +477,28 @@ func topicPage(b briefing.Briefing, d nav.Dest, st UIState, m Measurer, inner fl
 			hits = append(hits, h2)
 		}
 		y += h + 10
+	}
+	if len(dls) > 0 {
+		ops = append(ops, Op{Kind: OpText, X: 2, Y: y + 2, Text: "From the developer's posts", Font: FontSmallB, Color: T.Text2})
+		y += lineH(FontSmallB) + 8
+		for _, dl := range dls {
+			s := b.Stories[dl.story]
+			lines := Wrap(m, dl.text, FontBody, inner-28, 4)
+			src := Wrap(m, s.Source+" · "+s.Title+" · "+briefing.Ago(s.Published, now), FontSmall, inner-28, 1)
+			h := float64(len(lines))*lineH(FontBody) + float64(len(src))*lineH(FontSmall) + 20
+			ops = append(ops, Op{Kind: OpRoundRect, X: 0, Y: y, W: inner, H: h, Radius: 8, Fill: T.CardBg, Border: T.Divider, HasBorder: true})
+			yy := y + 10
+			for _, ln := range lines {
+				ops = append(ops, Op{Kind: OpText, X: 14, Y: yy, Text: ln, Font: FontBody, Color: T.Text})
+				yy += lineH(FontBody)
+			}
+			for _, ln := range src {
+				ops = append(ops, Op{Kind: OpText, X: 14, Y: yy, Text: ln, Font: FontSmall, Color: T.Text2})
+				yy += lineH(FontSmall)
+			}
+			hits = append(hits, Hit{X: 0, Y: y, W: inner, H: h, Action: ActOpen, Index: dl.story})
+			y += h + 10
+		}
 	}
 	if len(vids) > 0 {
 		ops = append(ops, Op{Kind: OpText, X: 2, Y: y + 2, Text: "Videos", Font: FontSmallB, Color: T.Text2})
@@ -542,7 +619,7 @@ func destFilled(b briefing.Briefing, g nav.Game, i int, groups [][]int) bool {
 		}
 		return false
 	case r >= TabTopic:
-		return len(destStories(b, d)) > 0 || len(destVideos(b, d)) > 0 || (d.Key == "mods" && len(modSites(b)) > 0)
+		return len(destStories(b, d)) > 0 || len(destVideos(b, d)) > 0 || len(destLines(b, d)) > 0 || (d.Key == "mods" && len(modSites(b)) > 0)
 	}
 	return true
 }

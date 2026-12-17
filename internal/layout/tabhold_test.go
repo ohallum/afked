@@ -66,3 +66,58 @@ func TestTabsHoldForSevenDaysAndFillFromThirtyDaysOfVideos(t *testing.T) {
 		t.Error("Premier last had something 8 days ago: the tab goes")
 	}
 }
+
+// QA v0.94.6-RC2: Valve's "FURIA, Champions of Singapore" said "Season
+// Five of Premier ends on January 11th…", yet Counter-Strike 2 had no
+// Premier tab (its one Premier video had been retitled). A developer's own
+// post with a line led by the tab's name fills the tab, and the page shows
+// that line, attributed. A press story, patch notes, a post older than 30
+// days and a passing mention don't.
+func TestDeveloperLinesFillTheirTab(t *testing.T) {
+	now := catchNow
+	build := func(its ...sources.Item) briefing.Briefing {
+		// A story on another topic, so the briefing is a finished check
+		// (before one, every tab shows).
+		its = append(its, sources.Item{ID: "n0", Title: "Counter-Strike 2 Update", Category: sources.CatPatch, Official: true, Kind: "official",
+			Source: "Steam News", Publisher: "Valve", URL: "https://store.steampowered.com/news/app/730/view/4999999", Published: now.Add(-30 * time.Hour), Highlights: []string{"Fixed a bug with smokes"}})
+		return briefing.Build(briefing.Input{GameKey: "steam-730", GameName: "Counter-Strike 2", Now: now, CachedAt: now, Items: its,
+			Intel: catalog.ProfileFor("steam-730"), Settings: store.Settings{FirstRunLookbackD: 60}})
+	}
+	post := func(id, title string, official bool, cat sources.Category, age time.Duration, hl ...string) sources.Item {
+		return sources.Item{ID: id, Title: title, Official: official, Kind: map[bool]string{true: "official", false: "press"}[official], Category: cat,
+			Source: "Valve on Steam", Publisher: "Valve", URL: "https://store.steampowered.com/news/app/730/view/" + id, Published: now.Add(-age), Highlights: hl}
+	}
+	has := func(b briefing.Briefing) bool {
+		for _, td := range gameTabs(b) {
+			if td.label == "Premier" {
+				return true
+			}
+		}
+		return false
+	}
+	furia := post("5000001", "FURIA, Champions of Singapore", true, sources.CatNews, 23*time.Hour,
+		"Season Five of Premier ends on January 11th, which means you still have time rack up those Premier wins", "FURIA lifted the trophy in Singapore")
+	b := build(furia)
+	if !has(b) {
+		t.Fatal("Valve's Premier line doesn't fill the Premier tab")
+	}
+	g, _ := navFor("steam-730")
+	for _, d := range g.Dests {
+		if d.Label == "Premier" {
+			ops, _, _ := topicPage(b, d, UIState{}, ApproxMeasurer{}, 600, now)
+			if tx := texts(Layout{Content: ops}); !strings.Contains(tx, "Season Five of Premier ends") || !strings.Contains(tx, "FURIA, Champions of Singapore") {
+				t.Errorf("Premier page lacks the line or its source:\n%s", tx)
+			}
+		}
+	}
+	for name, it := range map[string]sources.Item{
+		"press":      post("5000002", "FURIA win Singapore", false, sources.CatNews, 23*time.Hour, "Season Five of Premier ends on January 11th"),
+		"patch":      post("5000003", "Counter-Strike 2 Update", true, sources.CatPatch, 23*time.Hour, "Premier: fixed a bug with the leaderboard"),
+		"old":        post("5000004", "Major recap", true, sources.CatNews, 40*24*time.Hour, "Season Four of Premier ends on October 1st"),
+		"in passing": post("5000005", "Holiday sale", true, sources.CatNews, 23*time.Hour, "The holiday sale has everything from stickers to cases, including a Premier sticker"),
+	} {
+		if has(build(it)) {
+			t.Errorf("%s: filled the Premier tab", name)
+		}
+	}
+}

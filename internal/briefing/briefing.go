@@ -534,7 +534,7 @@ func Build(in Input) Briefing {
 // (an earlier fetch, a feed's stale CDN copy) leave the briefing (QA
 // v0.94.5: the card led with "Hotfixes - December 15" while the December
 // 16 version of the same article was in the cache).
-func newestPerURL(items []sources.Item) []sources.Item {
+func newestPerURL(items []sources.Item, shown map[string]int64) []sources.Item {
 	newest := map[string]time.Time{}
 	for _, it := range items {
 		if k := LivingPostKey(it); k != "" {
@@ -543,14 +543,78 @@ func newestPerURL(items []sources.Item) []sources.Item {
 			}
 		}
 	}
+	// Copies of one post (the same key, published within rewriteGap of the
+	// newest) become one item: the richest copy's content, the newest
+	// date, and an ID the player has already seen if any copy was seen.
+	// QA v0.94.6-RC2: WoW Forever's Dec 16 hotfixes came twice, once
+	// without the notes (Blizzard's list) and once with them (the article);
+	// the bare copy won and the card fell back to Dec 15.
+	best := map[string]int{}
 	out := items[:0:0]
 	for _, it := range items {
-		if t, ok := newest[LivingPostKey(it)]; ok && it.Published.Before(t) {
+		k := LivingPostKey(it)
+		if k != "" {
+			if t := newest[k]; it.Published.Before(t.Add(-rewriteGap)) {
+				continue // an older version of a rewritten post
+			}
+		}
+		// The same post reached through two addresses (Blizzard's site
+		// list /news/… and the article /en-us/article/…): same headline,
+		// same day, same publisher.
+		tk := ""
+		if !it.Undated && !it.Published.IsZero() && it.Title != "" {
+			tk = "t:" + it.Publisher + "|" + normTitle(it.Title) + "|" + it.Published.UTC().Format("2006-01-02")
+		}
+		if j, ok := best[tk]; tk != "" && ok {
+			best[k] = j
+		} else if j, ok := best[k]; k != "" && ok && tk != "" {
+			best[tk] = j
+		}
+		if k == "" {
+			k = tk
+		}
+		if k == "" {
+			out = append(out, it)
 			continue
 		}
-		out = append(out, it)
+		j, ok := best[k]
+		if !ok {
+			best[k] = len(out)
+			if tk != "" {
+				best[tk] = len(out)
+			}
+			out = append(out, it)
+			continue
+		}
+		cur := out[j]
+		rich, other := cur, it
+		if richness(it) > richness(cur) {
+			rich, other = it, cur
+		}
+		if rich.Published.Before(other.Published) {
+			rich.Published = other.Published
+		}
+		if _, seen := shown[rich.ID]; !seen {
+			if _, otherSeen := shown[other.ID]; otherSeen {
+				rich.ID = other.ID
+			}
+		}
+		out[j] = rich
 	}
 	return out
+}
+
+// rewriteGap: copies of one address dated further apart than this are
+// different versions of a rewritten post; closer, the same post.
+const rewriteGap = 6 * time.Hour
+
+// richness: how much a copy of a post says.
+func richness(it sources.Item) int {
+	n := 0
+	for _, h := range it.Highlights {
+		n += 100 + len(h)
+	}
+	return n + len(it.Summary)
 }
 
 // LivingPostKey: one post a site keeps rewriting under the same address
@@ -568,14 +632,38 @@ func LivingPostKey(it sources.Item) string {
 			break
 		}
 	}
-	return it.URL + "\x00" + strings.Join(w, " ")
+	addr := it.URL
+	// A site that names the post by a number and its slug by the day
+	// (Blizzard: /news/24315281/wow-forever-hotfixes-december-16-2026,
+	// the same article as …/article/24315281/…-december-15-2026, whose old
+	// slugs now show today's notes; QA v0.94.6-RC2) keys on the number.
+	if m := rePostNumber.FindAllStringSubmatch(urlPath(it.URL), -1); len(m) > 0 {
+		addr = "post:" + it.Publisher + ":" + m[len(m)-1][1]
+	}
+	return addr + "\x00" + strings.Join(w, " ")
+}
+
+// rePostNumber: a path segment that is a post's number (6+ digits).
+var rePostNumber = regexp.MustCompile(`/(\d{6,})(?:/|$)`)
+
+// urlPath: the path of a URL ("" when it doesn't parse).
+func urlPath(u string) string {
+	p, err := url.Parse(u)
+	if err != nil {
+		return ""
+	}
+	return p.Path
 }
 
 func build(in Input) Briefing {
 	// Text cached before a cleaning fix still shows clean (founder,
 	// 2026-12-14: "Winterspring Blood Sample ()" in a stored highlight).
 	var undated []string
-	in.Items = newestPerURL(capGeneralSites(in.Items, in.Now))
+	var shown map[string]int64
+	if in.Game != nil {
+		shown = in.Game.Shown
+	}
+	in.Items = newestPerURL(capGeneralSites(in.Items, in.Now), shown)
 	if len(in.Items) > 0 {
 		items := make([]sources.Item, 0, len(in.Items))
 		for _, it := range in.Items {
