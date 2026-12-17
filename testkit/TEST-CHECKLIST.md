@@ -493,3 +493,7 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 1. PUBG after one refresh: "Patch Notes - Update 44.2" from PUBG: BATTLEGROUNDS (KRAFTON); afked.log has no error for krafton-pubg-news.
 2. Rocket League: "Rocket League S25 Patch Notes v2.80" from Rocket League (Psyonix), dated Dec 14.
 3. Rainbow Six Siege: top card "Y11S4.1 PATCH NOTES", Dec 15, from Ubisoft, "Read more" opens Ubisoft's page.
+
+## BD. v0.94.3: no exits across a pass
+1. Open all 30 games in one session, closing each briefing with Time to Play. AFKed never exits; crash.log has no "ended without shutting down".
+2. afked.log "briefing shown" lines: the "gdi N" count stays roughly flat (under 1,000) across the pass.

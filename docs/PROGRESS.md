@@ -1161,3 +1161,5 @@ Next, v0.93.6: numbers that name their subject (B15–B18, shared heading-path p
 ## 2026-12-16 — v0.94.1: TFT names (B121), no contradiction line on any game (B129), silent-exit trace (B136), DevForum out (B127), tab content (B119), OW2/Warframe, press-reported holidays, Watch search
 
 ## 2026-12-16 — v0.94.2: official news for PUBG, Rocket League, Rainbow Six Siege (headlines only)
+
+## 2026-12-16 — v0.94.3: B136 root cause (GDI font leak from the Time to Play animation) fixed; GDI counts logged; Watch search widened
