@@ -37,10 +37,17 @@ jobs:
           $cdb = @("${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe", "$env:ProgramFiles\Windows Kits\10\Debuggers\x64\cdb.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $cdb) { "cdb not found"; Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10" -ErrorAction SilentlyContinue; exit 1 }
           $env:_NT_SYMBOL_PATH = "srv*$env:TEMP\sym*https://msdl.microsoft.com/download/symbols"
-          $cmds = ".ecxr; .echo ===FAULT===; r; kn 80; .echo ===HEAP===; !heap -p -a @rcx; !heap -p -a @rdx; !heap -p -a @r8; .echo ===ANALYZE===; !analyze -v; .echo ===THREADS===; ~*kn 50; q"
+          $cmds = ".exr -1; .ecxr; .echo ===FAULT===; r; kn 0x3000; .echo ===ENDFAULT===; .echo ===HEAP===; !heap -p -a @r8; .echo ===ANALYZE===; !analyze -v; .echo ===THREADS===; ~*kn 50; q"
           & $cdb -z $dmp.FullName -c $cmds | Tee-Object cdb.txt | Out-Null
-          "=== fault"
-          Get-Content cdb.txt | Select-String -Pattern '===FAULT===' -Context 0,110 | ForEach-Object { $_.Context.PostContext }
+          $all = Get-Content cdb.txt
+          $f0 = ($all | Select-String -Pattern '^===FAULT===' | Select-Object -First 1).LineNumber
+          $f1 = ($all | Select-String -Pattern '^===ENDFAULT===' | Select-Object -First 1).LineNumber
+          "=== exception record"
+          $all | Select-Object -First ([Math]::Max(0, $f0 - 1)) | Select-Object -Last 40
+          "=== fault stack: $($f1 - $f0) lines; first 30"
+          $all[$f0..($f0 + 30)]
+          "=== fault stack: the original exception (last 120 frames)"
+          $all[([Math]::Max($f0, $f1 - 120))..($f1 - 1)]
           "=== heap"
           Get-Content cdb.txt | Select-String -Pattern '===HEAP===' -Context 0,120 | ForEach-Object { $_.Context.PostContext }
           "=== analyze"
@@ -48,9 +55,9 @@ jobs:
           "=== AFKed frames -> Go source"
           $rvas = Select-String -Path cdb.txt -Pattern 'AFKed\+0x([0-9a-f]+)' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
           foreach ($rva in $rvas) {
-            $a = '0x{0:x}' -f (0x140000000 + [Convert]::ToInt64($rva, 16))
+            $a = '0x{0:x}' -f (0x400000 + [Convert]::ToInt64($rva, 16)) # Go's PE image base (amd64 exe)
             $o = ($a | go tool addr2line $exe.FullName) -join '  '
             "AFKed+0x$rva  $o"
           }
           "=== threads"
-          Get-Content cdb.txt | Select-String -Pattern '===THREADS===' -Context 0,600 | ForEach-Object { $_.Context.PostContext }
+          Get-Content cdb.txt | Select-String -Pattern '===THREADS===' -Context 0,300 | ForEach-Object { $_.Context.PostContext }

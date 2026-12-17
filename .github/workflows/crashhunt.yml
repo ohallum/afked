@@ -121,7 +121,7 @@ jobs:
           # Map AFKed.exe frames to Go functions: RVA + Go's PE image base.
           "=== AFKed frames -> Go source"
           $rvas = Select-String -Path cdb.txt -Pattern 'AFKed\+0x([0-9a-f]+)' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
-          $addrs = $rvas | ForEach-Object { '0x{0:x}' -f (0x140000000 + [Convert]::ToInt64($_, 16)) }
+          $addrs = $rvas | ForEach-Object { '0x{0:x}' -f (0x400000 + [Convert]::ToInt64($_, 16)) }
           if ($addrs) { $addrs | go tool addr2line dist/AFKed.exe | ForEach-Object -Begin { $i = 0 } -Process { if ($i % 2 -eq 0) { $fn = $_ } else { "$($addrs[[int]($i/2)])  $fn  $_" }; $i++ } }
           "=== threads (first 400 lines)"
           Get-Content cdb.txt | Select-String -Pattern '===THREADS===' -Context 0,400 | ForEach-Object { $_.Context.PostContext } | Select-Object -First 400
