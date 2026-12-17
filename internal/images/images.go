@@ -327,6 +327,11 @@ func (c *Cache) Store(url string, data []byte) error {
 		return fmt.Errorf("too small") // tracking pixels, icons
 	}
 	out := Shrink(toRGBA(src), MaxW)
+	if Flat(out) {
+		// Placeholder art (BF6's Steam assets are flat gray 1-channel JPEGs):
+		// not stored, so the layout falls back to the game name.
+		return fmt.Errorf("flat placeholder")
+	}
 	tmp := c.file(url) + ".tmp"
 	f, err := os.Create(tmp)
 	if err != nil {
@@ -342,8 +347,40 @@ func (c *Cache) Store(url string, data []byte) error {
 	return os.Rename(tmp, c.file(url))
 }
 
+// Flat reports whether img is one flat color (every channel within a few
+// levels everywhere): a placeholder, not artwork.
+func Flat(img *image.RGBA) bool {
+	if len(img.Pix) < 4 {
+		return true
+	}
+	var lo, hi [4]uint8
+	copy(lo[:], img.Pix[:4])
+	copy(hi[:], img.Pix[:4])
+	for i := 0; i+3 < len(img.Pix); i += 4 {
+		for c := 0; c < 4; c++ {
+			v := img.Pix[i+c]
+			if v < lo[c] {
+				lo[c] = v
+			}
+			if v > hi[c] {
+				hi[c] = v
+			}
+		}
+	}
+	for c := 0; c < 4; c++ {
+		if hi[c]-lo[c] > 6 {
+			return false
+		}
+	}
+	return true
+}
+
+// toRGBA always returns a tightly packed, zero-origin 8-bit RGBA image
+// (Stride == 4*width): the overlay hands Pix straight to GDI+ as BGRA rows,
+// so gray, gray+alpha, paletted, CMYK, YCbCr and 16-bit sources are all
+// converted here, and RGBA sub-images are copied rather than passed through.
 func toRGBA(src image.Image) *image.RGBA {
-	if r, ok := src.(*image.RGBA); ok {
+	if r, ok := src.(*image.RGBA); ok && r.Rect.Min == (image.Point{}) && r.Stride == 4*r.Rect.Dx() {
 		return r
 	}
 	b := src.Bounds()

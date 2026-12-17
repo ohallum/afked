@@ -13,13 +13,17 @@ on:
     inputs:
       minutes:
         description: "how long to run the demo under page heap"
-        default: "6"
+        default: "20"
 permissions:
   contents: read
 jobs:
   hunt:
+    strategy:
+      fail-fast: false
+      matrix:
+        heap: [page, normal]   # page heap catches the corrupting write; normal keeps the founder's timing
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -33,9 +37,11 @@ jobs:
         shell: pwsh
         run: |
           $ifeo = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\AFKed.exe'
-          New-Item $ifeo -Force | Out-Null
-          Set-ItemProperty $ifeo GlobalFlag 0x02000000 -Type DWord
-          Set-ItemProperty $ifeo PageHeapFlags 3 -Type DWord
+          if ('${{ matrix.heap }}' -eq 'page') {
+            New-Item $ifeo -Force | Out-Null
+            Set-ItemProperty $ifeo GlobalFlag 0x02000000 -Type DWord
+            Set-ItemProperty $ifeo PageHeapFlags 3 -Type DWord
+          }
           $d = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\AFKed.exe'
           New-Item $d -Force | Out-Null
           New-Item -ItemType Directory "$PWD\dumps" -Force | Out-Null
@@ -51,16 +57,17 @@ jobs:
             "self-test $i exit: $($p.ExitCode)"
           }
           Copy-Item -Recurse selftest3 selftest
-          Get-Content selftest/report.txt -ErrorAction SilentlyContinue | Select-Object -Last 40
-      - name: Demo under page heap, read by a UI Automation client
+          foreach ($i in 1..3) { Select-String -Path "selftest$i/report.txt" -Pattern 'FAIL' -ErrorAction SilentlyContinue | ForEach-Object { "run ${i}: $($_.Line)" } }
+      - name: Soak (every catalog game's briefing in turn) under page heap, read by a UI Automation client
         shell: pwsh
         continue-on-error: true
         run: |
+          $mins = [int]('${{ github.event.inputs.minutes }}' -replace '^$','20')
           New-Item -ItemType Directory "$PWD\run" -Force | Out-Null
           Copy-Item dist/AFKed.exe run/AFKed.exe
-          $p = Start-Process -FilePath run/AFKed.exe -ArgumentList '--portable', '--demo' -WorkingDirectory "$PWD\run" -PassThru
+          $p = Start-Process -FilePath run/AFKed.exe -ArgumentList '--portable', '--soak', $mins -WorkingDirectory "$PWD\run" -PassThru
           Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-          $until = (Get-Date).AddMinutes([int]('${{ github.event.inputs.minutes }}' -replace '^$','6'))
+          $until = (Get-Date).AddMinutes($mins + 2)
           $reads = 0
           while ((Get-Date) -lt $until -and -not $p.HasExited) {
             try {
@@ -83,10 +90,14 @@ jobs:
           Get-WinEvent -FilterHashtable @{LogName='Application'; Id=1000} -MaxEvents 10 -ErrorAction SilentlyContinue |
             Where-Object { $_.Message -like '*AFKed*' } | ForEach-Object { $_.TimeCreated; $_.Message }
           Get-ChildItem dumps -ErrorAction SilentlyContinue | Select-Object Name, Length
+          $d = Join-Path $env:LOCALAPPDATA 'AFKed'
+          "--- running marker"; Get-Content (Join-Path $d 'running') -ErrorAction SilentlyContinue
+          "--- crash.log"; Get-Content (Join-Path $d 'crash.log') -ErrorAction SilentlyContinue | Select-Object -Last 60
+          "--- afked.log (last 40)"; Get-Content (Join-Path $d 'afked.log') -ErrorAction SilentlyContinue | Select-Object -Last 40
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: crash-hunt-${{ github.run_number }}
+          name: crash-hunt-${{ matrix.heap }}-${{ github.run_number }}
           path: |
             dist/AFKed.exe
             dumps/

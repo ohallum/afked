@@ -142,6 +142,7 @@ func main() {
 	portable := flag.Bool("portable", false, "run from the current folder without installing")
 	selfTest := flag.String("selftest", "", "run diagnostics, write screenshots + report to this folder, exit (installs nothing)")
 	_ = flag.Bool("installed", false, "internal: started by the installer")
+	soak := flag.Int("soak", 0, "internal (crash hunt, B136): open every catalog game's briefing in turn for this many minutes, then exit")
 	afterUpdate := flag.Bool("after-update", false, "internal: started by an automatic update")
 	flag.Parse()
 	_ = background
@@ -1055,6 +1056,24 @@ func main() {
 		showDemo()
 	case *demoCaught:
 		ov.Show(briefing.DemoCaughtUp(time.Now()))
+	}
+	if *soak > 0 {
+		// Crash hunt (B136): what the founder's QA pass does, unattended. Opens
+		// each catalog game's briefing (live fetches, images, rendering) every
+		// 3 s for -soak minutes, then exits 0. A native crash ends the process
+		// first, with a non-zero exit code and the last action in "running".
+		safe.Go("soak", func() {
+			end := time.Now().Add(time.Duration(*soak) * time.Minute)
+			for n := 0; time.Now().Before(end); n++ {
+				key := cat.KeyOf(&cat.Games[n%len(cat.Games)])
+				logf("soak %d: %s", n, key)
+				a.ShowGame(key)
+				time.Sleep(3 * time.Second)
+			}
+			logf("soak done")
+			cleanExit()
+			os.Exit(0)
+		})
 	}
 
 	winapi.MessageLoop()
