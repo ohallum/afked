@@ -12,13 +12,13 @@ Games: 159 · fully populated: 1 · partial: 76 · link-out only: 82
 | Overwatch 2 | `bnet-overwatch2` | 0/5 | link-out only | Patch Notes ✗, Best Heroes by Role ✗, Counters & Comps ✗, Seasons & Events ✗, OWCS ✗ | 55 |
 | StarCraft II | `bnet-sc2` | 0/4 | link-out only | Build Orders ✗, Matchups ✗, Balance Patches ✗, Pro Scene ✗ | 4 |
 | WoW Classic | `bnet-wow@classic` | 0/5 | link-out only | Class Builds ✗, Raids & Phases ✗, Leveling & Hardcore ✗, Gold & Farming ✗, Patches & Hotfixes ✗ | 30 |
-| WoW Forever | `bnet-wow@forever` | 4/4 | populated | Best Builds ✓, Farming Spots ✓, Raid Guides ✓, Patch Notes & Hotfixes ✓ | 81 |
+| WoW Forever | `bnet-wow@forever` | 4/4 | populated | Best Builds ✓, Farming Spots ✓, Raid Guides ✓, Patch Notes & Hotfixes ✓ | 80 |
 | World of Warcraft | `bnet-wow@retail` | 1/5 | partial | Class Builds ✗, Patch Notes & Tuning ✓, Raid Guides ✗, Mythic+ & Delves ✗, Gold & Professions ✗ | 23 |
-| World of Warcraft | `bnet-wow` | 1/5 | partial | Class Builds ✗, Patch Notes & Tuning ✓, Raid Guides ✗, Mythic+ & Delves ✗, Gold & Professions ✗ | 100 |
+| World of Warcraft | `bnet-wow` | 1/5 | partial | Class Builds ✗, Patch Notes & Tuning ✓, Raid Guides ✗, Mythic+ & Delves ✗, Gold & Professions ✗ | 99 |
 | World of Warcraft Classic | `bnet-wowclassic` | 0/5 | link-out only | Class Builds ✗, Raids & Phases ✗, Leveling ✗, Gold & Farming ✗, Patches ✗ | 31 |
 | Fall Guys | `epic-fallguys` | 0/4 | link-out only | Rounds & Tips ✗, Seasons & Shows ✗, Creative Levels ✗, Item Shop & Collabs ✗ | 4 |
 | Fortnite | `epic-fortnite` | 1/5 | partial | Updates & Patches ✗, Best Weapons & Items ✗, Landing Spots ✗, Quests & XP ✗, Events & Item Shop ✓ | 45 |
-| Path of Exile 2 | `ggg-poe2` | 1/5 | partial | Builds by Budget ✓, Currency Farming ✗, Patch Notes & League ✗, Crafting ✗, Endgame & Bosses ✗ | 61 |
+| Path of Exile 2 | `ggg-poe2` | 1/5 | partial | Builds by Budget ✓, Currency Farming ✗, Patch Notes & League ✗, Crafting ✗, Endgame & Bosses ✗ | 60 |
 | Old School RuneScape | `jagex-osrs` | 2/5 | partial | Money Making ✓, Training Methods ✗, Boss Guides ✗, Game Updates ✗, Quests & Unlocks ✓ | 31 |
 | Genshin Impact | `mihoyo-genshin` | 0/5 | link-out only | Character Builds ✗, Team Comps ✗, Banners & Pulls ✗, Material Farming ✗, Version Updates ✗ | 34 |
 | Honkai: Star Rail | `mihoyo-hsr` | 0/5 | link-out only | Character Builds ✗, Teams & Endgame ✗, Banners & Pulls ✗, Version Updates & Codes ✗, Farming & Relics ✗ | 10 |
@@ -28,7 +28,7 @@ Games: 159 · fully populated: 1 · partial: 76 · link-out only: 82
 | Teamfight Tactics | `riot-tft` | 1/5 | partial | Best Comps ✗, Patch Changes ✓, Items & Augments ✗, New Set ✗, Ranked Tips ✗ | 14 |
 | VALORANT | `riot-valorant` | 1/5 | partial | Best Agents ✗, Lineups by Map ✗, Team Comps ✗, Patch Notes ✓, VCT ✗ | 36 |
 | Roblox | `roblox` | 0/5 | link-out only | Codes & Freebies ✗, Trending Experiences ✗, Experience Updates ✗, Events ✗, Tips & Guides ✗ | 53 |
-| Grand Theft Auto VI | `rockstar-gta6` | 2/4 | partial | Updates ✓, Mission & Story Guides ✗, Money & Cars ✓, Events ✗ | 67 |
+| Grand Theft Auto VI | `rockstar-gta6` | 1/4 | partial | Updates ✓, Mission & Story Guides ✗, Money & Cars ✗, Events ✗ | 63 |
 | Terraria | `steam-105600` | 0/5 | link-out only | Class Progression ✗, Boss Guides ✗, Farming & Arenas ✗, Updates ✗, Mods (tModLoader) ✗ | 17 |
 | New World: Aeternum | `steam-1063730` | 0/4 | link-out only | Weapon Builds ✗, Season & Patch Notes ✗, Expeditions & Raids ✗, Gold & Crafting ✗ | 19 |
 | Arma 3 | `steam-107410` | 0/4 | link-out only | Mods & Modpacks ✗, Scenarios & Servers ✗, Tips & Controls ✗, Updates ✗ | 15 |
@@ -71,8 +71,8 @@ Games: 159 · fully populated: 1 · partial: 76 · link-out only: 82
 | Starfield | `steam-1716740` | 1/5 | partial | Mods & Load Orders ✓, Character Builds ✗, Walkthrough & Guides ✗, Secrets & Unique Items ✗, Ship Builds ✗ | 16 |
 | Kingdom Come: Deliverance II | `steam-1771300` | 0/4 | link-out only | Skills & Perks ✗, Money Making ✗, Walkthrough & Guides ✗, Mods ✗ | 19 |
 | TEKKEN 8 | `steam-1778820` | 0/5 | link-out only | Best Characters ✗, Combos & Punishers ✗, Matchups & Frame Data ✗, Balance Patches ✗, Tournaments ✗ | 15 |
-| Vampire Survivors | `steam-1794680` | 1/4 | partial | Evolutions & Unions ✗, Best Characters ✗, Secrets & Unlocks ✗, DLC & Updates ✓ | 23 |
-| ARC Raiders | `steam-1808500` | 1/5 | partial | Profitable Loot & Farming ✗, Best Weapons & Gear ✗, Progression & Quests ✗, Updates & Patches ✓, Maps & Locations ✗ | 21 |
+| Vampire Survivors | `steam-1794680` | 1/4 | partial | Evolutions & Unions ✗, Best Characters ✗, Secrets & Unlocks ✗, DLC & Updates ✓ | 24 |
+| ARC Raiders | `steam-1808500` | 2/5 | partial | Profitable Loot & Farming ✗, Best Weapons & Gear ✗, Progression & Quests ✗, Updates & Patches ✓, Maps & Locations ✓ | 21 |
 | Marvel's Spider-Man Remastered | `steam-1817070` | 0/4 | link-out only | Walkthrough & Guides ✗, Collectibles ✗, Suits & Gadgets ✗, Secrets & Easter Eggs ✗ | 15 |
 | Marvel's Spider-Man: Miles Morales | `steam-1817190` | 0/4 | link-out only | Walkthrough & Guides ✗, Collectibles ✗, Suits & Gadgets ✗, Secrets & Easter Eggs ✗ | 16 |
 | The Last of Us Part I | `steam-1888930` | 0/4 | link-out only | Walkthrough & Guides ✗, Collectibles ✗, Upgrades & Supplements ✗, Secrets & Easter Eggs ✗ | 18 |
@@ -99,7 +99,7 @@ Games: 159 · fully populated: 1 · partial: 76 · link-out only: 82
 | War Thunder | `steam-236390` | 2/4 | partial | Best Vehicles by BR ✗, Grinding SL & RP ✗, Major Updates & Patches ✓, Events & Battle Pass ✓ | 20 |
 | Europa Universalis IV | `steam-236850` | 0/4 | link-out only | Strategy & Builds ✗, Mods ✗, Patches & DLC ✗, Tips & Mechanics ✗ | 15 |
 | Balatro | `steam-2379780` | 0/4 | link-out only | Jokers & Synergies ✗, Decks & Stakes ✗, Strategy & Hands ✗, Seeds & Challenges ✗ | 15 |
-| Path of Exile | `steam-238960` | 0/5 | link-out only | Builds by Budget ✗, Currency Farming ✗, Patch Notes & League ✗, Crafting ✗, Endgame & Bosses ✗ | 44 |
+| Path of Exile | `steam-238960` | 0/5 | link-out only | Builds by Budget ✗, Currency Farming ✗, Patch Notes & League ✗, Crafting ✗, Endgame & Bosses ✗ | 43 |
 | ARK: Survival Ascended | `steam-2399830` | 0/5 | link-out only | Taming Guides ✗, Breeding & Mutations ✗, Resource Locations ✗, Bosses & Progression ✗, Updates & Maps ✗ | 19 |
 | Horizon Forbidden West | `steam-2420110` | 0/4 | link-out only | Walkthrough & Guides ✗, Collectibles ✗, Weapons & Outfits ✗, Secrets & Easter Eggs ✗ | 15 |
 | Battlefield: Bad Company 2 | `steam-24960` | 0/4 | link-out only | Best Loadouts ✗, Updates & Patches ✗, Vehicles & Tips ✗, Maps & Modes ✗ | 0 |
@@ -146,7 +146,7 @@ Games: 159 · fully populated: 1 · partial: 76 · link-out only: 82
 | Left 4 Dead 2 | `steam-550` | 0/4 | link-out only | Workshop Mods & Campaigns ✗, Expert & Realism Tips ✗, Versus & Infected ✗, Updates ✗ | 15 |
 | HELLDIVERS 2 | `steam-553850` | 2/5 | partial | Loadouts by Faction ✓, Major Orders & War ✗, Patches & Balance ✗, Warbonds & Rewards ✓, Difficulty & Tips ✗ | 22 |
 | Dota 2 | `steam-570` | 2/5 | partial | Patch Changes ✓, Best Heroes ✓, Item Builds ✗, Counters & Matchups ✗, Pro Scene ✗ | 20 |
-| PUBG: BATTLEGROUNDS | `steam-578080` | 0/4 | link-out only | Patch Notes ✗, Best Weapons ✗, Maps & Drops ✗, Ranked & Tips ✗ | 19 |
+| PUBG: BATTLEGROUNDS | `steam-578080` | 0/4 | link-out only | Patch Notes ✗, Best Weapons ✗, Maps & Drops ✗, Ranked & Tips ✗ | 37 |
 | Insurgency: Sandstorm | `steam-581320` | 0/4 | link-out only | Updates ✗, Roles & Kits ✗, Maps & Tactics ✗, Teamwork & Tips ✗ | 15 |
 | Monster Hunter: World | `steam-582010` | 0/5 | link-out only | Weapon Builds & Sets ✗, Monster Guides & Weaknesses ✗, Material Farming ✗, Title Updates & Events ✗, Event Quests ✗ | 19 |
 | Hunt: Showdown 1896 | `steam-594650` | 1/5 | partial | Best Loadouts ✗, Updates ✓, Maps & Compounds ✗, Events & Rewards ✗, Tips & Sound ✗ | 19 |
