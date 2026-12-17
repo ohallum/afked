@@ -48,6 +48,8 @@ func Demo(now time.Time) Briefing {
 		{ID: "d12", Title: "Hidden room found under the Harbor docks", Category: sources.CatGuide, Published: h(18), Source: "r/StarfallArena", Kind: "community"},
 		{ID: "d13", Title: "Frost challenge guide: all 12 locations", Category: sources.CatGuide, Published: h(40), Source: "PC Gamer", Kind: "press"},
 		{ID: "d14", Title: "Patch 3.2 dev update: what changed and why", Category: sources.CatVideo, Published: h(28), Source: "YouTube", Kind: "video", Role: "official"},
+		{ID: "d14b", Title: "Developer update: ranked matchmaking changes next week", Category: sources.CatNews, Published: h(27), Source: "Starfall Arena", Kind: "official", Role: "official", Official: true,
+			Summary: "Matchmaking will weigh recent placement more heavily, starting with next week's hotfix."},
 		{ID: "d15", Title: "Warden shield nerf? Devs say explosive block is working as intended", Published: h(12), Source: "r/StarfallArena", Kind: "community", Role: "community", DevPost: true, Engagement: 3100,
 			Highlights: []string{"Shield will stay as is; explosive splash damage reduced by 10% next hotfix"}},
 		{ID: "d16", Title: "When the Warden blocks your whole team's rockets", Published: h(9), Source: "r/StarfallArena", Kind: "community", Role: "community", Media: true, Engagement: 9800},

@@ -466,8 +466,9 @@ func TestWideCatchUp(t *testing.T) {
 		}
 		return false
 	}
-	if !has(wide, "Key updates") || !has(wide, "Min read") || !has(wide, "Worth watching") {
-		t.Fatal("wide Catch Up: stat strip and Worth watching")
+	// No video column since QA v0.94.4 (founder: videos live on Watch).
+	if !has(wide, "Key updates") || !has(wide, "Min read") || has(wide, "Worth watching") {
+		t.Fatal("wide Catch Up: stat strip, and no Worth watching column")
 	}
 	if has(narrow, "Key updates") {
 		t.Fatal("narrow Catch Up stays as it was")

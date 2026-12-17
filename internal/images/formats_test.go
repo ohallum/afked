@@ -7,6 +7,7 @@ import (
 	"image/color/palette"
 	"image/jpeg"
 	"image/png"
+	"os"
 	"testing"
 )
 
@@ -86,5 +87,68 @@ func TestFlatPlaceholderArtIsNotStored(t *testing.T) {
 		if err := c.Store(url, b.Bytes()); err == nil || c.Has(url) {
 			t.Errorf("%s: flat placeholder stored as artwork", name)
 		}
+	}
+}
+
+// bf6Logo: Steam's Battlefield 6 logo.png as measured in the founder's
+// browser (QA v0.94.4): 640x360, 99.9% RGB 74,74,74 opaque, the rest
+// 70-80 with alpha 245-255 (a soft edge). The old range test passed it.
+func bf6Logo() *image.NRGBA {
+	img := image.NewNRGBA(image.Rect(0, 0, 640, 360))
+	for y := 0; y < 360; y++ {
+		for x := 0; x < 640; x++ {
+			c := color.NRGBA{74, 74, 74, 255}
+			if y == 0 || y == 359 {
+				c.A = 248 // 1,280 edge pixels
+			}
+			if x < 4 && y < 5 {
+				c = color.NRGBA{70 + uint8(x+y), 73, 80, 245}
+			}
+			img.SetNRGBA(x, y, c)
+		}
+	}
+	return img
+}
+
+func TestFlatCatchesBF6sGrayLogo(t *testing.T) {
+	if !Flat(toRGBA(bf6Logo())) {
+		t.Fatal("BF6's gray Steam logo passed as artwork")
+	}
+	c := New(t.TempDir())
+	var b bytes.Buffer
+	png.Encode(&b, bf6Logo())
+	if err := c.Store("https://cdn.akamai.steamstatic.com/steam/apps/2807960/logo.png", b.Bytes()); err == nil {
+		t.Fatal("stored")
+	}
+}
+
+// A real logo on a transparent background is not flat, even when the
+// lettering covers only a few percent of it.
+func TestFlatKeepsThinLogos(t *testing.T) {
+	img := image.NewNRGBA(image.Rect(0, 0, 640, 200))
+	for y := 90; y < 110; y++ {
+		for x := 100; x < 540; x++ { // ~6.9% drawn
+			img.SetNRGBA(x, y, color.NRGBA{240, 240, 240, 255})
+		}
+	}
+	if Flat(toRGBA(img)) {
+		t.Error("thin logo treated as a placeholder")
+	}
+	photo := formatImages(300, 140, false)["gray"]
+	if Flat(toRGBA(photo)) {
+		t.Error("gradient treated as a placeholder")
+	}
+}
+
+// A placeholder cached by an older build is dropped when read.
+func TestFlatCachedFileIsDroppedOnRead(t *testing.T) {
+	dir := t.TempDir()
+	c := New(dir)
+	url := "https://cdn.akamai.steamstatic.com/steam/apps/2807960/logo.png"
+	var b bytes.Buffer
+	png.Encode(&b, bf6Logo())
+	os.WriteFile(c.file(url), b.Bytes(), 0o644)
+	if _, ok := c.Get(url); ok || c.Has(url) {
+		t.Error("cached placeholder still served")
 	}
 }

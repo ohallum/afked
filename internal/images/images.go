@@ -141,6 +141,15 @@ func (c *Cache) Get(url string) (*image.RGBA, bool) {
 		return nil, false
 	}
 	rgba := toRGBA(dec)
+	if Flat(rgba) {
+		// Cached before the placeholder rule caught it (BF6's gray logo
+		// stayed on disk): dropped, so the header shows the game's name.
+		_ = os.Remove(c.file(url))
+		c.mu.Lock()
+		c.failed[url] = time.Now()
+		c.mu.Unlock()
+		return nil, false
+	}
 	c.mu.Lock()
 	if len(c.mem) > 96 || c.memB+len(rgba.Pix) > memBudget {
 		c.mem, c.memB = map[string]*image.RGBA{}, 0
@@ -347,33 +356,70 @@ func (c *Cache) Store(url string, data []byte) error {
 	return os.Rename(tmp, c.file(url))
 }
 
-// Flat reports whether img is one flat color (every channel within a few
-// levels everywhere): a placeholder, not artwork.
+// Flat reports whether img is placeholder art: one colour fills nearly all
+// of it. Battlefield 6's Steam logo.png (founder QA v0.94.4, measured in
+// the browser) is 640x360 with 9 colours, 99.9% of pixels RGB 74,74,74,
+// values 70-80 and alpha 245-255: a min/max range test let it through.
+// Rule: the most common colour (each channel within flatTol) covers at
+// least flatShare of the pixels. A mostly transparent logo is flat only
+// when almost nothing is drawn on it.
 func Flat(img *image.RGBA) bool {
-	if len(img.Pix) < 4 {
+	n := len(img.Pix) / 4
+	if n == 0 {
 		return true
 	}
-	var lo, hi [4]uint8
-	copy(lo[:], img.Pix[:4])
-	copy(hi[:], img.Pix[:4])
+	// The most common colour, on a coarse 16-level grid.
+	counts := map[uint32]int{}
 	for i := 0; i+3 < len(img.Pix); i += 4 {
-		for c := 0; c < 4; c++ {
-			v := img.Pix[i+c]
-			if v < lo[c] {
-				lo[c] = v
-			}
-			if v > hi[c] {
-				hi[c] = v
+		p := img.Pix[i : i+4 : i+4]
+		counts[uint32(p[0]>>4)<<12|uint32(p[1]>>4)<<8|uint32(p[2]>>4)<<4|uint32(p[3]>>4)]++
+	}
+	var dom uint32
+	best := -1
+	for k, v := range counts {
+		if v > best {
+			dom, best = k, v
+		}
+	}
+	// Its exact centre: the mean of the pixels in that cell.
+	var sum [4]int
+	for i := 0; i+3 < len(img.Pix); i += 4 {
+		p := img.Pix[i : i+4 : i+4]
+		if uint32(p[0]>>4)<<12|uint32(p[1]>>4)<<8|uint32(p[2]>>4)<<4|uint32(p[3]>>4) == dom {
+			for c := 0; c < 4; c++ {
+				sum[c] += int(p[c])
 			}
 		}
 	}
+	var mean [4]int
 	for c := 0; c < 4; c++ {
-		if hi[c]-lo[c] > 6 {
-			return false
+		mean[c] = sum[c] / best
+	}
+	near := 0
+	for i := 0; i+3 < len(img.Pix); i += 4 {
+		ok := true
+		for c := 0; c < 4; c++ {
+			d := int(img.Pix[i+c]) - mean[c]
+			if d < -flatTol || d > flatTol {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			near++
 		}
 	}
-	return true
+	share := float64(near) / float64(n)
+	if mean[3] < 16 { // transparent background: flat only if nearly empty
+		return share >= 0.999
+	}
+	return share >= flatShare
 }
+
+const (
+	flatTol   = 12
+	flatShare = 0.99
+)
 
 // toRGBA always returns a tightly packed, zero-origin 8-bit RGBA image
 // (Stride == 4*width): the overlay hands Pix straight to GDI+ as BGRA rows,

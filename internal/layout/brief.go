@@ -187,6 +187,9 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			add(sops, pad, cy)
 			cy += sh + 14
 			leftW := math.Round(inner * 0.6)
+			if !videosOnDiscover {
+				leftW = inner
+			}
 			rightW := inner - leftW - 14
 			lh, rh := 0.0, 0.0
 			if len(afkRows(b, plan.CatchUp)) > 0 {
@@ -216,7 +219,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 					lh = h + 10
 				}
 			}
-			if rows := watchRows(b, "top", now, favSet(st)); len(rows) > 0 {
+			if rows := watchRows(b, "top", now, favSet(st)); videosOnDiscover && len(rows) > 0 {
 				total := len(rows)
 				if len(rows) > 3 {
 					rows = rows[:3]
@@ -379,7 +382,7 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 		hd := "Everything else for " + briefing.ShortName(b.GameName)
 		gst := st
 		gst.Full, gst.SkipTop, gst.Tab, gst.Scroll = true, true, 0, 0
-		gst.SkipVideos = videosShown
+		gst.SkipVideos = videosShown || !videosOnDiscover
 		// No duplicates: stories already in the curated top are left out below.
 		gst.Exclude = map[int]bool{}
 		for i := range st.Exclude {
@@ -801,7 +804,7 @@ func pickModules(b briefing.Briefing, st UIState) []module {
 	addIf(len(b.Warnings) > 0, warningsModule)
 	// Community (links only) lives in its own tab, not the Overview
 	// (founder, 2026-12-07: "takes up too much room and is just links").
-	addIf(len(b.TopVideos) > 0 || b.YouTubeTrending != "", videoModule)
+	addIf(videosOnDiscover && (len(b.TopVideos) > 0 || b.YouTubeTrending != ""), videoModule)
 	addIf(len(rewardsShown(b, st)) > 0, rewardsModule)
 	// Opportunity Radar is now Your Next Move (Intelligence 2.0).
 	return mods
@@ -1413,6 +1416,11 @@ func ownTitles(ss []briefing.Story) []briefing.Story {
 	}
 	return out
 }
+
+// videosOnDiscover: Discover shows no video cards; videos live behind the
+// Watch button (founder, QA v0.94.4, 2026-12-17: "Remove the Worth Watching
+// video card from Discover on every game", overriding D28 for this card).
+const videosOnDiscover = false
 
 // noVideoRows: no video and no developer-platform post in the AFK rows
 // (B138, B127): a row opens an article, never YouTube.

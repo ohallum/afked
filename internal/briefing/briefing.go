@@ -1241,7 +1241,7 @@ func latestPatch(in Input) (*Story, bool) {
 	bestTrust := -1
 	for i := range in.Items {
 		it := &in.Items[i]
-		if it.Category != sources.CatPatch || intel.IsTestRealm(it.Title) || reFuturePatch.MatchString(it.Title) || reNotAPatch.MatchString(it.Title) || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || it.Published.After(in.Now.Add(24*time.Hour)) {
+		if it.OtherTitle || it.Category != sources.CatPatch || intel.IsTestRealm(it.Title) || reFuturePatch.MatchString(it.Title) || reNotAPatch.MatchString(it.Title) || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || it.Published.After(in.Now.Add(24*time.Hour)) {
 			continue // a patch that isn't live yet is never "the latest patch"
 		}
 		tr := 0

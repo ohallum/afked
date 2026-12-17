@@ -140,8 +140,11 @@ func simpleMenuOf(g nav.Game, ok func(int) bool) []int {
 // pageReachable: pages that aren't tabs on a simple menu but still open
 // from Discover's links and the header (Watch, Community, Toolkit).
 func pageReachable(b briefing.Briefing, tab int) bool {
-	if tab == TabWatch || tab == TabToolkit {
-		return true // fixed buttons on every game (founder, 2026-12-16)
+	if tab == TabWatch {
+		return watchOn(b)
+	}
+	if tab == TabToolkit {
+		return true // fixed button on every game (founder, 2026-12-16)
 	}
 	if _, ok := navFor(b.GameKey); !ok {
 		return false
@@ -554,4 +557,10 @@ func resetPageFilled(b briefing.Briefing, d nav.Dest, groups [][]int) bool {
 		}
 	}
 	return false
+}
+
+// watchOn: the game has the Watch button (every game but those the founder
+// took it off: Oblivion Remastered, profile "noWatch").
+func watchOn(b briefing.Briefing) bool {
+	return b.Intel == nil || !b.Intel.NoWatch
 }

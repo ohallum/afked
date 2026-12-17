@@ -22,6 +22,8 @@ package main
 
 import (
 	"afked/internal/layout"
+	"afked/internal/store"
+	"afked/internal/validate"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -75,7 +77,7 @@ func main() {
 	// Games most in need of search first: no creators, then the oldest.
 	type need struct {
 		g       *catalog.Game
-		vids    []sources.TopVideo
+		v       view
 		indep   int
 		updated time.Time
 	}
@@ -114,13 +116,22 @@ func main() {
 		// 4-hourly creators pass used to replace them with creators' videos
 		// only, so a game searched at 09:00 was thin again by 13:00 (QA
 		// v0.94.3: GTA V, Battlefield 6, Diablo III, Rust at 0).
-		set := file[g.ID]
-		vids = finish(append(vids, searchedStill(set, since)...))
-		if len(vids) > 0 || set.Updated.IsZero() {
-			set = sources.TopVideoSet{Updated: now, Videos: vids}
+		creatorVids := vids
+		for _, v := range views(cat, g) {
+			if v.pins != nil {
+				continue // a title choice reads the game's own set
+			}
+			set := file[v.key]
+			vs := finishN(append(append([]sources.TopVideo{}, creatorVids...), searchedStill(set, since)...), keepFor(cat, g, v.key))
+			if len(vs) > 0 || set.Updated.IsZero() {
+				set = sources.TopVideoSet{Updated: now, Videos: vs}
+			}
+			file[v.key] = set
 		}
-		file[g.ID] = set
-		needs = append(needs, need{g, vids, independent(vids), set.Updated})
+		vids = file[g.ID].Videos
+		for _, v := range views(cat, g) {
+			needs = append(needs, need{g, v, independent(vids), file[v.key].Updated})
+		}
 		fmt.Printf("%s: %d videos from %d creators\n", g.Name, len(vids), independent(vids))
 	}
 	// Search fallback for thin games.
@@ -142,32 +153,32 @@ func main() {
 		}
 		// Search where Watch would list fewer than eight videos (founder,
 		// QA v0.94.3: "every game's Watch page full with 8+ relevant,
-		// current, credible, English, non-duplicate videos"), not only
-		// where creators are few: their titles are often hooks, not guides.
-		if n.indep >= 3 && worthy(n.vids, now) >= WatchMin {
+		// current, credible, English, non-duplicate videos"), counted the
+		// way the app counts them (QA v0.94.4: the job counted 16 "worth
+		// watching" for retail WoW, the app listed 2: they were WoW
+		// Forever's): each edition and each title choice on its own.
+		vids := file[n.v.key].Videos
+		if shown(cat, n.v, vids, now) >= WatchMin {
 			continue
 		}
 		terms := matchTerms(n.g.Name, append(append([]string{}, n.g.Aliases...), n.g.Search...))
-		vids := n.vids
-		// The game's queries, sharpest first, widening until the page is
-		// full or this run's searches are spent (each 100 units).
-		for _, q := range queries(cat, n.g) {
-			if searched >= *searchN || spent+101 > budget || worthy(vids, now) >= WatchMin {
+		for _, q := range viewQueries(cat, n.g, n.v) {
+			if searched >= *searchN || spent+101 > budget || shown(cat, n.v, vids, now) >= WatchMin {
 				break
 			}
 			searched++
 			found, err := search(q, n.g.Name, terms, since)
 			if err != nil {
-				fmt.Fprintf(os.Stderr, "%s search: %v\n", n.g.Name, err)
-				if strings.Contains(err.Error(), "HTTP 403") {
-					searched = *searchN // quota spent: stop searching this run
+				fmt.Fprintf(os.Stderr, "%s search: %v\n", n.v.name, err)
+				if strings.Contains(err.Error(), "HTTP 403") || strings.Contains(err.Error(), "HTTP 429") {
+					searched = *searchN // quota or rate limit: stop searching this run
 				}
 				break
 			}
-			vids = finish(append(vids, found...))
-			fmt.Printf("%s: +search %q → %d videos (%d worth watching)\n", n.g.Name, q.Q, len(vids), worthy(vids, now))
+			vids = finishN(append(vids, found...), keepFor(cat, n.g, n.v.key))
+			fmt.Printf("%s: +search %q → %d videos, Watch lists %d\n", n.v.name, q.Q, len(vids), shown(cat, n.v, vids, now))
 		}
-		file[n.g.ID] = sources.TopVideoSet{Updated: now, Videos: vids}
+		file[n.v.key] = sources.TopVideoSet{Updated: now, Videos: vids}
 	}
 	// YouTube's terms: nothing older than 30 days is kept.
 	for k, set := range file {
@@ -292,6 +303,63 @@ func uploads(c channel, since time.Time) []upload {
 	return out
 }
 
+// view: one way a player sees a game's Watch page: the game, one of its
+// editions (WoW Forever / Classic / retail), or one title choice (Call of
+// Duty: Black Ops 7 only). key: the file entry it reads.
+type view struct {
+	key, name string
+	pins      []string
+}
+
+func views(cat *catalog.Catalog, g *catalog.Game) []view {
+	out := []view{{key: g.ID, name: g.Name}}
+	for _, ed := range g.Editions {
+		out = append(out, view{key: g.ID + "@" + ed.ID, name: ed.Name})
+	}
+	if p := cat.ProfileForKey(g.ID); p != nil && p.Pins != nil && p.Pins.Filter {
+		for _, v := range p.Pins.Values {
+			out = append(out, view{key: g.ID, name: v, pins: []string{v}})
+		}
+	}
+	return out
+}
+
+// keepFor: a set read by several title choices keeps WatchKeep for each.
+func keepFor(cat *catalog.Catalog, g *catalog.Game, key string) int {
+	n := 1
+	for _, v := range views(cat, g) {
+		if v.key == key && v.pins != nil {
+			n++
+		}
+	}
+	return WatchKeep * n
+}
+
+// shown: how many videos the app's Watch page lists for this view, by the
+// app's own code (relevance, edition scope, title choice, curation).
+func shown(cat *catalog.Catalog, v view, vids []sources.TopVideo, now time.Time) int {
+	b, _ := json.Marshal(sources.TopVideoFile{v.key: {Updated: now, Videos: vids}})
+	items := sources.TopVideoItems(b, v.key, now)
+	g := cat.LookupKey(cat.Canonical(v.key))
+	var gs *store.GameState
+	if v.pins != nil {
+		gs = &store.GameState{Intel: store.IntelPrefs{Pins: v.pins}}
+	}
+	br := validate.BuildForState(cat, g, v.key, cat.NameFor(v.key), items, now, gs)
+	return layout.WatchCount(br, now)
+}
+
+// viewQueries: an edition or title is searched by its own name first.
+func viewQueries(cat *catalog.Catalog, g *catalog.Game, v view) []query {
+	if v.key == g.ID && v.pins == nil {
+		return queries(cat, g)
+	}
+	return []query{
+		{Q: v.name + " guide|tips|build|meta|tier list|patch|update|season|loadout", Order: "viewCount", Duration: "any"},
+		{Q: v.name, Order: "relevance", Duration: "any"},
+	}
+}
+
 // searchedStill: the videos an earlier search found that are still current.
 func searchedStill(set sources.TopVideoSet, since time.Time) []sources.TopVideo {
 	var out []sources.TopVideo
@@ -388,7 +456,10 @@ func search(qq query, game string, terms []string, since time.Time) ([]sources.T
 // then the rules: no Shorts, no doom or clickbait, one official video at
 // most, newest duplicates dropped, worth watching first, then by views,
 // WatchKeep kept.
-func finish(vids []sources.TopVideo) []sources.TopVideo {
+func finish(vids []sources.TopVideo) []sources.TopVideo { return finishN(vids, WatchKeep) }
+
+// finishN: as finish, keeping n.
+func finishN(vids []sources.TopVideo, n int) []sources.TopVideo {
 	seen := map[string]bool{}
 	uniq := vids[:0]
 	for _, v := range vids {
@@ -450,7 +521,7 @@ func finish(vids []sources.TopVideo) []sources.TopVideo {
 			official = true
 		}
 		out = append(out, v)
-		if len(out) == WatchKeep {
+		if len(out) == n {
 			break
 		}
 	}

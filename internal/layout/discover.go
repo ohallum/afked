@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/intel"
 )
 
 // Discover (founder D29, 2026-12-15): one page for what changed. It opens
@@ -144,6 +145,13 @@ func discoverFold(m Measurer, b briefing.Briefing, st UIState, shown map[int]boo
 			continue
 		}
 		s := b.Stories[idx]
+		if !videosOnDiscover && isVideoStory(s) {
+			continue // videos live on Watch (founder, QA v0.94.4)
+		}
+		switch intel.TypeOf(s.Item) {
+		case intel.TypeTrailer, intel.TypeVideo, intel.TypeStore, intel.TypePlatform:
+			continue // the topic rule (R1): no trailers, store or platform posts here
+		}
 		if k := storyKey(s); seen[k] {
 			continue
 		} else {
@@ -176,7 +184,13 @@ func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) (
 		var ops []Op
 		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "Latest update", Font: FontSmallB, Color: T.AccentSoft})
 		y += lineH(FontSmallB) + 4
-		for _, ln := range Wrap(m, "No patch feed for "+b.GameName+" yet. New updates show here when an approved source posts them.", FontBody, w-2*ip, 3) {
+		msg := "No patch feed for " + b.GameName + " yet. New updates show here when an approved source posts them."
+		if len(b.Titles) > 0 {
+			// A title is chosen: its own patch or nothing, never another
+			// title's (QA v0.94.4: "Showing Black Ops 7" over a Warzone patch).
+			msg = "No " + strings.Join(b.Titles, " or ") + " patch notes in AFKed's sources since your last session. Other titles' notes are under Patch Notes."
+		}
+		for _, ln := range Wrap(m, msg, FontBody, w-2*ip, 3) {
 			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
 			y += lineH(FontBody)
 		}

@@ -289,6 +289,10 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 	return rows
 }
 
+// WatchCount: how many videos the Watch page lists (the daily video job
+// checks its work with the app's own count).
+func WatchCount(b briefing.Briefing, now time.Time) int { return len(watchRows(b, "", now, nil)) }
+
 var watchTitles = map[string]string{"": "Videos", "top": "Top this week", "trending": "Trending now", "shorts": "Shorts", "guides": "Video guides", "latest": "Newest", "official": "From the developer"}
 
 // videoList: one full view (a filter chip or "See all").

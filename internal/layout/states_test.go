@@ -178,10 +178,11 @@ func hasHitIn(hs []Hit, a Action) bool {
 	return false
 }
 
-// TestViralVideoOnFirstTab (founder, 2026-12-12: "any video that is super
-// viral that is relevant to that game should be somewhere on the first
-// tab"): a video with far more views than the rest is on Catch Up.
-func TestViralVideoOnFirstTab(t *testing.T) {
+// TestNoVideoOnDiscover (founder, QA v0.94.4, 2026-12-17: "Remove the
+// Worth Watching video card from Discover on every game… Keep the Watch
+// button as the one way into videos"; replaces 2026-12-12's viral-video
+// rule): not even a viral video is on Discover; it is on Watch.
+func TestNoVideoOnDiscover(t *testing.T) {
 	now := stateNow
 	vid := func(id, title string, views int, hrs int) sources.Item {
 		return sources.Item{ID: id, Title: title, Kind: "video", Role: "creator", Source: "Creator " + id, URL: "https://www.youtube.com/watch?v=" + id,
@@ -196,8 +197,13 @@ func TestViralVideoOnFirstTab(t *testing.T) {
 	}
 	b := briefing.Build(briefing.Input{GameKey: "steam-1", GameName: "Starfall Arena", Items: items, Now: now, CachedAt: now, Settings: store.DefaultSettings(),
 		Game: &store.GameState{Launches: 2, LastEnd: now.AddDate(0, 0, -3), Shown: map[string]int64{}}})
-	txt := texts(Build(b, UIState{}, ApproxMeasurer{}, 760, 4000, now))
-	if !strings.Contains(txt, "broke the internet") {
-		t.Fatalf("viral video not on the first tab:\n%s", txt)
+	for _, w := range []float64{560, 760, 1180} {
+		txt := texts(Build(b, UIState{}, ApproxMeasurer{}, w, 4000, now))
+		if strings.Contains(txt, "broke the internet") || strings.Contains(txt, "Ranked tips") || strings.Contains(strings.ToLower(txt), "worth watching") {
+			t.Fatalf("width %v: a video on Discover:\n%s", w, txt)
+		}
+	}
+	if txt := texts(Build(b, UIState{Tab: TabWatch}, ApproxMeasurer{}, 760, 4000, now)); !strings.Contains(txt, "broke the internet") {
+		t.Fatalf("viral video not on Watch:\n%s", txt)
 	}
 }

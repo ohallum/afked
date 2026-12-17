@@ -258,7 +258,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-12 | "Pin classes" control for games with pins (WoW), chips per class, none for CS2 | internal/layout:TestPinControl |
 | 2026-12-12 | Esports placed per game (CS2 Major near the top, WoW world first lower) | internal/briefing:TestEsportsByGame |
 | 2026-12-12 | Catch-up: 3–5 lines, up to 7 only for more gameplay changes | internal/briefing:TestCatchUpStretchesForChanges |
-| 2026-12-12 | A viral video for the game is on the first tab | internal/layout:TestViralVideoOnFirstTab |
+| 2026-12-12 → 2026-12-17 | Discover shows no video card on any game (founder QA v0.94.4 replaced "a viral video on the first tab"); the video is on Watch | internal/layout:TestNoVideoOnDiscover |
 | 2026-12-12 | Reader mangled names ("Power Word (+30%)"), kept labels, link titles, cut-off and headline quotes | internal/briefing:TestReaderLines |
 | 2026-12-12 | Reader of a cumulative hotfix post repeated earlier days' changes (Lacerate, Maelstrom) | internal/briefing:TestReaderSaysEachChangeOnce |
 | 2026-12-12 | CurseForge (WoW) pin showed on CoD, CS2 and Fall Guys (v0.71 P0.5) | internal/app:TestToolkitPinsStayWithTheGame |
@@ -618,8 +618,13 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-17 | WoW's Weekly Reset tab shows only when its page draws a card (7 builds empty) | internal/layout:TestResetTabOnlyWhenItsPageDrawsACard |
 | 2026-12-17 | "buff" naming an aura is not a balance buff (Winter Veil card read as class changes) | internal/intel:TestBuffAsAuraNameIsNotABalanceBuff |
 | 2026-12-17 | A patch card's lines come from the patch post, never a clustered press story (PoE2 "92 hours") | internal/briefing:TestPatchCardLinesComeFromThePatchPost |
-| 2026-12-17 | A chosen title hides other titles' posts on the briefing; title buttons on Discover and Watch (CoD BO7 showed an MW4 article) | internal/validate:TestChosenTitleHidesOtherTitlesOnTheBriefing |
+| 2026-12-17 | A chosen title hides other titles' posts on the briefing, the Latest patch card included (BO7 chosen showed Warzone's patch, QA v0.94.4); title buttons on Discover and Watch | internal/validate:TestChosenTitleHidesOtherTitlesOnTheBriefing |
 | 2026-12-17 | Watch searches split CoD by title, search GTA as players do, widen to the plain name; 16 kept so curation leaves 8 | cmd/videosnap:TestQueriesWidenAndSplitTitles |
 | 2026-12-17 | Searched videos survive the 4-hourly creators pass (GTA V, BF6, D3, Rust fell to 0 by afternoon) | cmd/videosnap:TestSearchedVideosSurviveTheCreatorsPass |
 | 2026-12-17 | Date-only list dates read as the same day in the player's zone (Siege/RL Dec 15 showed Dec 14 in Central) | internal/sources:TestRocketLeagueList |
 | 2026-12-17 | B136 root cause (crash dump): the message loop's MSG on a goroutine stack that a window-procedure callback moved; user32 wrote into the old stack. Every pointer given to Windows is converted inside the call (no ptr() helper, no uintptr variables) in winapi, overlay, tray and cmd/afked. Real-Windows replay: internal/winapi TestDispatchSurvivesStackGrowthInTheWindowProc in CI's Windows job | internal/winapi:TestPointersConvertedInsideTheCall |
+| 2026-12-17 | BF6's real Steam logo (99.9% one gray, values 70-80, alpha 245-255) is placeholder art: not stored, and an older cached copy is dropped when read; thin real logos stay | internal/images:TestFlatCatchesBF6sGrayLogo |
+| 2026-12-17 | Same: cached placeholder dropped on read | internal/images:TestFlatCachedFileIsDroppedOnRead |
+| 2026-12-17 | Same: thin logos and gradients are not placeholders | internal/images:TestFlatKeepsThinLogos |
+| 2026-12-17 | Oblivion Remastered has no Watch button (founder decision Dec 16); other games keep it | internal/layout:TestOblivionHasNoWatchButton |
+| 2026-12-17 | Rust's Watch and news keep Rust the game, not the programming language ("Laravel Rust for PHP Developers") | internal/catalog:TestRustIsTheGameNotTheLanguage |

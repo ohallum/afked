@@ -598,6 +598,11 @@
  {
   "game": "steam-252490",
   "why": "Rust: wipe-day progression, base designs, scrap farming, raid costs and the monthly force wipe update.",
+  "exclude": [
+   {
+    "terms": ["laravel", "php", "programming", "programmer", "developers", "cargo", "crate", "crates", "tokio", "async", "compiler", "borrow checker", "rustlang", "rust lang", "rust language", "webassembly", "wasm", "c++", "golang", "python", "javascript", "typescript", "linux kernel", "coding", "code"]
+   }
+  ],
   "primary": [
    {
     "id": "bases",
@@ -10461,6 +10466,7 @@
  {
   "game": "steam-2623190",
   "why": "Oblivion Remastered: builds and leveling, mods, quest guides and secrets.",
+  "noWatch": true,
   "primary": [
    {
     "id": "mods",

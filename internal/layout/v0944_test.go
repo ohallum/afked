@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/catalog"
 	"afked/internal/sources"
 )
 
@@ -63,6 +64,33 @@ func TestResetTabOnlyWhenItsPageDrawsACard(t *testing.T) {
 		}
 		if shown != c.want {
 			t.Errorf("%s: reset tab shown = %v, want %v", name, shown, c.want)
+		}
+	}
+}
+
+// Founder decision (Dec 16, 12:44 PM; QA v0.94.4): Oblivion Remastered has
+// no Watch button; every other game keeps it.
+func TestOblivionHasNoWatchButton(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 17, 8, 0, 0, 0, time.UTC)
+	hasWatch := func(key string) bool {
+		b := briefing.Briefing{GameKey: key, GameName: cat.NameFor(key), Generated: now, State: briefing.StateFresh, Intel: cat.ProfileForKey(key)}
+		for _, h := range Build(b, UIState{}, ApproxMeasurer{}, 700, 2000, now).Hits {
+			if h.Action == ActWatch {
+				return true
+			}
+		}
+		return false
+	}
+	if hasWatch("steam-2623190") {
+		t.Error("Oblivion Remastered still has the Watch button")
+	}
+	for _, k := range []string{"steam-730", "steam-2807960", "riot-lol"} {
+		if !hasWatch(k) {
+			t.Errorf("%s lost its Watch button", k)
 		}
 	}
 }

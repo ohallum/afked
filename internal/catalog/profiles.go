@@ -35,6 +35,9 @@ type IntelProfile struct {
 	Exclude []ExcludeRule `json:"exclude,omitempty"`
 	// Modes: game modes whose advice doesn't mix (Warzone vs Multiplayer).
 	Modes []Mode `json:"modes,omitempty"`
+	// NoWatch: no Watch button (founder decision 2026-12-16 12:44 PM,
+	// restated QA v0.94.4: Oblivion Remastered's Watch comes off).
+	NoWatch bool `json:"noWatch,omitempty"`
 	// Pins: what a player can pin to see first (WoW: classes). Pinned
 	// changes lead; nothing else is hidden (founder, 2026-12-12).
 	Pins *PinSet `json:"pins,omitempty"`

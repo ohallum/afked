@@ -2112,13 +2112,16 @@ var reUpdateTitle = regexp.MustCompile(`(?i)\b(patch(es)?( notes)?|hotfix(es)?|u
 // hotfixes are Wowhead's), in the stories or the developer's recent posts.
 func (b Briefing) TopPatch() *Story {
 	best := b.LatestPatch
+	if best != nil && best.OtherTitle {
+		best = nil // another title's notes never lead the briefing (QA v0.94.4)
+	}
 	consider := func(list []Story) {
-		if b.LatestPatch != nil {
+		if best != nil && best == b.LatestPatch {
 			return
 		}
 		for i := range list {
 			s := &list[i]
-			if s.Sponsored || s.Published.IsZero() || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) || Junk(*s) {
+			if s.OtherTitle || s.Sponsored || s.Published.IsZero() || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) || Junk(*s) {
 				continue
 			}
 			switch intel.TypeOf(s.Item) {
@@ -2143,7 +2146,7 @@ func (b Briefing) TopPatch() *Story {
 		for _, list := range [][]Story{b.Stories, b.Announced} {
 			for i := range list {
 				s := &list[i]
-				if s.Sponsored || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) || !sameGamePost(*s, *best) {
+				if s.OtherTitle || s.Sponsored || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) || !sameGamePost(*s, *best) {
 					continue
 				}
 				// Within two days, the post naming more changes: clearly more
@@ -2163,7 +2166,7 @@ func (b Briefing) TopPatch() *Story {
 	for _, list := range [][]Story{b.Stories, b.Announced} {
 		for i := range list {
 			s := &list[i]
-			if s.Sponsored || s.Published.IsZero() || isVideo(*s) || !isOfficial(*s) || Junk(*s) || b.Generated.Sub(s.Published) > 21*24*time.Hour {
+			if s.OtherTitle || s.Sponsored || s.Published.IsZero() || isVideo(*s) || !isOfficial(*s) || Junk(*s) || b.Generated.Sub(s.Published) > 21*24*time.Hour {
 				continue
 			}
 			switch intel.TypeOf(s.Item) {

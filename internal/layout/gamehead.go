@@ -209,7 +209,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	// Watch (founder, 2026-12-16; QA v0.93.9 §4): one fixed button at the
 	// end of the tab bar on every game, the same place every time. One
 	// click opens the curated list; it isn't a tab.
-	if b.GameKey != "" {
+	if b.GameKey != "" && watchOn(b) {
 		lbl := "Watch"
 		wf := Font{Size: 13, Line: 18, Weight: 700}
 		ww := m.Width(lbl, wf) + 36

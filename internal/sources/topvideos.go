@@ -94,3 +94,10 @@ func TopVideoItems(b []byte, gameKey string, now time.Time) []Item {
 	}
 	return out
 }
+
+// TopVideosTTL: how long the app keeps its copy of the video list before
+// asking afked.ai again (a conditional request: an unchanged file costs a
+// 304). Was 12 h: the founder's QA ran on a list fetched three hours before
+// the run that filled BF6 and Oblivion (QA v0.94.4). The list changes
+// every 4 h, so the app checks every 2 h.
+const TopVideosTTL = 2 * time.Hour
