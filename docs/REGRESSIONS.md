@@ -621,3 +621,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-17 | A chosen title hides other titles' posts on the briefing; title buttons on Discover and Watch (CoD BO7 showed an MW4 article) | internal/validate:TestChosenTitleHidesOtherTitlesOnTheBriefing |
 | 2026-12-17 | Watch searches split CoD by title, search GTA as players do, widen to the plain name; 16 kept so curation leaves 8 | cmd/videosnap:TestQueriesWidenAndSplitTitles |
 | 2026-12-17 | Searched videos survive the 4-hourly creators pass (GTA V, BF6, D3, Rust fell to 0 by afternoon) | cmd/videosnap:TestSearchedVideosSurviveTheCreatorsPass |
+| 2026-12-17 | Date-only list dates read as the same day in the player's zone (Siege/RL Dec 15 showed Dec 14 in Central) | internal/sources:TestRocketLeagueList |

@@ -186,13 +186,13 @@ func ParsePageLinks(page string, fd Feed) []Item {
 		if d := reDatetime.FindStringSubmatch(page[max(0, m[0]-600):m[0]] + tail); d != nil && it.Published.IsZero() {
 			it.Published = parseDate(d[1])
 			if it.Published.IsZero() {
-				it.Published, _ = time.Parse("2006-01-02", d[1][:10])
+				it.Published = dateOnly("2006-01-02", d[1][:10])
 			}
 		}
 		if it.Published.IsZero() {
 			// Ubisoft's cards: <span class="date__month">12</span>…
 			if d := reSpanDate.FindStringSubmatch(inner + cardAfter(page, m[1])); d != nil {
-				it.Published, _ = time.Parse("2006-1-2", d[3]+"-"+d[1]+"-"+d[2])
+				it.Published = dateOnly("2006-1-2", d[3]+"-"+d[1]+"-"+d[2])
 			}
 		}
 		if it.Published.IsZero() {
@@ -200,7 +200,7 @@ func ParsePageLinks(page string, fd Feed) []Item {
 			// the card's link.
 			pre := page[max(0, m[0]-300):m[0]]
 			if ds := reListDate.FindAllStringSubmatch(pre, -1); len(ds) > 0 {
-				it.Published, _ = time.Parse("Jan 2, 2006", ds[len(ds)-1][1])
+				it.Published = dateOnly("Jan 2, 2006", ds[len(ds)-1][1])
 			}
 		}
 		if it.Published.IsZero() {
@@ -215,7 +215,7 @@ func ParsePageLinks(page string, fd Feed) []Item {
 				if day == "" {
 					day = "01"
 				}
-				it.Published, _ = time.Parse("2006-01-02", d[1]+"-"+d[2]+"-"+day)
+				it.Published = dateOnly("2006-01-02", d[1]+"-"+d[2]+"-"+day)
 			}
 		}
 		if it.Published.IsZero() {
@@ -357,6 +357,17 @@ var reUpdatedPrefix = regexp.MustCompile(`(?i)^\[updated (\d{1,2})/(\d{1,2})/(20
 // UpdatedPrefixDate: the date in an "[Updated M/D/YYYY]" headline prefix,
 // or zero. A real date beats "first seen" (audit 2026-12-14 P0-1: a
 // September Hearthstone patch was "Released 8h ago").
+// dateOnly parses a date with no time of day as noon UTC, so it reads as
+// the same calendar day from UTC-11 to UTC+11 (QA v0.94.3: Siege's Dec 15
+// card, parsed as midnight UTC, showed Dec 14 in Central time).
+func dateOnly(layout, s string) time.Time {
+	t, err := time.Parse(layout, s)
+	if err != nil {
+		return time.Time{}
+	}
+	return t.Add(12 * time.Hour)
+}
+
 func UpdatedPrefixDate(title string) time.Time {
 	m := reUpdatedPrefix.FindStringSubmatch(strings.TrimSpace(title))
 	if m == nil {
