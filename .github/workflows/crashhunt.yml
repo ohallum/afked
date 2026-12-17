@@ -1,0 +1,96 @@
+name: crash-hunt
+# B136 (ntdll.dll c0000005 at +0x1ff2a, four crashes on the founder's PC,
+# v0.94.1-v0.94.3). Runs AFKed on real Windows with full page heap (the
+# crash stops at the corrupting write) and Windows Error Reporting full
+# dumps, while a UI Automation client (as Narrator, Windows features and
+# test harnesses do) keeps reading the overlay window. Uploads the dumps,
+# logs and the unstripped exe so the stack can be mapped to AFKed's code.
+# Manual or on a push to a hunt/ branch; changes nothing on the repo.
+on:
+  push:
+    branches: ['hunt/**']
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "how long to run the demo under page heap"
+        default: "6"
+permissions:
+  contents: read
+jobs:
+  hunt:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: go.mod
+      - name: Build AFKed.exe with symbols
+        shell: pwsh
+        run: go build -trimpath -buildvcs=false -ldflags "-H windowsgui -X main.version=0.0.0-hunt" -o dist/AFKed.exe ./cmd/afked
+      - name: Page heap + full dumps for AFKed.exe
+        shell: pwsh
+        run: |
+          $ifeo = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\AFKed.exe'
+          New-Item $ifeo -Force | Out-Null
+          Set-ItemProperty $ifeo GlobalFlag 0x02000000 -Type DWord
+          Set-ItemProperty $ifeo PageHeapFlags 3 -Type DWord
+          $d = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\AFKed.exe'
+          New-Item $d -Force | Out-Null
+          New-Item -ItemType Directory "$PWD\dumps" -Force | Out-Null
+          Set-ItemProperty $d DumpFolder "$PWD\dumps" -Type ExpandString
+          Set-ItemProperty $d DumpType 2 -Type DWord
+          Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting' DontShowUI 1 -Type DWord
+      - name: Self-test under page heap
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          foreach ($i in 1..3) {
+            $p = Start-Process -FilePath dist/AFKed.exe -ArgumentList '--selftest', "$PWD\selftest$i" -Wait -PassThru
+            "self-test $i exit: $($p.ExitCode)"
+          }
+          Copy-Item -Recurse selftest3 selftest
+          Get-Content selftest/report.txt -ErrorAction SilentlyContinue | Select-Object -Last 40
+      - name: Demo under page heap, read by a UI Automation client
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          New-Item -ItemType Directory "$PWD\run" -Force | Out-Null
+          Copy-Item dist/AFKed.exe run/AFKed.exe
+          $p = Start-Process -FilePath run/AFKed.exe -ArgumentList '--portable', '--demo' -WorkingDirectory "$PWD\run" -PassThru
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+          $until = (Get-Date).AddMinutes([int]('${{ github.event.inputs.minutes }}' -replace '^$','6'))
+          $reads = 0
+          while ((Get-Date) -lt $until -and -not $p.HasExited) {
+            try {
+              $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $p.Id)
+              $wins = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, $cond)
+              foreach ($w in $wins) {
+                $null = $w.Current.Name; $null = $w.Current.HelpText; $null = $w.Current.ControlType
+                $null = $w.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+                $reads++
+              }
+            } catch { "UIA: $($_.Exception.Message)" }
+            Start-Sleep -Milliseconds 200
+          }
+          "UIA reads: $reads; AFKed exited: $($p.HasExited) (code $(if ($p.HasExited) { $p.ExitCode } else { 'running' }))"
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+      - name: Windows' record of any crash
+        if: always()
+        shell: pwsh
+        run: |
+          Get-WinEvent -FilterHashtable @{LogName='Application'; Id=1000} -MaxEvents 10 -ErrorAction SilentlyContinue |
+            Where-Object { $_.Message -like '*AFKed*' } | ForEach-Object { $_.TimeCreated; $_.Message }
+          Get-ChildItem dumps -ErrorAction SilentlyContinue | Select-Object Name, Length
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crash-hunt-${{ github.run_number }}
+          path: |
+            dist/AFKed.exe
+            dumps/
+            selftest/report.txt
+            selftest/*.log
+            run/*.log
+          retention-days: 14
