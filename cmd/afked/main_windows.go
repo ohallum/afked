@@ -227,6 +227,10 @@ func main() {
 	// daily job publishes the file.
 	topv := &sources.TopVideos{File: &sources.DataFile{ID: "top-videos", URL: "https://afked.ai/data/top-videos.json", Path: filepath.Join(st.Dir(), "top-videos.json"), TTL: 12 * time.Hour, Disabled: cat.SourceDisabled}}
 	a := app.New(st, watcher, ov, steam, feedGuard, topv)
+	a.GUIResources = func() string {
+		g, u := winapi.GuiResources()
+		return fmt.Sprintf("gdi %d, user %d", g, u)
+	}
 	imgCache := images.New(filepath.Join(st.Dir(), "images"))
 	a.Images = imgCache
 	ov.Images = imgCache

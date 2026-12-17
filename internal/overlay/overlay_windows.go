@@ -3025,6 +3025,16 @@ func (m *measurer) font(f layout.Font) uintptr {
 	if h, ok := m.fonts[k]; ok {
 		return h
 	}
+	// A bounded set: sizes that change frame by frame (animations, zoom)
+	// made a new GDI font each time, never deleted (B136: a native crash
+	// after ~10 games, when Windows runs out of GDI objects). Fonts are
+	// selected only for one call and put back, so none is in use here.
+	if len(m.fonts) >= 48 {
+		for kk, hh := range m.fonts {
+			winapi.DeleteObject(hh)
+			delete(m.fonts, kk)
+		}
+	}
 	h := winapi.CreateFont(layout.Theme.Font, px, f.Weight)
 	m.fonts[k] = h
 	return h

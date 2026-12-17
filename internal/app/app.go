@@ -60,6 +60,10 @@ type SponsorProvider interface {
 
 // App wires everything together.
 type App struct {
+	// GUIResources: the process's GDI and USER object counts, logged with each
+	// briefing (QA v0.94.0 B136: native crashes after ~10 games).
+	GUIResources func() string
+
 	footers     map[string]personality.FooterCopy // per game, see pickFooterLocked
 	favURLs     atomic.Pointer[[]string]          // favorite creators' URLs, lock-free (see FavCreatorURLs)
 	artQueue    map[string]string                 // My Games entries awaiting a Steam art lookup (a.mu)
@@ -1144,7 +1148,11 @@ func (a *App) present(b briefing.Briefing, first bool) {
 	a.countSponsor(s, b, a.Now())
 	a.mu.Unlock()
 	if first {
-		a.Log("briefing shown: %s (%s)", b.GameName, showKind(b))
+		res := ""
+		if a.GUIResources != nil {
+			res = " [" + a.GUIResources() + "]"
+		}
+		a.Log("briefing shown: %s (%s)%s", b.GameName, showKind(b), res)
 	}
 	if first {
 		a.setOnScreen(b.GameKey)

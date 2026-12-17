@@ -924,3 +924,18 @@ func ReportNativeFaults() {
 		pSetErrorMode.Call(m &^ semNoGPFaultErrorBox)
 	}
 }
+
+var (
+	user32x          = syscall.NewLazyDLL("user32.dll")
+	pGetGuiResources = user32x.NewProc("GetGuiResources")
+	pGetCurrentProc  = syscall.NewLazyDLL("kernel32.dll").NewProc("GetCurrentProcess")
+)
+
+// GuiResources: this process's GDI and USER object counts (Windows stops
+// handing out more at 10,000 each).
+func GuiResources() (gdi, user int) {
+	p, _, _ := pGetCurrentProc.Call()
+	g, _, _ := pGetGuiResources.Call(p, 0)
+	u, _, _ := pGetGuiResources.Call(p, 1)
+	return int(g), int(u)
+}

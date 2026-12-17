@@ -85,7 +85,7 @@ func main() {
 		if *only != "" && g.ID != *only {
 			continue
 		}
-		terms := matchTerms(g.Name, g.Aliases)
+		terms := matchTerms(g.Name, append(append([]string{}, g.Aliases...), g.Search...))
 		var vids []sources.TopVideo
 		for _, h := range g.Creators {
 			if spent+3 > budget {
@@ -143,7 +143,7 @@ func main() {
 			continue
 		}
 		searched++
-		found, err := search(n.g.Name, matchTerms(n.g.Name, n.g.Aliases), since)
+		found, err := search(n.g.Name, matchTerms(n.g.Name, append(append([]string{}, n.g.Aliases...), n.g.Search...)), since)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "%s search: %v\n", n.g.Name, err)
 			if strings.Contains(err.Error(), "HTTP 403") {

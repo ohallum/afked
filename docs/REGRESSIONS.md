@@ -607,3 +607,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | Ubisoft's Siege list: headline and date from the card, never the article (B141) | internal/sources:TestUbisoftSiegeList |
 | 2026-12-16 | Rocket League's list and article dates read; heading break trimmed | internal/sources:TestRocketLeagueList |
 | 2026-12-16 | PUBG's news list read from the page's data, articles at /en/news/<id> | internal/sources:TestPUBGNewsData |
+| 2026-12-16 | GDI fonts bounded and deleted; GDI/USER counts logged with each briefing (B136: ntdll c0000005 on the ~10th game) | internal/overlay:TestFontCacheBounded |
