@@ -19,7 +19,7 @@ func TestCreatorsTop25(t *testing.T) {
 			ChannelURL: fmt.Sprintf("https://www.youtube.com/@creator%02d", i)})
 	}
 	items = append(items, sources.Item{ID: "x", Title: "Official", Kind: "video", Role: "official", Source: "Fortnite", Views: 1e9, Published: now})
-	cs, days := creators(Input{GameKey: "epic-fortnite", Items: items, Now: now}, Briefing{})
+	cs, days := creators(Input{GameKey: "zz-no-snapshot", Items: items, Now: now}, Briefing{}) // a key the CI snapshot never has: the test stays about ranking
 	if days != 30 {
 		t.Fatalf("plenty in 30 days: window %d", days)
 	}
@@ -46,7 +46,7 @@ func TestCreatorsWidenWindow(t *testing.T) {
 			Source: fmt.Sprintf("Creator %02d", i), Views: 1000, Published: now.AddDate(0, 0, -5*i-1),
 			ChannelURL: fmt.Sprintf("https://www.youtube.com/@creator%02d", i)})
 	}
-	cs, days := creators(Input{GameKey: "steam-1938090", Items: items, Now: now}, Briefing{})
+	cs, days := creators(Input{GameKey: "zz-no-snapshot", Items: items, Now: now}, Briefing{}) // (top_creators.json now lists Call of Duty)
 	if days != 90 || len(cs) != 12 {
 		t.Fatalf("want 12 creators over 90 days, got %d over %d", len(cs), days)
 	}
