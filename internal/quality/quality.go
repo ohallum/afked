@@ -378,6 +378,14 @@ func blocks(lines []string, game string) []block {
 			name = "topic"
 		case strings.HasPrefix(t, "Worth Watching"):
 			name = "watch"
+		case t == "Patches & developer news":
+			// What's New folded into Discover: the topic rule (no trailers,
+			// videos, store or platform posts). Its own block since the
+			// Worth Watching card left Discover (QA v0.94.4), or the fold
+			// was read as part of "Your Next Move".
+			name = "topic"
+		case strings.HasPrefix(t, "Everything else for"), t == "Community", t == "Don't Waste Your Time", t == "Opportunity Radar", t == "Trending in the Community", strings.HasPrefix(t, "Still useful for"), strings.HasPrefix(t, "Top picks"):
+			name = "other"
 		case strings.HasPrefix(t, "You're caught up"), strings.HasPrefix(t, "Briefing complete"):
 			name = "end"
 		}
