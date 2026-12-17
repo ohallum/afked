@@ -97,11 +97,14 @@ func (c *Catalog) CommunitiesFor(key string) []Community {
 
 // Game is one curated catalog entry.
 type Game struct {
-	ID         string   `json:"id"`
-	Name       string   `json:"name"`
-	SteamAppID int      `json:"steamAppID,omitempty"`
-	Exe        []string `json:"exe,omitempty"`
-	Aliases    []string `json:"aliases,omitempty"`
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	SteamAppID int    `json:"steamAppID,omitempty"`
+	// Developer: the studio that posts the game's official Steam news,
+	// credited on those posts ("Psyonix on Steam", QA v0.94.3).
+	Developer string   `json:"developer,omitempty"`
+	Exe       []string `json:"exe,omitempty"`
+	Aliases   []string `json:"aliases,omitempty"`
 	// Siblings: other games of the same franchise or publisher whose news
 	// lands in this game's sources (official posts included): a headline
 	// naming one and not this game is about that one (PQ-11, 2026-12-14).
@@ -281,6 +284,14 @@ func Parse(data []byte) (*Catalog, error) {
 
 // ByExe returns the catalog game for an exe file name (case-insensitive).
 func (c *Catalog) ByExe(exe string) *Game { return c.byExe[strings.ToLower(exe)] }
+
+// DeveloperFor: the studio behind a Steam app ("" when unknown).
+func (c *Catalog) DeveloperFor(appID int) string {
+	if g := c.bySteam[appID]; g != nil {
+		return g.Developer
+	}
+	return ""
+}
 
 // BySteamAppID returns the curated entry for a Steam app, if any.
 func (c *Catalog) BySteamAppID(id int) *Game { return c.bySteam[id] }

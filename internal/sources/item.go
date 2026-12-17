@@ -252,6 +252,33 @@ func Truncate(s string, max int) string {
 // (founder text rule, 2026-12-07): up to ExcerptSentences sentences of at
 // most ExcerptSentenceChars each, from the start of the cleaned body. A
 // longer first sentence is shortened on a word boundary.
+// reEmptyField: a "Label:" sentence with nothing after it.
+var reEmptyField = regexp.MustCompile(`^[^:.!?]{1,40}:[\s\x{a0}]*[.!?…]*$`)
+
+// TidyExcerpt drops empty "Label:" sentences from an excerpt already
+// stored (cached before the rule existed).
+func TidyExcerpt(s string) string {
+	if !strings.Contains(s, ":") {
+		return s
+	}
+	var out []string
+	dropped := false
+	for rest := strings.TrimSpace(s); rest != ""; {
+		end := sentenceEnd(rest)
+		sent := strings.TrimSpace(rest[:end])
+		rest = strings.TrimSpace(rest[end:])
+		if reEmptyField.MatchString(sent) {
+			dropped = true
+			continue
+		}
+		out = append(out, sent)
+	}
+	if !dropped {
+		return s
+	}
+	return strings.Join(out, " ")
+}
+
 func Excerpt(body string) string {
 	body = strings.TrimSpace(body)
 	if body == "" {
@@ -263,8 +290,11 @@ func Excerpt(body string) string {
 		end := sentenceEnd(rest)
 		sent := strings.TrimSpace(rest[:end])
 		rest = strings.TrimSpace(rest[end:])
-		if strings.Trim(sent, ".!?… ") == "" {
-			continue // a stray "." left by a removed "Continue reading" (". ." in the card)
+		if strings.Trim(sent, ".!?… ") == "" || reEmptyField.MatchString(sent) {
+			// a stray "." left by a removed "Continue reading" (". ." in
+			// the card), or a field with no value ("Scheduled Release: .",
+			// Rocket League's patch post, QA v0.94.3)
+			continue
 		}
 		if len([]rune(sent)) > ExcerptSentenceChars {
 			out = append(out, Truncate(sent, ExcerptSentenceChars))

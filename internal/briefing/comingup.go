@@ -108,7 +108,7 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 				continue // over
 			}
 			k := strings.ToLower(c.name)
-			if c.name == "" || seen[k] || reNotUpcoming.MatchString(c.name+" "+s.Title) {
+			if c.name == "" || seen[k] || reNotUpcoming.MatchString(c.name+" "+s.Title) || reChangelogName.MatchString(c.name) {
 				continue
 			}
 			seen[k] = true
@@ -340,6 +340,11 @@ func firstWhen(lines []string) int {
 	}
 	return -1
 }
+
+// reChangelogName: patch notes are a changelog, not an event (QA v0.94.3:
+// Rocket League's "S25 Patch Notes v2.80 · Live" under Coming up). A
+// schedule line inside a patch post keeps its own name and still counts.
+var reChangelogName = regexp.MustCompile(`(?i)\b(patch(es)?[ -]?notes?|hot ?fix(es)?|release notes|change ?log)\b`)
 
 // reNotUpcoming: not an event, season or update (QA v0.93.9 B128: Path of
 // Exile 2's "Refer a Friend · Live", "1.0 Full Release FAQ · Live").

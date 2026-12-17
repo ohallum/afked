@@ -144,6 +144,7 @@
       "id": "steam-730",
       "name": "Counter-Strike 2",
       "steamAppID": 730,
+      "developer": "Valve",
       "exe": [
         "cs2.exe"
       ],
@@ -198,6 +199,7 @@
         "@dota2"
       ],
       "steamAppID": 570,
+      "developer": "Valve",
       "exe": [
         "dota2.exe"
       ],
@@ -223,6 +225,7 @@
         "TGLTN"
       ],
       "steamAppID": 578080,
+      "developer": "KRAFTON",
       "exe": [
         "tslgame.exe"
       ],
@@ -254,6 +257,7 @@
       "id": "steam-1172470",
       "name": "Apex Legends",
       "steamAppID": 1172470,
+      "developer": "Respawn",
       "exe": [
         "r5apex.exe",
         "r5apex_dx12.exe"
@@ -299,6 +303,7 @@
       "name": "Rust",
       "search": ["rust"],
       "steamAppID": 252490,
+      "developer": "Facepunch",
       "exe": [
         "rustclient.exe"
       ],
@@ -345,6 +350,7 @@
         "LarianStudios"
       ],
       "steamAppID": 1086940,
+      "developer": "Larian Studios",
       "exe": [
         "bg3.exe",
         "bg3_dx11.exe"
@@ -365,6 +371,7 @@
       "id": "steam-1245620",
       "name": "ELDEN RING",
       "steamAppID": 1245620,
+      "developer": "FromSoftware",
       "exe": [
         "eldenring.exe"
       ],
@@ -442,6 +449,7 @@
         "GTASeriesVideos"
       ],
       "steamAppID": 271590,
+      "developer": "Rockstar Games",
       "exe": [
         "gta5.exe",
         "gta5_enhanced.exe"
@@ -486,6 +494,7 @@
       "hub": true,
       "name": "Call of Duty",
       "steamAppID": 1938090,
+      "developer": "Activision",
       "exe": [
         "cod.exe",
         "cod24-cod.exe"
@@ -594,6 +603,7 @@
       "name": "Warframe",
       "search": ["warframe", "wf"],
       "steamAppID": 230410,
+      "developer": "Digital Extremes",
       "exe": [
         "warframe.x64.exe"
       ],
@@ -638,6 +648,7 @@
         "pocketpair"
       ],
       "steamAppID": 1623730,
+      "developer": "Pocketpair",
       "exe": [
         "palworld-win64-shipping.exe"
       ],
@@ -660,6 +671,7 @@
         "ArrowheadGameStudios"
       ],
       "steamAppID": 553850,
+      "developer": "Arrowhead",
       "exe": [
         "helldivers2.exe"
       ],
@@ -686,6 +698,7 @@
       ],
       "youtube": ["@DeadbyDaylight"],
       "steamAppID": 381210,
+      "developer": "Behaviour Interactive",
       "exe": [
         "deadbydaylight-win64-shipping.exe"
       ],
@@ -707,6 +720,7 @@
         "@Bungie"
       ],
       "steamAppID": 1085660,
+      "developer": "Bungie",
       "exe": [
         "destiny2.exe"
       ],
@@ -770,6 +784,7 @@
         "@MarvelRivals"
       ],
       "steamAppID": 2767030,
+      "developer": "NetEase Games",
       "exe": [
         "marvel-win64-shipping.exe"
       ],
@@ -801,6 +816,7 @@
         "@eFootball"
       ],
       "steamAppID": 1665460,
+      "developer": "KONAMI",
       "exe": [
         "efootball.exe"
       ],
@@ -824,6 +840,7 @@
       "search": ["r6", "siege", "r6s", "rainbow six"],
       "aliases": ["Rainbow Six Siege", "R6 Siege"],
       "steamAppID": 359550,
+      "developer": "Ubisoft",
       "exe": [
         "rainbowsix.exe",
         "rainbowsix_vulkan.exe"
@@ -864,6 +881,7 @@
         "@monsterhunter"
       ],
       "steamAppID": 2246340,
+      "developer": "Capcom",
       "exe": [
         "monsterhunterwilds.exe"
       ],
@@ -886,6 +904,7 @@
         "@monsterhunter"
       ],
       "steamAppID": 582010,
+      "developer": "Capcom",
       "exe": [
         "monsterhunterworld.exe"
       ],
@@ -1106,6 +1125,7 @@
       "id": "bnet-diablo4",
       "name": "Diablo IV",
       "steamAppID": 2344520,
+      "developer": "Blizzard",
       "exe": [
         "diablo iv.exe"
       ],
@@ -1190,6 +1210,7 @@
         "PoE2"
       ],
       "steamAppID": 2694490,
+      "developer": "Grinding Gear Games",
       "exe": [
         "pathofexile_x64steam.exe",
         "pathofexile_x64.exe",
@@ -1235,6 +1256,7 @@
       "name": "Overwatch 2",
       "search": ["ow2", "ow"],
       "steamAppID": 2357570,
+      "developer": "Blizzard",
       "exe": [
         "overwatch.exe"
       ],
@@ -1698,6 +1720,7 @@
         "RockstarGames"
       ],
       "steamAppID": 1174180,
+      "developer": "Rockstar Games",
       "exe": [
         "rdr2.exe"
       ],
@@ -1719,6 +1742,7 @@
         "@CyberpunkGame"
       ],
       "steamAppID": 1091500,
+      "developer": "CD PROJEKT RED",
       "exe": [
         "cyberpunk2077.exe"
       ],
@@ -1742,6 +1766,7 @@
         "@thewitcher"
       ],
       "steamAppID": 292030,
+      "developer": "CD PROJEKT RED",
       "exe": [
         "witcher3.exe"
       ],
@@ -1765,6 +1790,7 @@
         "Musty"
       ],
       "steamAppID": 252950,
+      "developer": "Psyonix",
       "exe": [
         "rocketleague.exe"
       ],
@@ -1806,6 +1832,7 @@
         "Battlefield"
       ],
       "steamAppID": 1517290,
+      "developer": "EA DICE",
       "exe": [
         "bf2042.exe"
       ],
@@ -1827,6 +1854,7 @@
         "Battlefield"
       ],
       "steamAppID": 2807960,
+      "developer": "Battlefield Studios",
       "exe": [
         "bf6.exe"
       ],
@@ -1848,6 +1876,7 @@
         "@TheSims"
       ],
       "steamAppID": 1222670,
+      "developer": "Maxis",
       "exe": [
         "ts4_x64.exe"
       ],
@@ -1866,6 +1895,7 @@
       "id": "steam-1240440",
       "name": "Halo Infinite",
       "steamAppID": 1240440,
+      "developer": "Halo Studios",
       "exe": [
         "haloinfinite.exe"
       ],
@@ -1925,6 +1955,7 @@
         "@NARAKABLADEPOINT"
       ],
       "steamAppID": 1203220,
+      "developer": "24 Entertainment",
       "exe": [
         "narakabladepoint.exe"
       ],
@@ -1947,6 +1978,7 @@
         "@LostArkGame"
       ],
       "steamAppID": 1599340,
+      "developer": "Smilegate",
       "exe": [
         "lostark.exe"
       ],
@@ -1965,6 +1997,7 @@
       "id": "steam-238960",
       "name": "Path of Exile",
       "steamAppID": 238960,
+      "developer": "Grinding Gear Games",
       "exe": [
         "pathofexilesteam.exe"
       ],
@@ -2008,6 +2041,7 @@
         "@OnceHumanGame"
       ],
       "steamAppID": 2139460,
+      "developer": "Starry Studio",
       "exe": [
         "oncehuman.exe"
       ],
@@ -2027,6 +2061,7 @@
       "id": "steam-2073850",
       "name": "THE FINALS",
       "steamAppID": 2073850,
+      "developer": "Embark Studios",
       "exe": [
         "discovery.exe"
       ],
@@ -2049,6 +2084,7 @@
         "ZeekerssRBLX"
       ],
       "steamAppID": 1966720,
+      "developer": "Zeekerss",
       "exe": [
         "lethal company.exe"
       ],
@@ -2070,6 +2106,7 @@
         "SupergiantGames"
       ],
       "steamAppID": 1145360,
+      "developer": "Supergiant Games",
       "exe": [
         "hades.exe"
       ],
@@ -2093,6 +2130,7 @@
       "id": "steam-105600",
       "name": "Terraria",
       "steamAppID": 105600,
+      "developer": "Re-Logic",
       "exe": [
         "terraria.exe"
       ],
@@ -2122,6 +2160,7 @@
         "ConcernedApe"
       ],
       "steamAppID": 413150,
+      "developer": "ConcernedApe",
       "exe": [
         "stardew valley.exe"
       ],
@@ -2148,6 +2187,7 @@
       "id": "steam-892970",
       "name": "Valheim",
       "steamAppID": 892970,
+      "developer": "Iron Gate",
       "exe": [
         "valheim.exe"
       ],
@@ -2173,6 +2213,7 @@
       "id": "steam-2001120",
       "name": "Split Fiction",
       "steamAppID": 2001120,
+      "developer": "Hazelight",
       "exe": [
         "splitfiction.exe"
       ],
@@ -2194,6 +2235,7 @@
         "footballmanager"
       ],
       "steamAppID": 2252570,
+      "developer": "Sports Interactive",
       "exe": [
         "fm.exe"
       ],
@@ -2216,6 +2258,7 @@
         "@playnewworld"
       ],
       "steamAppID": 1063730,
+      "developer": "Amazon Games",
       "exe": [
         "newworld.exe"
       ],
@@ -2236,6 +2279,7 @@
       "family": "cod",
       "name": "Call of Duty: Black Ops 6",
       "steamAppID": 2933620,
+      "developer": "Activision",
       "exe": [
         "blackops6.exe"
       ],
@@ -2290,6 +2334,7 @@
       "family": "cod",
       "name": "Call of Duty: Black Ops 7",
       "steamAppID": 3606480,
+      "developer": "Activision",
       "exe": [
         "cod25.exe",
         "cod25-cod.exe"
@@ -2351,6 +2396,7 @@
         "InsomniacGames"
       ],
       "steamAppID": 1817070,
+      "developer": "Insomniac Games",
       "exe": [
         "spider-man.exe"
       ],
@@ -2369,6 +2415,7 @@
       "id": "steam-1426210",
       "name": "It Takes Two",
       "steamAppID": 1426210,
+      "developer": "Hazelight",
       "exe": [
         "ittakestwo.exe"
       ],
@@ -2387,6 +2434,7 @@
       "id": "steam-814380",
       "name": "Sekiro: Shadows Die Twice",
       "steamAppID": 814380,
+      "developer": "FromSoftware",
       "exe": [
         "sekiro.exe"
       ],
@@ -2407,6 +2455,7 @@
         "bethesda"
       ],
       "steamAppID": 1716740,
+      "developer": "Bethesda",
       "exe": [
         "starfield.exe"
       ],
@@ -2428,6 +2477,7 @@
         "bethesda"
       ],
       "steamAppID": 489830,
+      "developer": "Bethesda",
       "exe": [
         "skyrimse.exe"
       ],
@@ -2453,6 +2503,7 @@
         "bethesda"
       ],
       "steamAppID": 377160,
+      "developer": "Bethesda",
       "exe": [
         "fallout4.exe"
       ],
@@ -2471,6 +2522,7 @@
       "id": "steam-306130",
       "name": "The Elder Scrolls Online",
       "steamAppID": 306130,
+      "developer": "ZeniMax Online",
       "exe": [
         "eso64.exe"
       ],
@@ -2490,6 +2542,7 @@
       "name": "FINAL FANTASY XIV Online",
       "aliases": ["Final Fantasy XIV", "FFXIV", "FF14"],
       "steamAppID": 39210,
+      "developer": "Square Enix",
       "exe": [
         "ffxiv_dx11.exe"
       ],
@@ -2530,6 +2583,7 @@
         "Ubisoft"
       ],
       "steamAppID": 2221490,
+      "developer": "Ubisoft",
       "exe": [
         "thedivision2.exe"
       ],
@@ -2552,6 +2606,7 @@
         "assassinscreed"
       ],
       "steamAppID": 2208920,
+      "developer": "Ubisoft",
       "exe": [
         "acvalhalla.exe"
       ],
@@ -2573,6 +2628,7 @@
         "assassinscreed"
       ],
       "steamAppID": 3159330,
+      "developer": "Ubisoft",
       "exe": [
         "acshadows.exe"
       ],
@@ -2595,6 +2651,7 @@
         "residentevil"
       ],
       "steamAppID": 2050650,
+      "developer": "Capcom",
       "exe": [
         "re4.exe"
       ],
@@ -2616,6 +2673,7 @@
         "PlayStation"
       ],
       "steamAppID": 2420110,
+      "developer": "Guerrilla",
       "exe": [
         "horizonforbiddenwest.exe"
       ],
@@ -2638,6 +2696,7 @@
         "InsomniacGames"
       ],
       "steamAppID": 1817190,
+      "developer": "Insomniac Games",
       "exe": [
         "milesmorales.exe"
       ],
@@ -2662,6 +2721,7 @@
         "Bateson87"
       ],
       "steamAppID": 4080220,
+      "developer": "EA SPORTS",
       "exe": [
         "fc27.exe",
         "fc26.exe",
@@ -2682,6 +2742,7 @@
       "id": "steam-976730",
       "name": "Halo: The Master Chief Collection",
       "steamAppID": 976730,
+      "developer": "Halo Studios",
       "exe": [
         "mcc-win64-shipping.exe"
       ],
@@ -2748,6 +2809,7 @@
         "bethesda"
       ],
       "steamAppID": 2623190,
+      "developer": "Bethesda",
       "aliases": [
         "Oblivion Remastered"
       ],
@@ -2789,6 +2851,7 @@
         "Mmorpg"
       ],
       "steamAppID": 1343370,
+      "developer": "Jagex",
       "exe": [
         "osclient.exe",
         "runelite.exe"
@@ -2835,6 +2898,7 @@
         "Valve"
       ],
       "steamAppID": 440,
+      "developer": "Valve",
       "exe": [
         "tf_win64.exe",
         "tf.exe"
@@ -2859,6 +2923,7 @@
         "Valve"
       ],
       "steamAppID": 1422450,
+      "developer": "Valve",
       "exe": [
         "project8.exe"
       ],
@@ -2891,6 +2956,7 @@
         "@WarThunder"
       ],
       "steamAppID": 236390,
+      "developer": "Gaijin",
       "exe": [
         "aces.exe"
       ],
@@ -2912,6 +2978,7 @@
         "@DeltaForceGame"
       ],
       "steamAppID": 2507950,
+      "developer": "TiMi Studio Group",
       "exe": [
         "DeltaForceClient-Win64-Shipping.exe"
       ],
@@ -2931,6 +2998,7 @@
         "Battlefield"
       ],
       "steamAppID": 24960,
+      "developer": "EA DICE",
       "exe": [
         "BFBC2Game.exe"
       ],
@@ -2952,6 +3020,7 @@
         "EAStarWars"
       ],
       "steamAppID": 1237950,
+      "developer": "EA DICE",
       "exe": [
         "starwarsbattlefrontii.exe"
       ],
@@ -2972,6 +3041,7 @@
         "@SeaofThieves"
       ],
       "steamAppID": 1172620,
+      "developer": "Rare",
       "exe": [
         "SoTGame.exe"
       ],
@@ -2993,6 +3063,7 @@
         "@hellogames"
       ],
       "steamAppID": 275850,
+      "developer": "Hello Games",
       "exe": [
         "NMS.exe"
       ],
@@ -3014,6 +3085,7 @@
         "@survivetheark"
       ],
       "steamAppID": 2399830,
+      "developer": "Studio Wildcard",
       "exe": [
         "ArkAscended.exe"
       ],
@@ -3035,6 +3107,7 @@
         "@thefunpimps"
       ],
       "steamAppID": 251570,
+      "developer": "The Fun Pimps",
       "exe": [
         "7DaysToDie.exe"
       ],
@@ -3056,6 +3129,7 @@
         "SCSSoftware"
       ],
       "steamAppID": 227300,
+      "developer": "SCS Software",
       "exe": [
         "eurotrucks2.exe"
       ],
@@ -3086,6 +3160,7 @@
         "@HogwartsLegacy"
       ],
       "steamAppID": 990080,
+      "developer": "Avalanche Software",
       "exe": [
         "HogwartsLegacy.exe"
       ],
@@ -3108,6 +3183,7 @@
         "@BlackMythGame"
       ],
       "steamAppID": 2358720,
+      "developer": "Game Science",
       "exe": [
         "b1-Win64-Shipping.exe"
       ],
@@ -3128,6 +3204,7 @@
         "CoffeeStainStudios"
       ],
       "steamAppID": 526870,
+      "developer": "Coffee Stain",
       "exe": [
         "FactoryGameSteam-Win64-Shipping.exe",
         "FactoryGameEGS-Win64-Shipping.exe"
@@ -3151,6 +3228,7 @@
         "@KineticGamesOfficial"
       ],
       "steamAppID": 739630,
+      "developer": "Kinetic Games",
       "exe": [
         "Phasmophobia.exe"
       ],
@@ -3172,6 +3250,7 @@
         "Battlefield"
       ],
       "steamAppID": 1238840,
+      "developer": "EA DICE",
       "exe": [
         "bf1.exe"
       ],
@@ -3193,6 +3272,7 @@
         "Battlefield"
       ],
       "steamAppID": 1238810,
+      "developer": "EA DICE",
       "exe": [
         "bfv.exe"
       ],
@@ -3214,6 +3294,7 @@
         "@Brawlhalla"
       ],
       "steamAppID": 291550,
+      "developer": "Blue Mammoth",
       "exe": [
         "Brawlhalla.exe"
       ],
@@ -3234,6 +3315,7 @@
         "Forza"
       ],
       "steamAppID": 1551360,
+      "developer": "Playground Games",
       "exe": [
         "ForzaHorizon5.exe"
       ],
@@ -3255,6 +3337,7 @@
         "@EndnightGames"
       ],
       "steamAppID": 1326470,
+      "developer": "Endnight",
       "exe": [
         "SonsOfTheForest.exe"
       ],
@@ -3276,6 +3359,7 @@
         "@enshroudedgame"
       ],
       "steamAppID": 1203620,
+      "developer": "Keen Games",
       "exe": [
         "enshrouded.exe"
       ],
@@ -3299,6 +3383,7 @@
         "@WarhorseStudios"
       ],
       "steamAppID": 1771300,
+      "developer": "Warhorse Studios",
       "exe": [
         "KingdomCome.exe"
       ],
@@ -3319,6 +3404,7 @@
         "ParadoxInteractive"
       ],
       "steamAppID": 281990,
+      "developer": "Paradox",
       "exe": [
         "stellaris.exe"
       ],
@@ -3338,6 +3424,7 @@
         "CivGame"
       ],
       "steamAppID": 289070,
+      "developer": "Firaxis",
       "exe": [
         "CivilizationVI.exe",
         "CivilizationVI_DX12.exe"
@@ -3359,6 +3446,7 @@
         "@HuntShowdown"
       ],
       "steamAppID": 594650,
+      "developer": "Crytek",
       "exe": [
         "HuntGame.exe"
       ],
@@ -3380,6 +3468,7 @@
         "@VOIDInteractive"
       ],
       "steamAppID": 1144200,
+      "developer": "VOID Interactive",
       "exe": [
         "ReadyOrNot-Win64-Shipping.exe"
       ],
@@ -3399,6 +3488,7 @@
       "name": "ELDEN RING NIGHTREIGN",
       "aliases": ["Nightreign"],
       "steamAppID": 2622380,
+      "developer": "FromSoftware",
       "exe": [
         "nightreign.exe"
       ],
@@ -3416,6 +3506,7 @@
       "id": "steam-427520",
       "name": "Factorio",
       "steamAppID": 427520,
+      "developer": "Wube Software",
       "exe": [
         "factorio.exe"
       ],
@@ -3431,6 +3522,7 @@
       "id": "steam-294100",
       "name": "RimWorld",
       "steamAppID": 294100,
+      "developer": "Ludeon Studios",
       "exe": [
         "RimWorldWin64.exe"
       ],
@@ -3447,6 +3539,7 @@
       "name": "Cities: Skylines",
       "siblings": ["Cities: Skylines II", "Cities Skylines 2", "Cities: Skylines 2", "Skylines II", "Skylines 2", "CS2", "Park Adventures"],
       "steamAppID": 255710,
+      "developer": "Colossal Order",
       "exe": [
         "Cities.exe"
       ],
@@ -3465,6 +3558,7 @@
       "id": "steam-949230",
       "name": "Cities: Skylines II",
       "steamAppID": 949230,
+      "developer": "Colossal Order",
       "exe": [
         "Cities2.exe"
       ],
@@ -3483,6 +3577,7 @@
       "id": "steam-394360",
       "name": "Hearts of Iron IV",
       "steamAppID": 394360,
+      "developer": "Paradox",
       "exe": [
         "hoi4.exe"
       ],
@@ -3501,6 +3596,7 @@
       "siblings": ["Europa Universalis V", "Project Caesar", "EU5"],
       "aliases": ["EU4"],
       "steamAppID": 236850,
+      "developer": "Paradox",
       "exe": [
         "eu4.exe"
       ],
@@ -3517,6 +3613,7 @@
       "id": "steam-1158310",
       "name": "Crusader Kings III",
       "steamAppID": 1158310,
+      "developer": "Paradox",
       "exe": [
         "ck3.exe"
       ],
@@ -3534,6 +3631,7 @@
       "id": "steam-1142710",
       "name": "Total War: WARHAMMER III",
       "steamAppID": 1142710,
+      "developer": "Creative Assembly",
       "exe": [
         "Warhammer3.exe"
       ],
@@ -3550,6 +3648,7 @@
       "id": "steam-813780",
       "name": "Age of Empires II: Definitive Edition",
       "steamAppID": 813780,
+      "developer": "World's Edge",
       "exe": [
         "AoE2DE_s.exe"
       ],
@@ -3567,6 +3666,7 @@
       "id": "steam-1466860",
       "name": "Age of Empires IV",
       "steamAppID": 1466860,
+      "developer": "World's Edge",
       "exe": [
         "RelicCardinal.exe"
       ],
@@ -3584,6 +3684,7 @@
       "id": "steam-322330",
       "name": "Don't Starve Together",
       "steamAppID": 322330,
+      "developer": "Klei",
       "exe": [
         "dontstarve_steam_x64.exe"
       ],
@@ -3599,6 +3700,7 @@
       "id": "steam-108600",
       "name": "Project Zomboid",
       "steamAppID": 108600,
+      "developer": "The Indie Stone",
       "exe": [
         "ProjectZomboid64.exe"
       ],
@@ -3617,6 +3719,7 @@
       "id": "steam-221100",
       "name": "DayZ",
       "steamAppID": 221100,
+      "developer": "Bohemia Interactive",
       "exe": [
         "DayZ_x64.exe"
       ],
@@ -3635,6 +3738,7 @@
       "id": "steam-107410",
       "name": "Arma 3",
       "steamAppID": 107410,
+      "developer": "Bohemia Interactive",
       "exe": [
         "arma3_x64.exe"
       ],
@@ -3653,6 +3757,7 @@
       "id": "steam-4000",
       "name": "Garry's Mod",
       "steamAppID": 4000,
+      "developer": "Facepunch",
       "exe": [
         "gmod.exe"
       ],
@@ -3667,6 +3772,7 @@
       "id": "steam-550",
       "name": "Left 4 Dead 2",
       "steamAppID": 550,
+      "developer": "Valve",
       "exe": [
         "left4dead2.exe"
       ],
@@ -3684,6 +3790,7 @@
       "id": "steam-620",
       "name": "Portal 2",
       "steamAppID": 620,
+      "developer": "Valve",
       "exe": [
         "portal2.exe"
       ],
@@ -3702,6 +3809,7 @@
       "id": "steam-367520",
       "name": "Hollow Knight",
       "steamAppID": 367520,
+      "developer": "Team Cherry",
       "exe": [
         "hollow_knight.exe"
       ],
@@ -3719,6 +3827,7 @@
       "id": "steam-504230",
       "name": "Celeste",
       "steamAppID": 504230,
+      "developer": "Maddy Makes Games",
       "exe": [
         "Celeste.exe"
       ],
@@ -3737,6 +3846,7 @@
       "name": "DARK SOULS III",
       "aliases": ["Dark Souls 3"],
       "steamAppID": 374320,
+      "developer": "FromSoftware",
       "exe": [
         "DarkSoulsIII.exe"
       ],
@@ -3750,6 +3860,7 @@
       "id": "steam-534380",
       "name": "Dying Light 2 Stay Human",
       "steamAppID": 534380,
+      "developer": "Techland",
       "exe": [
         "DyingLightGame_x64_rwdi.exe"
       ],
@@ -3766,6 +3877,7 @@
       "name": "Deep Rock Galactic",
       "siblings": ["Rogue Core", "Solid Boat"],
       "steamAppID": 548430,
+      "developer": "Ghost Ship Games",
       "exe": [
         "FSD-Win64-Shipping.exe"
       ],
@@ -3783,6 +3895,7 @@
       "id": "steam-632360",
       "name": "Risk of Rain 2",
       "steamAppID": 632360,
+      "developer": "Hopoo Games",
       "exe": [
         "Risk of Rain 2.exe"
       ],
@@ -3801,6 +3914,7 @@
       "id": "steam-1794680",
       "name": "Vampire Survivors",
       "steamAppID": 1794680,
+      "developer": "poncle",
       "exe": [
         "VampireSurvivors.exe"
       ],
@@ -3818,6 +3932,7 @@
       "id": "steam-2379780",
       "name": "Balatro",
       "steamAppID": 2379780,
+      "developer": "LocalThunk",
       "exe": [
         "Balatro.exe"
       ],
@@ -3834,6 +3949,7 @@
       "name": "Slay the Spire",
       "siblings": ["Slay the Spire 2", "StS2", "Slay the Spire II", "Neowsletter", "beta branch"],
       "steamAppID": 646570,
+      "developer": "Mega Crit",
       "exe": [
         "SlayTheSpire.exe"
       ],
@@ -3850,6 +3966,7 @@
       "aliases": ["StS2", "Slay the Spire II"],
       "siblings": ["Slay the Spire 1", "StS1"],
       "steamAppID": 2868840,
+      "developer": "Mega Crit",
       "exe": [
         "SlayTheSpire2.exe"
       ],
@@ -3864,6 +3981,7 @@
       "id": "steam-728880",
       "name": "Overcooked! 2",
       "steamAppID": 728880,
+      "developer": "Team17",
       "exe": [
         "Overcooked2.exe"
       ],
@@ -3878,6 +3996,7 @@
       "id": "steam-945360",
       "name": "Among Us",
       "steamAppID": 945360,
+      "developer": "Innersloth",
       "exe": [
         "Among Us.exe"
       ],
@@ -3892,6 +4011,7 @@
       "id": "steam-1361210",
       "name": "Warhammer 40,000: Darktide",
       "steamAppID": 1361210,
+      "developer": "Fatshark",
       "exe": [
         "Darktide.exe"
       ],
@@ -3910,6 +4030,7 @@
       "name": "Ghost of Tsushima DIRECTOR'S CUT",
       "aliases": ["Ghost of Tsushima"],
       "steamAppID": 2215430,
+      "developer": "Sucker Punch",
       "exe": [
         "GhostOfTsushima.exe"
       ],
@@ -3927,6 +4048,7 @@
       "id": "steam-1593500",
       "name": "God of War",
       "steamAppID": 1593500,
+      "developer": "Santa Monica Studio",
       "exe": [
         "GoW.exe"
       ],
@@ -3944,6 +4066,7 @@
       "id": "steam-2322010",
       "name": "God of War Ragnarök",
       "steamAppID": 2322010,
+      "developer": "Santa Monica Studio",
       "exe": [
         "GoWR.exe"
       ],
@@ -3961,6 +4084,7 @@
       "id": "steam-1888930",
       "name": "The Last of Us Part I",
       "steamAppID": 1888930,
+      "developer": "Naughty Dog",
       "exe": [
         "tlou-i.exe"
       ],
@@ -3979,6 +4103,7 @@
       "id": "steam-1145350",
       "name": "Hades II",
       "steamAppID": 1145350,
+      "developer": "Supergiant Games",
       "exe": [
         "Hades2.exe"
       ],
@@ -3993,6 +4118,7 @@
       "id": "steam-1363080",
       "name": "Manor Lords",
       "steamAppID": 1363080,
+      "developer": "Slavic Magic",
       "exe": [
         "ManorLords-Win64-Shipping.exe"
       ],
@@ -4010,6 +4136,7 @@
       "id": "steam-1601580",
       "name": "Frostpunk 2",
       "steamAppID": 1601580,
+      "developer": "11 bit studios",
       "exe": [
         "Frostpunk2-Win64-Shipping.exe"
       ],
@@ -4028,6 +4155,7 @@
       "id": "steam-899770",
       "name": "Last Epoch",
       "steamAppID": 899770,
+      "developer": "Eleventh Hour Games",
       "exe": [
         "Last Epoch.exe"
       ],
@@ -4042,6 +4170,7 @@
       "id": "steam-219990",
       "name": "Grim Dawn",
       "steamAppID": 219990,
+      "developer": "Crate Entertainment",
       "exe": [
         "Grim Dawn.exe"
       ],
@@ -4059,6 +4188,7 @@
       "id": "steam-1237970",
       "name": "Titanfall 2",
       "steamAppID": 1237970,
+      "developer": "Respawn",
       "exe": [
         "Titanfall2.exe"
       ],
@@ -4074,6 +4204,7 @@
       "id": "steam-393380",
       "name": "Squad",
       "steamAppID": 393380,
+      "developer": "Offworld Industries",
       "exe": [
         "SquadGame.exe"
       ],
@@ -4092,6 +4223,7 @@
       "id": "steam-686810",
       "name": "Hell Let Loose",
       "steamAppID": 686810,
+      "developer": "Black Matter",
       "exe": [
         "HLL-Win64-Shipping.exe"
       ],
@@ -4110,6 +4242,7 @@
       "id": "steam-581320",
       "name": "Insurgency: Sandstorm",
       "steamAppID": 581320,
+      "developer": "New World Interactive",
       "exe": [
         "InsurgencyClient-Win64-Shipping.exe"
       ],
@@ -4125,6 +4258,7 @@
       "id": "steam-1627720",
       "name": "Lies of P",
       "steamAppID": 1627720,
+      "developer": "NEOWIZ",
       "exe": [
         "LOP-Win64-Shipping.exe"
       ],
@@ -4142,6 +4276,7 @@
       "id": "steam-2183900",
       "name": "Warhammer 40,000: Space Marine 2",
       "steamAppID": 2183900,
+      "developer": "Saber Interactive",
       "exe": [
         "Warhammer 40000 Space Marine 2.exe"
       ],
@@ -4167,6 +4302,7 @@
       ],
       "youtube": ["@BattlestateGames"],
       "steamAppID": 3932890,
+      "developer": "Battlestate Games",
       "exe": [
         "EscapeFromTarkov.exe"
       ],
@@ -4190,6 +4326,7 @@
       "id": "steam-1808500",
       "name": "ARC Raiders",
       "steamAppID": 1808500,
+      "developer": "Embark Studios",
       "exe": [
         "PioneerGame.exe",
         "PioneerGame-d.exe"
@@ -4246,6 +4383,7 @@
       "id": "steam-1778820",
       "name": "TEKKEN 8",
       "steamAppID": 1778820,
+      "developer": "Bandai Namco",
       "exe": [
         "Polaris-Win64-Shipping.exe"
       ],
@@ -4268,6 +4406,7 @@
       "name": "Street Fighter 6",
       "youtube": ["@StreetFighter"],
       "steamAppID": 1364780,
+      "developer": "Capcom",
       "exe": [
         "StreetFighter6.exe"
       ],
@@ -4290,6 +4429,7 @@
       "id": "steam-266410",
       "name": "iRacing",
       "steamAppID": 266410,
+      "developer": "iRacing",
       "exe": [
         "iRacingSim64DX11.exe"
       ],

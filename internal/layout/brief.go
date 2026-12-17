@@ -1366,7 +1366,10 @@ func rewardsNow(b briefing.Briefing) time.Time {
 
 // topRows: the fallback top 3, marked as shown so nothing below repeats them.
 func topRows(b briefing.Briefing, plan *briefing.Plan) []briefing.CatchRow {
-	top := briefing.TopRows(b, *plan)
+	// The fallback top 3 is "While you were AFK" too: no video in it (QA
+	// v0.94.3, TFT's "Patch 19.2 Rundown" still listed, 3 builds: only
+	// the catch-up rows were filtered, not this fallback).
+	top := noVideoRows(b, briefing.TopRows(b, *plan))
 	if len(top) > 0 && plan.Used == nil {
 		plan.Used = map[int]bool{}
 	}
@@ -1380,19 +1383,27 @@ func topRows(b briefing.Briefing, plan *briefing.Plan) []briefing.CatchRow {
 // archive rows stay, under "From the archive" (catchUpCard), never as
 // "While you were AFK" (QA v0.93.5 B114).
 func afkRows(b briefing.Briefing, rows []briefing.CatchRow) []briefing.CatchRow {
-	// No video and no developer post in these rows (B138, B127).
+	rows = noVideoRows(b, rows)
+	if fresh := briefing.SinceAway(b, rows); len(fresh) > 0 || !b.Archive {
+		return fresh
+	}
+	return rows
+}
+
+// noVideoRows: no video and no developer-platform post in the AFK rows
+// (B138, B127): a row opens an article, never YouTube.
+func noVideoRows(b briefing.Briefing, rows []briefing.CatchRow) []briefing.CatchRow {
 	kept := rows[:0:0]
 	for _, r := range rows {
+		if r.Kind == "video" {
+			continue
+		}
 		if r.Index >= 0 && r.Index < len(b.Stories) && (isVideoStory(b.Stories[r.Index]) || briefing.Junk(b.Stories[r.Index])) {
 			continue
 		}
 		kept = append(kept, r)
 	}
-	rows = kept
-	if fresh := briefing.SinceAway(b, rows); len(fresh) > 0 || !b.Archive {
-		return fresh
-	}
-	return rows
+	return kept
 }
 
 // NothingSinceLine: nothing to catch up on since the last session (the

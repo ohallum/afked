@@ -69,7 +69,13 @@ func comingUpCard(m Measurer, ups []briefing.Upcoming, w float64, now time.Time)
 			y += lineH(FontBodyB())
 		}
 		if u.Source != "" {
-			ops = append(ops, Op{Kind: OpText, X: ip + 14, Y: y + 2, Text: line1(m, u.Source+" · Official", FontSmall, w-2*ip-14), Font: FontSmall, Color: T.Text3})
+			// A press-reported event carries the site's own badge, never
+			// "Official" (QA v0.94.3: "Winterfest · reported by Destructoid").
+			badge := u.Source + " · Official"
+			if u.Reported {
+				badge = u.Source
+			}
+			ops = append(ops, Op{Kind: OpText, X: ip + 14, Y: y + 2, Text: line1(m, badge, FontSmall, w-2*ip-14), Font: FontSmall, Color: T.Text3})
 			y += lineH(FontSmall) + 4
 		}
 		if u.Index >= 0 {

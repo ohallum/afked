@@ -717,7 +717,14 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 					d.Subs = append(d.Subs, "season", "holiday", "festival", "event", "reset", "winter veil", "winterfest")
 				}
 				k := 0
-				for _, i := range destStories(b, d) {
+				// A reset page draws every current reset story (holidays,
+				// vault, affixes), not only its subtopics' (QA v0.94.3:
+				// WoW's Weekly Reset sat empty beside a live Winter Veil).
+				cands, anns := destStories(b, d), destAnnounced(b, d)
+				if reset {
+					cands, anns = resetCandidates(b)
+				}
+				for _, i := range cands {
 					if k == 6 {
 						break
 					}
@@ -736,7 +743,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 				// The developer's own season and event posts from before
 				// the time away still say what's live (QA v0.93.8: Diablo
 				// IV's "Season 16 Now Live" was among them, page empty).
-				for _, a := range destAnnounced(b, d) {
+				for _, a := range anns {
 					if k == 6 {
 						break
 					}
@@ -1792,6 +1799,24 @@ var (
 	reResetNot   = regexp.MustCompile(`(?i)\b(buff(ed|s)?|nerf(ed|s)?|hotfix(es)?|damage|healing|tuning|class changes?)\b`)
 	reResetWords = regexp.MustCompile(`(?i)\b(weekly|reset|great vault|vault|affix(es)?|world boss|world events?|timewalking|bonus event|holiday|darkmoon|winter veil|lunar festival|hallow'?s end|brewfest)\b`)
 )
+
+// resetCandidates: every current, non-video story and announcement a reset
+// page may draw (resetStory and the patch filter apply on top).
+func resetCandidates(b briefing.Briefing) ([]int, []briefing.Story) {
+	var idx []int
+	for i, s := range b.Stories {
+		if !ended(s, b.Generated) && !isVideoStory(s) && !briefing.Junk(s) {
+			idx = append(idx, i)
+		}
+	}
+	var anns []briefing.Story
+	for _, a := range b.Announced {
+		if !ended(a, b.Generated) && !isVideoStory(a) && !briefing.Junk(a) {
+			anns = append(anns, a)
+		}
+	}
+	return idx, anns
+}
 
 // resetStory: a story about the reset itself (vault, affixes, world bosses,
 // holidays), not a balance change that came with it.

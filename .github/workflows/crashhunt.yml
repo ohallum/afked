@@ -94,6 +94,28 @@ jobs:
           "--- running marker"; Get-Content (Join-Path $d 'running') -ErrorAction SilentlyContinue
           "--- crash.log"; Get-Content (Join-Path $d 'crash.log') -ErrorAction SilentlyContinue | Select-Object -Last 60
           "--- afked.log (last 40)"; Get-Content (Join-Path $d 'afked.log') -ErrorAction SilentlyContinue | Select-Object -Last 40
+      - name: Faulting stack from the dump (cdb + go tool addr2line)
+        if: always()
+        shell: pwsh
+        run: |
+          $dmp = Get-ChildItem dumps -Filter *.dmp -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $dmp) { "no dump"; exit 0 }
+          $cdb = @("${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe", "$env:ProgramFiles\Windows Kits\10\Debuggers\x64\cdb.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $cdb) { "cdb not found"; Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10" -ErrorAction SilentlyContinue; exit 0 }
+          $env:_NT_SYMBOL_PATH = "srv*$env:TEMP\sym*https://msdl.microsoft.com/download/symbols"
+          & $cdb -z $dmp.FullName -c ".ecxr; .echo ===FAULT===; kn 80; .echo ===HEAP===; !heap -p -a @rcx; !heap -p -a @rdx; .echo ===ANALYZE===; !analyze -v; .echo ===THREADS===; ~*kn 60; .echo ===MODS===; lm; q" | Tee-Object cdb.txt | Out-Null
+          Get-Content cdb.txt | Select-String -Pattern '===FAULT===' -Context 0,90 | ForEach-Object { $_.Context.PostContext } | Select-Object -First 90
+          "=== heap (page heap allocation/free stacks)"
+          Get-Content cdb.txt | Select-String -Pattern '===HEAP===' -Context 0,80 | ForEach-Object { $_.Context.PostContext } | Select-Object -First 80
+          "=== analyze (key lines)"
+          Get-Content cdb.txt | Select-String -Pattern 'EXCEPTION_RECORD|ExceptionCode|FAULTING_THREAD|PROCESS_NAME|ERROR_CODE|STACK_TEXT|FAILURE_BUCKET|SYMBOL_NAME|BUGCHECK|heap' | Select-Object -First 40
+          # Map AFKed.exe frames to Go functions: RVA + Go's PE image base.
+          "=== AFKed frames -> Go source"
+          $rvas = Select-String -Path cdb.txt -Pattern 'AFKed\+0x([0-9a-f]+)' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
+          $addrs = $rvas | ForEach-Object { '0x{0:x}' -f (0x140000000 + [Convert]::ToInt64($_, 16)) }
+          if ($addrs) { $addrs | go tool addr2line dist/AFKed.exe | ForEach-Object -Begin { $i = 0 } -Process { if ($i % 2 -eq 0) { $fn = $_ } else { "$($addrs[[int]($i/2)])  $fn  $_" }; $i++ } }
+          "=== threads (first 400 lines)"
+          Get-Content cdb.txt | Select-String -Pattern '===THREADS===' -Context 0,400 | ForEach-Object { $_.Context.PostContext } | Select-Object -First 400
       - uses: actions/upload-artifact@v4
         if: always()
         with:

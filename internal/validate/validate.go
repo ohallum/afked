@@ -179,7 +179,7 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 		rep.Dropped, rep.Examples = b.Dropped, b.Examples
 		nonSteam, withURL, members := 0, 0, 0
 		for _, s := range b.Stories {
-			if s.Source != "Steam News" {
+			if s.Source != "Steam News" && !strings.HasSuffix(s.Source, " on Steam") {
 				nonSteam++
 			}
 			if strings.HasPrefix(s.URL, "http") {

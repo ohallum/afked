@@ -480,12 +480,11 @@ func destFilled(b briefing.Briefing, g nav.Game, i int, groups [][]int) bool {
 		return false
 	case r == TabEvents:
 		if reResetLabel.MatchString(d.Label) {
-			for _, s := range append(append([]briefing.Story{}, b.Stories...), b.Announced...) {
-				if resetStory(s.Title) && !ended(s, b.Generated) && !isVideoStory(s) {
-					return true
-				}
-			}
-			return false
+			// Exactly what the reset page draws (grid.go), or the tab
+			// shows empty (QA v0.94.3: WoW's Weekly Reset, 7 builds:
+			// this check counted any reset-titled story, the page kept
+			// only non-patch ones from its own groups and subtopics).
+			return resetPageFilled(b, d, groups)
 		}
 		for _, i := range groups[secIndex("rewards")] {
 			// The same stories the page keeps (grid: no patch notes, junk
@@ -526,6 +525,31 @@ func ofMode(d nav.Dest, title string) bool {
 			continue
 		}
 		if len(w) >= 3 && strings.Contains(t, strings.TrimSuffix(w, "s")) {
+			return true
+		}
+	}
+	return false
+}
+
+// resetPageFilled: the reset page (grid.go, TabEvents with a "reset"
+// label) draws at least one card.
+func resetPageFilled(b briefing.Briefing, d nav.Dest, groups [][]int) bool {
+	page := func(s briefing.Story) bool {
+		return resetStory(s.Title) && !briefing.IsPatchPost(&s) && !isVideoStory(s)
+	}
+	for _, i := range groups[secIndex("rewards")] {
+		if s := b.Stories[i]; page(s) && !briefing.Junk(s) && !ended(s, b.Generated) {
+			return true
+		}
+	}
+	idx, anns := resetCandidates(b)
+	for _, i := range idx {
+		if page(b.Stories[i]) {
+			return true
+		}
+	}
+	for _, a := range anns {
+		if page(a) {
 			return true
 		}
 	}

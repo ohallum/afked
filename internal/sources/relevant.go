@@ -2,6 +2,7 @@ package sources
 
 import (
 	"regexp"
+	"strings"
 
 	"afked/internal/catalog"
 )
@@ -41,6 +42,12 @@ func Relevant(cat *catalog.Catalog, key, edition string, chosen []string, items 
 	ed := g.EditionOf(key)
 	out := make([]Item, 0, len(items))
 	for _, it := range items {
+		if g.Developer != "" && it.Source == "Steam News" && strings.HasPrefix(it.ID, "steam:") {
+			// The studio's own post: credited to the studio (QA v0.94.3,
+			// Rocket League's patch credited "Steam News", not Psyonix).
+			it.Source = g.Developer + " on Steam"
+		}
+		it.Summary = TidyExcerpt(it.Summary)
 		if catalog.Unsafe(it.Title) || prof.Excludes(it.Title) {
 			continue
 		}

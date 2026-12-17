@@ -11,7 +11,11 @@ import (
 
 var (
 	reBuff = regexp.MustCompile(`(?i)\b(buff(ed|s)?|increased?|improved?|raised|boosted|stronger|now deals more|faster|extended)\b`)
-	reNerf = regexp.MustCompile(`(?i)\b(nerf(ed|s)?|reduced?|decreased?|lowered|weaker|slower|shortened|removed)\b`)
+	// reBuffNoun: "buff" as the name of an aura, not a change ("the NPC
+	// will gain the Winter Veil Fright buff", "once the buff wears off":
+	// WoW's Winter Veil post read as a class buff, QA v0.94.3).
+	reBuffNoun = regexp.MustCompile(`(?i)\b(?:(?:gains?|gets?|grants?|receives?|has|have|the|a|an|this|that|its|their|your)\s+(?:[^\s,.;]+\s+){0,4}buff(?:s)?\b(?:\s+(?:wears off|expires|lasts|ends))?|buff(?:s)?\s+(?:wears off|expires|lasts|ends))`)
+	reNerf     = regexp.MustCompile(`(?i)\b(nerf(ed|s)?|reduced?|decreased?|lowered|weaker|slower|shortened|removed)\b`)
 	// Update classification (intelligence upgrade §14): visual, performance,
 	// quality-of-life and new content are not gameplay buffs or nerfs.
 	reFixLead      = regexp.MustCompile(`(?i)^\s*(fixed|fixes|fix|resolved|addressed)\b`)
@@ -99,7 +103,7 @@ func extractFactsN(c []sources.Item, max int) []Fact {
 				add("nerf", h)
 			case reNerf.MatchString(h) && !reBuff.MatchString(h):
 				add("nerf", h)
-			case reBuff.MatchString(h) && !reNerf.MatchString(h):
+			case reBuff.MatchString(reBuffNoun.ReplaceAllString(h, "")) && !reNerf.MatchString(h):
 				add("buff", h)
 			case reFix.MatchString(h):
 				add("fix", h)
