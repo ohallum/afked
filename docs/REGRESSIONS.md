@@ -608,3 +608,16 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-16 | Rocket League's list and article dates read; heading break trimmed | internal/sources:TestRocketLeagueList |
 | 2026-12-16 | PUBG's news list read from the page's data, articles at /en/news/<id> | internal/sources:TestPUBGNewsData |
 | 2026-12-16 | GDI fonts bounded and deleted; GDI/USER counts logged with each briefing (B136: ntdll c0000005 on the ~10th game) | internal/overlay:TestFontCacheBounded |
+| 2026-12-17 | Every image format becomes packed RGBA before GDI+; flat placeholder art (BF6's gray Steam assets) is not stored as a logo (B136 founder lead) | internal/images:TestToRGBAEveryFormatIsPacked |
+| 2026-12-17 | Same, through Store/Get for JPEG and PNG of every pixel format | internal/images:TestStoreEveryEncodedFormatRoundTrips |
+| 2026-12-17 | Same, flat placeholders refused | internal/images:TestFlatPlaceholderArtIsNotStored |
+| 2026-12-17 | Steam posts credit the studio ("Psyonix on Steam"), every Steam game names one; empty "Label: ." sentences dropped | internal/sources:TestSteamPostsCreditTheStudio |
+| 2026-12-17 | Excerpts drop field labels with no value | internal/sources:TestExcerptDropsEmptyFields |
+| 2026-12-17 | Patch notes never listed under Coming up (Rocket League "S25 Patch Notes v2.80 · Live") | internal/briefing:TestPatchNotesAreNotComingUp |
+| 2026-12-17 | A press-reported event keeps the site's badge, never "Official" | internal/layout:TestReportedEventNeverBadgedOfficial |
+| 2026-12-17 | WoW's Weekly Reset tab shows only when its page draws a card (7 builds empty) | internal/layout:TestResetTabOnlyWhenItsPageDrawsACard |
+| 2026-12-17 | "buff" naming an aura is not a balance buff (Winter Veil card read as class changes) | internal/intel:TestBuffAsAuraNameIsNotABalanceBuff |
+| 2026-12-17 | A patch card's lines come from the patch post, never a clustered press story (PoE2 "92 hours") | internal/briefing:TestPatchCardLinesComeFromThePatchPost |
+| 2026-12-17 | A chosen title hides other titles' posts on the briefing; title buttons on Discover and Watch (CoD BO7 showed an MW4 article) | internal/validate:TestChosenTitleHidesOtherTitlesOnTheBriefing |
+| 2026-12-17 | Watch searches split CoD by title, search GTA as players do, widen to the plain name; 16 kept so curation leaves 8 | cmd/videosnap:TestQueriesWidenAndSplitTitles |
+| 2026-12-17 | Searched videos survive the 4-hourly creators pass (GTA V, BF6, D3, Rust fell to 0 by afternoon) | cmd/videosnap:TestSearchedVideosSurviveTheCreatorsPass |

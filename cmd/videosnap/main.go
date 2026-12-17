@@ -110,8 +110,12 @@ func main() {
 				vids = append(vids, v.TopVideo)
 			}
 		}
-		vids = finish(vids)
+		// Videos an earlier run's search found stay while current: the
+		// 4-hourly creators pass used to replace them with creators' videos
+		// only, so a game searched at 09:00 was thin again by 13:00 (QA
+		// v0.94.3: GTA V, Battlefield 6, Diablo III, Rust at 0).
 		set := file[g.ID]
+		vids = finish(append(vids, searchedStill(set, since)...))
 		if len(vids) > 0 || set.Updated.IsZero() {
 			set = sources.TopVideoSet{Updated: now, Videos: vids}
 		}
@@ -136,24 +140,34 @@ func main() {
 		if searched >= *searchN || spent+101 > budget {
 			break
 		}
-		// Search where Watch would list fewer than five videos (founder,
-		// 2026-12-16, QA v0.94.0: 1-3 per game), not only where creators
-		// are few: their titles are often hooks, not guides.
-		if n.indep >= 3 && worthy(n.vids, now) >= 5 {
+		// Search where Watch would list fewer than eight videos (founder,
+		// QA v0.94.3: "every game's Watch page full with 8+ relevant,
+		// current, credible, English, non-duplicate videos"), not only
+		// where creators are few: their titles are often hooks, not guides.
+		if n.indep >= 3 && worthy(n.vids, now) >= WatchMin {
 			continue
 		}
-		searched++
-		found, err := search(n.g.Name, matchTerms(n.g.Name, append(append([]string{}, n.g.Aliases...), n.g.Search...)), since)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "%s search: %v\n", n.g.Name, err)
-			if strings.Contains(err.Error(), "HTTP 403") {
+		terms := matchTerms(n.g.Name, append(append([]string{}, n.g.Aliases...), n.g.Search...))
+		vids := n.vids
+		// The game's queries, sharpest first, widening until the page is
+		// full or this run's searches are spent (each 100 units).
+		for _, q := range queries(cat, n.g) {
+			if searched >= *searchN || spent+101 > budget || worthy(vids, now) >= WatchMin {
 				break
 			}
-			continue
+			searched++
+			found, err := search(q, n.g.Name, terms, since)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "%s search: %v\n", n.g.Name, err)
+				if strings.Contains(err.Error(), "HTTP 403") {
+					searched = *searchN // quota spent: stop searching this run
+				}
+				break
+			}
+			vids = finish(append(vids, found...))
+			fmt.Printf("%s: +search %q → %d videos (%d worth watching)\n", n.g.Name, q.Q, len(vids), worthy(vids, now))
 		}
-		vids := finish(append(n.vids, found...))
 		file[n.g.ID] = sources.TopVideoSet{Updated: now, Videos: vids}
-		fmt.Printf("%s: +search → %d videos from %d creators\n", n.g.Name, len(vids), independent(vids))
 	}
 	// YouTube's terms: nothing older than 30 days is kept.
 	for k, set := range file {
@@ -278,14 +292,70 @@ func uploads(c channel, since time.Time) []upload {
 	return out
 }
 
-// search: the most-viewed videos naming the game since a time, asked for
-// guides, patches, seasons, builds and tips (founder, 2026-12-16, QA
-// v0.93.9 §4: the game's name alone brought drama and clickbait). Same
-// one call per game: no change to the API quota.
-func search(game string, terms []string, since time.Time) ([]sources.TopVideo, error) {
-	q := url.Values{"part": {"snippet"}, "type": {"video"}, "order": {"viewCount"}, "maxResults": {"25"},
-		"q": {game + " guide|patch|update|season|build|tier list|tips"}, "publishedAfter": {since.Format(time.RFC3339)}, "relevanceLanguage": {"en"}, "safeSearch": {"moderate"},
-		"videoDuration": {"medium"}, "key": {key}}
+// searchedStill: the videos an earlier search found that are still current.
+func searchedStill(set sources.TopVideoSet, since time.Time) []sources.TopVideo {
+	var out []sources.TopVideo
+	for _, v := range set.Videos {
+		if v.Via == "search" && !v.Published.Before(since) {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// WatchMin: the videos every game's Watch page lists (founder, QA v0.94.3).
+const WatchMin = 8
+
+// WatchKeep: how many a game keeps, so the app's own curation (current,
+// informative, English, no duplicates) still leaves WatchMin.
+const WatchKeep = 16
+
+// query: one YouTube search for a game.
+type query struct {
+	Q        string
+	Order    string // viewCount | relevance
+	Duration string // medium (4-20 min) | any
+}
+
+// queries: a game's searches, sharpest first (founder, QA v0.94.3: "the
+// current patch or season name, meta, best loadout, tier list, guide,
+// official channels; separate CoD queries for BO7, MW4 and Warzone; a
+// fallback that widens until the page is full"). A hub with titles
+// (Call of Duty) searches each title; every game ends on its plain name
+// by relevance, any length.
+func queries(cat *catalog.Catalog, g *catalog.Game) []query {
+	name := searchName(g)
+	topic := "guide|tips|build|meta|tier list|patch|update|season"
+	out := []query{{Q: name + " " + topic, Order: "viewCount", Duration: "medium"}}
+	if p := cat.ProfileForKey(cat.KeyOf(g)); p != nil && p.Pins != nil && p.Pins.Filter {
+		for _, v := range p.Pins.Values {
+			out = append(out, query{Q: v + " loadout|meta|guide|patch|season|tips", Order: "viewCount", Duration: "any"})
+		}
+	}
+	out = append(out,
+		query{Q: name + " best|loadout|tier list|explained|beginner|news", Order: "relevance", Duration: "any"},
+		query{Q: name, Order: "relevance", Duration: "any"})
+	return out
+}
+
+// searchName: the name players search by: the catalog's first search name
+// ("gta online" for GTA V), else the store name without its edition.
+func searchName(g *catalog.Game) string {
+	if len(g.Search) > 0 {
+		return g.Search[0]
+	}
+	return strings.TrimSpace(strings.SplitN(g.Name, ":", 2)[0])
+}
+
+// search: videos naming the game since a time (one call, 100 units, up to
+// 50 results), kept only when the title names it.
+func search(qq query, game string, terms []string, since time.Time) ([]sources.TopVideo, error) {
+	q := url.Values{"part": {"snippet"}, "type": {"video"}, "order": {qq.Order}, "maxResults": {"50"},
+		"q": {qq.Q}, "publishedAfter": {since.Format(time.RFC3339)}, "relevanceLanguage": {"en"}, "safeSearch": {"moderate"},
+		"key": {key}}
+	if qq.Duration != "" && qq.Duration != "any" {
+		q.Set("videoDuration", qq.Duration)
+	}
 	var s struct {
 		Items []struct {
 			ID      struct{ VideoID string } `json:"id"`
@@ -316,7 +386,8 @@ func search(game string, terms []string, since time.Time) ([]sources.TopVideo, e
 
 // finish: views and length for every video (one batched call per 50),
 // then the rules: no Shorts, no doom or clickbait, one official video at
-// most, newest duplicates dropped, ranked by views, 10 kept.
+// most, newest duplicates dropped, worth watching first, then by views,
+// WatchKeep kept.
 func finish(vids []sources.TopVideo) []sources.TopVideo {
 	seen := map[string]bool{}
 	uniq := vids[:0]
@@ -379,7 +450,7 @@ func finish(vids []sources.TopVideo) []sources.TopVideo {
 			official = true
 		}
 		out = append(out, v)
-		if len(out) == 10 {
+		if len(out) == WatchKeep {
 			break
 		}
 	}
@@ -497,7 +568,9 @@ var audited = map[string]bool{"epic-fortnite": true, "riot-lol": true, "steam-73
 	"steam-2507950": true, "steam-1808500": true, "bnet-wowclassic": true, "mihoyo-hsr": true, "steam-1245620": true,
 	"steam-3932890": true, "steam-252950": true, "steam-221100": true, "steam-1364780": true, "steam-440": true,
 	"steam-1091500": true, "steam-413150": true, "steam-2246340": true, "steam-1086940": true, "steam-1085660": true,
-	"steam-2399830": true}
+	"steam-2399830": true,
+	// The founder's 30-game QA set (v0.94.3) that the audit above lacks.
+	"bnet-diablo3": true, "steam-2807960": true, "steam-2623190": true, "rockstar-gta6": true}
 
 // worthy: how many of a game's videos Watch would list.
 func worthy(vs []sources.TopVideo, now time.Time) int {

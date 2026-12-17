@@ -3,16 +3,19 @@ name: top-videos-snapshot
 # site/public/data/top-videos.json on afked.ai (the app reads it; players'
 # PCs never call YouTube or hold a key). Content plan 2026-12-14 (S2):
 # each game's creators through their uploads (about 1 unit a call) every
-# 4 hours; once a day, search.list (100 units) for up to 45 games where Watch
-# would list fewer than 5 videos. The 10,000 daily units are shared with top-creators (2,500).
+# 4 hours; twice a day, search.list (100 units) where Watch would list fewer
+# than 8 videos. The 10,000 daily units are shared with top-creators (2,500).
 # Needs the YT_API_KEY secret and TOP_VIDEOS_ENABLED=true (founder, 2026-12-14).
 on:
   schedule: [{ cron: "17 1,5,9,13,17,21 * * *" }]
   workflow_dispatch:
     inputs:
       search:
-        description: "games that may fall back to search (100 units each)"
+        description: "searches this run may make (100 units each)"
         default: "0"
+      game:
+        description: "one catalog game ID only (empty: every game)"
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -30,10 +33,18 @@ jobs:
         env:
           YT_API_KEY: "${{ secrets.YT_API_KEY }}"
           SEARCH_INPUT: "${{ github.event.inputs.search }}"
+          GAME_INPUT: "${{ github.event.inputs.game }}"
         run: |
           n="${SEARCH_INPUT:-0}"
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%H)" = "09" ]; then n=45; fi # 45 × 100 + creators (~1,400) + top-creators (2,500) ≈ 8,400 of 10,000 units
-          go run ./cmd/videosnap -out site/public/data/top-videos.json -search "$n" -budget $((1500 + n * 100))
+          # Searches until every game's Watch lists 8+ (QA v0.94.3), twice a
+          # day: 40 at 09:17 and 15 at 21:17 UTC. Measured: a creators pass
+          # ~240 units (×6 = ~1,400), top-creators 2,500, so 55 × 100 + 3,900
+          # ≈ 9,400 of the 10,000 free daily units. Over it, YouTube answers
+          # 403 and the run stops searching (nothing is billed).
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            case "$(date -u +%H)" in 09) n=40 ;; 21) n=15 ;; esac
+          fi
+          go run ./cmd/videosnap -out site/public/data/top-videos.json -search "$n" -budget $((1500 + n * 100)) ${GAME_INPUT:+-game "$GAME_INPUT"}
       - name: Publish
         run: |
           git config user.name "afked-videos"

@@ -3,7 +3,9 @@ package main
 import (
 	"strings"
 	"testing"
+	"time"
 
+	"afked/internal/catalog"
 	"afked/internal/sources"
 )
 
@@ -56,5 +58,49 @@ func TestWatchRules(t *testing.T) {
 	}
 	if independent(got) != 1 {
 		t.Fatalf("independent creators: %d", independent(got))
+	}
+}
+
+// QA v0.94.3: Watch must reach 8+ on every game; Call of Duty needs its
+// own searches per title (BO7, MW4, Warzone); GTA V searches as players
+// do ("gta online"); every game ends on a plain widening search.
+func TestQueriesWidenAndSplitTitles(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cod := queries(cat, cat.LookupKey("steam-1938090"))
+	var titles int
+	for _, q := range cod {
+		if strings.HasPrefix(q.Q, "Black Ops 7 ") || strings.HasPrefix(q.Q, "Warzone ") || strings.HasPrefix(q.Q, "Modern Warfare 4 ") {
+			titles++
+		}
+	}
+	if titles < 3 {
+		t.Errorf("CoD queries %+v: want one per title", cod)
+	}
+	gta := queries(cat, cat.LookupKey("steam-271590"))
+	if !strings.HasPrefix(gta[0].Q, "gta") || gta[len(gta)-1].Order != "relevance" {
+		t.Errorf("GTA V queries %+v", gta)
+	}
+	if WatchKeep < 2*WatchMin {
+		t.Errorf("keep %d: curation must still leave %d", WatchKeep, WatchMin)
+	}
+}
+
+// QA v0.94.3: the 4-hourly creators pass replaced a game's searched videos
+// with its creators' only (GTA V, Battlefield 6, Diablo III, Rust at 0 by
+// the afternoon). Current searched videos carry over.
+func TestSearchedVideosSurviveTheCreatorsPass(t *testing.T) {
+	now := time.Now()
+	since := now.AddDate(0, 0, -14)
+	set := sources.TopVideoSet{Videos: []sources.TopVideo{
+		{ID: "a", Via: "search", Published: now.Add(-48 * time.Hour)},
+		{ID: "b", Via: "search", Published: now.AddDate(0, 0, -20)},
+		{ID: "c", Via: "creator", Published: now.Add(-24 * time.Hour)},
+	}}
+	got := searchedStill(set, since)
+	if len(got) != 1 || got[0].ID != "a" {
+		t.Errorf("kept %+v, want the current searched video only", got)
 	}
 }
