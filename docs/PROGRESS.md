@@ -11,7 +11,8 @@
 ## 2026-12-17: v0.94.4 (B136 cause shown by a crash dump; QA v0.94.3 items)
 - v0.94.3's GDI diagnosis was wrong (no stack). A CI crash hunt (page heap, full dumps, restart soaks) reproduced the exit; the dump shows user32!DispatchMessageWorker writing to the message loop's MSG in freed Go stack (the ptr() helper kept it on a stack that a window-procedure callback moved). Fixed by converting every pointer inside the Windows call. Replay test: 6/10 crashes before, 0/10 after.
 - QA items: studio credit on Steam posts, no patch notes in Coming up, reported badge, WoW Weekly Reset, PoE2 card lines, CoD title buttons and filter, time-zone-safe dates, Watch search widening.
-- Open: founder's 30-game pass on his PC (the evidence for his ntdll build), Watch 8+ after the next video run, TFT Worth Watching question, Roblox score.
+- Open: founder's 30-game pass on his PC (the evidence for his ntdll build), Watch 8+ after the next video run, Roblox score.
+- Founder decision (2026-12-17, 1:23 AM CT): Worth Watching stays on Discover ("It's fine on there"). D28 stands; a patch video in Worth Watching is not a QA failure.
 
 ## 2026-12-15 (afternoon): v0.93.0 (v0.92 QA fixes)
 - B01 (P0) fixed: symmetric edition guard from data; retail has no Forever items. RT-P01 fixtures.
