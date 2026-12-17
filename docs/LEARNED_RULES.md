@@ -244,6 +244,8 @@ Shown on WoW Forever, CoD, Marvel Rivals, VALORANT, Battlefield 6 (5 games: gene
 - **Title choice:** with a title chosen, the top card is that title's own patch or a plain "No <title> patch notes", and the Patch Notes tab keeps every title's notes (D27).
 - **Tabs:** a row that does not fit uses short tab names first ("Raids" for "Raids & Dungeons"); if it still does not fit, Patch Notes moves next to Discover. Patch Notes never scrolls out of view.
 - **Patches:** an update named by its version ("GAME UPDATE 2.1.3.0") is a patch even without the source's patch tag.
+- **Tab stability (founder, 2026-12-17, option c):** tabs fill from 30 days of videos, and a tab that had something stays 7 days after its content goes; its page says "Nothing new on …" with its links. A tab never flickers between two passes on data churn alone.
+- **Replays use the screen's own input:** the app logs each game's tab line when it changes and title-choice changes, and saves what a shown briefing was built from (`shown/<game>.json`). A before/after claim names the data it was run on.
 - **Process:** before a release, every cached game is rendered with the founder's state before and after and compared line by line. A release candidate ships only after the QA bot's pre-ship screenshot pass (ACCEPTANCE_RULES.md).
 
 **Check:**

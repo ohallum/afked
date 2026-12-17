@@ -636,3 +636,5 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-17 | R15: a row that does not fit uses short tab names first ("Raids" for "Raids & Dungeons"), so every tab stays in view | internal/layout:TestShortTabNames |
 | 2026-12-17 | R15: Marvel Rivals' buffs and nerfs name hero and ability, old → new, one line each; no "VANGUARD," | internal/briefing:TestBalanceLinesNameHeroAndAbility |
 | 2026-12-17 | R15: "GAME UPDATE 2.1.3.0" is a patch without Steam's tag; "Map Service Report - Update 44.2" is not | internal/sources:TestVersionedUpdateIsAPatch |
+| 2026-12-17 | Tabs fill from 30 days of videos; a tab that had something stays 7 days after its content goes (QA v0.94.6-RC: CS2 Premier and BF6 Optimize vanished when one video aged out; founder option c) | internal/layout:TestTabsHoldForSevenDaysAndFillFromThirtyDaysOfVideos |
+| 2026-12-17 | Tab lines and title-choice changes are logged and what a briefing was built from is saved (shown/<game>.json), so replays match the screen (QA v0.94.6-RC) | internal/app:TestTabsAndTitleChoicesAreRecorded |

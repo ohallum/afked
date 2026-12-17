@@ -6,12 +6,14 @@ package app
 import (
 	"afked/internal/arcade"
 	"afked/internal/intel"
+	"afked/internal/layout"
 	"afked/internal/notify"
 	"afked/internal/personality"
 	"afked/internal/resources"
 	"afked/internal/safe"
 	"afked/internal/sponsor"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/rand"
@@ -86,10 +88,14 @@ type App struct {
 	// left ten refreshes competing with the one on screen).
 	showCancel context.CancelFunc
 	arcadeRec  *arcade.Records // AFK Arcade records (arcade.json), loaded on first use
-	Store      *store.Store
-	Watcher    Poller
-	Fetchers   []sources.Fetcher
-	Sponsors   SponsorProvider // optional; off until a sponsor source exists
+	// tabNote: the last tab line logged per game; snapAt: when its shown
+	// snapshot was last written (a.mu).
+	tabNote  map[string]string
+	snapAt   map[string]time.Time
+	Store    *store.Store
+	Watcher  Poller
+	Fetchers []sources.Fetcher
+	Sponsors SponsorProvider // optional; off until a sponsor source exists
 	// OnMuted is told (once per game per run) that a game with briefings
 	// turned off just started, so the player learns why nothing appeared
 	// and how to undo it (founder report 2026-12-08: COD had been muted
@@ -723,6 +729,7 @@ func (a *App) buildLocked(g detect.Game, base *store.GameState, items []sources.
 }
 
 func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.Item, cachedAt time.Time, fetching, failed bool) briefing.Briefing {
+	rawItems := items
 	if a.Relevant != nil {
 		// The one shared relevance step (audit 2026-12-14 rule 9): unsafe
 		// headlines, other games, other editions, titles not played (the
@@ -798,7 +805,15 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 	if a.active != nil && a.active.game.Key == g.Key {
 		cp, newGame = a.active.copy, a.active.newGame
 	}
+	var seen map[string]time.Time
+	if gs := a.state.Games[g.Key]; gs != nil && len(gs.TabsSeen) > 0 {
+		seen = make(map[string]time.Time, len(gs.TabsSeen))
+		for k, t := range gs.TabsSeen {
+			seen[k] = t
+		}
+	}
 	b := briefing.Build(briefing.Input{
+		TabsSeen: seen,
 		Discover: disc, SteamAppID: a.steamIDLocked(g.Key, g.Name, g.SteamAppID), Profile: a.profile(),
 		GameKey: g.Key, GameName: g.Name, Items: items, Game: base,
 		Settings: a.settings, Clicks: a.preferencesLocked(), LastPlayedHint: hint,
@@ -808,6 +823,7 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 		MetaStats: stats, ClassBuilds: cbs, Intel: prof, IntelPrefs: iprefs, PlayedEdition: a.playedEditionLocked(g.Key), EntityIcons: a.entityIcons(g.Key), BrandLogo: a.brandLogo(g.Key), Status: a.gameStatus(g.Key),
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
+	a.noteTabsLocked(g.Key, b, rawItems)
 	b.Footer = a.footerLocked(g.Key)
 	b.Unrecognised = g.SteamAppID == 0 && !a.hasSource(g)
 	if a.CatalogGame != nil {
@@ -1683,6 +1699,61 @@ func (a *App) UnmuteAndShow(ctx context.Context, key string) {
 // SetGameShow is the overlay's "Show this when I launch <game>" checkbox.
 // Unticking keeps the current briefing open and stops future ones for this
 // game; ticking again restores them. Reversible from the tray as well.
+// noteTabsLocked (a.mu held): after a successful check, records which tabs
+// have something (GameState.TabsSeen: a tab stays 7 days after its
+// content goes; founder, 2026-12-17) and, when a game's tab line changes,
+// logs it and saves what the briefing was built from (shown/<game>.json),
+// so a replay matches the screen (QA v0.94.6-RC).
+func (a *App) noteTabsLocked(key string, b briefing.Briefing, items []sources.Item) {
+	if b.State != briefing.StateFresh && b.State != briefing.StateCaughtUp {
+		return
+	}
+	gs := a.state.Games[key]
+	if gs == nil {
+		return
+	}
+	now := a.Now()
+	filled, empty := layout.FilledDests(b)
+	if gs.TabsSeen == nil {
+		gs.TabsSeen = map[string]time.Time{}
+	}
+	for _, id := range filled {
+		gs.TabsSeen[id] = now
+	}
+	var held, hidden []string
+	for _, id := range empty {
+		if t, ok := gs.TabsSeen[id]; ok && now.Sub(t) <= layout.TabHold {
+			held = append(held, id+" (last "+t.Format("Jan 2 15:04")+")")
+		} else {
+			delete(gs.TabsSeen, id)
+			hidden = append(hidden, id)
+		}
+	}
+	line := fmt.Sprintf("filled %v; held %v; hidden %v; titles %v", filled, held, hidden, gs.Intel.Pins)
+	if a.tabNote == nil {
+		a.tabNote, a.snapAt = map[string]string{}, map[string]time.Time{}
+	}
+	changed := a.tabNote[key] != line
+	if changed {
+		a.tabNote[key] = line
+		a.Log("tabs %s: %s", b.GameName, line)
+	}
+	if !changed && now.Sub(a.snapAt[key]) < 10*time.Minute {
+		return
+	}
+	a.snapAt[key] = now
+	st, err1 := json.Marshal(gs) // now, under a.mu: the state keeps changing
+	raw, err2 := json.Marshal(items)
+	if err1 != nil || err2 != nil || a.Store == nil {
+		return
+	}
+	a.bg.Add(1)
+	safe.Go("shown snapshot", func() {
+		defer a.bg.Done()
+		_ = a.Store.SaveShownSnapshot(store.ShownSnapshot{Key: key, Now: now, State: st, Items: raw})
+	})
+}
+
 // SetIntelPrefs saves a game's intelligence choices (ADR-0021; local).
 func (a *App) SetIntelPrefs(key string, p store.IntelPrefs) {
 	a.mu.Lock()
@@ -1692,6 +1763,11 @@ func (a *App) SetIntelPrefs(key string, p store.IntelPrefs) {
 		return
 	}
 	filterChanged := !sameStrings(gs.Intel.Pins, p.Pins)
+	if filterChanged {
+		// Logged (QA v0.94.6-RC: Call of Duty's Black Ops 7 choice became
+		// "All titles" between two passes, with no record of when).
+		a.Log("title choice for %s: %v -> %v", key, gs.Intel.Pins, p.Pins)
+	}
 	gs.Intel = p
 	if a.last.GameKey == key {
 		a.last.IntelPrefs = p

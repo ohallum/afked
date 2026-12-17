@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"sync"
 	"time"
 
@@ -261,6 +262,9 @@ type GameState struct {
 	ResOpened map[string]int64 `json:"resOpened,omitempty"`
 	// Intel: the player's game-intelligence choices (ADR-0021).
 	Intel IntelPrefs `json:"intel,omitempty"`
+	// TabsSeen: when each tab last had something (layout.DestID → time);
+	// a tab stays 7 days after its content goes (founder, 2026-12-17).
+	TabsSeen map[string]time.Time `json:"tabsSeen,omitempty"`
 }
 
 // IntelPrefs: a game's optional filters and what the player opens most.
@@ -684,4 +688,30 @@ type Hints struct {
 	// (unix seconds; 0 = not yet). Deferrals: times it waited for a game.
 	TrayMinimizeShownAt   int64 `json:"trayMinimizeShownAt"`
 	TrayMinimizeDeferrals int   `json:"trayMinimizeDeferrals"`
+}
+
+// ShownSnapshot: what a briefing was built from when it was shown (the
+// items before the relevance step, the game's saved state, the time), so
+// a replay uses exactly what the player's screen had (QA v0.94.6-RC:
+// replays of the cache file did not reproduce the screen). Local only;
+// one file per game, overwritten, under "shown/".
+type ShownSnapshot struct {
+	Key   string          `json:"key"`
+	Now   time.Time       `json:"now"`
+	State json.RawMessage `json:"state,omitempty"` // the game's GameState
+	Items json.RawMessage `json:"items"`
+}
+
+// SaveShownSnapshot writes shown/<game>.json.
+func (s *Store) SaveShownSnapshot(snap ShownSnapshot) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := os.MkdirAll(filepath.Join(s.dir, "shown"), 0o755); err != nil {
+		return err
+	}
+	b, err := json.Marshal(snap)
+	if err != nil {
+		return err
+	}
+	return atomicWrite(filepath.Join(s.dir, "shown", strings.NewReplacer("@", "_", "/", "_", "\\", "_", ":", "_").Replace(snap.Key)+".json"), b)
 }

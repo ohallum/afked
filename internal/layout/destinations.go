@@ -75,10 +75,43 @@ func adaptiveTabs(b briefing.Briefing, g nav.Game, groups [][]int) []tabDef {
 	// Only after a check brought something: before that, nothing is known
 	// to be empty (never invent freshness).
 	known := !b.Generated.IsZero() && b.State != briefing.StateRefreshing && (len(b.Stories)+len(b.TopVideos)+len(b.Announced) > 0 || b.CaughtUp)
-	for _, i := range simpleMenuOf(g, func(i int) bool { return !known || destFilled(b, g, i, groups) }) {
+	for _, i := range simpleMenuOf(g, func(i int) bool { return !known || destFilled(b, g, i, groups) || held(b, g.Dests[i]) }) {
 		tabs = append(tabs, tabDef{destRoute(g, i), DestLabel(g.Dests[i])})
 	}
 	return tabs
+}
+
+// TabHold: how long a tab that had something stays after its content
+// goes (founder, 2026-12-17, option c; QA v0.94.6-RC: CS2's Premier and
+// BF6's Optimize vanished between two passes when one video aged out).
+// Its page then says "Nothing new on …" with its links.
+const TabHold = 7 * 24 * time.Hour
+
+// DestID: a destination's key in GameState.TabsSeen.
+func DestID(d nav.Dest) string { return d.Key + ":" + d.Label }
+
+// held: the tab had something within TabHold.
+func held(b briefing.Briefing, d nav.Dest) bool {
+	t, ok := b.TabsSeen[DestID(d)]
+	return ok && !b.Generated.IsZero() && b.Generated.Sub(t) <= TabHold
+}
+
+// FilledDests: the IDs of the game's destinations that have something
+// now (the app records them for TabHold), and of those that don't.
+func FilledDests(b briefing.Briefing) (filled, empty []string) {
+	g, ok := navFor(b.GameKey)
+	if !ok {
+		return nil, nil
+	}
+	groups := GroupStories(b)
+	for i, d := range g.Dests {
+		if destFilled(b, g, i, groups) {
+			filled = append(filled, DestID(d))
+		} else {
+			empty = append(empty, DestID(d))
+		}
+	}
+	return filled, empty
 }
 
 // menuMax: the most destinations a menu shows besides Discover and its
@@ -235,7 +268,7 @@ func destVideos(b briefing.Briefing, d nav.Dest) []int {
 	}
 	var out []int
 	for k, v := range b.TopVideos {
-		if re.MatchString(v.Title) && len(out) < 4 && !briefing.Junk(v) && ofMode(d, v.Title) && curatedVideo(v, b.Generated) {
+		if re.MatchString(v.Title) && len(out) < 4 && !briefing.Junk(v) && ofMode(d, v.Title) && curatedWithin(v, b.Generated, videoMaxAgeWide) {
 			out = append(out, k)
 		}
 	}
@@ -465,7 +498,7 @@ func destFilled(b briefing.Briefing, g nav.Game, i int, groups [][]int) bool {
 		// video over "No meta content").
 		nv := 0
 		for _, v := range b.TopVideos {
-			if (intel.IsMetaVideo(v.Title) || intel.IsGuideTitle(v.Title)) && curatedVideo(v, b.Generated) {
+			if (intel.IsMetaVideo(v.Title) || intel.IsGuideTitle(v.Title)) && curatedWithin(v, b.Generated, videoMaxAgeWide) {
 				nv++
 			}
 		}

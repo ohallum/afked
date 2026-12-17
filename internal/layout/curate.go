@@ -19,6 +19,9 @@ import (
 const (
 	videoMaxAge      = 14 * 24 * time.Hour
 	videoMaxAgeGuide = 42 * 24 * time.Hour
+	// videoMaxAgeWide: tabs fill from 30 days of videos (founder,
+	// 2026-12-17, option c: tabs stop vanishing when one video ages out).
+	videoMaxAgeWide = 30 * 24 * time.Hour
 )
 
 // reOtherLanguage: common words of the languages that reach English
@@ -28,6 +31,11 @@ var reOtherLanguage = regexp.MustCompile(`(?i)(^|\s)(é|não|possível|como|para
 
 // curatedVideo: a video may be listed.
 func curatedVideo(v briefing.Story, now time.Time) bool {
+	return curatedWithin(v, now, videoMaxAge)
+}
+
+// curatedWithin: curatedVideo with a window of maxAge.
+func curatedWithin(v briefing.Story, now time.Time, maxAge time.Duration) bool {
 	if briefing.Junk(v) || otherLanguage(v.Title) || !informative(v) {
 		return false
 	}
@@ -35,7 +43,7 @@ func curatedVideo(v briefing.Story, now time.Time) bool {
 		return true
 	}
 	age := now.Sub(v.Published)
-	if age <= videoMaxAge {
+	if age <= maxAge {
 		return true
 	}
 	return age <= videoMaxAgeGuide && intel.IsGuideTitle(v.Title) && strings.Contains(strings.ToLower(v.Title), "season")

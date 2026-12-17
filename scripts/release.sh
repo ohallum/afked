@@ -56,6 +56,7 @@ if [ "$st" != "completed success" ]; then
   echo "✗ CI failed on $branch: main untouched. Run: gh api repos/$repo/actions/runs/$run/jobs"; exit 1
 fi
 if [ "$mode" = "--rc" ]; then
+  mkdir -p dist
   job=$(gh api "repos/$repo/actions/runs/$run/jobs" --jq '.jobs[]|select(.name|test("Quality gate"))|.id' | head -1)
   if [ -n "$job" ]; then
     gh api "repos/$repo/actions/jobs/$job/logs" 2>/dev/null | sed -n '/AFKED-QUALITY-REPORT/,/::endgroup::/p' | sed 's/^[0-9TZ:.-]* //' > "dist/quality-report-rc-v$v.md" || true

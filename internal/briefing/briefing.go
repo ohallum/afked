@@ -307,6 +307,7 @@ type Briefing struct {
 	// umbrella Call of Duty entry played as Black Ops 7).
 	PlayedEdition string
 	IntelPrefs    store.IntelPrefs
+	TabsSeen      map[string]time.Time `json:"-"` // from Input.TabsSeen
 	// Titles: a hub's titles in effect (the player's choice; none = every
 	// title). TitleFirst: the install's own titles, listed first.
 	Titles         []string
@@ -416,6 +417,9 @@ type Input struct {
 	// IntelPrefs: the player's remembered mode and topic choices, and
 	// which topics they open most (local only).
 	IntelPrefs store.IntelPrefs
+	// TabsSeen: when each of the game's tabs last had something
+	// (GameState.TabsSeen; layout.TabHold keeps it for 7 days).
+	TabsSeen map[string]time.Time
 	// EntityIcons: official icons by entity name (nil: none).
 	EntityIcons map[string]string
 	// BrandLogo: the publisher's official logo for games without Steam art
@@ -843,7 +847,7 @@ func build(in Input) Briefing {
 		*b.LatestPatch = one[0]
 	}
 	cleanStories(b.SincePatches)
-	b.Intel, b.IntelPrefs = in.Intel, in.IntelPrefs
+	b.Intel, b.IntelPrefs, b.TabsSeen = in.Intel, in.IntelPrefs, in.TabsSeen
 	if in.Intel != nil && in.Intel.Pins != nil && in.Intel.Pins.Filter {
 		// The titles in effect: the player's choice, else what the install
 		// plays (audit 2026-12-14 P0-3; the chips show these).

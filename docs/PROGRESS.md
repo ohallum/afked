@@ -8,6 +8,15 @@
 
 
 
+## 2026-12-17: v0.94.6 RC2 (pre-ship QA of RC1 failed)
+- **Cause, two of the losses:** CS2 Premier and BF6 Optimize were data churn (single-video tabs).
+- **Cause, CoD:** a title-choice change in state.json.
+- **Not reproduced:** WoW Forever Events.
+- **Fixes:**
+  - Tab stability, option c (30-day video fill and a 7-day tab hold).
+  - Tab-line and title-choice logging.
+  - `shown/<game>.json` snapshots for exact replays.
+
 ## 2026-12-17: v0.94.6 RC (regressions only; first build through the pre-ship QA gate)
 - **WoW Forever:**
   - The living hotfix post shows only its newest copy, in either arrival order; the cause was reproduced.

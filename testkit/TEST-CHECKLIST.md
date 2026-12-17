@@ -516,11 +516,12 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 5. Watch on each of the 30 games (after the 09:17 and 21:17 UTC video runs): count; Rust lists no programming videos.
 6. One 30-game session with zero exits.
 
-## BG. v0.94.6 RC: regressions only (WoW Forever, Call of Duty, Marvel Rivals, Battlefield 6)
-Pre-ship pass (ACCEPTANCE_RULES.md): run on the RC before it reaches main.
-1. WoW Forever: the Latest patch card is the newest hotfix (Dec 16 or later). The tab row shows every tab with short names and no "›": Discover, Builds, Raids, Events, Patch Notes, Addons, The Tavern.
-2. Call of Duty with "Black Ops 7" chosen: "Patch Notes · All modes" tab is back; the top card stays Black Ops 7 only.
-3. Marvel Rivals: "Buffs & nerfs" shows one change a line, each naming hero and ability, old → new ("▲ Captain America: Sentinel Strike shield throw damage 45 → 50 (+11%)"); no "VANGUARD,". Same on Hero Meta and Patch Notes (no all-caps heading in any change line); VALORANT has no "ALL PLATFORMS,", CoD no "PERKS," or "BUY STATIONS,".
-4. Battlefield 6: Latest patch is Game Update 2.1.3.0 (Dec 7), not 2.1.2.5.
-5. Every other game: no tab, card or line that v0.94.5 had is missing (zero-regression rule). Rows that didn't fit now use short names (Diablo IV, TFT, PoE2, retail WoW, Hearthstone…) and most no longer need "›"; Apex and Dead by Daylight still scroll, with Patch Notes right after Discover. Watch is unchanged in this build.
-6. One 30-game session with zero exits.
+## BG. v0.94.6 RC2: regressions only (WoW Forever, Call of Duty, Marvel Rivals, Battlefield 6) + tab stability
+Pre-ship pass (ACCEPTANCE_RULES.md) on the RC before it reaches main. Before the pass: set Call of Duty's title choice to Black Ops 7, and copy state.json + cache\ at the start (the replay uses them).
+1. WoW Forever: the Latest patch card is the newest hotfix (Dec 16 or later). Every tab is in the row (short names when the row doesn't fit), Patch Notes included.
+2. Call of Duty with Black Ops 7 chosen: "Showing Black Ops 7", BO7 highlighted; the top card is BO7's own patch or "No Black Ops 7 patch notes…"; the Patch Notes tab is there (all modes). Any change of title choice now appears in afked.log as "title choice for steam-1938090: [...] -> [...]".
+3. Marvel Rivals: "Buffs & nerfs" one change a line, hero + ability, old → new; no "VANGUARD,". Same on Hero Meta and Patch Notes; VALORANT no "ALL PLATFORMS,", CoD no "PERKS,"/"BUY STATIONS,".
+4. Battlefield 6: Latest patch is Game Update 2.1.3.0 (Dec 7).
+5. Tabs never vanish on data alone: a tab that had something in the last 7 days stays (its page says "Nothing new on … since the last check" with links); tabs fill from 30 days of videos. CS2 Premier and BF6 Optimize are back. afked.log lines "tabs <game>: filled …; held …; hidden …" explain every row.
+6. Every other game: every tab from v0.94.5 still in the row or behind ›. Watch unchanged in this build.
+7. One 30-game session with zero exits. After the pass, AppData\Local\AFKed\shown\ holds one file per game opened (what each screen was built from).
