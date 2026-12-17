@@ -628,3 +628,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-17 | Same: thin logos and gradients are not placeholders | internal/images:TestFlatKeepsThinLogos |
 | 2026-12-17 | Oblivion Remastered has no Watch button (founder decision Dec 16); other games keep it | internal/layout:TestOblivionHasNoWatchButton |
 | 2026-12-17 | Rust's Watch and news keep Rust the game, not the programming language ("Laravel Rust for PHP Developers") | internal/catalog:TestRustIsTheGameNotTheLanguage |
+| 2026-12-17 | Video searches steer off the game's siblings ("World of Warcraft" returned only WoW Forever videos, "pubg" only PUBG Mobile; the app listed none of them); PUBG titles that say "PUBG" count as the game | cmd/videosnap:TestSearchesSteerOffSiblings |

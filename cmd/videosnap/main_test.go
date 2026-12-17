@@ -104,3 +104,31 @@ func TestSearchedVideosSurviveTheCreatorsPass(t *testing.T) {
 		t.Errorf("kept %+v, want the current searched video only", got)
 	}
 }
+
+// QA v0.94.4 job run: "World of Warcraft" searches returned WoW Forever
+// videos and "pubg" PUBG Mobile ones; the app rightly listed none. A
+// search steers off the game's siblings with the app's own lists.
+func TestSearchesSteerOffSiblings(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for key, want := range map[string][]string{
+		"bnet-wow":         {"-forever", "-classic"},
+		"bnet-wow@forever": {"-classic"},
+		"steam-578080":     {"-mobile", "-bgmi"},
+		"steam-252490":     {"-laravel", "-php"},
+	} {
+		n := negatives(cat, cat.LookupKey(key), key)
+		for _, w := range want {
+			if !strings.Contains(n+" ", " "+w+" ") {
+				t.Errorf("%s: %q lacks %s", key, n, w)
+			}
+		}
+		for _, bad := range []string{"-the", "-war", "-of"} {
+			if strings.Contains(n+" ", " "+bad+" ") {
+				t.Errorf("%s: %q excludes %s", key, n, bad)
+			}
+		}
+	}
+}

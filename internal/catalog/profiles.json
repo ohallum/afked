@@ -313,6 +313,11 @@
  {
   "game": "steam-578080",
   "why": "Battle royale where loot, circles and gunfights decide; players want the strongest guns and attachments, map knowledge and patch changes.",
+  "exclude": [
+   {
+    "terms": ["mobile", "bgmi", "new state", "pubg m", "pubgm"]
+   }
+  ],
   "primary": [
    {
     "id": "updates",

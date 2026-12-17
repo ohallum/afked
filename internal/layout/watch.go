@@ -293,6 +293,15 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 // checks its work with the app's own count).
 func WatchCount(b briefing.Briefing, now time.Time) int { return len(watchRows(b, "", now, nil)) }
 
+// WatchURLs: the videos the Watch page lists, in order.
+func WatchURLs(b briefing.Briefing, now time.Time) []string {
+	var out []string
+	for _, r := range watchRows(b, "", now, nil) {
+		out = append(out, r.s.URL)
+	}
+	return out
+}
+
 var watchTitles = map[string]string{"": "Videos", "top": "Top this week", "trending": "Trending now", "shorts": "Shorts", "guides": "Video guides", "latest": "Newest", "official": "From the developer"}
 
 // videoList: one full view (a filter chip or "See all").

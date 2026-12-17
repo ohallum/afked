@@ -167,6 +167,7 @@ func main() {
 				break
 			}
 			searched++
+			q.Q += negatives(cat, n.g, n.v.key)
 			found, err := search(q, n.g.Name, terms, since)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "%s search: %v\n", n.v.name, err)
@@ -175,7 +176,7 @@ func main() {
 				}
 				break
 			}
-			vids = finishN(append(vids, found...), keepFor(cat, n.g, n.v.key))
+			vids = keepVisible(cat, n.g, n.v, append(vids, found...), now)
 			fmt.Printf("%s: +search %q → %d videos, Watch lists %d\n", n.v.name, q.Q, len(vids), shown(cat, n.v, vids, now))
 		}
 		file[n.v.key] = sources.TopVideoSet{Updated: now, Videos: vids}
@@ -349,6 +350,23 @@ func shown(cat *catalog.Catalog, v view, vids []sources.TopVideo, now time.Time)
 	return layout.WatchCount(br, now)
 }
 
+// visibleIDs: the YouTube IDs this view's Watch page lists.
+func visibleIDs(cat *catalog.Catalog, v view, vids []sources.TopVideo, now time.Time) map[string]bool {
+	b, _ := json.Marshal(sources.TopVideoFile{v.key: {Updated: now, Videos: vids}})
+	items := sources.TopVideoItems(b, v.key, now)
+	g := cat.LookupKey(cat.Canonical(v.key))
+	var gs *store.GameState
+	if v.pins != nil {
+		gs = &store.GameState{Intel: store.IntelPrefs{Pins: v.pins}}
+	}
+	br := validate.BuildForState(cat, g, v.key, cat.NameFor(v.key), items, now, gs)
+	out := map[string]bool{}
+	for _, u := range layout.WatchURLs(br, now) {
+		out[strings.TrimPrefix(u, "https://www.youtube.com/watch?v=")] = true
+	}
+	return out
+}
+
 // viewQueries: an edition or title is searched by its own name first.
 func viewQueries(cat *catalog.Catalog, g *catalog.Game, v view) []query {
 	if v.key == g.ID && v.pins == nil {
@@ -358,6 +376,71 @@ func viewQueries(cat *catalog.Catalog, g *catalog.Game, v view) []query {
 		{Q: v.name + " guide|tips|build|meta|tier list|patch|update|season|loadout", Order: "viewCount", Duration: "any"},
 		{Q: v.name, Order: "relevance", Duration: "any"},
 	}
+}
+
+// negatives: words that steer a search off the game's siblings (QA
+// v0.94.4 job run: "World of Warcraft" returned 16 WoW Forever videos and
+// "pubg" 16 PUBG Mobile ones, all rightly dropped by the app). From the
+// app's own lists: the other editions' anchors ("!sib:WoW Forever" →
+// -forever) and the profile's exclude terms (PUBG: mobile, bgmi).
+func negatives(cat *catalog.Catalog, g *catalog.Game, key string) string {
+	terms, others := sources.GameTermsForKey(cat, g, key)
+	own := map[string]bool{}
+	for _, t := range terms {
+		for _, w := range strings.Fields(strings.ToLower(t)) {
+			own[strings.Trim(w, "®™:")] = true
+		}
+	}
+	seen := map[string]bool{}
+	var out []string
+	add := func(w string) {
+		w = strings.Trim(strings.ToLower(w), "®™:")
+		if len(out) == 6 || own[w] || len(w) < 3 || seen[w] || negStop[w] || strings.ContainsAny(w, "\"' ") {
+			return
+		}
+		seen[w] = true
+		out = append(out, "-"+w)
+	}
+	for _, o := range others {
+		if sib, ok := strings.CutPrefix(o, "!sib:"); ok {
+			for _, w := range strings.Fields(sib) {
+				add(w)
+			}
+		}
+	}
+	if p := cat.ProfileForKey(key); p != nil {
+		for _, r := range p.Exclude {
+			if len(r.Unless) == 0 {
+				for _, t := range r.Terms {
+					if !strings.Contains(t, " ") {
+						add(t)
+					}
+				}
+			}
+		}
+	}
+	if len(out) == 0 {
+		return ""
+	}
+	return " " + strings.Join(out, " ")
+}
+
+// negStop: words too common to exclude ("The War Within" must not turn a
+// Classic search into -the -war).
+var negStop = map[string]bool{"the": true, "and": true, "for": true, "war": true, "within": true, "season": true, "new": true,
+	"update": true, "patch": true, "edition": true, "game": true, "online": true, "world": true, "legends": true, "remastered": true}
+
+// keepVisible: the set after a search, the videos this view's Watch page
+// lists first (a set capped at 16 kept the sibling's videos and dropped
+// the game's own), then the job's usual order.
+func keepVisible(cat *catalog.Catalog, g *catalog.Game, v view, vids []sources.TopVideo, now time.Time) []sources.TopVideo {
+	all := finishN(vids, len(vids)+1)
+	vis := visibleIDs(cat, v, all, now)
+	sort.SliceStable(all, func(i, j int) bool { return vis[all[i].ID] && !vis[all[j].ID] })
+	if n := keepFor(cat, g, v.key); len(all) > n {
+		all = all[:n]
+	}
+	return all
 }
 
 // searchedStill: the videos an earlier search found that are still current.
