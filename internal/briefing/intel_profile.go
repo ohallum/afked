@@ -133,7 +133,7 @@ func (b Briefing) IntelTopics(skip map[int]bool, mode string, now time.Time) []I
 		opens := b.IntelPrefs.Opens[t.ID]
 		for i := range b.Stories {
 			s := &b.Stories[i]
-			if s.Topic != t.ID || skip[i] || s.Sponsored || !modeOK(s.Modes, mode) {
+			if s.Topic != t.ID || skip[i] || s.Sponsored || s.OtherTitle || !modeOK(s.Modes, mode) {
 				continue
 			}
 			// The catch-up's rules carry to every module (founder,
@@ -150,7 +150,7 @@ func (b Briefing) IntelTopics(skip map[int]bool, mode string, now time.Time) []I
 		for _, sec := range []intel.Section{intel.Meta, intel.Guides} {
 			for k := range b.Library[sec] {
 				s := &b.Library[sec][k]
-				if s.Topic == t.ID && modeOK(s.Modes, mode) && topicOK(*s, now) && !otherInSeries(b.GameName, s.Title) {
+				if s.Topic == t.ID && !s.OtherTitle && modeOK(s.Modes, mode) && topicOK(*s, now) && !otherInSeries(b.GameName, s.Title) {
 					it.Rows = append(it.Rows, IntelRow{Story: s, Index: base + k, Established: true, Score: rowScore(*s, rank, primary, opens, now) - 0.2})
 				}
 			}

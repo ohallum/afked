@@ -103,6 +103,13 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 			ops, h := awayHeader(m, b, inner, now)
 			add(ops, pad, cy)
 			cy += h + 10
+			if tops, th, thits := titleBar(m, b, inner); th > 0 {
+				add(tops, pad, cy)
+				for _, x := range thits {
+					addHit(x, pad, cy)
+				}
+				cy += th + 12
+			}
 			// The latest update's changes come first on every game, even
 			// when it's older than the last session (founder, 2026-12-16).
 			if pops, ph, phits := latestPatchTop(m, b, inner, now); ph > 0 {
@@ -339,15 +346,20 @@ func buildBrief(b briefing.Briefing, st UIState, m Measurer, width, maxH float64
 	// Older or quiet games (little new): the existing evergreen library —
 	// established guides, builds, settings, mods — on the Overview, each
 	// dated "Older · date" and never counted as new.
-	if lib := append(append([]briefing.Story{}, b.Library[intel.Meta]...), b.Library[intel.Guides]...); b.NewsCount() < 3 && len(lib) > 0 && depthOf(st) != DepthNew {
+	if lib := append(append([]briefing.Story{}, b.Library[intel.Meta]...), b.Library[intel.Guides]...); b.NewsCount() < 3 && len(ownTitles(lib)) > 0 && depthOf(st) != DepthNew {
 		hd := "Still useful for " + briefing.ShortName(b.GameName)
 		add([]Op{{Kind: OpText, X: 0, Y: 4, Text: hd, Font: Font{Size: 18, Line: 24, Weight: 700}, Color: T.Text},
 			{Kind: OpText, X: 0, Y: 30, Text: "Established guides and builds. Older material, not new: check the date on each.", Font: FontSmall, Color: T.Text2}}, pad, cy)
 		cy += 56
+		shown := 0
 		for k, s := range lib {
-			if k == 4 {
+			if shown == 4 {
 				break
 			}
+			if s.OtherTitle {
+				continue
+			}
+			shown++
 			idx := len(b.Stories) + k
 			if k >= len(b.Library[intel.Meta]) {
 				idx = len(b.Stories) + len(b.Library[intel.Meta]) + (k - len(b.Library[intel.Meta]))
@@ -1388,6 +1400,18 @@ func afkRows(b briefing.Briefing, rows []briefing.CatchRow) []briefing.CatchRow 
 		return fresh
 	}
 	return rows
+}
+
+// ownTitles: without another title's posts (the player chose titles; those
+// stay for Patch Notes and the menu, D27; QA v0.94.3).
+func ownTitles(ss []briefing.Story) []briefing.Story {
+	out := ss[:0:0]
+	for _, s := range ss {
+		if !s.OtherTitle {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 // noVideoRows: no video and no developer-platform post in the AFK rows

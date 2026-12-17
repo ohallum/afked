@@ -125,6 +125,15 @@ func Compose(b Briefing, now time.Time) Plan {
 		break
 	}
 
+	// Another title's post (kept for the update card, Patch Notes and the
+	// menu, D27) is never a catch-up row when the player chose titles (QA
+	// v0.94.3: Black Ops 7 chosen, a Modern Warfare 4 article shown).
+	for i, s := range b.Stories {
+		if s.OtherTitle {
+			use(i)
+		}
+	}
+
 	// 2. The latest patch, when it's new to this player: the conclusion
 	// (counts and the single biggest sized change), details on expand.
 	if b.LatestPatch != nil && b.LatestPatchNew {
@@ -2000,6 +2009,10 @@ func SizedChanges(s Story) []string { return sizedLines(s) }
 // latest update (founder, 2026-12-16: "the update changes … should always
 // be the top thing"): the TL;DR, else its named, sized changes, else its
 // highlights that carry numbers, else its first highlights. At most n.
+// PatchFirstLines: a patch card's lines come from the patch post itself,
+// never from a press story clustered with it (INTEL-RULES; QA v0.94.3:
+// PC Gamer's "They spent about 92 hours grinding XP" sat inside Path of
+// Exile 2's 1.0 card, 2 builds).
 func PatchFirstLines(p *Story, n int) []string {
 	if p == nil {
 		return nil
@@ -2055,12 +2068,13 @@ func PatchFirstLines(p *Story, n int) []string {
 		add(NamedChangeLines(p.Highlights))
 	}
 	if len(out) == 0 {
-		if sum := CardSummary(*p); sum != "" {
+		if sum := CardSummary(ownFacts(*p)); sum != "" {
 			add([]string{sum})
 		}
 	}
 	if len(out) == 0 {
-		add(PatchTLDR(p))
+		own := ownFacts(*p)
+		add(PatchTLDR(&own))
 	}
 	if len(out) == 0 {
 		var num []string

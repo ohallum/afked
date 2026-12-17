@@ -75,6 +75,12 @@ type Item struct {
 	Sponsor   string    `json:"sponsor,omitempty"`  // advertiser name, sponsored items only
 	Official  bool      `json:"official,omitempty"` // from the publisher/developer (vs community/press)
 	Kind      string    `json:"kind,omitempty"`     // official | community | press | video (provenance chip)
+	// OtherTitle: about a title of the game the player didn't choose, kept
+	// only because it's patch notes or a meta/loadout post (D27: the
+	// update card, Patch Notes and the menu cover every title). The
+	// briefing's news, catch-up and "For <game>" rows leave it out (QA
+	// v0.94.3: BO7 chosen, an MW4 article on the card). Never stored.
+	OtherTitle bool `json:"-"`
 	// Highlights are the concrete changes extracted from the full post
 	// ("Damage reduced from 38 to 34"), shown instead of the intro paragraph.
 	Highlights []string `json:"highlights,omitempty"`

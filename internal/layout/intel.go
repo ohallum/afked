@@ -224,7 +224,7 @@ func intelModes(m Measurer, b briefing.Briefing, st UIState, x, y, w float64) ([
 	f := FontSmallB
 	h := 26.0
 	if ps := b.Intel.Pins; ps != nil && ps.Filter {
-		return titleChips(m, b, x, y, w)
+		return nil, nil, 0 // the title bar under the page heading has them
 	}
 	labels := []string{"All"}
 	vals := []string{""}
@@ -414,7 +414,28 @@ func intelHasPicks(b briefing.Briefing, now time.Time) bool {
 // titleChips: a hub's titles as toggles (audit 2026-12-14 P0-3: "filter
 // offers titles (BO7 / MW4 / Warzone / BO6)", not modes). Lit: the titles
 // in effect (yours, else what the install plays); none lit = every title.
-func titleChips(m Measurer, b briefing.Briefing, x, y, w float64) ([]Op, []Hit, float64) {
+// titleBar: the title choice on its own row, under the page heading
+// (QA v0.94.3: Call of Duty's BO7 / WZ / MW4 / BO6 / CDL buttons were only
+// on the "For Call of Duty" card, which a title choice can empty; they
+// belong on the briefing and on Watch). Zero height for games without a
+// title choice.
+func titleBar(m Measurer, b briefing.Briefing, w float64) ([]Op, float64, []Hit) {
+	if b.Intel == nil || b.Intel.Pins == nil || !b.Intel.Pins.Filter {
+		return nil, 0, nil
+	}
+	ops, hits, total := titleChipsMax(m, b, 0, 0, w, 0.82)
+	if total == 0 {
+		return nil, 0, nil
+	}
+	lbl := "All titles"
+	if len(b.Titles) > 0 {
+		lbl = "Showing " + strings.Join(b.Titles, ", ")
+	}
+	ops = append(ops, Op{Kind: OpText, X: 2, Y: (26 - lineH(FontSmall)) / 2, Text: line1(m, lbl, FontSmall, w-total-12), Font: FontSmall, Color: Theme.Text2})
+	return ops, 26, hits
+}
+
+func titleChipsMax(m Measurer, b briefing.Briefing, x, y, w, maxFrac float64) ([]Op, []Hit, float64) {
 	T := Theme
 	f := FontSmallB
 	h := 26.0
@@ -442,7 +463,7 @@ func titleChips(m Measurer, b briefing.Briefing, x, y, w float64) ([]Op, []Hit, 
 		ws = append(ws, lw)
 		total += lw
 	}
-	if total > w*0.7 {
+	if total > w*maxFrac {
 		return nil, nil, 0
 	}
 	cx := x + w - total

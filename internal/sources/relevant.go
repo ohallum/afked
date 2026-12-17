@@ -62,8 +62,11 @@ func Relevant(cat *catalog.Catalog, key, edition string, chosen []string, items 
 		// the update card and the menu cover the whole game (founder,
 		// 2026-12-16, QA v0.93.9 B122/B126: "Black Ops 7 only" left Call
 		// of Duty with no patch card and two tabs).
-		if len(titles) > 0 && !pins.Keeps(titles, it.Title) && !(it.Kind != "video" && reWholeGame.MatchString(it.Title)) {
-			continue
+		if len(titles) > 0 && !pins.Keeps(titles, it.Title) {
+			if it.Kind == "video" || !reWholeGame.MatchString(it.Title) {
+				continue
+			}
+			it.OtherTitle = true // names another title only
 		}
 		// Posts for game developers (Roblox's DevForum) are not for players:
 		// never in a briefing (QA v0.94.0 B127).

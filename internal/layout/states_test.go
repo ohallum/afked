@@ -145,7 +145,7 @@ func TestPinControl(t *testing.T) {
 	// Call of Duty's titles are chips now (audit 2026-12-14 P0-3): BO7,
 	// BO6, MW4, Warzone, the install's lit; each toggles.
 	cod := briefing.Briefing{GameName: "Call of Duty", Intel: catalog.ProfileFor("steam-1938090"), Titles: []string{"Black Ops 7", "Warzone"}}
-	ops2, hits2, _ := titleChips(ApproxMeasurer{}, cod, 0, 0, 700)
+	ops2, _, hits2 := titleBar(ApproxMeasurer{}, cod, 700)
 	tx := opsText(ops2)
 	for _, want := range []string{"BO7", "BO6", "MW4", "WZ", "CDL"} {
 		if !strings.Contains(tx, want) {

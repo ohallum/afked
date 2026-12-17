@@ -406,7 +406,7 @@ func BuildForState(cat *catalog.Catalog, g *catalog.Game, id, name string, all [
 	all = sources.Relevant(cat, id, "", gs.Intel.Pins, all)
 	return briefing.Build(briefing.Input{GameKey: id, GameName: name, Items: all, Game: gs, Settings: store.DefaultSettings(),
 		Now: now, CachedAt: now, SteamAppID: g.SteamAppID, Discover: intel.Recommend(cat, id, nil, 3),
-		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(cat, id), MetaStats: liveMetaStats(id, now), EntityIcons: liveEntityIcons(id), Intel: cat.ProfileForKey(id), Status: g.Status})
+		GameTerms: terms, OtherGames: others, Subreddits: g.Subreddits, Communities: verifiedCommunities(cat, id), MetaStats: liveMetaStats(id, now), EntityIcons: liveEntityIcons(id), Intel: cat.ProfileForKey(id), Status: g.Status, IntelPrefs: gs.Intel})
 }
 
 // Live fetches one game's approved sources and builds its real briefing

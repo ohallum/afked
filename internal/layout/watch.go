@@ -108,6 +108,11 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 		y += h
 	}
 	favs := favSet(st)
+	// The game's title choice, as on the briefing (QA v0.94.3: Call of
+	// Duty's Watch page had no title buttons).
+	if tops, th, thits := titleBar(m, b, w); th > 0 {
+		add(tops, th+12, thits)
+	}
 	switch st.TabFilter {
 	case "fav":
 		add(favoritesView(m, b, st, w, now, false))
