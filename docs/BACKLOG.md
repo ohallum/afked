@@ -70,6 +70,8 @@
 - **R4 counts and R5 series collapse ("Anastasya trailers (6 clips)"):** partly covered by the existing skeleton dedupe; the "(N clips)" label is not done.
 - **P2 copy:** "N minutes away" next to "All caught up", the "expect the meta to shift" line, the share CTA once per session, and hotfix labels.
 
+- **Waiting on Ubisoft: Siege named changes** (founder sending the permission request, 2026-12-16 6:29 PM). Today `ubisoft-r6-news` is headlines only (`titlesOnly`), because Ubisoft's Terms of Use §9 bar reproducing content without permission. If Ubisoft says yes: set `titlesOnly` to false for `ubisoft-r6-news` in `internal/catalog/catalog.json`, record the permission in docs/SOURCES.md, and the next build shows "Osa: Talon-8 Shield count 2 → 3"-style lines. If no: stays headlines + link.
+
 ## P2: refinement
 | # | Item | Effort |
 |---|---|---|
