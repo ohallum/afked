@@ -49,7 +49,7 @@ jobs:
           go test -c -o before.test.exe ./internal/winapi
           $fails = 0
           foreach ($i in 1..10) {
-            .\before.test.exe -test.run TestDispatchSurvivesStackGrowthInTheWindowProc -test.count 1 2>&1 | Select-Object -Last 3
+            .\before.test.exe '-test.run=TestDispatchSurvivesStackGrowthInTheWindowProc' '-test.count=1' '-test.v' 2>&1 | Select-Object -Last 3
             if ($LASTEXITCODE -ne 0) { $fails++; "run ${i}: exit $LASTEXITCODE" }
           }
           "BEFORE THE FIX: $fails of 10 runs crashed or failed"
@@ -60,7 +60,7 @@ jobs:
           go test -c -o winapi.test.exe ./internal/winapi
           $fails = 0
           foreach ($i in 1..10) {
-            .\winapi.test.exe -test.run TestDispatchSurvivesStackGrowthInTheWindowProc -test.count 1 2>&1 | Select-Object -Last 3
+            .\winapi.test.exe '-test.run=TestDispatchSurvivesStackGrowthInTheWindowProc' '-test.count=1' '-test.v' 2>&1 | Select-Object -Last 3
             if ($LASTEXITCODE -ne 0) { $fails++; "run ${i}: exit $LASTEXITCODE" }
           }
           "WITH THE FIX: $fails of 10 runs crashed or failed"
