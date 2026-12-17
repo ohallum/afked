@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.94.4",
+  "date": "2026-12-16",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Fixed a crash that could close AFKed while it opened a game's briefing."
+   },
+   {
+    "kind": "new",
+    "text": "Call of Duty's title buttons now sit at the top of the briefing and the Watch page, and a chosen title hides the others' news."
+   },
+   {
+    "kind": "fix",
+    "text": "Official Steam posts now credit the studio that wrote them (Psyonix for Rocket League)."
+   },
+   {
+    "kind": "fix",
+    "text": "Patch notes no longer appear under Coming up, and dates from official news pages show the same day in every time zone."
+   }
+  ]
+ },
+ {
   "version": "0.94.3",
   "date": "2026-12-16",
   "changes": [

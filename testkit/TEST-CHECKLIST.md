@@ -497,3 +497,13 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 ## BD. v0.94.3: no exits across a pass
 1. Open all 30 games in one session, closing each briefing with Time to Play. AFKed never exits; crash.log has no "ended without shutting down".
 2. afked.log "briefing shown" lines: the "gdi N" count stays roughly flat (under 1,000) across the pass.
+
+## BE. v0.94.4: the crash's real cause (dump-proven), QA v0.94.3 items
+1. Open all 30 games in one session, closing each with Time to Play, then reopen 10 with Alt+Shift+A. AFKed never exits; crash.log has no "ended without shutting down"; Windows' Application log has no AFKed.exe Application Error.
+2. Rocket League: the top card reads "Psyonix on Steam" (or "Rocket League (Psyonix)"); Coming up lists no patch notes.
+3. Fortnite Coming up: "Winterfest · reported by Destructoid" with "Destructoid" under it, never "Destructoid · Official".
+4. Retail WoW: no empty tab; Weekly Reset (if shown) lists The Festive Feast of Winter Veil; its card has no "▲ New This Year" line.
+5. Path of Exile 2: the 1.0 card has no "92 hours grinding" line.
+6. Call of Duty with "Black Ops 7" chosen: BO7 / WZ / MW4 / BO6 / CDL buttons under "Back from AFK" and on the Watch page; no Modern Warfare 4 article on Discover; Patch Notes still lists every title.
+7. Rainbow Six Siege: Y11S4.1 Patch Notes dated Dec 15.
+8. Watch (after the 09:17 UTC video job): count the list on each of the 30 games.
