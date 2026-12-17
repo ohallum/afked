@@ -73,7 +73,7 @@ func TestCatchUpSumsUp(t *testing.T) {
 	wz := Story{Item: sources.Item{Title: "Call of Duty: Warzone Season 1 Reloaded Patch Notes", GameKey: "steam-1938090",
 		Highlights: []string{"Hunter: Decreased the enemy detection radius from 30 meters to 22 meters", "This adjustment affects the maximum distance at which nearby enemies can be detected by the Perk"}},
 		Facts: []intel.Fact{f("buff", "Extreme Resurgence: Increased the number of squads on Zodiac and Rebirth Island from 11 to 25 in Quads"), f("nerf", "Hunter: Decreased the enemy detection radius from 30 meters to 22 meters")}}
-	if got := DistillStory(wz); got != "▲ Extreme Resurgence 11 → 25 (+127%) · ▼ Hunter perk 30m → 22m (−27%)" {
+	if got := DistillStory(wz); got != "▲ Extreme Resurgence: number of squads on Zodiac and… 11 → 25 (+127%) · ▼ Hunter perk: enemy detection radius 30m → 22m (−27%)" {
 		t.Errorf("Warzone: %q", got)
 	}
 	if got := StorySummary(wz); !strings.Contains(got, "Hunter perk") {
@@ -116,5 +116,33 @@ func TestClassNeverCarriesWrong(t *testing.T) {
 	}
 	if AbilityClass("Arcane Shot") != "Hunter" || AbilityClass("Arcane Missiles") != "Mage" || AbilityClass("a new mount") != "" {
 		t.Fatal("ability lookup")
+	}
+}
+
+// QA v0.94.5: Marvel Rivals' buffs and nerfs said "▲ VANGUARD, Captain
+// America 45 → 50 (+11%), VANGUARD, …": the notes' role label instead of
+// the ability, and every change on one run-on line. Each change names its
+// hero and what changed, old → new, one line each.
+func TestBalanceLinesNameHeroAndAbility(t *testing.T) {
+	f := func(kind, text string) intel.Fact { return intel.Fact{Kind: kind, Text: text} }
+	mr := Story{Item: sources.Item{Title: "Marvel Rivals Version 20261211 Balance Post", GameKey: "steam-2767030"},
+		Facts: []intel.Fact{
+			f("buff", "VANGUARD, Captain America: Increase Sentinel Strike shield throw damage from 45 to 50"),
+			f("nerf", "VANGUARD, Peni Parker: Reduce Bionic Spider-Nest Health from 350 to 300"),
+			f("buff", "DUELIST, Black Cat: Reduce Mento-Fish Fortune cost from 300 to 200"),
+		}}
+	got := DistillStory(mr)
+	for _, want := range []string{"▲ Captain America: Sentinel Strike shield throw damage 45 → 50 (+11%)", "▼ Peni Parker: Bionic Spider-Nest Health 350 → 300 (−14%)", "▲ Black Cat: Mento-Fish Fortune cost 300 → 200"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in %q", want, got)
+		}
+	}
+	if strings.Contains(got, "VANGUARD") || strings.Contains(got, "DUELIST") {
+		t.Errorf("role label in %q", got)
+	}
+	for _, part := range strings.Split(got, " · ") {
+		if !strings.HasPrefix(part, "▲ ") && !strings.HasPrefix(part, "▼ ") {
+			t.Errorf("a change without its own arrow: %q in %q", part, got)
+		}
 	}
 }

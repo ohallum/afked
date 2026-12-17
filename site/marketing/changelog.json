@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.94.6",
+  "date": "2026-12-17",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "WoW Forever leads with the newest hotfix, and Patch Notes always stays in view in the tab row"
+   },
+   {
+    "kind": "fix",
+    "text": "Call of Duty keeps its Patch Notes tab for every mode when you choose a title"
+   },
+   {
+    "kind": "fix",
+    "text": "Balance lines name the hero and ability, old to new, one line each"
+   },
+   {
+    "kind": "fix",
+    "text": "Battlefield 6 shows its newest game update"
+   }
+  ]
+ },
+ {
   "version": "0.94.5",
   "date": "2026-12-17",
   "changes": [

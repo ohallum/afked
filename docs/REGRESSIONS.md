@@ -629,3 +629,10 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-17 | Oblivion Remastered has no Watch button (founder decision Dec 16); other games keep it | internal/layout:TestOblivionHasNoWatchButton |
 | 2026-12-17 | Rust's Watch and news keep Rust the game, not the programming language ("Laravel Rust for PHP Developers") | internal/catalog:TestRustIsTheGameNotTheLanguage |
 | 2026-12-17 | Video searches steer off the game's siblings ("World of Warcraft" returned only WoW Forever videos, "pubg" only PUBG Mobile; the app listed none of them); PUBG titles that say "PUBG" count as the game | cmd/videosnap:TestSearchesSteerOffSiblings |
+| 2026-12-17 | R15: a living post (same URL, retitled daily) shows only its newest copy, in either order (WoW Forever led with Dec 15 when Dec 16 was cached) | internal/briefing:TestOnlyTheNewestCopyOfALivingPost |
+| 2026-12-17 | R15: a later fetch of an older copy never replaces the cached newer one | internal/app:TestStaleCopyOfALivingPostNeverReturns |
+| 2026-12-17 | R15: with Black Ops 7 chosen, the Patch Notes tab and its all-modes notes stay (v0.94.5 hid them) | internal/validate:TestChosenTitleHidesOtherTitlesOnTheBriefing |
+| 2026-12-17 | R15: Patch Notes never scrolls out of the tab row (WoW Forever's Events & Resets pushed it behind ›) | internal/layout:TestPatchNotesTabAlwaysInView |
+| 2026-12-17 | R15: a row that does not fit uses short tab names first ("Raids" for "Raids & Dungeons"), so every tab stays in view | internal/layout:TestShortTabNames |
+| 2026-12-17 | R15: Marvel Rivals' buffs and nerfs name hero and ability, old → new, one line each; no "VANGUARD," | internal/briefing:TestBalanceLinesNameHeroAndAbility |
+| 2026-12-17 | R15: "GAME UPDATE 2.1.3.0" is a patch without Steam's tag; "Map Service Report - Update 44.2" is not | internal/sources:TestVersionedUpdateIsAPatch |

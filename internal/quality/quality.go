@@ -43,6 +43,10 @@ const (
 // ("First draw time increased", "Decreased damage to 13", "Damage 8 → 12").
 var reUnnamedChange = regexp.MustCompile(`(?i)^(increased|decreased|reduced|raised|lowered|damage|cooldown|duration|range|health|cost|first draw|fire rate|reload|ability|movement speed)\b`)
 
+// reRoleLabelLead: a notes section's label instead of the change (QA
+// v0.94.5: "▲ VANGUARD, Captain America 45 → 50").
+var reRoleLabelLead = regexp.MustCompile(`^[A-Z]{3,}( [A-Z]{3,})*, `)
+
 // Rules lists every rule with what it means (report headings).
 var Rules = []struct{ ID, What string }{
 	{RCardGameplay, "30-second card rows are gameplay (balance or content), never trailers, store, events, esports, videos or news"},
@@ -202,7 +206,7 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 				if !ok {
 					t = strings.TrimPrefix(l, "▼ ")
 				}
-				if !briefing.ChangeLineOK(t) || reUnnamedChange.MatchString(t) {
+				if !briefing.ChangeLineOK(t) || reUnnamedChange.MatchString(t) || reRoleLabelLead.MatchString(t) {
 					add(RChangeNamed, "%s: %q", sc.Tab.Label, clip(l))
 				}
 			}

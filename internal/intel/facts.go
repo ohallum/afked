@@ -226,10 +226,18 @@ func EndDate(it sources.Item, now time.Time) time.Time { return endDate([]source
 // where the line was, not what changed (founder review 2026-12-12).
 var reSectionLabel = regexp.MustCompile(`(?i)^(hotfix(es)?|bug ?fixes|fixes|general|developers?[’']? notes|dev notes|patch notes|notes|changes|updates?)\s*:\s+`)
 
+// reCapsHeading: an all-caps heading, a comma, then the named change.
+var reCapsHeading = regexp.MustCompile(`^[A-Z][A-Z&/ ]{2,}[A-Z],\s+([A-Z0-9][^:]*[a-z][^:]*:.+)$`)
+
 // StripSectionLabel drops a generic section label from the start of a line.
 func StripSectionLabel(s string) string {
 	for i := 0; i < 3; i++ { // "Hotfixes: Developers' notes: …" has two
 		t := reLeadIn.ReplaceAllString(stripSectionLabel(reSectionLabel.ReplaceAllString(s, "")), "")
+		// A notes heading run into the line ("VANGUARD, Captain America:
+		// Increase…", "PERKS, Hunter: Decreased…"; QA v0.94.5).
+		if m := reCapsHeading.FindStringSubmatch(t); m != nil {
+			t = m[1]
+		}
 		if t == s || len(t) < 12 {
 			break
 		}

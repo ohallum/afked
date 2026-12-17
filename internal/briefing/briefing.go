@@ -525,11 +525,53 @@ func Build(in Input) Briefing {
 	return b
 }
 
+// newestPerURL: a living post (Blizzard's WoW: Forever hotfixes keep one
+// article URL, retitled each day) is the newest version only. Older copies
+// (an earlier fetch, a feed's stale CDN copy) leave the briefing (QA
+// v0.94.5: the card led with "Hotfixes - December 15" while the December
+// 16 version of the same article was in the cache).
+func newestPerURL(items []sources.Item) []sources.Item {
+	newest := map[string]time.Time{}
+	for _, it := range items {
+		if k := LivingPostKey(it); k != "" {
+			if t, ok := newest[k]; !ok || it.Published.After(t) {
+				newest[k] = it.Published
+			}
+		}
+	}
+	out := items[:0:0]
+	for _, it := range items {
+		if t, ok := newest[LivingPostKey(it)]; ok && it.Published.Before(t) {
+			continue
+		}
+		out = append(out, it)
+	}
+	return out
+}
+
+// LivingPostKey: one post a site keeps rewriting under the same address
+// and nearly the same title (Blizzard's "WoW: Forever Hotfixes - December
+// 15" became "… December 16" at the same URL, QA v0.94.5): the URL and
+// the title's first three words. "" for an undated item or one with no URL,
+// so different stories that share a listing page never collapse.
+func LivingPostKey(it sources.Item) string {
+	if it.URL == "" || it.Undated || it.Published.IsZero() {
+		return ""
+	}
+	var w []string
+	for _, f := range strings.FieldsFunc(strings.ToLower(it.Title), func(r rune) bool { return !unicode.IsLetter(r) }) {
+		if w = append(w, f); len(w) == 3 {
+			break
+		}
+	}
+	return it.URL + "\x00" + strings.Join(w, " ")
+}
+
 func build(in Input) Briefing {
 	// Text cached before a cleaning fix still shows clean (founder,
 	// 2026-12-14: "Winterspring Blood Sample ()" in a stored highlight).
 	var undated []string
-	in.Items = capGeneralSites(in.Items, in.Now)
+	in.Items = newestPerURL(capGeneralSites(in.Items, in.Now))
 	if len(in.Items) > 0 {
 		items := make([]sources.Item, 0, len(in.Items))
 		for _, it := range in.Items {
@@ -1241,7 +1283,7 @@ func latestPatch(in Input) (*Story, bool) {
 	bestTrust := -1
 	for i := range in.Items {
 		it := &in.Items[i]
-		if it.OtherTitle || it.Category != sources.CatPatch || intel.IsTestRealm(it.Title) || reFuturePatch.MatchString(it.Title) || reNotAPatch.MatchString(it.Title) || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || it.Published.After(in.Now.Add(24*time.Hour)) {
+		if !(it.Category == sources.CatPatch || (it.Category == sources.CatUpdate && it.Official && sources.IsVersionUpdate(it.Title))) || intel.IsTestRealm(it.Title) || reFuturePatch.MatchString(it.Title) || reNotAPatch.MatchString(it.Title) || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || it.Published.After(in.Now.Add(24*time.Hour)) {
 			continue // a patch that isn't live yet is never "the latest patch"
 		}
 		tr := 0
@@ -2346,6 +2388,12 @@ func changeItem(f intel.Fact) (item, k string) {
 	// With its size when the source states it (tester audit
 	// 2026-12-12: "Sentinel Strike" with no numbers).
 	item = subj
+	if what := changedWhat(f.Text); q.Numeric && what != "" && !strings.Contains(strings.ToLower(subj), strings.ToLower(what)) {
+		// "Captain America: Increase Sentinel Strike shield throw damage
+		// from 45 to 50": the hero and what changed (QA v0.94.5).
+		subj = subj + ": " + what
+		k = strings.ToLower(subj)
+	}
 	if c := q; c.Numeric && c.Subject != "" && !intel.GenericStat(c.Subject) && (simpleSize(f.Text) || c.UpTo) {
 		c.Subject = subj // "Power Word: Shield", not "… Shield shield"
 		item = strings.TrimSpace(intel.StripSectionLabel(c.Compact()))

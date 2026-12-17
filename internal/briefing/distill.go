@@ -3,6 +3,7 @@ package briefing
 import (
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 
 	"afked/internal/intel"
@@ -310,12 +311,19 @@ func sizedChanges(facts []intel.Fact) string {
 		if subj == "" {
 			continue // names nothing: dropped (audit P0-5)
 		}
+		subj = stripRoleLabel(subj)
 		line := subj
 		if q.Numeric {
 			// With numbers, say what the numbers are ("Groot: Thorned
 			// Spores damage 10 → 12", not "Groot 10 → 12").
-			if full := strings.Join(strings.Fields(q.Subject), " "); full != "" && len(full) > len(subj) && strings.HasPrefix(strings.ToLower(full), strings.ToLower(subj)) && len([]rune(full)) <= 48 {
+			full := strings.TrimRight(stripRoleLabel(strings.Join(strings.Fields(q.Subject), " ")), ": ")
+			if full != "" && len(full) > len(subj) && strings.HasPrefix(strings.ToLower(full), strings.ToLower(subj)) && len([]rune(full)) <= 48 {
 				line = full
+			} else if what := changedWhat(f.Text); what != "" {
+				// "Hero: Increase Sentinel Strike shield throw damage from
+				// 45 to 50": the hero and what changed (QA v0.94.5: Marvel
+				// Rivals' lines said only "VANGUARD, Captain America").
+				line = strings.TrimRight(subj, ": ") + ": " + what
 			}
 			line = strings.TrimRight(line, ": ")
 			if v := q.Values(); v != "" {
@@ -336,23 +344,74 @@ func sizedChanges(facts []intel.Fact) string {
 			down = append(down, line)
 		}
 	}
+	// A bare name beside a sized change to the same thing says nothing
+	// more (Slay the Spire 2: "▼ Fool" over "▼ Fool 20 → 16").
+	bare := func(xs []string) []string {
+		var out []string
+		for _, x := range xs {
+			dup := false
+			for _, o := range append(append([]string{}, up...), down...) {
+				dup = dup || (o != x && strings.HasPrefix(o, x+" ") && reAnyDigit.MatchString(o))
+			}
+			if !dup {
+				out = append(out, x)
+			}
+		}
+		return out
+	}
+	up, down = bare(up), bare(down)
+	// Sized changes first: the three shown carry their numbers.
+	sized := func(xs []string) []string {
+		sort.SliceStable(xs, func(i, j int) bool { return reAnyDigit.MatchString(xs[i]) && !reAnyDigit.MatchString(xs[j]) })
+		return xs
+	}
+	up, down = sized(up), sized(down)
 	if len(up)+len(down) < 2 {
 		return ""
 	}
-	list := func(xs []string) string {
-		if len(xs) > 3 {
-			return strings.Join(xs[:3], ", ") + fmt.Sprintf(" and %d more", len(xs)-3)
-		}
-		return strings.Join(xs, ", ")
-	}
+	// One change a line, each with its arrow (QA v0.94.5: "one line each").
 	var parts []string
-	if len(up) > 0 {
-		parts = append(parts, "▲ "+list(up))
+	list := func(mark string, xs []string) {
+		for k, x := range xs {
+			if k == 3 {
+				parts[len(parts)-1] += fmt.Sprintf(" (+%d more)", len(xs)-3)
+				return
+			}
+			parts = append(parts, mark+" "+x)
+		}
 	}
-	if len(down) > 0 {
-		parts = append(parts, "▼ "+list(down))
-	}
+	list("▲", up)
+	list("▼", down)
 	return strings.Join(parts, " · ")
+}
+
+// reRoleLabel: a notes section's all-caps label run into the subject
+// ("VANGUARD, Captain America", "DUELIST, Black Cat").
+var reRoleLabel = regexp.MustCompile(`^[A-Z][A-Z&/ ]{2,}[A-Z],\s+([A-Z0-9][^,]*[a-z].*)$`)
+
+func stripRoleLabel(s string) string {
+	if m := reRoleLabel.FindStringSubmatch(strings.TrimSpace(s)); m != nil {
+		return m[1]
+	}
+	return s
+}
+
+// reChangedWhat: "…: Increase Sentinel Strike shield throw damage from 45
+// to 50" → "Sentinel Strike shield throw damage".
+var reChangedWhat = regexp.MustCompile(`(?i):\s*(?:[^:,]{0,60},\s*)?(?:increase[sd]?|reduce[sd]?|decrease[sd]?|raise[sd]?|lower(?:s|ed)?|adjust(?:s|ed)?|change[sd]?|buff(?:s|ed)?|nerf(?:s|ed)?)\s+(?:the\s+)?(.+?)\s+(?:from|to)\s+[-+]?\d`)
+
+// changedWhat: what a "Verb X from a to b" change changes, in at most six
+// words; "" when the line isn't worded that way.
+func changedWhat(text string) string {
+	m := reChangedWhat.FindStringSubmatch(text)
+	if m == nil {
+		return ""
+	}
+	w := strings.Fields(m[1])
+	if len(w) > 6 {
+		return strings.Join(w[:6], " ") + "…"
+	}
+	return strings.Join(w, " ")
 }
 
 // GoodSubject: a change's subject a line can lead with (audit 2026-12-14
@@ -405,7 +464,8 @@ func init() {
 		vehicle vehicles vehicle's secondary primary weapon weapons gun guns ability abilities item items
 		fog density brightness first draw pick-up pickup deploy deployment enter exit initialization state disabled enabled general overall
 		value values amount number scaling ratio multiplier falloff headshot body limb critical crit chance per stack stacks level levels rank ranks
-		cost costs price resource tick ticks interval delay window threshold cap caps limit limits new old now`) {
+		cost costs price resource tick ticks interval delay window threshold cap caps limit limits new old now
+		taken dealt received healing heal shield shields hits hit required`) {
 		genericWords[w] = true
 	}
 }

@@ -186,9 +186,15 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 				maxL = 4
 			}
 		} else if strings.HasPrefix(r.Text, "▲ ") || strings.HasPrefix(r.Text, "▼ ") || strings.Contains(r.Text, " is live: ▲") || strings.Contains(r.Text, " is live: ▼") {
-			parts = strings.Split(r.Text, " · ▼ ")
-			if len(parts) == 2 {
-				parts[1] = "▼ " + parts[1]
+			// One change a line: each part carries its own arrow (QA
+			// v0.94.5); older rows joined a side's changes with commas.
+			parts = nil
+			for _, p := range strings.Split(r.Text, " · ") {
+				if len(parts) > 0 && !strings.HasPrefix(p, "▲ ") && !strings.HasPrefix(p, "▼ ") {
+					parts[len(parts)-1] += " · " + p
+					continue
+				}
+				parts = append(parts, p)
 			}
 			maxL = 8 // whole: the summary is the row's point
 			if open {

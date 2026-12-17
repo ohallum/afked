@@ -8,6 +8,19 @@
 
 
 
+## 2026-12-17: v0.94.6 RC (regressions only; first build through the pre-ship QA gate)
+- **WoW Forever:**
+  - The living hotfix post shows only its newest copy, in either arrival order; the cause was reproduced.
+  - Patch Notes never scrolls out of the tab row.
+- **Call of Duty:** the "Patch Notes · All modes" tab is restored with BO7 chosen; the top card stays title-only.
+- **Balance lines:** all-caps notes headings are stripped from every change ("VANGUARD,", "PERKS,", "ALL PLATFORMS,"). Changes name what changed, one line each on Discover. The R9 check is tightened.
+- **Battlefield 6:** 2.1.3.0 counts as a patch (versioned updates).
+- **Process (founder, 2026-12-17):**
+  - One theme per build. Watch and Fortnite are already built and wait for the next builds.
+  - `release.sh --rc` stops at a CI-green RC with its kit; `--promote` runs after the QA bot's pass.
+  - CI prints the full-catalog quality report into the job log every build.
+- **Checks:** 70-game before/after compare on the founder's cache. Rule R15. Cost: $0.
+
 ## 2026-12-17: v0.94.5 (QA v0.94.4: crash held; Watch counted the app's way, BF6 logo, BO7 card, no videos on Discover)
 - Founder's v0.94.4 pass: 0 exits in ~100 min. Remaining items traced on his data: his app's video list was 9 h old (12 h cache); the video job's "worth watching" count differed from the app's (editions, game naming); BF6's Steam logo varies by 10 levels (old flat test allowed 6); D27 kept Warzone notes on a BO7 card.
 - Fixed: 2 h list refresh; job counts with the app's code per edition and title; 99%-one-colour placeholder rule + cached copies dropped; chosen title owns the patch card; no video cards on Discover (founder, overrides D28); Oblivion without Watch; Rust excludes the programming language.

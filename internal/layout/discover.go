@@ -129,7 +129,7 @@ func discoverFold(m Measurer, b briefing.Briefing, st UIState, shown map[int]boo
 		put([]Op{{Kind: OpText, X: 0, Y: 4, Text: "Patches & developer news", Font: Font{Size: 18, Line: 24, Weight: 700}, Color: T.Text},
 			{Kind: OpLine, X: 0, Y: 36, W: w, H: 1, Fill: T.Divider}}, 38, nil)
 	}
-	if b.LatestPatch != nil && !shown[briefing.PatchIndex] {
+	if b.LatestPatch != nil && !b.LatestPatch.OtherTitle && !shown[briefing.PatchIndex] {
 		head()
 		put(latestPatchCard(m, b, st, w, now))
 	}

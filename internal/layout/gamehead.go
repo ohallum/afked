@@ -231,6 +231,43 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	}
 	first, last := 0, len(cells)-1
 	const arrowW = 26.0
+	if total > right-left {
+		// A row that doesn't fit uses each tab's short name first ("Raids"
+		// for "Raids & Dungeons", "Patch Notes" for "Patch Notes · All
+		// modes"), so every tab stays in view (QA v0.94.5: WoW Forever's
+		// Patch Notes went behind "›").
+		short := 0.0
+		for k := range cells {
+			if sl := shortTabLabel(cells[k].t.label); sl != cells[k].t.label {
+				cells[k].t.label = sl
+				lw := m.Width(sl, tf)
+				cells[k].tw += lw - cells[k].lw
+				cells[k].lw = lw
+			}
+			short += cells[k].tw
+		}
+		total = short
+	}
+	if total > right-left && len(cells) > 2 {
+		// Patch Notes never scrolls out of view (QA v0.94.5: WoW Forever's
+		// Events & Resets filled and pushed it behind "›"): on a row that
+		// doesn't fit, it moves to just after Discover.
+		pid := secIndex("updates") + 1
+		for k := 2; k < len(cells); k++ {
+			if cells[k].t.id == pid {
+				pc := cells[k]
+				copy(cells[2:k+1], cells[1:k])
+				cells[1] = pc
+				switch {
+				case active == k:
+					active = 1
+				case active >= 1 && active < k:
+					active++
+				}
+				break
+			}
+		}
+	}
 	if total > right-left && len(cells) > 1 {
 		viewW := right - left - 2*arrowW
 		fits := func(a, b int) bool {
@@ -325,4 +362,15 @@ func logoFit(st UIState, url string, w, h float64) (float64, float64, bool) {
 	}
 	sc := math.Min(w/float64(iw), h/float64(ih))
 	return float64(iw) * sc, float64(ih) * sc, true
+}
+
+// shortTabLabel: a tab's name without its second half ("Builds &
+// Talents" → "Builds", "Patch Notes · All modes" → "Patch Notes").
+func shortTabLabel(s string) string {
+	for _, sep := range []string{" · ", " & ", " and "} {
+		if i := strings.Index(s, sep); i > 0 {
+			s = s[:i]
+		}
+	}
+	return s
 }

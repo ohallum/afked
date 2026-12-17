@@ -140,6 +140,16 @@ var (
 	reUpdate = regexp.MustCompile(`(?i)\b(update|dlc|expansion|roadmap|out now|now available|launch(es|ed)?|release[ds]?|new (map|mode|hero|character|agent|legend|weapon))\b`)
 )
 
+// reVersionUpdate: an update named by its version ("BATTLEFIELD 6 GAME
+// UPDATE 2.1.3.0"; QA v0.94.5: it lacked Steam's patchnotes tag and was
+// filed as a content update, so Patch Notes stayed on 2.1.2.5). Only a
+// game, title or client update, or a title that starts with it: PUBG's
+// "Map Service Report - Update 44.2" is about an update, not its notes.
+var reVersionUpdate = regexp.MustCompile(`(?i)(^|\b(game|title|client)\s+)update\s+v?\d+(\.\d+){1,3}[a-z]?\b`)
+
+// IsVersionUpdate: a title naming an update by its version number.
+func IsVersionUpdate(title string) bool { return reVersionUpdate.MatchString(title) }
+
 // Classify assigns a category from the title, body and source tags.
 func Classify(title, body string, tags []string) Category {
 	for _, t := range tags {
@@ -150,7 +160,7 @@ func Classify(title, body string, tags []string) Category {
 	switch {
 	case reMaint.MatchString(title):
 		return CatMaintenance
-	case rePatch.MatchString(title):
+	case rePatch.MatchString(title) || IsVersionUpdate(title):
 		return CatPatch
 	case reSale.MatchString(title):
 		return CatSale

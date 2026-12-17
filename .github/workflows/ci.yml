@@ -63,7 +63,13 @@ jobs:
         run: go run ./cmd/qualitygate -live -out quality-report
       - name: Summary
         if: always()
-        run: cat quality-report/report.md >> "$GITHUB_STEP_SUMMARY" || true
+        # Also into the job log, where the release script and Claude read
+        # it every build (founder, 2026-12-17: full-catalog report each build).
+        run: |
+          echo "::group::AFKED-QUALITY-REPORT"
+          cat quality-report/report.md || true
+          echo "::endgroup::"
+          cat quality-report/report.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

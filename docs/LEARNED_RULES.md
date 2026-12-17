@@ -236,3 +236,17 @@ Shown on CoD, Fortnite, Minecraft, PoE2, Roblox, LoL, VALORANT, WoW (8 games: ge
 
 ## R14. Fix the class, prove it on the real page (QA v0.94.0, founder 2026-12-16)
 Shown on TFT, VALORANT, Fortnite, PUBG, Diablo IV, Roblox, WoW, PoE2 (8 games: generalized). A fix is made for the rule, not the game QA named: the "No balance changes" line never sits under any latest-update card (D4 was fixed, TFT/VAL/FN/PUBG were not). A parser change is tested on the real page's HTML (read on the founder's PC), not a guessed structure: TFT names its traits and units in a list item that holds the changes; the WoW site's card link is empty. Nothing for developers (DevForum) reaches a player's briefing. A run that ends without shutting down leaves its last action on disk, and native crashes are reported to Windows. **Check:** the R14 rows in `docs/REGRESSIONS.md`.
+
+## R15. Shared code: compare every game; judge a change by its own words (QA v0.94.5, founder 2026-12-17)
+Shown on WoW Forever, CoD, Marvel Rivals, VALORANT, Battlefield 6 (5 games: generalized).
+- **Living posts:** a site that rewrites one post at the same address (Blizzard's daily hotfixes) shows only its newest copy, whatever order the copies arrive in (`briefing.LivingPostKey`).
+- **Notes headings:** an all-caps heading run into a change ("VANGUARD, Captain America:", "PERKS, Hunter:", "ALL PLATFORMS, Warden:") is never its subject. A "Verb X from a to b" change names X ("Captain America: Sentinel Strike shield throw damage 45 → 50"). The Discover buffs and nerfs row shows one change a line.
+- **Title choice:** with a title chosen, the top card is that title's own patch or a plain "No <title> patch notes", and the Patch Notes tab keeps every title's notes (D27).
+- **Tabs:** a row that does not fit uses short tab names first ("Raids" for "Raids & Dungeons"); if it still does not fit, Patch Notes moves next to Discover. Patch Notes never scrolls out of view.
+- **Patches:** an update named by its version ("GAME UPDATE 2.1.3.0") is a patch even without the source's patch tag.
+- **Process:** before a release, every cached game is rendered with the founder's state before and after and compared line by line. A release candidate ships only after the QA bot's pre-ship screenshot pass (ACCEPTANCE_RULES.md).
+
+**Check:**
+- `R9.change-named` now also fails a line led by an all-caps heading.
+- `R4.latest-patch` covers the BF6 case.
+- The R15 rows in `docs/REGRESSIONS.md`.

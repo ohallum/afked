@@ -54,6 +54,23 @@ func TestChosenTitleHidesOtherTitlesOnTheBriefing(t *testing.T) {
 	if d := text(disc); strings.Contains(d, "Warzone Season 1 Reloaded") || !strings.Contains(d, "No Black Ops 7 patch notes") {
 		t.Errorf("BO7 briefing's patch card:\n%s", d)
 	}
+	// QA v0.94.5: the fix above also hid the Patch Notes tab. The tab
+	// keeps every title's notes ("Patch Notes · All modes", D27).
+	hdr := func(L layout.Layout) string {
+		var out []string
+		for _, o := range L.Header {
+			if o.Kind == layout.OpText {
+				out = append(out, o.Text)
+			}
+		}
+		return strings.Join(out, "\n")
+	}
+	if b.LatestPatch == nil || !strings.Contains(b.LatestPatch.Title, "Warzone") {
+		t.Errorf("BO7 chosen: Patch Notes lost the newest notes of all modes: %+v", b.LatestPatch)
+	}
+	if h := hdr(layout.Build(b, layout.UIState{Tab: 0}, layout.ApproxMeasurer{}, 700, 6000, now)); !strings.Contains(h, "Patch Notes") {
+		t.Errorf("BO7 chosen: the Patch Notes tab is gone:\n%s", h)
+	}
 	withBO7 := append(append([]sources.Item{}, items...), sources.Item{ID: "steam:3", GameKey: key, Title: "Call of Duty: Black Ops 7 Season 06 Patch Notes",
 		Source: "Steam News", Category: "patch", Official: true, Kind: "official", Published: now.AddDate(0, -2, 0), URL: "https://x/bo7",
 		Highlights: []string{"SMG damage 30 → 27"}})

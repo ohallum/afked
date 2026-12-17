@@ -515,3 +515,12 @@ Before installing, copy `%LOCALAPPDATA%\AFKed` somewhere safe (AFKed makes its o
 4. Oblivion Remastered: no Watch button.
 5. Watch on each of the 30 games (after the 09:17 and 21:17 UTC video runs): count; Rust lists no programming videos.
 6. One 30-game session with zero exits.
+
+## BG. v0.94.6 RC: regressions only (WoW Forever, Call of Duty, Marvel Rivals, Battlefield 6)
+Pre-ship pass (ACCEPTANCE_RULES.md): run on the RC before it reaches main.
+1. WoW Forever: the Latest patch card is the newest hotfix (Dec 16 or later). The tab row shows every tab with short names and no "›": Discover, Builds, Raids, Events, Patch Notes, Addons, The Tavern.
+2. Call of Duty with "Black Ops 7" chosen: "Patch Notes · All modes" tab is back; the top card stays Black Ops 7 only.
+3. Marvel Rivals: "Buffs & nerfs" shows one change a line, each naming hero and ability, old → new ("▲ Captain America: Sentinel Strike shield throw damage 45 → 50 (+11%)"); no "VANGUARD,". Same on Hero Meta and Patch Notes (no all-caps heading in any change line); VALORANT has no "ALL PLATFORMS,", CoD no "PERKS," or "BUY STATIONS,".
+4. Battlefield 6: Latest patch is Game Update 2.1.3.0 (Dec 7), not 2.1.2.5.
+5. Every other game: no tab, card or line that v0.94.5 had is missing (zero-regression rule). Rows that didn't fit now use short names (Diablo IV, TFT, PoE2, retail WoW, Hearthstone…) and most no longer need "›"; Apex and Dead by Daylight still scroll, with Patch Notes right after Discover. Watch is unchanged in this build.
+6. One 30-game session with zero exits.

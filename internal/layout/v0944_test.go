@@ -94,3 +94,46 @@ func TestOblivionHasNoWatchButton(t *testing.T) {
 		}
 	}
 }
+
+// QA v0.94.5: WoW Forever's Events & Resets filled and pushed Patch Notes
+// behind "›". On a tab row that doesn't fit, Patch Notes moves to just
+// after Discover, so it is always in view.
+func TestPatchNotesTabAlwaysInView(t *testing.T) {
+	now := time.Date(2026, 12, 16, 20, 0, 0, 0, time.UTC)
+	patch := briefing.Story{Item: sources.Item{ID: "a", Title: "Weekly Reset Hotfixes: Patch 12.1.7 Notes for December 15",
+		Category: sources.CatPatch, Official: true, Kind: "official", Published: now.Add(-20 * time.Hour)}}
+	veil := briefing.Story{Item: sources.Item{ID: "b", Title: "The Festive Feast of Winter Veil Fun Has Begun!", URL: "https://x/veil",
+		Category: "news", Official: true, Kind: "official", Published: now.Add(-30 * time.Hour)}}
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := briefing.Briefing{GameKey: "bnet-wow", GameName: "World of Warcraft", Generated: now, State: briefing.StateFresh,
+		Stories: []briefing.Story{patch, veil}, LatestPatch: &patch, Intel: cat.ProfileForKey("bnet-wow")}
+	tabs := gameTabs(b)
+	pos := -1
+	for i, td := range tabs {
+		if td.label == "Patch Notes" || strings.HasPrefix(td.label, "Patch Notes") {
+			pos = i
+		}
+	}
+	if pos < 2 {
+		t.Fatalf("setup: Patch Notes at %d in %d tabs", pos, len(tabs))
+	}
+	for _, w := range []float64{360, 420, 560, 700} {
+		L := Build(b, UIState{}, ApproxMeasurer{}, w, 1400, now)
+		if !strings.Contains(texts(Layout{Content: L.Header}), "Patch Notes") {
+			t.Errorf("width %v: Patch Notes not in the tab row: %s", w, texts(Layout{Content: L.Header}))
+		}
+	}
+}
+
+// A tab row that doesn't fit uses short names first, so every tab stays
+// in view (QA v0.94.5: WoW Forever's seven tabs).
+func TestShortTabNames(t *testing.T) {
+	for in, want := range map[string]string{"Builds & Talents": "Builds", "Patch Notes · All modes": "Patch Notes", "Raids & Dungeons": "Raids", "Optimize": "Optimize", "Meta & Loadouts · Warzone": "Meta"} {
+		if got := shortTabLabel(in); got != want {
+			t.Errorf("%q → %q, want %q", in, got, want)
+		}
+	}
+}

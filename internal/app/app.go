@@ -1385,7 +1385,16 @@ func mergeItems(fresh []sources.Item, cached *store.CachedNews) []sources.Item {
 			byID[it.ID] = it
 		}
 	}
+	newest := map[string]time.Time{}
+	for _, it := range byID {
+		if k := briefing.LivingPostKey(it); k != "" && it.Published.After(newest[k]) {
+			newest[k] = it.Published
+		}
+	}
 	for _, it := range fresh {
+		if t, ok := newest[briefing.LivingPostKey(it)]; ok && it.Published.Before(t) {
+			continue // a stale copy of a living post the cache has newer (QA v0.94.5)
+		}
 		if old, ok := byID[it.ID]; ok && it.Undated {
 			if !old.Undated {
 				continue // an earlier fetch read its real date (and its changes): keep that
