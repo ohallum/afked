@@ -1,0 +1,56 @@
+name: dump-stack
+# B136: read the faulting stack out of a crash-hunt dump on real Windows
+# (cdb + Microsoft's public symbols + go tool addr2line on the same exe).
+# The dump is too large to fetch elsewhere. Changes nothing on the repo.
+on:
+  push:
+    branches: ['dump/**']
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "crash-hunt run id", default: "49969100685" }
+      artifact: { description: "artifact name", default: "crash-hunt-page-2" }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stack:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ github.event.inputs.artifact || 'crash-hunt-page-2' }}
+          run-id: ${{ github.event.inputs.run_id || '49969100685' }}
+          github-token: ${{ github.token }}
+          path: art
+      - name: Faulting stack
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse art | Select-Object FullName, Length
+          $dmp = Get-ChildItem -Recurse art -Filter *.dmp | Select-Object -First 1
+          $exe = Get-ChildItem -Recurse art -Filter AFKed.exe | Select-Object -First 1
+          $cdb = @("${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe", "$env:ProgramFiles\Windows Kits\10\Debuggers\x64\cdb.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $cdb) { "cdb not found"; Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10" -ErrorAction SilentlyContinue; exit 1 }
+          $env:_NT_SYMBOL_PATH = "srv*$env:TEMP\sym*https://msdl.microsoft.com/download/symbols"
+          $cmds = ".ecxr; .echo ===FAULT===; r; kn 80; .echo ===HEAP===; !heap -p -a @rcx; !heap -p -a @rdx; !heap -p -a @r8; .echo ===ANALYZE===; !analyze -v; .echo ===THREADS===; ~*kn 50; q"
+          & $cdb -z $dmp.FullName -c $cmds | Tee-Object cdb.txt | Out-Null
+          "=== fault"
+          Get-Content cdb.txt | Select-String -Pattern '===FAULT===' -Context 0,110 | ForEach-Object { $_.Context.PostContext }
+          "=== heap"
+          Get-Content cdb.txt | Select-String -Pattern '===HEAP===' -Context 0,120 | ForEach-Object { $_.Context.PostContext }
+          "=== analyze"
+          Get-Content cdb.txt | Select-String -Pattern 'ExceptionCode|ExceptionAddress|FAULTING_THREAD|ERROR_CODE|FAILURE_BUCKET|SYMBOL_NAME|STACK_TEXT|heap|HEAP' | Select-Object -First 50
+          "=== AFKed frames -> Go source"
+          $rvas = Select-String -Path cdb.txt -Pattern 'AFKed\+0x([0-9a-f]+)' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
+          foreach ($rva in $rvas) {
+            $a = '0x{0:x}' -f (0x140000000 + [Convert]::ToInt64($rva, 16))
+            $o = ($a | go tool addr2line $exe.FullName) -join '  '
+            "AFKed+0x$rva  $o"
+          }
+          "=== threads"
+          Get-Content cdb.txt | Select-String -Pattern '===THREADS===' -Context 0,600 | ForEach-Object { $_.Context.PostContext }
