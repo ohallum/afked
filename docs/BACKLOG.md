@@ -85,6 +85,7 @@
 | P2-7 | Uniform empty-state rule across tabs (hide vs. link-out vs. "no list yet") | S |
 | P2-8 | Boss fight balance after the founder plays it (boss HP, mana numbers) | S |
 | P2-9 | CoD "Hunter:" trailing colon (not reproduced on current data; needs a screenshot) | S |
+| P2-10 | **Game name on artwork headers** (QA v0.94.7-RC1/RC2, founder 2026-12-18: deferred, carry into the polish build, do not drop): a game with Steam header art shows only the art. DARK SOULS: REMASTERED's art reads "DARK SOULS" with "REMASTERED" small under it, so the page doesn't clearly name the edition. Show the catalog name with the art on every game; check every Top-30 header against the previous RC before shipping. | S |
 
 - **Other languages** (founder request, 2026-12-14: "we need other language support as well"). Before building, agree on the scope:
   - App text: overlay, tray and settings strings, which today are hard-coded English. They would move to per-language tables, starting with the most-played languages (ES, PT-BR, DE, FR).
