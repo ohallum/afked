@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-17: v0.94.6 RC4 (pre-ship QA of RC3 failed on the GamesRadar+ quotes)
+- **Fix:** press quotes and reported speech are filtered where facts are made, not on one screen.
+- **Check:** all 91 snapshots from the founder's RC3 pass, every page searched; tab rows unchanged.
+
 ## 2026-12-17: v0.94.6 RC3 (pre-ship QA of RC2 failed)
 - **Fixes:**
   - One post number is one post (the WoW Forever Dec 16 card).

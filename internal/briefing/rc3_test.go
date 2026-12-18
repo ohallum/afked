@@ -70,3 +70,47 @@ func TestPressQuotesAreNotChanges(t *testing.T) {
 		}
 	}
 }
+
+// QA v0.94.6-RC3: RC3 kept quotes out of change lists, but the same
+// GamesRadar+ story still led the catch-up with "Blizzard claims the WoW:
+// Forever patch \"reduced…\"" and showed on Patch Notes & Hotfixes and
+// Raids: its facts were the quotes themselves. A press story's quote or
+// narration is never one of its facts or highlights, anywhere; an
+// official post's lines are untouched.
+func TestPressQuotesAreNeverFacts(t *testing.T) {
+	gr := sources.Item{ID: "gr", Title: "Blizzard's WoW Forever raid nerfs have accidentally left one boss with a major buff, fans say", Kind: "press",
+		Source: "GamesRadar+", Publisher: "GamesRadar+", URL: "https://www.gamesradar.com/x", Published: now.Add(-11 * time.Hour), Category: sources.CatNews,
+		Highlights: []string{
+			`Blizzard claims the WoW: Forever patch "reduced the damage of Crushing Brambles by 10%" – Crushing Brambles being one of Nythus' powerful attacks`,
+			`Brambles are buffed and doing 25% more damage not 10% less."`,
+			`"Nythus only took so many pulls because they fucked up the nerf to the Bramble damage and instead BUFFED IT by like 40%," they exclaim`,
+			"The Wild King, who was supposed to lose a whopping 60% of his health, has supposedly only lost 40%",
+			"Over on the MMO's forums, one sums the situation up",
+		}}
+	if fs := intel.PatchFacts(gr, 10); len(fs) != 0 {
+		t.Errorf("press quotes became facts: %+v", fs)
+	}
+	official := gr
+	official.ID, official.Kind, official.Official, official.Source = "bz", "official", true, "Blizzard"
+	official.Highlights = []string{"Druid: Lacerate weapon damage per stack increased to 20% (was 10%)", "Rune of Empowerment’s effect increased to 50% (was 20%)"}
+	if fs := intel.PatchFacts(official, 10); len(fs) != 2 {
+		t.Errorf("official lines dropped: %+v", fs)
+	}
+	wh := gr
+	wh.ID, wh.Source, wh.Publisher = "wh", "Wowhead", "Wowhead"
+	wh.Highlights = []string{"Rune of Empowerment’s effect increased to 50% (was 20%)", "Crushing Brambles 1.203 → 1.624"}
+	if fs := intel.PatchFacts(wh, 10); len(fs) != 2 {
+		t.Errorf("a press site's reported changes dropped: %+v", fs)
+	}
+	b := Build(Input{GameKey: "bnet-wow@forever", GameName: "WoW Forever", Items: []sources.Item{gr}, Settings: store.DefaultSettings(), Now: now, CachedAt: now})
+	for _, s := range b.Stories {
+		for _, h := range s.Highlights {
+			if strings.Contains(h, "claims") || strings.Contains(h, "exclaim") {
+				t.Errorf("quote kept as a highlight: %q", h)
+			}
+		}
+		if l := s.Line(); strings.Contains(l, "claims") {
+			t.Errorf("the story's line is a quote: %q", l)
+		}
+	}
+}

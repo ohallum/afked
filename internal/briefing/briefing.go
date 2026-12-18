@@ -2948,6 +2948,9 @@ func saidOnce(b *Briefing) {
 	for i := range b.Stories {
 		hs := b.Stories[i].Highlights[:0:0]
 		for _, h := range b.Stories[i].Highlights {
+			if !b.Stories[i].Official && ReportedSpeech(h) {
+				continue // a press story's quote or narration (QA v0.94.6-RC3)
+			}
 			k := strings.ToLower(strings.Join(strings.Fields(h), " "))
 			if len(k) >= 24 && said[k] {
 				continue
@@ -2964,6 +2967,9 @@ func saidOnce(b *Briefing) {
 	for i := range b.Stories {
 		fs := b.Stories[i].Facts[:0:0]
 		for _, f := range b.Stories[i].Facts {
+			if !b.Stories[i].Official && ReportedSpeech(f.Text) {
+				continue // a press story's quote or narration is not a fact (QA v0.94.6-RC3)
+			}
 			k := strings.ToLower(strings.Join(strings.Fields(f.Text), " "))
 			if len(k) >= 24 && saidFact[k] {
 				continue
@@ -2974,6 +2980,14 @@ func saidOnce(b *Briefing) {
 		b.Stories[i].Facts = fs
 	}
 }
+
+// ReportedSpeech: a press story's sentence that reports what someone said
+// or narrates ("Blizzard claims the WoW: Forever patch \"reduced…\"", "The
+// Wild King, who was supposed to…", "Over on the MMO's forums, one sums
+// the situation up"), not a change or fact AFKed can state as its own
+// (QA v0.94.6-RC2/RC3: GamesRadar+ on WoW Forever, as the catch-up line,
+// in Patch Notes & Hotfixes and on Raids).
+func ReportedSpeech(text string) bool { return intel.ReportedSpeech(text) }
 
 // announced: official posts from the last 45 days that the stories don't
 // already hold. Coming up reads them for a start date they state (B93).

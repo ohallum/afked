@@ -48,6 +48,28 @@ var months = map[string]time.Month{"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may"
 // (verbatim source text): balance changes first, then fixes and rewards.
 func extractFacts(c []sources.Item) []Fact { return extractFactsN(c, 10) }
 
+// ReportedSpeech: a press story's sentence that quotes or reports what
+// someone said, or narrates ("Blizzard claims the WoW: Forever patch
+// \"reduced…\"", "The Wild King, who was supposed to…", "Over on the
+// MMO's forums, one sums the situation up"). It is never a fact AFKed
+// states as its own (QA v0.94.6-RC2/RC3: GamesRadar+ on WoW Forever's
+// catch-up, Patch Notes & Hotfixes and Raids).
+func ReportedSpeech(text string) bool {
+	if strings.ContainsAny(text, "\"“”") || reReported.MatchString(text) {
+		return true
+	}
+	w := strings.Fields(text)
+	if len(w) > 6 {
+		w = w[:6]
+	}
+	return reNarration.MatchString(strings.Join(w, " "))
+}
+
+var (
+	reReported  = regexp.MustCompile(`(?i)\b(claims?|claimed|says?|said|according to|reportedly|supposedly|apparently|exclaims?|sums? (it|the situation) up|forums?)\b`)
+	reNarration = regexp.MustCompile(`(?i)\b(who|whom)\b|^(a|an) `)
+)
+
 func extractFactsN(c []sources.Item, max int) []Fact {
 	var out []Fact
 	seen := map[string]bool{}
@@ -70,7 +92,7 @@ func extractFactsN(c []sources.Item, max int) []Fact {
 	for _, it := range c {
 		src = it.ID
 		for _, h := range it.Highlights {
-			if JunkLine(h) {
+			if JunkLine(h) || (!it.Official && ReportedSpeech(h)) {
 				continue
 			}
 			dir := arrowDirection(h)
