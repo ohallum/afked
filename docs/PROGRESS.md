@@ -8,6 +8,11 @@
 
 
 
+## 2026-12-18: v0.94.7 RC6 (pre-ship QA of RC5 failed: the PUBG line didn't land)
+- **Cause:** RC5 counted Shorts with videos, so PUBG's 6 + 2 = 8 and no line showed.
+- **Fix:** the line names videos and Shorts and shows below 8 videos and 10 items in all.
+- **Check:** PUBG rendered at 627 px top and bottom. The diff vs RC5 changes only the line, on 14 Watch pages.
+
 ## 2026-12-18: v0.94.7 RC5 (pre-ship QA of RC4 failed: WoW Forever Coming up and The Tavern; PUBG line)
 - **Causes:**
   - A badge overflowed the 627 px tab row and pushed The Tavern behind "›".
