@@ -130,6 +130,7 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			y += 10
 		}
 		used := map[int]bool{}
+		isShort := map[int]bool{} // used rows that are Shorts
 		for _, sec := range []struct {
 			filter, title string
 			limit         int
@@ -153,6 +154,7 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			}
 			for _, r := range shown {
 				used[r.idx] = true
+				isShort[r.idx] = IsShort(r.s)
 			}
 			add(videoSection(m, b, st, w, now, sec.title, sec.filter, shown, len(keep), favs))
 			y += 6
@@ -174,18 +176,29 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 				}
 				for _, r := range shown {
 					used[r.idx] = true
+					isShort[r.idx] = IsShort(r.s)
 				}
 				add(videoSection(m, b, st, w, now, "More videos", "", shown, len(shown), favs))
 				y += 6
 			}
 		}
-		// Counted on the page itself, Shorts included, so the line and what
-		// is shown always agree (QA v0.94.7-RC4: PUBG showed 6 with no line
-		// while 8 were listable).
-		if n := len(used); n > 0 && n < watchGood {
+		// Counted on the page itself and named by kind: Shorts are not
+		// videos to sit and watch, so a page of 6 videos and 2 Shorts is
+		// thin and says so; a full page of Shorts is not (QA v0.94.7-RC5:
+		// PUBG showed 6 videos and 2 Shorts and no line, because the
+		// Shorts made 8).
+		n, shorts := 0, 0
+		for idx := range used {
+			if isShort[idx] {
+				shorts++
+			} else {
+				n++
+			}
+		}
+		if n+shorts > 0 && n < watchGood && n+shorts < watchPageMin {
 			// Fewer than eight even over 30 days: said, with the ways to
 			// find more right under it (founder, 2026-12-17).
-			msg := fmt.Sprintf("Only %d current %s about %s in the last 30 days. These links find more on YouTube and Twitch:", n, map[bool]string{true: "video", false: "videos"}[n == 1], briefing.ShortName(b.GameName))
+			msg := "Only " + countWatch(n, shorts) + " about " + briefing.ShortName(b.GameName) + " in the last 30 days. These links find more on YouTube and Twitch:"
 			for _, ln := range Wrap(m, msg, FontBody, w-4, 3) {
 				ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
 				y += lineH(FontBody)
@@ -341,6 +354,18 @@ func watchWindow(b briefing.Briefing, now time.Time) time.Duration {
 		return videoMaxAge
 	}
 	return videoMaxAgeWide
+}
+
+// countWatch: "6 current videos and 2 Shorts", "1 current video", "3 Shorts".
+func countWatch(videos, shorts int) string {
+	var parts []string
+	if videos > 0 {
+		parts = append(parts, fmt.Sprintf("%d current %s", videos, map[bool]string{true: "video", false: "videos"}[videos == 1]))
+	}
+	if shorts > 0 {
+		parts = append(parts, fmt.Sprintf("%d %s", shorts, map[bool]string{true: "Short", false: "Shorts"}[shorts == 1]))
+	}
+	return strings.Join(parts, " and ")
 }
 
 // watchPageMin: the fewest videos the Watch page shows (before "See all")

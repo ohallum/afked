@@ -8,6 +8,7 @@ import (
 
 	"afked/internal/briefing"
 	"afked/internal/catalog"
+	"afked/internal/intel"
 	"afked/internal/sources"
 	"afked/internal/store"
 )
@@ -111,14 +112,30 @@ func TestWatchLineCountsThePage(t *testing.T) {
 				i, i, i, 1000+i, catchNow.Add(-time.Duration(1+i)*24*time.Hour).Format(time.RFC3339), i))
 		}
 		file := []byte(`{"steam-578080":{"updated":"` + catchNow.Add(-2*time.Hour).Format(time.RFC3339) + `","videos":[` + strings.Join(vs, ",") + `]}}`)
+		items := sources.TopVideoItems(file, "steam-578080", catchNow)
+		// Two Shorts from PUBG's own channel (QA v0.94.7-RC5: they made 6
+		// videos count as 8, and the line never showed).
+		for i := 0; i < 2; i++ {
+			items = append(items, sources.Item{ID: fmt.Sprintf("yt:s%d", i), GameKey: "steam-578080", Kind: "video", Role: "official", Source: "PUBG: BATTLEGROUNDS", Official: true,
+				Title: fmt.Sprintf("PUBG holiday short number %d", i), URL: fmt.Sprintf("https://www.youtube.com/shorts/s%d", i), Views: 4000, Published: catchNow.Add(-time.Duration(30+i) * time.Hour)})
+		}
 		b := briefing.Build(briefing.Input{GameKey: "steam-578080", GameName: "PUBG: BATTLEGROUNDS", Now: catchNow, CachedAt: catchNow,
-			Items: sources.TopVideoItems(file, "steam-578080", catchNow), Intel: catalog.ProfileFor("steam-578080"), Settings: store.Settings{FirstRunLookbackD: 30}})
+			Items: items, Intel: catalog.ProfileFor("steam-578080"), Settings: store.Settings{FirstRunLookbackD: 30}})
 		ops, _, hs := watchTab(ApproxMeasurer{}, b, UIState{}, 627, catchNow)
-		seen := map[int]bool{}
+		base := len(b.Stories) + len(b.Library[intel.Meta]) + len(b.Library[intel.Guides])
+		seen, shorts := map[int]bool{}, 0
 		for _, h := range hs {
-			if h.Action == ActOpen && h.Index >= 0 {
-				seen[h.Index] = true
+			if h.Action != ActOpen || h.Index < 0 || seen[h.Index] {
+				continue
 			}
+			if k := h.Index - base; k >= 0 && k < len(b.TopVideos) && IsShort(b.TopVideos[k]) {
+				shorts++
+				continue
+			}
+			seen[h.Index] = true
+		}
+		if n >= 2 && shorts == 0 {
+			t.Fatalf("setup: %d videos, no Shorts on the page", n)
 		}
 		tx := strings.Join(strings.Fields(texts(Layout{Content: ops})), " ")
 		has := strings.Contains(tx, "current video")
