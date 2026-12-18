@@ -395,6 +395,11 @@ func blocks(lines []string, game string) []block {
 			// Worth Watching card left Discover (QA v0.94.4), or the fold
 			// was read as part of "Your Next Move".
 			name = "topic"
+		case t == "Featured Build", t == "Featured Loadout":
+			// Its own block (CI, v0.94.7 RC6: PoE 2's featured build guide
+			// "How to unlock all six Charm slots…" was read as part of "Your
+			// Next Move", the block above it).
+			name = "other"
 		case strings.HasPrefix(t, "Everything else for"), t == "Community", t == "Don't Waste Your Time", t == "Opportunity Radar", t == "Trending in the Community", strings.HasPrefix(t, "Still useful for"), strings.HasPrefix(t, "Top picks"):
 			name = "other"
 		case strings.HasPrefix(t, "You're caught up"), strings.HasPrefix(t, "Briefing complete"):
