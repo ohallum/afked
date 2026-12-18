@@ -14,6 +14,22 @@
    {
     "kind": "fix",
     "text": "A game's page leaves out stories about its sequel or its other editions"
+   },
+   {
+    "kind": "fix",
+    "text": "A game with nothing new in years shows its last posts, dated, instead of an empty page"
+   },
+   {
+    "kind": "new",
+    "text": "Events the developer announced stay in Coming up for a week, and an end date from another site is credited to it"
+   },
+   {
+    "kind": "new",
+    "text": "Watch reaches back 30 days when a game has few videos, says so when it's still thin, and leaves out videos in other languages"
+   },
+   {
+    "kind": "fix",
+    "text": "Older patch dates show their year"
    }
   ]
  },
