@@ -415,6 +415,17 @@ func Compose(b Briefing, now time.Time) Plan {
 		if st, ok := b.StoryAt(a.Index); ok && !MoveOK(st) {
 			return // a move is something to do because the game changed (R1: never a headline, trailer, codes post or recap)
 		}
+		// A move whose words are a story's headline answers to that story
+		// too, whatever its index (CI, v0.94.7 RC6: PoE 2's "Farm · How to
+		// unlock all six Charm slots in Path of Exile 2", a Destructoid
+		// guide, reached Your Next Move).
+		if hk := normKey(TidyHeadline(a.Text, b.GameName)); hk != "" {
+			for _, st := range append(append([]Story(nil), b.Stories...), b.Refs()...) {
+				if normKey(TidyHeadline(st.Title, b.GameName)) == hk && !MoveOK(st) {
+					return
+				}
+			}
+		}
 		if st, ok := b.StoryAt(a.Index); ok && b.IntelClaims(st) {
 			return // shown with its answer in the game's intelligence module
 		}
