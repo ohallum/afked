@@ -8,6 +8,14 @@
 
 
 
+## 2026-12-17: v0.94.7 RC1 (game identity), after v0.94.6 passed pre-ship QA and reached main
+- **Added:** Left 4 Dead (Steam 500) and DARK SOULS: REMASTERED (Steam 570940) as their own catalog games; search finds each original first.
+- **Fixes:**
+  - A longer catalog title's headline belongs to that game (Path of Exile vs PoE2, WoW Classic vs WoW: Forever, L4D vs L4D2, DSR vs DS3).
+  - A search for a game AFKed doesn't have says so ("Dark Souls 2 isn't in AFKed yet. Showing DARK SOULS: REMASTERED") on the search page and Discover games.
+- **Check:** four regression tests; every catalog name searched without its number; 91-game replay unchanged except GTA V Watch losing a GTA VI short. Live Steam news for the new games is checked in the RC's QA pass (Steam is unreachable from the build workspace).
+- **Next:** v0.94.8 Watch once `YT_API_KEY_2` is added (Dec 18).
+
 ## 2026-12-17: v0.94.6 RC4 (pre-ship QA of RC3 failed on the GamesRadar+ quotes)
 - **Fix:** press quotes and reported speech are filtered where facts are made, not on one screen.
 - **Check:** all 91 snapshots from the founder's RC3 pass, every page searched; tab rows unchanged.
