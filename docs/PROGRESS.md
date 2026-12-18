@@ -8,6 +8,14 @@
 
 
 
+## 2026-12-18: v0.94.7 RC4 (pre-ship QA of RC3 failed: R6, GTA VI, CS2 Watch)
+- **Causes:** R6 and CS2 were time-based (14-day limits passed mid-pass). GTA VI was a real bug: the Dexerto cap counted copies and junk.
+- **Fixes:**
+  - The cap counts articles.
+  - Watch gets the approved 30-day widening, the 10-on-the-page rule and other-language filtering.
+  - The developer's "is now live" makes Coming up Live.
+- **Check:** the replay check now runs at the current clock (R17 extended). Outside Watch only GTA VI and Deep Rock changed, and Watch only gained videos (GTA V lost its Bangla ones).
+
 ## 2026-12-18: v0.94.7 RC3 (pre-ship QA of RC2 failed on Coming up)
 - **Cause:** the D29 "start day only" rule hid Fortnite's Doctor Doom and Roblox's Giftsplosion after midnight. RC1's QA pass straddled midnight; RC2's didn't.
 - **Fixes:**

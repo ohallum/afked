@@ -523,7 +523,7 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Before the pass: Call of Duty on Black Ops 
 3. CS2 Premier with Valve's Season Five line; BF6 Optimize + Maps & Modes; CoD on Black Ops 7; Marvel Rivals/VALORANT/CoD named lines; BF6 2.1.3.0; Rust's card; zero exits.
 4. Note: on the RC3 data, WoW Forever's "While you were AFK" says "Nothing to catch up on since you last played." when the hotfix card above already holds everything new (the GamesRadar+ row was the only other one).
 
-## BH. v0.94.7 RC3: game identity (Left 4 Dead, Dark Souls Remastered, honest search line)
+## BH. v0.94.7 RC4: game identity (Left 4 Dead, Dark Souls Remastered, honest search line)
 Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI, search page and Discover games:
 1. "left 4 dead" opens **Left 4 Dead** (first hit, "The original co-op zombie shooter"). Its page carries only its own Steam news: no Left 4 Dead 2 headline.
 2. "left 4 dead 2" opens **Left 4 Dead 2**, as before, with no Left 4 Dead line.
@@ -544,3 +544,10 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI, search pag
    - Latest-patch cards older than ~10 months show the year (New World "Nov 4, 2025", Horizon Forbidden West "May 2, 2024").
    - With DARK SOULS III open, Discover games for "dark souls iii" lists DARK SOULS III first ("Open now"). The search page shows DARK SOULS III with no "0 results" or "Nothing in AFKed's intelligence" under it.
 9. RC3 (RC2 failed on Coming up). Fortnite's Coming up shows "Doctor Doom · Started Thu Dec 17" (until Dec 24). Roblox's Coming up shows "Giftsplosion · Live · ends in … days, per IGN" under a header with "1 event running". Tarkov's header has no "event running". In every Top-30 header, "N events running" equals the number of Live rows in Coming up.
+10. RC4 (RC3 failed):
+   - GTA VI's Discover has "While you were AFK" with Dexerto's "GTA 6 players uncover more cut locations…".
+   - CS2's Watch page lists at least 10 videos.
+   - Every game below 8 videos says "Only N current videos about … in the last 30 days" above the YouTube and Twitch links.
+   - No Bangla, Hindi or Spanish videos on GTA V, Apex or Split Fiction.
+   - Deep Rock Galactic's Coming up reads "Yuletide 2026 - Preview · Live" with "1 event running".
+   - Rainbow Six Siege's Dec 4 dev blog stays off: it passed 14 days at 6:00 AM CT on Dec 18.

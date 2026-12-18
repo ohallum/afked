@@ -149,7 +149,7 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 			if g := b.GameName; g != "" && len(name) > len(g) && strings.EqualFold(name[:len(g)], g) && len(strings.Fields(name[len(g):])) >= 2 {
 				name = strings.Trim(name[len(g):], " :-–—|")
 			}
-			out = append(out, Upcoming{Name: name, Start: c.start, End: c.end, Index: idx, Source: s.Source, URL: s.URL, EndBy: endBy, live: c.end.IsZero() && stillNamed(all, c.name, c.start, now)})
+			out = append(out, Upcoming{Name: name, Start: c.start, End: c.end, Index: idx, Source: s.Source, URL: s.URL, EndBy: endBy, live: c.end.IsZero() && (stillNamed(all, c.name, c.start, now) || saidLive(all, c.name, c.start, now))})
 		}
 	}
 	for i := 1; i < len(out); i++ { // soonest first (stable)
@@ -445,3 +445,39 @@ func eventWords(name string) []string {
 // reEndNotice: a notice that something ends, never an event that started
 // ("Epic Online Services Support Ends December 14").
 var reEndNotice = regexp.MustCompile(`(?i)\b(ends?|ending|end of|discontinu\w*|sunset\w*|retir\w*|shut ?down|no longer)\b`)
+
+// saidLive: the developer's own post from its start day on says the item
+// is live ("Yuletide 2026 is now live!": QA v0.94.7-RC3, Deep Rock
+// Galactic read "Started" under its own patch card's "the Yuletide 2026
+// event is live").
+func saidLive(all []Story, name string, start, now time.Time) bool {
+	var words []string
+	for _, w := range eventWords(name) {
+		if w != "preview" && w != "reveal" && w != "announcement" {
+			words = append(words, w)
+		}
+	}
+	if len(words) == 0 {
+		return false
+	}
+	day := time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, start.Location())
+	for _, s := range all {
+		if !(s.Official || s.Kind == "official" || s.Role == "official") || s.Published.Before(day) || now.Sub(s.Published) > 7*24*time.Hour {
+			continue
+		}
+		text := strings.ToLower(s.Title + " " + s.Summary + " " + strings.Join(s.Highlights, " "))
+		if !reLiveNow.MatchString(text) {
+			continue
+		}
+		ok := true
+		for _, w := range words {
+			ok = ok && strings.Contains(text, w)
+		}
+		if ok {
+			return true
+		}
+	}
+	return false
+}
+
+var reLiveNow = regexp.MustCompile(`(?i)\b(is (now )?live|now live|live now|has (now )?(begun|started)|is underway|is here)\b`)

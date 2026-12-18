@@ -266,4 +266,19 @@ Shown on Fortnite (Doctor Doom), Roblox (Giftsplosion), Escape from Tarkov and D
 - A notice that something ends is never an event.
 - The header's "N events running" counts Coming up's Live rows, so the two always agree. It used to count any dated story, such as Tarkov's Christmas sale.
 
-Release check: before posting a kit, replay every snapshot from the last QA pass with the previous RC's code and the new code, at the same clock. Every changed line of every opening view goes into the release notes. Tests: `TestStartedEventsStayAWeek`, `TestEventCountMatchesComingUp`, `TestComingUpSeason41`.
+Release check (extended after QA v0.94.7-RC3):
+- Before posting a kit, replay every snapshot from the last QA pass with the previous RC's code and the new code, both at the current clock rather than each snapshot's own. RC3's claims for Street Fighter 6, FFXIV and Deep Rock came from Dec 17 snapshots, which read "Live" on the event's start day.
+- Diff every line of every tab, Watch included, and count each game's Watch videos. Every changed line goes into the release notes.
+- For anything QA saw that is gone, say why: code, time (a rule's age limit passed), or data (the feed changed). Prove it by replaying the same data at the earlier clock. Tests: `TestStartedEventsStayAWeek`, `TestEventCountMatchesComingUp`, `TestComingUpSeason41`.
+
+## R18. A cap counts articles that will show (QA v0.94.7-RC3, 2026-12-18)
+GTA VI lost its whole "While you were AFK". Dexerto's three places went to:
+- two copies of one article (its game feed and its site feed);
+- a GTA 5 actor story that the junk filter drops later.
+
+The cap now counts articles, not items, and a junk headline takes no place. A per-item usefulness check was tried and rejected: alone, an item can fail where its confirmed cluster passes (Fortnite's Winterfest rewards story). Watch:
+- widens to 30 days below 8 videos, with an honest line;
+- shows at least 10 on the page when the game has them;
+- drops videos labelled in another language (GTA V's Bangla Shinchan videos, a Spanish Apex leak, a German Diablo IV video).
+
+These came early from the v0.94.8 Watch work, approved by the founder on 2026-12-17. Tests: `TestGeneralSiteCapCountsArticles`, `TestWatchWidensToThirtyDaysThenSaysSo`, `TestWatchPageShowsAtLeastTen`, `TestWatchSkipsVideosLabelledAnotherLanguage`, `TestDeveloperSaysLive`.
