@@ -205,7 +205,90 @@ func GameTerms(cat *catalog.Catalog, g *catalog.Game) (terms, other []string) {
 			}
 		}
 	}
+	// A longer catalog title that contains this game's name is its sibling
+	// automatically ("Path of Exile 2" for Path of Exile, "WoW: Forever"
+	// for World of Warcraft Classic): a headline that names only the longer
+	// title is about that game (QA catalog audit, 2026-12-17: Path of
+	// Exile's page led with "Path of Exile 2 Patch Should…", WoW Classic's
+	// with "WoW: Forever Class Design…").
+	other = append(other, longerTitles(cat, g, terms)...)
 	return terms, other
+}
+
+// longerTitles: other catalog games' names, aliases and edition names that
+// contain one of this game's terms (3+ letters) plus more words, marked as
+// siblings. A longer title whose extra words are this game's own ("WoW
+// Classic" for World of Warcraft Classic) is another name for it, not a
+// sibling.
+func longerTitles(cat *catalog.Catalog, g *catalog.Game, terms []string) []string {
+	var mine []string
+	for _, t := range terms {
+		if n := normWords(t); len(n) >= 3 {
+			mine = append(mine, n)
+		}
+	}
+	own := map[string]bool{}
+	for _, n := range append([]string{g.Name}, g.Aliases...) {
+		for _, w := range strings.Fields(normWords(n)) {
+			own[w] = true
+		}
+	}
+	var out []string
+	seen := map[string]bool{}
+	for i := range cat.Games {
+		h := &cat.Games[i]
+		if h == g || h.Name == g.Name || h.ID == g.ID || strings.HasPrefix(h.Canonical, g.ID+"@") {
+			continue // one of this game's own titles (Black Ops 7 in the Call of Duty hub)
+		}
+		// A game that is an edition of h (World of Warcraft Classic is WoW's
+		// Classic) counts h's other editions only (WoW: Forever).
+		var names []string
+		mineEd := ""
+		if rest, ok := strings.CutPrefix(g.Canonical, h.ID+"@"); ok {
+			mineEd = rest
+		} else {
+			names = append([]string{h.Name}, h.Aliases...)
+		}
+		for _, e := range h.Editions {
+			if mineEd != "" && e.ID == mineEd {
+				continue
+			}
+			names = append(names, e.Name)
+			names = append(names, e.Aliases...)
+		}
+		for _, n := range names {
+			nn := normWords(n)
+			if nn == "" || seen[nn] {
+				continue
+			}
+			for _, m := range mine {
+				if nn == m || !strings.Contains(" "+nn+" ", " "+m+" ") {
+					continue
+				}
+				extra := strings.Fields(strings.Replace(" "+nn+" ", " "+m+" ", " ", 1))
+				mineToo := false
+				for _, w := range extra {
+					mineToo = mineToo || own[w]
+				}
+				if !mineToo {
+					seen[nn] = true
+					out = append(out, SiblingMark+n)
+				}
+				break
+			}
+		}
+	}
+	return out
+}
+
+// sharesWord: s has one of the words.
+func sharesWord(s string, words map[string]bool) bool {
+	for _, w := range strings.Fields(s) {
+		if words[w] {
+			return true
+		}
+	}
+	return false
 }
 
 // AboutAnotherGame is the cross-game quality gate (Phase 2 §20–§21): an
@@ -363,6 +446,24 @@ func GameTermsForKey(cat *catalog.Catalog, g *catalog.Game, key string) (terms, 
 			other = append(other, OwnMark+o)
 		}
 	}
+	// A longer title with this edition's own word is this edition's
+	// ("World of Warcraft Classic" for WoW's Classic edition).
+	edWords := map[string]bool{}
+	for _, o := range ownList {
+		for _, w := range strings.Fields(normWords(o)) {
+			if len(w) >= 4 && !base[w] && !strings.Contains(" "+normWords(g.Name)+" ", " "+w+" ") {
+				edWords[w] = true
+			}
+		}
+	}
+	kept := other[:0]
+	for _, o := range other {
+		if x, ok := strings.CutPrefix(o, SiblingMark); ok && sharesWord(normWords(x), edWords) {
+			continue
+		}
+		kept = append(kept, o)
+	}
+	other = kept
 	seen := map[string]bool{}
 	addSib := func(x string) {
 		k := strings.ToLower(strings.TrimSpace(x))
