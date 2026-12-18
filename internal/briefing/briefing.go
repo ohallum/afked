@@ -1003,6 +1003,19 @@ func build(in Input) Briefing {
 			news = b.NewsCount()
 		}
 	}
+	// The developer's latest word stays until a newer one replaces it
+	// (founder via QA, 2026-12-18): official posts leave after 14 days as
+	// a rule, but when none is left on the page, its most recent official
+	// post stays, dated (labelled Earlier, never new).
+	if len(b.Stories) > 0 && !hasOfficial(b) {
+		var official []sources.Item
+		for _, it := range earlierCands {
+			if it.Official && it.Category != sources.CatSponsored && !intel.JunkHeadline(it.Title) {
+				official = append(official, it)
+			}
+		}
+		b.Stories = append(b.Stories, backfill(in, official, b.Stories, len(b.Stories)+1)...)
+	}
 	for _, t := range b.BeforeYouPlay {
 		b.BigPicture = append(b.BigPicture, t.Text)
 	}
@@ -3091,4 +3104,18 @@ func ChangeLineOK(t string) bool {
 		}
 	}
 	return true
+}
+
+// hasOfficial: the page has an official update (a story or the latest
+// patch card).
+func hasOfficial(b Briefing) bool {
+	if b.LatestPatch != nil && (b.LatestPatch.Official || b.LatestPatch.Confidence >= intel.Official) {
+		return true
+	}
+	for _, s := range b.Stories {
+		if s.Official || s.Confidence >= intel.Official {
+			return true
+		}
+	}
+	return false
 }
