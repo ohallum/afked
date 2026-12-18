@@ -523,7 +523,7 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Before the pass: Call of Duty on Black Ops 
 3. CS2 Premier with Valve's Season Five line; BF6 Optimize + Maps & Modes; CoD on Black Ops 7; Marvel Rivals/VALORANT/CoD named lines; BF6 2.1.3.0; Rust's card; zero exits.
 4. Note: on the RC3 data, WoW Forever's "While you were AFK" says "Nothing to catch up on since you last played." when the hotfix card above already holds everything new (the GamesRadar+ row was the only other one).
 
-## BH. v0.94.7 RC1: game identity (Left 4 Dead, Dark Souls Remastered, honest search line)
+## BH. v0.94.7 RC2: game identity (Left 4 Dead, Dark Souls Remastered, honest search line)
 Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI, search page and Discover games:
 1. "left 4 dead" opens **Left 4 Dead** (first hit, "The original co-op zombie shooter"). Its page carries only its own Steam news: no Left 4 Dead 2 headline.
 2. "left 4 dead 2" opens **Left 4 Dead 2**, as before, with no Left 4 Dead line.
@@ -537,3 +537,7 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI, search pag
    No line for "left 4 dead", "dark souls", "battlefield", "fallout" or "gta".
 6. Path of Exile: no "Path of Exile 2" headline. WoW Classic: no "WoW: Forever" headline. Call of Duty: Black Ops 7 stories still show.
 7. Everything from BG still holds (WoW Forever newest hotfix, no GamesRadar+ quote lines, CS2 Premier, BF6 Optimize, CoD on Black Ops 7). Zero exits.
+8. RC2 (RC1 failed):
+   - "dark souls" → DARK SOULS: REMASTERED shows "Online features for the PC version have been reactivated." (Older · Nov 9, 2022) under "All caught up. Nothing new lately, so here's the latest from the archive." Its latest-update card reads "No DARK SOULS: REMASTERED update in the last year. Its last patch post, from Nov 9, 2022, is below."
+   - Titanfall 2 and Sekiro show dated posts, not a bare "All caught up."
+   - With DARK SOULS III open, Discover games for "dark souls iii" lists DARK SOULS III first ("Open now"). The search page shows DARK SOULS III with no "0 results" or "Nothing in AFKed's intelligence" under it.

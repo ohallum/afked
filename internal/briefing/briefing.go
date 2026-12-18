@@ -752,6 +752,7 @@ func build(in Input) Briefing {
 	srcSet := map[string]bool{}
 	var fresh []sources.Item
 	var earlierCands []sources.Item // eligible to fill a thin briefing (seen / before the time away)
+	reach := archiveReach(in)
 	b.Dropped, b.Examples = map[string]int{}, map[string][]string{}
 	drop := func(r, t string) {
 		b.Dropped[r]++
@@ -818,7 +819,7 @@ func build(in Input) Briefing {
 			// Any game, not only quiet ones (founder, 2026-12-10: Destiny 2
 			// said there was nothing; "we need to see whats new from when…
 			// last changes it published"). backfill takes the newest first.
-			if it.Published.After(in.Now.Add(-archiveLookback)) && !it.Published.After(in.Now.Add(24*time.Hour)) {
+			if it.Published.After(in.Now.Add(-reach)) && !it.Published.After(in.Now.Add(24*time.Hour)) {
 				earlierCands = append(earlierCands, it)
 			}
 			continue
@@ -828,7 +829,7 @@ func build(in Input) Briefing {
 				drop("already seen", it.Title)
 				// Seen: three weeks at most, except a quiet game, whose
 				// history fills the screen (dated, never presented as new).
-				if it.Published.After(in.Now.Add(-archiveLookback)) {
+				if it.Published.After(in.Now.Add(-reach)) {
 					earlierCands = append(earlierCands, it)
 				}
 				continue
@@ -2002,7 +2003,7 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 	// Founder (2026-12-10, Oblivion Remastered): quiet games that post every
 	// few months showed "no information". Reach back step by step (two
 	// months, six months, a year, three years) until the screen has enough.
-	for _, days := range []int{60, 183, 365, int(archiveLookback / (24 * time.Hour))} {
+	for _, days := range []int{60, 183, 365, int(archiveLookback / (24 * time.Hour)), int(archiveReach(in) / (24 * time.Hour))} {
 		if len(have)+len(pool) >= 5 {
 			break
 		}
@@ -2076,6 +2077,24 @@ func quietGame(in Input) bool {
 // the labelled archive the content audit allows (2026-12-14 R7): dated,
 // never new, and never a catch-up row past a year (quietOK).
 const archiveLookback = 3 * 365 * 24 * time.Hour
+
+// archiveReach: three years, or back to a dormant game's last post plus a
+// year when its sources have said nothing for longer (QA v0.94.7-RC1: DARK
+// SOULS: REMASTERED's newest Steam post is from November 2022, so its page
+// was a bare "All caught up. Time to play."). The posts stay dated and
+// labelled as the archive; nothing is presented as new.
+func archiveReach(in Input) time.Duration {
+	var newest time.Time
+	for _, it := range in.Items {
+		if it.Published.After(newest) && !it.Published.After(in.Now.Add(24*time.Hour)) {
+			newest = it.Published
+		}
+	}
+	if newest.IsZero() || newest.After(in.Now.Add(-archiveLookback)) {
+		return archiveLookback
+	}
+	return in.Now.Sub(newest) + 365*24*time.Hour
+}
 
 func evergreenLookback(in Input) time.Duration {
 	if quietGame(in) {

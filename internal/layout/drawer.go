@@ -475,7 +475,10 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	var mine []row
 	shown := map[string]bool{}
 	for i, g := range b.MyGames {
-		if g.Key == b.GameKey || !matches(g.Name) {
+		// The open game stays off the list, except when it's what the
+		// search asks for (QA v0.94.7-RC1: "dark souls iii" with Dark Souls
+		// III open listed only Dark Souls Remastered).
+		if (g.Key == b.GameKey && q == "") || !matches(g.Name) {
 			continue
 		}
 		shown[g.Key] = true
@@ -485,6 +488,8 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 		}
 		if g.Current {
 			sub = "Playing now"
+		} else if g.Key == b.GameKey {
+			sub = "Open now"
 		}
 		art := g.Art
 		if art == "" {
@@ -520,10 +525,14 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	var more []row
 	if q != "" {
 		for k, g := range SearchGames(st.Query, 12) {
-			if shown[g.Key] || g.Key == b.GameKey {
+			if shown[g.Key] {
 				continue
 			}
-			more = append(more, row{g.Name, "Open its briefing", sources.SteamHeader(g.SteamAppID), Hit{Action: ActDiscoverGame, Index: 1000 + k, URL: g.Key, Tip: "Open the " + g.Name + " briefing"}, -1, false})
+			sub := "Open its briefing"
+			if g.Key == b.GameKey || strings.HasPrefix(b.GameKey, g.Key+"@") {
+				sub = "Open now"
+			}
+			more = append(more, row{g.Name, sub, sources.SteamHeader(g.SteamAppID), Hit{Action: ActDiscoverGame, Index: 1000 + k, URL: g.Key, Tip: "Open the " + g.Name + " briefing"}, -1, false})
 		}
 	}
 	if len(more) > 0 {

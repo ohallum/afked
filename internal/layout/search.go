@@ -126,9 +126,13 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 			}
 			cy += 8
 		}
+		// The query is the open game's own name: the game row above is the
+		// answer, so no "0 results… in" line under it (QA v0.94.7-RC1:
+		// "dark souls iii" with Dark Souls III open).
+		openGame := len(games) > 0 && (games[0].Key == b.GameKey || strings.HasPrefix(b.GameKey, games[0].Key+"@"))
 		res := b.Search(st.Query)
 		n := len(res)
-		if n > 0 || !otherGame {
+		if n > 0 || (!otherGame && !openGame) {
 			// The query it's for, always (audit 2026-12-14 v0.81.1: a stale
 			// "0 results in AFKed for Baldur's Gate 3" under a new query).
 			hd := count(n, "result", "results") + " for “" + trimTo(m, strings.TrimSpace(st.Query), FontSmallB, inner*0.5) + "” in " + briefing.ShortName(b.GameName)
@@ -166,7 +170,7 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 		if n == 0 && otherGame {
 			msg := "Open a game above for its briefing: news, patch notes, builds and videos."
 			add([]Op{{Kind: OpText, X: 2, Y: 0, Text: trimTo(m, msg, FontSmall, inner), Font: FontSmall, Color: T.Text2}}, nil, lineH(FontSmall))
-		} else if n == 0 {
+		} else if n == 0 && !openGame {
 			msg := "Nothing in AFKed's intelligence for \"" + st.Query + "\" yet. AFKed won't guess: look further here."
 			lines := Wrap(m, msg, FontBody, inner-32, 3)
 			h := float64(len(lines))*lineH(FontBody) + 32

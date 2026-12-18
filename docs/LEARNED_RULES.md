@@ -255,3 +255,6 @@ Shown on WoW Forever, CoD, Marvel Rivals, VALORANT, Battlefield 6 (5 games: gene
 - `R9.change-named` now also fails a line led by an all-caps heading.
 - `R4.latest-patch` covers the BF6 case.
 - The R15 rows in `docs/REGRESSIONS.md`.
+
+## R16. A game is never a blank page; search never hides or contradicts the game you typed (QA v0.94.7-RC1, 2026-12-18)
+Shown on DARK SOULS: REMASTERED, Titanfall 2, Sekiro (3 games: generalized; Titanfall 2 and Sekiro were unreported). A game whose sources answered shows its latest posts, dated and labelled as the archive, however old: the archive reaches back to a dormant game's last post. When its last patch post is over a year old, the latest-update card says when it was, not "No patch feed". Search: the open game is listed when the query asks for it (Discover games dropped DARK SOULS III), and the game row is the answer with no "0 results… in <that game>" line under it. Check: `R16.blank-page` in `internal/quality`; tests `TestDormantGameShowsItsLastPosts`, `TestDormantGamePageSaysWhenItsLastPatchWas`, `TestSearchForTheOpenGameFindsIt`.

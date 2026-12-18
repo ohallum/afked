@@ -37,6 +37,7 @@ const (
 	REntity       = "R6.html-entity"   // no "&#39;", "&amp;" on any screen
 	RChangeNamed  = "R9.change-named"  // every ▲/▼ change names its subject; no equal numbers, tallies or teasers
 	RUpdateFirst  = "R10.update-first" // Discover opens with the latest update when the game has one
+	RBlankPage    = "R16.blank-page"   // a game whose sources answered never shows a bare "All caught up"
 )
 
 // reUnnamedChange: a change that starts with the stat, not the thing
@@ -65,6 +66,7 @@ var Rules = []struct{ ID, What string }{
 	{REntity, "no HTML entity (&#39;, &amp;) on any screen"},
 	{RChangeNamed, "every ▲/▼ change names what changed; no equal numbers, tallies or teasers"},
 	{RUpdateFirst, "Discover's first block is the latest update when the game has one"},
+	{RBlankPage, `a game whose sources answered shows its latest posts (dated), never a bare "All caught up"`},
 }
 
 // Finding is one rule broken on one game.
@@ -104,6 +106,11 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 		return briefing.Story{}, false
 	}
 	plan := briefing.Compose(b, now)
+	// R16 (QA v0.94.7-RC1): Dark Souls Remastered, Titanfall 2 and Sekiro
+	// had Steam posts, all older than three years, and a bare page.
+	if b.Subtitle == briefing.SubtitleCaughtUp && len(b.Stories) == 0 && b.LatestPatch == nil {
+		add(RBlankPage, "%q with no story", b.Subtitle)
+	}
 
 	// R1, R3, R4 on the card.
 	for _, row := range plan.CatchUp {
