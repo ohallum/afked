@@ -19,6 +19,7 @@ func TestCreatorFavoritesAreGlobal(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := New(st, &fakePoller{}, &fakeUI{upd: make(chan struct{}, 4)}, &fakeFetcher{})
+	t.Cleanup(a.Wait)
 	a.Now = func() time.Time { return t0 }
 	xaryu := briefing.FavoriteFor(briefing.Creator{Key: "youtube:@xaryu", Name: "Xaryu", URL: "https://www.youtube.com/@Xaryu"}, "World of Warcraft", t0)
 	a.ToggleCreatorFavorite(xaryu) // in WoW
@@ -38,6 +39,7 @@ func TestCreatorFavoritesAreGlobal(t *testing.T) {
 	// Restart: still there.
 	st2, _ := store.Open(dir)
 	a2 := New(st2, &fakePoller{}, &fakeUI{upd: make(chan struct{}, 4)}, &fakeFetcher{})
+	t.Cleanup(a2.Wait)
 	if got := a2.FavCreators(); len(got) != 1 || got[0].Key != "youtube:@xaryu" {
 		t.Fatalf("after restart: %+v", got)
 	}
