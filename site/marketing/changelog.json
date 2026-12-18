@@ -1,5 +1,23 @@
 [
  {
+  "version": "0.94.7",
+  "date": "2026-12-17",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Left 4 Dead and Dark Souls Remastered are their own games, each with its own news"
+   },
+   {
+    "kind": "fix",
+    "text": "Searching for a game AFKed doesn't have yet says so, instead of quietly showing another game in its series"
+   },
+   {
+    "kind": "fix",
+    "text": "A game's page leaves out stories about its sequel or its other editions"
+   }
+  ]
+ },
+ {
   "version": "0.94.6",
   "date": "2026-12-17",
   "changes": [

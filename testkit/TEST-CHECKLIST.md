@@ -522,3 +522,18 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Before the pass: Call of Duty on Black Ops 
 2. WoW Forever top card is the newest hotfix post (Dec 16 or later) with its changes; Events, Addons in the row.
 3. CS2 Premier with Valve's Season Five line; BF6 Optimize + Maps & Modes; CoD on Black Ops 7; Marvel Rivals/VALORANT/CoD named lines; BF6 2.1.3.0; Rust's card; zero exits.
 4. Note: on the RC3 data, WoW Forever's "While you were AFK" says "Nothing to catch up on since you last played." when the hotfix card above already holds everything new (the GamesRadar+ row was the only other one).
+
+## BH. v0.94.7 RC1: game identity (Left 4 Dead, Dark Souls Remastered, honest search line)
+Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI, search page and Discover games:
+1. "left 4 dead" opens **Left 4 Dead** (first hit, "The original co-op zombie shooter"). Its page carries only its own Steam news: no Left 4 Dead 2 headline.
+2. "left 4 dead 2" opens **Left 4 Dead 2**, as before, with no Left 4 Dead line.
+3. "dark souls" opens **DARK SOULS: REMASTERED** (first hit). Its page carries only its own news: no Dark Souls III headline.
+4. "dark souls 3" / "dark souls iii" open **DARK SOULS III**, as before.
+5. Honest line, above the game results:
+   - "dark souls 2" → "Dark Souls 2 isn't in AFKed yet. Showing DARK SOULS: REMASTERED"
+   - "diablo ii" → "Diablo II isn't in AFKed yet. Showing Diablo III"
+   - "portal" → "Portal isn't in AFKed yet. Showing Portal 2"
+
+   No line for "left 4 dead", "dark souls", "battlefield", "fallout" or "gta".
+6. Path of Exile: no "Path of Exile 2" headline. WoW Classic: no "WoW: Forever" headline. Call of Duty: Black Ops 7 stories still show.
+7. Everything from BG still holds (WoW Forever newest hotfix, no GamesRadar+ quote lines, CS2 Premier, BF6 Optimize, CoD on Black Ops 7). Zero exits.
