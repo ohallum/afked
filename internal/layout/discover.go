@@ -214,7 +214,13 @@ func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) (
 	if !briefing.IsPatchPost(p) {
 		kind = "Latest update · "
 	}
-	lbl := kind + briefing.PatchDate(p).In(now.Location()).Format("Mon Jan 2")
+	// A date without a year is this year's: an older update says its
+	// year (QA v0.94.7 RC2 check: Celeste's 2021 patch read "Mon Mar 29").
+	pd := briefing.PatchDate(p).In(now.Location())
+	lbl := kind + pd.Format("Mon Jan 2")
+	if now.Sub(pd) > 300*24*time.Hour {
+		lbl = kind + pd.Format("Jan 2, 2006")
+	}
 	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: lbl, Font: FontSmallB, Color: T.AccentSoft})
 	if p.Fresh || (b.LatestPatchNew && !b.IsViewed(*p)) {
 		x := ip + m.Width(lbl, FontSmallB) + 10
