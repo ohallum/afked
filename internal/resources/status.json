@@ -1,1409 +1,1415 @@
 {
  "apexstatus": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "battlemetrics-rust": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "bg3-wiki": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "bungie-d2": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "classic-logs": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "craftofexile": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "csstats": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "curseforge-mc": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "curseforge-wow": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "d2foundry": {
   "checked": "2026-12-10",
-  "failures": 3,
+  "failures": 4,
   "last": "Get \"https://d2foundry.gg/\": lookup d2foundry.gg on 127.0.0.53:53: no such host"
  },
  "d4-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "d4builds": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "dim": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "dota-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "dotabuff": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "elden-fextralife": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "elden-mapgenie": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "esologs": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "factorio-mods": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "factorio-wiki": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "fflogs": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "ffxiv-lodestone": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "fortnite-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "fortnitegg": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "fortnitetracker": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "forums-forever": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "garlandtools": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "hltv": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "hs-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "hsreplay": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "icyveins-classic": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "icyveins-forever": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "icyveins-forever-tier1": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "icyveins-wow": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "leetify": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "lightgg": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "liquipedia-cs": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "liquipedia-dota": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "liquipedia-ow": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "lol-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "lol-wiki": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "lolalytics": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "lolesports": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "maxroll-d4": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "maxroll-poe2": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "mc-wiki": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "mobalytics-forever": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "modrinth": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "murlok": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "nexus-bg3": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "nexus-cp2077": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "nexus-fo4": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "nexus-skyrimse": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "nexus-witcher3": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "opendota": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "opgg": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "osrs-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "osrs-wiki": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "overbuff": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "overframe": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "ow-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "pob": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "pob-poe2": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "poe-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "poe-trade": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "poe2-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "poe2-trade": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "poe2db": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "poedb": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "poeninja": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "poeninja-poe2": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "poewiki": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:7daystodie.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:7daystodie.fandom.com/wiki/7_Days_to_Die_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:act.hoyolab.com/ys/app/interactive-map/index.html?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:ageofempires.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:alcasthq.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:among-us.fandom.com/wiki/Among_Us_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:aoe2insights.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:aoe4guides.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:aoe4world.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:apexlegends.fandom.com/wiki/Apex_Legends_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:apexlegendsstatus.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:arcraiders.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:arcraiders.wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:ark.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:assassinscreed.fandom.com/wiki/Assassin%27s_Creed_Shadows?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:assassinscreed.fandom.com/wiki/Assassin%27s_Creed_Valhalla?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:backpack.tf?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:balatrowiki.org?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:battlefield.fandom.com/wiki/Battlefield_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:battlefieldtracker.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:bg3.wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:blackmythwukong.wiki.fextralife.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:blog.scssoft.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:brawlhalla.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:brawlhalla.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:buildorderguide.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:bungie.net/7/en/News?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:callofduty.com/blog?": {
-  "failures": 3,
+  "failures": 4,
   "last": "Get \"https://www.callofduty.com/blog\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
  },
  "profile:callofduty.com/patchnotes?": {
-  "failures": 3,
+  "failures": 4,
   "last": "Get \"https://www.callofduty.com/patchnotes\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
  },
  "profile:celeste.ink/wiki/Main_Page?": {
-  "failures": 3,
+  "failures": 4,
   "last": "Get \"https://celeste.ink/wiki/Main_Page\": tls: failed to verify certificate: x509: certificate is valid for domainrenew.register.ca, not celeste.ink"
  },
  "profile:civilization.fandom.com/wiki/Civilization_VI?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:ck3.paradoxwikis.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:classic.warcraftlogs.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:community.bistudio.com/wiki/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:corp.roblox.com/newsroom?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:counter-strike.net/news/updates?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:cs2.paradoxwikis.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:csnades.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:curseforge.com/minecraft?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:curseforge.com/sims4?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:cyberpunk.fandom.com/wiki/Cyberpunk_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:cyberpunk.net/en/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:d2foundry.gg?": {
-  "failures": 3,
+  "failures": 4,
   "last": "Get \"https://d2foundry.gg\": lookup d2foundry.gg on 127.0.0.53:53: no such host"
  },
  "profile:d4builds.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
+ },
+ "profile:darksouls.wiki.fextralife.com?": {
+  "checked": "2026-12-18"
  },
  "profile:darksouls3.wiki.fextralife.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:darktide.gameslantern.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:dayz.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:dayz.fandom.com/wiki/DayZ_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:dayz.xam.nu?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:deadbydaylight.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:deadbydaylight.fandom.com/wiki/Dead_by_Daylight_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:deadlock.wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:deadlocked.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:deeprockgalactic.com/news?": {
-  "failures": 3,
+  "failures": 4,
   "last": "HTTP 404"
  },
  "profile:deeprockgalactic.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:deltaforce.fandom.com/wiki/Delta_Force_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:dododex.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:dontstarve.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:dota2.com/patches?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:dotabuff.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:dyinglight.fandom.com/wiki/Dying_Light_2_Stay_Human?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:dyinglightgame.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:ea.com/games/apex-legends/apex-legends/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:ea.com/games/battlefield?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:ea.com/games/ea-sports-fc/fc-25/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:ea.com/games/the-sims/the-sims-4/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:efhub.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:eldenring.wiki.fextralife.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:eldenringnightreign.wiki.fextralife.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:elderscrollsonline.com/en-us/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:en.bandainamcoent.eu/elden-ring/elden-ring-nightreign?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:en.bandainamcoent.eu/elden-ring/elden-ring?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:en.uesp.net/wiki/Oblivion:Oblivion?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:en.uesp.net/wiki/Online:Online?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:en.uesp.net/wiki/Skyrim:Skyrim?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:enshrouded.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:enshrouded.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:escapefromtarkov.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:escapefromtarkov.fandom.com/wiki/Escape_from_Tarkov_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:eu4.paradoxwikis.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:factorio.com/blog?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:factorioprints.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:fallguys.com/en-US/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:fallguysultimateknockout.fandom.com/wiki/Fall_Guys_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:fallout.fandom.com/wiki/Fallout_4?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:ffxiv.consolegameswiki.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:firestoneapp.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:fm-arena.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:fmscout.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:focus-entmt.com/en/games/warhammer-40000-space-marine-2?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:fortnite.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:fortnite.fandom.com/wiki/Fortnite_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:fortnite.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:forum.lastepoch.com/c/announcements?": {
-  "failures": 3,
+  "failures": 4,
   "last": "HTTP 404"
  },
  "profile:forum.paradoxplaza.com/forum/forums/stellaris.900?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:forums.crateentertainment.com/c/grim-dawn?": {
-  "failures": 3,
+  "failures": 4,
   "last": "HTTP 404"
  },
  "profile:forums.iracing.com?": {
-  "failures": 3,
-  "last": "Get \"https://oauth.iracing.com/oauth2/authorize?client_id=vanilla_oauth2\u0026redirect_uri=https%3A%2F%2Fforums.iracing.com%2Fentry%2Foauth2\u0026scope=iracing.profile%3Aextended\u0026response_type=code\u0026state=dmVuYzo1eEdsR3JweFA3VFpNSTNQa0FUaTBTTE0wVGVqYm84SFNxdmwzY2xIeDlrOElib2xlQTNJQnRCNThaTFJPWGNWNXNwR2xRc2YyMloxdzJINHhxUnBKbEIzb1R1RWl1RzhVcTZFVTFaOHpQTXo4Rkt4WXZVRHZCRmNoTFNNUnN6OTdHMzdvbTM2Z1NhbGhtV0Fnd1lTRVhGV2J1NXpFQ01Ld0NjZjFCOUVPQXVQTWJiSGlXb2MyVlVwZzVHYWV5QWVsaGJZanNIcHduekxLWnNhc0l2MHZDZTZxUlR0VkJpanZXZjR0dlhkR0NWcG1wVkRvVEJoelhGMjJWQTNqZ2VIa2VYV3pmYm96bU5QLzdOS2xZWWhkbEoveXVLZUc1aXFTTW10ellZajU5YnMwaUdMMmJpcHMrcENhRUpvVmY1T1FhcjQ3RHFzbFF5QTVlVGlXY1BoLzVLNmxUSHdpMXRsYnNqdXZFcz0%3D\u0026prompt=login\": too many redirects"
+  "failures": 4,
+  "last": "Get \"https://oauth.iracing.com/oauth2/authorize?client_id=vanilla_oauth2\u0026redirect_uri=https%3A%2F%2Fforums.iracing.com%2Fentry%2Foauth2\u0026scope=iracing.profile%3Aextended\u0026response_type=code\u0026state=dmVuYzo1eEdsR21uaXQ4TDBzako0V0grWGVobTd5QVl1Z0gwdlQxaTBiVEplK21mVk5KRXhpdEpaMnpvc2o5Vlk1MEZnMm90NENzQVc1dzZ1a2ppcjdtNTdNU1BaUDFTK2E0bEdDUjkyNnpLWnFJNTZIbTdBR05hRTNpZkFqazloTVREL3F6ak41RnRrdTVlTlVxTXI5bGVRdnNrVWRNbHhGMXRLb3JRenpFTjBoYkw3aVRXeldJcittL1lqWDN2R0dKaWlhTFJCbjV3aWg3eVRVVmZILy8vRkpQbnlha3V5ZlFGaEZ3ZFo0UXVGS2hCOTl4ckpnR3A4Qy81SU1XZ3pqcHYzbDZZNC9GaDM3WWVTc0xZSWxCU3lRaWViSWtBQUgyR1pnWmlCQmpnYWJ3TkZOL21DSDd2VlVYSjhPL0hNc1laajYvTVhkYVRCTWcrSUdGOFNVWEN5T3ljNEpiRTg2UnpXelV4VW5ZVT0%3D\u0026prompt=login\": too many redirects"
  },
  "profile:forums.kleientertainment.com/forums/forum/73-dont-starve-together?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:forums.playdeadlock.com/forums/changelog.10?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:forza.fandom.com/wiki/Forza_Horizon_5?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:forza.net/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:forzatune.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:frostpunk.fandom.com/wiki/Frostpunk_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:fut.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:futbin.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:game8.co/games/Monster-Hunter-Wilds?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:game8.co/games/Monster-Hunter-World?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:gamebanana.com/games/6460?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:genshin.hoyoverse.com/en/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:ghostoftsushima.fandom.com/wiki/Ghost_of_Tsushima?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:godofwar.fandom.com/wiki/God_of_War_(2018)?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:godofwar.fandom.com/wiki/God_of_War_Ragnar%C3%B6k?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:grimtools.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:gta.fandom.com/wiki/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:gtabase.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:hades.fandom.com/wiki/Hades_II?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:hades.fandom.com/wiki/Hades_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:halodatahive.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:halopedia.org?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:halowaypoint.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:harrypotter.fandom.com/wiki/Hogwarts_Legacy?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:hearthstone.blizzard.com/en-us/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:hearthstonetopdecks.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:helldivers.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:helldiverscompanion.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:hellletloose.fandom.com/wiki/Hell_Let_Loose_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:hltv.org?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:hoi4.paradoxwikis.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:hollowknight.wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:honkai-star-rail.fandom.com/wiki/Honkai:_Star_Rail_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:horizon.fandom.com/wiki/Horizon_Forbidden_West?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:hsr.hoyoverse.com/en-us/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:hsreplay.net?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:huntshowdown.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:huntshowdown.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:icy-veins.com/d3?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:icy-veins.com/wow-classic?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:icy-veins.com/wow-forever?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:icy-veins.com/wow?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:innersloth.com/category/news?": {
-  "failures": 3,
+  "failures": 4,
   "last": "HTTP 404"
  },
  "profile:insurgencysandstorm.fandom.com/wiki/Insurgency:_Sandstorm_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:iracing.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:iracing.com/season-schedules?": {
-  "failures": 3,
+  "failures": 4,
   "last": "HTTP 404"
  },
  "profile:ittakestwo.fandom.com/wiki/It_Takes_Two_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:keqingmains.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:kingdomcomedeliverance.fandom.com/wiki/Kingdom_Come:_Deliverance_II?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:konami.com/efootball/en?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:larian.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:lastepochtools.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:leagueoflegends.com/en-us/news/game-updates?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:left4dead.fandom.com/wiki/Left_4_Dead_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:lethal-company.fandom.com/wiki/Lethal_Company_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:liesofp.wiki.fextralife.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:light.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:lineupsvalorant.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:liquipedia.net/counterstrike/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:liquipedia.net/dota2/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:liquipedia.net/fighters/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:liquipedia.net/overwatch/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:liquipedia.net/rocketleague/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:liquipedia.net/starcraft2/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:lolalytics.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:lolesports.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:lotv.spawningtool.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:manorlords.wiki.gg?": {
-  "failures": 3,
+  "failures": 4,
   "last": "HTTP 401"
  },
  "profile:map.projectzomboid.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:marvelrivals.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:marvelrivals.fandom.com/wiki/Marvel_Rivals_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:marvelsspiderman.fandom.com/wiki/Marvel%27s_Spider-Man:_Miles_Morales?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:marvelsspiderman.fandom.com/wiki/Marvel%27s_Spider-Man_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:maxroll.gg/d3?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:maxroll.gg/d4?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:maxroll.gg/last-epoch?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:maxroll.gg/lost-ark?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:maxroll.gg/poe2?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:maxroll.gg/poe?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:metaforge.app/arc-raiders?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:metatft.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:mhwilds.kiranico.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:mhworld.kiranico.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:minecraft.net/en-us/articles?": {
-  "failures": 3,
+  "failures": 4,
   "last": "Get \"https://www.minecraft.net/en-us/articles\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
  },
  "profile:minecraft.wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:mobalytics.gg/destiny-2?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:mobalytics.gg/diablo-4?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:mobalytics.gg/lol?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:mobalytics.gg/lor?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:mobalytics.gg/tft?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:mod.io/g/drg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:mod.io/g/insurgencysandstorm?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:modrinth.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:mods.factorio.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:mods.paradoxplaza.com/games/cities_skylines_2?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:monsterhunter.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:monsterhunter.fandom.com/wiki/Monster_Hunter_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:na.finalfantasyxiv.com/lodestone/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:naraka-bladepoint.fandom.com/wiki/NARAKA:_BLADEPOINT_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:narakathegame.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:news.blizzard.com/en-us/diablo3?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:news.blizzard.com/en-us/diablo4?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:news.blizzard.com/en-us/starcraft2?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:newworld.com/en-us/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/baldursgate3?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/cyberpunk2077?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/fallout4?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/hogwartslegacy?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/kingdomcomedeliverance2?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/oblivionremastered?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/readyornot?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/reddeadredemption2?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/skyrimspecialedition?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/stardewvalley?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/starfield?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nexusmods.com/witcher3?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nightlight.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nomanssky.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nomanssky.fandom.com/wiki/No_Man%27s_Sky_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:northstar.tf?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nw-buddy.de?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:nwdb.info?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:oldschool.runescape.wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:oncehuman.game/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:oncehuman.wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:opendota.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:otzdarva.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:overbuff.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:overcooked.fandom.com/wiki/Overcooked!_2?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:overframe.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:overwatch.blizzard.com/en-us/news/patch-notes?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:paldb.cc?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:palworld.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:pathofexile.com/forum/view-forum/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:pathofexile2.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:phasmophobia.fandom.com/wiki/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:playdarktide.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:playdeltaforce.com/en/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:playlostark.com/en-us/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:playruneterra.com/en-us/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:playvalorant.com/en-us/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:poe.ninja?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:poe2wiki.net?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:poewiki.net?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:prices.runescape.wiki/osrs?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:promods.net?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:prydwen.gg/star-rail?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:pubg.com/en/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:pubg.fandom.com/wiki/PUBG_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:pubgmap.io?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:pzwiki.net/wiki/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:r6.tracker.network?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:raider.io?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:rarethief.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:reachthefinals.com/patchnotes?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:readyornot.fandom.com/wiki/Ready_or_Not_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:reddead.fandom.com/wiki/Red_Dead_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:residentevil.fandom.com/wiki/Resident_Evil_4_(2023)?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:rimworldwiki.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:riskofrain2.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:rivalsmeta.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:rocketleague.com/en/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:rocketleague.tracker.network?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:rockstargames.com/newswire?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:romonitorstats.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:runeterra.ar?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:rust.facepunch.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:rust.fandom.com/wiki/Rust_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:rustcalculator.net?": {
-  "failures": 3,
+  "failures": 4,
   "last": "Get \"https://rustcalculator.net\": lookup rustcalculator.net on 127.0.0.53:53: no such host"
  },
  "profile:rustlabs.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:satisfactory.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:satisfactorygame.com/news?": {
-  "failures": 3,
+  "failures": 4,
   "last": "HTTP 404"
  },
  "profile:satisfactorytools.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:seaofthieves.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:seaofthieves.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:secure.runescape.com/m=news/archive?oldschool=1": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:sekiroshadowsdietwice.wiki.fextralife.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:siege.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:sims.fandom.com/wiki/The_Sims_4?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:skylines.paradoxwikis.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:slay-the-spire.fandom.com/wiki/Slay_the_Spire_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:sonsoftheforest.fandom.com/wiki/Sons_Of_The_Forest_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:sortitoutsi.net?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:spacemarine2.wiki.gg?": {
-  "failures": 3,
+  "failures": 4,
   "last": "HTTP 401"
  },
  "profile:split-fiction.fandom.com/wiki/Split_Fiction_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:squad.fandom.com/wiki/Squad_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:squadmaps.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:stardew.info/planner?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:stardewvalleywiki.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:starfieldwiki.net/wiki/Starfield:Starfield?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:starwarsbattlefront.fandom.com/wiki/Star_Wars_Battlefront_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/107410/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/108600/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/1142710/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/1158310/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/1281930/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/236850/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/255710/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/281990/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/289070/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/294100/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/394360/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/4000/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
+ },
+ "profile:steamcommunity.com/app/500/workshop?": {
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/550/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/646570/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/app/976730/workshop?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:steamcommunity.com/market/search?appid=730": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:stellaris.paradoxwikis.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:store.steampowered.com/news/app/1623730?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:store.steampowered.com/news/app/553850?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:store.steampowered.com/news/app/739630?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:streetfighter.com/6/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:survivetheark.com/index.php?/articles/": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:sym.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:tactics.tools?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:tarkov-market.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:tarkov.dev?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:teamfighttactics.leagueoflegends.com/en-us/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:teamfortress.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:tekken.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:terraria.org/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:terraria.wiki.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:thebalanceffxiv.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:thedivision.fandom.com/wiki/Tom_Clancy%27s_The_Division_2?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:thefinals.wiki/wiki/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:thelastofus.fandom.com/wiki/The_Last_of_Us_Part_I?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:theportalwiki.com/wiki/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:thunderskill.com/en?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:thunderstore.io/c/lethal-company?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:thunderstore.io/c/riskofrain2?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:thunderstore.io/c/valheim?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:titanfall.fandom.com/wiki/Titanfall_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:totalwarwarhammer.fandom.com/wiki/Total_War:_Warhammer_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:tracker.gg/valorant?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:truckersmp.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:tybayn.github.io/phasmo-cheat-sheet?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:u.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:ubisoft.com/en-us/game/rainbow-six/siege/news-updates?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:ubisoft.com/en-us/game/the-division/the-division-2/news-updates?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:universalis.app?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:valheim.fandom.com/wiki/Valheim_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:valheimgame.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:vampire.survivors.wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:vlr.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:wank.wavu.wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:warcraftlogs.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:warcrafttavern.com/forever?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:warframe.com/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:warframe.market?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:warthunder.com/en/news?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:wavu.wiki?": {
-  "failures": 3,
+  "failures": 4,
   "last": "Get \"http://wavu.wiki/t/Main_Page\": not https: http://wavu.wiki/t/Main_Page"
  },
  "profile:wiki.facepunch.com/gmod?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:wiki.factorio.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:wiki.supercombo.gg/w/Street_Fighter_6?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:wiki.teamfortress.com/wiki/Main_Page?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:wiki.warframe.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:wiki.warthunder.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:witcher.fandom.com/wiki/Witcher_Wiki?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:wowhead.com/classic?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:wowhead.com?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "profile:wzstats.gg?": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "r6tracker": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "raidbots": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "raiderio": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "raidreport": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "rimworld-wiki": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "rustlabs": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "siegegg": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "stardew-wiki": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "stratz": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "terraria-wiki": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "tracker-apex": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "tracker-val": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "uesp-eso": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "uesp-skyrim": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "ugg": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "universalis": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "val-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "vlr": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "wago": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "warcraftlogs": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "warcrafttavern-forever": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "warframe-market": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "warframe-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "warframe-wiki": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "wiki-forever": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "wow-forums": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "wow-official": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "wowhead": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "wowhead-classic": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "wowhead-forever": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "wowhead-forever-sets": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  },
  "wowhead-item-sets": {
-  "checked": "2026-12-16"
+  "checked": "2026-12-18"
  }
 }
