@@ -4,7 +4,9 @@ name: top-videos-snapshot
 # PCs never call YouTube or hold a key). Content plan 2026-12-14 (S2):
 # each game's creators through their uploads (about 1 unit a call) every
 # 4 hours; twice a day, search.list (100 units) where Watch would list fewer
-# than 8 videos. The 10,000 daily units are shared with top-creators (2,500).
+# than 8 videos. YT_API_KEY's 10,000 daily units are shared with
+# top-creators (2,500); YT_API_KEY_2 (founder, 2026-12-18, its own free
+# project with no billing) adds 10,000 more, used once the first runs out.
 # Needs the YT_API_KEY secret and TOP_VIDEOS_ENABLED=true (founder, 2026-12-14).
 on:
   schedule: [{ cron: "17 1,5,9,13,17,21 * * *" }]
@@ -32,17 +34,25 @@ jobs:
       - name: Snapshot
         env:
           YT_API_KEY: "${{ secrets.YT_API_KEY }}"
+          YT_API_KEY_2: "${{ secrets.YT_API_KEY_2 }}"
           SEARCH_INPUT: "${{ github.event.inputs.search }}"
           GAME_INPUT: "${{ github.event.inputs.game }}"
         run: |
           n="${SEARCH_INPUT:-0}"
           # Searches until every game's Watch lists 8+ (QA v0.94.3), twice a
-          # day: 40 at 09:17 and 15 at 21:17 UTC. Measured: a creators pass
-          # ~240 units (×6 = ~1,400), top-creators 2,500, so 55 × 100 + 3,900
-          # ≈ 9,400 of the 10,000 free daily units. Over it, YouTube answers
-          # 403 and the run stops searching (nothing is billed).
+          # day: 80 at 09:17 and 60 at 21:17 UTC. Measured: a creators pass
+          # ~240 units (×6 = ~1,400), top-creators 2,500, so 140 × 100 +
+          # 3,900 ≈ 17,900 of the two keys' 20,000 free daily units. A
+          # search stops early once a game's Watch lists 8, so most days
+          # use less. Out of quota, YouTube answers 403: the run moves to
+          # the second key, then stops searching (nothing is billed).
+          # Without YT_API_KEY_2 it stays at one key's 40 and 15.
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            case "$(date -u +%H)" in 09) n=40 ;; 21) n=15 ;; esac
+            if [ -n "$YT_API_KEY_2" ]; then
+              case "$(date -u +%H)" in 09) n=80 ;; 21) n=60 ;; esac
+            else
+              case "$(date -u +%H)" in 09) n=40 ;; 21) n=15 ;; esac
+            fi
           fi
           go run ./cmd/videosnap -out site/public/data/top-videos.json -search "$n" -budget $((1500 + n * 100)) ${GAME_INPUT:+-game "$GAME_INPUT"}
       - name: Publish

@@ -27,11 +27,13 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -42,7 +44,12 @@ import (
 )
 
 var (
-	key    string
+	key string
+	// keys: YT_API_KEY, then YT_API_KEY_2 (founder, 2026-12-18), each from
+	// its own Google Cloud project with no billing account, so each has its
+	// own 10,000 free daily units and none can be charged. When one is out
+	// of quota, get moves on to the next.
+	keys   []string
 	spent  int
 	budget int
 )
@@ -54,11 +61,13 @@ func main() {
 	searchN := flag.Int("search", 0, "games that may fall back to search this run (100 units each)")
 	flag.IntVar(&budget, "budget", 6000, "quota units this run may spend")
 	flag.Parse()
-	key = os.Getenv("YT_API_KEY")
-	if key == "" {
+	keys = keysFrom(os.Getenv("YT_API_KEY"), os.Getenv("YT_API_KEY_2"))
+	if len(keys) == 0 {
 		fmt.Fprintln(os.Stderr, "YT_API_KEY not set: nothing to do")
 		return
 	}
+	key = keys[0]
+	checkKeys()
 	cat, err := catalog.Load()
 	if err != nil {
 		panic(err)
@@ -101,7 +110,10 @@ func main() {
 			if ch.Uploads == "" {
 				continue
 			}
-			for _, v := range uploads(ch, since) {
+			// A creator's videos stay 30 days, the most the app shows and
+			// YouTube's terms allow (QA v0.94.7: MrGM's Dec 1 Trading Post
+			// video left WoW's Watch on Dec 15, at 14 days).
+			for _, v := range uploads(ch, now.AddDate(0, 0, -30)) {
 				// A creator who covers several games: the video must name
 				// this one (title or the start of its description).
 				if !titleNames(v.Title+" "+v.desc, terms) && !ch.Dedicated(g.ID, cat) {
@@ -122,7 +134,7 @@ func main() {
 				continue // a title choice reads the game's own set
 			}
 			set := file[v.key]
-			vs := finishN(append(append([]sources.TopVideo{}, creatorVids...), searchedStill(set, since)...), keepFor(cat, g, v.key))
+			vs := finishN(append(append([]sources.TopVideo{}, creatorVids...), searchedStill(set, now.AddDate(0, 0, -30))...), keepFor(cat, g, v.key))
 			if len(vs) > 0 || set.Updated.IsZero() {
 				set = sources.TopVideoSet{Updated: now, Videos: vs}
 			}
@@ -162,13 +174,21 @@ func main() {
 			continue
 		}
 		terms := matchTerms(n.g.Name, append(append([]string{}, n.g.Aliases...), n.g.Search...))
-		for _, q := range viewQueries(cat, n.g, n.v) {
+		qs := viewQueries(cat, n.g, n.v)
+		for qi, q := range qs {
 			if searched >= *searchN || spent+101 > budget || shown(cat, n.v, vids, now) >= WatchMin {
 				break
 			}
 			searched++
 			q.Q += negatives(cat, n.g, n.v.key)
-			found, err := search(q, n.g.Name, terms, since)
+			from := since
+			if qi == len(qs)-1 {
+				// The last search reaches back 30 days: the app widens
+				// Watch to 30 days when 14 hold fewer than 8 (founder,
+				// 2026-12-17).
+				from = now.AddDate(0, 0, -30)
+			}
+			found, err := search(q, n.g.Name, terms, from)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "%s search: %v\n", n.v.name, err)
 				if strings.Contains(err.Error(), "HTTP 403") || strings.Contains(err.Error(), "HTTP 429") {
@@ -236,15 +256,78 @@ type upload struct {
 
 func get(u string, v any, cost int) error {
 	spent += cost
-	resp, err := http.Get(u)
-	if err != nil {
-		return err
+	for {
+		resp, err := http.Get(u)
+		if err != nil {
+			return err
+		}
+		if resp.StatusCode == 200 {
+			defer resp.Body.Close()
+			return json.NewDecoder(resp.Body).Decode(v)
+		}
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		resp.Body.Close()
+		next, ok := nextKey(u, resp.StatusCode, string(body))
+		if !ok {
+			return fmt.Errorf("HTTP %d", resp.StatusCode)
+		}
+		u = next
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return fmt.Errorf("HTTP %d", resp.StatusCode)
+}
+
+// keysFrom: the keys that are set, in order, without repeats.
+func keysFrom(ks ...string) []string {
+	var out []string
+	for _, k := range ks {
+		if k = strings.TrimSpace(k); k != "" && !slices.Contains(out, k) {
+			out = append(out, k)
+		}
 	}
-	return json.NewDecoder(resp.Body).Decode(v)
+	return out
+}
+
+// nextKey: when YouTube says the current key is out of quota and another
+// key is left, the same request with the next key. Anything else (a bad
+// request, a key that is wrong) is not retried.
+func nextKey(u string, status int, body string) (string, bool) {
+	if status != 403 || !strings.Contains(body, "quotaExceeded") && !strings.Contains(body, "dailyLimitExceeded") {
+		return "", false
+	}
+	i := slices.Index(keys, key)
+	if i < 0 || i+1 >= len(keys) {
+		return "", false
+	}
+	old := url.QueryEscape(key)
+	key = keys[i+1]
+	fmt.Fprintf(os.Stderr, "key %d is out of quota for today; using key %d\n", i+1, i+2)
+	return strings.Replace(u, "key="+old, "key="+url.QueryEscape(key), 1), true
+}
+
+// checkKeys: one 1-unit call per key, so the run log says which keys work
+// (founder adds a key: the next run shows "key 2 ok").
+func checkKeys() {
+	for i, k := range keys {
+		resp, err := http.Get("https://www.googleapis.com/youtube/v3/videos?part=id&id=dQw4w9WgXcQ&key=" + url.QueryEscape(k))
+		spent++
+		switch {
+		case err != nil:
+			fmt.Printf("key %d: %v\n", i+1, err)
+		case resp.StatusCode == 200:
+			fmt.Printf("key %d ok\n", i+1)
+		default:
+			b, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+			why := "HTTP " + strconv.Itoa(resp.StatusCode)
+			for _, r := range []string{"quotaExceeded", "API_KEY_INVALID", "accessNotConfigured", "SERVICE_DISABLED", "API_KEY_SERVICE_BLOCKED"} {
+				if strings.Contains(string(b), r) {
+					why += " " + r
+				}
+			}
+			fmt.Printf("key %d not working: %s\n", i+1, why)
+		}
+		if resp != nil {
+			resp.Body.Close()
+		}
+	}
 }
 
 func resolve(handle string) channel {
@@ -478,6 +561,19 @@ func queries(cat *catalog.Catalog, g *catalog.Game) []query {
 	name := searchName(g)
 	topic := "guide|tips|build|meta|tier list|patch|update|season"
 	out := []query{{Q: name + " " + topic, Order: "viewCount", Duration: "medium"}}
+	// Then the game's own words (QA v0.94.5: "GTA 5" found kids' cartoons
+	// and "Rust" found programming; "GTA$", "Cayo", "wipe" find players).
+	if p := cat.ProfileForKey(cat.KeyOf(g)); p != nil && len(p.Terms) > 0 {
+		var ts []string
+		for _, t := range p.Terms {
+			if len(ts) < 6 && len(t) >= 3 {
+				ts = append(ts, t)
+			}
+		}
+		if len(ts) > 0 {
+			out = append(out, query{Q: name + " " + strings.Join(ts, "|"), Order: "viewCount", Duration: "any"})
+		}
+	}
 	if p := cat.ProfileForKey(cat.KeyOf(g)); p != nil && p.Pins != nil && p.Pins.Filter {
 		for _, v := range p.Pins.Values {
 			out = append(out, query{Q: v + " loadout|meta|guide|patch|season|tips", Order: "viewCount", Duration: "any"})

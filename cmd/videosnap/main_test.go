@@ -132,3 +132,44 @@ func TestSearchesSteerOffSiblings(t *testing.T) {
 		}
 	}
 }
+
+// QA v0.94.5: GTA V's search found Bangla kids' cartoons and Rust's found
+// programming videos. The second search uses the game's own words.
+func TestSecondSearchUsesTheGamesOwnWords(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"steam-271590", "steam-3932890"} {
+		qs := queries(cat, cat.LookupKey(key))
+		if len(qs) < 2 || !strings.Contains(qs[1].Q, "|") || !strings.Contains(qs[1].Q, cat.ProfileForKey(key).Terms[0]) {
+			t.Errorf("%s: second search %+v", key, qs)
+		}
+	}
+}
+
+// Founder, 2026-12-18: a second key (YT_API_KEY_2, its own free project).
+// When the first is out of quota the same request goes out on the second;
+// a wrong key or a bad request is not retried, and nothing passes the last.
+func TestSecondKeyTakesOverOnQuota(t *testing.T) {
+	keys = keysFrom("AAA", " ", "BBB", "AAA")
+	key = keys[0]
+	defer func() { keys, key = nil, "" }()
+	if len(keys) != 2 {
+		t.Fatalf("keys %v", keys)
+	}
+	quota := `{"error":{"errors":[{"reason":"quotaExceeded"}]}}`
+	if _, ok := nextKey("https://x/search?q=a&key=AAA", 400, quota); ok {
+		t.Error("a 400 moved to the next key")
+	}
+	if _, ok := nextKey("https://x/search?q=a&key=AAA", 403, `{"reason":"forbidden"}`); ok {
+		t.Error("a 403 that is not quota moved to the next key")
+	}
+	u, ok := nextKey("https://x/search?q=a&key=AAA", 403, quota)
+	if !ok || u != "https://x/search?q=a&key=BBB" || key != "BBB" {
+		t.Fatalf("quota on key 1: %q %v key=%s", u, ok, key)
+	}
+	if _, ok := nextKey(u, 403, quota); ok {
+		t.Error("moved past the last key")
+	}
+}
