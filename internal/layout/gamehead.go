@@ -185,6 +185,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		sig    TabSignal
 		lw, tw float64
 		ind    []Op
+		pad    float64 // space each side of the label
 	}
 	var cells []tabCell
 	total, active := 0.0, 0
@@ -202,7 +203,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		if t.id == tab {
 			active = len(cells)
 		}
-		cells = append(cells, tabCell{t, sig, lw, tw, ind})
+		cells = append(cells, tabCell{t, sig, lw, tw, ind, 10})
 		total += tw
 	}
 	left, right := pad-10, width-pad+10
@@ -248,7 +249,18 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		}
 		total = short
 	}
-	if total > right-left && len(cells) > 2 {
+	if over := total - (right - left); over > 0 && over <= float64(len(cells))*12 {
+		// Still a little wide (a new badge, QA v0.94.7-RC4: WoW Forever's
+		// Patch Notes "1" pushed The Tavern behind "›"): tighter spacing
+		// keeps every tab in view, the same order, nothing hidden.
+		cut := over / float64(len(cells))
+		for k := range cells {
+			cells[k].tw -= cut
+			cells[k].pad -= cut / 2
+		}
+		total -= over
+	}
+	if total > right-left+0.5 && len(cells) > 2 {
 		// Patch Notes never scrolls out of view (QA v0.94.5: WoW Forever's
 		// Events & Resets filled and pushed it behind "›"): on a row that
 		// doesn't fit, it moves to just after Discover.
@@ -268,7 +280,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 			}
 		}
 	}
-	if total > right-left && len(cells) > 1 {
+	if total > right-left+0.5 && len(cells) > 1 {
 		viewW := right - left - 2*arrowW
 		fits := func(a, b int) bool {
 			w := 0.0
@@ -321,14 +333,14 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		switch {
 		case t.id == tab:
 			col = T.Text
-			L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx + 8, Y: y + th - TokChromeTabUnderline, W: tw - 16, H: TokChromeTabUnderline, Radius: 1, Fill: TokBrandAfkPurple})
+			L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx + cl.pad - 2, Y: y + th - TokChromeTabUnderline, W: tw - 2*cl.pad + 4, H: TokChromeTabUnderline, Radius: 1, Fill: TokBrandAfkPurple})
 		case st.Hover.Action == ActTab && st.Hover.Index == t.id:
 			col = T.Text
 			L.Header = append(L.Header, Op{Kind: OpRoundRect, X: tx + 2, Y: y + 4, W: tw - 4, H: th - 8, Radius: 6, Fill: T.CardHover})
 		}
-		L.Header = append(L.Header, Op{Kind: OpText, X: tx + 10, Y: y + (th-lineH(tf))/2, Text: t.label, Font: tf, Color: col})
+		L.Header = append(L.Header, Op{Kind: OpText, X: tx + cl.pad, Y: y + (th-lineH(tf))/2, Text: t.label, Font: tf, Color: col})
 		for _, op := range cl.ind {
-			op.X += tx + 10 + cl.lw + 6
+			op.X += tx + cl.pad + cl.lw + 6
 			op.Y += y + th/2
 			L.Header = append(L.Header, op)
 		}

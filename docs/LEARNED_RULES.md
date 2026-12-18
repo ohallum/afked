@@ -269,6 +269,9 @@ Shown on Fortnite (Doctor Doom), Roblox (Giftsplosion), Escape from Tarkov and D
 Release check (extended after QA v0.94.7-RC3):
 - Before posting a kit, replay every snapshot from the last QA pass with the previous RC's code and the new code, both at the current clock rather than each snapshot's own. RC3's claims for Street Fighter 6, FFXIV and Deep Rock came from Dec 17 snapshots, which read "Live" on the event's start day.
 - Diff every line of every tab, Watch included, and count each game's Watch videos. Every changed line goes into the release notes.
+- Replay at 627 px, QA's capture width, as well as 701. RC4's check at 701 couldn't see that a badge pushed WoW Forever's The Tavern behind "›" at 627.
+- Compare against the RC before and the first RC of the version.
+- Replay state as QA left it. A story read in the last pass is "seen" in the next, so anything built only from new stories disappears. WoW Forever's reported Winter Veil row did.
 - For anything QA saw that is gone, say why: code, time (a rule's age limit passed), or data (the feed changed). Prove it by replaying the same data at the earlier clock. Tests: `TestStartedEventsStayAWeek`, `TestEventCountMatchesComingUp`, `TestComingUpSeason41`.
 
 ## R18. A cap counts articles that will show (QA v0.94.7-RC3, 2026-12-18)
