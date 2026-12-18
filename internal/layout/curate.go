@@ -22,12 +22,15 @@ const (
 	// videoMaxAgeWide: tabs fill from 30 days of videos (founder,
 	// 2026-12-17, option c: tabs stop vanishing when one video ages out).
 	videoMaxAgeWide = 30 * 24 * time.Hour
+	// watchGood: fewer listable videos than this in 14 days widens Watch
+	// to 30 (founder, 2026-12-17).
+	watchGood = 8
 )
 
 // reOtherLanguage: common words of the languages that reach English
 // players' lists (Portuguese, Spanish, French, German, Russian in Latin
 // script).
-var reOtherLanguage = regexp.MustCompile(`(?i)(^|\s)(é|não|possível|como|para|com|melhor|subir|ruim|el|los|las|mejor|cómo|que|une|les|meilleur|mit|und|der|das|beste)(\s|$)`)
+var reOtherLanguage = regexp.MustCompile(`(?i)(^|\s)(é|não|possível|como|para|com|melhor|subir|ruim|el|los|las|mejor|cómo|que|une|les|meilleur|mit|und|der|das|beste|ich|warum|nicht|stunden|aufhöre|spielen)(\s|$)|\b(bangla|hindi|urdu|tamil|telugu|bengali|in hindi|español|espanol|portugu[eê]s|türkçe|turkce|deutsch|français|francais|italiano|русский|tagalog|bahasa)\b`)
 
 // curatedVideo: a video may be listed.
 func curatedVideo(v briefing.Story, now time.Time) bool {
@@ -58,7 +61,7 @@ func otherLanguage(t string) bool {
 			accented++
 		}
 	}
-	return accented >= 2 || reOtherLanguage.MatchString(t)
+	return accented >= 2 || strings.ContainsAny(t, "¿¡") || reOtherLanguage.MatchString(t)
 }
 
 // reInformative: a title that says what the video teaches or shows.

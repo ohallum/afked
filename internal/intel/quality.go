@@ -80,3 +80,7 @@ var reEsportsResult = regexp.MustCompile(`(?i)\b(crowned|champions?\b|wins?|won|
 
 // IsEsportsResult: a headline that reports how a tournament ended.
 func IsEsportsResult(t string) bool { return reEsportsResult.MatchString(t) }
+
+// JunkHeadline: a headline the junk filter drops whatever its sources
+// (shopping, reviews, business news, entertainment spin-offs).
+func JunkHeadline(t string) bool { return reJunk.MatchString(t) }

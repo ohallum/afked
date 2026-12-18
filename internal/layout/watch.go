@@ -157,6 +157,38 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			add(videoSection(m, b, st, w, now, sec.title, sec.filter, shown, len(keep), favs))
 			y += 6
 		}
+		// The page itself shows at least watchPageMin videos when the game
+		// has them (QA v0.94.5: BF6 had 16 behind "See all" but 6 on the
+		// page; QA v0.94.7-RC3: CS2 had 10 behind "See all" and 7 on it).
+		if n := len(used); n < watchPageMin {
+			var more []vrow
+			for _, r := range watchRows(b, "", now, favs) {
+				if !used[r.idx] {
+					more = append(more, r)
+				}
+			}
+			if len(more) > 0 {
+				shown := more
+				if len(shown) > watchPageMin-n {
+					shown = shown[:watchPageMin-n]
+				}
+				for _, r := range shown {
+					used[r.idx] = true
+				}
+				add(videoSection(m, b, st, w, now, "More videos", "", shown, len(shown), favs))
+				y += 6
+			}
+		}
+		if n := WatchCount(b, now); n > 0 && n < watchGood {
+			// Fewer than eight even over 30 days: said, with the ways to
+			// find more right under it (founder, 2026-12-17).
+			msg := fmt.Sprintf("Only %d current %s about %s in the last 30 days. These links find more on YouTube and Twitch:", n, map[bool]string{true: "video", false: "videos"}[n == 1], briefing.ShortName(b.GameName))
+			for _, ln := range Wrap(m, msg, FontBody, w-4, 3) {
+				ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+				y += lineH(FontBody)
+			}
+			y += 10
+		}
 		if len(b.TopVideos) == 0 && len(b.Creators) == 0 {
 			// Said first, with the reason, and the ways to find videos
 			// right under it (audit 2026-12-14 P1-7).
@@ -225,13 +257,14 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 	for _, r := range rows {
 		seenV[videoKey(r.s)] = true
 	}
+	maxAge := watchWindow(b, now)
 	for k, v := range b.TopVideos {
 		if filter == "official" {
 			break
 		}
 		// Curated (founder, 2026-12-16): current, on the game, in the
 		// player's language, no drama or clickbait, each video once.
-		if !curatedVideo(v, now) || seenV[videoKey(v)] {
+		if !curatedWithin(v, now, maxAge) || seenV[videoKey(v)] {
 			continue
 		}
 		seenV[videoKey(v)] = true
@@ -288,6 +321,28 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 	})
 	return rows
 }
+
+// watchWindow: 14 days, or 30 when the last 14 days hold fewer than
+// watchGood listable videos (founder, 2026-12-17: widen to 30 days first;
+// show fewer, and say so, only if 30 days still falls short. QA
+// v0.94.7-RC3: CS2 fell from 9 to 7 as one video turned 14 days old).
+func watchWindow(b briefing.Briefing, now time.Time) time.Duration {
+	n, seen := 0, map[string]bool{}
+	for _, v := range b.TopVideos {
+		if curatedVideo(v, now) && !seen[videoKey(v)] {
+			seen[videoKey(v)] = true
+			n++
+		}
+	}
+	if n >= watchGood {
+		return videoMaxAge
+	}
+	return videoMaxAgeWide
+}
+
+// watchPageMin: the fewest videos the Watch page shows (before "See all")
+// when the game has that many.
+const watchPageMin = 10
 
 // WatchCount: how many videos the Watch page lists (the daily video job
 // checks its work with the app's own count).

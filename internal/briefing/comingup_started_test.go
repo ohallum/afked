@@ -53,3 +53,23 @@ func TestStartedEventsStayAWeek(t *testing.T) {
 		t.Errorf("an end-of-support notice in Coming up: %q", u.Name+" · "+u.When(now))
 	}
 }
+
+// QA v0.94.7-RC3: Deep Rock Galactic's Coming up read "Yuletide 2026 -
+// Preview · Started Thu Dec 17" under Ghost Ship's own "Yuletide 2026 is
+// now live!" from that day. The developer saying so makes it Live.
+func TestDeveloperSaysLive(t *testing.T) {
+	loc := time.FixedZone("CST", -6*3600)
+	now := time.Date(2026, 12, 18, 6, 45, 0, 0, loc)
+	b := Briefing{GameName: "Deep Rock Galactic", Stories: []Story{
+		{Item: sources.Item{Title: "Yuletide 2026 - Preview", Summary: "Yuletide arrives on December 17.", Source: "Ghost Ship Games on Steam", Official: true, Published: time.Date(2026, 12, 15, 16, 0, 0, 0, time.UTC), URL: "https://x/p"}},
+		{Item: sources.Item{Title: "Yuletide 2026 is now live!", Summary: "Unlock the new Shooting Stars hat.", Source: "Ghost Ship Games on Steam", Official: true, Published: time.Date(2026, 12, 17, 17, 0, 0, 0, time.UTC), URL: "https://x/l"}},
+	}}
+	ups := ComingUp(b, now)
+	if len(ups) != 1 || ups[0].When(now) != "Live" {
+		w := ""
+		if len(ups) > 0 {
+			w = ups[0].Name + " · " + ups[0].When(now)
+		}
+		t.Fatalf("got %d rows, %q; want one Live row", len(ups), w)
+	}
+}

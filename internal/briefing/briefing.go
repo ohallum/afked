@@ -2863,13 +2863,29 @@ func capGeneralSites(items []sources.Item, now time.Time) []sources.Item {
 		return items
 	}
 	sort.SliceStable(gen, func(a, b int) bool { return items[gen[a]].Published.After(items[gen[b]].Published) })
+	// Three articles, not three items: copies of one article (its game
+	// feed and the site feed) count once, and a junk headline the briefing
+	// drops anyway ("actor", "CEO") takes no place (QA v0.94.7-RC3:
+	// GTA VI's cut-locations story came twice, and a GTA 5 actor story and
+	// a Witcher 4 story, both dropped later, pushed it out).
 	keep := map[int]bool{}
+	articles := map[string]bool{}
 	for _, i := range gen {
-		if len(keep) == 3 {
-			break
-		}
 		if !now.IsZero() && now.Sub(items[i].Published) > 30*24*time.Hour {
 			continue
+		}
+		a := canonicalURL(items[i].URL)
+		if a == "" {
+			a = normTitle(items[i].Title)
+		}
+		if !articles[a] {
+			if len(articles) == 3 {
+				continue
+			}
+			if intel.JunkHeadline(items[i].Title) && !items[i].Official {
+				continue // dropped later anyway: takes no place
+			}
+			articles[a] = true
 		}
 		keep[i] = true
 	}
