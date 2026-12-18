@@ -88,6 +88,16 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 		}
 		if len(games) > 0 {
 			add([]Op{{Kind: OpText, X: 2, Y: 0, Text: "Games", Font: FontTitle, Color: T.Text}}, nil, lineH(FontTitle)-4)
+			// A game AFKed doesn't have opens nothing silently: the first
+			// hit is another game in its series (founder, 2026-12-17).
+			if note := NotInAFKed(st.Query, games); note != "" {
+				var ops []Op
+				lines := Wrap(m, note, FontSmallB, inner-4, 2)
+				for k, ln := range lines {
+					ops = append(ops, Op{Kind: OpText, X: 2, Y: float64(k) * lineH(FontSmallB), Text: ln, Font: FontSmallB, Color: T.Text2})
+				}
+				add(ops, nil, float64(len(lines))*lineH(FontSmallB)-4)
+			}
 			for k, g := range games {
 				rh := 52.0
 				fill := T.CardBg

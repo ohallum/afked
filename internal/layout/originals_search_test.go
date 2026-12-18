@@ -1,6 +1,11 @@
 package layout
 
-import "testing"
+import (
+	"strings"
+	"testing"
+
+	"afked/internal/briefing"
+)
 
 // Catalog audit (2026-12-17): a search for the original opened the sequel.
 // The original ranks first now, and the sequel's own name still finds the
@@ -21,6 +26,43 @@ func TestSearchFindsTheOriginalFirst(t *testing.T) {
 				got = hits[0].Key + " " + hits[0].Name
 			}
 			t.Errorf("search %q: first hit %q, want %s", q, got, want)
+		}
+	}
+}
+
+// Founder (2026-12-17): a search for a game AFKed doesn't have must not
+// silently open another game in its series. Both search screens say so;
+// the series' own games, and a series name alone, don't.
+func TestSearchSaysWhenTheGameIsntInAFKed(t *testing.T) {
+	b := briefing.Demo(catchNow)
+	for q, want := range map[string]string{
+		"dark souls 2":   "Dark Souls 2 isn't in AFKed yet. Showing DARK SOULS: REMASTERED",
+		"dark souls ii":  "Dark Souls II isn't in AFKed yet. Showing DARK SOULS III",
+		"diablo ii":      "Diablo II isn't in AFKed yet. Showing Diablo III",
+		"portal":         "Portal isn't in AFKed yet. Showing Portal 2",
+		"call of duty 4": "Call of Duty 4 isn't in AFKed yet. Showing Call of Duty",
+		"left 4 dead":    "",
+		"left 4 dead 2":  "",
+		"dark souls":     "",
+		"dark souls iii": "",
+		"battlefield":    "",
+		"fallout":        "",
+		"gta":            "",
+		"ea fc":          "",
+		"battlefield 1":  "",
+	} {
+		if got := NotInAFKed(q, SearchGames(q, 6)); got != want {
+			t.Errorf("%q: %q, want %q", q, got, want)
+		}
+		for _, pg := range []string{PageSearch, PageDiscover} {
+			L := Build(b, UIState{Page: pg, Query: q, SearchFocus: true}, ApproxMeasurer{}, 701, 2000, catchNow)
+			tx := strings.Join(strings.Fields(allText(L)), " ")
+			if want != "" && !strings.Contains(tx, want) {
+				t.Errorf("page %v, %q: no honest line in\n%s", pg, q, tx)
+			}
+			if want == "" && strings.Contains(tx, "isn't in AFKed yet") {
+				t.Errorf("page %v, %q: a line where the game is found", pg, q)
+			}
 		}
 	}
 }

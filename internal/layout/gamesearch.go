@@ -125,3 +125,92 @@ func foldName(s string) string {
 	}
 	return strings.Join(strings.Fields(b.String()), " ")
 }
+
+// Catalog audit (founder, 2026-12-17): a search for a game AFKed doesn't
+// have must not silently open a different game in its series ("dark souls
+// 2" opened Dark Souls Remastered, "diablo ii" Diablo III, "portal" Portal
+// 2). NotInAFKed says so honestly when the query's number in the series
+// matches none of the first hit's names with the same words.
+
+var romans = map[string]string{"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10"}
+
+// seriesMark splits a folded name into its words and its number in a
+// series ("dark souls iii" → "dark souls", "3"). A first game's number is
+// "" ("left 4 dead 1" is "left 4 dead").
+func seriesMark(f string) (base, mark string) {
+	w := strings.Fields(f)
+	if len(w) < 2 {
+		return f, ""
+	}
+	last := w[len(w)-1]
+	if r, ok := romans[last]; ok {
+		last = r
+	}
+	if last == "" || strings.Trim(last, "0123456789") != "" || len(last) > 2 {
+		return f, ""
+	}
+	if last == "1" {
+		last = ""
+	}
+	return strings.Join(w[:len(w)-1], " "), last
+}
+
+// NotInAFKed: "Dark Souls 2 isn't in AFKed yet. Showing DARK SOULS:
+// REMASTERED" when q names another game in the series of hits[0], else "".
+func NotInAFKed(q string, hits []GameHit) string {
+	if len(hits) == 0 {
+		return ""
+	}
+	qf := foldName(q)
+	qb, qm := seriesMark(qf)
+	if qb == "" {
+		return ""
+	}
+	if qm == "" {
+		// No number: only when the hit is the series' second game by its
+		// own name ("portal" → Portal 2), so the query is the first one.
+		// A series name ("battlefield", "fallout") finds its latest game.
+		if b, m := seriesMark(foldName(hits[0].Name)); b != qb || m != "2" {
+			return ""
+		}
+	}
+	same := false
+	for _, nm := range hits[0].names {
+		nf := foldName(nm)
+		if nf == qf {
+			return ""
+		}
+		if b, m := seriesMark(nf); b == qb {
+			if m == qm {
+				return ""
+			}
+			same = true
+		}
+	}
+	if !same {
+		return ""
+	}
+	return displayTitle(q) + " isn't in AFKed yet. Showing " + hits[0].Name
+}
+
+// displayTitle: the query as typed, shown as a title ("dark souls ii" →
+// "Dark Souls II", "call of duty 4" → "Call of Duty 4"). Words typed with
+// capitals keep them.
+func displayTitle(q string) string {
+	small := map[string]bool{"of": true, "the": true, "and": true, "a": true, "an": true, "to": true, "in": true, "on": true, "for": true}
+	w := strings.Fields(q)
+	for i, s := range w {
+		l := strings.ToLower(s)
+		switch {
+		case s != l:
+		case i > 0 && romans[l] != "":
+			w[i] = strings.ToUpper(s)
+		case i > 0 && small[l]:
+		default:
+			r := []rune(s)
+			r[0] = unicode.ToUpper(r[0])
+			w[i] = string(r)
+		}
+	}
+	return strings.Join(w, " ")
+}

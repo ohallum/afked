@@ -461,6 +461,17 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 		cy += float64(n)*(rh+10) + 14
 	}
 
+	// The query names a game AFKed doesn't have: say so before showing
+	// another game in its series (founder, 2026-12-17).
+	if q != "" {
+		if note := NotInAFKed(st.Query, SearchGames(st.Query, 6)); note != "" {
+			for _, ln := range Wrap(m, note, FontSmallB, inner, 2) {
+				O = append(O, Op{Kind: OpText, X: pad, Y: cy, Text: ln, Font: FontSmallB, Color: T.Text2})
+				cy += lineH(FontSmallB)
+			}
+			cy += 10
+		}
+	}
 	var mine []row
 	shown := map[string]bool{}
 	for i, g := range b.MyGames {
