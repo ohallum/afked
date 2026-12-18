@@ -147,7 +147,8 @@ func TestComingUpSeason41(t *testing.T) {
 	if !strings.Contains(strings.Join(strings.Fields(strings.Join(contentTexts(N), " ")), " "), "Season 41: Eternal Conflict · Fri Dec 18 · in 3 days") {
 		t.Fatal("400 px: Coming up row")
 	}
-	// Dec 17: tomorrow. Dec 18: Live. Dec 19: gone.
+	// Dec 17: tomorrow. Dec 18: Live. Dec 19: "Started Fri Dec 18" (no
+	// stated end; announced ahead, so a week: QA v0.94.7-RC2). Dec 25: gone.
 	dec17 := time.Date(2026, 12, 17, 9, 0, 0, 0, time.UTC)
 	if ups := briefing.ComingUp(b, dec17); len(ups) != 1 || ups[0].When(dec17) != "Fri Dec 18 · tomorrow" {
 		t.Fatalf("Dec 17: %+v", ups)
@@ -160,10 +161,14 @@ func TestComingUpSeason41(t *testing.T) {
 		t.Fatal("Dec 18: Coming up shows Live")
 	}
 	dec19 := time.Date(2026, 12, 19, 10, 0, 0, 0, time.UTC)
-	if ups := briefing.ComingUp(b, dec19); len(ups) != 0 {
-		t.Fatalf("Dec 19: still listed %+v", ups)
+	if ups := briefing.ComingUp(b, dec19); len(ups) != 1 || ComingUpLine(ups[0], dec19) != "Season 41: Eternal Conflict · Started Fri Dec 18" {
+		t.Fatalf("Dec 19: %+v", ups)
 	}
-	if countIn(Build(b, UIState{}, ApproxMeasurer{}, 760, 1e5, dec19), ComingUpTitle) != 0 {
-		t.Fatal("Dec 19: an empty Coming up block")
+	dec25 := time.Date(2026, 12, 25, 10, 0, 0, 0, time.UTC)
+	if ups := briefing.ComingUp(b, dec25); len(ups) != 0 {
+		t.Fatalf("Dec 25: still listed %+v", ups)
+	}
+	if countIn(Build(b, UIState{}, ApproxMeasurer{}, 760, 1e5, dec25), ComingUpTitle) != 0 {
+		t.Fatal("Dec 25: an empty Coming up block")
 	}
 }

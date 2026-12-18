@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/intel"
 	"afked/internal/sources"
 	"afked/internal/store"
 )
@@ -45,5 +46,25 @@ func TestOldLatestPatchSaysItsYear(t *testing.T) {
 	b = briefing.Build(briefing.Input{GameKey: "steam-1", GameName: "Test Game", Items: items, Now: now, CachedAt: now, Settings: store.DefaultSettings()})
 	if tx := allText(Build(b, UIState{}, ApproxMeasurer{}, 701, 3000, now)); !strings.Contains(tx, "Latest patch · Tue Dec 8") {
 		t.Errorf("a recent patch keeps its weekday date:\n%s", tx)
+	}
+}
+
+// QA v0.94.7-RC2: Roblox said "1 event running" over no Coming up row, and
+// Tarkov counted a Steam sale as an event. The header's count is Coming
+// up's live rows.
+func TestEventCountMatchesComingUp(t *testing.T) {
+	now := time.Date(2026, 12, 18, 3, 52, 0, 0, time.FixedZone("CST", -6*3600))
+	sale := briefing.Story{Item: sources.Item{Title: "Christmas discounts!", Source: "Battlestate Games on Steam", Official: true, Published: now.Add(-12 * time.Hour), URL: "https://x/s"}, Ends: now.AddDate(0, 0, 24)}
+	sale.Section = intel.Events
+	b := briefing.Briefing{GameKey: "steam-3932890", GameName: "Escape from Tarkov", State: briefing.StateFresh, Stories: []briefing.Story{sale}}
+	if tx := allText(Build(b, UIState{}, ApproxMeasurer{}, 701, 3000, now)); strings.Contains(tx, "event running") {
+		t.Errorf("a sale counted as a running event:\n%s", tx)
+	}
+	gift := briefing.Story{Item: sources.Item{Title: "bring an umbrella. or don't. Giftsplosion starts Dec 17.", Source: "Roblox", Official: true, Published: time.Date(2026, 12, 15, 17, 0, 0, 0, time.UTC), URL: "https://x/g"}}
+	ign := briefing.Story{Item: sources.Item{Title: "Roblox Giftsplosion Returns With Free Avatar Items Until the End of December", Source: "IGN", Published: time.Date(2026, 12, 17, 22, 16, 0, 0, time.UTC), URL: "https://x/i"}, Ends: time.Date(2026, 12, 31, 23, 59, 0, 0, now.Location())}
+	b = briefing.Briefing{GameKey: "roblox", GameName: "Roblox", State: briefing.StateFresh, Stories: []briefing.Story{gift, ign}}
+	tx := allText(Build(b, UIState{}, ApproxMeasurer{}, 701, 3000, now))
+	if !strings.Contains(tx, "1 event running") || !strings.Contains(tx, "Giftsplosion · Live · ends in 13 days, per IGN") {
+		t.Errorf("Roblox: want the count and the Coming up row together:\n%s", tx)
 	}
 }

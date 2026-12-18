@@ -1167,9 +1167,12 @@ func awayHeader(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op
 	if n, _ := unreadSummary(b); n > 0 {
 		parts = append(parts, count(n, "new update", "new updates"))
 	}
+	// The count is Coming up's live rows, so the two always agree (QA
+	// v0.94.7-RC2: Roblox and Tarkov said "1 event running" over no Coming
+	// up row).
 	ev := 0
-	for _, s := range b.Stories {
-		if s.Section == intel.Events && !s.Ends.IsZero() && s.Ends.After(now) && !s.Earlier {
+	for _, u := range briefing.ComingUp(b, now) {
+		if strings.HasPrefix(u.When(now), "Live") {
 			ev++
 		}
 	}
