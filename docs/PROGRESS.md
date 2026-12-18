@@ -8,6 +8,14 @@
 
 
 
+## 2026-12-18: v0.94.7 RC3 (pre-ship QA of RC2 failed on Coming up)
+- **Cause:** the D29 "start day only" rule hid Fortnite's Doctor Doom and Roblox's Giftsplosion after midnight. RC1's QA pass straddled midnight; RC2's didn't.
+- **Fixes:**
+  - An item announced ahead with no stated end shows "Started <date>" for a week.
+  - Another post's stated end is credited ("per IGN").
+  - The header's event count equals Coming up's Live rows.
+- **Check:** every QA snapshot replayed with the RC2 and RC3 code at the same clock. Every changed opening line is listed in the cost report. No tab rows changed. This is now the release check (LEARNED_RULES R17).
+
 ## 2026-12-18: v0.94.7 RC2 (pre-ship QA of RC1 failed on Dark Souls)
 - **Fixes:** no blank game pages: dormant games show their own last posts dated (Dark Souls Remastered, Titanfall 2, Sekiro, Celeste), all-about-other-games feeds say so (Slay the Spire, Battlefield 1); old latest-patch dates show their year (10 games); the open game is listed when searched; no "0 results" under the game you typed.
 - **Check:** 136 snapshots from the founder's RC1 pass, RC1 code against RC2: 15 games changed, all as intended, no tab rows; R16 in the quality gate.

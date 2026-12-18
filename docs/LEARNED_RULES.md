@@ -258,3 +258,12 @@ Shown on WoW Forever, CoD, Marvel Rivals, VALORANT, Battlefield 6 (5 games: gene
 
 ## R16. A game is never a blank page; search never hides or contradicts the game you typed (QA v0.94.7-RC1, 2026-12-18)
 Shown on DARK SOULS: REMASTERED, Titanfall 2, Sekiro, Celeste, Slay the Spire, Battlefield 1 (6 games: generalized; five were unreported). A game whose sources answered shows its latest posts, dated and labelled as the archive: when nothing qualifies in three years it reaches back up to ten, to the game's own posts only (its patches, posts that name it; never a developer's next game). When every post was about other games, it says so. A date over ~10 months old shows its year (ten latest-patch cards read like this week's). When its last patch post is over a year old, the latest-update card says when it was, not "No patch feed". Search: the open game is listed when the query asks for it (Discover games dropped DARK SOULS III), and the game row is the answer with no "0 results… in <that game>" line under it. Check: `R16.blank-page` in `internal/quality`; tests `TestDormantGameShowsItsLastPosts`, `TestDormantGamePageSaysWhenItsLastPatchWas`, `TestSearchForTheOpenGameFindsIt`.
+
+## R17. Coming up is stable across the day boundary, and its count is the header's (QA v0.94.7-RC2, 2026-12-18)
+Shown on Fortnite (Doctor Doom), Roblox (Giftsplosion), Escape from Tarkov and Don't Starve Together. That's 4 games, so the rule is generalized. A Coming up item with no stated end used to disappear the morning after its start day. RC1's pass straddled midnight and showed it; RC2's didn't. Now:
+- An item announced ahead of its day stays a week as "Started <date>": the date its post states, never "Live".
+- An end stated by another post this week makes it "Live · ends in N days, per <source>".
+- A notice that something ends is never an event.
+- The header's "N events running" counts Coming up's Live rows, so the two always agree. It used to count any dated story, such as Tarkov's Christmas sale.
+
+Release check: before posting a kit, replay every snapshot from the last QA pass with the previous RC's code and the new code, at the same clock. Every changed line of every opening view goes into the release notes. Tests: `TestStartedEventsStayAWeek`, `TestEventCountMatchesComingUp`, `TestComingUpSeason41`.

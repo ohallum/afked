@@ -33,7 +33,17 @@ type Upcoming struct {
 	// v0.94.0: "an honest 'no official date' note" for Fortnite's
 	// Winterfest and WoW Forever's Winter Veil).
 	Reported bool
+	// EndBy: who states the end, when it isn't the announcement itself
+	// (IGN's "until the end of December" for Roblox's Giftsplosion).
+	EndBy string
+	live  bool // a later official post still names it: "Live"
 }
+
+// startedDays: an item with no stated end stays in Coming up this many
+// days from its start, as "Started Wed Dec 17", a date its post states,
+// never "Live" (QA v0.94.7-RC2: Fortnite's Doctor Doom and Roblox's
+// Giftsplosion vanished the morning after their start day).
+const startedDays = 7
 
 // reStartWord: the post says something starts (on a date that follows).
 var reStartWord = regexp.MustCompile(`(?i)\b(starts?|starting|begins?|beginning|kicks? off|launch(es|ing)?|arrives?|goes live|go live|going live|returns?|opens?|releases?|available (from|on)|lands?|landing|drops?|hits|debuts?|comes to|embarks?)\b`)
@@ -100,9 +110,24 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 			if !c.end.IsZero() && c.end.Before(c.start) {
 				c.end = time.Time{}
 			}
+			endBy := ""
+			if c.end.IsZero() {
+				// Another post this week names it and states its end.
+				if e, by := statedEnd(all, c.name, c.start, now); !e.IsZero() {
+					c.end = e
+					if by != s.Source {
+						endBy = by
+					}
+				}
+			}
 			gone := c.end
 			if gone.IsZero() {
 				gone = c.start.AddDate(0, 0, 1) // the start day only
+				// Announced ahead of its day: it stays a week as "Started"
+				// (a post on or after its day is release notes or a notice).
+				if s.Published.Before(c.start) && !reEndNotice.MatchString(c.name+" "+s.Title) {
+					gone = c.start.AddDate(0, 0, startedDays)
+				}
 			}
 			if !now.Before(gone) && !(c.end.IsZero() && stillNamed(all, c.name, c.start, now)) {
 				continue // over
@@ -124,7 +149,7 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 			if g := b.GameName; g != "" && len(name) > len(g) && strings.EqualFold(name[:len(g)], g) && len(strings.Fields(name[len(g):])) >= 2 {
 				name = strings.Trim(name[len(g):], " :-–—|")
 			}
-			out = append(out, Upcoming{Name: name, Start: c.start, End: c.end, Index: idx, Source: s.Source, URL: s.URL})
+			out = append(out, Upcoming{Name: name, Start: c.start, End: c.end, Index: idx, Source: s.Source, URL: s.URL, EndBy: endBy, live: c.end.IsZero() && stillNamed(all, c.name, c.start, now)})
 		}
 	}
 	for i := 1; i < len(out); i++ { // soonest first (stable)
@@ -255,9 +280,16 @@ func (u Upcoming) When(now time.Time) string {
 	switch {
 	case days <= 0:
 		if u.End.IsZero() {
-			return "Live"
+			if now.Before(u.Start.AddDate(0, 0, 1)) || u.live {
+				return "Live"
+			}
+			return "Started " + u.Start.Format("Mon Jan 2")
 		}
-		return "Live · " + strings.ToLower(Story{Ends: u.End}.EndsIn(now))
+		w := "Live · " + strings.ToLower(Story{Ends: u.End}.EndsIn(now))
+		if u.EndBy != "" {
+			w += ", per " + u.EndBy
+		}
+		return w
 	case days == 1:
 		return u.Start.Format("Mon Jan 2") + " · tomorrow"
 	}
@@ -370,3 +402,46 @@ func CurrentScheduleLine(p *Story, now time.Time) string {
 	}
 	return ""
 }
+
+// statedEnd: the end a post from this week states for the named item
+// (official or press), and who states it.
+func statedEnd(all []Story, name string, start, now time.Time) (time.Time, string) {
+	words := eventWords(name)
+	if len(words) == 0 {
+		return time.Time{}, ""
+	}
+	for _, s := range all {
+		if s.Ends.IsZero() || !s.Ends.After(start) || !s.Ends.After(now) || now.Sub(s.Published) > 7*24*time.Hour || s.Sponsored {
+			continue
+		}
+		text := strings.ToLower(s.Title + " " + s.Summary)
+		ok := true
+		for _, w := range words {
+			ok = ok && strings.Contains(text, w)
+		}
+		if ok {
+			return s.Ends, s.Source
+		}
+	}
+	return time.Time{}, ""
+}
+
+// eventWords: an item's distinctive words ("giftsplosion"; "doctor",
+// "doom"): two of four letters or more, or one of eight or more.
+func eventWords(name string) []string {
+	var words []string
+	for _, w := range strings.Fields(strings.ToLower(name)) {
+		w = strings.Trim(w, "™®:!.,'’🚨")
+		if len(w) >= 4 && w != "event" && w != "trailer" && w != "season" && w != "fortnite" && w != "roblox" && w != "lands" && w != "starts" {
+			words = append(words, w)
+		}
+	}
+	if len(words) == 1 && len(words[0]) < 8 {
+		return nil
+	}
+	return words
+}
+
+// reEndNotice: a notice that something ends, never an event that started
+// ("Epic Online Services Support Ends December 14").
+var reEndNotice = regexp.MustCompile(`(?i)\b(ends?|ending|end of|discontinu\w*|sunset\w*|retir\w*|shut ?down|no longer)\b`)
