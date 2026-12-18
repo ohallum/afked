@@ -15456,6 +15456,87 @@
   ]
  },
  {
+  "game": "steam-500",
+  "why": "Left 4 Dead: the original campaigns on Expert, Versus, and workshop campaigns.",
+  "primary": [
+   {
+    "id": "mods",
+    "label": "Workshop Mods & Campaigns",
+    "kind": "mods",
+    "match": [
+     "workshop",
+     "mod",
+     "mods",
+     "custom campaign",
+     "campaigns",
+     "addon",
+     "addons"
+    ]
+   },
+   {
+    "id": "expert",
+    "label": "Expert & Realism Tips",
+    "kind": "progression",
+    "match": [
+     "expert",
+     "tips",
+     "speedrun"
+    ]
+   },
+   {
+    "id": "versus",
+    "label": "Versus & Infected",
+    "kind": "map",
+    "match": [
+     "versus",
+     "infected",
+     "hunter",
+     "smoker",
+     "boomer",
+     "tank",
+     "witch"
+    ]
+   },
+   {
+    "id": "updates",
+    "label": "Updates",
+    "kind": "patch"
+   }
+  ],
+  "terms": [
+   "Expert",
+   "Versus",
+   "Workshop",
+   "No Mercy",
+   "Blood Harvest"
+  ],
+  "evergreen": true,
+  "notify": [
+   "updates"
+  ],
+  "sources": [
+   {
+    "name": "Steam Workshop (L4D)",
+    "url": "https://steamcommunity.com/app/500/workshop/",
+    "topics": [
+     "mods"
+    ],
+    "kind": "community",
+    "access": "link"
+   },
+   {
+    "name": "L4D wiki",
+    "url": "https://left4dead.fandom.com/wiki/Left_4_Dead_Wiki",
+    "topics": [
+     "expert",
+     "versus"
+    ],
+    "kind": "wiki",
+    "access": "link"
+   }
+  ]
+ },
+ {
   "game": "steam-550",
   "why": "Left 4 Dead 2: campaigns on Expert, mutations, workshop campaigns and mods.",
   "primary": [
@@ -15796,6 +15877,119 @@
      "mods"
     ],
     "kind": "community",
+    "access": "link"
+   }
+  ]
+ },
+ {
+  "game": "steam-570940",
+  "why": "DARK SOULS: REMASTERED: builds, weapons, boss guides, secrets and PvP.",
+  "primary": [
+   {
+    "id": "builds",
+    "label": "Best Builds",
+    "kind": "build",
+    "match": [
+     "build",
+     "builds",
+     "quality",
+     "strength",
+     "dex",
+     "pyromancy",
+     "sorcery",
+     "miracle",
+     "faith",
+     "sl",
+     "soul level"
+    ]
+   },
+   {
+    "id": "weapons",
+    "label": "Weapons & Locations",
+    "kind": "loadout",
+    "match": [
+     "weapon",
+     "weapons",
+     "where to find",
+     "location",
+     "ring",
+     "rings"
+    ]
+   },
+   {
+    "id": "bosses",
+    "label": "Boss Guides",
+    "kind": "boss",
+    "match": [
+     "boss",
+     "bosses",
+     "ornstein",
+     "smough",
+     "artorias",
+     "manus",
+     "kalameet",
+     "gwyn",
+     "four kings",
+     "capra demon",
+     "bed of chaos"
+    ]
+   },
+   {
+    "id": "secrets",
+    "label": "Secrets & Discoveries",
+    "kind": "discovery"
+   }
+  ],
+  "secondary": [
+   {
+    "id": "pvp",
+    "label": "PvP & Invasions",
+    "kind": "map",
+    "match": [
+     "pvp",
+     "invasion",
+     "invasions",
+     "fight club",
+     "covenant"
+    ]
+   },
+   {
+    "id": "guides",
+    "label": "Walkthrough & Guides",
+    "kind": "progression",
+    "match": [
+     "walkthrough",
+     "guide",
+     "how to",
+     "quest",
+     "quests",
+     "100%",
+     "trophy",
+     "achievement"
+    ]
+   }
+  ],
+  "terms": [
+   "SL",
+   "meta",
+   "invasion",
+   "covenant",
+   "NG+",
+   "Anor Londo"
+  ],
+  "spoilers": true,
+  "evergreen": true,
+  "sources": [
+   {
+    "name": "Fextralife Dark Souls wiki",
+    "url": "https://darksouls.wiki.fextralife.com",
+    "topics": [
+     "builds",
+     "weapons",
+     "bosses",
+     "secrets"
+    ],
+    "kind": "wiki",
     "access": "link"
    }
   ]
