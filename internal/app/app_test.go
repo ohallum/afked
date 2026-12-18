@@ -513,6 +513,9 @@ func TestViewedPersistsAcrossSessions(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := New(st2, &fakePoller{}, &fakeUI{upd: make(chan struct{}, 4)}, f)
+	// The second app's background writes finish before the temp folder is
+	// removed (CI, RC5: "TempDir RemoveAll cleanup: directory not empty").
+	t.Cleanup(b.Wait)
 	gs := b.state.Games[cs2.Key]
 	if gs == nil || gs.Viewed["n"] == 0 || gs.Viewed["meta:p"] == 0 {
 		t.Fatalf("viewed marks not kept: %+v", gs)
