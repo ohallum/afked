@@ -36,10 +36,13 @@ const (
 	SubtitleArchive = "All caught up. Nothing new lately, so here's the latest from the archive."
 	// SubtitleQuietFor: a successful check whose sources had nothing.
 	SubtitleQuietFor = "All caught up. Time to play. AFKed checked %s news sources just now: nothing from the last 30 days."
-	SubtitleRecap    = "Nothing new since your last session. Here's where the game stands right now."
-	RecapStatus      = "No new updates · current state"
-	SubtitleLoading  = "Welcome back. Checking what you missed…"
-	SubtitleFailed   = "Couldn't check for updates right now."
+	// SubtitleOtherGames: a successful check whose posts were all about
+	// other games (they're on those games' pages).
+	SubtitleOtherGames = "All caught up. Time to play. The latest posts in %s news sources are about other games, so AFKed shows them on those games' pages."
+	SubtitleRecap      = "Nothing new since your last session. Here's where the game stands right now."
+	RecapStatus        = "No new updates · current state"
+	SubtitleLoading    = "Welcome back. Checking what you missed…"
+	SubtitleFailed     = "Couldn't check for updates right now."
 	// SubtitleStale: the one banner over a saved briefing (v0.71 P0.3 E7).
 	SubtitleStale    = "Couldn't check right now. Showing your saved briefing from %s."
 	SubtitleNoSource = "No briefing sources for this game yet. Game on."
@@ -752,7 +755,7 @@ func build(in Input) Briefing {
 	srcSet := map[string]bool{}
 	var fresh []sources.Item
 	var earlierCands []sources.Item // eligible to fill a thin briefing (seen / before the time away)
-	reach := archiveReach(in)
+	reach := archiveMax
 	b.Dropped, b.Examples = map[string]int{}, map[string][]string{}
 	drop := func(r, t string) {
 		b.Dropped[r]++
@@ -1071,14 +1074,20 @@ func build(in Input) Briefing {
 		b.Subtitle = fmt.Sprintf(SubtitleNoSourceFor, name)
 	case StateCaughtUp:
 		b.Subtitle = SubtitleCaughtUp
-		if len(in.Items) == 0 {
+		name := ShortName(in.GameName)
+		if name == "" {
+			name = "this game"
+		}
+		switch {
+		case len(b.Stories) == 0 && b.LatestPatch == nil && b.Dropped["about another game"] > 0:
+			// Every post was about another game (QA v0.94.7 RC2 check: Slay
+			// the Spire's Steam feed is Mega Crit's newsletter about Slay
+			// the Spire 2): say so, not a bare "All caught up".
+			b.Subtitle = fmt.Sprintf(SubtitleOtherGames, Possessive(name))
+		case len(in.Items) == 0:
 			// The check worked and its sources had nothing at all: say
 			// that, not just "caught up" over a blank page (audit
 			// 2026-12-14 P1-5, TFT and Hearthstone).
-			name := ShortName(in.GameName)
-			if name == "" {
-				name = "this game"
-			}
 			b.Subtitle = fmt.Sprintf(SubtitleQuietFor, Possessive(name))
 		}
 		b.Complete = true
@@ -2003,13 +2012,28 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 	// Founder (2026-12-10, Oblivion Remastered): quiet games that post every
 	// few months showed "no information". Reach back step by step (two
 	// months, six months, a year, three years) until the screen has enough.
-	for _, days := range []int{60, 183, 365, int(archiveLookback / (24 * time.Hour)), int(archiveReach(in) / (24 * time.Hour))} {
+	for _, days := range []int{60, 183, 365, int(archiveLookback / (24 * time.Hour))} {
 		if len(have)+len(pool) >= 5 {
 			break
 		}
 		var win []sources.Item
 		for _, it := range items {
 			if it.Published.After(in.Now.AddDate(0, 0, -days)) {
+				win = append(win, it)
+			}
+		}
+		pool = analyzeHistory(win, in)
+	}
+	if len(have)+len(pool) == 0 {
+		// Past three years, only the game's own posts: its patches and
+		// posts that name it (a developer's feed promotes its next game:
+		// "ELDEN RING Coming Soon" on Dark Souls Remastered's Steam page).
+		var win []sources.Item
+		for _, it := range items {
+			if !it.Published.After(in.Now.Add(-archiveMax)) {
+				continue
+			}
+			if it.Category == sources.CatPatch || len(in.GameTerms) == 0 || sources.MentionsAny(it.Title+" "+it.Summary, in.GameTerms) {
 				win = append(win, it)
 			}
 		}
@@ -2078,23 +2102,12 @@ func quietGame(in Input) bool {
 // never new, and never a catch-up row past a year (quietOK).
 const archiveLookback = 3 * 365 * 24 * time.Hour
 
-// archiveReach: three years, or back to a dormant game's last post plus a
-// year when its sources have said nothing for longer (QA v0.94.7-RC1: DARK
-// SOULS: REMASTERED's newest Steam post is from November 2022, so its page
-// was a bare "All caught up. Time to play."). The posts stay dated and
-// labelled as the archive; nothing is presented as new.
-func archiveReach(in Input) time.Duration {
-	var newest time.Time
-	for _, it := range in.Items {
-		if it.Published.After(newest) && !it.Published.After(in.Now.Add(24*time.Hour)) {
-			newest = it.Published
-		}
-	}
-	if newest.IsZero() || newest.After(in.Now.Add(-archiveLookback)) {
-		return archiveLookback
-	}
-	return in.Now.Sub(newest) + 365*24*time.Hour
-}
+// archiveMax: how far back a game with nothing in three years reaches for
+// its last posts (QA v0.94.7-RC1: DARK SOULS: REMASTERED's newest Steam
+// post is from November 2022 and Celeste's last patch from 2021, so their
+// pages were a bare "All caught up. Time to play."). Dated and labelled as
+// the archive; nothing is presented as new.
+const archiveMax = 10 * 365 * 24 * time.Hour
 
 func evergreenLookback(in Input) time.Duration {
 	if quietGame(in) {

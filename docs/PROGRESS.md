@@ -9,8 +9,8 @@
 
 
 ## 2026-12-18: v0.94.7 RC2 (pre-ship QA of RC1 failed on Dark Souls)
-- **Fixes:** dormant games show their last posts dated (Dark Souls Remastered, Titanfall 2, Sekiro); the open game is listed when searched; no "0 results" under the game you typed.
-- **Check:** 136 snapshots from the founder's RC1 pass, RC1 code against RC2: three game pages changed, no tab rows; R16 in the quality gate.
+- **Fixes:** no blank game pages: dormant games show their own last posts dated (Dark Souls Remastered, Titanfall 2, Sekiro, Celeste), all-about-other-games feeds say so (Slay the Spire, Battlefield 1); old latest-patch dates show their year (10 games); the open game is listed when searched; no "0 results" under the game you typed.
+- **Check:** 136 snapshots from the founder's RC1 pass, RC1 code against RC2: 15 games changed, all as intended, no tab rows; R16 in the quality gate.
 
 ## 2026-12-17: v0.94.7 RC1 (game identity), after v0.94.6 passed pre-ship QA and reached main
 - **Added:** Left 4 Dead (Steam 500) and DARK SOULS: REMASTERED (Steam 570940) as their own catalog games; search finds each original first.

@@ -539,5 +539,7 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI, search pag
 7. Everything from BG still holds (WoW Forever newest hotfix, no GamesRadar+ quote lines, CS2 Premier, BF6 Optimize, CoD on Black Ops 7). Zero exits.
 8. RC2 (RC1 failed):
    - "dark souls" → DARK SOULS: REMASTERED shows "Online features for the PC version have been reactivated." (Older · Nov 9, 2022) under "All caught up. Nothing new lately, so here's the latest from the archive." Its latest-update card reads "No DARK SOULS: REMASTERED update in the last year. Its last patch post, from Nov 9, 2022, is below."
-   - Titanfall 2 and Sekiro show dated posts, not a bare "All caught up."
+   - Titanfall 2, Sekiro and Celeste show dated posts, not a bare "All caught up." Celeste: "Latest patch · Mar 29, 2021". No "ELDEN RING" on Dark Souls Remastered.
+   - Slay the Spire and Battlefield 1: "The latest posts in … news sources are about other games, so AFKed shows them on those games' pages."
+   - Latest-patch cards older than ~10 months show the year (New World "Nov 4, 2025", Horizon Forbidden West "May 2, 2024").
    - With DARK SOULS III open, Discover games for "dark souls iii" lists DARK SOULS III first ("Open now"). The search page shows DARK SOULS III with no "0 results" or "Nothing in AFKed's intelligence" under it.
