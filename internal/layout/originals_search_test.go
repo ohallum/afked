@@ -66,3 +66,31 @@ func TestSearchSaysWhenTheGameIsntInAFKed(t *testing.T) {
 		}
 	}
 }
+
+// QA v0.94.7-RC1: with Dark Souls III open, Discover games for "dark souls
+// iii" listed only Dark Souls Remastered, and the search page said "0
+// results for "dark souls iii" in DARK SOULS III" under the game itself.
+// The open game is listed when it's what the search asks for, and the
+// game row is the answer, with no empty-results lines under it.
+func TestSearchForTheOpenGameFindsIt(t *testing.T) {
+	b := briefing.Demo(catchNow)
+	b.GameKey, b.GameName = "steam-374320", "DARK SOULS III"
+	for _, q := range []string{"dark souls iii", "dark souls 3"} {
+		L := Build(b, UIState{Page: PageDiscover, Query: q, SearchFocus: true}, ApproxMeasurer{}, 701, 2000, catchNow)
+		tx := allText(L)
+		i, j := strings.Index(tx, "DARK SOULS III"), strings.Index(tx, "DARK SOULS: REMASTERED")
+		if i < 0 || (j >= 0 && j < i) {
+			t.Errorf("Discover %q: DARK SOULS III not first:\n%s", q, tx)
+		}
+		L = Build(b, UIState{Page: PageSearch, Query: q, SearchFocus: true}, ApproxMeasurer{}, 701, 2000, catchNow)
+		tx = allText(L)
+		if !strings.Contains(tx, "Open now") || strings.Contains(tx, "0 results") || strings.Contains(tx, "Nothing in AFKed's intelligence") {
+			t.Errorf("Search %q: want the open game and no empty-results lines:\n%s", q, tx)
+		}
+	}
+	// Without a query the open game stays off the Discover list.
+	L := Build(b, UIState{Page: PageDiscover}, ApproxMeasurer{}, 701, 2000, catchNow)
+	if strings.Contains(allText(L), "Open now") {
+		t.Error("Discover without a query lists the open game")
+	}
+}

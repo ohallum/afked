@@ -7,6 +7,7 @@ import (
 
 	"afked/internal/briefing"
 	"afked/internal/intel"
+	"afked/internal/sources"
 )
 
 // Discover (founder D29, 2026-12-15): one page for what changed. It opens
@@ -185,6 +186,15 @@ func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) (
 		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "Latest update", Font: FontSmallB, Color: T.AccentSoft})
 		y += lineH(FontSmallB) + 4
 		msg := "No patch feed for " + b.GameName + " yet. New updates show here when an approved source posts them."
+		// Its last patch is older than a year: say when, not "no feed"
+		// over a dated patch post (QA v0.94.7-RC1, Dark Souls Remastered:
+		// Steam News's last patch post is from November 2022).
+		for _, s := range b.Stories {
+			if s.Category == sources.CatPatch && s.Official && !s.Published.IsZero() {
+				msg = "No " + b.GameName + " update in the last year. Its last patch post, from " + s.Published.In(now.Location()).Format("Jan 2, 2006") + ", is below."
+				break
+			}
+		}
 		if len(b.Titles) > 0 {
 			// A title is chosen: its own patch or nothing, never another
 			// title's (QA v0.94.4: "Showing Black Ops 7" over a Warzone patch).
