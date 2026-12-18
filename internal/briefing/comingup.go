@@ -168,9 +168,13 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 		for _, u := range out {
 			have[strings.ToLower(u.Name)] = true
 		}
-		for i, s := range b.Stories {
+		reports := append(append([]Story(nil), b.Stories...), b.Reports...)
+		for i, s := range reports {
 			if len(out) >= comingUpMax {
 				break
+			}
+			if i >= len(b.Stories) {
+				i = -1 // a report already read: named, not reopened from here
 			}
 			if s.Official || s.Kind == "official" || s.Role == "official" || s.Kind == "video" || reJunk.MatchString(s.Title) || now.Sub(s.Published) > 7*24*time.Hour || s.Published.After(now) {
 				continue

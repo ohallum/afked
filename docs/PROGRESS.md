@@ -8,6 +8,14 @@
 
 
 
+## 2026-12-18: v0.94.7 RC5 (pre-ship QA of RC4 failed: WoW Forever Coming up and The Tavern; PUBG line)
+- **Causes:**
+  - A badge overflowed the 627 px tab row and pushed The Tavern behind "›".
+  - The reported Winter Veil row was built only from unread stories.
+  - The PUBG line counted listable videos, not the page.
+- **Fixes:** tab spacing tightens first; reports of a named event keep their row once read; the line counts the page. The approved official-post exception is merged.
+- **Check:** every QA snapshot, RC5 vs RC3 and RC1, at 627 px. No tab list changed. Every lost line is explained (cost report).
+
 ## 2026-12-18: v0.94.7 RC4 (pre-ship QA of RC3 failed: R6, GTA VI, CS2 Watch)
 - **Causes:** R6 and CS2 were time-based (14-day limits passed mid-pass). GTA VI was a real bug: the Dexerto cap counted copies and junk.
 - **Fixes:**

@@ -1,10 +1,12 @@
 package briefing
 
 import (
+	"strings"
 	"testing"
 	"time"
 
 	"afked/internal/sources"
+	"afked/internal/store"
 )
 
 // QA v0.94.7-RC2: Fortnite's "Doctor Doom" and Roblox's "Giftsplosion",
@@ -71,5 +73,29 @@ func TestDeveloperSaysLive(t *testing.T) {
 			w = ups[0].Name + " · " + ups[0].When(now)
 		}
 		t.Fatalf("got %d rows, %q; want one Live row", len(ups), w)
+	}
+}
+
+// QA v0.94.7-RC4: WoW Forever's "Winter Veil · reported by Game Rant · no
+// official date yet" went once the RC3 pass had opened Game Rant's story
+// (already seen, so off the page). A report of a named event from this
+// week keeps its Coming up row when read.
+func TestReportedEventRowSurvivesBeingRead(t *testing.T) {
+	now := time.Date(2026, 12, 18, 15, 0, 0, 0, time.UTC)
+	gr := sources.Item{ID: "gr", Title: "World of Warcraft: Forever Officially Adds New Event, Quests, and Rewards", Summary: "The Feast of Winter Veil is coming to WoW: Forever with new quests and rewards.", Source: "Game Rant", Kind: "press", Category: sources.CatNews, Published: time.Date(2026, 12, 15, 19, 33, 0, 0, time.UTC), URL: "https://x/gr"}
+	hot := sources.Item{ID: "hf", Title: "WoW: Forever Hotfixes - December 17, 2026", Summary: "Druid: Lacerate weapon damage per stack 10% → 20%.", Source: "Blizzard (World of Warcraft)", Official: true, Kind: "official", Category: sources.CatPatch, Published: now.Add(-14 * time.Hour), URL: "https://x/hf"}
+	for _, read := range []bool{false, true} {
+		g := &store.GameState{Launches: 3, LastEnd: now.Add(-48 * time.Hour), Shown: map[string]int64{}}
+		if read {
+			g.Shown["gr"] = now.Add(-10 * time.Hour).Unix()
+		}
+		b := Build(Input{GameKey: "bnet-wow@forever", GameName: "WoW Forever", Game: g, Items: []sources.Item{gr, hot}, Now: now, CachedAt: now, Settings: store.DefaultSettings()})
+		found := false
+		for _, u := range ComingUp(b, now) {
+			found = found || (u.Reported && strings.Contains(u.Name, "Winter Veil") && u.Source == "Game Rant")
+		}
+		if !found {
+			t.Errorf("read=%v: no Winter Veil row in Coming up", read)
+		}
 	}
 }

@@ -99,3 +99,34 @@ func TestWatchWidensToThirtyDaysThenSaysSo(t *testing.T) {
 		t.Errorf("3 within 30 days: page lists %d:\n%s", n, tx)
 	}
 }
+
+// QA v0.94.7-RC4: PUBG's page showed 6 videos and no "Only N" line, because
+// the line counted listable videos, not the page. For every count, the
+// line is there exactly when the page shows fewer than 8, and says how many.
+func TestWatchLineCountsThePage(t *testing.T) {
+	for n := 1; n <= 12; n++ {
+		var vs []string
+		for i := 0; i < n; i++ {
+			vs = append(vs, fmt.Sprintf(`{"id":"p%02d","title":"PUBG Erangel rotation number %d explained","channel":"Chan%d","views":%d,"via":"search","published":"%s","thumb":"https://i.ytimg.com/vi/p%02d/hq.jpg"}`,
+				i, i, i, 1000+i, catchNow.Add(-time.Duration(1+i)*24*time.Hour).Format(time.RFC3339), i))
+		}
+		file := []byte(`{"steam-578080":{"updated":"` + catchNow.Add(-2*time.Hour).Format(time.RFC3339) + `","videos":[` + strings.Join(vs, ",") + `]}}`)
+		b := briefing.Build(briefing.Input{GameKey: "steam-578080", GameName: "PUBG: BATTLEGROUNDS", Now: catchNow, CachedAt: catchNow,
+			Items: sources.TopVideoItems(file, "steam-578080", catchNow), Intel: catalog.ProfileFor("steam-578080"), Settings: store.Settings{FirstRunLookbackD: 30}})
+		ops, _, hs := watchTab(ApproxMeasurer{}, b, UIState{}, 627, catchNow)
+		seen := map[int]bool{}
+		for _, h := range hs {
+			if h.Action == ActOpen && h.Index >= 0 {
+				seen[h.Index] = true
+			}
+		}
+		tx := strings.Join(strings.Fields(texts(Layout{Content: ops})), " ")
+		has := strings.Contains(tx, "current video")
+		if want := len(seen) < 8; has != want {
+			t.Errorf("%d videos, page shows %d: line %v, want %v", n, len(seen), has, want)
+		}
+		if has && !strings.Contains(tx, fmt.Sprintf("Only %d current", len(seen))) {
+			t.Errorf("%d videos: the line's count isn't the page's %d:\n%s", n, len(seen), tx)
+		}
+	}
+}

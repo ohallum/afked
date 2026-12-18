@@ -523,7 +523,7 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Before the pass: Call of Duty on Black Ops 
 3. CS2 Premier with Valve's Season Five line; BF6 Optimize + Maps & Modes; CoD on Black Ops 7; Marvel Rivals/VALORANT/CoD named lines; BF6 2.1.3.0; Rust's card; zero exits.
 4. Note: on the RC3 data, WoW Forever's "While you were AFK" says "Nothing to catch up on since you last played." when the hotfix card above already holds everything new (the GamesRadar+ row was the only other one).
 
-## BH. v0.94.7 RC4: game identity (Left 4 Dead, Dark Souls Remastered, honest search line)
+## BH. v0.94.7 RC5: game identity (Left 4 Dead, Dark Souls Remastered, honest search line)
 Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI, search page and Discover games:
 1. "left 4 dead" opens **Left 4 Dead** (first hit, "The original co-op zombie shooter"). Its page carries only its own Steam news: no Left 4 Dead 2 headline.
 2. "left 4 dead 2" opens **Left 4 Dead 2**, as before, with no Left 4 Dead line.
@@ -551,3 +551,7 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI, search pag
    - No Bangla, Hindi or Spanish videos on GTA V, Apex or Split Fiction.
    - Deep Rock Galactic's Coming up reads "Yuletide 2026 - Preview · Live" with "1 event running".
    - Rainbow Six Siege's Dec 4 dev blog stays off: it passed 14 days at 6:00 AM CT on Dec 18.
+11. RC5 (RC4 failed):
+   - WoW Forever's tab row shows Discover, Builds, Raids, Events, Patch Notes (with its badge), Addons and The Tavern, in that order, with no "›", including at 627 px.
+   - WoW Forever's Discover has "Coming up · Winter Veil · reported by Game Rant · no official date yet" even after Game Rant's story has been read.
+   - PUBG's Watch shows "Only N current videos…" whenever its page has fewer than 8, with N equal to what the page shows.

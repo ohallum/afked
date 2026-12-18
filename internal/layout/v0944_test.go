@@ -137,3 +137,44 @@ func TestShortTabNames(t *testing.T) {
 		}
 	}
 }
+
+// QA v0.94.7-RC4: a "1" badge on Patch Notes pushed WoW Forever's The
+// Tavern behind "›" at 627 px. A row that fits without a badge still fits,
+// every tab in the same order, with it: the spacing tightens first.
+func TestBadgeNeverPushesATabOut(t *testing.T) {
+	now := time.Date(2026, 12, 18, 15, 0, 0, 0, time.UTC)
+	patch := briefing.Story{Item: sources.Item{ID: "a", Title: "WoW: Forever Hotfixes - December 17, 2026",
+		Category: sources.CatPatch, Official: true, Kind: "official", Published: now.Add(-14 * time.Hour)}}
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	mk := func(badge bool) briefing.Briefing {
+		seen := map[string]time.Time{}
+		for _, d := range []string{"builds:Builds & Talents", "prog:Raids & Dungeons", "farming:Farming", "events:Events & Resets", "patch:Patch Notes", "mods:Addons"} {
+			seen[d] = now.Add(-time.Hour)
+		}
+		return briefing.Briefing{GameKey: "bnet-wow@forever", GameName: "WoW Forever", Generated: now, State: briefing.StateFresh,
+			Stories: []briefing.Story{patch}, LatestPatch: &patch, LatestPatchNew: badge, Intel: cat.ProfileForKey("bnet-wow@forever"), TabsSeen: seen}
+	}
+	tried, first := 0, 0.0
+	for w := 360.0; w <= 900; w += 3 {
+		h0 := texts(Layout{Content: Build(mk(false), UIState{}, ApproxMeasurer{}, w, 1400, now).Header})
+		if strings.Contains(h0, "›") {
+			continue
+		}
+		if first == 0 {
+			first = w // the narrowest row that fits without a badge
+		}
+		h1 := texts(Layout{Content: Build(mk(true), UIState{}, ApproxMeasurer{}, w, 1400, now).Header})
+		tried++
+		// From 620 px (QA captures at 627) a badge never pushes a tab out or
+		// reorders the row (RC4 code pushed The Tavern out from 678 to 699).
+		if w >= 620 && (strings.Contains(h1, "›") || strings.Replace(h1, "\n1\n", "\n", 1) != h0) {
+			t.Errorf("width %v: the badge pushed a tab out:\nwithout %s\nwith    %s", w, h0, h1)
+		}
+	}
+	if tried == 0 {
+		t.Fatal("setup: no width fits the row")
+	}
+}

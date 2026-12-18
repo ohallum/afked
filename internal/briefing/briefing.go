@@ -380,7 +380,12 @@ type Briefing struct {
 	// Announced: official posts from the last 45 days that aren't among
 	// the stories (older than the time away), for Coming up only.
 	Announced []Story
-	AwayFrom  time.Time // start of the time away (zero = unknown)
+	// Reports: press reports from the last 7 days that name a holiday or
+	// event, kept when already seen so Coming up doesn't lose its row once
+	// the story has been read (QA v0.94.7-RC4: WoW Forever's "Winter Veil ·
+	// reported by Game Rant" went when the RC3 pass had opened it).
+	Reports  []Story
+	AwayFrom time.Time // start of the time away (zero = unknown)
 }
 
 // Input gathers what Build needs.
@@ -891,6 +896,7 @@ func build(in Input) Briefing {
 	b.TopVideos = vk
 	b.Library = library(in, b.Stories)
 	b.Announced = announced(in, b.Stories)
+	b.Reports = eventReports(in, b.Stories)
 	if lib := b.Library[intel.Meta]; len(lib) > 0 {
 		keep := lib[:0]
 		for _, s := range lib {
@@ -3118,4 +3124,26 @@ func hasOfficial(b Briefing) bool {
 		}
 	}
 	return false
+}
+
+// eventReports: Briefing.Reports.
+func eventReports(in Input, fresh []Story) []Story {
+	have := map[string]bool{}
+	for _, s := range fresh {
+		have[s.ID] = true
+		for _, id := range s.MemberIDs {
+			have[id] = true
+		}
+	}
+	var out []Story
+	for _, it := range in.Items {
+		if have[it.ID] || it.Official || it.Kind == "official" || it.Kind == "video" || it.Published.IsZero() || in.Now.Sub(it.Published) > 7*24*time.Hour || it.Published.After(in.Now) {
+			continue
+		}
+		text := it.Title + " " + it.Summary
+		if reEventName.MatchString(text) && reEventReport.MatchString(text) {
+			out = append(out, Story{Item: it})
+		}
+	}
+	return out
 }

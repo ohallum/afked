@@ -179,7 +179,10 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 				y += 6
 			}
 		}
-		if n := WatchCount(b, now); n > 0 && n < watchGood {
+		// Counted on the page itself, Shorts included, so the line and what
+		// is shown always agree (QA v0.94.7-RC4: PUBG showed 6 with no line
+		// while 8 were listable).
+		if n := len(used); n > 0 && n < watchGood {
 			// Fewer than eight even over 30 days: said, with the ways to
 			// find more right under it (founder, 2026-12-17).
 			msg := fmt.Sprintf("Only %d current %s about %s in the last 30 days. These links find more on YouTube and Twitch:", n, map[bool]string{true: "video", false: "videos"}[n == 1], briefing.ShortName(b.GameName))
