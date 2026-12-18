@@ -480,6 +480,10 @@
   "Name": "Garry's Mod"
  },
  {
+  "Slug": "left-4-dead",
+  "Name": "Left 4 Dead"
+ },
+ {
   "Slug": "left-4-dead-2",
   "Name": "Left 4 Dead 2"
  },
@@ -494,6 +498,10 @@
  {
   "Slug": "celeste",
   "Name": "Celeste"
+ },
+ {
+  "Slug": "dark-souls-remastered",
+  "Name": "DARK SOULS: REMASTERED"
  },
  {
   "Slug": "dark-souls-iii",

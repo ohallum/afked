@@ -3772,6 +3772,18 @@
       "feeds": []
     },
     {
+      "id": "steam-500",
+      "name": "Left 4 Dead",
+      "aliases": ["L4D", "Left 4 Dead 1"],
+      "steamAppID": 500,
+      "developer": "Valve",
+      "exe": ["left4dead.exe"],
+      "tags": ["shooter", "co-op"],
+      "blurb": "The original co-op zombie shooter",
+      "creators": ["valve"],
+      "feeds": []
+    },
+    {
       "id": "steam-550",
       "name": "Left 4 Dead 2",
       "steamAppID": 550,
@@ -3842,6 +3854,18 @@
       "youtube": [
         "@celestegame"
       ],
+      "feeds": []
+    },
+    {
+      "id": "steam-570940",
+      "name": "DARK SOULS: REMASTERED",
+      "aliases": ["Dark Souls", "Dark Souls Remastered", "Dark Souls 1", "DS1", "DSR"],
+      "siblings": ["Dark Souls II", "Dark Souls 2", "Scholar of the First Sin", "DS2"],
+      "steamAppID": 570940,
+      "developer": "FromSoftware",
+      "exe": ["DarkSoulsRemastered.exe"],
+      "tags": ["action rpg"],
+      "blurb": "The original challenging action RPG, remastered",
       "feeds": []
     },
     {
