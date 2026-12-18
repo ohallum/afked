@@ -357,7 +357,13 @@ func CheckCatchUpTop(lines []string, game string, stories []briefing.Story, now 
 				}
 			}
 			if !ok {
-				out = append(out, Finding{Rule: RBlockType, Detail: fmt.Sprintf("%s: %s item %q", bl.name, intel.TypeOf(s.Item), clip(s.Title))})
+				d := fmt.Sprintf("%s: %s item %q", bl.name, intel.TypeOf(s.Item), clip(s.Title))
+				if bl.name == "move" {
+					// Say what the block shows and what the story is, so a
+					// finding on live data can be traced without the data.
+					d += fmt.Sprintf(" [section %v, source %s, block: %q]", s.Section, s.Source, clipN(strings.Join(bl.lines, " | "), 400))
+				}
+				out = append(out, Finding{Rule: RBlockType, Detail: d})
 			}
 		}
 	}
@@ -505,6 +511,13 @@ func overlap(a, b string) float64 {
 		}
 	}
 	return float64(n) / float64(len(ta))
+}
+
+func clipN(s string, n int) string {
+	if r := []rune(s); len(r) > n {
+		return string(r[:n-1]) + "…"
+	}
+	return s
 }
 
 func clip(s string) string {
