@@ -24,10 +24,11 @@ func TestChannelBoilerplateDoesNotMakeAVideoRelevant(t *testing.T) {
 		mk("a", "1.0 IN 1 HR! TRYING SORC VARASHTA HYBRID BUILD (fully experimental) Part 3", boiler),
 		mk("b", "Rank 91 | Died @ Rank 50 | Trying Sorc Varashta Hybrid Build", boiler),
 		mk("c", "Everything Coming in Tarkov Season 2", boiler),
+		mk("d", "[HC] MOST FUN ETHICAL BUILD IVE EVER PLAYED POE2", ""),
 		mk("e", "Wipe day plan", "Today we push Streets of Tarkov on wipe day."), // its own description counts
 	}
 	b := Build(Input{GameKey: "steam-3932890", GameName: "Escape from Tarkov", Items: items, Settings: store.DefaultSettings(), Now: now, CachedAt: now,
-		GameTerms: []string{"Escape from Tarkov", "Tarkov", "EFT"}, OtherGames: []string{"Path of Exile 2"}})
+		GameTerms: []string{"Escape from Tarkov", "Tarkov", "EFT"}, OtherGames: []string{"Path of Exile 2", "PoE2"}})
 	var got []string
 	for _, v := range b.TopVideos {
 		got = append(got, v.Title)
@@ -45,6 +46,18 @@ func TestChannelBoilerplateDoesNotMakeAVideoRelevant(t *testing.T) {
 	}
 	if strings.Contains(all, "VARASHTA") || strings.Contains(all, "Varashta") {
 		t.Errorf("a Path of Exile 2 stream stayed on Tarkov: %s", all)
+	}
+	// A channel that only covers the game keeps its stock description as
+	// a sign (QA replay v0.94.8: TenZ's VALORANT clips "hush gamer").
+	val := Build(Input{GameKey: "riot-valorant", GameName: "VALORANT", Settings: store.DefaultSettings(), Now: now, CachedAt: now,
+		Items:     []sources.Item{mk("v1", "hush gamer", "Follow me! #valorant #tenz"), mk("v2", "casual 1v5", "Follow me! #valorant #tenz")},
+		GameTerms: []string{"VALORANT"}, OtherGames: []string{"Counter-Strike 2", "CS2"}})
+	vt := map[string]bool{}
+	for _, v := range append(append([]Story{}, val.TopVideos...), val.Stories...) {
+		vt[v.Title] = true
+	}
+	if !vt["hush gamer"] || !vt["casual 1v5"] {
+		t.Errorf("a dedicated channel's clips were dropped: %v, %v", vt, val.Dropped)
 	}
 	for _, ok := range []string{"Tarkov Season 2", "Wipe day plan"} {
 		if !strings.Contains(all, ok) {

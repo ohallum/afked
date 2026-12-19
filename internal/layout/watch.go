@@ -5,6 +5,7 @@ import (
 	"math"
 	"net/url"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -205,6 +206,16 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			}
 			y += 10
 		}
+		if n+shorts == 0 && len(b.TopVideos) > 0 {
+			// Videos were found but none can be listed: said, with why,
+			// instead of an empty page (QA v0.94.7-RC6: Split Fiction's
+			// Watch was blank with no explanation).
+			for _, ln := range Wrap(m, emptyWatchLine(b, now), FontBody, w-4, 4) {
+				ops = append(ops, Op{Kind: OpText, X: 2, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+				y += lineH(FontBody)
+			}
+			y += 10
+		}
 		if len(b.TopVideos) == 0 && len(b.Creators) == 0 {
 			// Said first, with the reason, and the ways to find videos
 			// right under it (audit 2026-12-14 P1-7).
@@ -356,6 +367,96 @@ func watchWindow(b briefing.Briefing, now time.Time) time.Duration {
 	return videoMaxAgeWide
 }
 
+// videoTip: a Watch video's hover text: its full title (rows cut it to a
+// line), then channel, views and the day it was posted, then what a click
+// does.
+func videoTip(v briefing.Story, now time.Time) string {
+	meta := v.Source
+	if v.Views > 0 {
+		meta += " · " + views(v.Views)
+	}
+	if !v.Published.IsZero() {
+		meta += " · posted " + briefing.DayLabel(v.Published, now)
+	}
+	if strings.HasPrefix(v.ID, "yts:") {
+		meta += " · from YouTube search"
+	}
+	return v.Title + "\n" + meta + "\nClick to watch on YouTube"
+}
+
+// emptyWatchLine: why none of the videos AFKed found made the page, by
+// the reason each one was left out, ending with the links' lead-in.
+// "None of the 6 videos AFKed found about Split Fiction can go on this
+// page: 4 are in another language and 2 don't say what they show. These
+// links find more on YouTube and Twitch:"
+func emptyWatchLine(b briefing.Briefing, now time.Time) string {
+	var lang, junk, vague, old int
+	seen := map[string]bool{}
+	for _, v := range b.TopVideos {
+		if seen[videoKey(v)] {
+			continue
+		}
+		seen[videoKey(v)] = true
+		switch {
+		case otherLanguage(v.Title):
+			lang++
+		case briefing.Junk(v):
+			junk++
+		case !informative(v):
+			vague++
+		case !now.IsZero() && !v.Published.IsZero() && now.Sub(v.Published) > videoMaxAgeWide:
+			old++
+		}
+	}
+	total := len(seen)
+	are := func(n int) string {
+		if n == 1 {
+			return "1 is"
+		}
+		return strconv.Itoa(n) + " are"
+	}
+	var why []string
+	if lang > 0 {
+		why = append(why, are(lang)+" in another language")
+	}
+	if junk > 0 {
+		why = append(why, are(junk)+" drama or clickbait")
+	}
+	if vague > 0 {
+		if vague == 1 {
+			why = append(why, "1 doesn't say what it shows")
+		} else {
+			why = append(why, strconv.Itoa(vague)+" don't say what they show")
+		}
+	}
+	if old > 0 {
+		why = append(why, are(old)+" older than 30 days")
+	}
+	what := "video"
+	if total != 1 {
+		what = "videos"
+	}
+	msg := "None of the " + strconv.Itoa(total) + " " + what + " AFKed found about " + briefing.ShortName(b.GameName) + " can go on this page"
+	if total == 1 {
+		msg = "The one video AFKed found about " + briefing.ShortName(b.GameName) + " can't go on this page"
+	}
+	if total == 1 && len(why) == 1 {
+		one := map[bool]string{lang > 0: "it's in another language", junk > 0: "it's drama or clickbait", vague > 0: "it doesn't say what it shows", old > 0: "it's older than 30 days"}[true]
+		return msg + ": " + one + ". These links find more on YouTube and Twitch:"
+	}
+	if len(why) > 0 && lang+junk+vague+old == total {
+		if len(why) > 1 {
+			why[len(why)-1] = "and " + why[len(why)-1]
+		}
+		sep := ", "
+		if len(why) == 2 {
+			sep = " "
+		}
+		msg += ": " + strings.Join(why, sep)
+	}
+	return msg + ". These links find more on YouTube and Twitch:"
+}
+
 // countWatch: "6 current videos and 2 Shorts", "1 current video", "3 Shorts".
 func countWatch(videos, shorts int) string {
 	var parts []string
@@ -468,7 +569,7 @@ func videoSection(m Measurer, b briefing.Briefing, st UIState, w float64, now ti
 				meta += " · From YouTube search" // found by AFKed's daily search, not a followed channel
 			}
 			ops = append(ops, Op{Kind: OpText, X: x + 8, Y: cy + ch - lineH(FontSmall) - 6, Text: line1(m, meta, FontSmall, cw-16), Font: FontSmall, Color: T.Text2})
-			hits = append(hits, Hit{X: x, Y: cy, W: cw, H: ch, Action: ActOpen, Index: r.idx, Key: true, Tip: "Watch on YouTube"})
+			hits = append(hits, Hit{X: x, Y: cy, W: cw, H: ch, Action: ActOpen, Index: r.idx, Key: true, Tip: videoTip(v, now), ContentTip: true})
 		}
 		n := (len(rows) + cols - 1) / cols
 		return ops, y + float64(n)*(ch+gap) + 4, hits
@@ -511,7 +612,7 @@ func videoSection(m Measurer, b briefing.Briefing, st UIState, w float64, now ti
 		// need that"): creators are favorited in Watch's creators list.
 		sops, sh := saveButton(w-36, y+(rh-24)/2, savedSet(st)[v.URL], v.URL, r.idx)
 		ops = append(ops, sops...)
-		hits = append(hits, sh, Hit{X: 0, Y: y, W: w - 40, H: rh, Action: ActOpen, Index: r.idx, Key: true, Tip: "Watch on YouTube"})
+		hits = append(hits, sh, Hit{X: 0, Y: y, W: w - 40, H: rh, Action: ActOpen, Index: r.idx, Key: true, Tip: videoTip(v, now), ContentTip: true})
 		y += rh + 8
 	}
 	return ops, y, hits
