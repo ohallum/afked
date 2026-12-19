@@ -38,6 +38,7 @@ const (
 	RChangeNamed  = "R9.change-named"  // every ▲/▼ change names its subject; no equal numbers, tallies or teasers
 	RUpdateFirst  = "R10.update-first" // Discover opens with the latest update when the game has one
 	RBlankPage    = "R16.blank-page"   // a game whose sources answered never shows a bare "All caught up"
+	RStable       = "R21.stable"       // three new videos never remove the latest update card or a Coming up row
 )
 
 // reUnnamedChange: a change that starts with the stat, not the thing
@@ -67,6 +68,38 @@ var Rules = []struct{ ID, What string }{
 	{RChangeNamed, "every ▲/▼ change names what changed; no equal numbers, tallies or teasers"},
 	{RUpdateFirst, "Discover's first block is the latest update when the game has one"},
 	{RBlankPage, `a game whose sources answered shows its latest posts (dated), never a bare "All caught up"`},
+	{RStable, "three new creator videos never remove the latest update card or a Coming up row"},
+}
+
+// Stable (R21, QA v0.94.8-RC2): the same items with three new creator
+// videos must keep the latest update card and every Coming up row. Dark
+// Souls Remastered's last patch post left the page when three new videos
+// arrived; Frostpunk 2's started expansion left Coming up.
+func Stable(key string, before, after briefing.Briefing, now time.Time) []Finding {
+	var out []Finding
+	if p := before.TopPatch(); p != nil && after.TopPatch() == nil {
+		out = append(out, Finding{Rule: RStable, Game: key, Detail: fmt.Sprintf("latest update %q leaves when 3 videos arrive", clip(p.Title))})
+	}
+	have := map[string]bool{}
+	for _, u := range briefing.ComingUp(after, now) {
+		have[u.Name] = true
+	}
+	for _, u := range briefing.ComingUp(before, now) {
+		if !have[u.Name] {
+			out = append(out, Finding{Rule: RStable, Game: key, Detail: fmt.Sprintf("Coming up %q leaves when 3 videos arrive", clip(u.Name))})
+		}
+	}
+	return out
+}
+
+// NewVideos: three fresh creator videos naming the game (for Stable).
+func NewVideos(name string, now time.Time) []sources.Item {
+	var out []sources.Item
+	for i, t := range []string{name + " beginner guide: best build and tips explained", name + " boss guide: how to beat every boss", name + " tier list explained"} {
+		out = append(out, sources.Item{ID: fmt.Sprintf("yts:r21-%d", i), Title: t, URL: fmt.Sprintf("https://www.youtube.com/watch?v=r21x%d", i),
+			Source: fmt.Sprintf("Creator%d", i), Publisher: "YouTube", Category: "video", Kind: "video", Role: "creator", Published: now.Add(-time.Duration(2+i) * time.Hour), Views: 50000})
+	}
+	return out
 }
 
 // Finding is one rule broken on one game.

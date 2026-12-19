@@ -300,3 +300,11 @@ Diablo III's Latest update card ("Season 41: Eternal Conflict", posted Nov 27 CT
 - "No patch feed" under a developer item Coming up shows as started is a quality-gate finding (R10).
 - Release check, added to R17: replay the previous RC at the clock of its own QA pass and the new code at the current clock **and** at +1 and +3 days; list every game whose Latest update card, tab row or Coming up row is lost, and say why (code, time or data).
 Tests: `TestAnnouncedUpdateStaysThreeWeeksFromItsStart`, `TestNoPatchFeedUnderAStartedItem`.
+
+## R21. Nothing the developer said leaves because something newer and smaller arrived (QA v0.94.8-RC2, 2026-12-19)
+Dark Souls Remastered showed "No patch feed" and lost Patches & developer news once three new Dark Souls videos arrived: its last patch post (Nov 9, 2022) reached the page only through the backfill for empty pages, and three new stories meant the page was no longer empty. Perturbing every snapshot with three new creator videos showed the same in v0.94.7 on 22 of 129 games: Latest patch cards gone (The Last of Us Part I, God of War Ragnarök, Horizon Forbidden West, Celeste, New World), official posts gone, and Frostpunk 2's started expansion gone from Coming up. Shown on 5+ games, so generalized.
+- The game's newest official patch post is always on the page; the Latest patch card shows the newest one (The Last of Us Part I showed v1.1.4 of Jan 2025 while v1.1.5 of Jul 2025 existed).
+- The archive reach (past three years) also runs for a page that has stories, for the developer's own posts only.
+- An older developer post whose date is ahead, or started this week, stays known to Coming up whatever else is on the page.
+- Release check: every snapshot is replayed with and without three new creator videos; the latest update card and every Coming up row must survive. CI's quality gate runs the same check on live data (R21.stable).
+Tests: `TestNewStoriesDoNotPushTheDevelopersWordOff`, `TestStableUnderNewVideos`.

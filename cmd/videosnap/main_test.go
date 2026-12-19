@@ -292,3 +292,14 @@ func TestTitleNamingAnotherGameLeaves(t *testing.T) {
 		t.Errorf("MW4 read as another game than Call of Duty: %q", o)
 	}
 }
+
+// QA, 2026-12-19: QA's Top-30 thin games are searched first, the six QA
+// named before the rest; every other game after them.
+func TestQATop30SearchedFirst(t *testing.T) {
+	if qaRank("steam-578080") != 0 || qaRank("steam-230410") != 0 || qaRank("epic-fortnite") != 1 || qaRank("steam-2001120") != 2 {
+		t.Errorf("ranks: PUBG %d, Warframe %d, Fortnite %d, Split Fiction %d", qaRank("steam-578080"), qaRank("steam-230410"), qaRank("epic-fortnite"), qaRank("steam-2001120"))
+	}
+	if len(qaTop30) != 29 {
+		t.Errorf("%d games (Top-30 minus Oblivion's N/A... keep the list as QA scores it)", len(qaTop30))
+	}
+}

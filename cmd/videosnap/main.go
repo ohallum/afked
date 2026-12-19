@@ -206,7 +206,12 @@ func main() {
 	// The thinnest Watch pages first (QA v0.94.7-RC6: 8 games still thin):
 	// a game the app lists 0 videos for searches before one at 6. Then the
 	// audited games, the fewest creators, the longest since a search.
+	// QA, 2026-12-19: QA's Top-30 thin games first, starting with the six
+	// QA named, then thinnest first for the rest.
 	sort.SliceStable(needs, func(i, j int) bool {
+		if a, b := qaRank(needs[i].g.ID), qaRank(needs[j].g.ID); a != b {
+			return a < b
+		}
 		if needs[i].listed != needs[j].listed {
 			return needs[i].listed < needs[j].listed
 		}
@@ -999,6 +1004,24 @@ func titleNames(title string, terms []string) bool {
 
 func isWordByte(c byte) bool {
 	return c >= 'a' && c <= 'z' || c >= '0' && c <= '9'
+}
+
+// qaTop30: the games QA scores every build (handoff, 2026-12-19); the
+// first six were still thin on RC2.
+var qaTop30 = []string{"steam-578080", "riot-lol", "steam-271590", "steam-381210", "steam-1422450", "steam-230410",
+	"epic-fortnite", "roblox", "mojang-minecraft", "steam-730", "riot-valorant", "steam-1938090", "steam-1808500", "steam-2807960",
+	"steam-1172470", "steam-2767030", "bnet-wow", "ggg-poe2", "bnet-diablo4", "riot-tft", "bnet-diablo3", "rockstar-gta6", "steam-570",
+	"bnet-overwatch2", "steam-3932890", "steam-359550", "steam-252490", "steam-252950", "steam-2623190"}
+
+// qaRank: 0 for the six QA named, 1 for the rest of QA's Top-30, 2 else.
+func qaRank(id string) int {
+	switch i := slices.Index(qaTop30, id); {
+	case i < 0:
+		return 2
+	case i < 6:
+		return 0
+	}
+	return 1
 }
 
 // audited: the 43 games of the content-value audit (content plan

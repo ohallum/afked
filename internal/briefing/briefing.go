@@ -1072,6 +1072,28 @@ func build(in Input) Briefing {
 		}
 		b.Stories = append(b.Stories, backfill(in, official, b.Stories, len(b.Stories)+1)...)
 	}
+	// The game's last patch post stays for the Latest patch card, however
+	// many new stories arrive (QA v0.94.8-RC2 check: three new videos took
+	// the backfill's places and The Last of Us Part I's "Latest patch · Jan
+	// 24, 2025" became "No patch feed"; the same for New World, Horizon
+	// Forbidden West, God of War Ragnarök, Celeste).
+	// The newest one: the history sample showed TLOU's v1.1.4 (Jan 2025)
+	// while v1.1.5 (Jul 2025) was its last patch.
+	var newest []sources.Item
+	for _, it := range earlierCands {
+		if it.Official && it.Category == sources.CatPatch && !intel.JunkHeadline(it.Title) && (len(newest) == 0 || it.Published.After(newest[0].Published)) {
+			newest = []sources.Item{it}
+		}
+	}
+	onPage := false
+	for _, st := range b.Stories {
+		if st.Official && st.Category == sources.CatPatch && len(newest) > 0 && !st.Published.Before(newest[0].Published) {
+			onPage = true
+		}
+	}
+	if len(b.Stories) > 0 && len(newest) > 0 && !onPage {
+		b.Stories = append(b.Stories, backfill(in, newest, b.Stories, len(b.Stories)+1)...)
+	}
 	for _, t := range b.BeforeYouPlay {
 		b.BigPicture = append(b.BigPicture, t.Text)
 	}
@@ -2093,13 +2115,21 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 		}
 		pool = analyzeHistory(win, in)
 	}
-	if len(have)+len(pool) == 0 {
+	if len(pool) == 0 {
 		// Past three years, only the game's own posts: its patches and
 		// posts that name it (a developer's feed promotes its next game:
 		// "ELDEN RING Coming Soon" on Dark Souls Remastered's Steam page).
+		// Also when the page already has stories, for the developer's own
+		// posts only: new creator videos must not push the last patch post
+		// off (QA v0.94.8-RC2: three new Dark Souls videos turned Dark Souls
+		// Remastered's "last patch post, from Nov 9, 2022" into "No patch
+		// feed" and removed Patches & developer news).
 		var win []sources.Item
 		for _, it := range items {
 			if !it.Published.After(in.Now.Add(-archiveMax)) {
+				continue
+			}
+			if len(have) > 0 && !it.Official {
 				continue
 			}
 			if it.Category == sources.CatPatch || len(in.GameTerms) == 0 || sources.MentionsAny(it.Title+" "+it.Summary, in.GameTerms) {
@@ -3118,8 +3148,20 @@ func announced(in Input, fresh []Story) []Story {
 	}
 	var out []Story
 	for _, it := range in.Items {
-		if have[it.ID] || it.Undated || it.Published.IsZero() || it.Published.Before(in.Now.AddDate(0, 0, -45)) || !(it.Official || it.Kind == "official") {
+		if have[it.ID] || it.Undated || it.Published.IsZero() || !(it.Official || it.Kind == "official") {
 			continue
+		}
+		if it.Published.Before(in.Now.AddDate(0, 0, -45)) {
+			// An older post whose date is still ahead or started this week
+			// stays known to Coming up, whatever else is on the page (QA
+			// v0.94.8-RC2 check: Frostpunk 2's "The Surge: Third Expansion
+			// Arrives December 14th", posted Nov 2, left Coming up as soon
+			// as three new videos filled the page).
+			loc := in.Now.Location()
+			start, ok := announcedStart(Story{Item: it}, loc)
+			if !ok || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || start.Before(in.Now.AddDate(0, 0, -startedDays)) {
+				continue
+			}
 		}
 		out = append(out, Story{Item: it})
 	}
