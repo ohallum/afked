@@ -65,6 +65,12 @@
   "uploads": "UUvNBXWGykQrWb7kPAn5eLUQ",
   "handle": "battlefield"
  },
+ "battlestategames": {
+  "id": "UC5QGploHhl9_XaxDiHZKamg",
+  "title": "Battlestate",
+  "uploads": "UU5QGploHhl9_XaxDiHZKamg",
+  "handle": "battlestategames"
+ },
  "bellularnews": {
   "id": "UC3nPaf5MeeDTHA2JN7clidg",
   "title": "Bellular News",
@@ -77,11 +83,29 @@
   "uploads": "UUvZHe-SP3xC7DdOk4Ri8QBw",
   "handle": "bethesda"
  },
+ "bethesdasoftworks": {
+  "id": "",
+  "title": "",
+  "uploads": "",
+  "handle": "bethesdasoftworks"
+ },
+ "blackmythgame": {
+  "id": "UC6NvS8_TrfDcCK65KawCxZg",
+  "title": "Black Myth",
+  "uploads": "UU6NvS8_TrfDcCK65KawCxZg",
+  "handle": "blackmythgame"
+ },
  "bohemiainteractive": {
   "id": "UC3NF7klLgt4sylAROJfSCtw",
   "title": "Bohemia Interactive",
   "uploads": "UU3NF7klLgt4sylAROJfSCtw",
   "handle": "bohemiainteractive"
+ },
+ "brawlhalla": {
+  "id": "UCQ5k469r1kRZ10zvyxQsFCg",
+  "title": "Brawlhalla",
+  "uploads": "UUQ5k469r1kRZ10zvyxQsFCg",
+  "handle": "brawlhalla"
  },
  "brozime": {
   "id": "UCJ6-So7ndDeeYdudPIbhCiA",
@@ -89,11 +113,29 @@
   "uploads": "UUJ6-So7ndDeeYdudPIbhCiA",
   "handle": "brozime"
  },
+ "bungie": {
+  "id": "UCxidp0WgNPBdIXpHZKQcoMw",
+  "title": "Bungie",
+  "uploads": "UUxidp0WgNPBdIXpHZKQcoMw",
+  "handle": "bungie"
+ },
  "caedrel": {
   "id": "UCOFiUtKui6-x4T-J7_DgCag",
   "title": "Caedrel",
   "uploads": "UUOFiUtKui6-x4T-J7_DgCag",
   "handle": "caedrel"
+ },
+ "callofduty": {
+  "id": "UC9YydG57epLqxA9cTzZXSeQ",
+  "title": "Call of Duty",
+  "uploads": "UU9YydG57epLqxA9cTzZXSeQ",
+  "handle": "callofduty"
+ },
+ "celestegame": {
+  "id": "UCfi0HrXBdMzXgP9CLdcFg2g",
+  "title": "celeste game ",
+  "uploads": "UUfi0HrXBdMzXgP9CLdcFg2g",
+  "handle": "celestegame"
  },
  "chocotaco": {
   "id": "UCSri6c58uWro3kLTlcuFlVA",
@@ -131,11 +173,41 @@
   "uploads": "UU3-ixy5EAD5f2hZSCPT1a8w",
   "handle": "crateentertainment"
  },
+ "crusaderkings": {
+  "id": "UCDMHHh1UL6nLNWHekTriVQg",
+  "title": "Crusader Kings III",
+  "uploads": "UUDMHHh1UL6nLNWHekTriVQg",
+  "handle": "crusaderkings"
+ },
+ "cyberpunkgame": {
+  "id": "UC4zyoIAzmdsgpDZQfO1-lSA",
+  "title": "Cyberpunk 2077",
+  "uploads": "UU4zyoIAzmdsgpDZQfO1-lSA",
+  "handle": "cyberpunkgame"
+ },
  "datto": {
   "id": "UC5x_QtFePQUPxGK52PSXvsw",
   "title": "高橋Datto",
   "uploads": "UU5x_QtFePQUPxGK52PSXvsw",
   "handle": "datto"
+ },
+ "deadbydaylight": {
+  "id": "",
+  "title": "",
+  "uploads": "",
+  "handle": "deadbydaylight"
+ },
+ "deltaforcegame": {
+  "id": "UCLPFR4s_DxzMqw_brKvlGRg",
+  "title": "Delta Force Game",
+  "uploads": "UULPFR4s_DxzMqw_brKvlGRg",
+  "handle": "deltaforcegame"
+ },
+ "diablo": {
+  "id": "UCxn8csYeZg6awRnZS-aqg0g",
+  "title": "Diablo",
+  "uploads": "UUxn8csYeZg6awRnZS-aqg0g",
+  "handle": "diablo"
  },
  "dishsoap": {
   "id": "UC8hZwTlWWKbCI3smNEfglBg",
@@ -148,6 +220,12 @@
   "title": "Distortion2",
   "uploads": "UUBaHYWh_265k73PxkgaNkrA",
   "handle": "distortion2"
+ },
+ "dota2": {
+  "id": "UCTQKT5QqO3h7y32G8VzuySQ",
+  "title": "dota2",
+  "uploads": "UUTQKT5QqO3h7y32G8VzuySQ",
+  "handle": "dota2"
  },
  "doublelift": {
   "id": "UCrPCP1oaOr0AEs2JdxzfOFA",
@@ -167,11 +245,29 @@
   "uploads": "UUOsVSkmXD1tc6uiJ2hc0wYQ",
   "handle": "eastarwars"
  },
+ "efootball": {
+  "id": "UC6gsqA68sQzMRFr4zbVJ-8A",
+  "title": "EFootball",
+  "uploads": "UU6gsqA68sQzMRFr4zbVJ-8A",
+  "handle": "efootball"
+ },
  "emongg": {
   "id": "UCAtmNvxD7eOs_kwxm-zzoMQ",
   "title": "emongg",
   "uploads": "UUAtmNvxD7eOs_kwxm-zzoMQ",
   "handle": "emongg"
+ },
+ "endnightgames": {
+  "id": "UC6-FnHAfGz8qh7SMBY_A01g",
+  "title": "endnightgame",
+  "uploads": "UU6-FnHAfGz8qh7SMBY_A01g",
+  "handle": "endnightgames"
+ },
+ "enshroudedgame": {
+  "id": "UClg5wi3_2prXvLW89JGvrOQ",
+  "title": "Enshrouded",
+  "uploads": "UUlg5wi3_2prXvLW89JGvrOQ",
+  "handle": "enshroudedgame"
  },
  "esoterickk": {
   "id": "UCyrWBaDK-oO30Q0DHBp4hYw",
@@ -184,6 +280,12 @@
   "title": "Faide",
   "uploads": "UUrDFC0z7qUlI1KQZ26eL2xw",
   "handle": "faide"
+ },
+ "fallguys": {
+  "id": "UCu2XR10f-DKc4sveDZAR2IQ",
+  "title": "Fall Guys",
+  "uploads": "UUu2XR10f-DKc4sveDZAR2IQ",
+  "handle": "fallguys"
  },
  "falloutplays": {
   "id": "UCMlqYSFcNTrxDQO_T9GCsjg",
@@ -215,6 +317,12 @@
   "uploads": "UUMWpuQCtigHebT0oRtFy7Gw",
   "handle": "footballmanager"
  },
+ "fortnite": {
+  "id": "UClG8odDC8TS6Zpqk9CGVQiQ",
+  "title": "Fortnite",
+  "uploads": "UUlG8odDC8TS6Zpqk9CGVQiQ",
+  "handle": "fortnite"
+ },
  "forza": {
   "id": "UCydtMNspoPAlqBjFSGnigSw",
   "title": "Forza",
@@ -232,6 +340,12 @@
   "title": "Gearbox",
   "uploads": "UUSRO0JNUYTCjsk7VmMdNYKw",
   "handle": "gearboxofficial"
+ },
+ "genshinimpact": {
+  "id": "UCiS882YPwZt1NfaM0gR0D9Q",
+  "title": "Genshin Impact",
+  "uploads": "UUiS882YPwZt1NfaM0gR0D9Q",
+  "handle": "genshinimpact"
  },
  "ghazzytv": {
   "id": "UCoZit1xdwD_46j8sZWRKhoA",
@@ -281,6 +395,24 @@
   "uploads": "UU7NCg0venpKJg3kuJojKlbQ",
   "handle": "halo"
  },
+ "hearthstone": {
+  "id": "UCVia_crjzJylRmGq7SHTiaw",
+  "title": "Hearthstone",
+  "uploads": "UUVia_crjzJylRmGq7SHTiaw",
+  "handle": "hearthstone"
+ },
+ "hellletloose": {
+  "id": "UCqbQTnT8Wj3uzIc8TL9iKNg",
+  "title": "Hell Let Loose",
+  "uploads": "UUqbQTnT8Wj3uzIc8TL9iKNg",
+  "handle": "hellletloose"
+ },
+ "hellogames": {
+  "id": "UCsIciKOwEs6NDhgF3yyJyyA",
+  "title": "hellogames",
+  "uploads": "UUsIciKOwEs6NDhgF3yyJyyA",
+  "handle": "hellogames"
+ },
  "hens333": {
   "id": "UCI4aITQ3nx1QR_8RxFlPjRQ",
   "title": "Hens",
@@ -293,11 +425,29 @@
   "uploads": "UUXbsUubmNPK8XJFbkmlMcMg",
   "handle": "hltvorg"
  },
+ "hogwartslegacy": {
+  "id": "UCNflpbEsoC9uWkSPrx6hMqg",
+  "title": "Hogwarts Legacy",
+  "uploads": "UUNflpbEsoC9uWkSPrx6hMqg",
+  "handle": "hogwartslegacy"
+ },
+ "honkaistarrail": {
+  "id": "UC2PeMPA8PAOp-bynLoCeMLA",
+  "title": "Honkai: Star Rail",
+  "uploads": "UU2PeMPA8PAOp-bynLoCeMLA",
+  "handle": "honkaistarrail"
+ },
  "hoodedhorse": {
   "id": "UCOchKaC3FN2G-odtv4DiVlA",
   "title": "Hooded Horse",
   "uploads": "UUOchKaC3FN2G-odtv4DiVlA",
   "handle": "hoodedhorse"
+ },
+ "huntshowdown": {
+  "id": "UCd-9pZ4Vcmsjw5TsPKWrigw",
+  "title": "Hunt: Showdown",
+  "uploads": "UUd-9pZ4Vcmsjw5TsPKWrigw",
+  "handle": "huntshowdown"
  },
  "icemanisaac": {
   "id": "UCoT7FaR2QO-YSplT4N5UIbg",
@@ -353,6 +503,12 @@
   "uploads": "UUYIwBCUkTJq6gomf5blbQ2g",
   "handle": "joewo"
  },
+ "joinsquad": {
+  "id": "UCVHjpCqRCdxe9cHgtCZtQag",
+  "title": "Squad",
+  "uploads": "UUVHjpCqRCdxe9cHgtCZtQag",
+  "handle": "joinsquad"
+ },
  "k3soju": {
   "id": "UCJRO-xhhWHa5UZMrz4NO3Lw",
   "title": "k3soju",
@@ -364,6 +520,12 @@
   "title": "KarQ",
   "uploads": "UUQH4V9PiY_eLo4Ihr1tWCwQ",
   "handle": "karq"
+ },
+ "kineticgamesofficial": {
+  "id": "UCvBxfFp5r8AGm8YjpBSZvfQ",
+  "title": "Kinetic Games Co.",
+  "uploads": "UUvBxfFp5r8AGm8YjpBSZvfQ",
+  "handle": "kineticgamesofficial"
  },
  "kinggeorge": {
   "id": "UCsHlla-bq0C_2OtEy8s2_Sg",
@@ -401,11 +563,23 @@
   "uploads": "UUvqRdlKsE5Q8mf8YXbdIJLw",
   "handle": "lolesports"
  },
+ "lostarkgame": {
+  "id": "UC0W9WW8RNCfHSmBIQHFuVIw",
+  "title": "Lost Ark Game",
+  "uploads": "UU0W9WW8RNCfHSmBIQHFuVIw",
+  "handle": "lostarkgame"
+ },
  "lvndmark": {
   "id": "UCOhsgjMEyldgS04MiP2x-zA",
   "title": "LVNDMARK",
   "uploads": "UUOhsgjMEyldgS04MiP2x-zA",
   "handle": "lvndmark"
+ },
+ "marvelrivals": {
+  "id": "UCWzmOSSiSPbVnVu3ZAyDx2w",
+  "title": "Marvel Rivals",
+  "uploads": "UUWzmOSSiSPbVnVu3ZAyDx2w",
+  "handle": "marvelrivals"
  },
  "mathil": {
   "id": "UCAu-LeRITxk8uBHWnFASA4Q",
@@ -431,6 +605,12 @@
   "uploads": "UU3cXFEXJ20Gw0EICfoVpEAg",
   "handle": "mmorpg"
  },
+ "monsterhunter": {
+  "id": "UCVS0xBpOtXBAl12rdG67-OQ",
+  "title": "Monster Hunter",
+  "uploads": "UUVS0xBpOtXBAl12rdG67-OQ",
+  "handle": "monsterhunter"
+ },
  "mortdog": {
   "id": "UCoe9MkGZHpKQb9HxnlXDEsA",
   "title": "Morts",
@@ -454,6 +634,12 @@
   "title": "musTy",
   "uploads": "UUl8cBhOcCBZEe2VHQUtTlrw",
   "handle": "musty"
+ },
+ "narakabladepoint": {
+  "id": "UCvJTuBieQmtvQPGE47W_V0A",
+  "title": "NARAKA: BLADEPOINT",
+  "uploads": "UUvJTuBieQmtvQPGE47W_V0A",
+  "handle": "narakabladepoint"
  },
  "naughtydog": {
   "id": "UCSoc4XAihwzAA7p29tpAu9A",
@@ -479,6 +665,12 @@
   "uploads": "UU3ti8PjJczdDKHSwk7TESkw",
   "handle": "ohnepixel"
  },
+ "oncehumangame": {
+  "id": "UCXxqTqLhFQQ1VaMHD-GsHAQ",
+  "title": "Once HumanGame",
+  "uploads": "UUXxqTqLhFQQ1VaMHD-GsHAQ",
+  "handle": "oncehumangame"
+ },
  "otzdarva": {
   "id": "UCUhGCdMIFqcRlHb_dthD5Xw",
   "title": "Otzdarva",
@@ -497,11 +689,35 @@
   "uploads": "UU142-qvFgwSS6UIU-fFCd6w",
   "handle": "pestily"
  },
+ "playapex": {
+  "id": "UC0ZV6M2THA81QT9hrVWJG3A",
+  "title": "Apex Legends",
+  "uploads": "UU0ZV6M2THA81QT9hrVWJG3A",
+  "handle": "playapex"
+ },
+ "playnewworld": {
+  "id": "UCSLYSDLpSNmZP-1cjNQu6hw",
+  "title": "New World: Aeternum",
+  "uploads": "UUSLYSDLpSNmZP-1cjNQu6hw",
+  "handle": "playnewworld"
+ },
+ "playoverwatch": {
+  "id": "UClOf1XXinvZsy4wKPAkro2A",
+  "title": "PlayOverwatch",
+  "uploads": "UUlOf1XXinvZsy4wKPAkro2A",
+  "handle": "playoverwatch"
+ },
  "playstation": {
   "id": "UC-2Y8dQb0S6DtpxNgAKoJKA",
   "title": "PlayStation",
   "uploads": "UU-2Y8dQb0S6DtpxNgAKoJKA",
   "handle": "playstation"
+ },
+ "playtft": {
+  "id": "UCiVO_mThS9B3tNc_kzpn-3g",
+  "title": "Teamfight Tactics",
+  "uploads": "UUiVO_mThS9B3tNc_kzpn-3g",
+  "handle": "playtft"
  },
  "pocketpair": {
   "id": "UCz6cOlpF6os7JkAKnpMNriw",
@@ -521,11 +737,23 @@
   "uploads": "UUXJL3ST-O0J3nqzQyPJtpNg",
   "handle": "preachgaming"
  },
+ "pubg": {
+  "id": "UCnXDQbqIdp-HQuDyM4p12ng",
+  "title": "PUBG: BATTLEGROUNDS",
+  "uploads": "UUnXDQbqIdp-HQuDyM4p12ng",
+  "handle": "pubg"
+ },
  "purgegamers": {
   "id": "UCZsM8MOy0VC9blj_wBkbo-g",
   "title": "Purge",
   "uploads": "UUZsM8MOy0VC9blj_wBkbo-g",
   "handle": "purgegamers"
+ },
+ "rainbow6game": {
+  "id": "UC9AY2uJmZEs2TmDXLi0g_1Q",
+  "title": "rainbow6game",
+  "uploads": "UU9AY2uJmZEs2TmDXLi0g_1Q",
+  "handle": "rainbow6game"
  },
  "raxxanterax": {
   "id": "UCs20qCPrd1AXRviSTdVCoAg",
@@ -544,6 +772,18 @@
   "title": "Rhykker",
   "uploads": "UURl31PWkfF0a3j3hiDRaCGA",
   "handle": "rhykker"
+ },
+ "roblox": {
+  "id": "UCjiPEaapiHbJMoAdi_L8fNA",
+  "title": "Roblox",
+  "uploads": "UUjiPEaapiHbJMoAdi_L8fNA",
+  "handle": "roblox"
+ },
+ "rocketleague": {
+  "id": "UCBjQwd62OJgixzW49TKGERg",
+  "title": "Rocket League",
+  "uploads": "UUBjQwd62OJgixzW49TKGERg",
+  "handle": "rocketleague"
  },
  "rockstargames": {
   "id": "UC6VcWc1rAoWdBCM0JxrRQ3A",
@@ -569,6 +809,12 @@
   "uploads": "UUb9XDB0X13EEqUqCSsOhonQ",
   "handle": "scssoftware"
  },
+ "seaofthieves": {
+  "id": "UCtt2JqBTG-KoBae4F0Ay2tg",
+  "title": "Sea of Thieves",
+  "uploads": "UUtt2JqBTG-KoBae4F0Ay2tg",
+  "handle": "seaofthieves"
+ },
  "settledrs": {
   "id": "UCs-w7E2HZWwXmjt9RTvBB_A",
   "title": "Settled",
@@ -593,6 +839,24 @@
   "uploads": "UUkCedZBpA-k-ymFro20QQ9w",
   "handle": "sliggy"
  },
+ "spacemarinegame": {
+  "id": "UCzW1S27jkwx_CWZQMgAp2cg",
+  "title": "SpaceMarineGame",
+  "uploads": "UUzW1S27jkwx_CWZQMgAp2cg",
+  "handle": "spacemarinegame"
+ },
+ "starcraft": {
+  "id": "UCZ2h0d4tP0R8klduwj-_bDQ",
+  "title": "StarCraft",
+  "uploads": "UUZ2h0d4tP0R8klduwj-_bDQ",
+  "handle": "starcraft"
+ },
+ "streetfighter": {
+  "id": "UCVg9nCmmfIyP4QcGOnZZ9Qg",
+  "title": "Street Fighter",
+  "uploads": "UUVg9nCmmfIyP4QcGOnZZ9Qg",
+  "handle": "streetfighter"
+ },
  "sunlesskhan": {
   "id": "UCocHtA1ADT6kTObipYzJoww",
   "title": "SunlessKhan",
@@ -604,6 +868,12 @@
   "title": "Supergiant Games",
   "uploads": "UUBq8CLRcJN8rgqHOkyL1ozg",
   "handle": "supergiantgames"
+ },
+ "survivetheark": {
+  "id": "UCEYfsfyne69mFfNTcZeZ6gw",
+  "title": "ARK: Survival Ascended",
+  "uploads": "UUEYfsfyne69mFfNTcZeZ6gw",
+  "handle": "survivetheark"
  },
  "sypherpk": {
   "id": "UC_q5WZtFp36adwqhKpZzxwQ",
@@ -629,6 +899,12 @@
   "uploads": "UUZS2K8ZsUmujTuj3cNMyBSA",
   "handle": "teamcherry"
  },
+ "teammojang": {
+  "id": "",
+  "title": "",
+  "uploads": "",
+  "handle": "teammojang"
+ },
  "tenz": {
   "id": "UCckPYr9b_iVucz8ID1Q67sw",
   "title": "TenZ",
@@ -646,6 +922,30 @@
   "title": "Mumbo Jumbo",
   "uploads": "UUhFur_NwVSbUozOcF_F2kMg",
   "handle": "thatmumbojumbo"
+ },
+ "thefunpimps": {
+  "id": "UCnMhaiM8zxCCp8lzcxBfepg",
+  "title": "TheFunPimps",
+  "uploads": "UUnMhaiM8zxCCp8lzcxBfepg",
+  "handle": "thefunpimps"
+ },
+ "theindiestone": {
+  "id": "UC9VbzmtcR-ESJVpkkEJ6_4w",
+  "title": "Indie Stone",
+  "uploads": "UU9VbzmtcR-ESJVpkkEJ6_4w",
+  "handle": "theindiestone"
+ },
+ "thesims": {
+  "id": "UCFXKLSrT-4-Mf5TRqv40rgw",
+  "title": "The Sims",
+  "uploads": "UUFXKLSrT-4-Mf5TRqv40rgw",
+  "handle": "thesims"
+ },
+ "thewitcher": {
+  "id": "UCzybXLxv08IApdjdN0mJhEg",
+  "title": "The Witcher",
+  "uploads": "UUzybXLxv08IApdjdN0mJhEg",
+  "handle": "thewitcher"
  },
  "thexclusiveace": {
   "id": "UCaN1rig0bL7SUod2WN0P8XA",
@@ -725,6 +1025,12 @@
   "uploads": "UUL1w_mREZgr1NXpRz_i088Q",
   "handle": "venruki"
  },
+ "voidinteractive": {
+  "id": "UCj3qNoOLkzHJ60vxG6xQvlA",
+  "title": "VOID Interactive",
+  "uploads": "UUj3qNoOLkzHJ60vxG6xQvlA",
+  "handle": "voidinteractive"
+ },
  "wackyjacky101": {
   "id": "UCfK7qpS954pk14YvDCsWCuw",
   "title": "WackyJacky101",
@@ -736,6 +1042,18 @@
   "title": "World of Warcraft",
   "uploads": "UUbLj9QP9FAaHs_647QckGtg",
   "handle": "warcraft"
+ },
+ "warhorsestudios": {
+  "id": "UCIqUdfkbYmCGM-YRmk28zCg",
+  "title": "Warhorse Studios",
+  "uploads": "UUIqUdfkbYmCGM-YRmk28zCg",
+  "handle": "warhorsestudios"
+ },
+ "warthunder": {
+  "id": "UCPZsNertSS82YCT2qX9-wHA",
+  "title": "War Thunder. Official channel.",
+  "uploads": "UUPZsNertSS82YCT2qX9-wHA",
+  "handle": "warthunder"
  },
  "westie": {
   "id": "UC1e6iW4ojbhn0gUCyvjawKg",
