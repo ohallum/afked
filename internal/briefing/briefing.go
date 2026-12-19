@@ -537,6 +537,46 @@ func Build(in Input) Briefing {
 	return b
 }
 
+// channelBoilerplate: video descriptions a channel repeats on two or more
+// videos (key: source + description), for a channel that has also posted a
+// video whose title names another game. A channel that only covers this
+// game keeps its stock description as a sign (TenZ's and tarik's VALORANT
+// clips, "hush gamer", stay); one that has moved on doesn't (Pestily's
+// "…PLAYED POE2" beside "Rank 91 | Sorc Varashta Build" on Tarkov).
+func channelBoilerplate(items []sources.Item, terms, other []string) map[string]bool {
+	var plain []string
+	for _, o := range other {
+		if strings.HasPrefix(o, sources.SiblingMark) || strings.HasPrefix(o, sources.OwnMark) {
+			continue
+		}
+		// A name that can't be an ordinary word: two words or more, a
+		// digit, or capitals (POE2, Path of Exile 2, EFT). "Squad" and
+		// "Rust" in "Solo vs Squad" say nothing (QA replay v0.94.8).
+		if strings.Contains(o, " ") || strings.ContainsAny(o, "0123456789") || len(o) >= 3 && strings.ToUpper(o) == o {
+			plain = append(plain, o)
+		}
+	}
+	movedOn := map[string]bool{}
+	for _, it := range items {
+		if it.Kind == "video" && sources.MentionsAny(it.Title, plain) && !sources.MentionsAny(it.Title, terms) {
+			movedOn[it.Source] = true
+		}
+	}
+	n := map[string]int{}
+	for _, it := range items {
+		if it.Kind == "video" && movedOn[it.Source] && strings.TrimSpace(it.Summary) != "" {
+			n[it.Source+"\x00"+it.Summary]++
+		}
+	}
+	out := map[string]bool{}
+	for k, c := range n {
+		if c >= 2 {
+			out[k] = true
+		}
+	}
+	return out
+}
+
 // newestPerURL: a living post (Blizzard's WoW: Forever hotfixes keep one
 // article URL, retitled each day) is the newest version only. Older copies
 // (an earlier fetch, a feed's stale CDN copy) leave the briefing (QA
@@ -791,8 +831,18 @@ func build(in Input) Briefing {
 	// Quality gate: content about another game never reaches any section.
 	if len(in.GameTerms) > 0 {
 		kept := make([]sources.Item, 0, len(in.Items))
+		boiler := channelBoilerplate(in.Items, in.GameTerms, in.OtherGames)
 		for _, it := range in.Items {
-			if sources.AboutAnotherGame(it, in.GameTerms, in.OtherGames) || sources.OtherInstallment(it.Title, in.GameName) {
+			judged := it
+			if boiler[it.Source+"\x00"+it.Summary] && !(in.Intel != nil && sources.MentionsAny(it.Title, in.Intel.Terms)) {
+				// The channel's stock description ("#tarkov #eft … Maps
+				// Of Tarkov") says nothing about this video: its title
+				// decides, by the game's name or its own vocabulary ("Set
+				// 19 Is Here", "Reroll Masterclass" on TFT; QA v0.94.5:
+				// Pestily's Path of Exile 2 streams on Tarkov's Watch).
+				judged.Summary = ""
+			}
+			if sources.AboutAnotherGame(judged, in.GameTerms, in.OtherGames) || sources.OtherInstallment(it.Title, in.GameName) {
 				drop("about another game", it.Title)
 				continue
 			}

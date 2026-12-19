@@ -27,11 +27,13 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -42,7 +44,12 @@ import (
 )
 
 var (
-	key    string
+	key string
+	// keys: YT_API_KEY, then YT_API_KEY_2 (founder, 2026-12-18), each from
+	// its own Google Cloud project with no billing account, so each has its
+	// own 10,000 free daily units and none can be charged. When one is out
+	// of quota, get moves on to the next.
+	keys   []string
 	spent  int
 	budget int
 )
@@ -54,11 +61,13 @@ func main() {
 	searchN := flag.Int("search", 0, "games that may fall back to search this run (100 units each)")
 	flag.IntVar(&budget, "budget", 6000, "quota units this run may spend")
 	flag.Parse()
-	key = os.Getenv("YT_API_KEY")
-	if key == "" {
+	keys = keysFrom(os.Getenv("YT_API_KEY"), os.Getenv("YT_API_KEY_2"))
+	if len(keys) == 0 {
 		fmt.Fprintln(os.Stderr, "YT_API_KEY not set: nothing to do")
 		return
 	}
+	key = keys[0]
+	checkKeys()
 	cat, err := catalog.Load()
 	if err != nil {
 		panic(err)
@@ -79,6 +88,7 @@ func main() {
 		g       *catalog.Game
 		v       view
 		indep   int
+		listed  int // what the app's Watch lists now
 		updated time.Time
 	}
 	var needs []need
@@ -88,7 +98,41 @@ func main() {
 			continue
 		}
 		terms := matchTerms(g.Name, append(append([]string{}, g.Aliases...), g.Search...))
+		// A creator's video names the game by any of its words, as the app
+		// reads it (keywords, modes, its own vocabulary): Call of Duty's
+		// "Modern Warfare 4", "Warzone" and "DMZ" (replay v0.94.8: a
+		// creator who also posted GTA 6 lost his MW4 videos).
+		cterms := creatorTerms(cat, g, terms)
 		var vids []sources.TopVideo
+		// The developer's own channel (catalog "youtube"), read the same
+		// way as creators' (QA v0.94.7-RC6: official channel feeds). A
+		// channel shared by several games (@Warcraft, @Halo) names the
+		// game; the app keeps one official video a game at most.
+		for _, h := range g.YouTube {
+			if spent+3 > budget {
+				break
+			}
+			hk := strings.ToLower(strings.TrimPrefix(h, "@"))
+			ch, ok := chans[hk]
+			if !ok {
+				ch = resolve(h)
+				chans[hk] = ch
+			}
+			if ch.Uploads == "" {
+				continue
+			}
+			only := officialFor(cat, h) == 1
+			for _, v := range uploads(ch, now.AddDate(0, 0, -30)) {
+				if !only && !titleNames(v.Title+" "+v.desc, terms) {
+					continue
+				}
+				if otherGame(cat, g, v.Title, "") != "" && !titleNames(v.Title, terms) {
+					continue // @Diablo is listed for Diablo III but posts Diablo IV
+				}
+				v.Official, v.Via = true, "official"
+				vids = append(vids, v.TopVideo)
+			}
+		}
 		for _, h := range g.Creators {
 			if spent+3 > budget {
 				break
@@ -101,11 +145,33 @@ func main() {
 			if ch.Uploads == "" {
 				continue
 			}
-			for _, v := range uploads(ch, since) {
+			// A creator's videos stay 30 days, the most the app shows and
+			// YouTube's terms allow (QA v0.94.7: MrGM's Dec 1 Trading Post
+			// video left WoW's Watch on Dec 15, at 14 days).
+			ups := uploads(ch, now.AddDate(0, 0, -30))
+			shifted := postsOtherGames(cat, g, ups, cterms)
+			stock := repeatedDescs(ups)
+			dedicated := ch.Dedicated(g.ID, cat) && !shifted && !movedOn(cat, g, ups, cterms)
+			for _, v := range ups {
+				if shifted && stock[v.desc] {
+					// The channel's stock description ("Bosses Of Tarkov
+					// … #tarkov #eft") says nothing about this video, once
+					// the channel posts other games: its title decides, as
+					// in the app.
+					v.desc = ""
+				}
 				// A creator who covers several games: the video must name
-				// this one (title or the start of its description).
-				if !titleNames(v.Title+" "+v.desc, terms) && !ch.Dedicated(g.ID, cat) {
+				// this one (title or the start of its description). A
+				// channel that only covers this game may leave it out,
+				// unless the video names another game, or the channel has
+				// moved on (QA v0.94.6: Pestily's Path of Exile 2 builds
+				// on Escape from Tarkov's Watch).
+				names := titleNames(v.Title+" "+v.desc, cterms)
+				if !names && (!dedicated || otherGame(cat, g, v.Title, v.desc) != "") {
 					continue
+				}
+				if otherGame(cat, g, v.Title, "") != "" && !titleNames(v.Title, terms) {
+					continue // the title names another game, not this one ("Diablo 4 Season 16" on Diablo III)
 				}
 				v.Official = isOfficial(h, ch.Title, g.Name)
 				v.Via = "creator"
@@ -122,7 +188,7 @@ func main() {
 				continue // a title choice reads the game's own set
 			}
 			set := file[v.key]
-			vs := finishN(append(append([]sources.TopVideo{}, creatorVids...), searchedStill(set, since)...), keepFor(cat, g, v.key))
+			vs := finishN(append(append([]sources.TopVideo{}, creatorVids...), searchedStill(set, now.AddDate(0, 0, -30))...), keepFor(cat, g, v.key))
 			if len(vs) > 0 || set.Updated.IsZero() {
 				set = sources.TopVideoSet{Updated: now, Videos: vs}
 			}
@@ -130,14 +196,20 @@ func main() {
 		}
 		vids = file[g.ID].Videos
 		for _, v := range views(cat, g) {
-			needs = append(needs, need{g, v, independent(vids), file[v.key].Updated})
+			needs = append(needs, need{g, v, independent(vids), shown(cat, v, file[v.key].Videos, now), file[v.key].Updated})
 		}
 		fmt.Printf("%s: %d videos from %d creators\n", g.Name, len(vids), independent(vids))
 	}
 	// Search fallback for thin games.
 	// The games the content audit scores first (content plan 2026-12-14),
 	// then the fewest creators, then the longest since a search.
+	// The thinnest Watch pages first (QA v0.94.7-RC6: 8 games still thin):
+	// a game the app lists 0 videos for searches before one at 6. Then the
+	// audited games, the fewest creators, the longest since a search.
 	sort.SliceStable(needs, func(i, j int) bool {
+		if needs[i].listed != needs[j].listed {
+			return needs[i].listed < needs[j].listed
+		}
 		if a, b := audited[needs[i].g.ID], audited[needs[j].g.ID]; a != b {
 			return a
 		}
@@ -162,13 +234,21 @@ func main() {
 			continue
 		}
 		terms := matchTerms(n.g.Name, append(append([]string{}, n.g.Aliases...), n.g.Search...))
-		for _, q := range viewQueries(cat, n.g, n.v) {
+		qs := viewQueries(cat, n.g, n.v)
+		for qi, q := range qs {
 			if searched >= *searchN || spent+101 > budget || shown(cat, n.v, vids, now) >= WatchMin {
 				break
 			}
 			searched++
 			q.Q += negatives(cat, n.g, n.v.key)
-			found, err := search(q, n.g.Name, terms, since)
+			from := since
+			if qi == len(qs)-1 {
+				// The last search reaches back 30 days: the app widens
+				// Watch to 30 days when 14 hold fewer than 8 (founder,
+				// 2026-12-17).
+				from = now.AddDate(0, 0, -30)
+			}
+			found, err := search(q, n.g.Name, terms, from)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "%s search: %v\n", n.v.name, err)
 				if strings.Contains(err.Error(), "HTTP 403") || strings.Contains(err.Error(), "HTTP 429") {
@@ -223,6 +303,124 @@ func (c channel) Dedicated(gameID string, cat *catalog.Catalog) bool {
 	return n > 0
 }
 
+// otherGame: the catalog game a video names, when it names one other than
+// g (and not g's own family): its full name, or an alias with a digit or in
+// capitals (PoE2, BG3, EFT), in the title or the start of the description.
+// A one-word name counts only in the title, and only from 7 letters
+// (Fortnite, Minecraft; not Rust, Squad, Control). "" when none.
+func otherGame(cat *catalog.Catalog, g *catalog.Game, title, desc string) string {
+	own := matchTerms(g.Name, append(append([]string{}, g.Aliases...), g.Search...))
+	for i := range cat.Games {
+		o := &cat.Games[i]
+		if o.ID == g.ID || sameFamily(o.ID, g.ID, cat) || strings.HasPrefix(g.Name, o.Name) || strings.HasPrefix(o.Name, g.Name) {
+			continue
+		}
+		var full, short []string
+		for _, n := range matchTerms(o.Name, nil) {
+			if strings.Contains(n, " ") {
+				full = append(full, n)
+			} else {
+				short = append(short, n)
+			}
+		}
+		for _, a := range o.Aliases {
+			if len(a) >= 3 && (strings.ToUpper(a) == a || strings.ContainsAny(a, "0123456789")) {
+				full = append(full, strings.ToLower(a))
+			}
+		}
+		full, short = notOwn(full, own), notOwn(short, own)
+		var long []string
+		for _, n := range short {
+			if len(n) >= 7 { // "Squad", "Rust", "Control" are ordinary words
+				long = append(long, n)
+			}
+		}
+		if titleNames(title+" "+desc, full) || titleNames(title, long) {
+			return o.Name
+		}
+	}
+	return ""
+}
+
+// notOwn: the terms that aren't also one of the game's own (Path of Exile
+// and Path of Exile 2 share "path of exile").
+func notOwn(ts, own []string) []string {
+	var out []string
+	for _, t := range ts {
+		if !titleNames(t, own) {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// creatorTerms: the game's search terms plus the words the app reads as
+// naming it (catalog keywords, its vocabulary), 3+ letters, lowercased.
+func creatorTerms(cat *catalog.Catalog, g *catalog.Game, terms []string) []string {
+	out := append([]string{}, terms...)
+	all := g.Keywords // not franchise words or the profile's vocabulary: "meta" names no game
+	for _, t := range all {
+		if t = strings.ToLower(strings.TrimSpace(t)); len(t) >= 3 && !slices.Contains(out, t) {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// postsOtherGames: a title among the channel's uploads names another game
+// and not this one ("…PLAYED POE2" from a channel listed for Tarkov).
+func postsOtherGames(cat *catalog.Catalog, g *catalog.Game, ups []upload, terms []string) bool {
+	for _, u := range ups {
+		if !titleNames(u.Title, terms) && otherGame(cat, g, u.Title, "") != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// repeatedDescs: descriptions the channel puts on two or more uploads.
+func repeatedDescs(ups []upload) map[string]bool {
+	n := map[string]int{}
+	for _, u := range ups {
+		if strings.TrimSpace(u.desc) != "" {
+			n[u.desc]++
+		}
+	}
+	out := map[string]bool{}
+	for d, c := range n {
+		if c >= 2 {
+			out[d] = true
+		}
+	}
+	return out
+}
+
+// movedOn: a channel that covers only this game but whose recent uploads
+// are mostly about another game (half or more of them name one, and not
+// this game). Its videos then have to name the game like anyone else's.
+func movedOn(cat *catalog.Catalog, g *catalog.Game, ups []upload, terms []string) bool {
+	other := 0
+	for _, u := range ups {
+		if !titleNames(u.Title+" "+u.desc, terms) && otherGame(cat, g, u.Title, u.desc) != "" {
+			other++
+		}
+	}
+	return other >= 2 && other*2 >= len(ups)
+}
+
+// officialFor: how many catalog games list this official channel.
+func officialFor(cat *catalog.Catalog, h string) int {
+	n := 0
+	for _, g := range cat.Games {
+		for _, y := range g.YouTube {
+			if strings.EqualFold(strings.TrimPrefix(y, "@"), strings.TrimPrefix(h, "@")) {
+				n++
+			}
+		}
+	}
+	return n
+}
+
 // sameFamily: Call of Duty's entries share creators.
 func sameFamily(a, b string, cat *catalog.Catalog) bool {
 	ga, gb := cat.LookupKey(a), cat.LookupKey(b)
@@ -236,15 +434,93 @@ type upload struct {
 
 func get(u string, v any, cost int) error {
 	spent += cost
-	resp, err := http.Get(u)
-	if err != nil {
-		return err
+	waits := 0
+	for {
+		resp, err := http.Get(u)
+		if err != nil {
+			return err
+		}
+		if resp.StatusCode == 200 {
+			defer resp.Body.Close()
+			return json.NewDecoder(resp.Body).Decode(v)
+		}
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		resp.Body.Close()
+		next, ok := nextKey(u, resp.StatusCode, string(body))
+		if !ok && resp.StatusCode == 429 && waits < 2 {
+			// Too many requests a minute, not the day's quota (runs
+			// 50419831583 and 50421116436 both stopped on a 429 with
+			// units left): wait and try once or twice more.
+			waits++
+			time.Sleep(30 * time.Second)
+			continue
+		}
+		if !ok {
+			return fmt.Errorf("HTTP %d", resp.StatusCode)
+		}
+		u = next
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return fmt.Errorf("HTTP %d", resp.StatusCode)
+}
+
+// keysFrom: the keys that are set, in order, without repeats.
+func keysFrom(ks ...string) []string {
+	var out []string
+	for _, k := range ks {
+		if k = strings.TrimSpace(k); k != "" && !slices.Contains(out, k) {
+			out = append(out, k)
+		}
 	}
-	return json.NewDecoder(resp.Body).Decode(v)
+	return out
+}
+
+// nextKey: when YouTube says the current key is out of quota and another
+// key is left, the same request with the next key. Anything else (a bad
+// request, a key that is wrong) is not retried.
+func nextKey(u string, status int, body string) (string, bool) {
+	// Quota comes back as 403 quotaExceeded, and sometimes as 429 (run
+	// 50419831583 stopped at 71 searches on a 429 with key 2 unused).
+	quota := strings.Contains(body, "quotaExceeded") || strings.Contains(body, "dailyLimitExceeded") || strings.Contains(body, "rateLimitExceeded")
+	if !(status == 403 && quota || status == 429) {
+		if status != 200 {
+			fmt.Fprintf(os.Stderr, "HTTP %d: %.200s\n", status, strings.Join(strings.Fields(body), " "))
+		}
+		return "", false
+	}
+	i := slices.Index(keys, key)
+	if i < 0 || i+1 >= len(keys) {
+		return "", false
+	}
+	old := url.QueryEscape(key)
+	key = keys[i+1]
+	fmt.Fprintf(os.Stderr, "key %d is out of quota for today; using key %d\n", i+1, i+2)
+	return strings.Replace(u, "key="+old, "key="+url.QueryEscape(key), 1), true
+}
+
+// checkKeys: one 1-unit call per key, so the run log says which keys work
+// (founder adds a key: the next run shows "key 2 ok").
+func checkKeys() {
+	for i, k := range keys {
+		resp, err := http.Get("https://www.googleapis.com/youtube/v3/videos?part=id&id=dQw4w9WgXcQ&key=" + url.QueryEscape(k))
+		spent++
+		switch {
+		case err != nil:
+			fmt.Printf("key %d: %v\n", i+1, err)
+		case resp.StatusCode == 200:
+			fmt.Printf("key %d ok\n", i+1)
+		default:
+			b, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+			why := "HTTP " + strconv.Itoa(resp.StatusCode)
+			for _, r := range []string{"quotaExceeded", "API_KEY_INVALID", "accessNotConfigured", "SERVICE_DISABLED", "API_KEY_SERVICE_BLOCKED"} {
+				if strings.Contains(string(b), r) {
+					why += " " + r
+				}
+			}
+			fmt.Printf("key %d not working: %s\n", i+1, why)
+		}
+		if resp != nil {
+			resp.Body.Close()
+		}
+	}
 }
 
 func resolve(handle string) channel {
@@ -478,6 +754,19 @@ func queries(cat *catalog.Catalog, g *catalog.Game) []query {
 	name := searchName(g)
 	topic := "guide|tips|build|meta|tier list|patch|update|season"
 	out := []query{{Q: name + " " + topic, Order: "viewCount", Duration: "medium"}}
+	// Then the game's own words (QA v0.94.5: "GTA 5" found kids' cartoons
+	// and "Rust" found programming; "GTA$", "Cayo", "wipe" find players).
+	if p := cat.ProfileForKey(cat.KeyOf(g)); p != nil && len(p.Terms) > 0 {
+		var ts []string
+		for _, t := range p.Terms {
+			if len(ts) < 6 && len(t) >= 3 {
+				ts = append(ts, t)
+			}
+		}
+		if len(ts) > 0 {
+			out = append(out, query{Q: name + " " + strings.Join(ts, "|"), Order: "viewCount", Duration: "any"})
+		}
+	}
 	if p := cat.ProfileForKey(cat.KeyOf(g)); p != nil && p.Pins != nil && p.Pins.Filter {
 		for _, v := range p.Pins.Values {
 			out = append(out, query{Q: v + " loadout|meta|guide|patch|season|tips", Order: "viewCount", Duration: "any"})

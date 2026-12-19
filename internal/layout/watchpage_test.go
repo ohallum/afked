@@ -52,12 +52,15 @@ func TestWatchSkipsVideosLabelledAnotherLanguage(t *testing.T) {
 		"¿TF2 Lograra Tener Una Update En Source 2?",
 		"¡Nuevas filtraciones de la próxima season 32 de Apex Legends!",
 		"Diablo 4 Season 16: Warum ich nach 15 Stunden aufhöre",
+		"Tarkov Season 2 – ALLES, was wir bisher wissen!",         // QA v0.94.7-RC6 (German)
+		"Split Fiction Tapi Aku Asyik Kena EMOTIONAL DAMAGE",      // Indonesian
+		"Split Fiction en coop avec ma fille : son verdict, 9/10", // French
 	} {
 		if !otherLanguage(s) {
 			t.Errorf("%q is labelled another language", s)
 		}
 	}
-	for _, s := range []string{"There's a NEW Prison in GTA 5!", "Hindsight: Tarkov wipe review"} {
+	for _, s := range []string{"There's a NEW Prison in GTA 5!", "Hindsight: Tarkov wipe review", "What is this weapon? Everything we know", "Is the new patch worth it", "Aku Aku mask location guide"} {
 		if otherLanguage(s) {
 			t.Errorf("%q is English", s)
 		}
@@ -145,5 +148,83 @@ func TestWatchLineCountsThePage(t *testing.T) {
 		if has && !strings.Contains(tx, fmt.Sprintf("Only %d current", len(seen))) {
 			t.Errorf("%d videos: the line's count isn't the page's %d:\n%s", n, len(seen), tx)
 		}
+	}
+}
+
+// QA v0.94.7-RC6: Split Fiction's Watch page was blank with no word why.
+// When videos were found but none can be listed, the page says why, by
+// reason, and leads into the YouTube and Twitch links.
+func TestEmptyWatchSaysWhy(t *testing.T) {
+	mk := func(id, title string) string {
+		return fmt.Sprintf(`{"id":"%s","title":%q,"channel":"C%s","views":120,"via":"search","published":"%s","thumb":"https://i.ytimg.com/vi/%s/hq.jpg","seconds":800}`,
+			id, title, id, catchNow.Add(-50*time.Hour).Format(time.RFC3339), id)
+	}
+	file := []byte(`{"steam-2001120":{"updated":"` + catchNow.Add(-2*time.Hour).Format(time.RFC3339) + `","videos":[` +
+		mk("a1", "Split Fiction Tapi Aku Asyik Kena EMOTIONAL DAMAGE") + "," +
+		mk("a2", "Split Fiction en coop avec ma fille : son verdict, 9/10") + "," +
+		mk("a3", "Split Fiction w/ my brother (Pt 1)") + `]}}`)
+	vids := sources.TopVideoItems(file, "steam-2001120", catchNow)
+	b := briefing.Build(briefing.Input{GameKey: "steam-2001120", GameName: "Split Fiction", Now: catchNow, CachedAt: catchNow,
+		Items: vids, Settings: store.Settings{FirstRunLookbackD: 30}})
+	if len(b.TopVideos) == 0 {
+		t.Fatal("setup: no videos reached the briefing")
+	}
+	ops, _, _ := watchTab(ApproxMeasurer{}, b, UIState{}, 660, catchNow)
+	var txt []string
+	for _, o := range ops {
+		if o.Kind == OpText {
+			txt = append(txt, o.Text)
+		}
+	}
+	all := strings.Join(txt, " ")
+	if !strings.Contains(all, "AFKed found about Split Fiction") || !strings.Contains(all, "in another language") || !strings.Contains(all, "These links find more on YouTube and Twitch") {
+		t.Errorf("empty Watch page doesn't say why: %s", all)
+	}
+	if got := emptyWatchLine(briefing.Briefing{GameName: "Split Fiction", TopVideos: []briefing.Story{{Item: sources.Item{Title: "Split Fiction en coop avec ma fille", URL: "https://youtube.com/watch?v=x", Published: catchNow}}}}, catchNow); got != "The one video AFKed found about Split Fiction can't go on this page: it's in another language. These links find more on YouTube and Twitch:" {
+		t.Errorf("one video: %q", got)
+	}
+}
+
+// QA v0.94.7-RC6 / v0.94.8 plan: Watch rows cut a title to one line.
+// Hovering a video shows its full title, channel, views and day, under the
+// row; nothing shows when nothing is hovered, or once it scrolls away.
+func TestWatchHoverShowsTheFullTitle(t *testing.T) {
+	long := "Battlefield 6 Season 2 complete loadout guide: every assault rifle, every attachment and the settings pros use"
+	file := []byte(`{"steam-2807960":{"updated":"` + catchNow.Add(-2*time.Hour).Format(time.RFC3339) + `","videos":[` +
+		fmt.Sprintf(`{"id":"vlong","title":%q,"channel":"LoadoutLab","views":48200,"via":"search","published":"%s","thumb":"https://i.ytimg.com/vi/vlong/hq.jpg"}`, long, catchNow.Add(-30*time.Hour).Format(time.RFC3339)) + `]}}`)
+	b := briefing.Build(briefing.Input{GameKey: "steam-2807960", GameName: "Battlefield 6", Now: catchNow, CachedAt: catchNow,
+		Items: sources.TopVideoItems(file, "steam-2807960", catchNow), Intel: catalog.ProfileFor("steam-2807960"), Settings: store.Settings{FirstRunLookbackD: 30}})
+	L := Build(b, UIState{Tab: TabWatch}, ApproxMeasurer{}, 627, 1400, catchNow)
+	var row *Hit
+	for i, h := range L.Hits {
+		if h.InContent && h.ContentTip && strings.HasPrefix(h.Tip, long) {
+			row = &L.Hits[i]
+		}
+	}
+	if row == nil {
+		t.Fatal("no Watch row carries the full title")
+	}
+	topText := func(L Layout) string {
+		var s []string
+		for _, o := range L.Top {
+			if o.Kind == OpText {
+				s = append(s, o.Text)
+			}
+		}
+		return strings.Join(s, " ")
+	}
+	if strings.Contains(topText(L), "LoadoutLab") {
+		t.Error("a tooltip with nothing hovered")
+	}
+	hov := Build(b, UIState{Tab: TabWatch, Hover: HoverKey{Action: row.Action, Index: row.Index}}, ApproxMeasurer{}, 627, 1400, catchNow)
+	got := topText(hov)
+	for _, want := range []string{"every attachment", "LoadoutLab · 48K views · posted Dec", "Click to watch on YouTube"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("hover tooltip lacks %q: %s", want, got)
+		}
+	}
+	gone := Build(b, UIState{Tab: TabWatch, Hover: HoverKey{Action: row.Action, Index: row.Index}, Scroll: 5000}, ApproxMeasurer{}, 627, 400, catchNow)
+	if gone.MaxScroll > row.Y+row.H && strings.Contains(topText(gone), "LoadoutLab") {
+		t.Error("tooltip drawn for a row scrolled out of view")
 	}
 }

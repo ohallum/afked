@@ -8,6 +8,13 @@
 
 
 
+## 2026-12-18: v0.94.8 RC1 (Watch), after v0.94.7 passed pre-ship QA and reached main
+- **Added:** a second free YouTube key used when the first runs out; 140 searches a day (was 55), thinnest Watch pages first; the developer's own channel read like a creator's; an empty Watch page says why; hovering a Watch video shows its full title, channel, views and day.
+- **Fixes:** Pestily's Path of Exile 2 builds off Tarkov's Watch (app and job; R19); creators' videos kept 30 days in the job's file; more other-language titles left out.
+- **Check:** nine regression tests; a replay of QA's 136 snapshots at 627 px against v0.94.7 changed only Tarkov (Pestily) and 23 blank Watch pages that now say why; four job runs on `watch0948` (both keys ok, 37 official videos, Pestily gone, searches).
+- **Correction:** MrGM's Dec 1 Trading Post video doesn't come back. WoW Forever has 8+ videos in 14 days, so it shows 14 days.
+- **Not live yet:** the app reads Watch data from afked.ai, which the job on main writes. Until the job's changes reach main, the RC shows main's data.
+
 ## 2026-12-18: v0.94.7 RC6 (pre-ship QA of RC5 failed: the PUBG line didn't land)
 - **Cause:** RC5 counted Shorts with videos, so PUBG's 6 + 2 = 8 and no line showed.
 - **Fix:** the line names videos and Shorts and shows below 8 videos and 10 items in all.

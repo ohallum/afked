@@ -132,3 +132,163 @@ func TestSearchesSteerOffSiblings(t *testing.T) {
 		}
 	}
 }
+
+// QA v0.94.5: GTA V's search found Bangla kids' cartoons and Rust's found
+// programming videos. The second search uses the game's own words.
+func TestSecondSearchUsesTheGamesOwnWords(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"steam-271590", "steam-3932890"} {
+		qs := queries(cat, cat.LookupKey(key))
+		if len(qs) < 2 || !strings.Contains(qs[1].Q, "|") || !strings.Contains(qs[1].Q, cat.ProfileForKey(key).Terms[0]) {
+			t.Errorf("%s: second search %+v", key, qs)
+		}
+	}
+}
+
+// Founder, 2026-12-18: a second key (YT_API_KEY_2, its own free project).
+// When the first is out of quota the same request goes out on the second;
+// a wrong key or a bad request is not retried, and nothing passes the last.
+func TestSecondKeyTakesOverOnQuota(t *testing.T) {
+	keys = keysFrom("AAA", " ", "BBB", "AAA")
+	key = keys[0]
+	defer func() { keys, key = nil, "" }()
+	if len(keys) != 2 {
+		t.Fatalf("keys %v", keys)
+	}
+	quota := `{"error":{"errors":[{"reason":"quotaExceeded"}]}}`
+	if _, ok := nextKey("https://x/search?q=a&key=AAA", 400, quota); ok {
+		t.Error("a 400 moved to the next key")
+	}
+	if _, ok := nextKey("https://x/search?q=a&key=AAA", 403, `{"reason":"forbidden"}`); ok {
+		t.Error("a 403 that is not quota moved to the next key")
+	}
+	keys, key = []string{"AAA", "BBB"}, "AAA"
+	if u, ok := nextKey("https://x/search?q=a&key=AAA", 429, `{"error":{"code":429}}`); !ok || u != "https://x/search?q=a&key=BBB" {
+		t.Fatalf("a 429 on key 1 didn't move to key 2: %q %v", u, ok)
+	}
+	keys, key = []string{"AAA", "BBB"}, "AAA"
+	u, ok := nextKey("https://x/search?q=a&key=AAA", 403, quota)
+	if !ok || u != "https://x/search?q=a&key=BBB" || key != "BBB" {
+		t.Fatalf("quota on key 1: %q %v key=%s", u, ok, key)
+	}
+	if _, ok := nextKey(u, 403, quota); ok {
+		t.Error("moved past the last key")
+	}
+}
+
+// QA v0.94.6/v0.94.7: Pestily, listed for Escape from Tarkov, now posts
+// Path of Exile 2 builds; they filled Tarkov's Watch. A video naming
+// another game leaves; a channel whose uploads mostly do has moved on, and
+// its unnamed videos ("MOVED TO HC TRADE") leave too. A Tarkov video stays.
+func TestDedicatedChannelThatMovedOn(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := cat.LookupKey("steam-3932890")
+	terms := matchTerms(g.Name, append(append([]string{}, g.Aliases...), g.Search...))
+	up := func(title, desc string) upload {
+		return upload{TopVideo: sources.TopVideo{Title: title}, desc: desc}
+	}
+	ups := []upload{
+		up("[HCSSF] 1.0 IN 1 HR! TRYING SORC VARASHTA HYBRID BUILD (fully experimental)", "Path of Exile 2 hardcore SSF league start"),
+		up("[HC] MOST FUN ETHICAL BUILD IVE EVER PLAYED POE2", ""),
+		up("[HC] MOVED TO HC TRADE TO HAVE FUN WITH BUILDS | WAS RANK 50 TWICE IN HCSSF | !rip", "twitch.tv/pestily"),
+		up("Tarkov Season 2 wipe: what to do first", ""),
+	}
+	if otherGame(cat, g, ups[1].Title, "") != "Path of Exile 2" {
+		t.Errorf("POE2 in a title: %q", otherGame(cat, g, ups[1].Title, ""))
+	}
+	if !movedOn(cat, g, ups, terms) {
+		t.Error("a channel posting Path of Exile 2 is still read as Tarkov's")
+	}
+	if movedOn(cat, g, ups[3:], terms) {
+		t.Error("a Tarkov channel read as moved on")
+	}
+	// The real feed (2026-12-18): every upload carries the same "Bosses Of
+	// Tarkov … #tarkov #eft" description, so the description can't name
+	// the game once a title names another.
+	stockDesc := "NEW DMCA FREE MUSIC AVAILABLE! - Bosses Of Tarkov - Maps Of Tarkov #tarkov #eft #escapefromtarkov"
+	real := []upload{up("RANK 91 | DIED @ RANK 50 | 1.0 IS HERE! TRYING SORC VARASHTA HYBRID BUILD", stockDesc),
+		up("MOVED TO HC TRADE TO HAVE FUN WITH BUILDS", stockDesc), up("[HC] MOST FUN ETHICAL BUILD IVE EVER PLAYED POE2", ""), up("CHECKING OUT THE NEW TARKOV PATCH!", stockDesc)}
+	if !postsOtherGames(cat, g, real, terms) || !repeatedDescs(real)[stockDesc] {
+		t.Error("Pestily's feed isn't read as posting another game with a stock description")
+	}
+	if postsOtherGames(cat, g, real[3:], terms) {
+		t.Error("a Tarkov title read as another game")
+	}
+	// A WoW channel whose titles don't say WoW isn't moved on.
+	wow := cat.LookupKey("bnet-wow")
+	if wow != nil && movedOn(cat, wow, []upload{up("The BEST gold farm right now", ""), up("Mythic+ tier list", "")}, matchTerms(wow.Name, wow.Aliases)) {
+		t.Error("WoW channel read as moved on")
+	}
+	// Path of Exile 2 doesn't count Path of Exile as another game.
+	if o := otherGame(cat, cat.LookupKey("ggg-poe2"), "Path of Exile 2 league start", ""); o != "" {
+		t.Errorf("PoE2 video names another game: %q", o)
+	}
+}
+
+// QA v0.94.7-RC6: the developer's own channel is read too. A channel only
+// one game lists may leave the game's name out; @Warcraft (WoW and WoW
+// Classic) and @Halo are shared, so their videos have to name the game.
+func TestOfficialChannelsShared(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for h, want := range map[string]int{"@dota2": 1, "@Warcraft": 2, "@halo": 2, "@nobody-lists-this": 0} {
+		if got := officialFor(cat, h); got != want {
+			t.Errorf("%s listed by %d games, want %d", h, got, want)
+		}
+	}
+}
+
+// Replay v0.94.8: Call of Duty creators who also posted GTA 6 lost their
+// "MODERN WARFARE 4 …" and DMZ videos; "Solo vs Squad" read as Squad.
+func TestCreatorTermsKeepTheGamesModes(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := cat.LookupKey("steam-1938090")
+	ct := creatorTerms(cat, g, matchTerms(g.Name, g.Aliases))
+	for _, title := range []string{"MODERN WARFARE 4 New UPDATE PATCH NOTES!", "WARZONE: New META UPDATE Explained!"} {
+		if !titleNames(title, ct) {
+			t.Errorf("%q doesn't name Call of Duty", title)
+		}
+	}
+	if o := otherGame(cat, g, "#1 Solo vs Squad Player - BEST MnK POV", ""); o != "" {
+		t.Errorf("Squad read as another game: %q", o)
+	}
+	if o := otherGame(cat, g, "GTA 6 LIBERTY CITY UPDATE...", ""); o == "" {
+		t.Error("GTA 6 not read as another game")
+	}
+}
+
+// Job draft v0.94.8: Diablo III's creators' Diablo 4 and Path of Exile 2
+// videos, and @Diablo's Diablo IV trailer, replaced its Diablo 3 videos.
+// A title naming another game, not this one, leaves; "Modern Warfare 4"
+// names Call of Duty itself.
+func TestTitleNamingAnotherGameLeaves(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	d3 := cat.LookupKey("bnet-diablo3")
+	terms := matchTerms(d3.Name, append(append([]string{}, d3.Aliases...), d3.Search...))
+	for _, title := range []string{"Diablo 4 Season 16 Ultimate Guide", "Path of Exile 2 Patch Notes!", "Diablo IV: Season of Tyrael's Gambit"} {
+		if otherGame(cat, d3, title, "") == "" || titleNames(title, terms) {
+			t.Errorf("%q stays on Diablo III", title)
+		}
+	}
+	if titleNames("Season 40 DMO Magic Missile GR150 - Diablo 3", terms) == false {
+		t.Error("a Diablo 3 title doesn't name Diablo III")
+	}
+	cod := cat.LookupKey("steam-1938090")
+	if o := otherGame(cat, cod, "MODERN WARFARE 4 New UPDATE & More CONTENT REMOVED", ""); o != "" {
+		t.Errorf("MW4 read as another game than Call of Duty: %q", o)
+	}
+}
