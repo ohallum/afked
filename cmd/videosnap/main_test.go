@@ -173,3 +173,58 @@ func TestSecondKeyTakesOverOnQuota(t *testing.T) {
 		t.Error("moved past the last key")
 	}
 }
+
+// QA v0.94.6/v0.94.7: Pestily, listed for Escape from Tarkov, now posts
+// Path of Exile 2 builds; they filled Tarkov's Watch. A video naming
+// another game leaves; a channel whose uploads mostly do has moved on, and
+// its unnamed videos ("MOVED TO HC TRADE") leave too. A Tarkov video stays.
+func TestDedicatedChannelThatMovedOn(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := cat.LookupKey("steam-3932890")
+	terms := matchTerms(g.Name, append(append([]string{}, g.Aliases...), g.Search...))
+	up := func(title, desc string) upload {
+		return upload{TopVideo: sources.TopVideo{Title: title}, desc: desc}
+	}
+	ups := []upload{
+		up("[HCSSF] 1.0 IN 1 HR! TRYING SORC VARASHTA HYBRID BUILD (fully experimental)", "Path of Exile 2 hardcore SSF league start"),
+		up("[HC] MOST FUN ETHICAL BUILD IVE EVER PLAYED POE2", ""),
+		up("[HC] MOVED TO HC TRADE TO HAVE FUN WITH BUILDS | WAS RANK 50 TWICE IN HCSSF | !rip", "twitch.tv/pestily"),
+		up("Tarkov Season 2 wipe: what to do first", ""),
+	}
+	if otherGame(cat, g, ups[1].Title, "") != "Path of Exile 2" {
+		t.Errorf("POE2 in a title: %q", otherGame(cat, g, ups[1].Title, ""))
+	}
+	if !movedOn(cat, g, ups, terms) {
+		t.Error("a channel posting Path of Exile 2 is still read as Tarkov's")
+	}
+	if movedOn(cat, g, ups[3:], terms) {
+		t.Error("a Tarkov channel read as moved on")
+	}
+	// A WoW channel whose titles don't say WoW isn't moved on.
+	wow := cat.LookupKey("bnet-wow")
+	if wow != nil && movedOn(cat, wow, []upload{up("The BEST gold farm right now", ""), up("Mythic+ tier list", "")}, matchTerms(wow.Name, wow.Aliases)) {
+		t.Error("WoW channel read as moved on")
+	}
+	// Path of Exile 2 doesn't count Path of Exile as another game.
+	if o := otherGame(cat, cat.LookupKey("ggg-poe2"), "Path of Exile 2 league start", ""); o != "" {
+		t.Errorf("PoE2 video names another game: %q", o)
+	}
+}
+
+// QA v0.94.7-RC6: the developer's own channel is read too. A channel only
+// one game lists may leave the game's name out; @Warcraft (WoW and WoW
+// Classic) and @Halo are shared, so their videos have to name the game.
+func TestOfficialChannelsShared(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for h, want := range map[string]int{"@dota2": 1, "@Warcraft": 2, "@halo": 2, "@nobody-lists-this": 0} {
+		if got := officialFor(cat, h); got != want {
+			t.Errorf("%s listed by %d games, want %d", h, got, want)
+		}
+	}
+}

@@ -537,6 +537,24 @@ func Build(in Input) Briefing {
 	return b
 }
 
+// channelBoilerplate: video descriptions a channel repeats on two or more
+// videos (key: source + description).
+func channelBoilerplate(items []sources.Item) map[string]bool {
+	n := map[string]int{}
+	for _, it := range items {
+		if it.Kind == "video" && strings.TrimSpace(it.Summary) != "" {
+			n[it.Source+"\x00"+it.Summary]++
+		}
+	}
+	out := map[string]bool{}
+	for k, c := range n {
+		if c >= 2 {
+			out[k] = true
+		}
+	}
+	return out
+}
+
 // newestPerURL: a living post (Blizzard's WoW: Forever hotfixes keep one
 // article URL, retitled each day) is the newest version only. Older copies
 // (an earlier fetch, a feed's stale CDN copy) leave the briefing (QA
@@ -791,8 +809,18 @@ func build(in Input) Briefing {
 	// Quality gate: content about another game never reaches any section.
 	if len(in.GameTerms) > 0 {
 		kept := make([]sources.Item, 0, len(in.Items))
+		boiler := channelBoilerplate(in.Items)
 		for _, it := range in.Items {
-			if sources.AboutAnotherGame(it, in.GameTerms, in.OtherGames) || sources.OtherInstallment(it.Title, in.GameName) {
+			judged := it
+			if boiler[it.Source+"\x00"+it.Summary] && !(in.Intel != nil && sources.MentionsAny(it.Title, in.Intel.Terms)) {
+				// The channel's stock description ("#tarkov #eft … Maps
+				// Of Tarkov") says nothing about this video: its title
+				// decides, by the game's name or its own vocabulary ("Set
+				// 19 Is Here", "Reroll Masterclass" on TFT; QA v0.94.5:
+				// Pestily's Path of Exile 2 streams on Tarkov's Watch).
+				judged.Summary = ""
+			}
+			if sources.AboutAnotherGame(judged, in.GameTerms, in.OtherGames) || sources.OtherInstallment(it.Title, in.GameName) {
 				drop("about another game", it.Title)
 				continue
 			}

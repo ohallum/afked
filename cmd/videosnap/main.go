@@ -88,6 +88,7 @@ func main() {
 		g       *catalog.Game
 		v       view
 		indep   int
+		listed  int // what the app's Watch lists now
 		updated time.Time
 	}
 	var needs []need
@@ -98,6 +99,32 @@ func main() {
 		}
 		terms := matchTerms(g.Name, append(append([]string{}, g.Aliases...), g.Search...))
 		var vids []sources.TopVideo
+		// The developer's own channel (catalog "youtube"), read the same
+		// way as creators' (QA v0.94.7-RC6: official channel feeds). A
+		// channel shared by several games (@Warcraft, @Halo) names the
+		// game; the app keeps one official video a game at most.
+		for _, h := range g.YouTube {
+			if spent+3 > budget {
+				break
+			}
+			hk := strings.ToLower(strings.TrimPrefix(h, "@"))
+			ch, ok := chans[hk]
+			if !ok {
+				ch = resolve(h)
+				chans[hk] = ch
+			}
+			if ch.Uploads == "" {
+				continue
+			}
+			only := officialFor(cat, h) == 1
+			for _, v := range uploads(ch, now.AddDate(0, 0, -30)) {
+				if !only && !titleNames(v.Title+" "+v.desc, terms) {
+					continue
+				}
+				v.Official, v.Via = true, "official"
+				vids = append(vids, v.TopVideo)
+			}
+		}
 		for _, h := range g.Creators {
 			if spent+3 > budget {
 				break
@@ -113,10 +140,17 @@ func main() {
 			// A creator's videos stay 30 days, the most the app shows and
 			// YouTube's terms allow (QA v0.94.7: MrGM's Dec 1 Trading Post
 			// video left WoW's Watch on Dec 15, at 14 days).
-			for _, v := range uploads(ch, now.AddDate(0, 0, -30)) {
+			ups := uploads(ch, now.AddDate(0, 0, -30))
+			dedicated := ch.Dedicated(g.ID, cat) && !movedOn(cat, g, ups, terms)
+			for _, v := range ups {
 				// A creator who covers several games: the video must name
-				// this one (title or the start of its description).
-				if !titleNames(v.Title+" "+v.desc, terms) && !ch.Dedicated(g.ID, cat) {
+				// this one (title or the start of its description). A
+				// channel that only covers this game may leave it out,
+				// unless the video names another game, or the channel has
+				// moved on (QA v0.94.6: Pestily's Path of Exile 2 builds
+				// on Escape from Tarkov's Watch).
+				names := titleNames(v.Title+" "+v.desc, terms)
+				if !names && (!dedicated || otherGame(cat, g, v.Title, v.desc) != "") {
 					continue
 				}
 				v.Official = isOfficial(h, ch.Title, g.Name)
@@ -142,14 +176,20 @@ func main() {
 		}
 		vids = file[g.ID].Videos
 		for _, v := range views(cat, g) {
-			needs = append(needs, need{g, v, independent(vids), file[v.key].Updated})
+			needs = append(needs, need{g, v, independent(vids), shown(cat, v, file[v.key].Videos, now), file[v.key].Updated})
 		}
 		fmt.Printf("%s: %d videos from %d creators\n", g.Name, len(vids), independent(vids))
 	}
 	// Search fallback for thin games.
 	// The games the content audit scores first (content plan 2026-12-14),
 	// then the fewest creators, then the longest since a search.
+	// The thinnest Watch pages first (QA v0.94.7-RC6: 8 games still thin):
+	// a game the app lists 0 videos for searches before one at 6. Then the
+	// audited games, the fewest creators, the longest since a search.
 	sort.SliceStable(needs, func(i, j int) bool {
+		if needs[i].listed != needs[j].listed {
+			return needs[i].listed < needs[j].listed
+		}
 		if a, b := audited[needs[i].g.ID], audited[needs[j].g.ID]; a != b {
 			return a
 		}
@@ -241,6 +281,76 @@ func (c channel) Dedicated(gameID string, cat *catalog.Catalog) bool {
 		}
 	}
 	return n > 0
+}
+
+// otherGame: the catalog game a video names, when it names one other than
+// g (and not g's own family): its full name, or an alias with a digit or in
+// capitals (PoE2, BG3, EFT), in the title or the start of the description.
+// A one-word name (Rust, Control) counts only in the title. "" when none.
+func otherGame(cat *catalog.Catalog, g *catalog.Game, title, desc string) string {
+	own := matchTerms(g.Name, append(append([]string{}, g.Aliases...), g.Search...))
+	for i := range cat.Games {
+		o := &cat.Games[i]
+		if o.ID == g.ID || sameFamily(o.ID, g.ID, cat) || strings.HasPrefix(g.Name, o.Name) || strings.HasPrefix(o.Name, g.Name) {
+			continue
+		}
+		var full, short []string
+		for _, n := range matchTerms(o.Name, nil) {
+			if strings.Contains(n, " ") {
+				full = append(full, n)
+			} else {
+				short = append(short, n)
+			}
+		}
+		for _, a := range o.Aliases {
+			if len(a) >= 3 && (strings.ToUpper(a) == a || strings.ContainsAny(a, "0123456789")) {
+				full = append(full, strings.ToLower(a))
+			}
+		}
+		full, short = notOwn(full, own), notOwn(short, own)
+		if titleNames(title+" "+desc, full) || titleNames(title, short) {
+			return o.Name
+		}
+	}
+	return ""
+}
+
+// notOwn: the terms that aren't also one of the game's own (Path of Exile
+// and Path of Exile 2 share "path of exile").
+func notOwn(ts, own []string) []string {
+	var out []string
+	for _, t := range ts {
+		if !titleNames(t, own) {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// movedOn: a channel that covers only this game but whose recent uploads
+// are mostly about another game (half or more of them name one, and not
+// this game). Its videos then have to name the game like anyone else's.
+func movedOn(cat *catalog.Catalog, g *catalog.Game, ups []upload, terms []string) bool {
+	other := 0
+	for _, u := range ups {
+		if !titleNames(u.Title+" "+u.desc, terms) && otherGame(cat, g, u.Title, u.desc) != "" {
+			other++
+		}
+	}
+	return other >= 2 && other*2 >= len(ups)
+}
+
+// officialFor: how many catalog games list this official channel.
+func officialFor(cat *catalog.Catalog, h string) int {
+	n := 0
+	for _, g := range cat.Games {
+		for _, y := range g.YouTube {
+			if strings.EqualFold(strings.TrimPrefix(y, "@"), strings.TrimPrefix(h, "@")) {
+				n++
+			}
+		}
+	}
+	return n
 }
 
 // sameFamily: Call of Duty's entries share creators.
