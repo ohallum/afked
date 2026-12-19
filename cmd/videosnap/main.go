@@ -141,8 +141,17 @@ func main() {
 			// YouTube's terms allow (QA v0.94.7: MrGM's Dec 1 Trading Post
 			// video left WoW's Watch on Dec 15, at 14 days).
 			ups := uploads(ch, now.AddDate(0, 0, -30))
-			dedicated := ch.Dedicated(g.ID, cat) && !movedOn(cat, g, ups, terms)
+			shifted := postsOtherGames(cat, g, ups, terms)
+			stock := repeatedDescs(ups)
+			dedicated := ch.Dedicated(g.ID, cat) && !shifted && !movedOn(cat, g, ups, terms)
 			for _, v := range ups {
+				if shifted && stock[v.desc] {
+					// The channel's stock description ("Bosses Of Tarkov
+					// … #tarkov #eft") says nothing about this video, once
+					// the channel posts other games: its title decides, as
+					// in the app.
+					v.desc = ""
+				}
 				// A creator who covers several games: the video must name
 				// this one (title or the start of its description). A
 				// channel that only covers this game may leave it out,
@@ -322,6 +331,34 @@ func notOwn(ts, own []string) []string {
 	for _, t := range ts {
 		if !titleNames(t, own) {
 			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// postsOtherGames: a title among the channel's uploads names another game
+// and not this one ("…PLAYED POE2" from a channel listed for Tarkov).
+func postsOtherGames(cat *catalog.Catalog, g *catalog.Game, ups []upload, terms []string) bool {
+	for _, u := range ups {
+		if !titleNames(u.Title, terms) && otherGame(cat, g, u.Title, "") != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// repeatedDescs: descriptions the channel puts on two or more uploads.
+func repeatedDescs(ups []upload) map[string]bool {
+	n := map[string]int{}
+	for _, u := range ups {
+		if strings.TrimSpace(u.desc) != "" {
+			n[u.desc]++
+		}
+	}
+	out := map[string]bool{}
+	for d, c := range n {
+		if c >= 2 {
+			out[d] = true
 		}
 	}
 	return out

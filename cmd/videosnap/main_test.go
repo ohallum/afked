@@ -203,6 +203,18 @@ func TestDedicatedChannelThatMovedOn(t *testing.T) {
 	if movedOn(cat, g, ups[3:], terms) {
 		t.Error("a Tarkov channel read as moved on")
 	}
+	// The real feed (2026-12-18): every upload carries the same "Bosses Of
+	// Tarkov … #tarkov #eft" description, so the description can't name
+	// the game once a title names another.
+	stockDesc := "NEW DMCA FREE MUSIC AVAILABLE! - Bosses Of Tarkov - Maps Of Tarkov #tarkov #eft #escapefromtarkov"
+	real := []upload{up("RANK 91 | DIED @ RANK 50 | 1.0 IS HERE! TRYING SORC VARASHTA HYBRID BUILD", stockDesc),
+		up("MOVED TO HC TRADE TO HAVE FUN WITH BUILDS", stockDesc), up("[HC] MOST FUN ETHICAL BUILD IVE EVER PLAYED POE2", ""), up("CHECKING OUT THE NEW TARKOV PATCH!", stockDesc)}
+	if !postsOtherGames(cat, g, real, terms) || !repeatedDescs(real)[stockDesc] {
+		t.Error("Pestily's feed isn't read as posting another game with a stock description")
+	}
+	if postsOtherGames(cat, g, real[3:], terms) {
+		t.Error("a Tarkov title read as another game")
+	}
 	// A WoW channel whose titles don't say WoW isn't moved on.
 	wow := cat.LookupKey("bnet-wow")
 	if wow != nil && movedOn(cat, wow, []upload{up("The BEST gold farm right now", ""), up("Mythic+ tier list", "")}, matchTerms(wow.Name, wow.Aliases)) {
