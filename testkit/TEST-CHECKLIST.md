@@ -558,7 +558,8 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI, search pag
 12. RC6 (RC5 failed on PUBG's line). PUBG Watch at 627 px, scrolled to the bottom, reads "Only 6 current videos and 2 Shorts about PUBG: BATTLEGROUNDS in the last 30 days.", with the numbers matching the page. CS2 reads "Only 7 current videos and 2 Shorts" if its page shows 7 and 2. Fortnite, Roblox, Overwatch 2 and Marvel Rivals have no line.
 
 ## BI. v0.94.8 RC1: Watch (second key, Tarkov, empty-page line, hover, official channels)
-Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI at 627 px:
+Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI at 627 px.
+From RC2: run **USE-KIT-WATCH-DATA.cmd** first, then quit AFKed from its tray icon and start it again. Watch then reads the kit's `top-videos.json` (the candidate's data; its date is in BUILD-INFO.txt), not afked.ai; afked.ai and other players are unchanged. `afked.log` says "top-videos: using the local file …". **STOP-KIT-WATCH-DATA.cmd** goes back to afked.ai after the pass.
 1. **Escape from Tarkov › Watch:** no Pestily video, no "Sorc Varashta", "HCSSF" or "POE2" anywhere on the page or behind "See all". LVNDMARK, Glorious_E and search results stay.
 2. **Split Fiction › Watch:** either current English videos, or the line "None of the N videos AFKed found about Split Fiction can go on this page: …" with its reasons, above the three YouTube and Twitch links. Never a blank page under the chips.
 3. **Hover:** on any Watch video row or card, a tooltip shows the full title, "<channel> · <views> · posted <Mon D>", and "Click to watch on YouTube". It disappears when the pointer leaves. No other content (Discover, Updates) gained tooltips.

@@ -226,7 +226,10 @@ func main() {
 	// Top videos from any creator (YouTube Data API, built daily in CI and
 	// served on afked.ai: no key or YouTube call here). Empty until the
 	// daily job publishes the file.
-	topv := &sources.TopVideos{File: &sources.DataFile{ID: "top-videos", URL: "https://afked.ai/data/top-videos.json", Path: filepath.Join(st.Dir(), "top-videos.json"), TTL: sources.TopVideosTTL, Disabled: cat.SourceDisabled}}
+	topv := &sources.TopVideos{File: &sources.DataFile{ID: "top-videos", URL: "https://afked.ai/data/top-videos.json", Path: filepath.Join(st.Dir(), "top-videos.json"), TTL: sources.TopVideosTTL, Disabled: cat.SourceDisabled,
+		// A release candidate's Watch data, put there by the test kit's
+		// USE-KIT-WATCH-DATA.cmd and removed by STOP-KIT-WATCH-DATA.cmd.
+		Override: filepath.Join(st.Dir(), "top-videos.test.json"), Logf: logf}}
 	a := app.New(st, watcher, ov, steam, feedGuard, topv)
 	a.GUIResources = func() string {
 		g, u := winapi.GuiResources()
