@@ -1,0 +1,6366 @@
+{
+ "source": "Blizzard Entertainment (World of Warcraft Game Data API, WoW Forever)",
+ "fetched": "2026-12-19T20:20:54Z",
+ "items": {
+  "10041": {
+   "id": 10041,
+   "name": "Dreamweave Circlet",
+   "quality": "RARE",
+   "slot": "Head",
+   "level": 50,
+   "reqLevel": 45,
+   "armor": 58,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 10
+    },
+    {
+     "name": "Spell Power",
+     "value": 21
+    },
+    {
+     "name": "Spirit",
+     "value": 12
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132767.jpg",
+   "kind": "Cloth"
+  },
+  "10144": {
+   "id": 10144,
+   "name": "High Councillor's Sash",
+   "quality": "UNCOMMON",
+   "slot": "Waist",
+   "level": 60,
+   "reqLevel": 55,
+   "armor": 44,
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_04.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "10843": {
+   "id": 10843,
+   "name": "Featherskin Cape",
+   "quality": "RARE",
+   "slot": "Back",
+   "level": 54,
+   "reqLevel": 49,
+   "armor": 39,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 4
+    },
+    {
+     "name": "Intellect",
+     "value": 4
+    },
+    {
+     "name": "Spirit",
+     "value": 15
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_cape_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "11122": {
+   "id": 11122,
+   "name": "Carrot on a Stick",
+   "quality": "UNCOMMON",
+   "slot": "Trinket",
+   "level": 50,
+   "reqLevel": 0,
+   "equips": [
+    "Equip: Increases mount speed by 3%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_food_54.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "11262": {
+   "id": 11262,
+   "name": "Orb of Lorica",
+   "quality": "RARE",
+   "slot": "Held In Off-hand",
+   "level": 44,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 6
+    },
+    {
+     "name": "Spirit",
+     "value": 11
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_orb_01.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "11626": {
+   "id": 11626,
+   "name": "Blackveil Cape",
+   "quality": "RARE",
+   "slot": "Back",
+   "level": 53,
+   "reqLevel": 48,
+   "armor": 38,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 6
+    },
+    {
+     "name": "Agility",
+     "value": 14
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_cape_18.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "11669": {
+   "id": 11669,
+   "name": "Naglering",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 50,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: When struck in combat inflicts 3 Arcane damage to the attacker.",
+    "Equip: Increased Defense +5."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "11782": {
+   "id": 11782,
+   "name": "Boreal Mantle",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 57,
+   "reqLevel": 52,
+   "armor": 61,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 5
+    },
+    {
+     "name": "Intellect",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage done by Frost spells and effects by up to 29."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "11815": {
+   "id": 11815,
+   "name": "Hand of Justice",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 58,
+   "reqLevel": 53,
+   "equips": [
+    "Equip: 2% chance on melee hit to gain 1 extra attack.",
+    "Equip: +20 Attack Power."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_talisman_01.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "11822": {
+   "id": 11822,
+   "name": "Omnicast Boots",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 58,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 6
+    },
+    {
+     "name": "Intellect",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 22."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "11904": {
+   "id": 11904,
+   "name": "Spirit of Aquementas",
+   "quality": "UNCOMMON",
+   "slot": "Held In Off-hand",
+   "level": 56,
+   "reqLevel": 0,
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 20."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_ore_arcanite_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "11926": {
+   "id": 11926,
+   "name": "Deathdealer Breastplate",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 57,
+   "reqLevel": 52,
+   "armor": 338,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 8
+    },
+    {
+     "name": "Stamina",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike by 2%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_chain_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "11928": {
+   "id": 11928,
+   "name": "Thaurissan's Royal Scepter",
+   "quality": "RARE",
+   "slot": "Held In Off-hand",
+   "level": 60,
+   "reqLevel": 55,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 5
+    },
+    {
+     "name": "Intellect",
+     "value": 5
+    },
+    {
+     "name": "Spirit",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 22."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_mace_13.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "12065": {
+   "id": 12065,
+   "name": "Ward of the Elements",
+   "quality": "UNCOMMON",
+   "slot": "Trinket",
+   "level": 60,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Fire Resistance",
+     "value": 8
+    },
+    {
+     "name": "Frost Resistance",
+     "value": 8
+    },
+    {
+     "name": "Shadow Resistance",
+     "value": 8
+    },
+    {
+     "name": "Nature Resistance",
+     "value": 8
+    },
+    {
+     "name": "Arcane Resistance",
+     "value": 8
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_talisman_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "12543": {
+   "id": 12543,
+   "name": "Songstone of Ironforge",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 60,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 7
+    },
+    {
+     "name": "Spirit",
+     "value": 4
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 18."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "12548": {
+   "id": 12548,
+   "name": "Magni's Will",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 60,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 6
+    },
+    {
+     "name": "Stamina",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "12587": {
+   "id": 12587,
+   "name": "Eye of Rend",
+   "quality": "RARE",
+   "slot": "Head",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 143,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 13
+    },
+    {
+     "name": "Stamina",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike by 2%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_helmet_46.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "12590": {
+   "id": 12590,
+   "name": "Felstriker",
+   "quality": "EPIC",
+   "slot": "One-Hand",
+   "level": 63,
+   "reqLevel": 58,
+   "equips": [
+    "Chance on hit: All attacks are guaranteed to land and will be critical strikes for the next 3 sec."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_weapon_shortblade_25.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Dagger"
+  },
+  "12602": {
+   "id": 12602,
+   "name": "Draconian Deflector",
+   "quality": "RARE",
+   "slot": "Off Hand",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 2153,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 7
+    },
+    {
+     "name": "Fire Resistance",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increased Defense +10."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shield_20.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Shield"
+  },
+  "1263": {
+   "id": 1263,
+   "name": "Brain Hacker",
+   "quality": "EPIC",
+   "slot": "Two-Hand",
+   "level": 60,
+   "reqLevel": 55,
+   "equips": [
+    "Chance on hit: Wounds the target for 200 to 300 damage and lowers Intellect of target by 25 for 30 sec."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_weapon_halberd_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Axe"
+  },
+  "12640": {
+   "id": 12640,
+   "name": "Lionheart Helm",
+   "quality": "EPIC",
+   "slot": "Head",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 565,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 18
+    },
+    {
+     "name": "Hit",
+     "value": 20
+    },
+    {
+     "name": "Critical Strike",
+     "value": 28
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133138.jpg",
+   "kind": "Plate"
+  },
+  "12651": {
+   "id": 12651,
+   "name": "Blackcrow",
+   "quality": "RARE",
+   "slot": "Ranged",
+   "level": 59,
+   "reqLevel": 54,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 3
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_weapon_crossbow_04.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Crossbow"
+  },
+  "12846": {
+   "id": 12846,
+   "name": "Argent Dawn Commission",
+   "quality": "COMMON",
+   "slot": "Trinket",
+   "level": 1,
+   "reqLevel": 0,
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133440.jpg",
+   "kind": "Miscellaneous"
+  },
+  "12927": {
+   "id": 12927,
+   "name": "Truestrike Shoulders",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 129,
+   "equips": [
+    "Equip: Improves your chance to hit by 2%.",
+    "Equip: +24 Attack Power."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "12936": {
+   "id": 12936,
+   "name": "Battleborn Armbraces",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 287,
+   "equips": [
+    "Equip: Improves your chance to hit by 1%.",
+    "Equip: Improves your chance to get a critical strike by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_17.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "12939": {
+   "id": 12939,
+   "name": "Dal'Rend's Tribal Guardian",
+   "quality": "RARE",
+   "slot": "Off Hand",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 100,
+   "equips": [
+    "Equip: Increased Defense +7."
+   ],
+   "set": "Dal'Rend's Arms",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_sword_40.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Sword"
+  },
+  "12940": {
+   "id": 12940,
+   "name": "Dal'Rend's Sacred Charge",
+   "quality": "RARE",
+   "slot": "Main Hand",
+   "level": 63,
+   "reqLevel": 58,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 4
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike by 1%."
+   ],
+   "set": "Dal'Rend's Arms",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_sword_43.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Sword"
+  },
+  "12952": {
+   "id": 12952,
+   "name": "Gyth's Skull",
+   "quality": "RARE",
+   "slot": "Head",
+   "level": 60,
+   "reqLevel": 55,
+   "armor": 509,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 20
+    }
+   ],
+   "equips": [
+    "Equip: Increased Defense +9."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_helmet_23.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "12966": {
+   "id": 12966,
+   "name": "Blackmist Armguards",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 77,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 5
+    },
+    {
+     "name": "Stamina",
+     "value": 13
+    },
+    {
+     "name": "Shadow Resistance",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "12967": {
+   "id": 12967,
+   "name": "Bloodmoon Cloak",
+   "quality": "RARE",
+   "slot": "Back",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 45,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 17
+    },
+    {
+     "name": "Spirit",
+     "value": 5
+    },
+    {
+     "name": "Arcane Resistance",
+     "value": 7
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_cape_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "13001": {
+   "id": 13001,
+   "name": "Maiden's Circle",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 61,
+   "reqLevel": 55,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 7
+    },
+    {
+     "name": "Spirit",
+     "value": 6
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 18."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_12.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "13098": {
+   "id": 13098,
+   "name": "Painweaver Band",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 63,
+   "reqLevel": 58,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike by 1%.",
+    "Equip: +16 Attack Power."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_18.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "13141": {
+   "id": 13141,
+   "name": "Tooth of Gnarr",
+   "quality": "RARE",
+   "slot": "Neck",
+   "level": 63,
+   "reqLevel": 58,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 8
+    },
+    {
+     "name": "Intellect",
+     "value": 14
+    }
+   ],
+   "equips": [
+    "Equip: Restores 3 mana per 5 sec."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_necklace_09.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "13142": {
+   "id": 13142,
+   "name": "Brigam Girdle",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 369,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 15
+    },
+    {
+     "name": "Stamina",
+     "value": 16
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_33.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "13170": {
+   "id": 13170,
+   "name": "Skyshroud Leggings",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 60,
+   "reqLevel": 55,
+   "armor": 75,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 8
+    },
+    {
+     "name": "Intellect",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 34."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_13.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "13246": {
+   "id": 13246,
+   "name": "Argent Avenger",
+   "quality": "RARE",
+   "slot": "One-Hand",
+   "level": 62,
+   "reqLevel": 0,
+   "equips": [
+    "Chance on hit: Increases Attack Power against Undead by 200 for 10 sec."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_sword_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Sword"
+  },
+  "13249": {
+   "id": 13249,
+   "name": "Argent Crusader",
+   "quality": "RARE",
+   "slot": "Two-Hand",
+   "level": 62,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 6
+    },
+    {
+     "name": "Intellect",
+     "value": 30
+    },
+    {
+     "name": "Spirit",
+     "value": 10
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_staff_13.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Staff"
+  },
+  "13340": {
+   "id": 13340,
+   "name": "Cape of the Black Baron",
+   "quality": "RARE",
+   "slot": "Back",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 45,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 15
+    }
+   ],
+   "equips": [
+    "Equip: +20 Attack Power."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_cape_20.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "13344": {
+   "id": 13344,
+   "name": "Dracorian Gauntlets",
+   "quality": "RARE",
+   "slot": "Hands",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 231,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Intellect",
+     "value": 11
+    },
+    {
+     "name": "Spirit",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 16."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_31.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "13346": {
+   "id": 13346,
+   "name": "Robes of the Exalted",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 89,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 5
+    },
+    {
+     "name": "Spirit",
+     "value": 11
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 68."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_cloth_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "13360": {
+   "id": 13360,
+   "name": "Gift of the Elven Magi",
+   "quality": "RARE",
+   "slot": "One-Hand",
+   "level": 63,
+   "reqLevel": 58,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 5
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    },
+    {
+     "name": "Spirit",
+     "value": 6
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_weapon_shortblade_15.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Dagger"
+  },
+  "13373": {
+   "id": 13373,
+   "name": "Band of Flesh",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 60,
+   "reqLevel": 55,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 6
+    },
+    {
+     "name": "Agility",
+     "value": 3
+    },
+    {
+     "name": "Stamina",
+     "value": 16
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_bone_04.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "13378": {
+   "id": 13378,
+   "name": "Songbird Blouse",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 58,
+   "reqLevel": 53,
+   "armor": 165,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 13
+    },
+    {
+     "name": "Agility",
+     "value": 13
+    },
+    {
+     "name": "Stamina",
+     "value": 13
+    },
+    {
+     "name": "Intellect",
+     "value": 13
+    },
+    {
+     "name": "Spirit",
+     "value": 13
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_cloth_38.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "13386": {
+   "id": 13386,
+   "name": "Archivist Cape",
+   "quality": "RARE",
+   "slot": "Back",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 43,
+   "equips": [
+    "Equip: Restores 4 mana per 5 sec."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_cape_19.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "13534": {
+   "id": 13534,
+   "name": "Banshee Finger",
+   "quality": "RARE",
+   "slot": "Ranged",
+   "level": 60,
+   "reqLevel": 55,
+   "stats": [
+    {
+     "name": "Frost Resistance",
+     "value": 10
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_weapon_shortblade_18.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Wand"
+  },
+  "13938": {
+   "id": 13938,
+   "name": "Bonecreeper Stylus",
+   "quality": "RARE",
+   "slot": "Ranged",
+   "level": 62,
+   "reqLevel": 57,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 4
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 11."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_bone_taurenskull_01.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Wand"
+  },
+  "13964": {
+   "id": 13964,
+   "name": "Witchblade",
+   "quality": "RARE",
+   "slot": "One-Hand",
+   "level": 62,
+   "reqLevel": 57,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 14."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_weapon_shortblade_25.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Dagger"
+  },
+  "13965": {
+   "id": 13965,
+   "name": "Blackhand's Breadth",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 63,
+   "reqLevel": 0,
+   "equips": [
+    "Equip: Improves your chance to get a critical strike by 2%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_armorkit_09.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "13966": {
+   "id": 13966,
+   "name": "Mark of Tyranny",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 63,
+   "reqLevel": 0,
+   "armor": 180,
+   "stats": [
+    {
+     "name": "Arcane Resistance",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases your chance to dodge an attack by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_talisman_09.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "13967": {
+   "id": 13967,
+   "name": "Windreaver Greaves",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 247,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 20
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_plate_04.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "13969": {
+   "id": 13969,
+   "name": "Loomguard Armbraces",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 157,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 6
+    },
+    {
+     "name": "Intellect",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 33."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_16.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "14002": {
+   "id": 14002,
+   "name": "Darrowshire Strongguard",
+   "quality": "RARE",
+   "slot": "Off Hand",
+   "level": 63,
+   "reqLevel": 0,
+   "armor": 2153,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 8
+    },
+    {
+     "name": "Spirit",
+     "value": 8
+    },
+    {
+     "name": "Frost Resistance",
+     "value": 10
+    },
+    {
+     "name": "Nature Resistance",
+     "value": 10
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shield_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Shield"
+  },
+  "14136": {
+   "id": 14136,
+   "name": "Robe of Winter Night",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 57,
+   "reqLevel": 52,
+   "armor": 81,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 12
+    },
+    {
+     "name": "Frost Damage",
+     "value": 40
+    },
+    {
+     "name": "Shadow Damage",
+     "value": 40
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132690.jpg",
+   "kind": "Cloth"
+  },
+  "14152": {
+   "id": 14152,
+   "name": "Robe of the Archmage",
+   "quality": "EPIC",
+   "slot": "Chest",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 96,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 12
+    },
+    {
+     "name": "Critical Strike",
+     "value": 14
+    },
+    {
+     "name": "Spell Power",
+     "value": 40
+    }
+   ],
+   "equips": [
+    "Use: Restores 375 to 625 mana. (5 Min Cooldown)"
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132679.jpg",
+   "kind": "Cloth"
+  },
+  "14153": {
+   "id": 14153,
+   "name": "Robe of the Void",
+   "quality": "EPIC",
+   "slot": "Chest",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 96,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 9
+    },
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Spell Power",
+     "value": 46
+    }
+   ],
+   "equips": [
+    "Use: Heal your pet for 450 to 750. (10 Min Cooldown)"
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132692.jpg",
+   "kind": "Cloth"
+  },
+  "14300": {
+   "id": 14300,
+   "name": "Bonecaster's Cape",
+   "quality": "UNCOMMON",
+   "slot": "Back",
+   "level": 52,
+   "reqLevel": 47,
+   "armor": 34,
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_cape_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "14502": {
+   "id": 14502,
+   "name": "Frostbite Girdle",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 98,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 5
+    },
+    {
+     "name": "Agility",
+     "value": 15
+    },
+    {
+     "name": "Stamina",
+     "value": 15
+    },
+    {
+     "name": "Frost Resistance",
+     "value": 10
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "14503": {
+   "id": 14503,
+   "name": "Death's Clutch",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 131,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 10
+    },
+    {
+     "name": "Agility",
+     "value": 10
+    },
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    },
+    {
+     "name": "Spirit",
+     "value": 10
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_25.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "14522": {
+   "id": 14522,
+   "name": "Maelstrom Leggings",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 320,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 20
+    },
+    {
+     "name": "Intellect",
+     "value": 20
+    },
+    {
+     "name": "Spirit",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 13."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_04.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "14528": {
+   "id": 14528,
+   "name": "Rattlecage Buckler",
+   "quality": "RARE",
+   "slot": "Off Hand",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 2121,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 7
+    },
+    {
+     "name": "Intellect",
+     "value": 12
+    },
+    {
+     "name": "Spirit",
+     "value": 7
+    },
+    {
+     "name": "Shadow Resistance",
+     "value": 7
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shield_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Shield"
+  },
+  "14552": {
+   "id": 14552,
+   "name": "Stockade Pauldrons",
+   "quality": "EPIC",
+   "slot": "Shoulder",
+   "level": 55,
+   "reqLevel": 50,
+   "armor": 472,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 20
+    },
+    {
+     "name": "Spirit",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increased Defense +10."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_20.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "14621": {
+   "id": 14621,
+   "name": "Deathbone Sabatons",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 438,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: Restores 6 mana per 5 sec.",
+    "Equip: Increased Defense +10."
+   ],
+   "set": "Deathbone Guardian",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_01.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "14623": {
+   "id": 14623,
+   "name": "Deathbone Legguards",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 557,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 20
+    }
+   ],
+   "equips": [
+    "Equip: Restores 5 mana per 5 sec.",
+    "Equip: Increased Defense +13."
+   ],
+   "set": "Deathbone Guardian",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_04.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "14624": {
+   "id": 14624,
+   "name": "Deathbone Chestplate",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 637,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 12
+    }
+   ],
+   "equips": [
+    "Equip: Increased Defense +17.",
+    "Equip: Restores 5 mana per 5 sec."
+   ],
+   "set": "Deathbone Guardian",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_chain_15.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "14626": {
+   "id": 14626,
+   "name": "Necropile Robe",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 87,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 22
+    },
+    {
+     "name": "Intellect",
+     "value": 12
+    },
+    {
+     "name": "Spirit",
+     "value": 12
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 8."
+   ],
+   "set": "Necropile Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_cloth_43.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "14629": {
+   "id": 14629,
+   "name": "Necropile Cuffs",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 38,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 12
+    },
+    {
+     "name": "Intellect",
+     "value": 11
+    },
+    {
+     "name": "Spirit",
+     "value": 7
+    }
+   ],
+   "set": "Necropile Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "14636": {
+   "id": 14636,
+   "name": "Cadaverous Belt",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 97,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 12
+    }
+   ],
+   "equips": [
+    "Equip: +40 Attack Power."
+   ],
+   "set": "Cadaverous Garb",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_16.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "14640": {
+   "id": 14640,
+   "name": "Cadaverous Gloves",
+   "quality": "RARE",
+   "slot": "Hands",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 107,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: +44 Attack Power."
+   ],
+   "set": "Cadaverous Garb",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_15.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "14641": {
+   "id": 14641,
+   "name": "Cadaverous Walkers",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 118,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 20
+    }
+   ],
+   "equips": [
+    "Equip: +24 Attack Power."
+   ],
+   "set": "Cadaverous Garb",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "15051": {
+   "id": 15051,
+   "name": "Black Dragonscale Shoulders",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 60,
+   "reqLevel": 55,
+   "armor": 266,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Attack Power",
+     "value": 40
+    },
+    {
+     "name": "Fire Resistance",
+     "value": 6
+    }
+   ],
+   "set": "Black Dragon Mail",
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/135032.jpg",
+   "kind": "Mail"
+  },
+  "15062": {
+   "id": 15062,
+   "name": "Devilsaur Leggings",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 60,
+   "reqLevel": 55,
+   "armor": 148,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 12
+    },
+    {
+     "name": "Critical Strike",
+     "value": 14
+    },
+    {
+     "name": "Attack Power",
+     "value": 46
+    }
+   ],
+   "set": "Devilsaur Armor",
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/134706.jpg",
+   "kind": "Leather"
+  },
+  "15063": {
+   "id": 15063,
+   "name": "Devilsaur Gauntlets",
+   "quality": "RARE",
+   "slot": "Hands",
+   "level": 58,
+   "reqLevel": 53,
+   "armor": 103,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Critical Strike",
+     "value": 14
+    },
+    {
+     "name": "Attack Power",
+     "value": 28
+    }
+   ],
+   "set": "Devilsaur Armor",
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132960.jpg",
+   "kind": "Leather"
+  },
+  "15065": {
+   "id": 15065,
+   "name": "Warbear Woolies",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 57,
+   "reqLevel": 52,
+   "armor": 142,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 18
+    },
+    {
+     "name": "Strength",
+     "value": 28
+    },
+    {
+     "name": "Stamina",
+     "value": 12
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/134706.jpg",
+   "kind": "Leather"
+  },
+  "15411": {
+   "id": 15411,
+   "name": "Mark of Fordring",
+   "quality": "RARE",
+   "slot": "Neck",
+   "level": 63,
+   "reqLevel": 0,
+   "equips": [
+    "Equip: Improves your chance to get a critical strike by 1%.",
+    "Equip: +26 Attack Power."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_talisman_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "15413": {
+   "id": 15413,
+   "name": "Ornate Adamantium Breastplate",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 63,
+   "reqLevel": 0,
+   "armor": 807,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 22
+    }
+   ],
+   "equips": [
+    "Equip: Increased Defense +10."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_plate09.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "15421": {
+   "id": 15421,
+   "name": "Shroud of the Exile",
+   "quality": "RARE",
+   "slot": "Back",
+   "level": 63,
+   "reqLevel": 0,
+   "armor": 45,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 7
+    },
+    {
+     "name": "Intellect",
+     "value": 15
+    },
+    {
+     "name": "Spirit",
+     "value": 7
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_cape_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "15805": {
+   "id": 15805,
+   "name": "Penelope's Rose",
+   "quality": "RARE",
+   "slot": "Held In Off-hand",
+   "level": 61,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Intellect",
+     "value": 11
+    },
+    {
+     "name": "Spirit",
+     "value": 11
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_flower_04.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "15856": {
+   "id": 15856,
+   "name": "Archlight Talisman",
+   "quality": "RARE",
+   "slot": "Neck",
+   "level": 60,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 10
+    },
+    {
+     "name": "Stamina",
+     "value": 8
+    },
+    {
+     "name": "Spell Power",
+     "value": 12
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133298.jpg",
+   "kind": "Miscellaneous"
+  },
+  "16058": {
+   "id": 16058,
+   "name": "Fordring's Seal",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 63,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 4
+    },
+    {
+     "name": "Intellect",
+     "value": 5
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 37."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_19.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "16674": {
+   "id": 16674,
+   "name": "Beaststalker's Tunic",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 370,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 5
+    },
+    {
+     "name": "Agility",
+     "value": 21
+    },
+    {
+     "name": "Stamina",
+     "value": 16
+    },
+    {
+     "name": "Intellect",
+     "value": 13
+    },
+    {
+     "name": "Spirit",
+     "value": 6
+    }
+   ],
+   "set": "Beaststalker Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_chain_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "16675": {
+   "id": 16675,
+   "name": "Beaststalker's Boots",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 240,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 21
+    },
+    {
+     "name": "Stamina",
+     "value": 9
+    }
+   ],
+   "set": "Beaststalker Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_plate_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "16676": {
+   "id": 16676,
+   "name": "Beaststalker's Gloves",
+   "quality": "RARE",
+   "slot": "Hands",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 218,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 14
+    },
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 9
+    },
+    {
+     "name": "Spirit",
+     "value": 10
+    }
+   ],
+   "set": "Beaststalker Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "16677": {
+   "id": 16677,
+   "name": "Beaststalker's Cap",
+   "quality": "RARE",
+   "slot": "Head",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 297,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 20
+    },
+    {
+     "name": "Stamina",
+     "value": 20
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    },
+    {
+     "name": "Spirit",
+     "value": 6
+    }
+   ],
+   "set": "Beaststalker Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_helmet_24.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "16678": {
+   "id": 16678,
+   "name": "Beaststalker's Pants",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 315,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 6
+    },
+    {
+     "name": "Agility",
+     "value": 26
+    },
+    {
+     "name": "Stamina",
+     "value": 6
+    },
+    {
+     "name": "Spirit",
+     "value": 12
+    }
+   ],
+   "set": "Beaststalker Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "16679": {
+   "id": 16679,
+   "name": "Beaststalker's Mantle",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 60,
+   "reqLevel": 55,
+   "armor": 266,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 11
+    },
+    {
+     "name": "Stamina",
+     "value": 17
+    },
+    {
+     "name": "Intellect",
+     "value": 7
+    },
+    {
+     "name": "Spirit",
+     "value": 4
+    }
+   ],
+   "set": "Beaststalker Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "16680": {
+   "id": 16680,
+   "name": "Beaststalker's Belt",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 58,
+   "reqLevel": 53,
+   "armor": 193,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 9
+    },
+    {
+     "name": "Agility",
+     "value": 10
+    },
+    {
+     "name": "Stamina",
+     "value": 6
+    },
+    {
+     "name": "Intellect",
+     "value": 9
+    },
+    {
+     "name": "Spirit",
+     "value": 11
+    }
+   ],
+   "set": "Beaststalker Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_28.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "16681": {
+   "id": 16681,
+   "name": "Beaststalker's Bindings",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 57,
+   "reqLevel": 52,
+   "armor": 148,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 15
+    },
+    {
+     "name": "Stamina",
+     "value": 7
+    }
+   ],
+   "set": "Beaststalker Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_17.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "16683": {
+   "id": 16683,
+   "name": "Magister's Bindings",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 57,
+   "reqLevel": 52,
+   "armor": 35,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 4
+    },
+    {
+     "name": "Intellect",
+     "value": 15
+    },
+    {
+     "name": "Spirit",
+     "value": 5
+    }
+   ],
+   "set": "Magister's Regalia",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_23.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16684": {
+   "id": 16684,
+   "name": "Magister's Gloves",
+   "quality": "RARE",
+   "slot": "Hands",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 52,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 14
+    },
+    {
+     "name": "Spirit",
+     "value": 14
+    }
+   ],
+   "set": "Magister's Regalia",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_17.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16685": {
+   "id": 16685,
+   "name": "Magister's Belt",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 58,
+   "reqLevel": 53,
+   "armor": 46,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 6
+    },
+    {
+     "name": "Intellect",
+     "value": 21
+    },
+    {
+     "name": "Spirit",
+     "value": 6
+    }
+   ],
+   "set": "Magister's Regalia",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16687": {
+   "id": 16687,
+   "name": "Magister's Leggings",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 76,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 12
+    },
+    {
+     "name": "Intellect",
+     "value": 20
+    },
+    {
+     "name": "Spirit",
+     "value": 21
+    }
+   ],
+   "set": "Magister's Regalia",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_06.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16689": {
+   "id": 16689,
+   "name": "Magister's Mantle",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 60,
+   "reqLevel": 55,
+   "armor": 64,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 6
+    },
+    {
+     "name": "Intellect",
+     "value": 22
+    },
+    {
+     "name": "Spirit",
+     "value": 6
+    }
+   ],
+   "set": "Magister's Regalia",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_23.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16690": {
+   "id": 16690,
+   "name": "Devout Robe",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 89,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 13
+    },
+    {
+     "name": "Intellect",
+     "value": 24
+    },
+    {
+     "name": "Spirit",
+     "value": 15
+    }
+   ],
+   "set": "Vestments of the Devout",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_cloth_11.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16691": {
+   "id": 16691,
+   "name": "Devout Sandals",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 58,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    },
+    {
+     "name": "Spirit",
+     "value": 17
+    }
+   ],
+   "set": "Vestments of the Devout",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16692": {
+   "id": 16692,
+   "name": "Devout Gloves",
+   "quality": "RARE",
+   "slot": "Hands",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 52,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    },
+    {
+     "name": "Spirit",
+     "value": 17
+    }
+   ],
+   "set": "Vestments of the Devout",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_14.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16694": {
+   "id": 16694,
+   "name": "Devout Skirt",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 76,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 12
+    },
+    {
+     "name": "Intellect",
+     "value": 15
+    },
+    {
+     "name": "Spirit",
+     "value": 23
+    }
+   ],
+   "set": "Vestments of the Devout",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16696": {
+   "id": 16696,
+   "name": "Devout Belt",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 58,
+   "reqLevel": 53,
+   "armor": 46,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 4
+    },
+    {
+     "name": "Intellect",
+     "value": 20
+    },
+    {
+     "name": "Spirit",
+     "value": 9
+    }
+   ],
+   "set": "Vestments of the Devout",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16697": {
+   "id": 16697,
+   "name": "Devout Bracers",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 57,
+   "reqLevel": 52,
+   "armor": 35,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 7
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    },
+    {
+     "name": "Spirit",
+     "value": 10
+    }
+   ],
+   "set": "Vestments of the Devout",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_31.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16699": {
+   "id": 16699,
+   "name": "Dreadmist Leggings",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 76,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 15
+    },
+    {
+     "name": "Intellect",
+     "value": 14
+    },
+    {
+     "name": "Spirit",
+     "value": 21
+    }
+   ],
+   "set": "Dreadmist Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16700": {
+   "id": 16700,
+   "name": "Dreadmist Robe",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 89,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 20
+    },
+    {
+     "name": "Intellect",
+     "value": 21
+    },
+    {
+     "name": "Spirit",
+     "value": 13
+    }
+   ],
+   "set": "Dreadmist Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_cloth_49.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16702": {
+   "id": 16702,
+   "name": "Dreadmist Belt",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 58,
+   "reqLevel": 53,
+   "armor": 46,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Intellect",
+     "value": 17
+    },
+    {
+     "name": "Spirit",
+     "value": 9
+    }
+   ],
+   "set": "Dreadmist Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_12.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16703": {
+   "id": 16703,
+   "name": "Dreadmist Bracers",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 57,
+   "reqLevel": 52,
+   "armor": 35,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    },
+    {
+     "name": "Spirit",
+     "value": 7
+    }
+   ],
+   "set": "Dreadmist Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_13.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16705": {
+   "id": 16705,
+   "name": "Dreadmist Wraps",
+   "quality": "RARE",
+   "slot": "Hands",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 52,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 13
+    },
+    {
+     "name": "Intellect",
+     "value": 9
+    },
+    {
+     "name": "Spirit",
+     "value": 14
+    }
+   ],
+   "set": "Dreadmist Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_32.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "16708": {
+   "id": 16708,
+   "name": "Shadowcraft Spaulders",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 60,
+   "reqLevel": 55,
+   "armor": 127,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 22
+    },
+    {
+     "name": "Stamina",
+     "value": 9
+    }
+   ],
+   "set": "Shadowcraft Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "16710": {
+   "id": 16710,
+   "name": "Shadowcraft Bracers",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 57,
+   "reqLevel": 52,
+   "armor": 71,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 15
+    },
+    {
+     "name": "Stamina",
+     "value": 7
+    }
+   ],
+   "set": "Shadowcraft Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "16711": {
+   "id": 16711,
+   "name": "Shadowcraft Boots",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 115,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 21
+    },
+    {
+     "name": "Stamina",
+     "value": 9
+    }
+   ],
+   "set": "Shadowcraft Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "16716": {
+   "id": 16716,
+   "name": "Wildheart Belt",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 58,
+   "reqLevel": 53,
+   "armor": 93,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 17
+    },
+    {
+     "name": "Spirit",
+     "value": 10
+    }
+   ],
+   "set": "Wildheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_15.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "16717": {
+   "id": 16717,
+   "name": "Wildheart Gloves",
+   "quality": "RARE",
+   "slot": "Hands",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 105,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 9
+    },
+    {
+     "name": "Spirit",
+     "value": 21
+    }
+   ],
+   "set": "Wildheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_17.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "16718": {
+   "id": 16718,
+   "name": "Wildheart Spaulders",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 60,
+   "reqLevel": 55,
+   "armor": 127,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 18
+    },
+    {
+     "name": "Spirit",
+     "value": 8
+    }
+   ],
+   "set": "Wildheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_01.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "16721": {
+   "id": 16721,
+   "name": "Shadowcraft Tunic",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 176,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 26
+    },
+    {
+     "name": "Stamina",
+     "value": 13
+    },
+    {
+     "name": "Spirit",
+     "value": 12
+    }
+   ],
+   "set": "Shadowcraft Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_leather_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "16723": {
+   "id": 16723,
+   "name": "Lightforge Belt",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 58,
+   "reqLevel": 53,
+   "armor": 341,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 10
+    },
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 15
+    },
+    {
+     "name": "Spirit",
+     "value": 6
+    }
+   ],
+   "set": "Lightforge Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_11.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "16728": {
+   "id": 16728,
+   "name": "Lightforge Legplates",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 557,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 20
+    },
+    {
+     "name": "Agility",
+     "value": 8
+    },
+    {
+     "name": "Stamina",
+     "value": 14
+    },
+    {
+     "name": "Intellect",
+     "value": 12
+    },
+    {
+     "name": "Spirit",
+     "value": 9
+    }
+   ],
+   "set": "Lightforge Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_04.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "16729": {
+   "id": 16729,
+   "name": "Lightforge Spaulders",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 60,
+   "reqLevel": 55,
+   "armor": 470,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 9
+    },
+    {
+     "name": "Agility",
+     "value": 4
+    },
+    {
+     "name": "Stamina",
+     "value": 15
+    },
+    {
+     "name": "Intellect",
+     "value": 11
+    },
+    {
+     "name": "Spirit",
+     "value": 5
+    }
+   ],
+   "set": "Lightforge Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "16733": {
+   "id": 16733,
+   "name": "Spaulders of Valor",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 60,
+   "reqLevel": 55,
+   "armor": 470,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 11
+    },
+    {
+     "name": "Agility",
+     "value": 9
+    },
+    {
+     "name": "Stamina",
+     "value": 17
+    }
+   ],
+   "set": "Battlegear of Valor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_30.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "16734": {
+   "id": 16734,
+   "name": "Boots of Valor",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 424,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 8
+    },
+    {
+     "name": "Agility",
+     "value": 4
+    },
+    {
+     "name": "Stamina",
+     "value": 20
+    },
+    {
+     "name": "Spirit",
+     "value": 3
+    }
+   ],
+   "set": "Battlegear of Valor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_plate_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "16735": {
+   "id": 16735,
+   "name": "Bracers of Valor",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 57,
+   "reqLevel": 52,
+   "armor": 261,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 7
+    },
+    {
+     "name": "Agility",
+     "value": 3
+    },
+    {
+     "name": "Stamina",
+     "value": 14
+    },
+    {
+     "name": "Spirit",
+     "value": 2
+    }
+   ],
+   "set": "Battlegear of Valor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_18.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "16736": {
+   "id": 16736,
+   "name": "Belt of Valor",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 58,
+   "reqLevel": 53,
+   "armor": 341,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 14
+    },
+    {
+     "name": "Agility",
+     "value": 7
+    },
+    {
+     "name": "Stamina",
+     "value": 8
+    },
+    {
+     "name": "Spirit",
+     "value": 4
+    }
+   ],
+   "set": "Battlegear of Valor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_34.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "16737": {
+   "id": 16737,
+   "name": "Gauntlets of Valor",
+   "quality": "RARE",
+   "slot": "Hands",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 386,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 17
+    },
+    {
+     "name": "Agility",
+     "value": 3
+    },
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Spirit",
+     "value": 8
+    }
+   ],
+   "set": "Battlegear of Valor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_26.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "17045": {
+   "id": 17045,
+   "name": "Blood of the Martyr",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 61,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 15
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_25.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "17710": {
+   "id": 17710,
+   "name": "Charstone Dirk",
+   "quality": "RARE",
+   "slot": "Main Hand",
+   "level": 54,
+   "reqLevel": 49,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 11
+    }
+   ],
+   "equips": [
+    "Equip: Restores 2 mana per 5 sec."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_weapon_shortblade_14.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Dagger"
+  },
+  "17713": {
+   "id": 17713,
+   "name": "Blackstone Ring",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 54,
+   "reqLevel": 49,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 6
+    }
+   ],
+   "equips": [
+    "Equip: +20 Attack Power.",
+    "Equip: Improves your chance to hit by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_17.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "18102": {
+   "id": 18102,
+   "name": "Dragonrider Boots",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 61,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 5
+    },
+    {
+     "name": "Intellect",
+     "value": 16
+    },
+    {
+     "name": "Fire Resistance",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 18."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "18322": {
+   "id": 18322,
+   "name": "Waterspout Boots",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 58,
+   "reqLevel": 53,
+   "armor": 114,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 6
+    },
+    {
+     "name": "Spirit",
+     "value": 6
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 25."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "18323": {
+   "id": 18323,
+   "name": "Satyr's Bow",
+   "quality": "RARE",
+   "slot": "Ranged",
+   "level": 58,
+   "reqLevel": 53,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 3
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_weapon_bow_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Bow"
+  },
+  "18375": {
+   "id": 18375,
+   "name": "Bracers of the Eclipse",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 76,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 10
+    },
+    {
+     "name": "Stamina",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: +24 Attack Power."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "18391": {
+   "id": 18391,
+   "name": "Eyestalk Cord",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 98,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 15
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 35."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_26.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "18392": {
+   "id": 18392,
+   "name": "Distracting Dagger",
+   "quality": "RARE",
+   "slot": "Off Hand",
+   "level": 62,
+   "reqLevel": 57,
+   "equips": [
+    "Equip: Increased Daggers +6."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_weapon_shortblade_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Dagger"
+  },
+  "18395": {
+   "id": 18395,
+   "name": "Emerald Flame Ring",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 62,
+   "reqLevel": 57,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 7
+    },
+    {
+     "name": "Intellect",
+     "value": 12
+    },
+    {
+     "name": "Spirit",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 15."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_11.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "18407": {
+   "id": 18407,
+   "name": "Felcloth Gloves",
+   "quality": "RARE",
+   "slot": "Hands",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 55,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Shadow Damage",
+     "value": 33
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132953.jpg",
+   "kind": "Cloth"
+  },
+  "18421": {
+   "id": 18421,
+   "name": "Backwood Helm",
+   "quality": "RARE",
+   "slot": "Head",
+   "level": 63,
+   "reqLevel": 0,
+   "armor": 301,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 21
+    },
+    {
+     "name": "Stamina",
+     "value": 13
+    },
+    {
+     "name": "Intellect",
+     "value": 9
+    },
+    {
+     "name": "Spirit",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_helmet_19.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "18467": {
+   "id": 18467,
+   "name": "Royal Seal of Eldre'Thalas",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 62,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Fire Resistance",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 23."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_talisman_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "18469": {
+   "id": 18469,
+   "name": "Royal Seal of Eldre'Thalas",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 62,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Fire Resistance",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 33.",
+    "Equip: Restores 4 mana per 5 sec."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_talisman_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "18470": {
+   "id": 18470,
+   "name": "Royal Seal of Eldre'Thalas",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 62,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Fire Resistance",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 44."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_talisman_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "18471": {
+   "id": 18471,
+   "name": "Royal Seal of Eldre'Thalas",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 62,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Fire Resistance",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 23."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_talisman_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "18472": {
+   "id": 18472,
+   "name": "Royal Seal of Eldre'Thalas",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 62,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Fire Resistance",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: +150 Armor.",
+    "Equip: Increases healing done by spells and effects by up to 22."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_talisman_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "18490": {
+   "id": 18490,
+   "name": "Insightful Hood",
+   "quality": "RARE",
+   "slot": "Head",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 139,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 12
+    },
+    {
+     "name": "Intellect",
+     "value": 15
+    },
+    {
+     "name": "Spirit",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike with spells by 1%.",
+    "Equip: Increases healing done by spells and effects by up to 33."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_helmet_41.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "18503": {
+   "id": 18503,
+   "name": "Kromcrush's Chestplate",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 777,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 16
+    },
+    {
+     "name": "Stamina",
+     "value": 16
+    }
+   ],
+   "equips": [
+    "Equip: Increased Defense +10."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_chain_14.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "18510": {
+   "id": 18510,
+   "name": "Hide of the Wild",
+   "quality": "EPIC",
+   "slot": "Back",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 48,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 10
+    },
+    {
+     "name": "Stamina",
+     "value": 8
+    },
+    {
+     "name": "Spell Damage",
+     "value": 14
+    },
+    {
+     "name": "Spell Healing",
+     "value": 42
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133753.jpg",
+   "kind": "Cloth"
+  },
+  "18520": {
+   "id": 18520,
+   "name": "Barbarous Blade",
+   "quality": "RARE",
+   "slot": "Two-Hand",
+   "level": 63,
+   "reqLevel": 58,
+   "equips": [
+    "Equip: Improves your chance to get a critical strike by 1%.",
+    "Equip: +60 Attack Power."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_sword_11.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Sword"
+  },
+  "18534": {
+   "id": 18534,
+   "name": "Rod of the Ogre Magi",
+   "quality": "RARE",
+   "slot": "Two-Hand",
+   "level": 63,
+   "reqLevel": 58,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 11
+    },
+    {
+     "name": "Intellect",
+     "value": 14
+    },
+    {
+     "name": "Spirit",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike with spells by 1%.",
+    "Equip: Increases damage and healing done by magical spells and effects by up to 23."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_staff_32.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Staff"
+  },
+  "18680": {
+   "id": 18680,
+   "name": "Ancient Bone Bow",
+   "quality": "RARE",
+   "slot": "Ranged",
+   "level": 61,
+   "reqLevel": 56,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 11
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_weapon_bow_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Bow"
+  },
+  "18681": {
+   "id": 18681,
+   "name": "Burial Shawl",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 65,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 16
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 20."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "18682": {
+   "id": 18682,
+   "name": "Ghoul Skin Leggings",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 150,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 20
+    },
+    {
+     "name": "Intellect",
+     "value": 8
+    },
+    {
+     "name": "Spirit",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 44."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "18686": {
+   "id": 18686,
+   "name": "Bone Golem Shoulders",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 274,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 19
+    },
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 9
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "18692": {
+   "id": 18692,
+   "name": "Death Knight Sabatons",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 424,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 11
+    },
+    {
+     "name": "Stamina",
+     "value": 11
+    },
+    {
+     "name": "Intellect",
+     "value": 11
+    },
+    {
+     "name": "Spirit",
+     "value": 9
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_plate_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "18695": {
+   "id": 18695,
+   "name": "Spellbound Tome",
+   "quality": "RARE",
+   "slot": "Held In Off-hand",
+   "level": 62,
+   "reqLevel": 57,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 6
+    },
+    {
+     "name": "Intellect",
+     "value": 17
+    },
+    {
+     "name": "Spirit",
+     "value": 3
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_book_06.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "18717": {
+   "id": 18717,
+   "name": "Hammer of the Grand Crusader",
+   "quality": "RARE",
+   "slot": "Two-Hand",
+   "level": 63,
+   "reqLevel": 58,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Intellect",
+     "value": 26
+    },
+    {
+     "name": "Spirit",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 22."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_hammer_06.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mace"
+  },
+  "18723": {
+   "id": 18723,
+   "name": "Animated Chain Necklace",
+   "quality": "RARE",
+   "slot": "Neck",
+   "level": 62,
+   "reqLevel": 57,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 7
+    },
+    {
+     "name": "Spirit",
+     "value": 6
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 33."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_necklace_01.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "18727": {
+   "id": 18727,
+   "name": "Crimson Felt Hat",
+   "quality": "RARE",
+   "slot": "Head",
+   "level": 59,
+   "reqLevel": 54,
+   "armor": 68,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 8
+    },
+    {
+     "name": "Intellect",
+     "value": 8
+    },
+    {
+     "name": "Spirit",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 30."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_helmet_51.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "18728": {
+   "id": 18728,
+   "name": "Anastari Heirloom",
+   "quality": "RARE",
+   "slot": "Neck",
+   "level": 60,
+   "reqLevel": 55,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 15
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage done by Shadow spells and effects by up to 13."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_necklace_11.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "18735": {
+   "id": 18735,
+   "name": "Maleki's Footwraps",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 62,
+   "reqLevel": 57,
+   "armor": 60,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage done by Shadow spells and effects by up to 27."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "18737": {
+   "id": 18737,
+   "name": "Bone Slicing Hatchet",
+   "quality": "RARE",
+   "slot": "One-Hand",
+   "level": 62,
+   "reqLevel": 57,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 13
+    },
+    {
+     "name": "Stamina",
+     "value": 5
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_axe_11.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Axe"
+  },
+  "19107": {
+   "id": 19107,
+   "name": "Bloodseeker",
+   "quality": "RARE",
+   "slot": "Ranged",
+   "level": 63,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 7
+    },
+    {
+     "name": "Strength",
+     "value": 8
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/135536.jpg",
+   "kind": "Crossbow"
+  },
+  "19120": {
+   "id": 19120,
+   "name": "Rune of the Guard Captain",
+   "quality": "UNCOMMON",
+   "slot": "Trinket",
+   "level": 51,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Hit",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: +14 Attack Power. This effect is tripled in Forest and Grassland areas."
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/134420.jpg",
+   "kind": "Miscellaneous"
+  },
+  "19289": {
+   "id": 19289,
+   "name": "Darkmoon Card: Maelstrom",
+   "quality": "EPIC",
+   "slot": "Trinket",
+   "level": 65,
+   "reqLevel": 60,
+   "equips": [
+    "Equip: Chance to strike your melee target with lightning for 200 to 300 Nature damage. Deals 2 times as much damage to Aquatic enemies."
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/134491.jpg",
+   "kind": "Miscellaneous"
+  },
+  "19325": {
+   "id": 19325,
+   "name": "Don Julio's Band",
+   "quality": "EPIC",
+   "slot": "Finger",
+   "level": 60,
+   "reqLevel": 55,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Hit",
+     "value": 10
+    },
+    {
+     "name": "Critical Strike",
+     "value": 14
+    },
+    {
+     "name": "Attack Power",
+     "value": 14
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133377.jpg",
+   "kind": "Miscellaneous"
+  },
+  "19984": {
+   "id": 19984,
+   "name": "Ebon Mask",
+   "quality": "RARE",
+   "slot": "Head",
+   "level": 52,
+   "reqLevel": 0,
+   "armor": 122,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 11
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike by 1%.",
+    "Equip: +36 Attack Power."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_helmet_30.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "20035": {
+   "id": 20035,
+   "name": "Glacial Spike",
+   "quality": "RARE",
+   "slot": "One-Hand",
+   "level": 52,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 4
+    }
+   ],
+   "equips": [
+    "Equip: Your Frostbolt spells have a 6% chance to restore 50 mana when cast."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_weapon_shortblade_06.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Dagger"
+  },
+  "20037": {
+   "id": 20037,
+   "name": "Arcane Crystal Pendant",
+   "quality": "RARE",
+   "slot": "Neck",
+   "level": 52,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 6
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 16."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_gem_topaz_01.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "20134": {
+   "id": 20134,
+   "name": "Skyfury Helm",
+   "quality": "EPIC",
+   "slot": "Head",
+   "level": 62,
+   "reqLevel": 0,
+   "armor": 324,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 13
+    },
+    {
+     "name": "Stamina",
+     "value": 14
+    },
+    {
+     "name": "Spirit",
+     "value": 12
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike with spells by 2%.",
+    "Equip: Improves your chance to get a critical strike by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_helmet_57.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "20505": {
+   "id": 20505,
+   "name": "Chivalrous Signet",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 52,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 7
+    },
+    {
+     "name": "Stamina",
+     "value": 7
+    },
+    {
+     "name": "Intellect",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 15."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_43.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "20530": {
+   "id": 20530,
+   "name": "Robes of Servitude",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 52,
+   "reqLevel": 0,
+   "armor": 75,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 15
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage done by Fire spells and effects by up to 23.",
+    "Equip: Increases damage done by Shadow spells and effects by up to 23."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_cloth_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "20534": {
+   "id": 20534,
+   "name": "Abyss Shard",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 52,
+   "reqLevel": 0,
+   "equips": [
+    "Use: Casts your Summon Voidwalker spell with no mana or Soul Shard requirements. (30 Mins Cooldown)"
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_gem_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "20536": {
+   "id": 20536,
+   "name": "Soul Harvester",
+   "quality": "RARE",
+   "slot": "Two-Hand",
+   "level": 52,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 16
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit with spells by 1%.",
+    "Equip: Increases damage done by Shadow spells and effects by up to 24."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_sword_48.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Staff"
+  },
+  "221344": {
+   "id": 221344,
+   "name": "Personal Spellbook",
+   "quality": "RARE",
+   "slot": "Held In Off-hand",
+   "level": 55,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 9
+    },
+    {
+     "name": "Spell Power",
+     "value": 16
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133743.jpg",
+   "kind": "Miscellaneous"
+  },
+  "22150": {
+   "id": 22150,
+   "name": "Beads of Ogre Might",
+   "quality": "RARE",
+   "slot": "Neck",
+   "level": 63,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 7
+    },
+    {
+     "name": "Hit",
+     "value": 10
+    },
+    {
+     "name": "Attack Power",
+     "value": 24
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133280.jpg",
+   "kind": "Miscellaneous"
+  },
+  "22247": {
+   "id": 22247,
+   "name": "Faith Healer's Boots",
+   "quality": "RARE",
+   "slot": "Feet",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 61,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Intellect",
+     "value": 12
+    },
+    {
+     "name": "Spirit",
+     "value": 12
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 26."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_cloth_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "22253": {
+   "id": 22253,
+   "name": "Tome of the Lost",
+   "quality": "RARE",
+   "slot": "Held In Off-hand",
+   "level": 63,
+   "reqLevel": 58,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 6
+    },
+    {
+     "name": "Intellect",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 18."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_book_06.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "22267": {
+   "id": 22267,
+   "name": "Spellweaver's Turban",
+   "quality": "RARE",
+   "slot": "Head",
+   "level": 63,
+   "reqLevel": 60,
+   "armor": 73,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 36.",
+    "Equip: Improves your chance to hit with spells by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_helmet_62.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "22268": {
+   "id": 22268,
+   "name": "Draconic Infused Emblem",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 63,
+   "reqLevel": 58,
+   "equips": [
+    "Use: Increases your spell damage by up to 100 and your healing by up to 190 for 15 sec. (1 Min 15 Secs Cooldown)"
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_talisman_09.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "22269": {
+   "id": 22269,
+   "name": "Shadow Prowler's Cloak",
+   "quality": "RARE",
+   "slot": "Back",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 45,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 17
+    },
+    {
+     "name": "Stamina",
+     "value": 7
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_cape_20.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "22272": {
+   "id": 22272,
+   "name": "Forest's Embrace",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 52,
+   "reqLevel": 0,
+   "armor": 151,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 8
+    },
+    {
+     "name": "Spirit",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 55."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_leather_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "22319": {
+   "id": 22319,
+   "name": "Tome of Divine Right",
+   "quality": "RARE",
+   "slot": "Held In Off-hand",
+   "level": 61,
+   "reqLevel": 56,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 4
+    },
+    {
+     "name": "Intellect",
+     "value": 5
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 26.",
+    "Equip: Restores 4 mana per 5 sec."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_book_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "22321": {
+   "id": 22321,
+   "name": "Heart of Wyrmthalak",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 61,
+   "reqLevel": 56,
+   "equips": [
+    "Equip: Chance to bathe your melee target in flames for 120 to 180 Fire damage."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_gem_bloodstone_01.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "22383": {
+   "id": 22383,
+   "name": "Sageblade",
+   "quality": "EPIC",
+   "slot": "Main Hand",
+   "level": 64,
+   "reqLevel": 59,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 6
+    },
+    {
+     "name": "Stamina",
+     "value": 14
+    },
+    {
+     "name": "Hit",
+     "value": 10
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/135361.jpg",
+   "kind": "Sword"
+  },
+  "22403": {
+   "id": 22403,
+   "name": "Nacreous Shell Necklace",
+   "quality": "RARE",
+   "slot": "Neck",
+   "level": 61,
+   "reqLevel": 56,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 8
+    },
+    {
+     "name": "Intellect",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit with spells by 1%.",
+    "Equip: Increases damage and healing done by magical spells and effects by up to 9."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_necklace_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "22405": {
+   "id": 22405,
+   "name": "Mantle of the Scarlet Crusade",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 65,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 11
+    },
+    {
+     "name": "Intellect",
+     "value": 11
+    },
+    {
+     "name": "Spirit",
+     "value": 12
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 20."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "22408": {
+   "id": 22408,
+   "name": "Ritssyn's Wand of Bad Mojo",
+   "quality": "RARE",
+   "slot": "Ranged",
+   "level": 63,
+   "reqLevel": 58,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 4
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 11."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_wand_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Wand"
+  },
+  "22411": {
+   "id": 22411,
+   "name": "Helm of the Executioner",
+   "quality": "RARE",
+   "slot": "Head",
+   "level": 63,
+   "reqLevel": 58,
+   "armor": 534,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 14
+    },
+    {
+     "name": "Stamina",
+     "value": 20
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit by 2%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_helmet_01.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "22433": {
+   "id": 22433,
+   "name": "Don Mauricio's Band of Domination",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 63,
+   "reqLevel": 58,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 5
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 11.",
+    "Equip: Improves your chance to get a critical strike with spells by 1%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_16.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "2246": {
+   "id": 2246,
+   "name": "Myrmidon's Signet",
+   "quality": "EPIC",
+   "slot": "Finger",
+   "level": 58,
+   "reqLevel": 53,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 10
+    },
+    {
+     "name": "Agility",
+     "value": 7
+    },
+    {
+     "name": "Stamina",
+     "value": 17
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_jewelry_ring_05.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Miscellaneous"
+  },
+  "226780": {
+   "id": 226780,
+   "name": "Feralheart Cord",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 102,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 11
+    },
+    {
+     "name": "Intellect",
+     "value": 15
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 35."
+   ],
+   "set": "Feralheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_15.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226781": {
+   "id": 226781,
+   "name": "Feralheart Sandals",
+   "quality": "EPIC",
+   "slot": "Feet",
+   "level": 60,
+   "reqLevel": 0,
+   "armor": 127,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 13
+    },
+    {
+     "name": "Intellect",
+     "value": 16
+    },
+    {
+     "name": "Spirit",
+     "value": 13
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 31."
+   ],
+   "set": "Feralheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226782": {
+   "id": 226782,
+   "name": "Feralheart Bindings",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 79,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 7
+    },
+    {
+     "name": "Intellect",
+     "value": 11
+    },
+    {
+     "name": "Spirit",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 24."
+   ],
+   "set": "Feralheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_09.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226783": {
+   "id": 226783,
+   "name": "Feralheart Embrace",
+   "quality": "EPIC",
+   "slot": "Chest",
+   "level": 60,
+   "reqLevel": 0,
+   "armor": 185,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 11
+    },
+    {
+     "name": "Intellect",
+     "value": 20
+    },
+    {
+     "name": "Spirit",
+     "value": 17
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 55."
+   ],
+   "set": "Feralheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_chest_plate06.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226784": {
+   "id": 226784,
+   "name": "Feralheart Gauntlets",
+   "quality": "EPIC",
+   "slot": "Hands",
+   "level": 55,
+   "reqLevel": 0,
+   "armor": 108,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 12
+    },
+    {
+     "name": "Intellect",
+     "value": 15
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 40."
+   ],
+   "set": "Feralheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_17.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226785": {
+   "id": 226785,
+   "name": "Feralheart Mantle",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 136,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 11
+    },
+    {
+     "name": "Intellect",
+     "value": 12
+    },
+    {
+     "name": "Spirit",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 35."
+   ],
+   "set": "Feralheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_01.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226787": {
+   "id": 226787,
+   "name": "Feralheart Pants",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 66,
+   "reqLevel": 0,
+   "armor": 160,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 18
+    },
+    {
+     "name": "Intellect",
+     "value": 23
+    },
+    {
+     "name": "Spirit",
+     "value": 14
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 42."
+   ],
+   "set": "Feralheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226788": {
+   "id": 226788,
+   "name": "Feralheart Bands",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 79,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 14
+    },
+    {
+     "name": "Agility",
+     "value": 10
+    },
+    {
+     "name": "Stamina",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit with all spells and attacks by 1%."
+   ],
+   "set": "Feralheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_09.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226791": {
+   "id": 226791,
+   "name": "Feralheart Trousers",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 66,
+   "reqLevel": 0,
+   "armor": 160,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 24
+    },
+    {
+     "name": "Agility",
+     "value": 17
+    },
+    {
+     "name": "Stamina",
+     "value": 13
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike with all spells and attacks by 1%."
+   ],
+   "set": "Feralheart Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226826": {
+   "id": 226826,
+   "name": "Darkmantle Spaulders",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 136,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 22
+    },
+    {
+     "name": "Stamina",
+     "value": 5
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit with all spells and attacks by 1%."
+   ],
+   "set": "Darkmantle Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226827": {
+   "id": 226827,
+   "name": "Darkmantle Pants",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 66,
+   "reqLevel": 0,
+   "armor": 160,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 14
+    },
+    {
+     "name": "Agility",
+     "value": 25
+    },
+    {
+     "name": "Stamina",
+     "value": 13
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike with all spells and attacks by 1%."
+   ],
+   "set": "Darkmantle Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226828": {
+   "id": 226828,
+   "name": "Darkmantle Grips",
+   "quality": "EPIC",
+   "slot": "Hands",
+   "level": 55,
+   "reqLevel": 0,
+   "armor": 108,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 13
+    },
+    {
+     "name": "Agility",
+     "value": 22
+    },
+    {
+     "name": "Stamina",
+     "value": 9
+    }
+   ],
+   "set": "Darkmantle Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_24.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226829": {
+   "id": 226829,
+   "name": "Darkmantle Cap",
+   "quality": "EPIC",
+   "slot": "Head",
+   "level": 60,
+   "reqLevel": 0,
+   "armor": 150,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 16
+    },
+    {
+     "name": "Agility",
+     "value": 29
+    },
+    {
+     "name": "Stamina",
+     "value": 15
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike with all spells and attacks by 1%."
+   ],
+   "set": "Darkmantle Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_helmet_41.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226831": {
+   "id": 226831,
+   "name": "Darkmantle Footpads",
+   "quality": "EPIC",
+   "slot": "Feet",
+   "level": 60,
+   "reqLevel": 0,
+   "armor": 127,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 7
+    },
+    {
+     "name": "Agility",
+     "value": 24
+    },
+    {
+     "name": "Stamina",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases your effective stealth level."
+   ],
+   "set": "Darkmantle Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Leather"
+  },
+  "226857": {
+   "id": 226857,
+   "name": "Battleboots of Heroism",
+   "quality": "EPIC",
+   "slot": "Feet",
+   "level": 60,
+   "reqLevel": 0,
+   "armor": 470,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 23
+    },
+    {
+     "name": "Stamina",
+     "value": 16
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit with all spells and attacks by 1%."
+   ],
+   "set": "Battlegear of Heroism",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_plate_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "226865": {
+   "id": 226865,
+   "name": "Wristguards of Heroism",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 296,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 5
+    },
+    {
+     "name": "Stamina",
+     "value": 14
+    }
+   ],
+   "equips": [
+    "Equip: Increased Defense +8."
+   ],
+   "set": "Battlegear of Heroism",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_18.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "226868": {
+   "id": 226868,
+   "name": "Legguards of Heroism",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 66,
+   "reqLevel": 0,
+   "armor": 701,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 25
+    }
+   ],
+   "equips": [
+    "Equip: Increased Defense +9.",
+    "Equip: Increases the block value of your shield by 21."
+   ],
+   "set": "Battlegear of Heroism",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_04.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "226870": {
+   "id": 226870,
+   "name": "Handguards of Heroism",
+   "quality": "EPIC",
+   "slot": "Hands",
+   "level": 55,
+   "reqLevel": 0,
+   "armor": 393,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 20
+    }
+   ],
+   "equips": [
+    "Equip: Increases your chance to block attacks with a shield by 3%.",
+    "Equip: Increased Defense +9."
+   ],
+   "set": "Battlegear of Heroism",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_26.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "226885": {
+   "id": 226885,
+   "name": "Beastmaster's Bindings",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 167,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 15
+    },
+    {
+     "name": "Stamina",
+     "value": 4
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit with all spells and attacks by 1%."
+   ],
+   "set": "Beastmaster Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_17.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "226907": {
+   "id": 226907,
+   "name": "Deathmist Bracers",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 40,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 7
+    },
+    {
+     "name": "Intellect",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 19."
+   ],
+   "set": "Deathmist Raiment",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_13.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "226930": {
+   "id": 226930,
+   "name": "Sorcerer's Gauntlets",
+   "quality": "EPIC",
+   "slot": "Hands",
+   "level": 55,
+   "reqLevel": 0,
+   "armor": 54,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 27."
+   ],
+   "set": "Sorcerer's Regalia",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_17.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "226934": {
+   "id": 226934,
+   "name": "Sorcerer's Belt",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 52,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 8
+    },
+    {
+     "name": "Intellect",
+     "value": 14
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit with all spells and attacks by 1%.",
+    "Equip: Increases damage and healing done by magical spells and effects by up to 18."
+   ],
+   "set": "Sorcerer's Regalia",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "226946": {
+   "id": 226946,
+   "name": "Virtuous Skirt",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 66,
+   "reqLevel": 0,
+   "armor": 81,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 15
+    },
+    {
+     "name": "Intellect",
+     "value": 18
+    },
+    {
+     "name": "Spirit",
+     "value": 13
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 42."
+   ],
+   "set": "Vestments of the Virtuous",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_08.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "226948": {
+   "id": 226948,
+   "name": "Virtuous Belt",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 52,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    },
+    {
+     "name": "Spirit",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 29.",
+    "Equip: Restores 4 mana per 5 sec."
+   ],
+   "set": "Vestments of the Virtuous",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_10.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "226951": {
+   "id": 226951,
+   "name": "Virtuous Mantle",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 69,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 12
+    },
+    {
+     "name": "Intellect",
+     "value": 13
+    },
+    {
+     "name": "Spirit",
+     "value": 12
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 24."
+   ],
+   "set": "Vestments of the Virtuous",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Cloth"
+  },
+  "226970": {
+   "id": 226970,
+   "name": "Soulforge Bracers",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 296,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 16
+    },
+    {
+     "name": "Agility",
+     "value": 6
+    },
+    {
+     "name": "Stamina",
+     "value": 8
+    }
+   ],
+   "set": "Soulforge Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_14.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "226971": {
+   "id": 226971,
+   "name": "Soulforge Belt",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 380,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 15
+    },
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike with all spells and attacks by 1%."
+   ],
+   "set": "Soulforge Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_11.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "226974": {
+   "id": 226974,
+   "name": "Soulforge Warboots",
+   "quality": "EPIC",
+   "slot": "Feet",
+   "level": 60,
+   "reqLevel": 0,
+   "armor": 470,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 20
+    },
+    {
+     "name": "Stamina",
+     "value": 14
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike with all spells and attacks by 1%."
+   ],
+   "set": "Soulforge Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_plate_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "226975": {
+   "id": 226975,
+   "name": "Soulforge Gauntlets",
+   "quality": "EPIC",
+   "slot": "Hands",
+   "level": 55,
+   "reqLevel": 0,
+   "armor": 393,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 16
+    },
+    {
+     "name": "Stamina",
+     "value": 12
+    },
+    {
+     "name": "Intellect",
+     "value": 11
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike with all spells and attacks by 1%."
+   ],
+   "set": "Soulforge Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_19.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "226985": {
+   "id": 226985,
+   "name": "Soulforge Wristguards",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 296,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 8
+    },
+    {
+     "name": "Stamina",
+     "value": 14
+    }
+   ],
+   "equips": [
+    "Equip: Increased Defense +7."
+   ],
+   "set": "Soulforge Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_14.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "226986": {
+   "id": 226986,
+   "name": "Soulforge Waistguard",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 380,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 12
+    },
+    {
+     "name": "Stamina",
+     "value": 15
+    }
+   ],
+   "equips": [
+    "Equip: Increases the block value of your shield by 15.",
+    "Equip: Increased Defense +7."
+   ],
+   "set": "Soulforge Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_11.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "226990": {
+   "id": 226990,
+   "name": "Soulforge Handguards",
+   "quality": "EPIC",
+   "slot": "Hands",
+   "level": 55,
+   "reqLevel": 0,
+   "armor": 393,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 18
+    }
+   ],
+   "equips": [
+    "Equip: Increases your chance to block attacks with a shield by 3%.",
+    "Equip: Increased Defense +10."
+   ],
+   "set": "Soulforge Armor",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_19.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Plate"
+  },
+  "227009": {
+   "id": 227009,
+   "name": "Bracers of The Five Thunders",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 167,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 29."
+   ],
+   "set": "The Five Thunders",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "227011": {
+   "id": 227011,
+   "name": "Mantle of The Five Thunders",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 286,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 13
+    },
+    {
+     "name": "Intellect",
+     "value": 14
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 35."
+   ],
+   "set": "The Five Thunders",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_29.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "227012": {
+   "id": 227012,
+   "name": "Leggings of The Five Thunders",
+   "quality": "RARE",
+   "slot": "Legs",
+   "level": 66,
+   "reqLevel": 0,
+   "armor": 339,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 15
+    },
+    {
+     "name": "Intellect",
+     "value": 16
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 44.",
+    "Equip: Restores 6 mana per 5 sec."
+   ],
+   "set": "The Five Thunders",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "227014": {
+   "id": 227014,
+   "name": "Grasp of The Five Thunders",
+   "quality": "EPIC",
+   "slot": "Hands",
+   "level": 55,
+   "reqLevel": 0,
+   "armor": 223,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 11
+    },
+    {
+     "name": "Intellect",
+     "value": 10
+    }
+   ],
+   "equips": [
+    "Equip: Increases healing done by spells and effects by up to 42.",
+    "Equip: Restores 4 mana per 5 sec."
+   ],
+   "set": "The Five Thunders",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_11.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "227017": {
+   "id": 227017,
+   "name": "Bands of The Five Thunders",
+   "quality": "RARE",
+   "slot": "Wrist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 167,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 15
+    },
+    {
+     "name": "Stamina",
+     "value": 8
+    },
+    {
+     "name": "Intellect",
+     "value": 6
+    }
+   ],
+   "set": "The Five Thunders",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_bracer_02.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "227018": {
+   "id": 227018,
+   "name": "Girdle of The Five Thunders",
+   "quality": "RARE",
+   "slot": "Waist",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 214,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 12
+    },
+    {
+     "name": "Stamina",
+     "value": 11
+    },
+    {
+     "name": "Intellect",
+     "value": 9
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike with all spells and attacks by 1%."
+   ],
+   "set": "The Five Thunders",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_belt_16.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "227019": {
+   "id": 227019,
+   "name": "Spaulders of The Five Thunders",
+   "quality": "RARE",
+   "slot": "Shoulder",
+   "level": 65,
+   "reqLevel": 0,
+   "armor": 286,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 15
+    },
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Intellect",
+     "value": 8
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to get a critical strike with all spells and attacks by 1%."
+   ],
+   "set": "The Five Thunders",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_shoulder_29.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "227022": {
+   "id": 227022,
+   "name": "Fists of The Five Thunders",
+   "quality": "EPIC",
+   "slot": "Hands",
+   "level": 55,
+   "reqLevel": 0,
+   "armor": 223,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 17
+    },
+    {
+     "name": "Stamina",
+     "value": 15
+    },
+    {
+     "name": "Intellect",
+     "value": 17
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit with all spells and attacks by 1%."
+   ],
+   "set": "The Five Thunders",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_gauntlets_11.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "227023": {
+   "id": 227023,
+   "name": "Treads of The Five Thunders",
+   "quality": "EPIC",
+   "slot": "Feet",
+   "level": 60,
+   "reqLevel": 0,
+   "armor": 266,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 20
+    },
+    {
+     "name": "Stamina",
+     "value": 9
+    },
+    {
+     "name": "Intellect",
+     "value": 6
+    }
+   ],
+   "equips": [
+    "Equip: Improves your chance to hit with all spells and attacks by 1%."
+   ],
+   "set": "The Five Thunders",
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_boots_wolf.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "227935": {
+   "id": 227935,
+   "name": "Hammer of the Fallen Thane",
+   "quality": "RARE",
+   "slot": "Main Hand",
+   "level": 60,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 22
+    }
+   ],
+   "equips": [
+    "Chance on hit: Steals 47 life from target enemy."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_misc_bone_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mace"
+  },
+  "23198": {
+   "id": 23198,
+   "name": "Idol of Brutality",
+   "quality": "RARE",
+   "slot": "Relic",
+   "level": 65,
+   "reqLevel": 60,
+   "equips": [
+    "Equip: Reduces the rage cost of Maul and Swipe by 3."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_relics_idolofferocity.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Idol"
+  },
+  "23200": {
+   "id": 23200,
+   "name": "Totem of Sustaining",
+   "quality": "RARE",
+   "slot": "Relic",
+   "level": 65,
+   "reqLevel": 60,
+   "equips": [
+    "Equip: Increases healing done by Lesser Healing Wave by up to 53."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_relics_totemoflife.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Totem"
+  },
+  "23201": {
+   "id": 23201,
+   "name": "Libram of Divinity",
+   "quality": "RARE",
+   "slot": "Relic",
+   "level": 65,
+   "reqLevel": 60,
+   "equips": [
+    "Equip: Increases healing done by Flash of Light by up to 53."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_relics_libramofhope.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Libram"
+  },
+  "23203": {
+   "id": 23203,
+   "name": "Libram of Fervor",
+   "quality": "RARE",
+   "slot": "Relic",
+   "level": 65,
+   "reqLevel": 60,
+   "equips": [
+    "Equip: Increases the melee attack power bonus of your Seal of the Crusader by 48 and the Holy damage increase of your Judgement of the Crusader by 33."
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/134917.jpg",
+   "kind": "Libram"
+  },
+  "252482": {
+   "id": 252482,
+   "name": "Blue Suede Hat",
+   "quality": "UNCOMMON",
+   "slot": "Head",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 127,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 16
+    },
+    {
+     "name": "Strength",
+     "value": 17
+    },
+    {
+     "name": "Stamina",
+     "value": 7
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/5221395.jpg",
+   "kind": "Leather"
+  },
+  "252483": {
+   "id": 252483,
+   "name": "Dawn Armor",
+   "quality": "EPIC",
+   "slot": "Chest",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 187,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 37
+    },
+    {
+     "name": "Hit",
+     "value": 10
+    },
+    {
+     "name": "Critical Strike",
+     "value": 14
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132723.jpg",
+   "kind": "Leather"
+  },
+  "252484": {
+   "id": 252484,
+   "name": "Timbermaw Tunic",
+   "quality": "EPIC",
+   "slot": "Chest",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 187,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 18
+    },
+    {
+     "name": "Strength",
+     "value": 33
+    },
+    {
+     "name": "Critical Strike",
+     "value": 14
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132715.jpg",
+   "kind": "Leather"
+  },
+  "252561": {
+   "id": 252561,
+   "name": "Living Crown",
+   "quality": "EPIC",
+   "slot": "Head",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 152,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 18
+    },
+    {
+     "name": "Spell Damage",
+     "value": 25
+    },
+    {
+     "name": "Spell Healing",
+     "value": 73
+    },
+    {
+     "name": "Spirit",
+     "value": 14
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133134.jpg",
+   "kind": "Leather"
+  },
+  "252601": {
+   "id": 252601,
+   "name": "Supple Scorpid Sabatons",
+   "quality": "UNCOMMON",
+   "slot": "Feet",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 225,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 7
+    },
+    {
+     "name": "Stamina",
+     "value": 7
+    },
+    {
+     "name": "Spell Power",
+     "value": 15
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132547.jpg",
+   "kind": "Mail"
+  },
+  "252605": {
+   "id": 252605,
+   "name": "Black Dragonscale Helm",
+   "quality": "EPIC",
+   "slot": "Head",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 319,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 38
+    },
+    {
+     "name": "Agility",
+     "value": 21
+    },
+    {
+     "name": "Critical Strike",
+     "value": 14
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133077.jpg",
+   "kind": "Mail"
+  },
+  "252606": {
+   "id": 252606,
+   "name": "Pristine Scorpid Leggings",
+   "quality": "EPIC",
+   "slot": "Legs",
+   "level": 61,
+   "reqLevel": 56,
+   "armor": 344,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 18
+    },
+    {
+     "name": "Critical Strike",
+     "value": 14
+    },
+    {
+     "name": "Spell Power",
+     "value": 38
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/367075.jpg",
+   "kind": "Mail"
+  },
+  "260212": {
+   "id": 260212,
+   "name": "Bad Hat",
+   "quality": "RARE",
+   "slot": "Head",
+   "level": 56,
+   "reqLevel": 0,
+   "armor": 65,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 17
+    },
+    {
+     "name": "Spell Damage",
+     "value": 12
+    },
+    {
+     "name": "Spell Healing",
+     "value": 37
+    },
+    {
+     "name": "Spirit",
+     "value": 17
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133152.jpg",
+   "kind": "Cloth"
+  },
+  "263411": {
+   "id": 263411,
+   "name": "Idol of Shifting Tides",
+   "quality": "UNCOMMON",
+   "slot": "Relic",
+   "level": 16,
+   "reqLevel": 0,
+   "equips": [
+    "Equip: Reduces the mana cost of shapeshifting spells by 40."
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/134914.jpg",
+   "kind": "Idol"
+  },
+  "263412": {
+   "id": 263412,
+   "name": "Totem of Charged Flames",
+   "quality": "UNCOMMON",
+   "slot": "Relic",
+   "level": 10,
+   "reqLevel": 0,
+   "equips": [
+    "Equip: Reduces the mana cost of Flame Shock and Lightning Bolt by 5 Mana."
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/134919.jpg",
+   "kind": "Totem"
+  },
+  "270275": {
+   "id": 270275,
+   "name": "Cleansed Vilebranch Medallion",
+   "quality": "UNCOMMON",
+   "slot": "Trinket",
+   "level": 51,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Hit",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: +14 Attack Power. This effect is tripled in Forest and Grassland areas."
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133792.jpg",
+   "kind": "Miscellaneous"
+  },
+  "270276": {
+   "id": 270276,
+   "name": "Cleansed Vilebranch Icon",
+   "quality": "UNCOMMON",
+   "slot": "Trinket",
+   "level": 51,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Critical Strike",
+     "value": 7
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage and healing done by magical spells and effects by up to 8. This effect is tripled in Forest and Grassland areas."
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133791.jpg",
+   "kind": "Miscellaneous"
+  },
+  "272395": {
+   "id": 272395,
+   "name": "Assassin's Waistguard",
+   "quality": "EPIC",
+   "slot": "Waist",
+   "level": 60,
+   "reqLevel": 60,
+   "armor": 104,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 21
+    },
+    {
+     "name": "Stamina",
+     "value": 11
+    },
+    {
+     "name": "Hit",
+     "value": 20
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132515.jpg",
+   "kind": "Leather"
+  },
+  "272396": {
+   "id": 272396,
+   "name": "Shifter's Belt",
+   "quality": "EPIC",
+   "slot": "Waist",
+   "level": 60,
+   "reqLevel": 60,
+   "armor": 104,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 24
+    },
+    {
+     "name": "Strength",
+     "value": 14
+    },
+    {
+     "name": "Stamina",
+     "value": 11
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132505.jpg",
+   "kind": "Leather"
+  },
+  "272397": {
+   "id": 272397,
+   "name": "Ranger's Belt",
+   "quality": "EPIC",
+   "slot": "Waist",
+   "level": 60,
+   "reqLevel": 60,
+   "armor": 217,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 14
+    },
+    {
+     "name": "Agility",
+     "value": 24
+    },
+    {
+     "name": "Stamina",
+     "value": 11
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132514.jpg",
+   "kind": "Mail"
+  },
+  "272403": {
+   "id": 272403,
+   "name": "Valiant's Waistguard",
+   "quality": "EPIC",
+   "slot": "Waist",
+   "level": 60,
+   "reqLevel": 60,
+   "armor": 385,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 24
+    },
+    {
+     "name": "Strength",
+     "value": 14
+    },
+    {
+     "name": "Stamina",
+     "value": 11
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132522.jpg",
+   "kind": "Plate"
+  },
+  "272406": {
+   "id": 272406,
+   "name": "Channeler's Ring",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 65,
+   "reqLevel": 60,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 14
+    },
+    {
+     "name": "Hit",
+     "value": 10
+    },
+    {
+     "name": "Spell Power",
+     "value": 9
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133366.jpg",
+   "kind": "Miscellaneous"
+  },
+  "272407": {
+   "id": 272407,
+   "name": "Blessed Band of Light",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 65,
+   "reqLevel": 60,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Spell Damage",
+     "value": 10
+    },
+    {
+     "name": "Spell Healing",
+     "value": 31
+    },
+    {
+     "name": "Spirit",
+     "value": 8
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133402.jpg",
+   "kind": "Miscellaneous"
+  },
+  "272408": {
+   "id": 272408,
+   "name": "Cutthroat's Signet",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 65,
+   "reqLevel": 60,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 14
+    },
+    {
+     "name": "Stamina",
+     "value": 8
+    },
+    {
+     "name": "Hit",
+     "value": 10
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133343.jpg",
+   "kind": "Miscellaneous"
+  },
+  "272409": {
+   "id": 272409,
+   "name": "Ring of Awareness",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 65,
+   "reqLevel": 60,
+   "stats": [
+    {
+     "name": "Strength",
+     "value": 8
+    },
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Defense",
+     "value": 9
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133343.jpg",
+   "kind": "Miscellaneous"
+  },
+  "272429": {
+   "id": 272429,
+   "name": "Idol of Synthesis",
+   "quality": "RARE",
+   "slot": "Relic",
+   "level": 65,
+   "reqLevel": 60,
+   "equips": [
+    "Equip: Each of your heal over time effects on the target reduces the remaining cooldown on Swiftmend by 1 sec when you cast it."
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132848.jpg",
+   "kind": "Idol"
+  },
+  "272435": {
+   "id": 272435,
+   "name": "Libram of Law",
+   "quality": "RARE",
+   "slot": "Relic",
+   "level": 65,
+   "reqLevel": 60,
+   "equips": [
+    "Equip: Increases the damage of your Judgement ability by 4%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133736.jpg",
+   "kind": "Libram"
+  },
+  "272436": {
+   "id": 272436,
+   "name": "Libram of Economy",
+   "quality": "RARE",
+   "slot": "Relic",
+   "level": 65,
+   "reqLevel": 60,
+   "equips": [
+    "Equip: Reduces the Mana cost of your Holy Light ability by 5%."
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133743.jpg",
+   "kind": "Libram"
+  },
+  "272437": {
+   "id": 272437,
+   "name": "Adaptive Combat Assistant",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 65,
+   "reqLevel": 60,
+   "stats": [
+    {
+     "name": "Expertise",
+     "value": 11
+    }
+   ],
+   "equips": [
+    "Use: Absorbs 450 damage for 15 sec. If this shield expires before 15 sec, 90 to 110 Nature damage will be dealt to all enemies in melee range. (5 Min Cooldown)"
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/3610508.jpg",
+   "kind": "Miscellaneous"
+  },
+  "272438": {
+   "id": 272438,
+   "name": "Weakness Analyzer",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 65,
+   "reqLevel": 60,
+   "stats": [
+    {
+     "name": "Spell Power",
+     "value": 18
+    }
+   ],
+   "equips": [
+    "Use: Increases your critical strike chance with all spells and attacks by 5% for 20 sec or until you deal a non-periodic critical effect. (6 Min Cooldown)"
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/321487.jpg",
+   "kind": "Miscellaneous"
+  },
+  "272439": {
+   "id": 272439,
+   "name": "Serenity Field",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 65,
+   "reqLevel": 60,
+   "stats": [
+    {
+     "name": "Spell Damage",
+     "value": 7
+    },
+    {
+     "name": "Spell Healing",
+     "value": 21
+    }
+   ],
+   "equips": [
+    "Use: Increases Spirit by 72 for 15 sec. (6 Min Cooldown)"
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/465877.jpg",
+   "kind": "Miscellaneous"
+  },
+  "272440": {
+   "id": 272440,
+   "name": "Defender's Grip Stabilizer",
+   "quality": "RARE",
+   "slot": "Trinket",
+   "level": 65,
+   "reqLevel": 60,
+   "stats": [
+    {
+     "name": "Defense",
+     "value": 13
+    }
+   ],
+   "equips": [
+    "Use: Increases your Block chance by 8% for 15 sec. This effect is doubled in Strongholds and Cities. (6 Min Cooldown)"
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/4620673.jpg",
+   "kind": "Miscellaneous"
+  },
+  "275708": {
+   "id": 275708,
+   "name": "Ghansurok Hide Tunic",
+   "quality": "RARE",
+   "slot": "Chest",
+   "level": 61,
+   "reqLevel": 0,
+   "armor": 172,
+   "stats": [
+    {
+     "name": "Agility",
+     "value": 26
+    },
+    {
+     "name": "Stamina",
+     "value": 11
+    },
+    {
+     "name": "Nature Resistance",
+     "value": 15
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/132725.jpg",
+   "kind": "Leather"
+  },
+  "275736": {
+   "id": 275736,
+   "name": "Horn of Ve'han",
+   "quality": "RARE",
+   "slot": "Neck",
+   "level": 61,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Stamina",
+     "value": 10
+    },
+    {
+     "name": "Defense",
+     "value": 5
+    },
+    {
+     "name": "Hit",
+     "value": 13
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/134229.jpg",
+   "kind": "Miscellaneous"
+  },
+  "275738": {
+   "id": 275738,
+   "name": "Jereman's Bauble",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 61,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 11
+    },
+    {
+     "name": "Spell Power",
+     "value": 15
+    },
+    {
+     "name": "Spirit",
+     "value": 7
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133358.jpg",
+   "kind": "Miscellaneous"
+  },
+  "275740": {
+   "id": 275740,
+   "name": "Ring of Nature's Cycles",
+   "quality": "RARE",
+   "slot": "Finger",
+   "level": 61,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Spell Damage",
+     "value": 7
+    },
+    {
+     "name": "Spell Healing",
+     "value": 20
+    },
+    {
+     "name": "Health Per 5 Sec.",
+     "value": 9
+    },
+    {
+     "name": "Spirit",
+     "value": 14
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133353.jpg",
+   "kind": "Miscellaneous"
+  },
+  "275831": {
+   "id": 275831,
+   "name": "Highfeather Bangle",
+   "quality": "UNCOMMON",
+   "slot": "Finger",
+   "level": 58,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Intellect",
+     "value": 5
+    },
+    {
+     "name": "Agility",
+     "value": 12
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/133365.jpg",
+   "kind": "Miscellaneous"
+  },
+  "275837": {
+   "id": 275837,
+   "name": "Felflick's Fire Flicker",
+   "quality": "UNCOMMON",
+   "slot": "Ranged",
+   "level": 58,
+   "reqLevel": 0,
+   "stats": [
+    {
+     "name": "Spell Power",
+     "value": 8
+    },
+    {
+     "name": "Spell Piercing",
+     "value": 1
+    }
+   ],
+   "icon": "https://render.worldofwarcraft.com/forever-us/icons/56/135473.jpg",
+   "kind": "Wand"
+  },
+  "647": {
+   "id": 647,
+   "name": "Destiny",
+   "quality": "EPIC",
+   "slot": "Two-Hand",
+   "level": 57,
+   "reqLevel": 52,
+   "equips": [
+    "Chance on hit: Increases Strength by 200 for 10 sec."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_sword_19.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Sword"
+  },
+  "7539": {
+   "id": 7539,
+   "name": "Champion's Leggings",
+   "quality": "UNCOMMON",
+   "slot": "Legs",
+   "level": 48,
+   "reqLevel": 43,
+   "armor": 230,
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_pants_03.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Mail"
+  },
+  "944": {
+   "id": 944,
+   "name": "Elemental Mage Staff",
+   "quality": "EPIC",
+   "slot": "Two-Hand",
+   "level": 61,
+   "reqLevel": 56,
+   "stats": [
+    {
+     "name": "Fire Resistance",
+     "value": 20
+    },
+    {
+     "name": "Frost Resistance",
+     "value": 20
+    }
+   ],
+   "equips": [
+    "Equip: Increases damage done by Fire spells and effects by up to 36.",
+    "Equip: Increases damage done by Frost spells and effects by up to 36."
+   ],
+   "icon": "https://render.worldofwarcraft.com/classic1x-us/icons/56/inv_staff_07.jpg",
+   "data": "static-classic1x-us",
+   "kind": "Staff"
+  }
+ }
+}
