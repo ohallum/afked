@@ -98,6 +98,11 @@ func main() {
 			continue
 		}
 		terms := matchTerms(g.Name, append(append([]string{}, g.Aliases...), g.Search...))
+		// A creator's video names the game by any of its words, as the app
+		// reads it (keywords, modes, its own vocabulary): Call of Duty's
+		// "Modern Warfare 4", "Warzone" and "DMZ" (replay v0.94.8: a
+		// creator who also posted GTA 6 lost his MW4 videos).
+		cterms := creatorTerms(cat, g, terms)
 		var vids []sources.TopVideo
 		// The developer's own channel (catalog "youtube"), read the same
 		// way as creators' (QA v0.94.7-RC6: official channel feeds). A
@@ -141,9 +146,9 @@ func main() {
 			// YouTube's terms allow (QA v0.94.7: MrGM's Dec 1 Trading Post
 			// video left WoW's Watch on Dec 15, at 14 days).
 			ups := uploads(ch, now.AddDate(0, 0, -30))
-			shifted := postsOtherGames(cat, g, ups, terms)
+			shifted := postsOtherGames(cat, g, ups, cterms)
 			stock := repeatedDescs(ups)
-			dedicated := ch.Dedicated(g.ID, cat) && !shifted && !movedOn(cat, g, ups, terms)
+			dedicated := ch.Dedicated(g.ID, cat) && !shifted && !movedOn(cat, g, ups, cterms)
 			for _, v := range ups {
 				if shifted && stock[v.desc] {
 					// The channel's stock description ("Bosses Of Tarkov
@@ -158,7 +163,7 @@ func main() {
 				// unless the video names another game, or the channel has
 				// moved on (QA v0.94.6: Pestily's Path of Exile 2 builds
 				// on Escape from Tarkov's Watch).
-				names := titleNames(v.Title+" "+v.desc, terms)
+				names := titleNames(v.Title+" "+v.desc, cterms)
 				if !names && (!dedicated || otherGame(cat, g, v.Title, v.desc) != "") {
 					continue
 				}
@@ -295,7 +300,8 @@ func (c channel) Dedicated(gameID string, cat *catalog.Catalog) bool {
 // otherGame: the catalog game a video names, when it names one other than
 // g (and not g's own family): its full name, or an alias with a digit or in
 // capitals (PoE2, BG3, EFT), in the title or the start of the description.
-// A one-word name (Rust, Control) counts only in the title. "" when none.
+// A one-word name counts only in the title, and only from 7 letters
+// (Fortnite, Minecraft; not Rust, Squad, Control). "" when none.
 func otherGame(cat *catalog.Catalog, g *catalog.Game, title, desc string) string {
 	own := matchTerms(g.Name, append(append([]string{}, g.Aliases...), g.Search...))
 	for i := range cat.Games {
@@ -317,7 +323,13 @@ func otherGame(cat *catalog.Catalog, g *catalog.Game, title, desc string) string
 			}
 		}
 		full, short = notOwn(full, own), notOwn(short, own)
-		if titleNames(title+" "+desc, full) || titleNames(title, short) {
+		var long []string
+		for _, n := range short {
+			if len(n) >= 7 { // "Squad", "Rust", "Control" are ordinary words
+				long = append(long, n)
+			}
+		}
+		if titleNames(title+" "+desc, full) || titleNames(title, long) {
 			return o.Name
 		}
 	}
@@ -330,6 +342,19 @@ func notOwn(ts, own []string) []string {
 	var out []string
 	for _, t := range ts {
 		if !titleNames(t, own) {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// creatorTerms: the game's search terms plus the words the app reads as
+// naming it (catalog keywords, its vocabulary), 3+ letters, lowercased.
+func creatorTerms(cat *catalog.Catalog, g *catalog.Game, terms []string) []string {
+	out := append([]string{}, terms...)
+	all, _ := sources.GameTerms(cat, g) // not the profile's vocabulary: "meta" names no game
+	for _, t := range all {
+		if t = strings.ToLower(strings.TrimSpace(t)); len(t) >= 3 && !slices.Contains(out, t) {
 			out = append(out, t)
 		}
 	}
@@ -403,6 +428,7 @@ type upload struct {
 
 func get(u string, v any, cost int) error {
 	spent += cost
+	waits := 0
 	for {
 		resp, err := http.Get(u)
 		if err != nil {
@@ -415,6 +441,14 @@ func get(u string, v any, cost int) error {
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 		resp.Body.Close()
 		next, ok := nextKey(u, resp.StatusCode, string(body))
+		if !ok && resp.StatusCode == 429 && waits < 2 {
+			// Too many requests a minute, not the day's quota (runs
+			// 50419831583 and 50421116436 both stopped on a 429 with
+			// units left): wait and try once or twice more.
+			waits++
+			time.Sleep(30 * time.Second)
+			continue
+		}
 		if !ok {
 			return fmt.Errorf("HTTP %d", resp.StatusCode)
 		}

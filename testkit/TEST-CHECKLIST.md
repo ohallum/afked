@@ -556,3 +556,14 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI, search pag
    - WoW Forever's Discover has "Coming up · Winter Veil · reported by Game Rant · no official date yet" even after Game Rant's story has been read.
    - PUBG's Watch shows "Only N current videos…" whenever its page has fewer than 8, with N equal to what the page shows.
 12. RC6 (RC5 failed on PUBG's line). PUBG Watch at 627 px, scrolled to the bottom, reads "Only 6 current videos and 2 Shorts about PUBG: BATTLEGROUNDS in the last 30 days.", with the numbers matching the page. CS2 reads "Only 7 current videos and 2 Shorts" if its page shows 7 and 2. Fortnite, Roblox, Overwatch 2 and Marvel Rivals have no line.
+
+## BI. v0.94.8 RC1: Watch (second key, Tarkov, empty-page line, hover, official channels)
+Pre-ship pass (ACCEPTANCE_RULES.md). Screenshots from the running UI at 627 px:
+1. **Escape from Tarkov › Watch:** no Pestily video, no "Sorc Varashta", "HCSSF" or "POE2" anywhere on the page or behind "See all". LVNDMARK, Glorious_E and search results stay.
+2. **Split Fiction › Watch:** either current English videos, or the line "None of the N videos AFKed found about Split Fiction can go on this page: …" with its reasons, above the three YouTube and Twitch links. Never a blank page under the chips.
+3. **Hover:** on any Watch video row or card, a tooltip shows the full title, "<channel> · <views> · posted <Mon D>", and "Click to watch on YouTube". It disappears when the pointer leaves. No other content (Discover, Updates) gained tooltips.
+4. **Official channel:** on a game with a developer channel (Dota 2, Apex Legends, Marvel Rivals), Watch's Official chip lists the developer's video. At most one official video in the main list.
+5. **Thin games:** record Watch's count for the 8 QA flagged in v0.94.7-RC6 and for PUBG, CS2, WoW Forever. Each page either lists 8+ or shows "Only N current videos…" with the links.
+6. **WoW Forever › Watch:** lists 8+ videos from the last 14 days. MrGM's Dec 1 Trading Post video does **not** come back: a game with 8+ good videos in 14 days shows 14 days (founder rule, 2026-12-17); the 30-day reach is only for thinner games. Record what MrGM videos show.
+7. **VALORANT, Call of Duty, Fortnite › Watch:** TenZ, tarik, Metaphor, Ali-A, SypherPK still listed as before (the boilerplate rule must not drop dedicated creators).
+8. Everything from BH still holds (Left 4 Dead, Dark Souls Remastered, honest search line, Coming up "Started", PUBG line at 627 px). Zero exits.

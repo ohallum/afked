@@ -245,3 +245,25 @@ func TestOfficialChannelsShared(t *testing.T) {
 		}
 	}
 }
+
+// Replay v0.94.8: Call of Duty creators who also posted GTA 6 lost their
+// "MODERN WARFARE 4 …" and DMZ videos; "Solo vs Squad" read as Squad.
+func TestCreatorTermsKeepTheGamesModes(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := cat.LookupKey("steam-1938090")
+	ct := creatorTerms(cat, g, matchTerms(g.Name, g.Aliases))
+	for _, title := range []string{"MODERN WARFARE 4 New UPDATE PATCH NOTES!", "WARZONE: New META UPDATE Explained!"} {
+		if !titleNames(title, ct) {
+			t.Errorf("%q doesn't name Call of Duty", title)
+		}
+	}
+	if o := otherGame(cat, g, "#1 Solo vs Squad Player - BEST MnK POV", ""); o != "" {
+		t.Errorf("Squad read as another game: %q", o)
+	}
+	if o := otherGame(cat, g, "GTA 6 LIBERTY CITY UPDATE...", ""); o == "" {
+		t.Error("GTA 6 not read as another game")
+	}
+}

@@ -285,3 +285,11 @@ The cap now counts articles, not items, and a junk headline takes no place. A pe
 - drops videos labelled in another language (GTA V's Bangla Shinchan videos, a Spanish Apex leak, a German Diablo IV video).
 
 These came early from the v0.94.8 Watch work, approved by the founder on 2026-12-17. Tests: `TestGeneralSiteCapCountsArticles`, `TestWatchWidensToThirtyDaysThenSaysSo`, `TestWatchPageShowsAtLeastTen`, `TestWatchSkipsVideosLabelledAnotherLanguage`, `TestDeveloperSaysLive`.
+
+## R19. A channel is judged by what it posts now; a stock description is not evidence (QA v0.94.6 and v0.94.7-RC6, 2026-12-18)
+Pestily is listed for Escape from Tarkov. Since Dec 12 he has posted Path of Exile 2 builds, each with the same "Bosses Of Tarkov … #tarkov #eft" description, and they filled Tarkov's Watch. Shown on Escape from Tarkov (Pestily), WoW (Venruki's "POE2 LA" stream), Call of Duty (creators' GTA 6 videos) and Overwatch 2 (Jay3's Marvel Rivals video): 4 games, so the rule is generalized.
+- Once a channel posts a title that names another game and not this one, a description it repeats on several videos says nothing about any of them: the title decides (app and job).
+- A channel that only covers its game keeps its description as a sign (TenZ's VALORANT clips "hush gamer").
+- Another game counts only by a name that can't be an ordinary word: two or more words, a digit, or capitals (POE2, Path of Exile 2). "Solo vs Squad" is not Squad.
+- An empty Watch page says why, by reason. A blank page is never an answer (R16 applied to Watch).
+Tests: `TestChannelBoilerplateDoesNotMakeAVideoRelevant`, `TestDedicatedChannelThatMovedOn`, `TestEmptyWatchSaysWhy`. Check: the release replay counts each game's Watch videos and lists every game whose count changed.
