@@ -267,3 +267,28 @@ func TestCreatorTermsKeepTheGamesModes(t *testing.T) {
 		t.Error("GTA 6 not read as another game")
 	}
 }
+
+// Job draft v0.94.8: Diablo III's creators' Diablo 4 and Path of Exile 2
+// videos, and @Diablo's Diablo IV trailer, replaced its Diablo 3 videos.
+// A title naming another game, not this one, leaves; "Modern Warfare 4"
+// names Call of Duty itself.
+func TestTitleNamingAnotherGameLeaves(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	d3 := cat.LookupKey("bnet-diablo3")
+	terms := matchTerms(d3.Name, append(append([]string{}, d3.Aliases...), d3.Search...))
+	for _, title := range []string{"Diablo 4 Season 16 Ultimate Guide", "Path of Exile 2 Patch Notes!", "Diablo IV: Season of Tyrael's Gambit"} {
+		if otherGame(cat, d3, title, "") == "" || titleNames(title, terms) {
+			t.Errorf("%q stays on Diablo III", title)
+		}
+	}
+	if titleNames("Season 40 DMO Magic Missile GR150 - Diablo 3", terms) == false {
+		t.Error("a Diablo 3 title doesn't name Diablo III")
+	}
+	cod := cat.LookupKey("steam-1938090")
+	if o := otherGame(cat, cod, "MODERN WARFARE 4 New UPDATE & More CONTENT REMOVED", ""); o != "" {
+		t.Errorf("MW4 read as another game than Call of Duty: %q", o)
+	}
+}

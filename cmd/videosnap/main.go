@@ -126,6 +126,9 @@ func main() {
 				if !only && !titleNames(v.Title+" "+v.desc, terms) {
 					continue
 				}
+				if otherGame(cat, g, v.Title, "") != "" && !titleNames(v.Title, terms) {
+					continue // @Diablo is listed for Diablo III but posts Diablo IV
+				}
 				v.Official, v.Via = true, "official"
 				vids = append(vids, v.TopVideo)
 			}
@@ -166,6 +169,9 @@ func main() {
 				names := titleNames(v.Title+" "+v.desc, cterms)
 				if !names && (!dedicated || otherGame(cat, g, v.Title, v.desc) != "") {
 					continue
+				}
+				if otherGame(cat, g, v.Title, "") != "" && !titleNames(v.Title, terms) {
+					continue // the title names another game, not this one ("Diablo 4 Season 16" on Diablo III)
 				}
 				v.Official = isOfficial(h, ch.Title, g.Name)
 				v.Via = "creator"
@@ -352,7 +358,7 @@ func notOwn(ts, own []string) []string {
 // naming it (catalog keywords, its vocabulary), 3+ letters, lowercased.
 func creatorTerms(cat *catalog.Catalog, g *catalog.Game, terms []string) []string {
 	out := append([]string{}, terms...)
-	all, _ := sources.GameTerms(cat, g) // not the profile's vocabulary: "meta" names no game
+	all := g.Keywords // not franchise words or the profile's vocabulary: "meta" names no game
 	for _, t := range all {
 		if t = strings.ToLower(strings.TrimSpace(t)); len(t) >= 3 && !slices.Contains(out, t) {
 			out = append(out, t)
