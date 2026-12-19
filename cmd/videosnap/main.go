@@ -437,7 +437,13 @@ func keysFrom(ks ...string) []string {
 // key is left, the same request with the next key. Anything else (a bad
 // request, a key that is wrong) is not retried.
 func nextKey(u string, status int, body string) (string, bool) {
-	if status != 403 || !strings.Contains(body, "quotaExceeded") && !strings.Contains(body, "dailyLimitExceeded") {
+	// Quota comes back as 403 quotaExceeded, and sometimes as 429 (run
+	// 50419831583 stopped at 71 searches on a 429 with key 2 unused).
+	quota := strings.Contains(body, "quotaExceeded") || strings.Contains(body, "dailyLimitExceeded") || strings.Contains(body, "rateLimitExceeded")
+	if !(status == 403 && quota || status == 429) {
+		if status != 200 {
+			fmt.Fprintf(os.Stderr, "HTTP %d: %.200s\n", status, strings.Join(strings.Fields(body), " "))
+		}
 		return "", false
 	}
 	i := slices.Index(keys, key)

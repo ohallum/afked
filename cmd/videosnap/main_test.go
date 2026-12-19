@@ -165,6 +165,11 @@ func TestSecondKeyTakesOverOnQuota(t *testing.T) {
 	if _, ok := nextKey("https://x/search?q=a&key=AAA", 403, `{"reason":"forbidden"}`); ok {
 		t.Error("a 403 that is not quota moved to the next key")
 	}
+	keys, key = []string{"AAA", "BBB"}, "AAA"
+	if u, ok := nextKey("https://x/search?q=a&key=AAA", 429, `{"error":{"code":429}}`); !ok || u != "https://x/search?q=a&key=BBB" {
+		t.Fatalf("a 429 on key 1 didn't move to key 2: %q %v", u, ok)
+	}
+	keys, key = []string{"AAA", "BBB"}, "AAA"
 	u, ok := nextKey("https://x/search?q=a&key=AAA", 403, quota)
 	if !ok || u != "https://x/search?q=a&key=BBB" || key != "BBB" {
 		t.Fatalf("quota on key 1: %q %v key=%s", u, ok, key)
