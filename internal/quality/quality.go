@@ -201,6 +201,24 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 			}
 			add(RUpdateFirst, "Discover: the latest update (%q) isn't the first block", what)
 		}
+		// "No patch feed" while Coming up shows the developer's own item
+		// as started is a contradiction (QA v0.94.8-RC1: Diablo III's
+		// Season 41, started Dec 18, under "No patch feed for Diablo III").
+		noFeed := false
+		for _, l := range screens[0].Content {
+			if strings.HasPrefix(l, "No patch feed for ") {
+				noFeed = true
+			}
+		}
+		if noFeed {
+			today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+			for _, u := range briefing.ComingUp(b, now) {
+				if !u.Reported && !u.Start.After(today) {
+					add(RUpdateFirst, "Discover says no patch feed while Coming up shows the developer's %q as started", clip(u.Name))
+					break
+				}
+			}
+		}
 	}
 	var shown strings.Builder // everything on every screen
 	for _, sc := range screens {

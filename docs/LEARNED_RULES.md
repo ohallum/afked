@@ -293,3 +293,10 @@ Pestily is listed for Escape from Tarkov. Since Dec 12 he has posted Path of Exi
 - Another game counts only by a name that can't be an ordinary word: two or more words, a digit, or capitals (POE2, Path of Exile 2). "Solo vs Squad" is not Squad.
 - An empty Watch page says why, by reason. A blank page is never an answer (R16 applied to Watch).
 Tests: `TestChannelBoilerplateDoesNotMakeAVideoRelevant`, `TestDedicatedChannelThatMovedOn`, `TestEmptyWatchSaysWhy`. Check: the release replay counts each game's Watch videos and lists every game whose count changed.
+
+## R20. Time-triggered losses are checked at the clocks QA will use (QA v0.94.8-RC1, 2026-12-18)
+Diablo III's Latest update card ("Season 41: Eternal Conflict", posted Nov 27 CT, "begins on December 18") turned into "No patch feed" at 01:00 UTC on Dec 19, 21 days after the post: the card's three-week window counted from the post, not from the day the content went live. The same rule was in v0.94.7. My release replay ran at 00:45 UTC and compared RC6 and RC1 code at the same clock, so a clock-triggered loss showed in neither.
+- A developer post that announces a start date counts its three weeks from that date.
+- "No patch feed" under a developer item Coming up shows as started is a quality-gate finding (R10).
+- Release check, added to R17: replay the previous RC at the clock of its own QA pass and the new code at the current clock **and** at +1 and +3 days; list every game whose Latest update card, tab row or Coming up row is lost, and say why (code, time or data).
+Tests: `TestAnnouncedUpdateStaysThreeWeeksFromItsStart`, `TestNoPatchFeedUnderAStartedItem`.

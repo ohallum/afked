@@ -568,3 +568,4 @@ From RC2: run **USE-KIT-WATCH-DATA.cmd** first, then quit AFKed from its tray ic
 6. **WoW Forever › Watch:** lists 8+ videos from the last 14 days. MrGM's Dec 1 Trading Post video does **not** come back: a game with 8+ good videos in 14 days shows 14 days (founder rule, 2026-12-17); the 30-day reach is only for thinner games. Record what MrGM videos show.
 7. **VALORANT, Call of Duty, Fortnite › Watch:** TenZ, tarik, Metaphor, Ali-A, SypherPK still listed as before (the boilerplate rule must not drop dedicated creators).
 8. Everything from BH still holds (Left 4 Dead, Dark Souls Remastered, honest search line, Coming up "Started", PUBG line at 627 px). Zero exits.
+9. **RC2, Diablo III › Discover:** "Latest update · Sat Nov 28 / Season 41: Eternal Conflict / Diablo III Season 41 begins on December 18…" as the first block, at any time through Jan 8. No "No patch feed" line on any game that had a Latest update card on RC6.

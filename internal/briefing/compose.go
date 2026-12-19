@@ -2177,7 +2177,7 @@ func (b Briefing) TopPatch() *Story {
 	for _, list := range [][]Story{b.Stories, b.Announced} {
 		for i := range list {
 			s := &list[i]
-			if s.OtherTitle || s.Sponsored || s.Published.IsZero() || isVideo(*s) || !isOfficial(*s) || Junk(*s) || b.Generated.Sub(s.Published) > 21*24*time.Hour {
+			if s.OtherTitle || s.Sponsored || s.Published.IsZero() || isVideo(*s) || !isOfficial(*s) || Junk(*s) || b.Generated.Sub(liveFrom(*s, b.Generated)) > 21*24*time.Hour {
 				continue
 			}
 			switch intel.TypeOf(s.Item) {
@@ -2202,6 +2202,22 @@ var (
 	reLiveUpdate    = regexp.MustCompile(`(?i)\bupdate\b.{0,30}\b(available|live|out now|is here)\b|\b(available now|now live|is live|out now)\b`)
 	reNotUpdatePost = regexp.MustCompile(`(?i)\b(tennogen|customi[sz]ations?|cosmetics?|skins?|store|shop|packs?|soundtrack|bundles?|wallpapers?|merch|cosplay|devstream|livestream|stream|recap|fan art|art contest|giveaway|sale|discount|interview|podcast|survey)\b`)
 )
+
+// liveFrom: when a developer post's content is live: the start date it
+// announces ("Diablo III Season 41 begins on December 18"), when that is
+// after the post, else the post's own date. Three weeks count from then
+// (QA v0.94.8-RC1: Diablo III's Season 41 post, from Nov 27, left the
+// Latest update card at 21 days, on the evening the season began).
+func liveFrom(s Story, now time.Time) time.Time {
+	loc := now.Location()
+	if loc == nil {
+		loc = time.UTC
+	}
+	if start, ok := announcedStart(s, loc); ok && start.After(s.Published) {
+		return start
+	}
+	return s.Published
+}
 
 // sameGamePost: two posts are about the same update when both come from
 // the same source or the developer.
