@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-20: v0.94.8 promoted; v0.94.9 (polish) prepared
+- **v0.94.8 RC3 passed pre-ship QA** (28/29 Watch strict, no regression) and is on main as `5f708eae`, exactly what QA tested. What's new gained the Latest update card fixes; the canvas has the 2026-12-20 captures.
+- **v0.94.9, one theme (polish):** smooth side-menu slide (5 ms a frame instead of 45 on CI's Windows machine), GTA V's Watch freed from GTA 6 walkthroughs, R21.stable blocking, accent-insensitive search. RC1 after the Dec 21 2 AM CT search so the kit carries GTA V's data; proof of the slide is QA's screen recording from the running app.
+
 ## 2026-12-18: v0.94.8 RC1 (Watch), after v0.94.7 passed pre-ship QA and reached main
 - **Added:** a second free YouTube key used when the first runs out; 140 searches a day (was 55), thinnest Watch pages first; the developer's own channel read like a creator's; an empty Watch page says why; hovering a Watch video shows its full title, channel, views and day.
 - **Fixes:** Pestily's Path of Exile 2 builds off Tarkov's Watch (app and job; R19); creators' videos kept 30 days in the job's file; more other-language titles left out.
