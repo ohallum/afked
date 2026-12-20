@@ -134,6 +134,18 @@ func gear(cx, cy float64, c Color) []Op {
 	return append(ops, Op{Kind: OpRoundRect, X: cx - 1.8, Y: cy - 1.8, W: 3.6, H: 3.6, Radius: 1.8, Fill: c})
 }
 
+// WithDrawer: base (built with the drawer closed) with the drawer layered
+// at st.DrawerT. A slide frame costs the drawer alone, not a whole page
+// build (founder, 2026-12-19: "the sidebar slider is still choppy when it
+// slides out"). base is not changed.
+func WithDrawer(base Layout, b briefing.Briefing, st UIState, m Measurer) Layout {
+	L := base
+	L.Top = append([]Op(nil), base.Top...)
+	L.Hits = append([]Hit(nil), base.Hits...)
+	addDrawer(&L, b, st, m)
+	return L
+}
+
 // addDrawer layers the navigation drawer over a built layout. st.DrawerT
 // (0..1, eased by the overlay) slides it in. Its hits come first; any other
 // click closes it.

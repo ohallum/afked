@@ -303,3 +303,40 @@ func TestQATop30SearchedFirst(t *testing.T) {
 		t.Errorf("%d games (Top-30 minus Oblivion's N/A... keep the list as QA scores it)", len(qaTop30))
 	}
 }
+
+// QA v0.94.8-RC3: GTA V's Watch stayed at 5 while a channel listed for it
+// posted GTA 6 walkthroughs ("GTA 6 Mission #88 - Sunset") that took 10 of
+// its 16 kept videos. A title is about the game its longest name names.
+func TestTitleAboutByItsLongestName(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	terms := func(k string) (*catalog.Game, []string) {
+		g := cat.LookupKey(k)
+		return g, creatorTerms(cat, g, matchTerms(g.Name, append(append([]string{}, g.Aliases...), g.Search...)))
+	}
+	gta5, t5 := terms("steam-271590")
+	for title, want := range map[string]bool{
+		"GTA 6 Mission #88 - Sunset (Chapter 4) [Full Walkthrough - PS5 4K]": true,
+		"GTA 6 TRAIN VS GTA 5 VS TEARDOWN - WHICH IS BEST":                   false,
+		"There's a NEW Prison in GTA 5!":                                     false,
+		"GTA Online Weekly Update - December 9th":                            false,
+	} {
+		if got := aboutOther(cat, gta5, title, t5); got != want {
+			t.Errorf("GTA V, %q: about another game %v, want %v", title, got, want)
+		}
+	}
+	poe2, tp2 := terms("ggg-poe2")
+	if aboutOther(cat, poe2, "Path of Exile 2 league start build", tp2) {
+		t.Error("a Path of Exile 2 title read as another game on Path of Exile 2")
+	}
+	d3, td3 := terms("bnet-diablo3")
+	if !aboutOther(cat, d3, "Diablo 4 Season 16 Ultimate Guide", td3) || aboutOther(cat, d3, "Season 40 DMO Magic Missile GR150 - Diablo 3", td3) {
+		t.Error("Diablo III: Diablo 4 kept or Diablo 3 dropped")
+	}
+	cod, tc := terms("steam-1938090")
+	if aboutOther(cat, cod, "#1 Solo vs Squad Player - BEST MnK POV", tc) || aboutOther(cat, cod, "MODERN WARFARE 4 New UPDATE", tc) {
+		t.Error("Call of Duty: Squad or MW4 read as another game")
+	}
+}
