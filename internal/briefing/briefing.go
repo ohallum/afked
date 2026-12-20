@@ -1079,15 +1079,22 @@ func build(in Input) Briefing {
 	// Forbidden West, God of War Ragnarök, Celeste).
 	// The newest one: the history sample showed TLOU's v1.1.4 (Jan 2025)
 	// while v1.1.5 (Jul 2025) was its last patch.
+	// Only a post the card would show, by TopPatch's own test: Lethal
+	// Company's newest posts ("Version 80 Beta!", "Version 80 - The
+	// Blooming Update") aren't, so its card lost "V72 Bug fix patch" once
+	// three videos came (CI RC3, R21).
 	var newest []sources.Item
 	for _, it := range earlierCands {
-		if it.Official && it.Category == sources.CatPatch && !intel.JunkHeadline(it.Title) && (len(newest) == 0 || it.Published.After(newest[0].Published)) {
+		if !it.Official || it.Category != sources.CatPatch && it.Category != sources.CatUpdate || intel.JunkHeadline(it.Title) || len(newest) > 0 && !it.Published.After(newest[0].Published) {
+			continue
+		}
+		if cardable(Story{Item: it}) {
 			newest = []sources.Item{it}
 		}
 	}
 	onPage := false
 	for _, st := range b.Stories {
-		if st.Official && st.Category == sources.CatPatch && len(newest) > 0 && !st.Published.Before(newest[0].Published) {
+		if st.Official && cardable(st) && len(newest) > 0 && !st.Published.Before(newest[0].Published) {
 			onPage = true
 		}
 	}

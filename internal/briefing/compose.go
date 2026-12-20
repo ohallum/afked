@@ -2121,6 +2121,19 @@ var reUpdateTitle = regexp.MustCompile(`(?i)\b(patch(es)?( notes)?|hotfix(es)?|u
 // patch, else the newest post that is an update of the game: its own
 // notes or hotfixes, from the developer or the press (WoW Forever's
 // hotfixes are Wowhead's), in the stories or the developer's recent posts.
+// cardable: a story TopPatch's first pass would take (an update-titled,
+// dated post that isn't a video, trailer, store page, esports or junk).
+func cardable(s Story) bool {
+	if s.OtherTitle || s.Sponsored || s.Published.IsZero() || isVideo(s) || !reUpdateTitle.MatchString(s.Title) || Junk(s) {
+		return false
+	}
+	switch intel.TypeOf(s.Item) {
+	case intel.TypeTrailer, intel.TypeVideo, intel.TypeStore, intel.TypeEsports, intel.TypePlatform:
+		return false
+	}
+	return true
+}
+
 func (b Briefing) TopPatch() *Story {
 	best := b.LatestPatch
 	if best != nil && best.OtherTitle {

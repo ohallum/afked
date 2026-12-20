@@ -56,6 +56,18 @@ func TestNewStoriesDoNotPushTheDevelopersWordOff(t *testing.T) {
 			}
 			return ""
 		}},
+		{"Lethal Company", "steam-1966720", []sources.Item{
+			steam("h", "Version 80 - The Blooming Update", sources.CatUpdate, time.Date(2026, 4, 5, 18, 0, 0, 0, time.UTC), "Version 80 is out."),
+			steam("i", "Version 80 Beta!", sources.CatPatch, time.Date(2026, 3, 30, 18, 0, 0, 0, time.UTC), "Try the beta."),
+			steam("j", "Handy Patch V73", sources.CatPatch, time.Date(2025, 10, 4, 18, 0, 0, 0, time.UTC), "Fixed several bugs."),
+			steam("k", "V72 Bug fix patch", sources.CatPatch, time.Date(2025, 6, 5, 18, 0, 0, 0, time.UTC), "Fixed bugs."),
+		}, func(b Briefing) string {
+			// CI RC3 (R21): the card lost its patch once three videos came.
+			if b.TopPatch() == nil {
+				return "no latest update card"
+			}
+			return ""
+		}},
 		{"Frostpunk 2", "steam-1601580", []sources.Item{
 			steam("f", "The Surge: Third Expansion Arrives December 14th", "event", time.Date(2026, 11, 2, 17, 59, 0, 0, time.UTC), "The Surge, the third expansion for Frostpunk 2, arrives on December 14th."),
 			steam("g", "Hotfix 1.7.0 ver. 698730", sources.CatPatch, time.Date(2026, 12, 15, 14, 12, 0, 0, time.UTC), "We are preparing a bigger hotfix."),
