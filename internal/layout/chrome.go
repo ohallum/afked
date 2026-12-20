@@ -458,6 +458,10 @@ func finishChrome(L *Layout, st UIState, m Measurer) {
 			tipHit, haveTip = h, true
 		}
 	}
+	if !haveTip && !st.NoTip && st.Hover.Action != ActNone {
+		contentTip(L, st, m)
+		return
+	}
 	if !haveTip || st.NoTip {
 		return
 	}
@@ -473,6 +477,55 @@ func finishChrome(L *Layout, st UIState, m Measurer) {
 	L.Top = append(L.Top,
 		Op{Kind: OpRoundRect, X: x, Y: y, W: tw, H: th, Radius: 6, Fill: TokBrandGraphite, Border: T.PanelBorder, HasBorder: true},
 		Op{Kind: OpText, X: x + 8, Y: y + 5, Text: tipHit.Tip, Font: f, Color: T.Text})
+}
+
+// contentTip: the tooltip of a hovered content hit that has one
+// (ContentTip), placed under it where it is on screen (above it in the
+// lower half), wrapped to at most 460 px.
+func contentTip(L *Layout, st UIState, m Measurer) {
+	T := Theme
+	var h Hit
+	ok := false
+	for _, c := range L.Hits {
+		if c.InContent && c.ContentTip && c.Tip != "" && c.Action == st.Hover.Action && c.Index == st.Hover.Index {
+			h, ok = c, true
+			break
+		}
+	}
+	if !ok {
+		return
+	}
+	scroll := math.Max(0, math.Min(st.Scroll, L.MaxScroll))
+	top := h.Y + L.ViewY - scroll
+	if top+h.H <= L.ViewY || top >= L.ViewY+L.ViewH {
+		return // scrolled out of view
+	}
+	f := FontSmall
+	maxW := math.Min(460, L.W-12)
+	var lines []string
+	for i, part := range strings.Split(h.Tip, "\n") {
+		n := 3
+		if i > 0 {
+			n = 1
+		}
+		lines = append(lines, Wrap(m, part, f, maxW-16, n)...)
+	}
+	tw := 0.0
+	for _, ln := range lines {
+		tw = math.Max(tw, m.Width(ln, f))
+	}
+	tw += 16
+	th := float64(len(lines))*lineH(f) + 10
+	x := h.X + 12
+	x = math.Max(6, math.Min(x, L.W-tw-6))
+	y := top + h.H + 4
+	if top > L.ViewY+L.ViewH/2 {
+		y = top - th - 4
+	}
+	L.Top = append(L.Top, Op{Kind: OpRoundRect, X: x, Y: y, W: tw, H: th, Radius: 6, Fill: TokBrandGraphite, Border: T.PanelBorder, HasBorder: true})
+	for i, ln := range lines {
+		L.Top = append(L.Top, Op{Kind: OpText, X: x + 8, Y: y + 5 + float64(i)*lineH(f), Text: ln, Font: f, Color: T.Text})
+	}
 }
 
 // FocusOrder lists the keyboard-reachable controls in reading order

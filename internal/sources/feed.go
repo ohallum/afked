@@ -487,6 +487,10 @@ func MentionsAny(text string, keywords []string) bool {
 		if k = normWords(k); k != "" && strings.Contains(t, " "+k+" ") {
 			return true
 		}
+		// A hashtag runs a name's words together (#escapefromtarkov).
+		if c := strings.ReplaceAll(k, " ", ""); c != k && len(c) >= 8 && strings.Contains(t, " "+c+" ") {
+			return true
+		}
 	}
 	return false
 }

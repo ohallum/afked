@@ -10,14 +10,31 @@ K="dist/AFKed-test-kit-v${VERSION}"
 rm -rf "$K" "$K.zip"
 mkdir -p "$K"
 cp dist/AFKed.exe testkit/TEST-CHECKLIST.md testkit/RESULTS-TEMPLATE.md testkit/RUN-SELFTEST.cmd "$K/"
-(cd "$K" && sha256sum AFKed.exe > SHA256SUMS.txt)
+# The candidate's Watch data (QA, 2026-12-18): the gate checks it on the
+# running app from the kit, never from afked.ai. Generated here, not
+# tracked, so the cleaning sweep's script list stays as it is.
+cp site/public/data/top-videos.json "$K/top-videos.json"
+printf '%s\r\n' '@echo off' \
+  'rem Points AFKed'"'"'s Watch at this kit'"'"'s video data (top-videos.json) instead of afked.ai.' \
+  'rem Nothing else changes. STOP-KIT-WATCH-DATA.cmd goes back to afked.ai.' \
+  'if not exist "%LOCALAPPDATA%\AFKed" mkdir "%LOCALAPPDATA%\AFKed"' \
+  'copy /y "%~dp0top-videos.json" "%LOCALAPPDATA%\AFKed\top-videos.test.json" >nul' \
+  'echo AFKed now reads Watch videos from this kit. Quit AFKed from its tray icon and start it again.' \
+  'pause' > "$K/USE-KIT-WATCH-DATA.cmd"
+printf '%s\r\n' '@echo off' \
+  'rem Back to afked.ai for Watch videos.' \
+  'del /q "%LOCALAPPDATA%\AFKed\top-videos.test.json" 2>nul' \
+  'echo AFKed reads Watch videos from afked.ai again. Quit AFKed from its tray icon and start it again.' \
+  'pause' > "$K/STOP-KIT-WATCH-DATA.cmd"
+(cd "$K" && sha256sum AFKed.exe top-videos.json > SHA256SUMS.txt)
 cat > "$K/BUILD-INFO.txt" <<INFO
 AFKed test build
 Version:   ${VERSION}
 Commit:    ${COMMIT}$(git diff --quiet || echo " (dirty)")
 Go:        $(go version | awk '{print $3}') (stdlib only, no third-party modules)
 Target:    windows/amd64, GUI subsystem
-SHA-256:   $(cut -d' ' -f1 "$K/SHA256SUMS.txt")
+SHA-256:   $(grep AFKed.exe "$K/SHA256SUMS.txt" | cut -d' ' -f1)
+Watch data: top-videos.json, $(python3 -c "import json,sys;d=json.load(open('$K/top-videos.json'));print(max(s['updated'] for s in d.values() if s.get('updated'))[:16].replace('T',' ')+' UTC')" 2>/dev/null) (run USE-KIT-WATCH-DATA.cmd to use it)
 Reproduce: git checkout ${COMMIT} && VERSION=${VERSION} ./scripts/build.sh
 Signing:   UNSIGNED test build. Windows SmartScreen will warn ("More info" > "Run anyway").
 INFO

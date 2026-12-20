@@ -23,6 +23,12 @@ type DataFile struct {
 	Client   *http.Client
 	Disabled func(id string) bool
 	ID       string // registry/kill-switch id
+	// Override: a local file used instead of URL when it exists, and never
+	// fetched or replaced (QA, 2026-12-18: a release candidate's Watch data
+	// is checked on the running app from the test kit, without changing
+	// afked.ai). Empty: off. Deleting the file turns it off on next read.
+	Override string
+	Logf     func(format string, args ...any)
 
 	mu         sync.Mutex
 	data       []byte
@@ -30,6 +36,7 @@ type DataFile struct {
 	loaded     bool
 	refreshing bool
 	failedAt   time.Time
+	overriding bool
 }
 
 // Bytes returns the cached file (nil when none yet), refreshing it in the
@@ -40,6 +47,16 @@ func (d *DataFile) Bytes() []byte {
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	if d.Override != "" {
+		if b, err := os.ReadFile(d.Override); err == nil && len(b) > 0 {
+			if d.Logf != nil && !d.overriding {
+				d.Logf("%s: using the local file %s, not %s", d.ID, d.Override, d.URL)
+			}
+			d.overriding = true
+			return b
+		}
+		d.overriding = false
+	}
 	if !d.loaded {
 		d.loaded = true
 		if b, err := os.ReadFile(d.Path); err == nil && len(b) > 0 {

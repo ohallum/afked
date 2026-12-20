@@ -537,6 +537,46 @@ func Build(in Input) Briefing {
 	return b
 }
 
+// channelBoilerplate: video descriptions a channel repeats on two or more
+// videos (key: source + description), for a channel that has also posted a
+// video whose title names another game. A channel that only covers this
+// game keeps its stock description as a sign (TenZ's and tarik's VALORANT
+// clips, "hush gamer", stay); one that has moved on doesn't (Pestily's
+// "…PLAYED POE2" beside "Rank 91 | Sorc Varashta Build" on Tarkov).
+func channelBoilerplate(items []sources.Item, terms, other []string) map[string]bool {
+	var plain []string
+	for _, o := range other {
+		if strings.HasPrefix(o, sources.SiblingMark) || strings.HasPrefix(o, sources.OwnMark) {
+			continue
+		}
+		// A name that can't be an ordinary word: two words or more, a
+		// digit, or capitals (POE2, Path of Exile 2, EFT). "Squad" and
+		// "Rust" in "Solo vs Squad" say nothing (QA replay v0.94.8).
+		if strings.Contains(o, " ") || strings.ContainsAny(o, "0123456789") || len(o) >= 3 && strings.ToUpper(o) == o {
+			plain = append(plain, o)
+		}
+	}
+	movedOn := map[string]bool{}
+	for _, it := range items {
+		if it.Kind == "video" && sources.MentionsAny(it.Title, plain) && !sources.MentionsAny(it.Title, terms) {
+			movedOn[it.Source] = true
+		}
+	}
+	n := map[string]int{}
+	for _, it := range items {
+		if it.Kind == "video" && movedOn[it.Source] && strings.TrimSpace(it.Summary) != "" {
+			n[it.Source+"\x00"+it.Summary]++
+		}
+	}
+	out := map[string]bool{}
+	for k, c := range n {
+		if c >= 2 {
+			out[k] = true
+		}
+	}
+	return out
+}
+
 // newestPerURL: a living post (Blizzard's WoW: Forever hotfixes keep one
 // article URL, retitled each day) is the newest version only. Older copies
 // (an earlier fetch, a feed's stale CDN copy) leave the briefing (QA
@@ -791,8 +831,18 @@ func build(in Input) Briefing {
 	// Quality gate: content about another game never reaches any section.
 	if len(in.GameTerms) > 0 {
 		kept := make([]sources.Item, 0, len(in.Items))
+		boiler := channelBoilerplate(in.Items, in.GameTerms, in.OtherGames)
 		for _, it := range in.Items {
-			if sources.AboutAnotherGame(it, in.GameTerms, in.OtherGames) || sources.OtherInstallment(it.Title, in.GameName) {
+			judged := it
+			if boiler[it.Source+"\x00"+it.Summary] && !(in.Intel != nil && sources.MentionsAny(it.Title, in.Intel.Terms)) {
+				// The channel's stock description ("#tarkov #eft … Maps
+				// Of Tarkov") says nothing about this video: its title
+				// decides, by the game's name or its own vocabulary ("Set
+				// 19 Is Here", "Reroll Masterclass" on TFT; QA v0.94.5:
+				// Pestily's Path of Exile 2 streams on Tarkov's Watch).
+				judged.Summary = ""
+			}
+			if sources.AboutAnotherGame(judged, in.GameTerms, in.OtherGames) || sources.OtherInstallment(it.Title, in.GameName) {
 				drop("about another game", it.Title)
 				continue
 			}
@@ -1021,6 +1071,35 @@ func build(in Input) Briefing {
 			}
 		}
 		b.Stories = append(b.Stories, backfill(in, official, b.Stories, len(b.Stories)+1)...)
+	}
+	// The game's last patch post stays for the Latest patch card, however
+	// many new stories arrive (QA v0.94.8-RC2 check: three new videos took
+	// the backfill's places and The Last of Us Part I's "Latest patch · Jan
+	// 24, 2025" became "No patch feed"; the same for New World, Horizon
+	// Forbidden West, God of War Ragnarök, Celeste).
+	// The newest one: the history sample showed TLOU's v1.1.4 (Jan 2025)
+	// while v1.1.5 (Jul 2025) was its last patch.
+	// Only a post the card would show, by TopPatch's own test: Lethal
+	// Company's newest posts ("Version 80 Beta!", "Version 80 - The
+	// Blooming Update") aren't, so its card lost "V72 Bug fix patch" once
+	// three videos came (CI RC3, R21).
+	var newest []sources.Item
+	for _, it := range earlierCands {
+		if !it.Official || it.Category != sources.CatPatch && it.Category != sources.CatUpdate || intel.JunkHeadline(it.Title) || len(newest) > 0 && !it.Published.After(newest[0].Published) {
+			continue
+		}
+		if cardable(Story{Item: it}) {
+			newest = []sources.Item{it}
+		}
+	}
+	onPage := false
+	for _, st := range b.Stories {
+		if st.Official && cardable(st) && len(newest) > 0 && !st.Published.Before(newest[0].Published) {
+			onPage = true
+		}
+	}
+	if len(b.Stories) > 0 && len(newest) > 0 && !onPage {
+		b.Stories = append(b.Stories, backfill(in, newest, b.Stories, len(b.Stories)+1)...)
 	}
 	for _, t := range b.BeforeYouPlay {
 		b.BigPicture = append(b.BigPicture, t.Text)
@@ -2043,13 +2122,21 @@ func backfill(in Input, cands []sources.Item, have []Story, n int) []Story {
 		}
 		pool = analyzeHistory(win, in)
 	}
-	if len(have)+len(pool) == 0 {
+	if len(pool) == 0 {
 		// Past three years, only the game's own posts: its patches and
 		// posts that name it (a developer's feed promotes its next game:
 		// "ELDEN RING Coming Soon" on Dark Souls Remastered's Steam page).
+		// Also when the page already has stories, for the developer's own
+		// posts only: new creator videos must not push the last patch post
+		// off (QA v0.94.8-RC2: three new Dark Souls videos turned Dark Souls
+		// Remastered's "last patch post, from Nov 9, 2022" into "No patch
+		// feed" and removed Patches & developer news).
 		var win []sources.Item
 		for _, it := range items {
 			if !it.Published.After(in.Now.Add(-archiveMax)) {
+				continue
+			}
+			if len(have) > 0 && !it.Official {
 				continue
 			}
 			if it.Category == sources.CatPatch || len(in.GameTerms) == 0 || sources.MentionsAny(it.Title+" "+it.Summary, in.GameTerms) {
@@ -3068,8 +3155,20 @@ func announced(in Input, fresh []Story) []Story {
 	}
 	var out []Story
 	for _, it := range in.Items {
-		if have[it.ID] || it.Undated || it.Published.IsZero() || it.Published.Before(in.Now.AddDate(0, 0, -45)) || !(it.Official || it.Kind == "official") {
+		if have[it.ID] || it.Undated || it.Published.IsZero() || !(it.Official || it.Kind == "official") {
 			continue
+		}
+		if it.Published.Before(in.Now.AddDate(0, 0, -45)) {
+			// An older post whose date is still ahead or started this week
+			// stays known to Coming up, whatever else is on the page (QA
+			// v0.94.8-RC2 check: Frostpunk 2's "The Surge: Third Expansion
+			// Arrives December 14th", posted Nov 2, left Coming up as soon
+			// as three new videos filled the page).
+			loc := in.Now.Location()
+			start, ok := announcedStart(Story{Item: it}, loc)
+			if !ok || it.Published.Before(in.Now.AddDate(-1, 0, 0)) || start.Before(in.Now.AddDate(0, 0, -startedDays)) {
+				continue
+			}
 		}
 		out = append(out, Story{Item: it})
 	}

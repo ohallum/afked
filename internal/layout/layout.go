@@ -151,6 +151,10 @@ type Hit struct {
 	URL        string // ActOpen: open this link instead of a story
 	Tip        string // tooltip for icon-only controls (hover or keyboard focus)
 	Key        bool   // reachable with Tab / Shift+Tab (keyboard navigation)
+	// ContentTip: an InContent hit whose Tip shows on hover too, wrapped
+	// over several lines ("\n" starts a line): a Watch video's full title,
+	// channel, views and date (QA v0.94.7-RC6: titles are cut to a line).
+	ContentTip bool
 }
 
 // Contains reports whether a point is inside the hit rect.

@@ -30,7 +30,7 @@ const (
 // reOtherLanguage: common words of the languages that reach English
 // players' lists (Portuguese, Spanish, French, German, Russian in Latin
 // script).
-var reOtherLanguage = regexp.MustCompile(`(?i)(^|\s)(é|não|possível|como|para|com|melhor|subir|ruim|el|los|las|mejor|cómo|que|une|les|meilleur|mit|und|der|das|beste|ich|warum|nicht|stunden|aufhöre|spielen)(\s|$)|\b(bangla|hindi|urdu|tamil|telugu|bengali|in hindi|español|espanol|portugu[eê]s|türkçe|turkce|deutsch|français|francais|italiano|русский|tagalog|bahasa)\b`)
+var reOtherLanguage = regexp.MustCompile(`(?i)(^|\s)(é|não|possível|como|para|com|melhor|subir|ruim|el|los|las|mejor|cómo|que|une|les|meilleur|mit|und|der|das|beste|ich|warum|nicht|stunden|aufhöre|spielen|alles|wir|bisher|wissen|ist|jetzt|neuen|endlich|avec|pour|tapi)(\s|$)|\b(bangla|hindi|urdu|tamil|telugu|bengali|in hindi|español|espanol|portugu[eê]s|türkçe|turkce|deutsch|français|francais|italiano|русский|tagalog|bahasa)\b`)
 
 // curatedVideo: a video may be listed.
 func curatedVideo(v briefing.Story, now time.Time) bool {

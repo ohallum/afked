@@ -78,13 +78,15 @@ func main() {
 		case *live:
 			now := time.Now()
 			ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
-			b, _, err := validate.Live(ctx, cat, key, now)
+			b, items, err := validate.Live(ctx, cat, key, now)
 			cancel()
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "%s: %v\n", key, err)
 				continue
 			}
-			results = append(results, quality.Check(cat, key, b, now))
+			r := quality.Check(cat, key, b, now)
+			r.Findings = append(r.Findings, stable(cat, g, key, name, items, now)...)
+			results = append(results, r)
 		default:
 			items, at, ok := readCache(*cache, key)
 			if !ok {
@@ -97,7 +99,9 @@ func main() {
 				gs = player.Games[key]
 			}
 			b := validate.BuildForState(cat, g, key, name, items, now, gs)
-			results = append(results, quality.Check(cat, key, b, now))
+			r := quality.Check(cat, key, b, now)
+			r.Findings = append(r.Findings, stable(cat, g, key, name, items, now)...)
+			results = append(results, r)
 		}
 	}
 	if len(results) == 0 {
@@ -198,6 +202,13 @@ func markdown(results []quality.Result, counts map[string]int, gamesWith map[str
 		b.WriteString("\n")
 	}
 	return b.String()
+}
+
+// stable: R21, the same items built with and without three new videos.
+func stable(cat *catalog.Catalog, g *catalog.Game, key, name string, items []sources.Item, now time.Time) []quality.Finding {
+	before := validate.BuildForState(cat, g, key, name, items, now, nil)
+	after := validate.BuildForState(cat, g, key, name, append(append([]sources.Item{}, items...), quality.NewVideos(name, now)...), now, nil)
+	return quality.Stable(key, before, after, now)
 }
 
 func list(s []string) string {

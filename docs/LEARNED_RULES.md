@@ -285,3 +285,26 @@ The cap now counts articles, not items, and a junk headline takes no place. A pe
 - drops videos labelled in another language (GTA V's Bangla Shinchan videos, a Spanish Apex leak, a German Diablo IV video).
 
 These came early from the v0.94.8 Watch work, approved by the founder on 2026-12-17. Tests: `TestGeneralSiteCapCountsArticles`, `TestWatchWidensToThirtyDaysThenSaysSo`, `TestWatchPageShowsAtLeastTen`, `TestWatchSkipsVideosLabelledAnotherLanguage`, `TestDeveloperSaysLive`.
+
+## R19. A channel is judged by what it posts now; a stock description is not evidence (QA v0.94.6 and v0.94.7-RC6, 2026-12-18)
+Pestily is listed for Escape from Tarkov. Since Dec 12 he has posted Path of Exile 2 builds, each with the same "Bosses Of Tarkov … #tarkov #eft" description, and they filled Tarkov's Watch. Shown on Escape from Tarkov (Pestily), WoW (Venruki's "POE2 LA" stream), Call of Duty (creators' GTA 6 videos) and Overwatch 2 (Jay3's Marvel Rivals video): 4 games, so the rule is generalized.
+- Once a channel posts a title that names another game and not this one, a description it repeats on several videos says nothing about any of them: the title decides (app and job).
+- A channel that only covers its game keeps its description as a sign (TenZ's VALORANT clips "hush gamer").
+- Another game counts only by a name that can't be an ordinary word: two or more words, a digit, or capitals (POE2, Path of Exile 2). "Solo vs Squad" is not Squad.
+- An empty Watch page says why, by reason. A blank page is never an answer (R16 applied to Watch).
+Tests: `TestChannelBoilerplateDoesNotMakeAVideoRelevant`, `TestDedicatedChannelThatMovedOn`, `TestEmptyWatchSaysWhy`. Check: the release replay counts each game's Watch videos and lists every game whose count changed.
+
+## R20. Time-triggered losses are checked at the clocks QA will use (QA v0.94.8-RC1, 2026-12-18)
+Diablo III's Latest update card ("Season 41: Eternal Conflict", posted Nov 27 CT, "begins on December 18") turned into "No patch feed" at 01:00 UTC on Dec 19, 21 days after the post: the card's three-week window counted from the post, not from the day the content went live. The same rule was in v0.94.7. My release replay ran at 00:45 UTC and compared RC6 and RC1 code at the same clock, so a clock-triggered loss showed in neither.
+- A developer post that announces a start date counts its three weeks from that date.
+- "No patch feed" under a developer item Coming up shows as started is a quality-gate finding (R10).
+- Release check, added to R17: replay the previous RC at the clock of its own QA pass and the new code at the current clock **and** at +1 and +3 days; list every game whose Latest update card, tab row or Coming up row is lost, and say why (code, time or data).
+Tests: `TestAnnouncedUpdateStaysThreeWeeksFromItsStart`, `TestNoPatchFeedUnderAStartedItem`.
+
+## R21. Nothing the developer said leaves because something newer and smaller arrived (QA v0.94.8-RC2, 2026-12-19)
+Dark Souls Remastered showed "No patch feed" and lost Patches & developer news once three new Dark Souls videos arrived: its last patch post (Nov 9, 2022) reached the page only through the backfill for empty pages, and three new stories meant the page was no longer empty. Perturbing every snapshot with three new creator videos showed the same in v0.94.7 on 22 of 129 games: Latest patch cards gone (The Last of Us Part I, God of War Ragnarök, Horizon Forbidden West, Celeste, New World), official posts gone, and Frostpunk 2's started expansion gone from Coming up. Shown on 5+ games, so generalized.
+- The game's newest official patch post is always on the page; the Latest patch card shows the newest one (The Last of Us Part I showed v1.1.4 of Jan 2025 while v1.1.5 of Jul 2025 existed).
+- The archive reach (past three years) also runs for a page that has stories, for the developer's own posts only.
+- An older developer post whose date is ahead, or started this week, stays known to Coming up whatever else is on the page.
+- Release check: every snapshot is replayed with and without three new creator videos; the latest update card and every Coming up row must survive. CI's quality gate runs the same check on live data (R21.stable).
+Tests: `TestNewStoriesDoNotPushTheDevelopersWordOff`, `TestStableUnderNewVideos`.
