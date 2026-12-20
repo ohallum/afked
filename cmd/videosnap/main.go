@@ -126,7 +126,7 @@ func main() {
 				if !only && !titleNames(v.Title+" "+v.desc, terms) {
 					continue
 				}
-				if otherGame(cat, g, v.Title, "") != "" && !titleNames(v.Title, terms) {
+				if aboutOther(cat, g, v.Title, terms) {
 					continue // @Diablo is listed for Diablo III but posts Diablo IV
 				}
 				v.Official, v.Via = true, "official"
@@ -170,8 +170,8 @@ func main() {
 				if !names && (!dedicated || otherGame(cat, g, v.Title, v.desc) != "") {
 					continue
 				}
-				if otherGame(cat, g, v.Title, "") != "" && !titleNames(v.Title, terms) {
-					continue // the title names another game, not this one ("Diablo 4 Season 16" on Diablo III)
+				if aboutOther(cat, g, v.Title, cterms) {
+					continue // the title names another game, not this one ("Diablo 4 Season 16" on Diablo III, "GTA 6 Mission #88" on GTA V)
 				}
 				v.Official = isOfficial(h, ch.Title, g.Name)
 				v.Via = "creator"
@@ -347,6 +347,89 @@ func otherGame(cat *catalog.Catalog, g *catalog.Game, title, desc string) string
 	return ""
 }
 
+// titleAbout: what a title is about, by its longest names: whether it
+// names this game, and which other catalog game it names when it names
+// one and not this game. "GTA 6 Mission #88" on Grand Theft Auto V is
+// about Grand Theft Auto VI ("gta 6" outranks "gta"); "GTA 6 TRAIN VS GTA
+// 5" names GTA V too; "Path of Exile 2 league start" on Path of Exile is
+// about Path of Exile 2, and on Path of Exile 2 about itself (QA
+// v0.94.8-RC3: a channel posting GTA 6 walkthroughs filled GTA V's kept
+// videos). One-word names of other games count from 7 letters.
+func titleAbout(cat *catalog.Catalog, g *catalog.Game, title string, own []string) (names bool, other string) {
+	t := " " + strings.ToLower(title) + " "
+	type match struct {
+		at, end int
+		game    string // "" for this game
+	}
+	var ms []match
+	find := func(terms []string, game string) {
+		for _, w := range terms {
+			if w == "" {
+				continue
+			}
+			for i := strings.Index(t, w); i >= 0; {
+				if !isWordByte(t[i-1]) && !isWordByte(t[i+len(w)]) {
+					ms = append(ms, match{i, i + len(w), game})
+				}
+				j := strings.Index(t[i+1:], w)
+				if j < 0 {
+					break
+				}
+				i += 1 + j
+			}
+		}
+	}
+	find(own, "")
+	for i := range cat.Games {
+		o := &cat.Games[i]
+		if o.ID == g.ID || sameFamily(o.ID, g.ID, cat) {
+			continue
+		}
+		var ts []string
+		for _, n := range matchTerms(o.Name, nil) {
+			if strings.Contains(n, " ") || strings.ContainsAny(n, "0123456789") || len(n) >= 7 {
+				ts = append(ts, n)
+			}
+		}
+		for _, a := range o.Aliases {
+			if len(a) >= 3 && (strings.ToUpper(a) == a || strings.ContainsAny(a, "0123456789")) {
+				ts = append(ts, strings.ToLower(a))
+			}
+		}
+		find(ts, o.Name)
+	}
+	// Longest first; a shorter name inside a longer one doesn't count.
+	sort.SliceStable(ms, func(i, j int) bool { return ms[i].end-ms[i].at > ms[j].end-ms[j].at })
+	var kept []match
+	for _, m := range ms {
+		inside := false
+		for _, k := range kept {
+			if m.at < k.end && k.at < m.end {
+				inside = true
+				break
+			}
+		}
+		if !inside {
+			kept = append(kept, m)
+		}
+	}
+	for _, k := range kept {
+		if k.game == "" {
+			return true, ""
+		}
+	}
+	for _, k := range kept {
+		return false, k.game
+	}
+	return false, ""
+}
+
+// aboutOther: the title names another game and not this one.
+func aboutOther(cat *catalog.Catalog, g *catalog.Game, title string, own []string) bool {
+	names, other := titleAbout(cat, g, title, own)
+	return !names && other != ""
+}
+
 // notOwn: the terms that aren't also one of the game's own (Path of Exile
 // and Path of Exile 2 share "path of exile").
 func notOwn(ts, own []string) []string {
@@ -376,7 +459,7 @@ func creatorTerms(cat *catalog.Catalog, g *catalog.Game, terms []string) []strin
 // and not this one ("…PLAYED POE2" from a channel listed for Tarkov).
 func postsOtherGames(cat *catalog.Catalog, g *catalog.Game, ups []upload, terms []string) bool {
 	for _, u := range ups {
-		if !titleNames(u.Title, terms) && otherGame(cat, g, u.Title, "") != "" {
+		if aboutOther(cat, g, u.Title, terms) {
 			return true
 		}
 	}

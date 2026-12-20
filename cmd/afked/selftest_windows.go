@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"image"
+	"image/draw"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -290,6 +291,47 @@ func runSelfTest(outDir string) int {
 		check("smooth scrolling", cover == 0 && cp <= dp,
 			"text-heavy page, 120 scroll frames at 760x960: cached p95 %.1f ms, worst %.1f ms, %d over 50 ms (cache build %.1f ms); direct draw p95 %.1f ms, worst %.1f ms, %d over 50 ms",
 			ms(cp), ms(cw), cover, ms(cached[0]), ms(dp), ms(dw), dover)
+	}
+	// Smooth navigation drawer (founder, 2026-12-19: "the sidebar slider
+	// is still choppy when it slides out"). A text-heavy page, the drawer
+	// slid open in 11 frames (180 ms at 60 fps): the old way (a whole page
+	// build and draw per frame) against the drawer over the page built
+	// once and drawn from the content cache. Six frames are saved as a
+	// filmstrip.
+	{
+		heavy := briefing.Demo(now)
+		st := layout.UIState{Expanded: map[int]bool{}}
+		for i := range heavy.Stories {
+			st.Expanded[i] = true
+		}
+		shots := []float64{0.1, 0.25, 0.45, 0.65, 0.85, 1}
+		oldF, newF, imgs := ov.DrawerBench(heavy, st, 627, 900, 1, 11, shots)
+		pct := func(d []time.Duration, q int) time.Duration {
+			s := append([]time.Duration(nil), d...)
+			sort.Slice(s, func(i, j int) bool { return s[i] < s[j] })
+			return s[(len(s)-1)*q/100]
+		}
+		over := 0
+		for _, d := range newF[1:] { // the first frame fills the content cache
+			if d > 16700*time.Microsecond {
+				over++
+			}
+		}
+		if len(imgs) > 0 {
+			fw, fh := imgs[0].Bounds().Dx(), imgs[0].Bounds().Dy()
+			strip := image.NewRGBA(image.Rect(0, 0, fw*len(imgs)+8*(len(imgs)-1), fh))
+			for i, im := range imgs {
+				draw.Draw(strip, image.Rect(i*(fw+8), 0, i*(fw+8)+fw, fh), im, image.Point{}, draw.Src)
+			}
+			if f, err := os.Create(filepath.Join(outDir, "drawer-slide-filmstrip.png")); err == nil {
+				png.Encode(f, strip)
+				f.Close()
+			}
+		}
+		ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
+		check("smooth drawer", len(newF) > 1 && pct(newF[1:], 95) <= pct(oldF, 95) && over == 0,
+			"text-heavy page at 627x900, 11 slide frames: new p95 %.1f ms, worst %.1f ms, %d over 16.7 ms (first frame, filling the cache, %.1f ms); old p95 %.1f ms, worst %.1f ms; filmstrip at 10/25/45/65/85/100%%",
+			ms(pct(newF[1:], 95)), ms(pct(newF[1:], 100)), over, ms(newF[0]), ms(pct(oldF, 95)), ms(pct(oldF, 100)))
 	}
 	// Animated seasonal logos (founder brief, 2026-12-14): every theme draws
 	// with GDI+ (shapes with transparency), and one frame (the logo's shapes
