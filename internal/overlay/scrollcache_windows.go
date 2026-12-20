@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"hash/fnv"
+	"image"
 	"math"
 	"time"
 
@@ -216,4 +217,71 @@ func (o *Overlay) ScrollBench(b briefing.Briefing, st layout.UIState, width, hei
 		return out
 	}
 	return run(false), run(true)
+}
+
+// DrawerBench slides the navigation drawer open frame by frame over a
+// page, once the old way (a full page build and a direct draw per frame)
+// and once the new way (the drawer over the page built once, the page
+// drawn from the content cache), and returns each frame's build+paint time
+// plus the new way's frames at the given drawer positions (self-test;
+// founder, 2026-12-19: "the sidebar slider is still choppy").
+func (o *Overlay) DrawerBench(b briefing.Briefing, st layout.UIState, width, height, scale float64, frames int, shots []float64) (old, fast []time.Duration, imgs []*image.RGBA) {
+	if o.m == nil {
+		winapi.GdiplusInit()
+		o.m = newMeasurer()
+	}
+	o.scale, o.m.scale = scale, scale
+	if st.Expanded == nil {
+		st.Expanded = map[int]bool{}
+	}
+	o.b, o.st = b, st
+	o.st.DrawerT = 0
+	base := layout.Build(b, o.st, o.m, width, height, time.Now())
+	o.L = base
+	w, h := int32(math.Ceil(base.W*scale)), int32(math.Ceil(base.H*scale))
+	o.size = [2]int32{w, h}
+	screen := winapi.GetDC(0)
+	defer winapi.ReleaseDC(0, screen)
+	mem := winapi.CreateCompatibleDC(screen)
+	bmp := winapi.CreateCompatibleBitmap(screen, w, h)
+	old0 := winapi.SelectObject(mem, bmp)
+	defer func() {
+		winapi.SelectObject(mem, old0)
+		winapi.DeleteObject(bmp)
+		winapi.DeleteDC(mem)
+		o.freeCache()
+		o.scrolling = false
+	}()
+	run := func(newWay bool) []time.Duration {
+		o.scrolling = newWay
+		o.freeCache()
+		var out []time.Duration
+		for k := 1; k <= frames; k++ {
+			o.st.DrawerT = float64(k) / float64(frames)
+			t0 := time.Now()
+			if newWay {
+				o.L = layout.WithDrawer(base, b, o.st, o.m)
+			} else {
+				o.L = layout.Build(b, o.st, o.m, width, height, time.Now())
+			}
+			o.paintTo(mem, w, h)
+			out = append(out, time.Since(t0))
+		}
+		return out
+	}
+	old = run(false)
+	fast = run(true)
+	o.scrolling = true
+	for _, d := range shots {
+		o.st.DrawerT = d
+		o.L = layout.WithDrawer(base, b, o.st, o.m)
+		o.paintTo(mem, w, h)
+		px := winapi.BitmapPixels(mem, bmp, w, h)
+		img := image.NewRGBA(image.Rect(0, 0, int(w), int(h)))
+		for i := 0; i+3 < len(px) && i+3 < len(img.Pix); i += 4 {
+			img.Pix[i], img.Pix[i+1], img.Pix[i+2], img.Pix[i+3] = px[i+2], px[i+1], px[i], 255
+		}
+		imgs = append(imgs, img)
+	}
+	return old, fast, imgs
 }
