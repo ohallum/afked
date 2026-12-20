@@ -108,12 +108,27 @@ func SearchGames(q string, n int) []GameHit {
 	return res
 }
 
+// plainLetter: accented letters as typed on an English keyboard.
+var plainLetter = func() map[rune]string {
+	m := map[rune]string{'ß': "ss", 'œ': "oe", 'æ': "ae", 'ø': "o", 'đ': "d", 'ł': "l"}
+	for plain, acc := range map[string]string{"a": "áàâäãåā", "c": "çćč", "e": "éèêëēė", "i": "íìîïī", "n": "ñń", "o": "óòôöõō", "u": "úùûüū", "y": "ýÿ", "s": "śš", "z": "źżž"} {
+		for _, r := range acc {
+			m[r] = plain
+		}
+	}
+	return m
+}()
+
 // foldName: a name as typed or listed, compared without case or
 // punctuation ("honkai star rail" finds "Honkai: Star Rail"; audit
 // 2026-12-14 v0.81.1).
 func foldName(s string) string {
 	var b strings.Builder
 	for _, r := range strings.ToLower(s) {
+		if a, ok := plainLetter[r]; ok {
+			b.WriteString(a) // "ragnarok" finds "God of War Ragnarök" (QA v0.94.8-RC3)
+			continue
+		}
 		switch {
 		case unicode.IsLetter(r) || unicode.IsDigit(r):
 			b.WriteRune(r)
