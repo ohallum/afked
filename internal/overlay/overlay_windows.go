@@ -275,16 +275,18 @@ type Overlay struct {
 	m        *measurer
 	tracking bool
 	// Resize by dragging the inner edge (founder, 2026-12-10).
-	resizing   bool
-	moveStart  winapi.RECT    // the pill's spot when a drag began (click vs drag)
-	dragW      float64        // live width while dragging (0: the saved width)
-	dragAnchor int32          // the fixed edge (screen px) or the centre when centred
-	dragOuter  bool           // resizing from the outer edge (the window moves)
-	drawerTo   float64        // drawer slide target: 0 closed, 1 open
-	drawerFrom float64        // where the slide started
-	drawerAt   time.Time      // when the slide started (the slide follows the clock, not timer ticks)
-	drawerBase *layout.Layout // the page under the drawer, built once per slide
-	unlocked   bool           // the overlay can be dragged (default locked, every start)
+	resizing      bool
+	moveStart     winapi.RECT    // the pill's spot when a drag began (click vs drag)
+	dragW         float64        // live width while dragging (0: the saved width)
+	dragAnchor    int32          // the fixed edge (screen px) or the centre when centred
+	dragOuter     bool           // resizing from the outer edge (the window moves)
+	drawerTo      float64        // drawer slide target: 0 closed, 1 open
+	drawerFrom    float64        // where the slide started
+	drawerAt      time.Time      // when the slide started (the slide follows the clock, not timer ticks)
+	drawerBase    *layout.Layout // the page under the drawer, built once per slide
+	dframe        drawerFrame    // the page under the drawer, drawn once per slide
+	inDrawerFrame bool           // drawing dframe's page
+	unlocked      bool           // the overlay can be dragged (default locked, every start)
 	// kept: where the player was when the briefing was hidden, restored when
 	// the same briefing is reopened (hotkey) or after a manual refresh.
 	kept struct {
@@ -813,6 +815,7 @@ func (o *Overlay) setDrawer(open bool) {
 	// 33; the page under the drawer is built once and drawn from the
 	// content cache, so a frame costs the drawer alone.
 	o.drawerFrom, o.drawerAt, o.drawerBase = o.st.DrawerT, time.Now(), nil
+	o.dframe.free()
 	o.scrolling = true
 	winapi.SetTimer(o.hwnd, animID, 16)
 }
@@ -2714,6 +2717,7 @@ func (o *Overlay) animate() {
 			o.st.DrawerT = t
 			if done {
 				o.drawerBase = nil
+				o.dframe.free()
 				o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
 				winapi.SetTimer(o.hwnd, scrollEndID, 1500) // frees the content cache
 			} else {
@@ -2789,6 +2793,9 @@ func (o *Overlay) animate() {
 
 // paintTo draws the current layout into a memory DC of size w×h.
 func (o *Overlay) paintTo(mem uintptr, w, h int32) {
+	if o.paintDrawerFrame(mem, w, h) {
+		return
+	}
 	winapi.SetBkTransparent(mem)
 	g := winapi.NewGraphics(mem)
 	if g == nil {
