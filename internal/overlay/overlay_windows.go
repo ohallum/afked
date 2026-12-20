@@ -276,12 +276,15 @@ type Overlay struct {
 	tracking bool
 	// Resize by dragging the inner edge (founder, 2026-12-10).
 	resizing   bool
-	moveStart  winapi.RECT // the pill's spot when a drag began (click vs drag)
-	dragW      float64     // live width while dragging (0: the saved width)
-	dragAnchor int32       // the fixed edge (screen px) or the centre when centred
-	dragOuter  bool        // resizing from the outer edge (the window moves)
-	drawerTo   float64     // drawer slide target: 0 closed, 1 open
-	unlocked   bool        // the overlay can be dragged (default locked, every start)
+	moveStart  winapi.RECT    // the pill's spot when a drag began (click vs drag)
+	dragW      float64        // live width while dragging (0: the saved width)
+	dragAnchor int32          // the fixed edge (screen px) or the centre when centred
+	dragOuter  bool           // resizing from the outer edge (the window moves)
+	drawerTo   float64        // drawer slide target: 0 closed, 1 open
+	drawerFrom float64        // where the slide started
+	drawerAt   time.Time      // when the slide started (the slide follows the clock, not timer ticks)
+	drawerBase *layout.Layout // the page under the drawer, built once per slide
+	unlocked   bool           // the overlay can be dragged (default locked, every start)
 	// kept: where the player was when the briefing was hidden, restored when
 	// the same briefing is reopened (hotkey) or after a manual refresh.
 	kept struct {
@@ -804,7 +807,14 @@ func (o *Overlay) setDrawer(open bool) {
 		o.relayout()
 		return
 	}
-	winapi.SetTimer(o.hwnd, animID, 33)
+	// Smooth slide (founder, 2026-12-19: "still choppy when it slides
+	// out"): the slide follows the clock, so a late timer tick moves it
+	// further instead of slowing it; frames come every 16 ms instead of
+	// 33; the page under the drawer is built once and drawn from the
+	// content cache, so a frame costs the drawer alone.
+	o.drawerFrom, o.drawerAt, o.drawerBase = o.st.DrawerT, time.Now(), nil
+	o.scrolling = true
+	winapi.SetTimer(o.hwnd, animID, 16)
 }
 
 // openSearch shows Quick Intel and takes the keyboard (the player asked
@@ -2698,15 +2708,23 @@ func (o *Overlay) animate() {
 		}
 	}
 	if !o.loading {
-		// Drawer slide (~180 ms).
+		// Drawer slide (180 ms, by the clock).
 		if o.st.DrawerT != o.drawerTo {
-			step := 0.033 / 0.18
-			if o.drawerTo > o.st.DrawerT {
-				o.st.DrawerT = math.Min(o.drawerTo, o.st.DrawerT+step)
+			t, done := drawerSlide(o.drawerFrom, o.drawerTo, time.Since(o.drawerAt))
+			o.st.DrawerT = t
+			if done {
+				o.drawerBase = nil
+				o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
+				winapi.SetTimer(o.hwnd, scrollEndID, 1500) // frees the content cache
 			} else {
-				o.st.DrawerT = math.Max(o.drawerTo, o.st.DrawerT-step)
+				if o.drawerBase == nil {
+					st0 := o.st
+					st0.DrawerT = 0
+					base := layout.Build(o.b, st0, o.m, o.lastW, o.lastMaxH, time.Now())
+					o.drawerBase = &base
+				}
+				o.L = layout.WithDrawer(*o.drawerBase, o.b, o.st, o.m)
 			}
-			o.L = layout.Build(o.b, o.st, o.m, o.lastW, o.lastMaxH, time.Now())
 			winapi.InvalidateRect(o.hwnd)
 			return
 		}
