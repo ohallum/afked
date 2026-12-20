@@ -4,6 +4,10 @@
   "date": "2026-12-18",
   "changes": [
    {
+    "kind": "fix",
+    "text": "A game's Latest update card shows its newest patch and stays when new videos arrive (Diablo III's Season 41, Dark Souls Remastered, The Last of Us Part I)"
+   },
+   {
     "kind": "new",
     "text": "Watch runs more than twice as many video searches a day, the thinnest games first, keeps creators' videos for 30 days and adds the developer's own channel"
    },
