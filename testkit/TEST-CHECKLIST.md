@@ -573,3 +573,11 @@ From RC2: run **USE-KIT-WATCH-DATA.cmd** first, then quit AFKed from its tray ic
 11. **RC3, cards that changed for the better** (newer patch, or a card where RC1/RC2 said "No patch feed"): The Last of Us Part I v1.1.5 (Jul 3, 2025; was v1.1.4), God of War Ragnarök "Patch 9.1 Released" (Aug 20, 2025), God of War "Patch v01.0.13", DARK SOULS III "Patch 1.15.2", Halo: The Master Chief Collection "February 2025 Update", Overcooked! 2 dated archive line. Record any game whose card or Coming up row differs from RC2 in any other way.
 12. **RC3, Frostpunk 2 › Discover:** Coming up keeps "The Surge: Third Expansion · Started Mon Dec 14" through Dec 21.
 13. **RC3, Watch:** PUBG, League of Legends, GTA V, Dead by Daylight, Deadlock and Warframe were searched first (kit data date in BUILD-INFO.txt). Record each page's count.
+
+## BJ. v0.94.9 RC1: polish (side menu, GTA V Watch, R21, accent search)
+Pre-ship pass (ACCEPTANCE_RULES.md). Run USE-KIT-WATCH-DATA.cmd first (the kit's Watch data); STOP-KIT-WATCH-DATA.cmd after.
+1. **Side menu slide-out, screen recording from the running app** (required before the Store): open the menu (☰) and close it, 5 times each, on a text-heavy page (WoW Forever Catch Up, all stories open) at 627 px and at full width. Record at 60 fps or more. Pass: no visible stutter or jump; the menu takes about 180 ms; the page under it doesn't flash or redraw; labels move with the menu (mid-slide, the menu is partly outside the window by design). Also with Windows "Animation effects" off: the menu opens at once.
+2. **GTA V › Watch:** 8+ current videos, none of them GTA 6 walkthroughs ("GTA 6 Mission #…"); or "Only N current videos…" with the links. Record the count.
+3. **Search:** "god of war ragnarok" lists God of War Ragnarök first; "god of war" lists both.
+4. **R21:** the RC's quality report shows R21.stable 0 with baseline 0 (blocking).
+5. Everything from BI and BH still holds; Top-30 tabs, Latest update cards and Coming up rows match v0.94.8. Zero exits.
