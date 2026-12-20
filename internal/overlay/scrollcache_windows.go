@@ -255,6 +255,11 @@ func (o *Overlay) DrawerBench(b briefing.Briefing, st layout.UIState, width, hei
 	run := func(newWay bool) []time.Duration {
 		o.scrolling = newWay
 		o.freeCache()
+		o.dframe.free()
+		o.drawerBase = nil
+		if newWay {
+			o.drawerBase = &base
+		}
 		var out []time.Duration
 		for k := 1; k <= frames; k++ {
 			o.st.DrawerT = float64(k) / float64(frames)
@@ -271,6 +276,7 @@ func (o *Overlay) DrawerBench(b briefing.Briefing, st layout.UIState, width, hei
 	}
 	old = run(false)
 	fast = run(true)
+	defer func() { o.drawerBase = nil; o.dframe.free() }()
 	o.scrolling = true
 	for _, d := range shots {
 		o.st.DrawerT = d
