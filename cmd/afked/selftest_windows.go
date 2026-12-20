@@ -313,7 +313,7 @@ func runSelfTest(outDir string) int {
 			return s[(len(s)-1)*q/100]
 		}
 		over := 0
-		for _, d := range newF[1:] { // the first frame fills the content cache
+		for _, d := range newF {
 			if d > 16700*time.Microsecond {
 				over++
 			}
@@ -334,9 +334,9 @@ func runSelfTest(outDir string) int {
 		imgs = nil
 		debug.FreeOSMemory()
 		ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
-		check("smooth drawer", len(newF) > 1 && pct(newF[1:], 95) <= pct(oldF, 95) && over == 0,
-			"text-heavy page at 627x900, 11 slide frames: new p95 %.1f ms, worst %.1f ms, %d over 16.7 ms (first frame, filling the cache, %.1f ms); old p95 %.1f ms, worst %.1f ms; filmstrip at 10/25/45/65/85/100%%",
-			ms(pct(newF[1:], 95)), ms(pct(newF[1:], 100)), over, ms(newF[0]), ms(pct(oldF, 95)), ms(pct(oldF, 100)))
+		check("smooth drawer", len(newF) > 1 && pct(newF, 95) <= pct(oldF, 95) && over == 0,
+			"text-heavy page at 627x900, 11 slide frames: new p95 %.1f ms, worst %.1f ms, %d over 16.7 ms (the page under the drawer drawn before the slide starts); old p95 %.1f ms, worst %.1f ms; filmstrip at 10/25/45/65/85/100%%",
+			ms(pct(newF, 95)), ms(pct(newF, 100)), over, ms(pct(oldF, 95)), ms(pct(oldF, 100)))
 	}
 	// Animated seasonal logos (founder brief, 2026-12-14): every theme draws
 	// with GDI+ (shapes with transparency), and one frame (the logo's shapes

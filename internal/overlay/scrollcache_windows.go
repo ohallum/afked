@@ -259,6 +259,7 @@ func (o *Overlay) DrawerBench(b briefing.Briefing, st layout.UIState, width, hei
 		o.drawerBase = nil
 		if newWay {
 			o.drawerBase = &base
+			o.warmDrawerFrame(mem, w, h) // as setDrawer does, before the slide's clock
 		}
 		var out []time.Duration
 		for k := 1; k <= frames; k++ {

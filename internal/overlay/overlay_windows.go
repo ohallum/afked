@@ -814,9 +814,21 @@ func (o *Overlay) setDrawer(open bool) {
 	// further instead of slowing it; frames come every 16 ms instead of
 	// 33; the page under the drawer is built once and drawn from the
 	// content cache, so a frame costs the drawer alone.
-	o.drawerFrom, o.drawerAt, o.drawerBase = o.st.DrawerT, time.Now(), nil
+	o.drawerFrom, o.drawerBase = o.st.DrawerT, nil
 	o.dframe.free()
 	o.scrolling = true
+	// The page under the drawer, built and drawn before the clock starts:
+	// the first frame is as quick as the rest.
+	st0 := o.st
+	st0.DrawerT = 0
+	base := layout.Build(o.b, st0, o.m, o.lastW, o.lastMaxH, time.Now())
+	o.drawerBase = &base
+	if w, h := o.size[0], o.size[1]; w > 0 && h > 0 {
+		dc := winapi.GetDC(o.hwnd)
+		o.warmDrawerFrame(dc, w, h)
+		winapi.ReleaseDC(o.hwnd, dc)
+	}
+	o.drawerAt = time.Now()
 	winapi.SetTimer(o.hwnd, animID, 16)
 }
 
