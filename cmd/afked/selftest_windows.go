@@ -13,6 +13,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"sort"
 	"strings"
 	"time"
@@ -328,6 +329,10 @@ func runSelfTest(outDir string) int {
 				f.Close()
 			}
 		}
+		// The frames are the test's, not the app's: give their memory back
+		// before "memory with overlay" measures the working set.
+		imgs = nil
+		debug.FreeOSMemory()
 		ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
 		check("smooth drawer", len(newF) > 1 && pct(newF[1:], 95) <= pct(oldF, 95) && over == 0,
 			"text-heavy page at 627x900, 11 slide frames: new p95 %.1f ms, worst %.1f ms, %d over 16.7 ms (first frame, filling the cache, %.1f ms); old p95 %.1f ms, worst %.1f ms; filmstrip at 10/25/45/65/85/100%%",
