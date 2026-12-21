@@ -683,3 +683,4 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-20 | A drawer slide frame (the drawer over the page built once) draws exactly what a full build draws | internal/layout:TestWithDrawerMatchesAFullBuild |
 | 2026-12-20 | Search ignores accents: "god of war ragnarok" finds God of War Ragnarök first (QA v0.94.8-RC3) | internal/layout:TestSearchIgnoresAccents |
 | 2026-12-20 | A video title is about the game its longest name names: "GTA 6 Mission #88" is GTA VI's, not GTA V's; "GTA 6 VS GTA 5" names GTA V; "Path of Exile 2 league start" is Path of Exile 2's (QA v0.94.8-RC3: GTA V's Watch stayed at 5) | cmd/videosnap:TestTitleAboutByItsLongestName |
+| 2026-12-21 | A reward card's "How" that repeats its headline is left out (CI v0.94.9-RC1, R6.duplicate-sentence on live data: NARAKA's "Good news! 20GB lighter and download the game to claim Devourer Treasure x10") | internal/layout:TestEventHowDoesNotRepeatTheHeadline |
