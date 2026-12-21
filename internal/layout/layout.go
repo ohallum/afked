@@ -944,7 +944,10 @@ func card(m Measurer, s briefing.Story, i int, st UIState, w float64, now time.T
 		} else {
 			rows = append(rows, [2]string{"Expires", "Not stated by the source"})
 		}
-		if how := howToClaim(s); how != "" {
+		// "How" that repeats the headline says nothing new (CI v0.94.9-RC1,
+		// R6: NARAKA's "Good news! 20GB lighter and download the game to
+		// claim Devourer Treasure x10" was its title and its How).
+		if how := howToClaim(s); how != "" && !repeats(s.Title, how) {
 			rows = append(rows, [2]string{"How", how})
 		}
 		rows = append(rows, [2]string{"Eligibility", eligibility(s)})
@@ -1727,4 +1730,14 @@ func splitSentences(t string) []string {
 		}
 	}
 	return out
+}
+
+// repeats: one text is the other, or holds it, by words (case, punctuation
+// and spacing aside).
+func repeats(a, b string) bool {
+	ka, kb := lineKey(a), lineKey(b)
+	if ka == "" || kb == "" {
+		return false
+	}
+	return strings.Contains(ka, kb) || strings.Contains(kb, ka)
 }
