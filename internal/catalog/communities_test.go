@@ -29,8 +29,11 @@ func TestTopCommunitiesFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	for key, list := range c.top {
-		if len(list) > 10 {
-			t.Errorf("%s: %d servers, max 10", key, len(list))
+		// 20 since v0.43.0 ("20 Discords per game", validate.MaxCommunities);
+		// this test still said 10, so the weekly Discord job failed its own
+		// check from Dec 11 and the lists stopped updating.
+		if len(list) > 20 {
+			t.Errorf("%s: %d servers, max 20", key, len(list))
 		}
 		for i, m := range list {
 			if m.Verified == "" || !strings.HasPrefix(m.URL, "https://discord.gg/") {
