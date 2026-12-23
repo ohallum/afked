@@ -4,9 +4,9 @@
   "title": "Diablo IV Patch Notes",
   "date": "2026-11-24T19:38:00Z",
   "facts": [
-   "Horadric Items, Horadric Affixes: Before: +7-10% Damage when swapping weapons",
-   "Horadric Items, Horadric Affixes: Now: +7-10% Vulnerable Damage",
-   "Horadric Items, Horadric Affixes: Before: +5-12% Damage while Call of the Ancients is active"
+   "Horadric Items, Barbarian: Before: +7-10% Damage when swapping weapons",
+   "Horadric Items, Barbarian: Now: +7-10% Vulnerable Damage",
+   "Horadric Items, Barbarian: Before: +5-12% Damage while Call of the Ancients is active"
   ],
   "source": "Blizzard (Diablo IV)",
   "url": "https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes"
@@ -25,15 +25,15 @@
  },
  "bnet-wow": {
   "game": "World of Warcraft",
-  "title": "Extra Potions on Extra Life in Talebound - Patch 12.1.7 Hotfixes for December 15",
-  "date": "2026-12-15T17:05:33-06:00",
+  "title": "Bonus Rolls from Talebound Fix - Patch 12.1.7 Hotfixes for December 21st",
+  "date": "2026-12-21T19:19:52-06:00",
   "facts": [
-   "Items Shadowbound Storybook can no longer be ridden while indoors",
-   "Omnium Folio Damage and healing runes increased by 200%",
-   "Rune of Empowerment’s effect increased to 50% (was 20%)"
+   "Blizzard has posted hotfixes today, which include a fix for Bonus Rolls from Talebound on the reset. Hotfixes",
+   "Housing: Fixed an issue that sometimes caused decor to rotate when saving",
+   "Any caches currently held by players will no longer count toward their weekly cap after the reset"
   ],
   "source": "Wowhead",
-  "url": "https://www.wowhead.com/news=384252/extra-potions-on-extra-life-in-talebound-patch-12-2-hotfixes-for-december-15"
+  "url": "https://www.wowhead.com/news=384320/bonus-rolls-from-talebound-fix-patch-12-1-7-hotfixes-for-december-21st"
  },
  "riot-lol": {
   "game": "League of Legends",
@@ -52,9 +52,9 @@
   "title": "Teamfight Tactics patch 19.2",
   "date": "2026-12-15T19:00:00Z",
   "facts": [
-   "6-Piece Damage Amp: 35% → 38%",
-   "4 piece reworked, now grants more to Jazz champions gain 50% more",
-   "Ability Duration: 4s → 4.5s"
+   "Jax Ability Empowered Attack Damage: 200/300/480 AP → 190/285/450 AP",
+   "Classical: 6-Piece Damage Amp: 35% → 38%",
+   "4 piece reworked, now grants more to Jazz champions gain 50% more"
   ],
   "source": "Teamfight Tactics (Riot)",
   "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2"
@@ -65,8 +65,8 @@
   "date": "2026-12-01T14:00:00Z",
   "facts": [
    "We’ve removed some lines from Agents who say the word “hush” in their VO, in order to avoid gameplay clarity issues with the…",
-   "ALL PLATFORMS, Warden: Fire rate increased from 6.5 to 7 rounds per second",
-   "ALL PLATFORMS, Warden: Wall penetration increased from Medium to High"
+   "Warden: Fire rate increased from 6.5 to 7 rounds per second",
+   "Warden: Wall penetration increased from Medium to High"
   ],
   "source": "VALORANT (Riot)",
   "url": "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-11"
@@ -80,7 +80,7 @@
    "More updates to mod_storage ; if you had issues with yesterday's RC3 changes, we encourage you to check again",
    "To help organization, discussions regarding this update can be found pinned to the Project Zomboid Discussions Forums here"
   ],
-  "source": "Steam News",
+  "source": "The Indie Stone on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137115486"
  },
  "steam-1091500": {
@@ -92,7 +92,7 @@
    "Fixed an issue where the weapon sway effect was missing on certain weapons",
    "Added a cooldown to the Heywood Hurricane attack from the Double Trouble perk"
   ],
-  "source": "Steam News",
+  "source": "CD PROJEKT RED on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567590846"
  },
  "steam-1142710": {
@@ -104,7 +104,7 @@
    "Lore of Stealth: Now also reduces Charge Speed by 10%",
    "Grand Cathay, Miao Ying: Vambraces of Yin: Weapon Strength debuff increased from 5% to 10%"
   ],
-  "source": "Steam News",
+  "source": "Creative Assembly on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567590825"
  },
  "steam-1144200": {
@@ -116,32 +116,32 @@
    "Attention Officers,: For example, this means a update download that initially shows as 6GB during the download may actually only expand the…",
    "Engineering: Added an improved weapon melee bash system, which is capable of both pushing NPCs away from the player and knocking NPCs onto…"
   ],
-  "source": "Steam News",
+  "source": "VOID Interactive on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567574906"
  },
  "steam-1158310": {
   "game": "Crusader Kings III",
-  "title": "Update 1.21.0.3",
-  "date": "2026-11-19T14:52:15Z",
+  "title": "Update 1.21.2",
+  "date": "2026-12-15T13:14:26Z",
   "facts": [
-   "We're pushing a small hotfix today that fixes several issues",
-   "This hotfix is compatible with existing 1.21 saves and mods. Check the changelog below for more information!",
-   "Lessened the administrative/celestial/meritocratic penalty for levies to 25% (from 50%)"
+   "Game Content: Reworked the rewards of the Market Day and Flawed Coin (formerly ‘Foreign Coin’) trade good flavor events",
+   "Game Content: The apprentice in the \"\\ 's Apprentice\" trade good flavor event now looks underweight, matching the description of a ‘scrawny…",
+   "The Fatimid ruler al-Mustansir now starts the 1066 bookmark with less gold debt"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110428649"
+  "source": "Paradox on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137133438"
  },
  "steam-1172620": {
   "game": "Sea of Thieves",
-  "title": "Sea of Thieves Release Notes – 3.10.0",
-  "date": "2026-12-10T13:45:17Z",
+  "title": "Sea of Thieves Release Notes – Hotfix 3.10.0.1",
+  "date": "2026-12-17T13:23:48Z",
   "facts": [
-   "Following the success of Season 21’s experiment, all Voyages and Tall Tales will no longer offer the option to ‘Dive To’ from the Quest…",
-   "Any Commendations, achievements and Trophies associated with diving have now been updated to reflect new unlock criteria, requiring players…",
-   "Fixed Issues: Players can now sell Bait Crates to The Hunter’s Call representatives at Seaposts"
+   "To ensure key audio effects can be heard during intense encounters, a range of sounds have been increased in priority so that players never…",
+   "Fixed Issues: Faction Battle limits are now consistently enforced across all servers",
+   "Fixed Issues: Only one Faction Battle can now be active at any time"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137114549"
+  "source": "Rare on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463729453"
  },
  "steam-1203620": {
   "game": "Enshrouded",
@@ -152,7 +152,7 @@
    "Changelog: Fixed a crash that could happen during terraforming",
    "Changelog: Shroud is removed more reliably for max-level flame altars"
   ],
-  "source": "Steam News",
+  "source": "Keen Games on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137133682"
  },
  "steam-1222670": {
@@ -164,7 +164,7 @@
    "We've identified and resolved a few issues where loading thumbnail images could cause the game to close unexpectedly",
    "While we were able to provide a temporary work around, this update looks to improve the experience"
   ],
-  "source": "Steam News",
+  "source": "Maxis on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137115659"
  },
  "steam-1361210": {
@@ -176,15 +176,20 @@
    "Updated the 1st target Armour Damage Modifiers against Flak Armour",
    "from 0.3 to 0.6 on Light Vanguard, Light Assassin, Light Special Follow-up"
   ],
-  "source": "Steam News",
+  "source": "Fatshark on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137132792"
  },
  "steam-1422450": {
   "game": "Deadlock",
-  "title": "Minor Update - 11-30-2026",
-  "date": "2026-11-30T15:23:43Z",
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852999375"
+  "title": "The Broker Arrives for the Holidays.",
+  "date": "2026-12-22T21:54:34Z",
+  "facts": [
+   "During Standard and Ranked games, The Broker's booth will open at 7 minutes, offering players a selection of one of three Tier 1 items",
+   "As the game progresses he will refresh his stock again, offering Tier 2 items at 14 minutes, Tier 3 at 21 minutes, and finally Tier 4 at 28…",
+   "In Brawl, The Broker will have an additional item to offer you in each round"
+  ],
+  "source": "Valve on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463753014"
  },
  "steam-1466860": {
   "game": "Age of Empires IV",
@@ -195,20 +200,27 @@
    "Fixed a bug where Jeanne 'Arc traders did not have their old resource toggles properly removed",
    "Knights will now only display their charge weapon when charge is off cooldown and while out of combat and added a timer to display the…"
   ],
-  "source": "Steam News",
+  "source": "World's Edge on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853005148"
  },
  "steam-1601580": {
   "game": "Frostpunk 2",
-  "title": "Hotfix 1.7.0 ver. 698730",
-  "date": "2026-12-15T14:12:48Z",
+  "title": "Hotfix 1.7.1",
+  "date": "2026-12-18T14:18:00Z",
   "facts": [
-   "Following your reports about several crash-related issues, we've identified a couple of problems that should now be resolved, improving…",
-   "Fixed a crash when frostbreaking the Tesla Vault with the Urban Layout setting set to “Organic”",
-   "Fixed crashes related to Frame Generation being enabled, as well as other upscaling-related crashes"
+   "Gameplay \u0026 UI: Fixed an issue with the Game Over ending being triggered in rare cases despite correctly completing quests and objectives",
+   "Gameplay \u0026 UI: Fixed the Wagon n.6 Dig Site Big Lens not appearing immediately after completing it (new playthroughs)",
+   "Gameplay \u0026 UI: Fixed Dome Pillars audio not triggering correctly"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137133641"
+  "source": "11 bit studios on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463737366"
+ },
+ "steam-1623730": {
+  "game": "Palworld",
+  "title": "v1.1.1: Bug fixes",
+  "date": "2026-12-21T06:05:45Z",
+  "source": "Pocketpair on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463746461"
  },
  "steam-1794680": {
   "game": "Vampire Survivors",
@@ -219,20 +231,20 @@
    "1 new passive weapon, or maybe 4",
    "New Content: QOL improvements and bigfixes"
   ],
-  "source": "Steam News",
+  "source": "poncle on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137133553"
  },
  "steam-1808500": {
   "game": "ARC Raiders",
-  "title": "Store Update 2.10.0",
-  "date": "2026-12-15T10:03:28Z",
+  "title": "Store Update 2.11.0",
+  "date": "2026-12-22T10:01:32Z",
   "facts": [
-   "Update 2.10.0 is going live right now with the Remnant Stencil Set, a few fixes \u0026 changes and several matchmaking improvements",
-   "Fixed an issue that could cause Raiders grappling along the front of the Emperor’s compactor to take fatal damage from its moving walls",
-   "Fixed an issue that could prevent the secret room in the Blue Gate church from opening after all four buttons were pressed"
+   "We’re continuing to update our systems to increase account security and keep sanctioned cheaters from returning",
+   "2.11.0 marks the end of our one-week Console-Only Crossplay test, which means the toggle is now disabled",
+   "We'll look at the data and get back to you with an update on this feature soon"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137132783"
+  "source": "Embark Studios on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463750811"
  },
  "steam-1938090": {
   "game": "Call of Duty",
@@ -243,27 +255,32 @@
    "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console…",
    "Decreased Minimap zoom out for Birdseye Perk from 3x to 1.4x"
   ],
-  "source": "Steam News",
+  "source": "Activision on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567573506"
  },
  "steam-2073850": {
   "game": "THE FINALS",
-  "title": "Hotfix 12.7.1",
-  "date": "2026-12-16T08:59:21Z",
+  "title": "Update 12.8.0",
+  "date": "2026-12-17T10:01:13Z",
   "facts": [
-   "We have deployed a Hotfix to fix some issues introduced in Update 12.7",
-   "GAME UPDATE | CONTENT \u0026 BUG FIXES",
-   "Fixed issues causing client crashes, including one that could occur during the end-of-match outro"
+   "Our next client update will land on 12.11, bringing a long list of bug-fixes and a small balance pass",
+   "This week, get your loadout wrapped for the Holidays but remember, festive looks won’t prevent the competition from turning into lumps of…",
+   "Decreased magazine size from 27 to 24"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463723721"
+  "source": "Embark Studios on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463728594"
  },
  "steam-2139460": {
   "game": "Once Human",
-  "title": "Version 3.2.3 Update Announcement (December 16 PT)",
-  "date": "2026-12-16T09:00:48Z",
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463723731"
+  "title": "3.2.3 Bug Fixes (December 23)",
+  "date": "2026-12-23T06:57:51Z",
+  "facts": [
+   "Fixed an issue where players could be unexpectedly teleported near Event Island in the \\[Isles of Abyss] scenario",
+   "Fixed an issue where players could not see which cosmetics they already owned when using the \\[Christmas Cosmetic Selection Reward Crate]",
+   "Fixed an issue where some UI notifications overlapped after all core rewards in \\[Wish Strike] had been claimed"
+  ],
+  "source": "Starry Studio on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463754108"
  },
  "steam-2183900": {
   "game": "Warhammer 40,000: Space Marine 2",
@@ -274,8 +291,20 @@
    "Hotfix 16.1, Firearms in PvE: Damage bonus per step is increased by 10%",
    "Hotfix 16.1, Firearms in PvE: Fire rate is increased from 90 to 100 rpm"
   ],
-  "source": "Steam News",
+  "source": "Saber Interactive on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567590678"
+ },
+ "steam-2208920": {
+  "game": "Assassin's Creed Valhalla",
+  "title": "Assassin’s Creed Valhalla - Title Update 1.8.0 - The Most Requested Update!",
+  "date": "2026-11-05T14:00:58Z",
+  "facts": [
+   "Bearded Axe: (With Heavy Weapon) x1.24 → x1.16 base damage",
+   "Bearded Axe: (With Heavy Weapon) x1.6 → x1.73 base damage",
+   "Dagger: (With Heavy Weapon) x0.97 → x1.05 base damage"
+  ],
+  "source": "Ubisoft on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643341476"
  },
  "steam-2215430": {
   "game": "Ghost of Tsushima DIRECTOR'S CUT",
@@ -286,7 +315,7 @@
    "Implemented age assurance in Online Multiplayer Legends mode",
    "Updated the PlayStation PC SDK installer to the latest version"
   ],
-  "source": "Steam News",
+  "source": "Sucker Punch on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567573691"
  },
  "steam-2246340": {
@@ -298,32 +327,20 @@
    "Release Date, Video Driver Version: Please update to the following driver versions to ensure the most stable experience possible",
    "Release Date, Video Driver Version: Note: This information is subject to change at any time due to factors such as NVIDIA and AMD support…"
   ],
-  "source": "Steam News",
+  "source": "Capcom on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847920302230509"
  },
  "steam-236390": {
   "game": "War Thunder",
-  "title": "Update 2.61.0.69 and a Server Update",
-  "date": "2026-12-10T15:59:47Z",
+  "title": "Update 2.63.0.32",
+  "date": "2026-12-22T14:57:32Z",
   "facts": [
-   "Locations and Missions: A bug that caused the yellow circle markings near the arresting cables on the airfields to disappear has been fixed",
-   "Other, Report: A bug that sometimes caused an input from mouse and keyboard to lag has been fixed",
-   "Other, Report: Bug fixes and changes are implemented in order of importance, for example a game-breaking bug will be worked on and…"
+   "Martlet Mk IV — a bug that caused non-functional rocket pylons to appear on the aircraft model has been fixed",
+   "Aircraft: Su-30SM2, Su-35S, Su-34, MiG-29KR (9-41R), J-16 — a bug that caused the cockpit MFD to incorrectly identify anti-ship missiles as…",
+   "Aircraft: J-16 — a bug that prevented Latin characters in weapon names from being displayed on the cockpit MFD has been fixed"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137115143"
- },
- "steam-2507950": {
-  "game": "Delta Force",
-  "title": "November 12 Update | Balance Adjustments and Bug Fixes",
-  "date": "2026-11-12T12:00:46Z",
-  "facts": [
-   "○ Adjusted the sound attenuation range to 50 meters and increased sound attenuation beyond 30 meters;",
-   "Zenith Port Balance Adjustments and Fixes",
-   "○ Adjusted existing Deployment Bases and added new ones for the attackers in Sector B;"
-  ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849192144182636"
+  "source": "Gaijin on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463751693"
  },
  "steam-251570": {
   "game": "7 Days to Die",
@@ -334,51 +351,51 @@
    "Older builds will no longer have access to News, Easy Anti-Cheat, or in-game party voice chat",
    "If you’d like to keep playing on a build older than V3.0, set the crossplatform value to NONE in the platform.cfg file in the root of your…"
   ],
-  "source": "Steam News",
+  "source": "The Fun Pimps on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567592802"
  },
  "steam-252950": {
   "game": "Rocket League",
   "title": "Rocket League S25 Patch Notes v2.80",
   "date": "2026-12-15T16:56:36Z",
-  "source": "Steam News",
+  "source": "Psyonix on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137134359"
  },
  "steam-266410": {
   "game": "iRacing",
-  "title": "2026 Season 4 Patch 2 Release Notes [2026.11.02.01]",
-  "date": "2026-11-03T15:10:12Z",
+  "title": "2027 Season 1 Patch 1 Release",
+  "date": "2026-12-17T15:20:13Z",
   "facts": [
-   "Race Control: Fixed an issue with scoring when a caution was thrown during the start of a Feature race",
-   "Race Control: Several more issues with multiple pace car multi-class starts have been fixed in preparation for this features release…",
-   "Race Control: Fixed an issue where “Maintain Speed” could erroneously be displayed for a class as their pace car crossed the finish line"
+   "This update is a regular Patch for iRacing. It includes both updates and fixes for 2027 Season 1",
+   "Paint Shop: A few additional sponsors have been added for 2027 Season 1, including",
+   "AI Racing: Fixed an issue where the final set of AI driver training algorithms were not installed properly on the Silver Crown for the…"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847920302252379"
+  "source": "iRacing on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463730086"
  },
  "steam-2767030": {
   "game": "Marvel Rivals",
-  "title": "Marvel Rivals Version 20261211 Patch Notes - Season 11.5 Begins!",
-  "date": "2026-12-10T10:13:42Z",
+  "title": "Marvel Rivals Version 20261217 Patch Notes",
+  "date": "2026-12-17T07:53:34Z",
   "facts": [
-   "Fixes and Optimizations: Jeff \u0026 Human Torch's Indigestion Intervention: Fixed an issue where an enemy Human Torch could occasionally…",
-   "Fixes and Optimizations: Now Reed's reach and his punch land on the exact same page!",
-   "Fixes and Optimizations: The show's over when the curtain falls, no more phantom encores on the health bar!"
+   "Fixes and Optimizations: Hulk's Gamma Grounding: Resolved a bug where triggering a jump right as Hulk landed from his Savage Slam Team-Up…",
+   "Fixes and Optimizations, Other: Magik Facial Display Fix: Fixed an issue where Magik's facial model displayed abnormally when viewing her…",
+   "Fixes and Optimizations, Other: T'Challa's Misplaced War Cry: Fixed a voice resource issue with Black Panther's Yibambe Emote"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137113922"
+  "source": "NetEase Games on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463728175"
  },
  "steam-2807960": {
   "game": "Battlefield 6",
-  "title": "Battlefield 6 Game Update 2.1.2.5",
-  "date": "2026-11-25T16:02:54Z",
+  "title": "Battlefield 6 Game Update 2.1.3.0",
+  "date": "2026-12-07T16:02:59Z",
   "facts": [
-   "Game Update 2.1.2.5 rolls out across Battlefield 6 and REDSEC tomorrow, Thursday 26th, delivering targeted improvements to the Supply…",
-   "At 09:00 UTC, players will be able to download the update across all platforms and jump in with the latest gameplay changes",
-   "General crash fixes across Battlefield 6 and REDSEC"
+   "Battlefield 6 Game Update 2.1.3.0 launches Season 5: Frozen Aces, bringing a deadly winter to Battlefield 6 and REDSEC",
+   "Scopes of 2.50x magnification or higher no longer have their view obstructed while equipping the “Last Hand” character skin",
+   "Dispersion increased from 0.4 to 0.6 to reduce effectiveness against infantry"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852981829"
+  "source": "Battlefield Studios on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567588007"
  },
  "steam-281990": {
   "game": "Stellaris",
@@ -389,7 +406,7 @@
    "Balance​: The Research Speed penalty of the approach is now -15%, down from -25%",
    "Balance​: The Scholarium Investigator Trait has been reduced to a 5%/10% science output"
   ],
-  "source": "Steam News",
+  "source": "Paradox on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137109936"
  },
  "steam-289070": {
@@ -401,7 +418,7 @@
    "Gameplay and save files should remain fully compatible with this update, though some community mods may experience compatibility issues",
    "Please give mod authors time to update their creations, and consider temporarily disabling affected mods if you experience issues"
   ],
-  "source": "Steam News",
+  "source": "Firaxis on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110429707"
  },
  "steam-291550": {
@@ -413,7 +430,7 @@
    "Mallhalla, Axe: Axe Neutral Air: Increased Damage from 16 to 17",
    "Mallhalla, Axe: Axe Side Air: Decreased Time to Hit from 18 to 16"
   ],
-  "source": "Steam News",
+  "source": "Blue Mammoth on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567592610"
  },
  "steam-292030": {
@@ -425,7 +442,7 @@
    "Fixed an issue that prevented the player from interacting with merchants",
    "Fixed an issue where loading a New Game+ save on the Remastered version could increase the level requirement of some items"
   ],
-  "source": "Steam News",
+  "source": "CD PROJEKT RED on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852985444"
  },
  "steam-2933620": {
@@ -437,20 +454,39 @@
    "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console…",
    "Decreased Minimap zoom out for Birdseye Perk from 3x to 1.4x"
   ],
-  "source": "Steam News",
+  "source": "Activision on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567573506"
+ },
+ "steam-294100": {
+  "game": "RimWorld",
+  "title": "Update 1.7 is out now",
+  "date": "2026-12-03T21:20:32Z",
+  "facts": [
+   "Hi there, update 1.7 is out now!",
+   "The game looks and plays exactly the same, but in our tests it runs 2-4x faster, from startup and load times with big mod lists to map…",
+   "In our stress tests, a late-game colony ran at 2.2x better performance on 1.7 compared to 1.6, and a modpack with 1500 mods (!) went from…"
+  ],
+  "source": "Ludeon Studios on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567575126"
  },
  "steam-322330": {
   "game": "Don't Starve Together",
-  "title": "[Game Hotfix] - 763928",
-  "date": "2026-11-23T23:27:44Z",
+  "title": "Hotfix 768999",
+  "date": "2026-12-22T17:52:25Z",
   "facts": [
-   "Fixed a crash with Wagstaff appearing after a Lunar boss was defeated off screen",
-   "Fixed a client crash when WX-78's circuits panel is closing and a circuit is removed",
-   "Simply head on over to Klei Rewards - and get yours!"
+   "Fixed a crash with Bell Hum Bug’s knockback state",
+   "Fixed a crash when unequipping Elf Cap or Frosted Fin Cap from a non-player",
+   "Fixed a bug where snow would always be visible on Gingerbread Pig House"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110444094"
+  "source": "Klei on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463752349"
+ },
+ "steam-359550": {
+  "game": "Tom Clancy's Rainbow Six Siege",
+  "title": "Y11S4.1 Patch Notes",
+  "date": "2026-12-15T12:00:00Z",
+  "source": "Ubisoft (Rainbow Six Siege)",
+  "url": "https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/1nbdKLg2LMwkBmEtiWcQMr/y11s41-patch-notes"
  },
  "steam-3606480": {
   "game": "Call of Duty: Black Ops 7",
@@ -461,20 +497,20 @@
    "Fixed an issue where the Operator could become stuck while interacting with Kal in the “Stranded” mission if the console…",
    "Decreased Minimap zoom out for Birdseye Perk from 3x to 1.4x"
   ],
-  "source": "Steam News",
+  "source": "Activision on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567573506"
  },
  "steam-381210": {
   "game": "Dead by Daylight",
-  "title": "Live Balance Update | December 10, 2026",
-  "date": "2026-12-10T16:03:39Z",
+  "title": "Live Balance Update | December 17, 2026",
+  "date": "2026-12-17T15:02:46Z",
   "facts": [
-   "Decreased Zealous duration to 30s (was 60s)",
-   "Increased Divine Light cooldown to 8s (was 6)",
-   "Decreased time for Feral Frenzy gauge to fully recharge to 13 (was 15s)"
+   "Increased Feral Frenzy gauge recharge to 14s (was 13s)",
+   "Decreased base Feral Frenzy movement speed to 5.4 m/s (was 5.6 m/s)",
+   "Decreased Divine Light's cooldown to 7s (was 8s)"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137115177"
+  "source": "Behaviour Interactive on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463730017"
  },
  "steam-39210": {
   "game": "FINAL FANTASY XIV Online",
@@ -483,7 +519,7 @@
   "facts": [
    "Read the full patch notes on the Lodestone"
   ],
-  "source": "Steam News",
+  "source": "Square Enix on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643358872"
  },
  "steam-3932890": {
@@ -495,20 +531,20 @@
    "RenderStack graphics engine: Lighting and shadows: Updated the distant and interior shadow systems, making transitions smoother",
    "RenderStack graphics engine: Volumetric lighting now puts significantly less load on the CPU and GPU;"
   ],
-  "source": "Steam News",
+  "source": "Battlestate Games on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110445989"
  },
  "steam-393380": {
   "game": "Squad",
-  "title": "Squad Update 10.7 Release Notes",
-  "date": "2026-12-11T17:44:37Z",
+  "title": "Squad Hotfix 10.7.1 Release Notes",
+  "date": "2026-12-16T20:59:44Z",
   "facts": [
-   "Corrected the cost of the CRF Light Transport to 3 tickets (reduced from 5)",
-   "Updated the NLAW visual effects to now detach a part of the engine roughly 7 to 10 meters after it exits the launcher as…",
-   "Increased the auto-removal and fade duration for marker by 1 minute"
+   "Fixed an issue which prevented the new Steam achievements from unlocking properly when all conditions were met",
+   "Fixed an issue where selecting “default” graphics settings would result in unintended changes to the ‘Anti-Aliasing’ and ‘Upscaling’…",
+   "Fixed a crash when joining a server at the same time that the server was ending its current match"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137120534"
+  "source": "Offworld Industries on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463726479"
  },
  "steam-394360": {
   "game": "Hearts of Iron IV",
@@ -519,7 +555,7 @@
    "Multiplayer: Fixed a bug where non-host clients can't lower subject autonomy or reinstate a government in exile",
    "Bugfix: Fixed a crash when a facility building get destroyed and a special project was being researched"
   ],
-  "source": "Steam News",
+  "source": "Paradox on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463724764"
  },
  "steam-4000": {
@@ -531,7 +567,7 @@
    "Windows game client is now 64bit by default",
    "Improve modal panel handling when multiple modal panels are involved"
   ],
-  "source": "Steam News",
+  "source": "Facepunch on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567574876"
  },
  "steam-4080220": {
@@ -543,20 +579,20 @@
    "Updated some commentary audio",
    "Addressed the following issues:"
   ],
-  "source": "Steam News",
+  "source": "EA SPORTS on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137114972"
  },
  "steam-427520": {
   "game": "Factorio",
-  "title": "Factorio 2.1.25 released as stable",
-  "date": "2026-11-23T14:37:43Z",
+  "title": "Version 2.1.28 set as stable",
+  "date": "2026-12-21T13:45:18Z",
   "facts": [
-   "Graphics: Trying to open the GUI of the already-opened entity in map view no longer makes a 'rejected' noise. more",
-   "Graphics: Updated to SDL 3.4.18",
-   "Graphics: Change Mine control to be a little less eager to activate, especially when bound to another conflicting control"
+   "Fixed a crash when super force building train stops over ghosts when mods are listening for color changed event",
+   "Fixed a desync related to radar destroyed by script during sector scanned event if radar was also about to finish nearby scan in the same…",
+   "Fixed a rare crash when robots build heat pipes"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110441907"
+  "source": "Wube Software on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463747759"
  },
  "steam-440": {
   "game": "Team Fortress 2",
@@ -567,8 +603,19 @@
    "Fixed missing BLU team normal map for Mr. Juice (community fix from Chickenman)",
    "Fixed The Freedom Staff's eagle not glowing when crit-boosted (community fix from Chickenman)"
   ],
-  "source": "Steam News",
+  "source": "Valve on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463722683"
+ },
+ "steam-500": {
+  "game": "Left 4 Dead",
+  "title": "Left 4 Dead - Update",
+  "date": "2026-11-24T18:54:51Z",
+  "facts": [
+   "An update has been released for Left 4 Dead",
+   "Fixed several remote crashes and exploits"
+  ],
+  "source": "Valve on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110447467"
  },
  "steam-526870": {
   "game": "Satisfactory",
@@ -579,20 +626,31 @@
    "Potential fix for Windows Smart App Control blocking Satisfactory from launching in some scenarios",
    "Fixed the Snow Dispenser not working"
   ],
-  "source": "Steam News",
+  "source": "Coffee Stain on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137134510"
+ },
+ "steam-534380": {
+  "game": "Dying Light 2 Stay Human",
+  "title": "Update 1.30.2 – Immerse Gamepack by Embody is now LIVE!",
+  "date": "2026-11-05T13:07:05Z",
+  "facts": [
+   "Enhanced Headphone Mode: Toggle the new feature via Settings \u003e Audio \u003e Enhanced Headphone Mode (optional; default audio remains unchanged…",
+   "14-Day Free Trial: Enjoy full, unrestricted access across both games for 14 days directly from launch – no credit card or subscription…"
+  ],
+  "source": "Techland on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643341262"
  },
  "steam-548430": {
   "game": "Deep Rock Galactic",
-  "title": "Patch Notes: HOTFIX S07.01",
-  "date": "2026-12-10T13:11:44Z",
+  "title": "Patch Notes: HOTFIX S07.02",
+  "date": "2026-12-17T11:38:15Z",
   "facts": [
-   "Hello Miners,: We're fixing a couple of smaller issues that were reported since the launch of Season 07: Contingency Protocol",
-   "Fixed crash when checking how much dirt was mined on a pickaxe swing",
-   "Shield Transfer Module. AoE grows slower and shrinks after a shorter delay, to reduce pulsing efficiency"
+   "Hello Miners,: The Yuletide 2026 event is live, and we are fixing a few minor issues with the patch",
+   "Fixed Taunt and Fear The Beard hitting unintended targets (Steeve, shredder drones, SSG, your own turrets, and others)",
+   "Fixed Quickdraw Quiver’s description still mentioning reduced damage"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137114455"
+  "source": "Ghost Ship Games on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463728961"
  },
  "steam-550": {
   "game": "Left 4 Dead 2",
@@ -602,7 +660,7 @@
    "An update has been released for Left 4 Dead 2",
    "Fixed several remote crashes and exploits"
   ],
-  "source": "Steam News",
+  "source": "Valve on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110447685"
  },
  "steam-553850": {
@@ -614,7 +672,7 @@
    "Missions: Fixed an invisible hazard near the cannon in the Take Down Fleet Carriers mission",
    "Fixed an issue where the mouse wheel, Z/C keys, and L2/R2 stopped working for scrolling pages after reaching page two of the Chemical…"
   ],
-  "source": "Steam News",
+  "source": "Arrowhead on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137114402"
  },
  "steam-570": {
@@ -626,7 +684,7 @@
    "Midway of Madness: Cogs earned now scale by 10% for each difficulty level above Difficulty 1",
    "Midway of Madness: Fixed the achievement related to dealing 1,000,000 damage in a run and defeating Cogliacci not taking into account the…"
   ],
-  "source": "Steam News",
+  "source": "Valve on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567589435"
  },
  "steam-581320": {
@@ -638,20 +696,18 @@
    "Penetration reduced from 400 to 256",
    "Fixed voice chat showing as disabled during online play"
   ],
-  "source": "Steam News",
+  "source": "New World Interactive on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137134070"
  },
  "steam-594650": {
   "game": "Hunt: Showdown 1896",
-  "title": "2.10.1 Patch Notes",
-  "date": "2026-12-15T11:43:45Z",
+  "title": "2.10.1.1 hotfix",
+  "date": "2026-12-17T12:15:12Z",
   "facts": [
-   "Fixed an issue where, when re-assigning a D-pad shortcut and trying to highlight, the previously highlighted item is assigned instead of…",
-   "Fixed an issue causing the coat and part of the body of the Legendary Hunter “The Quick Draw” to disappear in the lobby",
-   "Fixed an issue when player becomes blocked from exiting CryID panel while searching for a Soul Survivor Mission"
+   "We have deployed update 2.10.1.1. - No downtime required. - Small download required (220 MB)"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137133194"
+  "source": "Crytek on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463729127"
  },
  "steam-620": {
   "game": "Portal 2",
@@ -660,7 +716,7 @@
   "facts": [
    "An update has been released for Portal 2. - Security fixes and improvements. - Disabled \"Find a Partner Online\" functionality"
   ],
-  "source": "Steam News",
+  "source": "Valve on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567586325"
  },
  "steam-632360": {
@@ -672,7 +728,7 @@
    "Super Armor: Reduced duration from 5s -\u003e 3.5s",
    "Super Armor: Lunar Shards: Reduced speed from 150 -\u003e 120, is now consistent with non-Karma P4 Mithrix"
   ],
-  "source": "Steam News",
+  "source": "Hopoo Games on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852999773"
  },
  "steam-686810": {
@@ -684,32 +740,32 @@
    "US Spotter: New Level 6 loadout equipped with a Flare Gun and the M1903A3 Springfield",
    "German Automatic Rifleman: Increased the available magazines for the Level 6 FG42 loadout from 5 to 6"
   ],
-  "source": "Steam News",
+  "source": "Black Matter on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137128814"
  },
  "steam-730": {
   "game": "Counter-Strike 2",
   "title": "Counter-Strike 2 Update",
-  "date": "2026-11-23T23:02:07Z",
+  "date": "2026-12-16T23:09:53Z",
   "facts": [
-   "Fixed a spot in princess tower where the bomb could be thrown out of reach",
-   "Fixed some bad wall bang locations",
-   "Fixes for smoother player movement throughout the level"
+   "Fixed a pixel gap on ammo crates in Bombsite A",
+   "Fixed a pixel gap and bullet penetration in Bombsite A",
+   "Added the next collection of service medals that will become available starting January 1, 2027"
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110444052"
+  "source": "Valve on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463726828"
  },
  "steam-739630": {
   "game": "Phasmophobia",
-  "title": "Phasmophobia v0.21.0.0 - December Update Patch Notes",
-  "date": "2026-12-08T12:00:48Z",
+  "title": "Phasmophobia v0.21.1.0 - Patch Notes",
+  "date": "2026-12-17T20:34:41Z",
   "facts": [
-   "Fixed an issue that caused the Colour Blind Mode to not work correctly.",
-   "Fixed an issue where new players were receiving the Phasmophobia by Alan Wake event ID Card \u0026 Badges despite the event having finished.",
-   "Fixed an issue that caused the Tripod entry to be missing in quick loadouts."
+   "Fixed an issue that caused a 'Failed to Load il2cpp' error when launching the game on PC.",
+   "Fixed an issue where changing audio settings cause audio to stop playing or become very quiet.",
+   "Fixed a visual issue with the My Neighbour the Alien book."
   ],
-  "source": "Steam News",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567591013"
+  "source": "Kinetic Games on Steam",
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463733619"
  },
  "steam-813780": {
   "game": "Age of Empires II: Definitive Edition",
@@ -720,7 +776,7 @@
    "Fixed some crashes and out of sync issues",
    "Fixed an issue with garrisoned units getting killed when building is destroyed"
   ],
-  "source": "Steam News",
+  "source": "World's Edge on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847286114049735"
  },
  "steam-892970": {
@@ -730,7 +786,7 @@
   "facts": [
    "(Xbox only) Fixed a crash occurring on Quick Resume"
   ],
-  "source": "Steam News",
+  "source": "Iron Gate on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852999237"
  },
  "steam-899770": {
@@ -742,7 +798,7 @@
    "Skills \u0026 Passives: Fixed an issue where tornadoes could push the Primalist's Tide Elemental around",
    "Skills \u0026 Passives, Dreamslash: Fixed a bug where Dreamslash's tooltip DPS was sometimes incorrect if Dreamslash was converted to another…"
   ],
-  "source": "Steam News",
+  "source": "Eleventh Hour Games on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567592710"
  },
  "steam-949230": {
@@ -754,7 +810,7 @@
    "Gameplay:​: Park maintenance vehicles are now dispatched when a park's maintenance drops below 80%, instead of 90%",
    "UI:​: Added an asset pack filter to the map selection when starting a new game"
   ],
-  "source": "Steam News",
+  "source": "Colossal Order on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567568732"
  },
  "steam-990080": {
@@ -764,7 +820,7 @@
   "facts": [
    "Hogwarts Legacy Build Version: 2206568 (Steam, EGS), 2206568 (Windows PC) . This PC patch contains some general bug fixes and stability…"
   ],
-  "source": "Steam News",
+  "source": "Avalanche Software on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460853004059"
  }
 }
