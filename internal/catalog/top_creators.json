@@ -1,8 +1,8 @@
 {
  "_note": "Top YouTube creators per game over the last 30 days (views of their videos about the game). Written by cmd/creatorsnap in CI; do not edit by hand.",
- "updated": "2026-12-21",
+ "updated": "2026-12-24",
  "windowDays": 30,
- "cursor": 52,
+ "cursor": 76,
  "games": {
   "bnet-diablo3": [
    {
@@ -1627,6 +1627,162 @@
     "latest": "2026-11-29T13:30:28Z"
    }
   ],
+  "steam-1063730": [
+   {
+    "name": "BagginsTV",
+    "channel": "UCo86ZhLeIDpkaIGX1WCUvmQ",
+    "views": 366369,
+    "videos": 3,
+    "latest": "2026-12-22T18:50:39Z"
+   },
+   {
+    "name": "YaBoiWilly",
+    "channel": "UCsU-OQT3JIuw9y-tngt-Ezw",
+    "views": 144377,
+    "videos": 10,
+    "latest": "2026-12-22T03:30:00Z"
+   },
+   {
+    "name": "NUWE",
+    "channel": "UCCZ22KlCvCQ1bozc8ULwiqg",
+    "views": 121403,
+    "videos": 1,
+    "latest": "2026-12-04T19:20:43Z"
+   },
+   {
+    "name": "REVENANT",
+    "channel": "UCiPEdN0n_al2H1tw1racjiQ",
+    "views": 65024,
+    "videos": 1,
+    "latest": "2026-12-08T17:42:12Z"
+   },
+   {
+    "name": "Dashup!",
+    "channel": "UCHiwUSmH0u6p-EEHixFVMRw",
+    "views": 55610,
+    "videos": 2,
+    "latest": "2026-12-23T09:11:05Z"
+   },
+   {
+    "name": "cabolo",
+    "channel": "UCD3Wfgs1j-oYJZS42PQSocg",
+    "views": 50027,
+    "videos": 1,
+    "latest": "2026-12-04T19:07:05Z"
+   },
+   {
+    "name": "Lipej",
+    "channel": "UCQ0p0-YVBVpAAzqXG4Y1KrQ",
+    "views": 49118,
+    "videos": 4,
+    "latest": "2026-12-22T17:00:11Z"
+   },
+   {
+    "name": "Entenburg",
+    "channel": "UCNrInjQKQBYYWo9FjpI8F3g",
+    "views": 42351,
+    "videos": 1,
+    "latest": "2026-12-18T13:00:28Z"
+   },
+   {
+    "name": "Mister",
+    "channel": "UC2gRaWGtj4hjVSsVECtc02w",
+    "views": 33395,
+    "videos": 1,
+    "latest": "2026-11-29T14:00:23Z"
+   },
+   {
+    "name": "Chixpixx",
+    "channel": "UCdTWxXX2GkVYWEJ8VvNTF4w",
+    "views": 32490,
+    "videos": 1,
+    "latest": "2026-12-16T10:54:48Z"
+   },
+   {
+    "name": "jhoolna",
+    "channel": "UChjv8mCZYlXktlCx9LXRVsg",
+    "views": 31654,
+    "videos": 3,
+    "latest": "2026-12-06T02:57:20Z"
+   },
+   {
+    "name": "Games Quality Zone",
+    "channel": "UCnWsbfiuqZTntEoIkqtdgQw",
+    "views": 30509,
+    "videos": 3,
+    "latest": "2026-12-21T23:45:30Z"
+   },
+   {
+    "name": "Dave Jones",
+    "channel": "UCwpMCNP7lmUEAm4BMRln15w",
+    "views": 23004,
+    "videos": 1,
+    "latest": "2026-12-05T20:28:20Z"
+   },
+   {
+    "name": "Champe Gaming",
+    "channel": "UC-2jwoqzXVDHwwhjx7KIXqw",
+    "views": 22919,
+    "videos": 1,
+    "latest": "2026-12-10T17:28:37Z"
+   },
+   {
+    "name": "Gregxter",
+    "channel": "UCtmH2Uak22lH79VC7EQaNqg",
+    "views": 17237,
+    "videos": 1,
+    "latest": "2026-12-04T11:00:11Z"
+   },
+   {
+    "name": "Evrial Gaming",
+    "channel": "UCsGlSOiSMBf_SoAG5TYwglQ",
+    "views": 16168,
+    "videos": 1,
+    "latest": "2026-12-05T16:43:26Z"
+   },
+   {
+    "name": "Ghostz MMOs",
+    "channel": "UCbYh71xppTVL387obQ2HJqQ",
+    "views": 14840,
+    "videos": 1,
+    "latest": "2026-12-23T15:00:12Z"
+   },
+   {
+    "name": "Br00d",
+    "channel": "UCH0_7z0wF8GCcGAr0K2ma_g",
+    "views": 14782,
+    "videos": 1,
+    "latest": "2026-11-28T19:03:41Z"
+   },
+   {
+    "name": "GigaDonZockt",
+    "channel": "UC8_IduE5n3-eLHQz328FOCg",
+    "views": 14232,
+    "videos": 2,
+    "latest": "2026-12-07T12:00:10Z"
+   },
+   {
+    "name": "Krep Gaming",
+    "channel": "UC8s0sC-LR4GpCXLVttqHSrA",
+    "views": 9507,
+    "videos": 1,
+    "latest": "2026-12-04T12:00:08Z"
+   },
+   {
+    "name": "TripleBandz Gaming",
+    "channel": "UCNCyeGtX6Dlpr-IBFcl9lyQ",
+    "views": 8623,
+    "videos": 1,
+    "latest": "2026-12-07T12:27:44Z"
+   },
+   {
+    "name": "TheSquareSausage",
+    "channel": "UCpAo86Vm5coy2g753so19XQ",
+    "views": 8614,
+    "videos": 1,
+    "latest": "2026-12-15T20:10:37Z"
+   }
+  ],
   "steam-1085660": [
    {
     "name": "RumbleReign",
@@ -2428,6 +2584,99 @@
     "latest": "2026-12-02T17:28:05Z"
    }
   ],
+  "steam-1426210": [
+   {
+    "name": "Chocowich",
+    "channel": "UC7yiu-5QWcJ-u14nashaNYQ",
+    "views": 2223917,
+    "videos": 1,
+    "latest": "2026-12-12T16:00:18Z"
+   },
+   {
+    "name": "AbcMC",
+    "channel": "UCyhDqRfD-yUZgqdv4Oiv_Xg",
+    "views": 1476634,
+    "videos": 1,
+    "latest": "2026-12-13T04:00:36Z"
+   },
+   {
+    "name": "Ruthless OP",
+    "channel": "UCRWfwI25SyVc1k2pWKdU9Cw",
+    "views": 768820,
+    "videos": 1,
+    "latest": "2026-12-07T12:00:35Z"
+   },
+   {
+    "name": "CynoArena",
+    "channel": "UCtZDbO0_73y3SCB8bJPJETA",
+    "views": 654669,
+    "videos": 1,
+    "latest": "2026-12-16T00:30:29Z"
+   },
+   {
+    "name": "LomVids",
+    "channel": "UCx8hN-c7CVLGd1wJOY8057A",
+    "views": 475290,
+    "videos": 1,
+    "latest": "2026-12-10T20:00:27Z"
+   },
+   {
+    "name": "ONE Media +",
+    "channel": "UC64oAui-2WN5vXC7hTKoLbg",
+    "views": 472308,
+    "videos": 1,
+    "latest": "2026-12-11T02:52:31Z"
+   },
+   {
+    "name": "pixeltwelve",
+    "channel": "UCZ6-nIFEf3Mk053OxZiONvQ",
+    "views": 447919,
+    "videos": 1,
+    "latest": "2026-12-14T19:46:17Z"
+   },
+   {
+    "name": "slopranks",
+    "channel": "UClUBMKb_c_EaM0zgipuyF5A",
+    "views": 269579,
+    "videos": 1,
+    "latest": "2026-12-14T17:14:28Z"
+   },
+   {
+    "name": "🎯 Tactical Respawn",
+    "channel": "UCk7R_OybExUxwnSAENazV7w",
+    "views": 266841,
+    "videos": 1,
+    "latest": "2026-12-18T13:15:05Z"
+   },
+   {
+    "name": "mmmjoemele",
+    "channel": "UClAa0YLrW4MaIKOWaeZR9Xg",
+    "views": 240181,
+    "videos": 1,
+    "latest": "2026-12-08T16:00:11Z"
+   },
+   {
+    "name": "Gen X Unapologetic",
+    "channel": "UCtyUVd8Q1LgIXhBIDQPWLog",
+    "views": 195537,
+    "videos": 1,
+    "latest": "2026-12-20T00:00:19Z"
+   },
+   {
+    "name": "Sopia Ch. 宙科そぴあ ‐ アソビ★まわり隊!",
+    "channel": "UCROQtXcp2loQEmvpe5rhJzQ",
+    "views": 195142,
+    "videos": 1,
+    "latest": "2026-12-16T15:22:39Z"
+   },
+   {
+    "name": "Hellmei ",
+    "channel": "UCXTGZVfydBIjoM8682ExdQg",
+    "views": 168352,
+    "videos": 1,
+    "latest": "2026-12-11T06:45:47Z"
+   }
+  ],
   "steam-1517290": [
    {
     "name": "OMKAR PLAYS",
@@ -2856,6 +3105,185 @@
     "latest": "2026-11-23T06:00:38Z"
    }
   ],
+  "steam-1716740": [
+   {
+    "name": "The Crafts N",
+    "channel": "UCr8-1OoLFXJSqYA7E_mIieA",
+    "views": 751700,
+    "videos": 1,
+    "latest": "2026-12-16T08:54:16Z"
+   },
+   {
+    "name": "Luke Stephens CLIPS",
+    "channel": "UCCT0-fxrMR-2Jv-DNs-MSHA",
+    "views": 313109,
+    "videos": 2,
+    "latest": "2026-12-14T11:55:09Z"
+   },
+   {
+    "name": "LomVids",
+    "channel": "UCx8hN-c7CVLGd1wJOY8057A",
+    "views": 162317,
+    "videos": 1,
+    "latest": "2026-12-17T23:00:19Z"
+   },
+   {
+    "name": "Joey Herrera",
+    "channel": "UCVmYU3hcWQ-2rrB_d8mBKrA",
+    "views": 110463,
+    "videos": 1,
+    "latest": "2026-12-03T00:03:32Z"
+   },
+   {
+    "name": "Red Wolf Renegade",
+    "channel": "UC50D7zGLfj8vNB-URwNKuDg",
+    "views": 95907,
+    "videos": 2,
+    "latest": "2026-12-08T00:07:42Z"
+   },
+   {
+    "name": "AbraHamSandwich",
+    "channel": "UCIPMcS4B6Rq-e53ANB8LMsg",
+    "views": 95406,
+    "videos": 1,
+    "latest": "2026-11-27T18:00:21Z"
+   },
+   {
+    "name": "HiTekRedNeck",
+    "channel": "UCMKuJGMkLaKBpboHkHGQFLg",
+    "views": 76116,
+    "videos": 1,
+    "latest": "2026-12-13T04:17:07Z"
+   },
+   {
+    "name": "MSM Quibble Fan",
+    "channel": "UCLDNNAXWg2cWOkGO0Q4UqBw",
+    "views": 56012,
+    "videos": 1,
+    "latest": "2026-12-09T14:00:25Z"
+   },
+   {
+    "name": "FlopGoblin",
+    "channel": "UCoB2FrSHHTdTXDkBzMF0AeA",
+    "views": 35864,
+    "videos": 2,
+    "latest": "2026-12-18T16:07:31Z"
+   },
+   {
+    "name": "RENDER WALK",
+    "channel": "UCwV3jv_hWDlYgo2pULiqb6Q",
+    "views": 32851,
+    "videos": 1,
+    "latest": "2026-12-04T06:24:52Z"
+   },
+   {
+    "name": "TheLazyDragon",
+    "channel": "UCAGu114I3K-DWE_1GUSyBVQ",
+    "views": 32631,
+    "videos": 1,
+    "latest": "2026-12-05T16:12:56Z"
+   },
+   {
+    "name": "Madd Rads",
+    "channel": "UCowrnwtSjbcTOEyupHBllwA",
+    "views": 31971,
+    "videos": 1,
+    "latest": "2026-12-06T20:00:22Z"
+   },
+   {
+    "name": "Crimson Flyboy",
+    "channel": "UC4Iskye6Yjt7ltRRu70pNcg",
+    "views": 25035,
+    "videos": 3,
+    "latest": "2026-11-27T10:00:15Z"
+   },
+   {
+    "name": "CohhDailyClips",
+    "channel": "UCHaw9Uoscmc-oqpe4WsV3VA",
+    "views": 24516,
+    "videos": 2,
+    "latest": "2026-12-21T15:15:05Z"
+   },
+   {
+    "name": "Олегсандр aka SadlyCube",
+    "channel": "UCWLIuDQi7jB-B26VOW3gAHg",
+    "views": 22395,
+    "videos": 1,
+    "latest": "2026-12-08T22:38:53Z"
+   },
+   {
+    "name": "Bo b Ross",
+    "channel": "UC9UhI0qLjP4c7-rbJybGWNw",
+    "views": 21628,
+    "videos": 1,
+    "latest": "2026-12-22T01:02:13Z"
+   },
+   {
+    "name": "B_Media24",
+    "channel": "UCwVD6bQvPWLT39csL0rwxMw",
+    "views": 17725,
+    "videos": 1,
+    "latest": "2026-11-27T16:00:38Z"
+   },
+   {
+    "name": "CrazySteam",
+    "channel": "UCtSjHB1G1O7Vz0Lmljxp3XQ",
+    "views": 13015,
+    "videos": 1,
+    "latest": "2026-11-25T22:15:32Z"
+   },
+   {
+    "name": "Checkers Creations",
+    "channel": "UC3J9Gfi_Z6PC_0WePFQ8iQw",
+    "views": 12979,
+    "videos": 1,
+    "latest": "2026-12-17T09:26:48Z"
+   },
+   {
+    "name": "Reforge Gaming",
+    "channel": "UC5YG8pqTT7nvtUMVOQm798A",
+    "views": 12786,
+    "videos": 1,
+    "latest": "2026-12-15T21:30:38Z"
+   },
+   {
+    "name": "Qwazar77",
+    "channel": "UC0YpCsvynhbjTzrS9AIRjiQ",
+    "views": 10562,
+    "videos": 1,
+    "latest": "2026-12-21T21:08:56Z"
+   },
+   {
+    "name": "=CrimsoN=",
+    "channel": "UCczC6vy6zTIq6UcYnXxwG9A",
+    "views": 10275,
+    "videos": 1,
+    "latest": "2026-12-23T17:15:59Z"
+   },
+   {
+    "name": "V3ngeance",
+    "channel": "UCKawJTGBqnRSkyCorVpdwJA",
+    "views": 10063,
+    "videos": 1,
+    "latest": "2026-12-23T22:25:51Z"
+   },
+   {
+    "name": "in-Ear Fetish",
+    "channel": "UCmuv5SNK1NYi5mtZHJqKXSg",
+    "views": 9998,
+    "videos": 1,
+    "latest": "2026-11-27T15:34:54Z"
+   },
+   {
+    "name": "Luinexx",
+    "channel": "UC3iVyi3fMGBIfKol0bdyKxA",
+    "views": 9495,
+    "videos": 1,
+    "latest": "2026-11-24T17:30:07Z"
+   }
+  ],
+  "steam-1817070": null,
+  "steam-1817190": null,
   "steam-1938090": [
    {
     "name": "Born in Lore",
@@ -3203,6 +3631,290 @@
     "latest": "2026-12-13T16:00:06Z"
    }
   ],
+  "steam-2001120": [
+   {
+    "name": "IlloJuan",
+    "channel": "UCKvoBRFqMNqvuSvFBiNadgw",
+    "views": 984461,
+    "videos": 2,
+    "latest": "2026-12-20T14:15:20Z"
+   },
+   {
+    "name": "Dynamo Gaming",
+    "channel": "UCqNH56x9g4QYVpzmWTzqVYg",
+    "views": 276710,
+    "videos": 1,
+    "latest": "2026-12-07T17:02:09Z"
+   },
+   {
+    "name": "🎯 Tactical Respawn",
+    "channel": "UCk7R_OybExUxwnSAENazV7w",
+    "views": 266841,
+    "videos": 1,
+    "latest": "2026-12-18T13:15:05Z"
+   },
+   {
+    "name": "canallesco",
+    "channel": "UCWIL76lst7mXmwPlpdV5K_w",
+    "views": 231245,
+    "videos": 1,
+    "latest": "2026-12-09T17:09:58Z"
+   },
+   {
+    "name": "El Franui ",
+    "channel": "UC-WfD1dnkjrst0bTCuXIGew",
+    "views": 170968,
+    "videos": 2,
+    "latest": "2026-12-20T17:20:18Z"
+   },
+   {
+    "name": "Paconi Ediciones",
+    "channel": "UCJZKNCuAVKphA0NWOlxIZGA",
+    "views": 167204,
+    "videos": 3,
+    "latest": "2026-12-24T03:14:04Z"
+   },
+   {
+    "name": "Memis",
+    "channel": "UCqDp0DMlfg-sqZVK-9fJgKQ",
+    "views": 102983,
+    "videos": 1,
+    "latest": "2026-11-27T11:57:24Z"
+   },
+   {
+    "name": "BACHU",
+    "channel": "UCg1UcEEIfv8cX6Y4m67Icxw",
+    "views": 37537,
+    "videos": 1,
+    "latest": "2026-12-08T04:46:41Z"
+   },
+   {
+    "name": "Mamang Daya",
+    "channel": "UChx5a4hoDY-Urbnxsvf5W8w",
+    "views": 26317,
+    "videos": 2,
+    "latest": "2026-12-07T15:57:44Z"
+   },
+   {
+    "name": "LMDBokeron",
+    "channel": "UCFQkponCpBfZfk4HEVb8SEw",
+    "views": 19255,
+    "videos": 1,
+    "latest": "2026-12-11T15:00:06Z"
+   },
+   {
+    "name": "Texas Hana",
+    "channel": "UCSJY7dCOGmi7haq5KW7ET2Q",
+    "views": 18087,
+    "videos": 2,
+    "latest": "2026-12-07T13:08:44Z"
+   },
+   {
+    "name": "ILLOJUANITO",
+    "channel": "UCxt3mBGTVwM80QbO7OpjRVA",
+    "views": 14950,
+    "videos": 1,
+    "latest": "2026-12-09T18:27:43Z"
+   },
+   {
+    "name": "BookOfKen 2",
+    "channel": "UCrutJtxjTthixdfMZFHPYmg",
+    "views": 14000,
+    "videos": 1,
+    "latest": "2026-11-25T21:08:29Z"
+   },
+   {
+    "name": "El Chat Explota",
+    "channel": "UCmgJHIdqFvp05HxwanE3-ug",
+    "views": 11016,
+    "videos": 1,
+    "latest": "2026-12-18T17:38:12Z"
+   },
+   {
+    "name": "OrinRova Ch. 歐林•洛瓦",
+    "channel": "UCYOcdPhWdufALUWhoOtra5g",
+    "views": 10715,
+    "videos": 2,
+    "latest": "2026-12-20T16:20:30Z"
+   },
+   {
+    "name": "PankuXero",
+    "channel": "UCl3YpF6GSkp2gFHhjudtwvA",
+    "views": 9235,
+    "videos": 1,
+    "latest": "2026-12-19T00:30:24Z"
+   },
+   {
+    "name": "柊-shu-",
+    "channel": "UCM29rIri8W5ceGm_uw7W7Ow",
+    "views": 8254,
+    "videos": 1,
+    "latest": "2026-12-07T08:00:17Z"
+   },
+   {
+    "name": "THE VOICE.MP4",
+    "channel": "UC4QuwAIGwDXzjh76zp13IOw",
+    "views": 7592,
+    "videos": 1,
+    "latest": "2026-12-08T05:21:03Z"
+   },
+   {
+    "name": "Avis.SteamFr",
+    "channel": "UC_Jy-rAmDsaFlgfYxHNMEXg",
+    "views": 5857,
+    "videos": 1,
+    "latest": "2026-12-19T09:00:20Z"
+   },
+   {
+    "name": "TanKeRant",
+    "channel": "UCCXrUCzZlrezFnM7vMpWtsg",
+    "views": 4778,
+    "videos": 1,
+    "latest": "2026-12-22T22:37:08Z"
+   },
+   {
+    "name": "Chillout Gaming",
+    "channel": "UCCYG4IXPUuq9B0LbTXp_pxQ",
+    "views": 4685,
+    "videos": 1,
+    "latest": "2026-12-05T05:59:29Z"
+   },
+   {
+    "name": "CLIPZZ ESPAÑA",
+    "channel": "UC0jKOIqqrVyOxLD1BD33l3A",
+    "views": 3840,
+    "videos": 1,
+    "latest": "2026-12-09T20:43:16Z"
+   },
+   {
+    "name": "MejoresClipsStreaming",
+    "channel": "UCIQoddylMplTs4pikhOB0rg",
+    "views": 3448,
+    "videos": 1,
+    "latest": "2026-12-10T10:15:19Z"
+   },
+   {
+    "name": "Kavaliero",
+    "channel": "UC4IINX3D3Q34IXLXgcT5cSg",
+    "views": 3122,
+    "videos": 1,
+    "latest": "2026-12-05T15:00:19Z"
+   },
+   {
+    "name": "NoWayBipin",
+    "channel": "UCa7mBFn2QPhkux_oOpw0AMQ",
+    "views": 3004,
+    "videos": 1,
+    "latest": "2026-12-09T04:17:48Z"
+   }
+  ],
+  "steam-2050650": [
+   {
+    "name": "Ministry Of Gaming",
+    "channel": "UCgz22a4Bzo7_OxzYVCcLFAw",
+    "views": 3179063,
+    "videos": 2,
+    "latest": "2026-12-08T17:30:12Z"
+   },
+   {
+    "name": "RyoGama",
+    "channel": "UCbdk4s3sv_nIlaQEIbYKOrA",
+    "views": 984425,
+    "videos": 1,
+    "latest": "2026-12-08T12:40:30Z"
+   },
+   {
+    "name": "Bell RE4R",
+    "channel": "UCaYs9v2uJgGBNj2abt1ByDg",
+    "views": 624978,
+    "videos": 2,
+    "latest": "2026-12-23T16:35:32Z"
+   },
+   {
+    "name": "Neodotus Explains",
+    "channel": "UCNSosGf86yQ6XGYyso6paMQ",
+    "views": 574842,
+    "videos": 1,
+    "latest": "2026-11-26T10:32:16Z"
+   },
+   {
+    "name": "Ahriz EndRun",
+    "channel": "UCXdlTEZjZAuNYWc6WGvGevA",
+    "views": 443077,
+    "videos": 1,
+    "latest": "2026-12-13T07:13:40Z"
+   },
+   {
+    "name": "SARO_AL",
+    "channel": "UCIxTlWVBXuKGKu_A_FtJRvw",
+    "views": 400065,
+    "videos": 1,
+    "latest": "2026-12-05T22:30:35Z"
+   },
+   {
+    "name": "𝗘𝗥𝗜 𝗙𝗘𝗔𝗥𝗭𝗢𝗡𝗘",
+    "channel": "UCxMrl7303lHAk7w_fJj1mTg",
+    "views": 359106,
+    "videos": 1,
+    "latest": "2026-12-05T00:42:02Z"
+   },
+   {
+    "name": "Source",
+    "channel": "UC___VqUb3J9zA3ceTmeCXCA",
+    "views": 344260,
+    "videos": 1,
+    "latest": "2026-12-10T12:34:54Z"
+   },
+   {
+    "name": "УНЫВАЙ",
+    "channel": "UCbT-M4fzLfXMIq5HSvziCPw",
+    "views": 282362,
+    "videos": 1,
+    "latest": "2026-11-27T06:00:16Z"
+   },
+   {
+    "name": "Bang Gori",
+    "channel": "UCkIzLx7wi9TeDaGZKVD-jUQ",
+    "views": 279975,
+    "videos": 1,
+    "latest": "2026-12-14T11:03:08Z"
+   },
+   {
+    "name": "GMZ STATION",
+    "channel": "UCLkxhNKNw1rbveVH8UWUpwQ",
+    "views": 274890,
+    "videos": 1,
+    "latest": "2026-12-22T11:02:46Z"
+   },
+   {
+    "name": "chiiildex",
+    "channel": "UC5s5vrTRGIMcijOSd9tDcKw",
+    "views": 264088,
+    "videos": 1,
+    "latest": "2026-12-08T19:00:36Z"
+   },
+   {
+    "name": "MaxMRM GAMEPLAY",
+    "channel": "UCJ8GQ_SNb-33m_BluT4TTlw",
+    "views": 260449,
+    "videos": 1,
+    "latest": "2026-12-13T14:56:34Z"
+   },
+   {
+    "name": "Bigbang",
+    "channel": "UCtc3Z8WB7J8E1R8z4chXDXQ",
+    "views": 245586,
+    "videos": 1,
+    "latest": "2026-12-10T20:31:38Z"
+   },
+   {
+    "name": "Arel Games",
+    "channel": "UCszeAy2v4XmVPi_MrWz_Giw",
+    "views": 211859,
+    "videos": 1,
+    "latest": "2026-12-13T01:30:29Z"
+   }
+  ],
   "steam-2073850": [
    {
     "name": "ShaNxtDoor",
@@ -3494,6 +4206,8 @@
     "latest": "2026-12-07T20:30:00Z"
    }
   ],
+  "steam-2208920": null,
+  "steam-2221490": null,
   "steam-2246340": [
    {
     "name": "Carrot Maul Gaming",
@@ -3606,6 +4320,29 @@
     "views": 92413,
     "videos": 1,
     "latest": "2026-12-03T11:00:08Z"
+   }
+  ],
+  "steam-2252570": [
+   {
+    "name": "erzathari",
+    "channel": "UCFdcWLAhRl5BydkOSESemeg",
+    "views": 90896,
+    "videos": 1,
+    "latest": "2026-11-26T16:16:28Z"
+   },
+   {
+    "name": "D-Manager",
+    "channel": "UCm-4CaKCnVqn7JK3Kv02ARg",
+    "views": 4319,
+    "videos": 1,
+    "latest": "2026-12-11T16:02:39Z"
+   },
+   {
+    "name": "Kiw3h",
+    "channel": "UCzCz0ZrmkAcGjiaHpb8bATQ",
+    "views": 509,
+    "videos": 1,
+    "latest": "2026-12-16T23:43:58Z"
    }
   ],
   "steam-230410": [
@@ -3948,6 +4685,141 @@
     "latest": "2026-12-15T13:00:49Z"
    }
   ],
+  "steam-2420110": [
+   {
+    "name": "PlayFrame",
+    "channel": "UC-7oMv6E4Uz2tF51w5Sj49w",
+    "views": 61266,
+    "videos": 14,
+    "latest": "2026-12-11T17:29:50Z"
+   },
+   {
+    "name": "The Last Assassins ",
+    "channel": "UCfnA0138V6krmUYQvf3blzQ",
+    "views": 40233,
+    "videos": 1,
+    "latest": "2026-12-08T21:09:14Z"
+   },
+   {
+    "name": "Geralt Benchmarks",
+    "channel": "UCkve7BbsvIe8_q-LHcnmftA",
+    "views": 36220,
+    "videos": 1,
+    "latest": "2026-11-25T22:10:25Z"
+   },
+   {
+    "name": "delikates",
+    "channel": "UCcUm1NYG1qu9jx8ksuyjY6A",
+    "views": 26971,
+    "videos": 6,
+    "latest": "2026-12-19T01:52:47Z"
+   },
+   {
+    "name": "The Game Difference",
+    "channel": "UCskoCdGTTQ7SRIRAYum6c7A",
+    "views": 8527,
+    "videos": 1,
+    "latest": "2026-12-19T21:23:16Z"
+   },
+   {
+    "name": "Contos de gameplay",
+    "channel": "UCvbimdAxW0X17EBbnBMNReQ",
+    "views": 8100,
+    "videos": 2,
+    "latest": "2026-12-07T23:45:04Z"
+   },
+   {
+    "name": "Five Game Things",
+    "channel": "UCGSXo6BG3PJ9qPTdEbrjelA",
+    "views": 6977,
+    "videos": 1,
+    "latest": "2026-12-16T14:26:49Z"
+   },
+   {
+    "name": "pradume",
+    "channel": "UCcWh1rLptk401-mEuOokGrA",
+    "views": 6384,
+    "videos": 3,
+    "latest": "2026-12-19T07:24:54Z"
+   },
+   {
+    "name": "Harubha Gaming 8",
+    "channel": "UCvElbTKHGfYfu6I-98TWk1Q",
+    "views": 6114,
+    "videos": 2,
+    "latest": "2026-12-16T14:12:30Z"
+   },
+   {
+    "name": "Legion ",
+    "channel": "UClMdTyLUV7_CsYbD-YflkaQ",
+    "views": 5647,
+    "videos": 1,
+    "latest": "2026-12-21T20:33:58Z"
+   },
+   {
+    "name": "Optix",
+    "channel": "UCp5yDZdX5nYRs3nZI_5paIA",
+    "views": 4741,
+    "videos": 3,
+    "latest": "2026-12-06T21:10:14Z"
+   },
+   {
+    "name": "Nikhil Chauhan",
+    "channel": "UC6Uy6QH3Sr5VZFFLlcnrjgg",
+    "views": 4723,
+    "videos": 1,
+    "latest": "2026-12-21T14:29:13Z"
+   },
+   {
+    "name": "Yukie",
+    "channel": "UCtXK2-cs3zpW62j0-c-whFw",
+    "views": 3969,
+    "videos": 1,
+    "latest": "2026-12-14T10:00:33Z"
+   },
+   {
+    "name": "John Simon",
+    "channel": "UCoEROg-VkRCdzi0kc0lDZeQ",
+    "views": 3388,
+    "videos": 1,
+    "latest": "2026-12-17T00:14:12Z"
+   },
+   {
+    "name": "BUFFERING_YT",
+    "channel": "UC1Mu6tgtARs4CgKuHOAEhUg",
+    "views": 3024,
+    "videos": 1,
+    "latest": "2026-12-20T06:31:01Z"
+   },
+   {
+    "name": "ChazPlaysGames",
+    "channel": "UCIIr5HJFXbpffRgilY_erqQ",
+    "views": 2569,
+    "videos": 1,
+    "latest": "2026-12-16T17:07:59Z"
+   },
+   {
+    "name": "ADStyles Gaming",
+    "channel": "UC5e8PoKF6LDqfUCKH2bHt7g",
+    "views": 2280,
+    "videos": 1,
+    "latest": "2026-12-14T05:45:24Z"
+   },
+   {
+    "name": "MyInfinityShadows",
+    "channel": "UC0wk6QBVylGyK0TGtFBEW4Q",
+    "views": 1735,
+    "videos": 1,
+    "latest": "2026-11-30T18:00:19Z"
+   },
+   {
+    "name": "LeekG",
+    "channel": "UCqFwUTXsASjENd05304Dkxw",
+    "views": 1513,
+    "videos": 1,
+    "latest": "2026-11-29T14:20:32Z"
+   }
+  ],
   "steam-252490": [
    {
     "name": "CarHax Shorts",
@@ -4237,6 +5109,15 @@
     "views": 301375,
     "videos": 1,
     "latest": "2026-12-20T13:00:05Z"
+   }
+  ],
+  "steam-2623190": [
+   {
+    "name": "Exalted Monge",
+    "channel": "UCbm4qw8H6QdCA1RW5Op0P0w",
+    "views": 1144773,
+    "videos": 1,
+    "latest": "2026-11-25T22:30:24Z"
    }
   ],
   "steam-271590": null,
@@ -4554,7 +5435,254 @@
     "latest": "2026-12-11T15:00:15Z"
    }
   ],
+  "steam-2933620": [
+   {
+    "name": "UnitedG",
+    "channel": "UC2BtlqqpK3OCf2laoeF4XJg",
+    "views": 273214,
+    "videos": 8,
+    "latest": "2026-12-23T15:00:35Z"
+   },
+   {
+    "name": "PC Gaming Videos",
+    "channel": "UC_lgri5yS9aCwT2ySLo9o5A",
+    "views": 161892,
+    "videos": 1,
+    "latest": "2026-12-06T11:13:43Z"
+   },
+   {
+    "name": "MossOnyx",
+    "channel": "UCjK_ZyiYnUWWl5ziYR5KsoA",
+    "views": 161441,
+    "videos": 1,
+    "latest": "2026-12-16T14:20:50Z"
+   },
+   {
+    "name": "Rank Plus Meme",
+    "channel": "UCjACkzGj7Ct6E84aGbz19XA",
+    "views": 109202,
+    "videos": 1,
+    "latest": "2026-12-21T06:00:23Z"
+   },
+   {
+    "name": "Chota Speed",
+    "channel": "UCdANvuOh1aW0QocgECaQHfA",
+    "views": 35600,
+    "videos": 2,
+    "latest": "2026-12-16T12:26:43Z"
+   }
+  ],
+  "steam-306130": [
+   {
+    "name": "SteiNet",
+    "channel": "UCcpMTSrTAkHr8nxfZ4eHZjQ",
+    "views": 51869,
+    "videos": 4,
+    "latest": "2026-12-18T11:53:24Z"
+   },
+   {
+    "name": "GrumbleTheFin",
+    "channel": "UC00VCAAnnqvAlP9_UgtAvrg",
+    "views": 26546,
+    "videos": 1,
+    "latest": "2026-12-06T12:27:44Z"
+   },
+   {
+    "name": "Nessaeria",
+    "channel": "UC5POTu6JIZTDr_JqesjsNyw",
+    "views": 10369,
+    "videos": 1,
+    "latest": "2026-12-16T13:00:02Z"
+   }
+  ],
+  "steam-3159330": null,
   "steam-359550": null,
+  "steam-3606480": [
+   {
+    "name": "LunchTime",
+    "channel": "UCIUXwNNq0kNXkF9E_YTnfvg",
+    "views": 712073,
+    "videos": 3,
+    "latest": "2026-12-18T17:33:43Z"
+   },
+   {
+    "name": "MrRoflWaffles",
+    "channel": "UCzH3H8sRfqH3rEVZcpTV2Cw",
+    "views": 389631,
+    "videos": 1,
+    "latest": "2026-12-12T14:15:06Z"
+   },
+   {
+    "name": "UnitedG",
+    "channel": "UC2BtlqqpK3OCf2laoeF4XJg",
+    "views": 212730,
+    "videos": 4,
+    "latest": "2026-12-22T15:19:48Z"
+   },
+   {
+    "name": "Rank Plus Meme",
+    "channel": "UCjACkzGj7Ct6E84aGbz19XA",
+    "views": 109202,
+    "videos": 1,
+    "latest": "2026-12-21T06:00:23Z"
+   },
+   {
+    "name": "BlackOpsAmazing",
+    "channel": "UCCXAlAMxATj0u6wthJaWtow",
+    "views": 105544,
+    "videos": 1,
+    "latest": "2026-12-15T02:08:47Z"
+   },
+   {
+    "name": "NerosCinema",
+    "channel": "UCtUhzIOc-x_m3NqBvT7UCrw",
+    "views": 100697,
+    "videos": 1,
+    "latest": "2026-12-23T04:30:55Z"
+   },
+   {
+    "name": "PC Gaming Videos",
+    "channel": "UC_lgri5yS9aCwT2ySLo9o5A",
+    "views": 88125,
+    "videos": 2,
+    "latest": "2026-12-20T09:53:19Z"
+   },
+   {
+    "name": "Chota Speed",
+    "channel": "UCdANvuOh1aW0QocgECaQHfA",
+    "views": 59472,
+    "videos": 2,
+    "latest": "2026-12-24T06:40:43Z"
+   },
+   {
+    "name": "OpTic Gaming",
+    "channel": "UCVhkzoReyB25jpFEeXjh3kQ",
+    "views": 48366,
+    "videos": 1,
+    "latest": "2026-12-20T20:58:09Z"
+   },
+   {
+    "name": "playstation gameing ",
+    "channel": "UCThx8K7xHUmyoIs_VrZnkpg",
+    "views": 35425,
+    "videos": 4,
+    "latest": "2026-12-12T05:38:21Z"
+   },
+   {
+    "name": "Chaos",
+    "channel": "UCJAlToHny9Llt6mR7UCEhTQ",
+    "views": 27870,
+    "videos": 1,
+    "latest": "2026-12-23T18:15:03Z"
+   }
+  ],
+  "steam-377160": [
+   {
+    "name": "Hardcore Halfling ",
+    "channel": "UC1rBhTs5l9vaWnPvaZMsC0w",
+    "views": 4032219,
+    "videos": 11,
+    "latest": "2026-12-20T20:16:02Z"
+   },
+   {
+    "name": "Mrfallout2281",
+    "channel": "UCLJZsjmNHFLiwsk-wUmLsEQ",
+    "views": 1728175,
+    "videos": 1,
+    "latest": "2026-12-08T19:30:34Z"
+   },
+   {
+    "name": "Uranium Fever",
+    "channel": "UC0LFyMIPCzn3BqNway9m8UA",
+    "views": 1408669,
+    "videos": 5,
+    "latest": "2026-12-20T23:00:09Z"
+   },
+   {
+    "name": "retrotalon",
+    "channel": "UCOkfRGI8RtyTtzJh2_tamLQ",
+    "views": 741011,
+    "videos": 1,
+    "latest": "2026-12-04T23:36:03Z"
+   },
+   {
+    "name": "KamoZizto",
+    "channel": "UC1swUPFAFKPVHzI7on2XjIA",
+    "views": 525575,
+    "videos": 1,
+    "latest": "2026-12-04T21:38:11Z"
+   },
+   {
+    "name": "Myth XP",
+    "channel": "UCXvF95tmk2NZSZvOogPamfA",
+    "views": 501981,
+    "videos": 1,
+    "latest": "2026-12-08T23:00:26Z"
+   },
+   {
+    "name": "Thomas Xplores",
+    "channel": "UCThZaECcLpzW8-MlC_LoA1g",
+    "views": 472182,
+    "videos": 2,
+    "latest": "2026-12-19T19:12:51Z"
+   },
+   {
+    "name": "browlder",
+    "channel": "UCV6qHzGc9HW8zMmHJgCu9cw",
+    "views": 470926,
+    "videos": 1,
+    "latest": "2026-11-24T11:23:02Z"
+   },
+   {
+    "name": "The Wanderer",
+    "channel": "UCSPnHA3P8k-fOuNY0gF3JeA",
+    "views": 374509,
+    "videos": 1,
+    "latest": "2026-12-09T02:55:30Z"
+   },
+   {
+    "name": "Jabo's Dumpster",
+    "channel": "UC-AXTBsdgrX4M9NSkMU3WNg",
+    "views": 331329,
+    "videos": 2,
+    "latest": "2026-12-09T14:00:07Z"
+   },
+   {
+    "name": "Alternative Gaming Channel",
+    "channel": "UCgJnXEBjlxU03erzjeFKt5Q",
+    "views": 219078,
+    "videos": 1,
+    "latest": "2026-12-13T01:23:55Z"
+   },
+   {
+    "name": "SnailOXD",
+    "channel": "UC4qS60qPT1ZUmNUmy_MdWqA",
+    "views": 218478,
+    "videos": 1,
+    "latest": "2026-12-04T21:30:31Z"
+   },
+   {
+    "name": "NukeSnippets",
+    "channel": "UCfu9B8R1uex_7Ckq8gF4b8w",
+    "views": 203581,
+    "videos": 1,
+    "latest": "2026-11-30T00:15:26Z"
+   },
+   {
+    "name": "DRE4Mzy",
+    "channel": "UCvcvWgaN_OlLGJqVK0TAVsA",
+    "views": 186298,
+    "videos": 1,
+    "latest": "2026-12-08T20:25:14Z"
+   },
+   {
+    "name": "Pandemonium Parlour",
+    "channel": "UCD2wpxCTyJnLdqGnlQ-JHxA",
+    "views": 183542,
+    "videos": 1,
+    "latest": "2026-12-10T21:21:32Z"
+   }
+  ],
   "steam-381210": [
    {
     "name": "Myst",
@@ -4704,6 +5832,173 @@
     "latest": "2026-11-17T17:44:38Z"
    }
   ],
+  "steam-39210": null,
+  "steam-4080220": [
+   {
+    "name": "Galatasaray",
+    "channel": "UCQpeujIamj2ZOKXZnrxTRhA",
+    "views": 1459427,
+    "videos": 1,
+    "latest": "2026-12-05T18:30:30Z"
+   }
+  ],
+  "steam-413150": [
+   {
+    "name": "vinyl box",
+    "channel": "UCDI4NGRABss3pMw1l-B963g",
+    "views": 40465569,
+    "videos": 7,
+    "latest": "2026-12-04T13:23:41Z"
+   },
+   {
+    "name": "The Prophecy",
+    "channel": "UC4CqxR8slGsESS81I47F1Aw",
+    "views": 1164875,
+    "videos": 8,
+    "latest": "2026-12-23T15:00:05Z"
+   },
+   {
+    "name": "Бенни",
+    "channel": "UCArrgszgU0bZRB3sispCRUA",
+    "views": 710742,
+    "videos": 1,
+    "latest": "2026-11-28T07:00:11Z"
+   },
+   {
+    "name": "Junimo B",
+    "channel": "UCk_eK1BknVp02Kpzp0NOB_Q",
+    "views": 386324,
+    "videos": 3,
+    "latest": "2026-12-22T21:00:12Z"
+   },
+   {
+    "name": "AJP Super Sonic",
+    "channel": "UCbPPPkhBHtZES2-F-m6-KGw",
+    "views": 295540,
+    "videos": 2,
+    "latest": "2026-12-07T12:00:09Z"
+   },
+   {
+    "name": "Ludwig VODs",
+    "channel": "UCmbSGFM9OU8FwjxZCevr6zw",
+    "views": 269562,
+    "videos": 1,
+    "latest": "2026-12-06T23:44:17Z"
+   },
+   {
+    "name": "bojackLLM",
+    "channel": "UCcKlihr6yS4U-4YoJm967oA",
+    "views": 260603,
+    "videos": 1,
+    "latest": "2026-12-17T14:30:13Z"
+   },
+   {
+    "name": "Salmence",
+    "channel": "UCHcGF97GA3W3k72jangweOg",
+    "views": 206335,
+    "videos": 1,
+    "latest": "2026-12-12T17:00:07Z"
+   },
+   {
+    "name": "Duckxy",
+    "channel": "UCsd_4Xu0yoch_KZR84TozpA",
+    "views": 202160,
+    "videos": 1,
+    "latest": "2026-12-12T05:00:37Z"
+   },
+   {
+    "name": "Шайву",
+    "channel": "UCiSyyCsF-Gnch7yz02QK_7A",
+    "views": 201862,
+    "videos": 1,
+    "latest": "2026-12-14T13:00:08Z"
+   },
+   {
+    "name": "Edu Anttunes",
+    "channel": "UC469dxsaigcEBvdfbRAm6CQ",
+    "views": 199485,
+    "videos": 1,
+    "latest": "2026-12-01T21:00:37Z"
+   },
+   {
+    "name": "Feruzinha",
+    "channel": "UCxaCwWPoAzDbC3Vj2Kqd5sQ",
+    "views": 186801,
+    "videos": 1,
+    "latest": "2026-12-01T19:00:34Z"
+   },
+   {
+    "name": "Poxial",
+    "channel": "UC0_Sh9xW0_0TyTlqkk2VsHw",
+    "views": 178400,
+    "videos": 1,
+    "latest": "2026-12-11T12:03:47Z"
+   },
+   {
+    "name": "引きこもりめたん",
+    "channel": "UCovnUZVNwt83_n3HoF4qhBA",
+    "views": 164226,
+    "videos": 1,
+    "latest": "2026-12-19T10:54:02Z"
+   },
+   {
+    "name": "Cozy Noobs",
+    "channel": "UCHW-kHh9Pbub8_X7y66mm5g",
+    "views": 160375,
+    "videos": 1,
+    "latest": "2026-11-29T17:27:27Z"
+   },
+   {
+    "name": "『 Sr Falcon 』",
+    "channel": "UCyvuCxd29KPb64XkcYNSZxA",
+    "views": 125864,
+    "videos": 1,
+    "latest": "2026-11-30T22:01:36Z"
+   },
+   {
+    "name": "BINOSKA",
+    "channel": "UCt8CWbTRLFkkVHI6hl1Ez3Q",
+    "views": 124444,
+    "videos": 1,
+    "latest": "2026-12-17T22:26:28Z"
+   },
+   {
+    "name": "Formerly Blue",
+    "channel": "UCfUPx-3aHKLBU2ro8n43KZQ",
+    "views": 114981,
+    "videos": 1,
+    "latest": "2026-12-22T16:19:26Z"
+   },
+   {
+    "name": "Scottscy",
+    "channel": "UCVoBrrSIgg4JrknCcgQSDjg",
+    "views": 112272,
+    "videos": 1,
+    "latest": "2026-11-27T18:00:36Z"
+   },
+   {
+    "name": "StardewLover",
+    "channel": "UCHlUCJary2MLojE23ReoJVA",
+    "views": 97719,
+    "videos": 1,
+    "latest": "2026-12-05T00:00:18Z"
+   },
+   {
+    "name": "BattyWompus",
+    "channel": "UCDmFTmUz1inpwcgkcO9bTzA",
+    "views": 91549,
+    "videos": 1,
+    "latest": "2026-11-27T17:00:32Z"
+   },
+   {
+    "name": "Dicas Stardew Valley",
+    "channel": "UC-GHSy0Yuw-71En1AXg6QxA",
+    "views": 83533,
+    "videos": 1,
+    "latest": "2026-12-01T21:00:37Z"
+   }
+  ],
+  "steam-489830": null,
   "steam-553850": [
    {
     "name": "Francuacula",
@@ -4976,6 +6271,537 @@
     "views": 1365673,
     "videos": 1,
     "latest": "2026-11-19T14:00:39Z"
+   }
+  ],
+  "steam-814380": [
+   {
+    "name": "Crunchyroll",
+    "channel": "UC6pGDc4bFGD1_36IKv3FnYg",
+    "views": 1152791,
+    "videos": 1,
+    "latest": "2026-12-23T17:59:48Z"
+   },
+   {
+    "name": "KeMoOo",
+    "channel": "UCSH-aBo40xPcfJ3TivcW6_Q",
+    "views": 277109,
+    "videos": 1,
+    "latest": "2026-12-18T12:15:07Z"
+   },
+   {
+    "name": "parkenharbor",
+    "channel": "UCi6qmLL5qSxQ10KFF7jH0FQ",
+    "views": 224230,
+    "videos": 2,
+    "latest": "2026-12-18T18:00:12Z"
+   },
+   {
+    "name": "burd",
+    "channel": "UCWxqOhdvf2QJTpcYXpO1Jvg",
+    "views": 188399,
+    "videos": 1,
+    "latest": "2026-12-02T19:01:00Z"
+   },
+   {
+    "name": "옹발이 ONGBAL",
+    "channel": "UCdGyaKUgO9hM2C0cH-Xe8LQ",
+    "views": 126442,
+    "videos": 1,
+    "latest": "2026-12-21T15:11:56Z"
+   },
+   {
+    "name": "Saint Boko",
+    "channel": "UCVaoR9R36yA6we_cF-qDncg",
+    "views": 117295,
+    "videos": 1,
+    "latest": "2026-12-18T17:15:17Z"
+   },
+   {
+    "name": "Paleblood",
+    "channel": "UCaCIkVuJPgNAmX-3O7_0tpw",
+    "views": 114523,
+    "videos": 3,
+    "latest": "2026-12-21T18:00:29Z"
+   },
+   {
+    "name": "STRIKER_PLAYS",
+    "channel": "UC2YHVAnFYnx9OIpwCfuNtgg",
+    "views": 71350,
+    "videos": 1,
+    "latest": "2026-11-28T14:00:18Z"
+   },
+   {
+    "name": "GameZone",
+    "channel": "UCLZ-4r1ZzvBrLKHsRtyACNw",
+    "views": 31939,
+    "videos": 1,
+    "latest": "2026-12-17T12:30:07Z"
+   },
+   {
+    "name": "B A Z I G A R  F F ?",
+    "channel": "UCa0qK-u_zFDzPqXPiSjlPtg",
+    "views": 30248,
+    "videos": 5,
+    "latest": "2026-12-12T15:17:42Z"
+   },
+   {
+    "name": "WovenVoid",
+    "channel": "UC3X_-x4FBImUENn-F29wq_w",
+    "views": 29870,
+    "videos": 1,
+    "latest": "2026-12-23T20:38:22Z"
+   },
+   {
+    "name": "白面の人 / hakumen",
+    "channel": "UCb1lBV8T3sJjPwT_gGEyHcg",
+    "views": 28448,
+    "videos": 1,
+    "latest": "2026-12-17T09:00:28Z"
+   },
+   {
+    "name": "Lixarsh",
+    "channel": "UCAofrsebbPGFT1NRNUUwliA",
+    "views": 21505,
+    "videos": 1,
+    "latest": "2026-12-05T12:50:39Z"
+   },
+   {
+    "name": "nrgmods",
+    "channel": "UCDM_xLLCL8gZgXHeR76jdMg",
+    "views": 20004,
+    "videos": 2,
+    "latest": "2026-12-16T07:30:33Z"
+   },
+   {
+    "name": "Kraudo Studio",
+    "channel": "UCMguxTpYletTtmTaXtR5ZaQ",
+    "views": 18279,
+    "videos": 1,
+    "latest": "2026-12-20T23:00:09Z"
+   },
+   {
+    "name": "The Lagging Legend",
+    "channel": "UCpqy3JKB54oWnrfcywDv-1g",
+    "views": 11569,
+    "videos": 1,
+    "latest": "2026-12-18T18:30:19Z"
+   },
+   {
+    "name": "ᴹᴿメ𝐌ᴇᴅɪᴄɪ𝐍ᴇ",
+    "channel": "UCseAystcDf2rUNJlKQ0oy4w",
+    "views": 8944,
+    "videos": 3,
+    "latest": "2026-12-21T11:59:17Z"
+   },
+   {
+    "name": "Just Dodge And Heal",
+    "channel": "UCAjDU8E2WOgngsI9rH5MdgQ",
+    "views": 8488,
+    "videos": 1,
+    "latest": "2026-12-08T06:35:05Z"
+   },
+   {
+    "name": "KESU",
+    "channel": "UCR-349R-Qbzf-nl9maOFDEQ",
+    "views": 6754,
+    "videos": 1,
+    "latest": "2026-12-07T07:38:12Z"
+   },
+   {
+    "name": "Nobodysann",
+    "channel": "UCHyR6UnndpZsJeqd4qRthEw",
+    "views": 6220,
+    "videos": 1,
+    "latest": "2026-12-23T15:46:11Z"
+   },
+   {
+    "name": "Taylor Anime Reviews",
+    "channel": "UCDLadfrgBz_OymcQwbVB5CQ",
+    "views": 6196,
+    "videos": 1,
+    "latest": "2026-12-23T12:58:33Z"
+   },
+   {
+    "name": "Goebbels",
+    "channel": "UC2fSu5l8rsZYjV5nckK_orw",
+    "views": 5203,
+    "videos": 1,
+    "latest": "2026-12-10T21:00:03Z"
+   },
+   {
+    "name": "esmy_gaza",
+    "channel": "UC25H-D-TlUDU4wZ7ZoAcKcA",
+    "views": 4444,
+    "videos": 1,
+    "latest": "2026-11-27T11:28:46Z"
+   },
+   {
+    "name": "CuervitoConSombrero",
+    "channel": "UCNMqAjY3bn0ibHoZb7qdbFg",
+    "views": 4246,
+    "videos": 1,
+    "latest": "2026-11-27T18:00:31Z"
+   },
+   {
+    "name": "Joe x0f",
+    "channel": "UCUQK3DAJi5VcSIjrdKouWYw",
+    "views": 3760,
+    "videos": 1,
+    "latest": "2026-12-16T22:38:07Z"
+   }
+  ],
+  "steam-892970": [
+   {
+    "name": "FLT",
+    "channel": "UCY8mCc9t8LDHYrf66Ppl4dg",
+    "views": 1248618,
+    "videos": 5,
+    "latest": "2026-12-23T14:00:01Z"
+   },
+   {
+    "name": "SnazzyGames",
+    "channel": "UC-O5QclQ2t-k2kyvapznttw",
+    "views": 838694,
+    "videos": 7,
+    "latest": "2026-12-23T16:15:15Z"
+   },
+   {
+    "name": "Saturdays are for Videogames",
+    "channel": "UCipqRBVXJR1q9t_iOHMhPFA",
+    "views": 694381,
+    "videos": 8,
+    "latest": "2026-12-20T20:53:52Z"
+   },
+   {
+    "name": "Captain Crumbs",
+    "channel": "UCrjKCOcf_OucIqLJVAXl4dw",
+    "views": 398876,
+    "videos": 2,
+    "latest": "2026-12-01T01:03:03Z"
+   },
+   {
+    "name": "More Video Games",
+    "channel": "UCBvybSE0ByP8Wjwh1g5L1-g",
+    "views": 383636,
+    "videos": 3,
+    "latest": "2026-12-06T21:00:03Z"
+   },
+   {
+    "name": "PROJECT 3050",
+    "channel": "UC3c1ARpBarfW1F7JsCpABzQ",
+    "views": 247173,
+    "videos": 2,
+    "latest": "2026-12-06T07:14:32Z"
+   },
+   {
+    "name": "SHIMOROSHOW",
+    "channel": "UCOynRdpGiTCNFhCgD0RTe1w",
+    "views": 234756,
+    "videos": 1,
+    "latest": "2026-12-08T14:50:59Z"
+   },
+   {
+    "name": "Voodoo",
+    "channel": "UCtRgpx40Bt8gc9e1wjKTO0w",
+    "views": 228423,
+    "videos": 1,
+    "latest": "2026-12-17T12:01:50Z"
+   },
+   {
+    "name": "Jakk",
+    "channel": "UC-4mnmCYHzY-NQC64qqZddg",
+    "views": 136166,
+    "videos": 1,
+    "latest": "2026-12-20T19:41:46Z"
+   },
+   {
+    "name": "Ruftickle",
+    "channel": "UCzPrj_FjIuHiYdXGjXUAHDg",
+    "views": 116633,
+    "videos": 1,
+    "latest": "2026-11-26T15:15:01Z"
+   },
+   {
+    "name": "EmmaTpotato",
+    "channel": "UCIgc6Q7ZJG7PNyYlmIka9Dw",
+    "views": 95431,
+    "videos": 2,
+    "latest": "2026-12-10T22:14:55Z"
+   },
+   {
+    "name": "Maunty_",
+    "channel": "UCHyeLg6b8Bw-uGD1EWlBshA",
+    "views": 94608,
+    "videos": 1,
+    "latest": "2026-12-14T14:00:15Z"
+   },
+   {
+    "name": "FlamingOwl",
+    "channel": "UCJyzndAERtYVwnqk0gKl9Ow",
+    "views": 85863,
+    "videos": 1,
+    "latest": "2026-12-05T23:19:43Z"
+   },
+   {
+    "name": "Samo",
+    "channel": "UCBfRaMRazagDMEf5OV25qEA",
+    "views": 84531,
+    "videos": 1,
+    "latest": "2026-12-08T14:45:31Z"
+   },
+   {
+    "name": "Survive with Jay",
+    "channel": "UCPrUr8cMRTNwHZfIMBVSZvw",
+    "views": 82604,
+    "videos": 1,
+    "latest": "2026-11-30T16:00:35Z"
+   },
+   {
+    "name": "Abyss",
+    "channel": "UCQEBd81p66JUE16goP1UGAg",
+    "views": 71441,
+    "videos": 1,
+    "latest": "2026-12-08T17:36:23Z"
+   },
+   {
+    "name": "Ядрёный",
+    "channel": "UCh2QouoGMGWdTijKyOZnEMg",
+    "views": 66348,
+    "videos": 1,
+    "latest": "2026-12-17T16:29:10Z"
+   },
+   {
+    "name": "warpalicious",
+    "channel": "UCl8BAtofCacYpsnnitSGttQ",
+    "views": 66249,
+    "videos": 1,
+    "latest": "2026-12-10T20:02:54Z"
+   },
+   {
+    "name": "Hi, I'm Klaus",
+    "channel": "UCj8gHUukDMuMs4ICc_eJ3ow",
+    "views": 59087,
+    "videos": 1,
+    "latest": "2026-12-02T16:00:33Z"
+   },
+   {
+    "name": "PeenoisePlays",
+    "channel": "UC7TrbfuqtaqJyvji22UZIYw",
+    "views": 50987,
+    "videos": 1,
+    "latest": "2026-12-08T11:32:42Z"
+   },
+   {
+    "name": "dawsmickdee",
+    "channel": "UCjVDf1OYPNmf6-Hv8SvkT8A",
+    "views": 50015,
+    "videos": 1,
+    "latest": "2026-11-26T13:00:25Z"
+   },
+   {
+    "name": "Bandit Banks",
+    "channel": "UCDFa4rllnfKVc_MeQFP-Ujw",
+    "views": 43736,
+    "videos": 1,
+    "latest": "2026-12-12T09:00:24Z"
+   },
+   {
+    "name": "HaroldArtistPlay",
+    "channel": "UCBp2uId2mqKQK3z96qvktVQ",
+    "views": 41038,
+    "videos": 1,
+    "latest": "2026-12-12T20:44:53Z"
+   },
+   {
+    "name": "WolfSquashTV",
+    "channel": "UC0kOLHFlBYoe0y7lzDD4R0g",
+    "views": 39979,
+    "videos": 1,
+    "latest": "2026-12-18T23:55:27Z"
+   },
+   {
+    "name": "Ventrolite",
+    "channel": "UC2NKdQBmAx898TV0pS1gb_g",
+    "views": 35664,
+    "videos": 1,
+    "latest": "2026-11-26T00:11:15Z"
+   }
+  ],
+  "steam-976730": [
+   {
+    "name": "Videoscrub",
+    "channel": "UCVsIejdIYpOYfTf1F6HwRHw",
+    "views": 5103707,
+    "videos": 1,
+    "latest": "2026-11-28T03:41:15Z"
+   },
+   {
+    "name": "TheBurntPeanut",
+    "channel": "UCMNEVbszv8ZyvSXoTn3yhpQ",
+    "views": 1504050,
+    "videos": 1,
+    "latest": "2026-11-29T08:26:21Z"
+   },
+   {
+    "name": "SquashThief",
+    "channel": "UCh-A7jEXcMpou0hK8xwhKqA",
+    "views": 728566,
+    "videos": 2,
+    "latest": "2026-12-16T19:13:55Z"
+   },
+   {
+    "name": "Mint Blitz",
+    "channel": "UCJTTQHKUkxjEKBp-hJYHYcg",
+    "views": 642251,
+    "videos": 6,
+    "latest": "2026-12-21T14:30:35Z"
+   },
+   {
+    "name": "Kammyshep",
+    "channel": "UCaWb64Kuy4ooS3UxTmHHn-Q",
+    "views": 332818,
+    "videos": 7,
+    "latest": "2026-12-22T01:45:18Z"
+   },
+   {
+    "name": "ZackCS",
+    "channel": "UCRGXI88AjT8uj8vc_cXsZNg",
+    "views": 280613,
+    "videos": 1,
+    "latest": "2026-12-17T19:29:06Z"
+   },
+   {
+    "name": "Doctor Disaster",
+    "channel": "UC7P8CvjrU1AexV5aliNeLXw",
+    "views": 190945,
+    "videos": 1,
+    "latest": "2026-12-20T16:30:05Z"
+   },
+   {
+    "name": "Modo PTK",
+    "channel": "UC7UHAWurEftVqdCsuFF0gTw",
+    "views": 183339,
+    "videos": 1,
+    "latest": "2026-12-06T20:18:13Z"
+   },
+   {
+    "name": "Atomic Media",
+    "channel": "UCe1Ai9s6wU_HAbqppAzzZtQ",
+    "views": 158467,
+    "videos": 1,
+    "latest": "2026-12-07T22:32:30Z"
+   },
+   {
+    "name": "ConAtico",
+    "channel": "UCwf0FXvTU7HQdgJz785jCew",
+    "views": 128914,
+    "videos": 1,
+    "latest": "2026-12-16T18:00:17Z"
+   },
+   {
+    "name": "HaloFollower",
+    "channel": "UCptNOWTizPKjnHYLydzUWbw",
+    "views": 126308,
+    "videos": 1,
+    "latest": "2026-12-15T20:21:07Z"
+   },
+   {
+    "name": "Skaboodlydoodle",
+    "channel": "UCJCpAhobqggHr21pfuejzLQ",
+    "views": 125102,
+    "videos": 1,
+    "latest": "2026-11-29T21:29:07Z"
+   },
+   {
+    "name": "Voggard",
+    "channel": "UCVRc-r-AtWAJhb9kLPpQYBw",
+    "views": 117170,
+    "videos": 1,
+    "latest": "2026-12-16T18:53:17Z"
+   },
+   {
+    "name": "POWER VERDICT!",
+    "channel": "UC2VhezTte8kS8CC87aP9gYQ",
+    "views": 112304,
+    "videos": 1,
+    "latest": "2026-11-26T14:00:26Z"
+   },
+   {
+    "name": "HiddenXperia",
+    "channel": "UCtn44Ql28bZ6g4AkxwXCA_Q",
+    "views": 94761,
+    "videos": 1,
+    "latest": "2026-12-15T23:00:01Z"
+   },
+   {
+    "name": "Joystick Decoded",
+    "channel": "UCptjunpWzfdbb0A9YP2ZSxQ",
+    "views": 74031,
+    "videos": 1,
+    "latest": "2026-12-13T19:00:34Z"
+   },
+   {
+    "name": "MaidCol",
+    "channel": "UCf2Jo_jaRX47tBS_mbulsZQ",
+    "views": 57527,
+    "videos": 1,
+    "latest": "2026-12-13T23:29:07Z"
+   },
+   {
+    "name": "KlutzyKing552",
+    "channel": "UCEtoiVbNNfjVsspkdHTWD8w",
+    "views": 55829,
+    "videos": 1,
+    "latest": "2026-12-20T21:40:42Z"
+   },
+   {
+    "name": "Vara Dark - Dark Titan Media",
+    "channel": "UCcrXOqPJU1uaXJLlH2ZYvtQ",
+    "views": 54449,
+    "videos": 1,
+    "latest": "2026-12-21T20:17:31Z"
+   },
+   {
+    "name": "Taquito034",
+    "channel": "UCrV3VToaFlrqWgRL0JoNfUw",
+    "views": 54413,
+    "videos": 1,
+    "latest": "2026-12-13T04:35:50Z"
+   },
+   {
+    "name": "AgtJake",
+    "channel": "UCx8QHtD07Txtyhi1qfapeNQ",
+    "views": 51431,
+    "videos": 1,
+    "latest": "2026-12-22T12:00:34Z"
+   },
+   {
+    "name": "Realbot117",
+    "channel": "UC8KInd02HSdWYyUVA-iJYaw",
+    "views": 48113,
+    "videos": 1,
+    "latest": "2026-12-12T16:51:29Z"
+   },
+   {
+    "name": "Clownfish TV",
+    "channel": "UC4gD0czpXVv_LpADTSU624g",
+    "views": 37824,
+    "videos": 1,
+    "latest": "2026-12-08T02:00:09Z"
+   },
+   {
+    "name": "usernameBasil",
+    "channel": "UCo5gopEW-RNG619wKGrWcBQ",
+    "views": 32716,
+    "videos": 1,
+    "latest": "2026-12-09T20:46:41Z"
+   },
+   {
+    "name": "L//ST",
+    "channel": "UCNfqR7p0uBOIYPZgfMLdLZA",
+    "views": 31907,
+    "videos": 1,
+    "latest": "2026-12-22T23:10:08Z"
    }
   ]
  }
