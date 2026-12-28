@@ -2809,10 +2809,10 @@ func (o *Overlay) paintTo(mem uintptr, w, h int32) {
 	// a fresh DC each time, and a fresh DC's text background is opaque
 	// white (QA v0.94.9-RC1: a white box behind every drawer label mid-slide,
 	// because the cached slide frame returned before this line ran).
-	winapi.SetBkTransparent(mem)
 	if o.paintDrawerFrame(mem, w, h) {
 		return
 	}
+	winapi.SetBkTransparent(mem)
 	g := winapi.NewGraphics(mem)
 	if g == nil {
 		return
