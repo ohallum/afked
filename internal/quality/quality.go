@@ -40,6 +40,7 @@ const (
 	RBlankPage    = "R16.blank-page"   // a game whose sources answered never shows a bare "All caught up"
 	RStable       = "R21.stable"       // three new videos never remove the latest update card or a Coming up row
 	RChipSource   = "R22.chip-source"  // every search chip comes from an article's title, never a video's
+	RSeries       = "R26.series"       // a channel's recurring series appears once in Watch
 )
 
 // reUnnamedChange: a change that starts with the stat, not the thing
@@ -71,6 +72,7 @@ var Rules = []struct{ ID, What string }{
 	{RBlankPage, `a game whose sources answered shows its latest posts (dated), never a bare "All caught up"`},
 	{RStable, "three new creator videos never remove the latest update card or a Coming up row"},
 	{RChipSource, "every search suggestion chip comes from an article's title (or the genre list), never a video's"},
+	{RSeries, "a channel's recurring series (same title but for dates and numbers) appears once in Watch"},
 }
 
 // Stable (R21, QA v0.94.8-RC2): the same items with three new creator
@@ -132,6 +134,18 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 	// "franklin shinchan" came from roleplay video titles).
 	for _, f := range ChipSources(b) {
 		add(RChipSource, "%s", f)
+	}
+	// R26 (QA v0.94.9-RC2: BG Fox Gaming's daily series twice in a row).
+	series := map[string]string{}
+	for _, v := range b.TopVideos {
+		if s := briefing.SeriesStem(v.Title); s != "" && v.Source != "" {
+			k := strings.ToLower(v.Source) + "|" + s
+			if first, ok := series[k]; ok {
+				add(RSeries, "%s posted %q and %q: one series", v.Source, first, v.Title)
+				continue
+			}
+			series[k] = v.Title
+		}
 	}
 	story := func(i int) (briefing.Story, bool) {
 		if i == briefing.PatchIndex {

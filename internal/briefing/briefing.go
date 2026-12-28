@@ -943,7 +943,7 @@ func build(in Input) Briefing {
 			vk = append(vk, v) // the GTA VI trailer isn't GTA V's Worth Watching
 		}
 	}
-	b.TopVideos = vk
+	b.TopVideos = oneEpisodePerSeries(vk)
 	b.Library = library(in, b.Stories)
 	b.Announced = announced(in, b.Stories)
 	b.Reports = eventReports(in, b.Stories)

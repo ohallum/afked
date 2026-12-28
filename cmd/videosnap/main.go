@@ -21,6 +21,7 @@
 package main
 
 import (
+	"afked/internal/briefing"
 	"afked/internal/layout"
 	"afked/internal/store"
 	"afked/internal/validate"
@@ -938,7 +939,7 @@ func finishN(vids []sources.TopVideo, n int) []sources.TopVideo {
 			uniq = append(uniq, v)
 		}
 	}
-	vids = uniq
+	vids = oneEpisodeEach(uniq)
 	byID := map[string]*sources.TopVideo{}
 	for i := range vids {
 		byID[vids[i].ID] = &vids[i]
@@ -1193,4 +1194,34 @@ func foreignVideo(audio, lang, desc string, tags []string) bool {
 		}
 	}
 	return other >= 12 || layout.NamesOtherLanguage(text)
+}
+
+// oneEpisodeEach: a channel's recurring series once, its newest episode,
+// as the app shows it (R26; QA v0.94.9-RC2: BG Fox Gaming's daily GTA
+// Online locations video twice). The file's count then matches Watch, so
+// a game short of 8 is searched.
+func oneEpisodeEach(vids []sources.TopVideo) []sources.TopVideo {
+	key := func(v sources.TopVideo) string {
+		s := briefing.SeriesStem(v.Title)
+		if s == "" || v.Channel == "" {
+			return ""
+		}
+		return strings.ToLower(v.Channel) + "\x00" + s
+	}
+	newest := map[string]int{}
+	for i, v := range vids {
+		if k := key(v); k != "" {
+			if j, ok := newest[k]; !ok || v.Published.After(vids[j].Published) {
+				newest[k] = i
+			}
+		}
+	}
+	out := vids[:0:0]
+	for i, v := range vids {
+		if k := key(v); k != "" && newest[k] != i {
+			continue
+		}
+		out = append(out, v)
+	}
+	return out
 }
