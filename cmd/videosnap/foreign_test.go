@@ -1,9 +1,12 @@
 package main
 
 import (
+	"strings"
 	"testing"
+	"time"
 
 	"afked/internal/layout"
+	"afked/internal/sources"
 )
 
 // QA v0.94.9-RC1: GTA V Watch led with Hindi and Bangla roleplay videos
@@ -50,5 +53,26 @@ func TestHindiInLatinScriptTitle(t *testing.T) {
 		if got := layout.OtherLanguageTitle(c.title); got != c.want {
 			t.Errorf("%q: other language = %v, want %v", c.title, got, c.want)
 		}
+	}
+}
+
+// R26 in the job: GTA V's BG Fox Gaming daily series and Tarkov's Pestily
+// streams leave one episode each, so the file counts what Watch shows.
+func TestJobKeepsOneEpisodePerSeries(t *testing.T) {
+	d := func(n int) time.Time { return time.Date(2026, 12, n, 12, 0, 0, 0, time.UTC) }
+	in := []sources.TopVideo{
+		{ID: "a", Channel: "BG Fox Gaming", Title: "GTA Online: Street Dealers, Gun Van & Shipwreck Locations (December 20th 2026) - Ultimate Guide!", Published: d(20)},
+		{ID: "b", Channel: "BG Fox Gaming", Title: "GTA Online: Street Dealers, Gun Van & Shipwreck Locations (December 23rd 2026) - Ultimate Guide!", Published: d(23)},
+		{ID: "c", Channel: "Pestily", Title: "LVL 0-18 | SEASON 2 START LIVE AND GAMING!", Published: d(27)},
+		{ID: "e", Channel: "Pestily", Title: "LVL 28+ | DAY 2 | SEASON 2 START LIVE AND GAMING!", Published: d(28)},
+		{ID: "f", Channel: "Pestily", Title: "First Raid with Schizo Perk - Full Raid - Escape from Tarkov", Published: d(26)},
+		{ID: "g", Channel: "Somebody", Title: "Minecraft Copper Golem Guide", Published: d(26)},
+	}
+	var ids []string
+	for _, v := range oneEpisodeEach(in) {
+		ids = append(ids, v.ID)
+	}
+	if got := strings.Join(ids, ","); got != "b,e,f,g" {
+		t.Errorf("kept %s, want b,e,f,g", got)
 	}
 }

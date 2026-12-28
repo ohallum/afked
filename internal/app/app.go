@@ -62,6 +62,9 @@ type SponsorProvider interface {
 
 // App wires everything together.
 type App struct {
+	// TopVideoData: the current video data file (nil when none yet). Cached
+	// videos it no longer lists are left out of every cache read (loadNews).
+	TopVideoData func() []byte
 	// GUIResources: the process's GDI and USER object counts, logged with each
 	// briefing (QA v0.94.0 B136: native crashes after ~10 games).
 	GUIResources func() string
@@ -447,7 +450,7 @@ func (a *App) onStart(ctx context.Context, g detect.Game) {
 	var cached []sources.Item
 	var cachedAt time.Time
 	fresh := false
-	if c := a.Store.LoadNews(g.Key); c != nil {
+	if c := a.loadNews(g.Key); c != nil {
 		cached, cachedAt = c.Items, c.FetchedAt
 		fresh = now.Sub(c.FetchedAt) < a.CacheFresh
 	}
@@ -1077,7 +1080,7 @@ func (a *App) ShowGame(key string) bool {
 	}
 	var items []sources.Item
 	var at time.Time
-	if c := a.Store.LoadNews(key); c != nil {
+	if c := a.loadNews(key); c != nil {
 		items, at = c.Items, c.FetchedAt
 	}
 	// Stale-while-revalidate (v0.71 P0.3): the saved briefing shows at
@@ -1280,7 +1283,7 @@ func (a *App) refresh(ctx context.Context, key string, appID int) ([]sources.Ite
 		a.mu.Unlock()
 		return nil, lastErr
 	}
-	merged := mergeItems(all, a.Store.LoadNews(key))
+	merged := mergeItems(all, a.loadNews(key))
 	if err := a.Store.SaveNews(key, store.CachedNews{FetchedAt: a.Now(), Items: merged}); err != nil {
 		a.Log("save cache: %v", err)
 	}
@@ -1482,7 +1485,7 @@ func (a *App) sessionRefresh(ctx context.Context) {
 	}
 	// Checked within the last check window (e.g. the launch refresh): wait.
 	// Otherwise each source decides whether it's due (sources.Schedule).
-	if c := a.Store.LoadNews(g.Key); c != nil && a.Now().Sub(c.FetchedAt) < SessionRefresh-5*time.Minute {
+	if c := a.loadNews(g.Key); c != nil && a.Now().Sub(c.FetchedAt) < SessionRefresh-5*time.Minute {
 		return
 	}
 	items, err := a.refresh(sources.WithBackground(ctx), g.Key, g.SteamAppID)
@@ -1996,7 +1999,7 @@ func (a *App) refreshNow(ctx context.Context, key string, animate bool) bool {
 
 	var cached []sources.Item
 	var cachedAt time.Time
-	if c := a.Store.LoadNews(key); c != nil {
+	if c := a.loadNews(key); c != nil {
 		cached, cachedAt = c.Items, c.FetchedAt
 	}
 	// Manual refresh never causes uncontrolled requests: checked moments
@@ -2101,7 +2104,7 @@ func (a *App) settleShown(key string) {
 	}
 	var items []sources.Item
 	var at time.Time
-	if c := a.Store.LoadNews(key); c != nil {
+	if c := a.loadNews(key); c != nil {
 		items, at = c.Items, c.FetchedAt
 	}
 	g := detect.Game{Key: key, Name: gs.Name, SteamAppID: gs.SteamAppID}
@@ -3307,4 +3310,19 @@ func HotkeyLabel(setting string) string {
 		return "Ctrl+Alt+A"
 	}
 	return "Alt+Shift+A"
+}
+
+// loadNews: a game's cache without the videos the current video data file
+// no longer lists (sources.PruneSnapshotVideos; QA v0.94.9-RC2). Every
+// read of the cache goes through here, so a player who upgrades sees the
+// same Watch as a fresh install.
+func (a *App) loadNews(key string) *store.CachedNews {
+	c := a.Store.LoadNews(key)
+	if c == nil || a.TopVideoData == nil {
+		return c
+	}
+	if b := a.TopVideoData(); len(b) > 0 {
+		c.Items = sources.PruneSnapshotVideos(c.Items, b, key, a.Now())
+	}
+	return c
 }

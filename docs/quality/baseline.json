@@ -18,7 +18,8 @@
     "R9.change-named": 0,
     "R10.update-first": 0,
     "R21.stable": 0,
-    "R22.chip-source": 0
+    "R22.chip-source": 0,
+    "R26.series": 0
   },
   "zero": [
     "R1.card-gameplay",
@@ -32,7 +33,8 @@
     "R9.change-named",
     "R10.update-first",
     "R21.stable",
-    "R22.chip-source"
+    "R22.chip-source",
+    "R26.series"
   ],
   "note": "Live CI run 49584859251 (v0.92.0, 156 games). Zero rules stay at 0; the others may only go down. v0.93: R1.catchup-block, R6.html-entity, R4.count-without-rows added to zero. v0.94.8: R21.stable added to zero (QA RC3 handoff; first live count 0 on 160 games, run for commit 5f708eae)."
 }

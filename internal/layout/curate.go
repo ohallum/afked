@@ -74,8 +74,15 @@ func otherLanguage(t string) bool {
 			accented++
 		}
 	}
-	return accented >= 2 || strings.ContainsAny(t, "¿¡") || reOtherLanguage.MatchString(t)
+	return accented >= 2 || strings.ContainsAny(t, "¿¡") || reOtherLanguage.MatchString(reProperName.ReplaceAllString(t, " "))
 }
+
+// reProperName: a capitalised article before a capitalised word is a
+// place or a name in an English title ("Los Santos", "Las Venturas", "El
+// Dorado", "Der Eisendrache"), not Spanish or German (QA v0.94.9-RC1/RC2:
+// "GTA 6 - All 24 Los Santos Panic Card Locations" was hidden as Spanish).
+// Case-sensitive on purpose: "los mejores", "LOS MEJORES" still count.
+var reProperName = regexp.MustCompile(`\b(El|Los|Las|Der|Das|Les)\s+\p{Lu}\p{Ll}+`)
 
 // reInformative: a title that says what the video teaches or shows.
 var reInformative = regexp.MustCompile(`(?i)\b(patch|update|hotfix|season|guide|build|builds|tier( list)?|meta|best|how to|tips?|tricks?|new|explained|loadouts?|ranked|class(es)?|heroes?|champions?|agents?|legends?|weapons?|review|trailer|event|first look|changes?|nerfs?|buffs?|reworks?|keystones?|walkthrough|beginners?|settings|combos?|strateg(y|ies)|rotation|farm(ing)?|boss|raid|dungeon|dev(eloper)?s?|overview|showcase|gameplay)\b`)
