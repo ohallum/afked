@@ -337,5 +337,5 @@ Tests: `TestDroppedVideosLeaveAnExistingCache` (GTA V, Fortnite, Rust; a cache r
 
 ## R26. A channel's recurring series shows once, its newest episode (QA v0.94.9-RC2, 2026-12-28)
 BG Fox Gaming posts "GTA Online: Street Dealers, Gun Van & Shipwreck Locations (December 23rd 2026)" daily; two episodes sat back to back in GTA V's Watch, cut to the same title, with the same picture. Tarkov had LVNDMARK's title three times and Pestily's numbered streams four times.
-- A title's series stem drops bracketed asides, dates, month and weekday names, ordinals, numbers and episode markers (day, part, episode, level...). Same channel and same stem: one video, the newest, where it stood. Stems under three words say too little and never collapse.
+- A title's series stem drops bracketed asides, dates, years, month and weekday names, ordinals, and numbers after an episode marker (Day 2, Part 3, Episode 13, LVL 0-18, #4). Other numbers belong to a name and stay: "Black Ops 6" and "Black Ops 7" are two videos. On Dec 28's data: 80 of 2,056 videos collapse. Same channel and same stem: one video, the newest, where it stood. Stems under three words say too little and never collapse.
 Tests: `TestOneEpisodePerSeries` (GTA V, Tarkov, OSRS, CS2), `TestBuildShowsOneEpisodePerSeries`.
