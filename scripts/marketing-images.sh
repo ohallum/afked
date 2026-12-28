@@ -57,6 +57,15 @@ if [ -f "$rsrc" ]; then
   render "$rsrc" "$tmp/r.png"
   cp "$tmp/r.png" "$out/afked-raid.png"
 fi
+# Adaptive Menus: each game's own tab row, from its 760 px window (header,
+# tabs and the top of Discover). WoW joins once The Tavern tab is gone.
+declare -A menu=([steam-1938090]=call-of-duty [riot-lol]=league-of-legends [ggg-poe2]=path-of-exile-2 [steam-271590]=gta-v [mojang-minecraft]=minecraft [steam-730]=counter-strike-2)
+for g in "${!menu[@]}"; do
+  msrc="$cap/$g/window-menu-760x720.svg"
+  [ -f "$msrc" ] || { echo "no menu window for $g"; continue; }
+  render "$msrc" "$tmp/m.png"
+  convert "$tmp/m.png" -crop 1520x760+0+0 +repage "$out/afked-${menu[$g]}-menu.png"
+done
 "$here/hero-changes.sh" "$cap" "$out" || echo "hero picker failed; hero unchanged"
 python3 "$(dirname "$0")/site-graphics.py" "$(dirname "$out")" --webp-only
 echo "marketing images written to $out"
