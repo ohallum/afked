@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"afked/internal/intel"
+	"afked/internal/sources"
 )
 
 // SearchResult is one Quick Intel match. Index is a StoryAt index; Change
@@ -213,11 +214,19 @@ func SuggestionsFor(b Briefing) []string {
 			}
 		}
 	}
+	// Only articles: a video's title is the creator's words, not the game's
+	// (QA v0.94.9-RC1: GTA V's chips read "sheru bhai", "bangla gameplay",
+	// "franklin shinchan", all from roleplay video titles; founder: never
+	// fill the chips from unverified YouTube titles).
 	for _, st := range b.Stories {
-		add(st.Title)
+		if !IsVideoStory(st) {
+			add(st.Title)
+		}
 	}
 	for _, st := range b.Refs() {
-		add(st.Title)
+		if !IsVideoStory(st) {
+			add(st.Title)
+		}
 	}
 	type tc struct {
 		t string
@@ -263,4 +272,13 @@ func SuggestionsFor(b Briefing) []string {
 		}
 	}
 	return out
+}
+
+// IsVideoStory: a video (YouTube or a video item), whatever its category.
+func IsVideoStory(st Story) bool {
+	if st.Category == sources.CatVideo {
+		return true
+	}
+	u := strings.ToLower(st.URL)
+	return strings.Contains(u, "youtube.com/") || strings.Contains(u, "youtu.be/")
 }

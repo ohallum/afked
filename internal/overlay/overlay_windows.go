@@ -2805,10 +2805,14 @@ func (o *Overlay) animate() {
 
 // paintTo draws the current layout into a memory DC of size w×h.
 func (o *Overlay) paintTo(mem uintptr, w, h int32) {
+	// Text backgrounds transparent before anything is drawn: WM_PAINT gives
+	// a fresh DC each time, and a fresh DC's text background is opaque
+	// white (QA v0.94.9-RC1: a white box behind every drawer label mid-slide,
+	// because the cached slide frame returned before this line ran).
+	winapi.SetBkTransparent(mem)
 	if o.paintDrawerFrame(mem, w, h) {
 		return
 	}
-	winapi.SetBkTransparent(mem)
 	g := winapi.NewGraphics(mem)
 	if g == nil {
 		return
