@@ -189,7 +189,16 @@ func main() {
 				continue // a title choice reads the game's own set
 			}
 			set := file[v.key]
-			vs := finishN(append(append([]sources.TopVideo{}, creatorVids...), searchedStill(set, now.AddDate(0, 0, -30))...), keepFor(cat, g, v.key))
+			// Videos an earlier search found are judged again by today's
+			// rules: the title naming another game (R19) as a new search
+			// would; the language (R23) in finishN.
+			var still []sources.TopVideo
+			for _, s := range searchedStill(set, now.AddDate(0, 0, -30)) {
+				if !aboutOther(cat, g, s.Title, terms) {
+					still = append(still, s)
+				}
+			}
+			vs := finishN(append(append([]sources.TopVideo{}, creatorVids...), still...), keepFor(cat, g, v.key))
 			if len(vs) > 0 || set.Updated.IsZero() {
 				set = sources.TopVideoSet{Updated: now, Videos: vs}
 			}
