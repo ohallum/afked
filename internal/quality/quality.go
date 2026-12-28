@@ -39,6 +39,7 @@ const (
 	RUpdateFirst  = "R10.update-first" // Discover opens with the latest update when the game has one
 	RBlankPage    = "R16.blank-page"   // a game whose sources answered never shows a bare "All caught up"
 	RStable       = "R21.stable"       // three new videos never remove the latest update card or a Coming up row
+	RChipSource   = "R22.chip-source"  // every search chip comes from an article's title, never a video's
 )
 
 // reUnnamedChange: a change that starts with the stat, not the thing
@@ -69,6 +70,7 @@ var Rules = []struct{ ID, What string }{
 	{RUpdateFirst, "Discover's first block is the latest update when the game has one"},
 	{RBlankPage, `a game whose sources answered shows its latest posts (dated), never a bare "All caught up"`},
 	{RStable, "three new creator videos never remove the latest update card or a Coming up row"},
+	{RChipSource, "every search suggestion chip comes from an article's title (or the genre list), never a video's"},
 }
 
 // Stable (R21, QA v0.94.8-RC2): the same items with three new creator
@@ -125,6 +127,11 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 	r := Result{Key: key, Name: b.GameName, Stories: len(b.Stories)}
 	add := func(rule, f string, a ...any) {
 		r.Findings = append(r.Findings, Finding{Rule: rule, Game: key, Detail: fmt.Sprintf(f, a...)})
+	}
+	// R22 (QA v0.94.9-RC1: GTA V's chips "sheru bhai", "bangla gameplay",
+	// "franklin shinchan" came from roleplay video titles).
+	for _, f := range ChipSources(b) {
+		add(RChipSource, "%s", f)
 	}
 	story := func(i int) (briefing.Story, bool) {
 		if i == briefing.PatchIndex {
@@ -613,4 +620,42 @@ func dupContext(lines []string, d string) string {
 		}
 	}
 	return b.String()
+}
+
+// ChipSources (R22): the search chips no article title backs.
+func ChipSources(b briefing.Briefing) []string {
+	genre := map[string]bool{}
+	for _, s := range briefing.SearchSuggestions(b.Tags) {
+		genre[s] = true
+	}
+	var titles []string
+	for _, st := range append(append([]briefing.Story{}, b.Stories...), b.Refs()...) {
+		if !briefing.IsVideoStory(st) {
+			// The words as SuggestionsFor splits them ("Arcane: Mage" → "arcane mage").
+			w := strings.FieldsFunc(strings.ToLower(st.Title), func(r rune) bool {
+				return !(r == '-' || r == '\'' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z')
+			})
+			for i := range w {
+				w[i] = strings.Trim(w[i], "-'")
+			}
+			titles = append(titles, " "+strings.Join(w, " ")+" ")
+		}
+	}
+	var out []string
+	for _, c := range briefing.SuggestionsFor(b) {
+		if genre[c] {
+			continue
+		}
+		ok := false
+		for _, t := range titles {
+			if strings.Contains(t, " "+c+" ") {
+				ok = true
+				break
+			}
+		}
+		if !ok {
+			out = append(out, fmt.Sprintf("chip %q is in no article title", c))
+		}
+	}
+	return out
 }

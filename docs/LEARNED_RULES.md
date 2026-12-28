@@ -308,3 +308,22 @@ Dark Souls Remastered showed "No patch feed" and lost Patches & developer news o
 - An older developer post whose date is ahead, or started this week, stays known to Coming up whatever else is on the page.
 - Release check: every snapshot is replayed with and without three new creator videos; the latest update card and every Coming up row must survive. CI's quality gate runs the same check on live data (R21.stable).
 Tests: `TestNewStoriesDoNotPushTheDevelopersWordOff`, `TestStableUnderNewVideos`.
+
+## R22. Words the app suggests come from what the game's sources wrote, never from a video title (QA v0.94.9-RC1, 2026-12-28)
+GTA V's search chips read "sheru bhai", "bangla gameplay", "chop", "franklin shinchan". They were the most repeated capitalised words in the open game's stories and Watch, and those were Hindi and Bangla roleplay video titles. Founder: never fill the chips from unverified YouTube titles. Shown on GTA V; the test covers GTA V, Fortnite, Minecraft and Rust (generalized).
+- Search chips are built from article titles only; videos (YouTube links or video items) never count.
+- Quality gate R22.chip-source (blocking, baseline 0): every chip that isn't from the genre list appears in an article title.
+Tests: `TestSuggestionsNeverComeFromVideoTitles`.
+
+## R23. A video's language is what its uploader declared, not what its title looks like (QA v0.94.9-RC1, 2026-12-28)
+BH.10 dropped videos whose titles were in, or named, another language. GTA V's Watch then grew from 5 to 8 with "SHERU BHAI BOUGHT A NEW LUXURY MANSION IN GTA 5" and "Franklin Cartel Boss … SHINCHAN and CHOP": English words, Hindi and Bangla videos. Searching with relevanceLanguage=en only ranks; it doesn't filter.
+- The video job asks videos.list for snippet as well (no extra quota) and leaves out a video whose declared audio language, or failing that metadata language, isn't English; with neither declared, a description or tags in another script or naming another language. English audio always stays.
+- The job logs every video it leaves out, so a run shows what the rule removed.
+Tests: `TestForeignVideoByMetadataNotTitle`. Check: the RC's Watch data comes from a job run with this rule, and the GTA V page is checked on the running app.
+
+## R24. A frame drawn a faster way is checked against the same frame drawn in full, on the path the app really uses (QA v0.94.9-RC1, 2026-12-28)
+The v0.94.9 side menu slid smoothly but showed a white box behind every label mid-slide. The cached slide frame returned before text backgrounds were set transparent, and WM_PAINT's fresh DC starts opaque white. The self-test's filmstrip looked clean because it reused one DC that a full paint had already set up, and nothing compared its pixels.
+- Every bench paints each frame into a fresh DC, as WM_PAINT does.
+- Each mid-slide frame (10/25/45/65/85/100%) is compared with the same frame drawn in full: at most 0.5% of pixels may differ, and no 10-pixel white run the full frame doesn't have ("drawer frames match").
+- Timing is not proof of a visual fix: the recording or screenshots from the running app are.
+Tests: `TestDrawerFrameCheckCatchesWhiteBoxes`; Windows self-test "drawer frames match".

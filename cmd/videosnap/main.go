@@ -38,6 +38,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"afked/internal/catalog"
 	"afked/internal/sources"
@@ -933,6 +934,7 @@ func finishN(vids []sources.TopVideo, n int) []sources.TopVideo {
 	for i := range vids {
 		byID[vids[i].ID] = &vids[i]
 	}
+	foreign := map[string]bool{}
 	for i := 0; key != "" && i < len(vids); i += 50 {
 		var ids []string
 		for _, v := range vids[i:min(i+50, len(vids))] {
@@ -940,12 +942,18 @@ func finishN(vids []sources.TopVideo, n int) []sources.TopVideo {
 		}
 		var st struct {
 			Items []struct {
-				ID             string
+				ID      string
+				Snippet struct {
+					DefaultLanguage, DefaultAudioLanguage, Description string
+					Tags                                               []string
+				}
 				Statistics     struct{ ViewCount string }
 				ContentDetails struct{ Duration string }
 			}
 		}
-		u := "https://www.googleapis.com/youtube/v3/videos?part=statistics,contentDetails&id=" + strings.Join(ids, ",") + "&key=" + url.QueryEscape(key)
+		// snippet costs no more quota than statistics alone (one unit per
+		// call): it carries the video's declared language, description and tags.
+		u := "https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=" + strings.Join(ids, ",") + "&key=" + url.QueryEscape(key)
 		if get(u, &st, 1) != nil {
 			continue
 		}
@@ -953,6 +961,11 @@ func finishN(vids []sources.TopVideo, n int) []sources.TopVideo {
 			if v := byID[it.ID]; v != nil {
 				v.Views, _ = strconv.Atoi(it.Statistics.ViewCount)
 				v.Seconds = isoSeconds(it.ContentDetails.Duration)
+				s := it.Snippet
+				if foreignVideo(s.DefaultAudioLanguage, s.DefaultLanguage, s.Description, s.Tags) {
+					foreign[v.ID] = true
+					fmt.Fprintf(os.Stderr, "other language, left out: %s · %s (audio %q, lang %q)\n", v.Channel, v.Title, s.DefaultAudioLanguage, s.DefaultLanguage)
+				}
 			}
 		}
 	}
@@ -971,7 +984,7 @@ func finishN(vids []sources.TopVideo, n int) []sources.TopVideo {
 		return vids[i].Views > vids[j].Views
 	})
 	for _, v := range vids {
-		if v.Seconds > 0 && v.Seconds < 61 || reDoom.MatchString(v.Title) {
+		if v.Seconds > 0 && v.Seconds < 61 || reDoom.MatchString(v.Title) || foreign[v.ID] {
 			continue
 		}
 		if v.Official {
@@ -1130,4 +1143,45 @@ func worthy(vs []sources.TopVideo, now time.Time) int {
 		}
 	}
 	return n
+}
+
+// foreignVideo: a video for another language's audience, by what the
+// uploader declared and wrote, not its title (QA v0.94.9-RC1: GTA V Watch
+// led with Hindi and Bangla roleplay videos whose titles are English words:
+// "SHERU BHAI BOUGHT A NEW LUXURY MANSION IN GTA 5"). The audio language
+// decides when it is set; then the metadata language; then a description
+// or tags written in another script, or naming another language.
+func foreignVideo(audio, lang, desc string, tags []string) bool {
+	primary := func(l string) string {
+		l = strings.ToLower(strings.TrimSpace(l))
+		if i := strings.IndexAny(l, "-_"); i > 0 {
+			l = l[:i]
+		}
+		return l
+	}
+	for _, l := range []string{audio, lang} {
+		switch p := primary(l); p {
+		case "":
+			continue
+		case "en":
+			return false
+		case "zxx", "und", "mul":
+			// no language, undetermined, several: look at the words
+		default:
+			return true
+		}
+		break
+	}
+	text := desc
+	if r := []rune(text); len(r) > 500 {
+		text = string(r[:500])
+	}
+	text += " " + strings.Join(tags, " ")
+	other := 0
+	for _, r := range text {
+		if unicode.IsLetter(r) && !unicode.Is(unicode.Latin, r) {
+			other++
+		}
+	}
+	return other >= 12 || layout.NamesOtherLanguage(text)
 }
