@@ -589,3 +589,11 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Run USE-KIT-WATCH-DATA.cmd first (the kit's
 3. **Search chips:** open GTA V, then search "god of war" and "god of war ragnarok": no chip from a video title ("sheru bhai", "bangla gameplay", "chop", "franklin shinchan"). Repeat on three other games (Fortnite, Minecraft, League of Legends): every chip is a genre search or a name from the game's articles.
 4. **Quality report:** R21.stable 0 and R22.chip-source 0, both blocking.
 5. Everything from BJ items 3–5 still holds (accent search, NARAKA headline, Top-30 tabs, Latest update cards, Coming up rows). Zero exits.
+
+## BL. v0.94.9 RC3: RC2's two Watch failures fixed (an upgraded cache, repeated series)
+Pre-ship pass. **Do not wipe the cache**: install over RC2 as a player upgrades. Run USE-KIT-WATCH-DATA.cmd first; STOP-KIT-WATCH-DATA.cmd after.
+1. **GTA V › Watch on the existing cache:** 8+ videos, all English GTA V / GTA Online, all 14 days old or less; 0 HAMID-T GAMING, 0 Shinchan/Sheru Bhai, 0 GTA 6 walkthroughs. Record the count.
+2. **Repeated series:** at most one BG Fox Gaming "Street Dealers, Gun Van & Shipwreck Locations" card on GTA V; on Escape from Tarkov at most one LVNDMARK "SEASON 2 IS HERE" and one Pestily "SEASON 2 START LIVE AND GAMING!" card. Different videos from one channel (Black Ops 6 and Black Ops 7 gameplay) both stay.
+3. **The upgrade path on 3+ games:** open three games whose Watch you opened on RC2 (e.g. Fortnite, Rust, Tarkov): none shows a video that isn't in the kit's top-videos.json.
+4. **Quality report:** R21.stable, R22.chip-source and R26.series all 0 (blocking).
+5. Everything from BK still holds: side-menu mid-slide frames clean (0 white boxes), chips from articles only, accent search, Top-30 tabs and cards. Zero exits.
