@@ -8,6 +8,11 @@
 
 
 
+## 2026-12-28: v0.94.9 RC1 failed QA; RC2 cut
+- **RC1 FAIL (QA, Dec 27):** the side menu slid smoothly but showed a white box behind every label mid-slide; GTA V's Watch led with Hindi/Bangla roleplay videos whose words became search chips. Both slipped past my checks: the drawer bench reused a DC already set up by a full paint and nothing compared pixels; the language filter read titles only.
+- **RC2 fixes:** text backgrounds transparent before the cached slide frame (self-test now compares every mid-slide frame with the full frame, in a fresh DC: 0 px off; 13,232 px with the bug put back); chips from article titles only (R22, blocking); the video job reads declared language, description and tags (R23), plus Hindi in Latin script; kept search videos re-judged by today's rules. Discord list test fix folded in.
+- **Started:** v0.95.0 on branch `v0950` (scope `docs/scope/v0.95.0.md`); privacy policy draft for optional Discord sign-in awaiting the founder's sign-off.
+
 ## 2026-12-20: v0.94.8 promoted; v0.94.9 (polish) prepared
 - **v0.94.8 RC3 passed pre-ship QA** (28/29 Watch strict, no regression) and is on main as `5f708eae`, exactly what QA tested. What's new gained the Latest update card fixes; the canvas has the 2026-12-20 captures.
 - **v0.94.9, one theme (polish):** smooth side-menu slide (5 ms a frame instead of 45 on CI's Windows machine), GTA V's Watch freed from GTA 6 walkthroughs, R21.stable blocking, accent-insensitive search. RC1 after the Dec 21 2 AM CT search so the kit carries GTA V's data; proof of the slide is QA's screen recording from the running app.
