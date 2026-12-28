@@ -32,6 +32,14 @@ const (
 // script).
 var reOtherLanguage = regexp.MustCompile(`(?i)(^|\s)(é|não|possível|como|para|com|melhor|subir|ruim|el|los|las|mejor|cómo|que|une|les|meilleur|mit|und|der|das|beste|ich|warum|nicht|stunden|aufhöre|spielen|alles|wir|bisher|wissen|ist|jetzt|neuen|endlich|avec|pour|tapi)(\s|$)|\b(bangla|hindi|urdu|tamil|telugu|bengali|in hindi|español|espanol|portugu[eê]s|türkçe|turkce|deutsch|français|francais|italiano|русский|tagalog|bahasa)\b`)
 
+// reLanguageName: a text that names another language as its own
+// ("Bangla gameplay", "in Hindi", "#hindi").
+var reLanguageName = regexp.MustCompile(`(?i)(^|[^\pL])(bangla|hindi|urdu|tamil|telugu|bengali|marathi|punjabi|español|espanol|portugu[eê]s|türkçe|turkce|deutsch|français|francais|italiano|русский|tagalog|bahasa|indonesia)([^\pL]|$)`)
+
+// NamesOtherLanguage: a video's description or tags say it is in another
+// language (the video job; QA v0.94.9-RC1).
+func NamesOtherLanguage(t string) bool { return reLanguageName.MatchString(t) }
+
 // curatedVideo: a video may be listed.
 func curatedVideo(v briefing.Story, now time.Time) bool {
 	return curatedWithin(v, now, videoMaxAge)

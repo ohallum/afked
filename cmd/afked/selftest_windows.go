@@ -306,7 +306,7 @@ func runSelfTest(outDir string) int {
 			st.Expanded[i] = true
 		}
 		shots := []float64{0.1, 0.25, 0.45, 0.65, 0.85, 1}
-		oldF, newF, imgs := ov.DrawerBench(heavy, st, 627, 900, 1, 11, shots)
+		oldF, newF, imgs, diffs := ov.DrawerBench(heavy, st, 627, 900, 1, 11, shots)
 		pct := func(d []time.Duration, q int) time.Duration {
 			s := append([]time.Duration(nil), d...)
 			sort.Slice(s, func(i, j int) bool { return s[i] < s[j] })
@@ -329,6 +329,22 @@ func runSelfTest(outDir string) int {
 				f.Close()
 			}
 		}
+		// Each mid-slide frame must look like the same frame drawn in full
+		// (QA v0.94.9-RC1: solid white boxes behind every drawer label
+		// mid-slide on the running app, which the filmstrip alone missed).
+		bad, worstPx, runs := 0, 0, 0
+		for _, d := range diffs {
+			if !d.OK() {
+				bad++
+			}
+			if d.Pixels > worstPx {
+				worstPx = d.Pixels
+			}
+			runs += d.WhiteRun
+		}
+		check("drawer frames match", len(diffs) == len(shots) && bad == 0,
+			"%d slide frames (10/25/45/65/85/100%%), each painted into a fresh DC as WM_PAINT does and compared with the same frame drawn in full: %d differ, worst %d px off, %d white runs of 10+ px",
+			len(diffs), bad, worstPx, runs)
 		// The frames are the test's, not the app's: give their memory back
 		// before "memory with overlay" measures the working set.
 		imgs = nil
