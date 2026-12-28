@@ -722,7 +722,11 @@ func shown(cat *catalog.Catalog, v view, vids []sources.TopVideo, now time.Time)
 		gs = &store.GameState{Intel: store.IntelPrefs{Pins: v.pins}}
 	}
 	br := validate.BuildForState(cat, g, v.key, cat.NameFor(v.key), items, now, gs)
-	return layout.WatchCount(br, now)
+	// The 14-day count, the bar QA measures (v0.94.9-RC2: GTA V listed 8,
+	// one of them 17 days old, and the job stopped searching). The page
+	// widens to 30 days when short; the job keeps searching until 8 are
+	// fresh, within the same daily budget and order.
+	return layout.WatchFreshCount(br, now)
 }
 
 // visibleIDs: the YouTube IDs this view's Watch page lists.
