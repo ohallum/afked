@@ -581,3 +581,11 @@ Pre-ship pass (ACCEPTANCE_RULES.md). Run USE-KIT-WATCH-DATA.cmd first (the kit's
 3. **Search:** "god of war ragnarok" lists God of War Ragnarök first; "god of war" lists both.
 4. **R21:** the RC's quality report shows R21.stable 0 with baseline 0 (blocking).
 5. Everything from BI and BH still holds; Top-30 tabs, Latest update cards and Coming up rows match v0.94.8. Zero exits.
+
+## BK. v0.94.9 RC2: RC1's two live-UI failures fixed (side menu labels, GTA V language and chips)
+Pre-ship pass (ACCEPTANCE_RULES.md). Run USE-KIT-WATCH-DATA.cmd first (the kit's Watch data, refreshed Dec 28); STOP-KIT-WATCH-DATA.cmd after.
+1. **Side menu, 60 fps recording from the running app:** open and close ☰ 5 times at 627 px on WoW Forever Discover; extract frames at 10/25/45/65/85%. Pass: no white or opaque box behind any label, number, icon or badge on any mid-slide frame; the slide stays smooth (~150–180 ms). Also at full width.
+2. **GTA V › Watch:** 8+ videos, all English GTA V / GTA Online; no Bangla or Hindi roleplay ("Sheru Bhai", "Shinchan"), no GTA 6 walkthroughs. Record the count.
+3. **Search chips:** open GTA V, then search "god of war" and "god of war ragnarok": no chip from a video title ("sheru bhai", "bangla gameplay", "chop", "franklin shinchan"). Repeat on three other games (Fortnite, Minecraft, League of Legends): every chip is a genre search or a name from the game's articles.
+4. **Quality report:** R21.stable 0 and R22.chip-source 0, both blocking.
+5. Everything from BJ items 3–5 still holds (accent search, NARAKA headline, Top-30 tabs, Latest update cards, Coming up rows). Zero exits.
