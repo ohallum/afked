@@ -251,6 +251,7 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 			}
 			m.WriteString("</div>\n")
 		}
+		fmt.Fprintf(&m, "<p %s><b style=\"color: #F5F5FA\">Less catching up. More gaming.</b> Free for Windows PC gamers.</p>\n", sP)
 		fmt.Fprintf(&m, "<a href=\"/download/\" %s>Get AFKed free for Windows</a>\n", sBtn)
 
 		fmt.Fprintf(&m, "<h2 %s>Where the %s briefing comes from</h2>\n", sH2, esc(g.Name))

@@ -26,7 +26,7 @@ var Pages = map[string]string{
 // Descriptions are the pages' search and social descriptions (50-160 chars,
 // enforced by internal/sitecheck).
 var Descriptions = map[string]string{
-	"Main.dc.html":     "AFKed is a free Windows app for PC gamers: launch any game and get one briefing with the patch notes, meta changes, events and rewards you missed.",
+	"Main.dc.html":     "Life nerfed your game time. We buffed it. AFKed is a free Windows app that opens in the corner when you launch a PC game: patch changes, meta, free drops.",
 	"Download.dc.html": "Download AFKed, the free Windows app that briefs you on patch notes, meta changes, events and rewards every time you launch a PC game.",
 	"Privacy.dc.html":  "How AFKed handles your data: it runs on your PC, with no account, analytics or advertising.",
 	"Terms.dc.html":    "The terms of service for AFKed, the free Windows app that briefs PC gamers on what changed when they launch a game.",
@@ -36,7 +36,7 @@ var Descriptions = map[string]string{
 // Titles override the canvas <title> for search where a keyword helps
 // (the canvas keeps its own title).
 var Titles = map[string]string{
-	"Main.dc.html":     "AFKed: Patch Notes, Meta and Events When You Launch a Game",
+	"Main.dc.html":     "AFKed: Less Catching Up. More Gaming. Free PC Game Briefing",
 	"Download.dc.html": "Download AFKed for Windows (Free)",
 }
 
@@ -238,6 +238,9 @@ func exportPage(name, s string, assets map[string]string) ([]byte, error) {
 		gj, _ := json.Marshal(games)
 		fmt.Fprintf(&o, "<script>(function(){var l=%s,g=%s,i=0,k=0;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var e=document.getElementById('afk-line');if(e&&l.length>1)setInterval(function(){i=(i+1)%%l.length;e.textContent=l[i]},2400);var im=document.getElementById('afk-game-img');if(im&&g.length>1)setInterval(function(){k=(k+1)%%g.length;im.src=g[k].img;document.querySelectorAll('[data-afk-game]').forEach(function(n){n.textContent=g[k].name});document.querySelectorAll('[data-hud]').forEach(function(n){n.setAttribute('data-hud',g[k].hud)})},12000)})();</script>\n", lj, gj)
 	}
+	if strings.Contains(body, "data-afk-copy") || strings.Contains(body, "data-afk-share") {
+		o.WriteString(handoffScript)
+	}
 	o.WriteString("</body>\n</html>\n")
 	return []byte(o.String()), nil
 }
@@ -265,3 +268,10 @@ func Load(root string) (map[string][]byte, map[string]string, error) {
 	}
 	return files, assets, nil
 }
+
+// handoffScript: the phone visitor's way to AFKed, a Windows app (site
+// repositioning, 2026-12-28): copy the link, or share it with the phone's
+// own share sheet (an email to themselves where there is none). Nothing is
+// sent anywhere by the page; no tracking.
+const handoffScript = `<script>(function(){function done(b,t){var o=b.textContent;b.textContent=t;setTimeout(function(){b.textContent=o},2200)}document.querySelectorAll('[data-afk-copy]').forEach(function(b){b.addEventListener('click',function(){var u=b.getAttribute('data-afk-copy');if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){done(b,'Copied!')},function(){done(b,u)})}else{done(b,u)}})});document.querySelectorAll('[data-afk-share]').forEach(function(b){b.addEventListener('click',function(){var u=b.getAttribute('data-afk-share'),t='AFKed: a free Windows app that catches you up when you launch a PC game';if(navigator.share){navigator.share({title:'AFKed',text:t,url:u}).catch(function(){})}else{location.href='mailto:?subject='+encodeURIComponent('AFKed for my PC')+'&body='+encodeURIComponent(t+' '+u)}})})})();</script>
+`
