@@ -8,6 +8,10 @@
 
 
 
+## 2026-12-28 (later): v0.94.9 RC2 failed QA; RC3 cut
+- **RC2 FAIL (QA):** side menu and chips passed on the running app; GTA V's Watch failed on an upgraded install (a dropped video kept in news-<game>.json; a daily series twice). My replays used a clean cache, so they couldn't see it.
+- **RC3:** cache reads drop data-file videos the file no longer lists (R25); one episode per series (R26, blocking); "Los Santos" isn't Spanish; the job searches until 8 are fresh and uses every catalog search name. Replays now run on QA's own cache.
+
 ## 2026-12-28: v0.94.9 RC1 failed QA; RC2 cut
 - **RC1 FAIL (QA, Dec 27):** the side menu slid smoothly but showed a white box behind every label mid-slide; GTA V's Watch led with Hindi/Bangla roleplay videos whose words became search chips. Both slipped past my checks: the drawer bench reused a DC already set up by a full paint and nothing compared pixels; the language filter read titles only.
 - **RC2 fixes:** text backgrounds transparent before the cached slide frame (self-test now compares every mid-slide frame with the full frame, in a fresh DC: 0 px off; 13,232 px with the bug put back); chips from article titles only (R22, blocking); the video job reads declared language, description and tags (R23), plus Hindi in Latin script; kept search videos re-judged by today's rules. Discord list test fix folded in.
