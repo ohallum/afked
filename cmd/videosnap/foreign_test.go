@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"testing"
+
+	"afked/internal/layout"
+)
 
 // QA v0.94.9-RC1: GTA V Watch led with Hindi and Bangla roleplay videos
 // whose titles are English words. The job reads what the uploader declared
@@ -26,6 +30,25 @@ func TestForeignVideoByMetadataNotTitle(t *testing.T) {
 	for _, c := range cases {
 		if got := foreignVideo(c.audio, c.lang, c.desc, c.tags); got != c.want {
 			t.Errorf("%s: foreignVideo = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+// QA v0.94.9-RC1: a Hindi video that declared no language and wrote an
+// English description: its title's Hindi words decide, as in the app.
+func TestHindiInLatinScriptTitle(t *testing.T) {
+	for _, c := range []struct {
+		title string
+		want  bool
+	}{
+		{"GTA 5 MOD Update In Sheru Bhai Life Simulator", true},
+		{"Franklin Ne Kya Kiya GTA 5 Mein", true},
+		{"BEST SOLO Ways to Make MILLIONS NOW in GTA Online!", false},
+		{"Christmas GTA Online Weekly Update is HERE!", false},
+		{"Minecraft End Update Explained", false},
+	} {
+		if got := layout.OtherLanguageTitle(c.title); got != c.want {
+			t.Errorf("%q: other language = %v, want %v", c.title, got, c.want)
 		}
 	}
 }

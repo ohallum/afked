@@ -318,8 +318,9 @@ Tests: `TestSuggestionsNeverComeFromVideoTitles`.
 ## R23. A video's language is what its uploader declared, not what its title looks like (QA v0.94.9-RC1, 2026-12-28)
 BH.10 dropped videos whose titles were in, or named, another language. GTA V's Watch then grew from 5 to 8 with "SHERU BHAI BOUGHT A NEW LUXURY MANSION IN GTA 5" and "Franklin Cartel Boss … SHINCHAN and CHOP": English words, Hindi and Bangla videos. Searching with relevanceLanguage=en only ranks; it doesn't filter.
 - The video job asks videos.list for snippet as well (no extra quota) and leaves out a video whose declared audio language, or failing that metadata language, isn't English; with neither declared, a description or tags in another script or naming another language. English audio always stays.
+- A title in Hindi written in English letters ("Sheru Bhai", "kya", "mein") counts as another language, in the app and the job alike, like the Portuguese, Spanish and German words before it: one Hindi video declared no language and wrote an English description.
 - The job logs every video it leaves out, so a run shows what the rule removed.
-Tests: `TestForeignVideoByMetadataNotTitle`. Check: the RC's Watch data comes from a job run with this rule, and the GTA V page is checked on the running app.
+Tests: `TestForeignVideoByMetadataNotTitle`, `TestHindiInLatinScriptTitle`. Check: the RC's Watch data comes from a job run with this rule, and the GTA V page is checked on the running app.
 
 ## R24. A frame drawn a faster way is checked against the same frame drawn in full, on the path the app really uses (QA v0.94.9-RC1, 2026-12-28)
 The v0.94.9 side menu slid smoothly but showed a white box behind every label mid-slide. The cached slide frame returned before text backgrounds were set transparent, and WM_PAINT's fresh DC starts opaque white. The self-test's filmstrip looked clean because it reused one DC that a full paint had already set up, and nothing compared its pixels.
