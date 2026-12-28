@@ -50,6 +50,10 @@ func TestOneEpisodePerSeries(t *testing.T) {
 			v("Creator", "OSRS Weekly News Recap Episode 13", 28),
 			v("Creator", "Ironman Guide to Varlamore", 25),
 		}, []string{"OSRS Weekly News Recap Episode 13", "Ironman Guide to Varlamore"}},
+		{"Call of Duty", []Story{ // a number in a name is not an episode number
+			v("UnitedG", "Call of Duty: Black Ops 6 Multiplayer Gameplay [4K]", 26),
+			v("UnitedG", "Call of Duty: Black Ops 7 Multiplayer Gameplay [4K]", 27),
+		}, []string{"Call of Duty: Black Ops 6 Multiplayer Gameplay [4K]", "Call of Duty: Black Ops 7 Multiplayer Gameplay [4K]"}},
 		{"Counter-Strike 2", []Story{ // short titles say too little: both stay
 			v("Creator", "CS2 Update 2", 27),
 			v("Creator", "CS2 Update 3", 28),
