@@ -29,12 +29,17 @@ const (
 
 // reOtherLanguage: common words of the languages that reach English
 // players' lists (Portuguese, Spanish, French, German, Russian in Latin
-// script).
-var reOtherLanguage = regexp.MustCompile(`(?i)(^|\s)(é|não|possível|como|para|com|melhor|subir|ruim|el|los|las|mejor|cómo|que|une|les|meilleur|mit|und|der|das|beste|ich|warum|nicht|stunden|aufhöre|spielen|alles|wir|bisher|wissen|ist|jetzt|neuen|endlich|avec|pour|tapi)(\s|$)|\b(bangla|hindi|urdu|tamil|telugu|bengali|in hindi|español|espanol|portugu[eê]s|türkçe|turkce|deutsch|français|francais|italiano|русский|tagalog|bahasa)\b`)
+// script; Hindi in Latin script, QA v0.94.9-RC1: "GTA 5 MOD Update In
+// Sheru Bhai Life Simulator", a Hindi video that declared no language).
+var reOtherLanguage = regexp.MustCompile(`(?i)(^|\s)(é|não|possível|como|para|com|melhor|subir|ruim|el|los|las|mejor|cómo|que|une|les|meilleur|mit|und|der|das|beste|ich|warum|nicht|stunden|aufhöre|spielen|alles|wir|bisher|wissen|ist|jetzt|neuen|endlich|avec|pour|tapi|bhai|bhaiya|yaar|kya|kaise|nahi|nahin|wala|wale|aur|mein|sabse|kitna|kaun)(\s|$)|\b(bangla|hindi|urdu|tamil|telugu|bengali|in hindi|español|espanol|portugu[eê]s|türkçe|turkce|deutsch|français|francais|italiano|русский|tagalog|bahasa)\b`)
 
 // reLanguageName: a text that names another language as its own
 // ("Bangla gameplay", "in Hindi", "#hindi").
 var reLanguageName = regexp.MustCompile(`(?i)(^|[^\pL])(bangla|hindi|urdu|tamil|telugu|bengali|marathi|punjabi|español|espanol|portugu[eê]s|türkçe|turkce|deutsch|français|francais|italiano|русский|tagalog|bahasa|indonesia)([^\pL]|$)`)
+
+// OtherLanguageTitle: a title in another language than English (the
+// video job uses the app's own rule).
+func OtherLanguageTitle(t string) bool { return otherLanguage(t) }
 
 // NamesOtherLanguage: a video's description or tags say it is in another
 // language (the video job; QA v0.94.9-RC1).

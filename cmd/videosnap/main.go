@@ -971,7 +971,7 @@ func finishN(vids []sources.TopVideo, n int) []sources.TopVideo {
 				v.Views, _ = strconv.Atoi(it.Statistics.ViewCount)
 				v.Seconds = isoSeconds(it.ContentDetails.Duration)
 				s := it.Snippet
-				if foreignVideo(s.DefaultAudioLanguage, s.DefaultLanguage, s.Description, s.Tags) {
+				if foreignVideo(s.DefaultAudioLanguage, s.DefaultLanguage, s.Description, s.Tags) || layout.OtherLanguageTitle(v.Title) {
 					foreign[v.ID] = true
 					fmt.Fprintf(os.Stderr, "other language, left out: %s · %s (audio %q, lang %q)\n", v.Channel, v.Title, s.DefaultAudioLanguage, s.DefaultLanguage)
 				}
