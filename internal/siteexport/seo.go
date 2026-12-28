@@ -191,7 +191,7 @@ func breadcrumbLD(items ...[2]string) any {
 
 var (
 	reFAQ     = regexp.MustCompile(`(?s)<section id="faq".*?</section>`)
-	reFAQItem = regexp.MustCompile(`(?s)<h3[^>]*>(.*?)</h3>\s*<p[^>]*>(.*?)</p>`)
+	reFAQItem = regexp.MustCompile(`(?s)<h3[^>]*>(.*?)</h3>\s*(?:</summary>\s*)?<p[^>]*>(.*?)</p>`)
 	reTags    = regexp.MustCompile(`<[^>]+>`)
 	reVersion = regexp.MustCompile(`data-site-version="([0-9.]+)"`)
 )

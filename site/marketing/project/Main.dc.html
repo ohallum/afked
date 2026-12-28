@@ -200,7 +200,7 @@ body{margin:0;background:#101018}
 .tag{font-size:12px;font-weight:700;color:#0E2A1F;background:#6EE7B7;border-radius:5px;padding:3px 8px;text-transform:lowercase}.tag::first-letter{text-transform:uppercase}
 .notes ul{margin:14px 0 0;padding:0 0 0 20px;color:#DCDCE8}.notes li{margin:6px 0}.notes li::marker{color:var(--accent)}
 .faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px}
-.qa{border-top:1px solid var(--line);padding:20px 0}.qa:last-child{border-bottom:1px solid var(--line)}
+.qa{border-top:1px solid var(--line);padding:14px 0}.qa:last-child{border-bottom:1px solid var(--line)}
 .qa h3{margin:0;font-size:18px;font-weight:650}.qa p{margin:6px 0 0;color:var(--muted)}
 .end{position:relative;margin-top:140px;min-height:620px;display:flex;align-items:flex-end;isolation:isolate}
 .end .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;z-index:-2}
@@ -260,6 +260,15 @@ footer.foot small{flex-basis:100%;font-size:12px}
 .intake select:focus-visible,.intake textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .intake .note{margin:0;color:var(--dim);font-size:14px}
 .intake button{align-self:flex-start;border:0;cursor:pointer}
+details.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::after{content:"+";font-size:24px;color:var(--accent);flex:none}
+details.qa[open] summary::after{content:"−"}
+details.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.qa h3{display:inline}
+@media (max-width:767px){.sec{padding-top:72px}.sec h2{font-size:clamp(32px,9vw,44px)}.sec .intro,.enemy-lead,.menus .panes p{font-size:17px}.rows{margin-top:36px;gap:20px}.row{gap:14px;padding-top:20px}.row h3{font-size:24px}.vs{margin-top:28px;gap:14px}.vs>div{padding:20px}.vs li{padding:7px 0}.pillars{margin-top:28px;gap:12px}.pillars>div{padding:18px 20px}.steps{margin-top:28px;gap:18px}.intake{margin-top:36px;padding-top:28px;gap:18px}.end{margin-top:80px;min-height:460px}.end h2{font-size:clamp(40px,12vw,56px)}.hero .lede{font-size:18px}.menus{margin-top:24px}
+.shot{background:none;padding:0;min-height:0;display:block}.shot::before,.shot .bg,.shot .pill,.shot .mini{display:none !important}.shot img:not(.bg),.shot img.wide{width:100%;animation:none;opacity:1;transform:none}
+.glist li:nth-child(n+13):not(.all){display:none}.notes li:nth-child(n+4){display:none}}
 @media (max-width:767px){.handoff{display:block}.hero .ctas .btn{display:none}}
 @media (max-width:900px){.vs,.pillars,.intake{grid-template-columns:1fr}.menus .panes>div{grid-template-columns:1fr;gap:18px}}
 @media (max-width:900px){
@@ -294,10 +303,10 @@ footer.foot small{flex-basis:100%;font-size:12px}
 <p class="sub">Life nerfed your game time. We buffed it.</p>
 </div>
 <div class="side">
-<p class="lede">Launch a PC game and AFKed opens in the top-right corner with what you missed: patch shifts, meta changes, free drops about to expire and the videos worth watching. Hit Time to Play and it gets out of your way.</p>
+<p class="lede">Launch a game. AFKed shows what you missed. Hit Time to Play.</p>
 <div class="ctas"><a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download free for Windows</a><a href="#how" style="color:var(--muted)">See how it works ↓</a></div>
-<ul class="trust"><li>Free</li><li>No account needed</li><li>Never changes your games</li><li>Windows 10 and 11, about 15 MB</li></ul>
-<div class="handoff"><p>AFKed is a free Windows PC app. Grab it at your desk:</p>
+<ul class="trust"><li>Free</li><li>No account</li><li>Never changes your games</li><li>Windows, about 15 MB</li></ul>
+<div class="handoff"><p>A free Windows PC app. Grab it at your desk:</p>
 <div class="acts"><button type="button" data-afk-copy="https://afked.ai/">Copy afked.ai link</button><button type="button" data-afk-share="https://afked.ai/">Send it to my PC</button></div>
 <a class="direct" href="Download.dc.html">On Windows? Download directly →</a></div>
 </div>
@@ -343,57 +352,55 @@ footer.foot small{flex-basis:100%;font-size:12px}
 
 <section id="enemy" class="sec"><div class="wrap">
 <h2>Gaming shouldn't have homework.</h2>
-<p class="enemy-lead">You didn't quit gaming. Life just got busy. You finally get an hour to play, and the first twenty minutes go to a 4,000-word patch note, a 22-minute video with a 4-minute sponsor read, three threads arguing about a nerf and a Discord pin from last week. <b>Your games don't stop when you do. So we stopped wasting your time catching up.</b></p>
+<p class="enemy-lead">You get an hour to play. Don't spend twenty minutes catching up.</p>
 <div class="vs">
-<div class="before"><h3>The pre-game rabbit hole</h3><ul><li>Tab 1: 4,000-word patch notes</li><li>Tab 2: “NEW BROKEN META?!” (22:14)</li><li>Tab 3: a build guide from two patches ago</li><li>Tab 4: wait, the drop expired yesterday?</li></ul><p class="res">Half your session, gone before match one.</p></div>
-<div class="with"><h3>Every game starts here.</h3><ul><li>Launch your game like normal</li><li>AFKed opens in the top-right corner</li><li>The buffs, nerfs, builds, drops and videos for that game</li><li>Hit Time to Play and it folds away</li></ul><p class="res">More GG. Less Google.</p></div>
+<div class="before"><h3>The pre-game rabbit hole</h3><ul><li>4,000-word patch notes</li><li>A 22-minute meta video</li><li>An outdated build guide</li><li>A drop that expired yesterday</li></ul><p class="res">Half your session, gone.</p></div>
+<div class="with"><h3>Every game starts here.</h3><ul><li>Launch your game</li><li>AFKed opens in the corner</li><li>Read what changed</li><li>Hit Time to Play</li></ul><p class="res">More GG. Less Google.</p></div>
 </div>
 </div></section>
 
 <section id="menus" class="sec"><div class="wrap">
 <h2>Every game speaks its own language. So does AFKed.</h2>
-<p class="intro">Most apps put the same news feed on every game. AFKed has Adaptive Menus: each of the most-played games gets its own tabs, tools and words, the ones its players actually use.</p>
+<p class="intro">Adaptive Menus: each top game gets its own tabs, in its players' words.</p>
 <div class="menus"><input type="radio" name="menu" id="m1" checked aria-label="Call of Duty"><input type="radio" name="menu" id="m2" aria-label="League of Legends"><input type="radio" name="menu" id="m3" aria-label="Path of Exile 2"><input type="radio" name="menu" id="m4" aria-label="GTA V"><input type="radio" name="menu" id="m5" aria-label="Counter-Strike 2">
 <div class="picks" role="group" aria-label="Pick a game"><label for="m1">Call of Duty</label><label for="m2">League of Legends</label><label for="m3">Path of Exile 2</label><label for="m4">GTA V</label><label for="m5">Counter-Strike 2</label></div>
-<div class="panes"><div class="p1"><p><b>Call of Duty</b>Meta, Patch Notes, Ranked and Events, with a switch for each title: MW4, BO7, Warzone, BO6 and CDL.</p><img src="/img/afked-call-of-duty-menu.png" alt="AFKed's menu for Call of Duty: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p2"><p><b>League of Legends</b>Champion Meta, Builds &amp; Runes, Patch Notes and Esports, with every number that changed: Akshan's Heroic Swing, damage 8 → 12.</p><img src="/img/afked-league-of-legends-menu.png" alt="AFKed's menu for League of Legends: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p3"><p><b>Path of Exile 2</b>Builds, Farming, Bosses &amp; Endgame, and Leagues &amp; Events.</p><img src="/img/afked-path-of-exile-2-menu.png" alt="AFKed's menu for Path of Exile 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p4"><p><b>GTA V and GTA Online</b>Weekly Bonuses, Money Making and Businesses: what pays in Los Santos this week.</p><img src="/img/afked-gta-v-menu.png" alt="AFKed's menu for GTA V and GTA Online: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p5"><p><b>Counter-Strike 2</b>Updates, Strategies and Premier, with every fix and change in the latest update.</p><img src="/img/afked-counter-strike-2-menu.png" alt="AFKed's menu for Counter-Strike 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div></div>
-<p class="cap">Real pictures from the Windows app. A game's menu stays the same every time you launch it; a tab with nothing new says so instead of disappearing.</p>
+<div class="panes"><div class="p1"><p><b>Call of Duty</b>Meta, Patch Notes, Ranked, Events. A switch for every title.</p><img src="/img/afked-call-of-duty-menu.png" alt="AFKed's menu for Call of Duty: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p2"><p><b>League of Legends</b>Champion Meta, Builds &amp; Runes, Patch Notes, Esports.</p><img src="/img/afked-league-of-legends-menu.png" alt="AFKed's menu for League of Legends: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p3"><p><b>Path of Exile 2</b>Builds, Farming, Bosses &amp; Endgame, Leagues.</p><img src="/img/afked-path-of-exile-2-menu.png" alt="AFKed's menu for Path of Exile 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p4"><p><b>GTA V and GTA Online</b>Weekly Bonuses, Money Making, Businesses.</p><img src="/img/afked-gta-v-menu.png" alt="AFKed's menu for GTA V and GTA Online: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p5"><p><b>Counter-Strike 2</b>Updates, Strategies, Premier.</p><img src="/img/afked-counter-strike-2-menu.png" alt="AFKed's menu for Counter-Strike 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div></div>
+<p class="cap">Real pictures from the Windows app.</p>
 </div>
 </div></section>
 
 <section id="briefing" class="sec"><div class="wrap">
 <h2>Read this before you stand in the fire.</h2>
-<p class="intro">One briefing per game, sorted by what changes your next match. Everything in these pictures is real AFKed output.</p>
+<p class="intro">Real AFKed briefings, sorted by what changes your next match.</p>
 <div class="rows">
-<div class="row"><div><h3>Free stuff expires. Don't be the last squad to know.</h3><p>Drops, double XP and limited modes, with the end date when there is one and a link to claim.</p></div>
+<div class="row"><div><h3>Free stuff expires. Don't be the last squad to know.</h3><p>Drops, double XP and limited modes, with end dates.</p></div>
 <figure class="shot" style="margin:0;--d:-0s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini m-apex" aria-hidden="true"><i class="ring"><b></b></i><i class="sh"><b></b><b></b><b class="lo"></b></i><i class="hp"></i><i class="ammo"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:8% 70%"><img src="/_blob/0126be28f5d824f346844ea9e063d647" alt="AFKed's Don't Miss Out list for Apex Legends: the current event, one row per event"></figure></div>
-<div class="row"><div><h3>Know what's broken before you drop.</h3><p>Every game gets its own categories in its own words: loadouts for Call of Duty, builds, farming spots and raid guides for WoW Forever, money makers for GTA Online. Answers first, flagged when a guide predates the patch.</p></div>
+<div class="row"><div><h3>Know what's broken before you drop.</h3><p>The meta and the changes, answers first.</p></div>
 <figure class="shot" style="margin:0;--d:-2.5s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini m-br" aria-hidden="true"><i class="storm"><b></b></i><i class="hs2"><b class="sh"></b><b class="hp"></b></i><i class="wslots"><b style="--r:#9A9AA8"></b><b style="--r:#3FAE5E"></b><b style="--r:#3A8EE6"></b><b style="--r:#A15BE0" class="on"></b><b style="--r:#E6A23C"></b></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:38% 76%"><img src="/_blob/b1b14d9311bca16d19c3a65f27feee98" alt="AFKed's Edge card for Fortnite: the current meta, with the sources and videos behind it"></figure></div>
-<div class="row"><div><h3>Enemy UAV online. Yours, too.</h3><p>Your Next Move ranks what to do before your first match, with real deadlines first. Read it, then queue.</p></div>
+<div class="row"><div><h3>Enemy UAV online. Yours, too.</h3><p>What to do before your first match. Then queue.</p></div>
 <figure class="shot" style="margin:0;--d:-5.0s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini m-fps" aria-hidden="true"><i class="radar"><b class="sw"></b><b class="foe" style="left:30%;top:30%"></b><b class="foe" style="left:64%;top:58%;animation-delay:1.4s"></b></i><i class="ammo"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:68% 70%"><img src="/_blob/03f9440b0f3eeda875f41dfb62b75aec" alt="AFKed's Before You Play list for Call of Duty: the latest patch change and an upcoming event"></figure></div>
-<div class="row"><div><h3>The good videos. Skip the 40-minute intro.</h3><p>The newest uploads first, then top this week, trending now, Shorts and guides, sorted for your game. Star a video to save it; star a creator and they follow you to every game.</p></div>
+<div class="row"><div><h3>The good videos. Skip the 40-minute intro.</h3><p>New, trending and guides for your game.</p></div>
 <figure class="shot" style="margin:0;--d:-7.5s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini" aria-hidden="true"><i style="--c:#E0663F"></i><i style="--c:#F2C46B"></i><i style="--c:#6AA8FF"></i><i style="--c:#8F79C9"></i><i style="--c:#5BD38A"></i><i style="--c:#C9B98F"></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:96% 74%"><img class="wide" src="/_blob/057534d7b9ec9b1d2ecada64849cad25" alt="AFKed's Watch page for WoW Forever: videos by section, with view counts, a star to save each video"></figure></div>
-<div class="row"><div><h3>Every tool worth bookmarking.</h3><p>Verified sites for your exact game and edition: databases, guides, addons and maps, your favorites first. The Discord servers and subreddits to join sit at the bottom.</p></div>
+<div class="row"><div><h3>Every tool worth bookmarking.</h3><p>Verified databases, guides, addons and maps.</p></div>
 <figure class="shot" style="margin:0;--d:-10s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini" aria-hidden="true"><i style="--c:#E0663F"></i><i style="--c:#F2C46B"></i><i style="--c:#6AA8FF"></i><i style="--c:#8F79C9"></i><i style="--c:#5BD38A"></i><i style="--c:#C9B98F"></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:96% 74%"><img class="wide" src="/_blob/86af174a033fb47f4724f263204bc864" alt="AFKed's Toolkit for WoW Forever (the toolbox in the header): essential resources such as Wowhead, Icy Veins and CurseForge, each with what it is for"></figure></div>
 </div>
-<p class="also"><b>Also in every briefing:</b> new seasons and maps, the fixes that matter, guides, and links to your game's community.</p>
-<p class="also"><b>Also in AFKed:</b> Build Lab, to make, save, compare and share builds (Gunsmith-style loadouts for Call of Duty, talents and gear for WoW Forever), and quick mini-games for while your queue pops. Everything stays on your PC.</p>
+<p class="also"><b>Also:</b> Build Lab for Call of Duty and WoW Forever, and mini-games for the queue.</p>
 </div></section>
 
 <section id="safe" class="sec"><div class="wrap">
-<h2>Wait, how is this free? And will it mess with my games?</h2>
-<p class="intro">Fair questions about any free desktop app. Here are the straight answers.</p>
+<h2>Free. Safe. Small.</h2>
 <div class="pillars">
-<div><h3>Free. No paywalls.</h3><p>AFKed is free for Windows PC gamers. No subscription, no Pro tier holding back patch notes, no credit card and no account needed.</p></div>
+<div><h3>Free. No paywalls.</h3><p>No subscription, no Pro tier, no account.</p></div>
 <div><h3>It stays out of your games.</h3><p>AFKed never injects into games, never reads game memory, never hooks graphics, and never automates inputs. It checks running program names to know which game launched.</p></div>
-<div><h3>Small and native.</h3><p>A native Windows app, about 15 MB, with no browser engine and nothing else to install. Alerts never appear over a fullscreen or borderless game. The briefing opens in the corner when a game launches and folds away when you hit Time to Play.</p></div>
-<div><h3>Your data stays on your PC.</h3><p>Your settings, builds, favorites and history stay on your PC. No advertising and no analytics. Read the plain-English <a href="Privacy.dc.html">privacy policy</a>.</p></div>
+<div><h3>Small and native.</h3><p>About 15 MB, no browser engine. Alerts never appear over a fullscreen or borderless game.</p></div>
+<div><h3>Your data stays on your PC.</h3><p>No ads, no analytics. <a href="Privacy.dc.html">Privacy policy</a>.</p></div>
 </div>
 <div class="soft"><a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download free for Windows</a><span>Windows 10 and 11.</span></div>
 </div></section>
 
 <section id="games" class="sec"><div class="wrap games">
 <div><h2>Works with your one-more-match rotation.</h2>
-<p class="launchers">Tested on real PCs with games from Steam, Epic Games and the EA app. Single-player or online, new or old.</p></div>
+<p class="launchers">Tested with Steam, Epic Games and the EA app.</p></div>
 <ul class="glist">
 <li><a href="https://afked.ai/games/world-of-warcraft/">World of Warcraft</a></li>
 <li><a href="https://afked.ai/games/league-of-legends/">League of Legends</a></li>
@@ -430,9 +437,9 @@ footer.foot small{flex-basis:100%;font-size:12px}
 <section id="how" class="sec"><div class="wrap">
 <h2>Install once. Just play.</h2>
 <div class="steps">
-<div><p class="disp">Download and run</p><p>One small Windows download. Nothing to set up.</p></div>
-<div><p class="disp">Launch a game</p><p>AFKed waits in your system tray and opens in the top-right corner when your game starts.</p></div>
-<div><p class="disp">Hit Time to Play</p><p>Catch up, then fold it into a small icon in the corner. It closes when you exit the game.</p></div>
+<div><p class="disp">Download and run</p><p>Nothing to set up.</p></div>
+<div><p class="disp">Launch a game</p><p>AFKed opens in the corner.</p></div>
+<div><p class="disp">Hit Time to Play</p><p>It folds away. It closes when you quit.</p></div>
 </div>
 </div></section>
 
@@ -451,12 +458,12 @@ footer.foot small{flex-basis:100%;font-size:12px}
 </ul></div>
 </div>
 <div class="intake" id="feedback">
-<div><h3>Help make AFKed better.</h3><p>Missing a game, a tool or a feature? Request a game, flag a broken feed or suggest something. Every message goes to the founder, who reads them all.</p></div>
+<div><h3>Help make AFKed better.</h3><p>Request a game, flag a bug or suggest a feature. The founder reads every one.</p></div>
 <form action="mailto:feedback@afked.ai" method="get" enctype="text/plain">
 <label>What is it?<select name="subject"><option value="AFKed: game request">Request a game</option><option value="AFKed: feature idea">Suggest a feature</option><option value="AFKed: bug or bad feed">Report a bug or a bad feed</option></select></label>
-<label>Your message<textarea name="body" required placeholder="Which game, what you'd like, or what went wrong. Add your Discord name or email only if you want a reply."></textarea></label>
+<label>Your message<textarea name="body" required placeholder="Which game, what you'd like, or what went wrong."></textarea></label>
 <button class="btn" type="submit">Open it in my email app</button>
-<p class="note">This opens a new email to feedback@afked.ai in your email app, with your message in it. Nothing is sent until you press send there.</p>
+<p class="note">Opens an email to feedback@afked.ai. Nothing is sent until you press send.</p>
 </form>
 </div>
 </div></section>
@@ -464,30 +471,24 @@ footer.foot small{flex-basis:100%;font-size:12px}
 <section id="faq" class="sec"><div class="wrap faq">
 <h2>Questions from the lobby</h2>
 <div>
-<div class="qa"><h3>Is AFKed really free?</h3>
-<p>Yes. AFKed is free for Windows PC gamers: no subscription, no paywalled patch notes, no account needed.</p></div>
-<div class="qa"><h3>What about anti-cheat (Vanguard, EAC, BattlEye, VAC)?</h3>
-<p>AFKed never injects into games, never reads game memory, never hooks graphics, and never automates inputs. It checks running program names to know which game launched.</p></div>
-<div class="qa"><h3>Will it pop up over my match?</h3>
-<p>Alerts never appear over a fullscreen or borderless game. The briefing opens in the corner when a game launches and folds away when you hit Time to Play. Anything new waits as a count on the small corner icon, and you can set quiet hours and a limit on alerts per hour.</p></div>
-<div class="qa"><h3>What are Adaptive Menus?</h3>
-<p>The most-played games each get their own menu, in their players' words: Mods and Farms &amp; Redstone for Minecraft, Meta Decks for Hearthstone, Weekly Bonuses for GTA Online, Raids &amp; Mythic+ for WoW. The menu stays the same every time you open the game; a page with nothing new says so instead of disappearing. Story games hide possible spoilers.</p></div>
-<div class="qa"><h3>Which launchers does it work with?</h3>
-<p>We've tested AFKed on real PCs with games from Steam, Epic Games and the EA app. We'll add other launchers here once each one is tested.</p></div>
-<div class="qa"><h3>What if it names the wrong game?</h3>
-<p>Click “Not the right game?” under the title, search, and pick the right one. AFKed remembers it on your PC.</p></div>
-<div class="qa"><h3>Can I bring it back mid-game, or resize it?</h3>
-<p>Yes. Press Alt+Shift+A, or click the small icon Time to Play leaves in the corner. Drag its edge to resize, pick Compact, Standard or Large, hold Ctrl and drag to move it, or switch to light mode in Settings.</p></div>
-<div class="qa"><h3>What happens when I close it?</h3>
-<p>Closing keeps AFKed running in the tray, watching for your games, and it tells you so the first time. In Settings you choose what the X and Time to Play do: the tray, the small icon, or Quit.</p></div>
-<div class="qa"><h3>Does it learn what I like?</h3>
-<p>Yes, on your PC only. Answer “Was this useful?” after reading a story and AFKed ranks similar stories higher or lower. Nothing is sent anywhere.</p></div>
-<div class="qa"><h3>What's Build Lab?</h3>
-<p>A place to make and keep builds for Call of Duty and WoW Forever: Gunsmith-style loadouts (with today's top loadouts ranked), damage and XP calculators, a WoW Forever talent calculator and a character panel to equip gear and compare items. Save, compare and share builds as a code, a link, a file or a picture. Your builds stay on your PC.</p></div>
-<div class="qa"><h3>Why is the AFKed logo moving?</h3>
-<p>It dresses up for the season: snow and lights in December, fireworks at New Year, hearts in February and more. Prefer one look all year? Pick any theme in your Locker, or the plain logo. It stays still if Windows animations are off.</p></div>
-<div class="qa"><h3>Is there a Mac, Linux or console version?</h3>
-<p>AFKed is built for Windows 10 and 11. Want another platform? Tell us with the form above.</p></div>
+<details class="qa"><summary><h3>Is AFKed really free?</h3></summary>
+<p>Yes. Free for Windows PC gamers, no account needed.</p></details>
+<details class="qa"><summary><h3>What about anti-cheat?</h3></summary>
+<p>AFKed never injects into games, never reads game memory, never hooks graphics, and never automates inputs. It checks running program names to know which game launched.</p></details>
+<details class="qa"><summary><h3>Will it pop up over my match?</h3></summary>
+<p>Alerts never appear over a fullscreen or borderless game. The briefing opens in the corner when a game launches and folds away when you hit Time to Play.</p></details>
+<details class="qa"><summary><h3>What are Adaptive Menus?</h3></summary>
+<p>Each top game gets its own tabs, in its players' words: Weekly Bonuses for GTA Online, Raids &amp; Mythic+ for WoW, Meta Decks for Hearthstone.</p></details>
+<details class="qa"><summary><h3>Which launchers?</h3></summary>
+<p>Tested with Steam, Epic Games and the EA app. Others get listed once tested.</p></details>
+<details class="qa"><summary><h3>Wrong game?</h3></summary>
+<p>Click “Not the right game?” under the title and pick the right one.</p></details>
+<details class="qa"><summary><h3>Bring it back mid-game?</h3></summary>
+<p>Press Alt+Shift+A, or click the small corner icon.</p></details>
+<details class="qa"><summary><h3>What's Build Lab?</h3></summary>
+<p>Make, save and share builds for Call of Duty and WoW Forever. They stay on your PC.</p></details>
+<details class="qa"><summary><h3>Mac, Linux or console?</h3></summary>
+<p>Windows 10 and 11 for now. Ask for more with the form above.</p></details>
 </div>
 </div></section>
 
@@ -495,9 +496,9 @@ footer.foot small{flex-basis:100%;font-size:12px}
 <img class="scene" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="">
 <div class="wrap">
 <h2>You were AFK.<br>We weren't.</h2>
-<p><b>Every game starts here.</b> Get your game time back: free for Windows PC gamers.</p>
+<p><b>Every game starts here.</b> Free for Windows PC gamers.</p>
 <a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download free for Windows</a>
-<p>Version 0.94.9 · Windows 10 and 11, about 15 MB · Free. Coming soon.</p>
+<p>Version 0.94.9 · Windows 10 and 11 · about 15 MB · Coming soon.</p>
 </div>
 </section>
 
