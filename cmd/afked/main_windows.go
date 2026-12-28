@@ -231,6 +231,7 @@ func main() {
 		// USE-KIT-WATCH-DATA.cmd and removed by STOP-KIT-WATCH-DATA.cmd.
 		Override: filepath.Join(st.Dir(), "top-videos.test.json"), Logf: logf}}
 	a := app.New(st, watcher, ov, steam, feedGuard, topv)
+	a.TopVideoData = topv.File.Bytes
 	a.GUIResources = func() string {
 		g, u := winapi.GuiResources()
 		return fmt.Sprintf("gdi %d, user %d", g, u)

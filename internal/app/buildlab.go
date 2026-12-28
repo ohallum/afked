@@ -382,7 +382,7 @@ func (a *App) LabBriefing(key string) (briefing.Briefing, bool) {
 	if gs == nil {
 		return briefing.Briefing{}, false
 	}
-	c := a.Store.LoadNews(base)
+	c := a.loadNews(base)
 	if c == nil || len(c.Items) == 0 {
 		return briefing.Briefing{}, false
 	}

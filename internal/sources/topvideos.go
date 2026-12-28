@@ -101,3 +101,30 @@ func TopVideoItems(b []byte, gameKey string, now time.Time) []Item {
 // the run that filled BF6 and Oblivion (QA v0.94.4). The list changes
 // every 4 h, so the app checks every 2 h.
 const TopVideosTTL = 2 * time.Hour
+
+// PruneSnapshotVideos: a game's cached items without the videos the data
+// file no longer lists. The file is a snapshot, not a feed: a video the job
+// left out (another language, another game, clickbait) must leave every
+// player's cache too, not only a fresh install's (QA v0.94.9-RC2: GTA V's
+// Watch kept a Bangla roleplay video for a player who upgraded, because
+// news-steam-271590.json still had it from before). Only "yt:" and "yts:"
+// items come from the file; news and RSS videos are never touched. An
+// unreadable file changes nothing.
+func PruneSnapshotVideos(items []Item, file []byte, gameKey string, now time.Time) []Item {
+	var f TopVideoFile
+	if len(file) == 0 || json.Unmarshal(file, &f) != nil {
+		return items
+	}
+	keep := map[string]bool{}
+	for _, it := range TopVideoItems(file, gameKey, now) {
+		keep[it.ID] = true
+	}
+	out := items[:0:0]
+	for _, it := range items {
+		if (strings.HasPrefix(it.ID, "yt:") || strings.HasPrefix(it.ID, "yts:")) && !keep[it.ID] {
+			continue
+		}
+		out = append(out, it)
+	}
+	return out
+}

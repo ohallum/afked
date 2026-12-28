@@ -328,3 +328,14 @@ The v0.94.9 side menu slid smoothly but showed a white box behind every label mi
 - Each mid-slide frame (10/25/45/65/85/100%) is compared with the same frame drawn in full: at most 0.5% of pixels may differ, and no 10-pixel white run the full frame doesn't have ("drawer frames match").
 - Timing is not proof of a visual fix: the recording or screenshots from the running app are.
 Tests: `TestDrawerFrameCheckCatchesWhiteBoxes`; Windows self-test "drawer frames match".
+
+## R25. A fix to the data must reach players who already have the old data (QA v0.94.9-RC2, 2026-12-28)
+RC2's video job dropped HAMID-T GAMING's Bangla roleplay video, and a fresh install's GTA V Watch was clean, but QA's upgraded install still showed it. The app merges every fetch into news-<game>.json and keeps what a source stops listing, which is right for news (articles pile up) and wrong for the video data file, which is a snapshot. QA's GTA V cache held 70 data-file videos; the current file lists 16. Generalized: every game, every player who upgrades.
+- Every read of a game's cache leaves out data-file videos ("yt:"/"yts:") the current file no longer lists; a refresh writes the cleaned list back. News and RSS videos are untouched; with no readable file (offline), nothing changes.
+- A data fix is checked on an upgraded install's cache (QA's own news-*.json), not only on a fresh one: replays apply the app's cache read (PRUNE=1).
+Tests: `TestDroppedVideosLeaveAnExistingCache` (GTA V, Fortnite, Rust; a cache read and a refresh).
+
+## R26. A channel's recurring series shows once, its newest episode (QA v0.94.9-RC2, 2026-12-28)
+BG Fox Gaming posts "GTA Online: Street Dealers, Gun Van & Shipwreck Locations (December 23rd 2026)" daily; two episodes sat back to back in GTA V's Watch, cut to the same title, with the same picture. Tarkov had LVNDMARK's title three times and Pestily's numbered streams four times.
+- A title's series stem drops bracketed asides, dates, month and weekday names, ordinals, numbers and episode markers (day, part, episode, level...). Same channel and same stem: one video, the newest, where it stood. Stems under three words say too little and never collapse.
+Tests: `TestOneEpisodePerSeries` (GTA V, Tarkov, OSRS, CS2), `TestBuildShowsOneEpisodePerSeries`.
