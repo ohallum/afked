@@ -870,6 +870,17 @@ func queries(cat *catalog.Catalog, g *catalog.Game) []query {
 			out = append(out, query{Q: name + " " + strings.Join(ts, "|"), Order: "viewCount", Duration: "any"})
 		}
 	}
+	// The catalog's other names players search by ("gta online" for GTA V:
+	// QA v0.94.9-RC2, four "gta 5" searches found nothing new while GTA
+	// Online's fresh English guides went unsearched). Words already in the
+	// first name ("gta v" after "gta 5") add nothing.
+	extra := 0
+	for _, s := range g.Search {
+		if extra < 2 && !strings.EqualFold(s, name) && !sameWords(s, name) {
+			out = append(out, query{Q: s + " " + topic, Order: "viewCount", Duration: "any"})
+			extra++
+		}
+	}
 	if p := cat.ProfileForKey(cat.KeyOf(g)); p != nil && p.Pins != nil && p.Pins.Filter {
 		for _, v := range p.Pins.Values {
 			out = append(out, query{Q: v + " loadout|meta|guide|patch|season|tips", Order: "viewCount", Duration: "any"})
@@ -1228,4 +1239,14 @@ func oneEpisodeEach(vids []sources.TopVideo) []sources.TopVideo {
 		out = append(out, v)
 	}
 	return out
+}
+
+// sameWords: two search names that differ only by a roman or arabic
+// numeral ("gta 5", "gta v") find the same videos.
+func sameWords(a, b string) bool {
+	norm := func(s string) string {
+		r := strings.NewReplacer(" v", " 5", " iv", " 4", " vi", " 6", " iii", " 3", " ii", " 2")
+		return r.Replace(strings.ToLower(" " + strings.TrimSpace(s) + " "))
+	}
+	return norm(a) == norm(b)
 }

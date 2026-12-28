@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"afked/internal/catalog"
 	"afked/internal/layout"
 	"afked/internal/sources"
 )
@@ -74,5 +75,27 @@ func TestJobKeepsOneEpisodePerSeries(t *testing.T) {
 	}
 	if got := strings.Join(ids, ","); got != "b,e,f,g" {
 		t.Errorf("kept %s, want b,e,f,g", got)
+	}
+}
+
+// QA v0.94.9-RC2: GTA V was searched only as "gta 5"; the catalog's
+// "gta online" went unsearched. Every search name a game has gets a query
+// ("gta v" is "gta 5" again and doesn't).
+func TestQueriesUseEverySearchName(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := cat.LookupKey("steam-271590")
+	var qs []string
+	for _, q := range queries(cat, g) {
+		qs = append(qs, q.Q)
+	}
+	all := strings.Join(qs, " ¦ ")
+	if !strings.Contains(all, "gta online guide") {
+		t.Errorf("GTA V's queries never search \"gta online\": %s", all)
+	}
+	if strings.Contains(all, "gta v guide") {
+		t.Errorf("\"gta v\" searched beside \"gta 5\": %s", all)
 	}
 }
