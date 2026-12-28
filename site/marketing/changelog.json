@@ -1,15 +1,31 @@
 [
  {
   "version": "0.94.9",
-  "date": "2026-12-21",
+  "date": "2026-12-28",
   "changes": [
    {
     "kind": "fix",
-    "text": "The side menu slides out smoothly: about 5 ms a frame instead of about 45, at 60 frames a second"
+    "text": "The side menu slides out smoothly: about 5 ms a frame instead of about 45, at 60 frames a second, with every label clean mid-slide"
    },
    {
     "kind": "fix",
     "text": "GTA V's Watch no longer loses its places to GTA 6 walkthroughs"
+   },
+   {
+    "kind": "fix",
+    "text": "Watch leaves out videos made for another language's audience, judged by the language their uploader set, not only the title"
+   },
+   {
+    "kind": "fix",
+    "text": "A creator's daily or numbered series shows once on Watch: its newest episode"
+   },
+   {
+    "kind": "fix",
+    "text": "After an update, Watch drops the videos it no longer lists, so it matches a fresh install"
+   },
+   {
+    "kind": "fix",
+    "text": "Search suggestions come from a game's news, never from video titles"
    },
    {
     "kind": "fix",
