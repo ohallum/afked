@@ -138,10 +138,12 @@ func TestEmptyCatchUpExplains(t *testing.T) {
 // TestWatchEmptyExplains (audit 2026-12-14 P1-7): with no videos, Watch
 // says why first and the YouTube/Twitch links follow, never a bare "No
 // recent videos" under them.
-// A game with no top-creators snapshot (2026-12-15: the bot added Dead by
-// Daylight's creators, which fill Watch).
+// A game with no top-creators snapshot: a key no catalog game has, so the
+// weekly creators job can't fill it (2026-12-15 it added Dead by Daylight's
+// creators; 2026-12-24 Stardew Valley's, which this test used, and the
+// gate failed on main's data, not the app).
 func TestWatchEmptyExplains(t *testing.T) {
-	b := briefing.Build(briefing.Input{GameKey: "steam-413150", GameName: "Stardew Valley", Now: catchNow, CachedAt: catchNow,
+	b := briefing.Build(briefing.Input{GameKey: "test-no-creators", GameName: "Stardew Valley", Now: catchNow, CachedAt: catchNow,
 		Items:    []sources.Item{item("p", "Stardew Valley 1.6.16 patch", "Steam", sources.CatPatch, 24*time.Hour, "Fixes.")},
 		Intel:    catalog.ProfileFor("steam-413150"),
 		Settings: store.Settings{FirstRunLookbackD: 30}})
