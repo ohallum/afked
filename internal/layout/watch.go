@@ -477,6 +477,18 @@ const watchPageMin = 10
 // checks its work with the app's own count).
 func WatchCount(b briefing.Briefing, now time.Time) int { return len(watchRows(b, "", now, nil)) }
 
+// WatchFreshCount: how many of the videos the Watch page lists are 14 days
+// old or less (QA's freshness bar: 8; the page itself widens to 30 days).
+func WatchFreshCount(b briefing.Briefing, now time.Time) int {
+	n := 0
+	for _, r := range watchRows(b, "", now, nil) {
+		if r.s.Published.IsZero() || now.Sub(r.s.Published) <= videoMaxAge {
+			n++
+		}
+	}
+	return n
+}
+
 // WatchURLs: the videos the Watch page lists, in order.
 func WatchURLs(b briefing.Briefing, now time.Time) []string {
 	var out []string
