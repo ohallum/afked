@@ -297,7 +297,7 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 			}
 			m.WriteString("</div>\n")
 		}
-		fmt.Fprintf(&m, "<h2 %s>Every other game, too</h2>\n<p %s>AFKed works with any game you launch on your PC: single-player or multiplayer, online or offline, new or old. <a href=\"/games/\">See the games with dedicated source lists</a>.</p>\n", sH2, sP)
+		fmt.Fprintf(&m, "<h2 %s>Every other game, too</h2>\n<p %s>AFKed briefs other games too when it can match them to their Steam news. Tested on real PCs with Steam, Epic Games and the EA app. <a href=\"/games/\">See the games with dedicated source lists</a>.</p>\n", sH2, sP)
 		m.WriteString("</main>\n")
 
 		meta := Meta{Route: route, Title: gameTitle(g.Name), Desc: gameDesc(g, len(servers)), Image: gameOGImage(Slug(g.Name)),
@@ -315,7 +315,8 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 	fmt.Fprintf(&m, "<main class=\"afk-g\" %s>\n", strings.Replace(sMain, "1000px", "1200px", 1))
 	fmt.Fprintf(&m, "<nav aria-label=\"Breadcrumb\"><p %s><a href=\"/\">AFKed</a> / Games</p></nav>\n", sCrumb)
 	fmt.Fprintf(&m, "<h1 %s>Patch notes and updates for every game you play.</h1>\n", sH1)
-	fmt.Fprintf(&m, "<p %s>AFKed works with any game you launch on your PC: single-player or multiplayer, MMO, online or offline, blockbuster, indie or classic. These %d games have a dedicated source list and their own page.</p>\n", sLead, len(all))
+	fmt.Fprintf(&m, "<p %s>These %d games each have their own source list and their own page: single-player or multiplayer, MMO, online or offline. Tested on real PCs with Steam, Epic Games and the EA app.</p>\n", sLead, len(all))
+	fmt.Fprintf(&m, "<p %s><b style=\"color: #F5F5FA\">Less catching up. More gaming.</b> Free for Windows PC gamers.</p>\n", sP)
 	fmt.Fprintf(&m, "<a href=\"/download/\" %s>Get AFKed free for Windows</a>\n", sBtn)
 	m.WriteString("<div style=\"margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px\">\n")
 	for _, e := range all {

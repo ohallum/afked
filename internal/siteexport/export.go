@@ -228,6 +228,11 @@ func exportPage(name, s string, assets map[string]string) ([]byte, error) {
 	h1 := strings.TrimSpace(h[1])
 	h1 = regexp.MustCompile(`<link rel="preconnect"[^>]*>\s*|<link href="https://fonts\.googleapis\.com[^>]*>\s*`).ReplaceAllString(h1, "")
 	o.WriteString(fontsHead)
+	if name == "Main.dc.html" {
+		// The home page's headline is its largest paint (Lighthouse LCP,
+		// marketing R1): load its font with the body font.
+		o.WriteString("<link rel=\"preload\" href=\"/fonts/archivo.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n")
+	}
 	h[1] = h1
 	o.WriteString(strings.TrimSpace(h[1]))
 	o.WriteString("\n</head>\n<body>\n")

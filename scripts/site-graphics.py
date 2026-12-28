@@ -92,10 +92,11 @@ for gy in range(0, 630, 48):
     d.line([(0, gy), (1200, gy)], fill=(20, 18, 32))
 wordmark(d, 64, 64, 64)
 f1, f2 = font("Bold", 64), font("Medium", 30)
-d.text((64, 200), "You were AFK.", font=f1, fill=TXT)
-d.text((64, 276), "We weren't.", font=f1, fill=ACC)
-d.text((64, 384), "Everything you missed in your game,", font=f2, fill=MUT)
-d.text((64, 424), "the moment you launch it.", font=f2, fill=MUT)
+# Repositioning (marketing R1, 2026-12-28): the new headline and line.
+d.text((64, 200), "Less catching up.", font=f1, fill=TXT)
+d.text((64, 276), "More gaming.", font=f1, fill=ACC)
+d.text((64, 384), "Life nerfed your game time.", font=f2, fill=MUT)
+d.text((64, 424), "We buffed it.", font=f2, fill=MUT)
 d.text((64, 520), "Free for Windows  ·  afked.ai", font=font("SemiBold", 26), fill=ACC)
 shot = []
 try:

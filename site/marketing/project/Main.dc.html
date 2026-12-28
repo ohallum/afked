@@ -269,6 +269,15 @@ details.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:
 @media (max-width:767px){.sec{padding-top:72px}.sec h2{font-size:clamp(32px,9vw,44px)}.sec .intro,.enemy-lead,.menus .panes p{font-size:17px}.rows{margin-top:36px;gap:20px}.row{gap:14px;padding-top:20px}.row h3{font-size:24px}.vs{margin-top:28px;gap:14px}.vs>div{padding:20px}.vs li{padding:7px 0}.pillars{margin-top:28px;gap:12px}.pillars>div{padding:18px 20px}.steps{margin-top:28px;gap:18px}.intake{margin-top:36px;padding-top:28px;gap:18px}.end{margin-top:80px;min-height:460px}.end h2{font-size:clamp(40px,12vw,56px)}.hero .lede{font-size:18px}.menus{margin-top:24px}
 .shot{background:none;padding:0;min-height:0;display:block}.shot::before,.shot .bg,.shot .pill,.shot .mini{display:none !important}.shot img:not(.bg),.shot img.wide{width:100%;animation:none;opacity:1;transform:none}
 .glist li:nth-child(n+13):not(.all){display:none}.notes li:nth-child(n+4){display:none}}
+.menus .zoom{display:block;position:relative;border-radius:12px;overflow:hidden}
+.menus .zoom .hint{display:none}
+.intake .fallback{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.intake .fallback b{color:var(--text)}
+.intake .copy{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:#2C2C3B;color:var(--text);font:600 14px Inter,sans-serif;cursor:pointer}
+.afk p a,.afk .qa a{text-decoration:underline;text-underline-offset:3px}
+.handoff .direct{display:flex !important;align-items:center;min-height:44px;margin-top:4px !important}
+.handoff.mini2{margin-top:14px;padding:12px}
+@media (max-width:767px){.menus .panes img{width:175%;max-width:none}.menus .zoom .hint{display:block;position:absolute;right:10px;bottom:10px;padding:6px 10px;border-radius:999px;background:rgba(16,16,24,.85);color:var(--text);font-size:13px;font-weight:600}
+.menus .picks{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent);padding-right:40px}}
 @media (max-width:767px){.handoff{display:block}.hero .ctas .btn{display:none}}
 @media (max-width:900px){.vs,.pillars,.intake{grid-template-columns:1fr}.menus .panes>div{grid-template-columns:1fr;gap:18px}}
 @media (max-width:900px){
@@ -361,10 +370,10 @@ details.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:
 
 <section id="menus" class="sec"><div class="wrap">
 <h2>Every game speaks its own language. So does AFKed.</h2>
-<p class="intro">Adaptive Menus: each top game gets its own tabs, in its players' words.</p>
+<p class="intro">Most companion apps show every game the same generic feed. AFKed has Adaptive Menus: each of the most-played games gets its own tabs, tools and words, the ones its players actually use.</p>
 <div class="menus"><input type="radio" name="menu" id="m1" checked aria-label="Call of Duty"><input type="radio" name="menu" id="m2" aria-label="League of Legends"><input type="radio" name="menu" id="m3" aria-label="Path of Exile 2"><input type="radio" name="menu" id="m4" aria-label="GTA V"><input type="radio" name="menu" id="m5" aria-label="Counter-Strike 2">
 <div class="picks" role="group" aria-label="Pick a game"><label for="m1">Call of Duty</label><label for="m2">League of Legends</label><label for="m3">Path of Exile 2</label><label for="m4">GTA V</label><label for="m5">Counter-Strike 2</label></div>
-<div class="panes"><div class="p1"><p><b>Call of Duty</b>Meta, Patch Notes, Ranked, Events. A switch for every title.</p><img src="/img/afked-call-of-duty-menu.png" alt="AFKed's menu for Call of Duty: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p2"><p><b>League of Legends</b>Champion Meta, Builds &amp; Runes, Patch Notes, Esports.</p><img src="/img/afked-league-of-legends-menu.png" alt="AFKed's menu for League of Legends: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p3"><p><b>Path of Exile 2</b>Builds, Farming, Bosses &amp; Endgame, Leagues.</p><img src="/img/afked-path-of-exile-2-menu.png" alt="AFKed's menu for Path of Exile 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p4"><p><b>GTA V and GTA Online</b>Weekly Bonuses, Money Making, Businesses.</p><img src="/img/afked-gta-v-menu.png" alt="AFKed's menu for GTA V and GTA Online: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div><div class="p5"><p><b>Counter-Strike 2</b>Updates, Strategies, Premier.</p><img src="/img/afked-counter-strike-2-menu.png" alt="AFKed's menu for Counter-Strike 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"></div></div>
+<div class="panes"><div class="p1"><p><b>Call of Duty</b>Meta, Patch Notes, Ranked, Events. A switch for every title.</p><a class="zoom" href="/img/afked-call-of-duty-menu.png"><img src="/img/afked-call-of-duty-menu.png" alt="AFKed's menu for Call of Duty: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p2"><p><b>League of Legends</b>Champion Meta, Builds &amp; Runes, Patch Notes, Esports.</p><a class="zoom" href="/img/afked-league-of-legends-menu.png"><img src="/img/afked-league-of-legends-menu.png" alt="AFKed's menu for League of Legends: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p3"><p><b>Path of Exile 2</b>Builds, Farming, Bosses &amp; Endgame, Leagues.</p><a class="zoom" href="/img/afked-path-of-exile-2-menu.png"><img src="/img/afked-path-of-exile-2-menu.png" alt="AFKed's menu for Path of Exile 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p4"><p><b>GTA V and GTA Online</b>Weekly Bonuses, Money Making, Businesses.</p><a class="zoom" href="/img/afked-gta-v-menu.png"><img src="/img/afked-gta-v-menu.png" alt="AFKed's menu for GTA V and GTA Online: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p5"><p><b>Counter-Strike 2</b>Updates, Strategies, Premier.</p><a class="zoom" href="/img/afked-counter-strike-2-menu.png"><img src="/img/afked-counter-strike-2-menu.png" alt="AFKed's menu for Counter-Strike 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div></div>
 <p class="cap">Real pictures from the Windows app.</p>
 </div>
 </div></section>
@@ -396,6 +405,7 @@ details.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:
 <div><h3>Your data stays on your PC.</h3><p>No ads, no analytics. <a href="Privacy.dc.html">Privacy policy</a>.</p></div>
 </div>
 <div class="soft"><a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download free for Windows</a><span>Windows 10 and 11.</span></div>
+<div class="handoff mini2"><div class="acts"><button type="button" data-afk-copy="https://afked.ai/">Copy afked.ai link</button><button type="button" data-afk-share="https://afked.ai/">Send it to my PC</button></div></div>
 </div></section>
 
 <section id="games" class="sec"><div class="wrap games">
@@ -458,12 +468,13 @@ details.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:
 </ul></div>
 </div>
 <div class="intake" id="feedback">
-<div><h3>Help make AFKed better.</h3><p>Request a game, flag a bug or suggest a feature. The founder reads every one.</p></div>
+<div><h3>Help make AFKed better.</h3><p>Request a game, flag a bug or suggest a feature. Every message goes to the founder.</p></div>
 <form action="mailto:feedback@afked.ai" method="get" enctype="text/plain">
 <label>What is it?<select name="subject"><option value="AFKed: game request">Request a game</option><option value="AFKed: feature idea">Suggest a feature</option><option value="AFKed: bug or bad feed">Report a bug or a bad feed</option></select></label>
 <label>Your message<textarea name="body" required placeholder="Which game, what you'd like, or what went wrong."></textarea></label>
-<button class="btn" type="submit">Open it in my email app</button>
-<p class="note">Opens an email to feedback@afked.ai. Nothing is sent until you press send.</p>
+<button class="btn" type="submit">Email the founder</button>
+<p class="note">Opens your email app with your message to the founder. Nothing is sent until you press send.</p>
+<p class="note fallback">No email app? Write to <b>feedback@afked.ai</b> <button type="button" class="copy" data-afk-copy="feedback@afked.ai">Copy address</button></p>
 </form>
 </div>
 </div></section>
@@ -498,6 +509,7 @@ details.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:
 <h2>You were AFK.<br>We weren't.</h2>
 <p><b>Every game starts here.</b> Free for Windows PC gamers.</p>
 <a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download free for Windows</a>
+<div class="handoff mini2"><div class="acts"><button type="button" data-afk-copy="https://afked.ai/">Copy afked.ai link</button><button type="button" data-afk-share="https://afked.ai/">Send it to my PC</button></div></div>
 <p>Version 0.94.9 · Windows 10 and 11 · about 15 MB · Coming soon.</p>
 </div>
 </section>
@@ -525,7 +537,6 @@ class Component extends DCLogic {
       "Looting the internet for the good stuff.",
       "Checking if it's broken or just a skill issue.",
       "Filtering out the NPC takes.",
-      "Gathering intel. No respawn required.",
       "Doing the homework so you can play."
     ];
     const st = this.state || {};

@@ -9,6 +9,7 @@ package siteexport
 import (
 	"encoding/json"
 	"fmt"
+	"html"
 	"image"
 	_ "image/png" // dimensions of site screenshots
 	"os"
@@ -55,6 +56,11 @@ func (m Meta) head() string {
 	fmt.Fprintf(&o, "<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:site_name\" content=\"AFKed\">\n<meta property=\"og:url\" content=\"%s%s\">\n", Origin, m.Route)
 	fmt.Fprintf(&o, "<meta property=\"og:title\" content=\"%s\">\n<meta property=\"og:description\" content=\"%s\">\n", attr(m.Title), attr(m.Desc))
 	fmt.Fprintf(&o, "<meta property=\"og:image\" content=\"%s%s\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n", Origin, img)
+	alt := "AFKed: Less catching up. More gaming. Free for Windows PC gamers."
+	if img != OGImage {
+		alt = m.Title
+	}
+	fmt.Fprintf(&o, "<meta property=\"og:image:alt\" content=\"%s\">\n<meta name=\"twitter:image:alt\" content=\"%s\">\n", attr(alt), attr(alt))
 	fmt.Fprintf(&o, "<meta name=\"twitter:card\" content=\"summary_large_image\">\n<meta name=\"twitter:image\" content=\"%s%s\">\n", Origin, img)
 	o.WriteString("<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">\n<link rel=\"apple-touch-icon\" href=\"/img/icon-180.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n")
 	if v := verification(); v != "" {
@@ -204,8 +210,8 @@ func faqLD(body string) any {
 	}
 	var qs []any
 	for _, m := range reFAQItem.FindAllStringSubmatch(sec, -1) {
-		q := strings.TrimSpace(reTags.ReplaceAllString(m[1], ""))
-		a := strings.TrimSpace(reTags.ReplaceAllString(m[2], ""))
+		q := strings.TrimSpace(html.UnescapeString(reTags.ReplaceAllString(m[1], "")))
+		a := strings.TrimSpace(html.UnescapeString(reTags.ReplaceAllString(m[2], "")))
 		if q != "" && a != "" {
 			qs = append(qs, map[string]any{"@type": "Question", "name": q, "acceptedAnswer": map[string]any{"@type": "Answer", "text": a}})
 		}

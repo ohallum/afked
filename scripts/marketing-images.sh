@@ -42,7 +42,9 @@ if [ -f "$vsrc" ]; then
   render "$vsrc" "$tmp/v.png"
   convert "$tmp/v.png" -crop 1520x1440+0+0 +repage "$out/afked-videos-tab.png"
 fi
-tsrc="$cap/bnet-wow-forever/window-toolkit-760x720.svg"
+# Call of Duty: its tab row has no Tavern (founder/marketing R1, 2026-12-28;
+# WoW Forever can return once v0.95.1 removes the tab).
+tsrc="$cap/steam-1938090/window-toolkit-760x720.svg"
 if [ -f "$tsrc" ]; then
   render "$tsrc" "$tmp/t.png"
   convert "$tmp/t.png" -crop 1520x1440+0+0 +repage "$out/afked-toolkit.png"
