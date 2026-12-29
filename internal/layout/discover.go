@@ -185,7 +185,7 @@ func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) (
 		var ops []Op
 		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "Latest update", Font: FontSmallB, Color: T.AccentSoft})
 		y += lineH(FontSmallB) + 4
-		msg := "No patch feed for " + b.GameName + " yet. New updates show here when an approved source posts them."
+		msg := NoPatchNotesLine(b, now)
 		// Its last patch is older than a year: say when, not "no feed"
 		// over a dated patch post (QA v0.94.7-RC1, Dark Souls Remastered:
 		// Steam News's last patch post is from November 2022).
@@ -308,4 +308,31 @@ func storyIndex(b briefing.Briefing, p *briefing.Story) int {
 		}
 	}
 	return -3
+}
+
+// NoPatchNotesLine: what the latest-update card says when no source has a
+// patch post (v0.95.0, honest wording). "No patch feed" was untrue for
+// games whose official news answered (Titanfall 2, Balatro, Sekiro: Steam
+// News works, the developer posts no patches there) and for Fortnite, read
+// through approved press. Say what is true: no patch notes in AFKed's
+// sources, and when the developer last posted, if AFKed has that post.
+// Never a date AFKed doesn't have, never "caught up".
+func NoPatchNotesLine(b briefing.Briefing, now time.Time) string {
+	msg := "No " + b.GameName + " patch notes in AFKed's sources yet. They show here as soon as a source posts them."
+	var last time.Time
+	for _, list := range [][]briefing.Story{b.Stories, b.Announced} {
+		for _, s := range list {
+			if s.Official && !s.Sponsored && !s.OtherTitle && !isVideoStory(s) && !s.Published.IsZero() && s.Published.After(last) && !s.Published.After(now) {
+				last = s.Published
+			}
+		}
+	}
+	if !last.IsZero() {
+		layout := "Jan 2"
+		if last.Year() != now.Year() {
+			layout = "Jan 2, 2006"
+		}
+		msg = "No " + b.GameName + " patch notes in AFKed's sources yet. Its developer last posted on " + last.In(now.Location()).Format(layout) + "."
+	}
+	return msg
 }

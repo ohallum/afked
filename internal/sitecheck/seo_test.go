@@ -200,6 +200,7 @@ func TestSEOGamePagesCoverCatalog(t *testing.T) {
 	var c struct {
 		Games []struct {
 			Name string `json:"name"`
+			PC   string `json:"pc"`
 		} `json:"games"`
 	}
 	if err := json.Unmarshal(b, &c); err != nil {
@@ -209,6 +210,12 @@ func TestSEOGamePagesCoverCatalog(t *testing.T) {
 	for _, g := range c.Games {
 		s := siteexport.Slug(g.Name)
 		p := "games/" + s + "/index.html"
+		if g.PC == "unreleased" { // R27: not out on PC, no page
+			if _, ok := out[p]; ok {
+				t.Errorf("page for %s, which isn't out on PC", g.Name)
+			}
+			continue
+		}
 		if _, ok := out[p]; !ok {
 			t.Errorf("no page for %s (%s)", g.Name, p)
 		}

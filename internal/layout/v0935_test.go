@@ -50,7 +50,7 @@ func TestAFKBlockHasNoVideos(t *testing.T) {
 	}
 	// One way of saying nothing changed (v0.94.1: the update card on top,
 	// never a second "No balance changes" line under it).
-	card, line := strings.Contains(tx, "No patch feed for Diablo IV yet"), strings.Contains(tx, "No balance changes")
+	card, line := strings.Contains(tx, "No Diablo IV patch notes in AFKed's sources yet"), strings.Contains(tx, "No balance changes")
 	if card == line {
 		t.Errorf("want exactly one of the card and the line:\n%s", tx)
 	}
@@ -193,8 +193,8 @@ func TestNoPatchFeedSaid(t *testing.T) {
 	now := catchNow
 	press := briefing.Story{Item: sources.Item{ID: "n", Title: "Fortnite players are ditching Reload", URL: "https://example.com/n", Source: "Dexerto", Published: now.Add(-24 * time.Hour)}}
 	b := briefing.Briefing{GameKey: "epic-fortnite", GameName: "Fortnite", State: briefing.StateFresh, Generated: now, CachedAt: now, AwayFrom: now.Add(-48 * time.Hour), Stories: []briefing.Story{press}}
-	if tx := allText(Build(b, UIState{}, ApproxMeasurer{}, 560, 3000, now)); !strings.Contains(tx, "No patch feed for Fortnite yet") {
-		t.Errorf("no 'No patch feed':\n%s", tx)
+	if tx := allText(Build(b, UIState{}, ApproxMeasurer{}, 560, 3000, now)); !strings.Contains(tx, "No Fortnite patch notes in AFKed's sources yet") {
+		t.Errorf("no honest no-patch-notes line:\n%s", tx)
 	}
 	season := briefing.Story{Item: sources.Item{ID: "s", Title: "Season 41: Eternal Conflict Patch Notes", URL: "https://example.com/s", Source: "Blizzard (Diablo III)", Official: true, Kind: "official", Published: now.Add(-20 * 24 * time.Hour)}}
 	c := briefing.Briefing{GameKey: "bnet-diablo3", GameName: "Diablo III", State: briefing.StateFresh, Generated: now, CachedAt: now, CaughtUp: true, Subtitle: briefing.SubtitleCaughtUp, Announced: []briefing.Story{season}}

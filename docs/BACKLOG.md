@@ -10,6 +10,21 @@
 - **Effort:** S is under one session, M is 1–2 sessions, L is 3 or more.
 - **Status:** ⏭ next, 🔨 in progress, ✅ done (with evidence), ⏸ blocked (reason).
 
+## Pre-launch roadmap (founder + QA, approved 2026-12-27; one theme per build)
+| Build | Theme | Status |
+|---|---|---|
+| v0.94.9 | Polish: side-menu slide, GTA V Watch, R21 blocking, accent search, NARAKA headline | 🔨 RC1 (a0d86562) at QA's gate. cb646e8d (Discord list test) lands on main after promotion if RC1 passes, else in RC2 |
+| v0.95.0 | Fortnite + games missing patch feeds + weak tail titles + GTA VI PC-first rule (unreleased non-PC games out of the playable PC catalog; QA 2026-12-28) | 🔨 branch `v0950`; scope `docs/scope/v0.95.0.md`; source decisions to the founder, no unapproved sources |
+| v0.95.1 | Archive and remove The Tavern (`archive/tavern` branch + tag; strip all Tavern challenges and XP hooks; WoW Forever 8 → 7 tabs; Tavern copy off afked.ai) | ⏭ |
+| v0.95.2 | Quest-based XP and leveling rework (visit games, read news, open a video, share, send feedback, minimize instead of exit) | ⏭ |
+| v0.95.3 | More unlockable animated logos in the Locker | ⏭ |
+| Site-only | afked.ai Adaptive Menus section with real multi-game captures | ⏭ between builds |
+| Feedback | "Help make AFKed better": mailto feedback@afked.ai, founder's inbox is the approval queue; quest wired in v0.95.2 ("opened the feedback email", never "sent"); feedback kept 12 months | ✅ forwarding live 2026-12-28 (feedback@ and privacy@afked.ai, ImprovMX free, $0) |
+| Sign-in | Optional Discord, `identify` only, local profile, no email stored, no email sign-in at launch; privacy policy draft for sign-off | ⏸ roadmap step 7, do not start early. Discord app "AFKed", Client ID 1587066396955639912, Public Client (PKCE, no secret), redirect http://127.0.0.1 |
+
+## Found during v0.94.9-RC3 (not in RC3)
+- P2: Watch's "Top creators" row shows a creator's latest video even when it's about another game (Tarkov: Pestily's latest is a Path of Exile 2 video). Fits a Watch build.
+
 ## P0: critical (inaccurate intelligence, broken core functions)
 | # | Item | Evidence | Effort | Status |
 |---|---|---|---|---|

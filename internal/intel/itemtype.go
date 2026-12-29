@@ -103,7 +103,7 @@ var (
 	reSelling       = regexp.MustCompile(`(?i)\b(shop|store|sale|buy|bundles?|packs?|price|purchase|premium|new|available|now|collection|event)\b`)
 	reOtherMedia    = regexp.MustCompile(`(?i)\b(prime video|netflix|amazon (prime|mgm)|tv (show|series)|television|movie|film|anime|novel|comic|graphic novel|soundtrack|vinyl|album|merch(andise)?|lego|board game|secret level|funko|plush|figure|collectible statue|cookbook|art ?book)\b`)
 	reGuideWords    = regexp.MustCompile(`(?i)^table of contents|\bhow to\b|\bguides?\b|\ball\b.{0,50}\b(buffs|locations|codes|recipes|rewards|bosses|secrets|collectibles)\b|\bwhere to (find|get|farm)\b|\bbest\b.{0,30}\b(builds?|loadouts?|classes|decks?|weapons?|settings|comps?)\b|\btier list\b|\bexplained\b|\bbeginner'?s?\b|\btips (and|&) tricks\b|\bwalkthrough\b`)
-	rePlatformWords = regexp.MustCompile(`(?i)\b(earn(ing)? (robux|money|revenue)|ways? to earn|revenue share|monetiz\w*|pre-?roll|advertis\w*|ads manager|payouts?|devex|creator (hub|store|dashboard|rewards|fund|program)|open cloud|apis?|sdk|developer (forum|tools|program)|studio (update|beta|feature))\b`)
+	rePlatformWords = regexp.MustCompile(`(?i)\b(earn(ing)? (robux|money|revenue)|ways? to earn|revenue share|monetiz\w*|pre-?roll|advertis\w*|ads manager|payouts?|devex|creator (hub|store|dashboard|rewards|fund|program)|open cloud|apis?|sdk|developer (forum|tools|program)|studio (update|beta|feature))\b|\(\.[a-z0-9]{2,5}\)`) // "(.rbx)": a file format, tooling
 	reChangeNumber  = regexp.MustCompile(`\d[\d.]*\s*(%|→|->|➜)|→\s*\d|\b\d+(\.\d+)?\s*(→|->)\s*\d`)
 )
 

@@ -96,8 +96,8 @@ func main() {
 	var needs []need
 	for i := range cat.Games {
 		g := &cat.Games[i]
-		if *only != "" && g.ID != *only {
-			continue
+		if (*only != "" && g.ID != *only) || !g.OnPC() {
+			continue // R27: no Watch tab for a game not out on PC
 		}
 		terms := matchTerms(g.Name, append(append([]string{}, g.Aliases...), g.Search...))
 		// A creator's video names the game by any of its words, as the app

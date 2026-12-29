@@ -449,14 +449,59 @@ func (f *FeedFetcher) fetchAll(ctx context.Context, fd Feed) ([]Item, error) {
 		f.validator[fd.URL] = [2]string{et, lm}
 		f.mu.Unlock()
 	}
-	var doc rssDoc
-	dec := xml.NewDecoder(http.MaxBytesReader(nil, resp.Body, 4<<20))
-	dec.Strict = false
-	dec.CharsetReader = func(_ string, r io.Reader) (io.Reader, error) { return r, nil }
-	if err := dec.Decode(&doc); err != nil {
+	doc, err := decodeFeed(resp.Body, feedCap)
+	if err != nil {
 		return nil, fmt.Errorf("%s: %w", fd.Name, err)
 	}
 	return ParseFeedItems(doc, "", fd), nil
+}
+
+// feedCap: the most of one feed AFKed reads (a memory bound, not a
+// freshness one).
+const feedCap = 4 << 20
+
+// decodeFeed reads a feed's items one at a time, up to limit bytes. A feed
+// longer than the cap keeps every complete item before it, newest first in
+// every feed AFKed reads: PC Gamer's RSS carries each article's full text
+// and passed 4 MB, so every check failed with "request body too large" and
+// its news reached no game (109 of 109 in QA's log, v0.95.0). Only a feed
+// with no complete item is an error.
+func decodeFeed(body io.Reader, limit int64) (rssDoc, error) {
+	var doc rssDoc
+	dec := xml.NewDecoder(io.LimitReader(body, limit))
+	dec.Strict = false
+	dec.CharsetReader = func(_ string, r io.Reader) (io.Reader, error) { return r, nil }
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			if err == io.EOF || len(doc.Channel.Items)+len(doc.Entries) > 0 {
+				return doc, nil // the end, or the cap after whole items
+			}
+			return doc, err
+		}
+		se, ok := tok.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		var derr error
+		ni, ne := len(doc.Channel.Items), len(doc.Entries)
+		switch se.Name.Local {
+		case "item":
+			derr = dec.DecodeElement(&doc.Channel.Items, &se) // appends one
+		case "entry":
+			derr = dec.DecodeElement(&doc.Entries, &se)
+		default:
+			continue
+		}
+		if derr != nil {
+			// The cap fell inside this item: drop it, keep the ones before.
+			doc.Channel.Items, doc.Entries = doc.Channel.Items[:ni], doc.Entries[:ne]
+			if len(doc.Channel.Items)+len(doc.Entries) > 0 {
+				return doc, nil
+			}
+			return doc, derr
+		}
+	}
 }
 
 func firstNonEmpty(a, b string) string {

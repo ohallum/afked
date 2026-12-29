@@ -4,9 +4,9 @@
   "source": "Warcraft Logs",
   "sourceUrl": "https://forever.warcraftlogs.com",
   "window": "level-60 dungeon logs, last 28 days",
-  "generated": "2026-12-22T15:10:40.546667283Z",
+  "generated": "2026-12-29T15:54:09.067552574Z",
   "fights": 74,
-  "players": 93,
+  "players": 94,
   "specs": [
    {
     "class": "Mage",
@@ -459,6 +459,251 @@
       "slot": "Main hand",
       "name": "Insight",
       "share": 20
+     }
+    ]
+   },
+   {
+    "class": "Rogue",
+    "spec": "Combat",
+    "role": "dps",
+    "sample": 8,
+    "share": 25,
+    "points": 51,
+    "topLog": "https://forever.warcraftlogs.com/reports/76YyGgrafKpmxdF3#fight=9",
+    "talents": [
+     {
+      "id": 130437,
+      "rank": 3
+     },
+     {
+      "id": 130441,
+      "rank": 1
+     },
+     {
+      "id": 130443,
+      "rank": 4
+     },
+     {
+      "id": 130444,
+      "rank": 1
+     },
+     {
+      "id": 130445,
+      "rank": 2
+     },
+     {
+      "id": 130449,
+      "rank": 2
+     },
+     {
+      "id": 130450,
+      "rank": 3
+     },
+     {
+      "id": 130451,
+      "rank": 5
+     },
+     {
+      "id": 130455,
+      "rank": 2
+     },
+     {
+      "id": 130456,
+      "rank": 1
+     },
+     {
+      "id": 130457,
+      "rank": 1
+     },
+     {
+      "id": 130459,
+      "rank": 3
+     },
+     {
+      "id": 130461,
+      "rank": 1
+     },
+     {
+      "id": 130464,
+      "rank": 1
+     },
+     {
+      "id": 130465,
+      "rank": 2
+     },
+     {
+      "id": 130466,
+      "rank": 3
+     },
+     {
+      "id": 130467,
+      "rank": 3
+     },
+     {
+      "id": 130468,
+      "rank": 3
+     },
+     {
+      "id": 130469,
+      "rank": 5
+     },
+     {
+      "id": 130470,
+      "rank": 2
+     },
+     {
+      "id": 133482,
+      "rank": 1
+     },
+     {
+      "id": 141297,
+      "rank": 2
+     }
+    ],
+    "gear": [
+     {
+      "slot": "Head",
+      "name": "Ebon Mask",
+      "share": 25,
+      "id": 19984
+     },
+     {
+      "slot": "Neck",
+      "name": "Mark of Fordring",
+      "share": 50,
+      "id": 15411
+     },
+     {
+      "slot": "Shoulder",
+      "name": "Truestrike Shoulders",
+      "share": 62.5,
+      "id": 12927
+     },
+     {
+      "slot": "Chest",
+      "name": "Dawn Armor",
+      "share": 25,
+      "id": 252483
+     },
+     {
+      "slot": "Waist",
+      "name": "Assassin's Waistguard",
+      "share": 50,
+      "id": 272395
+     },
+     {
+      "slot": "Legs",
+      "name": "Devilsaur Leggings",
+      "share": 50,
+      "id": 15062
+     },
+     {
+      "slot": "Feet",
+      "name": "Shadowcraft Boots",
+      "share": 37.5,
+      "id": 16711
+     },
+     {
+      "slot": "Wrist",
+      "name": "Shadowcraft Bracers",
+      "share": 50,
+      "id": 16710
+     },
+     {
+      "slot": "Hands",
+      "name": "Devilsaur Gauntlets",
+      "share": 50,
+      "id": 15063
+     },
+     {
+      "slot": "Ring 1",
+      "name": "Painweaver Band",
+      "share": 62.5,
+      "id": 13098
+     },
+     {
+      "slot": "Ring 2",
+      "name": "Cutthroat's Signet",
+      "share": 50,
+      "id": 272408
+     },
+     {
+      "slot": "Trinket 1",
+      "name": "Blackhand's Breadth",
+      "share": 87.5,
+      "id": 13965
+     },
+     {
+      "slot": "Trinket 2",
+      "name": "Greater Insignia of the Alliance",
+      "share": 25,
+      "id": 274445
+     },
+     {
+      "slot": "Back",
+      "name": "Cape of the Black Baron",
+      "share": 50,
+      "id": 13340
+     },
+     {
+      "slot": "Main hand",
+      "name": "Dal'Rend's Sacred Charge",
+      "share": 50,
+      "id": 12940
+     },
+     {
+      "slot": "Off hand",
+      "name": "Dal'Rend's Tribal Guardian",
+      "share": 37.5,
+      "id": 12939
+     },
+     {
+      "slot": "Ranged",
+      "name": "Ancient Bone Bow",
+      "share": 25,
+      "id": 18680
+     }
+    ],
+    "enchants": [
+     {
+      "slot": "Chest",
+      "name": "All Stats +3",
+      "share": 37.5
+     },
+     {
+      "slot": "Legs",
+      "name": "Agility +8",
+      "share": 50
+     },
+     {
+      "slot": "Feet",
+      "name": "Agility +7",
+      "share": 75
+     },
+     {
+      "slot": "Wrist",
+      "name": "Agility +9",
+      "share": 50
+     },
+     {
+      "slot": "Hands",
+      "name": "Agility +10",
+      "share": 37.5
+     },
+     {
+      "slot": "Back",
+      "name": "Agility +5",
+      "share": 75
+     },
+     {
+      "slot": "Main hand",
+      "name": "Crusader",
+      "share": 62.5
+     },
+     {
+      "slot": "Off hand",
+      "name": "Crusader",
+      "share": 62.5
      }
     ]
    },
@@ -964,11 +1209,6 @@
     "class": "Rogue",
     "spec": "Assassination",
     "sample": 1
-   },
-   {
-    "class": "Rogue",
-    "spec": "Combat",
-    "sample": 7
    },
    {
     "class": "Rogue",
@@ -2311,108 +2551,108 @@
     "class": "Rogue",
     "spec": "Combat",
     "role": "dps",
-    "sample": 7,
+    "sample": 8,
     "gear": [
      {
       "slot": "Head",
       "name": "Ebon Mask",
-      "share": 28.6,
+      "share": 25,
       "id": 19984
      },
      {
       "slot": "Neck",
       "name": "Mark of Fordring",
-      "share": 42.9,
+      "share": 50,
       "id": 15411
      },
      {
       "slot": "Shoulder",
       "name": "Truestrike Shoulders",
-      "share": 71.4,
+      "share": 62.5,
       "id": 12927
      },
      {
       "slot": "Chest",
-      "name": "Ghansurok Hide Tunic",
-      "share": 28.6,
-      "id": 275708
+      "name": "Dawn Armor",
+      "share": 25,
+      "id": 252483
      },
      {
       "slot": "Waist",
       "name": "Assassin's Waistguard",
-      "share": 42.9,
+      "share": 50,
       "id": 272395
      },
      {
       "slot": "Legs",
       "name": "Devilsaur Leggings",
-      "share": 57.1,
+      "share": 50,
       "id": 15062
      },
      {
       "slot": "Feet",
       "name": "Shadowcraft Boots",
-      "share": 42.9,
+      "share": 37.5,
       "id": 16711
      },
      {
       "slot": "Wrist",
       "name": "Shadowcraft Bracers",
-      "share": 57.1,
+      "share": 50,
       "id": 16710
      },
      {
       "slot": "Hands",
       "name": "Devilsaur Gauntlets",
-      "share": 57.1,
+      "share": 50,
       "id": 15063
      },
      {
       "slot": "Ring 1",
       "name": "Painweaver Band",
-      "share": 71.4,
+      "share": 62.5,
       "id": 13098
      },
      {
       "slot": "Ring 2",
       "name": "Cutthroat's Signet",
-      "share": 42.9,
+      "share": 50,
       "id": 272408
      },
      {
       "slot": "Trinket 1",
       "name": "Blackhand's Breadth",
-      "share": 85.7,
+      "share": 87.5,
       "id": 13965
      },
      {
       "slot": "Trinket 2",
-      "name": "Hand of Justice",
-      "share": 28.6,
-      "id": 11815
+      "name": "Greater Insignia of the Alliance",
+      "share": 25,
+      "id": 274445
      },
      {
       "slot": "Back",
       "name": "Cape of the Black Baron",
-      "share": 42.9,
+      "share": 50,
       "id": 13340
      },
      {
       "slot": "Main hand",
       "name": "Dal'Rend's Sacred Charge",
-      "share": 57.1,
+      "share": 50,
       "id": 12940
      },
      {
       "slot": "Off hand",
       "name": "Dal'Rend's Tribal Guardian",
-      "share": 42.9,
+      "share": 37.5,
       "id": 12939
      },
      {
       "slot": "Ranged",
       "name": "Ancient Bone Bow",
-      "share": 28.6,
+      "share": 25,
       "id": 18680
      }
     ],
@@ -2420,42 +2660,42 @@
      {
       "slot": "Chest",
       "name": "All Stats +3",
-      "share": 28.6
+      "share": 37.5
      },
      {
       "slot": "Legs",
       "name": "Agility +8",
-      "share": 42.9
+      "share": 50
      },
      {
       "slot": "Feet",
       "name": "Agility +7",
-      "share": 57.1
+      "share": 75
      },
      {
       "slot": "Wrist",
       "name": "Agility +9",
-      "share": 42.9
+      "share": 50
      },
      {
       "slot": "Hands",
       "name": "Agility +10",
-      "share": 42.9
+      "share": 37.5
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 71.4
+      "share": 75
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 57.1
+      "share": 62.5
      },
      {
       "slot": "Off hand",
       "name": "Crusader",
-      "share": 57.1
+      "share": 62.5
      }
     ]
    },
@@ -2906,7 +3146,7 @@
   "source": "Warcraft Logs",
   "sourceUrl": "https://forever.warcraftlogs.com",
   "window": "level-60 dungeon logs before raids opened (2026-12-09)",
-  "generated": "2026-12-22T15:10:40.549692402Z",
+  "generated": "2026-12-29T15:54:09.071797952Z",
   "fights": 0,
   "players": 17,
   "specs": null,
@@ -3127,16 +3367,16 @@
   "source": "Warcraft Logs",
   "sourceUrl": "https://forever.warcraftlogs.com",
   "window": "raid logs, last 28 days",
-  "generated": "2026-12-22T15:12:36.725253316Z",
-  "fights": 73,
-  "players": 275,
+  "generated": "2026-12-29T16:54:29.819833694Z",
+  "fights": 94,
+  "players": 344,
   "specs": [
    {
     "class": "Druid",
     "spec": "Balance",
     "role": "dps",
-    "sample": 13,
-    "share": 46.2,
+    "sample": 17,
+    "share": 35.3,
     "points": 51,
     "topLog": "https://forever.warcraftlogs.com/reports/KMhJ4FNa8HX9DqCY#fight=3",
     "talents": [
@@ -3213,103 +3453,103 @@
      {
       "slot": "Head",
       "name": "Spellweaver's Turban",
-      "share": 76.9,
+      "share": 76.5,
       "id": 22267
      },
      {
       "slot": "Neck",
       "name": "Nacreous Shell Necklace",
-      "share": 69.2,
+      "share": 70.6,
       "id": 22403
      },
      {
       "slot": "Shoulder",
       "name": "Mantle of the Timbermaw",
-      "share": 46.2,
+      "share": 35.3,
       "id": 19050
      },
      {
       "slot": "Chest",
       "name": "Robes of Dark Summons",
-      "share": 53.8,
+      "share": 52.9,
       "id": 280057
      },
      {
       "slot": "Waist",
       "name": "Belt of the Archmage",
-      "share": 46.2,
+      "share": 35.3,
       "id": 18405
      },
      {
       "slot": "Legs",
       "name": "Ironfeather Leggings",
-      "share": 76.9,
+      "share": 58.8,
       "id": 252486
      },
      {
       "slot": "Feet",
       "name": "Waterspout Boots",
-      "share": 61.5,
+      "share": 47.1,
       "id": 18322
      },
      {
       "slot": "Wrist",
       "name": "Adventurer's Bracers",
-      "share": 46.2,
+      "share": 35.3,
       "id": 10256
      },
      {
       "slot": "Hands",
       "name": "Hands of Power",
-      "share": 53.8,
+      "share": 41.2,
       "id": 13253
      },
      {
       "slot": "Ring 1",
-      "name": "Songstone of Ironforge",
-      "share": 76.9,
-      "id": 12543
+      "name": "Channeler's Ring",
+      "share": 70.6,
+      "id": 272406
      },
      {
       "slot": "Ring 2",
-      "name": "Channeler's Ring",
-      "share": 69.2,
-      "id": 272406
+      "name": "Songstone of Ironforge",
+      "share": 70.6,
+      "id": 12543
      },
      {
       "slot": "Trinket 1",
       "name": "Eye of the Beast",
-      "share": 76.9,
+      "share": 58.8,
       "id": 13968
      },
      {
       "slot": "Trinket 2",
       "name": "Weakness Analyzer",
-      "share": 69.2,
+      "share": 58.8,
       "id": 272438
      },
      {
       "slot": "Back",
       "name": "Arcanoweave Cloak",
-      "share": 92.3,
+      "share": 82.4,
       "id": 272411
      },
      {
       "slot": "Main hand",
       "name": "Nanaya's Control Spire",
-      "share": 46.2,
+      "share": 35.3,
       "id": 280023
      },
      {
       "slot": "Off hand",
       "name": "Spirit of Aquementas",
-      "share": 23.1,
+      "share": 17.6,
       "id": 11904
      },
      {
       "slot": "Ranged",
       "name": "Idol of the Moon",
-      "share": 69.2,
+      "share": 52.9,
       "id": 23197
      }
     ],
@@ -3317,52 +3557,52 @@
      {
       "slot": "Head",
       "name": "Healing and Spell Damage +8",
-      "share": 69.2
+      "share": 58.8
      },
      {
       "slot": "Shoulder",
-      "name": "Fire Resistance +5",
-      "share": 7.7
+      "name": "+$s1 All Resistances",
+      "share": 5.9
      },
      {
       "slot": "Chest",
       "name": "Spell Power +6 and Armor +40",
-      "share": 100
+      "share": 76.5
      },
      {
       "slot": "Legs",
       "name": "Spell Power +6 and Armor +40",
-      "share": 92.3
+      "share": 82.4
      },
      {
       "slot": "Feet",
       "name": "Spell Power +6 and Armor +40",
-      "share": 92.3
+      "share": 76.5
      },
      {
       "slot": "Wrist",
       "name": "Spell Power +16",
-      "share": 69.2
+      "share": 70.6
      },
      {
       "slot": "Hands",
-      "name": "Haste +1%",
-      "share": 53.8
+      "name": "Spell Power +6 and Armor +40",
+      "share": 52.9
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 53.8
+      "share": 52.9
      },
      {
       "slot": "Main hand",
-      "name": "Spell Power +65",
-      "share": 61.5
+      "name": "Revelation",
+      "share": 52.9
      },
      {
       "slot": "Off hand",
       "name": "Intellect and +5 Spirit +6",
-      "share": 15.4
+      "share": 17.6
      }
     ]
    },
@@ -3370,8 +3610,8 @@
     "class": "Druid",
     "spec": "Restoration",
     "role": "healers",
-    "sample": 13,
-    "share": 23.1,
+    "sample": 17,
+    "share": 17.6,
     "points": 51,
     "topLog": "https://forever.warcraftlogs.com/reports/8agKpWq9rwYLdVCv#fight=1",
     "talents": [
@@ -3456,103 +3696,103 @@
      {
       "slot": "Head",
       "name": "Tribal War Feathers",
-      "share": 38.5,
+      "share": 29.4,
       "id": 12960
      },
      {
       "slot": "Neck",
       "name": "Animated Chain Necklace",
-      "share": 38.5,
+      "share": 41.2,
       "id": 18723
      },
      {
       "slot": "Shoulder",
       "name": "Feralheart Mantle",
-      "share": 38.5,
+      "share": 35.3,
       "id": 226785
      },
      {
       "slot": "Chest",
-      "name": "Wildheart Vest",
-      "share": 30.8,
-      "id": 16706
+      "name": "Forest's Embrace",
+      "share": 23.5,
+      "id": 22272
      },
      {
       "slot": "Waist",
       "name": "Feralheart Cord",
-      "share": 53.8,
+      "share": 47.1,
       "id": 226780
      },
      {
       "slot": "Legs",
       "name": "Feralheart Pants",
-      "share": 38.5,
+      "share": 35.3,
       "id": 226787
      },
      {
       "slot": "Feet",
       "name": "Feralheart Sandals",
-      "share": 38.5,
+      "share": 35.3,
       "id": 226781
      },
      {
       "slot": "Wrist",
       "name": "Feralheart Bindings",
-      "share": 76.9,
+      "share": 64.7,
       "id": 226782
      },
      {
       "slot": "Hands",
       "name": "Feralheart Gauntlets",
-      "share": 53.8,
+      "share": 47.1,
       "id": 226784
      },
      {
       "slot": "Ring 1",
-      "name": "Blood of the Martyr",
-      "share": 23.1,
-      "id": 17045
+      "name": "Fordring's Seal",
+      "share": 29.4,
+      "id": 16058
      },
      {
       "slot": "Ring 2",
-      "name": "Fordring's Seal",
-      "share": 23.1,
-      "id": 16058
+      "name": "Ring of Nature's Cycles",
+      "share": 23.5,
+      "id": 275740
      },
      {
       "slot": "Trinket 1",
       "name": "Royal Seal of Eldre'Thalas",
-      "share": 69.2,
+      "share": 64.7,
       "id": 18470
      },
      {
       "slot": "Trinket 2",
-      "name": "Burst of Knowledge",
-      "share": 30.8,
-      "id": 11832
+      "name": "Serenity Field",
+      "share": 41.2,
+      "id": 272439
      },
      {
       "slot": "Back",
       "name": "Hide of the Wild",
-      "share": 46.2,
+      "share": 35.3,
       "id": 18510
      },
      {
       "slot": "Main hand",
       "name": "Gift of the Elven Magi",
-      "share": 30.8,
+      "share": 29.4,
       "id": 13360
      },
      {
       "slot": "Off hand",
       "name": "Thaurissan's Royal Scepter",
-      "share": 23.1,
+      "share": 17.6,
       "id": 11928
      },
      {
       "slot": "Ranged",
       "name": "Idol of Synthesis",
-      "share": 76.9,
+      "share": 70.6,
       "id": 272429
      }
     ],
@@ -3560,52 +3800,52 @@
      {
       "slot": "Head",
       "name": "Healing and Spell Damage +8",
-      "share": 30.8
+      "share": 23.5
      },
      {
       "slot": "Shoulder",
       "name": "Shadow Resistance +5",
-      "share": 7.7
+      "share": 5.9
      },
      {
       "slot": "Chest",
       "name": "Spell Power +6 and Armor +40",
-      "share": 38.5
+      "share": 35.3
      },
      {
       "slot": "Legs",
       "name": "Spell Power +6 and Armor +40",
-      "share": 23.1
+      "share": 29.4
      },
      {
       "slot": "Feet",
       "name": "Spell Power +6 and Armor +40",
-      "share": 23.1
+      "share": 23.5
      },
      {
       "slot": "Wrist",
       "name": "Spirit +9",
-      "share": 30.8
+      "share": 23.5
      },
      {
       "slot": "Hands",
       "name": "Spell Power +6 and Armor +40",
-      "share": 30.8
+      "share": 41.2
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 23.1
+      "share": 29.4
      },
      {
       "slot": "Main hand",
       "name": "Insight",
-      "share": 61.5
+      "share": 64.7
      },
      {
       "slot": "Off hand",
       "name": "Intellect and +5 Spirit +6",
-      "share": 15.4
+      "share": 23.5
      }
     ]
    },
@@ -3613,8 +3853,8 @@
     "class": "Hunter",
     "spec": "Marksmanship",
     "role": "dps",
-    "sample": 23,
-    "share": 26.1,
+    "sample": 25,
+    "share": 24,
     "points": 51,
     "topLog": "https://forever.warcraftlogs.com/reports/KMhJ4FNa8HX9DqCY#fight=3",
     "talents": [
@@ -3675,103 +3915,103 @@
      {
       "slot": "Head",
       "name": "Black Dragonscale Helm",
-      "share": 39.1,
+      "share": 36,
       "id": 252605
      },
      {
       "slot": "Neck",
       "name": "Mark of Fordring",
-      "share": 43.5,
+      "share": 40,
       "id": 15411
      },
      {
       "slot": "Shoulder",
       "name": "Bone Golem Shoulders",
-      "share": 56.5,
+      "share": 52,
       "id": 18686
      },
      {
       "slot": "Chest",
       "name": "Dawn Armor",
-      "share": 56.5,
+      "share": 56,
       "id": 252483
      },
      {
       "slot": "Waist",
       "name": "Ranger's Belt",
-      "share": 69.6,
+      "share": 64,
       "id": 272397
      },
      {
       "slot": "Legs",
       "name": "Devilsaur Leggings",
-      "share": 52.2,
+      "share": 48,
       "id": 15062
      },
      {
       "slot": "Feet",
       "name": "Windreaver Greaves",
-      "share": 82.6,
+      "share": 76,
       "id": 13967
      },
      {
       "slot": "Wrist",
       "name": "Beastmaster's Bindings",
-      "share": 39.1,
+      "share": 44,
       "id": 226885
      },
      {
       "slot": "Hands",
       "name": "Devilsaur Gauntlets",
-      "share": 52.2,
+      "share": 48,
       "id": 15063
      },
      {
       "slot": "Ring 1",
       "name": "Cutthroat's Signet",
-      "share": 95.7,
+      "share": 96,
       "id": 272408
      },
      {
       "slot": "Ring 2",
       "name": "Don Julio's Band",
-      "share": 34.8,
+      "share": 32,
       "id": 19325
      },
      {
       "slot": "Trinket 1",
       "name": "Blackhand's Breadth",
-      "share": 100,
+      "share": 96,
       "id": 13965
      },
      {
       "slot": "Trinket 2",
       "name": "Heart of Wyrmthalak",
-      "share": 39.1,
+      "share": 36,
       "id": 22321
      },
      {
       "slot": "Back",
       "name": "Cape of the Black Baron",
-      "share": 65.2,
+      "share": 68,
       "id": 13340
      },
      {
       "slot": "Main hand",
       "name": "Beastslayer's Trident",
-      "share": 52.2,
+      "share": 48,
       "id": 279910
      },
      {
       "slot": "Off hand",
       "name": "Bone Slicing Hatchet",
-      "share": 30.4,
+      "share": 28,
       "id": 18737
      },
      {
       "slot": "Ranged",
       "name": "Bloodseeker",
-      "share": 56.5,
+      "share": 52,
       "id": 19107
      }
     ],
@@ -3779,52 +4019,52 @@
      {
       "slot": "Head",
       "name": "Attack Speed +1%",
-      "share": 30.4
+      "share": 32
      },
      {
       "slot": "Chest",
       "name": "All Stats +3",
-      "share": 39.1
+      "share": 40
      },
      {
       "slot": "Legs",
       "name": "Attack Speed +1%",
-      "share": 30.4
+      "share": 28
      },
      {
       "slot": "Feet",
       "name": "Agility +5",
-      "share": 34.8
+      "share": 32
      },
      {
       "slot": "Wrist",
       "name": "Agility +9",
-      "share": 34.8
+      "share": 36
      },
      {
       "slot": "Hands",
       "name": "Agility +10",
-      "share": 69.6
+      "share": 72
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 60.9
+      "share": 60
      },
      {
       "slot": "Main hand",
-      "name": "Agility +15",
-      "share": 34.8
+      "name": "Agility +25",
+      "share": 36
      },
      {
       "slot": "Off hand",
       "name": "Agility +15",
-      "share": 34.8
+      "share": 32
      },
      {
       "slot": "Ranged",
       "name": "Scope (+7 Damage)",
-      "share": 91.3
+      "share": 88
      }
     ]
    },
@@ -3832,10 +4072,10 @@
     "class": "Mage",
     "spec": "Arcane",
     "role": "dps",
-    "sample": 28,
-    "share": 71.4,
+    "sample": 33,
+    "share": 69.7,
     "points": 51,
-    "topLog": "https://forever.warcraftlogs.com/reports/8agKpWq9rwYLdVCv#fight=1",
+    "topLog": "https://forever.warcraftlogs.com/reports/2crbqkN3ZtMFHP7D#fight=1",
     "talents": [
      {
       "id": 130507,
@@ -3918,103 +4158,103 @@
      {
       "slot": "Head",
       "name": "Sorcerer's Crown",
-      "share": 35.7,
+      "share": 33.3,
       "id": 226935
      },
      {
       "slot": "Neck",
       "name": "Nacreous Shell Necklace",
-      "share": 57.1,
+      "share": 54.5,
       "id": 22403
      },
      {
       "slot": "Shoulder",
       "name": "Sorcerer's Mantle",
-      "share": 46.4,
+      "share": 45.5,
       "id": 226936
      },
      {
       "slot": "Chest",
       "name": "Robe of the Archmage",
-      "share": 64.3,
+      "share": 54.5,
       "id": 14152
      },
      {
       "slot": "Waist",
-      "name": "Magister's Belt",
-      "share": 28.6,
-      "id": 16685
+      "name": "Sorcerer's Belt",
+      "share": 27.3,
+      "id": 226934
      },
      {
       "slot": "Legs",
       "name": "Sorcerer's Leggings",
-      "share": 46.4,
+      "share": 48.5,
       "id": 226933
      },
      {
       "slot": "Feet",
       "name": "Sorcerer's Sandals",
-      "share": 46.4,
+      "share": 48.5,
       "id": 226931
      },
      {
       "slot": "Wrist",
       "name": "Sorcerer's Bindings",
-      "share": 57.1,
+      "share": 54.5,
       "id": 226929
      },
      {
       "slot": "Hands",
       "name": "Sorcerer's Gauntlets",
-      "share": 50,
+      "share": 51.5,
       "id": 226930
      },
      {
       "slot": "Ring 1",
       "name": "Channeler's Ring",
-      "share": 85.7,
+      "share": 90.9,
       "id": 272406
      },
      {
       "slot": "Ring 2",
       "name": "Songstone of Ironforge",
-      "share": 42.9,
+      "share": 36.4,
       "id": 12543
      },
      {
       "slot": "Trinket 1",
       "name": "Cleansed Vilebranch Icon",
-      "share": 50,
+      "share": 45.5,
       "id": 270276
      },
      {
       "slot": "Trinket 2",
       "name": "Eye of the Beast",
-      "share": 39.3,
+      "share": 39.4,
       "id": 13968
      },
      {
       "slot": "Back",
       "name": "Arcanoweave Cloak",
-      "share": 100,
+      "share": 97,
       "id": 272411
      },
      {
       "slot": "Main hand",
       "name": "Sageblade",
-      "share": 39.3,
+      "share": 36.4,
       "id": 22383
      },
      {
       "slot": "Off hand",
       "name": "Spirit of Aquementas",
-      "share": 25,
+      "share": 21.2,
       "id": 11904
      },
      {
       "slot": "Ranged",
       "name": "Bonecreeper Stylus",
-      "share": 64.3,
+      "share": 66.7,
       "id": 13938
      }
     ],
@@ -4022,52 +4262,52 @@
      {
       "slot": "Head",
       "name": "Healing and Spell Damage +8",
-      "share": 89.3
+      "share": 84.8
      },
      {
       "slot": "Shoulder",
       "name": "Nature Resistance +5",
-      "share": 7.1
+      "share": 6.1
      },
      {
       "slot": "Chest",
       "name": "Spell Power +6 and Armor +40",
-      "share": 60.7
+      "share": 57.6
      },
      {
       "slot": "Legs",
       "name": "Spell Power +6 and Armor +40",
-      "share": 78.6
+      "share": 87.9
      },
      {
       "slot": "Feet",
       "name": "Spell Power +6 and Armor +40",
-      "share": 57.1
+      "share": 54.5
      },
      {
       "slot": "Wrist",
       "name": "Spell Power +16",
-      "share": 64.3
+      "share": 66.7
      },
      {
       "slot": "Hands",
       "name": "Haste +1%",
-      "share": 64.3
+      "share": 66.7
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 67.9
+      "share": 69.7
      },
      {
       "slot": "Main hand",
       "name": "Revelation",
-      "share": 96.4
+      "share": 90.9
      },
      {
       "slot": "Off hand",
       "name": "Intellect and +5 Spirit +6",
-      "share": 14.3
+      "share": 15.2
      }
     ]
    },
@@ -4075,10 +4315,10 @@
     "class": "Paladin",
     "spec": "Holy",
     "role": "healers",
-    "sample": 9,
-    "share": 22.2,
+    "sample": 14,
+    "share": 14.3,
     "points": 51,
-    "topLog": "https://forever.warcraftlogs.com/reports/KMhJ4FNa8HX9DqCY#fight=3",
+    "topLog": "https://forever.warcraftlogs.com/reports/GbjM9vFt7aNZqyBx#fight=4",
     "talents": [
      {
       "id": 130014,
@@ -4094,7 +4334,7 @@
      },
      {
       "id": 130018,
-      "rank": 2
+      "rank": 1
      },
      {
       "id": 130019,
@@ -4125,12 +4365,12 @@
       "rank": 5
      },
      {
-      "id": 130361,
+      "id": 130428,
       "rank": 2
      },
      {
-      "id": 130428,
-      "rank": 2
+      "id": 130430,
+      "rank": 3
      },
      {
       "id": 130432,
@@ -4161,151 +4401,151 @@
      {
       "slot": "Head",
       "name": "Bad Hat",
-      "share": 22.2,
+      "share": 21.4,
       "id": 260212
      },
      {
       "slot": "Neck",
       "name": "Animated Chain Necklace",
-      "share": 44.4,
+      "share": 35.7,
       "id": 18723
      },
      {
       "slot": "Shoulder",
       "name": "Mantle of the Scarlet Crusade",
-      "share": 33.3,
+      "share": 28.6,
       "id": 22405
      },
      {
       "slot": "Chest",
       "name": "Crownroar Chestplate",
-      "share": 55.6,
+      "share": 42.9,
       "id": 280027
      },
      {
       "slot": "Waist",
-      "name": "Eyestalk Cord",
-      "share": 33.3,
-      "id": 18391
+      "name": "Soulforge Cord",
+      "share": 28.6,
+      "id": 226978
      },
      {
       "slot": "Legs",
       "name": "Maelstrom Leggings",
-      "share": 33.3,
+      "share": 14.3,
       "id": 14522
      },
      {
       "slot": "Feet",
-      "name": "Engraved Boots",
-      "share": 22.2,
-      "id": 10234
+      "name": "Froststride Sabatons",
+      "share": 21.4,
+      "id": 278316
      },
      {
       "slot": "Wrist",
-      "name": "Bleak Howler Armguards",
-      "share": 22.2,
-      "id": 13208
+      "name": "Soulforge Bindings",
+      "share": 28.6,
+      "id": 226977
      },
      {
       "slot": "Hands",
       "name": "Dracorian Gauntlets",
-      "share": 33.3,
+      "share": 14.3,
       "id": 13344
      },
      {
       "slot": "Ring 1",
       "name": "Fordring's Seal",
-      "share": 66.7,
+      "share": 57.1,
       "id": 16058
      },
      {
       "slot": "Ring 2",
       "name": "Emerald Flame Ring",
-      "share": 44.4,
+      "share": 28.6,
       "id": 18395
      },
      {
       "slot": "Trinket 1",
       "name": "Royal Seal of Eldre'Thalas",
-      "share": 66.7,
+      "share": 78.6,
       "id": 18472
      },
      {
       "slot": "Trinket 2",
       "name": "Sanctified Orb",
-      "share": 33.3,
+      "share": 28.6,
       "id": 20512
      },
      {
       "slot": "Back",
       "name": "Drape of Recovery",
-      "share": 44.4,
+      "share": 42.9,
       "id": 272413
      },
      {
       "slot": "Main hand",
       "name": "Masterwork Crimson Hammer",
-      "share": 44.4,
+      "share": 42.9,
       "id": 276404
      },
      {
       "slot": "Off hand",
-      "name": "Thaurissan's Royal Scepter",
-      "share": 22.2,
-      "id": 11928
+      "name": "Evergreen Shield",
+      "share": 14.3,
+      "id": 279262
      },
      {
       "slot": "Ranged",
       "name": "Libram of Economy",
-      "share": 66.7,
+      "share": 64.3,
       "id": 272436
      }
     ],
     "enchants": [
      {
       "slot": "Head",
-      "name": "Health +39",
-      "share": 11.1
+      "name": "Mana +150",
+      "share": 14.3
      },
      {
       "slot": "Chest",
       "name": "Intellect +8",
-      "share": 66.7
+      "share": 42.9
      },
      {
       "slot": "Legs",
-      "name": "Spell Power +5 and Armor +32",
-      "share": 55.6
+      "name": "Spell Power +6 and Armor +40",
+      "share": 57.1
      },
      {
       "slot": "Feet",
-      "name": "Spell Power +5 and Armor +32",
-      "share": 66.7
+      "name": "Spell Power +6 and Armor +40",
+      "share": 42.9
      },
      {
       "slot": "Wrist",
-      "name": "Defense +9",
-      "share": 11.1
+      "name": "Healing Spells +24",
+      "share": 21.4
      },
      {
       "slot": "Hands",
       "name": "Spell Power +5 and Armor +32",
-      "share": 66.7
+      "share": 42.9
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 22.2
+      "share": 35.7
      },
      {
       "slot": "Main hand",
-      "name": "Insight",
-      "share": 33.3
+      "name": "Revelation",
+      "share": 50
      },
      {
       "slot": "Off hand",
-      "name": "Stamina +5",
-      "share": 11.1
+      "name": "Intellect and +5 Spirit +6",
+      "share": 14.3
      }
     ]
    },
@@ -4313,8 +4553,8 @@
     "class": "Paladin",
     "spec": "Protection",
     "role": "tanks",
-    "sample": 10,
-    "share": 30,
+    "sample": 14,
+    "share": 21.4,
     "points": 51,
     "topLog": "https://forever.warcraftlogs.com/reports/M9YDcpy74dqRVXnN#fight=2",
     "talents": [
@@ -4394,50 +4634,50 @@
     "gear": [
      {
       "slot": "Head",
-      "name": "Gyth's Skull",
-      "share": 30,
-      "id": 12952
+      "name": "Helm of the Executioner",
+      "share": 28.6,
+      "id": 22411
      },
      {
       "slot": "Neck",
       "name": "Horn of Ve'han",
-      "share": 80,
+      "share": 78.6,
       "id": 275736
      },
      {
       "slot": "Shoulder",
       "name": "Stockade Pauldrons",
-      "share": 40,
+      "share": 35.7,
       "id": 14552
      },
      {
       "slot": "Chest",
       "name": "Deathbone Chestplate",
-      "share": 60,
+      "share": 42.9,
       "id": 14624
      },
      {
       "slot": "Waist",
       "name": "Deathbone Girdle",
-      "share": 50,
+      "share": 42.9,
       "id": 14620
      },
      {
       "slot": "Legs",
       "name": "Deathbone Legguards",
-      "share": 30,
+      "share": 21.4,
       "id": 14623
      },
      {
       "slot": "Feet",
       "name": "Deathbone Sabatons",
-      "share": 60,
+      "share": 50,
       "id": 14621
      },
      {
       "slot": "Wrist",
       "name": "Soulforge Wristguards",
-      "share": 90,
+      "share": 78.6,
       "id": 226985
      },
      {
@@ -4449,49 +4689,49 @@
      {
       "slot": "Ring 1",
       "name": "Ring of Awareness",
-      "share": 50,
+      "share": 42.9,
       "id": 272409
      },
      {
       "slot": "Ring 2",
       "name": "Blood of the Martyr",
-      "share": 40,
+      "share": 21.4,
       "id": 17045
      },
      {
       "slot": "Trinket 1",
       "name": "Defender's Grip Stabilizer",
-      "share": 100,
+      "share": 71.4,
       "id": 272440
      },
      {
       "slot": "Trinket 2",
       "name": "Mark of Tyranny",
-      "share": 70,
+      "share": 42.9,
       "id": 13966
      },
      {
       "slot": "Back",
       "name": "Bloodmoon Cloak",
-      "share": 50,
+      "share": 28.6,
       "id": 12967
      },
      {
       "slot": "Main hand",
-      "name": "Cinderedge Crescent",
-      "share": 30,
-      "id": 280029
+      "name": "Sageblade",
+      "share": 35.7,
+      "id": 22383
      },
      {
       "slot": "Off hand",
       "name": "Draconian Deflector",
-      "share": 30,
+      "share": 35.7,
       "id": 12602
      },
      {
       "slot": "Ranged",
       "name": "Libram of Divinity",
-      "share": 80,
+      "share": 64.3,
       "id": 23201
      }
     ],
@@ -4499,52 +4739,52 @@
      {
       "slot": "Head",
       "name": "Dodge +1%",
-      "share": 10
+      "share": 14.3
      },
      {
       "slot": "Shoulder",
       "name": "All Resistances +5",
-      "share": 10
+      "share": 7.1
      },
      {
       "slot": "Chest",
       "name": "Defense +4 and Stamina +10",
-      "share": 50
+      "share": 71.4
      },
      {
       "slot": "Legs",
       "name": "Defense +4 and Stamina +10",
-      "share": 60
+      "share": 71.4
      },
      {
       "slot": "Feet",
       "name": "Defense +4 and Stamina +10",
-      "share": 50
+      "share": 78.6
      },
      {
       "slot": "Wrist",
       "name": "Defense +9",
-      "share": 90
+      "share": 64.3
      },
      {
       "slot": "Hands",
       "name": "Defense +4 and Stamina +10",
-      "share": 60
+      "share": 78.6
      },
      {
       "slot": "Back",
-      "name": "All Resistances +5",
-      "share": 30
+      "name": "Agility +5",
+      "share": 14.3
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 40
+      "share": 42.9
      },
      {
       "slot": "Off hand",
-      "name": "Thorium Spike (20-30)",
-      "share": 40
+      "name": "Stamina +9",
+      "share": 35.7
      }
     ]
    },
@@ -4552,8 +4792,8 @@
     "class": "Paladin",
     "spec": "Retribution",
     "role": "dps",
-    "sample": 15,
-    "share": 40,
+    "sample": 17,
+    "share": 35.3,
     "points": 51,
     "topLog": "https://forever.warcraftlogs.com/reports/8agKpWq9rwYLdVCv#fight=1",
     "talents": [
@@ -4630,145 +4870,140 @@
      {
       "slot": "Head",
       "name": "Helm of the Executioner",
-      "share": 40,
+      "share": 35.3,
       "id": 22411
      },
      {
       "slot": "Neck",
       "name": "Beads of Ogre Might",
-      "share": 40,
+      "share": 35.3,
       "id": 22150
      },
      {
       "slot": "Shoulder",
       "name": "Soulforge Spaulders",
-      "share": 66.7,
+      "share": 52.9,
       "id": 226969
      },
      {
       "slot": "Chest",
-      "name": "Breastplate of the Chromatic Flight",
-      "share": 33.3,
-      "id": 12895
+      "name": "Timbermaw Tunic",
+      "share": 35.3,
+      "id": 252484
      },
      {
       "slot": "Waist",
       "name": "Soulforge Belt",
-      "share": 86.7,
+      "share": 82.4,
       "id": 226971
      },
      {
       "slot": "Legs",
       "name": "Pristine Scorpid Leggings",
-      "share": 26.7,
+      "share": 35.3,
       "id": 252606
      },
      {
       "slot": "Feet",
       "name": "Soulforge Warboots",
-      "share": 66.7,
+      "share": 47.1,
       "id": 226974
      },
      {
       "slot": "Wrist",
       "name": "Soulforge Bracers",
-      "share": 93.3,
+      "share": 94.1,
       "id": 226970
      },
      {
       "slot": "Hands",
       "name": "Soulforge Gauntlets",
-      "share": 80,
+      "share": 76.5,
       "id": 226975
      },
      {
       "slot": "Ring 1",
       "name": "Magni's Will",
-      "share": 60,
+      "share": 52.9,
       "id": 12548
      },
      {
       "slot": "Ring 2",
       "name": "Channeler's Ring",
-      "share": 40,
+      "share": 35.3,
       "id": 272406
      },
      {
       "slot": "Trinket 1",
       "name": "Blackhand's Breadth",
-      "share": 73.3,
+      "share": 82.4,
       "id": 13965
      },
      {
       "slot": "Trinket 2",
-      "name": "Draconic Infused Emblem",
-      "share": 33.3,
-      "id": 22268
+      "name": "Heart of Wyrmthalak",
+      "share": 41.2,
+      "id": 22321
      },
      {
       "slot": "Back",
       "name": "Arcanoweave Cloak",
-      "share": 53.3,
+      "share": 52.9,
       "id": 272411
      },
      {
       "slot": "Main hand",
       "name": "Blackmaw Chopper",
-      "share": 33.3,
+      "share": 29.4,
       "id": 278669
      },
      {
       "slot": "Ranged",
-      "name": "Libram of Law",
-      "share": 53.3,
-      "id": 272435
+      "name": "Libram of Fervor",
+      "share": 52.9,
+      "id": 23203
      }
     ],
     "enchants": [
      {
       "slot": "Head",
       "name": "Attack Speed +1%",
-      "share": 26.7
-     },
-     {
-      "slot": "Shoulder",
-      "name": "Nature Resistance +5",
-      "share": 6.7
+      "share": 41.2
      },
      {
       "slot": "Chest",
-      "name": "Attack Power +10 and Armor +40",
-      "share": 26.7
+      "name": "All Stats +3",
+      "share": 23.5
      },
      {
       "slot": "Legs",
       "name": "Attack Speed +1%",
-      "share": 26.7
+      "share": 35.3
      },
      {
       "slot": "Feet",
-      "name": "Attack Power +10 and Armor +40",
-      "share": 26.7
+      "name": "Agility +7",
+      "share": 23.5
      },
      {
       "slot": "Wrist",
       "name": "Spell Power +16",
-      "share": 40
+      "share": 41.2
      },
      {
       "slot": "Hands",
-      "name": "Attack Power +10 and Armor +40",
-      "share": 26.7
+      "name": "Strength +10",
+      "share": 41.2
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 40
+      "share": 52.9
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 93.3
+      "share": 100
      }
     ]
    },
@@ -4776,8 +5011,8 @@
     "class": "Priest",
     "spec": "Holy",
     "role": "healers",
-    "sample": 23,
-    "share": 21.7,
+    "sample": 29,
+    "share": 17.2,
     "points": 51,
     "topLog": "https://forever.warcraftlogs.com/reports/KMhJ4FNa8HX9DqCY#fight=3",
     "talents": [
@@ -4862,103 +5097,103 @@
      {
       "slot": "Head",
       "name": "Bad Hat",
-      "share": 34.8,
+      "share": 34.5,
       "id": 260212
      },
      {
       "slot": "Neck",
       "name": "Animated Chain Necklace",
-      "share": 52.2,
+      "share": 55.2,
       "id": 18723
      },
      {
       "slot": "Shoulder",
       "name": "Mantle of the Scarlet Crusade",
-      "share": 47.8,
+      "share": 41.4,
       "id": 22405
      },
      {
       "slot": "Chest",
       "name": "Robes of the Exalted",
-      "share": 26.1,
+      "share": 27.6,
       "id": 13346
      },
      {
       "slot": "Waist",
-      "name": "Virtuous Belt",
-      "share": 39.1,
-      "id": 226948
+      "name": "Devout Belt",
+      "share": 44.8,
+      "id": 16696
      },
      {
       "slot": "Legs",
       "name": "Devout Skirt",
-      "share": 34.8,
+      "share": 34.5,
       "id": 16694
      },
      {
       "slot": "Feet",
       "name": "Devout Sandals",
-      "share": 69.6,
+      "share": 62.1,
       "id": 16691
      },
      {
       "slot": "Wrist",
       "name": "Devout Bracers",
-      "share": 47.8,
+      "share": 48.3,
       "id": 16697
      },
      {
       "slot": "Hands",
       "name": "Devout Gloves",
-      "share": 43.5,
+      "share": 51.7,
       "id": 16692
      },
      {
       "slot": "Ring 1",
       "name": "Fordring's Seal",
-      "share": 47.8,
+      "share": 51.7,
       "id": 16058
      },
      {
       "slot": "Ring 2",
       "name": "Emerald Flame Ring",
-      "share": 30.4,
+      "share": 27.6,
       "id": 18395
      },
      {
       "slot": "Trinket 1",
-      "name": "Royal Seal of Eldre'Thalas",
-      "share": 56.5,
-      "id": 18469
+      "name": "Serenity Field",
+      "share": 58.6,
+      "id": 272439
      },
      {
       "slot": "Trinket 2",
-      "name": "Serenity Field",
-      "share": 56.5,
-      "id": 272439
+      "name": "Royal Seal of Eldre'Thalas",
+      "share": 55.2,
+      "id": 18469
      },
      {
       "slot": "Back",
       "name": "Hide of the Wild",
-      "share": 47.8,
+      "share": 51.7,
       "id": 18510
      },
      {
       "slot": "Main hand",
-      "name": "Glowing Brightwood Staff",
-      "share": 30.4,
-      "id": 812
+      "name": "Masterwork Crimson Hammer",
+      "share": 31,
+      "id": 276404
      },
      {
       "slot": "Off hand",
       "name": "Penelope's Rose",
-      "share": 34.8,
+      "share": 41.4,
       "id": 15805
      },
      {
       "slot": "Ranged",
       "name": "Ritssyn's Wand of Bad Mojo",
-      "share": 47.8,
+      "share": 48.3,
       "id": 22408
      }
     ],
@@ -4966,47 +5201,47 @@
      {
       "slot": "Head",
       "name": "Healing and Spell Damage +8",
-      "share": 13
+      "share": 10.3
      },
      {
       "slot": "Chest",
       "name": "Intellect +8",
-      "share": 30.4
+      "share": 27.6
      },
      {
       "slot": "Legs",
       "name": "Spell Power +5 and Armor +32",
-      "share": 39.1
+      "share": 37.9
      },
      {
       "slot": "Feet",
       "name": "Speed Increase",
-      "share": 30.4
+      "share": 31
      },
      {
       "slot": "Wrist",
       "name": "Healing Spells +24",
-      "share": 43.5
+      "share": 37.9
      },
      {
       "slot": "Hands",
       "name": "Spell Power +6 and Armor +40",
-      "share": 34.8
+      "share": 34.5
      },
      {
       "slot": "Back",
-      "name": "All Resistances +3",
-      "share": 8.7
+      "name": "All Resistances +5",
+      "share": 13.8
      },
      {
       "slot": "Main hand",
       "name": "Insight",
-      "share": 60.9
+      "share": 69
      },
      {
       "slot": "Off hand",
       "name": "Intellect and +5 Spirit +6",
-      "share": 17.4
+      "share": 20.7
      }
     ]
    },
@@ -5014,8 +5249,8 @@
     "class": "Priest",
     "spec": "Shadow",
     "role": "dps",
-    "sample": 13,
-    "share": 38.5,
+    "sample": 15,
+    "share": 33.3,
     "points": 51,
     "topLog": "https://forever.warcraftlogs.com/reports/KMhJ4FNa8HX9DqCY#fight=3",
     "talents": [
@@ -5100,103 +5335,103 @@
      {
       "slot": "Head",
       "name": "Spellweaver's Turban",
-      "share": 53.8,
+      "share": 53.3,
       "id": 22267
      },
      {
       "slot": "Neck",
       "name": "Nacreous Shell Necklace",
-      "share": 61.5,
+      "share": 53.3,
       "id": 22403
      },
      {
       "slot": "Shoulder",
       "name": "Sunderseer Mantle",
-      "share": 38.5,
+      "share": 33.3,
       "id": 13185
      },
      {
       "slot": "Chest",
       "name": "Robes of Dark Summons",
-      "share": 53.8,
+      "share": 46.7,
       "id": 280057
      },
      {
       "slot": "Waist",
       "name": "Master's Belt",
-      "share": 38.5,
+      "share": 33.3,
       "id": 10255
      },
      {
       "slot": "Legs",
       "name": "Leggings of Torment",
-      "share": 46.2,
+      "share": 40,
       "id": 22342
      },
      {
       "slot": "Feet",
       "name": "Elegant Boots",
-      "share": 38.5,
+      "share": 33.3,
       "id": 10211
      },
      {
       "slot": "Wrist",
       "name": "Virtuous Wraps",
-      "share": 53.8,
+      "share": 46.7,
       "id": 226953
      },
      {
       "slot": "Hands",
       "name": "Felcloth Gloves",
-      "share": 61.5,
+      "share": 53.3,
       "id": 18407
      },
      {
       "slot": "Ring 1",
       "name": "Songstone of Ironforge",
-      "share": 76.9,
+      "share": 73.3,
       "id": 12543
      },
      {
       "slot": "Ring 2",
       "name": "Bloodclot Band",
-      "share": 38.5,
+      "share": 33.3,
       "id": 22257
      },
      {
       "slot": "Trinket 1",
       "name": "Eye of the Beast",
-      "share": 53.8,
+      "share": 53.3,
       "id": 13968
      },
      {
       "slot": "Trinket 2",
-      "name": "Weakness Analyzer",
-      "share": 53.8,
-      "id": 272438
+      "name": "Draconic Infused Emblem",
+      "share": 46.7,
+      "id": 22268
      },
      {
       "slot": "Back",
       "name": "Arcanoweave Cloak",
-      "share": 84.6,
+      "share": 73.3,
       "id": 272411
      },
      {
       "slot": "Main hand",
       "name": "Nanaya's Control Spire",
-      "share": 38.5,
+      "share": 33.3,
       "id": 280023
      },
      {
       "slot": "Off hand",
       "name": "Skull of Burning Shadows",
-      "share": 7.7,
+      "share": 6.7,
       "id": 13524
      },
      {
       "slot": "Ranged",
       "name": "Woestave",
-      "share": 46.2,
+      "share": 46.7,
       "id": 20082
      }
     ],
@@ -5204,47 +5439,47 @@
      {
       "slot": "Head",
       "name": "Healing and Spell Damage +8",
-      "share": 38.5
+      "share": 26.7
      },
      {
       "slot": "Shoulder",
       "name": "Nature Resistance +5",
-      "share": 7.7
+      "share": 6.7
      },
      {
       "slot": "Chest",
       "name": "Spell Power +6 and Armor +40",
-      "share": 69.2
+      "share": 60
      },
      {
       "slot": "Legs",
       "name": "Spell Power +5 and Armor +32",
-      "share": 53.8
+      "share": 53.3
      },
      {
       "slot": "Feet",
       "name": "Spell Power +6 and Armor +40",
-      "share": 61.5
+      "share": 53.3
      },
      {
       "slot": "Wrist",
       "name": "Spell Power +16",
-      "share": 76.9
+      "share": 73.3
      },
      {
       "slot": "Hands",
       "name": "Spell Power +6 and Armor +40",
-      "share": 69.2
+      "share": 60
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 23.1
+      "share": 26.7
      },
      {
       "slot": "Main hand",
       "name": "Spell Power +65",
-      "share": 69.2
+      "share": 66.7
      }
     ]
    },
@@ -5252,10 +5487,10 @@
     "class": "Rogue",
     "spec": "Combat",
     "role": "dps",
-    "sample": 10,
-    "share": 60,
+    "sample": 13,
+    "share": 53.8,
     "points": 51,
-    "topLog": "https://forever.warcraftlogs.com/reports/8agKpWq9rwYLdVCv#fight=1",
+    "topLog": "https://forever.warcraftlogs.com/reports/2crbqkN3ZtMFHP7D#fight=1",
     "talents": [
      {
       "id": 130437,
@@ -5346,25 +5581,25 @@
      {
       "slot": "Head",
       "name": "Ebon Mask",
-      "share": 60,
+      "share": 46.2,
       "id": 19984
      },
      {
       "slot": "Neck",
       "name": "Mark of Fordring",
-      "share": 90,
+      "share": 84.6,
       "id": 15411
      },
      {
       "slot": "Shoulder",
       "name": "Grimstitch Spaulders",
-      "share": 50,
+      "share": 53.8,
       "id": 280876
      },
      {
       "slot": "Chest",
       "name": "Cadaverous Armor",
-      "share": 60,
+      "share": 53.8,
       "id": 14637
      },
      {
@@ -5376,26 +5611,276 @@
      {
       "slot": "Legs",
       "name": "Blademaster Leggings",
-      "share": 60,
+      "share": 46.2,
       "id": 12963
      },
      {
       "slot": "Feet",
       "name": "Shadowcraft Boots",
-      "share": 70,
+      "share": 69.2,
       "id": 16711
      },
      {
       "slot": "Wrist",
       "name": "Shadowcraft Bracers",
-      "share": 60,
+      "share": 61.5,
       "id": 16710
      },
      {
       "slot": "Hands",
       "name": "Shadowcraft Gloves",
-      "share": 60,
+      "share": 53.8,
       "id": 16712
+     },
+     {
+      "slot": "Ring 1",
+      "name": "Cutthroat's Signet",
+      "share": 69.2,
+      "id": 272408
+     },
+     {
+      "slot": "Ring 2",
+      "name": "Tracker's Signet of Ferocity",
+      "share": 53.8,
+      "id": 275972
+     },
+     {
+      "slot": "Trinket 1",
+      "name": "Blackhand's Breadth",
+      "share": 84.6,
+      "id": 13965
+     },
+     {
+      "slot": "Trinket 2",
+      "name": "Cleansed Vilebranch Medallion",
+      "share": 53.8,
+      "id": 270275
+     },
+     {
+      "slot": "Back",
+      "name": "Omenfur Pelt",
+      "share": 53.8,
+      "id": 278962
+     },
+     {
+      "slot": "Main hand",
+      "name": "Dal'Rend's Sacred Charge",
+      "share": 61.5,
+      "id": 12940
+     },
+     {
+      "slot": "Off hand",
+      "name": "Dal'Rend's Tribal Guardian",
+      "share": 53.8,
+      "id": 12939
+     },
+     {
+      "slot": "Ranged",
+      "name": "Satyr's Bow",
+      "share": 53.8,
+      "id": 18323
+     }
+    ],
+    "enchants": [
+     {
+      "slot": "Head",
+      "name": "Agility +8",
+      "share": 23.1
+     },
+     {
+      "slot": "Chest",
+      "name": "Attack Power +8 and Armor +32",
+      "share": 61.5
+     },
+     {
+      "slot": "Legs",
+      "name": "Attack Power +8 and Armor +32",
+      "share": 53.8
+     },
+     {
+      "slot": "Feet",
+      "name": "Agility +5",
+      "share": 84.6
+     },
+     {
+      "slot": "Wrist",
+      "name": "Agility +9",
+      "share": 76.9
+     },
+     {
+      "slot": "Hands",
+      "name": "Agility +10",
+      "share": 100
+     },
+     {
+      "slot": "Back",
+      "name": "Agility +5",
+      "share": 23.1
+     },
+     {
+      "slot": "Main hand",
+      "name": "Crusader",
+      "share": 92.3
+     },
+     {
+      "slot": "Off hand",
+      "name": "Crusader",
+      "share": 30.8
+     }
+    ]
+   },
+   {
+    "class": "Rogue",
+    "spec": "Subtlety",
+    "role": "dps",
+    "sample": 10,
+    "share": 30,
+    "points": 51,
+    "topLog": "https://forever.warcraftlogs.com/reports/CqHL3dBjbxFwAvnM#fight=35",
+    "talents": [
+     {
+      "id": 130437,
+      "rank": 3
+     },
+     {
+      "id": 130445,
+      "rank": 1
+     },
+     {
+      "id": 130447,
+      "rank": 1
+     },
+     {
+      "id": 130450,
+      "rank": 3
+     },
+     {
+      "id": 130451,
+      "rank": 5
+     },
+     {
+      "id": 130466,
+      "rank": 3
+     },
+     {
+      "id": 130468,
+      "rank": 2
+     },
+     {
+      "id": 130470,
+      "rank": 2
+     },
+     {
+      "id": 130472,
+      "rank": 1
+     },
+     {
+      "id": 130474,
+      "rank": 2
+     },
+     {
+      "id": 130475,
+      "rank": 1
+     },
+     {
+      "id": 130476,
+      "rank": 2
+     },
+     {
+      "id": 130477,
+      "rank": 1
+     },
+     {
+      "id": 130479,
+      "rank": 5
+     },
+     {
+      "id": 130481,
+      "rank": 3
+     },
+     {
+      "id": 130482,
+      "rank": 2
+     },
+     {
+      "id": 130483,
+      "rank": 1
+     },
+     {
+      "id": 130484,
+      "rank": 3
+     },
+     {
+      "id": 130485,
+      "rank": 3
+     },
+     {
+      "id": 130489,
+      "rank": 5
+     },
+     {
+      "id": 130490,
+      "rank": 1
+     },
+     {
+      "id": 137864,
+      "rank": 1
+     }
+    ],
+    "gear": [
+     {
+      "slot": "Head",
+      "name": "Grimstitch Mask",
+      "share": 50,
+      "id": 280877
+     },
+     {
+      "slot": "Neck",
+      "name": "Mark of Fordring",
+      "share": 60,
+      "id": 15411
+     },
+     {
+      "slot": "Shoulder",
+      "name": "Darkmantle Spaulders",
+      "share": 40,
+      "id": 226826
+     },
+     {
+      "slot": "Chest",
+      "name": "Dawn Armor",
+      "share": 40,
+      "id": 252483
+     },
+     {
+      "slot": "Waist",
+      "name": "Assassin's Waistguard",
+      "share": 70,
+      "id": 272395
+     },
+     {
+      "slot": "Legs",
+      "name": "Devilsaur Leggings",
+      "share": 60,
+      "id": 15062
+     },
+     {
+      "slot": "Feet",
+      "name": "Darkmantle Footpads",
+      "share": 40,
+      "id": 226831
+     },
+     {
+      "slot": "Wrist",
+      "name": "Darkmantle Bracers",
+      "share": 60,
+      "id": 226830
+     },
+     {
+      "slot": "Hands",
+      "name": "Devilsaur Gauntlets",
+      "share": 50,
+      "id": 15063
      },
      {
       "slot": "Ring 1",
@@ -5405,45 +5890,45 @@
      },
      {
       "slot": "Ring 2",
-      "name": "Tracker's Signet of Ferocity",
-      "share": 50,
-      "id": 275972
+      "name": "Painweaver Band",
+      "share": 40,
+      "id": 13098
      },
      {
       "slot": "Trinket 1",
-      "name": "Blackhand's Breadth",
-      "share": 90,
-      "id": 13965
+      "name": "Hand of Justice",
+      "share": 60,
+      "id": 11815
      },
      {
       "slot": "Trinket 2",
-      "name": "Cleansed Vilebranch Medallion",
-      "share": 60,
-      "id": 270275
+      "name": "Blackhand's Breadth",
+      "share": 40,
+      "id": 13965
      },
      {
       "slot": "Back",
-      "name": "Omenfur Pelt",
-      "share": 60,
-      "id": 278962
+      "name": "Howler's Furs",
+      "share": 30,
+      "id": 272414
      },
      {
       "slot": "Main hand",
       "name": "Dal'Rend's Sacred Charge",
-      "share": 70,
+      "share": 50,
       "id": 12940
      },
      {
       "slot": "Off hand",
       "name": "Dal'Rend's Tribal Guardian",
-      "share": 70,
+      "share": 50,
       "id": 12939
      },
      {
       "slot": "Ranged",
-      "name": "Satyr's Bow",
-      "share": 60,
-      "id": 18323
+      "name": "Blackcrow",
+      "share": 20,
+      "id": 12651
      }
     ],
     "enchants": [
@@ -5454,33 +5939,33 @@
      },
      {
       "slot": "Chest",
-      "name": "Attack Power +8 and Armor +32",
-      "share": 70
+      "name": "All Stats +3",
+      "share": 40
      },
      {
       "slot": "Legs",
-      "name": "Attack Power +8 and Armor +32",
-      "share": 70
+      "name": "Attack Power +10 and Armor +40",
+      "share": 20
      },
      {
       "slot": "Feet",
-      "name": "Agility +5",
-      "share": 90
+      "name": "Agility +7",
+      "share": 30
      },
      {
       "slot": "Wrist",
-      "name": "Agility +9",
-      "share": 90
+      "name": "Agility +7",
+      "share": 30
      },
      {
       "slot": "Hands",
       "name": "Agility +10",
-      "share": 90
+      "share": 60
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 20
+      "share": 70
      },
      {
       "slot": "Main hand",
@@ -5490,7 +5975,12 @@
      {
       "slot": "Off hand",
       "name": "Crusader",
-      "share": 20
+      "share": 70
+     },
+     {
+      "slot": "Ranged",
+      "name": "Scope (+2 Damage)",
+      "share": 10
      }
     ]
    },
@@ -5498,10 +5988,10 @@
     "class": "Shaman",
     "spec": "Enhancement",
     "role": "dps",
-    "sample": 14,
-    "share": 35.7,
+    "sample": 15,
+    "share": 40,
     "points": 51,
-    "topLog": "https://forever.warcraftlogs.com/reports/KMhJ4FNa8HX9DqCY#fight=3",
+    "topLog": "https://forever.warcraftlogs.com/reports/2crbqkN3ZtMFHP7D#fight=1",
     "talents": [
      {
       "id": 129389,
@@ -5584,67 +6074,67 @@
      {
       "slot": "Head",
       "name": "Skyfury Helm",
-      "share": 71.4,
+      "share": 66.7,
       "id": 20134
      },
      {
       "slot": "Neck",
       "name": "Riptide Pendant",
-      "share": 42.9,
+      "share": 46.7,
       "id": 278933
      },
      {
       "slot": "Shoulder",
       "name": "Spaulders of The Five Thunders",
-      "share": 64.3,
+      "share": 60,
       "id": 227019
      },
      {
       "slot": "Chest",
       "name": "Timbermaw Tunic",
-      "share": 78.6,
+      "share": 80,
       "id": 252484
      },
      {
       "slot": "Waist",
       "name": "Girdle of The Five Thunders",
-      "share": 78.6,
+      "share": 80,
       "id": 227018
      },
      {
       "slot": "Legs",
       "name": "Pristine Scorpid Leggings",
-      "share": 57.1,
+      "share": 53.3,
       "id": 252606
      },
      {
       "slot": "Feet",
       "name": "Treads of The Five Thunders",
-      "share": 57.1,
+      "share": 53.3,
       "id": 227023
      },
      {
       "slot": "Wrist",
       "name": "Bands of The Five Thunders",
-      "share": 85.7,
+      "share": 86.7,
       "id": 227017
      },
      {
       "slot": "Hands",
       "name": "Fists of The Five Thunders",
-      "share": 78.6,
+      "share": 73.3,
       "id": 227022
      },
      {
       "slot": "Ring 1",
       "name": "Ring of Feral Hunger",
-      "share": 57.1,
+      "share": 60,
       "id": 279512
      },
      {
       "slot": "Ring 2",
       "name": "Engraved Band",
-      "share": 42.9,
+      "share": 40,
       "id": 260219
      },
      {
@@ -5656,25 +6146,25 @@
      {
       "slot": "Trinket 2",
       "name": "Adaptive Combat Assistant",
-      "share": 57.1,
+      "share": 60,
       "id": 272437
      },
      {
       "slot": "Back",
       "name": "Arcanoweave Cloak",
-      "share": 71.4,
+      "share": 73.3,
       "id": 272411
      },
      {
       "slot": "Main hand",
       "name": "Brain Hacker",
-      "share": 57.1,
+      "share": 60,
       "id": 1263
      },
      {
       "slot": "Ranged",
       "name": "Totem of Elders",
-      "share": 35.7,
+      "share": 33.3,
       "id": 278963
      }
     ],
@@ -5682,42 +6172,269 @@
      {
       "slot": "Head",
       "name": "Strength +8",
-      "share": 50
+      "share": 46.7
      },
      {
       "slot": "Chest",
       "name": "All Stats +3",
-      "share": 50
+      "share": 53.3
      },
      {
       "slot": "Legs",
       "name": "Strength +8",
-      "share": 42.9
+      "share": 40
      },
      {
       "slot": "Feet",
       "name": "Speed Increase",
-      "share": 57.1
+      "share": 60
      },
      {
       "slot": "Wrist",
       "name": "Strength +9",
-      "share": 64.3
+      "share": 66.7
      },
      {
       "slot": "Hands",
       "name": "Strength +10",
-      "share": 64.3
+      "share": 66.7
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 78.6
+      "share": 80
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 92.9
+      "share": 93.3
+     }
+    ]
+   },
+   {
+    "class": "Shaman",
+    "spec": "Restoration",
+    "role": "healers",
+    "sample": 9,
+    "share": 77.8,
+    "points": 51,
+    "topLog": "https://forever.warcraftlogs.com/reports/74bLQvtMzrXC9m2V#fight=1",
+    "talents": [
+     {
+      "id": 129384,
+      "rank": 1
+     },
+     {
+      "id": 129385,
+      "rank": 5
+     },
+     {
+      "id": 129386,
+      "rank": 1
+     },
+     {
+      "id": 129387,
+      "rank": 3
+     },
+     {
+      "id": 129388,
+      "rank": 1
+     },
+     {
+      "id": 129389,
+      "rank": 5
+     },
+     {
+      "id": 129390,
+      "rank": 5
+     },
+     {
+      "id": 129391,
+      "rank": 3
+     },
+     {
+      "id": 129392,
+      "rank": 1
+     },
+     {
+      "id": 129393,
+      "rank": 3
+     },
+     {
+      "id": 129394,
+      "rank": 3
+     },
+     {
+      "id": 129398,
+      "rank": 5
+     },
+     {
+      "id": 129399,
+      "rank": 5
+     },
+     {
+      "id": 129413,
+      "rank": 5
+     },
+     {
+      "id": 129416,
+      "rank": 5
+     }
+    ],
+    "gear": [
+     {
+      "slot": "Head",
+      "name": "Horns of Eranikus",
+      "share": 22.2,
+      "id": 10833
+     },
+     {
+      "slot": "Neck",
+      "name": "Tooth of Gnarr",
+      "share": 44.4,
+      "id": 13141
+     },
+     {
+      "slot": "Shoulder",
+      "name": "Mantle of The Five Thunders",
+      "share": 22.2,
+      "id": 227011
+     },
+     {
+      "slot": "Chest",
+      "name": "Frostfang Mail Vest",
+      "share": 33.3,
+      "id": 280013
+     },
+     {
+      "slot": "Waist",
+      "name": "Devout Belt",
+      "share": 22.2,
+      "id": 16696
+     },
+     {
+      "slot": "Legs",
+      "name": "Leggings of The Five Thunders",
+      "share": 22.2,
+      "id": 227012
+     },
+     {
+      "slot": "Feet",
+      "name": "Devout Sandals",
+      "share": 22.2,
+      "id": 16691
+     },
+     {
+      "slot": "Wrist",
+      "name": "Bracers of The Five Thunders",
+      "share": 33.3,
+      "id": 227009
+     },
+     {
+      "slot": "Hands",
+      "name": "Gilded Gauntlets",
+      "share": 33.3,
+      "id": 13244
+     },
+     {
+      "slot": "Ring 1",
+      "name": "Fordring's Seal",
+      "share": 44.4,
+      "id": 16058
+     },
+     {
+      "slot": "Ring 2",
+      "name": "Jereman's Bauble",
+      "share": 33.3,
+      "id": 275738
+     },
+     {
+      "slot": "Trinket 1",
+      "name": "Royal Seal of Eldre'Thalas",
+      "share": 66.7,
+      "id": 18471
+     },
+     {
+      "slot": "Trinket 2",
+      "name": "Serenity Field",
+      "share": 44.4,
+      "id": 272439
+     },
+     {
+      "slot": "Back",
+      "name": "Archivist Cape",
+      "share": 22.2,
+      "id": 13386
+     },
+     {
+      "slot": "Main hand",
+      "name": "Gift of the Elven Magi",
+      "share": 44.4,
+      "id": 13360
+     },
+     {
+      "slot": "Off hand",
+      "name": "Penelope's Rose",
+      "share": 22.2,
+      "id": 15805
+     },
+     {
+      "slot": "Ranged",
+      "name": "Totem of Sustaining",
+      "share": 55.6,
+      "id": 23200
+     }
+    ],
+    "enchants": [
+     {
+      "slot": "Head",
+      "name": "Healing and Spell Damage +8",
+      "share": 11.1
+     },
+     {
+      "slot": "Shoulder",
+      "name": "Nature Resistance +5",
+      "share": 11.1
+     },
+     {
+      "slot": "Chest",
+      "name": "Intellect +10",
+      "share": 55.6
+     },
+     {
+      "slot": "Legs",
+      "name": "Spell Power +5 and Armor +32",
+      "share": 33.3
+     },
+     {
+      "slot": "Feet",
+      "name": "Spell Power +5 and Armor +32",
+      "share": 22.2
+     },
+     {
+      "slot": "Wrist",
+      "name": "Intellect +5",
+      "share": 22.2
+     },
+     {
+      "slot": "Hands",
+      "name": "Haste +1%",
+      "share": 33.3
+     },
+     {
+      "slot": "Back",
+      "name": "All Resistances +5",
+      "share": 33.3
+     },
+     {
+      "slot": "Main hand",
+      "name": "Insight",
+      "share": 77.8
+     },
+     {
+      "slot": "Off hand",
+      "name": "Intellect and +5 Spirit +6",
+      "share": 11.1
      }
     ]
    },
@@ -5725,10 +6442,10 @@
     "class": "Warlock",
     "spec": "Affliction",
     "role": "dps",
-    "sample": 20,
-    "share": 90,
+    "sample": 22,
+    "share": 90.9,
     "points": 51,
-    "topLog": "https://forever.warcraftlogs.com/reports/8agKpWq9rwYLdVCv#fight=1",
+    "topLog": "https://forever.warcraftlogs.com/reports/2crbqkN3ZtMFHP7D#fight=1",
     "talents": [
      {
       "id": 130619,
@@ -5802,152 +6519,152 @@
     "gear": [
      {
       "slot": "Head",
-      "name": "Spellweaver's Turban",
-      "share": 30,
-      "id": 22267
+      "name": "Shawl of the Seventh Vision",
+      "share": 31.8,
+      "id": 279484
      },
      {
       "slot": "Neck",
       "name": "Anastari Heirloom",
-      "share": 40,
+      "share": 45.5,
       "id": 18728
      },
      {
       "slot": "Shoulder",
       "name": "Burial Shawl",
-      "share": 45,
+      "share": 45.5,
       "id": 18681
      },
      {
       "slot": "Chest",
       "name": "Robe of Everlasting Night",
-      "share": 50,
+      "share": 54.5,
       "id": 18385
      },
      {
       "slot": "Waist",
-      "name": "Dreadmist Belt",
-      "share": 30,
-      "id": 16702
+      "name": "Clutch of Andros",
+      "share": 27.3,
+      "id": 13956
      },
      {
       "slot": "Legs",
       "name": "Dreadmist Leggings",
-      "share": 40,
+      "share": 45.5,
       "id": 16699
      },
      {
       "slot": "Feet",
       "name": "Maleki's Footwraps",
-      "share": 45,
+      "share": 50,
       "id": 18735
      },
      {
       "slot": "Wrist",
       "name": "Dreadmist Bracers",
-      "share": 55,
+      "share": 54.5,
       "id": 16703
      },
      {
       "slot": "Hands",
       "name": "Dreadmist Wraps",
-      "share": 50,
+      "share": 45.5,
       "id": 16705
      },
      {
       "slot": "Ring 1",
       "name": "Songstone of Ironforge",
-      "share": 85,
+      "share": 86.4,
       "id": 12543
      },
      {
       "slot": "Ring 2",
       "name": "Blood of the Martyr",
-      "share": 55,
+      "share": 59.1,
       "id": 17045
      },
      {
       "slot": "Trinket 1",
+      "name": "Abyss Shard",
+      "share": 50,
+      "id": 20534
+     },
+     {
+      "slot": "Trinket 2",
       "name": "Eye of the Beast",
       "share": 50,
       "id": 13968
      },
      {
-      "slot": "Trinket 2",
-      "name": "Weakness Analyzer",
-      "share": 50,
-      "id": 272438
-     },
-     {
       "slot": "Back",
       "name": "Arcanoweave Cloak",
-      "share": 85,
+      "share": 81.8,
       "id": 272411
      },
      {
       "slot": "Main hand",
       "name": "Witchblade",
-      "share": 50,
+      "share": 45.5,
       "id": 13964
      },
      {
       "slot": "Off hand",
       "name": "Spirit of Aquementas",
-      "share": 55,
+      "share": 59.1,
       "id": 11904
      },
      {
       "slot": "Ranged",
-      "name": "Bonecreeper Stylus",
-      "share": 40,
-      "id": 13938
+      "name": "Lethtendris's Wand",
+      "share": 45.5,
+      "id": 18301
      }
     ],
     "enchants": [
      {
       "slot": "Head",
       "name": "Healing and Spell Damage +8",
-      "share": 15
+      "share": 13.6
      },
      {
       "slot": "Shoulder",
       "name": "Nature Resistance +5",
-      "share": 5
+      "share": 9.1
      },
      {
       "slot": "Chest",
       "name": "Spell Power +6 and Armor +40",
-      "share": 75
+      "share": 81.8
      },
      {
       "slot": "Legs",
       "name": "Spell Power +6 and Armor +40",
-      "share": 75
+      "share": 72.7
      },
      {
       "slot": "Feet",
       "name": "Spell Power +6 and Armor +40",
-      "share": 70
+      "share": 63.6
      },
      {
       "slot": "Wrist",
       "name": "Spell Power +16",
-      "share": 30
+      "share": 27.3
      },
      {
       "slot": "Hands",
       "name": "Spell Power +6 and Armor +40",
-      "share": 85
+      "share": 81.8
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 45
+      "share": 50
      },
      {
       "slot": "Main hand",
       "name": "Spell Power +65",
-      "share": 25
+      "share": 27.3
      }
     ]
    },
@@ -5955,10 +6672,10 @@
     "class": "Warrior",
     "spec": "Fury",
     "role": "dps",
-    "sample": 13,
-    "share": 30.8,
+    "sample": 15,
+    "share": 33.3,
     "points": 51,
-    "topLog": "https://forever.warcraftlogs.com/reports/8agKpWq9rwYLdVCv#fight=1",
+    "topLog": "https://forever.warcraftlogs.com/reports/74bLQvtMzrXC9m2V#fight=1",
     "talents": [
      {
       "id": 130657,
@@ -6041,103 +6758,103 @@
      {
       "slot": "Head",
       "name": "Lionheart Helm",
-      "share": 76.9,
+      "share": 86.7,
       "id": 12640
      },
      {
       "slot": "Neck",
       "name": "Mark of Fordring",
-      "share": 61.5,
+      "share": 60,
       "id": 15411
      },
      {
       "slot": "Shoulder",
       "name": "Truestrike Shoulders",
-      "share": 46.2,
+      "share": 40,
       "id": 12927
      },
      {
       "slot": "Chest",
       "name": "Timbermaw Tunic",
-      "share": 69.2,
+      "share": 73.3,
       "id": 252484
      },
      {
       "slot": "Waist",
       "name": "Valiant's Waistguard",
-      "share": 61.5,
+      "share": 53.3,
       "id": 272403
      },
      {
       "slot": "Legs",
       "name": "Devilsaur Leggings",
-      "share": 76.9,
+      "share": 80,
       "id": 15062
      },
      {
       "slot": "Feet",
       "name": "Battleboots of Heroism",
-      "share": 30.8,
+      "share": 26.7,
       "id": 226857
      },
      {
       "slot": "Wrist",
       "name": "Battleborn Armbraces",
-      "share": 38.5,
+      "share": 46.7,
       "id": 12936
      },
      {
       "slot": "Hands",
       "name": "Devilsaur Gauntlets",
-      "share": 76.9,
+      "share": 86.7,
       "id": 15063
      },
      {
       "slot": "Ring 1",
-      "name": "Magni's Will",
-      "share": 69.2,
-      "id": 12548
+      "name": "Cutthroat's Signet",
+      "share": 53.3,
+      "id": 272408
      },
      {
       "slot": "Ring 2",
-      "name": "Cutthroat's Signet",
-      "share": 53.8,
-      "id": 272408
+      "name": "Magni's Will",
+      "share": 53.3,
+      "id": 12548
      },
      {
       "slot": "Trinket 1",
       "name": "Blackhand's Breadth",
-      "share": 76.9,
+      "share": 80,
       "id": 13965
      },
      {
       "slot": "Trinket 2",
       "name": "Heart of Wyrmthalak",
-      "share": 46.2,
+      "share": 53.3,
       "id": 22321
      },
      {
       "slot": "Back",
       "name": "Howler's Furs",
-      "share": 61.5,
+      "share": 60,
       "id": 272414
      },
      {
       "slot": "Main hand",
-      "name": "Dal'Rend's Sacred Charge",
-      "share": 30.8,
-      "id": 12940
+      "name": "Persuader",
+      "share": 26.7,
+      "id": 22384
      },
      {
       "slot": "Off hand",
       "name": "Dal'Rend's Tribal Guardian",
-      "share": 38.5,
+      "share": 26.7,
       "id": 12939
      },
      {
       "slot": "Ranged",
       "name": "Bloodseeker",
-      "share": 53.8,
+      "share": 53.3,
       "id": 19107
      }
     ],
@@ -6145,52 +6862,52 @@
      {
       "slot": "Head",
       "name": "Attack Speed +1%",
-      "share": 30.8
+      "share": 46.7
      },
      {
       "slot": "Chest",
       "name": "All Stats +3",
-      "share": 30.8
+      "share": 46.7
      },
      {
       "slot": "Legs",
       "name": "Attack Speed +1%",
-      "share": 30.8
+      "share": 33.3
      },
      {
       "slot": "Feet",
       "name": "Attack Power +10 and Armor +40",
-      "share": 30.8
+      "share": 33.3
      },
      {
       "slot": "Wrist",
       "name": "Strength +7",
-      "share": 38.5
+      "share": 40
      },
      {
       "slot": "Hands",
       "name": "Strength +10",
-      "share": 53.8
+      "share": 46.7
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 46.2
+      "share": 53.3
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 84.6
+      "share": 93.3
      },
      {
       "slot": "Off hand",
       "name": "Crusader",
-      "share": 69.2
+      "share": 80
      },
      {
       "slot": "Ranged",
       "name": "Scope (+1 Damage)",
-      "share": 7.7
+      "share": 6.7
      }
     ]
    },
@@ -6198,11 +6915,19 @@
     "class": "Warrior",
     "spec": "Protection",
     "role": "tanks",
-    "sample": 33,
-    "share": 12.1,
+    "sample": 45,
+    "share": 13.3,
     "points": 51,
-    "topLog": "https://forever.warcraftlogs.com/reports/M9YDcpy74dqRVXnN#fight=2",
+    "topLog": "https://forever.warcraftlogs.com/reports/74bLQvtMzrXC9m2V#fight=1",
     "talents": [
+     {
+      "id": 130661,
+      "rank": 4
+     },
+     {
+      "id": 130667,
+      "rank": 5
+     },
      {
       "id": 130669,
       "rank": 5
@@ -6224,10 +6949,6 @@
       "rank": 5
      },
      {
-      "id": 130693,
-      "rank": 1
-     },
-     {
       "id": 130694,
       "rank": 2
      },
@@ -6240,10 +6961,6 @@
       "rank": 1
      },
      {
-      "id": 130698,
-      "rank": 3
-     },
-     {
       "id": 130699,
       "rank": 3
      },
@@ -6253,14 +6970,6 @@
      },
      {
       "id": 130701,
-      "rank": 2
-     },
-     {
-      "id": 130702,
-      "rank": 3
-     },
-     {
-      "id": 130704,
       "rank": 2
      },
      {
@@ -6280,103 +6989,103 @@
      {
       "slot": "Head",
       "name": "Helm of the Executioner",
-      "share": 27.3,
+      "share": 28.9,
       "id": 22411
      },
      {
       "slot": "Neck",
       "name": "Horn of Ve'han",
-      "share": 75.8,
+      "share": 77.8,
       "id": 275736
      },
      {
       "slot": "Shoulder",
       "name": "Pauldrons of Heroism",
-      "share": 33.3,
+      "share": 26.7,
       "id": 226867
      },
      {
       "slot": "Chest",
-      "name": "Breastplate of Valor",
-      "share": 18.2,
-      "id": 16730
+      "name": "Kromcrush's Chestplate",
+      "share": 20,
+      "id": 18503
      },
      {
       "slot": "Waist",
-      "name": "Waistguard of Heroism",
-      "share": 33.3,
-      "id": 226866
+      "name": "Belt of Valor",
+      "share": 26.7,
+      "id": 16736
      },
      {
       "slot": "Legs",
-      "name": "Legguards of Heroism",
-      "share": 21.2,
-      "id": 226868
+      "name": "Legplates of Vigilance",
+      "share": 20,
+      "id": 22328
      },
      {
       "slot": "Feet",
       "name": "Sabatons of Heroism",
-      "share": 33.3,
+      "share": 26.7,
       "id": 226871
      },
      {
       "slot": "Wrist",
       "name": "Wristguards of Heroism",
-      "share": 69.7,
+      "share": 60,
       "id": 226865
      },
      {
       "slot": "Hands",
       "name": "Handguards of Heroism",
-      "share": 48.5,
+      "share": 37.8,
       "id": 226870
      },
      {
       "slot": "Ring 1",
       "name": "Cutthroat's Signet",
-      "share": 39.4,
+      "share": 33.3,
       "id": 272408
      },
      {
       "slot": "Ring 2",
       "name": "Ring of Awareness",
-      "share": 27.3,
+      "share": 26.7,
       "id": 272409
      },
      {
       "slot": "Trinket 1",
       "name": "Defender's Grip Stabilizer",
-      "share": 36.4,
+      "share": 37.8,
       "id": 272440
      },
      {
       "slot": "Trinket 2",
-      "name": "Mark of Tyranny",
-      "share": 30.3,
-      "id": 13966
+      "name": "Adaptive Combat Assistant",
+      "share": 31.1,
+      "id": 272437
      },
      {
       "slot": "Back",
       "name": "Stalwart Cloak",
-      "share": 39.4,
+      "share": 35.6,
       "id": 272415
      },
      {
       "slot": "Main hand",
       "name": "Scaleguard Scimitar",
-      "share": 24.2,
+      "share": 22.2,
       "id": 280022
      },
      {
       "slot": "Off hand",
       "name": "Draconian Deflector",
-      "share": 54.5,
+      "share": 51.1,
       "id": 12602
      },
      {
       "slot": "Ranged",
       "name": "Satyr's Bow",
-      "share": 33.3,
+      "share": 28.9,
       "id": 18323
      }
     ],
@@ -6384,57 +7093,57 @@
      {
       "slot": "Head",
       "name": "Health +39",
-      "share": 18.2
+      "share": 22.2
      },
      {
       "slot": "Shoulder",
       "name": "Fire Resistance +2",
-      "share": 9.1
+      "share": 6.7
      },
      {
       "slot": "Chest",
-      "name": "Health +10",
-      "share": 33.3
+      "name": "Defense +4 and Stamina +10",
+      "share": 37.8
      },
      {
       "slot": "Legs",
-      "name": "Stamina +5 and Armor +40",
+      "name": "Defense +4 and Stamina +10",
       "share": 33.3
      },
      {
       "slot": "Feet",
-      "name": "Speed Increase",
-      "share": 27.3
+      "name": "Defense +4 and Stamina +10",
+      "share": 33.3
      },
      {
       "slot": "Wrist",
       "name": "Defense +9",
-      "share": 36.4
+      "share": 37.8
      },
      {
       "slot": "Hands",
-      "name": "Stamina +5 and Armor +40",
-      "share": 27.3
+      "name": "Defense +4 and Stamina +10",
+      "share": 31.1
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 24.2
+      "share": 24.4
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 84.8
+      "share": 84.4
      },
      {
       "slot": "Off hand",
       "name": "Stamina +5",
-      "share": 42.4
+      "share": 37.8
      },
      {
       "slot": "Ranged",
       "name": "Scope (+1 Damage)",
-      "share": 6.1
+      "share": 4.4
      }
     ]
    }
@@ -6443,7 +7152,7 @@
    {
     "class": "Druid",
     "spec": "Feral",
-    "sample": 5
+    "sample": 7
    },
    {
     "class": "Druid",
@@ -6453,17 +7162,17 @@
    {
     "class": "Hunter",
     "spec": "BeastMastery",
-    "sample": 2
+    "sample": 3
    },
    {
     "class": "Hunter",
     "spec": "Hunter",
-    "sample": 2
+    "sample": 4
    },
    {
     "class": "Mage",
     "spec": "Fire",
-    "sample": 1
+    "sample": 2
    },
    {
     "class": "Mage",
@@ -6486,24 +7195,19 @@
     "sample": 2
    },
    {
-    "class": "Rogue",
-    "spec": "Subtlety",
-    "sample": 5
-   },
-   {
     "class": "Shaman",
     "spec": "Elemental",
-    "sample": 1
+    "sample": 2
    },
    {
-    "class": "Shaman",
-    "spec": "Restoration",
-    "sample": 7
+    "class": "Warlock",
+    "spec": "Warlock",
+    "sample": 2
    },
    {
     "class": "Warrior",
     "spec": "Arms",
-    "sample": 4
+    "sample": 3
    }
   ],
   "gear": [
@@ -6511,108 +7215,108 @@
     "class": "Druid",
     "spec": "Balance",
     "role": "dps",
-    "sample": 13,
+    "sample": 17,
     "gear": [
      {
       "slot": "Head",
       "name": "Spellweaver's Turban",
-      "share": 76.9,
+      "share": 76.5,
       "id": 22267
      },
      {
       "slot": "Neck",
       "name": "Nacreous Shell Necklace",
-      "share": 69.2,
+      "share": 70.6,
       "id": 22403
      },
      {
       "slot": "Shoulder",
       "name": "Mantle of the Timbermaw",
-      "share": 46.2,
+      "share": 35.3,
       "id": 19050
      },
      {
       "slot": "Chest",
       "name": "Robes of Dark Summons",
-      "share": 53.8,
+      "share": 52.9,
       "id": 280057
      },
      {
       "slot": "Waist",
       "name": "Belt of the Archmage",
-      "share": 46.2,
+      "share": 35.3,
       "id": 18405
      },
      {
       "slot": "Legs",
       "name": "Ironfeather Leggings",
-      "share": 76.9,
+      "share": 58.8,
       "id": 252486
      },
      {
       "slot": "Feet",
       "name": "Waterspout Boots",
-      "share": 61.5,
+      "share": 47.1,
       "id": 18322
      },
      {
       "slot": "Wrist",
       "name": "Adventurer's Bracers",
-      "share": 46.2,
+      "share": 35.3,
       "id": 10256
      },
      {
       "slot": "Hands",
       "name": "Hands of Power",
-      "share": 53.8,
+      "share": 41.2,
       "id": 13253
      },
      {
       "slot": "Ring 1",
-      "name": "Songstone of Ironforge",
-      "share": 76.9,
-      "id": 12543
+      "name": "Channeler's Ring",
+      "share": 70.6,
+      "id": 272406
      },
      {
       "slot": "Ring 2",
-      "name": "Channeler's Ring",
-      "share": 69.2,
-      "id": 272406
+      "name": "Songstone of Ironforge",
+      "share": 70.6,
+      "id": 12543
      },
      {
       "slot": "Trinket 1",
       "name": "Eye of the Beast",
-      "share": 76.9,
+      "share": 58.8,
       "id": 13968
      },
      {
       "slot": "Trinket 2",
       "name": "Weakness Analyzer",
-      "share": 69.2,
+      "share": 58.8,
       "id": 272438
      },
      {
       "slot": "Back",
       "name": "Arcanoweave Cloak",
-      "share": 92.3,
+      "share": 82.4,
       "id": 272411
      },
      {
       "slot": "Main hand",
       "name": "Nanaya's Control Spire",
-      "share": 46.2,
+      "share": 35.3,
       "id": 280023
      },
      {
       "slot": "Off hand",
       "name": "Spirit of Aquementas",
-      "share": 23.1,
+      "share": 17.6,
       "id": 11904
      },
      {
       "slot": "Ranged",
       "name": "Idol of the Moon",
-      "share": 69.2,
+      "share": 52.9,
       "id": 23197
      }
     ],
@@ -6620,52 +7324,52 @@
      {
       "slot": "Head",
       "name": "Healing and Spell Damage +8",
-      "share": 69.2
+      "share": 58.8
      },
      {
       "slot": "Shoulder",
-      "name": "Fire Resistance +5",
-      "share": 7.7
+      "name": "+$s1 All Resistances",
+      "share": 5.9
      },
      {
       "slot": "Chest",
       "name": "Spell Power +6 and Armor +40",
-      "share": 100
+      "share": 76.5
      },
      {
       "slot": "Legs",
       "name": "Spell Power +6 and Armor +40",
-      "share": 92.3
+      "share": 82.4
      },
      {
       "slot": "Feet",
       "name": "Spell Power +6 and Armor +40",
-      "share": 92.3
+      "share": 76.5
      },
      {
       "slot": "Wrist",
       "name": "Spell Power +16",
-      "share": 69.2
+      "share": 70.6
      },
      {
       "slot": "Hands",
-      "name": "Haste +1%",
-      "share": 53.8
+      "name": "Spell Power +6 and Armor +40",
+      "share": 52.9
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 53.8
+      "share": 52.9
      },
      {
       "slot": "Main hand",
-      "name": "Spell Power +65",
-      "share": 61.5
+      "name": "Revelation",
+      "share": 52.9
      },
      {
       "slot": "Off hand",
       "name": "Intellect and +5 Spirit +6",
-      "share": 15.4
+      "share": 17.6
      }
     ]
    },
@@ -6673,102 +7377,102 @@
     "class": "Druid",
     "spec": "Feral",
     "role": "dps",
-    "sample": 5,
+    "sample": 7,
     "gear": [
      {
       "slot": "Head",
       "name": "Feralheart Cap",
-      "share": 60,
+      "share": 57.1,
       "id": 226792
      },
      {
       "slot": "Neck",
       "name": "Mark of Fordring",
-      "share": 80,
+      "share": 85.7,
       "id": 15411
      },
      {
       "slot": "Shoulder",
       "name": "Truestrike Shoulders",
-      "share": 60,
+      "share": 57.1,
       "id": 12927
      },
      {
       "slot": "Chest",
       "name": "Feralheart Tunic",
-      "share": 60,
+      "share": 57.1,
       "id": 226795
      },
      {
       "slot": "Waist",
       "name": "Feralheart Girdle",
-      "share": 80,
+      "share": 71.4,
       "id": 226789
      },
      {
       "slot": "Legs",
       "name": "Feralheart Trousers",
-      "share": 80,
+      "share": 71.4,
       "id": 226791
      },
      {
       "slot": "Feet",
       "name": "Feralheart Walkers",
-      "share": 80,
+      "share": 71.4,
       "id": 226794
      },
      {
       "slot": "Wrist",
       "name": "Bands of the Abyss",
-      "share": 60,
+      "share": 57.1,
       "id": 278435
      },
      {
       "slot": "Hands",
       "name": "Feralheart Fists",
-      "share": 80,
+      "share": 71.4,
       "id": 226793
      },
      {
       "slot": "Ring 1",
       "name": "Cutthroat's Signet",
-      "share": 80,
+      "share": 85.7,
       "id": 272408
      },
      {
       "slot": "Ring 2",
       "name": "Tarnished Elven Ring",
-      "share": 60,
+      "share": 71.4,
       "id": 18500
      },
      {
       "slot": "Trinket 1",
       "name": "Behemoth Bones",
-      "share": 60,
+      "share": 57.1,
       "id": 280065
      },
      {
       "slot": "Trinket 2",
-      "name": "The Hanging Thread",
-      "share": 60,
-      "id": 278939
+      "name": "Blackhand's Breadth",
+      "share": 57.1,
+      "id": 13965
      },
      {
       "slot": "Back",
       "name": "Cape of the Black Baron",
-      "share": 60,
+      "share": 71.4,
       "id": 13340
      },
      {
       "slot": "Main hand",
       "name": "Ice Barbed Spear",
-      "share": 60,
+      "share": 57.1,
       "id": 19106
      },
      {
       "slot": "Ranged",
       "name": "Idol of Ferocity",
-      "share": 80,
+      "share": 85.7,
       "id": 22397
      }
     ],
@@ -6776,42 +7480,42 @@
      {
       "slot": "Head",
       "name": "HP +100",
-      "share": 20
+      "share": 14.3
      },
      {
       "slot": "Chest",
       "name": "All Stats +3",
-      "share": 80
+      "share": 85.7
      },
      {
       "slot": "Legs",
       "name": "Attack Power +10 and Armor +40",
-      "share": 20
+      "share": 14.3
      },
      {
       "slot": "Feet",
       "name": "Agility +5",
-      "share": 60
+      "share": 57.1
      },
      {
       "slot": "Wrist",
       "name": "Agility +9",
-      "share": 80
+      "share": 85.7
      },
      {
       "slot": "Hands",
       "name": "Agility +10",
-      "share": 80
+      "share": 71.4
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 60
+      "share": 71.4
      },
      {
       "slot": "Main hand",
       "name": "Recovery",
-      "share": 20
+      "share": 14.3
      }
     ]
    },
@@ -6823,26 +7527,26 @@
     "gear": [
      {
       "slot": "Head",
-      "name": "Feralheart Faceguard",
+      "name": "Warbear Helm",
       "share": 50,
-      "id": 226801
+      "id": 252485
      },
      {
       "slot": "Neck",
-      "name": "Horn of Ve'han",
-      "share": 50,
-      "id": 275736
+      "name": "Amulet of the Darkmoon",
+      "share": 25,
+      "id": 19491
      },
      {
       "slot": "Shoulder",
-      "name": "Feralheart Pauldrons",
-      "share": 50,
-      "id": 226798
+      "name": "Feralheart Epaulets",
+      "share": 25,
+      "id": 226790
      },
      {
       "slot": "Chest",
       "name": "Feralheart Armor",
-      "share": 50,
+      "share": 25,
       "id": 226804
      },
      {
@@ -6859,9 +7563,9 @@
      },
      {
       "slot": "Feet",
-      "name": "Feralheart Treads",
-      "share": 50,
-      "id": 226803
+      "name": "Ashleaf Treads",
+      "share": 25,
+      "id": 278409
      },
      {
       "slot": "Wrist",
@@ -6883,21 +7587,21 @@
      },
      {
       "slot": "Ring 2",
-      "name": "Cutthroat's Signet",
+      "name": "Don Julio's Band",
       "share": 25,
-      "id": 272408
+      "id": 19325
      },
      {
       "slot": "Trinket 1",
-      "name": "Mark of Tyranny",
-      "share": 100,
-      "id": 13966
+      "name": "Adaptive Combat Assistant",
+      "share": 50,
+      "id": 272437
      },
      {
       "slot": "Trinket 2",
-      "name": "Adaptive Combat Assistant",
-      "share": 25,
-      "id": 272437
+      "name": "Heart of Wyrmthalak",
+      "share": 50,
+      "id": 22321
      },
      {
       "slot": "Back",
@@ -6908,13 +7612,13 @@
      {
       "slot": "Main hand",
       "name": "Unyielding Maul",
-      "share": 75,
+      "share": 50,
       "id": 18531
      },
      {
       "slot": "Ranged",
       "name": "Idol of Brutality",
-      "share": 75,
+      "share": 50,
       "id": 23198
      }
     ],
@@ -6922,22 +7626,22 @@
      {
       "slot": "Head",
       "name": "HP +100",
-      "share": 75
+      "share": 100
      },
      {
       "slot": "Chest",
-      "name": "Stamina +5 and Armor +40",
-      "share": 75
+      "name": "Defense +4 and Stamina +10",
+      "share": 50
      },
      {
       "slot": "Legs",
-      "name": "Stamina +5 and Armor +40",
+      "name": "Defense +4 and Stamina +10",
       "share": 50
      },
      {
       "slot": "Feet",
-      "name": "Stamina +5 and Armor +40",
-      "share": 50
+      "name": "Agility +5",
+      "share": 25
      },
      {
       "slot": "Wrist",
@@ -6951,7 +7655,7 @@
      },
      {
       "slot": "Back",
-      "name": "All Resistances +5",
+      "name": "Agility +5",
       "share": 25
      },
      {
@@ -6965,108 +7669,108 @@
     "class": "Druid",
     "spec": "Restoration",
     "role": "healers",
-    "sample": 13,
+    "sample": 17,
     "gear": [
      {
       "slot": "Head",
       "name": "Tribal War Feathers",
-      "share": 38.5,
+      "share": 29.4,
       "id": 12960
      },
      {
       "slot": "Neck",
       "name": "Animated Chain Necklace",
-      "share": 38.5,
+      "share": 41.2,
       "id": 18723
      },
      {
       "slot": "Shoulder",
       "name": "Feralheart Mantle",
-      "share": 38.5,
+      "share": 35.3,
       "id": 226785
      },
      {
       "slot": "Chest",
-      "name": "Wildheart Vest",
-      "share": 30.8,
-      "id": 16706
+      "name": "Forest's Embrace",
+      "share": 23.5,
+      "id": 22272
      },
      {
       "slot": "Waist",
       "name": "Feralheart Cord",
-      "share": 53.8,
+      "share": 47.1,
       "id": 226780
      },
      {
       "slot": "Legs",
       "name": "Feralheart Pants",
-      "share": 38.5,
+      "share": 35.3,
       "id": 226787
      },
      {
       "slot": "Feet",
       "name": "Feralheart Sandals",
-      "share": 38.5,
+      "share": 35.3,
       "id": 226781
      },
      {
       "slot": "Wrist",
       "name": "Feralheart Bindings",
-      "share": 76.9,
+      "share": 64.7,
       "id": 226782
      },
      {
       "slot": "Hands",
       "name": "Feralheart Gauntlets",
-      "share": 53.8,
+      "share": 47.1,
       "id": 226784
      },
      {
       "slot": "Ring 1",
-      "name": "Blood of the Martyr",
-      "share": 23.1,
-      "id": 17045
+      "name": "Fordring's Seal",
+      "share": 29.4,
+      "id": 16058
      },
      {
       "slot": "Ring 2",
-      "name": "Fordring's Seal",
-      "share": 23.1,
-      "id": 16058
+      "name": "Ring of Nature's Cycles",
+      "share": 23.5,
+      "id": 275740
      },
      {
       "slot": "Trinket 1",
       "name": "Royal Seal of Eldre'Thalas",
-      "share": 69.2,
+      "share": 64.7,
       "id": 18470
      },
      {
       "slot": "Trinket 2",
-      "name": "Burst of Knowledge",
-      "share": 30.8,
-      "id": 11832
+      "name": "Serenity Field",
+      "share": 41.2,
+      "id": 272439
      },
      {
       "slot": "Back",
       "name": "Hide of the Wild",
-      "share": 46.2,
+      "share": 35.3,
       "id": 18510
      },
      {
       "slot": "Main hand",
       "name": "Gift of the Elven Magi",
-      "share": 30.8,
+      "share": 29.4,
       "id": 13360
      },
      {
       "slot": "Off hand",
       "name": "Thaurissan's Royal Scepter",
-      "share": 23.1,
+      "share": 17.6,
       "id": 11928
      },
      {
       "slot": "Ranged",
       "name": "Idol of Synthesis",
-      "share": 76.9,
+      "share": 70.6,
       "id": 272429
      }
     ],
@@ -7074,125 +7778,125 @@
      {
       "slot": "Head",
       "name": "Healing and Spell Damage +8",
-      "share": 30.8
+      "share": 23.5
      },
      {
       "slot": "Shoulder",
       "name": "Shadow Resistance +5",
-      "share": 7.7
+      "share": 5.9
      },
      {
       "slot": "Chest",
       "name": "Spell Power +6 and Armor +40",
-      "share": 38.5
+      "share": 35.3
      },
      {
       "slot": "Legs",
       "name": "Spell Power +6 and Armor +40",
-      "share": 23.1
+      "share": 29.4
      },
      {
       "slot": "Feet",
       "name": "Spell Power +6 and Armor +40",
-      "share": 23.1
+      "share": 23.5
      },
      {
       "slot": "Wrist",
       "name": "Spirit +9",
-      "share": 30.8
+      "share": 23.5
      },
      {
       "slot": "Hands",
       "name": "Spell Power +6 and Armor +40",
-      "share": 30.8
+      "share": 41.2
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 23.1
+      "share": 29.4
      },
      {
       "slot": "Main hand",
       "name": "Insight",
-      "share": 61.5
+      "share": 64.7
      },
      {
       "slot": "Off hand",
       "name": "Intellect and +5 Spirit +6",
-      "share": 15.4
+      "share": 23.5
      }
     ]
    },
    {
     "class": "Hunter",
-    "spec": "Marksmanship",
+    "spec": "BeastMastery",
     "role": "dps",
-    "sample": 23,
+    "sample": 3,
     "gear": [
      {
       "slot": "Head",
       "name": "Black Dragonscale Helm",
-      "share": 39.1,
+      "share": 66.7,
       "id": 252605
      },
      {
       "slot": "Neck",
       "name": "Mark of Fordring",
-      "share": 43.5,
+      "share": 100,
       "id": 15411
      },
      {
       "slot": "Shoulder",
       "name": "Bone Golem Shoulders",
-      "share": 56.5,
+      "share": 33.3,
       "id": 18686
      },
      {
       "slot": "Chest",
       "name": "Dawn Armor",
-      "share": 56.5,
+      "share": 66.7,
       "id": 252483
      },
      {
       "slot": "Waist",
       "name": "Ranger's Belt",
-      "share": 69.6,
+      "share": 100,
       "id": 272397
      },
      {
       "slot": "Legs",
-      "name": "Devilsaur Leggings",
-      "share": 52.2,
-      "id": 15062
+      "name": "Beaststalker's Pants",
+      "share": 33.3,
+      "id": 16678
      },
      {
       "slot": "Feet",
       "name": "Windreaver Greaves",
-      "share": 82.6,
+      "share": 66.7,
       "id": 13967
      },
      {
       "slot": "Wrist",
       "name": "Beastmaster's Bindings",
-      "share": 39.1,
+      "share": 33.3,
       "id": 226885
      },
      {
       "slot": "Hands",
       "name": "Devilsaur Gauntlets",
-      "share": 52.2,
+      "share": 33.3,
       "id": 15063
      },
      {
       "slot": "Ring 1",
       "name": "Cutthroat's Signet",
-      "share": 95.7,
+      "share": 100,
       "id": 272408
      },
      {
       "slot": "Ring 2",
       "name": "Don Julio's Band",
-      "share": 34.8,
+      "share": 33.3,
       "id": 19325
      },
      {
@@ -7203,32 +7907,351 @@
      },
      {
       "slot": "Trinket 2",
-      "name": "Heart of Wyrmthalak",
-      "share": 39.1,
-      "id": 22321
+      "name": "Cleansed Vilebranch Medallion",
+      "share": 66.7,
+      "id": 270275
      },
      {
       "slot": "Back",
       "name": "Cape of the Black Baron",
-      "share": 65.2,
+      "share": 100,
       "id": 13340
      },
      {
       "slot": "Main hand",
       "name": "Beastslayer's Trident",
-      "share": 52.2,
+      "share": 66.7,
+      "id": 279910
+     },
+     {
+      "slot": "Off hand",
+      "name": "Argent Avenger",
+      "share": 33.3,
+      "id": 13246
+     },
+     {
+      "slot": "Ranged",
+      "name": "Ancient Bone Bow",
+      "share": 33.3,
+      "id": 18680
+     }
+    ],
+    "enchants": [
+     {
+      "slot": "Head",
+      "name": "Attack Speed +1%",
+      "share": 33.3
+     },
+     {
+      "slot": "Chest",
+      "name": "All Stats +3",
+      "share": 33.3
+     },
+     {
+      "slot": "Legs",
+      "name": "Attack Power +10 and Armor +40",
+      "share": 66.7
+     },
+     {
+      "slot": "Feet",
+      "name": "Agility +5",
+      "share": 33.3
+     },
+     {
+      "slot": "Wrist",
+      "name": "Agility +9",
+      "share": 66.7
+     },
+     {
+      "slot": "Hands",
+      "name": "Agility +10",
+      "share": 66.7
+     },
+     {
+      "slot": "Back",
+      "name": "Agility +5",
+      "share": 66.7
+     },
+     {
+      "slot": "Main hand",
+      "name": "Agility +25",
+      "share": 66.7
+     },
+     {
+      "slot": "Ranged",
+      "name": "Scope (+7 Damage)",
+      "share": 100
+     }
+    ]
+   },
+   {
+    "class": "Hunter",
+    "spec": "Hunter",
+    "role": "dps",
+    "sample": 4,
+    "gear": [
+     {
+      "slot": "Head",
+      "name": "Backwood Helm",
+      "share": 25,
+      "id": 18421
+     },
+     {
+      "slot": "Neck",
+      "name": "Mark of Fordring",
+      "share": 75,
+      "id": 15411
+     },
+     {
+      "slot": "Shoulder",
+      "name": "Bone Golem Shoulders",
+      "share": 50,
+      "id": 18686
+     },
+     {
+      "slot": "Chest",
+      "name": "Beastmaster's Tunic",
+      "share": 25,
+      "id": 226886
+     },
+     {
+      "slot": "Waist",
+      "name": "Ranger's Belt",
+      "share": 50,
+      "id": 272397
+     },
+     {
+      "slot": "Legs",
+      "name": "Devilsaur Leggings",
+      "share": 75,
+      "id": 15062
+     },
+     {
+      "slot": "Feet",
+      "name": "Beaststalker's Boots",
+      "share": 50,
+      "id": 16675
+     },
+     {
+      "slot": "Wrist",
+      "name": "Beaststalker's Bindings",
+      "share": 75,
+      "id": 16681
+     },
+     {
+      "slot": "Hands",
+      "name": "Devilsaur Gauntlets",
+      "share": 75,
+      "id": 15063
+     },
+     {
+      "slot": "Ring 1",
+      "name": "Cutthroat's Signet",
+      "share": 100,
+      "id": 272408
+     },
+     {
+      "slot": "Ring 2",
+      "name": "Painweaver Band",
+      "share": 50,
+      "id": 13098
+     },
+     {
+      "slot": "Trinket 1",
+      "name": "Blackhand's Breadth",
+      "share": 100,
+      "id": 13965
+     },
+     {
+      "slot": "Trinket 2",
+      "name": "Royal Seal of Eldre'Thalas",
+      "share": 50,
+      "id": 18473
+     },
+     {
+      "slot": "Back",
+      "name": "Cape of the Black Baron",
+      "share": 50,
+      "id": 13340
+     },
+     {
+      "slot": "Main hand",
+      "name": "Beastslayer's Trident",
+      "share": 50,
+      "id": 279910
+     },
+     {
+      "slot": "Off hand",
+      "name": "Dal'Rend's Tribal Guardian",
+      "share": 50,
+      "id": 12939
+     },
+     {
+      "slot": "Ranged",
+      "name": "Deep Jungle Rifle",
+      "share": 75,
+      "id": 280020
+     }
+    ],
+    "enchants": [
+     {
+      "slot": "Head",
+      "name": "Agility +8",
+      "share": 50
+     },
+     {
+      "slot": "Chest",
+      "name": "All Stats +3",
+      "share": 75
+     },
+     {
+      "slot": "Legs",
+      "name": "Agility +8",
+      "share": 25
+     },
+     {
+      "slot": "Feet",
+      "name": "Agility +7",
+      "share": 25
+     },
+     {
+      "slot": "Wrist",
+      "name": "Agility +9",
+      "share": 25
+     },
+     {
+      "slot": "Hands",
+      "name": "Agility +10",
+      "share": 100
+     },
+     {
+      "slot": "Back",
+      "name": "Agility +5",
+      "share": 75
+     },
+     {
+      "slot": "Main hand",
+      "name": "Agility +15",
+      "share": 25
+     },
+     {
+      "slot": "Off hand",
+      "name": "Crusader",
+      "share": 25
+     },
+     {
+      "slot": "Ranged",
+      "name": "Scope (+7 Damage)",
+      "share": 75
+     }
+    ]
+   },
+   {
+    "class": "Hunter",
+    "spec": "Marksmanship",
+    "role": "dps",
+    "sample": 25,
+    "gear": [
+     {
+      "slot": "Head",
+      "name": "Black Dragonscale Helm",
+      "share": 36,
+      "id": 252605
+     },
+     {
+      "slot": "Neck",
+      "name": "Mark of Fordring",
+      "share": 40,
+      "id": 15411
+     },
+     {
+      "slot": "Shoulder",
+      "name": "Bone Golem Shoulders",
+      "share": 52,
+      "id": 18686
+     },
+     {
+      "slot": "Chest",
+      "name": "Dawn Armor",
+      "share": 56,
+      "id": 252483
+     },
+     {
+      "slot": "Waist",
+      "name": "Ranger's Belt",
+      "share": 64,
+      "id": 272397
+     },
+     {
+      "slot": "Legs",
+      "name": "Devilsaur Leggings",
+      "share": 48,
+      "id": 15062
+     },
+     {
+      "slot": "Feet",
+      "name": "Windreaver Greaves",
+      "share": 76,
+      "id": 13967
+     },
+     {
+      "slot": "Wrist",
+      "name": "Beastmaster's Bindings",
+      "share": 44,
+      "id": 226885
+     },
+     {
+      "slot": "Hands",
+      "name": "Devilsaur Gauntlets",
+      "share": 48,
+      "id": 15063
+     },
+     {
+      "slot": "Ring 1",
+      "name": "Cutthroat's Signet",
+      "share": 96,
+      "id": 272408
+     },
+     {
+      "slot": "Ring 2",
+      "name": "Don Julio's Band",
+      "share": 32,
+      "id": 19325
+     },
+     {
+      "slot": "Trinket 1",
+      "name": "Blackhand's Breadth",
+      "share": 96,
+      "id": 13965
+     },
+     {
+      "slot": "Trinket 2",
+      "name": "Heart of Wyrmthalak",
+      "share": 36,
+      "id": 22321
+     },
+     {
+      "slot": "Back",
+      "name": "Cape of the Black Baron",
+      "share": 68,
+      "id": 13340
+     },
+     {
+      "slot": "Main hand",
+      "name": "Beastslayer's Trident",
+      "share": 48,
       "id": 279910
      },
      {
       "slot": "Off hand",
       "name": "Bone Slicing Hatchet",
-      "share": 30.4,
+      "share": 28,
       "id": 18737
      },
      {
       "slot": "Ranged",
       "name": "Bloodseeker",
-      "share": 56.5,
+      "share": 52,
       "id": 19107
      }
     ],
@@ -7236,52 +8259,52 @@
      {
       "slot": "Head",
       "name": "Attack Speed +1%",
-      "share": 30.4
+      "share": 32
      },
      {
       "slot": "Chest",
       "name": "All Stats +3",
-      "share": 39.1
+      "share": 40
      },
      {
       "slot": "Legs",
       "name": "Attack Speed +1%",
-      "share": 30.4
+      "share": 28
      },
      {
       "slot": "Feet",
       "name": "Agility +5",
-      "share": 34.8
+      "share": 32
      },
      {
       "slot": "Wrist",
       "name": "Agility +9",
-      "share": 34.8
+      "share": 36
      },
      {
       "slot": "Hands",
       "name": "Agility +10",
-      "share": 69.6
+      "share": 72
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 60.9
+      "share": 60
      },
      {
       "slot": "Main hand",
-      "name": "Agility +15",
-      "share": 34.8
+      "name": "Agility +25",
+      "share": 36
      },
      {
       "slot": "Off hand",
       "name": "Agility +15",
-      "share": 34.8
+      "share": 32
      },
      {
       "slot": "Ranged",
       "name": "Scope (+7 Damage)",
-      "share": 91.3
+      "share": 88
      }
     ]
    },
@@ -7289,108 +8312,108 @@
     "class": "Mage",
     "spec": "Arcane",
     "role": "dps",
-    "sample": 28,
+    "sample": 33,
     "gear": [
      {
       "slot": "Head",
       "name": "Sorcerer's Crown",
-      "share": 35.7,
+      "share": 33.3,
       "id": 226935
      },
      {
       "slot": "Neck",
       "name": "Nacreous Shell Necklace",
-      "share": 57.1,
+      "share": 54.5,
       "id": 22403
      },
      {
       "slot": "Shoulder",
       "name": "Sorcerer's Mantle",
-      "share": 46.4,
+      "share": 45.5,
       "id": 226936
      },
      {
       "slot": "Chest",
       "name": "Robe of the Archmage",
-      "share": 64.3,
+      "share": 54.5,
       "id": 14152
      },
      {
       "slot": "Waist",
-      "name": "Magister's Belt",
-      "share": 28.6,
-      "id": 16685
+      "name": "Sorcerer's Belt",
+      "share": 27.3,
+      "id": 226934
      },
      {
       "slot": "Legs",
       "name": "Sorcerer's Leggings",
-      "share": 46.4,
+      "share": 48.5,
       "id": 226933
      },
      {
       "slot": "Feet",
       "name": "Sorcerer's Sandals",
-      "share": 46.4,
+      "share": 48.5,
       "id": 226931
      },
      {
       "slot": "Wrist",
       "name": "Sorcerer's Bindings",
-      "share": 57.1,
+      "share": 54.5,
       "id": 226929
      },
      {
       "slot": "Hands",
       "name": "Sorcerer's Gauntlets",
-      "share": 50,
+      "share": 51.5,
       "id": 226930
      },
      {
       "slot": "Ring 1",
       "name": "Channeler's Ring",
-      "share": 85.7,
+      "share": 90.9,
       "id": 272406
      },
      {
       "slot": "Ring 2",
       "name": "Songstone of Ironforge",
-      "share": 42.9,
+      "share": 36.4,
       "id": 12543
      },
      {
       "slot": "Trinket 1",
       "name": "Cleansed Vilebranch Icon",
-      "share": 50,
+      "share": 45.5,
       "id": 270276
      },
      {
       "slot": "Trinket 2",
       "name": "Eye of the Beast",
-      "share": 39.3,
+      "share": 39.4,
       "id": 13968
      },
      {
       "slot": "Back",
       "name": "Arcanoweave Cloak",
-      "share": 100,
+      "share": 97,
       "id": 272411
      },
      {
       "slot": "Main hand",
       "name": "Sageblade",
-      "share": 39.3,
+      "share": 36.4,
       "id": 22383
      },
      {
       "slot": "Off hand",
       "name": "Spirit of Aquementas",
-      "share": 25,
+      "share": 21.2,
       "id": 11904
      },
      {
       "slot": "Ranged",
       "name": "Bonecreeper Stylus",
-      "share": 64.3,
+      "share": 66.7,
       "id": 13938
      }
     ],
@@ -7398,47 +8421,204 @@
      {
       "slot": "Head",
       "name": "Healing and Spell Damage +8",
-      "share": 89.3
+      "share": 84.8
      },
      {
       "slot": "Shoulder",
       "name": "Nature Resistance +5",
-      "share": 7.1
+      "share": 6.1
      },
      {
       "slot": "Chest",
       "name": "Spell Power +6 and Armor +40",
-      "share": 60.7
+      "share": 57.6
      },
      {
       "slot": "Legs",
       "name": "Spell Power +6 and Armor +40",
-      "share": 78.6
+      "share": 87.9
      },
      {
       "slot": "Feet",
       "name": "Spell Power +6 and Armor +40",
-      "share": 57.1
+      "share": 54.5
      },
      {
       "slot": "Wrist",
       "name": "Spell Power +16",
-      "share": 64.3
+      "share": 66.7
      },
      {
       "slot": "Hands",
       "name": "Haste +1%",
-      "share": 64.3
+      "share": 66.7
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 67.9
+      "share": 69.7
      },
      {
       "slot": "Main hand",
       "name": "Revelation",
-      "share": 96.4
+      "share": 90.9
+     },
+     {
+      "slot": "Off hand",
+      "name": "Intellect and +5 Spirit +6",
+      "share": 15.2
+     }
+    ]
+   },
+   {
+    "class": "Paladin",
+    "spec": "Holy",
+    "role": "healers",
+    "sample": 14,
+    "gear": [
+     {
+      "slot": "Head",
+      "name": "Bad Hat",
+      "share": 21.4,
+      "id": 260212
+     },
+     {
+      "slot": "Neck",
+      "name": "Animated Chain Necklace",
+      "share": 35.7,
+      "id": 18723
+     },
+     {
+      "slot": "Shoulder",
+      "name": "Mantle of the Scarlet Crusade",
+      "share": 28.6,
+      "id": 22405
+     },
+     {
+      "slot": "Chest",
+      "name": "Crownroar Chestplate",
+      "share": 42.9,
+      "id": 280027
+     },
+     {
+      "slot": "Waist",
+      "name": "Soulforge Cord",
+      "share": 28.6,
+      "id": 226978
+     },
+     {
+      "slot": "Legs",
+      "name": "Maelstrom Leggings",
+      "share": 14.3,
+      "id": 14522
+     },
+     {
+      "slot": "Feet",
+      "name": "Froststride Sabatons",
+      "share": 21.4,
+      "id": 278316
+     },
+     {
+      "slot": "Wrist",
+      "name": "Soulforge Bindings",
+      "share": 28.6,
+      "id": 226977
+     },
+     {
+      "slot": "Hands",
+      "name": "Dracorian Gauntlets",
+      "share": 14.3,
+      "id": 13344
+     },
+     {
+      "slot": "Ring 1",
+      "name": "Fordring's Seal",
+      "share": 57.1,
+      "id": 16058
+     },
+     {
+      "slot": "Ring 2",
+      "name": "Emerald Flame Ring",
+      "share": 28.6,
+      "id": 18395
+     },
+     {
+      "slot": "Trinket 1",
+      "name": "Royal Seal of Eldre'Thalas",
+      "share": 78.6,
+      "id": 18472
+     },
+     {
+      "slot": "Trinket 2",
+      "name": "Sanctified Orb",
+      "share": 28.6,
+      "id": 20512
+     },
+     {
+      "slot": "Back",
+      "name": "Drape of Recovery",
+      "share": 42.9,
+      "id": 272413
+     },
+     {
+      "slot": "Main hand",
+      "name": "Masterwork Crimson Hammer",
+      "share": 42.9,
+      "id": 276404
+     },
+     {
+      "slot": "Off hand",
+      "name": "Evergreen Shield",
+      "share": 14.3,
+      "id": 279262
+     },
+     {
+      "slot": "Ranged",
+      "name": "Libram of Economy",
+      "share": 64.3,
+      "id": 272436
+     }
+    ],
+    "enchants": [
+     {
+      "slot": "Head",
+      "name": "Mana +150",
+      "share": 14.3
+     },
+     {
+      "slot": "Chest",
+      "name": "Intellect +8",
+      "share": 42.9
+     },
+     {
+      "slot": "Legs",
+      "name": "Spell Power +6 and Armor +40",
+      "share": 57.1
+     },
+     {
+      "slot": "Feet",
+      "name": "Spell Power +6 and Armor +40",
+      "share": 42.9
+     },
+     {
+      "slot": "Wrist",
+      "name": "Healing Spells +24",
+      "share": 21.4
+     },
+     {
+      "slot": "Hands",
+      "name": "Spell Power +5 and Armor +32",
+      "share": 42.9
+     },
+     {
+      "slot": "Back",
+      "name": "All Resistances +5",
+      "share": 35.7
+     },
+     {
+      "slot": "Main hand",
+      "name": "Revelation",
+      "share": 50
      },
      {
       "slot": "Off hand",
@@ -7449,213 +8629,56 @@
    },
    {
     "class": "Paladin",
-    "spec": "Holy",
-    "role": "healers",
-    "sample": 9,
-    "gear": [
-     {
-      "slot": "Head",
-      "name": "Bad Hat",
-      "share": 22.2,
-      "id": 260212
-     },
-     {
-      "slot": "Neck",
-      "name": "Animated Chain Necklace",
-      "share": 44.4,
-      "id": 18723
-     },
-     {
-      "slot": "Shoulder",
-      "name": "Mantle of the Scarlet Crusade",
-      "share": 33.3,
-      "id": 22405
-     },
-     {
-      "slot": "Chest",
-      "name": "Crownroar Chestplate",
-      "share": 55.6,
-      "id": 280027
-     },
-     {
-      "slot": "Waist",
-      "name": "Eyestalk Cord",
-      "share": 33.3,
-      "id": 18391
-     },
-     {
-      "slot": "Legs",
-      "name": "Maelstrom Leggings",
-      "share": 33.3,
-      "id": 14522
-     },
-     {
-      "slot": "Feet",
-      "name": "Engraved Boots",
-      "share": 22.2,
-      "id": 10234
-     },
-     {
-      "slot": "Wrist",
-      "name": "Bleak Howler Armguards",
-      "share": 22.2,
-      "id": 13208
-     },
-     {
-      "slot": "Hands",
-      "name": "Dracorian Gauntlets",
-      "share": 33.3,
-      "id": 13344
-     },
-     {
-      "slot": "Ring 1",
-      "name": "Fordring's Seal",
-      "share": 66.7,
-      "id": 16058
-     },
-     {
-      "slot": "Ring 2",
-      "name": "Emerald Flame Ring",
-      "share": 44.4,
-      "id": 18395
-     },
-     {
-      "slot": "Trinket 1",
-      "name": "Royal Seal of Eldre'Thalas",
-      "share": 66.7,
-      "id": 18472
-     },
-     {
-      "slot": "Trinket 2",
-      "name": "Sanctified Orb",
-      "share": 33.3,
-      "id": 20512
-     },
-     {
-      "slot": "Back",
-      "name": "Drape of Recovery",
-      "share": 44.4,
-      "id": 272413
-     },
-     {
-      "slot": "Main hand",
-      "name": "Masterwork Crimson Hammer",
-      "share": 44.4,
-      "id": 276404
-     },
-     {
-      "slot": "Off hand",
-      "name": "Thaurissan's Royal Scepter",
-      "share": 22.2,
-      "id": 11928
-     },
-     {
-      "slot": "Ranged",
-      "name": "Libram of Economy",
-      "share": 66.7,
-      "id": 272436
-     }
-    ],
-    "enchants": [
-     {
-      "slot": "Head",
-      "name": "Health +39",
-      "share": 11.1
-     },
-     {
-      "slot": "Chest",
-      "name": "Intellect +8",
-      "share": 66.7
-     },
-     {
-      "slot": "Legs",
-      "name": "Spell Power +5 and Armor +32",
-      "share": 55.6
-     },
-     {
-      "slot": "Feet",
-      "name": "Spell Power +5 and Armor +32",
-      "share": 66.7
-     },
-     {
-      "slot": "Wrist",
-      "name": "Defense +9",
-      "share": 11.1
-     },
-     {
-      "slot": "Hands",
-      "name": "Spell Power +5 and Armor +32",
-      "share": 66.7
-     },
-     {
-      "slot": "Back",
-      "name": "All Resistances +5",
-      "share": 22.2
-     },
-     {
-      "slot": "Main hand",
-      "name": "Insight",
-      "share": 33.3
-     },
-     {
-      "slot": "Off hand",
-      "name": "Stamina +5",
-      "share": 11.1
-     }
-    ]
-   },
-   {
-    "class": "Paladin",
     "spec": "Protection",
     "role": "tanks",
-    "sample": 10,
+    "sample": 14,
     "gear": [
      {
       "slot": "Head",
-      "name": "Gyth's Skull",
-      "share": 30,
-      "id": 12952
+      "name": "Helm of the Executioner",
+      "share": 28.6,
+      "id": 22411
      },
      {
       "slot": "Neck",
       "name": "Horn of Ve'han",
-      "share": 80,
+      "share": 78.6,
       "id": 275736
      },
      {
       "slot": "Shoulder",
       "name": "Stockade Pauldrons",
-      "share": 40,
+      "share": 35.7,
       "id": 14552
      },
      {
       "slot": "Chest",
       "name": "Deathbone Chestplate",
-      "share": 60,
+      "share": 42.9,
       "id": 14624
      },
      {
       "slot": "Waist",
       "name": "Deathbone Girdle",
-      "share": 50,
+      "share": 42.9,
       "id": 14620
      },
      {
       "slot": "Legs",
       "name": "Deathbone Legguards",
-      "share": 30,
+      "share": 21.4,
       "id": 14623
      },
      {
       "slot": "Feet",
       "name": "Deathbone Sabatons",
-      "share": 60,
+      "share": 50,
       "id": 14621
      },
      {
       "slot": "Wrist",
       "name": "Soulforge Wristguards",
-      "share": 90,
+      "share": 78.6,
       "id": 226985
      },
      {
@@ -7667,49 +8690,49 @@
      {
       "slot": "Ring 1",
       "name": "Ring of Awareness",
-      "share": 50,
+      "share": 42.9,
       "id": 272409
      },
      {
       "slot": "Ring 2",
       "name": "Blood of the Martyr",
-      "share": 40,
+      "share": 21.4,
       "id": 17045
      },
      {
       "slot": "Trinket 1",
       "name": "Defender's Grip Stabilizer",
-      "share": 100,
+      "share": 71.4,
       "id": 272440
      },
      {
       "slot": "Trinket 2",
       "name": "Mark of Tyranny",
-      "share": 70,
+      "share": 42.9,
       "id": 13966
      },
      {
       "slot": "Back",
       "name": "Bloodmoon Cloak",
-      "share": 50,
+      "share": 28.6,
       "id": 12967
      },
      {
       "slot": "Main hand",
-      "name": "Cinderedge Crescent",
-      "share": 30,
-      "id": 280029
+      "name": "Sageblade",
+      "share": 35.7,
+      "id": 22383
      },
      {
       "slot": "Off hand",
       "name": "Draconian Deflector",
-      "share": 30,
+      "share": 35.7,
       "id": 12602
      },
      {
       "slot": "Ranged",
       "name": "Libram of Divinity",
-      "share": 80,
+      "share": 64.3,
       "id": 23201
      }
     ],
@@ -7717,52 +8740,52 @@
      {
       "slot": "Head",
       "name": "Dodge +1%",
-      "share": 10
+      "share": 14.3
      },
      {
       "slot": "Shoulder",
       "name": "All Resistances +5",
-      "share": 10
+      "share": 7.1
      },
      {
       "slot": "Chest",
       "name": "Defense +4 and Stamina +10",
-      "share": 50
+      "share": 71.4
      },
      {
       "slot": "Legs",
       "name": "Defense +4 and Stamina +10",
-      "share": 60
+      "share": 71.4
      },
      {
       "slot": "Feet",
       "name": "Defense +4 and Stamina +10",
-      "share": 50
+      "share": 78.6
      },
      {
       "slot": "Wrist",
       "name": "Defense +9",
-      "share": 90
+      "share": 64.3
      },
      {
       "slot": "Hands",
       "name": "Defense +4 and Stamina +10",
-      "share": 60
+      "share": 78.6
      },
      {
       "slot": "Back",
-      "name": "All Resistances +5",
-      "share": 30
+      "name": "Agility +5",
+      "share": 14.3
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 40
+      "share": 42.9
      },
      {
       "slot": "Off hand",
-      "name": "Thorium Spike (20-30)",
-      "share": 40
+      "name": "Stamina +9",
+      "share": 35.7
      }
     ]
    },
@@ -7770,109 +8793,418 @@
     "class": "Paladin",
     "spec": "Retribution",
     "role": "dps",
-    "sample": 15,
+    "sample": 17,
     "gear": [
      {
       "slot": "Head",
       "name": "Helm of the Executioner",
-      "share": 40,
+      "share": 35.3,
       "id": 22411
      },
      {
       "slot": "Neck",
       "name": "Beads of Ogre Might",
-      "share": 40,
+      "share": 35.3,
       "id": 22150
      },
      {
       "slot": "Shoulder",
       "name": "Soulforge Spaulders",
-      "share": 66.7,
+      "share": 52.9,
       "id": 226969
      },
      {
       "slot": "Chest",
-      "name": "Breastplate of the Chromatic Flight",
-      "share": 33.3,
-      "id": 12895
+      "name": "Timbermaw Tunic",
+      "share": 35.3,
+      "id": 252484
      },
      {
       "slot": "Waist",
       "name": "Soulforge Belt",
-      "share": 86.7,
+      "share": 82.4,
       "id": 226971
      },
      {
       "slot": "Legs",
       "name": "Pristine Scorpid Leggings",
-      "share": 26.7,
+      "share": 35.3,
       "id": 252606
      },
      {
       "slot": "Feet",
       "name": "Soulforge Warboots",
-      "share": 66.7,
+      "share": 47.1,
       "id": 226974
      },
      {
       "slot": "Wrist",
       "name": "Soulforge Bracers",
-      "share": 93.3,
+      "share": 94.1,
       "id": 226970
      },
      {
       "slot": "Hands",
       "name": "Soulforge Gauntlets",
-      "share": 80,
+      "share": 76.5,
       "id": 226975
      },
      {
       "slot": "Ring 1",
       "name": "Magni's Will",
-      "share": 60,
+      "share": 52.9,
       "id": 12548
      },
      {
       "slot": "Ring 2",
       "name": "Channeler's Ring",
-      "share": 40,
+      "share": 35.3,
       "id": 272406
      },
      {
       "slot": "Trinket 1",
       "name": "Blackhand's Breadth",
-      "share": 73.3,
+      "share": 82.4,
       "id": 13965
      },
      {
       "slot": "Trinket 2",
-      "name": "Draconic Infused Emblem",
-      "share": 33.3,
-      "id": 22268
+      "name": "Heart of Wyrmthalak",
+      "share": 41.2,
+      "id": 22321
      },
      {
       "slot": "Back",
       "name": "Arcanoweave Cloak",
-      "share": 53.3,
+      "share": 52.9,
       "id": 272411
      },
      {
       "slot": "Main hand",
       "name": "Blackmaw Chopper",
-      "share": 33.3,
+      "share": 29.4,
       "id": 278669
      },
      {
       "slot": "Ranged",
-      "name": "Libram of Law",
-      "share": 53.3,
-      "id": 272435
+      "name": "Libram of Fervor",
+      "share": 52.9,
+      "id": 23203
      }
     ],
     "enchants": [
      {
       "slot": "Head",
       "name": "Attack Speed +1%",
+      "share": 41.2
+     },
+     {
+      "slot": "Chest",
+      "name": "All Stats +3",
+      "share": 23.5
+     },
+     {
+      "slot": "Legs",
+      "name": "Attack Speed +1%",
+      "share": 35.3
+     },
+     {
+      "slot": "Feet",
+      "name": "Agility +7",
+      "share": 23.5
+     },
+     {
+      "slot": "Wrist",
+      "name": "Spell Power +16",
+      "share": 41.2
+     },
+     {
+      "slot": "Hands",
+      "name": "Strength +10",
+      "share": 41.2
+     },
+     {
+      "slot": "Back",
+      "name": "Agility +5",
+      "share": 52.9
+     },
+     {
+      "slot": "Main hand",
+      "name": "Crusader",
+      "share": 100
+     }
+    ]
+   },
+   {
+    "class": "Priest",
+    "spec": "Holy",
+    "role": "healers",
+    "sample": 29,
+    "gear": [
+     {
+      "slot": "Head",
+      "name": "Bad Hat",
+      "share": 34.5,
+      "id": 260212
+     },
+     {
+      "slot": "Neck",
+      "name": "Animated Chain Necklace",
+      "share": 55.2,
+      "id": 18723
+     },
+     {
+      "slot": "Shoulder",
+      "name": "Mantle of the Scarlet Crusade",
+      "share": 41.4,
+      "id": 22405
+     },
+     {
+      "slot": "Chest",
+      "name": "Robes of the Exalted",
+      "share": 27.6,
+      "id": 13346
+     },
+     {
+      "slot": "Waist",
+      "name": "Devout Belt",
+      "share": 44.8,
+      "id": 16696
+     },
+     {
+      "slot": "Legs",
+      "name": "Devout Skirt",
+      "share": 34.5,
+      "id": 16694
+     },
+     {
+      "slot": "Feet",
+      "name": "Devout Sandals",
+      "share": 62.1,
+      "id": 16691
+     },
+     {
+      "slot": "Wrist",
+      "name": "Devout Bracers",
+      "share": 48.3,
+      "id": 16697
+     },
+     {
+      "slot": "Hands",
+      "name": "Devout Gloves",
+      "share": 51.7,
+      "id": 16692
+     },
+     {
+      "slot": "Ring 1",
+      "name": "Fordring's Seal",
+      "share": 51.7,
+      "id": 16058
+     },
+     {
+      "slot": "Ring 2",
+      "name": "Emerald Flame Ring",
+      "share": 27.6,
+      "id": 18395
+     },
+     {
+      "slot": "Trinket 1",
+      "name": "Serenity Field",
+      "share": 58.6,
+      "id": 272439
+     },
+     {
+      "slot": "Trinket 2",
+      "name": "Royal Seal of Eldre'Thalas",
+      "share": 55.2,
+      "id": 18469
+     },
+     {
+      "slot": "Back",
+      "name": "Hide of the Wild",
+      "share": 51.7,
+      "id": 18510
+     },
+     {
+      "slot": "Main hand",
+      "name": "Masterwork Crimson Hammer",
+      "share": 31,
+      "id": 276404
+     },
+     {
+      "slot": "Off hand",
+      "name": "Penelope's Rose",
+      "share": 41.4,
+      "id": 15805
+     },
+     {
+      "slot": "Ranged",
+      "name": "Ritssyn's Wand of Bad Mojo",
+      "share": 48.3,
+      "id": 22408
+     }
+    ],
+    "enchants": [
+     {
+      "slot": "Head",
+      "name": "Healing and Spell Damage +8",
+      "share": 10.3
+     },
+     {
+      "slot": "Chest",
+      "name": "Intellect +8",
+      "share": 27.6
+     },
+     {
+      "slot": "Legs",
+      "name": "Spell Power +5 and Armor +32",
+      "share": 37.9
+     },
+     {
+      "slot": "Feet",
+      "name": "Speed Increase",
+      "share": 31
+     },
+     {
+      "slot": "Wrist",
+      "name": "Healing Spells +24",
+      "share": 37.9
+     },
+     {
+      "slot": "Hands",
+      "name": "Spell Power +6 and Armor +40",
+      "share": 34.5
+     },
+     {
+      "slot": "Back",
+      "name": "All Resistances +5",
+      "share": 13.8
+     },
+     {
+      "slot": "Main hand",
+      "name": "Insight",
+      "share": 69
+     },
+     {
+      "slot": "Off hand",
+      "name": "Intellect and +5 Spirit +6",
+      "share": 20.7
+     }
+    ]
+   },
+   {
+    "class": "Priest",
+    "spec": "Shadow",
+    "role": "dps",
+    "sample": 15,
+    "gear": [
+     {
+      "slot": "Head",
+      "name": "Spellweaver's Turban",
+      "share": 53.3,
+      "id": 22267
+     },
+     {
+      "slot": "Neck",
+      "name": "Nacreous Shell Necklace",
+      "share": 53.3,
+      "id": 22403
+     },
+     {
+      "slot": "Shoulder",
+      "name": "Sunderseer Mantle",
+      "share": 33.3,
+      "id": 13185
+     },
+     {
+      "slot": "Chest",
+      "name": "Robes of Dark Summons",
+      "share": 46.7,
+      "id": 280057
+     },
+     {
+      "slot": "Waist",
+      "name": "Master's Belt",
+      "share": 33.3,
+      "id": 10255
+     },
+     {
+      "slot": "Legs",
+      "name": "Leggings of Torment",
+      "share": 40,
+      "id": 22342
+     },
+     {
+      "slot": "Feet",
+      "name": "Elegant Boots",
+      "share": 33.3,
+      "id": 10211
+     },
+     {
+      "slot": "Wrist",
+      "name": "Virtuous Wraps",
+      "share": 46.7,
+      "id": 226953
+     },
+     {
+      "slot": "Hands",
+      "name": "Felcloth Gloves",
+      "share": 53.3,
+      "id": 18407
+     },
+     {
+      "slot": "Ring 1",
+      "name": "Songstone of Ironforge",
+      "share": 73.3,
+      "id": 12543
+     },
+     {
+      "slot": "Ring 2",
+      "name": "Bloodclot Band",
+      "share": 33.3,
+      "id": 22257
+     },
+     {
+      "slot": "Trinket 1",
+      "name": "Eye of the Beast",
+      "share": 53.3,
+      "id": 13968
+     },
+     {
+      "slot": "Trinket 2",
+      "name": "Draconic Infused Emblem",
+      "share": 46.7,
+      "id": 22268
+     },
+     {
+      "slot": "Back",
+      "name": "Arcanoweave Cloak",
+      "share": 73.3,
+      "id": 272411
+     },
+     {
+      "slot": "Main hand",
+      "name": "Nanaya's Control Spire",
+      "share": 33.3,
+      "id": 280023
+     },
+     {
+      "slot": "Off hand",
+      "name": "Skull of Burning Shadows",
+      "share": 6.7,
+      "id": 13524
+     },
+     {
+      "slot": "Ranged",
+      "name": "Woestave",
+      "share": 46.7,
+      "id": 20082
+     }
+    ],
+    "enchants": [
+     {
+      "slot": "Head",
+      "name": "Healing and Spell Damage +8",
       "share": 26.7
      },
      {
@@ -7882,352 +9214,38 @@
      },
      {
       "slot": "Chest",
-      "name": "Attack Power +10 and Armor +40",
-      "share": 26.7
-     },
-     {
-      "slot": "Legs",
-      "name": "Attack Speed +1%",
-      "share": 26.7
-     },
-     {
-      "slot": "Feet",
-      "name": "Attack Power +10 and Armor +40",
-      "share": 26.7
-     },
-     {
-      "slot": "Wrist",
-      "name": "Spell Power +16",
-      "share": 40
-     },
-     {
-      "slot": "Hands",
-      "name": "Attack Power +10 and Armor +40",
-      "share": 26.7
-     },
-     {
-      "slot": "Back",
-      "name": "Agility +5",
-      "share": 40
-     },
-     {
-      "slot": "Main hand",
-      "name": "Crusader",
-      "share": 93.3
-     }
-    ]
-   },
-   {
-    "class": "Priest",
-    "spec": "Holy",
-    "role": "healers",
-    "sample": 23,
-    "gear": [
-     {
-      "slot": "Head",
-      "name": "Bad Hat",
-      "share": 34.8,
-      "id": 260212
-     },
-     {
-      "slot": "Neck",
-      "name": "Animated Chain Necklace",
-      "share": 52.2,
-      "id": 18723
-     },
-     {
-      "slot": "Shoulder",
-      "name": "Mantle of the Scarlet Crusade",
-      "share": 47.8,
-      "id": 22405
-     },
-     {
-      "slot": "Chest",
-      "name": "Robes of the Exalted",
-      "share": 26.1,
-      "id": 13346
-     },
-     {
-      "slot": "Waist",
-      "name": "Virtuous Belt",
-      "share": 39.1,
-      "id": 226948
-     },
-     {
-      "slot": "Legs",
-      "name": "Devout Skirt",
-      "share": 34.8,
-      "id": 16694
-     },
-     {
-      "slot": "Feet",
-      "name": "Devout Sandals",
-      "share": 69.6,
-      "id": 16691
-     },
-     {
-      "slot": "Wrist",
-      "name": "Devout Bracers",
-      "share": 47.8,
-      "id": 16697
-     },
-     {
-      "slot": "Hands",
-      "name": "Devout Gloves",
-      "share": 43.5,
-      "id": 16692
-     },
-     {
-      "slot": "Ring 1",
-      "name": "Fordring's Seal",
-      "share": 47.8,
-      "id": 16058
-     },
-     {
-      "slot": "Ring 2",
-      "name": "Emerald Flame Ring",
-      "share": 30.4,
-      "id": 18395
-     },
-     {
-      "slot": "Trinket 1",
-      "name": "Royal Seal of Eldre'Thalas",
-      "share": 56.5,
-      "id": 18469
-     },
-     {
-      "slot": "Trinket 2",
-      "name": "Serenity Field",
-      "share": 56.5,
-      "id": 272439
-     },
-     {
-      "slot": "Back",
-      "name": "Hide of the Wild",
-      "share": 47.8,
-      "id": 18510
-     },
-     {
-      "slot": "Main hand",
-      "name": "Glowing Brightwood Staff",
-      "share": 30.4,
-      "id": 812
-     },
-     {
-      "slot": "Off hand",
-      "name": "Penelope's Rose",
-      "share": 34.8,
-      "id": 15805
-     },
-     {
-      "slot": "Ranged",
-      "name": "Ritssyn's Wand of Bad Mojo",
-      "share": 47.8,
-      "id": 22408
-     }
-    ],
-    "enchants": [
-     {
-      "slot": "Head",
-      "name": "Healing and Spell Damage +8",
-      "share": 13
-     },
-     {
-      "slot": "Chest",
-      "name": "Intellect +8",
-      "share": 30.4
+      "name": "Spell Power +6 and Armor +40",
+      "share": 60
      },
      {
       "slot": "Legs",
       "name": "Spell Power +5 and Armor +32",
-      "share": 39.1
-     },
-     {
-      "slot": "Feet",
-      "name": "Speed Increase",
-      "share": 30.4
-     },
-     {
-      "slot": "Wrist",
-      "name": "Healing Spells +24",
-      "share": 43.5
-     },
-     {
-      "slot": "Hands",
-      "name": "Spell Power +6 and Armor +40",
-      "share": 34.8
-     },
-     {
-      "slot": "Back",
-      "name": "All Resistances +3",
-      "share": 8.7
-     },
-     {
-      "slot": "Main hand",
-      "name": "Insight",
-      "share": 60.9
-     },
-     {
-      "slot": "Off hand",
-      "name": "Intellect and +5 Spirit +6",
-      "share": 17.4
-     }
-    ]
-   },
-   {
-    "class": "Priest",
-    "spec": "Shadow",
-    "role": "dps",
-    "sample": 13,
-    "gear": [
-     {
-      "slot": "Head",
-      "name": "Spellweaver's Turban",
-      "share": 53.8,
-      "id": 22267
-     },
-     {
-      "slot": "Neck",
-      "name": "Nacreous Shell Necklace",
-      "share": 61.5,
-      "id": 22403
-     },
-     {
-      "slot": "Shoulder",
-      "name": "Sunderseer Mantle",
-      "share": 38.5,
-      "id": 13185
-     },
-     {
-      "slot": "Chest",
-      "name": "Robes of Dark Summons",
-      "share": 53.8,
-      "id": 280057
-     },
-     {
-      "slot": "Waist",
-      "name": "Master's Belt",
-      "share": 38.5,
-      "id": 10255
-     },
-     {
-      "slot": "Legs",
-      "name": "Leggings of Torment",
-      "share": 46.2,
-      "id": 22342
-     },
-     {
-      "slot": "Feet",
-      "name": "Elegant Boots",
-      "share": 38.5,
-      "id": 10211
-     },
-     {
-      "slot": "Wrist",
-      "name": "Virtuous Wraps",
-      "share": 53.8,
-      "id": 226953
-     },
-     {
-      "slot": "Hands",
-      "name": "Felcloth Gloves",
-      "share": 61.5,
-      "id": 18407
-     },
-     {
-      "slot": "Ring 1",
-      "name": "Songstone of Ironforge",
-      "share": 76.9,
-      "id": 12543
-     },
-     {
-      "slot": "Ring 2",
-      "name": "Bloodclot Band",
-      "share": 38.5,
-      "id": 22257
-     },
-     {
-      "slot": "Trinket 1",
-      "name": "Eye of the Beast",
-      "share": 53.8,
-      "id": 13968
-     },
-     {
-      "slot": "Trinket 2",
-      "name": "Weakness Analyzer",
-      "share": 53.8,
-      "id": 272438
-     },
-     {
-      "slot": "Back",
-      "name": "Arcanoweave Cloak",
-      "share": 84.6,
-      "id": 272411
-     },
-     {
-      "slot": "Main hand",
-      "name": "Nanaya's Control Spire",
-      "share": 38.5,
-      "id": 280023
-     },
-     {
-      "slot": "Off hand",
-      "name": "Skull of Burning Shadows",
-      "share": 7.7,
-      "id": 13524
-     },
-     {
-      "slot": "Ranged",
-      "name": "Woestave",
-      "share": 46.2,
-      "id": 20082
-     }
-    ],
-    "enchants": [
-     {
-      "slot": "Head",
-      "name": "Healing and Spell Damage +8",
-      "share": 38.5
-     },
-     {
-      "slot": "Shoulder",
-      "name": "Nature Resistance +5",
-      "share": 7.7
-     },
-     {
-      "slot": "Chest",
-      "name": "Spell Power +6 and Armor +40",
-      "share": 69.2
-     },
-     {
-      "slot": "Legs",
-      "name": "Spell Power +5 and Armor +32",
-      "share": 53.8
+      "share": 53.3
      },
      {
       "slot": "Feet",
       "name": "Spell Power +6 and Armor +40",
-      "share": 61.5
+      "share": 53.3
      },
      {
       "slot": "Wrist",
       "name": "Spell Power +16",
-      "share": 76.9
+      "share": 73.3
      },
      {
       "slot": "Hands",
       "name": "Spell Power +6 and Armor +40",
-      "share": 69.2
+      "share": 60
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 23.1
+      "share": 26.7
      },
      {
       "slot": "Main hand",
       "name": "Spell Power +65",
-      "share": 69.2
+      "share": 66.7
      }
     ]
    },
@@ -8392,30 +9410,30 @@
     "class": "Rogue",
     "spec": "Combat",
     "role": "dps",
-    "sample": 10,
+    "sample": 13,
     "gear": [
      {
       "slot": "Head",
       "name": "Ebon Mask",
-      "share": 60,
+      "share": 46.2,
       "id": 19984
      },
      {
       "slot": "Neck",
       "name": "Mark of Fordring",
-      "share": 90,
+      "share": 84.6,
       "id": 15411
      },
      {
       "slot": "Shoulder",
       "name": "Grimstitch Spaulders",
-      "share": 50,
+      "share": 53.8,
       "id": 280876
      },
      {
       "slot": "Chest",
       "name": "Cadaverous Armor",
-      "share": 60,
+      "share": 53.8,
       "id": 14637
      },
      {
@@ -8427,73 +9445,73 @@
      {
       "slot": "Legs",
       "name": "Blademaster Leggings",
-      "share": 60,
+      "share": 46.2,
       "id": 12963
      },
      {
       "slot": "Feet",
       "name": "Shadowcraft Boots",
-      "share": 70,
+      "share": 69.2,
       "id": 16711
      },
      {
       "slot": "Wrist",
       "name": "Shadowcraft Bracers",
-      "share": 60,
+      "share": 61.5,
       "id": 16710
      },
      {
       "slot": "Hands",
       "name": "Shadowcraft Gloves",
-      "share": 60,
+      "share": 53.8,
       "id": 16712
      },
      {
       "slot": "Ring 1",
       "name": "Cutthroat's Signet",
-      "share": 70,
+      "share": 69.2,
       "id": 272408
      },
      {
       "slot": "Ring 2",
       "name": "Tracker's Signet of Ferocity",
-      "share": 50,
+      "share": 53.8,
       "id": 275972
      },
      {
       "slot": "Trinket 1",
       "name": "Blackhand's Breadth",
-      "share": 90,
+      "share": 84.6,
       "id": 13965
      },
      {
       "slot": "Trinket 2",
       "name": "Cleansed Vilebranch Medallion",
-      "share": 60,
+      "share": 53.8,
       "id": 270275
      },
      {
       "slot": "Back",
       "name": "Omenfur Pelt",
-      "share": 60,
+      "share": 53.8,
       "id": 278962
      },
      {
       "slot": "Main hand",
       "name": "Dal'Rend's Sacred Charge",
-      "share": 70,
+      "share": 61.5,
       "id": 12940
      },
      {
       "slot": "Off hand",
       "name": "Dal'Rend's Tribal Guardian",
-      "share": 70,
+      "share": 53.8,
       "id": 12939
      },
      {
       "slot": "Ranged",
       "name": "Satyr's Bow",
-      "share": 60,
+      "share": 53.8,
       "id": 18323
      }
     ],
@@ -8501,47 +9519,47 @@
      {
       "slot": "Head",
       "name": "Agility +8",
-      "share": 20
+      "share": 23.1
      },
      {
       "slot": "Chest",
       "name": "Attack Power +8 and Armor +32",
-      "share": 70
+      "share": 61.5
      },
      {
       "slot": "Legs",
       "name": "Attack Power +8 and Armor +32",
-      "share": 70
+      "share": 53.8
      },
      {
       "slot": "Feet",
       "name": "Agility +5",
-      "share": 90
+      "share": 84.6
      },
      {
       "slot": "Wrist",
       "name": "Agility +9",
-      "share": 90
+      "share": 76.9
      },
      {
       "slot": "Hands",
       "name": "Agility +10",
-      "share": 90
+      "share": 100
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 20
+      "share": 23.1
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 90
+      "share": 92.3
      },
      {
       "slot": "Off hand",
       "name": "Crusader",
-      "share": 20
+      "share": 30.8
      }
     ]
    },
@@ -8549,18 +9567,18 @@
     "class": "Rogue",
     "spec": "Subtlety",
     "role": "dps",
-    "sample": 5,
+    "sample": 10,
     "gear": [
      {
       "slot": "Head",
-      "name": "Darkmantle Cap",
-      "share": 40,
-      "id": 226829
+      "name": "Grimstitch Mask",
+      "share": 50,
+      "id": 280877
      },
      {
       "slot": "Neck",
       "name": "Mark of Fordring",
-      "share": 80,
+      "share": 60,
       "id": 15411
      },
      {
@@ -8571,20 +9589,20 @@
      },
      {
       "slot": "Chest",
-      "name": "Cadaverous Armor",
+      "name": "Dawn Armor",
       "share": 40,
-      "id": 14637
+      "id": 252483
      },
      {
       "slot": "Waist",
       "name": "Assassin's Waistguard",
-      "share": 100,
+      "share": 70,
       "id": 272395
      },
      {
       "slot": "Legs",
       "name": "Devilsaur Leggings",
-      "share": 80,
+      "share": 60,
       "id": 15062
      },
      {
@@ -8595,63 +9613,63 @@
      },
      {
       "slot": "Wrist",
-      "name": "Shadowcraft Bracers",
+      "name": "Darkmantle Bracers",
       "share": 60,
-      "id": 16710
+      "id": 226830
      },
      {
       "slot": "Hands",
       "name": "Devilsaur Gauntlets",
-      "share": 60,
+      "share": 50,
       "id": 15063
      },
      {
       "slot": "Ring 1",
       "name": "Cutthroat's Signet",
-      "share": 80,
+      "share": 70,
       "id": 272408
      },
      {
       "slot": "Ring 2",
       "name": "Painweaver Band",
-      "share": 60,
+      "share": 40,
       "id": 13098
      },
      {
       "slot": "Trinket 1",
-      "name": "Blackhand's Breadth",
-      "share": 80,
-      "id": 13965
+      "name": "Hand of Justice",
+      "share": 60,
+      "id": 11815
      },
      {
       "slot": "Trinket 2",
-      "name": "Hand of Justice",
+      "name": "Blackhand's Breadth",
       "share": 40,
-      "id": 11815
+      "id": 13965
      },
      {
       "slot": "Back",
       "name": "Howler's Furs",
-      "share": 60,
+      "share": 30,
       "id": 272414
      },
      {
       "slot": "Main hand",
       "name": "Dal'Rend's Sacred Charge",
-      "share": 60,
+      "share": 50,
       "id": 12940
      },
      {
       "slot": "Off hand",
       "name": "Dal'Rend's Tribal Guardian",
-      "share": 60,
+      "share": 50,
       "id": 12939
      },
      {
       "slot": "Ranged",
-      "name": "Houndmaster's Rifle",
-      "share": 40,
-      "id": 11629
+      "name": "Blackcrow",
+      "share": 20,
+      "id": 12651
      }
     ],
     "enchants": [
@@ -8663,42 +9681,47 @@
      {
       "slot": "Chest",
       "name": "All Stats +3",
-      "share": 60
+      "share": 40
      },
      {
       "slot": "Legs",
-      "name": "Attack Power +6 and Armor +24",
-      "share": 40
-     },
-     {
-      "slot": "Feet",
-      "name": "Attack Power +8 and Armor +32",
-      "share": 40
-     },
-     {
-      "slot": "Wrist",
-      "name": "Agility +9",
+      "name": "Attack Power +10 and Armor +40",
       "share": 20
      },
      {
+      "slot": "Feet",
+      "name": "Agility +7",
+      "share": 30
+     },
+     {
+      "slot": "Wrist",
+      "name": "Agility +7",
+      "share": 30
+     },
+     {
       "slot": "Hands",
-      "name": "Attack Power +6 and Armor +24",
-      "share": 40
+      "name": "Agility +10",
+      "share": 60
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 40
+      "share": 70
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 80
+      "share": 90
      },
      {
       "slot": "Off hand",
       "name": "Crusader",
-      "share": 80
+      "share": 70
+     },
+     {
+      "slot": "Ranged",
+      "name": "Scope (+2 Damage)",
+      "share": 10
      }
     ]
    },
@@ -8706,72 +9729,72 @@
     "class": "Shaman",
     "spec": "Enhancement",
     "role": "dps",
-    "sample": 14,
+    "sample": 15,
     "gear": [
      {
       "slot": "Head",
       "name": "Skyfury Helm",
-      "share": 71.4,
+      "share": 66.7,
       "id": 20134
      },
      {
       "slot": "Neck",
       "name": "Riptide Pendant",
-      "share": 42.9,
+      "share": 46.7,
       "id": 278933
      },
      {
       "slot": "Shoulder",
       "name": "Spaulders of The Five Thunders",
-      "share": 64.3,
+      "share": 60,
       "id": 227019
      },
      {
       "slot": "Chest",
       "name": "Timbermaw Tunic",
-      "share": 78.6,
+      "share": 80,
       "id": 252484
      },
      {
       "slot": "Waist",
       "name": "Girdle of The Five Thunders",
-      "share": 78.6,
+      "share": 80,
       "id": 227018
      },
      {
       "slot": "Legs",
       "name": "Pristine Scorpid Leggings",
-      "share": 57.1,
+      "share": 53.3,
       "id": 252606
      },
      {
       "slot": "Feet",
       "name": "Treads of The Five Thunders",
-      "share": 57.1,
+      "share": 53.3,
       "id": 227023
      },
      {
       "slot": "Wrist",
       "name": "Bands of The Five Thunders",
-      "share": 85.7,
+      "share": 86.7,
       "id": 227017
      },
      {
       "slot": "Hands",
       "name": "Fists of The Five Thunders",
-      "share": 78.6,
+      "share": 73.3,
       "id": 227022
      },
      {
       "slot": "Ring 1",
       "name": "Ring of Feral Hunger",
-      "share": 57.1,
+      "share": 60,
       "id": 279512
      },
      {
       "slot": "Ring 2",
       "name": "Engraved Band",
-      "share": 42.9,
+      "share": 40,
       "id": 260219
      },
      {
@@ -8783,25 +9806,25 @@
      {
       "slot": "Trinket 2",
       "name": "Adaptive Combat Assistant",
-      "share": 57.1,
+      "share": 60,
       "id": 272437
      },
      {
       "slot": "Back",
       "name": "Arcanoweave Cloak",
-      "share": 71.4,
+      "share": 73.3,
       "id": 272411
      },
      {
       "slot": "Main hand",
       "name": "Brain Hacker",
-      "share": 57.1,
+      "share": 60,
       "id": 1263
      },
      {
       "slot": "Ranged",
       "name": "Totem of Elders",
-      "share": 35.7,
+      "share": 33.3,
       "id": 278963
      }
     ],
@@ -8809,42 +9832,42 @@
      {
       "slot": "Head",
       "name": "Strength +8",
-      "share": 50
+      "share": 46.7
      },
      {
       "slot": "Chest",
       "name": "All Stats +3",
-      "share": 50
+      "share": 53.3
      },
      {
       "slot": "Legs",
       "name": "Strength +8",
-      "share": 42.9
+      "share": 40
      },
      {
       "slot": "Feet",
       "name": "Speed Increase",
-      "share": 57.1
+      "share": 60
      },
      {
       "slot": "Wrist",
       "name": "Strength +9",
-      "share": 64.3
+      "share": 66.7
      },
      {
       "slot": "Hands",
       "name": "Strength +10",
-      "share": 64.3
+      "share": 66.7
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 78.6
+      "share": 80
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 92.9
+      "share": 93.3
      }
     ]
    },
@@ -8852,161 +9875,161 @@
     "class": "Shaman",
     "spec": "Restoration",
     "role": "healers",
-    "sample": 7,
+    "sample": 9,
     "gear": [
      {
       "slot": "Head",
       "name": "Horns of Eranikus",
-      "share": 28.6,
+      "share": 22.2,
       "id": 10833
      },
      {
       "slot": "Neck",
       "name": "Tooth of Gnarr",
-      "share": 57.1,
+      "share": 44.4,
       "id": 13141
      },
      {
       "slot": "Shoulder",
       "name": "Mantle of The Five Thunders",
-      "share": 28.6,
+      "share": 22.2,
       "id": 227011
      },
      {
       "slot": "Chest",
       "name": "Frostfang Mail Vest",
-      "share": 42.9,
+      "share": 33.3,
       "id": 280013
      },
      {
       "slot": "Waist",
       "name": "Devout Belt",
-      "share": 28.6,
+      "share": 22.2,
       "id": 16696
      },
      {
       "slot": "Legs",
       "name": "Leggings of The Five Thunders",
-      "share": 28.6,
+      "share": 22.2,
       "id": 227012
      },
      {
       "slot": "Feet",
       "name": "Devout Sandals",
-      "share": 28.6,
+      "share": 22.2,
       "id": 16691
      },
      {
       "slot": "Wrist",
       "name": "Bracers of The Five Thunders",
-      "share": 42.9,
+      "share": 33.3,
       "id": 227009
      },
      {
       "slot": "Hands",
-      "name": "Grasp of The Five Thunders",
-      "share": 28.6,
-      "id": 227014
+      "name": "Gilded Gauntlets",
+      "share": 33.3,
+      "id": 13244
      },
      {
       "slot": "Ring 1",
       "name": "Fordring's Seal",
-      "share": 28.6,
+      "share": 44.4,
       "id": 16058
      },
      {
       "slot": "Ring 2",
       "name": "Jereman's Bauble",
-      "share": 28.6,
+      "share": 33.3,
       "id": 275738
      },
      {
       "slot": "Trinket 1",
       "name": "Royal Seal of Eldre'Thalas",
-      "share": 57.1,
+      "share": 66.7,
       "id": 18471
      },
      {
       "slot": "Trinket 2",
       "name": "Serenity Field",
-      "share": 42.9,
+      "share": 44.4,
       "id": 272439
      },
      {
       "slot": "Back",
       "name": "Archivist Cape",
-      "share": 28.6,
+      "share": 22.2,
       "id": 13386
      },
      {
       "slot": "Main hand",
-      "name": "Argent Crusader",
-      "share": 28.6,
-      "id": 13249
+      "name": "Gift of the Elven Magi",
+      "share": 44.4,
+      "id": 13360
      },
      {
       "slot": "Off hand",
       "name": "Penelope's Rose",
-      "share": 28.6,
+      "share": 22.2,
       "id": 15805
      },
      {
       "slot": "Ranged",
       "name": "Totem of Sustaining",
-      "share": 57.1,
+      "share": 55.6,
       "id": 23200
      }
     ],
     "enchants": [
      {
       "slot": "Head",
-      "name": "Intellect +8",
-      "share": 14.3
+      "name": "Healing and Spell Damage +8",
+      "share": 11.1
      },
      {
       "slot": "Shoulder",
       "name": "Nature Resistance +5",
-      "share": 14.3
+      "share": 11.1
      },
      {
       "slot": "Chest",
       "name": "Intellect +10",
-      "share": 57.1
+      "share": 55.6
      },
      {
       "slot": "Legs",
       "name": "Spell Power +5 and Armor +32",
-      "share": 28.6
+      "share": 33.3
      },
      {
       "slot": "Feet",
-      "name": "Spell Power +6 and Armor +40",
-      "share": 28.6
+      "name": "Spell Power +5 and Armor +32",
+      "share": 22.2
      },
      {
       "slot": "Wrist",
       "name": "Intellect +5",
-      "share": 28.6
+      "share": 22.2
      },
      {
       "slot": "Hands",
       "name": "Haste +1%",
-      "share": 28.6
+      "share": 33.3
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 14.3
+      "share": 33.3
      },
      {
       "slot": "Main hand",
       "name": "Insight",
-      "share": 71.4
+      "share": 77.8
      },
      {
       "slot": "Off hand",
       "name": "Intellect and +5 Spirit +6",
-      "share": 14.3
+      "share": 11.1
      }
     ]
    },
@@ -9014,156 +10037,156 @@
     "class": "Warlock",
     "spec": "Affliction",
     "role": "dps",
-    "sample": 20,
+    "sample": 22,
     "gear": [
      {
       "slot": "Head",
-      "name": "Spellweaver's Turban",
-      "share": 30,
-      "id": 22267
+      "name": "Shawl of the Seventh Vision",
+      "share": 31.8,
+      "id": 279484
      },
      {
       "slot": "Neck",
       "name": "Anastari Heirloom",
-      "share": 40,
+      "share": 45.5,
       "id": 18728
      },
      {
       "slot": "Shoulder",
       "name": "Burial Shawl",
-      "share": 45,
+      "share": 45.5,
       "id": 18681
      },
      {
       "slot": "Chest",
       "name": "Robe of Everlasting Night",
-      "share": 50,
+      "share": 54.5,
       "id": 18385
      },
      {
       "slot": "Waist",
-      "name": "Dreadmist Belt",
-      "share": 30,
-      "id": 16702
+      "name": "Clutch of Andros",
+      "share": 27.3,
+      "id": 13956
      },
      {
       "slot": "Legs",
       "name": "Dreadmist Leggings",
-      "share": 40,
+      "share": 45.5,
       "id": 16699
      },
      {
       "slot": "Feet",
       "name": "Maleki's Footwraps",
-      "share": 45,
+      "share": 50,
       "id": 18735
      },
      {
       "slot": "Wrist",
       "name": "Dreadmist Bracers",
-      "share": 55,
+      "share": 54.5,
       "id": 16703
      },
      {
       "slot": "Hands",
       "name": "Dreadmist Wraps",
-      "share": 50,
+      "share": 45.5,
       "id": 16705
      },
      {
       "slot": "Ring 1",
       "name": "Songstone of Ironforge",
-      "share": 85,
+      "share": 86.4,
       "id": 12543
      },
      {
       "slot": "Ring 2",
       "name": "Blood of the Martyr",
-      "share": 55,
+      "share": 59.1,
       "id": 17045
      },
      {
       "slot": "Trinket 1",
+      "name": "Abyss Shard",
+      "share": 50,
+      "id": 20534
+     },
+     {
+      "slot": "Trinket 2",
       "name": "Eye of the Beast",
       "share": 50,
       "id": 13968
      },
      {
-      "slot": "Trinket 2",
-      "name": "Weakness Analyzer",
-      "share": 50,
-      "id": 272438
-     },
-     {
       "slot": "Back",
       "name": "Arcanoweave Cloak",
-      "share": 85,
+      "share": 81.8,
       "id": 272411
      },
      {
       "slot": "Main hand",
       "name": "Witchblade",
-      "share": 50,
+      "share": 45.5,
       "id": 13964
      },
      {
       "slot": "Off hand",
       "name": "Spirit of Aquementas",
-      "share": 55,
+      "share": 59.1,
       "id": 11904
      },
      {
       "slot": "Ranged",
-      "name": "Bonecreeper Stylus",
-      "share": 40,
-      "id": 13938
+      "name": "Lethtendris's Wand",
+      "share": 45.5,
+      "id": 18301
      }
     ],
     "enchants": [
      {
       "slot": "Head",
       "name": "Healing and Spell Damage +8",
-      "share": 15
+      "share": 13.6
      },
      {
       "slot": "Shoulder",
       "name": "Nature Resistance +5",
-      "share": 5
+      "share": 9.1
      },
      {
       "slot": "Chest",
       "name": "Spell Power +6 and Armor +40",
-      "share": 75
+      "share": 81.8
      },
      {
       "slot": "Legs",
       "name": "Spell Power +6 and Armor +40",
-      "share": 75
+      "share": 72.7
      },
      {
       "slot": "Feet",
       "name": "Spell Power +6 and Armor +40",
-      "share": 70
+      "share": 63.6
      },
      {
       "slot": "Wrist",
       "name": "Spell Power +16",
-      "share": 30
+      "share": 27.3
      },
      {
       "slot": "Hands",
       "name": "Spell Power +6 and Armor +40",
-      "share": 85
+      "share": 81.8
      },
      {
       "slot": "Back",
       "name": "All Resistances +5",
-      "share": 45
+      "share": 50
      },
      {
       "slot": "Main hand",
       "name": "Spell Power +65",
-      "share": 25
+      "share": 27.3
      }
     ]
    },
@@ -9171,7 +10194,7 @@
     "class": "Warrior",
     "spec": "Arms",
     "role": "dps",
-    "sample": 4,
+    "sample": 3,
     "gear": [
      {
       "slot": "Head",
@@ -9187,20 +10210,20 @@
      },
      {
       "slot": "Shoulder",
-      "name": "Premier Plate Pauldrons",
-      "share": 75,
-      "id": 272741
+      "name": "Premier Marshal's Plate Shoulderguards",
+      "share": 33.3,
+      "id": 272789
      },
      {
       "slot": "Chest",
       "name": "Dynastic Breastplate",
-      "share": 75,
+      "share": 66.7,
       "id": 279486
      },
      {
       "slot": "Waist",
       "name": "Valiant's Waistguard",
-      "share": 75,
+      "share": 66.7,
       "id": 272403
      },
      {
@@ -9211,9 +10234,9 @@
      },
      {
       "slot": "Feet",
-      "name": "Ribsteel Footguards",
-      "share": 75,
-      "id": 13259
+      "name": "Earthshaker Sabatons",
+      "share": 33.3,
+      "id": 278961
      },
      {
       "slot": "Wrist",
@@ -9236,7 +10259,7 @@
      {
       "slot": "Ring 2",
       "name": "Cutthroat's Signet",
-      "share": 75,
+      "share": 66.7,
       "id": 272408
      },
      {
@@ -9254,7 +10277,7 @@
      {
       "slot": "Back",
       "name": "Cape of the Black Baron",
-      "share": 75,
+      "share": 66.7,
       "id": 13340
      },
      {
@@ -9264,52 +10287,58 @@
       "id": 647
      },
      {
+      "slot": "Off hand",
+      "name": "Draconian Deflector",
+      "share": 33.3,
+      "id": 12602
+     },
+     {
       "slot": "Ranged",
-      "name": "Deep Jungle Rifle",
-      "share": 75,
-      "id": 280020
+      "name": "Bloodseeker",
+      "share": 33.3,
+      "id": 19107
      }
     ],
     "enchants": [
      {
       "slot": "Head",
       "name": "Haste +4",
-      "share": 25
+      "share": 33.3
      },
      {
       "slot": "Chest",
       "name": "All Stats +3",
-      "share": 25
+      "share": 33.3
      },
      {
       "slot": "Legs",
       "name": "Attack Power +8 and Armor +32",
-      "share": 75
+      "share": 66.7
      },
      {
       "slot": "Feet",
       "name": "Attack Power +8 and Armor +32",
-      "share": 75
+      "share": 33.3
      },
      {
       "slot": "Wrist",
       "name": "Strength +5",
-      "share": 25
+      "share": 33.3
      },
      {
       "slot": "Hands",
       "name": "Attack Power +8 and Armor +32",
-      "share": 75
+      "share": 66.7
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 25
+      "share": 33.3
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 100
+      "share": 133.3
      }
     ]
    },
@@ -9317,108 +10346,108 @@
     "class": "Warrior",
     "spec": "Fury",
     "role": "dps",
-    "sample": 13,
+    "sample": 15,
     "gear": [
      {
       "slot": "Head",
       "name": "Lionheart Helm",
-      "share": 76.9,
+      "share": 86.7,
       "id": 12640
      },
      {
       "slot": "Neck",
       "name": "Mark of Fordring",
-      "share": 61.5,
+      "share": 60,
       "id": 15411
      },
      {
       "slot": "Shoulder",
       "name": "Truestrike Shoulders",
-      "share": 46.2,
+      "share": 40,
       "id": 12927
      },
      {
       "slot": "Chest",
       "name": "Timbermaw Tunic",
-      "share": 69.2,
+      "share": 73.3,
       "id": 252484
      },
      {
       "slot": "Waist",
       "name": "Valiant's Waistguard",
-      "share": 61.5,
+      "share": 53.3,
       "id": 272403
      },
      {
       "slot": "Legs",
       "name": "Devilsaur Leggings",
-      "share": 76.9,
+      "share": 80,
       "id": 15062
      },
      {
       "slot": "Feet",
       "name": "Battleboots of Heroism",
-      "share": 30.8,
+      "share": 26.7,
       "id": 226857
      },
      {
       "slot": "Wrist",
       "name": "Battleborn Armbraces",
-      "share": 38.5,
+      "share": 46.7,
       "id": 12936
      },
      {
       "slot": "Hands",
       "name": "Devilsaur Gauntlets",
-      "share": 76.9,
+      "share": 86.7,
       "id": 15063
      },
      {
       "slot": "Ring 1",
-      "name": "Magni's Will",
-      "share": 69.2,
-      "id": 12548
+      "name": "Cutthroat's Signet",
+      "share": 53.3,
+      "id": 272408
      },
      {
       "slot": "Ring 2",
-      "name": "Cutthroat's Signet",
-      "share": 53.8,
-      "id": 272408
+      "name": "Magni's Will",
+      "share": 53.3,
+      "id": 12548
      },
      {
       "slot": "Trinket 1",
       "name": "Blackhand's Breadth",
-      "share": 76.9,
+      "share": 80,
       "id": 13965
      },
      {
       "slot": "Trinket 2",
       "name": "Heart of Wyrmthalak",
-      "share": 46.2,
+      "share": 53.3,
       "id": 22321
      },
      {
       "slot": "Back",
       "name": "Howler's Furs",
-      "share": 61.5,
+      "share": 60,
       "id": 272414
      },
      {
       "slot": "Main hand",
-      "name": "Dal'Rend's Sacred Charge",
-      "share": 30.8,
-      "id": 12940
+      "name": "Persuader",
+      "share": 26.7,
+      "id": 22384
      },
      {
       "slot": "Off hand",
       "name": "Dal'Rend's Tribal Guardian",
-      "share": 38.5,
+      "share": 26.7,
       "id": 12939
      },
      {
       "slot": "Ranged",
       "name": "Bloodseeker",
-      "share": 53.8,
+      "share": 53.3,
       "id": 19107
      }
     ],
@@ -9426,52 +10455,52 @@
      {
       "slot": "Head",
       "name": "Attack Speed +1%",
-      "share": 30.8
+      "share": 46.7
      },
      {
       "slot": "Chest",
       "name": "All Stats +3",
-      "share": 30.8
+      "share": 46.7
      },
      {
       "slot": "Legs",
       "name": "Attack Speed +1%",
-      "share": 30.8
+      "share": 33.3
      },
      {
       "slot": "Feet",
       "name": "Attack Power +10 and Armor +40",
-      "share": 30.8
+      "share": 33.3
      },
      {
       "slot": "Wrist",
       "name": "Strength +7",
-      "share": 38.5
+      "share": 40
      },
      {
       "slot": "Hands",
       "name": "Strength +10",
-      "share": 53.8
+      "share": 46.7
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 46.2
+      "share": 53.3
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 84.6
+      "share": 93.3
      },
      {
       "slot": "Off hand",
       "name": "Crusader",
-      "share": 69.2
+      "share": 80
      },
      {
       "slot": "Ranged",
       "name": "Scope (+1 Damage)",
-      "share": 7.7
+      "share": 6.7
      }
     ]
    },
@@ -9479,108 +10508,108 @@
     "class": "Warrior",
     "spec": "Protection",
     "role": "tanks",
-    "sample": 33,
+    "sample": 45,
     "gear": [
      {
       "slot": "Head",
       "name": "Helm of the Executioner",
-      "share": 27.3,
+      "share": 28.9,
       "id": 22411
      },
      {
       "slot": "Neck",
       "name": "Horn of Ve'han",
-      "share": 75.8,
+      "share": 77.8,
       "id": 275736
      },
      {
       "slot": "Shoulder",
       "name": "Pauldrons of Heroism",
-      "share": 33.3,
+      "share": 26.7,
       "id": 226867
      },
      {
       "slot": "Chest",
-      "name": "Breastplate of Valor",
-      "share": 18.2,
-      "id": 16730
+      "name": "Kromcrush's Chestplate",
+      "share": 20,
+      "id": 18503
      },
      {
       "slot": "Waist",
-      "name": "Waistguard of Heroism",
-      "share": 33.3,
-      "id": 226866
+      "name": "Belt of Valor",
+      "share": 26.7,
+      "id": 16736
      },
      {
       "slot": "Legs",
-      "name": "Legguards of Heroism",
-      "share": 21.2,
-      "id": 226868
+      "name": "Legplates of Vigilance",
+      "share": 20,
+      "id": 22328
      },
      {
       "slot": "Feet",
       "name": "Sabatons of Heroism",
-      "share": 33.3,
+      "share": 26.7,
       "id": 226871
      },
      {
       "slot": "Wrist",
       "name": "Wristguards of Heroism",
-      "share": 69.7,
+      "share": 60,
       "id": 226865
      },
      {
       "slot": "Hands",
       "name": "Handguards of Heroism",
-      "share": 48.5,
+      "share": 37.8,
       "id": 226870
      },
      {
       "slot": "Ring 1",
       "name": "Cutthroat's Signet",
-      "share": 39.4,
+      "share": 33.3,
       "id": 272408
      },
      {
       "slot": "Ring 2",
       "name": "Ring of Awareness",
-      "share": 27.3,
+      "share": 26.7,
       "id": 272409
      },
      {
       "slot": "Trinket 1",
       "name": "Defender's Grip Stabilizer",
-      "share": 36.4,
+      "share": 37.8,
       "id": 272440
      },
      {
       "slot": "Trinket 2",
-      "name": "Mark of Tyranny",
-      "share": 30.3,
-      "id": 13966
+      "name": "Adaptive Combat Assistant",
+      "share": 31.1,
+      "id": 272437
      },
      {
       "slot": "Back",
       "name": "Stalwart Cloak",
-      "share": 39.4,
+      "share": 35.6,
       "id": 272415
      },
      {
       "slot": "Main hand",
       "name": "Scaleguard Scimitar",
-      "share": 24.2,
+      "share": 22.2,
       "id": 280022
      },
      {
       "slot": "Off hand",
       "name": "Draconian Deflector",
-      "share": 54.5,
+      "share": 51.1,
       "id": 12602
      },
      {
       "slot": "Ranged",
       "name": "Satyr's Bow",
-      "share": 33.3,
+      "share": 28.9,
       "id": 18323
      }
     ],
@@ -9588,57 +10617,57 @@
      {
       "slot": "Head",
       "name": "Health +39",
-      "share": 18.2
+      "share": 22.2
      },
      {
       "slot": "Shoulder",
       "name": "Fire Resistance +2",
-      "share": 9.1
+      "share": 6.7
      },
      {
       "slot": "Chest",
-      "name": "Health +10",
-      "share": 33.3
+      "name": "Defense +4 and Stamina +10",
+      "share": 37.8
      },
      {
       "slot": "Legs",
-      "name": "Stamina +5 and Armor +40",
+      "name": "Defense +4 and Stamina +10",
       "share": 33.3
      },
      {
       "slot": "Feet",
-      "name": "Speed Increase",
-      "share": 27.3
+      "name": "Defense +4 and Stamina +10",
+      "share": 33.3
      },
      {
       "slot": "Wrist",
       "name": "Defense +9",
-      "share": 36.4
+      "share": 37.8
      },
      {
       "slot": "Hands",
-      "name": "Stamina +5 and Armor +40",
-      "share": 27.3
+      "name": "Defense +4 and Stamina +10",
+      "share": 31.1
      },
      {
       "slot": "Back",
       "name": "Agility +5",
-      "share": 24.2
+      "share": 24.4
      },
      {
       "slot": "Main hand",
       "name": "Crusader",
-      "share": 84.8
+      "share": 84.4
      },
      {
       "slot": "Off hand",
       "name": "Stamina +5",
-      "share": 42.4
+      "share": 37.8
      },
      {
       "slot": "Ranged",
       "name": "Scope (+1 Damage)",
-      "share": 6.1
+      "share": 4.4
      }
     ]
    }

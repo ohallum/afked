@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"afked/internal/intel"
 	"afked/internal/sources"
@@ -2123,8 +2124,54 @@ var reUpdateTitle = regexp.MustCompile(`(?i)\b(patch(es)?( notes)?|hotfix(es)?|u
 // hotfixes are Wowhead's), in the stories or the developer's recent posts.
 // cardable: a story TopPatch's first pass would take (an update-titled,
 // dated post that isn't a video, trailer, store page, esports or junk).
-func cardable(s Story) bool {
-	if s.OtherTitle || s.Sponsored || s.Published.IsZero() || isVideo(s) || !reUpdateTitle.MatchString(s.Title) || Junk(s) {
+// updateTitle: the post is about an update of the game: its title says so
+// (reUpdateTitle), or it is the developer's own named content update.
+func updateTitle(s Story, game string) bool {
+	return reUpdateTitle.MatchString(s.Title) || NamedUpdate(s.Item, game)
+}
+
+// reVersionParen: "COSMOS (7.0)", an update's version in brackets at the end.
+var reVersionParen = regexp.MustCompile(`\(v?\d+\.\d+(\.\d+)*\)\s*$`)
+
+// NamedUpdate: the developer's own post announcing a named content update
+// of this game (v0.95.0, No Man's Sky: "Introducing. No Man's Sky:
+// FORSAKEN", "A complete overhaul to space arrives in the form of No Man's
+// Sky COSMOS (7.0)" were filed as news, so its Latest update card said "No
+// patch feed"). Official posts only, naming the game: right after
+// "Introducing", or followed by the update's name and its version in
+// brackets. "Introducing Cloud Play" (Roblox) names no game: not one.
+func NamedUpdate(it sources.Item, game string) bool {
+	if !it.Official || strings.TrimSpace(game) == "" || intel.TypeOf(it) == intel.TypePlatform {
+		return false // "Introducing Roblox Archives (.rbx)" is tooling
+	}
+	t, g := updateWords(it.Title), updateWords(game)
+	if g == "" {
+		return false
+	}
+	if rest, ok := strings.CutPrefix(t, "introducing "); ok && strings.HasPrefix(rest, g+" ") {
+		return true
+	}
+	return reVersionParen.MatchString(it.Title) && strings.Contains(" "+t+" ", " "+g+" ")
+}
+
+// updateWords: lower-case words, punctuation as spaces ("Introducing. No
+// Man's Sky: FORSAKEN" → "introducing no mans sky forsaken").
+func updateWords(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(s) {
+		switch {
+		case r == '\'' || r == '’':
+		case unicode.IsLetter(r) || unicode.IsDigit(r):
+			b.WriteRune(r)
+		default:
+			b.WriteRune(' ')
+		}
+	}
+	return strings.Join(strings.Fields(b.String()), " ")
+}
+
+func cardable(s Story, game string) bool {
+	if s.OtherTitle || s.Sponsored || s.Published.IsZero() || isVideo(s) || !updateTitle(s, game) || Junk(s) {
 		return false
 	}
 	switch intel.TypeOf(s.Item) {
@@ -2145,7 +2192,7 @@ func (b Briefing) TopPatch() *Story {
 		}
 		for i := range list {
 			s := &list[i]
-			if s.OtherTitle || s.Sponsored || s.Published.IsZero() || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) || Junk(*s) {
+			if s.OtherTitle || s.Sponsored || s.Published.IsZero() || isVideo(*s) || !updateTitle(*s, b.GameName) || Junk(*s) {
 				continue
 			}
 			switch intel.TypeOf(s.Item) {
@@ -2170,7 +2217,7 @@ func (b Briefing) TopPatch() *Story {
 		for _, list := range [][]Story{b.Stories, b.Announced} {
 			for i := range list {
 				s := &list[i]
-				if s.OtherTitle || s.Sponsored || isVideo(*s) || !reUpdateTitle.MatchString(s.Title) || !sameGamePost(*s, *best) {
+				if s.OtherTitle || s.Sponsored || isVideo(*s) || !updateTitle(*s, b.GameName) || !sameGamePost(*s, *best) {
 					continue
 				}
 				// Within two days, the post naming more changes: clearly more

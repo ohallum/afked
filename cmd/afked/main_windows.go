@@ -46,7 +46,7 @@ import (
 )
 
 var (
-	version = "0.94.9"
+	version = "0.95.0"
 	commit  = "unknown" // set by the build: -X main.commit=<sha>
 )
 
@@ -319,7 +319,7 @@ func main() {
 		XP: a.XPState, XPGain: a.XPGain, XPEquip: a.XPEquip, XPUnequip: a.XPUnequip, XPPrestige: a.XPPrestige, XPCelebrations: a.XPCelebrations, Shared: a.Shared, Activity: a.Activity}
 	// Build Lab (ADR-0023).
 	var labAll []app.LabGameInfo
-	for _, g := range cat.Games {
+	for _, g := range cat.Playable() {
 		li := app.LabGameInfo{Key: g.ID, Name: g.Name, Tags: g.Tags}
 		if p := catalog.ProfileFor(g.ID); p != nil {
 			for _, t := range p.Topics() {
@@ -427,7 +427,7 @@ func main() {
 	}
 	a.Family = func(key string) string { f, _ := cat.FamilyOf(key); return f }
 	a.CatalogGame = func(key string) (string, int, bool) {
-		if g := cat.LookupKey(key); g != nil {
+		if g := cat.LookupKey(key); g != nil && g.OnPC() { // R27: never open a game not out on PC
 			if e := g.EditionOf(key); e != nil && e.Name != "" {
 				return e.Name, g.SteamAppID, true // "WoW Forever", not "World of Warcraft"
 			}

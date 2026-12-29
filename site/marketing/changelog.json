@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.95.0",
+  "date": "2026-12-28",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "Games with no patch notes in AFKed's sources say so plainly, with the date their developer last posted, instead of \"No patch feed\" (Fortnite, Titanfall 2, Balatro, Sekiro and more)"
+   },
+   {
+    "kind": "fix",
+    "text": "No Man's Sky's Latest update card shows Hello Games' newest named update"
+   },
+   {
+    "kind": "fix",
+    "text": "PC Gamer's news now reaches every game: its long feed no longer fails to load"
+   },
+   {
+    "kind": "fix",
+    "text": "Search, Discover and the games list show only games you can play on PC: Grand Theft Auto VI (PS5 and Xbox only) is no longer listed"
+   }
+  ]
+ },
+ {
   "version": "0.94.9",
   "date": "2026-12-28",
   "changes": [

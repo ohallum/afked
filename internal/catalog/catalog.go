@@ -150,6 +150,30 @@ type Game struct {
 	// to know (live service ended, servers closing, early access). Stated
 	// in AFKed's words from the developer's own post, which is linked.
 	Status *GameStatus `json:"status,omitempty"`
+	// PC: "unreleased" for a game that is not out on PC yet (GTA VI,
+	// PS5 and Xbox only). Kept so its news is still recognized as another
+	// game's (a GTA VI trailer never lands in GTA V's briefing), but never
+	// listed as a PC game to open: search, Discover, Build Lab, the site's
+	// game pages and counts, and the quality gate skip it (v0.95.0 R27).
+	PC string `json:"pc,omitempty"`
+}
+
+// PCUnreleased is the PC value of a game that is not out on PC yet.
+const PCUnreleased = "unreleased"
+
+// OnPC: the game is out on PC, so it belongs in the playable PC catalog.
+func (g *Game) OnPC() bool { return g.PC != PCUnreleased }
+
+// Playable: the catalog games that are out on PC (the playable PC
+// catalog). Every list a player browses or opens comes from here.
+func (c *Catalog) Playable() []*Game {
+	out := make([]*Game, 0, len(c.Games))
+	for i := range c.Games {
+		if c.Games[i].OnPC() {
+			out = append(out, &c.Games[i])
+		}
+	}
+	return out
 }
 
 // GameStatus is a curated, sourced line about the game's state.

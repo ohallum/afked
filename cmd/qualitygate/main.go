@@ -107,6 +107,9 @@ func main() {
 	if len(results) == 0 {
 		fail("no games checked")
 	}
+	if fs := quality.CatalogFindings(cat); len(fs) > 0 {
+		results = append(results, quality.Result{Key: "catalog", Name: "Catalog", Findings: fs})
+	}
 	rank := readTop(*top)
 	sort.SliceStable(results, func(i, j int) bool { return rankOf(rank, results[i].Key) < rankOf(rank, results[j].Key) })
 
@@ -233,6 +236,9 @@ func gameKeys(cat *catalog.Catalog, cache, only string) []string {
 	all := map[string]string{} // safe file key → real key
 	for i := range cat.Games {
 		g := &cat.Games[i]
+		if !g.OnPC() {
+			continue // R27: not in the playable PC catalog
+		}
 		k := cat.KeyOf(g)
 		all[safe(k)] = k
 		for _, ed := range g.Editions {

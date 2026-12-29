@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"afked/internal/briefing"
+	"afked/internal/catalog"
 	"afked/internal/intel"
 	"afked/internal/sources"
 )
@@ -103,5 +104,16 @@ func TestChangeNamedRule(t *testing.T) {
 		if got != c.bad {
 			t.Errorf("%q: flagged %v, want %v", c.line, got, c.bad)
 		}
+	}
+}
+
+// R27: the catalog-wide rule is wired into the gate and is at zero.
+func TestR27CatalogFindingsZero(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fs := CatalogFindings(cat); len(fs) != 0 {
+		t.Errorf("R27.pc findings: %+v", fs)
 	}
 }

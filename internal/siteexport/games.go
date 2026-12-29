@@ -160,7 +160,7 @@ func related(cat *catalog.Catalog, g *catalog.Game, n int) []*catalog.Game {
 	var cands []sc
 	for i := range cat.Games {
 		o := &cat.Games[i]
-		if o.ID == g.ID || Slug(o.Name) == Slug(g.Name) {
+		if o.ID == g.ID || Slug(o.Name) == Slug(g.Name) || !o.OnPC() {
 			continue
 		}
 		s := 0
@@ -213,7 +213,7 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 	for i := range cat.Games {
 		g := &cat.Games[i]
 		s := Slug(g.Name)
-		if s == "" || seen[s] {
+		if s == "" || seen[s] || !g.OnPC() { // R27: no page for a game not out on PC
 			continue
 		}
 		seen[s] = true
@@ -360,7 +360,7 @@ func ogGames(cat *catalog.Catalog) []byte {
 		Slug, Name string
 	}
 	var rows []row
-	for _, g := range cat.Games {
+	for _, g := range cat.Playable() {
 		rows = append(rows, row{Slug(g.Name), g.Name})
 	}
 	b, _ := json.MarshalIndent(rows, "", " ")
