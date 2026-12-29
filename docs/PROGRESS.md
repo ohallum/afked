@@ -8,6 +8,9 @@
 
 
 
+## 2026-12-28 (night): v0.94.9 promoted; v0.95.0 RC1 cut
+- **v0.95.0 (Fortnite and missing patch feeds, GTA VI PC-first):** R27 playable PC catalog (GTA VI marked unreleased; blocking); feeds past the 4 MB cap keep whole items (PC Gamer had failed 109 of 109 checks); honest no-patch-notes line on 16 games (R28); a developer's named update leads the card (No Man's Sky: FORSAKEN); moved sources fixed (@Bethesda) or removed (@DeadbyDaylight, Blizzard's WoW Classic page). No new source. Evidence: replays of QA's Dec 28 cache before/after (docs/scope/v0.95.0.md).
+
 ## 2026-12-28 (later): v0.94.9 RC2 failed QA; RC3 cut
 - **RC2 FAIL (QA):** side menu and chips passed on the running app; GTA V's Watch failed on an upgraded install (a dropped video kept in news-<game>.json; a daily series twice). My replays used a clean cache, so they couldn't see it.
 - **RC3:** cache reads drop data-file videos the file no longer lists (R25); one episode per series (R26, blocking); "Los Santos" isn't Spanish; the job searches until 8 are fresh and uses every catalog search name. Replays now run on QA's own cache.
