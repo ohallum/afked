@@ -43,7 +43,7 @@ func (c chrome) page(m Meta, main string) string {
 	o.WriteString(m.head())
 	o.WriteString(fontsHead)
 	o.WriteString(c.style + "\n")
-	o.WriteString(`<style>.afk-g a.afk-row:hover{border-color:#6944CC !important}.afk-g table{border-collapse:collapse;width:100%}.afk-g td,.afk-g th{padding:12px 10px;border-bottom:1px solid #2E2A44;text-align:left}.afk-g th{font-family:'JetBrains Mono',monospace;font-size:12px;color:#8E8EA3;font-weight:500}@media (max-width:600px){.afk-g h1{font-size:34px !important;letter-spacing:-1px !important}.afk-g .afk-hide-sm{display:none}}</style>` + "\n")
+	o.WriteString(`<style>.afk-g a.afk-row:hover{border-color:#6944CC !important}.afk-g table{border-collapse:collapse;width:100%}.afk-g td,.afk-g th{padding:12px 10px;border-bottom:1px solid #2E2A44;text-align:left}.afk-g th{font-family:'JetBrains Mono',monospace;font-size:12px;color:#8E8EA3;font-weight:500}@media (max-width:600px){.afk-g h1{font-size:34px !important;letter-spacing:-1px !important}.afk-g .afk-hide-sm{display:none}}@media (max-width:767px){.dn{display:none}}</style>` + "\n")
 	o.WriteString("</head>\n<body>\n")
 	o.WriteString(c.open + "\n" + c.header + "\n" + main + "\n" + c.footer + "\n</div>\n</body>\n</html>\n")
 	return o.String()

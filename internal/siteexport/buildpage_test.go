@@ -23,7 +23,7 @@ func TestBuildPageReadOnlyNoBuildLabCall(t *testing.T) {
 	if !strings.Contains(main, "AFKed no longer supports Build Lab.") {
 		t.Error("/build/ doesn't say Build Lab is no longer supported")
 	}
-	if n := strings.Count(main, "<a "); n != 1 || !strings.Contains(main, `<a href="/">Back to afked.ai</a>`) {
+	if n := strings.Count(main, "<a "); n != 1 || !strings.Contains(main, `>Back to afked.ai</a>`) {
 		t.Errorf("/build/ has %d links, want one back to afked.ai", n)
 	}
 	if !strings.Contains(p, "DecompressionStream") || !strings.Contains(p, `id="bl"`) {

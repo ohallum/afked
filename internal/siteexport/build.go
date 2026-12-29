@@ -20,7 +20,7 @@ func buildPage(c chrome) string {
 <div id="bt"></div>
 <div id="bl" style="margin:18px 0;color:#C9C9D6;font-size:15px;line-height:1.6"></div>
 <p %s>A read-only view of a shared build. AFKed no longer supports Build Lab.</p>
-<p %s><a href="/">Back to afked.ai</a></p>
+<p %s><a href="/" style="color:#A78BFA;font-weight:600">Back to afked.ai</a></p>
 <p id="bs" style="color:#8A8A9A;font-size:12px"></p>
 </main>
 <style>
