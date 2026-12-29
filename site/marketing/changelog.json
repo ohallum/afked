@@ -1,5 +1,27 @@
 [
  {
+  "version": "0.95.1",
+  "date": "2026-12-29",
+  "changes": [
+   {
+    "kind": "fix",
+    "text": "The Tavern and its mini-games are retired: WoW Forever's briefing has one tab fewer. Everything you earned stays, equipped titles too"
+   },
+   {
+    "kind": "fix",
+    "text": "Build Lab is retired. Your saved builds stay on your PC, and shared build links still open, read only"
+   },
+   {
+    "kind": "fix",
+    "text": "A tab's number always matches what the tab shows (Fortnite's Patch Notes said 9+ over an empty page)"
+   },
+   {
+    "kind": "fix",
+    "text": "Daily challenges only ask for things you can do in AFKed"
+   }
+  ]
+ },
+ {
   "version": "0.95.0",
   "date": "2026-12-28",
   "changes": [
@@ -13,7 +35,7 @@
    },
    {
     "kind": "fix",
-    "text": "PC Gamer's news now reaches every game: its long feed no longer fails to load"
+    "text": "PC Gamer's feed loads again: it had grown too long for AFKed to read"
    },
    {
     "kind": "fix",

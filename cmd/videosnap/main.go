@@ -62,7 +62,25 @@ func main() {
 	only := flag.String("game", "", "one catalog game ID (testing)")
 	searchN := flag.Int("search", 0, "games that may fall back to search this run (100 units each)")
 	flag.IntVar(&budget, "budget", 6000, "quota units this run may spend")
+	prune := flag.String("prune", "", "only drop games not out on PC from this file and exit (test kits; no API key)")
 	flag.Parse()
+	if *prune != "" {
+		cat, err := catalog.Load()
+		if err != nil {
+			panic(err)
+		}
+		f := sources.TopVideoFile{}
+		b, err := os.ReadFile(*prune)
+		if err != nil || json.Unmarshal(b, &f) != nil {
+			panic(fmt.Sprintf("prune: can't read %s", *prune))
+		}
+		dropNotOnPC(cat, f)
+		b, _ = json.Marshal(f)
+		if err := os.WriteFile(*prune, b, 0o644); err != nil {
+			panic(err)
+		}
+		return
+	}
 	keys = keysFrom(os.Getenv("YT_API_KEY"), os.Getenv("YT_API_KEY_2"))
 	if len(keys) == 0 {
 		fmt.Fprintln(os.Stderr, "YT_API_KEY not set: nothing to do")
@@ -78,6 +96,7 @@ func main() {
 	if b, err := os.ReadFile(*out); err == nil {
 		json.Unmarshal(b, &file)
 	}
+	dropNotOnPC(cat, file)
 	chans := map[string]channel{}
 	if b, err := os.ReadFile(*chFile); err == nil {
 		json.Unmarshal(b, &chans)
@@ -1249,4 +1268,16 @@ func sameWords(a, b string) bool {
 		return r.Replace(strings.ToLower(" " + strings.TrimSpace(s) + " "))
 	}
 	return norm(a) == norm(b)
+}
+
+// dropNotOnPC: the published file keeps no videos for a game that isn't
+// out on PC (R27; QA v0.95.0-RC1: the job stopped searching GTA VI, but its
+// old entry stayed in top-videos.json for up to 30 days).
+func dropNotOnPC(cat *catalog.Catalog, file sources.TopVideoFile) {
+	for k := range file {
+		id, _, _ := strings.Cut(k, "@")
+		if g := cat.LookupKey(id); g != nil && !g.OnPC() {
+			delete(file, k)
+		}
+	}
 }

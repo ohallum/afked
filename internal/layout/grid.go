@@ -437,52 +437,7 @@ func buildGrid(b briefing.Briefing, st UIState, m Measurer, width, maxH float64,
 		if tab == TabEvents {
 			secTab = secIndex("rewards")
 		}
-		tabIdx := filterStories(b, tab, st.TabFilter, tabStories(b, groups, tab))
-		// A menu's reset page shows the reset (QA v0.93.8: WoW's "Weekly
-		// Reset" listed a season-delay story): only the stories about it.
-		if tab == TabEvents {
-			if d, ok := destFor(b, TabEvents); ok && reResetLabel.MatchString(d.Label) {
-				var keep []int
-				for _, i := range tabIdx {
-					if i >= 0 && i < len(b.Stories) && resetStory(b.Stories[i].Title) {
-						keep = append(keep, i)
-					}
-				}
-				tabIdx = keep
-			}
-		}
-		// An events page lists events, not patch notes or junk (QA v0.93.9
-		// B119: CoD's Events showed its patch notes; Fortnite's Quests showed
-		// a record-count story).
-		if tab == TabEvents {
-			var keep []int
-			for _, i := range tabIdx {
-				if i < 0 || i >= len(b.Stories) || (!briefing.IsPatchPost(&b.Stories[i]) && !briefing.Junk(b.Stories[i]) && !ended(b.Stories[i], b.Generated)) {
-					keep = append(keep, i)
-				}
-			}
-			tabIdx = keep
-		}
-		// Patch Notes lists notes, not videos (QA v0.93.8: WoW Forever).
-		if tab == secIndex("updates")+1 {
-			var keep []int
-			for _, i := range tabIdx {
-				if i < 0 || i >= len(b.Stories) || (!isVideoStory(b.Stories[i]) && !briefing.NotAnUpdate(b.Stories[i].Title) && !briefing.Junk(b.Stories[i])) {
-					keep = append(keep, i)
-				}
-			}
-			// The developer's own notes first, then the press (QA v0.93.9:
-			// PoE2's Patch Notes led with a news article).
-			var own, press []int
-			for _, i := range keep {
-				if i >= 0 && i < len(b.Stories) && (b.Stories[i].Official || b.Stories[i].Kind == "official" || b.Stories[i].Role == "official") {
-					own = append(own, i)
-				} else {
-					press = append(press, i)
-				}
-			}
-			tabIdx = append(own, press...)
-		}
+		tabIdx := pageStories(b, groups, tab, st.TabFilter)
 		filtered := st.TabFilter != ""
 		if tab == TabEvents {
 			if sig := TabSignals(b, now)[TabEvents]; sig.Kind == SigUrgent {
@@ -1822,4 +1777,58 @@ func resetCandidates(b briefing.Briefing) ([]int, []briefing.Story) {
 // holidays), not a balance change that came with it.
 func resetStory(title string) bool {
 	return reResetWords.MatchString(title) && !reResetNot.MatchString(title)
+}
+
+// pageStories: exactly the stories a tab's page lists (v0.95.1, QA
+// v0.95.0-RC1: Fortnite's Patch Notes said "9+" over "Nothing here in the
+// last 30 days"). The tab's badge and whether it shows come from this
+// list too, so a badge never counts what the page leaves out.
+func pageStories(b briefing.Briefing, groups [][]int, tab int, filter string) []int {
+	tabIdx := filterStories(b, tab, filter, tabStories(b, groups, tab))
+	// A menu's reset page shows the reset (QA v0.93.8: WoW's "Weekly
+	// Reset" listed a season-delay story): only the stories about it.
+	if tab == TabEvents {
+		if d, ok := destFor(b, TabEvents); ok && reResetLabel.MatchString(d.Label) {
+			var keep []int
+			for _, i := range tabIdx {
+				if i >= 0 && i < len(b.Stories) && resetStory(b.Stories[i].Title) {
+					keep = append(keep, i)
+				}
+			}
+			tabIdx = keep
+		}
+	}
+	// An events page lists events, not patch notes or junk (QA v0.93.9
+	// B119: CoD's Events showed its patch notes; Fortnite's Quests showed
+	// a record-count story).
+	if tab == TabEvents {
+		var keep []int
+		for _, i := range tabIdx {
+			if i < 0 || i >= len(b.Stories) || (!briefing.IsPatchPost(&b.Stories[i]) && !briefing.Junk(b.Stories[i]) && !ended(b.Stories[i], b.Generated)) {
+				keep = append(keep, i)
+			}
+		}
+		tabIdx = keep
+	}
+	// Patch Notes lists notes, not videos (QA v0.93.8: WoW Forever).
+	if tab == secIndex("updates")+1 {
+		var keep []int
+		for _, i := range tabIdx {
+			if i < 0 || i >= len(b.Stories) || (!isVideoStory(b.Stories[i]) && !briefing.NotAnUpdate(b.Stories[i].Title) && !briefing.Junk(b.Stories[i])) {
+				keep = append(keep, i)
+			}
+		}
+		// The developer's own notes first, then the press (QA v0.93.9:
+		// PoE2's Patch Notes led with a news article).
+		var own, press []int
+		for _, i := range keep {
+			if i >= 0 && i < len(b.Stories) && (b.Stories[i].Official || b.Stories[i].Kind == "official" || b.Stories[i].Role == "official") {
+				own = append(own, i)
+			} else {
+				press = append(press, i)
+			}
+		}
+		tabIdx = append(own, press...)
+	}
+	return tabIdx
 }
