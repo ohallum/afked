@@ -33,3 +33,30 @@ func TestPublishedFileDropsGamesNotOnPC(t *testing.T) {
 		}
 	}
 }
+
+// R29 (QA v0.95.1-RC1): the published file keeps no cheat video, old
+// entries included; the rest stay.
+func TestPublishedFileDropsCheatVideos(t *testing.T) {
+	now := time.Now()
+	file := sources.TopVideoFile{
+		"steam-1938090": {Updated: now, Videos: []sources.TopVideo{
+			{ID: "a", Title: "[2027] Black Ops 7 Cheats | Black Ops 7 Hack | Call of Duty Cheats | Full Setup Guide", Channel: "Rangel Siquice Junior"},
+			{ID: "b", Title: "MW4 WARZONE: New #1 META LOADOUT AFTER MAJOR UPDATE!", Channel: "WhosImmortal"},
+		}},
+		"steam-252490":     {Updated: now, Videos: []sources.TopVideo{{ID: "c", Title: "I Used THE BEST RUST CHEAT to DOMINATE RUST CLANS..", Channel: "niko"}}},
+		"mojang-minecraft": {Updated: now, Videos: []sources.TopVideo{{ID: "d", Title: "I Cheated With SANTA CLAUS in Minecraft Build Battle", Channel: "Teddy and Freddy"}}},
+	}
+	dropCheats(file)
+	if v := file["steam-1938090"].Videos; len(v) != 1 || v[0].ID != "b" {
+		t.Errorf("Call of Duty kept %+v", v)
+	}
+	if len(file["steam-252490"].Videos) != 0 {
+		t.Error("Rust kept a cheat video")
+	}
+	if len(file["mojang-minecraft"].Videos) != 1 {
+		t.Error("Minecraft lost its Build Battle comedy video")
+	}
+	if got := finish([]sources.TopVideo{{ID: "e", Title: "BEST Rainbow Six Siege Cronus Zen Script Full Setup"}, {ID: "f", Title: "Siege ranked tips"}}); len(got) != 1 || got[0].ID != "f" {
+		t.Errorf("a new search kept a cheat video: %+v", got)
+	}
+}

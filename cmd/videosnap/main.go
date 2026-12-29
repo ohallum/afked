@@ -42,6 +42,7 @@ import (
 	"unicode"
 
 	"afked/internal/catalog"
+	"afked/internal/intel"
 	"afked/internal/sources"
 )
 
@@ -75,6 +76,7 @@ func main() {
 			panic(fmt.Sprintf("prune: can't read %s", *prune))
 		}
 		dropNotOnPC(cat, f)
+		dropCheats(f)
 		b, _ = json.Marshal(f)
 		if err := os.WriteFile(*prune, b, 0o644); err != nil {
 			panic(err)
@@ -97,6 +99,7 @@ func main() {
 		json.Unmarshal(b, &file)
 	}
 	dropNotOnPC(cat, file)
+	dropCheats(file)
 	chans := map[string]channel{}
 	if b, err := os.ReadFile(*chFile); err == nil {
 		json.Unmarshal(b, &chans)
@@ -968,7 +971,7 @@ func finishN(vids []sources.TopVideo, n int) []sources.TopVideo {
 	seen := map[string]bool{}
 	uniq := vids[:0]
 	for _, v := range vids {
-		if !seen[v.ID] {
+		if !seen[v.ID] && !intel.CheatPromo(v.Title, v.Channel) { // R29: never a cheat video
 			seen[v.ID] = true
 			uniq = append(uniq, v)
 		}
@@ -1279,5 +1282,22 @@ func dropNotOnPC(cat *catalog.Catalog, file sources.TopVideoFile) {
 		if g := cat.LookupKey(id); g != nil && !g.OnPC() {
 			delete(file, k)
 		}
+	}
+}
+
+// dropCheats: the published file keeps no video that promotes cheats,
+// hacks or cheat devices (R29; QA v0.95.1-RC1: "Black Ops 7 Cheats | ...
+// Full Setup Guide", Rust cheat videos, a Cronus Zen script for Rainbow
+// Six Siege). Old entries go too, not only new searches.
+func dropCheats(file sources.TopVideoFile) {
+	for k, set := range file {
+		kept := set.Videos[:0]
+		for _, v := range set.Videos {
+			if !intel.CheatPromo(v.Title, v.Channel) {
+				kept = append(kept, v)
+			}
+		}
+		set.Videos = kept
+		file[k] = set
 	}
 }

@@ -490,7 +490,31 @@ func Score(it sources.Item, clicks map[sources.Category]int, now time.Time) floa
 // this player for this game (docs/spec/brand-afked.md §5: "Do not manufacture content or repeat
 // irrelevant stories").
 func Build(in Input) Briefing {
+	// R29: no item that promotes cheats, hacks or cheat devices reaches
+	// any tab, card or video list, on any game (QA v0.95.1-RC1).
+	var cheats []string
+	if len(in.Items) > 0 {
+		kept := make([]sources.Item, 0, len(in.Items))
+		for _, it := range in.Items {
+			if intel.CheatPromo(it.Title, it.Channel) {
+				cheats = append(cheats, it.Title)
+				continue
+			}
+			kept = append(kept, it)
+		}
+		in.Items = kept
+	}
 	b := build(in)
+	if len(cheats) > 0 {
+		if b.Dropped == nil {
+			b.Dropped = map[string]int{}
+		}
+		if b.Examples == nil {
+			b.Examples = map[string][]string{}
+		}
+		b.Dropped["promotes cheats"] += len(cheats)
+		b.Examples["promotes cheats"] = append(b.Examples["promotes cheats"], cheats...)
+	}
 	// Text arrives escaped from some feeds ("&#39;" ARC Raiders and FO4,
 	// "&amp;" Marvel Rivals; v0.92 QA RC9, 2026-12-15): decode every shown
 	// field once, here.
