@@ -17,12 +17,19 @@ type Achievement struct {
 	XP       int
 	Hidden   bool   // revealed once unlocked (or close)
 	Reward   string // optional cosmetic
+	// Archived: its feature left the app (v0.95.1: Side Quests and The
+	// Tavern, Build Lab). It no longer unlocks or lists; a player who
+	// earned it keeps it, and its XP stays in their level.
+	Archived bool
 }
+
+// archivedCategories: achievement groups whose feature is archived.
+var archivedCategories = map[string]bool{"Side Quests": true, "Build Lab": true}
 
 var achievementList []Achievement
 
 func ach(id, name, desc, cat, counter string, need, xp int, opts ...string) {
-	a := Achievement{ID: "ach:" + id, Name: name, Desc: desc, Category: cat, Counter: counter, Need: need, XP: xp}
+	a := Achievement{ID: "ach:" + id, Name: name, Desc: desc, Category: cat, Counter: counter, Need: need, XP: xp, Archived: archivedCategories[cat]}
 	for _, o := range opts {
 		switch {
 		case o == "hidden":
@@ -191,6 +198,19 @@ func init() {
 // AllAchievements in display order.
 func AllAchievements() []Achievement { return achievementList }
 
+// VisibleAchievements: what the Journey lists: every live achievement,
+// and an archived one only if this player earned it.
+func VisibleAchievements(s State) []Achievement {
+	var out []Achievement
+	for _, a := range achievementList {
+		if _, got := s.Unlocked[a.ID]; a.Archived && !got {
+			continue
+		}
+		out = append(out, a)
+	}
+	return out
+}
+
 // value: a counter's current value (some are derived).
 func (s *State) value(counter string) int {
 	switch counter {
@@ -249,7 +269,7 @@ func (s *State) checkAchievements(res *Result, now time.Time) {
 	for pass := 0; pass < 3; pass++ {
 		got := false
 		for _, a := range achievementList {
-			if _, done := s.Unlocked[a.ID]; done {
+			if _, done := s.Unlocked[a.ID]; done || a.Archived {
 				continue
 			}
 			if s.value(a.Counter) < a.Need {

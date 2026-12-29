@@ -77,13 +77,20 @@ func navItems(b briefing.Briefing) []navItem {
 	if len(b.Discover) > 0 || len(b.MyGames) > 1 {
 		items = append(items, navItem{id: NavDiscover, label: "Discover games"})
 	}
-	// Build Lab: its own place, for every game (founder, 2026-12-12).
-	items = append(items, navItem{id: NavBuildLab, label: "Build Lab"})
+	// Build Lab is archived (founder, 2026-12-28: tabled; v0.95.1): no
+	// menu entry. Saved builds stay in the player's data, untouched.
+	if !BuildLabArchived {
+		items = append(items, navItem{id: NavBuildLab, label: "Build Lab"})
+	}
 	// No Side Quests entry (founder, 2026-12-14: "remove the tavern from
 	// the slider bar, should only be accessed through wow"): The Tavern
 	// opens from WoW Forever's own Side Quests tab.
 	return append(items, navItem{id: NavFeedback, label: "Help make AFKed better"}, navItem{id: NavSettings, label: "Settings"}, navItem{id: NavAbout, label: "About AFKed"})
 }
+
+// BuildLabArchived: Build Lab is hidden from the app (v0.95.1). Its code
+// and every saved build are kept; turning this off brings it back.
+const BuildLabArchived = true
 
 // navActive is the destination for the current view.
 func navActive(b briefing.Briefing, st UIState) int {

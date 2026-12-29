@@ -146,6 +146,15 @@ func (s *State) ApplyArcade(a ArcadeAward, now time.Time) Result {
 
 func init() {
 	KindLabels[ArcadeKind] = "AFK Arcade"
+	// Side Quests and The Tavern are archived (v0.95.1): everything
+	// registered here is marked so (rewards below; achievements by their
+	// "Side Quests" category).
+	r0 := len(rewardList)
+	defer func() {
+		for i := r0; i < len(rewardList); i++ {
+			rewardList[i].Archived = true
+		}
+	}()
 	// Arcade cosmetics: earned by skill and play, never bought (handoff §12).
 	rew("title:raid-carry", "title", "Raid Carry", "inferno", "Epic", "Arcade: Full Clear (clear raid tier 1 in Don't Stand in the Fire)", palInferno)
 	rew("frame:standing-in-fire", "frame", "Standing in Fire", "inferno", "Rare", "Arcade: Mythic Raider (reach raid tier 4)", palInferno)

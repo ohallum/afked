@@ -386,7 +386,7 @@ func intelRow(m Measurer, b briefing.Briefing, mb briefing.MetaBrief, r briefing
 		meta += " · " + s.Modes[0]
 	}
 	ops = append(ops, Op{Kind: OpText, X: 0, Y: y + 2, Text: meta, Font: FontSmall, Color: T.Text2})
-	if len(s.Loadout) > 0 && !r.Established {
+	if len(s.Loadout) > 0 && !r.Established && !BuildLabArchived {
 		// Discover → Build Lab (founder, 2026-12-12): customize it.
 		lbl := "Open in Build Lab →"
 		lw := m.Width(lbl, FontSmallB)

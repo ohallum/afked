@@ -35,8 +35,7 @@ var Challenges = []Challenge{
 	{"brief1", "Finish a briefing (Time to Play)", TimeToPlay, 1, 30},
 	{"launch2", "Play 2 different games (5+ minutes each)", GameLaunch, 2, 40},
 	{"save", "Save something for later", Save, 1, 30},
-	{"build1", "Save a complete build in Build Lab", BuildValid, 1, 40},
-	{"import1", "Import or compare a build", BuildImport, 1, 30},
+	// Build Lab's two ("build1", "import1") left with it (v0.95.1, archived).
 	{"share", "Share AFKed with a friend", Share, 1, 50},
 }
 
@@ -192,6 +191,42 @@ func pickDaily(day, seed string) []string {
 func (s *State) ensureDaily(now time.Time) {
 	day := now.Format("2006-01-02")
 	if s.Daily.Day == day {
+		// Today's pick was made before a challenge left the pool (v0.95.1:
+		// Build Lab's): swap it for one still in it, so three stay
+		// doable. Progress on the others is kept.
+		keep := map[string]bool{}
+		for _, id := range s.Daily.IDs {
+			if _, ok := ChallengeByID(id); ok {
+				keep[id] = true
+			}
+		}
+		if len(keep) < len(s.Daily.IDs) {
+			var ids []string
+			for _, id := range s.Daily.IDs {
+				if keep[id] {
+					ids = append(ids, id)
+				}
+			}
+			for _, id := range pickDaily(day, s.Started+"|refill") {
+				if len(ids) >= 3 {
+					break
+				}
+				if !keep[id] {
+					keep[id] = true
+					ids = append(ids, id)
+				}
+			}
+			for _, c := range Challenges { // the pool's order, if still short
+				if len(ids) >= 3 {
+					break
+				}
+				if !keep[c.ID] {
+					keep[c.ID] = true
+					ids = append(ids, c.ID)
+				}
+			}
+			s.Daily.IDs = ids
+		}
 		return
 	}
 	s.Daily = Daily{Day: day, IDs: pickDaily(day, s.Started), Prog: map[string]int{}}

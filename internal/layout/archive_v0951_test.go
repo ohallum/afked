@@ -1,0 +1,61 @@
+package layout
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"afked/internal/briefing"
+	"afked/internal/catalog"
+	"afked/internal/sources"
+)
+
+// v0.95.1 (roadmap step 3; founder 2026-12-28): The Tavern is archived and
+// Build Lab tabled. WoW Forever loses its "The Tavern" tab (8 → 7 on a full briefing), no game has
+// a Side Quests tab, the side menu has no Build Lab, and Discover never
+// offers "Open in Build Lab".
+func TestTavernAndBuildLabArchived(t *testing.T) {
+	now := time.Date(2026, 12, 29, 15, 0, 0, 0, time.UTC)
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	patch := briefing.Story{Item: sources.Item{ID: "a", Title: "WoW: Forever Hotfixes - December 28, 2026",
+		Category: sources.CatPatch, Official: true, Kind: "official", Published: now.Add(-14 * time.Hour)}}
+	seen := map[string]time.Time{}
+	for _, d := range []string{"builds:Builds & Talents", "prog:Raids & Dungeons", "farming:Farming", "events:Events & Resets", "patch:Patch Notes", "mods:Addons"} {
+		seen[d] = now.Add(-time.Hour)
+	}
+	wf := briefing.Briefing{GameKey: "bnet-wow@forever", GameName: "WoW Forever", Generated: now, State: briefing.StateFresh,
+		Stories: []briefing.Story{patch}, LatestPatch: &patch, Intel: cat.ProfileForKey("bnet-wow@forever"), TabsSeen: seen}
+	var labels []string
+	for _, tb := range gameTabs(wf) {
+		labels = append(labels, tb.label)
+		if tb.id == TabSideQuests {
+			t.Errorf("WoW Forever still has a Side Quests tab (%q)", tb.label)
+		}
+	}
+	if len(labels) < 5 || labels[0] != "Discover" {
+		t.Errorf("WoW Forever tabs = %q: its own tabs should stay", labels)
+	}
+	for _, w := range []float64{480, 627, 900} {
+		tx := texts(Layout{Content: Build(wf, UIState{}, ApproxMeasurer{}, w, 1400, now).Header})
+		if strings.Contains(tx, "Tavern") || strings.Contains(tx, "Side Quests") {
+			t.Errorf("%v px header still shows the Tavern:\n%s", w, tx)
+		}
+	}
+	for _, it := range navItems(wf) {
+		if it.id == NavBuildLab || strings.Contains(it.label, "Build Lab") || it.id == NavArcade {
+			t.Errorf("side menu lists %q", it.label)
+		}
+	}
+	// A creator loadout on Discover: readable, never "Open in Build Lab".
+	ld := briefing.Story{Item: sources.Item{ID: "l", Title: "Best XM4 loadout", Source: "JGOD", Published: now.Add(-3 * time.Hour),
+		Loadout: []sources.Slot{{Name: "Optic", Value: "Volzhskiy Reflex"}}}}
+	cod := briefing.Briefing{GameKey: "steam-1938090", GameName: "Call of Duty", Generated: now, State: briefing.StateFresh, Stories: []briefing.Story{ld}, Intel: cat.ProfileForKey("steam-1938090")}
+	for tab := 0; tab < 12; tab++ {
+		if tx := allText(Build(cod, UIState{Tab: tab}, ApproxMeasurer{}, 627, 3000, now)); strings.Contains(tx, "Build Lab") {
+			t.Errorf("Call of Duty tab %d offers Build Lab:\n%s", tab, tx)
+		}
+	}
+}

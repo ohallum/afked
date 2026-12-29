@@ -94,8 +94,10 @@ var Tavern = Theme{
 	Complete: []string{"Quest complete.", "Rested XP earned.", "Another tale for the Tavern."},
 }
 
-// Themes: every theme, the universal one first.
-var Themes = []Theme{Universal, Tavern}
+// Themes: every theme, the universal one first. The Tavern is archived
+// (v0.95.1, roadmap step 3): not listed, so WoW Forever has no Side Quests
+// tab and no Tavern quest; its code stays on the archive/tavern branch.
+var Themes = []Theme{Universal}
 
 // ThemeFor: the theme for a game key (the universal one when it has none).
 func ThemeFor(gameKey string) Theme {
