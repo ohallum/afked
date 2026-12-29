@@ -402,4 +402,3 @@ func TestNoRepeatedTrivia(t *testing.T) {
 		}
 	}
 }
-

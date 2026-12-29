@@ -26,8 +26,6 @@ func tavern() *ArcadeState {
 	return s
 }
 
-
-
 // TestTavernAdventure: Start for a new player; Continue (one click) and My
 // Character for a returning one, with their real level and furthest tier.
 func TestTavernAdventure(t *testing.T) {
@@ -53,7 +51,6 @@ func TestTavernAdventure(t *testing.T) {
 		t.Fatal("Continue resumes at the checkpoint")
 	}
 }
-
 
 // TestTavernNoFictionalBoards: records are the player's own; no invented
 // players, ranks or scores.
