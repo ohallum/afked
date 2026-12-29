@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: "41 10 * * 3,6"   # twice a week: the hero follows new patches
   workflow_dispatch:
+    inputs:
+      hero_force:
+        description: "Capture dirs to recapture for the hero even without a fresh patch (space-separated)"
+        required: false
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -33,6 +38,8 @@ jobs:
             go run ./cmd/afked-capture -game "$g" -out capture >/dev/null || echo "capture failed: $g"
           done
       - name: Build site images
+        env:
+          HERO_FORCE: ${{ github.event.inputs.hero_force }}
         run: ./scripts/marketing-images.sh capture site/public/img
       - name: Regenerate pages (image sizes, WebP)
         run: go run ./cmd/siteexport

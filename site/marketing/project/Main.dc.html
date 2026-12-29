@@ -198,7 +198,7 @@ body{margin:0;background:#101018}
 .notes{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px}
 .notes .ver{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px}
 .tag{font-size:12px;font-weight:700;color:#0E2A1F;background:#6EE7B7;border-radius:5px;padding:3px 8px;text-transform:lowercase}.tag::first-letter{text-transform:uppercase}
-.notes ul{margin:14px 0 0;padding:0 0 0 20px;color:#DCDCE8}.notes li{margin:6px 0}.notes li::marker{color:var(--accent)}
+.notes ul{margin:14px 0 0;padding:0 0 0 20px;color:#DCDCE8}.notes li{margin:6px 0}.notes li::marker{color:var(--accent)}.notes li:nth-child(n+4){display:none}
 .faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px}
 .qa{border-top:1px solid var(--line);padding:14px 0}.qa:last-child{border-bottom:1px solid var(--line)}
 .qa h3{margin:0;font-size:18px;font-weight:650}.qa p{margin:6px 0 0;color:var(--muted)}
@@ -268,9 +268,10 @@ details.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:
 .qa h3{display:inline}
 @media (max-width:767px){.sec{padding-top:72px}.sec h2{font-size:clamp(32px,9vw,44px)}.sec .intro,.enemy-lead,.menus .panes p{font-size:17px}.rows{margin-top:36px;gap:20px}.row{gap:14px;padding-top:20px}.row h3{font-size:24px}.vs{margin-top:28px;gap:14px}.vs>div{padding:20px}.vs li{padding:7px 0}.pillars{margin-top:28px;gap:12px}.pillars>div{padding:18px 20px}.steps{margin-top:28px;gap:18px}.intake{margin-top:36px;padding-top:28px;gap:18px}.end{margin-top:80px;min-height:460px}.end h2{font-size:clamp(40px,12vw,56px)}.hero .lede{font-size:18px}.menus{margin-top:24px}
 .shot{background:none;padding:0;min-height:0;display:block}.shot::before,.shot .bg,.shot .pill,.shot .mini{display:none !important}.shot img:not(.bg),.shot img.wide{width:100%;animation:none;opacity:1;transform:none}
-.glist li:nth-child(n+13):not(.all){display:none}.notes li:nth-child(n+4){display:none}}
+.glist li:nth-child(n+13):not(.all){display:none}}
 .menus .zoom{display:block;position:relative;border-radius:12px;overflow:hidden}
 .menus .zoom .hint{display:none}
+@media (min-width:768px){.menus .zoom{cursor:default}}
 .intake .fallback{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.intake .fallback b{color:var(--text)}
 .intake .copy{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:#2C2C3B;color:var(--text);font:600 14px Inter,sans-serif;cursor:pointer}
 .afk p a,.afk .qa a{text-decoration:underline;text-underline-offset:3px}
@@ -370,7 +371,7 @@ details.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:
 
 <section id="menus" class="sec"><div class="wrap">
 <h2>Every game speaks its own language. So does AFKed.</h2>
-<p class="intro">Most companion apps show every game the same generic feed. AFKed has Adaptive Menus: each of the most-played games gets its own tabs, tools and words, the ones its players actually use.</p>
+<p class="intro">Adaptive Menus: each top game gets its own tabs, in its players' words.</p>
 <div class="menus"><input type="radio" name="menu" id="m1" checked aria-label="Call of Duty"><input type="radio" name="menu" id="m2" aria-label="League of Legends"><input type="radio" name="menu" id="m3" aria-label="Path of Exile 2"><input type="radio" name="menu" id="m4" aria-label="GTA V"><input type="radio" name="menu" id="m5" aria-label="Counter-Strike 2">
 <div class="picks" role="group" aria-label="Pick a game"><label for="m1">Call of Duty</label><label for="m2">League of Legends</label><label for="m3">Path of Exile 2</label><label for="m4">GTA V</label><label for="m5">Counter-Strike 2</label></div>
 <div class="panes"><div class="p1"><p><b>Call of Duty</b>Meta, Patch Notes, Ranked, Events. A switch for every title.</p><a class="zoom" href="/img/afked-call-of-duty-menu.png"><img src="/img/afked-call-of-duty-menu.png" alt="AFKed's menu for Call of Duty: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p2"><p><b>League of Legends</b>Champion Meta, Builds &amp; Runes, Patch Notes, Esports.</p><a class="zoom" href="/img/afked-league-of-legends-menu.png"><img src="/img/afked-league-of-legends-menu.png" alt="AFKed's menu for League of Legends: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p3"><p><b>Path of Exile 2</b>Builds, Farming, Bosses &amp; Endgame, Leagues.</p><a class="zoom" href="/img/afked-path-of-exile-2-menu.png"><img src="/img/afked-path-of-exile-2-menu.png" alt="AFKed's menu for Path of Exile 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p4"><p><b>GTA V and GTA Online</b>Weekly Bonuses, Money Making, Businesses.</p><a class="zoom" href="/img/afked-gta-v-menu.png"><img src="/img/afked-gta-v-menu.png" alt="AFKed's menu for GTA V and GTA Online: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p5"><p><b>Counter-Strike 2</b>Updates, Strategies, Premier.</p><a class="zoom" href="/img/afked-counter-strike-2-menu.png"><img src="/img/afked-counter-strike-2-menu.png" alt="AFKed's menu for Counter-Strike 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div></div>
@@ -393,7 +394,6 @@ details.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:
 <div class="row"><div><h3>Every tool worth bookmarking.</h3><p>Verified databases, guides, addons and maps.</p></div>
 <figure class="shot" style="margin:0;--d:-10s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini" aria-hidden="true"><i style="--c:#E0663F"></i><i style="--c:#F2C46B"></i><i style="--c:#6AA8FF"></i><i style="--c:#8F79C9"></i><i style="--c:#5BD38A"></i><i style="--c:#C9B98F"></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:96% 74%"><img class="wide" src="/_blob/86af174a033fb47f4724f263204bc864" alt="AFKed's Toolkit for Call of Duty (the toolbox in the header): verified resources such as PCGamingWiki and the official Call of Duty blog and patch notes, each with what it is for"></figure></div>
 </div>
-<p class="also"><b>Also:</b> Build Lab for Call of Duty and WoW Forever, and mini-games for the queue.</p>
 </div></section>
 
 <section id="safe" class="sec"><div class="wrap">
@@ -496,8 +496,6 @@ details.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:
 <p>Click “Not the right game?” under the title and pick the right one.</p></details>
 <details class="qa"><summary><h3>Bring it back mid-game?</h3></summary>
 <p>Press Alt+Shift+A, or click the small corner icon.</p></details>
-<details class="qa"><summary><h3>What's Build Lab?</h3></summary>
-<p>Make, save and share builds for Call of Duty and WoW Forever. They stay on your PC.</p></details>
 <details class="qa"><summary><h3>Mac, Linux or console?</h3></summary>
 <p>Windows 10 and 11 for now. Ask for more with the form above.</p></details>
 </div>
