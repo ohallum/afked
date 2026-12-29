@@ -314,7 +314,6 @@ func TestArcadeTrivia(t *testing.T) {
 	}
 }
 
-
 // TestAdventureScreens (Endless Raid spec §11–18): the landing's
 // Adventure card, loot saved the moment it drops, the camp (RAID CLEARED,
 // the tier's loot, Continue), the character screen (equip, compare,
@@ -616,4 +615,3 @@ func TestPracticeFailedScreen(t *testing.T) {
 		}
 	}
 }
-
