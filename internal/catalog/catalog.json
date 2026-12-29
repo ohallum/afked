@@ -426,6 +426,7 @@
         "action"
       ],
       "blurb": "Rockstar's open-world crime action in Leonida (PS5 and Xbox Series)",
+      "pc": "unreleased",
       "feeds": [
         {
           "id": "dexerto-gta6",
@@ -701,8 +702,7 @@
         "ScottJund",
         "TRU3TA1ENT"
       ],
-      "youtube": ["@DeadbyDaylight"],
-      "steamAppID": 381210,
+            "steamAppID": 381210,
       "developer": "Behaviour Interactive",
       "exe": [
         "deadbydaylight-win64-shipping.exe"
@@ -1445,15 +1445,6 @@
           ],
           "feeds": [
             {
-              "id": "blizzard-wowclassic-news",
-              "name": "Blizzard (WoW Classic)",
-              "url": "https://news.blizzard.com/en-us/world-of-warcraft-classic",
-              "kind": "official",
-              "role": "official",
-              "linkPattern": "^/en-us/(article|world-of-warcraft-classic)/[0-9]+/[a-z0-9-]+",
-              "max": 8
-            },
-            {
               "id": "wowhead-classic",
               "name": "Wowhead (Classic)",
               "url": "https://www.wowhead.com/news/rss/classic",
@@ -1575,15 +1566,6 @@
       ],
       "blurb": "Classic-era fantasy MMORPG",
       "feeds": [
-        {
-          "id": "blizzard-wowclassic-news",
-          "name": "Blizzard (WoW Classic)",
-          "url": "https://news.blizzard.com/en-us/world-of-warcraft-classic",
-          "kind": "official",
-          "role": "official",
-          "linkPattern": "^/en-us/(article|world-of-warcraft-classic)/[0-9]+/[a-z0-9-]+",
-          "max": 8
-        },
         {
           "id": "wowhead-classic",
           "name": "Wowhead (Classic)",
@@ -2808,7 +2790,7 @@
       "id": "steam-2623190",
       "name": "The Elder Scrolls IV: Oblivion Remastered",
       "youtube": [
-        "@BethesdaSoftworks"
+        "@Bethesda"
       ],
       "creators": [
         "bethesda"

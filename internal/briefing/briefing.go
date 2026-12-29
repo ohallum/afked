@@ -1085,16 +1085,16 @@ func build(in Input) Briefing {
 	// three videos came (CI RC3, R21).
 	var newest []sources.Item
 	for _, it := range earlierCands {
-		if !it.Official || it.Category != sources.CatPatch && it.Category != sources.CatUpdate || intel.JunkHeadline(it.Title) || len(newest) > 0 && !it.Published.After(newest[0].Published) {
+		if !it.Official || it.Category != sources.CatPatch && it.Category != sources.CatUpdate && !NamedUpdate(it, in.GameName) || intel.JunkHeadline(it.Title) || len(newest) > 0 && !it.Published.After(newest[0].Published) {
 			continue
 		}
-		if cardable(Story{Item: it}) {
+		if cardable(Story{Item: it}, in.GameName) {
 			newest = []sources.Item{it}
 		}
 	}
 	onPage := false
 	for _, st := range b.Stories {
-		if st.Official && cardable(st) && len(newest) > 0 && !st.Published.Before(newest[0].Published) {
+		if st.Official && cardable(st, in.GameName) && len(newest) > 0 && !st.Published.Before(newest[0].Published) {
 			onPage = true
 		}
 	}

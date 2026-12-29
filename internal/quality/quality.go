@@ -41,6 +41,7 @@ const (
 	RStable       = "R21.stable"       // three new videos never remove the latest update card or a Coming up row
 	RChipSource   = "R22.chip-source"  // every search chip comes from an article's title, never a video's
 	RSeries       = "R26.series"       // a channel's recurring series appears once in Watch
+	RPCRelease    = "R27.pc"           // the playable PC catalog holds only games out on PC
 )
 
 // reUnnamedChange: a change that starts with the stat, not the thing
@@ -73,6 +74,7 @@ var Rules = []struct{ ID, What string }{
 	{RStable, "three new creator videos never remove the latest update card or a Coming up row"},
 	{RChipSource, "every search suggestion chip comes from an article's title (or the genre list), never a video's"},
 	{RSeries, "a channel's recurring series (same title but for dates and numbers) appears once in Watch"},
+	{RPCRelease, "the playable PC catalog (search, Discover, Build Lab, site pages) holds only games out on PC"},
 }
 
 // Stable (R21, QA v0.94.8-RC2): the same items with three new creator
@@ -260,7 +262,7 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 		// Season 41, started Dec 18, under "No patch feed for Diablo III").
 		noFeed := false
 		for _, l := range screens[0].Content {
-			if strings.HasPrefix(l, "No patch feed for ") {
+			if strings.HasPrefix(l, "No patch feed for ") || strings.HasPrefix(l, "No "+b.GameName+" patch notes in") {
 				noFeed = true
 			}
 		}
@@ -670,6 +672,16 @@ func ChipSources(b briefing.Briefing) []string {
 		if !ok {
 			out = append(out, fmt.Sprintf("chip %q is in no article title", c))
 		}
+	}
+	return out
+}
+
+// CatalogFindings: catalog-wide rules, checked once per run (R27, QA
+// v0.95.0: GTA VI, PS5 and Xbox only, was listed as a PC game to open).
+func CatalogFindings(cat *catalog.Catalog) []Finding {
+	var out []Finding
+	for _, p := range cat.PCProblems() {
+		out = append(out, Finding{Rule: RPCRelease, Game: "catalog", Detail: p})
 	}
 	return out
 }

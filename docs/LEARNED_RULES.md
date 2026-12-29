@@ -340,3 +340,14 @@ BG Fox Gaming posts "GTA Online: Street Dealers, Gun Van & Shipwreck Locations (
 - A title's series stem drops bracketed asides, dates, years, month and weekday names, ordinals, and numbers after an episode marker (Day 2, Part 3, Episode 13, LVL 0-18, #4). Other numbers belong to a name and stay: "Black Ops 6" and "Black Ops 7" are two videos. On Dec 28's data: 80 of 2,056 videos collapse. Same channel and same stem: one video, the newest, where it stood. Stems under three words say too little and never collapse.
 Tests: `TestOneEpisodePerSeries` (GTA V, Tarkov, OSRS, CS2), `TestBuildShowsOneEpisodePerSeries`.
 - The video job keeps searching a game until 8 of its listed videos are 14 days old or less (QA's freshness bar), not 8 in the page's widened 30-day window: GTA V listed 8 with one 17 days old, and the job stopped. Same daily budget and order. Test: `TestWatchFreshCountIsFourteenDays`.
+
+## R27. The playable PC catalog holds only games that are out on PC (QA, v0.95.0 scope, 2026-12-28)
+Searching "grand theft auto v" offered Grand Theft Auto VI, PS5 and Xbox only, as a game to open.
+- A catalog entry for a game not out on PC is marked `"pc": "unreleased"`. It stays in the catalog so its news is still recognized as another game's (a GTA VI trailer never lands in GTA V's briefing), and leaves every list a player browses or opens: search, Discover, Build Lab, the site's game pages, related links, search rows and counts, the video job, the quality gate, and opening by key.
+- `Catalog.PCProblems()` fails any entry that AFKed could never see launch on PC (no exe, Steam app, family, canonical entry or host client) or whose blurb names only consoles, unless it is marked. Gate rule `R27.pc`, blocking at 0. When the game comes to PC: add its exe or Steam app and drop the mark.
+Generalized: the rule checks all 158 entries; today it marks one (GTA VI) and found no other.
+
+## R28. Say what's true when there are no patch notes (QA, v0.95.0 scope, 2026-12-28)
+"No patch feed for <game> yet" was shown on 16 games whose sources answered. The latest-update card now says "No <game> patch notes in AFKed's sources yet." and, when AFKed has the developer's newest post (not a video), "Its developer last posted on <date>." (with the year when it isn't this year). Otherwise: "They show here as soon as a source posts them." Never a date AFKed doesn't have.
+- The developer's own named update of this game is an update (No Man's Sky: "Introducing. No Man's Sky: FORSAKEN", "… No Man's Sky COSMOS (7.0)"): official posts only, naming the game right after "Introducing" or followed by the update's name and version in brackets. Tooling posts ("(.rbx)") are platform items. One-off: seen on No Man's Sky only in QA's caches.
+Tests: `TestNoPatchNotesLineIsHonest`, `TestNamedUpdate`, `TestNamedUpdateLeadsTheCard`.

@@ -35,7 +35,7 @@ func loadGameIndex() []GameHit {
 		seen := map[string]bool{}
 		for _, g := range cat.Games {
 			k := strings.ToLower(g.Name)
-			if g.ID == "" || seen[k] {
+			if g.ID == "" || seen[k] || !g.OnPC() { // R27: not out on PC
 				continue // one entry per name (Discover listed some twice)
 			}
 			seen[k] = true

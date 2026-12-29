@@ -59,7 +59,7 @@ func Recommend(cat *catalog.Catalog, current string, owned map[string]bool, n in
 	}
 	for i := range cat.Games {
 		g := &cat.Games[i]
-		if g.ID == curID || owned[g.ID] || seenName[strings.ToLower(g.Name)] || len(g.Tags) == 0 || (curName != "" && sameFranchise(g.Name, curName)) {
+		if !g.OnPC() || g.ID == curID || owned[g.ID] || seenName[strings.ToLower(g.Name)] || len(g.Tags) == 0 || (curName != "" && sameFranchise(g.Name, curName)) {
 			continue
 		}
 		c := cand{g: g}

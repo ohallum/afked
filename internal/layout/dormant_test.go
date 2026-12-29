@@ -24,7 +24,7 @@ func TestDormantGamePageSaysWhenItsLastPatchWas(t *testing.T) {
 			t.Errorf("missing %q in\n%s", want, tx)
 		}
 	}
-	if strings.Contains(tx, "No patch feed") {
+	if strings.Contains(tx, "No patch feed") || strings.Contains(tx, "patch notes in AFKed's sources yet") {
 		t.Error("says no patch feed over a dated patch post")
 	}
 }
