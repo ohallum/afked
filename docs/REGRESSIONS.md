@@ -340,8 +340,8 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-13 | Flight Path Trivia is a timed quiz for a flight: questions until landing, a clock per question, a speed bonus, a timeout counts wrong | internal/arcade:TestQuizFlight |
 | 2026-12-13 | Flight Path Trivia on the page: Daily + 1/2/3 min flights, four choices with keys 1–4, lands on time, one daily flight | internal/layout:TestArcadeTrivia |
 | 2026-12-13 | No trivia question or fact repeats (founder's 962-question file merged: 481 repeats removed, forwards and backwards) | internal/arcade:TestNoRepeatedTrivia |
-| 2026-12-13 | The Tavern on WoW Forever: menu name and tankard, a briefing tab with the WoW games only, Tavern header stats, Today's Tavern Quest, Hall of Legends, Back to Azeroth, All Side Quests | internal/layout:TestTavern |
-| 2026-12-13 | Today's Tavern Quest: its own games, its own streak, beside The Daily Sweat | internal/arcade:TestTavernQuest |
+| 2026-12-13 | The Tavern on WoW Forever: menu name and tankard, a briefing tab with the WoW games only, Tavern header stats, Today's Tavern Quest, Hall of Legends, Back to Azeroth, All Side Quests (archived in v0.95.1; the original test is on the archive/tavern branch) | internal/layout:TestTavernAndBuildLabArchived |
+| 2026-12-13 | Today's Tavern Quest: its own games, its own streak, beside The Daily Sweat (archived in v0.95.1; the original test is on the archive/tavern branch) | internal/layout:TestTavernAndBuildLabArchived |
 | 2026-12-13 | Each daily pays once a day; right answers 2 XP each (max 20) under the cap; Tavern titles unlock | internal/xp:TestTavernXP |
 | 2026-12-13 | The founder-approved trivia banks are playable (NPC and Loremaster), and a bank of drafts stays closed | internal/layout:TestArcadeLanding |
 | 2026-12-13 | The equipped title, frame, background and bar each show in the top level strip | internal/layout:TestXPStripShowsCosmetics |
@@ -403,10 +403,10 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | v0.81.0 regression: hiding outside games' names (for "GTA VI" vs GTA V) also hid GTA 6 from the "another game leads" check; the GTA 6 mod story returned to Minecraft | internal/catalog:TestOutsideGameLeads |
 | 2026-12-14 | Founder: the 1-minute Loremaster run cut off the last question at 0:00; the question on screen can still be answered, then the run lands | internal/arcade:TestQuizLastQuestionFinishes |
 | 2026-12-14 | Founder: "all questions need to be randomized"; the order is random (it went easiest first) | internal/arcade:TestQuizOrderRandom |
-| 2026-12-14 | Tavern redesign: header art, Endless Adventure + quest, games, then progress/achievements/records; one global XP bar; nothing past the edge at 480/760/1000 px | internal/layout:TestTavernHierarchy |
-| 2026-12-14 | Tavern redesign: a game is two clicks from The Tavern (Play, then a mode), one with Quick Play; the mode is remembered; Esc or a click outside closes the picker | internal/layout:TestTavernTwoClicks |
+| 2026-12-14 | Tavern redesign: header art, Endless Adventure + quest, games, then progress/achievements/records; one global XP bar; nothing past the edge at 480/760/1000 px (archived in v0.95.1; the original test is on the archive/tavern branch) | internal/layout:TestTavernAndBuildLabArchived |
+| 2026-12-14 | Tavern redesign: a game is two clicks from The Tavern (Play, then a mode), one with Quick Play; the mode is remembered; Esc or a click outside closes the picker (archived in v0.95.1; the original test is on the archive/tavern branch) | internal/layout:TestTavernAndBuildLabArchived |
 | 2026-12-14 | Tavern redesign: Start Adventure for new players, Continue Adventure (one click, at the checkpoint) and My Character with real level and furthest tier for returning ones | internal/layout:TestTavernAdventure |
-| 2026-12-14 | Tavern redesign: the quest card's available / in progress / complete states; no claiming twice | internal/layout:TestTavernQuestStates |
+| 2026-12-14 | Tavern redesign: the quest card's available / in progress / complete states; no claiming twice (archived in v0.95.1; the original test is on the archive/tavern branch) | internal/layout:TestTavernAndBuildLabArchived |
 | 2026-12-14 | Tavern redesign: no invented leaderboard players, ranks or scores; only real personal records | internal/layout:TestTavernNoFictionalBoards |
 | 2026-12-14 | Tavern redesign: the four newest achievements as glyph badges with their description on hover; every Side Quests achievement has a glyph | internal/layout:TestTavernBadges |
 | 2026-12-14 | Tavern redesign: every other game's Side Quests use the same layout, themed | internal/layout:TestSideQuestsSameLayout |
@@ -438,7 +438,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | Founder: topic chips (Best Builds, Farming Spots…) were single-choice; they toggle on and off, several at once, none on shows every topic | internal/layout:TestTopicsMultiSelect |
 | 2026-12-14 | Founder: a banner at the top of "Help make AFKed better"; it states no invented statistic (AFKed counts no submissions) | internal/layout:TestFeedbackBanner |
 | 2026-12-14 | Founder: boss fights. An encounter ends at boss 0 HP (no timer); holding Space attacks (slower, drains mana), mana potions refill it, Adventure level and Spell power raise damage; Blink moves to Shift | internal/arcade:TestBossFight |
-| 2026-12-14 | Founder: "remove the tavern from the slider bar, should only be accessed through wow": no Side Quests menu entry; WoW Forever's own tab is the way in | internal/layout:TestTavern |
+| 2026-12-14 | Founder: "remove the tavern from the slider bar, should only be accessed through wow": no Side Quests menu entry; WoW Forever's own tab is the way in (archived in v0.95.1; the original test is on the archive/tavern branch) | internal/layout:TestTavernAndBuildLabArchived |
 | 2026-12-14 | Founder: For WoW Forever's "Best Builds" listed a raid boss guide and a Tier 0.5 gear guide ("gear" is a generic build word); a topic's own words decide first | internal/catalog:TestTopicOwnWordsFirst |
 | 2026-12-14 | Founder: "Winterspring Blood Sample ()" still showed from a highlight cached before the cleaning fix; stored text is tidied when the briefing is built | internal/briefing:TestStoredTextTidied |
 | 2026-12-14 | BACKLOG P1-1: the replay checker reported 0 issues where the founder found dozens; the quality benchmark finds the founder's defect kinds | internal/briefing:TestQualityFindsFounderDefects |
@@ -476,7 +476,7 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-14 | A logo frame swaps only the logo's shapes and matches a full layout (51 ms → 17 µs a frame) | internal/layout:TestAnimateLogoMatchesBuild |
 | 2026-12-14 | Audit v0.86 P0-1 (rule 8): retail WoW shows no WoW Forever raids or hotfixes (the plain key is retail); Call of Duty as Black Ops 7 shows no MW4 or its DMZ (DMZ is an MW4 title term) | internal/sources:TestEditionGuard |
 | 2026-12-14 | Audit v0.86 P0-2 (rule 9): every Gear Progression list, whatever its data: no ring or trinket worn twice, no neck/ring/trinket enchant, enchants read 'Agility +9' | internal/buildlab:TestEveryListWearable |
-| 2026-12-14 | Audit v0.86 P0-3: "All Side Quests ›" on the Tavern tab opens the full list (Loot Goblin, Don't Stand in the Fire with Polarity Shift and The Four Marks) | internal/layout:TestAllSideQuestsFromTavern |
+| 2026-12-14 | Audit v0.86 P0-3: "All Side Quests ›" on the Tavern tab opens the full list (Loot Goblin, Don't Stand in the Fire with Polarity Shift and The Four Marks) (archived in v0.95.1; the original test is on the archive/tavern branch) | internal/layout:TestTavernAndBuildLabArchived |
 | 2026-12-14 | Audit v0.86 P0-4: unsaved Build Lab work survives opening another build or switching tool/game (kept per tool, given back on return); the confirm offers Save and open / Discard and open / Keep editing | internal/layout:TestUnsavedWorkSurvives |
 | 2026-12-14 | Audit v0.86 P1: Loremaster's right answer sits in each place ~25% of the time (always pressing 1 scores ~25%) | internal/arcade:TestAnswerPositionsEven |
 | 2026-12-14 | Audit v0.86 P1: a rules change keeps how far the raid got (Practice Arena) and shows the earlier best in Hall of Legends as such; best tier is a floor | internal/arcade:TestRaidProgressSurvivesRules |
