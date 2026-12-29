@@ -49,13 +49,19 @@ func TestTavernAndBuildLabArchived(t *testing.T) {
 			t.Errorf("side menu lists %q", it.label)
 		}
 	}
-	// A creator loadout on Discover: readable, never "Open in Build Lab".
+	// A creator loadout on Discover (the Meta topic rows): readable, and
+	// never "Open in Build Lab" (the v0.95.0 row offered it).
 	ld := briefing.Story{Item: sources.Item{ID: "l", Title: "Best XM4 loadout", Source: "JGOD", Published: now.Add(-3 * time.Hour),
-		Loadout: []sources.Slot{{Name: "Optic", Value: "Volzhskiy Reflex"}}}}
-	cod := briefing.Briefing{GameKey: "steam-1938090", GameName: "Call of Duty", Generated: now, State: briefing.StateFresh, Stories: []briefing.Story{ld}, Intel: cat.ProfileForKey("steam-1938090")}
-	for tab := 0; tab < 12; tab++ {
-		if tx := allText(Build(cod, UIState{Tab: tab}, ApproxMeasurer{}, 627, 3000, now)); strings.Contains(tx, "Build Lab") {
-			t.Errorf("Call of Duty tab %d offers Build Lab:\n%s", tab, tx)
+		Loadout: []sources.Slot{{Name: "Weapon", Value: "XM4"}, {Name: "Optic", Value: "Volzhskiy Reflex"}}}}
+	cod := briefing.Briefing{GameKey: "steam-1938090", GameName: "Call of Duty", Generated: now, State: briefing.StateFresh, Stories: []briefing.Story{ld}}
+	ops, _, _ := intelRow(ApproxMeasurer{}, cod, briefing.MetaBrief{}, briefing.IntelRow{Story: &cod.Stories[0], Index: 0}, catalog.Topic{}, UIState{}, 560, now)
+	row := texts(Layout{Content: ops})
+	if !strings.Contains(row, "Best XM4 loadout") {
+		t.Fatalf("setup: the loadout row didn't render:\n%s", row)
+	}
+	for _, op := range ops {
+		if strings.Contains(op.Text, "Build Lab") || (op.Kind == OpEdit && strings.HasPrefix(op.Text, "lab:")) {
+			t.Errorf("Discover's loadout row offers Build Lab: %q", op.Text)
 		}
 	}
 }
