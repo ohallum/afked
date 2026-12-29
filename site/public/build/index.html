@@ -4,15 +4,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shared build | AFKed Build Lab</title>
-<meta name="description" content="A build shared from AFKed's Build Lab. Open it in AFKed to edit, save and play it.">
+<title>Shared build | AFKed</title>
+<meta name="description" content="A build shared from AFKed, shown read-only. AFKed no longer supports Build Lab.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0A0A10">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AFKed">
 <meta property="og:url" content="https://afked.ai/build/">
-<meta property="og:title" content="Shared build | AFKed Build Lab">
-<meta property="og:description" content="A build shared from AFKed's Build Lab. Open it in AFKed to edit, save and play it.">
+<meta property="og:title" content="Shared build | AFKed">
+<meta property="og:description" content="A build shared from AFKed, shown read-only. AFKed no longer supports Build Lab.">
 <meta property="og:image" content="https://afked.ai/img/og-afked.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -55,9 +55,8 @@
 <p style="margin: 18px 0 0; font-size: 18px; line-height: 1.6; color: #B9B9CC; max-width: 760px" id="bm">Opening the build in this link…</p>
 <div id="bt"></div>
 <div id="bl" style="margin:18px 0;color:#C9C9D6;font-size:15px;line-height:1.6"></div>
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B9B9CC"><button id="bc" style="background:#6944CC;color:#fff;border:0;border-radius:18px;padding:9px 18px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer">Copy link</button>
-&nbsp; <a href="/download/">Get AFKed (free, Windows)</a></p>
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B9B9CC">To open it in AFKed: copy the link, then in AFKed go to Build Lab → Import and paste it.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B9B9CC">A read-only view of a shared build. AFKed no longer supports Build Lab.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B9B9CC"><a href="/">Back to afked.ai</a></p>
 <p id="bs" style="color:#8A8A9A;font-size:12px"></p>
 </main>
 <style>
@@ -69,21 +68,21 @@
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var games={"bnet-wow@forever":"WoW Forever","bnet-wow":"World of Warcraft"};
+var games={"bnet-wow@forever":"WoW Forever","bnet-wow":"World of Warcraft","steam-1938090":"Call of Duty"};
 function fail(t){$("bm").textContent=t}
 function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var h=decodeURIComponent(location.hash.slice(1)),i=h.indexOf("AFK1-");
-if(i<0){fail("This link has no build in it. Builds are shared from AFKed's Build Lab.");return}
-if(!window.DecompressionStream){fail("This browser can't open build links. Paste the link into AFKed's Build Lab → Import instead.");return}
+if(i<0){fail("This link has no build in it.");return}
+if(!window.DecompressionStream){fail("This browser can't show build links. Try a current version of Chrome, Edge, Firefox or Safari.");return}
 var code=h.slice(i+5).split(/[^A-Za-z0-9_-]/)[0];
 new Response(new Blob([b64(code)]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(function(t){
 var p=JSON.parse(t),c=p.c||{};
-$("bn").textContent=p.n||"Shared build";document.title=(p.n||"Shared build")+" | AFKed Build Lab";
-$("bm").textContent=(games[p.g]||p.g)+" · made in AFKed's Build Lab";
+$("bn").textContent=p.n||"Shared build";document.title=(p.n||"Shared build")+" | AFKed";
+$("bm").textContent=(games[p.g]?games[p.g]+" · ":"")+"Shared from AFKed";
 if(p.t==="wow-forever-talents")return forever(c);
 if(p.t==="wow-retail")return names("/data/wow-talents.json",c,"Talent data: Blizzard Entertainment (World of Warcraft Game Data API). Not affiliated with or endorsed by Blizzard.");
-var rows=[];for(var k in c){if(c[k])rows.push("<div><span style=\"color:#8A8A9A\">"+esc(k.replace(/^slot\./,""))+"</span>: "+esc(String(c[k]).split("|")[0])+"</div>")}
+var rows=[];for(var k in c){if(c[k])rows.push("<div><span style=\"color:#8A8A9A\">"+esc(k.replace(/^slot\./,"").replace(/^./,function(x){return x.toUpperCase()}))+"</span>: "+esc(String(c[k]).split("|")[0])+"</div>")}
 $("bl").innerHTML=rows.join("");
 }).catch(function(){fail("This link is damaged or incomplete. Ask for the link again.")});
 function forever(c){
@@ -101,12 +100,11 @@ html+="<div class=\""+cls+"\" title=\""+esc((n.opts[0].desc||[])[Math.max(rk-1,0
 html+="</div></div>"});
 $("bt").innerHTML="<p style=\"font-weight:600\">"+esc(cl.name)+" · "+tot+" of 51 points</p>"+html+"</div>";
 $("bs").textContent="Talent data: Blizzard Entertainment (World of Warcraft Game Data API, WoW Forever). Not affiliated with or endorsed by Blizzard.";
-}).catch(function(){$("bl").textContent="Talent data couldn't load. The build is still in this link: open it in AFKed."})}
+}).catch(function(){$("bl").textContent="Talent data couldn't load. Reload the page to try again."})}
 function names(url,c,credit){fetch(url).then(function(r){return r.json()}).then(function(d){
 var out=[];for(var k in c){if(k.indexOf("n.")===0){var n=d.nodes[k.slice(2)];if(n&&n.opts&&n.opts.length){var o=+(c["c."+k.slice(2)]||0);out.push(esc((n.opts[o]||n.opts[0]).name)+" "+c[k]+"/"+n.max)}}}
 $("bl").innerHTML=out.join(" · ");$("bs").textContent=credit}).catch(function(){})}
 })();
-$("bc")&&$("bc").addEventListener("click",function(){navigator.clipboard&&navigator.clipboard.writeText(location.href).then(function(){$("bc").textContent="Link copied"})});
 </script>
 
 <footer style="max-width: 1200px; margin: 0 auto; padding: 96px 32px 40px; display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; font-size: 14px; color: #8E8EA3">
