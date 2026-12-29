@@ -187,6 +187,49 @@ func runSelfTest(outDir string) int {
 		}
 		check("render "+s.name, err == nil && nonBlank, "%dx%d px (layout %.0fx%.0f)", img.Bounds().Dx(), img.Bounds().Dy(), L.W, L.H)
 	}
+	// 3a. v0.95.1: The Tavern, Side Quests and Build Lab archived, drawn by
+	// the real Windows renderer. WoW Forever's tab row has no "The Tavern",
+	// the side menu has no Build Lab, and a creator loadout row on
+	// Discover offers no "Open in Build Lab".
+	{
+		wfNow := now
+		patch := briefing.Story{Item: sources.Item{ID: "wf", Title: "WoW: Forever Hotfixes", Category: sources.CatPatch, Official: true, Kind: "official", Source: "Blizzard", Published: wfNow.Add(-14 * time.Hour)}}
+		seen := map[string]time.Time{}
+		for _, d := range []string{"builds:Builds & Talents", "prog:Raids & Dungeons", "farming:Farming", "events:Events & Resets", "patch:Patch Notes", "mods:Addons"} {
+			seen[d] = wfNow.Add(-time.Hour)
+		}
+		wf := briefing.Briefing{GameKey: "bnet-wow@forever", GameName: "WoW Forever", Generated: wfNow, State: briefing.StateFresh,
+			Stories: []briefing.Story{patch}, LatestPatch: &patch, Intel: cat.ProfileForKey("bnet-wow@forever"), TabsSeen: seen}
+		ld := briefing.Story{Item: sources.Item{ID: "ld", Title: "Best XM4 loadout", Source: "JGOD", Category: sources.CatMeta, Published: wfNow.Add(-3 * time.Hour),
+			Loadout: []sources.Slot{{Name: "Weapon", Value: "XM4"}, {Name: "Optic", Value: "Volzhskiy Reflex"}}}}
+		cod := briefing.Briefing{GameKey: "steam-1938090", GameName: "Call of Duty", Generated: wfNow, State: briefing.StateFresh, Stories: []briefing.Story{ld}, Intel: cat.ProfileForKey("steam-1938090")}
+		for _, a := range []struct {
+			name string
+			b    briefing.Briefing
+			st   layout.UIState
+		}{
+			{"archive-wowforever-tabs.png", wf, layout.UIState{}},
+			{"archive-side-menu.png", wf, layout.UIState{DrawerT: 1}},
+			{"archive-cod-discover.png", cod, layout.UIState{}},
+		} {
+			img, L := ov.RenderImage(a.b, a.st, 627, 900, 1)
+			if f, err := os.Create(filepath.Join(outDir, a.name)); err == nil {
+				png.Encode(f, img)
+				f.Close()
+			}
+			var found []string
+			for _, ops := range [][]layout.Op{L.Header, L.Content, L.Top} {
+				for _, op := range ops {
+					for _, w := range []string{"The Tavern", "Side Quests", "Build Lab"} {
+						if strings.Contains(op.Text, w) {
+							found = append(found, w)
+						}
+					}
+				}
+			}
+			check("archived "+a.name, img != nil && len(found) == 0, "627 px, real renderer; Tavern / Side Quests / Build Lab on screen: %v", found)
+		}
+	}
 	// 3b. Wide briefing with a REAL picture: download Steam's CS2 header
 	// art into the cache, draw it with GDI+, and check picture pixels.
 	icache := images.New(filepath.Join(outDir, "images"))
