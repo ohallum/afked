@@ -103,6 +103,10 @@ type Reward struct {
 	Colors [3]uint32
 	// Default: equipped on a fresh profile.
 	Default bool
+	// Archived: earned only through an archived feature (v0.95.1: Side
+	// Quests and The Tavern). Not listed unless owned; an owned one stays
+	// equippable.
+	Archived bool
 }
 
 var rewardList []Reward
@@ -260,6 +264,19 @@ func PrestigeRewards(p int) []string {
 
 // AllRewards: every cosmetic, in catalog order.
 func AllRewards() []Reward { return rewardList }
+
+// VisibleRewards: what the Locker lists: every live reward, and an
+// archived one only if this player owns it.
+func VisibleRewards(s State) []Reward {
+	var out []Reward
+	for _, r := range rewardList {
+		if _, got := s.Unlocked[r.ID]; r.Archived && !got {
+			continue
+		}
+		out = append(out, r)
+	}
+	return out
+}
 
 // RewardByID finds a reward (mastery badges are generated per game).
 func RewardByID(id string) (Reward, bool) {

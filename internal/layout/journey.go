@@ -232,7 +232,7 @@ func journeyOverview(m Measurer, s xp.State, st UIState, pad, w float64, now tim
 	for _, v := range s.Mastery {
 		mt += xp.MasteryTier(v)
 	}
-	stats := [][2]string{{comma(s.Lifetime), "Lifetime XP"}, {fmt.Sprint(s.ActiveDays), "Active days"}, {fmt.Sprint(len(s.Explored)), "Games explored"}, {fmt.Sprint(mt), "Mastery tiers"}, {fmt.Sprintf("%d/%d", ach, len(xp.AllAchievements())), "Achievements"}}
+	stats := [][2]string{{comma(s.Lifetime), "Lifetime XP"}, {fmt.Sprint(s.ActiveDays), "Active days"}, {fmt.Sprint(len(s.Explored)), "Games explored"}, {fmt.Sprint(mt), "Mastery tiers"}, {fmt.Sprintf("%d/%d", ach, len(xp.VisibleAchievements(s))), "Achievements"}}
 	cols := 5
 	if w < 560 {
 		cols = 3
@@ -449,7 +449,7 @@ func lockerView(m Measurer, s xp.State, st UIState, pad, w float64) ([]Op, []Hit
 			}
 		}
 	}
-	for _, r := range xp.AllRewards() {
+	for _, r := range xp.VisibleRewards(s) {
 		if r.Slot == slot {
 			items = append(items, r)
 		}
@@ -552,7 +552,7 @@ func achievementsView(m Measurer, s xp.State, st UIState, pad, w float64) ([]Op,
 	T := Theme
 	var O []Op
 	y := 0.0
-	all := xp.AllAchievements()
+	all := xp.VisibleAchievements(s)
 	got := 0
 	for _, a := range all {
 		if _, ok := s.Unlocked[a.ID]; ok {

@@ -189,6 +189,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	}
 	var cells []tabCell
 	total, active := 0.0, 0
+	sigW := 0.0 // the indicators' width ("1", sparkle)
 	for _, t := range gameTabs(b) {
 		sig := sigs[t.id]
 		if t.id == 0 && tab == 0 {
@@ -199,6 +200,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		tw := lw + 20
 		if iw > 0 {
 			tw += iw + 6
+			sigW += iw + 6
 		}
 		if t.id == tab {
 			active = len(cells)
@@ -232,8 +234,25 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	}
 	first, last := 0, len(cells)-1
 	const arrowW = 26.0
-	if total > right-left {
-		// A row that doesn't fit uses each tab's short name first ("Raids"
+	tighten := func() {
+		if over := total - (right - left); over > 0 && over <= float64(len(cells))*12+sigW {
+			// Still a little wide (a new badge, QA v0.94.7-RC4: WoW Forever's
+			// Patch Notes "1" pushed The Tavern behind "›"): tighter spacing
+			// keeps every tab in view, the same order, nothing hidden.
+			cut := over / float64(len(cells))
+			for k := range cells {
+				cells[k].tw -= cut
+				cells[k].pad -= cut / 2
+			}
+			total -= over
+		}
+	}
+	// Short names depend on the labels alone, never on a "1" badge or a
+	// sparkle: the indicators are absorbed by tighter spacing (v0.95.1:
+	// with The Tavern gone, WoW Forever's row fit at 738–834 px and a badge
+	// turned "Raids & Dungeons" into "Raids").
+	if total-sigW > right-left+float64(len(cells))*12 {
+		// A row that doesn't fit, indicators aside, uses each tab's short name ("Raids"
 		// for "Raids & Dungeons", "Patch Notes" for "Patch Notes · All
 		// modes"), so every tab stays in view (QA v0.94.5: WoW Forever's
 		// Patch Notes went behind "›").
@@ -249,17 +268,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		}
 		total = short
 	}
-	if over := total - (right - left); over > 0 && over <= float64(len(cells))*12 {
-		// Still a little wide (a new badge, QA v0.94.7-RC4: WoW Forever's
-		// Patch Notes "1" pushed The Tavern behind "›"): tighter spacing
-		// keeps every tab in view, the same order, nothing hidden.
-		cut := over / float64(len(cells))
-		for k := range cells {
-			cells[k].tw -= cut
-			cells[k].pad -= cut / 2
-		}
-		total -= over
-	}
+	tighten()
 	if total > right-left+0.5 && len(cells) > 2 {
 		// Patch Notes never scrolls out of view (QA v0.94.5: WoW Forever's
 		// Events & Resets filled and pushed it behind "›"): on a row that

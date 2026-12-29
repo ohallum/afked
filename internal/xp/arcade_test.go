@@ -17,11 +17,9 @@ func TestArcadeXP(t *testing.T) {
 	if r.XP != Arcade.Run+Arcade.FirstOfDay {
 		t.Fatalf("first run paid %d", r.XP)
 	}
-	if _, ok := s.Unlocked["ach:arcade-built-different"]; !ok {
-		t.Fatal("top tier achievement")
-	}
-	if _, ok := s.Unlocked["title:built-different"]; !ok {
-		t.Fatal("its title")
+	// Side Quests are archived (v0.95.1): their achievements never unlock.
+	if _, ok := s.Unlocked["ach:arcade-built-different"]; ok {
+		t.Fatal("an archived Side Quests achievement unlocked")
 	}
 	if r := s.ApplyArcade(ArcadeAward{ID: "r1", Seconds: 30}, now); r.Reason != "duplicate" {
 		t.Fatal("a run pays once")
@@ -72,7 +70,7 @@ func TestTavernXP(t *testing.T) {
 	if r := s.ApplyArcade(ArcadeAward{ID: "t2", Seconds: 60, Quests: []string{"tavern"}, Day: "2026-12-13"}, now); r.XP != Arcade.Run {
 		t.Fatalf("the Tavern Quest paid twice: %d", r.XP)
 	}
-	if _, ok := s.Unlocked["title:barrens-survivor"]; !ok {
-		t.Fatal("Barrens Survivor")
+	if _, ok := s.Unlocked["title:barrens-survivor"]; ok {
+		t.Fatal("an archived Tavern title unlocked")
 	}
 }
