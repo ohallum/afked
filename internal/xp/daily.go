@@ -35,6 +35,13 @@ var Challenges = []Challenge{
 	{"brief1", "Finish a briefing (Time to Play)", TimeToPlay, 1, 30},
 	{"launch2", "Play 2 different games (5+ minutes each)", GameLaunch, 2, 40},
 	{"save", "Save something for later", Save, 1, 30},
+	// v0.95.2 quests for the core actions (founder, 2026-12-26): visit a
+	// game, read the news, open a video, minimize instead of exit. They
+	// pay through the quest only; the actions stay XP signals.
+	{"visit1", "Play a game for 5+ minutes", GameLaunch, 1, 30},
+	{"read1", "Read a story in AFKed", ContentView, 1, 20},
+	{"video1", "Open a video on Watch", VideoWatch, 1, 15},
+	{"minimize1", "Minimize AFKed instead of closing it", Minimize, 1, 15},
 	// Build Lab's two ("build1", "import1") left with it (v0.95.1, archived).
 	{"share", "Share AFKed with a friend", Share, 1, 50},
 }
@@ -45,6 +52,8 @@ var WeeklyChallenges = []Challenge{
 	{"brief5w", "Finish 5 briefings this week (Time to Play)", TimeToPlay, 5, 100},
 	{"games3w", "Play 3 different games this week", GameLaunch, 3, 100},
 	{"days4w", "Check in on 4 different days this week", AppLaunch, 4, 100},
+	// v0.95.2: opening the feedback email counts ("opened", never "sent").
+	{"feedback1w", "Open the feedback email (Help make AFKed better)", FeedbackOpen, 1, 50},
 }
 
 // Weekly is this ISO week's challenge.

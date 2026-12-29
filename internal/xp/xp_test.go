@@ -430,17 +430,26 @@ func TestDailyChallengesAndStreaks(t *testing.T) {
 	if s.Streak.Count != 1 || s.Streak.Best != 3 {
 		t.Fatalf("restart: %+v", s.Streak)
 	}
-	// Rule 3: browsing signals pay nothing and no challenge asks for them;
-	// a v0.69 day's old challenge IDs are skipped; a duplicate never counts.
-	for _, c := range Challenges {
-		if Rules[c.Kind].XP == 0 {
+	// Rule 3 kept: browsing signals pay nothing by themselves. v0.95.2
+	// (founder, 2026-12-26): quests for the core actions (read, a video,
+	// minimize instead of exit) may ask for them; only the quest pays, once.
+	// A v0.69 day's old challenge ID is replaced by a current one.
+	allowed := map[Kind]bool{ContentView: true, VideoWatch: true, Minimize: true, FeedbackOpen: true}
+	for _, c := range append(append([]Challenge{}, Challenges...), WeeklyChallenges...) {
+		if Rules[c.Kind].XP == 0 && !allowed[c.Kind] {
 			t.Errorf("challenge %s asks for %s, which isn't real play", c.ID, c.Kind)
+		}
+		if c.XP > MaxEventXP {
+			t.Errorf("challenge %s pays %d, over MaxEventXP", c.ID, c.XP)
 		}
 	}
 	s3 := New(d0)
 	s3.Daily = Daily{Day: d0.Format("2006-01-02"), IDs: []string{"video2", "save", "ttp2"}, Prog: map[string]int{}}
-	if r := s3.Apply(Event{ID: "v1", Kind: VideoWatch}, d0); r.XP != 0 || len(s3.Daily.Prog) != 0 {
-		t.Fatalf("video counted: %+v %v", r, s3.Daily.Prog)
+	if r := s3.Apply(Event{ID: "v1", Kind: VideoWatch}, d0); r.XP > 15 {
+		t.Fatalf("a video paid %d", r.XP)
+	}
+	if n := len(s3.TodayChallenges(d0)); n != 3 {
+		t.Fatalf("today's quests after an old ID: %d, want 3", n)
 	}
 	s3.Apply(Event{ID: "s1", Kind: Save, Content: "x"}, d0)
 	s3.Apply(Event{ID: "s1", Kind: Save, Content: "x"}, d0)

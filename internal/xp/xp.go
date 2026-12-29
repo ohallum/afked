@@ -106,6 +106,10 @@ const (
 	SearchUsed  Kind = "search"      // a search run
 	BuildLabUse Kind = "buildlab"    // Build Lab opened
 	MetaView    Kind = "meta_view"   // a game's Meta tab opened
+	// FeedbackOpen: the feedback or "Request a game" email opened in the
+	// player's email app (v0.95.2). AFKed can't know whether it was sent,
+	// and never says so.
+	FeedbackOpen Kind = "feedback_open"
 )
 
 // Rule: XP for one event and how often it may pay.
@@ -152,6 +156,7 @@ var Rules = map[Kind]Rule{
 	SearchUsed:     {XP: 0},
 	BuildLabUse:    {XP: 0},
 	MetaView:       {XP: 0},
+	FeedbackOpen:   {XP: 0}, // a quest signal: the weekly quest pays, not the event
 }
 
 // ShareXP: AFKed's link copied, once per local calendar day.
