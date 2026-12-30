@@ -1,4 +1,4 @@
-// AFKed for Windows. Every game starts here.
+// AFKed for Windows. Game time is for gaming. Not catching up.
 // Install once, launch a game, see what you missed, get back to playing.
 package main
 
