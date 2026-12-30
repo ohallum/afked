@@ -8,6 +8,12 @@
 
 
 
+## 2026-12-30: v0.95.2-RC1 (repeat offenders, feedback link, Request a game)
+- **v0.95.1 promoted** (QA GO on RC3, founder approval): main 269c4f9d, app code as QA passed (359d1573); afked.ai shows What's new 0.95.1.
+- **Fixed:** credited press patch card when no feed has a game's patch (Fortnite, Genshin: PC Gamer, IGN, Eurogamer, GamesRadar+, Dot Esports, linked, never guessed); Watch fills from creators' own feeds and shows at most two per channel in Newest (Genshin); Diablo IV's [+] markers; No Man's Sky's wrong channel and its 2010 date; the flagship self-test survives a Steam timeout; tray "Open latest briefing" after a restart; Journey achievement counts.
+- **Added:** "Email the founder" and "Request a game" (mailto feedback@afked.ai with the version; the weekly quest counts the email opening, never "sent"); "Today's quests"; brand lines follow R3.
+- **Tests:** TestPressPatchFallback, TestWatchNotOnlyOfficialCinematics, TestTidyMarkers, TestEmptyWatchNoAncientDate, TestFlagshipAllFamiliesDown, TestShowLastAfterRestart, TestMailto, TestFeedbackMailAndRequestGame; the Genshin, Watch and tray tests fail on 359d1573.
+
 ## 2026-12-30: v0.95.1-RC3 (QA RC2 FAIL: adult video, thin Watch)
 - **R30:** no adult, sexual or fetish video or story on any game (Minecraft vore mod, Skyrim NSFW modlist), one `intel.Unsafe` gate with R29's cheat rule, at build, at Watch curation and in the video job. Harmless shared words stay.
 - **Watch:** tidied titles keep naming their game (`Item.NamedGame`); short pages fill from the game's own channels; aliases DBD, R6, Siege.
