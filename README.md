@@ -1,12 +1,12 @@
 # AFKed
 
-**Every game starts here.** You were AFK. We weren't. Built by sweaty no-lifers. For hardcore casuals. Your automatic gaming briefing for Windows. [AFKed.ai](https://afked.ai)
+**Game time is for gaming. Not catching up.** Life nerfed your game time. We buffed it. Built by sweaty no-lifers. For hardcore casuals. Your automatic gaming briefing for Windows. [AFKed.ai](https://afked.ai)
 
 Install once. Just play. Launch a game and **While You Were AFK...** appears top-right with what you missed. Scroll, hit **Time to Play**, and get back to gaming. It closes on its own when the game exits.
 
-- Free forever. No mandatory account. Runs entirely on your PC.
+- 100% free. No mandatory account. Runs entirely on your PC.
 - Never touches your games: no injection, no memory reading, no automation.
-- ~7 MB, no browser engine, no runtime to install.
+- Lightweight and native: no browser engine, no runtime to install.
 
 ## Install (prototype)
 1. Download `AFKed.exe` and double-click it.

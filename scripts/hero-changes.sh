@@ -56,6 +56,10 @@ for row in "${games[@]}"; do
   [ -f "$svg" ] || [ -f "$cap/$dir/window-440x750.svg" ] || continue
   # Render the real-size window (bottom bar and Time to Play included).
   win="$cap/$dir/window-440x750.svg"; [ -f "$win" ] || win="$svg"
+  # The hero sells "what you missed": never a window that says there is
+  # nothing to catch up on, even when forced (HoM R3: Marvel Rivals said
+  # "Nothing to catch up on since you last played").
+  grep -q "Nothing to catch up on" "$win" && continue
   python3 "$here/blur-svg-images.py" "$win" "$tmp/b.svg"
   rsvg-convert -z 2 "$tmp/b.svg" -o "$tmp/h.png"
   convert "$tmp/h.png" -crop 880x1500+0+0 +repage "$out/afked-$slug-whats-changed.png"
