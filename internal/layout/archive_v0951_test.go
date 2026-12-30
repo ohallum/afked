@@ -5,9 +5,12 @@ import (
 	"testing"
 	"time"
 
+	"fmt"
+
 	"afked/internal/briefing"
 	"afked/internal/catalog"
 	"afked/internal/sources"
+	"afked/internal/xp"
 )
 
 // v0.95.1 (roadmap step 3; founder 2026-12-28): The Tavern is archived and
@@ -63,5 +66,47 @@ func TestTavernAndBuildLabArchived(t *testing.T) {
 		if strings.Contains(op.Text, "Build Lab") || (op.Kind == OpEdit && strings.HasPrefix(op.Text, "lab:")) {
 			t.Errorf("Discover's loadout row offers Build Lab: %q", op.Text)
 		}
+	}
+}
+
+// RC3 running-app proof (2026-12-30): Your Journey's overview said 49/124
+// achievements while its Achievements page said "47 of 124 earned": the
+// overview counted every saved "ach:" key, including achievements no
+// longer in the list. Both now count the achievements the page lists.
+func TestJourneyAchievementCountsAgree(t *testing.T) {
+	s := xp.State{Unlocked: map[string]int64{"ach:tavern-gone-1": 1, "ach:tavern-gone-2": 1}}
+	var archived, listed int
+	for _, a := range xp.AllAchievements() {
+		if a.Archived && archived < 2 {
+			s.Unlocked[a.ID] = 1
+			archived++
+			listed++
+		}
+	}
+	for _, a := range xp.VisibleAchievements(s) {
+		if _, got := s.Unlocked[a.ID]; !got && listed < 7 {
+			s.Unlocked[a.ID] = 1
+			listed++
+		}
+	}
+	if archived == 0 {
+		t.Fatal("setup: no archived achievement")
+	}
+	now := time.Date(2026, 12, 30, 15, 0, 0, 0, time.UTC)
+	text := func(ops []Op) string {
+		var b strings.Builder
+		for _, o := range ops {
+			b.WriteString(o.Text + "\n")
+		}
+		return b.String()
+	}
+	ov, _, _ := journeyOverview(ApproxMeasurer{}, s, UIState{}, 16, 600, now)
+	pg, _, _ := achievementsView(ApproxMeasurer{}, s, UIState{}, 16, 600)
+	total := len(xp.VisibleAchievements(s))
+	if want := fmt.Sprintf("%d/%d", listed, total); !strings.Contains(text(ov), want) {
+		t.Errorf("overview doesn't say %s", want)
+	}
+	if want := fmt.Sprintf("%d of %d earned", listed, total); !strings.Contains(text(pg), want) {
+		t.Errorf("Achievements page doesn't say %s", want)
 	}
 }

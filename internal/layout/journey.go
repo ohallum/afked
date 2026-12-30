@@ -222,12 +222,10 @@ func journeyOverview(m Measurer, s xp.State, st UIState, pad, w float64, now tim
 		y += 76
 	}
 	// Stats.
-	ach := 0
-	for id := range s.Unlocked {
-		if strings.HasPrefix(id, "ach:") {
-			ach++
-		}
-	}
+	// Counted over the achievements the Achievements page lists, so the
+	// two always agree (QA v0.95.1-RC3 proof: the overview said 49/124
+	// while the page said 47 of 124: two archived Side Quests were counted).
+	ach := achievementsEarned(s)
 	mt := 0
 	for _, v := range s.Mastery {
 		mt += xp.MasteryTier(v)
@@ -553,12 +551,7 @@ func achievementsView(m Measurer, s xp.State, st UIState, pad, w float64) ([]Op,
 	var O []Op
 	y := 0.0
 	all := xp.VisibleAchievements(s)
-	got := 0
-	for _, a := range all {
-		if _, ok := s.Unlocked[a.ID]; ok {
-			got++
-		}
-	}
+	got := achievementsEarned(s)
 	O = append(O, Op{Kind: OpText, X: pad, Y: y, Text: fmt.Sprintf("%d of %d earned", got, len(all)), Font: FontTitle, Color: T.Text})
 	O = append(O, BarOps(pad+180, y+8, w-180, 8, float64(got)/float64(len(all)), s.EquippedIn("bar"))...)
 	y += 34
@@ -846,4 +839,15 @@ func celebrate(L *Layout, m Measurer, s xp.State, c xp.Celebration, st UIState, 
 	L.Top = append(L.Top, O...)
 	// The notice's hits come first (it sits on top).
 	L.Hits = append(hits, L.Hits...)
+}
+
+// achievementsEarned: how many of the listed achievements are earned.
+func achievementsEarned(s xp.State) int {
+	got := 0
+	for _, a := range xp.VisibleAchievements(s) {
+		if _, ok := s.Unlocked[a.ID]; ok {
+			got++
+		}
+	}
+	return got
 }
