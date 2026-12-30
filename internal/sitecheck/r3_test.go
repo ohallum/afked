@@ -88,3 +88,22 @@ func TestGamePagesStyled(t *testing.T) {
 		t.Error("game pages lost the site's link style")
 	}
 }
+
+// Adaptive Menus captions are the game's name only (2026-12-30): the
+// pictures are recaptured twice a week, and a caption that lists tabs went
+// wrong after the next capture (League of Legends gained Builds & Runes).
+func TestMenuCaptionsNameOnly(t *testing.T) {
+	b, err := os.ReadFile("../../site/marketing/project/Main.dc.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	caps := regexp.MustCompile(`<p><b>[^<]+</b>([^<]*)</p><a class="zoom"`).FindAllStringSubmatch(string(b), -1)
+	if len(caps) != 5 {
+		t.Fatalf("found %d menu captions, want 5", len(caps))
+	}
+	for _, c := range caps {
+		if c[1] != "" {
+			t.Errorf("a menu caption lists tabs: %q", c[1])
+		}
+	}
+}

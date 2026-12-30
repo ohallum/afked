@@ -1,6 +1,6 @@
 # CLAUDE.md — working agreement for this repo
 
-**Product:** AFKed (AFKed.ai) — "Every game starts here." (headline, founder 2026-12-14), "You were AFK. We weren't." (support line). Tagline: "Built by sweaty no-lifers. For hardcore casuals." (constants in `internal/brand`) Free, local-first Windows app: launch a game, get one top-right briefing, Time to Play.
+**Product:** AFKed (AFKed.ai) — "Game time is for gaming. Not catching up." (locked headline, R3 messaging live 2026-12-30), "Life nerfed your game time. We buffed it." (support line), "You were AFK. We weren't." (supporting phrase). Tagline: "Built by sweaty no-lifers. For hardcore casuals." (constants in `internal/brand`; the app's copy follows in v0.95.2). Positioning: we sell game time back, not news or patch notes (`docs/MARKETING-SITE.md`). Free, local-first Windows app: launch a game, get one top-right briefing, Time to Play.
 
 **Governing specs (in order):** `docs/spec/master-handoff-v1.0.md` → `docs/spec/brand-afked.md` → earlier specs (history only). Approved visual: `docs/design/approved-overlay-reference.png` (direction, not literal: single column, no tabs).
 
