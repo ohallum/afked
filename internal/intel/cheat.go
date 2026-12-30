@@ -45,3 +45,30 @@ func CheatPromo(title, channel string) bool {
 	}
 	return false
 }
+
+// R30 (QA v0.95.1-RC2, founder 2026-12-30: "the first video on
+// Minecraft's Mods tab is a vore fetish mod. I would not show that to a
+// player"): no adult, sexual or fetish content on any game. Minecraft's
+// "HungerCraft Update 3.7, Minecraft Vore Digestion Mod for 1.20.1";
+// Skyrim's "SKYRIM GARUDA NSFW MODLISTS GAMEPLAY CINEMATIC COMBAT". "Naked"
+// isn't here: an Elden Ring naked run is a no-armor challenge.
+var reAdult = regexp.MustCompile(`(?i)\b(nsfw|vore|hentai|porn\w*|nudes?|nudity|sex|sexy|sexual\w*|fetish\w*|r34|rule ?34|lewd|erotic\w*|xxx|onlyfans|only fans|loverslab|lovers ?lab|ahegao|futa(nari)?|thicc|waifu (mods?|body|bodies)|body ?slide|bikini (mods?|armou?r)|strip ?club|strippers?|strip poker|giantess|yiff\w*|boobs?|booty|lingerie|adult (mods?|content|modlists?|version))\b|\b18\s?\+`)
+
+// AdultContent: the item is adult, sexual or fetish content. Its title and
+// its channel or source name are checked.
+func AdultContent(title, channel string) bool {
+	return reAdult.MatchString(title) || reAdult.MatchString(channel)
+}
+
+// Unsafe: why an item must never be shown to a player ("" when it may):
+// it promotes cheats (R29) or is adult content (R30). One gate for every
+// surface: the briefing, every tab, Watch, and the video job's file.
+func Unsafe(title, channel string) string {
+	switch {
+	case CheatPromo(title, channel):
+		return "promotes cheats"
+	case AdultContent(title, channel):
+		return "adult content"
+	}
+	return ""
+}

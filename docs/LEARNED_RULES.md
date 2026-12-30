@@ -361,3 +361,12 @@ Call of Duty's Meta tab listed "[2027] Black Ops 7 Cheats | Black Ops 7 Hack | C
 - **Gate:** rule `R29.cheat`, blocking at 0.
 - **Trade-off:** a "10 Minecraft hacks" building-tips video is blocked. The founder chose zero missed cheats over such videos.
 - **Generalized:** on QA's caches and the video job's file it blocks 7 cheat videos on 6 games (Call of Duty, Rust, Rainbow Six Siege, ESO, EU4, Among Us), and keeps all 106 nearby titles that aren't cheats (anti-cheat news, cheater videos, Build Battle comedy).
+
+## R30. No adult, sexual or fetish content, and a short Watch page fills from the game's own channels (QA v0.95.1-RC2, founder 2026-12-30)
+Minecraft's Mods tab opened with "HungerCraft Update 3.7, Minecraft Vore Digestion Mod for 1.20.1", also on its Watch; Skyrim's video data held "SKYRIM GARUDA NSFW MODLISTS…". Founder: "I would not show that to a player, and it cannot ship." QA: a content-safety problem is fixed as a class, never one title at a time.
+- **The check:** `intel.Unsafe(title, channel)` is one gate for both classes (R29 cheats, R30 adult). It runs on every item in `briefing.Build`, again in Watch's curation (`curatedWithin`, `backfillVideo`), and in the video job (new searches and old entries in the published file and kits).
+- **Blocked:** NSFW, vore, fetish, porn, hentai, nude/nudity, sex/sexy/sexual, lewd, erotic, R34, LoversLab, OnlyFans, ahegao, giantess, yiff, lingerie, "18+", adult mods/modlists/content, bikini or body-slide mods.
+- **Not blocked:** shared words and names: Garuda, Hunger Games, a "naked run" (no armor), Essex/Sussex, sextant.
+- **Gate:** rule `R30.adult`, blocking at 0.
+- **Short Watch pages:** a title tidied for display ("Best of Hens 2026 | Dead by Daylight" → "Best of Hens 2026") keeps counting as naming the game (`Item.NamedGame`); Dead by Daylight lost 12 of 16 videos to this. When a page still has fewer than 8 after widening to 30 days, it tops up from the game's own channels (official or catalog creators, never search results with vague titles). Catalog aliases "DBD", "R6" and "Siege" added.
+- **Generalized:** on all 1,928 videos of RC2's file the adult check blocks exactly the 2 QA found and nothing else. Watch on RC2's data: Rainbow Six Siege 5 → 8, PUBG 6 → 8, Dead by Daylight 4 → 13.

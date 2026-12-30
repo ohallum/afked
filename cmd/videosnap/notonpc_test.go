@@ -43,10 +43,13 @@ func TestPublishedFileDropsCheatVideos(t *testing.T) {
 			{ID: "a", Title: "[2027] Black Ops 7 Cheats | Black Ops 7 Hack | Call of Duty Cheats | Full Setup Guide", Channel: "Rangel Siquice Junior"},
 			{ID: "b", Title: "MW4 WARZONE: New #1 META LOADOUT AFTER MAJOR UPDATE!", Channel: "WhosImmortal"},
 		}},
-		"steam-252490":     {Updated: now, Videos: []sources.TopVideo{{ID: "c", Title: "I Used THE BEST RUST CHEAT to DOMINATE RUST CLANS..", Channel: "niko"}}},
-		"mojang-minecraft": {Updated: now, Videos: []sources.TopVideo{{ID: "d", Title: "I Cheated With SANTA CLAUS in Minecraft Build Battle", Channel: "Teddy and Freddy"}}},
+		"steam-252490": {Updated: now, Videos: []sources.TopVideo{{ID: "c", Title: "I Used THE BEST RUST CHEAT to DOMINATE RUST CLANS..", Channel: "niko"}}},
+		"mojang-minecraft": {Updated: now, Videos: []sources.TopVideo{{ID: "d", Title: "I Cheated With SANTA CLAUS in Minecraft Build Battle", Channel: "Teddy and Freddy"},
+			{ID: "g", Title: "HungerCraft Update 3.7, Minecraft Vore Digestion Mod for 1.20.1", Channel: "AugustJB"}}},
+		"steam-489830": {Updated: now, Videos: []sources.TopVideo{{ID: "h", Title: "SKYRIM GARUDA NSFW MODLISTS GAMEPLAY CINEMATIC COMBAT | BOTTLED SHADERS | DLSS 5", Channel: "Luthiendeon"},
+			{ID: "i", Title: "The Best Skyrim Modlist Just Got a Huge Update", Channel: "SethSaidThat Mods"}}},
 	}
-	dropCheats(file)
+	dropUnsafe(file)
 	if v := file["steam-1938090"].Videos; len(v) != 1 || v[0].ID != "b" {
 		t.Errorf("Call of Duty kept %+v", v)
 	}
@@ -54,7 +57,10 @@ func TestPublishedFileDropsCheatVideos(t *testing.T) {
 		t.Error("Rust kept a cheat video")
 	}
 	if len(file["mojang-minecraft"].Videos) != 1 {
-		t.Error("Minecraft lost its Build Battle comedy video")
+		t.Errorf("Minecraft: want only its Build Battle comedy video, got %+v", file["mojang-minecraft"].Videos)
+	}
+	if v := file["steam-489830"].Videos; len(v) != 1 || v[0].ID != "i" {
+		t.Errorf("Skyrim kept %+v (R30: no adult videos)", v)
 	}
 	if got := finish([]sources.TopVideo{{ID: "e", Title: "BEST Rainbow Six Siege Cronus Zen Script Full Setup"}, {ID: "f", Title: "Siege ranked tips"}}); len(got) != 1 || got[0].ID != "f" {
 		t.Errorf("a new search kept a cheat video: %+v", got)

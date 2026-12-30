@@ -53,3 +53,37 @@ func TestCheatPromo(t *testing.T) {
 		}
 	}
 }
+
+// R30: adult, sexual or fetish titles are blocked on any game; titles that
+// only share a word or a name are not.
+func TestAdultContent(t *testing.T) {
+	for _, s := range []string{
+		"HungerCraft Update 3.7, Minecraft Vore Digestion Mod for 1.20.1",
+		"SKYRIM GARUDA NSFW MODLISTS GAMEPLAY CINEMATIC COMBAT | BOTTLED SHADERS | DLSS 5",
+		"Baldur's Gate 3 nude mod install guide",
+		"Best Skyrim LoversLab mods 2026",
+		"Cyberpunk 2077 sexy outfit mods",
+		"Rust but it's 18+ (lewd skins)",
+		"Fallout 4 adult modlist showcase",
+		"Stardew Valley hentai mod",
+	} {
+		if !AdultContent(s, "") {
+			t.Errorf("not blocked: %q", s)
+		}
+	}
+	for _, s := range []string{
+		"FFXIV Summoner guide: Garuda, Titan and Ifrit phases",
+		"Minecraft Hunger Games but every chest is OP",
+		"Elden Ring naked run (no armor, level 1)",
+		"Football Manager 2026: Essex and Sussex lower-league save",
+		"Sea of Thieves sextant and navigation guide",
+		"Skyrim best combat mods 2026",
+	} {
+		if AdultContent(s, "") {
+			t.Errorf("blocked, but harmless: %q", s)
+		}
+	}
+	if Unsafe("Black Ops 7 aimbot free download", "") != "promotes cheats" || Unsafe("Minecraft vore mod", "") != "adult content" || Unsafe("Minecraft 1.22 snapshot", "") != "" {
+		t.Error("Unsafe gives the wrong reason")
+	}
+}

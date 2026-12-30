@@ -331,6 +331,27 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 		}
 		rows = append(rows, vrow{v, base + k, sc})
 	}
+	// Backfill (QA v0.95.1-RC2: Rainbow Six Siege showed 6 and PUBG 7 with
+	// 15 and 16 safe videos from the last 30 days): when the page is still
+	// short of watchGood after widening to 30 days, top it up with current
+	// videos from the game's own channels whose titles are only less
+	// descriptive ("FLORES DRONES CAN KILL THROUGH FLOORS" from
+	// VarsityGaming, a chocoTaco squads match).
+	// Every other rule still holds: safe (cheats and adult content never
+	// reach here), on this game, English, no junk, no esports clip, each
+	// once. They sort after the curated ones, newest first.
+	if (filter == "" || filter == "latest") && len(rows) < watchGood {
+		for k, v := range b.TopVideos {
+			if len(rows) >= watchGood {
+				break
+			}
+			if seenV[videoKey(v)] || !backfillVideo(v, now, maxAge) || (filter == "latest" && IsShort(v)) {
+				continue
+			}
+			seenV[videoKey(v)] = true
+			rows = append(rows, vrow{v, base + k, -1e12 - now.Sub(v.Published).Hours()})
+		}
+	}
 	// What's new since you last looked comes first (founder, 2026-12-11:
 	// "when it says there is something new on videos, it should be at the
 	// top"), then favorite creators ("favoriting… will just prioritize

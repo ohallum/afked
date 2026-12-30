@@ -74,7 +74,13 @@ type Item struct {
 	Published time.Time `json:"published"`
 	Sponsor   string    `json:"sponsor,omitempty"`  // advertiser name, sponsored items only
 	Official  bool      `json:"official,omitempty"` // from the publisher/developer (vs community/press)
-	Kind      string    `json:"kind,omitempty"`     // official | community | press | video (provenance chip)
+	// NamedGame: the title named this game before tidying took the name
+	// off for display ("Best of Hens 2026 | Dead by Daylight" shows as
+	// "Best of Hens 2026"). Relevance still counts it (QA v0.95.1-RC2: 12
+	// of Dead by Daylight's 16 Watch videos were judged "about another
+	// game" from the shortened title). Never stored.
+	NamedGame bool   `json:"-"`
+	Kind      string `json:"kind,omitempty"` // official | community | press | video (provenance chip)
 	// OtherTitle: about a title of the game the player didn't choose, kept
 	// only because it's patch notes or a meta/loadout post (D27: the
 	// update card, Patch Notes and the menu cover every title). The

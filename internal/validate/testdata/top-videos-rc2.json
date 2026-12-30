@@ -1,0 +1,798 @@
+{
+ "mojang-minecraft": {
+  "updated": "2026-12-29T22:44:11.290008767Z",
+  "videos": [
+   {
+    "id": "eCBdMglH9jU",
+    "title": "A MINECRAFT 27.1 END UPDATE JUST LEAKED WITH A NEW ENDERMAN",
+    "channel": "wattles",
+    "views": 532740,
+    "published": "2026-12-24T15:18:50Z",
+    "thumb": "https://i.ytimg.com/vi/eCBdMglH9jU/hqdefault.jpg",
+    "via": "search",
+    "seconds": 683
+   },
+   {
+    "id": "u3J41XtFB0s",
+    "title": "I Cheated With O ALGO KEYS in Minecraft Build Battle!",
+    "channel": "Mongo",
+    "views": 407511,
+    "published": "2026-12-19T22:07:51Z",
+    "thumb": "https://i.ytimg.com/vi/u3J41XtFB0s/hqdefault.jpg",
+    "via": "search",
+    "seconds": 1177
+   },
+   {
+    "id": "weOGO0Oa3J4",
+    "title": "COLOSSAL TRIPOD UPDATE in Minecraft",
+    "channel": "Another",
+    "views": 147951,
+    "published": "2026-12-24T11:46:05Z",
+    "thumb": "https://i.ytimg.com/vi/weOGO0Oa3J4/hqdefault.jpg",
+    "via": "search",
+    "seconds": 487
+   },
+   {
+    "id": "0kMjDD6rRZ4",
+    "title": "EVERY CONFIRMED MINECRAFT UPDATE RELEASING IN 2027!",
+    "channel": "wattles",
+    "views": 137129,
+    "published": "2026-12-20T16:58:01Z",
+    "thumb": "https://i.ytimg.com/vi/0kMjDD6rRZ4/hqdefault.jpg",
+    "via": "search",
+    "seconds": 992
+   },
+   {
+    "id": "Spc3pNyxcy0",
+    "title": "Minecraft&#39;s NEW NETHER UPDATE REVEALED + Jeb FINALLY Responds To The Menu Backlash...",
+    "channel": "wattles",
+    "views": 126611,
+    "published": "2026-12-19T16:56:30Z",
+    "thumb": "https://i.ytimg.com/vi/Spc3pNyxcy0/hqdefault.jpg",
+    "via": "search",
+    "seconds": 683
+   },
+   {
+    "id": "ABXaYygzpS4",
+    "title": "Minecraft Just Revealed EVERYTHING About The New Updates: DIRT BEDS + BUTTERFLIES?!",
+    "channel": "wattles",
+    "views": 67564,
+    "published": "2026-12-21T16:55:33Z",
+    "thumb": "https://i.ytimg.com/vi/ABXaYygzpS4/hqdefault.jpg",
+    "via": "search",
+    "seconds": 771
+   },
+   {
+    "id": "_eVhtHwV5WY",
+    "title": "I Cheated With SANTA CLAUS in Minecraft Build Battle",
+    "channel": "Teddy and Freddy",
+    "views": 57359,
+    "published": "2026-12-23T13:00:04Z",
+    "thumb": "https://i.ytimg.com/vi/_eVhtHwV5WY/hqdefault.jpg",
+    "via": "search",
+    "seconds": 1175
+   },
+   {
+    "id": "PX0BQWF-m1w",
+    "title": "Villager News 1.1 Christmas UPDATE! (Minecraft Bedrock)",
+    "channel": "itzGregg",
+    "views": 50248,
+    "published": "2026-12-19T06:59:59Z",
+    "thumb": "https://i.ytimg.com/vi/PX0BQWF-m1w/hqdefault.jpg",
+    "via": "search",
+    "seconds": 483
+   },
+   {
+    "id": "clllSUfKtiI",
+    "title": "Minecraft Dungeons 2 Content Addon DLC UPDATE by EmptyCoso in Minecraft PE ",
+    "channel": "EnderliteSteveMC",
+    "views": 48869,
+    "published": "2026-12-20T00:41:48Z",
+    "thumb": "https://i.ytimg.com/vi/clllSUfKtiI/hqdefault.jpg",
+    "via": "search",
+    "seconds": 883
+   },
+   {
+    "id": "CtGB9iwq1MY",
+    "title": "HungerCraft Update 3.7, Minecraft Vore Digestion Mod for 1.20.1",
+    "channel": "AugustJB",
+    "views": 45202,
+    "published": "2026-12-21T18:42:20Z",
+    "thumb": "https://i.ytimg.com/vi/CtGB9iwq1MY/hqdefault.jpg",
+    "via": "search",
+    "seconds": 601
+   },
+   {
+    "id": "UdsrA7XRs2w",
+    "title": "Final Life: Episode 6 - MY FINAL LIFE!",
+    "channel": "Grian",
+    "views": 3258064,
+    "published": "2026-12-04T20:26:16Z",
+    "thumb": "https://i.ytimg.com/vi/UdsrA7XRs2w/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 3496
+   },
+   {
+    "id": "Y_H6mFDThCk",
+    "title": "Final Life: Episode 7 - THE SIEGE!",
+    "channel": "Grian",
+    "views": 2845970,
+    "published": "2026-12-11T17:15:14Z",
+    "thumb": "https://i.ytimg.com/vi/Y_H6mFDThCk/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 2613
+   },
+   {
+    "id": "Z3qC5jLnVIw",
+    "title": "Final Life: Episode 8 - THE FINALE!",
+    "channel": "Grian",
+    "views": 2115478,
+    "published": "2026-12-18T17:00:08Z",
+    "thumb": "https://i.ytimg.com/vi/Z3qC5jLnVIw/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 4145
+   },
+   {
+    "id": "5ZAvIULIuFU",
+    "title": "Hermitcraft 11: Episode 31 - THE EGG QUARTERS!",
+    "channel": "Grian",
+    "views": 1480187,
+    "published": "2026-12-24T18:00:27Z",
+    "thumb": "https://i.ytimg.com/vi/5ZAvIULIuFU/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 1496
+   },
+   {
+    "id": "nIBBRkgSYPs",
+    "title": "Hermitcraft 11: Episode 33 - Friends?",
+    "channel": "Mumbo Jumbo",
+    "views": 1445942,
+    "published": "2026-12-02T19:00:18Z",
+    "thumb": "https://i.ytimg.com/vi/nIBBRkgSYPs/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 2302
+   },
+   {
+    "id": "XelyN3iVIJA",
+    "title": "FINAL LIFE: Episode 7 - i tried",
+    "channel": "Mumbo Jumbo",
+    "views": 1373751,
+    "published": "2026-12-11T15:00:13Z",
+    "thumb": "https://i.ytimg.com/vi/XelyN3iVIJA/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 1885
+   }
+  ]
+ },
+ "steam-489830": {
+  "updated": "2026-12-29T22:44:11.290008767Z",
+  "videos": [
+   {
+    "id": "BTe6m2QJckw",
+    "title": "I Became The God of Thunder in Skyrim",
+    "channel": "ESO",
+    "views": 97568,
+    "published": "2026-12-10T16:00:03Z",
+    "thumb": "https://i.ytimg.com/vi/BTe6m2QJckw/hqdefault.jpg",
+    "via": "search",
+    "seconds": 3760
+   },
+   {
+    "id": "E4-gHaU367M",
+    "title": "Sjolthryn - Skyrim Mod - Release Trailer",
+    "channel": "Renacles",
+    "views": 73159,
+    "published": "2026-12-05T14:53:23Z",
+    "thumb": "https://i.ytimg.com/vi/E4-gHaU367M/hqdefault.jpg",
+    "via": "search",
+    "seconds": 165
+   },
+   {
+    "id": "lSczfhn6KDs",
+    "title": "SKYRIM GARUDA NSFW MODLISTS GAMEPLAY CINEMATIC COMBAT | BOTTLED SHADERS | DLSS 5",
+    "channel": "Luthiendeon",
+    "views": 21073,
+    "published": "2026-12-05T11:24:53Z",
+    "thumb": "https://i.ytimg.com/vi/lSczfhn6KDs/hqdefault.jpg",
+    "via": "search",
+    "seconds": 2582
+   },
+   {
+    "id": "sLDqqQoaBZA",
+    "title": "20 BEST MODS for Skyrim You Need to Try in 2026 | PS5, PS4, Xbox &amp; PC",
+    "channel": "Peykargar",
+    "views": 11607,
+    "published": "2026-12-14T14:30:23Z",
+    "thumb": "https://i.ytimg.com/vi/sLDqqQoaBZA/hqdefault.jpg",
+    "via": "search",
+    "seconds": 707
+   },
+   {
+    "id": "En0briCcGOU",
+    "title": "How to PROPERLY DEFEAT Skyrim STRONGEST BOSS",
+    "channel": "MrGamingMeme",
+    "views": 8378,
+    "published": "2026-12-10T17:00:36Z",
+    "thumb": "https://i.ytimg.com/vi/En0briCcGOU/hqdefault.jpg",
+    "via": "search",
+    "seconds": 520
+   },
+   {
+    "id": "JQ5MQ4OQ7zw",
+    "title": "173 Mods in 15GB - The Ultimate SKYRIM PS5/4 Load Order 2027 | Dark Ages",
+    "channel": "Elphael, Brace Of Talos ",
+    "views": 5747,
+    "published": "2026-12-12T21:00:36Z",
+    "thumb": "https://i.ytimg.com/vi/JQ5MQ4OQ7zw/hqdefault.jpg",
+    "via": "search",
+    "seconds": 1563
+   },
+   {
+    "id": "-q6pdneD0E8",
+    "title": "The Best Skyrim Modlist Just Got a Huge Update | Modhold Core | New Skyrim Mods",
+    "channel": "SethSaidThat Mods",
+    "views": 3480,
+    "published": "2026-12-11T21:16:34Z",
+    "thumb": "https://i.ytimg.com/vi/-q6pdneD0E8/hqdefault.jpg",
+    "via": "search",
+    "seconds": 891
+   },
+   {
+    "id": "eGR7z8IpxyI",
+    "title": "Skyrim players forced Valve to cancel paid mods in four days \ud83d\udc09",
+    "channel": "bytesidekick",
+    "views": 2103,
+    "published": "2026-12-17T01:49:12Z",
+    "thumb": "https://i.ytimg.com/vi/eGR7z8IpxyI/hqdefault.jpg",
+    "via": "search",
+    "seconds": 71
+   },
+   {
+    "id": "cLm0ZWgnrZ0",
+    "title": "Skyrim Mages and Vikings Easy Install Guide - Easy To Follow",
+    "channel": "Kazzanski",
+    "views": 1213,
+    "published": "2026-12-15T17:30:05Z",
+    "thumb": "https://i.ytimg.com/vi/cLm0ZWgnrZ0/hqdefault.jpg",
+    "via": "search",
+    "seconds": 1647
+   },
+   {
+    "id": "aZ9jTQti0G4",
+    "title": "25 Best Games Like Skyrim (That Aren&#39;t Skyrim)",
+    "channel": "The XP Couple",
+    "views": 299,
+    "published": "2026-12-09T22:08:13Z",
+    "thumb": "https://i.ytimg.com/vi/aZ9jTQti0G4/hqdefault.jpg",
+    "via": "search",
+    "seconds": 882
+   },
+   {
+    "id": "LGcelnugDRI",
+    "title": "How to get started with skyrim rp",
+    "channel": "sx0rm",
+    "views": 143,
+    "published": "2026-12-08T14:48:57Z",
+    "thumb": "https://i.ytimg.com/vi/LGcelnugDRI/hqdefault.jpg",
+    "via": "search",
+    "seconds": 572
+   },
+   {
+    "id": "ZqfAPZc39Ms",
+    "title": "Skyrim (feat. Dagoth Ur)",
+    "channel": "Co3koolkid",
+    "views": 131,
+    "published": "2026-12-07T23:34:22Z",
+    "thumb": "https://i.ytimg.com/vi/ZqfAPZc39Ms/hqdefault.jpg",
+    "via": "search",
+    "seconds": 10770
+   },
+   {
+    "id": "MLChraBoLi0",
+    "title": "How to beat the Emperor crab! Skyrim Fishing CC (GUIDE)",
+    "channel": "The Breton Chef",
+    "views": 114,
+    "published": "2026-12-14T16:00:17Z",
+    "thumb": "https://i.ytimg.com/vi/MLChraBoLi0/hqdefault.jpg",
+    "via": "search",
+    "seconds": 358
+   },
+   {
+    "id": "fkd8yBKVnM4",
+    "title": "skyrim/pc/no mods/gameplay/character creation and fleeing to the first village/part one",
+    "channel": "babygirlatwell",
+    "views": 8,
+    "published": "2026-12-10T22:41:23Z",
+    "thumb": "https://i.ytimg.com/vi/fkd8yBKVnM4/hqdefault.jpg",
+    "via": "search",
+    "seconds": 4583
+   }
+  ]
+ },
+ "steam-359550": {
+  "updated": "2026-12-29T22:44:11.290008767Z",
+  "videos": [
+   {
+    "id": "3vOj1II-YBU",
+    "title": "THE SPOIT STRATEGY (COPPER TO CHAMP)",
+    "channel": "VarsityGaming",
+    "views": 58870,
+    "published": "2026-12-24T16:00:01Z",
+    "thumb": "https://i.ytimg.com/vi/3vOj1II-YBU/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 3007
+   },
+   {
+    "id": "VsPKFjlhhKk",
+    "title": "RANKED MATCHMAKES OFF THE HIGHEST RANK (SIEGE SCHOOL) #shorts",
+    "channel": "VarsityGaming",
+    "views": 51244,
+    "published": "2026-12-26T22:00:33Z",
+    "thumb": "https://i.ytimg.com/vi/VsPKFjlhhKk/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 114
+   },
+   {
+    "id": "JlWE5R0tCKo",
+    "title": "THE *BEST* CONTROLLER SETTINGS FOR CHAMPIONS  - Rainbow Six Siege",
+    "channel": "GhostyZ",
+    "views": 17557,
+    "published": "2026-12-21T22:00:15Z",
+    "thumb": "https://i.ytimg.com/vi/JlWE5R0tCKo/hqdefault.jpg",
+    "via": "search",
+    "seconds": 716
+   },
+   {
+    "id": "qJ5BKgZDQa4",
+    "title": "Ranking EVERY Attacker in Rainbow Six Siege (Y11S4 Tier List) #r6  #siege",
+    "channel": "Qeazm",
+    "views": 7438,
+    "published": "2026-12-15T23:09:24Z",
+    "thumb": "https://i.ytimg.com/vi/qJ5BKgZDQa4/hqdefault.jpg",
+    "via": "search",
+    "seconds": 172
+   },
+   {
+    "id": "Alsv1qKNlXA",
+    "title": "A Champion Ranks EVERY Ranked Map in Siege | R6",
+    "channel": "LightningRST",
+    "views": 12,
+    "published": "2026-12-20T19:00:22Z",
+    "thumb": "https://i.ytimg.com/vi/Alsv1qKNlXA/hqdefault.jpg",
+    "via": "search",
+    "seconds": 518
+   },
+   {
+    "id": "n9yIEIQHIFc",
+    "title": "FLORES DRONES CAN KILL THROUGH FLOORS (SIEGE SCHOOL) #shorts",
+    "channel": "VarsityGaming",
+    "views": 261247,
+    "published": "2026-12-25T22:00:06Z",
+    "thumb": "https://i.ytimg.com/vi/n9yIEIQHIFc/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 73
+   },
+   {
+    "id": "IVN6qWu5aQ8",
+    "title": "5 CHEATERS VS 1 WHITE KNIGHT CHEATER",
+    "channel": "VarsityGaming",
+    "views": 94447,
+    "published": "2026-12-23T16:00:22Z",
+    "thumb": "https://i.ytimg.com/vi/IVN6qWu5aQ8/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 4357
+   },
+   {
+    "id": "oiSE240XyCQ",
+    "title": "Champion Ranked Is TOO EASY For Me! (Rainbow Six Siege)",
+    "channel": "SpoitLIVE",
+    "views": 72512,
+    "published": "2026-12-09T23:00:02Z",
+    "thumb": "https://i.ytimg.com/vi/oiSE240XyCQ/hqdefault.jpg",
+    "via": "search",
+    "seconds": 1714
+   },
+   {
+    "id": "1qNEJLk77uI",
+    "title": "I WAS WRONG ABOUT OSA (SHE'S STILL TERRIBLE)",
+    "channel": "VarsityGaming",
+    "views": 67728,
+    "published": "2026-12-27T16:00:32Z",
+    "thumb": "https://i.ytimg.com/vi/1qNEJLk77uI/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 2073
+   },
+   {
+    "id": "TwWM_3X6WpU",
+    "title": "IS THIS THE KINGS AND QUEENS TREATMENT? (SIEGE SCHOOL) #shorts",
+    "channel": "VarsityGaming",
+    "views": 63889,
+    "published": "2026-12-24T22:00:06Z",
+    "thumb": "https://i.ytimg.com/vi/TwWM_3X6WpU/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 92
+   },
+   {
+    "id": "wQAML5ZxeBk",
+    "title": "Making The *NEW* Season Look EASY! (Rainbow Six Siege)",
+    "channel": "Ricci",
+    "views": 62258,
+    "published": "2026-12-05T21:00:39Z",
+    "thumb": "https://i.ytimg.com/vi/wQAML5ZxeBk/hqdefault.jpg",
+    "via": "search",
+    "seconds": 3039
+   },
+   {
+    "id": "CHtbmAYRcJU",
+    "title": "BEATING A CONSOLE RECOIL CHEATER (COPPER TO CHAMP)",
+    "channel": "VarsityGaming",
+    "views": 53710,
+    "published": "2026-12-26T16:00:20Z",
+    "thumb": "https://i.ytimg.com/vi/CHtbmAYRcJU/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 3667
+   },
+   {
+    "id": "LDZvS7tR2cc",
+    "title": "Y11S4.1 PATCH : Osa BUFF, Thorn NERF, Flores BUFF - Rainbow Six Siege",
+    "channel": "Kudos",
+    "views": 48926,
+    "published": "2026-12-15T11:02:33Z",
+    "thumb": "https://i.ytimg.com/vi/LDZvS7tR2cc/hqdefault.jpg",
+    "via": "search",
+    "seconds": 514
+   },
+   {
+    "id": "mgzcAeRUSS8",
+    "title": "CAN 1 WHITE KNIGHT BEAT 5 CHEATERS? #shorts",
+    "channel": "VarsityGaming",
+    "views": 47343,
+    "published": "2026-12-23T22:00:39Z",
+    "thumb": "https://i.ytimg.com/vi/mgzcAeRUSS8/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 104
+   },
+   {
+    "id": "gBYy-gCrjbM",
+    "title": "ECHO DRONES HAVE A MAX RANGE (SIEGE SCHOOL) #shorts",
+    "channel": "VarsityGaming",
+    "views": 46920,
+    "published": "2026-12-27T22:00:13Z",
+    "thumb": "https://i.ytimg.com/vi/gBYy-gCrjbM/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 81
+   }
+  ]
+ },
+ "steam-578080": {
+  "updated": "2026-12-29T22:44:11.290008767Z",
+  "videos": [
+   {
+    "id": "yB5x_ouphhU",
+    "title": "It's A WONDERFUL PUBG LIFE ft. Halifax | chocoTaco Erangel Duos Gameplay",
+    "channel": "chocoTaco",
+    "views": 35947,
+    "published": "2026-12-26T00:00:09Z",
+    "thumb": "https://i.ytimg.com/vi/yB5x_ouphhU/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 1696
+   },
+   {
+    "id": "Sz7wiHU-kV0",
+    "title": "PUBG is coming up with a new DESERT MAP &amp; IT can be like DUBAI ! #pubg #pubgpc",
+    "channel": "sikhwarrior",
+    "views": 9794,
+    "published": "2026-12-27T13:30:22Z",
+    "thumb": "https://i.ytimg.com/vi/Sz7wiHU-kV0/hqdefault.jpg",
+    "via": "search",
+    "seconds": 73
+   },
+   {
+    "id": "okfhSLG56Ts",
+    "title": "PUBG: BATTLEGROUNDS - Full Game Walkthrough",
+    "channel": "Levas",
+    "views": 492,
+    "published": "2026-12-25T20:59:12Z",
+    "thumb": "https://i.ytimg.com/vi/okfhSLG56Ts/hqdefault.jpg",
+    "via": "search",
+    "seconds": 4256
+   },
+   {
+    "id": "HWIVDCyiJro",
+    "title": "PUBG Maps &amp; Modes Explained \u2014 Every Map, Every Mode",
+    "channel": "Triga187",
+    "views": 33,
+    "published": "2026-12-20T20:58:35Z",
+    "thumb": "https://i.ytimg.com/vi/HWIVDCyiJro/hqdefault.jpg",
+    "via": "search",
+    "seconds": 515
+   },
+   {
+    "id": "9OqTIuTKst0",
+    "title": "The BEST 30 KILL Game of my Life... (PUBG)",
+    "channel": "TGLTN 2.0",
+    "views": 612611,
+    "published": "2026-12-07T09:00:22Z",
+    "thumb": "https://i.ytimg.com/vi/9OqTIuTKst0/hqdefault.jpg",
+    "via": "search",
+    "seconds": 1419
+   },
+   {
+    "id": "dlrWRQuaDIQ",
+    "title": "THE SQUAD - Renegade (feat. IVE) | PUBG UNITED 2026 Grand Finals Day 1 Opening Ceremony",
+    "channel": "PUBG: BATTLEGROUNDS",
+    "views": 229102,
+    "published": "2026-12-17T11:30:23Z",
+    "thumb": "https://i.ytimg.com/vi/dlrWRQuaDIQ/hqdefault.jpg",
+    "official": true,
+    "via": "official",
+    "seconds": 168
+   },
+   {
+    "id": "-PNppcuURhQ",
+    "title": "BGMI All New Basic &amp; Advance SETTINGS &amp; CONTROLS | Best Settings/Controls Guide | BGMI &amp; PUBG Mobile",
+    "channel": "Mew2",
+    "views": 228606,
+    "published": "2026-12-08T15:09:21Z",
+    "thumb": "https://i.ytimg.com/vi/-PNppcuURhQ/hqdefault.jpg",
+    "via": "search",
+    "seconds": 1366
+   },
+   {
+    "id": "oZv92rN5rtk",
+    "title": "NEW WORLD KILL RECORD in ULTIMATE ROYALE \ud83d\udd25 PUBG Mobile I BGMI",
+    "channel": "VALE",
+    "views": 154028,
+    "published": "2026-12-09T09:30:40Z",
+    "thumb": "https://i.ytimg.com/vi/oZv92rN5rtk/hqdefault.jpg",
+    "via": "search",
+    "seconds": 1535
+   },
+   {
+    "id": "0sTVQDGrglw",
+    "title": "TGLTN vs Cheaters... (PUBG)",
+    "channel": "TGLTN",
+    "views": 94313,
+    "published": "2026-12-09T09:00:01Z",
+    "thumb": "https://i.ytimg.com/vi/0sTVQDGrglw/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 527
+   },
+   {
+    "id": "prcnobQ3bJI",
+    "title": "PAS winner",
+    "channel": "TGLTN",
+    "views": 89672,
+    "published": "2026-12-06T00:34:55Z",
+    "thumb": "https://i.ytimg.com/vi/prcnobQ3bJI/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 21604
+   },
+   {
+    "id": "w9KJWqYxcLs",
+    "title": "70 KILLS\ud83d\udd25IN 20 MINUTES NEW FASTEST RUSH GAMEPLAY\ud83e\udd75PUBG Mobile - BGMI",
+    "channel": "Fatih GAMING",
+    "views": 83629,
+    "published": "2026-12-14T05:20:05Z",
+    "thumb": "https://i.ytimg.com/vi/w9KJWqYxcLs/hqdefault.jpg",
+    "via": "search",
+    "seconds": 1196
+   },
+   {
+    "id": "Cmw4hAbOpEo",
+    "title": "90% Players Miss This 25x Coin Trick in PUBG Escape Mod\\!",
+    "channel": "ALFAIZ MENTAL YT",
+    "views": 70941,
+    "published": "2026-12-10T15:39:51Z",
+    "thumb": "https://i.ytimg.com/vi/Cmw4hAbOpEo/hqdefault.jpg",
+    "via": "search",
+    "seconds": 792
+   },
+   {
+    "id": "vZMm617aKgE",
+    "title": "This Is Why Miramar Is The Best Sniping Map ft. HollywoodBob | chocoTaco PUBG Duos",
+    "channel": "chocoTaco",
+    "views": 68551,
+    "published": "2026-12-12T23:00:07Z",
+    "thumb": "https://i.ytimg.com/vi/vZMm617aKgE/hqdefault.jpg",
+    "via": "search",
+    "seconds": 1423
+   },
+   {
+    "id": "NSsLc6IfHic",
+    "title": "PUBG is still TGLTN's Playground...",
+    "channel": "TGLTN",
+    "views": 54127,
+    "published": "2026-12-22T09:00:11Z",
+    "thumb": "https://i.ytimg.com/vi/NSsLc6IfHic/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 524
+   },
+   {
+    "id": "vnfuqudL_mU",
+    "title": "Hi Ho, Hi Ho, It's Center Zone We Go ft. HollywoodBob & Halifax | chocoTaco PUBG Erangel Squads",
+    "channel": "chocoTaco",
+    "views": 42685,
+    "published": "2026-12-24T00:00:23Z",
+    "thumb": "https://i.ytimg.com/vi/vnfuqudL_mU/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 1464
+   },
+   {
+    "id": "gw4z1okleC4",
+    "title": "PAS winner",
+    "channel": "TGLTN",
+    "views": 42105,
+    "published": "2026-12-05T01:48:21Z",
+    "thumb": "https://i.ytimg.com/vi/gw4z1okleC4/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 12183
+   }
+  ]
+ },
+ "steam-381210": {
+  "updated": "2026-12-29T22:44:11.290008767Z",
+  "videos": [
+   {
+    "id": "7t1MljvnTqw",
+    "title": "Dead by Daylight Just Made MASSIVE Changes to These Killers AGAIN",
+    "channel": "Myst",
+    "views": 159561,
+    "published": "2026-12-18T16:00:28Z",
+    "thumb": "https://i.ytimg.com/vi/7t1MljvnTqw/hqdefault.jpg",
+    "via": "search",
+    "seconds": 66
+   },
+   {
+    "id": "97RParYAYsg",
+    "title": "Best of Hens 2026 | Dead by Daylight",
+    "channel": "Hens",
+    "views": 98493,
+    "published": "2026-12-23T22:28:03Z",
+    "thumb": "https://i.ytimg.com/vi/97RParYAYsg/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 2849
+   },
+   {
+    "id": "lO_XsIcqRyw",
+    "title": "More Immediate Reversion of Changes....Again - Dead by Daylight",
+    "channel": "Scott Jund",
+    "views": 93778,
+    "published": "2026-12-17T18:48:18Z",
+    "thumb": "https://i.ytimg.com/vi/lO_XsIcqRyw/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 705
+   },
+   {
+    "id": "6udoIuIHnlA",
+    "title": "Abusing DBD&#39;s DEADLIEST Killer Builds of 2026",
+    "channel": "More Seine",
+    "views": 71504,
+    "published": "2026-12-23T17:04:50Z",
+    "thumb": "https://i.ytimg.com/vi/6udoIuIHnlA/hqdefault.jpg",
+    "via": "search",
+    "seconds": 2519
+   },
+   {
+    "id": "NyEIbrayKA0",
+    "title": "FIONA FALLING FOR SUPER&#39;S BAG OF TRICKS  #deadbydaylight #dbd #dbdclips #dbdfunny",
+    "channel": "SuperGG",
+    "views": 51751,
+    "published": "2026-12-19T16:51:16Z",
+    "thumb": "https://i.ytimg.com/vi/NyEIbrayKA0/hqdefault.jpg",
+    "via": "search",
+    "seconds": 161
+   },
+   {
+    "id": "wlv0g2eVFNI",
+    "title": "I Made Survivors HATE The S Tier Killers Of DBD",
+    "channel": "Jugglet",
+    "views": 50736,
+    "published": "2026-12-20T16:00:32Z",
+    "thumb": "https://i.ytimg.com/vi/wlv0g2eVFNI/hqdefault.jpg",
+    "via": "search",
+    "seconds": 2009
+   },
+   {
+    "id": "Yc3E8VyYUXA",
+    "title": "THE BEST OF COMP DBD IN 2026 | VOTE FOR YOUR FAVORITE",
+    "channel": "COMPDBD",
+    "views": 46915,
+    "published": "2026-12-16T18:30:35Z",
+    "thumb": "https://i.ytimg.com/vi/Yc3E8VyYUXA/hqdefault.jpg",
+    "via": "search",
+    "seconds": 3249
+   },
+   {
+    "id": "7N2Eo8QZuRA",
+    "title": "5 Killer Nerfs Behaviour Got COMPLETELY Wrong in Dead by Daylight",
+    "channel": "Myst",
+    "views": 43484,
+    "published": "2026-12-21T17:00:14Z",
+    "thumb": "https://i.ytimg.com/vi/7N2Eo8QZuRA/hqdefault.jpg",
+    "via": "search",
+    "seconds": 68
+   },
+   {
+    "id": "CClJf92LnoI",
+    "title": "5 Killer Buffs That Went WAY Too Far in Dead by Daylight",
+    "channel": "Myst",
+    "views": 31741,
+    "published": "2026-12-18T20:30:23Z",
+    "thumb": "https://i.ytimg.com/vi/CClJf92LnoI/hqdefault.jpg",
+    "via": "search",
+    "seconds": 65
+   },
+   {
+    "id": "6PCKzTbT830",
+    "title": "What Happened To DBD&#39;s FALLEN S-Tier Killers?",
+    "channel": "Jugglet",
+    "views": 30344,
+    "published": "2026-12-23T16:00:13Z",
+    "thumb": "https://i.ytimg.com/vi/6PCKzTbT830/hqdefault.jpg",
+    "via": "search",
+    "seconds": 2086
+   },
+   {
+    "id": "F_H9ojx-snI",
+    "title": "The FASTEST Way to FARM Bloodpoints in Dead by Daylight",
+    "channel": "Myst",
+    "views": 24700,
+    "published": "2026-12-23T15:30:30Z",
+    "thumb": "https://i.ytimg.com/vi/F_H9ojx-snI/hqdefault.jpg",
+    "via": "search",
+    "seconds": 61
+   },
+   {
+    "id": "K6jySMWm45k",
+    "title": "TOP LEVEL VIEWER BUILDS! !sellout to request",
+    "channel": "TrU3Ta1ent",
+    "views": 9751,
+    "published": "2026-12-29T15:56:58Z",
+    "thumb": "https://i.ytimg.com/vi/K6jySMWm45k/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 16171
+   },
+   {
+    "id": "T-snVQcJUhQ",
+    "title": "WHEN A VIEWER BUILD WORKS PERFECTLY! | DEAD BY DAYLIGHT",
+    "channel": "TrU3Ta1ent",
+    "views": 3890,
+    "published": "2026-12-28T16:37:36Z",
+    "thumb": "https://i.ytimg.com/vi/T-snVQcJUhQ/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 587
+   },
+   {
+    "id": "3hkHvLrdxk8",
+    "title": "IMAGINE LOSING AND THEN TELLING ME HOW TO PLAY! | DEAD BY DAYLIGHT",
+    "channel": "TrU3Ta1ent",
+    "views": 3630,
+    "published": "2026-12-28T20:30:26Z",
+    "thumb": "https://i.ytimg.com/vi/3hkHvLrdxk8/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 860
+   },
+   {
+    "id": "z671clpXGdw",
+    "title": "CAN THIS BUILD COMBO TURN CLOWN INTO A MONSTER?! | DEAD BY DAYLIGHT",
+    "channel": "TrU3Ta1ent",
+    "views": 970,
+    "published": "2026-12-29T18:54:08Z",
+    "thumb": "https://i.ytimg.com/vi/z671clpXGdw/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 714
+   },
+   {
+    "id": "wDT-uaiW4l0",
+    "title": "Our Most Painful Ending Yet | Group Copycat",
+    "channel": "Hens",
+    "views": 116601,
+    "published": "2026-12-21T17:03:28Z",
+    "thumb": "https://i.ytimg.com/vi/wDT-uaiW4l0/hqdefault.jpg",
+    "via": "creator",
+    "seconds": 3097
+   }
+  ]
+ }
+}

@@ -1,7 +1,7 @@
 [
  {
   "version": "0.95.1",
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "changes": [
    {
     "kind": "fix",
@@ -13,7 +13,11 @@
    },
    {
     "kind": "fix",
-    "text": "Videos and stories that promote cheats, hacks or cheat devices never show, on any game"
+    "text": "Videos and stories that promote cheats or hacks, or that are adult or fetish content, never show, on any game"
+   },
+   {
+    "kind": "fix",
+    "text": "Watch fills up to 8 videos from a game's own channels when there are enough: Rainbow Six Siege, PUBG and Dead by Daylight showed 4 to 7"
    },
    {
     "kind": "fix",

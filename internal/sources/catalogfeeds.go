@@ -356,7 +356,7 @@ func AboutAnotherGame(it Item, terms, other []string) bool {
 		if MentionsAny(it.Title, other) {
 			return true
 		}
-		return it.Role == "creator" && !RelevantTo(it, terms, other)
+		return it.Role == "creator" && !it.NamedGame && !RelevantTo(it, terms, other)
 	}
 	if MentionsAny(it.Title, terms) {
 		return false

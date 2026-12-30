@@ -8,6 +8,11 @@
 
 
 
+## 2026-12-30: v0.95.1-RC3 (QA RC2 FAIL: adult video, thin Watch)
+- **R30:** no adult, sexual or fetish video or story on any game (Minecraft vore mod, Skyrim NSFW modlist), one `intel.Unsafe` gate with R29's cheat rule, at build, at Watch curation and in the video job. Harmless shared words stay.
+- **Watch:** tidied titles keep naming their game (`Item.NamedGame`); short pages fill from the game's own channels; aliases DBD, R6, Siege.
+- **Tests:** TestAdultContent, TestNoAdultContentOnAnyTab, TestNoAdultVideoInRC2Data, TestWatchBackfillsToEight fail on 0e036b94 and pass on RC3 (`testdata/top-videos-rc2.json` is QA's RC2 data for five games).
+
 ## 2026-12-29: v0.95.0 promoted (QA GO); v0.95.1 RC1 cut
 - **v0.95.0** promoted to main (760cefa9) after QA's live-UI GO and the founder's approval.
 - **v0.95.1 (archive):** The Tavern, Side Quests and Build Lab are archived (code kept; `archive/tavern` branch). XP keeps everything earned. Also: tab badges match their pages (Fortnite "9+"), GTA VI left the video data, and short tab names never depend on a badge. /build/ is read-only without Build Lab.
