@@ -103,9 +103,9 @@ def progress_bar(x, y, w, h, colour, fill=1.0, track=None):
 
 def lockup_body(cx, cy, scale=1.0, colours=("afk", "cloud", "afk"), slogan_col="cloud", bar_col="afk",
                 bar_fill=1.0, pct=100, show_slogan=True, slogan_alpha=1.0, mark_alpha=1.0, mark_rise=0.0):
-    """afked. / Update Complete. / [bar] 100% — vertically stacked, centred (§4)."""
+    """afked. / Game time is for gaming. / [bar] 100% — vertically stacked, centred (§4)."""
     wm, wmw, (wt, wb) = wordmark(200 * scale, colours)
-    sl, slw, (st_, sb) = text_runs([("Update Complete.", C.get(slogan_col, slogan_col))], 62 * scale, "semibold", -0.01)
+    sl, slw, (st_, sb) = text_runs([("Game time is for gaming.", C.get(slogan_col, slogan_col))], 62 * scale, "semibold", -0.01)
     bar_w, bar_h = 470 * scale, 22 * scale
     pc, pcw, (pt, pb) = text_runs([(f"{pct}%", C.get(bar_col, bar_col))], 46 * scale, "bold", 0)
     pct_full_w = text_runs([("100%", "#000")], 46 * scale, "bold", 0)[1]
@@ -210,16 +210,16 @@ def main():
     # ---- Signature lockup ---------------------------------------------------
     for name, bg in (("afked-lockup-dark", C["midnight"]), ("afked-lockup-transparent", None)):
         p = os.path.join(OUT, "lockup", name + ".svg")
-        write(p, svg(1200, 720, lockup_body(600, 360), bg, "afked. Update Complete. 100%"))
+        write(p, svg(1200, 720, lockup_body(600, 360), bg, "afked. Game time is for gaming. 100%"))
         png(p, os.path.join(OUT, "lockup", "png", name + ".png"))
         png(p, os.path.join(OUT, "lockup", "png", name + "@2x.png"), w=2400)
     p = os.path.join(OUT, "lockup", "afked-lockup-light.svg")
     write(p, svg(1200, 720, lockup_body(600, 360, colours=("action", "midnight", "action"), slogan_col="midnight",
-                                         bar_col="action"), "#FFFFFF", "afked. Update Complete. 100%"))
+                                         bar_col="action"), "#FFFFFF", "afked. Game time is for gaming. 100%"))
     png(p, os.path.join(OUT, "lockup", "png", "afked-lockup-light.png"))
     p = os.path.join(OUT, "lockup", "afked-lockup-mono-white.svg")
     write(p, svg(1200, 720, lockup_body(600, 360, colours=("cloud", "cloud", "cloud"), slogan_col="cloud",
-                                         bar_col="cloud"), None, "afked. Update Complete. 100%"))
+                                         bar_col="cloud"), None, "afked. Game time is for gaming. 100%"))
     png(p, os.path.join(OUT, "lockup", "png", "afked-lockup-mono-white.png"))
 
     # ---- Standalone signature device: completed bar + 100% -----------------
@@ -277,7 +277,7 @@ def main():
     # ---- Social & Open Graph -------------------------------------------------
     def social(name, W, H, scale, extra=""):
         p = os.path.join(OUT, "social", name + ".svg")
-        write(p, svg(W, H, lockup_body(W / 2, H / 2, scale) + extra, C["midnight"], "afked. Update Complete. 100%"))
+        write(p, svg(W, H, lockup_body(W / 2, H / 2, scale) + extra, C["midnight"], "afked. Game time is for gaming. 100%"))
         png(p, os.path.join(OUT, "social", name + ".png"))
 
     # Profile image: wordmark only, centred (compact placement, §7)
@@ -294,7 +294,7 @@ def main():
     dom, dw, (dt, db) = text_runs([("AFKed.ai", C["afk"])], 30, "bold")
     og = lockup_body(600, 270, 0.62) + group(hook, 600 - hw / 2, 520 - ht) + group(dom, 600 - dw / 2, 575 - dt)
     p = os.path.join(OUT, "social", "afked-og-1200x630.svg")
-    write(p, svg(1200, 630, og, C["midnight"], "AFKed — Update Complete."))
+    write(p, svg(1200, 630, og, C["midnight"], "AFKed — Game time is for gaming."))
     png(p, os.path.join(OUT, "social", "afked-og-1200x630.png"))
 
     # ---- Animation (§8): web (CSS, reduced-motion aware) + video renders ------
@@ -306,7 +306,7 @@ def main():
 
     # ---- Brand manifest for other agents/tools ---------------------------------
     manifest = {
-        "brand": "AFKed", "wordmark": "afked.", "site": "AFKed.ai", "slogan": "Update Complete.",
+        "brand": "AFKed", "wordmark": "afked.", "site": "AFKed.ai", "slogan": "Game time is for gaming.",
         "hook": "Your games update automatically. Now you do too.", "promise": "We keep up. You just play.",
         "colors": C,
         "font": {"family": "Inter Display", "license": "SIL Open Font License 1.1", "wordmark": "ExtraBold, tracking -0.035em"},
@@ -366,7 +366,7 @@ def animated_web():
     final = lockup_body(600, 360)
     # Build pieces separately so CSS can animate them.
     wm, wmw, (wt, wb) = wordmark(200)
-    sl, slw, (st_, sb) = text_runs([("Update Complete.", C["cloud"])], 62, "semibold", -0.01)
+    sl, slw, (st_, sb) = text_runs([("Game time is for gaming.", C["cloud"])], 62, "semibold", -0.01)
     pc, pcw, (pt, pb) = text_runs([("100%", C["afk"])], 46, "bold")
     gap1, gap2, gapb = 44, 50, 22
     bar_w, bar_h = 470, 22
@@ -396,7 +396,7 @@ def animated_web():
             f'<rect class="b" x="{bx:.2f}" y="{by:.2f}" width="{bar_w}" height="{bar_h}" rx="{bar_h/2}" fill="{C["afk"]}"/>'
             f'<g class="p">{group(pc, bx + bar_w + gapb, by + bar_h/2 - (pt + pb)/2)}</g>')
     _ = final
-    return svg(W, H, body, None, "afked. Update Complete. 100%")
+    return svg(W, H, body, None, "afked. Game time is for gaming. 100%")
 
 
 

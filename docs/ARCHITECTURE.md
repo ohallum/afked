@@ -1,6 +1,6 @@
 # AFKed — Technical Architecture
 
-_Every game starts here._ You were AFK. We weren't. Built by sweaty no-lifers. For hardcore casuals. Governing spec: `docs/spec/master-handoff-v1.0.md` (brand: `docs/spec/brand-afked.md`). Design tokens: `design-tokens/tokens.json`.
+_Game time is for gaming. Not catching up._ Life nerfed your game time. We buffed it. Built by sweaty no-lifers. For hardcore casuals. Governing spec: `docs/spec/master-handoff-v1.0.md` (brand: `docs/spec/brand-afked.md`). Design tokens: `design-tokens/tokens.json`.
 
 _Status: Milestone 1 (Windows prototype). Last updated 2026-12-06._
 
@@ -11,7 +11,7 @@ AFKed is **one small Windows executable** that runs in the notification area. No
 ```
  ┌──────────────────────────── User's PC ─────────────────────────────┐
  │                                                                    │
- │  AFKed.exe  (Go, stdlib only, ~6.7 MB, no runtime to install)  │
+ │  AFKed.exe  (Go, stdlib only, no runtime to install)               │
  │                                                                    │
  │   Watcher ──► App orchestrator ──► Briefing ranker ──► Overlay     │
  │   (every 2s:     (sessions,          (new-since-last,   (Win32 +   │
@@ -93,7 +93,7 @@ Each source has a registry entry (`internal/sources/registry.go`): terms URL + d
 | Idle CPU | < 0.1% average (one snapshot + one registry read every 2 s) |
 | Idle RAM (working set) | < 25 MB |
 | Overlay visible RAM | < 40 MB (no browser engine) |
-| Disk | ~7 MB exe + < 2 MB data |
+| Disk | one native exe (about 17 MB unsigned; measure the signed build) + < 2 MB data |
 | Network | Only on game launch / staggered prefetch of ≤ 12 played games every ~3 h |
 
 ## 6. Known platform limitations

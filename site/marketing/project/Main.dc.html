@@ -332,6 +332,13 @@ details.fbox[open] summary{margin-bottom:18px}
 .end h2{max-width:12em}
 @media (max-width:1023px){.hero-grid{grid-template-columns:1fr;gap:32px}.demo .screen{aspect-ratio:2/3;--sx:30%;--sy:70%;--bx:79%;--by:95%}.demo .ov{width:84%;right:8%;top:3%}.demo .hs{zoom:1.7}.demo .ov .ring{width:20cqw;height:20cqw}.demo .ov .ring .wm{font-size:4.4cqw}.demo .ov .load p,.demo .ov .load .msg{font-size:3cqw}.rows.three{grid-template-columns:1fr}}
 @media (max-width:767px){.hero .ctas,.hero .soon{display:none}.hero .handoff{margin-top:20px}.hero .direct{display:flex;align-items:center;min-height:44px;margin-top:6px;color:var(--muted) !important;font-size:15px}.hero .trust{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:14px}.afk .hero h1{font-size:clamp(30px,9.3vw,46px)}.brandline{font-size:13.5px;margin-bottom:12px}.hero .sub{margin-top:14px;font-size:19px}.hero .lede{font-size:16px;margin-top:10px}.hero .handoff{background:none;box-shadow:none;padding:0;margin-top:18px}.hero .handoff p{font-weight:500;color:#C9C9D9;margin-bottom:10px}.hero .handoff .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hero .handoff button{padding:0 8px}.handoff button[data-afk-copy]{background:var(--action)}.hero-grid{gap:20px}.hero .direct{margin-top:2px}.rows.three{margin-top:28px;gap:24px}.rows.three .shot{min-height:0;padding:0}.rows.three .shot img:not(.bg),.rows.three .shot img.wide{width:100%}}
+/* R3 hotfix (2026-12-30): phones lead every CTA with Copy AFKed link; the nav button stays on one line */
+.top .btn{white-space:nowrap;justify-content:center;text-align:center}
+.navdl .sm{display:none}
+.handoff button{white-space:nowrap}
+.handoff.mini2 p{display:none}
+@media (max-width:767px){.soft,.end .btn{display:none}.handoff.mini2 p{display:block;font-weight:500;color:#C9C9D9;margin:0 0 10px}.handoff .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.handoff button{padding:0 8px}.handoff.mini2{background:none;box-shadow:none;padding:0;margin-top:18px}}
+@media (max-width:480px){.navdl .lg{display:none}.navdl .sm{display:inline}.top{padding:16px 20px}.top .btn{min-height:44px;height:auto;padding:0 16px}}
 @media (prefers-reduced-motion:reduce){.afk *{animation:none !important;transition:none !important}.ov .load{display:none}.ov img{opacity:1}}
 </style>
 </helmet>
@@ -344,7 +351,7 @@ details.fbox[open] summary{margin-bottom:18px}
 <a href="https://afked.ai/games/">Games</a>
 <a href="#safe">Safety &amp; free</a>
 <a href="#faq">FAQ</a>
-<a class="btn" href="Download.dc.html">Download AFKed — Free</a>
+<a class="btn navdl" href="Download.dc.html"><span class="lg">Download AFKed — Free</span><span class="sm">Download free</span></a>
 </nav>
 </header>
 
@@ -462,7 +469,7 @@ details.fbox[open] summary{margin-bottom:18px}
 <div><h3>Your data stays on your PC.</h3><p>No ads, no analytics. <a href="Privacy.dc.html">Privacy policy</a></p></div>
 </div>
 <div class="soft"><a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download AFKed — Free</a><span>Coming soon for Windows.</span></div>
-<div class="handoff mini2"><div class="acts"><button type="button" data-afk-copy="https://afked.ai/">Copy AFKed link</button><button type="button" data-afk-share="https://afked.ai/">Send it to my PC</button></div></div>
+<div class="handoff mini2"><p>Coming soon for Windows. Save the link for your PC:</p><div class="acts"><button type="button" data-afk-copy="https://afked.ai/">Copy AFKed link</button><button type="button" data-afk-share="https://afked.ai/">Send it to my PC</button></div></div>
 </div></section>
 
 <section id="feedback" class="sec"><div class="wrap">
@@ -507,7 +514,7 @@ details.fbox[open] summary{margin-bottom:18px}
 <div class="wrap">
 <h2>You made time to game. Make it count.</h2>
 <a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download AFKed — Free</a>
-<div class="handoff mini2"><div class="acts"><button type="button" data-afk-copy="https://afked.ai/">Copy AFKed link</button><button type="button" data-afk-share="https://afked.ai/">Send it to my PC</button></div></div>
+<div class="handoff mini2"><p>Coming soon for Windows. Save the link for your PC:</p><div class="acts"><button type="button" data-afk-copy="https://afked.ai/">Copy AFKed link</button><button type="button" data-afk-share="https://afked.ai/">Send it to my PC</button></div></div>
 <p>Version 0.95.1 · Windows 10 and 11 · Coming soon.</p>
 </div>
 </section>

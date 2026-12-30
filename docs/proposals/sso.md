@@ -1,9 +1,11 @@
-# Proposal: Optional sign-in with Discord or Google
+# Proposal: Discord sign-in (required since 2026-12-30)
+
+> **Decision, 2026-12-30 (founder via Head of Marketing):** sign-in is **required** for everyone, Discord only, `identify` scope only, local profile, no email or extra data stored. It replaces the "optional" premise below, which is kept as history. Build after v0.95.2 is cut, before the Microsoft Store submission.
 
 Status: **Awaiting founder decision** (requested 2026-12-06)
 
 ## Constraints it must respect
-- Optional, never mandatory: AFKed must work fully with no account.
+- ~~Optional, never mandatory: AFKed must work fully with no account.~~ Superseded 2026-12-30: required Discord sign-in.
 - No backend we pay to scale: no user database, no auth server.
 - Privacy by design: nothing about play history leaves the PC unless the player chooses a feature that needs it.
 
