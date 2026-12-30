@@ -23,7 +23,7 @@ func dailyOps(m Measurer, s xp.State, x, y, w float64, now time.Time) ([]Op, flo
 			done++
 		}
 	}
-	O = append(O, Op{Kind: OpText, X: x, Y: y, Text: fmt.Sprintf("Daily challenges · %d of %d", done, len(cs)), Font: FontSmallB, Color: T.Text})
+	O = append(O, Op{Kind: OpText, X: x, Y: y, Text: fmt.Sprintf("Today's quests · %d of %d", done, len(cs)), Font: FontSmallB, Color: T.Text})
 	midnight := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 0, 0, now.Location())
 	left := midnight.Sub(now)
 	rs := fmt.Sprintf("New ones in %dh %02dm", int(left.Hours()), int(left.Minutes())%60)
@@ -116,7 +116,7 @@ func dailySummaryOps(m Measurer, s xp.State, x, y, w float64, now time.Time, wit
 			next = &cs[i]
 		}
 	}
-	O = append(O, Op{Kind: OpText, X: x, Y: y, Text: fmt.Sprintf("Daily challenges · %d of %d", done, len(cs)), Font: FontSmallB, Color: T.Text})
+	O = append(O, Op{Kind: OpText, X: x, Y: y, Text: fmt.Sprintf("Today's quests · %d of %d", done, len(cs)), Font: FontSmallB, Color: T.Text})
 	y += lineH(FontSmallB) + 4
 	if next != nil && withNext {
 		amt := fmt.Sprintf("+%d XP", next.XP)

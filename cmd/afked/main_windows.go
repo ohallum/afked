@@ -5,6 +5,7 @@ package main
 import (
 	"afked/internal/brand"
 	"afked/internal/browserwin"
+	"afked/internal/feedback"
 	"afked/internal/buildlab"
 	"afked/internal/discordapp"
 	"afked/internal/hotkey"
@@ -842,6 +843,13 @@ func main() {
 	}
 	ov.CB.PulsePreview = pc.Preview
 	ov.CB.PulseSend = pc.Send
+	ov.CB.FeedbackMail = func(subject, body string) {
+		if err := winapi.OpenURL(feedback.Mailto(subject, body, version)); err != nil {
+			log.Printf("feedback mail: %v", err)
+			return
+		}
+		a.FeedbackOpened()
+	}
 	safe.Go("pc.Loop", func() { pc.Loop() })
 	ov.CB.FixGame = func(key string, pick briefing.GameRef) { go a.FixGame(context.Background(), key, pick) }
 	ov.CB.HotkeyHint = func() string {

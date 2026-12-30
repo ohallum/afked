@@ -280,7 +280,20 @@ func buildFeedback(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 		tip = "Pick a type and write a few words first"
 	}
 	L.Hits = append(L.Hits, Hit{X: pad, Y: cy, W: inner, H: sh, Action: ActPulseSend, InContent: true, Key: true, Tip: tip})
-	cy += sh + 12
+	cy += sh + 10
+	// v0.95.2: the founder reads every email. Opens the player's own email
+	// app with the text typed here; nothing is sent until they send it.
+	ml := "Email the founder"
+	mf := Mix(actionPurple, T.CardBg, 0.22)
+	if st.Hover.Action == ActPulseMail {
+		mf = Mix(actionPurple, T.CardBg, 0.4)
+	}
+	L.Content = append(L.Content, Op{Kind: OpRoundRect, X: pad, Y: cy, W: inner, H: sh, Radius: T.ButtonRadius, Fill: mf, Border: actionPurple, HasBorder: true},
+		Op{Kind: OpText, X: pad + (inner-m.Width(ml, FontButton))/2, Y: cy + (sh-lineH(FontButton))/2, Text: ml, Font: FontButton, Color: T.Text})
+	L.Hits = append(L.Hits, Hit{X: pad, Y: cy, W: inner, H: sh, Action: ActPulseMail, InContent: true, Key: true, Tip: "Opens your email app with your message to the founder. Nothing is sent until you press send."})
+	cy += sh + 6
+	text("Opens your email app with your message to the founder. Nothing is sent until you press send.", FontSmall, T.Text3, pad, inner, 2)
+	cy += 6
 	foot := "No account needed. No personal information required."
 	L.Content = append(L.Content, Op{Kind: OpText, X: pad + (inner-m.Width(foot, FontSmall))/2, Y: cy, Text: foot, Font: FontSmall, Color: T.Text3})
 	cy += lineH(FontSmall) + 6

@@ -250,6 +250,20 @@ func TidyBrackets(s string) string {
 	return strings.TrimSpace(reEmptyBrackets.ReplaceAllString(s, ""))
 }
 
+// TidyMarkers drops a patch note's scaling markers after a number:
+// Blizzard writes "5%[+]" and "10%[x]" for values that scale with item
+// power (QA v0.95.1-RC1 to RC3, Diablo IV: "You gain 5%[+] Critical Strike
+// Chance" read as a broken placeholder). The number stays; nothing is
+// guessed.
+func TidyMarkers(s string) string {
+	if !strings.Contains(s, "[") {
+		return s
+	}
+	return reScaleMark.ReplaceAllString(s, "$1")
+}
+
+var reScaleMark = regexp.MustCompile(`(\d(?:[\d.,]*\d)?%?)\[(?:\+|x|X|\*)\]`)
+
 var reSpacePunct = regexp.MustCompile(`([\p{L}\p{N})”"']) ([,.])(\s|$)`)
 
 var reEmptyBrackets = regexp.MustCompile(`\s*(\(\s*\)|\[\s*\])`)

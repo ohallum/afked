@@ -147,13 +147,13 @@ func TestDailyChallengesShow(t *testing.T) {
 	s.Streak = xp.Streak{Count: 5, Best: 9, Last: now.Format("2006-01-02")}
 	P := opsText(Build(b, UIState{Expanded: map[int]bool{}, XP: &s, XPPanel: true}, m, 1000, 1100, now).Top)
 	J := opsText(Build(b, UIState{XP: &s, Page: PageJourney}, m, 1000, 1600, now).Content)
-	for _, want := range []string{"Daily challenges · 0 of 3", cs[0].Title, "5-day streak · best 9", "Day 7: +100 XP and Hot Streak"} {
+	for _, want := range []string{"Today's quests · 0 of 3", cs[0].Title, "5-day streak · best 9", "Day 7: +100 XP and Hot Streak"} {
 		if !strings.Contains(J, want) {
 			t.Fatalf("Journey missing %q", want)
 		}
 	}
 	// The popover (≤ 40%): the count, the next challenge and the streak.
-	for _, want := range []string{"Daily challenges · 0 of 3", cs[0].Title, "5-day streak · best 9"} {
+	for _, want := range []string{"Today's quests · 0 of 3", cs[0].Title, "5-day streak · best 9"} {
 		if !strings.Contains(P, want) {
 			t.Fatalf("panel missing %q", want)
 		}

@@ -180,6 +180,20 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 			}
 			add(ops, nil, h)
 		}
+		// A game AFKed doesn't have: ask for it (v0.95.2). Opens the
+		// player's email app; AFKed never says it was sent.
+		if len(games) == 0 && n == 0 && len([]rune(strings.TrimSpace(st.Query))) >= 3 {
+			l := "Request \"" + trimTo(m, strings.TrimSpace(st.Query), FontSmallB, inner*0.5) + "\" in AFKed →"
+			w := m.Width(l, FontSmallB) + 28
+			fill := Mix(actionPurple, T.CardBg, 0.22)
+			if st.Hover.Action == ActRequestGame {
+				fill = Mix(actionPurple, T.CardBg, 0.4)
+			}
+			add([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: 34, Radius: 8, Fill: fill, Border: actionPurple, HasBorder: true},
+				{Kind: OpText, X: 14, Y: (34 - lineH(FontSmallB)) / 2, Text: l, Font: FontSmallB, Color: T.Text}},
+				[]Hit{{X: 0, Y: 0, W: w, H: 34, Action: ActRequestGame, URL: strings.TrimSpace(st.Query), Key: true, Tip: "Request a game: opens your email app to the founder"}}, 34)
+			cy -= 4
+		}
 		// Look further (always offered, clearly outside AFKed's own results).
 		qq := url.QueryEscape(st.Query + " " + briefing.ShortName(b.GameName))
 		if otherGame {

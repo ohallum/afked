@@ -764,7 +764,14 @@ func build(in Input) Briefing {
 				}
 			}
 			named := len(in.GameTerms) > 0 && sources.MentionsAny(it.Title, in.GameTerms)
-			it.Title, it.Summary = sources.TidyCaps(sources.TidyBrackets(it.Title)), sources.TidyBrackets(it.Summary)
+			it.Title, it.Summary = sources.TidyCaps(sources.TidyBrackets(sources.TidyMarkers(it.Title))), sources.TidyBrackets(sources.TidyMarkers(it.Summary))
+			if len(it.Highlights) > 0 {
+				hl := make([]string, len(it.Highlights))
+				for k, h := range it.Highlights {
+					hl[k] = sources.TidyMarkers(h)
+				}
+				it.Highlights = hl
+			}
 			it.Title = TidyHeadline(it.Title, in.GameName)
 			if named && !sources.MentionsAny(it.Title, in.GameTerms) {
 				it.NamedGame = true
@@ -1508,6 +1515,39 @@ var reFuturePatch = regexp.MustCompile(`(?i)\b(coming|upcoming|future|next week|
 // patch" was "An Update from the Anti-Cheat Team").
 var reNotAPatch = regexp.MustCompile(`(?i)\b(anti-?cheat|security|penalt(y|ies)|bans?|rmt|violations?)\b`)
 
+// pressOutlets: the reputable press the founder approved for patch
+// summaries when a live-service game's official feed is blocked
+// (2026-12-29: Fortnite failed 4+ builds with no patch notes).
+var pressOutlets = map[string]bool{"PC Gamer": true, "IGN": true, "Eurogamer": true, "GamesRadar+": true, "GamesRadar": true, "Dot Esports": true}
+
+// rePressPatch: a press headline about a live update's changes.
+var rePressPatch = regexp.MustCompile(`(?i)\b(patch( notes)?|hotfix(es)?|(new|latest|today's|this week's) update|update (today|\d[\d.]*|v\d[\d.]*)|v\d+\.\d+|balance (patch|changes?)|buffs?|buffed|nerfs?|nerfed|vaulted|unvaulted)\b`)
+
+// pressPatch: when no feed has the game's patch, the newest article from
+// an approved outlet about its live update, from the last 30 days. Its
+// facts are only what that article says (intel.PatchFacts on its own
+// extracted changes); the card credits and links it. Never a future
+// patch, an anti-cheat post or a guess.
+func pressPatch(in Input) *sources.Item {
+	var best *sources.Item
+	for i := range in.Items {
+		it := &in.Items[i]
+		if c := it.Category; c != sources.CatNews && c != sources.CatPatch && c != sources.CatUpdate && c != "" {
+			continue // a guide, a video or an event is not the patch
+		}
+		if it.Official || !pressOutlets[it.Source] || !rePressPatch.MatchString(it.Title) || reFuturePatch.MatchString(it.Title) || reNotAPatch.MatchString(it.Title) {
+			continue
+		}
+		if age := in.Now.Sub(it.Published); age < -24*time.Hour || age > 30*24*time.Hour {
+			continue
+		}
+		if best == nil || it.Published.After(best.Published) {
+			best = it
+		}
+	}
+	return best
+}
+
 func latestPatch(in Input) (*Story, bool) {
 	var best *sources.Item
 	bestTrust := -1
@@ -1534,6 +1574,9 @@ func latestPatch(in Input) (*Story, bool) {
 			(tr > bestTrust && !it.Published.Before(best.Published.Add(-24*time.Hour))) {
 			best, bestTrust = it, tr
 		}
+	}
+	if best == nil {
+		best = pressPatch(in) // no patch from any feed: credited press coverage (founder, 2026-12-29)
 	}
 	if best == nil {
 		return nil, false

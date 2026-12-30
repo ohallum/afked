@@ -149,10 +149,7 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			if len(keep) == 0 {
 				continue
 			}
-			shown := keep
-			if len(shown) > sec.limit {
-				shown = shown[:sec.limit]
-			}
+			shown := varied(keep, sec.limit)
 			for _, r := range shown {
 				used[r.idx] = true
 				isShort[r.idx] = IsShort(r.s)
@@ -222,7 +219,10 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			// Content plan 2026-12-14 S2: say when the newest one was, never
 			// "nothing in 30 days".
 			msg := "No creator videos about " + briefing.ShortName(b.GameName) + " in the last 14 days"
-			if !b.NewestVideo.IsZero() {
+			// Only a date a player can use: QA v0.95.1-RC1 to RC3 saw "the
+			// newest is from Sep 13, 2010" for No Man's Sky (the channel
+			// AFKed followed wasn't Hello Games').
+			if !b.NewestVideo.IsZero() && now.Sub(b.NewestVideo) <= 365*24*time.Hour {
 				msg += " (the newest is from " + briefing.DayLabel(b.NewestVideo, now) + ")"
 			}
 			msg += ". These links find the newest on YouTube and Twitch:"
@@ -340,9 +340,17 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 	// Every other rule still holds: safe (cheats and adult content never
 	// reach here), on this game, English, no junk, no esports clip, each
 	// once. They sort after the curated ones, newest first.
-	if (filter == "" || filter == "latest") && len(rows) < watchGood {
+	// Counted without Shorts (QA v0.95.1-RC3: Genshin's page had 4
+	// cinematics and 4 Shorts, so it looked full and never filled).
+	long := 0
+	for _, r := range rows {
+		if !IsShort(r.s) {
+			long++
+		}
+	}
+	if (filter == "" || filter == "latest") && long < watchGood {
 		for k, v := range b.TopVideos {
-			if len(rows) >= watchGood {
+			if long >= watchGood {
 				break
 			}
 			if seenV[videoKey(v)] || !backfillVideo(v, now, maxAge) || (filter == "latest" && IsShort(v)) {
@@ -350,6 +358,9 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 			}
 			seenV[videoKey(v)] = true
 			rows = append(rows, vrow{v, base + k, -1e12 - now.Sub(v.Published).Hours()})
+			if !IsShort(v) {
+				long++
+			}
 		}
 	}
 	// What's new since you last looked comes first (founder, 2026-12-11:
@@ -954,4 +965,30 @@ func videoKey(s briefing.Story) string {
 		return "yt:" + u[i+8:]
 	}
 	return strings.ToLower(strings.Join(strings.Fields(s.Title), " "))
+}
+
+// varied: the first n rows, at most two from one channel while others are
+// left (QA v0.95.1-RC3: Genshin's Newest was four official cinematics while
+// Zy0x's guides sat further down).
+func varied(rows []vrow, n int) []vrow {
+	if len(rows) <= n {
+		return rows
+	}
+	var out, rest []vrow
+	per := map[string]int{}
+	for _, r := range rows {
+		if len(out) < n && per[r.s.Source] < 2 {
+			out = append(out, r)
+			per[r.s.Source]++
+		} else {
+			rest = append(rest, r)
+		}
+	}
+	for _, r := range rest {
+		if len(out) >= n {
+			break
+		}
+		out = append(out, r)
+	}
+	return out
 }

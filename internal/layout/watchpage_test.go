@@ -228,3 +228,27 @@ func TestWatchHoverShowsTheFullTitle(t *testing.T) {
 		t.Error("tooltip drawn for a row scrolled out of view")
 	}
 }
+
+// QA v0.95.1-RC1 to RC3: No Man's Sky's Watch said "the newest is from Sep
+// 13, 2010": the channel AFKed followed was someone else's, with Duke
+// Nukem videos from 2010. The catalog no longer follows it, and no empty
+// Watch names a date over a year old.
+func TestEmptyWatchNoAncientDate(t *testing.T) {
+	now := time.Date(2026, 12, 30, 18, 0, 0, 0, time.UTC)
+	b := briefing.Briefing{GameName: "No Man's Sky", VideosSeen: 4, NewestVideo: time.Date(2010, 9, 13, 0, 0, 0, 0, time.UTC)}
+	var tx strings.Builder
+	for _, op := range Build(b, UIState{Tab: TabWatch}, ApproxMeasurer{}, 560, 2000, now).Content {
+		tx.WriteString(op.Text + " ")
+	}
+	if strings.Contains(tx.String(), "2010") || !strings.Contains(tx.String(), "No creator videos about No Man's Sky") {
+		t.Errorf("empty Watch: %q", tx.String())
+	}
+	b.NewestVideo = now.AddDate(0, 0, -40)
+	tx.Reset()
+	for _, op := range Build(b, UIState{Tab: TabWatch}, ApproxMeasurer{}, 560, 2000, now).Content {
+		tx.WriteString(op.Text + " ")
+	}
+	if !strings.Contains(tx.String(), "the newest is from") {
+		t.Error("a recent newest date is still named")
+	}
+}

@@ -140,6 +140,8 @@ const (
 	ActIntelPinMenu     // catch-up: open / close the pin chips
 	ActArcade           // AFK Arcade: a command (URL)
 	ActWatch            // the Watch button at the end of the tab bar: open the Watch page
+	ActPulseMail        // feedback page: "Email the founder" (opens the player's email app)
+	ActRequestGame      // search: "Request a game" for the typed name (URL = the query)
 )
 
 // Hit is a clickable region.

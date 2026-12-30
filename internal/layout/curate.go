@@ -112,11 +112,12 @@ func informative(v briefing.Story) bool {
 
 // backfillVideo: a video that may top up a short Watch page (see
 // watchRows): from the game's own channels (its official channel or a
-// creator the catalog lists for it, never a search result), and
+// creator the catalog lists for it, from the video file or the creator's
+// own feed; never a search result), and
 // everything curatedWithin asks except a descriptive title. A search
 // result with a vague title stays off (founder, 2026-12-16).
 func backfillVideo(v briefing.Story, now time.Time, maxAge time.Duration) bool {
-	if !(v.Official || v.Role == "official" || strings.HasPrefix(v.ID, "yt:")) {
+	if strings.HasPrefix(v.ID, "yts:") || !(v.Official || v.Role == "official" || v.Role == "creator") {
 		return false
 	}
 	if briefing.Junk(v) || otherLanguage(v.Title) || intel.Unsafe(v.Title, v.Source) != "" || reEsportsVideo.MatchString(v.Title+" "+v.Source) {

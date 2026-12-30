@@ -25,3 +25,22 @@ func TestFlagshipOutage(t *testing.T) {
 		t.Fatal("nothing delivered: fail")
 	}
 }
+
+// QA v0.95.1-RC3: self-test 59/62. Steam News timed out on QA's PC, and
+// Skyrim and Terraria (Steam is their only family) failed with 0 stories.
+// When every family failed with a server or network error, the check
+// passes and names the outage; one silent family still fails it.
+func TestFlagshipAllFamiliesDown(t *testing.T) {
+	r := GameReport{Families: map[string]int{}, FamilyErrors: map[string]string{"Steam News": `Get "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=489830": context deadline exceeded (Client.Timeout exceeded while awaiting headers)`}}
+	if ok, why := r.Outage(1); !ok || !strings.Contains(why, "Steam News") {
+		t.Fatalf("a Steam timeout is an outage: %v %q", ok, why)
+	}
+	r.Families["Official (non-Steam)"] = 0
+	if ok, _ := r.Outage(1); ok {
+		t.Fatal("a family that gave nothing without an error still fails")
+	}
+	r = GameReport{Families: map[string]int{}, FamilyErrors: map[string]string{"Steam News": "decode: unexpected end of JSON input"}}
+	if ok, _ := r.Outage(1); ok {
+		t.Fatal("a parse failure is not an outage")
+	}
+}

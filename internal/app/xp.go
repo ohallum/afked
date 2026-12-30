@@ -258,3 +258,10 @@ func (a *App) Activity(kind string) {
 	}
 	a.Award(xp.Event{ID: fmt.Sprintf("%s:%d", kind, a.Now().UnixNano()), Kind: k})
 }
+
+// FeedbackOpened: the player opened the feedback or "Request a game" email
+// (v0.95.2). It counts toward the weekly "Help make AFKed better" quest,
+// once a day at most; AFKed never knows whether the email was sent.
+func (a *App) FeedbackOpened() xp.Result {
+	return a.Award(xp.Event{ID: "feedback:" + a.Now().Format("2006-01-02"), Kind: xp.FeedbackOpen})
+}

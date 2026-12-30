@@ -147,6 +147,14 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 			c, cancel := context.WithTimeout(ctx, 20*time.Second)
 			items, err := steam.Fetch(c, id, g.SteamAppID)
 			cancel()
+			// One retry on a server or network error (QA v0.95.1-RC3: a
+			// Steam News timeout left Skyrim and Terraria with nothing).
+			if err != nil && upstreamErr.MatchString(err.Error()) {
+				time.Sleep(retryWait)
+				c, cancel := context.WithTimeout(ctx, 20*time.Second)
+				items, err = steam.Fetch(c, id, g.SteamAppID)
+				cancel()
+			}
 			if err != nil {
 				rep.FamilyErrors["Steam News"] = err.Error()
 			} else {
@@ -500,6 +508,9 @@ func liveEntityIcons(id string) map[string]string {
 
 // upstreamErr: an error that says the source's server or the network was
 // unavailable (not that AFKed failed to read what it returned).
+// retryWait: the pause before the one retry of a failed Steam request.
+var retryWait = 3 * time.Second
+
 var upstreamErr = regexp.MustCompile(`(?i)HTTP 5\d\d|HTTP 429|cooling down|circuit breaker|context deadline exceeded|timeout|connection reset|no such host|i/o timeout`)
 
 // Outage reports whether the shortfall below need is fully explained by
@@ -508,8 +519,30 @@ var upstreamErr = regexp.MustCompile(`(?i)HTTP 5\d\d|HTTP 429|cooling down|circu
 // network error. Code bugs (a parse that silently returns nothing) still
 // fail, because they don't produce such errors.
 func (r GameReport) Outage(need int) (bool, string) {
-	if r.Working() >= need || r.Working() == 0 || r.Useful == 0 {
+	if r.Working() >= need && r.Useful > 0 {
 		return false, ""
+	}
+	// Every family failed with a server or network error (QA v0.95.1-RC3:
+	// Steam News timed out for Skyrim and Terraria, whose only family it
+	// is): an outage, named, not a fault in AFKed.
+	if r.Working() == 0 || r.Useful == 0 {
+		if len(r.FamilyErrors) == 0 {
+			return false, ""
+		}
+		var why []string
+		for f, n := range r.Families { // a family that silently gave nothing is a fault
+			if _, failed := r.FamilyErrors[f]; n == 0 && !failed {
+				return false, ""
+			}
+		}
+		for f, e := range r.FamilyErrors {
+			if !upstreamErr.MatchString(e) {
+				return false, ""
+			}
+			why = append(why, f)
+		}
+		sort.Strings(why)
+		return true, "upstream outage, nothing to check: " + strings.Join(why, ", ")
 	}
 	var why []string
 	for f, e := range r.FamilyErrors {

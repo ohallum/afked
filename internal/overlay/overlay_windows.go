@@ -138,6 +138,10 @@ type Callbacks struct {
 	// player ticked "Include technical details") and returns the
 	// confirmation and the line under it.
 	PulsePreview func(cat pulse.Category, text string, diag *pulse.Diagnostics) string
+	// FeedbackMail opens the player's email app with a message to the
+	// founder (v0.95.2: "Email the founder", "Request a game") and counts
+	// the weekly quest. AFKed never knows or says whether it was sent.
+	FeedbackMail func(subject, body string)
 	PulseSend    func(cat pulse.Category, text string, diag *pulse.Diagnostics) (confirm, note string, err error)
 	// Depth / SetDepth: the Overview depth the player picked (Quick, Full,
 	// Sweaty), remembered on this PC.
@@ -1646,6 +1650,18 @@ func (o *Overlay) activate(h layout.Hit) {
 		o.relayout()
 	case layout.ActPulseSend:
 		o.pulseSend()
+	case layout.ActPulseMail:
+		if o.CB.FeedbackMail != nil {
+			subj := "AFKed feedback"
+			if c := o.pulseCategory(); c != "" {
+				subj += ": " + string(c)
+			}
+			o.CB.FeedbackMail(subj, o.st.Pulse.Text)
+		}
+	case layout.ActRequestGame:
+		if o.CB.FeedbackMail != nil && h.URL != "" {
+			o.CB.FeedbackMail("Request a game: "+h.URL, "Please add "+h.URL+" to AFKed.")
+		}
 	case layout.ActSize:
 		if h.Index >= 0 && h.Index < len(layout.OverlaySizes) && o.CB.SetWidth != nil {
 			o.CB.SetWidth(layout.OverlaySizes[h.Index].Width)
