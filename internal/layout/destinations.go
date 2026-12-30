@@ -565,7 +565,7 @@ func destFilled(b briefing.Briefing, g nav.Game, i int, groups [][]int) bool {
 	d := g.Dests[i]
 	switch r := destRoute(g, i); {
 	case r == secIndex("updates")+1:
-		return b.LatestPatch != nil || len(groups[secIndex("updates")]) > 0
+		return b.LatestPatch != nil || len(pageStories(b, groups, r, "")) > 0
 	case r == secIndex("meta")+1:
 		if len(groups[secIndex("meta")]) > 0 || len(b.Library[intel.Meta]) > 0 || b.ClassBuilds != nil {
 			return true

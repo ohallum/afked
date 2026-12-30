@@ -695,6 +695,7 @@
     {
       "id": "steam-381210",
       "name": "Dead by Daylight",
+      "aliases": ["DBD"],
       "search": ["dbd"],
       "creators": [
         "Otzdarva",
@@ -843,7 +844,7 @@
       "id": "steam-359550",
       "name": "Tom Clancy's Rainbow Six Siege",
       "search": ["r6", "siege", "r6s", "rainbow six"],
-      "aliases": ["Rainbow Six Siege", "R6 Siege"],
+      "aliases": ["Rainbow Six Siege", "R6 Siege", "R6", "Siege"],
       "steamAppID": 359550,
       "developer": "Ubisoft",
       "exe": [

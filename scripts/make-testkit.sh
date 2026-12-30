@@ -14,6 +14,7 @@ cp dist/AFKed.exe testkit/TEST-CHECKLIST.md testkit/RESULTS-TEMPLATE.md testkit/
 # running app from the kit, never from afked.ai. Generated here, not
 # tracked, so the cleaning sweep's script list stays as it is.
 cp site/public/data/top-videos.json "$K/top-videos.json"
+go run ./cmd/videosnap -prune "$K/top-videos.json"   # R27: no game that isn't out on PC (QA v0.95.0-RC1)
 printf '%s\r\n' '@echo off' \
   'rem Points AFKed'"'"'s Watch at this kit'"'"'s video data (top-videos.json) instead of afked.ai.' \
   'rem Nothing else changes. STOP-KIT-WATCH-DATA.cmd goes back to afked.ai.' \

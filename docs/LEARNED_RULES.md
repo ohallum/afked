@@ -351,3 +351,22 @@ Generalized: the rule checks all 158 entries; today it marks one (GTA VI) and fo
 "No patch feed for <game> yet" was shown on 16 games whose sources answered. The latest-update card now says "No <game> patch notes in AFKed's sources yet." and, when AFKed has the developer's newest post (not a video), "Its developer last posted on <date>." (with the year when it isn't this year). Otherwise: "They show here as soon as a source posts them." Never a date AFKed doesn't have.
 - The developer's own named update of this game is an update (No Man's Sky: "Introducing. No Man's Sky: FORSAKEN", "… No Man's Sky COSMOS (7.0)"): official posts only, naming the game right after "Introducing" or followed by the update's name and version in brackets. Tooling posts ("(.rbx)") are platform items. One-off: seen on No Man's Sky only in QA's caches.
 Tests: `TestNoPatchNotesLineIsHonest`, `TestNamedUpdate`, `TestNamedUpdateLeadsTheCard`.
+
+## R29. AFKed never points a player at cheats (QA v0.95.1-RC1, founder 2026-12-29)
+Call of Duty's Meta tab listed "[2027] Black Ops 7 Cheats | Black Ops 7 Hack | Call of Duty Cheats | Full Setup Guide" (YouTube search). Rust's Watch showed two Rust cheat videos, and Rainbow Six Siege's showed a Cronus Zen script. Founder: "a trust-and-safety failure that must not ship."
+- **The check:** `intel.CheatPromo(title, channel)` runs on every item of every game, in `briefing.Build` (so no tab, card or video list shows one) and in the video job (new searches, and old entries in the published file and test kits).
+- **Always blocked:** names of cheat tools and devices (aimbot, wallhack, triggerbot, ESP hack, spoofer, HWID, injector, cheat client, menu or mod, mod menu, hacked client, Cronus or Zen script, XIM, Strike Pack, recoil script or macro, "undetected", "bypass the anti-cheat").
+- **"Cheat(s)" and "hack(s)":** blocked unless the headline is about fighting cheaters (anti-cheat, bans, cheaters, detection, lawsuits, takedowns) or is a cheat code, cheat sheet, life hack or hack-and-slash.
+- **Never blocked:** "Cheated" and "cheating" (comedy: "I Cheated With SANTA CLAUS in Minecraft Build Battle"; news: "disqualified for cheating"). Hashtags, a "human aimbot", "pretending to cheat" and a quoted "Hack" also don't count.
+- **Gate:** rule `R29.cheat`, blocking at 0.
+- **Trade-off:** a "10 Minecraft hacks" building-tips video is blocked. The founder chose zero missed cheats over such videos.
+- **Generalized:** on QA's caches and the video job's file it blocks 7 cheat videos on 6 games (Call of Duty, Rust, Rainbow Six Siege, ESO, EU4, Among Us), and keeps all 106 nearby titles that aren't cheats (anti-cheat news, cheater videos, Build Battle comedy).
+
+## R30. No adult, sexual or fetish content, and a short Watch page fills from the game's own channels (QA v0.95.1-RC2, founder 2026-12-30)
+Minecraft's Mods tab opened with "HungerCraft Update 3.7, Minecraft Vore Digestion Mod for 1.20.1", also on its Watch; Skyrim's video data held "SKYRIM GARUDA NSFW MODLISTS…". Founder: "I would not show that to a player, and it cannot ship." QA: a content-safety problem is fixed as a class, never one title at a time.
+- **The check:** `intel.Unsafe(title, channel)` is one gate for both classes (R29 cheats, R30 adult). It runs on every item in `briefing.Build`, again in Watch's curation (`curatedWithin`, `backfillVideo`), and in the video job (new searches and old entries in the published file and kits).
+- **Blocked:** NSFW, vore, fetish, porn, hentai, nude/nudity, sex/sexy/sexual, lewd, erotic, R34, LoversLab, OnlyFans, ahegao, giantess, yiff, lingerie, "18+", adult mods/modlists/content, bikini or body-slide mods.
+- **Not blocked:** shared words and names: Garuda, Hunger Games, a "naked run" (no armor), Essex/Sussex, sextant.
+- **Gate:** rule `R30.adult`, blocking at 0.
+- **Short Watch pages:** a title tidied for display ("Best of Hens 2026 | Dead by Daylight" → "Best of Hens 2026") keeps counting as naming the game (`Item.NamedGame`); Dead by Daylight lost 12 of 16 videos to this. When a page still has fewer than 8 after widening to 30 days, it tops up from the game's own channels (official or catalog creators, never search results with vague titles). Catalog aliases "DBD", "R6" and "Siege" added.
+- **Generalized:** on all 1,928 videos of RC2's file the adult check blocks exactly the 2 QA found and nothing else. Watch on RC2's data: Rainbow Six Siege 5 → 8, PUBG 6 → 8, Dead by Daylight 4 → 13.

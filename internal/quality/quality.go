@@ -42,6 +42,8 @@ const (
 	RChipSource   = "R22.chip-source"  // every search chip comes from an article's title, never a video's
 	RSeries       = "R26.series"       // a channel's recurring series appears once in Watch
 	RPCRelease    = "R27.pc"           // the playable PC catalog holds only games out on PC
+	RCheat        = "R29.cheat"        // no video or story promotes cheats, hacks or cheat devices
+	RAdult        = "R30.adult"        // no video or story is adult, sexual or fetish content
 )
 
 // reUnnamedChange: a change that starts with the stat, not the thing
@@ -75,6 +77,8 @@ var Rules = []struct{ ID, What string }{
 	{RChipSource, "every search suggestion chip comes from an article's title (or the genre list), never a video's"},
 	{RSeries, "a channel's recurring series (same title but for dates and numbers) appears once in Watch"},
 	{RPCRelease, "the playable PC catalog (search, Discover, Build Lab, site pages) holds only games out on PC"},
+	{RCheat, "no video or story on any tab promotes cheats, hacks, aimbots, spoofers, injectors or cheat devices"},
+	{RAdult, "no video or story on any tab is adult, sexual or fetish content (NSFW, vore, porn, nude mods)"},
 }
 
 // Stable (R21, QA v0.94.8-RC2): the same items with three new creator
@@ -131,6 +135,18 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 	r := Result{Key: key, Name: b.GameName, Stories: len(b.Stories)}
 	add := func(rule, f string, a ...any) {
 		r.Findings = append(r.Findings, Finding{Rule: rule, Game: key, Detail: fmt.Sprintf(f, a...)})
+	}
+	// R29 (QA v0.95.1-RC1: a "Black Ops 7 Cheats | ... Full Setup Guide"
+	// video on Call of Duty's Meta tab, Rust cheat videos on Watch).
+	for _, list := range [][]briefing.Story{b.Stories, b.TopVideos, b.StillOpen, b.SincePatches} {
+		for _, s := range list {
+			if intel.CheatPromo(s.Title, s.Channel+" "+s.Source) {
+				add(RCheat, "%q (%s)", s.Title, s.Source)
+			}
+			if intel.AdultContent(s.Title, s.Channel+" "+s.Source) {
+				add(RAdult, "%q (%s)", s.Title, s.Source)
+			}
+		}
 	}
 	// R22 (QA v0.94.9-RC1: GTA V's chips "sheru bhai", "bangla gameplay",
 	// "franklin shinchan" came from roleplay video titles).

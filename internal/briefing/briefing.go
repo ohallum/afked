@@ -490,7 +490,33 @@ func Score(it sources.Item, clicks map[sources.Category]int, now time.Time) floa
 // this player for this game (docs/spec/brand-afked.md §5: "Do not manufacture content or repeat
 // irrelevant stories").
 func Build(in Input) Briefing {
+	// R29/R30: no item that promotes cheats or is adult content reaches
+	// any tab, card or video list, on any game (QA v0.95.1-RC1, RC2).
+	unsafe := map[string][]string{}
+	if len(in.Items) > 0 {
+		kept := make([]sources.Item, 0, len(in.Items))
+		for _, it := range in.Items {
+			if why := intel.Unsafe(it.Title, strings.TrimSpace(it.Channel+" "+it.Source)); why != "" {
+				unsafe[why] = append(unsafe[why], it.Title)
+				continue
+			}
+			kept = append(kept, it)
+		}
+		in.Items = kept
+	}
 	b := build(in)
+	if len(unsafe) > 0 {
+		if b.Dropped == nil {
+			b.Dropped = map[string]int{}
+		}
+		if b.Examples == nil {
+			b.Examples = map[string][]string{}
+		}
+		for why, ts := range unsafe {
+			b.Dropped[why] += len(ts)
+			b.Examples[why] = append(b.Examples[why], ts...)
+		}
+	}
 	// Text arrives escaped from some feeds ("&#39;" ARC Raiders and FO4,
 	// "&amp;" Marvel Rivals; v0.92 QA RC9, 2026-12-15): decode every shown
 	// field once, here.
@@ -737,8 +763,12 @@ func build(in Input) Briefing {
 					continue
 				}
 			}
+			named := len(in.GameTerms) > 0 && sources.MentionsAny(it.Title, in.GameTerms)
 			it.Title, it.Summary = sources.TidyCaps(sources.TidyBrackets(it.Title)), sources.TidyBrackets(it.Summary)
 			it.Title = TidyHeadline(it.Title, in.GameName)
+			if named && !sources.MentionsAny(it.Title, in.GameTerms) {
+				it.NamedGame = true
+			}
 			it.Summary = StripPromo(it.Summary)
 			if strings.EqualFold(strings.TrimSpace(it.Summary), "null") {
 				it.Summary = "" // a feed's empty field, as text

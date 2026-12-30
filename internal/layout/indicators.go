@@ -115,8 +115,8 @@ func tabSignalsRaw(b briefing.Briefing, now time.Time) map[int]TabSignal {
 	groups := GroupStories(b)
 	unread := func(id int, keep func(briefing.Story) bool) []int {
 		var r []int
-		for _, i := range tabStories(b, groups, id) {
-			if i >= len(b.Stories) {
+		for _, i := range pageStories(b, groups, id, "") {
+			if i < 0 || i >= len(b.Stories) {
 				continue
 			}
 			s := b.Stories[i]

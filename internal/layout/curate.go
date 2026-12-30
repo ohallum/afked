@@ -52,7 +52,7 @@ func curatedVideo(v briefing.Story, now time.Time) bool {
 
 // curatedWithin: curatedVideo with a window of maxAge.
 func curatedWithin(v briefing.Story, now time.Time, maxAge time.Duration) bool {
-	if briefing.Junk(v) || otherLanguage(v.Title) || !informative(v) {
+	if briefing.Junk(v) || otherLanguage(v.Title) || !informative(v) || intel.Unsafe(v.Title, v.Source) != "" {
 		return false
 	}
 	if now.IsZero() || v.Published.IsZero() {
@@ -108,6 +108,30 @@ func informative(v briefing.Story) bool {
 		}
 	}
 	return words >= 4 && reInformative.MatchString(v.Title)
+}
+
+// backfillVideo: a video that may top up a short Watch page (see
+// watchRows): from the game's own channels (its official channel or a
+// creator the catalog lists for it, never a search result), and
+// everything curatedWithin asks except a descriptive title. A search
+// result with a vague title stays off (founder, 2026-12-16).
+func backfillVideo(v briefing.Story, now time.Time, maxAge time.Duration) bool {
+	if !(v.Official || v.Role == "official" || strings.HasPrefix(v.ID, "yt:")) {
+		return false
+	}
+	if briefing.Junk(v) || otherLanguage(v.Title) || intel.Unsafe(v.Title, v.Source) != "" || reEsportsVideo.MatchString(v.Title+" "+v.Source) {
+		return false
+	}
+	words := 0
+	for _, w := range strings.Fields(v.Title) {
+		if strings.IndexFunc(w, unicode.IsLetter) >= 0 {
+			words++
+		}
+	}
+	if words < 3 {
+		return false // "PAS winner": says nothing
+	}
+	return now.IsZero() || v.Published.IsZero() || now.Sub(v.Published) <= maxAge
 }
 
 // WatchWorthy: whether a video would be listed in Watch (the curation
