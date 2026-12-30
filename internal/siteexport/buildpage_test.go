@@ -6,8 +6,7 @@ import (
 )
 
 // Build Lab archived (founder, 2026-12-29): /build/ shows a shared build
-// read-only, says AFKed no longer supports Build Lab, gives no instruction
-// to use it, and links only back to afked.ai.
+// read-only, never mentions Build Lab (R3), and links only back to AFKed.
 func TestBuildPageReadOnlyNoBuildLabCall(t *testing.T) {
 	p := buildPage(chromeFrom(""))
 	i, j := strings.Index(p, "<main"), strings.Index(p, "</main>")
@@ -20,11 +19,12 @@ func TestBuildPageReadOnlyNoBuildLabCall(t *testing.T) {
 			t.Errorf("/build/ still says %q", bad)
 		}
 	}
-	if !strings.Contains(main, "AFKed no longer supports Build Lab.") {
-		t.Error("/build/ doesn't say Build Lab is no longer supported")
+	// R3 (2026-12-30): no Build Lab mention at all, anywhere on the page.
+	if strings.Contains(strings.ToLower(p), "build lab") {
+		t.Error("/build/ still mentions Build Lab")
 	}
-	if n := strings.Count(main, "<a "); n != 1 || !strings.Contains(main, `>Back to afked.ai</a>`) {
-		t.Errorf("/build/ has %d links, want one back to afked.ai", n)
+	if n := strings.Count(main, "<a "); n != 1 || !strings.Contains(main, `>Back to AFKed</a>`) {
+		t.Errorf("/build/ has %d links, want one back to AFKed", n)
 	}
 	if !strings.Contains(p, "DecompressionStream") || !strings.Contains(p, `id="bl"`) {
 		t.Error("/build/ no longer shows the shared build")

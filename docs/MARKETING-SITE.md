@@ -7,7 +7,7 @@
 
 ## Rule: every app release updates the site (founder, 2026-12-07)
 For each release, before marking it done:
-1. Patch notes: `scripts/site-notes.py X.Y.Z "new:…" "fix:…"` replaces the home page's notes and version (only the latest release is shown; no link to older notes, founder 2026-12-10).
+1. Patch notes: `scripts/site-notes.py X.Y.Z "new:…" "fix:…"` writes the release to `site/marketing/changelog.json` (the /whats-new/ page, latest release only) and bumps the version stamps on the home and download pages. Since R3 (2026-12-30) the home page lists no release notes; its footer links to What's new.
 2. Update the version in `data-site-version` and the download line ("Version X.Y.Z ·" in the closing section) on the home page, and on `/download` (`Download.dc.html`).
 3. Update feature copy, the overlay mockup, the FAQ and system requirements when the release changes any of them. The download size is the size of `dist/AFKed.exe`.
 4. Republish the canvas, and the live site once it's hosted.
@@ -19,6 +19,7 @@ For each release, before marking it done:
 ## Honesty rules
 - Never claim a feature the app doesn't ship, a user count, a rating or a testimonial we don't have.
 - **Showcase game:** World of Warcraft (WoW Forever), chosen by the founder, appears in the hero picture only. All other copy covers every game. Text only: no Blizzard logos or art. The example is labelled "changes shown are illustrative", and the footer carries the trademark notice. Swap in real lines from an actual AFKed WoW Forever briefing when available.
+- **Messaging (R3, 2026-12-30):** "We are not selling gaming news, patch notes or builds. We are giving gamers their game time back." Order: outcome (game time back) → pain (no homework) → solution (caught up on launch) → features → free download. Locked home H1: "Game time is for gaming. Not catching up." (white, then #A78BFA). Tagline above it: "Built by sweaty no-lifers. For hardcore casuals." Support line: "Life nerfed your game time. We buffed it." Body CTA "Download AFKed — Free" → /download/ with "Coming soon for Windows." under it until a signed installer exists (`siteexport.PreLaunch`). No size figure ("Lightweight Windows app"), never "Free forever", "AFKed" not "AFKed.ai" as the brand name. Holds B (hero description), C (CTA) and D (size) wait on the founder. `internal/sitecheck/r3_test.go` keeps retired features and lines off every page.
 - **Positioning (founder):** an overlay that pops up when you launch a game. No anti-cheat or FPS talk, no "do I need an account", and the FAQ covers only what the app does. Free means "it's free", with no explanation.
 - **In a game (founder, 2026-12-10):** the hero is a game screen with an original, made-up HUD (no game's UI or art) so it reads as "AFKed over your game"; the caption must keep saying the game is made up and the briefing is real. Feature panels are small game screens where AFKed's card slides into the corner on a loop (founder asked for every image to be animated). Respect reduced motion.
 - Placeholders still open: [DOWNLOAD LINK], [PRIVACY POLICY], [TERMS], [CONTACT], [PRESS KIT].

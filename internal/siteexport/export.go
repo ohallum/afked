@@ -26,18 +26,18 @@ var Pages = map[string]string{
 // Descriptions are the pages' search and social descriptions (50-160 chars,
 // enforced by internal/sitecheck).
 var Descriptions = map[string]string{
-	"Main.dc.html":     "Life nerfed your game time. We buffed it. AFKed is a free Windows app that opens in the corner when you launch a PC game: patch changes, meta, free drops.",
-	"Download.dc.html": "Download AFKed, the free Windows app that briefs you on patch notes, meta changes, events and rewards every time you launch a PC game.",
+	"Main.dc.html":     "Get your game time back. AFKed is a free Windows app that shows what you missed when you launch your PC game: patch notes, meta changes and more.",
+	"Download.dc.html": "Game time is for gaming. AFKed is a free Windows app that catches you up on your PC games when you launch them. No account required.",
 	"Privacy.dc.html":  "How AFKed handles your data: it runs on your PC, with no account, analytics or advertising.",
 	"Terms.dc.html":    "The terms of service for AFKed, the free Windows app that briefs PC gamers on what changed when they launch a game.",
-	"Contact.dc.html":  "Contact the AFKed team for support, partnerships or privacy questions about the free gaming briefing app for Windows.",
+	"Contact.dc.html":  "Contact AFKed for support, partnerships or privacy questions. AFKed is a free Windows app that catches you up when you launch a game.",
 }
 
 // Titles override the canvas <title> for search where a keyword helps
 // (the canvas keeps its own title).
 var Titles = map[string]string{
-	"Main.dc.html":     "AFKed: Less Catching Up. More Gaming. Free PC Game Briefing",
-	"Download.dc.html": "Download AFKed for Windows (Free)",
+	"Main.dc.html":     "Game time is for gaming. Not catching up. | AFKed",
+	"Download.dc.html": "Download AFKed — Free for Windows",
 }
 
 // reSelf: absolute links to the live site written in the canvas (so they
@@ -280,5 +280,5 @@ func Load(root string) (map[string][]byte, map[string]string, error) {
 // sent anywhere by the page; no tracking. A menu picture opens full size
 // only on phones ("Tap to zoom"); on a desktop a click stays on the page
 // (Head of Marketing R2).
-const handoffScript = `<script>(function(){function done(b,t){var o=b.textContent;b.textContent=t;setTimeout(function(){b.textContent=o},2200)}document.querySelectorAll('[data-afk-copy]').forEach(function(b){b.addEventListener('click',function(){var u=b.getAttribute('data-afk-copy');if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){done(b,'Copied!')},function(){done(b,u)})}else{done(b,u)}})});document.querySelectorAll('[data-afk-share]').forEach(function(b){b.addEventListener('click',function(){var u=b.getAttribute('data-afk-share'),t='AFKed: a free Windows app that catches you up when you launch a PC game';if(navigator.share){navigator.share({title:'AFKed',text:t,url:u}).catch(function(){})}else{location.href='mailto:?subject='+encodeURIComponent('AFKed for my PC')+'&body='+encodeURIComponent(t+' '+u)}})});var big=matchMedia('(min-width:768px)'),zs=document.querySelectorAll('a.zoom');function z(){zs.forEach(function(a){if(big.matches){a.setAttribute('tabindex','-1');a.setAttribute('aria-hidden','true')}else{a.removeAttribute('tabindex');a.removeAttribute('aria-hidden')}})}zs.forEach(function(a){a.addEventListener('click',function(e){if(big.matches)e.preventDefault()})});z();if(big.addEventListener)big.addEventListener('change',z)})();</script>
+const handoffScript = `<script>(function(){function done(b,t){var o=b.textContent;b.textContent=t;setTimeout(function(){b.textContent=o},2200)}document.querySelectorAll('[data-afk-copy]').forEach(function(b){b.addEventListener('click',function(){var u=b.getAttribute('data-afk-copy');if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){done(b,'Copied!')},function(){done(b,u)})}else{done(b,u)}})});document.querySelectorAll('[data-afk-share]').forEach(function(b){b.addEventListener('click',function(){var u=b.getAttribute('data-afk-share'),t='Game time is for gaming. AFKed catches you up when you launch a PC game.';if(navigator.share){navigator.share({title:'AFKed',text:t,url:u}).catch(function(){})}else{location.href='mailto:?subject='+encodeURIComponent('AFKed for my PC')+'&body='+encodeURIComponent(t+' '+u)}})});var big=matchMedia('(min-width:768px)'),zs=document.querySelectorAll('a.zoom');function z(){zs.forEach(function(a){if(big.matches){a.setAttribute('tabindex','-1');a.setAttribute('aria-hidden','true')}else{a.removeAttribute('tabindex');a.removeAttribute('aria-hidden')}})}zs.forEach(function(a){a.addEventListener('click',function(e){if(big.matches)e.preventDefault()})});z();if(big.addEventListener)big.addEventListener('change',z);function fb(){var d=document.querySelector('#feedback details');if(d&&location.hash==='#feedback')d.open=true}fb();addEventListener('hashchange',fb)})();</script>
 `

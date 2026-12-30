@@ -13,14 +13,14 @@ import "fmt"
 // by name from AFKed's own data files (/data/…, Blizzard credited). Not
 // indexed: every build is someone's link.
 func buildPage(c chrome) string {
-	m := Meta{Route: "/build/", Title: "Shared build | AFKed", Desc: "A build shared from AFKed, shown read-only. AFKed no longer supports Build Lab.", NoIndex: true}
+	m := Meta{Route: "/build/", Title: "Shared build | AFKed", Desc: "A build shared from AFKed, shown read-only in your browser.", NoIndex: true}
 	main := fmt.Sprintf(`<main class="afk-g" %s>
 <h1 %s id="bn">Shared build</h1>
 <p %s id="bm">Opening the build in this link…</p>
 <div id="bt"></div>
 <div id="bl" style="margin:18px 0;color:#C9C9D6;font-size:15px;line-height:1.6"></div>
-<p %s>A read-only view of a shared build. AFKed no longer supports Build Lab.</p>
-<p %s><a href="/" style="color:#A78BFA;font-weight:600">Back to afked.ai</a></p>
+<p %s>A read-only view of a shared build.</p>
+<p %s><a href="/" style="color:#A78BFA;font-weight:600">Back to AFKed</a></p>
 <p id="bs" style="color:#8A8A9A;font-size:12px"></p>
 </main>
 <style>

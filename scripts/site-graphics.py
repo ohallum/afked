@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 webp_only = "--webp-only" in sys.argv
+force_cards = "--force-cards" in sys.argv  # R3: redraw every game card once
 pub = args[0] if args else "site/public"
 img = os.path.join(pub, "img")
 BG, ACC, TXT, MUT = (10, 10, 16), (167, 139, 250), (245, 245, 250), (185, 185, 204)
@@ -40,7 +41,7 @@ def game_cards():
     n = 0
     for g in json.load(open(lst)):
         out = os.path.join(img, "og", g["Slug"] + ".png")
-        if os.path.exists(out):
+        if os.path.exists(out) and not force_cards:
             continue
         c = Image.new("RGB", (1200, 630), BG)
         d = ImageDraw.Draw(c)
@@ -70,8 +71,8 @@ def game_cards():
         for ln in lines:
             d.text((64, y), ln, font=f, fill=TXT)
             y += int(size * 1.15)
-        d.text((64, y + 24), "Patch notes, updates, meta and events", font=font("Medium", 34), fill=MUT)
-        d.text((64, 540), "Free for Windows  ·  afked.ai", font=font("SemiBold", 28), fill=ACC)
+        d.text((64, y + 24), "Get your game time back.", font=font("Medium", 34), fill=MUT)
+        d.text((64, 540), "Free for Windows  ·  No account required", font=font("SemiBold", 28), fill=ACC)
         d.rectangle([0, 622, 1200, 630], fill=(105, 68, 204))
         c.save(out, optimize=True)
         n += 1
@@ -91,13 +92,21 @@ for gx in range(0, 1200, 48):
 for gy in range(0, 630, 48):
     d.line([(0, gy), (1200, gy)], fill=(20, 18, 32))
 wordmark(d, 64, 64, 64)
-f1, f2 = font("Bold", 64), font("Medium", 30)
-# Repositioning (marketing R1, 2026-12-28): the new headline and line.
-d.text((64, 200), "Less catching up.", font=f1, fill=TXT)
-d.text((64, 276), "More gaming.", font=f1, fill=ACC)
-d.text((64, 384), "Life nerfed your game time.", font=f2, fill=MUT)
-d.text((64, 424), "We buffed it.", font=f2, fill=MUT)
-d.text((64, 520), "Free for Windows  ·  afked.ai", font=font("SemiBold", 26), fill=ACC)
+# R3 messaging (2026-12-30): brand line, the locked headline, the support line.
+LEFT = 680  # the text column ends before the screenshot
+d.text((64, 156), "Built by sweaty no-lifers. For hardcore casuals.", font=font("SemiBold", 22), fill=ACC)
+def fit(lines, size):
+    while size > 30 and max(d.textlength(t, font=font("Bold", size)) for t in lines) > LEFT - 64:
+        size -= 2
+    return size
+head = [("Game time is for gaming.", TXT), ("Not catching up.", ACC)]
+hs = fit([t for t, _ in head], 60)
+y = 200
+for t, col in head:
+    d.text((64, y), t, font=font("Bold", hs), fill=col)
+    y += int(hs * 1.18)
+d.text((64, y + 22), "Life nerfed your game time. We buffed it.", font=font("Medium", 28), fill=MUT)
+d.text((64, 540), "Free for Windows  ·  No account required", font=font("SemiBold", 24), fill=ACC)
 shot = []
 try:
     import json
