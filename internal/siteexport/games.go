@@ -414,7 +414,7 @@ func ctaBlock(trust bool) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "<a href=\"/download/\" %s>Download AFKed — Free</a>\n", sBtn)
 	if trust {
-		fmt.Fprintf(&b, "<p %s>100%% free · No account required · Never changes your games</p>\n", sMuted)
+		fmt.Fprintf(&b, "<p %s>100%% free · Sign in with Discord · Never changes your games</p>\n", sMuted)
 	}
 	if PreLaunch {
 		fmt.Fprintf(&b, "<p %s>Coming soon for Windows.</p>\n", strings.Replace(sMuted, "margin: 10px", "margin: 4px", 1))

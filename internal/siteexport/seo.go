@@ -56,7 +56,7 @@ func (m Meta) head() string {
 	fmt.Fprintf(&o, "<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:site_name\" content=\"AFKed\">\n<meta property=\"og:url\" content=\"%s%s\">\n", Origin, m.Route)
 	fmt.Fprintf(&o, "<meta property=\"og:title\" content=\"%s\">\n<meta property=\"og:description\" content=\"%s\">\n", attr(m.Title), attr(m.Desc))
 	fmt.Fprintf(&o, "<meta property=\"og:image\" content=\"%s%s\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n", Origin, img)
-	alt := "AFKed: Game time is for gaming. Not catching up. Free for Windows, no account required."
+	alt := "AFKed: Game time is for gaming. Not catching up. Free for Windows, sign in with Discord."
 	if img != OGImage {
 		alt = m.Title
 	}

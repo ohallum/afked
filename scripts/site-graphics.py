@@ -72,7 +72,7 @@ def game_cards():
             d.text((64, y), ln, font=f, fill=TXT)
             y += int(size * 1.15)
         d.text((64, y + 24), "Get your game time back.", font=font("Medium", 34), fill=MUT)
-        d.text((64, 540), "Free for Windows  ·  No account required", font=font("SemiBold", 28), fill=ACC)
+        d.text((64, 540), "Free for Windows  ·  Sign in with Discord", font=font("SemiBold", 28), fill=ACC)
         d.rectangle([0, 622, 1200, 630], fill=(105, 68, 204))
         c.save(out, optimize=True)
         n += 1
@@ -106,7 +106,7 @@ for t, col in head:
     d.text((64, y), t, font=font("Bold", hs), fill=col)
     y += int(hs * 1.18)
 d.text((64, y + 22), "Life nerfed your game time. We buffed it.", font=font("Medium", 28), fill=MUT)
-d.text((64, 540), "Free for Windows  ·  No account required", font=font("SemiBold", 24), fill=ACC)
+d.text((64, 540), "Free for Windows  ·  Sign in with Discord", font=font("SemiBold", 24), fill=ACC)
 shot = []
 try:
     import json

@@ -27,7 +27,7 @@ var Pages = map[string]string{
 // enforced by internal/sitecheck).
 var Descriptions = map[string]string{
 	"Main.dc.html":     "Get your game time back. AFKed is a free Windows app that shows what you missed when you launch your PC game: patch notes, meta changes and more.",
-	"Download.dc.html": "Game time is for gaming. AFKed is a free Windows app that catches you up on your PC games when you launch them. No account required.",
+	"Download.dc.html": "Game time is for gaming. AFKed is a free Windows app that catches you up on your PC games when you launch them. Sign in with Discord.",
 	"Privacy.dc.html":  "How AFKed handles your data: it runs on your PC, with no account, analytics or advertising.",
 	"Terms.dc.html":    "The terms of service for AFKed, the free Windows app that briefs PC gamers on what changed when they launch a game.",
 	"Contact.dc.html":  "Contact AFKed for support, partnerships or privacy questions. AFKed is a free Windows app that catches you up when you launch a game.",
