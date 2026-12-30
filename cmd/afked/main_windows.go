@@ -5,9 +5,9 @@ package main
 import (
 	"afked/internal/brand"
 	"afked/internal/browserwin"
-	"afked/internal/feedback"
 	"afked/internal/buildlab"
 	"afked/internal/discordapp"
+	"afked/internal/feedback"
 	"afked/internal/hotkey"
 	"afked/internal/images"
 	"afked/internal/intel"
