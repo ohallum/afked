@@ -1858,8 +1858,15 @@ func (a *App) ShowLast() bool {
 		b = a.last
 		a.lastVisible = true
 	default:
+		// Nothing shown since AFKed started (QA v0.94.9 to v0.95.1-RC3:
+		// the tray's "Open latest briefing" did nothing after a restart):
+		// the game played last, from the cache.
+		key := a.lastPlayedLocked()
 		a.mu.Unlock()
-		return false
+		if key == "" {
+			return false
+		}
+		return a.ShowGame(key)
 	}
 	a.mu.Unlock()
 	a.setOnScreen(b.GameKey)
@@ -3325,4 +3332,23 @@ func (a *App) loadNews(key string) *store.CachedNews {
 		c.Items = sources.PruneSnapshotVideos(c.Items, b, key, a.Now())
 	}
 	return c
+}
+
+// lastPlayedLocked (a.mu held): the game with the newest finished or
+// started session, "" when none was ever played.
+func (a *App) lastPlayedLocked() string {
+	best, at := "", time.Time{}
+	for k, gs := range a.state.Games {
+		if gs == nil {
+			continue
+		}
+		t := gs.LastEnd
+		if gs.LastStart.After(t) {
+			t = gs.LastStart
+		}
+		if t.After(at) {
+			best, at = k, t
+		}
+	}
+	return best
 }

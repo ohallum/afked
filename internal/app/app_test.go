@@ -1924,3 +1924,44 @@ func TestRefreshAfterCloseEndsTheLoadingScreen(t *testing.T) {
 		t.Fatal("Refresh after a close showed nothing: the loading screen would never end")
 	}
 }
+
+// QA v0.94.9 to v0.95.1-RC3: after AFKed restarted, the tray's "Open
+// latest briefing" did nothing until a game launched. It now opens the
+// game played last, from the cache.
+func TestShowLastAfterRestart(t *testing.T) {
+	dir := t.TempDir()
+	f := &fakeFetcher{items: []sources.Item{it("p", sources.CatPatch, 3)}}
+	st, err := store.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ui := &fakeUI{upd: make(chan struct{}, 4)}
+	p := &fakePoller{}
+	a := New(st, p, ui, f)
+	c := &clock{t: t0}
+	a.Now = c.now
+	p.queue = [][]detect.Event{{{Type: detect.GameStarted, Game: cs2}}, {{Type: detect.GameStopped, Game: cs2}}}
+	a.Tick(context.Background())
+	a.Wait()
+	c.t = c.t.Add(10 * time.Minute)
+	a.Tick(context.Background())
+	a.Wait()
+	// Restart: a new App on the same data, nothing shown yet.
+	st2, err := store.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ui2 := &fakeUI{upd: make(chan struct{}, 4)}
+	a2 := New(st2, &fakePoller{}, ui2, f)
+	a2.Now = c.now
+	t.Cleanup(a2.Wait)
+	if !a2.ShowLast() {
+		t.Fatal("Open latest briefing did nothing after a restart")
+	}
+	a2.Wait()
+	ui2.mu.Lock()
+	defer ui2.mu.Unlock()
+	if len(ui2.shows) == 0 || ui2.shows[len(ui2.shows)-1].GameKey != cs2.Key {
+		t.Fatalf("shows %d, want Counter-Strike 2's briefing", len(ui2.shows))
+	}
+}

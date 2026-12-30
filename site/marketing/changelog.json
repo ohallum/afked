@@ -1,5 +1,35 @@
 [
  {
+  "version": "0.95.2",
+  "date": "2026-12-30",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Games whose developer's patch notes AFKed can't read, like Fortnite, can show their latest update from credited press (PC Gamer, IGN, Eurogamer, GamesRadar+ or Dot Esports), linked"
+   },
+   {
+    "kind": "new",
+    "text": "Request a game from search, or email the founder from Help make AFKed better: both open your email app"
+   },
+   {
+    "kind": "fix",
+    "text": "Watch mixes in creators' videos instead of only a game's official trailers and Shorts (Genshin Impact)"
+   },
+   {
+    "kind": "fix",
+    "text": "Diablo IV's patch lines show plain numbers (no [+] markers)"
+   },
+   {
+    "kind": "fix",
+    "text": "No Man's Sky's Watch no longer names a 2010 video"
+   },
+   {
+    "kind": "fix",
+    "text": "The tray's Open latest briefing works right after AFKed starts"
+   }
+  ]
+ },
+ {
   "version": "0.95.1",
   "date": "2026-12-30",
   "changes": [
