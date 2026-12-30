@@ -26,18 +26,18 @@ var Pages = map[string]string{
 // Descriptions are the pages' search and social descriptions (50-160 chars,
 // enforced by internal/sitecheck).
 var Descriptions = map[string]string{
-	"Main.dc.html":     "AFKed is a free Windows app for PC gamers: launch any game and get one briefing with the patch notes, meta changes, events and rewards you missed.",
-	"Download.dc.html": "Download AFKed, the free Windows app that briefs you on patch notes, meta changes, events and rewards every time you launch a PC game.",
+	"Main.dc.html":     "Get your game time back. AFKed is a free Windows app that shows what you missed when you launch your PC game: patch notes, meta changes and more.",
+	"Download.dc.html": "Game time is for gaming. AFKed is a free Windows app that catches you up on your PC games when you launch them. No account required.",
 	"Privacy.dc.html":  "How AFKed handles your data: it runs on your PC, with no account, analytics or advertising.",
 	"Terms.dc.html":    "The terms of service for AFKed, the free Windows app that briefs PC gamers on what changed when they launch a game.",
-	"Contact.dc.html":  "Contact the AFKed team for support, partnerships or privacy questions about the free gaming briefing app for Windows.",
+	"Contact.dc.html":  "Contact AFKed for support, partnerships or privacy questions. AFKed is a free Windows app that catches you up when you launch a game.",
 }
 
 // Titles override the canvas <title> for search where a keyword helps
 // (the canvas keeps its own title).
 var Titles = map[string]string{
-	"Main.dc.html":     "AFKed: Patch Notes, Meta and Events When You Launch a Game",
-	"Download.dc.html": "Download AFKed for Windows (Free)",
+	"Main.dc.html":     "Game time is for gaming. Not catching up. | AFKed",
+	"Download.dc.html": "Download AFKed — Free for Windows",
 }
 
 // reSelf: absolute links to the live site written in the canvas (so they
@@ -228,6 +228,11 @@ func exportPage(name, s string, assets map[string]string) ([]byte, error) {
 	h1 := strings.TrimSpace(h[1])
 	h1 = regexp.MustCompile(`<link rel="preconnect"[^>]*>\s*|<link href="https://fonts\.googleapis\.com[^>]*>\s*`).ReplaceAllString(h1, "")
 	o.WriteString(fontsHead)
+	if name == "Main.dc.html" {
+		// The home page's headline is its largest paint (Lighthouse LCP,
+		// marketing R1): load its font with the body font.
+		o.WriteString("<link rel=\"preload\" href=\"/fonts/archivo.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n")
+	}
 	h[1] = h1
 	o.WriteString(strings.TrimSpace(h[1]))
 	o.WriteString("\n</head>\n<body>\n")
@@ -237,6 +242,9 @@ func exportPage(name, s string, assets map[string]string) ([]byte, error) {
 		lj, _ := json.Marshal(lines)
 		gj, _ := json.Marshal(games)
 		fmt.Fprintf(&o, "<script>(function(){var l=%s,g=%s,i=0,k=0;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var e=document.getElementById('afk-line');if(e&&l.length>1)setInterval(function(){i=(i+1)%%l.length;e.textContent=l[i]},2400);var im=document.getElementById('afk-game-img');if(im&&g.length>1)setInterval(function(){k=(k+1)%%g.length;im.src=g[k].img;document.querySelectorAll('[data-afk-game]').forEach(function(n){n.textContent=g[k].name});document.querySelectorAll('[data-hud]').forEach(function(n){n.setAttribute('data-hud',g[k].hud)})},12000)})();</script>\n", lj, gj)
+	}
+	if strings.Contains(body, "data-afk-copy") || strings.Contains(body, "data-afk-share") {
+		o.WriteString(handoffScript)
 	}
 	o.WriteString("</body>\n</html>\n")
 	return []byte(o.String()), nil
@@ -265,3 +273,12 @@ func Load(root string) (map[string][]byte, map[string]string, error) {
 	}
 	return files, assets, nil
 }
+
+// handoffScript: the phone visitor's way to AFKed, a Windows app (site
+// repositioning, 2026-12-28): copy the link, or share it with the phone's
+// own share sheet (an email to themselves where there is none). Nothing is
+// sent anywhere by the page; no tracking. A menu picture opens full size
+// only on phones ("Tap to zoom"); on a desktop a click stays on the page
+// (Head of Marketing R2).
+const handoffScript = `<script>(function(){function done(b,t){var o=b.textContent;b.textContent=t;setTimeout(function(){b.textContent=o},2200)}document.querySelectorAll('[data-afk-copy]').forEach(function(b){b.addEventListener('click',function(){var u=b.getAttribute('data-afk-copy');if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){done(b,'Copied!')},function(){done(b,u)})}else{done(b,u)}})});document.querySelectorAll('[data-afk-share]').forEach(function(b){b.addEventListener('click',function(){var u=b.getAttribute('data-afk-share'),t='Game time is for gaming. AFKed catches you up when you launch a PC game.';if(navigator.share){navigator.share({title:'AFKed',text:t,url:u}).catch(function(){})}else{location.href='mailto:?subject='+encodeURIComponent('AFKed for my PC')+'&body='+encodeURIComponent(t+' '+u)}})});var big=matchMedia('(min-width:768px)'),zs=document.querySelectorAll('a.zoom');function z(){zs.forEach(function(a){if(big.matches){a.setAttribute('tabindex','-1');a.setAttribute('aria-hidden','true')}else{a.removeAttribute('tabindex');a.removeAttribute('aria-hidden')}})}zs.forEach(function(a){a.addEventListener('click',function(e){if(big.matches)e.preventDefault()})});z();if(big.addEventListener)big.addEventListener('change',z);function fb(){var d=document.querySelector('#feedback details');if(d&&location.hash==='#feedback')d.open=true}fb();addEventListener('hashchange',fb)})();</script>
+`

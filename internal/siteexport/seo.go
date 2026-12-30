@@ -9,6 +9,7 @@ package siteexport
 import (
 	"encoding/json"
 	"fmt"
+	"html"
 	"image"
 	_ "image/png" // dimensions of site screenshots
 	"os"
@@ -55,6 +56,11 @@ func (m Meta) head() string {
 	fmt.Fprintf(&o, "<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:site_name\" content=\"AFKed\">\n<meta property=\"og:url\" content=\"%s%s\">\n", Origin, m.Route)
 	fmt.Fprintf(&o, "<meta property=\"og:title\" content=\"%s\">\n<meta property=\"og:description\" content=\"%s\">\n", attr(m.Title), attr(m.Desc))
 	fmt.Fprintf(&o, "<meta property=\"og:image\" content=\"%s%s\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n", Origin, img)
+	alt := "AFKed: Game time is for gaming. Not catching up. Free for Windows, no account required."
+	if img != OGImage {
+		alt = m.Title
+	}
+	fmt.Fprintf(&o, "<meta property=\"og:image:alt\" content=\"%s\">\n<meta name=\"twitter:image:alt\" content=\"%s\">\n", attr(alt), attr(alt))
 	fmt.Fprintf(&o, "<meta name=\"twitter:card\" content=\"summary_large_image\">\n<meta name=\"twitter:image\" content=\"%s%s\">\n", Origin, img)
 	o.WriteString("<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">\n<link rel=\"apple-touch-icon\" href=\"/img/icon-180.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n")
 	if v := verification(); v != "" {
@@ -176,7 +182,7 @@ func appLD(version string) any {
 	return map[string]any{"@context": "https://schema.org", "@type": "SoftwareApplication", "@id": Origin + "/#app",
 		"name": "AFKed", "url": Origin + "/", "applicationCategory": "GameApplication",
 		"operatingSystem": "Windows 10, Windows 11", "softwareVersion": version,
-		"description": "A free Windows app for PC gamers: launch any game and get one briefing with the patch changes, meta, events and rewards you missed.",
+		"description": "Get your game time back. AFKed is a free Windows app that automatically shows the patch notes, meta changes and updates you missed when you launch a PC game.",
 		"publisher":   map[string]any{"@id": Origin + "/#org"},
 		"offers":      map[string]any{"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/PreOrder"}}
 }
@@ -191,7 +197,7 @@ func breadcrumbLD(items ...[2]string) any {
 
 var (
 	reFAQ     = regexp.MustCompile(`(?s)<section id="faq".*?</section>`)
-	reFAQItem = regexp.MustCompile(`(?s)<h3[^>]*>(.*?)</h3>\s*<p[^>]*>(.*?)</p>`)
+	reFAQItem = regexp.MustCompile(`(?s)<h3[^>]*>(.*?)</h3>\s*(?:</summary>\s*)?<p[^>]*>(.*?)</p>`)
 	reTags    = regexp.MustCompile(`<[^>]+>`)
 	reVersion = regexp.MustCompile(`data-site-version="([0-9.]+)"`)
 )
@@ -204,8 +210,8 @@ func faqLD(body string) any {
 	}
 	var qs []any
 	for _, m := range reFAQItem.FindAllStringSubmatch(sec, -1) {
-		q := strings.TrimSpace(reTags.ReplaceAllString(m[1], ""))
-		a := strings.TrimSpace(reTags.ReplaceAllString(m[2], ""))
+		q := strings.TrimSpace(html.UnescapeString(reTags.ReplaceAllString(m[1], "")))
+		a := strings.TrimSpace(html.UnescapeString(reTags.ReplaceAllString(m[2], "")))
 		if q != "" && a != "" {
 			qs = append(qs, map[string]any{"@type": "Question", "name": q, "acceptedAnswer": map[string]any{"@type": "Answer", "text": a}})
 		}
@@ -253,6 +259,12 @@ func Build(root string) (map[string][]byte, error) {
 	chrome := chromeFrom(string(out["download/index.html"]))
 	for p, b := range gamePages(cat, chrome) {
 		out[p] = b
+	}
+	// The home page's "See all N games" link counts the real game pages
+	// (R3: never a hard-coded number).
+	if h, ok := out["index.html"]; ok {
+		n := strings.Count(string(out["games/index.html"]), `class="afk-row"`)
+		out["index.html"] = reSeeAll.ReplaceAll(h, []byte(fmt.Sprintf("See all %d games", n)))
 	}
 	out["404.html"] = []byte(notFound(chrome))
 	out["build/index.html"] = []byte(buildPage(chrome))
@@ -319,3 +331,5 @@ func sitemap(out map[string][]byte, cat *catalog.Catalog) string {
 	o.WriteString("</urlset>\n")
 	return o.String()
 }
+
+var reSeeAll = regexp.MustCompile(`See all \d+ games`)

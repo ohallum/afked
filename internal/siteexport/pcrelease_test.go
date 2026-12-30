@@ -1,7 +1,6 @@
 package siteexport
 
 import (
-	"strconv"
 	"strings"
 	"testing"
 
@@ -27,7 +26,7 @@ func TestR27SiteListsOnlyGamesOutOnPC(t *testing.T) {
 	if _, ok := pages["games/grand-theft-auto-v/index.html"]; !ok {
 		t.Error("Grand Theft Auto V lost its page")
 	}
-	if n := len(cat.Playable()); !strings.Contains(string(pages["games/index.html"]), "These "+strconv.Itoa(n)+" games") {
-		t.Errorf("games hub should count the %d playable PC games", n)
+	if n, got := len(cat.Playable()), strings.Count(string(pages["games/index.html"]), `class="afk-row"`); got != n {
+		t.Errorf("games hub lists %d games, want the %d playable PC games", got, n)
 	}
 }

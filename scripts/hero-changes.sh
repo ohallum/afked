@@ -44,10 +44,16 @@ for row in "${games[@]}"; do
   # A new patch shows as the LATEST PATCH card or, since the Intelligence
   # 2.0 catch-up, a "New patch" row (debug pass 2026-12-10: only matching
   # the card kept the hero stale for several releases).
-  [ -f "$svg" ] && grep -Eq "LATEST PATCH|New patch|NEW PATCH|Official patch" "$svg" || continue
-  # Only patches with real balance changes (buffs/nerfs), never fix-only or
-  # announcement posts: the hero sells "what changed".
-  grep -Eq "Buffed: |Nerfed: |[0-9]+ (buff|nerf)s?" "$svg" || continue
+  # HERO_FORCE="riot-lol steam-381210": recapture these from the current
+  # app even without a fresh balance patch (Head of Marketing R2: the Dec 14
+  # captures still showed the old tab names).
+  if [[ " ${HERO_FORCE:-} " != *" $dir "* ]]; then
+    [ -f "$svg" ] && grep -Eq "LATEST PATCH|New patch|NEW PATCH|Official patch" "$svg" || continue
+    # Only patches with real balance changes (buffs/nerfs), never fix-only or
+    # announcement posts: the hero sells "what changed".
+    grep -Eq "Buffed: |Nerfed: |[0-9]+ (buff|nerf)s?" "$svg" || continue
+  fi
+  [ -f "$svg" ] || [ -f "$cap/$dir/window-440x750.svg" ] || continue
   # Render the real-size window (bottom bar and Time to Play included).
   win="$cap/$dir/window-440x750.svg"; [ -f "$win" ] || win="$svg"
   python3 "$here/blur-svg-images.py" "$win" "$tmp/b.svg"

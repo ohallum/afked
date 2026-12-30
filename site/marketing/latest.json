@@ -23,18 +23,6 @@
   "source": "Blizzard (Hearthstone)",
   "url": "https://news.blizzard.com/en-us/article/24323167/3722-patch-notes"
  },
- "bnet-wow": {
-  "game": "World of Warcraft",
-  "title": "Bonus Rolls from Talebound Fix - Patch 12.1.7 Hotfixes for December 21st",
-  "date": "2026-12-21T19:19:52-06:00",
-  "facts": [
-   "Blizzard has posted hotfixes today, which include a fix for Bonus Rolls from Talebound on the reset. Hotfixes",
-   "Housing: Fixed an issue that sometimes caused decor to rotate when saving",
-   "Any caches currently held by players will no longer count toward their weekly cap after the reset"
-  ],
-  "source": "Wowhead",
-  "url": "https://www.wowhead.com/news=384320/bonus-rolls-from-talebound-fix-patch-12-1-7-hotfixes-for-december-21st"
- },
  "riot-lol": {
   "game": "League of Legends",
   "title": "League of Legends Patch 26.24 Notes",
@@ -236,15 +224,15 @@
  },
  "steam-1808500": {
   "game": "ARC Raiders",
-  "title": "Store Update 2.11.0",
-  "date": "2026-12-22T10:01:32Z",
+  "title": "Store Update 2.12.0",
+  "date": "2026-12-29T10:03:50Z",
   "facts": [
-   "We’re continuing to update our systems to increase account security and keep sanctioned cheaters from returning",
-   "2.11.0 marks the end of our one-week Console-Only Crossplay test, which means the toggle is now disabled",
-   "We'll look at the data and get back to you with an update on this feature soon"
+   "The Flickering Flames Reward Pass may still appear as \"available\" even without purchasing the Premium version",
+   "This is a UI-only issue and will be addressed with a later update",
+   "Additionally, there have been slight changes to the Amplified Weapons research tasks, so do check those out"
   ],
   "source": "Embark Studios on Steam",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463750811"
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463774233"
  },
  "steam-1938090": {
   "game": "Call of Duty",
@@ -260,27 +248,20 @@
  },
  "steam-2073850": {
   "game": "THE FINALS",
-  "title": "Update 12.8.0",
-  "date": "2026-12-17T10:01:13Z",
+  "title": "Update 12.9.0",
+  "date": "2026-12-24T10:00:21Z",
   "facts": [
-   "Our next client update will land on 12.11, bringing a long list of bug-fixes and a small balance pass",
-   "This week, get your loadout wrapped for the Holidays but remember, festive looks won’t prevent the competition from turning into lumps of…",
-   "Decreased magazine size from 27 to 24"
+   "Christmas is finally here, and we’d like to extend our best wishes to all of you, wherever you are"
   ],
   "source": "Embark Studios on Steam",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463728594"
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463758763"
  },
  "steam-2139460": {
   "game": "Once Human",
-  "title": "3.2.3 Bug Fixes (December 23)",
-  "date": "2026-12-23T06:57:51Z",
-  "facts": [
-   "Fixed an issue where players could be unexpectedly teleported near Event Island in the \\[Isles of Abyss] scenario",
-   "Fixed an issue where players could not see which cosmetics they already owned when using the \\[Christmas Cosmetic Selection Reward Crate]",
-   "Fixed an issue where some UI notifications overlapped after all core rewards in \\[Wish Strike] had been claimed"
-  ],
+  "title": "Version 3.2.4 Update Announcement (December 30 PT)",
+  "date": "2026-12-30T07:04:21Z",
   "source": "Starry Studio on Steam",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463754108"
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463777065"
  },
  "steam-2183900": {
   "game": "Warhammer 40,000: Space Marine 2",
@@ -318,29 +299,17 @@
   "source": "Sucker Punch on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567573691"
  },
- "steam-2246340": {
-  "game": "Monster Hunter Wilds",
-  "title": "Update Summary (Ver.1.042.00.03)",
-  "date": "2026-10-28T10:54:39Z",
-  "facts": [
-   "Implemented measures to address an issue that could cause the game to crash on some AMD graphics cards",
-   "Release Date, Video Driver Version: Please update to the following driver versions to ensure the most stable experience possible",
-   "Release Date, Video Driver Version: Note: This information is subject to change at any time due to factors such as NVIDIA and AMD support…"
-  ],
-  "source": "Capcom on Steam",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847920302230509"
- },
  "steam-236390": {
   "game": "War Thunder",
-  "title": "Update 2.63.0.32",
-  "date": "2026-12-22T14:57:32Z",
+  "title": "Update 2.63.0.50",
+  "date": "2026-12-29T15:52:29Z",
   "facts": [
-   "Martlet Mk IV — a bug that caused non-functional rocket pylons to appear on the aircraft model has been fixed",
-   "Aircraft: Su-30SM2, Su-35S, Su-34, MiG-29KR (9-41R), J-16 — a bug that caused the cockpit MFD to incorrectly identify anti-ship missiles as…",
-   "Aircraft: J-16 — a bug that prevented Latin characters in weapon names from being displayed on the cockpit MFD has been fixed"
+   "Aircraft, Report: F-1, T-2, T-2 Early — a bug that caused the aircraft to roll to the right when moving the control stick to the left while…",
+   "Aircraft: The previously excessive instrumented range of the radar in HMS PD mode has been reduced from 25 km to 20 km",
+   "Interface, Report: A bug that caused the table showing the stages and rewards in a wager’s description to be displayed incorrectly has been…"
   ],
   "source": "Gaijin on Steam",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463751693"
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463775142"
  },
  "steam-251570": {
   "game": "7 Days to Die",
@@ -375,15 +344,15 @@
  },
  "steam-2767030": {
   "game": "Marvel Rivals",
-  "title": "Marvel Rivals Version 20261217 Patch Notes",
-  "date": "2026-12-17T07:53:34Z",
+  "title": "Marvel Rivals Version 20261224 Patch Notes",
+  "date": "2026-12-24T08:41:42Z",
   "facts": [
-   "Fixes and Optimizations: Hulk's Gamma Grounding: Resolved a bug where triggering a jump right as Hulk landed from his Savage Slam Team-Up…",
-   "Fixes and Optimizations, Other: Magik Facial Display Fix: Fixed an issue where Magik's facial model displayed abnormally when viewing her…",
-   "Fixes and Optimizations, Other: T'Challa's Misplaced War Cry: Fixed a voice resource issue with Black Panther's Yibambe Emote"
+   "Players who already own the Sacred Skies costume will automatically receive the new Ultimate Ability VFX for FREE",
+   "Fixes and Optimizations: Dracula's Crimson Conundrum: Fixed a bug where the Crimson Vortex generated by Dracula's Scarlet Sacrament…",
+   "Fixes and Optimizations: Dracula's Wall-Bound Resurrection: Resolved an edge case where reviving allies close to a wall with Dracula's…"
   ],
   "source": "NetEase Games on Steam",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463728175"
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463758542"
  },
  "steam-2807960": {
   "game": "Battlefield 6",
@@ -471,15 +440,13 @@
  },
  "steam-322330": {
   "game": "Don't Starve Together",
-  "title": "Hotfix 768999",
-  "date": "2026-12-22T17:52:25Z",
+  "title": "- 770015",
+  "date": "2026-12-29T20:49:59Z",
   "facts": [
-   "Fixed a crash with Bell Hum Bug’s knockback state",
-   "Fixed a crash when unequipping Elf Cap or Frosted Fin Cap from a non-player",
-   "Fixed a bug where snow would always be visible on Gingerbread Pig House"
+   "Fixed server issue that allowed a player to manipulate the server without permissions"
   ],
   "source": "Klei on Steam",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463752349"
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463775880"
  },
  "steam-359550": {
   "game": "Tom Clancy's Rainbow Six Siege",
@@ -524,15 +491,15 @@
  },
  "steam-3932890": {
   "game": "Escape from Tarkov",
-  "title": "Patch 1.3.5.0",
-  "date": "2026-11-24T12:33:03Z",
+  "title": "Update 1.4.0.0",
+  "date": "2026-12-26T16:21:17Z",
   "facts": [
-   "RenderStack graphics engine: Vegetation and long-distance rendering: Reworked grass rendering and the distant projection system for trees…",
-   "RenderStack graphics engine: Lighting and shadows: Updated the distant and interior shadow systems, making transitions smoother",
-   "RenderStack graphics engine: Volumetric lighting now puts significantly less load on the CPU and GPU;"
+   "Global modifiers: At the start of the season, the Player Scav respawn timer is significantly increased",
+   "Global modifiers: Valuable items in these categories are no longer available from most traders",
+   "Personal seasonal modifiers: Added 23 new modifiers: 12 positive and 11 negative. Rebalanced most of the modifiers from the first season…"
   ],
   "source": "Battlestate Games on Steam",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110445989"
+  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463765816"
  },
  "steam-393380": {
   "game": "Squad",
@@ -766,18 +733,6 @@
   ],
   "source": "Kinetic Games on Steam",
   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463733619"
- },
- "steam-813780": {
-  "game": "Age of Empires II: Definitive Edition",
-  "title": "Update 188329",
-  "date": "2026-10-27T17:09:41Z",
-  "facts": [
-   "This update focuses on stability, gameplay fixes, and fine tuning across both core systems and recent content",
-   "Fixed some crashes and out of sync issues",
-   "Fixed an issue with garrisoned units getting killed when building is destroyed"
-  ],
-  "source": "World's Edge on Steam",
-  "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847286114049735"
  },
  "steam-892970": {
   "game": "Valheim",

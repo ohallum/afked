@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>AFKed: Every game starts here.</title>
+<title>Game time is for gaming. Not catching up. | AFKed</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -29,7 +29,7 @@ body{margin:0;background:#101018}
 .hero{padding-top:36px}
 .hero-copy{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 56px}
 .hero .lockup{flex:1 1 600px}
-.hero h1{font-size:clamp(48px,6.1vw,94px);line-height:.9}
+.hero h1{font-size:clamp(40px,5.1vw,78px);line-height:.92}
 .hero .side{flex:0 1 380px}
 .hero .tagline span{white-space:nowrap}
 .hero .support{margin:22px 0 0;font-size:clamp(22px,2.3vw,32px);font-weight:700;letter-spacing:-0.02em;line-height:1.1;color:var(--text)}
@@ -198,9 +198,9 @@ body{margin:0;background:#101018}
 .notes{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px}
 .notes .ver{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px}
 .tag{font-size:12px;font-weight:700;color:#0E2A1F;background:#6EE7B7;border-radius:5px;padding:3px 8px;text-transform:lowercase}.tag::first-letter{text-transform:uppercase}
-.notes ul{margin:14px 0 0;padding:0 0 0 20px;color:#DCDCE8}.notes li{margin:6px 0}.notes li::marker{color:var(--accent)}
+.notes ul{margin:14px 0 0;padding:0 0 0 20px;color:#DCDCE8}.notes li{margin:6px 0}.notes li::marker{color:var(--accent)}.notes li:nth-child(n+4){display:none}
 .faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px}
-.qa{border-top:1px solid var(--line);padding:20px 0}.qa:last-child{border-bottom:1px solid var(--line)}
+.qa{border-top:1px solid var(--line);padding:14px 0}.qa:last-child{border-bottom:1px solid var(--line)}
 .qa h3{margin:0;font-size:18px;font-weight:650}.qa p{margin:6px 0 0;color:var(--muted)}
 .end{position:relative;margin-top:140px;min-height:620px;display:flex;align-items:flex-end;isolation:isolate}
 .end .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;z-index:-2}
@@ -213,6 +213,74 @@ footer.foot{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:space-betw
 footer.foot .wm{font-size:24px;color:var(--text);margin-right:12px}
 footer.foot nav{display:flex;flex-wrap:wrap;gap:22px}footer.foot nav a{color:var(--muted)}footer.foot nav a:hover{color:var(--text)}
 footer.foot small{flex-basis:100%;font-size:12px}
+/* repositioning 2026-12-28: pill, trust line, the enemy, Adaptive Menus, trust pillars, intake, mobile handoff */
+.pill0{display:inline-block;margin:0 0 18px;padding:6px 14px;border-radius:999px;background:#191922;box-shadow:0 0 0 1px #343444;color:var(--accent);font-weight:600;font-size:14px}
+.hero .sub{margin:18px 0 0;font-size:clamp(22px,2.3vw,32px);font-weight:700;letter-spacing:-0.02em;line-height:1.1}
+.trust{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:15px}
+.trust li{display:flex;align-items:center;gap:7px}.trust li::before{content:"";width:7px;height:7px;border-radius:50%;background:#34D399}
+.handoff{display:none;margin-top:18px;padding:16px;border-radius:12px;background:#191922;box-shadow:0 0 0 1px #343444}
+.handoff p{margin:0 0 12px;color:var(--text);font-weight:600}
+.handoff .acts{display:flex;flex-wrap:wrap;gap:10px}
+.handoff button{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#2C2C3B;color:var(--text);font:600 15px Inter,sans-serif;cursor:pointer}
+.handoff button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.handoff .direct{display:block;margin-top:12px;color:var(--muted) !important;font-size:14px}
+.vs{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.vs>div{border-radius:14px;padding:28px 30px}
+.vs .before{background:#141420;color:var(--dim)}
+.vs .with{background:#191922;box-shadow:0 0 0 1px var(--accent)}
+.vs h3{margin:0 0 14px;font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-size:clamp(22px,2vw,28px);letter-spacing:-0.02em}
+.vs .before h3{color:var(--muted)}
+.vs ul{margin:0;padding:0;list-style:none}.vs li{padding:10px 0;border-top:1px solid #2C2B3C}
+.vs .before li{text-decoration:line-through;text-decoration-color:rgba(140,140,163,.5)}
+.vs .res{margin:14px 0 0;font-weight:700;color:var(--text)}.vs .before .res{color:var(--muted)}
+.enemy-lead{margin:18px 0 0;max-width:38em;color:var(--muted);font-size:19px}.enemy-lead b{color:var(--text)}
+.menus{margin-top:48px}
+.menus input{position:absolute;opacity:0;pointer-events:none}
+.menus .picks{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.menus .picks label{flex:none;min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:999px;background:#191922;box-shadow:0 0 0 1px #343444;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap}
+.menus .panes>div{display:none;margin-top:22px;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:36px;align-items:center}
+.menus .panes p{margin:0;color:var(--muted);font-size:19px}.menus .panes p b{display:block;color:var(--text);font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-size:clamp(24px,2.2vw,32px);letter-spacing:-0.02em;margin-bottom:10px}
+.menus .panes img{width:100%;height:auto;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(167,139,250,.25)}
+#m1:checked~.picks label[for=m1],#m2:checked~.picks label[for=m2],#m3:checked~.picks label[for=m3],#m4:checked~.picks label[for=m4],#m5:checked~.picks label[for=m5]{background:var(--action);color:#fff;box-shadow:none}
+#m1:checked~.panes .p1,#m2:checked~.panes .p2,#m3:checked~.panes .p3,#m4:checked~.panes .p4,#m5:checked~.panes .p5{display:grid}
+.menus input:focus-visible~.picks label{outline:0}#m1:focus-visible~.picks label[for=m1],#m2:focus-visible~.picks label[for=m2],#m3:focus-visible~.picks label[for=m3],#m4:focus-visible~.picks label[for=m4],#m5:focus-visible~.picks label[for=m5]{outline:2px solid var(--accent);outline-offset:3px}
+.menus .cap{margin:20px 0 0;font-size:14px;color:var(--dim)}
+.pillars{margin-top:48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.pillars>div{background:#191922;border:1px solid #343444;border-radius:14px;padding:26px 28px}
+.pillars h3{margin:0;font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-size:clamp(22px,2vw,28px);letter-spacing:-0.02em}
+.pillars p{margin:10px 0 0;color:var(--muted)}.pillars a{color:var(--accent) !important}
+.soft{margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}.soft span{color:var(--muted)}
+.intake{margin-top:56px;border-top:1px solid var(--line);padding-top:40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px}
+.intake h3{margin:0;font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-size:clamp(26px,2.4vw,34px);letter-spacing:-0.02em;line-height:1.05}
+.intake>div>p{margin:12px 0 0;color:var(--muted)}
+.intake form{display:flex;flex-direction:column;gap:14px}
+.intake label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.intake select,.intake textarea,.intake input{font:16px Inter,sans-serif;color:var(--text);background:#191922;border:1px solid #343444;border-radius:8px;padding:12px}
+.intake textarea{min-height:120px;resize:vertical}
+.intake select:focus-visible,.intake textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.intake .note{margin:0;color:var(--dim);font-size:14px}
+.intake button{align-self:flex-start;border:0;cursor:pointer}
+details.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::after{content:"+";font-size:24px;color:var(--accent);flex:none}
+details.qa[open] summary::after{content:"−"}
+details.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.qa h3{display:inline}
+@media (max-width:767px){.sec{padding-top:72px}.sec h2{font-size:clamp(32px,9vw,44px)}.sec .intro,.enemy-lead,.menus .panes p{font-size:17px}.rows{margin-top:36px;gap:20px}.row{gap:14px;padding-top:20px}.row h3{font-size:24px}.vs{margin-top:28px;gap:14px}.vs>div{padding:20px}.vs li{padding:7px 0}.pillars{margin-top:28px;gap:12px}.pillars>div{padding:18px 20px}.steps{margin-top:28px;gap:18px}.intake{margin-top:36px;padding-top:28px;gap:18px}.end{margin-top:80px;min-height:460px}.end h2{font-size:clamp(40px,12vw,56px)}.hero .lede{font-size:18px}.menus{margin-top:24px}
+.shot{background:none;padding:0;min-height:0;display:block}.shot::before,.shot .bg,.shot .pill,.shot .mini{display:none !important}.shot img:not(.bg),.shot img.wide{width:100%;animation:none;opacity:1;transform:none}
+.glist li:nth-child(n+13):not(.all){display:none}}
+.menus .zoom{display:block;position:relative;border-radius:12px;overflow:hidden}
+.menus .zoom .hint{display:none}
+@media (min-width:768px){.menus .zoom{cursor:default}}
+.intake .fallback{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.intake .fallback b{color:var(--text)}
+.intake .copy{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:#2C2C3B;color:var(--text);font:600 14px Inter,sans-serif;cursor:pointer}
+.afk p a,.afk .qa a{text-decoration:underline;text-underline-offset:3px}
+.handoff .direct{display:flex !important;align-items:center;min-height:44px;margin-top:4px !important}
+.handoff.mini2{margin-top:14px;padding:12px}
+@media (max-width:767px){.menus .panes img{width:175%;max-width:none}.menus .zoom .hint{display:block;position:absolute;right:10px;bottom:10px;padding:6px 10px;border-radius:999px;background:rgba(16,16,24,.85);color:var(--text);font-size:13px;font-weight:600}
+.menus .picks{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent);padding-right:40px}}
+@media (max-width:767px){.handoff{display:block}.hero .ctas .btn{display:none}}
+@media (max-width:900px){.vs,.pillars,.intake{grid-template-columns:1fr}.menus .panes>div{grid-template-columns:1fr;gap:18px}}
 @media (max-width:900px){
 .row,.games,.notes,.faq{grid-template-columns:1fr;gap:22px}
 .steps{grid-template-columns:1fr;gap:28px}
@@ -221,6 +289,49 @@ footer.foot small{flex-basis:100%;font-size:12px}
 .top nav a:not(.btn){display:none}
 .shot{min-height:0;padding:18px}.shot img{width:88%}
 }
+/* R3 (2026-12-30): hero in two columns, copy first; one compact steps row; three feature columns */
+.hero{padding-top:20px}
+.hero-grid{max-width:1440px;display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:44px;align-items:center}
+.hero .lockup{min-width:0}
+.brandline{margin:0 0 16px;color:var(--accent);font-weight:600;font-size:16px}
+.afk .hero h1{font-size:clamp(40px,4.1vw,62px);line-height:1.04;font-stretch:100%;letter-spacing:-0.035em}
+.hero h1 span{display:block}
+@media (min-width:1024px){.hero h1 span{white-space:nowrap}}
+.top{max-width:1440px}
+.wrap,footer.foot{max-width:1440px}
+.h-white{color:#FFFFFF}.h-purple{color:#A78BFA}
+.hero .sub{margin:22px 0 0;font-size:clamp(20px,1.8vw,26px);font-weight:700;letter-spacing:-0.01em;line-height:1.2}
+.hero .lede{margin:14px 0 0;max-width:34em;color:#C9C9D9;font-size:clamp(17px,1.35vw,19px)}
+.hero .ctas{margin-top:28px;gap:12px 22px}
+.hero .ctas .more{color:var(--muted)}
+.hero .soon{margin:10px 0 0;color:var(--muted);font-size:15px}
+.hero .trust{margin-top:18px;display:grid;grid-template-columns:repeat(2,max-content);gap:8px 28px}
+.hero .trust li::before{background:var(--accent)}
+.hero .direct{display:none}
+.demo{min-width:0}
+.demo .screen{margin-top:0;aspect-ratio:6/7;--sx:40%;--sy:62%;--bx:84.5%;--by:93.5%}
+.demo .ov{width:62%;top:4%;right:4%;border-radius:1.6cqw}
+.demo .hs{zoom:1.5}
+.demo .ov .ring{width:16cqw;height:16cqw}.demo .ov .ring .wm{font-size:3.4cqw}.demo .ov .load p,.demo .ov .load .msg{font-size:2.3cqw}
+.demo .cursor{width:4cqw}.demo .click{width:7cqw;height:7cqw;margin:-2cqw 0 0 -2.8cqw}
+.demo .hs-moba .panel,.demo .hs-fps .gun,.demo .hs-fps .ammo,.demo .hs-fps .gear{display:none}.demo .hs-moba .score,.demo .hs-fps .xh,.demo .hs-sport .sb{left:20%}.demo .hs-arpg .skills{display:none}.demo .hs-mmo .fig,.demo .hs-souls .fig{left:12%}
+#enemy{position:relative}#how.anchor{position:absolute;top:0}
+#enemy .steps{margin-top:40px}
+.menus{margin-top:28px}
+.rows.three{margin-top:48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.rows.three .row{grid-template-columns:1fr;gap:18px;align-content:start}
+.rows.three .row h3{font-size:clamp(22px,1.9vw,28px)}
+.rows.three .shot{min-height:260px;padding:20px;justify-content:center}.rows.three .shot img:not(.bg){width:92%}.rows.three .shot img.wide{width:96%}
+#feedback .intake{margin-top:0;border-top:0;padding-top:0}
+details.fbox summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;background:#2C2C3B;font-weight:700}
+details.fbox summary::-webkit-details-marker{display:none}
+details.fbox summary::after{content:"+";margin-left:12px;color:var(--accent);font-size:22px}
+details.fbox[open] summary::after{content:"−"}
+details.fbox summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+details.fbox[open] summary{margin-bottom:18px}
+.end h2{max-width:12em}
+@media (max-width:1023px){.hero-grid{grid-template-columns:1fr;gap:32px}.demo .screen{aspect-ratio:2/3;--sx:30%;--sy:70%;--bx:79%;--by:95%}.demo .ov{width:84%;right:8%;top:3%}.demo .hs{zoom:1.7}.demo .ov .ring{width:20cqw;height:20cqw}.demo .ov .ring .wm{font-size:4.4cqw}.demo .ov .load p,.demo .ov .load .msg{font-size:3cqw}.rows.three{grid-template-columns:1fr}}
+@media (max-width:767px){.hero .ctas,.hero .soon{display:none}.hero .handoff{margin-top:20px}.hero .direct{display:flex;align-items:center;min-height:44px;margin-top:6px;color:var(--muted) !important;font-size:15px}.hero .trust{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:14px}.afk .hero h1{font-size:clamp(30px,9.3vw,46px)}.brandline{font-size:13.5px;margin-bottom:12px}.hero .sub{margin-top:14px;font-size:19px}.hero .lede{font-size:16px;margin-top:10px}.hero .handoff{background:none;box-shadow:none;padding:0;margin-top:18px}.hero .handoff p{font-weight:500;color:#C9C9D9;margin-bottom:10px}.hero .handoff .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hero .handoff button{padding:0 8px}.handoff button[data-afk-copy]{background:var(--action)}.hero-grid{gap:20px}.hero .direct{margin-top:2px}.rows.three{margin-top:28px;gap:24px}.rows.three .shot{min-height:0;padding:0}.rows.three .shot img:not(.bg),.rows.three .shot img.wide{width:100%}}
 @media (prefers-reduced-motion:reduce){.afk *{animation:none !important;transition:none !important}.ov .load{display:none}.ov img{opacity:1}}
 </style>
 </helmet>
@@ -229,26 +340,29 @@ footer.foot small{flex-basis:100%;font-size:12px}
 <header class="top">
 <a href="#top" class="wm" aria-label="AFKed home"><i>afk</i>ed<i>.</i></a>
 <nav aria-label="Main">
+<a href="#how">How it works</a>
 <a href="https://afked.ai/games/">Games</a>
-<a href="#briefing">What you get</a>
+<a href="#safe">Safety &amp; free</a>
 <a href="#faq">FAQ</a>
-<a class="btn" href="Download.dc.html">Download free</a>
+<a class="btn" href="Download.dc.html">Download AFKed — Free</a>
 </nav>
 </header>
 
-<section id="top" class="hero"><div class="wrap">
-<div class="hero-copy">
+<section id="top" class="hero"><div class="wrap hero-grid">
 <div class="lockup">
-<h1>Every game<br>starts here.</h1>
-<p class="support">You were AFK. We weren't.</p>
-<p class="tagline"><span>Built by sweaty no-lifers.</span> <span>For hardcore casuals.</span></p>
-</div>
-<div class="side">
-<p class="lede">Launch any game on your PC and the AFKed overlay opens in the corner with everything you missed: the patch changes, the meta, events ending soon and the videos worth watching.</p>
-<div class="ctas"><a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download free</a><span>Free for Windows 10 and 11.</span></div>
-</div>
+<p class="brandline">Built by sweaty no-lifers. For hardcore casuals.</p>
+<h1><span class="h-white">Game time is for gaming.</span> <span class="h-purple">Not catching up.</span></h1>
+<p class="sub">Life nerfed your game time. We buffed it.</p>
+<p class="lede">Patch notes. Meta changes. Builds. Everything you missed while you were AFK, automatically delivered when you launch your game.</p>
+<div class="ctas"><a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download AFKed — Free</a><a class="more" href="#menus">See Adaptive Menus ↓</a></div>
+<p class="soon">Coming soon for Windows.</p>
+<div class="handoff"><p>Coming soon for Windows. Save the link for your PC:</p>
+<div class="acts"><button type="button" data-afk-copy="https://afked.ai/">Copy AFKed link</button><button type="button" data-afk-share="https://afked.ai/">Send it to my PC</button></div></div>
+<ul class="trust"><li>100% free</li><li>No account required</li><li>Never changes your games</li><li>Lightweight Windows app</li></ul>
+<a class="direct" href="Download.dc.html">On Windows? Download AFKed →</a>
 </div>
 
+<div class="demo">
 <div class="screen" data-hud="{{game.hud}}">
 <img class="scene" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" loading="eager" fetchpriority="high">
 <div class="hs hs-mmo" aria-hidden="true"><i class="face"></i><i class="bar hp"></i><i class="bar mp"></i>
@@ -284,31 +398,44 @@ footer.foot small{flex-basis:100%;font-size:12px}
 </div>
 <svg class="cursor" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 2l15 9.5-6.6 1.4 3.7 7.3-2.9 1.4-3.7-7.3L3 19z" fill="#fff" stroke="#0A0A10" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="click" aria-hidden="true"></span>
 </div>
-<p class="ov-cap"><span class="gamecap">The game and its HUD are made up. The briefing in the corner is real: </span>AFKed's briefing for <span class="gn">{{game.name}}</span>, captured from live sources.</p>
+<p class="ov-cap">The game and its HUD are made up. Real AFKed briefing for <span class="gn">{{game.name}}</span>.</p>
+</div>
+</div></section>
+
+<section id="enemy" class="sec"><span id="how" class="anchor"></span><div class="wrap">
+<h2>Gaming shouldn't have homework.</h2>
+<p class="enemy-lead">Long patch notes. Meta videos. Old guides. Your games moved on. We kept up.</p>
+<div class="steps">
+<div><p class="disp">Install once.</p><p>Nothing to set up.</p></div>
+<div><p class="disp">Launch a game.</p><p>AFKed opens in the corner.</p></div>
+<div><p class="disp">Hit Time to Play.</p><p>It folds away. It closes when you quit.</p></div>
+</div>
+</div></section>
+
+<section id="menus" class="sec"><div class="wrap">
+<h2>All the game knowledge. None of the homework.</h2>
+<p class="intro">Adaptive Menus: each top game gets tabs in its players' words.</p>
+<div class="menus"><input type="radio" name="menu" id="m1" checked aria-label="Call of Duty"><input type="radio" name="menu" id="m2" aria-label="League of Legends"><input type="radio" name="menu" id="m3" aria-label="Path of Exile 2"><input type="radio" name="menu" id="m4" aria-label="GTA V"><input type="radio" name="menu" id="m5" aria-label="Counter-Strike 2">
+<div class="picks" role="group" aria-label="Pick a game"><label for="m1">Call of Duty</label><label for="m2">League of Legends</label><label for="m3">Path of Exile 2</label><label for="m4">GTA V</label><label for="m5">Counter-Strike 2</label></div>
+<div class="panes"><div class="p1"><p><b>Call of Duty</b>Meta, Patch Notes, Ranked, Events.</p><a class="zoom" href="/img/afked-call-of-duty-menu.png"><img src="/img/afked-call-of-duty-menu.png" alt="AFKed's menu for Call of Duty: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p2"><p><b>League of Legends</b>Champion Meta, Patch Notes.</p><a class="zoom" href="/img/afked-league-of-legends-menu.png"><img src="/img/afked-league-of-legends-menu.png" alt="AFKed's menu for League of Legends: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p3"><p><b>Path of Exile 2</b>Leagues &amp; Events.</p><a class="zoom" href="/img/afked-path-of-exile-2-menu.png"><img src="/img/afked-path-of-exile-2-menu.png" alt="AFKed's menu for Path of Exile 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p4"><p><b>GTA V and GTA Online</b>Weekly Bonuses, Money Making, Businesses.</p><a class="zoom" href="/img/afked-gta-v-menu.png"><img src="/img/afked-gta-v-menu.png" alt="AFKed's menu for GTA V and GTA Online: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div><div class="p5"><p><b>Counter-Strike 2</b>Updates, Strategies, Premier.</p><a class="zoom" href="/img/afked-counter-strike-2-menu.png"><img src="/img/afked-counter-strike-2-menu.png" alt="AFKed's menu for Counter-Strike 2: its own tabs, captured from the app" loading="lazy" width="760" height="380"><span class="hint">Tap to zoom</span></a></div></div>
+</div>
 </div></section>
 
 <section id="briefing" class="sec"><div class="wrap">
-<h2>Read this before you stand in the fire.</h2>
-<p class="intro">One briefing per game, sorted by what matters before your next match. Everything in these pictures is real AFKed output.</p>
-<div class="rows">
-<div class="row"><div><h3>Free stuff expires. Don't be the last squad to know.</h3><p>Drops, double XP and limited modes, with the end date when there is one and a link to claim.</p></div>
+<h2>Stay caught up without staying online.</h2>
+<div class="rows three">
+<div class="row"><div><h3>The patch notes, without the homework.</h3><p>Buffs, nerfs and meta changes.</p></div>
+<figure class="shot" style="margin:0;--d:-5.0s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini m-fps" aria-hidden="true"><i class="radar"><b class="sw"></b><b class="foe" style="left:30%;top:30%"></b><b class="foe" style="left:64%;top:58%;animation-delay:1.4s"></b></i><i class="ammo"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:68% 70%"><img src="/img/afked-call-of-duty-patch.png" alt="AFKed's Latest patch card for Call of Duty: Warzone Season 1 Reloaded, with the changed numbers" width="844" height="456"></figure></div>
+<div class="row"><div><h3>Don't miss the free stuff.</h3><p>Drops, double XP and limited modes.</p></div>
 <figure class="shot" style="margin:0;--d:-0s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini m-apex" aria-hidden="true"><i class="ring"><b></b></i><i class="sh"><b></b><b></b><b class="lo"></b></i><i class="hp"></i><i class="ammo"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:8% 70%"><img src="/_blob/0126be28f5d824f346844ea9e063d647" alt="AFKed's Don't Miss Out list for Apex Legends: the current event, one row per event"></figure></div>
-<div class="row"><div><h3>Know what's broken before you drop.</h3><p>Every game gets its own categories in its own words: loadouts for Call of Duty, builds, farming spots and raid guides for WoW Forever, money makers for GTA Online. Answers first, flagged when a guide predates the patch.</p></div>
-<figure class="shot" style="margin:0;--d:-2.5s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini m-br" aria-hidden="true"><i class="storm"><b></b></i><i class="hs2"><b class="sh"></b><b class="hp"></b></i><i class="wslots"><b style="--r:#9A9AA8"></b><b style="--r:#3FAE5E"></b><b style="--r:#3A8EE6"></b><b style="--r:#A15BE0" class="on"></b><b style="--r:#E6A23C"></b></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:38% 76%"><img src="/_blob/b1b14d9311bca16d19c3a65f27feee98" alt="AFKed's Edge card for Fortnite: the current meta, with the sources and videos behind it"></figure></div>
-<div class="row"><div><h3>Enemy UAV online. Yours, too.</h3><p>Your Next Move ranks what to do before your first match, with real deadlines first. Read it, then queue.</p></div>
-<figure class="shot" style="margin:0;--d:-5.0s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini m-fps" aria-hidden="true"><i class="radar"><b class="sw"></b><b class="foe" style="left:30%;top:30%"></b><b class="foe" style="left:64%;top:58%;animation-delay:1.4s"></b></i><i class="ammo"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:68% 70%"><img src="/_blob/03f9440b0f3eeda875f41dfb62b75aec" alt="AFKed's Before You Play list for Call of Duty: the latest patch change and an upcoming event"></figure></div>
-<div class="row"><div><h3>The good videos. Skip the 40-minute intro.</h3><p>The newest uploads first, then top this week, trending now, Shorts and guides, sorted for your game. Star a video to save it; star a creator and they follow you to every game.</p></div>
+<div class="row"><div><h3>Guides when you need them.</h3><p>Guide videos and useful links for your game.</p></div>
 <figure class="shot" style="margin:0;--d:-7.5s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini" aria-hidden="true"><i style="--c:#E0663F"></i><i style="--c:#F2C46B"></i><i style="--c:#6AA8FF"></i><i style="--c:#8F79C9"></i><i style="--c:#5BD38A"></i><i style="--c:#C9B98F"></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:96% 74%"><img class="wide" src="/_blob/057534d7b9ec9b1d2ecada64849cad25" alt="AFKed's Watch page for WoW Forever: videos by section, with view counts, a star to save each video"></figure></div>
-<div class="row"><div><h3>Every tool worth bookmarking.</h3><p>Verified sites for your exact game and edition: databases, guides, addons and maps, your favorites first. The Discord servers and subreddits to join sit at the bottom.</p></div>
-<figure class="shot" style="margin:0;--d:-10s"><span class="pill" aria-hidden="true">afked. is checking</span><span class="mini" aria-hidden="true"><i style="--c:#E0663F"></i><i style="--c:#F2C46B"></i><i style="--c:#6AA8FF"></i><i style="--c:#8F79C9"></i><i style="--c:#5BD38A"></i><i style="--c:#C9B98F"></i></span><img class="bg" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="" style="object-position:96% 74%"><img class="wide" src="/_blob/86af174a033fb47f4724f263204bc864" alt="AFKed's Toolkit for WoW Forever (the toolbox in the header): essential resources such as Wowhead, Icy Veins and CurseForge, each with what it is for"></figure></div>
 </div>
-<p class="also"><b>Also in every briefing:</b> new seasons and maps, the fixes that matter, guides, and links to your game's community.</p>
-<p class="also"><b>Also in AFKed:</b> AFKed XP: levels, cosmetics and achievements for using AFKed, kept on your PC.</p>
 </div></section>
 
 <section id="games" class="sec"><div class="wrap games">
-<div><h2>Works with your one-more-match rotation.</h2>
-<p class="launchers">AFKed recognises the game you launch, from Steam, Epic Games, the EA app or a standalone install. Single-player or online, new or old: if you launch it on your PC, it's covered.</p></div>
+<div><h2>Spend your night gaming. Not Googling.</h2>
+<p class="launchers">Tested with Steam, Epic Games and the EA app.</p></div>
 <ul class="glist">
 <li><a href="https://afked.ai/games/world-of-warcraft/">World of Warcraft</a></li>
 <li><a href="https://afked.ai/games/league-of-legends/">League of Legends</a></li>
@@ -322,92 +449,72 @@ footer.foot small{flex-basis:100%;font-size:12px}
 <li><a href="https://afked.ai/games/grand-theft-auto-v/">Grand Theft Auto V</a></li>
 <li><a href="https://afked.ai/games/dota-2/">Dota 2</a></li>
 <li><a href="https://afked.ai/games/overwatch-2/">Overwatch 2</a></li>
-<li><a href="https://afked.ai/games/path-of-exile-2/">Path of Exile 2</a></li>
-<li><a href="https://afked.ai/games/diablo-iv/">Diablo IV</a></li>
-<li><a href="https://afked.ai/games/rust/">Rust</a></li>
-<li><a href="https://afked.ai/games/marvel-rivals/">Marvel Rivals</a></li>
-<li><a href="https://afked.ai/games/helldivers-2/">HELLDIVERS 2</a></li>
-<li><a href="https://afked.ai/games/dead-by-daylight/">Dead by Daylight</a></li>
-<li><a href="https://afked.ai/games/old-school-runescape/">Old School RuneScape</a></li>
-<li><a href="https://afked.ai/games/baldurs-gate-3/">Baldur's Gate 3</a></li>
-<li><a href="https://afked.ai/games/destiny-2/">Destiny 2</a></li>
-<li><a href="https://afked.ai/games/warframe/">Warframe</a></li>
-<li><a href="https://afked.ai/games/pubg-battlegrounds/">PUBG: BATTLEGROUNDS</a></li>
-<li><a href="https://afked.ai/games/rocket-league/">Rocket League</a></li>
-<li><a href="https://afked.ai/games/hearthstone/">Hearthstone</a></li>
-<li><a href="https://afked.ai/games/the-finals/">THE FINALS</a></li>
-<li><a href="https://afked.ai/games/deadlock/">Deadlock</a></li>
-<li><a href="https://afked.ai/games/monster-hunter-wilds/">Monster Hunter Wilds</a></li>
-<li class="all"><a href="https://afked.ai/games/">All 157 games</a></li>
+<li class="all"><a href="https://afked.ai/games/">See all 157 games →</a></li>
 </ul>
 </div></section>
 
-<section id="how" class="sec"><div class="wrap">
-<h2>Launch. Scroll. Play.</h2>
-<div class="steps">
-<div><p class="disp">Install once</p><p>One small download. Nothing to set up.</p></div>
-<div><p class="disp">Launch any game</p><p>AFKed pops up on its own, in the top-right corner.</p></div>
-<div><p class="disp">Time to Play</p><p>Skim, hit Time to Play, play. AFKed folds into a small icon in the corner.</p></div>
+<section id="safe" class="sec"><div class="wrap">
+<h2>Free. Safe. Small.</h2>
+<div class="pillars">
+<div><h3>100% free.</h3><p>No subscription, no Pro tier, no account.</p></div>
+<div><h3>Never changes your games.</h3><p>No injection, no reading game memory, no graphics hooks, no automated inputs.</p></div>
+<div><h3>Lightweight Windows app.</h3><p>Native, with no browser engine.</p></div>
+<div><h3>Your data stays on your PC.</h3><p>No ads, no analytics. <a href="Privacy.dc.html">Privacy policy</a></p></div>
+</div>
+<div class="soft"><a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download AFKed — Free</a><span>Coming soon for Windows.</span></div>
+<div class="handoff mini2"><div class="acts"><button type="button" data-afk-copy="https://afked.ai/">Copy AFKed link</button><button type="button" data-afk-share="https://afked.ai/">Send it to my PC</button></div></div>
+</div></section>
+
+<section id="feedback" class="sec"><div class="wrap">
+<div class="intake">
+<div><h3>Help make AFKed better.</h3><p>Request a game, flag a bug or suggest a feature. Every message goes to the founder.</p></div>
+<details class="fbox"><summary>Send feedback</summary>
+<form action="mailto:feedback@afked.ai" method="get" enctype="text/plain">
+<label>What is it?<select name="subject"><option value="AFKed: game request">Request a game</option><option value="AFKed: feature idea">Suggest a feature</option><option value="AFKed: bug or bad feed">Report a bug or a bad feed</option></select></label>
+<label>Your message<textarea name="body" required placeholder="Which game, what you'd like, or what went wrong."></textarea></label>
+<button class="btn" type="submit">Email the founder</button>
+<p class="note">Opens your email app with your message to the founder. Nothing is sent until you press send.</p>
+<p class="note fallback">No email app? Write to <b>feedback@afked.ai</b> <button type="button" class="copy" data-afk-copy="feedback@afked.ai">Copy address</button></p>
+</form>
+</details>
 </div>
 </div></section>
 
-<section id="patch-notes" class="sec"><div class="wrap notes">
-<h2>AFKed gets buffed too.</h2>
-<div><div class="ver"><span>Version 0.95.1</span><span class="tag">LATEST</span></div>
-<ul>
-<li>The Tavern and its mini-games are retired: WoW Forever's briefing has one tab fewer. Everything you earned stays, equipped titles too</li>
-<li>Build Lab is retired. Your saved builds stay on your PC, and shared build links still open, read only</li>
-<li>Videos and stories that promote cheats or hacks, or that are adult or fetish content, never show, on any game</li>
-<li>Watch fills up to 8 videos from a game's own channels when there are enough: Rainbow Six Siege, PUBG and Dead by Daylight showed 4 to 7</li>
-<li>A tab's number always matches what the tab shows (Fortnite's Patch Notes said 9+ over an empty page)</li>
-<li>Daily challenges only ask for things you can do in AFKed</li>
-</ul></div>
-</div></section>
-
 <section id="faq" class="sec"><div class="wrap faq">
-<h2>Questions from the lobby</h2>
+<h2>Questions.</h2>
 <div>
-<div class="qa"><h3>What's in a briefing?</h3>
-<p>The most-played games each get their own menu, in their players' words: Mods and Farms &amp; Redstone for Minecraft, Meta Decks for Hearthstone, Weekly Bonuses for GTA Online, Raids &amp; Mythic+ for WoW. The menu stays the same every time you open the game; a page with nothing new says so instead of disappearing. Games with several modes get one menu, each page marked with its mode. Discover opens with what changed, then what your game's players check most, in your game's words (with a Warzone/Multiplayer-style switch where modes don't mix). Story games hide possible spoilers. Tap any story to read the key points right inside AFKed.</p></div>
-<div class="qa"><h3>When does it show up?</h3>
-<p>Every time you launch a game. Hit Time to Play and it folds into a small icon in the corner.</p></div>
-<div class="qa"><h3>What happens when I close it?</h3>
-<p>Closing keeps AFKed running in the tray, watching for your games, and it tells you so the first time. In Settings you choose what the X and Time to Play do: the tray, the small icon, or Quit.</p></div>
-<div class="qa"><h3>Will it pop up over my game?</h3>
-<p>Never over a fullscreen or borderless game. Anything new waits as a count on the small icon. You can also set quiet hours and a limit on alerts per hour.</p></div>
-<div class="qa"><h3>Can I bring it back mid-game?</h3>
-<p>Yes. Press Alt+Shift+A, or click the small icon Time to Play leaves in the corner. It lights up when something new comes in, and one click opens the briefing.</p></div>
-<div class="qa"><h3>Can I make it fit my screen?</h3>
-<p>Drag its edge to resize, pick Compact, Standard or Large, hold Ctrl and drag to move it, or switch to light mode in Settings.</p></div>
-<div class="qa"><h3>Which games?</h3>
-<p>All of them. Single-player, multiplayer, MMO, online or offline, new or old: any game you launch on your PC.</p></div>
-<div class="qa"><h3>Bought it outside Steam?</h3>
-<p>That's fine. Games from Steam, Epic, Battle.net, Riot, the EA app, Ubisoft Connect, GOG and Xbox are recognised by name, and AFKed matches other games to their Steam news automatically when it can.</p></div>
-<div class="qa"><h3>What if it names the wrong game?</h3>
-<p>Click “Not the right game?” under the title, search, and pick the right one. AFKed remembers it on your PC.</p></div>
-<div class="qa"><h3>Does it learn what I like?</h3>
-<p>Yes, on your PC only. Answer “Was this useful?” after reading a story and AFKed ranks similar stories higher or lower. Nothing is sent anywhere.</p></div>
-<div class="qa"><h3>What's AFKed XP?</h3>
-<p>Levels and unlockables for playing with AFKed: a daily check-in, games you play for 5+ minutes, briefings you finish, plus daily and weekly challenges and day streaks. Browsing earns nothing. Level 100 takes about a year. It's all local, can be turned off in Settings, and has nothing to do with your games' own progress.</p></div>
-<div class="qa"><h3>Why is the AFKed logo moving?</h3>
-<p>It dresses up for the season: snow and lights in December, fireworks at New Year, hearts in February, falling leaves in autumn and more. Prefer one look all year? Pick any theme in your Locker (Logo effect), or the plain logo. It only animates while it's on screen, and stays still if Windows animations are off.</p></div>
-<div class="qa"><h3>Is it free?</h3>
-<p>Yes. AFKed is free.</p></div>
+<details class="qa"><summary><h3>Is AFKed really free?</h3></summary>
+<p>Yes. AFKed is 100% free, with no subscription and no account.</p></details>
+<details class="qa"><summary><h3>Will it change my games?</h3></summary>
+<p>No. AFKed never injects into games, never reads game memory, never hooks graphics, and never automates inputs. It checks running programs to know which game launched.</p></details>
+<details class="qa"><summary><h3>Will it pop up over my match?</h3></summary>
+<p>Alerts never appear over a fullscreen or borderless game. The briefing opens in the corner when a game launches and folds away when you hit Time to Play.</p></details>
+<details class="qa"><summary><h3>What are Adaptive Menus?</h3></summary>
+<p>Each top game gets its own tabs, in its players' words. The tabs can change with what's new for that game.</p></details>
+<details class="qa"><summary><h3>Which launchers?</h3></summary>
+<p>Tested with Steam, Epic Games and the EA app.</p></details>
+<details class="qa"><summary><h3>Wrong game?</h3></summary>
+<p>Click “Not the right game?” under the title and pick the right one.</p></details>
+<details class="qa"><summary><h3>Bring it back mid-game?</h3></summary>
+<p>Press Alt+Shift+A, or click the small corner icon.</p></details>
+<details class="qa"><summary><h3>Mac, Linux or console?</h3></summary>
+<p>Windows 10 and 11 for now. Ask for more with the form above.</p></details>
 </div>
 </div></section>
 
 <section id="download" class="end">
 <img class="scene" src="/_blob/9ad54e0dd1a310af70291606201f61a4" alt="">
 <div class="wrap">
-<h2>All caught up.<br>Time to Play.</h2>
-<a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download free</a>
-<p>Version 0.95.1 · Windows 10 and 11, about 9 MB. Coming soon.</p>
+<h2>You made time to game. Make it count.</h2>
+<a class="btn" href="Download.dc.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download AFKed — Free</a>
+<div class="handoff mini2"><div class="acts"><button type="button" data-afk-copy="https://afked.ai/">Copy AFKed link</button><button type="button" data-afk-share="https://afked.ai/">Send it to my PC</button></div></div>
+<p>Version 0.95.1 · Windows 10 and 11 · Coming soon.</p>
 </div>
 </section>
 
 <footer class="foot">
 <span><span class="wm"><i>afk</i>ed<i>.</i></span>Built by sweaty no-lifers. For hardcore casuals.</span>
-<nav aria-label="Footer"><a href="https://afked.ai/games/">Games</a><a href="Download.dc.html">Download</a><a href="Privacy.dc.html">Privacy</a><a href="Terms.dc.html">Terms</a><a href="Contact.dc.html">Contact</a></nav>
+<nav aria-label="Footer"><a href="https://afked.ai/games/">Games</a><a href="Download.dc.html">Download</a><a id="patch-notes" href="https://afked.ai/whats-new/">What's new</a><a href="Privacy.dc.html">Privacy</a><a href="Terms.dc.html">Terms</a><a href="Contact.dc.html">Contact</a></nav>
 <small>© 2026 Hallum Investment Company, LLC. Not affiliated with or endorsed by any game publisher. Game names are trademarks of their respective owners.</small>
 </footer>
 </div>
@@ -428,7 +535,6 @@ class Component extends DCLogic {
       "Looting the internet for the good stuff.",
       "Checking if it's broken or just a skill issue.",
       "Filtering out the NPC takes.",
-      "Gathering intel. No respawn required.",
       "Doing the homework so you can play."
     ];
     const st = this.state || {};

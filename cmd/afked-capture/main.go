@@ -147,6 +147,9 @@ func main() {
 	}(), m, 560, 980, now).SVG(0))
 	// The Toolkit tab (verified tools + the community to join).
 	write(filepath.Join(dir, "window-toolkit-760x720.svg"), layout.Build(b, func() layout.UIState { v := st; v.Tab = layout.TabToolkit; return v }(), m, 760, 720, now).SVG(0))
+	// The game's own menu (Adaptive Menus, site repositioning 2026-12-28):
+	// Discover at 760 px, where the whole tab row fits.
+	write(filepath.Join(dir, "window-menu-760x720.svg"), layout.Build(b, st, m, 760, 720, now).SVG(0))
 	for _, kind := range []string{"catch-up", "next-move", "events"} {
 		if svg := layout.CardSVG(b, st, m, 430, kind, now); svg != "" {
 			write(filepath.Join(dir, "card-"+kind+".svg"), svg)
