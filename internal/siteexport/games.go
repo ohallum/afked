@@ -35,7 +35,16 @@ var (
 // chromeFrom takes the shared header, footer and styles from an exported
 // canvas page, so generated pages always match the designed site.
 func chromeFrom(page string) chrome {
-	return chrome{reStyle.FindString(page), reOpen.FindString(page), reHeader.FindString(page), reFooter.FindString(page)}
+	// The download page's own style block (links, handoff), not the shared
+	// font block that comes first: game pages had default blue, underlined
+	// links since the fonts were self-hosted (found in the R3 review).
+	style := ""
+	for _, st := range reStyle.FindAllString(page, -1) {
+		if strings.Contains(st, "a{color:") {
+			style = st
+		}
+	}
+	return chrome{style, reOpen.FindString(page), reHeader.FindString(page), reFooter.FindString(page)}
 }
 
 func (c chrome) page(m Meta, main string) string {
@@ -43,7 +52,7 @@ func (c chrome) page(m Meta, main string) string {
 	o.WriteString(m.head())
 	o.WriteString(fontsHead)
 	o.WriteString(c.style + "\n")
-	o.WriteString(`<style>.afk-g a.afk-row:hover{border-color:#6944CC !important}.afk-g table{border-collapse:collapse;width:100%}.afk-g td,.afk-g th{padding:12px 10px;border-bottom:1px solid #2E2A44;text-align:left}.afk-g th{font-family:'JetBrains Mono',monospace;font-size:12px;color:#8E8EA3;font-weight:500}@media (max-width:600px){.afk-g h1{font-size:34px !important;letter-spacing:-1px !important}.afk-g .afk-hide-sm{display:none}}</style>` + "\n")
+	o.WriteString(`<style>.afk-g a.afk-row:hover{border-color:#6944CC !important}.afk-g table{border-collapse:collapse;width:100%}.afk-g td,.afk-g th{padding:12px 10px;border-bottom:1px solid #2E2A44;text-align:left}.afk-g th{font-family:'JetBrains Mono',monospace;font-size:12px;color:#8E8EA3;font-weight:500}@media (max-width:600px){.afk-g h1{font-size:34px !important;letter-spacing:-1px !important}.afk-g .afk-hide-sm{display:none}}@media (max-width:767px){.dn{display:none}}</style>` + "\n")
 	o.WriteString("</head>\n<body>\n")
 	o.WriteString(c.open + "\n" + c.header + "\n" + main + "\n" + c.footer + "\n</div>\n</body>\n</html>\n")
 	return o.String()
@@ -126,7 +135,7 @@ func sourcesFor(cat *catalog.Catalog, g *catalog.Game) []string {
 }
 
 func gameTitle(name string) string {
-	for _, t := range []string{name + " Updates, Patch Notes and News | AFKed", name + " Updates and Patch Notes | AFKed", name + " Updates | AFKed"} {
+	for _, t := range []string{name + " Patch Notes and Updates | AFKed", name + " Updates | AFKed"} {
 		if len(t) <= 65 {
 			return t
 		}
@@ -135,7 +144,7 @@ func gameTitle(name string) string {
 }
 
 func gameDesc(g *catalog.Game, servers int) string {
-	d := g.Name + " patch notes, updates and news in one briefing the moment you launch the game. Free for Windows."
+	d := "Get your game time back. " + g.Name + " patch notes and updates, when you launch the game. Free for Windows."
 	if servers > 0 {
 		alt := d + fmt.Sprintf(" Plus the top %s Discord servers.", g.Name)
 		if len(alt) <= 160 {
@@ -143,7 +152,7 @@ func gameDesc(g *catalog.Game, servers int) string {
 		}
 	}
 	if len(d) > 160 {
-		d = g.Name + " patch notes and updates in one briefing when you launch it. Free for Windows."
+		d = g.Name + " patch notes and updates when you launch the game. Free for Windows."
 	}
 	return d
 }
@@ -198,6 +207,7 @@ const (
 	sP     = `style="margin: 0; font-size: 16px; line-height: 1.6; color: #B9B9CC"`
 	sTag   = `style="border: 1px solid #3A3456; border-radius: 999px; padding: 4px 11px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C4B5FD"`
 	sBtn   = `style="display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; background: #6944CC; color: #FFFFFF; font-weight: 700; font-size: 17px; padding: 0 26px; height: 54px; border-radius: 8px"`
+	sMuted = `style="margin: 10px 0 0; font-size: 15px; color: #8E8EA3"`
 	sCard  = `style="display: block; background: #13121C; border: 1px solid #2E2A44; border-radius: 6px; padding: 16px 18px; color: #F5F5FA"`
 )
 
@@ -228,8 +238,13 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 		var m strings.Builder
 		fmt.Fprintf(&m, "<main class=\"afk-g\" %s>\n", sMain)
 		fmt.Fprintf(&m, "<nav aria-label=\"Breadcrumb\"><p %s><a href=\"/\">AFKed</a> / <a href=\"/games/\">Games</a> / %s</p></nav>\n", sCrumb, esc(g.Name))
-		fmt.Fprintf(&m, "<h1 %s>%s updates and patch notes, the moment you launch.</h1>\n", sH1, esc(g.Name))
-		fmt.Fprintf(&m, "<p %s>%s. AFKed is a free Windows app: launch %s and one briefing shows what changed since you last played, from updates and patch changes to the meta, events, rewards and the videos worth watching.</p>\n", sLead, esc(strings.TrimSuffix(g.Blurb, ".")), esc(g.Name))
+		fmt.Fprintf(&m, "<h1 %s>Your %s time is for gaming.</h1>\n", sH1, esc(g.Name))
+		if g.Blurb != "" {
+			fmt.Fprintf(&m, "<p %s>%s</p>\n", sMuted, esc(g.Blurb))
+		}
+		fmt.Fprintf(&m, "<p %s>Gaming shouldn't require homework. Launch %s and AFKed automatically shows what you missed.</p>\n", sLead, esc(g.Name))
+		fmt.Fprintf(&m, "<p %s>Patch notes, meta changes and updates, when available for your game.</p>\n", sP)
+		m.WriteString(ctaBlock(true))
 		if lu, ok := latest[g.ID]; ok {
 			// SEO #15: the latest official update, AFKed's own condensed
 			// facts (≤3, ≤200 chars), dated, credited and linked.
@@ -251,10 +266,9 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 			}
 			m.WriteString("</div>\n")
 		}
-		fmt.Fprintf(&m, "<a href=\"/download/\" %s>Get AFKed free for Windows</a>\n", sBtn)
 
 		fmt.Fprintf(&m, "<h2 %s>Where the %s briefing comes from</h2>\n", sH2, esc(g.Name))
-		fmt.Fprintf(&m, "<p %s>AFKed checks these sources on your PC, condenses what matters into its own words and always credits the original.</p>\n<ul style=\"margin: 14px 0 0; padding-left: 20px; font-size: 16px; line-height: 1.9; color: #E4E4EE\">\n", sP)
+		fmt.Fprintf(&m, "<p %s>AFKed checks these sources on your PC and credits the original.</p>\n<ul style=\"margin: 14px 0 0; padding-left: 20px; font-size: 16px; line-height: 1.9; color: #E4E4EE\">\n", sP)
 		for _, s := range sourcesFor(cat, g) {
 			fmt.Fprintf(&m, "<li>%s</li>\n", esc(s))
 		}
@@ -286,7 +300,7 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 					i+1, esc(s.Name), fmtMembers(s.Members), st, esc(s.URL))
 			}
 			m.WriteString("</tbody></table></div>\n")
-			fmt.Fprintf(&m, "<p %s><br>AFKed shows this list in its Community tab when you launch %s.</p>\n", sP, esc(g.Name))
+			fmt.Fprintf(&m, "<p %s><br>Find community links for %s in AFKed's Discover tab.</p>\n", sP, esc(g.Name))
 		}
 
 		if rel := related(cat, g, 6); len(rel) > 0 {
@@ -296,7 +310,7 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 			}
 			m.WriteString("</div>\n")
 		}
-		fmt.Fprintf(&m, "<h2 %s>Every other game, too</h2>\n<p %s>AFKed works with any game you launch on your PC: single-player or multiplayer, online or offline, new or old. <a href=\"/games/\">See the games with dedicated source lists</a>.</p>\n", sH2, sP)
+		fmt.Fprintf(&m, "<h2 %s>Playing something else?</h2>\n<p %s>AFKed can also brief you on other games it matches to their Steam announcements. Tested with Steam, Epic Games and the EA app. <a href=\"/games/\">See all games</a>.</p>\n", sH2, sP)
 		m.WriteString("</main>\n")
 
 		meta := Meta{Route: route, Title: gameTitle(g.Name), Desc: gameDesc(g, len(servers)), Image: gameOGImage(Slug(g.Name)),
@@ -313,9 +327,9 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 	var m strings.Builder
 	fmt.Fprintf(&m, "<main class=\"afk-g\" %s>\n", strings.Replace(sMain, "1000px", "1200px", 1))
 	fmt.Fprintf(&m, "<nav aria-label=\"Breadcrumb\"><p %s><a href=\"/\">AFKed</a> / Games</p></nav>\n", sCrumb)
-	fmt.Fprintf(&m, "<h1 %s>Patch notes and updates for every game you play.</h1>\n", sH1)
-	fmt.Fprintf(&m, "<p %s>AFKed works with any game you launch on your PC: single-player or multiplayer, MMO, online or offline, blockbuster, indie or classic. These %d games have a dedicated source list and their own page.</p>\n", sLead, len(all))
-	fmt.Fprintf(&m, "<a href=\"/download/\" %s>Get AFKed free for Windows</a>\n", sBtn)
+	fmt.Fprintf(&m, "<h1 %s>Your games moved on. We kept up.</h1>\n", sH1)
+	fmt.Fprintf(&m, "<p %s><b style=\"color: #F5F5FA\">Pick your game. AFKed catches you up when you launch it.</b> Tested with Steam, Epic Games and the EA app.</p>\n", sLead)
+	m.WriteString(ctaBlock(false))
 	m.WriteString("<div style=\"margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px\">\n")
 	for _, e := range all {
 		fmt.Fprintf(&m, "<a class=\"afk-row\" href=\"/games/%s/\" %s><b>%s</b><br><span style=\"font-size: 14px; color: #8E8EA3\">%s</span></a>\n", e.slug, sCard, esc(e.g.Name), esc(e.g.Blurb))
@@ -325,8 +339,8 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 	for i, e := range all {
 		items = append(items, map[string]any{"@type": "ListItem", "position": i + 1, "url": Origin + "/games/" + e.slug + "/", "name": e.g.Name})
 	}
-	hub := Meta{Route: "/games/", Title: "Game Patch Notes and Updates for Every PC Game | AFKed",
-		Desc: fmt.Sprintf("Patch notes, updates and news for every PC game, briefed the moment you launch. See the %d games AFKed has dedicated source lists for.", len(all)),
+	hub := Meta{Route: "/games/", Title: "Your PC Games, Caught Up When You Launch | AFKed",
+		Desc: fmt.Sprintf("Get your game time back. AFKed catches you up when you launch a PC game. Find your game among %d games, with patch notes and updates.", len(all)),
 		JSONLD: []any{breadcrumbLD([2]string{"AFKed", "/"}, [2]string{"Games", "/games/"}),
 			map[string]any{"@context": "https://schema.org", "@type": "ItemList", "name": "Games with dedicated AFKed source lists", "itemListElement": items}}}
 	out["games/index.html"] = []byte(c.page(hub, m.String()))
@@ -334,7 +348,7 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 }
 
 func notFound(c chrome) string {
-	m := Meta{Route: "/404.html", Title: "Page not found | AFKed", Desc: "This page doesn't exist. Head back to AFKed, the free Windows app that briefs you when you launch a game.", NoIndex: true}
+	m := Meta{Route: "/404.html", Title: "Page not found | AFKed", Desc: "This page doesn't exist. Head back to AFKed and get your game time back.", NoIndex: true}
 	main := fmt.Sprintf("<main class=\"afk-g\" %s>\n<h1 %s>You were AFK. So was this page.</h1>\n<p %s>It doesn't exist or has moved.</p>\n<p %s><br><a href=\"/\">Home</a> · <a href=\"/games/\">Games</a> · <a href=\"/download/\">Download</a></p>\n</main>\n", sMain, sH1, sLead, sP)
 	return c.page(m, main)
 }
@@ -387,4 +401,23 @@ func loadLatest() map[string]latestUpdate {
 	}
 	_ = json.Unmarshal(b, &out)
 	return out
+}
+
+// PreLaunch: the download isn't public yet (signed installer pending,
+// HOLD C in the R3 brief). Every body download CTA says so; turn it off
+// at launch and the "Coming soon" lines go together.
+const PreLaunch = true
+
+// ctaBlock: the one body download CTA (R3, 2026-12-30). Game pages also
+// show the three trust facts under it.
+func ctaBlock(trust bool) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "<a href=\"/download/\" %s>Download AFKed — Free</a>\n", sBtn)
+	if trust {
+		fmt.Fprintf(&b, "<p %s>100%% free · No account required · Never changes your games</p>\n", sMuted)
+	}
+	if PreLaunch {
+		fmt.Fprintf(&b, "<p %s>Coming soon for Windows.</p>\n", strings.Replace(sMuted, "margin: 10px", "margin: 4px", 1))
+	}
+	return b.String()
 }

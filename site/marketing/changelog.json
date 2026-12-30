@@ -5,11 +5,11 @@
   "changes": [
    {
     "kind": "fix",
-    "text": "The Tavern and its mini-games are retired: WoW Forever's briefing has one tab fewer. Everything you earned stays, equipped titles too"
+    "text": "A retired mini-game area is gone: WoW Forever's briefing has one tab fewer. Everything you earned stays, equipped titles too"
    },
    {
     "kind": "fix",
-    "text": "Build Lab is retired. Your saved builds stay on your PC, and shared build links still open, read only"
+    "text": "Saved builds stay on your PC, and shared build links still open, read only"
    },
    {
     "kind": "fix",

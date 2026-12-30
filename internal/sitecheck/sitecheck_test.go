@@ -38,8 +38,7 @@ func TestMarketingSiteMatchesRelease(t *testing.T) {
 	site := string(b)
 	for _, want := range []string{
 		`data-site-version="` + v + `"`, // stamp
-		">Version " + v + "<",           // What's new entry for this release
-		"Version " + v + " ·",           // download section
+		"Version " + v + " ·",           // closing download section
 	} {
 		if !strings.Contains(site, want) {
 			t.Errorf("marketing site not updated for app v%s: missing %q.\n"+
@@ -57,8 +56,10 @@ func TestMarketingSiteMatchesRelease(t *testing.T) {
 			t.Errorf("download page not updated for app v%s: missing %q", v, want)
 		}
 	}
-	if strings.Count(site, `>LATEST<`) != 1 {
-		t.Error("exactly one What's new entry is marked LATEST")
+	// R3 (2026-12-30): release notes live on /whats-new/ only (checked
+	// below); the home page links to it from the footer.
+	if !strings.Contains(site, `id="patch-notes" href="https://afked.ai/whats-new/"`) {
+		t.Error("the home page footer has no What's new link (id patch-notes)")
 	}
 }
 
@@ -129,10 +130,12 @@ func TestWhatsNewListsCurrentRelease(t *testing.T) {
 	if n := strings.Count(page, "<section id=\"v"); n != 1 {
 		t.Fatalf("/whats-new/ must show only the latest release, has %d", n)
 	}
-	// Founder, 2026-12-10: no link to the patch notes page from the home card.
+	// Founder, 2026-12-10: no link to the patch notes page from the home
+	// card. R3 (2026-12-30) removed that card; the only link is the
+	// footer's What's new.
 	home, _ := os.ReadFile("../../site/public/index.html")
-	if strings.Contains(string(home), `href="/whats-new/"`) {
-		t.Fatal("home page must not link to /whats-new/")
+	if n := strings.Count(string(home), `href="/whats-new/"`); n != 1 || !strings.Contains(string(home), `id="patch-notes" href="/whats-new/">What's new<`) {
+		t.Fatalf("home page links to /whats-new/ %d times, want once, from the footer", n)
 	}
 }
 

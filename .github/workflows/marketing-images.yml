@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: "41 10 * * 3,6"   # twice a week: the hero follows new patches
   workflow_dispatch:
+    inputs:
+      hero_force:
+        description: "Capture dirs to recapture for the hero even without a fresh patch (space-separated)"
+        required: false
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -33,6 +38,8 @@ jobs:
             go run ./cmd/afked-capture -game "$g" -out capture >/dev/null || echo "capture failed: $g"
           done
       - name: Build site images
+        env:
+          HERO_FORCE: ${{ github.event.inputs.hero_force }}
         run: ./scripts/marketing-images.sh capture site/public/img
       - name: Regenerate pages (image sizes, WebP)
         run: go run ./cmd/siteexport
@@ -43,5 +50,7 @@ jobs:
           git add site/public
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -qm "Refresh marketing screenshots from the current app (genuine capture $(date -u +%F))"
-          git pull -q --rebase origin main
-          git push -q origin HEAD:main
+          # Back to the branch it ran on: main as before; a staging branch
+          # (workflow_dispatch) keeps its captures off the live site.
+          git pull -q --rebase origin "$GITHUB_REF_NAME"
+          git push -q origin "HEAD:$GITHUB_REF_NAME"
