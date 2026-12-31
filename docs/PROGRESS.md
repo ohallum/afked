@@ -8,6 +8,12 @@
 
 
 
+## 2026-12-30: v0.95.2-RC3 (QA RC1 FAIL follow-up)
+- Fortnite: no claimed fix. Plain reason on the card: none of the press AFKed reads for patch summaries posted Fortnite patch notes in the last 30 days (QA's cache: only Palworld/refund news from those outlets), and Epic's news page still answers 403.
+- Genshin Impact: Latest update shows HoYoverse's own "Version 7.3 Now Available" video, dated and linked, listing no changes. Generalized. Test TestLatestUpdateFromDevelopersVersionVideo.
+- Siege Shorts: the RC2 title-tag fix didn't land because the build strips hashtags first. Items are now marked Short before tidying. Replay of QA's cache: Siege School only under Shorts. Test TestShortTagSurvivesTidying.
+- Feedback and Request a game emails carry the version in the subject too; the Pulse note names feedback@afked.ai for PCs without an email app. Discover's games search gets the Request chip.
+
 ## 2026-12-30: v0.95.2-RC2 (Journey count, #shorts)
 - Your Journey's overview achievement count matches the Achievements page (from v0951, missed in RC1). Test TestJourneyAchievementCountsAgree.
 - A #shorts/#short title tag marks a YouTube Short in every game's Watch (Rainbow Six Siege, QA RC3). Generalized. Test TestShortByTitleTag.

@@ -33,7 +33,7 @@
    },
    {
     "kind": "fix",
-    "text": "Videos tagged #shorts show under Shorts, not with regular videos"
+    "text": "Videos tagged #shorts show under Shorts, not in Newest (Rainbow Six Siege)"
    },
    {
     "kind": "fix",
@@ -42,6 +42,14 @@
    {
     "kind": "fix",
     "text": "Builds no longer turns chapter words like \"How\" into creator picks"
+   },
+   {
+    "kind": "fix",
+    "text": "With no patch notes, Latest update shows the developer's own \"version is live\" announcement, dated and linked (Genshin Impact's Version 7.3)"
+   },
+   {
+    "kind": "new",
+    "text": "Request a game also from the games list search"
    }
   ]
  },

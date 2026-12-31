@@ -47,3 +47,20 @@ func TestFeedbackMailAndRequestGame(t *testing.T) {
 		}
 	}
 }
+
+// QA v0.95.2-RC1: Discover's games search had no "Request a game" chip
+// when nothing matched (header search had one).
+func TestDiscoverSearchRequestsAGame(t *testing.T) {
+	now := time.Date(2026, 12, 30, 20, 0, 0, 0, time.UTC)
+	b := briefing.Briefing{GameKey: "riot-lol", GameName: "League of Legends", State: briefing.StateFresh, Generated: now, CachedAt: now}
+	L := Build(b, UIState{Page: PageDiscover, Query: "qqzzxwvu"}, ApproxMeasurer{}, 560, 3000, now)
+	ok := false
+	for _, h := range L.Hits {
+		if h.Action == ActRequestGame && h.URL == "qqzzxwvu" {
+			ok = true
+		}
+	}
+	if !ok {
+		t.Error("Discover's games search shows no Request a game chip for an unknown game")
+	}
+}

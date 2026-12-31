@@ -2,6 +2,7 @@ package layout
 
 import (
 	"html"
+	"regexp"
 	"strings"
 	"time"
 
@@ -200,13 +201,36 @@ func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) (
 			// title's (QA v0.94.4: "Showing Black Ops 7" over a Warzone patch).
 			msg = "No " + strings.Join(b.Titles, " or ") + " patch notes in AFKed's sources since your last session. Other titles' notes are under Patch Notes."
 		}
-		for _, ln := range Wrap(m, msg, FontBody, w-2*ip, 3) {
-			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
-			y += lineH(FontBody)
+		// The developer's own "version is live" announcement (QA v0.95.2-RC1:
+		// Genshin Impact's "Version 7.3 Now Available" video, Dec 16, under
+		// an empty card for five builds): the update, its date and a link,
+		// never changes AFKed can't read.
+		var hits []Hit
+		if v := LiveVersionVideo(b, now); v != nil && len(b.Titles) == 0 {
+			ops = ops[:0]
+			ops = append(ops, Op{Kind: OpText, X: ip, Y: y - lineH(FontSmallB) - 4, Text: "Latest update · " + v.Published.In(now.Location()).Format("Mon Jan 2"), Font: FontSmallB, Color: T.AccentSoft})
+			for _, ln := range Wrap(m, briefing.TidyHeadline(v.Title, b.GameName), FontTitle, w-2*ip, 2) {
+				ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontTitle, Color: T.Text})
+				y += lineH(FontTitle)
+			}
+			y += 6
+			msg = "Announced in " + firstNonEmptyL(v.Source, v.Publisher) + "'s own video. Its patch notes aren't in AFKed's sources, so AFKed lists no changes."
+			for _, ln := range Wrap(m, msg, FontBody, w-2*ip, 3) {
+				ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+				y += lineH(FontBody)
+			}
+			ops = append(ops, Op{Kind: OpText, X: ip, Y: y + 4, Text: firstNonEmptyL(v.Source, v.Publisher) + " on YouTube · Watch the announcement →", Font: FontSmall, Color: T.Text2})
+			y += lineH(FontSmall) + 4
+			hits = append(hits, Hit{X: 0, Y: 0, W: w, H: y + ip, Action: ActOpen, Index: -3, URL: v.URL, Key: true, Tip: "Watch the announcement"})
+		} else {
+			for _, ln := range Wrap(m, msg, FontBody, w-2*ip, 6) {
+				ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
+				y += lineH(FontBody)
+			}
 		}
 		y += ip
 		ops = append([]Op{{Kind: OpRoundRect, X: 0, Y: 0, W: w, H: y, Radius: T.CardRadius, Fill: T.CardHighlight, Border: T.Divider, HasBorder: true}}, ops...)
-		return ops, y, nil
+		return ops, y, hits
 	}
 	var ops []Op
 	y := ip
@@ -318,7 +342,9 @@ func storyIndex(b briefing.Briefing, p *briefing.Story) int {
 // sources, and when the developer last posted, if AFKed has that post.
 // Never a date AFKed doesn't have, never "caught up".
 func NoPatchNotesLine(b briefing.Briefing, now time.Time) string {
-	msg := "No " + b.GameName + " patch notes in AFKed's sources yet. They show here as soon as a source posts them."
+	// Why, in plain words (QA v0.95.2-RC1, Fortnite): the press AFKed reads
+	// for patch summaries posted none in the last 30 days.
+	msg := "No " + b.GameName + " patch notes in AFKed's sources yet. " + briefing.PressPatchWhy + " They show here as soon as a source posts them."
 	var last time.Time
 	for _, list := range [][]briefing.Story{b.Stories, b.Announced} {
 		for _, s := range list {
@@ -335,4 +361,26 @@ func NoPatchNotesLine(b briefing.Briefing, now time.Time) string {
 		msg = "No " + b.GameName + " patch notes in AFKed's sources yet. Its developer last posted on " + last.In(now.Location()).Format(layout) + "."
 	}
 	return msg
+}
+
+// reVersionLive: a developer's own "this version is live" title ("Version
+// 7.3 Now Available", "Update 39.20 is live", "Patch 2.1 out now").
+var reVersionLive = regexp.MustCompile(`(?i)\b(version|ver\.?|update|patch|v)\s*\d+(\.\d+)+\b.{0,40}\b(now available|available now|now live|is live|out now|is here|is out)\b`)
+
+// LiveVersionVideo: the developer's newest own video, within 30 days, that
+// announces a version as live, or nil.
+func LiveVersionVideo(b briefing.Briefing, now time.Time) *briefing.Story {
+	var best *briefing.Story
+	for _, list := range [][]briefing.Story{b.Stories, b.Announced, b.TopVideos} {
+		for i := range list {
+			s := &list[i]
+			if !(s.Official || s.Role == "official" || s.Kind == "official") || s.OtherTitle || s.Sponsored || s.Published.IsZero() || s.Published.After(now) || now.Sub(s.Published) > 30*24*time.Hour || !reVersionLive.MatchString(s.Title) {
+				continue
+			}
+			if best == nil || s.Published.After(best.Published) {
+				best = s
+			}
+		}
+	}
+	return best
 }

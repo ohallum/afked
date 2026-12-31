@@ -562,6 +562,20 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 	case q != "" && len(mine)+len(sug)+len(more) == 0:
 		O = append(O, Op{Kind: OpText, X: pad, Y: cy, Text: Wrap(m, "No game matches “"+strings.TrimSpace(st.Query)+"”.", FontBody, inner, 1)[0], Font: FontBody, Color: T.Text2})
 		cy += lineH(FontBody) + 12
+		// Ask for it, as header search does (QA v0.95.2-RC1: Discover's
+		// games search had no request chip).
+		if len([]rune(strings.TrimSpace(st.Query))) >= 3 {
+			l := "Request \"" + trimTo(m, strings.TrimSpace(st.Query), FontSmallB, inner*0.5) + "\" in AFKed →"
+			cw := m.Width(l, FontSmallB) + 28
+			fill := Mix(actionPurple, T.CardBg, 0.22)
+			if st.Hover.Action == ActRequestGame {
+				fill = Mix(actionPurple, T.CardBg, 0.4)
+			}
+			O = append(O, Op{Kind: OpRoundRect, X: pad, Y: cy, W: cw, H: 34, Radius: 8, Fill: fill, Border: actionPurple, HasBorder: true},
+				Op{Kind: OpText, X: pad + 14, Y: cy + (34-lineH(FontSmallB))/2, Text: l, Font: FontSmallB, Color: T.Text})
+			L.Hits = append(L.Hits, Hit{X: pad, Y: cy, W: cw, H: 34, Action: ActRequestGame, URL: strings.TrimSpace(st.Query), InContent: true, Key: true, Tip: "Request a game: opens your email app to the founder"})
+			cy += 34 + 12
+		}
 	case len(mine) == 0 && len(sug) == 0 && q == "":
 		O = append(O, Op{Kind: OpText, X: pad, Y: cy, Text: "Play a few games with AFKed running and they'll show up here.", Font: FontBody, Color: T.Text2})
 		cy += lineH(FontBody) + 12

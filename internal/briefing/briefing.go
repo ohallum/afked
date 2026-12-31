@@ -763,6 +763,7 @@ func build(in Input) Briefing {
 					continue
 				}
 			}
+			it.Short = sources.IsShortRaw(it) // before the hashtags go
 			named := len(in.GameTerms) > 0 && sources.MentionsAny(it.Title, in.GameTerms)
 			it.Title, it.Summary = sources.TidyCaps(sources.TidyBrackets(sources.TidyMarkers(it.Title))), sources.TidyBrackets(sources.TidyMarkers(it.Summary))
 			if len(it.Highlights) > 0 {
@@ -1518,6 +1519,10 @@ var reNotAPatch = regexp.MustCompile(`(?i)\b(anti-?cheat|security|penalt(y|ies)|
 // pressOutlets: the reputable press the founder approved for patch
 // summaries when a live-service game's official feed is blocked
 // (2026-12-29: Fortnite failed 4+ builds with no patch notes).
+// PressPatchWhy: why a game's latest-update card is empty when the press
+// fallback found nothing, in the card's words.
+const PressPatchWhy = "The press AFKed reads for them (PC Gamer, IGN, Eurogamer, GamesRadar+) posted none in the last 30 days."
+
 var pressOutlets = map[string]bool{"PC Gamer": true, "IGN": true, "Eurogamer": true, "GamesRadar+": true, "GamesRadar": true, "Dot Esports": true}
 
 // rePressPatch: a press headline about a live update's changes.

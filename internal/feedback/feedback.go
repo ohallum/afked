@@ -23,6 +23,11 @@ func Mailto(subject, body, version string) string {
 		}
 		body += "AFKed " + version
 	}
+	// The version in the subject too (QA v0.95.2-RC1 asked to see it in the
+	// draft without scrolling).
+	if version != "" {
+		subject += " (AFKed " + version + ")"
+	}
 	q := "subject=" + esc(subject)
 	if body != "" {
 		q += "&body=" + esc(body)

@@ -15,7 +15,7 @@ func TestMailto(t *testing.T) {
 		t.Fatalf("bad link %q: %v", u, err)
 	}
 	q, _ := url.ParseQuery(p.RawQuery)
-	if q.Get("subject") != "Request a game: Hollow Knight: Silksong" || !strings.Contains(q.Get("body"), "Hollow Knight: Silksong") || !strings.HasSuffix(q.Get("body"), "AFKed 0.95.2") {
+	if q.Get("subject") != "Request a game: Hollow Knight: Silksong (AFKed 0.95.2)" || !strings.Contains(q.Get("body"), "Hollow Knight: Silksong") || !strings.HasSuffix(q.Get("body"), "AFKed 0.95.2") {
 		t.Errorf("request: %q", q)
 	}
 	if strings.Contains(u, "+") {

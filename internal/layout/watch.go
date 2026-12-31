@@ -259,7 +259,7 @@ type vrow struct {
 // "#shorts" / "#short" tag in the title counts too (QA RC3: Rainbow Six
 // Siege #shorts listed as regular videos).
 func IsShort(s briefing.Story) bool {
-	return strings.Contains(s.URL, "/shorts/") || reShortTag.MatchString(s.Title)
+	return s.Short || strings.Contains(s.URL, "/shorts/") || reShortTag.MatchString(s.Title)
 }
 
 var reShortTag = regexp.MustCompile(`(?i)#shorts?\b`)

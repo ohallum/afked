@@ -95,6 +95,10 @@ type Item struct {
 	// December 8"), kept whole for Coming up (QA v0.93.5 B93: GTA's
 	// holiday schedule was cut off by the summary).
 	Dated []string `json:"dated,omitempty"`
+	// Short: a YouTube Short, decided before titles are tidied ("#shorts"
+	// is a hashtag, which the overlay strips; QA v0.95.2-RC1: Rainbow Six
+	// Siege's Siege School Shorts were listed with regular videos).
+	Short bool `json:"short,omitempty"`
 	// Groups: short grouped facts from the article ("Dreadful: Rogue,
 	// Mage, Warlock"), shown in the overlay with the source linked.
 	Groups []string `json:"groups,omitempty"`
@@ -403,4 +407,12 @@ func init() {
 	for _, w := range strings.Fields("PTR PTS DLC XP FPS MMR PVP PVE NPC UI II III IV VI VII VIII IX XI XII XIII MMO RPG BR LTM TI DPS HP AI EU NA US UK PC PS5 PS4 OG NFL NBA FC EA AFK GTA COD WOW BO6 BO7 MW3 MW4 CS2 TFT LOL R6 RTX DLSS HDR VR TV") {
 		keepCaps[w] = true
 	}
+}
+
+var reShortTag = regexp.MustCompile(`(?i)#shorts?\b`)
+
+// IsShortRaw: the untidied item is a YouTube Short (a /shorts/ link, or a
+// #shorts / #short tag in its title or description).
+func IsShortRaw(it Item) bool {
+	return it.Short || strings.Contains(it.URL, "/shorts/") || reShortTag.MatchString(it.Title) || reShortTag.MatchString(it.Summary)
 }

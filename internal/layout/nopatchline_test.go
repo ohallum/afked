@@ -25,7 +25,7 @@ func TestNoPatchNotesLineIsHonest(t *testing.T) {
 	}{
 		// Press only (Fortnite: fortnite.com answers 403; Dexerto, Polygon, Destructoid answer).
 		{"Fortnite", []briefing.Story{story("Fortnite x The Lord of the Rings release countdown", false, "press", 24*time.Hour)},
-			"No Fortnite patch notes in AFKed's sources yet. They show here as soon as a source posts them."},
+			"No Fortnite patch notes in AFKed's sources yet. " + briefing.PressPatchWhy + " They show here as soon as a source posts them."},
 		// The developer's own news answered, with no patch post (Titanfall 2 on Steam News).
 		{"Titanfall 2", []briefing.Story{story("Titanfall 2 is 30% off", true, "official", 300*24*time.Hour)},
 			"No Titanfall 2 patch notes in AFKed's sources yet. Its developer last posted on Mar 3."},

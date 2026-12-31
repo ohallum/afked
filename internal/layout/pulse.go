@@ -292,7 +292,7 @@ func buildFeedback(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 		Op{Kind: OpText, X: pad + (inner-m.Width(ml, FontButton))/2, Y: cy + (sh-lineH(FontButton))/2, Text: ml, Font: FontButton, Color: T.Text})
 	L.Hits = append(L.Hits, Hit{X: pad, Y: cy, W: inner, H: sh, Action: ActPulseMail, InContent: true, Key: true, Tip: "Opens your email app with your message to the founder. Nothing is sent until you press send."})
 	cy += sh + 6
-	text("Opens your email app with your message to the founder. Nothing is sent until you press send.", FontSmall, T.Text3, pad, inner, 2)
+	text("Opens your email app with your message to the founder. Nothing is sent until you press send. No email app? Write to feedback@afked.ai.", FontSmall, T.Text3, pad, inner, 3)
 	cy += 6
 	foot := "No account needed. No personal information required."
 	L.Content = append(L.Content, Op{Kind: OpText, X: pad + (inner-m.Width(foot, FontSmall))/2, Y: cy, Text: foot, Font: FontSmall, Color: T.Text3})
