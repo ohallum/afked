@@ -1,0 +1,22 @@
+# Pinned site screenshots (founder via Head of Marketing, 2026-12-30): top
+# supported games, each slot pinned to a game AND a tab, so the twice-weekly
+# refresh (marketing-images.yml) keeps the variety and never pushes every
+# slot back to the same tab. Captions on the site are game names only.
+#
+# kind | capture dir | file slug | game name | tabs to try, in order
+# A tab matches when its label starts with the text (any case). The first
+# tab that exists, has something to show and is not already used by an
+# earlier slot of the same kind wins; Discover (Catch Up) is the last resort.
+hero|riot-lol|league-of-legends|League of Legends|Patch Notes,Champion Meta
+hero|epic-fortnite|fortnite|Fortnite|Weapon Meta,Quests & Events,Patch Notes
+hero|steam-1938090|call-of-duty|Call of Duty|Discover,Meta & Loadouts
+hero|steam-730|counter-strike-2|Counter-Strike 2|Esports,Updates,Smokes
+hero|steam-2767030|marvel-rivals|Marvel Rivals|Hero Meta,Ranked,Patch Notes
+hero|ggg-poe2|path-of-exile-2|Path of Exile 2|Builds,Leagues & Events
+hero|steam-271590|gta-v|GTA V|Weekly Bonuses,Updates
+hero|riot-valorant|valorant|VALORANT|Agent Meta,Ranked,Patch Notes
+menu|steam-1938090|call-of-duty|Call of Duty|Patch Notes,Meta & Loadouts
+menu|riot-lol|league-of-legends|League of Legends|Builds & Runes,Champion Meta
+menu|ggg-poe2|path-of-exile-2|Path of Exile 2|Leagues & Events,Bosses
+menu|steam-271590|gta-v|GTA V|Money Making,Weekly Bonuses,Vehicles
+menu|steam-730|counter-strike-2|Counter-Strike 2|Smokes & Lineups,Strategies,Premier

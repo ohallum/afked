@@ -150,6 +150,19 @@ func main() {
 	// The game's own menu (Adaptive Menus, site repositioning 2026-12-28):
 	// Discover at 760 px, where the whole tab row fits.
 	write(filepath.Join(dir, "window-menu-760x720.svg"), layout.Build(b, st, m, 760, 720, now).SVG(0))
+	// Pinned site slots (R3 hotfix, 2026-12-30): every tab as a real-size
+	// window, plus tabs.txt (index|label), so scripts/marketing-pins.txt can
+	// pin a game AND a tab per hero and Adaptive Menus slot and the
+	// twice-weekly refresh keeps the variety.
+	var tl strings.Builder
+	for i, t := range layout.GameTabs(b) {
+		ts := st
+		ts.Tab = t.ID
+		write(filepath.Join(dir, fmt.Sprintf("win-tab%d-760x720.svg", i)), layout.Build(b, ts, m, 760, 720, now).SVG(0))
+		write(filepath.Join(dir, fmt.Sprintf("win-tab%d-440x750.svg", i)), layout.Build(b, ts, m, 440, 750, now).SVG(0))
+		fmt.Fprintf(&tl, "%d|%s\n", i, t.Label)
+	}
+	write(filepath.Join(dir, "tabs.txt"), tl.String())
 	for _, kind := range []string{"catch-up", "next-move", "events"} {
 		if svg := layout.CardSVG(b, st, m, 430, kind, now); svg != "" {
 			write(filepath.Join(dir, "card-"+kind+".svg"), svg)

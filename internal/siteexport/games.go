@@ -53,8 +53,15 @@ func (c chrome) page(m Meta, main string) string {
 	o.WriteString(fontsHead)
 	o.WriteString(c.style + "\n")
 	o.WriteString(`<style>.afk-g a.afk-row:hover{border-color:#6944CC !important}.afk-g table{border-collapse:collapse;width:100%}.afk-g td,.afk-g th{padding:12px 10px;border-bottom:1px solid #2E2A44;text-align:left}.afk-g th{font-family:'JetBrains Mono',monospace;font-size:12px;color:#8E8EA3;font-weight:500}@media (max-width:600px){.afk-g h1{font-size:34px !important;letter-spacing:-1px !important}.afk-g .afk-hide-sm{display:none}}@media (max-width:767px){.dn{display:none}}</style>` + "\n")
+	if strings.Contains(main, `class="mbar"`) {
+		o.WriteString(mobileBarCSS + "\n")
+	}
 	o.WriteString("</head>\n<body>\n")
-	o.WriteString(c.open + "\n" + c.header + "\n" + main + "\n" + c.footer + "\n</div>\n</body>\n</html>\n")
+	o.WriteString(c.open + "\n" + c.header + "\n" + main + "\n" + c.footer + "\n</div>\n")
+	if strings.Contains(main, "data-afk-copy") || strings.Contains(main, "data-afk-share") {
+		o.WriteString(handoffScript)
+	}
+	o.WriteString("</body>\n</html>\n")
 	return o.String()
 }
 
@@ -245,6 +252,7 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 		fmt.Fprintf(&m, "<p %s>Gaming shouldn't require homework. Launch %s and AFKed automatically shows what you missed.</p>\n", sLead, esc(g.Name))
 		fmt.Fprintf(&m, "<p %s>Patch notes, meta changes and updates, when available for your game.</p>\n", sP)
 		m.WriteString(ctaBlock(true))
+		m.WriteString(mobileBar)
 		if lu, ok := latest[g.ID]; ok {
 			// SEO #15: the latest official update, AFKed's own condensed
 			// facts (≤3, ≤200 chars), dated, credited and linked.
@@ -330,6 +338,7 @@ func gamePages(cat *catalog.Catalog, c chrome) map[string][]byte {
 	fmt.Fprintf(&m, "<h1 %s>Your games moved on. We kept up.</h1>\n", sH1)
 	fmt.Fprintf(&m, "<p %s><b style=\"color: #F5F5FA\">Pick your game. AFKed catches you up when you launch it.</b> Tested with Steam, Epic Games and the EA app.</p>\n", sLead)
 	m.WriteString(ctaBlock(false))
+	m.WriteString(mobileBar)
 	m.WriteString("<div style=\"margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px\">\n")
 	for _, e := range all {
 		fmt.Fprintf(&m, "<a class=\"afk-row\" href=\"/games/%s/\" %s><b>%s</b><br><span style=\"font-size: 14px; color: #8E8EA3\">%s</span></a>\n", e.slug, sCard, esc(e.g.Name), esc(e.g.Blurb))
@@ -421,3 +430,12 @@ func ctaBlock(trust bool) string {
 	}
 	return b.String()
 }
+
+// mobileBar: the phones-only fixed bar (R3 mobile pass, 2026-12-30) with the
+// two save-the-link actions, shared by the homepage and every game page.
+// /download/ leaves it out: that page is built around the same actions.
+// The page body gets bottom padding so the bar never covers content.
+const mobileBar = `<div class="mbar" role="region" aria-label="Save AFKed for your PC"><div class="acts"><button type="button" data-afk-copy="https://afked.ai/">Copy AFKed link</button><button type="button" data-afk-share="https://afked.ai/">Send it to my PC</button></div></div>
+`
+
+const mobileBarCSS = `<style>.mbar{display:none}@media (max-width:767px){.mbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(17,17,24,.96);box-shadow:0 -1px 0 #343444;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.mbar .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mbar button{min-height:44px;padding:0 8px;border:0;border-radius:8px;background:#2C2C3B;color:#F5F5FA;font:600 15px Inter,sans-serif;white-space:nowrap;cursor:pointer}.mbar button[data-afk-copy]{background:#6944CC}.mbar button:focus-visible{outline:2px solid #A98BFF;outline-offset:2px}body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}</style>`
