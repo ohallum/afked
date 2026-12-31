@@ -2,8 +2,10 @@ package sources
 
 import (
 	"afked/internal/safe"
+	"bufio"
 	"context"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -456,6 +458,11 @@ func (f *FeedFetcher) fetchAll(ctx context.Context, fd Feed) ([]Item, error) {
 	return ParseFeedItems(doc, "", fd), nil
 }
 
+// ErrNotAFeed: the site answered with a web page, not its feed.
+var ErrNotAFeed = errors.New("site answered with a web page, not its feed (often a bot check)")
+
+var reHTMLPage = regexp.MustCompile(`(?is)^\s*(\xef\xbb\xbf)?\s*(<!doctype\s+html|<html[\s>]|<head[\s>]|<body[\s>])`)
+
 // feedCap: the most of one feed AFKed reads (a memory bound, not a
 // freshness one).
 const feedCap = 4 << 20
@@ -468,7 +475,14 @@ const feedCap = 4 << 20
 // with no complete item is an error.
 func decodeFeed(body io.Reader, limit int64) (rssDoc, error) {
 	var doc rssDoc
-	dec := xml.NewDecoder(io.LimitReader(body, limit))
+	// A web page where the feed should be (a bot check or an error page:
+	// Minecraft.net to CI's Windows runner, v0.95.2-RC3) says so, instead
+	// of an XML syntax error.
+	br := bufio.NewReader(io.LimitReader(body, limit))
+	if head, _ := br.Peek(512); reHTMLPage.Match(head) {
+		return doc, ErrNotAFeed
+	}
+	dec := xml.NewDecoder(br)
 	dec.Strict = false
 	dec.CharsetReader = func(_ string, r io.Reader) (io.Reader, error) { return r, nil }
 	for {

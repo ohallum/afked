@@ -20,3 +20,21 @@ func TestOutageWhenMostFeedsDown(t *testing.T) {
 		t.Error("a feed failing for another reason counted as an outage")
 	}
 }
+
+// RC3 CI, second run: Minecraft.net answered with a web page, the creators
+// were cooling down, Dexerto's items were old and the general press named
+// Minecraft nowhere this month. An outage, named; the press's zero isn't a
+// fault. A dedicated family's silent zero still is.
+func TestOutageOfficialAndCreatorsDown(t *testing.T) {
+	r := GameReport{Game: "Minecraft", Families: map[string]int{"Game sites": 15, "Gaming press": 0},
+		FamilyErrors: map[string]string{"Official (non-Steam)": "Minecraft.net: site answered with a web page, not its feed (often a bot check)", "YouTube creators": "Get \"https://www.youtube.com/@Grian\": source cooling down (Retry-After / circuit breaker)"},
+		FeedsTotal:   22, FeedsUpstream: 6}
+	if out, why := r.Outage(2); !out {
+		t.Errorf("Minecraft on CI: not an outage (%s)", why)
+	}
+	r.Families["YouTube creators"] = 0
+	delete(r.FamilyErrors, "YouTube creators")
+	if out, _ := r.Outage(2); out {
+		t.Error("a dedicated family that silently gave nothing counted as an outage")
+	}
+}

@@ -521,7 +521,7 @@ func liveEntityIcons(id string) map[string]string {
 // retryWait: the pause before the one retry of a failed Steam request.
 var retryWait = 3 * time.Second
 
-var upstreamErr = regexp.MustCompile(`(?i)HTTP 5\d\d|HTTP 429|cooling down|circuit breaker|context deadline exceeded|timeout|connection reset|no such host|i/o timeout`)
+var upstreamErr = regexp.MustCompile(`(?i)HTTP 5\d\d|HTTP 429|cooling down|circuit breaker|context deadline exceeded|timeout|connection reset|no such host|i/o timeout|web page, not its feed`)
 
 // Outage reports whether the shortfall below need is fully explained by
 // upstream outages: at least one family delivered, the briefing has useful
@@ -546,6 +546,12 @@ func (r GameReport) Outage(need int) (bool, string) {
 		}
 		var why []string
 		for f, n := range r.Families { // a family that silently gave nothing is a fault
+			// ...except the general press, read for every game and kept
+			// only where it names this one: none this month is normal
+			// (RC3 CI: Minecraft, whose own feed and creators were down).
+			if f == "Gaming press" {
+				continue
+			}
 			if _, failed := r.FamilyErrors[f]; n == 0 && !failed {
 				return false, ""
 			}
