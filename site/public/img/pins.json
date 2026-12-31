@@ -1,0 +1,67 @@
+[
+ {
+  "kind": "hero",
+  "game": "League of Legends",
+  "tab": "Patch Notes"
+ },
+ {
+  "kind": "hero",
+  "game": "Fortnite",
+  "tab": "Discover"
+ },
+ {
+  "kind": "hero",
+  "game": "Call of Duty",
+  "tab": "Discover"
+ },
+ {
+  "kind": "hero",
+  "game": "Counter-Strike 2",
+  "tab": "Updates"
+ },
+ {
+  "kind": "hero",
+  "game": "Marvel Rivals",
+  "tab": "Ranked"
+ },
+ {
+  "kind": "hero",
+  "game": "Path of Exile 2",
+  "tab": "Builds"
+ },
+ {
+  "kind": "hero",
+  "game": "GTA V",
+  "tab": "Weekly Bonuses \u00b7 Online"
+ },
+ {
+  "kind": "hero",
+  "game": "VALORANT",
+  "tab": "Agent Meta"
+ },
+ {
+  "kind": "menu",
+  "game": "Call of Duty",
+  "tab": "Patch Notes \u00b7 All modes"
+ },
+ {
+  "kind": "menu",
+  "game": "League of Legends",
+  "tab": "Builds & Runes"
+ },
+ {
+  "kind": "menu",
+  "game": "Path of Exile 2",
+  "tab": "Leagues & Events"
+ },
+ {
+  "kind": "menu",
+  "game": "GTA V",
+  "tab": "Money Making \u00b7 Online"
+ },
+ {
+  "kind": "menu",
+  "game": "Counter-Strike 2",
+  "tab": "Strategies"
+ }
+]
