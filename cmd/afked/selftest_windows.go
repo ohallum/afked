@@ -602,6 +602,14 @@ func runSelfTest(outDir string) int {
 				ok, note = true, " ("+why+")"
 			}
 		}
+		if !ok {
+			// Say what each feed did, so a failure on CI's network can be
+			// told from a fault without the artifact (RC3: Minecraft).
+			for _, f := range rp.Feeds {
+				r.Sources = append(r.Sources, rp.Game+" (flagship) · "+f)
+			}
+			r.Sources = append(r.Sources, fmt.Sprintf("%s (flagship) · %d feeds, %d down upstream, %d failed otherwise, %d items, %d useful", rp.Game, rp.FeedsTotal, rp.FeedsUpstream, rp.FeedsOtherErr, rp.Items, rp.Useful))
+		}
 		check("flagship "+rp.Game, ok,
 			"%d source families, %d stories, %d useful items in total, %.0f%% non-Steam, %d duplicates merged, built in %d ms%s",
 			rp.Working(), rp.Stories, rp.Useful, rp.NonSteamPct, rp.Merged, rp.GenMS, note)
