@@ -152,6 +152,7 @@ func ChapterWeapons(title string, topList bool) []string {
 	if raw == "" || reNotWeapon.MatchString(raw) {
 		return nil
 	}
+
 	var out []string
 	for _, part := range reNameSplit.Split(raw, -1) {
 		// "WZ.55 Striga", "MP-7": a noise word glued to a number is a name.

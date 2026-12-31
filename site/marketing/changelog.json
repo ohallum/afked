@@ -50,6 +50,22 @@
    {
     "kind": "new",
     "text": "Request a game also from the games list search"
+   },
+   {
+    "kind": "fix",
+    "text": "Latest update fills from credited coverage of a live update or event (Fortnite's Winterfest, from Polygon), or from the developer's own \"it's live\" video (Minecraft, Roblox)"
+   },
+   {
+    "kind": "fix",
+    "text": "Events show as Live from their stated start time, in your time zone"
+   },
+   {
+    "kind": "fix",
+    "text": "Creator picks are always names, never words like \"Weapon\" or \"Choosing\""
+   },
+   {
+    "kind": "fix",
+    "text": "Patch changes keep their old and new values on one line"
    }
   ]
  },

@@ -1430,15 +1430,22 @@ const videosOnDiscover = false
 func noVideoRows(b briefing.Briefing, rows []briefing.CatchRow) []briefing.CatchRow {
 	kept := rows[:0:0]
 	for _, r := range rows {
-		if r.Kind == "video" {
+		dev := r.Index >= 0 && r.Index < len(b.Stories) && devAnnouncementVideo(b.Stories[r.Index])
+		if r.Kind == "video" && !dev {
 			continue
 		}
-		if r.Index >= 0 && r.Index < len(b.Stories) && (isVideoStory(b.Stories[r.Index]) || briefing.Junk(b.Stories[r.Index])) {
+		if r.Index >= 0 && r.Index < len(b.Stories) && ((isVideoStory(b.Stories[r.Index]) && !dev) || briefing.Junk(b.Stories[r.Index])) {
 			continue
 		}
 		kept = append(kept, r)
 	}
 	return kept
+}
+
+// devAnnouncementVideo: the developer's own release or announcement video
+// stays in "While you were AFK" (briefing.DevNewsVideo); Shorts never.
+func devAnnouncementVideo(s briefing.Story) bool {
+	return briefing.DevNewsVideo(s) && !IsShort(s)
 }
 
 // NothingSinceLine: nothing to catch up on since the last session (the

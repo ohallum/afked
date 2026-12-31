@@ -1920,9 +1920,10 @@ func TopRows(b Briefing, p Plan) []CatchRow {
 		}
 	}
 	add(func(s Story) bool { return TopRowOK(s, b.GameName) })
-	// No videos at all, not even the developer's own: creators, trailers
-	// and clips aren't what happened (QA v0.93.5 B113). With nothing that
-	// qualifies, the block says so in one line (layout).
+	// No creators' videos, trailers, teasers or clips: they aren't what
+	// happened (QA v0.93.5 B113). The developer's own release or
+	// announcement video is (DevNewsVideo). With nothing that qualifies,
+	// the block says so in one line (layout).
 	return out
 }
 
@@ -1953,7 +1954,11 @@ func TopRowOK(s Story, game string) bool {
 		return false
 	}
 	switch intel.TypeOf(s.Item) {
-	case intel.TypeTrailer, intel.TypeVideo, intel.TypeStore, intel.TypeEsports, intel.TypePlatform, intel.TypeGuide:
+	case intel.TypeTrailer, intel.TypeVideo:
+		if !DevNewsVideo(s) {
+			return false
+		}
+	case intel.TypeStore, intel.TypeEsports, intel.TypePlatform, intel.TypeGuide:
 		return false // guides include tables of contents (v0.93 QA RO-5)
 	}
 	official := s.Official || s.Kind == "official"
@@ -2269,7 +2274,7 @@ func (b Briefing) TopPatch() *Story {
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 	var at time.Time
 	for _, u := range ComingUp(b, now) {
-		if u.Reported || u.Start.After(today) || (!u.End.IsZero() && u.End.Before(today)) || u.URL == "" {
+		if u.Reported || u.Start.After(today) || (!u.StartAt.IsZero() && now.Before(u.StartAt)) || (!u.End.IsZero() && u.End.Before(today)) || u.URL == "" {
 			continue
 		}
 		for _, list := range [][]Story{b.Stories, b.Announced} {
@@ -2579,4 +2584,21 @@ var reDeterminer = regexp.MustCompile(`(?i)^(the|a|an|this|that|its|their|all|so
 // Patch Notes listed "Refer a Friend").
 func NotAnUpdate(title string) bool {
 	return reNotUpdatePost.MatchString(title) || reNotUpcoming.MatchString(title)
+}
+
+// reDevNews: a developer's video that is something released or
+// happening: a music video, a cutscene or animated episode, a special
+// program, a version, an update, an event, a season, a livestream, or "is
+// here" / "starts now". Trailers, teasers and character clips aren't.
+var reDevNews = regexp.MustCompile(`(?i)\b(mv|music video|cutscene|animation|animated (short|episode)|special (program|ep|episode)|version \d[\d.]*|update|event|season \d|livestream|now available|is here|starts now|is live|now live|has begun|out now)\b`)
+var reDevNotNews = regexp.MustCompile(`(?i)\b(trailer|teaser|#shorts?|tease)\b`)
+
+// DevNewsVideo: the developer's own release or announcement video, which
+// counts as news (QA v0.95.2-RC3: Genshin Impact said "22 new updates"
+// over an empty "While you were AFK": HoYoverse posts its news as videos).
+func DevNewsVideo(s Story) bool {
+	if !(s.Official || s.Role == "official") || s.OtherTitle || s.Sponsored || strings.Contains(s.URL, "/shorts/") {
+		return false
+	}
+	return reDevNews.MatchString(s.Title) && !reDevNotNews.MatchString(s.Title)
 }

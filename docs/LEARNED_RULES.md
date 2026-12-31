@@ -370,3 +370,24 @@ Minecraft's Mods tab opened with "HungerCraft Update 3.7, Minecraft Vore Digesti
 - **Gate:** rule `R30.adult`, blocking at 0.
 - **Short Watch pages:** a title tidied for display ("Best of Hens 2026 | Dead by Daylight" → "Best of Hens 2026") keeps counting as naming the game (`Item.NamedGame`); Dead by Daylight lost 12 of 16 videos to this. When a page still has fewer than 8 after widening to 30 days, it tops up from the game's own channels (official or catalog creators, never search results with vague titles). Catalog aliases "DBD", "R6" and "Siege" added.
 - **Generalized:** on all 1,928 videos of RC2's file the adult check blocks exactly the 2 QA found and nothing else. Watch on RC2's data: Rainbow Six Siege 5 → 8, PUBG 6 → 8, Dead by Daylight 4 → 13.
+
+## R31. A creator build pick is a name (QA v0.95.2-RC3)
+WoW Forever showed CREATOR PICK "Choosing" (Xaryu's chapter "Choosing My Final Build"); Warframe showed "Weapon" ("Weapon & Companion Builds"). RC3's word blocklist fixed only Path of Exile 2's "How" and "tablet".
+- **The rule:** a chapter becomes a pick only if what it names is a name. That is judged by the name's shape and the game's own text, for every game:
+  - a model number is a name ("Kastov 762", "CSG-35");
+  - a single word that the game's fetched text uses in lowercase is an ordinary word ("weapon", "choosing"), and so is an -ing verb;
+  - a longer name fails only when every word in it is ordinary.
+- **Chapters that list kinds:** one ordinary word in a chapter ("Weapon & Companion Builds") makes the whole chapter a list of kinds, so it gives no picks.
+- **Vocabulary:** `Briefing.LowerWords` comes from every item fetched for the game, before any is set aside.
+- **Gate:** rule `R31.pick-name`, blocking at 0.
+- **Generalized:** in replays of QA's caches, "Weapon", "Companion" and "Choosing" are gone. Warframe's frames (Citrine, Limbo, Hildryn, Kullervo, Laika, Corecracker), CoD's Kastov 762, M4, Oden and CSG-35, and PoE2's Ravenous Swarm, Squire and Minion all stay.
+
+## R32. An event is live from its stated time, and the Latest update card always says what AFKed knows (QA v0.95.2-RC3)
+Diablo III's Darkening of Tristram (Dec 31, 4 p.m. PST) read "Live" at 11:55 PM MT on Dec 30. Fortnite's Latest update stayed empty for 7 builds while Polygon's "Fortnite Winterfest Officially Goes Live" (Dec 17) was in the cache, and the empty card claimed outlets "posted none".
+- **Start times:** Coming up takes a stated start time with its zone ("4 p.m. PST", "10am PT", "18:00 UTC"). Before that time it reads "Today · starts 5:00 PM", in the player's time; from then on it reads "Live". The `R32.live-too-soon` gate blocks at 0.
+- **Latest update, when no feed has patch notes**, in this order:
+  1. credited editorial press about the live update, season or event (any registry outlet with role "press"; not fan sites, leaks, countdowns, codes, guides, lists or the shop);
+  2. the developer's running event;
+  3. the developer's own "version is live" video (30 days) or "starts now / is here" video (14 days).
+- **Honest empty card:** it says only what AFKed checked: "AFKed found no article about a current update in the news it read from the last 30 days."
+- **Generalized:** Fortnite (Polygon, Dec 17), Roblox (its own Dec 27 video), Minecraft (its own "Snowball Showdown Starts Now!"), Genshin Impact (Version 7.3) and GTA V (the Dec 30 weekly update) all fill. LoL, CoD and VALORANT keep their patch cards.

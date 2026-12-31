@@ -3047,6 +3047,9 @@
     {
       "id": "steam-275850",
       "name": "No Man's Sky",
+      "youtube": [
+        "@HelloGamesTube"
+      ],
       "steamAppID": 275850,
       "developer": "Hello Games",
       "exe": [

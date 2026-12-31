@@ -8,6 +8,13 @@
 
 
 
+## 2026-12-31: v0.95.2-RC4 (QA RC3 FAIL follow-up)
+- Fortnite: the press fallback read four outlets and patch words only, so Polygon's Dec 17 "Winterfest Officially Goes Live" never qualified. It now reads every editorial registry outlet for live updates, seasons and events (LEARNED_RULES R32). QA's GamesRadar+ Dec 5 article was never in AFKed's feed, so AFKed couldn't have used it. The empty card no longer claims outlets "posted none".
+- Roblox and Minecraft: the developer's own "is here" / "starts now" video fills Latest update. Genshin: HoYoverse's release videos (the Dec 30 MV) count as news in "While you were AFK".
+- Events: stated start times ("4 p.m. PST") decide Live (R32.live-too-soon).
+- Creator picks must be names by the game's own text (R31.pick-name).
+- Diablo IV: Before/Now merged to one line, never cut. Siege Newest in date order. Siege's empty Trending filter hidden. No Man's Sky follows Hello Games' own channel (@HelloGamesTube, from its Steam page), and the empty line names both the 14- and 30-day searches. Request chips name feedback@afked.ai. Builds of one local game list once under its name.
+
 ## 2026-12-30: v0.95.2-RC3 (QA RC1 FAIL follow-up)
 - Fortnite: no claimed fix. Plain reason on the card: none of the press AFKed reads for patch summaries posted Fortnite patch notes in the last 30 days (QA's cache: only Palworld/refund news from those outlets), and Epic's news page still answers 403.
 - Genshin Impact: Latest update shows HoYoverse's own "Version 7.3 Now Available" video, dated and linked, listing no changes. Generalized. Test TestLatestUpdateFromDevelopersVersionVideo.

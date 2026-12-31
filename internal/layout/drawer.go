@@ -574,7 +574,9 @@ func buildDiscover(b briefing.Briefing, st UIState, m Measurer, width, maxH floa
 			O = append(O, Op{Kind: OpRoundRect, X: pad, Y: cy, W: cw, H: 34, Radius: 8, Fill: fill, Border: actionPurple, HasBorder: true},
 				Op{Kind: OpText, X: pad + 14, Y: cy + (34-lineH(FontSmallB))/2, Text: l, Font: FontSmallB, Color: T.Text})
 			L.Hits = append(L.Hits, Hit{X: pad, Y: cy, W: cw, H: 34, Action: ActRequestGame, URL: strings.TrimSpace(st.Query), InContent: true, Key: true, Tip: "Request a game: opens your email app to the founder"})
-			cy += 34 + 12
+			cy += 34 + 6
+			O = append(O, Op{Kind: OpText, X: pad, Y: cy, Text: RequestFallback, Font: FontSmall, Color: T.Text3})
+			cy += lineH(FontSmall) + 12
 		}
 	case len(mine) == 0 && len(sug) == 0 && q == "":
 		O = append(O, Op{Kind: OpText, X: pad, Y: cy, Text: "Play a few games with AFKed running and they'll show up here.", Font: FontBody, Color: T.Text2})
@@ -656,3 +658,8 @@ func monogramTile(m Measurer, name string, x, y, w, h float64) []Op {
 		{Kind: OpText, X: x + (w-m.Width(t, f))/2, Y: y + (h-lineH(f))/2, Text: t, Font: f, Color: Mix(TokBrandAfkPurple, T.Text, 0.55)},
 	}
 }
+
+// RequestFallback sits under every "Request a game" chip (QA v0.95.2-RC3:
+// on a PC whose email links open another app, the chip seemed to do
+// nothing).
+const RequestFallback = "No email app? Write to feedback@afked.ai."

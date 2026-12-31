@@ -193,6 +193,7 @@ func buildSearch(b briefing.Briefing, st UIState, m Measurer, width, maxH float6
 				{Kind: OpText, X: 14, Y: (34 - lineH(FontSmallB)) / 2, Text: l, Font: FontSmallB, Color: T.Text}},
 				[]Hit{{X: 0, Y: 0, W: w, H: 34, Action: ActRequestGame, URL: strings.TrimSpace(st.Query), Key: true, Tip: "Request a game: opens your email app to the founder"}}, 34)
 			cy -= 4
+			add([]Op{{Kind: OpText, X: 2, Y: 0, Text: RequestFallback, Font: FontSmall, Color: T.Text3}}, nil, lineH(FontSmall))
 		}
 		// Look further (always offered, clearly outside AFKed's own results).
 		qq := url.QueryEscape(st.Query + " " + briefing.ShortName(b.GameName))

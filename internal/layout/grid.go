@@ -1167,7 +1167,7 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 			f := facts[0]
 			facts = facts[1:]
 			mk, mc := factMark(f.Kind)
-			for j, ln := range Wrap(m, f.Text, FontBody, tw-mark, 2) {
+			for j, ln := range Wrap(m, f.Text, FontBody, tw-mark, factLines(f.Text)) {
 				if j == 0 {
 					ops = append(ops, Op{Kind: OpText, X: ip, Y: fy, Text: mk, Font: FontBody, Color: mc})
 				}
@@ -1190,7 +1190,7 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 			f := facts[k]
 			mk, mc := factMark(f.Kind)
 			x := ip + float64(c)*(colW+20)
-			for j, ln := range Wrap(m, f.Text, FontBody, colW-mark, 2) {
+			for j, ln := range Wrap(m, f.Text, FontBody, colW-mark, factLines(f.Text)) {
 				if j == 0 {
 					ops = append(ops, Op{Kind: OpText, X: x, Y: cy, Text: mk, Font: FontBody, Color: mc})
 				}
@@ -1831,4 +1831,13 @@ func pageStories(b briefing.Briefing, groups [][]int, tab int, filter string) []
 		tabIdx = append(own, press...)
 	}
 	return tabIdx
+}
+
+// factLines: a change with its old and new value gets a third line, so the
+// new value is never the part cut off (QA v0.95.2-RC3, Diablo IV).
+func factLines(t string) int {
+	if strings.Contains(t, "→") {
+		return 3
+	}
+	return 2
 }

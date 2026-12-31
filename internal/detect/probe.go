@@ -181,6 +181,7 @@ func GuessName(exePath string) string {
 }
 
 func tidy(s string) string {
+	s = BaseGameName(s)
 	s = reNameJunk.ReplaceAllString(s, "")
 	s = strings.NewReplacer("_", " ", ".", " ").Replace(s)
 	return strings.Join(strings.Fields(s), " ")
@@ -191,8 +192,20 @@ var reTestBuild = regexp.MustCompile(`(?i)\s*[-–:(]?\s*(insider|insiders|playt
 // BaseGameName strips test-build suffixes: "Halo Infinite - Insider" ->
 // "Halo Infinite", "Overwatch 2 PTR" -> "Overwatch 2".
 func BaseGameName(name string) string {
-	return strings.TrimSpace(reTestBuild.ReplaceAllString(name, ""))
+	for {
+		n := strings.TrimSpace(reBuildTag.ReplaceAllString(reTestBuild.ReplaceAllString(name, ""), ""))
+		if n == name || n == "" {
+			return n
+		}
+		name = n
+	}
 }
+
+// reBuildTag: a build's version, release candidate or client tag at the end
+// of a folder or saved name ("Faraway-v0.0.6l-RC3-WindowsClient", saved as
+// "Faraway-v0 0 6l-RC3-WindowsClient"; QA v0.95.2-RC3 saw four such builds
+// as four games).
+var reBuildTag = regexp.MustCompile(`(?i)[-_ ]+(v\d+([ .]\d+)+[a-z]?|\d+([ .]\d+){2,}[a-z]?|rc\d+|windows ?client|win(64|32)|shipping|build ?\d+)$`)
 
 // Slug makes a stable key fragment from a name ("Hades II" -> "hades-ii").
 func Slug(name string) string {

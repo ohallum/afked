@@ -903,6 +903,7 @@ func (a *App) hasGameNamedLocked(name string) bool {
 
 func (a *App) myGamesLocked() []briefing.GameRef {
 	var out []briefing.GameRef
+	named := map[string]int{} // one entry per name: four builds of a game are one game
 	for k, gs := range a.state.Games {
 		if gs.LookOnly {
 			continue // only looked at from My Games; listed as installed below
@@ -945,11 +946,18 @@ func (a *App) myGamesLocked() []briefing.GameRef {
 		if r.LastPlayed.IsZero() {
 			r.LastPlayed = gs.LastStart
 		}
+		if j, dup := named[detect.NormName(r.Name)]; dup && strings.HasPrefix(k, "local-") {
+			if r.LastPlayed.After(out[j].LastPlayed) {
+				out[j].LastPlayed = r.LastPlayed
+			}
+			continue
+		}
 		// Launched outside Steam (EA app, Xbox, Battle.net): the catalog
 		// still knows the game's Steam art; else the official logo.
 		a.setArtLocked(&r, gs.SteamAppID)
 		r.Favorite = a.favGameLocked(k)
 		r.Current = a.active != nil && a.active.game.Key == k
+		named[detect.NormName(r.Name)] = len(out)
 		out = append(out, r)
 	}
 	sort.Slice(out, func(i, j int) bool {

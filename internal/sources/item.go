@@ -416,3 +416,26 @@ var reShortTag = regexp.MustCompile(`(?i)#shorts?\b`)
 func IsShortRaw(it Item) bool {
 	return it.Short || strings.Contains(it.URL, "/shorts/") || reShortTag.MatchString(it.Title) || reShortTag.MatchString(it.Summary)
 }
+
+var reBeforeLine = regexp.MustCompile(`^(.*?)\b(Before|Old|Previously|Was)\s*:\s*(.+)$`)
+var reNowLine = regexp.MustCompile(`^(.*?)\b(Now|New|After)\s*:\s*(.+)$`)
+
+// MergeBeforeNow: a change written as two lines, "X: Before: +7-10% Damage
+// when swapping weapons" then "X: Now: +7-10% Vulnerable Damage", becomes
+// one, "X: +7-10% Damage when swapping weapons → +7-10% Vulnerable Damage"
+// (QA v0.95.2-RC3, Diablo IV's Patch Notes; any game).
+func MergeBeforeNow(hl []string) []string {
+	out := make([]string, 0, len(hl))
+	for i := 0; i < len(hl); i++ {
+		if i+1 < len(hl) {
+			b, n := reBeforeLine.FindStringSubmatch(hl[i]), reNowLine.FindStringSubmatch(hl[i+1])
+			if b != nil && n != nil && strings.TrimSpace(b[1]) == strings.TrimSpace(n[1]) {
+				out = append(out, b[1]+strings.TrimSpace(b[3])+" → "+strings.TrimSpace(n[3]))
+				i++
+				continue
+			}
+		}
+		out = append(out, hl[i])
+	}
+	return out
+}

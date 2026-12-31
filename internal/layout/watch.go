@@ -41,7 +41,10 @@ func watchFilters(b briefing.Briefing, st UIState) []TabFilter {
 			week++
 		}
 	}
-	if week > 1 {
+	// Only a filter with videos in it (QA v0.95.2-RC3: Siege's Trending
+	// was shown and empty: the count included Shorts and older videos
+	// that the filter leaves out).
+	if week > 1 && len(watchRows(b, "trending", at, nil)) > 0 {
 		fs = append(fs, TabFilter{ID: "trending", Label: "Trending"})
 	}
 	for _, v := range b.TopVideos {
@@ -219,7 +222,9 @@ func watchTab(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 			// right under it (audit 2026-12-14 P1-7).
 			// Content plan 2026-12-14 S2: say when the newest one was, never
 			// "nothing in 30 days".
-			msg := "No creator videos about " + briefing.ShortName(b.GameName) + " in the last 14 days"
+			// Both searches, in plain words (QA v0.95.2-RC3: "widen to 30
+			// days before giving up", and say so).
+			msg := "No creator videos about " + briefing.ShortName(b.GameName) + " in the last 14 days, and none in the last 30"
 			// Only a date a player can use: QA v0.95.1-RC1 to RC3 saw "the
 			// newest is from Sep 13, 2010" for No Man's Sky (the channel
 			// AFKed followed wasn't Hello Games').
@@ -980,21 +985,28 @@ func varied(rows []vrow, n int) []vrow {
 	if len(rows) <= n {
 		return rows
 	}
-	var out, rest []vrow
+	// Which rows, chosen for variety; their order stays the section's own
+	// (QA v0.95.2-RC3: Siege's Newest put Dec 9 and Dec 5 ahead of
+	// yesterday's videos, from the top-up appended at the end).
+	pick := map[int]bool{}
 	per := map[string]int{}
-	for _, r := range rows {
-		if len(out) < n && per[r.s.Source] < 2 {
-			out = append(out, r)
+	for i, r := range rows {
+		if len(pick) < n && per[r.s.Source] < 2 {
+			pick[i] = true
 			per[r.s.Source]++
-		} else {
-			rest = append(rest, r)
 		}
 	}
-	for _, r := range rest {
-		if len(out) >= n {
+	for i := range rows {
+		if len(pick) >= n {
 			break
 		}
-		out = append(out, r)
+		pick[i] = true
+	}
+	out := make([]vrow, 0, n)
+	for i, r := range rows {
+		if pick[i] {
+			out = append(out, r)
+		}
 	}
 	return out
 }

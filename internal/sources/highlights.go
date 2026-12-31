@@ -147,7 +147,7 @@ func ExtractHighlights(raw string, max int) []string {
 	var parts []string
 	for _, p := range reListSplit.Split(raw, -1) {
 		if len(p) > 120 && !reHeading.MatchString(p) {
-			for _, sent := range strings.Split(reSentence.ReplaceAllString(reHTMLBlockBreak(p), "$1\x00$2"), "\x00") {
+			for _, sent := range SplitSentences(reHTMLBlockBreak(p)) {
 				parts = append(parts, sent)
 			}
 			continue
@@ -489,4 +489,19 @@ func changeLineOK(t string) bool {
 		return false
 	}
 	return true
+}
+
+// reAbbrev: a word with a full stop that doesn't end a sentence ("Dec. 17",
+// "vs. Team", "No. 1"). QA v0.95.2-RC3: Polygon's "On Dec. 17, the highly
+// anticipated patch dropped" became the highlight "17, the highly…".
+var reAbbrev = regexp.MustCompile(`\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun|Mr|Mrs|Ms|Dr|St|Jr|Sr|vs|No|Vol|Ver|Ch|Pt|approx|est|Inc|Ltd|Co|Corp|Lt|Sgt|Capt|Gen|Prof|U\.S|U\.K|e\.g|i\.e|etc|a\.m|p\.m)\.`)
+
+// SplitSentences: sentences of a paragraph, not broken at abbreviations.
+func SplitSentences(p string) []string {
+	p = reAbbrev.ReplaceAllStringFunc(p, func(m string) string { return strings.TrimSuffix(m, ".") + "\x01" })
+	out := strings.Split(reSentence.ReplaceAllString(p, "$1\x00$2"), "\x00")
+	for i := range out {
+		out[i] = strings.ReplaceAll(out[i], "\x01", ".")
+	}
+	return out
 }

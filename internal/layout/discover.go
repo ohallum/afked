@@ -214,7 +214,7 @@ func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) (
 				y += lineH(FontTitle)
 			}
 			y += 6
-			msg = "Announced in " + firstNonEmptyL(v.Source, v.Publisher) + "'s own video. Its patch notes aren't in AFKed's sources, so AFKed lists no changes."
+			msg = "Announced in " + firstNonEmptyL(v.Source, v.Publisher) + "'s own video. Its details aren't in the news AFKed read, so AFKed lists no changes."
 			for _, ln := range Wrap(m, msg, FontBody, w-2*ip, 3) {
 				ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: T.Text2})
 				y += lineH(FontBody)
@@ -367,14 +367,22 @@ func NoPatchNotesLine(b briefing.Briefing, now time.Time) string {
 // 7.3 Now Available", "Update 39.20 is live", "Patch 2.1 out now").
 var reVersionLive = regexp.MustCompile(`(?i)\b(version|ver\.?|update|patch|v)\s*\d+(\.\d+)+\b.{0,40}\b(now available|available now|now live|is live|out now|is here|is out)\b`)
 
-// LiveVersionVideo: the developer's newest own video, within 30 days, that
-// announces a version as live, or nil.
+// reEventLiveVideo: a developer's own video saying an event or update is
+// on now (QA v0.95.2-RC3: Minecraft's "THE SNOWBALL SHOWDOWN STARTS NOW!",
+// Roblox's "unwrapping day 2 is here").
+var reEventLiveVideo = regexp.MustCompile(`(?i)\b(starts now|is here|is live|now live|has begun|begins now|is open|is back|out now)\b`)
+
+// LiveVersionVideo: the developer's newest own video that announces a
+// version as live (30 days) or an event or update as on now (14 days).
 func LiveVersionVideo(b briefing.Briefing, now time.Time) *briefing.Story {
 	var best *briefing.Story
 	for _, list := range [][]briefing.Story{b.Stories, b.Announced, b.TopVideos} {
 		for i := range list {
 			s := &list[i]
-			if !(s.Official || s.Role == "official" || s.Kind == "official") || s.OtherTitle || s.Sponsored || s.Published.IsZero() || s.Published.After(now) || now.Sub(s.Published) > 30*24*time.Hour || !reVersionLive.MatchString(s.Title) {
+			if !(s.Official || s.Role == "official" || s.Kind == "official") || s.OtherTitle || s.Sponsored || s.Published.IsZero() || s.Published.After(now) || now.Sub(s.Published) > 30*24*time.Hour {
+				continue
+			}
+			if !reVersionLive.MatchString(s.Title) && !(now.Sub(s.Published) <= 14*24*time.Hour && reEventLiveVideo.MatchString(s.Title)) {
 				continue
 			}
 			if best == nil || s.Published.After(best.Published) {

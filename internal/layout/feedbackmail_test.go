@@ -63,4 +63,7 @@ func TestDiscoverSearchRequestsAGame(t *testing.T) {
 	if !ok {
 		t.Error("Discover's games search shows no Request a game chip for an unknown game")
 	}
+	if !strings.Contains(allText(L), RequestFallback) {
+		t.Error("no email fallback under Discover's Request chip")
+	}
 }

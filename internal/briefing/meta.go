@@ -231,6 +231,7 @@ func MetaFor(b Briefing) MetaBrief {
 	// Two picks a video first, so the picks come from several creators
 	// (founder, 2026-12-13: "we need more top creators"; one top-10 video
 	// filled every slot); then any slots left from the same videos.
+	names := newPickNames(b)
 	for _, perVideoMax := range []int{2, 8} {
 		for _, v := range vids {
 			if len(mb.Picks) >= 8 {
@@ -248,7 +249,16 @@ func MetaFor(b Briefing) MetaBrief {
 			top := reTopN.MatchString(v.Title)
 		chapters:
 			for _, ch := range v.Chapters {
-				for _, w := range sources.ChapterWeapons(ch.Title, top) {
+				ws := sources.ChapterWeapons(ch.Title, top)
+				for _, w := range ws {
+					// One ordinary word makes the chapter a list of kinds
+					// ("Weapon & Companion Builds"), not of names.
+					if !names.recognized(w, v) {
+						ws = nil
+						break
+					}
+				}
+				for _, w := range ws {
 					if seen[strings.ToLower(w)] {
 						continue
 					}
@@ -369,3 +379,71 @@ func clock(sec int) string {
 	}
 	return fmt.Sprintf("%d:%02d", sec/60, sec%60)
 }
+
+// pickNames: what a game's own data says about names, so a creator's chapter
+// title only becomes a pick when it names something (QA v0.95.2-RC3: WoW
+// Forever's "Choosing", from "Choosing My Final Build", and Warframe's
+// "Weapon", from "Weapon & Companion Builds", after a word blocklist fixed
+// only Path of Exile 2's "How" and "tablet").
+type pickNames struct {
+	official string          // the developer's own posts
+	lower    map[string]bool // words the game's text uses in lower case
+	videos   []chanText      // each video's channel, and its title and chapters
+}
+
+type chanText struct{ channel, text string }
+
+func newPickNames(b Briefing) pickNames {
+	pn := pickNames{lower: map[string]bool{}}
+	for w := range b.LowerWords {
+		pn.lower[w] = true
+	}
+	var all strings.Builder
+	for _, list := range [][]Story{b.Stories, b.Announced} {
+		for _, s := range list {
+			t := s.Title + ". " + s.Summary + ". " + strings.Join(s.Highlights, ". ")
+			all.WriteString(t + ". ")
+		}
+	}
+	for _, v := range b.TopVideos {
+		t := v.Title + ". "
+		for _, ch := range v.Chapters {
+			t += ch.Title + ". "
+		}
+		all.WriteString(t)
+		pn.videos = append(pn.videos, chanText{firstNonEmptyS(v.Publisher, v.Source), t})
+	}
+	for _, w := range reWordTok.FindAllString(all.String(), -1) {
+		if w == strings.ToLower(w) {
+			pn.lower[w] = true
+		}
+	}
+	return pn
+}
+
+var reWordTok = regexp.MustCompile(`[\p{L}][\p{L}'’-]*`)
+
+// recognized: the name is a name, judged by its shape and the game's own
+// text, for every game. A model number is a name ("Kastov 762", "CSG-35").
+// A single word is not when the game's text uses it in lower case
+// ("weapon", "choosing") or it is an -ing verb ("Choosing", "Farming"); a
+// longer name is not when every word of it is an ordinary word there.
+func (pn pickNames) recognized(name string, v Story) bool {
+	f := strings.Fields(name)
+	if len(f) == 0 {
+		return false
+	}
+	if reHasDigit.MatchString(name) {
+		return true
+	}
+	ordinary := 0
+	for _, w := range f {
+		lw := strings.ToLower(strings.Trim(w, "'’-"))
+		if pn.lower[lw] || (len(f) == 1 && strings.HasSuffix(lw, "ing") && len(lw) > 5) {
+			ordinary++
+		}
+	}
+	return ordinary < len(f)
+}
+
+var reHasDigit = regexp.MustCompile(`\d`)

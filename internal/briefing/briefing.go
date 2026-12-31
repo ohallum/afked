@@ -245,6 +245,10 @@ func (s Story) factLine() string {
 type Briefing struct {
 	GameKey  string
 	GameName string
+	// LowerWords: words the game's fetched text uses in lower case, so a
+	// creator's chapter word that is an ordinary word there ("weapon") is
+	// never a build pick (QA v0.95.2-RC3). Not saved.
+	LowerWords map[string]bool `json:"-"`
 	// Loading screen copy (personality engine): an optional first line
 	// ("New game unlocked: X.") then one rotating phrase at a time.
 	LoadingIntro   string
@@ -490,6 +494,7 @@ func Score(it sources.Item, clicks map[sources.Category]int, now time.Time) floa
 // this player for this game (docs/spec/brand-afked.md §5: "Do not manufacture content or repeat
 // irrelevant stories").
 func Build(in Input) Briefing {
+	lower := lowerWords(in.Items) // before any item is set aside: all the text fetched for the game
 	// R29/R30: no item that promotes cheats or is adult content reaches
 	// any tab, card or video list, on any game (QA v0.95.1-RC1, RC2).
 	unsafe := map[string][]string{}
@@ -505,6 +510,7 @@ func Build(in Input) Briefing {
 		in.Items = kept
 	}
 	b := build(in)
+	b.LowerWords = lower
 	if len(unsafe) > 0 {
 		if b.Dropped == nil {
 			b.Dropped = map[string]int{}
@@ -784,12 +790,12 @@ func build(in Input) Briefing {
 			if len(it.Highlights) > 0 {
 				hl := make([]string, 0, len(it.Highlights))
 				for _, h := range it.Highlights {
-					if sources.NavLine(h) {
-						continue // the site's menu, not the article
+					if sources.NavLine(h) || reBrokenSentence.MatchString(h) {
+						continue // the site's menu, or half a sentence
 					}
 					hl = append(hl, sources.TidyBrackets(h))
 				}
-				it.Highlights = hl
+				it.Highlights = sources.MergeBeforeNow(hl)
 			}
 			items = append(items, it)
 		}
@@ -1516,31 +1522,52 @@ var reFuturePatch = regexp.MustCompile(`(?i)\b(coming|upcoming|future|next week|
 // patch" was "An Update from the Anti-Cheat Team").
 var reNotAPatch = regexp.MustCompile(`(?i)\b(anti-?cheat|security|penalt(y|ies)|bans?|rmt|violations?)\b`)
 
-// pressOutlets: the reputable press the founder approved for patch
-// summaries when a live-service game's official feed is blocked
-// (2026-12-29: Fortnite failed 4+ builds with no patch notes).
-// PressPatchWhy: why a game's latest-update card is empty when the press
-// fallback found nothing, in the card's words.
-const PressPatchWhy = "The press AFKed reads for them (PC Gamer, IGN, Eurogamer, GamesRadar+) posted none in the last 30 days."
+// Press patch summaries: founder 2026-12-29 (Fortnite failed 4+ builds with
+// no patch notes); QA v0.95.2-RC3 widened them to every registry outlet.
 
-var pressOutlets = map[string]bool{"PC Gamer": true, "IGN": true, "Eurogamer": true, "GamesRadar+": true, "GamesRadar": true, "Dot Esports": true}
+// reBrokenSentence: the tail of a sentence split at an abbreviation
+// ("17, the highly anticipated patch dropped…" from "On Dec. 17, the…";
+// QA v0.95.2-RC3), kept by caches from before the splitter knew them.
+var reBrokenSentence = regexp.MustCompile(`^\s*\d{1,2}(st|nd|rd|th)?,\s+[a-z]`)
 
 // rePressPatch: a press headline about a live update's changes.
 var rePressPatch = regexp.MustCompile(`(?i)\b(patch( notes)?|hotfix(es)?|(new|latest|today's|this week's) update|update (today|\d[\d.]*|v\d[\d.]*)|v\d+\.\d+|balance (patch|changes?)|buffs?|buffed|nerfs?|nerfed|vaulted|unvaulted)\b`)
 
-// pressPatch: when no feed has the game's patch, the newest article from
-// an approved outlet about its live update, from the last 30 days. Its
-// facts are only what that article says (intel.PatchFacts on its own
-// extracted changes); the card credits and links it. Never a future
-// patch, an anti-cheat post or a guess.
+// rePressLive: a press headline about an update, season or event that is
+// live now (QA v0.95.2-RC3: Polygon's "Fortnite Winterfest Officially Goes
+// Live", Dec 17, sat under an empty Latest update card).
+var rePressLive = regexp.MustCompile(`(?i)\b((officially )?(goes|went|is|now) live|is (here|out( now)?|back)|out now|kicks? off|has (begun|started|arrived|landed)|(biggest|major|all the) changes|new season (is|has|brings)|season \d+ (is|has|brings|launch)|launch(es|ed) (today|now|with))\b`)
+
+// reNotCurrentUpdate: press that is not the game's live update: leaks and
+// rumours, countdowns to something not out, codes, guides, lists, the shop,
+// money and courts.
+var reNotCurrentUpdate = regexp.MustCompile(`(?i)(\b(leaks?|leaked|leakers?|rumou?rs?|insider|according to|countdown|release (date|time)|when (is|does|will)|codes?|tier list|how to|best|guide|refunds?|lawsuit|settle(s|ment)?|skins?|item shop|petition|layoffs?|arrested|banned?|accused)\b|^all\b)`)
+
+// PressPatchWhy: why a game's latest-update card is empty when the press
+// fallback found nothing, in the card's words. It says only what AFKed
+// checked (QA v0.95.2-RC3: "posted none" claimed more than AFKed knows).
+const PressPatchWhy = "AFKed found no article about a current update in the news it read from the last 30 days."
+
+// pressPatch: when no feed has the game's patch, the newest credited
+// article, from any outlet in the source registry, about its live update,
+// season or event, from the last 30 days. Its facts are only what that
+// article says (intel.PatchFacts on its own extracted changes); the card
+// credits and links it. Never a future patch, a leak, an anti-cheat post
+// or a guess.
 func pressPatch(in Input) *sources.Item {
 	var best *sources.Item
 	for i := range in.Items {
 		it := &in.Items[i]
-		if c := it.Category; c != sources.CatNews && c != sources.CatPatch && c != sources.CatUpdate && c != "" {
-			continue // a guide, a video or an event is not the patch
+		if c := it.Category; c != sources.CatNews && c != sources.CatPatch && c != sources.CatUpdate && c != sources.CatEvent && c != "" {
+			continue // a guide or a video is not the update
 		}
-		if it.Official || !pressOutlets[it.Source] || !rePressPatch.MatchString(it.Title) || reFuturePatch.MatchString(it.Title) || reNotAPatch.MatchString(it.Title) {
+		// Editorial press only: a fan site's article about a patch's loot or a
+		// journal preview is not the update (sites have their own rule in
+		// latestPatch).
+		if it.Official || it.Role == "creator" || it.Role == "site" || it.Kind == "video" || it.Kind == "creator" || strings.Contains(it.URL, "youtube.com/") || it.OtherTitle {
+			continue
+		}
+		if !(rePressPatch.MatchString(it.Title) || rePressLive.MatchString(it.Title)) || reFuturePatch.MatchString(it.Title) || reNotAPatch.MatchString(it.Title) || reNotCurrentUpdate.MatchString(it.Title) {
 			continue
 		}
 		if age := in.Now.Sub(it.Published); age < -24*time.Hour || age > 30*24*time.Hour {
@@ -3323,4 +3350,24 @@ func eventReports(in Input, fresh []Story) []Story {
 		}
 	}
 	return out
+}
+
+var reLowerWord = regexp.MustCompile(`\b[a-z][a-z'’-]{2,}\b`)
+
+// lowerWords: every word the items use in lower case.
+func lowerWords(items []sources.Item) map[string]bool {
+	m := map[string]bool{}
+	for _, it := range items {
+		for _, t := range append([]string{it.Title, it.Summary}, it.Highlights...) {
+			for _, w := range reLowerWord.FindAllString(t, -1) {
+				m[w] = true
+			}
+		}
+		for _, ch := range it.Chapters {
+			for _, w := range reLowerWord.FindAllString(ch.Title, -1) {
+				m[w] = true
+			}
+		}
+	}
+	return m
 }

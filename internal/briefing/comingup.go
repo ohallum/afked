@@ -23,12 +23,17 @@ const comingUpMax = 3
 
 // Upcoming is one announced item.
 type Upcoming struct {
-	Name   string    // "Season 41: Eternal Conflict"
-	Start  time.Time // its start day, 00:00 local
-	End    time.Time // its stated end (zero = not stated)
-	Index  int       // the story that announced it (-1: an older announcement, see Briefing.Announced)
-	Source string    // who announced it ("Blizzard (Diablo III)")
-	URL    string    // the announcement
+	Name  string    // "Season 41: Eternal Conflict"
+	Start time.Time // its start day, 00:00 local
+	// StartAt: the stated start time, when the announcement gives one
+	// ("December 31 at 4 p.m. PST"): before it, the item isn't live yet
+	// (QA v0.95.2-RC3: Diablo III's Darkening of Tristram read "Live" at
+	// 11:55 PM MT on Dec 30).
+	StartAt time.Time
+	End     time.Time // its stated end (zero = not stated)
+	Index   int       // the story that announced it (-1: an older announcement, see Briefing.Announced)
+	Source  string    // who announced it ("Blizzard (Diablo III)")
+	URL     string    // the announcement
 	// Reported: no official post dates it; a news site reports it (QA
 	// v0.94.0: "an honest 'no official date' note" for Fortnite's
 	// Winterfest and WoW Forever's Winter Veil).
@@ -149,7 +154,12 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 			if g := b.GameName; g != "" && len(name) > len(g) && strings.EqualFold(name[:len(g)], g) && len(strings.Fields(name[len(g):])) >= 2 {
 				name = strings.Trim(name[len(g):], " :-–—|")
 			}
-			out = append(out, Upcoming{Name: name, Start: c.start, End: c.end, Index: idx, Source: s.Source, URL: s.URL, EndBy: endBy, live: c.end.IsZero() && (stillNamed(all, c.name, c.start, now) || saidLive(all, c.name, c.start, now))})
+			start, at := c.start, statedStartTime(s, c.start, loc)
+			if !at.IsZero() {
+				lt := at.In(loc)
+				start = time.Date(lt.Year(), lt.Month(), lt.Day(), 0, 0, 0, 0, loc)
+			}
+			out = append(out, Upcoming{Name: name, Start: start, StartAt: at, End: c.end, Index: idx, Source: s.Source, URL: s.URL, EndBy: endBy, live: c.end.IsZero() && (stillNamed(all, c.name, c.start, now) || saidLive(all, c.name, c.start, now))})
 		}
 	}
 	for i := 1; i < len(out); i++ { // soonest first (stable)
@@ -282,6 +292,8 @@ func (u Upcoming) When(now time.Time) string {
 		return "reported by " + u.Source + " · no official date yet"
 	}
 	switch {
+	case days <= 0 && !u.StartAt.IsZero() && now.Before(u.StartAt):
+		return "Today · starts " + u.StartAt.In(loc).Format("3:04 PM")
 	case days <= 0:
 		if u.End.IsZero() {
 			if now.Before(u.Start.AddDate(0, 0, 1)) || u.live {
@@ -485,3 +497,65 @@ func saidLive(all []Story, name string, start, now time.Time) bool {
 }
 
 var reLiveNow = regexp.MustCompile(`(?i)\b(is (now )?live|now live|live now|has (now )?(begun|started)|is underway|is here)\b`)
+
+// reStartTime: a stated time with its zone ("4 p.m. PST", "10am PT",
+// "18:00 UTC", "9:00 AM CET").
+var reStartTime = regexp.MustCompile(`(?i)\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*\(?(PST|PDT|PT|MST|MDT|MT|CST|CDT|CT|EST|EDT|ET|UTC|GMT|CET|CEST|BST)\b`)
+
+var zoneOffsets = map[string]int{"PST": -8, "PDT": -7, "PT": -8, "MST": -7, "MDT": -6, "MT": -7, "CST": -6, "CDT": -5, "CT": -6, "EST": -5, "EDT": -4, "ET": -5, "UTC": 0, "GMT": 0, "CET": 1, "CEST": 2, "BST": 1}
+
+// statedStartTime: the first stated time in the announcement, on its start
+// day, as an instant, or zero. The US Pacific/Mountain/Central/Eastern
+// labels without S or D take standard or daylight time by the date.
+func statedStartTime(s Story, day time.Time, loc *time.Location) time.Time {
+	text := s.Title + " " + s.Summary
+	for _, h := range s.Highlights {
+		text += " " + h
+	}
+	for _, d := range s.Dated {
+		text += " " + d
+	}
+	m := reStartTime.FindStringSubmatch(text)
+	if m == nil {
+		return time.Time{}
+	}
+	h, _ := strconv.Atoi(m[1])
+	mi := 0
+	if m[2] != "" {
+		mi, _ = strconv.Atoi(m[2])
+	}
+	ap := strings.ToLower(strings.ReplaceAll(m[3], ".", ""))
+	switch {
+	case ap == "pm" && h < 12:
+		h += 12
+	case ap == "am" && h == 12:
+		h = 0
+	case ap == "" && m[2] == "":
+		return time.Time{} // "31 PT" is not a time
+	}
+	if h > 23 || mi > 59 {
+		return time.Time{}
+	}
+	z := strings.ToUpper(m[4])
+	off := zoneOffsets[z]
+	if (z == "PT" || z == "MT" || z == "CT" || z == "ET") && usDaylight(day) {
+		off++
+	}
+	return time.Date(day.Year(), day.Month(), day.Day(), h, mi, 0, 0, time.FixedZone(z, off*3600))
+}
+
+// usDaylight: US daylight time (second Sunday of March to first Sunday of
+// November).
+func usDaylight(d time.Time) bool {
+	y := d.Year()
+	mar := time.Date(y, 3, 8, 0, 0, 0, 0, time.UTC)
+	for mar.Weekday() != time.Sunday {
+		mar = mar.AddDate(0, 0, 1)
+	}
+	nov := time.Date(y, 11, 1, 0, 0, 0, 0, time.UTC)
+	for nov.Weekday() != time.Sunday {
+		nov = nov.AddDate(0, 0, 1)
+	}
+	t := time.Date(y, d.Month(), d.Day(), 12, 0, 0, 0, time.UTC)
+	return !t.Before(mar) && t.Before(nov)
+}
