@@ -12,7 +12,7 @@ import json, os, re, subprocess, sys, tempfile
 here = os.path.dirname(os.path.abspath(__file__))
 SIZE = {"hero": ("440x750", "880x1500+0+0"), "menu": ("760x720", "1520x760+0+0")}
 # A window with nothing real in it never goes on the site.
-EMPTY = re.compile(r"Nothing to catch up on|Nothing new on |Nothing new here|No meta content|patch notes in AFKed.s sources yet|Couldn.t check|Checking your sources")
+EMPTY = re.compile(r"Nothing to catch up on|Nothing new on |Nothing new here|No meta content|patch notes in AFKed(?:'|’|&#39;|&#x27;|&apos;)s sources yet|Couldn.t check|Checking your sources")
 # ...nor a thin one: a window with fewer text lines than this shows one
 # item or less (measured on the Dec 30 captures: empty tabs have 12-16).
 MIN_TEXT = 20
