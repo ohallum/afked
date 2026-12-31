@@ -12,7 +12,7 @@ import json, os, re, subprocess, sys, tempfile
 here = os.path.dirname(os.path.abspath(__file__))
 SIZE = {"hero": ("440x750", "880x1500+0+0"), "menu": ("760x720", "1520x760+0+0")}
 # A window with nothing real in it never goes on the site.
-EMPTY = re.compile(r"Nothing to catch up on|Nothing new on |Nothing new here|No meta content|Couldn.t check|Checking your sources")
+EMPTY = re.compile(r"Nothing to catch up on|Nothing new on |Nothing new here|No meta content|patch notes in AFKed.s sources yet|Couldn.t check|Checking your sources")
 # ...nor a thin one: a window with fewer text lines than this shows one
 # item or less (measured on the Dec 30 captures: empty tabs have 12-16).
 MIN_TEXT = 20
@@ -83,6 +83,11 @@ def main():
     if hero:
         with open(os.path.join(out, "hero.json"), "w") as f:
             f.write(json.dumps(hero) + "\n")
+        # A slot that lost its game this run takes its old picture with it.
+        keep = {h["img"].rsplit("/", 1)[1] for h in hero}
+        for fn in os.listdir(out):
+            if fn.endswith("-hero.png") and fn not in keep:
+                os.remove(os.path.join(out, fn))
     with open(os.path.join(out, "pins.json"), "w") as f:
         f.write(json.dumps(record, indent=1) + "\n")
     return 0 if hero else 1
