@@ -20,7 +20,7 @@
 | v0.95.3 | More unlockable animated logos in the Locker | ⏭ |
 | Site-only | afked.ai Adaptive Menus section with real multi-game captures | ⏭ between builds |
 | Feedback | "Help make AFKed better": mailto feedback@afked.ai, founder's inbox is the approval queue; quest wired in v0.95.2 ("opened the feedback email", never "sent"); feedback kept 12 months | ✅ forwarding live 2026-12-28 (feedback@ and privacy@afked.ai, ImprovMX free, $0) |
-| Sign-in | Optional Discord, `identify` only, local profile, no email stored, no email sign-in at launch; privacy policy draft for sign-off | ⏸ roadmap step 7, do not start early. Discord app "AFKed", Client ID 1587066396955639912, Public Client (PKCE, no secret), redirect http://127.0.0.1 |
+| Sign-in | **Required** Discord sign-in for everyone (founder via Head of Marketing, 2026-12-30: "We require single sign on with discord"), `identify` only, local profile, no email or extra data stored, no email sign-in; privacy policy and site claims updated (held commit on site-repositioning) for sign-off | ⏸ after v0.95.2 is cut, before the Microsoft Store submission; v0.95.2 and v0.95.3 stay first. Discord app "AFKed", Client ID 1587066396955639912, Public Client (PKCE, no secret), redirect http://127.0.0.1 |
 
 ## Found during v0.94.9-RC3 (not in RC3)
 - P2: Watch's "Top creators" row shows a creator's latest video even when it's about another game (Tarkov: Pestily's latest is a Path of Exile 2 video). Fits a Watch build.

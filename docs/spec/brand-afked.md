@@ -12,17 +12,18 @@ Replace all previous GameIntel branding across the entire project, including the
 |---|---|
 | Brand | AFKed |
 | Website | AFKed.ai |
-| Positioning headline | Every game starts here. (founder, 2026-12-14) |
-| Support line | You were AFK. We weren't. |
+| Positioning headline | Game time is for gaming. Not catching up. (R3, live 2026-12-30; locked) |
+| Support line | Life nerfed your game time. We buffed it. |
+| Supporting phrase | You were AFK. We weren't. |
 | Company tagline | Built by sweaty no-lifers. For hardcore casuals. |
 | Brand promise | We keep up. You just play. |
 | Signature experience | While You Were AFK... |
 | Dream outcome | All Caught Up. Time to Play. |
 | Product category | Your automatic gaming briefing. |
 | Customer journey | Launch. Scroll. Play. |
-| Call to action | Download Free |
+| Call to action | Download AFKed — Free |
 | Installation promise | Install once. Just play. |
-| Pricing | Free forever. |
+| Pricing | 100% free. (Never "Free forever".) |
 
 ## 2. The Brand Philosophy
 
@@ -546,3 +547,13 @@ Marketing video closing frame: AFKed. / You were AFK. We weren't. / Built by swe
 - Company tagline: **Built by sweaty no-lifers. For hardcore casuals.** Unchanged.
 
 Marketing video closing frame: AFKed. / Every game starts here. / You were AFK. We weren't. / AFKed.ai
+
+## R3 messaging (Head of Marketing brief, founder approved, live 2026-12-30)
+
+"We are not selling gaming news, patch notes or builds. We are giving gamers their game time back." It replaces the 2026-12-14 positioning above.
+
+- Headline (locked): **Game time is for gaming. Not catching up.** White, then #A78BFA.
+- Support line: **Life nerfed your game time. We buffed it.**
+- Tagline: **Built by sweaty no-lifers. For hardcore casuals.** Above the headline on the site.
+- CTA: **Download AFKed — Free**, with "Coming soon for Windows." until a signed installer exists.
+- Size: "Lightweight Windows app", no number until the signed build is measured. Never "Free forever".

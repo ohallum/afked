@@ -16,6 +16,7 @@ body{margin:0;background:#0A0A10}
 a{color:#C4B5FD;text-decoration:none}a:hover{color:#E4DCFF}
 @keyframes afk-spin{to{transform:rotate(360deg)}}@keyframes afk-spin-rev{to{transform:rotate(-360deg)}}
 @media (prefers-reduced-motion: reduce){*{animation:none !important}}
+.navdl .sm{display:none}@media (max-width:480px){.navdl .lg{display:none}.navdl .sm{display:inline}}
 </style>
 </helmet>
 <div style="background-color: #0A0A10; background-image: linear-gradient(rgba(167,139,250,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(167,139,250,0.045) 1px, transparent 1px); background-size: 48px 48px; color: #F5F5FA; font-family: Inter, 'Segoe UI', system-ui, sans-serif; min-height: 100vh; overflow-x: hidden">
@@ -26,7 +27,7 @@ a{color:#C4B5FD;text-decoration:none}a:hover{color:#E4DCFF}
 <a href="https://afked.ai/games/" class="dn" style="color: #B9B9CC">Games</a>
 <a href="Main.dc.html#safe" class="dn" style="color: #B9B9CC">Safety &amp; free</a>
 <a href="Main.dc.html#faq" class="dn" style="color: #B9B9CC">FAQ</a>
-<a href="Download.dc.html" style="background: #6944CC; color: #FFFFFF; font-family: Inter, sans-serif; font-weight: 700; padding: 0 18px; height: 44px; border-radius: 8px; display: inline-flex; align-items: center">Download AFKed — Free</a>
+<a href="Download.dc.html" class="navdl" style="background: #6944CC; color: #FFFFFF; font-family: Inter, sans-serif; font-weight: 700; padding: 0 18px; min-height: 44px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap"><span class="lg">Download AFKed — Free</span><span class="sm">Download</span></a>
 </nav>
 </header>
 <main style="max-width: 1000px; margin: 0 auto; padding: 56px 32px 0">
