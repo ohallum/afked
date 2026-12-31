@@ -86,7 +86,7 @@ def main():
         # A slot that lost its game this run takes its old picture with it.
         keep = {h["img"].rsplit("/", 1)[1] for h in hero}
         for fn in os.listdir(out):
-            if fn.endswith("-hero.png") and fn not in keep:
+            if fn.endswith(("-hero.png", "-hero.webp")) and fn.rsplit(".", 1)[0] + ".png" not in keep:
                 os.remove(os.path.join(out, fn))
     with open(os.path.join(out, "pins.json"), "w") as f:
         f.write(json.dumps(record, indent=1) + "\n")
