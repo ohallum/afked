@@ -34,6 +34,14 @@
    {
     "kind": "fix",
     "text": "Videos tagged #shorts show under Shorts, not with regular videos"
+   },
+   {
+    "kind": "fix",
+    "text": "With no patch notes, Discover's Latest update shows the developer's event that's running now (GTA Online's holiday event)"
+   },
+   {
+    "kind": "fix",
+    "text": "Builds no longer turns chapter words like \"How\" into creator picks"
    }
   ]
  },

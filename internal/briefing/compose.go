@@ -2255,6 +2255,32 @@ func (b Briefing) TopPatch() *Story {
 			}
 		}
 	}
+	if best != nil {
+		return best
+	}
+	// Still nothing: the developer's own event that Coming up shows as
+	// running (started, not ended) is what's live in the game, however old
+	// its post (quality gate, v0.95.2-RC2: GTA V's "Los Santos goes
+	// snowblind for the holidays" under "No GTA V patch notes").
+	now := b.Generated
+	if now.IsZero() {
+		now = time.Now()
+	}
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	var at time.Time
+	for _, u := range ComingUp(b, now) {
+		if u.Reported || u.Start.After(today) || (!u.End.IsZero() && u.End.Before(today)) || u.URL == "" {
+			continue
+		}
+		for _, list := range [][]Story{b.Stories, b.Announced} {
+			for i := range list {
+				s := &list[i]
+				if s.URL == u.URL && isOfficial(*s) && !s.OtherTitle && !s.Sponsored && !isVideo(*s) && !Junk(*s) && !reNotUpdatePost.MatchString(s.Title) && (best == nil || u.Start.After(at)) {
+					best, at = s, u.Start
+				}
+			}
+		}
+	}
 	return best
 }
 

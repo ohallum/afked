@@ -67,3 +67,32 @@ func TestStableUnderNewVideos(t *testing.T) {
 		t.Error("a lost card and Coming up row weren't reported")
 	}
 }
+
+// Quality gate, v0.95.2-RC2: GTA V's holiday event post, older than the
+// three-week live window, still running per Coming up: Discover's Latest
+// update card shows it instead of "No GTA V patch notes". Generalized: any
+// game's running developer event.
+func TestRunningEventLeadsWithoutPatchNotes(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ct := time.FixedZone("CT", -6*3600)
+	now := time.Date(2026, 12, 31, 1, 0, 0, 0, ct)
+	it := sources.Item{ID: "gta-snow", Title: "Los Santos Goes Snowblind for the Holidays", Summary: "Festive rewards all season in GTA Online.", Dated: []string{"December 4–January 7: Los Santos goes snowblind for the holidays"},
+		URL: "https://www.rockstargames.com/newswire/article/snowblind", Source: "Rockstar Newswire", Category: "event",
+		Published: time.Date(2026, 12, 1, 16, 0, 0, 0, time.UTC), Official: true, Kind: "official", Role: "official"}
+	b := briefing.Build(briefing.Input{GameKey: "steam-271590", GameName: "Grand Theft Auto V", Items: []sources.Item{it}, Settings: store.DefaultSettings(), Now: now, CachedAt: now, GameTerms: []string{"Grand Theft Auto V", "GTA Online"}})
+	up := briefing.ComingUp(b, now)
+	if len(up) == 0 {
+		t.Skip("Coming up doesn't list the event (test data)")
+	}
+	for _, f := range Check(cat, "steam-271590", b, now).Findings {
+		if f.Rule == RUpdateFirst {
+			t.Errorf("GTA V: %s", f.Detail)
+		}
+	}
+	if p := b.TopPatch(); p == nil || p.ID != "gta-snow" {
+		t.Errorf("TopPatch = %v, want the running event", p)
+	}
+}

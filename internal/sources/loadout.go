@@ -130,7 +130,7 @@ func atoi(s string) int {
 var (
 	reChapBuild = regexp.MustCompile(`(?i)^(?:#?\d{1,2}\s*[-–.:)]\s*)?(.{2,60}?)\s+(?:builds?|loadouts?|class(?:es)?(?: setups?)?|setups?)\b`)
 	reChapRank  = regexp.MustCompile(`^#?(\d{1,2})\s*[-–.:)]\s*(.{2,32})$`)
-	reNotWeapon = regexp.MustCompile(`(?i)\b(perks?|equipment|intro|outro|update|patch|news|settings|tier|gameplay|thoughts|conclusion|sponsor|announcement|tool|chart|ttk|stk|support|exciting|tips?|summary|recap|after|season|reloaded|data|spreadsheet|analysis)\b`)
+	reNotWeapon = regexp.MustCompile(`(?i)\b(perks?|equipment|intro|outro|update|patch|news|settings|tier|gameplay|thoughts|conclusion|sponsor|announcement|tool|chart|ttk|stk|support|exciting|tips?|summary|recap|after|season|reloaded|data|spreadsheet|analysis|how|why|what|when|where|which|who|this|that|your|its|tablets?|waystones?|atlas|gear|items?|crafting|level(?:l)?ing|pob|links?|showcase|overview|guide|mapping|currency)\b`)
 	reNameSplit = regexp.MustCompile(`\s*(?:&|,|\band\b|/|\+)\s*`)
 	// Words around weapon names in chapter titles ("WARZONE Best X META").
 	reChapNoise = regexp.MustCompile(`(?i)\b(warzone|wz|mw\d|bo\d|black ops \d|modern warfare \d|cod|best|new|meta|top|the|my|our|final|easy|resurgence|ranked|multiplayer|mp|dmz|br|long range|close range|mid range|sniper support|(no|zero|0|\d) forma|forma|upgraded|budget|starter|beginner|endgame|full|cheap|f2p|kit|explained)\b`)

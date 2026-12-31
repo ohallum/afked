@@ -12,6 +12,8 @@
 - Your Journey's overview achievement count matches the Achievements page (from v0951, missed in RC1). Test TestJourneyAchievementCountsAgree.
 - A #shorts/#short title tag marks a YouTube Short in every game's Watch (Rainbow Six Siege, QA RC3). Generalized. Test TestShortByTitleTag.
 - What's new no longer names Dot Esports: AFKed doesn't read it.
+- Quality gate caught GTA V saying "No patch notes" under a running Rockstar event: the Latest update card now shows a running developer event when there are no patch notes. Test TestRunningEventLeadsWithoutPatchNotes.
+- Builds no longer names chapter words ("How", "tablet") as creator picks (PoE2, seen in the pinned site captures). Test TestChapterNotABuild.
 - Founder kept the R3 slogans in internal/brand and the main_windows.go comment for this release.
 
 ## 2026-12-30: v0.95.2-RC1 (repeat offenders, feedback link, Request a game)
