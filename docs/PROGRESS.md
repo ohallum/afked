@@ -8,6 +8,12 @@
 
 
 
+## 2026-12-30: v0.95.2-RC2 (Journey count, #shorts)
+- Your Journey's overview achievement count matches the Achievements page (from v0951, missed in RC1). Test TestJourneyAchievementCountsAgree.
+- A #shorts/#short title tag marks a YouTube Short in every game's Watch (Rainbow Six Siege, QA RC3). Generalized. Test TestShortByTitleTag.
+- What's new no longer names Dot Esports: AFKed doesn't read it.
+- Founder kept the R3 slogans in internal/brand and the main_windows.go comment for this release.
+
 ## 2026-12-30: v0.95.2-RC1 (repeat offenders, feedback link, Request a game)
 - **v0.95.1 promoted** (QA GO on RC3, founder approval): main 269c4f9d, app code as QA passed (359d1573); afked.ai shows What's new 0.95.1.
 - **Fixed:** credited press patch card when no feed has a game's patch (Fortnite, Genshin: PC Gamer, IGN, Eurogamer, GamesRadar+, Dot Esports, linked, never guessed); Watch fills from creators' own feeds and shows at most two per channel in Newest (Genshin); Diablo IV's [+] markers; No Man's Sky's wrong channel and its 2010 date; the flagship self-test survives a Steam timeout; tray "Open latest briefing" after a restart; Journey achievement counts.

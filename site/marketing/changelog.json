@@ -5,7 +5,7 @@
   "changes": [
    {
     "kind": "new",
-    "text": "Games whose developer's patch notes AFKed can't read, like Fortnite, can show their latest update from credited press (PC Gamer, IGN, Eurogamer, GamesRadar+ or Dot Esports), linked"
+    "text": "Games whose developer's patch notes AFKed can't read, like Fortnite, can show their latest update from credited press (PC Gamer, IGN, Eurogamer or GamesRadar+), linked"
    },
    {
     "kind": "new",
@@ -26,6 +26,14 @@
    {
     "kind": "fix",
     "text": "The tray's Open latest briefing works right after AFKed starts"
+   },
+   {
+    "kind": "fix",
+    "text": "Your Journey's overview counts achievements the same way as the Achievements page"
+   },
+   {
+    "kind": "fix",
+    "text": "Videos tagged #shorts show under Shorts, not with regular videos"
    }
   ]
  },

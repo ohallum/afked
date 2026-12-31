@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"net/url"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -253,10 +254,15 @@ type vrow struct {
 	score float64
 }
 
-// IsShort: a YouTube Short (the feed links shorts as /shorts/ID).
+// IsShort: a YouTube Short. The channel feed links them as /shorts/ID,
+// but search results and some creator feeds use watch?v= links, so a
+// "#shorts" / "#short" tag in the title counts too (QA RC3: Rainbow Six
+// Siege #shorts listed as regular videos).
 func IsShort(s briefing.Story) bool {
-	return strings.Contains(s.URL, "/shorts/")
+	return strings.Contains(s.URL, "/shorts/") || reShortTag.MatchString(s.Title)
 }
+
+var reShortTag = regexp.MustCompile(`(?i)#shorts?\b`)
 
 // watchRows: this game's videos for one view, best first. Favorite
 // creators get a gentle lift (+25%) without overriding relevance.
