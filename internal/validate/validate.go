@@ -47,22 +47,26 @@ func Family(fd sources.Feed) string {
 
 // GameReport is one flagship game's live result.
 type GameReport struct {
-	Game          string
-	Families      map[string]int    // family -> items fetched
-	FamilyErrors  map[string]string // family -> first error (when no items)
-	Feeds         []string          // per-feed lines
-	Items         int
-	Stories       int
-	NonSteamPct   float64
-	EvidencePct   float64
-	Merged        int // reports merged into other stories (duplicates suppressed)
-	Sections      map[string]int
-	BeforeYouPlay []string
-	TryToday      []string
-	LatestPatch   string
-	TopVideos     []string
-	Reddit        []string
-	GenMS         int64
+	Game         string
+	Families     map[string]int    // family -> items fetched
+	FamilyErrors map[string]string // family -> first error (when no items)
+	// Feed counts: all fetched, failed with a server or network error,
+	// failed any other way (RC3 CI: 14 of Minecraft's YouTube feeds
+	// answered 503 and the one that answered had nothing current).
+	FeedsTotal, FeedsUpstream, FeedsOtherErr int
+	Feeds                                    []string // per-feed lines
+	Items                                    int
+	Stories                                  int
+	NonSteamPct                              float64
+	EvidencePct                              float64
+	Merged                                   int // reports merged into other stories (duplicates suppressed)
+	Sections                                 map[string]int
+	BeforeYouPlay                            []string
+	TryToday                                 []string
+	LatestPatch                              string
+	TopVideos                                []string
+	Reddit                                   []string
+	GenMS                                    int64
 	// Audit: the intelligence rules this game's live briefing breaks
 	// (briefing.Audit; founder 2026-12-12: every rule, every game).
 	Audit []string
@@ -115,7 +119,13 @@ func Run(ctx context.Context, cat *catalog.Catalog, ids []string, now time.Time)
 				fam := Family(fd)
 				mu.Lock()
 				defer mu.Unlock()
+				rep.FeedsTotal++
 				if err != nil {
+					if upstreamErr.MatchString(err.Error()) {
+						rep.FeedsUpstream++
+					} else {
+						rep.FeedsOtherErr++
+					}
 					if rep.Families[fam] == 0 && rep.FamilyErrors[fam] == "" {
 						rep.FamilyErrors[fam] = err.Error()
 					}
@@ -525,6 +535,11 @@ func (r GameReport) Outage(need int) (bool, string) {
 	// Every family failed with a server or network error (QA v0.95.1-RC3:
 	// Steam News timed out for Skyrim and Terraria, whose only family it
 	// is): an outage, named, not a fault in AFKed.
+	// Most of the game's feeds down upstream, none failing any other way:
+	// what answered can't stand for the game (RC3 CI, Minecraft).
+	if r.Useful == 0 && r.FeedsOtherErr == 0 && r.FeedsTotal > 0 && 2*r.FeedsUpstream >= r.FeedsTotal {
+		return true, fmt.Sprintf("upstream outage, nothing to check: %d of %d feeds down", r.FeedsUpstream, r.FeedsTotal)
+	}
 	if r.Working() == 0 || r.Useful == 0 {
 		if len(r.FamilyErrors) == 0 {
 			return false, ""
