@@ -8,6 +8,12 @@
 
 
 
+## 2027-01-01: Watch data refresh for RC9 (branch watch-data-rc9; QA for the founder approved)
+- Video job run once on `watch-refresh-rc8` (RC8 code, 15 searches, about 1,925 free quota units, CI run 53215534932).
+- The raw snapshot would have cost 5 games videos (Overwatch 2, Deadlock, Call of Duty, GTA V, CS2): the job keeps 16 a game and rotates older ones out, and fresher videos can keep a page at 14 days. So no raw fold.
+- Folded data: every RC8 video kept, the new ones added. Where a game still showed fewer (Deadlock, Call of Duty, GTA V: fresher videos keep Watch at 14 days), its RC8 entry is kept. One new League video titled "Ranking The Most Racist Champion…" left out by hand.
+- Result (RC8 code, QA's cache, same clock): 0 games down; up: ARC Raiders 15→16, Warframe 12→17, Path of Exile 0→1, Marvel Rivals 9→16, steam-3932890 13→14, PUBG 8→11. 1,852 → 1,937 videos in the file. Still 32 games under 8 in the data: the job spent its searches on GTA V, PUBG and League, not the thinnest games. Thin pages are the launch-readiness item in BACKLOG.
+
 ## 2027-01-01: v0.95.2-RC8 (QA RC7 FAIL follow-up)
 - League 11 to 8 and Rocket League 10 to 9 came from the data (videos aging), not the RC7 code: RC6 and RC7 code give the same pages on QA's RC7-time cache. Two filter fixes raise them: Shorts no longer keep Watch at 14 days (Rocket League 12, TFT 8, Marvel Rivals 9, CoD 12), and competitive titles count as informative (League 10).
 - Delta Force Latest update: Dec 30 "New Year Update | Midnight Fireworks…" (the developer's newer named update).
