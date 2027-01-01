@@ -3,6 +3,8 @@ package briefing
 import (
 	"regexp"
 	"strings"
+
+	"afked/internal/sources"
 )
 
 // Sanitize is the one output pass every surface's lines go through
@@ -12,7 +14,7 @@ import (
 // dates), leftover labels ("ADJUSTMENTS:", "Blizzard News World of
 // Warcraft ."), stray ". .", and cut-off fragments ("…" mid-sentence).
 func Sanitize(line string) (string, bool) {
-	t := FixTypos(strings.TrimSpace(line))
+	t := sources.FixClock(FixTypos(strings.TrimSpace(line)))
 	// A change with its subject lost ("→ Reduced the stamina…") or a name
 	// cut out of the sentence ("has been released for . This patch aims to
 	// bring support the , …") says nothing (tester P0, 2026-12-13).
@@ -24,7 +26,7 @@ func Sanitize(line string) (string, bool) {
 	t = reReportedBy.ReplaceAllString(t, "")
 	t = reTimeAt.ReplaceAllString(t, "")
 	t = reISOStamp.ReplaceAllString(t, "")
-	t = reClock.ReplaceAllString(t, " ")
+	t = stripClocks(t)
 	t = reFeedLabel.ReplaceAllString(t, "")
 	t = reDotDot.ReplaceAllString(t, ".")
 	t = strings.TrimSpace(reSpaces.ReplaceAllString(t, " "))
@@ -43,7 +45,7 @@ var (
 	reISOStamp  = regexp.MustCompile(`\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?Z?\.?`)
 	reClock     = regexp.MustCompile(`(^|\s)\d{1,2}:\d{2}:\d{2}(\s|$)`)
 	reFeedLabel = regexp.MustCompile(`(?i)^(blizzard news (world of warcraft|overwatch|diablo)\s*\.?|adjustments:|reported by \d+ sources:[^.]*\.?)\s*`)
-	reDotDot    = regexp.MustCompile(`\s*\.\s+\.`)
+	reDotDot    = regexp.MustCompile(`[\s\x{a0}]*\.[\s\x{a0}]+\.`)
 	reSpaces    = regexp.MustCompile(`\s{2,}`)
 	// Tester P1, 2026-12-13 (one sanitizer on every surface).
 	reBareArrow   = regexp.MustCompile(`^(→|->|⇒|➔)`)
@@ -108,3 +110,23 @@ var reTypo = func() *regexp.Regexp {
 	}
 	return regexp.MustCompile(`(?i)\b(` + strings.Join(ws, "|") + `)\b`)
 }()
+
+// stripClocks drops video timestamps ("01:02:06") but keeps a time of day
+// ("at 02:00:00 (UTC)", QA v0.95.2-RC6: Marvel Rivals read "at (UTC). .").
+func stripClocks(t string) string {
+	out, last := strings.Builder{}, 0
+	for _, m := range reClock.FindAllStringIndex(t, -1) {
+		before := strings.ToLower(strings.TrimSpace(t[:m[0]]))
+		after := strings.TrimSpace(t[m[1]:])
+		if strings.HasSuffix(before, " at") || before == "at" || reZoneNext.MatchString(after) {
+			continue
+		}
+		out.WriteString(t[last:m[0]])
+		out.WriteString(" ")
+		last = m[1]
+	}
+	out.WriteString(t[last:])
+	return out.String()
+}
+
+var reZoneNext = regexp.MustCompile(`^\(?(UTC|GMT|PT|PST|PDT|ET|EST|EDT|CET|CEST|BST|JST|KST|AEDT|server time)\b`)

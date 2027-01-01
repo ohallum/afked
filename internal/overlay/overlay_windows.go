@@ -2805,7 +2805,9 @@ func (o *Overlay) animate() {
 		o.st.ReadyT = time.Since(o.readyAt).Seconds()
 	}
 	if o.st.Ready && layout.LoadingDone(o.st) {
-		o.fadeFrom = o.L
+		// The briefing fades in on an empty panel, never over the loading
+		// screen's logo, text and bar (QA v0.95.2-RC4..RC6).
+		o.fadeFrom = layout.EmptyPanel(o.L)
 		o.loading = false
 		o.b = *o.readyPending
 		o.readyPending = nil

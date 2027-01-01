@@ -47,7 +47,7 @@ func Relevant(cat *catalog.Catalog, key, edition string, chosen []string, items 
 			// Rocket League's patch credited "Steam News", not Psyonix).
 			it.Source = g.Developer + " on Steam"
 		}
-		it.Summary = TidyExcerpt(it.Summary)
+		it.Summary = TidyDots(FixClock(TidyExcerpt(it.Summary)))
 		if catalog.Unsafe(it.Title) || prof.Excludes(it.Title) {
 			continue
 		}

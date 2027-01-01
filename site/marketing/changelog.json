@@ -13,7 +13,7 @@
    },
    {
     "kind": "fix",
-    "text": "The loading screen gives way to your briefing the moment it reaches 100%"
+    "text": "The loading screen gives way to your briefing the moment it reaches 100%, with nothing of it left over the briefing"
    },
    {
     "kind": "fix",
@@ -22,6 +22,14 @@
    {
     "kind": "fix",
     "text": "Excerpts end on a full sentence or a clean cut, never on a dangling word"
+   },
+   {
+    "kind": "fix",
+    "text": "Times of day in patch notes stay readable, like 02:00:00 (UTC)"
+   },
+   {
+    "kind": "fix",
+    "text": "A patch notes page that adds new builds shows when it was last updated (Diablo IV)"
    },
    {
     "kind": "fix",

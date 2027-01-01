@@ -963,7 +963,7 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 			Op{Kind: OpText, X: ip + lw + 14, Y: y + 2, Text: "UPDATED", Font: FontBadge, Color: T.AccentSoft},
 		)
 	}
-	when := "Released " + briefing.Ago(p.Published, now)
+	when := patchWhen(p, now)
 	ops = append(ops, Op{Kind: OpText, X: w - ip - m.Width(when, FontSmall), Y: y + 2, Text: when, Font: FontSmall, Color: T.Text2})
 	y += 30
 	tw := w - 2*ip
@@ -1568,7 +1568,7 @@ func patchSummaryCard(m Measurer, b briefing.Briefing, st UIState, w float64, no
 			Op{Kind: OpRoundRect, X: ip + lw + 8, Y: y, W: nw, H: 20, Radius: 4, Fill: Mix(T.Success, bg, 0.2)},
 			Op{Kind: OpText, X: ip + lw + 14, Y: y + 2, Text: "NEW", Font: FontBadge, Color: T.Success})
 	}
-	when := "Released " + briefing.Ago(p.Published, now)
+	when := patchWhen(p, now)
 	ops = append(ops, Op{Kind: OpText, X: w - ip - m.Width(when, FontSmall), Y: y + 2, Text: when, Font: FontSmall, Color: T.Text2})
 	y += 30
 	tw := w - 2*ip
@@ -1844,3 +1844,13 @@ func factLines(t string) int {
 }
 
 var reHasValue = regexp.MustCompile(`\d`)
+
+// patchWhen: "Released Nov 24, 2026", or "Updated Dec 15, 2026" when a living
+// patch-notes page added a build since (QA v0.95.2-RC5/RC6: Diablo IV's
+// Patch Notes said Nov 24 while Discover's latest patch was Dec 15).
+func patchWhen(p *briefing.Story, now time.Time) string {
+	if d := briefing.PatchDate(p); d.Sub(p.Published) > 24*time.Hour {
+		return "Updated " + briefing.Ago(d, now)
+	}
+	return "Released " + briefing.Ago(p.Published, now)
+}

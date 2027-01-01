@@ -29,4 +29,12 @@ func TestOtherEditionVideos(t *testing.T) {
 			t.Errorf("%q on %s: drop=%v, want %v", c.title, c.game, got, c.drop)
 		}
 	}
+	// QA v0.95.2-RC6: the edition as a hashtag.
+	hv := sources.Item{Kind: "video", Title: "700k Scar-H Phantom Blade Hacker build - Delta Force #deltaforcemobile", URL: "https://www.youtube.com/watch?v=x"}
+	if !OtherEdition(hv, "Delta Force") {
+		t.Error("#deltaforcemobile kept on Delta Force")
+	}
+	if OtherEdition(sources.Item{Kind: "video", Title: "Best Scar-H build #deltaforce #fps", URL: "https://www.youtube.com/watch?v=y"}, "Delta Force") {
+		t.Error("#deltaforce is the PC game")
+	}
 }

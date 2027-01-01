@@ -8,6 +8,13 @@
 
 
 
+## 2027-01-01: v0.95.2-RC7 (QA RC6 FAIL follow-up)
+- Loading: the briefing fades in on an empty panel, never over the loading frame's logo, text and bar (RC6 only shortened the hold; the crossfade still started from the loading frame).
+- Delta Force "#deltaforcemobile" dropped from the shipped file (edition hashtags).
+- Marvel Rivals' "at 02 : 00 : 00 (UTC). ." now reads "at 02:00:00 (UTC)." (the video-timestamp rule had eaten it). Diablo IV Patch Notes: "Updated Dec 15, 2026". Warframe: "Rauta Prime" and "Vitrica Prime" are separate picks.
+- Call of Duty 15 to 12 and TFT 10 to 9: RC5 and RC6 code produce identical Watch lists on QA's RC6-time cache, so the change is in the data between the passes, not the code.
+- No source in QA's cache states League 27.01's date or Midwinter Blight's end, so neither is shown.
+
 ## 2027-01-01: v0.95.2-RC6 (QA RC5 FAIL follow-up)
 - Loading ends the moment its bar reads 100% and the briefing fades in over 200 ms (QA: Call of Duty held "Update Complete. 100%" and faded it over the briefing).
 - Latest update: the newest article about the running season or event (Fortnite: Destructoid's Dec 31 Winterfest Infinite Hours). Sales articles and tournaments excluded (GTA 6). Overwatch 2's own Dec 22 event video is back: "PlayOverwatch" had been read as another game's channel.

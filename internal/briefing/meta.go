@@ -249,7 +249,7 @@ func MetaFor(b Briefing) MetaBrief {
 			top := reTopN.MatchString(v.Title)
 		chapters:
 			for _, ch := range v.Chapters {
-				ws := sources.ChapterWeapons(ch.Title, top)
+				ws := splitVariants(sources.ChapterWeapons(ch.Title, top))
 				for _, w := range ws {
 					// One ordinary word makes the chapter a list of kinds
 					// ("Weapon & Companion Builds"), not of names.
@@ -353,12 +353,31 @@ func cleanPickName(n string) string {
 	if n == "" {
 		return n
 	}
+	// Two named items back to back read as one ("Rauta Prime Vitrica Prime",
+	// QA v0.95.2-RC4..RC6, Warframe): "Rauta Prime & Vitrica Prime".
+	n = reTwoVariants.ReplaceAllString(n, "$1 & $2")
 	r := []rune(n)
 	if r[0] >= 'a' && r[0] <= 'z' {
 		r[0] -= 'a' - 'A'
 	}
 	return string(r)
 }
+
+// splitVariants: "Rauta Prime Vitrica Prime" from a chapter is two picks
+// (QA v0.95.2-RC4..RC6, Warframe).
+func splitVariants(ws []string) []string {
+	var out []string
+	for _, w := range ws {
+		if m := reTwoVariants.FindStringSubmatch(w); m != nil && strings.TrimSpace(w) == m[0] {
+			out = append(out, m[1], m[2])
+			continue
+		}
+		out = append(out, w)
+	}
+	return out
+}
+
+var reTwoVariants = regexp.MustCompile(`\b(\p{Lu}[\p{L}'-]+ (?:Prime|Wraith|Vandal|Umbra))\s+(\p{Lu}[\p{L}'-]+ (?:Prime|Wraith|Vandal|Umbra))\b`)
 
 var (
 	reTopN      = regexp.MustCompile(`(?i)\btop\s*\d{1,2}\b`)

@@ -371,3 +371,14 @@ func LoadingFor(b briefing.Briefing) briefing.Briefing {
 	l := briefing.Briefing{GameKey: b.GameKey, GameName: b.GameName, State: briefing.StateLoading, Animate: true, MyGames: b.MyGames, Resources: b.Resources}
 	return l
 }
+
+// EmptyPanel: the loading screen's panel with nothing on it, for the fade
+// into the briefing (QA v0.95.2-RC4/RC5/RC6: the fade drew the logo,
+// "Update Complete." and the 100% bar over the briefing on Call of Duty,
+// Counter-Strike 2 and Apex Legends). Only the panel's own fill
+// and border are drawn; the briefing fades in on an empty panel.
+func EmptyPanel(L Layout) Layout {
+	T := Theme
+	return Layout{W: L.W, H: L.H, ViewY: L.ViewY, ViewH: L.ViewH,
+		Panel: []Op{{Kind: OpRoundRect, X: 0, Y: 0, W: L.W, H: L.H, Radius: T.Radius, Fill: T.PanelBg, Border: T.PanelBorder, HasBorder: true}}}
+}

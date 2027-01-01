@@ -3448,9 +3448,22 @@ func otherEdition(it sources.Item, name string, terms []string) bool {
 		if re, err := regexp.Compile(`(?i)\b` + regexp.QuoteMeta(g) + `\s+(mobile|console( edition)?|pocket edition|lite|new state)\b`); err == nil && re.MatchString(t) {
 			return true
 		}
+		// As a hashtag too (QA v0.95.2-RC6: "...Delta Force #deltaforcemobile").
+		if q := squash(g); len(q) >= 3 {
+			for _, tag := range reEdHashtag.FindAllString(t, -1) {
+				if h := strings.ToLower(tag[1:]); strings.HasPrefix(h, q) && reEditionTag.MatchString(h[len(q):]) {
+					return true
+				}
+			}
+		}
 	}
 	return false
 }
+
+var (
+	reEdHashtag  = regexp.MustCompile(`#[\p{L}\p{N}_]+`)
+	reEditionTag = regexp.MustCompile(`^(mobile|console(edition)?|pocketedition|lite|newstate)$`)
+)
 
 var (
 	reEditionWord = regexp.MustCompile(`(?i)\b(mobile|console edition|pocket edition|lite)\b`)

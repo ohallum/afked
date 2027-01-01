@@ -16,12 +16,16 @@ func TestEndCleanly(t *testing.T) {
 		"The Infinite Hours event on Jan. 2 will take place across two separate windows":                                                         "The Infinite Hours event on Jan. 2 will take place across two separate windows",
 		"Horadric Items, Horadric Affixes: Now: +7-10% Vulnerable Damage":                                                                        "Horadric Items, Horadric Affixes: Now: +7-10% Vulnerable Damage",
 		"Both parts of the event end January 31 at 4 p.m":                                                                                        "Both parts of the event end January 31 at 4 p.m.",
-		"Double XP Day goes live on Dec":                       "Double XP Day goes live…",
-		"The cabin is now back in the lobby for every player.": "The cabin is now back in the lobby for every player.",
+		"Double XP Day goes live on Dec":                                     "Double XP Day goes live…",
+		"The servers will be down from 02 : OO : OO (UTC) to 06 : 00 (UTC).": "The servers will be down from 02:00:00 (UTC) to 06:00 (UTC).",
+		"The cabin is now back in the lobby for every player.":               "The cabin is now back in the lobby for every player.",
 		"Each Frozen variant keeps its base Sprite's ability while adding an extra perk that improves your chances of pulling Legendary loot from…": "Each Frozen variant keeps its base Sprite's ability while adding an extra perk that improves your chances of pulling Legendary loot…",
 	} {
 		if got := EndCleanly(in); got != want {
 			t.Errorf("EndCleanly(%q)\n got %q\nwant %q", in, got, want)
 		}
+	}
+	if got := TidyDots(FixClock("Available From: January 1st, 2027, at 02 : 00 : 00 (UTC). .")); got != "Available From: January 1st, 2027, at 02:00:00 (UTC). " && got != "Available From: January 1st, 2027, at 02:00:00 (UTC)." {
+		t.Errorf("Marvel Rivals time: got %q", got)
 	}
 }

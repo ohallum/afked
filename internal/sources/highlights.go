@@ -521,6 +521,7 @@ var reChangeLine = regexp.MustCompile(`→|%|^[^.:]{2,60}:\s`)
 // ("The Infinite Hours event on Jan. 2 will take place across two separate
 // windows" stays as it is). A change line ("Damage 8 → 12") is whole.
 func EndCleanly(h string) string {
+	h = FixClock(h)
 	t := strings.TrimSpace(h)
 	cut := false
 	for _, e := range []string{"…", "..."} {
@@ -553,6 +554,24 @@ func EndCleanly(h string) string {
 	}
 	return strings.TrimRight(t, ",;:—– ") + "…"
 }
+
+// FixClock: a time typed with letter O's and loose spaces reads as a time
+// (QA v0.95.2-RC4..RC6, Marvel Rivals: "02 : OO : OO (UTC)" → "02:00:00 (UTC)").
+func FixClock(s string) string {
+	return reLooseClock.ReplaceAllStringFunc(s, func(m string) string {
+		p := reLooseClock.FindStringSubmatch(m)
+		out := p[1] + ":" + strings.ReplaceAll(strings.ToUpper(p[2]), "O", "0")
+		if p[3] != "" {
+			out += ":" + strings.ReplaceAll(strings.ToUpper(p[3]), "O", "0")
+		}
+		return out
+	})
+}
+
+var reLooseClock = regexp.MustCompile(`\b(\d{1,2})\s*:\s*([0-5Oo][0-9Oo])(?:\s*:\s*([0-5Oo][0-9Oo]))?\b`)
+
+// TidyDots: "(UTC). ." → "(UTC)." (Marvel Rivals, QA v0.95.2-RC6).
+func TidyDots(s string) string { return reDots.ReplaceAllString(s, ". ") }
 
 // reClockTail: a time of day at the very end ("4 p.m").
 var reClockTail = regexp.MustCompile(`(?i)\b\d{1,2}(:\d\d)?\s*[ap]\.m$`)
