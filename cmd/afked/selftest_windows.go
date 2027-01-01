@@ -438,6 +438,12 @@ func runSelfTest(outDir string) int {
 		ov.Hide()
 		pumpFor(300 * time.Millisecond)
 		check("overlay window", visible && !stoleFocus, "visible=%v, took focus=%v (foreground before: %#x)", visible, stoleFocus, fg)
+		// 4a. v0.95.2-RC7: a normal refresh completes into the briefing with
+		// nothing of the loading screen over it, theme switches included.
+		lfOK, lfDetail := loadFadeProof(ov, now, outDir)
+		check("loading fade", lfOK, "%s", lfDetail)
+		ov.Hide()
+		pumpFor(300 * time.Millisecond)
 	}
 
 	// 4b. Network: real game art into the image cache (Steam header, CS2).

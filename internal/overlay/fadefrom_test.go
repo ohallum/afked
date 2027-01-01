@@ -25,3 +25,29 @@ func TestLoadingCompletionFadesFromAnEmptyPanel(t *testing.T) {
 		t.Fatal("loading completion must fade from layout.EmptyPanel(o.L), not the loading frame")
 	}
 }
+
+// Founder, 2027-01-01: does the seasonal theme switch (Christmas → New
+// Year's Fireworks, Fireworks → Frostbite) re-show the loading screen or
+// cancel or restart its fade? The two places a theme is applied
+// (logoSync, fireFrame) must never touch the loading or fade state, or
+// show anything. The self-test proves it on real Windows ("loading fade").
+func TestThemeSwitchLeavesLoadingAndFadeAlone(t *testing.T) {
+	src, err := os.ReadFile("overlay_windows.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(src)
+	for _, fn := range []string{"func (o *Overlay) logoSync()", "func (o *Overlay) fireFrame() bool", "func (o *Overlay) relayout()"} {
+		i := strings.Index(s, fn)
+		if i < 0 {
+			t.Fatalf("%s not found", fn)
+		}
+		j := strings.Index(s[i:], "\n}\n")
+		body := s[i : i+j]
+		for _, bad := range []string{"o.loading =", "o.loading,", "o.fading =", "o.fading,", "o.fadeStart =", "o.fadeStart,", "o.readyPending", "o.readyAt", "o.fadeFrom =", "o.show(", "o.quickFade(", "LoadingFor("} {
+			if strings.Contains(body, bad) {
+				t.Errorf("%s touches %q: a theme change must not restart or hold the loading screen", fn, bad)
+			}
+		}
+	}
+}

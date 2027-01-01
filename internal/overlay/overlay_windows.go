@@ -180,19 +180,21 @@ type Callbacks struct {
 
 // Overlay implements app.UI. Show/Update/Hide are safe from any goroutine.
 type Overlay struct {
-	labSrc        *briefing.Briefing // Build Lab: the picked game's saved briefing (guarded by mu)
-	xpBar         barAnim            // the XP bar's fill animation
-	iconsLoading  atomic.Bool        // talent icons being fetched
-	fireOn        bool               // AFKed Inferno flames running
-	paintTop      float64            // this paint's rows (device px): ops outside are skipped
-	paintBottom   float64
-	fireStart     time.Time // their clock
-	CB            Callbacks
-	Lab           LabCallbacks
-	Arcade        ArcadeCallbacks
-	arcadeLast    time.Time // the Arcade's last frame
-	arcadeCapture bool      // the Arcade holds the mouse (a drag or a held button)
-	xpu           xpUI
+	labSrc         *briefing.Briefing // Build Lab: the picked game's saved briefing (guarded by mu)
+	xpBar          barAnim            // the XP bar's fill animation
+	iconsLoading   atomic.Bool        // talent icons being fetched
+	fireOn         bool               // AFKed Inferno flames running
+	paintTop       float64            // this paint's rows (device px): ops outside are skipped
+	paintBottom    float64
+	fireStart      time.Time        // their clock
+	oldFadeForTest bool             // self-test only: fade from the loading frame (pre-RC7)
+	logoNow        func() time.Time // the calendar the seasonal logo follows (nil: the real clock; the self-test sets it)
+	CB             Callbacks
+	Lab            LabCallbacks
+	Arcade         ArcadeCallbacks
+	arcadeLast     time.Time // the Arcade's last frame
+	arcadeCapture  bool      // the Arcade holds the mouse (a drag or a held button)
+	xpu            xpUI
 	// Logf records when the window really reaches the screen (founder
 	// debug 2026-12-09: the log must answer "did it come up?"). nil = off.
 	Logf func(format string, args ...any)
@@ -2651,6 +2653,13 @@ func (o *Overlay) paint() {
 		o.paintTop, o.paintBottom = 0, float64(h)
 	}
 	defer func() { o.paintTop, o.paintBottom = 0, 0 }()
+	o.compose(dc, dc, w, h)
+}
+
+// compose draws what the window shows now into dst (the window's DC, or a
+// bitmap for the self-test's frame captures): the layout, and during a
+// fade the frame it fades from underneath. ref makes the scratch bitmaps.
+func (o *Overlay) compose(dst, dc uintptr, w, h int32) {
 	mem := winapi.CreateCompatibleDC(dc)
 	bmp := winapi.CreateCompatibleBitmap(dc, w, h)
 	old := winapi.SelectObject(mem, bmp)
@@ -2678,13 +2687,13 @@ func (o *Overlay) paint() {
 		o.paintTo(mem2, w, h)
 		o.L = cur
 		winapi.AlphaBlend(mem2, w, h, mem, uint8(t*255))
-		winapi.BitBlt(dc, 0, 0, w, h, mem2)
+		winapi.BitBlt(dst, 0, 0, w, h, mem2)
 		winapi.SelectObject(mem2, old2)
 		winapi.DeleteObject(bmp2)
 		winapi.DeleteDC(mem2)
 		return
 	}
-	winapi.BitBlt(dc, 0, 0, w, h, mem)
+	winapi.BitBlt(dst, 0, 0, w, h, mem)
 }
 
 // fadeDur: the briefing's gentle fade-in after the loading screen (founder:
@@ -2808,6 +2817,9 @@ func (o *Overlay) animate() {
 		// The briefing fades in on an empty panel, never over the loading
 		// screen's logo, text and bar (QA v0.95.2-RC4..RC6).
 		o.fadeFrom = layout.EmptyPanel(o.L)
+		if o.oldFadeForTest {
+			o.fadeFrom = o.L // the self-test's control run: RC6's fade, to show its check catches it
+		}
 		o.loading = false
 		o.b = *o.readyPending
 		o.readyPending = nil
@@ -4014,7 +4026,7 @@ func (o *Overlay) xpFrames() bool {
 // hidden, or Windows' reduced motion: no frames (founder brief,
 // 2026-12-14). Reuses the Inferno timer (~12 fps).
 func (o *Overlay) logoSync() {
-	o.st.Logo = layout.ActiveLogo(o.st, time.Now())
+	o.st.Logo = layout.ActiveLogo(o.st, o.logoClock())
 	if !o.logoLive() || winapi.ReduceMotion() {
 		o.fireOn = false
 		o.st.FireT = 0.6 // one still frame
@@ -4039,7 +4051,7 @@ func (o *Overlay) logoLive() bool {
 
 // fireFrame: one logo frame; false stops the timer.
 func (o *Overlay) fireFrame() bool {
-	logo := layout.ActiveLogo(o.st, time.Now()) // a new day can bring a new theme
+	logo := layout.ActiveLogo(o.st, o.logoClock()) // a new day can bring a new theme
 	if logo != o.st.Logo {
 		o.st.Logo = logo
 		o.relayout()
@@ -4064,4 +4076,66 @@ func (o *Overlay) fireFrame() bool {
 	x, y, w, h := o.L.Logo.Box()
 	winapi.InvalidateArea(o.hwnd, int32(math.Floor(x*S)), int32(math.Floor(y*S)), int32(math.Ceil((x+w)*S)), int32(math.Ceil((y+h)*S)))
 	return true
+}
+
+func (o *Overlay) logoClock() time.Time {
+	if o.logoNow != nil {
+		return o.logoNow()
+	}
+	return time.Now()
+}
+
+// SetLogoClock: the self-test's calendar for the seasonal logo, to switch
+// themes (Christmas → Fireworks at midnight) while loading completes.
+// Call it on the window's thread. nil returns to the real clock.
+func (o *Overlay) SetLogoClock(now func() time.Time) { o.logoNow = now }
+
+// SetOldFadeForTest: the self-test's control run. true fades into the
+// briefing from the loading frame, as v0.95.2-RC6 did, so the check can
+// show it detects the loading screen showing through. Never set in use.
+func (o *Overlay) SetOldFadeForTest(on bool) { o.oldFadeForTest = on }
+
+// FrameState: what the window is doing, for the self-test.
+type FrameState struct {
+	Loading, Fading bool
+	FadeT           float64 // 0..1 through the fade
+	Logo            string
+	FadeFromOps     int // what the fade starts from: drawing ops beyond the bare panel
+}
+
+// CaptureFrame composes exactly what WM_PAINT would put on screen now
+// (the briefing, and mid-fade the frame under it) into an image, with the
+// window's state. Self-test only: proves on real Windows that nothing of
+// the loading screen is drawn once it reaches 100% (QA v0.95.2-RC4..RC6).
+func (o *Overlay) CaptureFrame() (*image.RGBA, FrameState) {
+	fs := FrameState{Loading: o.loading, Fading: o.fading, Logo: o.st.Logo}
+	if o.fading {
+		fs.FadeT = math.Min(1, float64(time.Since(o.fadeStart))/float64(o.fadeLength()))
+		f := o.fadeFrom
+		fs.FadeFromOps = len(f.Header) + len(f.Content) + len(f.Footer) + len(f.Top)
+		if len(f.Panel) > 1 {
+			fs.FadeFromOps += len(f.Panel) - 1
+		}
+	}
+	w, h := o.size[0], o.size[1]
+	if w <= 0 || h <= 0 {
+		return nil, fs
+	}
+	screen := winapi.GetDC(0)
+	defer winapi.ReleaseDC(0, screen)
+	dst := winapi.CreateCompatibleDC(screen)
+	bmp := winapi.CreateCompatibleBitmap(screen, w, h)
+	old := winapi.SelectObject(dst, bmp)
+	o.paintTop, o.paintBottom = 0, float64(h)
+	o.compose(dst, screen, w, h)
+	o.paintTop, o.paintBottom = 0, 0
+	winapi.SelectObject(dst, old)
+	bgra := winapi.BitmapPixels(dst, bmp, w, h)
+	winapi.DeleteObject(bmp)
+	winapi.DeleteDC(dst)
+	img := image.NewRGBA(image.Rect(0, 0, int(w), int(h)))
+	for i := 0; i+3 < len(bgra) && i+3 < len(img.Pix); i += 4 {
+		img.Pix[i], img.Pix[i+1], img.Pix[i+2], img.Pix[i+3] = bgra[i+2], bgra[i+1], bgra[i], 255
+	}
+	return img, fs
 }
