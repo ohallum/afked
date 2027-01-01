@@ -165,6 +165,14 @@ func shareEnd(m Measurer, b briefing.Briefing, st UIState, w float64) ([]Op, flo
 		ops = append(ops, o...)
 		endHits = append(endHits, eh...)
 	}
+	// The share card closes one game's briefing a day (QA v0.95.2-RC3/RC4:
+	// it closed every briefing); the caught-up ending stays on all.
+	if b.HideShareEnd {
+		if b.NewsCount() == 0 {
+			return nil, 0, nil
+		}
+		return ops, y + 8, endHits
+	}
 	center(f.Share.Headline, FontHeadline, T.Text, 2)
 	y += 2
 	center(f.Share.Subtitle, FontSmall, T.Text2, 2)

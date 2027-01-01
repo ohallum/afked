@@ -20,3 +20,17 @@ func TestMergeBeforeNow(t *testing.T) {
 		t.Errorf("different changes merged: %q", got)
 	}
 }
+
+// QA v0.95.2-RC4: the merged Necromancer line still ended "…reduced by…":
+// the new text was cut off in the cache inside a clause the old text shares.
+// That clause goes from both; the missing value is never filled in.
+func TestMergeBeforeNowDropsSharedCut(t *testing.T) {
+	got := MergeBeforeNow([]string{
+		"Necromancer: Before: Your Critical Strike Chance is increased by 5%, but the amount of Skirmishers you can Summon is reduced by 50%",
+		"Necromancer: Now: You gain 5% Critical Strike Chance and 10% Attack Speed, but the amount of Skirmishers you can Summon is reduced by…",
+	})
+	want := "Necromancer: Your Critical Strike Chance is increased by 5% → You gain 5% Critical Strike Chance and 10% Attack Speed"
+	if len(got) != 1 || got[0] != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}

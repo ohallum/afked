@@ -827,6 +827,7 @@ func (a *App) buildCore(g detect.Game, base *store.GameState, items []sources.It
 	})
 	b.LoadingIntro, b.LoadingPhrases, b.NewGame = cp.Intro, cp.Phrases, newGame
 	b.Footer = a.footerLocked(g.Key)
+	b.HideShareEnd = !a.shareEndTodayLocked(g.Key)
 	b.Unrecognised = g.SteamAppID == 0 && !a.hasSource(g)
 	if a.CatalogGame != nil {
 		// A game the catalog knows is never "Not the right game?" (v0.71
@@ -3202,6 +3203,17 @@ func (a *App) pickFooterLocked(key string) {
 	c := personality.Footers().PickFooter(key, a.tagsLocked(key), a.state.RecentFooter, nil)
 	a.state.RecentFooter = personality.Remember(a.state.RecentFooter, c.IDs, 40)
 	a.footers[key] = c
+}
+
+// shareEndTodayLocked: this game's briefing ends with the share card: the
+// first game opened today, and that game again for the rest of the day.
+func (a *App) shareEndTodayLocked(key string) bool {
+	day := a.Now().Format("2006-01-02")
+	if a.state.ShareEndDay != day {
+		a.state.ShareEndDay, a.state.ShareEndGame = day, key
+		return true
+	}
+	return a.state.ShareEndGame == key
 }
 
 func (a *App) footerLocked(key string) personality.FooterCopy {

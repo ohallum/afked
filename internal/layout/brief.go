@@ -624,7 +624,7 @@ func edgeCard(m Measurer, b briefing.Briefing, st UIState, w float64, now time.T
 	}
 	y += 4
 	if e.What != "" && !strings.EqualFold(e.What, e.Headline) {
-		for _, ln := range Wrap(m, e.What, FontBody, w-2*ip, 2) {
+		for _, ln := range Wrap(m, e.What, FontBody, w-2*ip, factLines(e.What)) {
 			ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: T.Text})
 			y += lineH(FontBody)
 		}

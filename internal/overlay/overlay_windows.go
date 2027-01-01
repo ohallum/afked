@@ -704,6 +704,10 @@ func (o *Overlay) show(b briefing.Briefing, keepScroll bool) {
 			}
 			o.loading, o.loadShownAt, o.loadFrac, o.readyPending = true, time.Now(), 0, nil
 			o.st = layout.UIState{Expanded: map[int]bool{}, ReduceMotion: winapi.ReduceMotion()}
+			// A wheel glide from the briefing ends here: the loading
+			// screen doesn't scroll (QA v0.95.2-RC4).
+			winapi.KillTimer(o.hwnd, glideID)
+			o.gliding, o.scrolling = false, false
 		}
 		o.b = b
 		was := o.visible
@@ -2255,7 +2259,8 @@ func wndProc(hwnd, msg, w, l uintptr) (ret uintptr) {
 		}
 		if w == glideID {
 			d := o.glideTo - o.st.Scroll
-			if math.Abs(d) < 0.5 {
+			if glideStops(o.st.Scroll, o.glideTo, o.L.MaxScroll) {
+				o.glideTo = layout.Clamp(o.glideTo, 0, o.L.MaxScroll)
 				winapi.KillTimer(hwnd, glideID)
 				o.setScroll(o.glideTo)
 				o.gliding, o.scrolling = false, false
@@ -2339,6 +2344,9 @@ func wndProc(hwnd, msg, w, l uintptr) (ret uintptr) {
 					winapi.SetTimer(hwnd, discordID, 150) // follow it closely while behind it
 				}
 			}
+		}
+		if w == timerID && loadWatchdog(o.visible, o.loading, o.fading) {
+			winapi.SetTimer(hwnd, animID, 33) // never a frozen loading frame
 		}
 		if o.visible {
 			// Keep above games that create their window after we appear,

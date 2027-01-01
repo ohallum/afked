@@ -129,7 +129,11 @@ func Quantify(f Fact) Change {
 		c.Unit = strings.ToLower(firstNonEmpty(m[2], m[4]))
 		c.Pct = (c.To - c.From) / math.Abs(c.From) * 100
 		c.Numeric = true
-	} else if m := reByPct.FindStringSubmatch(f.Text); m != nil {
+	} else if m := reByPct.FindStringSubmatch(f.Text); m != nil && !mixedByPct(f.Text) && !strings.Contains(f.Text, "→") {
+		// One "by N%" per change: two going different ways ("Critical
+		// Strike Chance is increased by 5%, but the amount of Skirmishers
+		// you can Summon is reduced by 50%") are not one number (QA
+		// v0.95.2-RC4: Diablo IV read "Necromancer: (−50%)").
 		p := num(m[1])
 		// Sized by rank ("Ranks 1-3 increased by 30% and Rank 4 by 15%"):
 		// the largest, said as "up to" (founder, 2026-12-12: the catch-up
@@ -348,4 +352,30 @@ func verbAt(re *regexp.Regexp, t string) []int {
 		return loc
 	}
 	return nil
+}
+
+// mixedByPct: "by N%" changes going different ways in one line.
+func mixedByPct(t string) bool {
+	// "You gain 20% Damage Reduction, but the amount of Cold Mages you can
+	// Summon is reduced by 50%": a trade-off, a percent on each side.
+	if i := strings.Index(t, " but "); i > 0 && rePctAny.MatchString(t[:i]) && rePctAny.MatchString(t[i:]) {
+		return true
+	}
+	locs := reByPct.FindAllStringIndex(t, -1)
+	if len(locs) < 2 {
+		return false
+	}
+	up, down := false, false
+	for _, l := range locs {
+		from := l[0] - 30
+		if from < 0 {
+			from = 0
+		}
+		if reLess.MatchString(t[from:l[0]]) {
+			down = true
+		} else {
+			up = true
+		}
+	}
+	return up && down
 }

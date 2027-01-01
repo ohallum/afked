@@ -849,7 +849,7 @@ func sectionCard(m Measurer, b briefing.Briefing, sec Section, idx []int, w floa
 		if e := s.EndsIn(now); e != "" && s.Section == intel.Events {
 			line = e + " · " + line
 		}
-		for k, ln := range Wrap(m, line, FontBody, w-2*ip-dot-14, 2) {
+		for k, ln := range Wrap(m, line, FontBody, w-2*ip-dot-14, factLines(line)) {
 			if k == 0 {
 				ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: mark, Font: FontBody, Color: mc})
 			}
@@ -995,7 +995,7 @@ func latestPatchCard(m Measurer, b briefing.Briefing, st UIState, w float64, now
 			if k == 0 {
 				f, col = Font{Size: FontBody.Size, Line: FontBody.Line, Weight: 600}, T.Text
 			}
-			for j, ln := range Wrap(m, line, f, tw2-14, 2) {
+			for j, ln := range Wrap(m, line, f, tw2-14, factLines(line)) {
 				if j == 0 && k > 0 {
 					ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "•", Font: f, Color: T.AccentSoft})
 				}
@@ -1585,7 +1585,7 @@ func patchSummaryCard(m Measurer, b briefing.Briefing, st UIState, w float64, no
 			if k == 0 {
 				f = Font{Size: FontBody.Size, Line: FontBody.Line, Weight: 600}
 			}
-			for j, ln := range Wrap(m, line, f, tw-14, 2) {
+			for j, ln := range Wrap(m, line, f, tw-14, factLines(line)) {
 				if j == 0 && k > 0 {
 					ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "•", Font: f, Color: T.AccentSoft})
 				}
@@ -1833,11 +1833,14 @@ func pageStories(b briefing.Briefing, groups [][]int, tab int, filter string) []
 	return tabIdx
 }
 
-// factLines: a change with its old and new value gets a third line, so the
-// new value is never the part cut off (QA v0.95.2-RC3, Diablo IV).
+// factLines: a change line is never cut off: it wraps as far as it needs
+// (QA v0.95.2-RC4, Diablo IV's Necromancer lines, cut at two and three).
+// Source text is at most 200 characters, so six lines always hold it.
 func factLines(t string) int {
-	if strings.Contains(t, "→") {
-		return 3
+	if strings.Contains(t, "→") || reHasValue.MatchString(t) {
+		return 6
 	}
 	return 2
 }
+
+var reHasValue = regexp.MustCompile(`\d`)

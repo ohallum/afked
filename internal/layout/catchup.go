@@ -219,7 +219,7 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 			case strings.HasPrefix(r.Why, "Biggest nerf"):
 				wc = T.Danger
 			}
-			for _, ln := range Wrap(m, r.Why, FontBody, tw, 2) {
+			for _, ln := range Wrap(m, r.Why, FontBody, tw, factLines(r.Why)) {
 				ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 2, Text: ln, Font: FontBody, Color: wc})
 				y += lineH(FontBody)
 			}
@@ -230,7 +230,7 @@ func catchUpCard(m Measurer, b briefing.Briefing, rows []briefing.CatchRow, st U
 		// a closed row that isn't a summary carries its first key line.
 		sayOnce(st, r.Text)
 		if d := strings.TrimPrefix(strings.TrimPrefix(firstOr(r.Detail), "▲ "), "▼ "); !open && r.Why == "" && len(r.Detail) > 0 && !reDistilled.MatchString(r.Text) && !strings.HasPrefix(r.Text, "▲") && !strings.HasPrefix(r.Text, "▼") && sayOnce(st, d) {
-			for _, ln := range Wrap(m, d, FontBody, tw, 2) {
+			for _, ln := range Wrap(m, d, FontBody, tw, factLines(d)) {
 				ops = append(ops, Op{Kind: OpText, X: tx, Y: y + 2, Text: ln, Font: FontBody, Color: T.Text2})
 				y += lineH(FontBody)
 			}

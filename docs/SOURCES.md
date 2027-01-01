@@ -81,6 +81,7 @@ Every row marked ✅ has an entry in `internal/sources/registry.go` (terms URL, 
 |---|---|---|
 | Old School RuneScape news RSS (Jagex, official) | ✅ 10 items | `secure.runescape.com/m=news/latest_news.rss?oldschool=true` |
 | Dexerto GTA category feed | ✅ | press, filtered by the cross-game gate |
+| GamesRadar+ Fortnite tag feed (2026-12-31) | ✅ valid RSS 2.0, "Latest from GamesRadar+ in Fortnite", items Dec 7–18 | `gamesradar.com/feeds/tag/fortnite/`: the publisher's own per-tag feed of an already-approved press source (QA v0.95.2-RC4, founder 2026-12-31: "Fortnite sources: yes… only officially published feeds"). Press, filtered by the cross-game gate; attribution and link as for every press item. Dot Esports' 403 is not worked around. |
 | Minecraft.net community-content RSS | ⏸ blocked | returns an HTML page to automated clients: needs a supported endpoint or permission |
 | Facepunch Rust blog RSS | ⏸ blocked | `rust.facepunch.com/rss/blog` returned no items; Rust's official updates still arrive through Steam News |
 | Reddit from CI | ⚠️ HTTP 429 from data-centre IPs | works from home PCs (founder's self-test). Commercial use still needs Reddit API approval before public release (ROADMAP) |

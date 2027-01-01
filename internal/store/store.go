@@ -360,6 +360,11 @@ type State struct {
 	RecentPhrases []string `json:"recentPhrases,omitempty"`
 	// RecentFooter: end-of-brief and share copy IDs shown lately.
 	RecentFooter []string `json:"recentFooter,omitempty"`
+	// ShareEndDay, ShareEndGame: the local day and game whose briefing
+	// last ended with the share card. It shows on one game a day (QA
+	// v0.95.2-RC3/RC4: the referral card closed every briefing).
+	ShareEndDay  string `json:"shareEndDay,omitempty"`
+	ShareEndGame string `json:"shareEndGame,omitempty"`
 	// Sponsorship: local-only partner measurement (docs/SPONSORSHIP.md).
 	// Never sent anywhere; reporting off the PC needs founder approval.
 	Sponsorship map[string]*SponsorStats `json:"sponsorship,omitempty"`

@@ -742,7 +742,7 @@ func bigPicture(m Measurer, lines []string, w float64) ([]Op, float64) {
 	ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: "Quick recap of what matters most.", Font: FontMeta, Color: T.Text2})
 	y += lineH(FontMeta) + 8
 	for _, l := range lines {
-		wl := Wrap(m, l, FontBody, tw, 2)
+		wl := Wrap(m, l, FontBody, tw, factLines(l))
 		ops = append(ops,
 			Op{Kind: OpRoundRect, X: ip, Y: y + 2, W: 16, H: 16, Radius: 8, Fill: Mix(T.Success, T.CardHighlight, 0.22)},
 			Op{Kind: OpCheck, X: ip + 4, Y: y + 7, W: 8, H: 6, Color: T.Success},

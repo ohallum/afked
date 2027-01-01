@@ -1054,6 +1054,14 @@
           "max": 15
         },
         {
+          "id": "gamesradar",
+          "name": "GamesRadar+",
+          "url": "https://www.gamesradar.com/feeds/tag/fortnite/",
+          "kind": "press",
+          "role": "site",
+          "max": 15
+        },
+        {
           "id": "epic-fortnite-news",
           "name": "Fortnite (Epic)",
           "url": "https://www.fortnite.com/news",

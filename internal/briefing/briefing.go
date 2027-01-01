@@ -249,6 +249,9 @@ type Briefing struct {
 	// creator's chapter word that is an ordinary word there ("weapon") is
 	// never a build pick (QA v0.95.2-RC3). Not saved.
 	LowerWords map[string]bool `json:"-"`
+	// HideShareEnd: the share card already closed another game's briefing
+	// today (app; QA v0.95.2-RC4). Not saved.
+	HideShareEnd bool `json:"-"`
 	// Loading screen copy (personality engine): an optional first line
 	// ("New game unlocked: X.") then one rotating phrase at a time.
 	LoadingIntro   string
@@ -770,6 +773,14 @@ func build(in Input) Briefing {
 				}
 			}
 			it.Short = sources.IsShortRaw(it) // before the hashtags go
+			// A developer's or publisher's channel that isn't named after
+			// the game speaks for more than one: its videos must be about
+			// this one, as creators' must (QA v0.95.2-RC4: Hello Games'
+			// Stage Fright trailers listed as "2 current videos about No
+			// Man's Sky").
+			if offVideoOtherGame(it, in.GameTerms) || otherEdition(it, in.GameName, in.GameTerms) {
+				continue
+			}
 			named := len(in.GameTerms) > 0 && sources.MentionsAny(it.Title, in.GameTerms)
 			it.Title, it.Summary = sources.TidyCaps(sources.TidyBrackets(sources.TidyMarkers(it.Title))), sources.TidyBrackets(sources.TidyMarkers(it.Summary))
 			if len(it.Highlights) > 0 {
@@ -793,7 +804,7 @@ func build(in Input) Briefing {
 					if sources.NavLine(h) || reBrokenSentence.MatchString(h) {
 						continue // the site's menu, or half a sentence
 					}
-					hl = append(hl, sources.TidyBrackets(h))
+					hl = append(hl, sources.EndCleanly(sources.TidyBrackets(h)))
 				}
 				it.Highlights = sources.MergeBeforeNow(hl)
 			}
@@ -1528,7 +1539,7 @@ var reNotAPatch = regexp.MustCompile(`(?i)\b(anti-?cheat|security|penalt(y|ies)|
 // reBrokenSentence: the tail of a sentence split at an abbreviation
 // ("17, the highly anticipated patch dropped…" from "On Dec. 17, the…";
 // QA v0.95.2-RC3), kept by caches from before the splitter knew them.
-var reBrokenSentence = regexp.MustCompile(`^\s*\d{1,2}(st|nd|rd|th)?,\s+[a-z]`)
+var reBrokenSentence = regexp.MustCompile(`^\s*\d{1,2}(st|nd|rd|th)?,\s+\S`)
 
 // rePressPatch: a press headline about a live update's changes.
 var rePressPatch = regexp.MustCompile(`(?i)\b(patch( notes)?|hotfix(es)?|(new|latest|today's|this week's) update|update (today|\d[\d.]*|v\d[\d.]*)|v\d+\.\d+|balance (patch|changes?)|buffs?|buffed|nerfs?|nerfed|vaulted|unvaulted)\b`)
@@ -1536,7 +1547,7 @@ var rePressPatch = regexp.MustCompile(`(?i)\b(patch( notes)?|hotfix(es)?|(new|la
 // rePressLive: a press headline about an update, season or event that is
 // live now (QA v0.95.2-RC3: Polygon's "Fortnite Winterfest Officially Goes
 // Live", Dec 17, sat under an empty Latest update card).
-var rePressLive = regexp.MustCompile(`(?i)\b((officially )?(goes|went|is|now) live|is (here|out( now)?|back)|out now|kicks? off|has (begun|started|arrived|landed)|(biggest|major|all the) changes|new season (is|has|brings)|season \d+ (is|has|brings|launch)|launch(es|ed) (today|now|with))\b`)
+var rePressLive = regexp.MustCompile(`(?i)\b((officially )?(goes|went|is|now) live|is (here|out( now)?|back)|out now|kicks? off|has (begun|started|arrived|landed)|(biggest|major|all the) changes|new season (is|has|brings)|season \d+ (is|has|brings|launch)|launch(es|ed) (today|now|with)|crossover|collab(oration)?|live event|final boss|boss fight)\b`)
 
 // reNotCurrentUpdate: press that is not the game's live update: leaks and
 // rumours, countdowns to something not out, codes, guides, lists, the shop,
@@ -3371,3 +3382,48 @@ func lowerWords(items []sources.Item) map[string]bool {
 	}
 	return m
 }
+
+// offVideoOtherGame: an official video from a channel not named after the
+// game, whose title and description never name the game.
+func offVideoOtherGame(it sources.Item, terms []string) bool {
+	if len(terms) == 0 || !(it.Kind == "video" || strings.Contains(it.URL, "youtube.com/")) || !(it.Official || it.Role == "official") {
+		return false
+	}
+	ch := it.Channel + " " + it.Source
+	if sources.MentionsAny(ch, terms) {
+		return false
+	}
+	return !sources.MentionsAny(it.Title+" "+it.Summary, terms)
+}
+
+// otherEdition: a video about a separate edition of the game (QA v0.95.2-RC3
+// and RC4: "APEX LEGENDS MOBILE IS BACK!?" on Apex Legends, "Rust Console"
+// on Rust, "PUBG Mobile I BGMI" on PUBG). The catalog game is that edition
+// only when its own name says so.
+func otherEdition(it sources.Item, name string, terms []string) bool {
+	if !(it.Kind == "video" || strings.Contains(it.URL, "youtube.com/")) || reEditionWord.MatchString(name) {
+		return false
+	}
+	t := it.Title
+	if reBGMI.MatchString(t) {
+		return true
+	}
+	for _, g := range append([]string{name, ShortName(name)}, terms...) {
+		if len(g) < 3 {
+			continue
+		}
+		if re, err := regexp.Compile(`(?i)\b` + regexp.QuoteMeta(g) + `\s+(mobile|console( edition)?|pocket edition|lite|new state)\b`); err == nil && re.MatchString(t) {
+			return true
+		}
+	}
+	return false
+}
+
+var (
+	reEditionWord = regexp.MustCompile(`(?i)\b(mobile|console edition|pocket edition|lite)\b`)
+	reBGMI        = regexp.MustCompile(`\bBGMI\b|(?i)\bbattlegrounds mobile\b`)
+)
+
+// OtherEdition: the video is about another edition of the game (Apex
+// Legends Mobile, Rust Console Edition, BGMI), for the quality gate (R33).
+func OtherEdition(it sources.Item, name string) bool { return otherEdition(it, name, nil) }

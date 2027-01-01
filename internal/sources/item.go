@@ -430,7 +430,8 @@ func MergeBeforeNow(hl []string) []string {
 		if i+1 < len(hl) {
 			b, n := reBeforeLine.FindStringSubmatch(hl[i]), reNowLine.FindStringSubmatch(hl[i+1])
 			if b != nil && n != nil && strings.TrimSpace(b[1]) == strings.TrimSpace(n[1]) {
-				out = append(out, b[1]+strings.TrimSpace(b[3])+" → "+strings.TrimSpace(n[3]))
+				bt, nt := dropSharedCut(strings.TrimSpace(b[3]), strings.TrimSpace(n[3]))
+				out = append(out, b[1]+bt+" → "+nt)
 				i++
 				continue
 			}
@@ -438,4 +439,26 @@ func MergeBeforeNow(hl []string) []string {
 		out = append(out, hl[i])
 	}
 	return out
+}
+
+// dropSharedCut: when the new text was cut off ("…") inside a clause the old
+// text also has, the clause goes from both, so no value shows half-cut
+// (QA v0.95.2-RC4, Diablo IV: "…but the amount of Skirmishers you can Summon
+// is reduced by…"). The cut-off value is never filled in from the old text.
+func dropSharedCut(before, now string) (string, string) {
+	if !strings.HasSuffix(now, "…") && !strings.HasSuffix(now, "...") {
+		return before, now
+	}
+	cut := strings.TrimSpace(strings.TrimRight(now, ".…"))
+	for _, sep := range []string{", but ", "; ", ", and ", ", while ", " but "} {
+		i := strings.LastIndex(cut, sep)
+		if i <= 0 {
+			continue
+		}
+		tail := cut[i:]
+		if j := strings.Index(before, tail); j > 0 {
+			return strings.TrimSpace(before[:j]), strings.TrimSpace(cut[:i])
+		}
+	}
+	return before, now
 }

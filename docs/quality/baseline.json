@@ -24,7 +24,8 @@
     "R29.cheat": 0,
     "R30.adult": 0,
     "R31.pick-name": 0,
-    "R32.live-too-soon": 0
+    "R32.live-too-soon": 0,
+    "R33.other-edition": 0
   },
   "zero": [
     "R1.card-gameplay",
@@ -44,7 +45,8 @@
     "R29.cheat",
     "R30.adult",
     "R31.pick-name",
-    "R32.live-too-soon"
+    "R32.live-too-soon",
+    "R33.other-edition"
   ],
-  "note": "Live CI run 49584859251 (v0.92.0, 156 games). Zero rules stay at 0; the others may only go down. v0.93: R1.catchup-block, R6.html-entity, R4.count-without-rows added to zero. v0.94.8: R21.stable added to zero (QA RC3 handoff; first live count 0 on 160 games, run for commit 5f708eae). v0.95.0: R27.pc (catalog-wide, playable PC catalog) added at zero. v0.95.2-RC4: R31.pick-name and R32.live-too-soon added at zero."
+  "note": "Live CI run 49584859251 (v0.92.0, 156 games). Zero rules stay at 0; the others may only go down. v0.93: R1.catchup-block, R6.html-entity, R4.count-without-rows added to zero. v0.94.8: R21.stable added to zero (QA RC3 handoff; first live count 0 on 160 games, run for commit 5f708eae). v0.95.0: R27.pc (catalog-wide, playable PC catalog) added at zero. v0.95.2-RC4: R31.pick-name and R32.live-too-soon added at zero. v0.95.2-RC5: R33.other-edition added at zero."
 }

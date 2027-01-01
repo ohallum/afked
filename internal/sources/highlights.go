@@ -505,3 +505,25 @@ func SplitSentences(p string) []string {
 	}
 	return out
 }
+
+var reEndsSentence = regexp.MustCompile(`[.!?"”’)\]…]\s*$`)
+var reHasValueTail = regexp.MustCompile(`\d\s*%?\s*$`)
+
+// reChangeLine: a patch change, not prose ("Necromancer: Now: …", "+7-10%",
+// "140 → 120"): never trimmed as a sentence.
+var reChangeLine = regexp.MustCompile(`→|%|^[^.:]{2,60}:\s`)
+
+// EndCleanly: an excerpt that stops mid-sentence ("…while the event runs
+// from December 30 to"; QA v0.95.2-RC4, GTA V) ends at its last full
+// sentence, or, with none, says it was cut ("…"). A change line ending on
+// its value ("Damage 8 → 12") is whole.
+func EndCleanly(h string) string {
+	t := strings.TrimSpace(h)
+	if t == "" || reEndsSentence.MatchString(t) || reHasValueTail.MatchString(t) || len(strings.Fields(t)) < 10 || reChangeLine.MatchString(t) {
+		return t
+	}
+	if ss := SplitSentences(t); len(ss) > 1 {
+		return strings.TrimSpace(strings.Join(ss[:len(ss)-1], " "))
+	}
+	return t + "…"
+}

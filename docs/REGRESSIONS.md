@@ -727,3 +727,15 @@ Add a row when you fix a reported bug. The `Test` column holds `package:TestName
 | 2026-12-31 | QA v0.95.2-RC3: Siege's Newest put Dec 9 and Dec 5 ahead of yesterday's videos | internal/layout:TestVariedKeepsOrder |
 | 2026-12-31 | QA v0.95.2-RC3: Diablo IV's Patch Notes split "Before:" and "Now:" into two bullets and truncated one | internal/sources:TestMergeBeforeNow |
 | 2026-12-31 | QA v0.95.2-RC3: four builds of one local game were listed as four games under raw folder names | internal/detect:TestBuildTagsAreNotTheName |
+| 2026-12-31 | QA v0.95.2-RC4: Siege's Newest still put 9d, 16d, 22d ahead of yesterday (backfill and favourites went first). Newest is strictly by date. Generalized | internal/layout:TestNewestStrictlyByDate |
+| 2026-12-31 | QA v0.95.2-RC4: Siege's Shorts filter shown with nothing in it. A filter shows only with rows | internal/layout:TestShortsFilterHasThePagesShorts |
+| 2026-12-31 | QA v0.95.2-RC4: Diablo IV Before/Now lines cut ("weapons → +7-10% Vulnerable…"). Change lines with a value are never capped at 2 lines. Generalized | internal/layout:TestBalanceLinesNeverCut |
+| 2026-12-31 | QA v0.95.2-RC4: a source-truncated "Now" line shared a cut clause with "Before" | internal/sources:TestMergeBeforeNowDropsSharedCut |
+| 2026-12-31 | QA v0.95.2-RC4: Diablo IV Necromancer "(-50%)" without the effect: mixed changes are not one number | internal/intel:TestMixedChangesAreNotOneNumber |
+| 2026-12-31 | QA v0.95.2-RC4: No Man's Sky Watch showed Stage Fright and Duke Nukem from a publisher channel. An official video from a channel not named for the game must name it | internal/briefing:TestPublisherChannelVideosMustBeAboutTheGame |
+| 2026-12-31 | QA v0.95.2-RC4: Apex Mobile, Rust Console Edition and BGMI videos. Gate R33.other-edition at 0 | internal/briefing:TestOtherEditionVideos |
+| 2026-12-31 | QA v0.95.2-RC4: CS2 and Apex Coming up named by generic post titles, CS2's twice | internal/briefing:TestUpcomingNamedByItsLine |
+| 2026-12-31 | QA v0.95.2-RC4: GTA V excerpt ended "from December 30 to…". Prose ends on a full sentence | internal/sources:TestEndCleanly |
+| 2026-12-31 | QA v0.95.2-RC4: the referral card at the bottom of every briefing. Once a day, on one game | internal/layout:TestShareCardOncePerDay, internal/app:TestShareEndOneGameADay |
+| 2026-12-31 | QA v0.95.2-RC4: Warframe's tab row ran together. Names stay 12 px apart; a badge that doesn't fit becomes a dot. Generalized (Warframe, WoW, WoW Forever, Siege, GTA V) | internal/layout:TestTabLabelsNeverRunTogether |
+| 2026-12-31 | QA v0.95.2-RC4: "Update Complete. 100%" stayed after a manual refresh (CS2, CoD, Apex, Dota 2). The 1 s tick re-arms the animation; a wheel glide ends when the loading screen appears | internal/overlay:TestLoadingWatchdogKeepsFramesComing, internal/overlay:TestGlideEndsWhenThePageCannotScroll |

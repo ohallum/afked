@@ -69,7 +69,20 @@ func watchFilters(b briefing.Briefing, st UIState) []TabFilter {
 		fs = append(fs, TabFilter{ID: "saved", Label: fmt.Sprintf("Saved (%d)", len(st.SavedVideos))})
 	}
 	fs = append(fs, TabFilter{ID: "fav", Label: "Favorite creators"})
-	return fs
+	// Every list filter shows only with videos in it, by the same rows the
+	// filter lists (QA v0.95.2-RC4: Siege's Shorts said "Nothing here yet"
+	// while the page listed a Short; RC4 had fixed Trending alone).
+	kept := fs[:0]
+	for _, f := range fs {
+		switch f.ID {
+		case "latest", "trending", "shorts", "guides", "official", "top":
+			if len(watchRows(b, f.ID, at, nil)) == 0 {
+				continue
+			}
+		}
+		kept = append(kept, f)
+	}
+	return kept
 }
 
 // favSet: favorite keys.
@@ -359,17 +372,27 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 			long++
 		}
 	}
-	if (filter == "" || filter == "latest") && long < watchGood {
+	// The Shorts filter takes the same top-up, Shorts only (QA v0.95.2-RC4:
+	// Siege's Siege School Short was on the page and missing from Shorts).
+	if filter == "shorts" {
+		long = 0
+		for _, r := range rows {
+			if IsShort(r.s) {
+				long++
+			}
+		}
+	}
+	if (filter == "" || filter == "latest" || filter == "shorts") && long < watchGood {
 		for k, v := range b.TopVideos {
 			if long >= watchGood {
 				break
 			}
-			if seenV[videoKey(v)] || !backfillVideo(v, now, maxAge) || (filter == "latest" && IsShort(v)) {
+			if seenV[videoKey(v)] || !backfillVideo(v, now, maxAge) || (filter == "latest" && IsShort(v)) || (filter == "shorts" && !IsShort(v)) {
 				continue
 			}
 			seenV[videoKey(v)] = true
 			rows = append(rows, vrow{v, base + k, -1e12 - now.Sub(v.Published).Hours()})
-			if !IsShort(v) {
+			if !IsShort(v) || filter == "shorts" {
 				long++
 			}
 		}
@@ -389,6 +412,12 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 		}
 		return rows[i].score > rows[j].score
 	})
+	// Newest is newest first, nothing else (QA v0.95.2-RC4: Siege's Newest
+	// listed 9 and 10 days ago, Dec 15, 9 and 5, then yesterday: top-ups,
+	// new and favorite videos had gone ahead of the date).
+	if filter == "latest" {
+		sort.SliceStable(rows, func(i, j int) bool { return rows[i].s.Published.After(rows[j].s.Published) })
+	}
 	return rows
 }
 

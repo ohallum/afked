@@ -13,6 +13,26 @@
    },
    {
     "kind": "fix",
+    "text": "Watch's Newest filter is strictly newest first, and empty filters are hidden"
+   },
+   {
+    "kind": "fix",
+    "text": "Patch changes with numbers are never cut short, and a mixed change isn't summed into one number (Diablo IV)"
+   },
+   {
+    "kind": "fix",
+    "text": "Watch leaves out videos about other editions, like mobile and console versions"
+   },
+   {
+    "kind": "fix",
+    "text": "The tab row keeps clear space between names on games with many tabs (Warframe)"
+   },
+   {
+    "kind": "fix",
+    "text": "The share card at the end of a briefing shows once a day, not on every game"
+   },
+   {
+    "kind": "fix",
     "text": "Watch mixes in creators' videos instead of only a game's official trailers and Shorts (Genshin Impact)"
    },
    {

@@ -46,6 +46,7 @@ const (
 	RAdult        = "R30.adult"         // no video or story is adult, sexual or fetish content
 	RPickName     = "R31.pick-name"     // no creator pick is one ordinary word of the game's own text
 	RLiveTooSoon  = "R32.live-too-soon" // nothing reads "Live" before its stated start time
+	REdition      = "R33.other-edition" // no video is about another edition (Mobile, Console Edition, BGMI)
 )
 
 // reUnnamedChange: a change that starts with the stat, not the thing
@@ -83,6 +84,7 @@ var Rules = []struct{ ID, What string }{
 	{RAdult, "no video or story on any tab is adult, sexual or fetish content (NSFW, vore, porn, nude mods)"},
 	{RPickName, "no creator build pick is a single ordinary word of the game's own text (\"Weapon\", \"Choosing\")"},
 	{RLiveTooSoon, "no Coming up item reads \"Live\" before its stated start time"},
+	{REdition, "no video is about another edition of the game (Mobile, Console Edition, BGMI)"},
 }
 
 // Stable (R21, QA v0.94.8-RC2): the same items with three new creator
@@ -161,6 +163,9 @@ func Check(cat *catalog.Catalog, key string, b briefing.Briefing, now time.Time)
 			}
 			if intel.AdultContent(s.Title, s.Channel+" "+s.Source) {
 				add(RAdult, "%q (%s)", s.Title, s.Source)
+			}
+			if briefing.OtherEdition(s.Item, b.GameName) {
+				add(REdition, "%q (%s)", s.Title, s.Source)
 			}
 		}
 	}

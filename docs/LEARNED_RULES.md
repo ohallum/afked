@@ -391,3 +391,12 @@ Diablo III's Darkening of Tristram (Dec 31, 4 p.m. PST) read "Live" at 11:55 PM 
   3. the developer's own "version is live" video (30 days) or "starts now / is here" video (14 days).
 - **Honest empty card:** it says only what AFKed checked: "AFKed found no article about a current update in the news it read from the last 30 days."
 - **Generalized:** Fortnite (Polygon, Dec 17), Roblox (its own Dec 27 video), Minecraft (its own "Snowball Showdown Starts Now!"), Genshin Impact (Version 7.3) and GTA V (the Dec 30 weekly update) all fill. LoL, CoD and VALORANT keep their patch cards.
+
+## R33. What's shown is whole, ordered as it says, and about this game (QA v0.95.2-RC4)
+- **Newest means newest:** the Newest filter sorts strictly by date after every backfill and favourite. A filter with no rows is hidden.
+- **Change lines are never cut:** a line with a value or "→" gets up to 6 lines in every renderer. A clause a source cut off is dropped, never completed. Mixed changes ("+10% but −50%") are not one number.
+- **Prose ends on a sentence:** an excerpt that stops mid-sentence is trimmed to its last full sentence, or ends with "…".
+- **Other editions and publisher channels:** videos about Mobile, Console Edition, Pocket Edition, Lite or BGMI are dropped unless the game is that edition. An official video from a channel not named for the game must name it. Gate `R33.other-edition`, blocking at 0.
+- **Coming up names:** a generic post title gives way to its line's own subject; the same thing on the same day is listed once.
+- **Chrome:** tab names stay 12 px apart (at most 8 px of spacing taken a tab); a badge that still doesn't fit becomes a corner dot; then short names; then scrolling. The loading screen can never freeze at 100%. The referral ending shows once a day, on one game.
+- **Generalized:** Siege, Diablo IV, No Man's Sky, Apex, Rust, PUBG, CS2, GTA V, Warframe and WoW Forever in replays of QA's cache; gap test over 5 games × 24 widths.

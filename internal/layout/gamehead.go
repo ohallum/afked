@@ -234,12 +234,17 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	}
 	first, last := 0, len(cells)-1
 	const arrowW = 26.0
+	spent := 0.0 // spacing already taken from each tab
 	tighten := func() {
-		if over := total - (right - left); over > 0 && over <= float64(len(cells))*12+sigW {
+		// At most 8 px a tab in all, so names stay 12 px apart (QA
+		// v0.95.2-RC3/RC4: Warframe's eight tabs ran together when badges
+		// let it take more): past that, short names, then scrolling.
+		if over := total - (right - left); over > 0 && over/float64(len(cells))+spent <= 8 {
 			// Still a little wide (a new badge, QA v0.94.7-RC4: WoW Forever's
 			// Patch Notes "1" pushed The Tavern behind "›"): tighter spacing
 			// keeps every tab in view, the same order, nothing hidden.
 			cut := over / float64(len(cells))
+			spent += cut
 			for k := range cells {
 				cells[k].tw -= cut
 				cells[k].pad -= cut / 2
@@ -251,7 +256,7 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 	// sparkle: the indicators are absorbed by tighter spacing (v0.95.1:
 	// with The Tavern gone, WoW Forever's row fit at 738–834 px and a badge
 	// turned "Raids & Dungeons" into "Raids").
-	if total-sigW > right-left+float64(len(cells))*12 {
+	if total-sigW > right-left+float64(len(cells))*8 {
 		// A row that doesn't fit, indicators aside, uses each tab's short name ("Raids"
 		// for "Raids & Dungeons", "Patch Notes" for "Patch Notes · All
 		// modes"), so every tab stays in view (QA v0.94.5: WoW Forever's
@@ -269,6 +274,29 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 		total = short
 	}
 	tighten()
+	if total > right-left+0.5 {
+		// Spacing is at its minimum (names never closer than 12 px, QA
+		// v0.95.2-RC4: Warframe's row ran together): a count badge that
+		// still doesn't fit becomes its small dot, so a badge never pushes
+		// a tab out of view. The count is on the tab's page.
+		total = 0
+		for k := range cells {
+			if cells[k].sig.Kind == SigCount {
+				// A dot at the name's top-right corner, taking no width.
+				ind, _ := indicatorOps(TabSignal{Kind: SigDot}, 0, 0, m)
+				for i := range ind {
+					ind[i].X -= 7
+					ind[i].Y -= 8
+					ind[i].Alpha = 0
+				}
+				_, old := indicatorOps(cells[k].sig, 0, 0, m)
+				cells[k].ind = ind
+				cells[k].tw -= old + 6
+			}
+			total += cells[k].tw
+		}
+		tighten()
+	}
 	if total > right-left+0.5 && len(cells) > 2 {
 		// Patch Notes never scrolls out of view (QA v0.94.5: WoW Forever's
 		// Events & Resets filled and pushed it behind "›"): on a row that

@@ -174,6 +174,18 @@ func discoverFold(m Measurer, b briefing.Briefing, st UIState, shown map[int]boo
 // game's Patch Notes.
 func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) ([]Op, float64, []Hit) {
 	p := b.TopPatch()
+	// The newest qualifying item, press or the developer's own video (QA
+	// v0.95.2-RC4: Fortnite showed Polygon's Dec 17 Winterfest article
+	// over Fortnite's own Dec 25 "Lord of the Rings journeys into
+	// Fortnite!"). Official patch notes always win.
+	if p != nil && !p.Official && p.Role != "official" {
+		// A credited article has the facts; a video only a title ("The
+		// fellowship has arrived."): the video takes the card only when
+		// it is clearly newer, by more than three days.
+		if v := LiveVersionVideo(b, now); v != nil && v.Published.Sub(p.Published) > 72*time.Hour && len(b.Titles) == 0 {
+			p = nil
+		}
+	}
 	T := Theme
 	ip := 16.0
 	if p == nil {
@@ -277,7 +289,7 @@ func latestPatchTop(m Measurer, b briefing.Briefing, w float64, now time.Time) (
 		case strings.HasPrefix(l, "▼"):
 			col = T.Danger
 		}
-		for k, ln := range Wrap(m, l, FontBody, w-2*ip, 2) {
+		for k, ln := range Wrap(m, l, FontBody, w-2*ip, factLines(l)) {
 			c := T.Text
 			if k == 0 {
 				c = col
@@ -370,7 +382,7 @@ var reVersionLive = regexp.MustCompile(`(?i)\b(version|ver\.?|update|patch|v)\s*
 // reEventLiveVideo: a developer's own video saying an event or update is
 // on now (QA v0.95.2-RC3: Minecraft's "THE SNOWBALL SHOWDOWN STARTS NOW!",
 // Roblox's "unwrapping day 2 is here").
-var reEventLiveVideo = regexp.MustCompile(`(?i)\b(starts now|is here|is live|now live|has begun|begins now|is open|is back|out now)\b`)
+var reEventLiveVideo = regexp.MustCompile(`(?i)\b(starts now|is here|is live|now live|has begun|begins now|is open|is back|out now|journeys into|comes to|arrives in|has arrived|crossover|collab(oration)?)\b`)
 
 // LiveVersionVideo: the developer's newest own video that announces a
 // version as live (30 days) or an event or update as on now (14 days).

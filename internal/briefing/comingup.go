@@ -105,7 +105,17 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 			if st, en, nm, ok := scheduleLine(line, s.Published, loc); ok {
 				cands = append(cands, cand{st, en, nm})
 			} else if st, ok := announcedStart(Story{Item: sources.Item{Title: line, Published: s.Published}}, loc); ok && len(cands) == 0 {
-				cands = append(cands, cand{st, s.Ends, upcomingName(s.Title)})
+				// Named by its own line when the post's title is a generic
+				// label or about something else (QA v0.95.2-RC3/RC4: CS2's
+				// "Counter-Strike 2 Update" and "FURIA, Champions of
+				// Singapore", Apex's "Latest Update 12/15/2026", all for
+				// what the line says begins: a Service Medal, a mid-season
+				// update).
+				nm := upcomingName(s.Title)
+				if ln := lineSubject(line); ln != "" && (reGenericPost.MatchString(s.Title) || !sharesWord(ln, s.Title)) {
+					nm = ln
+				}
+				cands = append(cands, cand{st, s.Ends, nm})
 			}
 		}
 		for _, c := range cands {
@@ -139,6 +149,13 @@ func ComingUp(b Briefing, now time.Time) []Upcoming {
 			}
 			k := strings.ToLower(c.name)
 			if c.name == "" || seen[k] || reNotUpcoming.MatchString(c.name+" "+s.Title) || reChangelogName.MatchString(c.name) {
+				continue
+			}
+			dupDay := false
+			for _, o := range out {
+				dupDay = dupDay || (o.Start.Equal(c.start) && sameThing(o.Name, c.name))
+			}
+			if dupDay {
 				continue
 			}
 			seen[k] = true
@@ -558,4 +575,65 @@ func usDaylight(d time.Time) bool {
 	}
 	t := time.Date(y, d.Month(), d.Day(), 12, 0, 0, 0, time.UTC)
 	return !t.Before(mar) && t.Before(nov)
+}
+
+// reGenericPost: a post title that names no thing ("Counter-Strike 2
+// Update", "Apex Legends: Latest Update 12/15/2026", "Patch Notes").
+var reGenericPost = regexp.MustCompile(`(?i)^[^:]*?:?\s*(latest\s+)?(update|patch notes|patch|hotfix|release notes|news)(\s+[\d/.\-]+)?\s*$`)
+
+// reLineSubject: what a dated line says begins, ends or becomes available.
+var reLineSubject = regexp.MustCompile(`(?i)\b(?:the\s+)?((?:next|new|newest|official|final)\s+[\p{L}’' -]{3,50}?|[\p{Lu}][\p{L}’' -]{2,50}?)\s+(?:that\s+)?(?:will\s+)?(?:begins?|starts?|ends?|launch(?:es)?|become available|be available|is available|goes live|arrives?)\b`)
+
+// lineSubject: the thing a dated line is about, in its own words,
+// capitalised, or "".
+func lineSubject(line string) string {
+	m := reLineSubject.FindStringSubmatch(line)
+	if m == nil {
+		return ""
+	}
+	n := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(m[1]), " that"))
+	n = reLeadVerb.ReplaceAllString(n, "")
+	n = strings.TrimPrefix(n, "the ")
+	if len(strings.Fields(n)) < 2 || len(n) > 50 {
+		return ""
+	}
+	r := []rune(n)
+	return strings.ToUpper(string(r[0])) + string(r[1:])
+}
+
+var reLeadVerb = regexp.MustCompile(`(?i)^(added|introduced|released|launched|announced|adding|introducing)\s+(the\s+)?`)
+
+// sameThing: two names for one thing on one day ("Next collection of
+// service medals", "Newest Service Medal"): two words of four letters or
+// more in common, plurals aside.
+func sameThing(a, b string) bool {
+	words := func(s string) map[string]bool {
+		m := map[string]bool{}
+		for _, w := range strings.Fields(strings.ToLower(s)) {
+			w = strings.TrimSuffix(strings.Trim(w, ".,:;!?'’"), "s")
+			if len(w) >= 4 {
+				m[w] = true
+			}
+		}
+		return m
+	}
+	n, wb := 0, words(b)
+	for w := range words(a) {
+		if wb[w] {
+			n++
+		}
+	}
+	return n >= 2 || (n >= 1 && (len(words(a)) <= 2 || len(wb) <= 2))
+}
+
+// sharesWord: the two share a word of four letters or more.
+func sharesWord(a, b string) bool {
+	bl := strings.ToLower(b)
+	for _, w := range strings.Fields(strings.ToLower(a)) {
+		w = strings.Trim(w, ".,:;!?'’")
+		if len(w) >= 4 && strings.Contains(bl, w) {
+			return true
+		}
+	}
+	return false
 }

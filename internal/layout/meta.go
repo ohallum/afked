@@ -553,7 +553,7 @@ func classDetail(m Measurer, s briefing.ClassBuild, i int, w float64, st UIState
 	hits := []Hit{{X: 0, Y: 0, W: w, H: 40, Action: ActClass, Index: i, Key: true}}
 	y += 24
 	line := fmt.Sprintf("%.0f%% of %d top players use the same %d-point build.", s.Share, s.Sample, s.Points)
-	for _, ln := range Wrap(m, line, FontBody, w-2*ip, 2) {
+	for _, ln := range Wrap(m, line, FontBody, w-2*ip, factLines(line)) {
 		ops = append(ops, Op{Kind: OpText, X: ip, Y: y, Text: ln, Font: FontBody, Color: T.Text})
 		y += lineH(FontBody)
 	}

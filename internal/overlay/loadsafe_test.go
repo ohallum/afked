@@ -33,3 +33,27 @@ func TestReopenKeepsPlace(t *testing.T) {
 		t.Fatalf("reopen: %+v", got)
 	}
 }
+
+// QA v0.95.2-RC4: "Update Complete. 100%" stayed after a manual refresh.
+func TestLoadingWatchdogKeepsFramesComing(t *testing.T) {
+	if !loadWatchdog(true, true, false) || !loadWatchdog(true, false, true) {
+		t.Fatal("the loading screen and its fade must always have a running animation timer")
+	}
+	if loadWatchdog(true, false, false) || loadWatchdog(false, true, false) {
+		t.Fatal("no timer when nothing is animating or the window is hidden")
+	}
+}
+
+func TestGlideEndsWhenThePageCannotScroll(t *testing.T) {
+	// A wheel glide aimed at 640 px on the briefing; then Refresh shows the
+	// loading screen, which can't scroll: the glide must end.
+	if !glideStops(0, 640, 0) {
+		t.Fatal("a glide whose target the page can't reach must stop")
+	}
+	if glideStops(0, 640, 900) {
+		t.Fatal("a reachable glide keeps going")
+	}
+	if !glideStops(899.8, 900, 900) {
+		t.Fatal("a glide at its target stops")
+	}
+}

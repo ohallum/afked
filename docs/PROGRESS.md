@@ -8,6 +8,14 @@
 
 
 
+## 2026-12-31: v0.95.2-RC5 (QA RC4 FAIL follow-up)
+- Watch: Newest strictly by date after backfill and favourites (RC4 fixed only the mixer); Shorts backfills its own shorts; empty filters hidden. Videos about other editions (Mobile, Console Edition, BGMI) dropped, gate R33.other-edition at 0. Publisher-channel videos must name the game (No Man's Sky).
+- Diablo IV: change lines with a value are never capped at 2 lines in any renderer; a clause the source cut is dropped from Before and Now; "+x but −50%" is no longer summed into one number.
+- GTA V: excerpts end on a full sentence. CS2 and Apex Coming up are named by their own line, CS2's medal once.
+- Fortnite: GamesRadar+'s own Fortnite tag feed added (verified RSS, Dec 7–18). Latest update uses Epic's live-event video when it's 3+ days newer than the press article (Lord of the Rings crossover, Dec 26).
+- Chrome: tab names stay 12 px apart (Warframe), badges shrink to a corner dot before a tab scrolls out; the loading screen re-arms its animation every second and a wheel glide ends on Refresh (QA: "Update Complete. 100%" stuck after a manual refresh); the share card ends a briefing once a day, on one game.
+- Not done: thin Watch pages (31 games under 8 videos), Fortnite's blank area with the progression popup, GTA V footer overlap (not in RC4's captures), mail-app proof.
+
 ## 2026-12-31: v0.95.2-RC4 (QA RC3 FAIL follow-up)
 - Fortnite: the press fallback read four outlets and patch words only, so Polygon's Dec 17 "Winterfest Officially Goes Live" never qualified. It now reads every editorial registry outlet for live updates, seasons and events (LEARNED_RULES R32). QA's GamesRadar+ Dec 5 article was never in AFKed's feed, so AFKed couldn't have used it. The empty card no longer claims outlets "posted none".
 - Roblox and Minecraft: the developer's own "is here" / "starts now" video fills Latest update. Genshin: HoYoverse's release videos (the Dec 30 MV) count as news in "While you were AFK".

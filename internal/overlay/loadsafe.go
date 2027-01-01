@@ -95,3 +95,30 @@ func (g *clickGuard) discordOK(now time.Time) bool {
 	g.lastDiscord = now
 	return true
 }
+
+// Loading never stays on screen once it reaches 100% (QA v0.95.2-RC4: after
+// a manual refresh, Counter-Strike 2, Call of Duty, Apex and Dota 2 kept
+// "Update Complete. 100%" through four captures). Two guards:
+//
+//   - loadWatchdog: the 1-second tick re-arms the animation timer while the
+//     loading screen or its fade is up, so a lost or stopped timer can never
+//     freeze the completion frame.
+//   - glideStops: a wheel glide whose target the loading screen can't reach
+//     (it has nothing to scroll) ends at once, so "a scroll is under way"
+//     never outlives the page it started on.
+func loadWatchdog(visible, loading, fading bool) bool {
+	return visible && (loading || fading)
+}
+
+// glideStops: the glide ends when it is close to its target, or when the
+// page can no longer reach it.
+func glideStops(scroll, target, maxScroll float64) bool {
+	if target > maxScroll {
+		target = maxScroll
+	}
+	if target < 0 {
+		target = 0
+	}
+	d := target - scroll
+	return d < 0.5 && d > -0.5
+}
