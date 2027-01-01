@@ -15,7 +15,7 @@ func TestLoadingCompletionFadesFromAnEmptyPanel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := string(src)
+	s := strings.ReplaceAll(string(src), "\r\n", "\n") // Windows checkouts use CRLF
 	i := strings.Index(s, "if o.st.Ready && layout.LoadingDone(o.st) {")
 	if i < 0 {
 		t.Fatal("loading completion branch not found")
@@ -36,13 +36,16 @@ func TestThemeSwitchLeavesLoadingAndFadeAlone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := string(src)
+	s := strings.ReplaceAll(string(src), "\r\n", "\n") // Windows checkouts use CRLF
 	for _, fn := range []string{"func (o *Overlay) logoSync()", "func (o *Overlay) fireFrame() bool", "func (o *Overlay) relayout()"} {
 		i := strings.Index(s, fn)
 		if i < 0 {
 			t.Fatalf("%s not found", fn)
 		}
 		j := strings.Index(s[i:], "\n}\n")
+		if j < 0 {
+			t.Fatalf("end of %s not found", fn)
+		}
 		body := s[i : i+j]
 		for _, bad := range []string{"o.loading =", "o.loading,", "o.fading =", "o.fading,", "o.fadeStart =", "o.fadeStart,", "o.readyPending", "o.readyAt", "o.fadeFrom =", "o.show(", "o.quickFade(", "LoadingFor("} {
 			if strings.Contains(body, bad) {
