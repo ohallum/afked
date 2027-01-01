@@ -175,11 +175,43 @@ var extraFranchise = map[string][]string{
 	"lol":       {"League of Legends"},
 }
 
+// seriesBase: a numbered game's name without its number ("Dota 2" → "Dota",
+// "Overwatch 2" → "Overwatch") when no other catalog game shares that base:
+// players and creators drop the number ("The Most Broken Item Combo In Dota
+// History", QA v0.95.2-RC5: dropped from Dota 2's Watch as another game's).
+// "Path of Exile 2" keeps its number: Path of Exile is its own game.
+func seriesBase(cat *catalog.Catalog, g *catalog.Game) string {
+	name := strings.TrimSpace(g.Name)
+	i := strings.LastIndexByte(name, ' ')
+	if i < 0 {
+		return ""
+	}
+	num, base := name[i+1:], strings.TrimSpace(name[:i])
+	if len(base) < 4 || num == "" || strings.Trim(num, "0123456789") != "" {
+		return ""
+	}
+	lb := strings.ToLower(base)
+	for k := range cat.Games {
+		h := &cat.Games[k]
+		if h == g {
+			continue
+		}
+		hn := strings.ToLower(h.Name)
+		if hn == lb || strings.HasPrefix(hn, lb+" ") || strings.HasPrefix(hn, lb+":") {
+			return "" // another game of the series is in the catalog
+		}
+	}
+	return base
+}
+
 // GameTerms: the words that identify a game (name, aliases, keywords,
 // franchise terms) and the names of other catalog games, for relevance
 // checks (UI handoff §22, Phase 2 §21).
 func GameTerms(cat *catalog.Catalog, g *catalog.Game) (terms, other []string) {
 	terms = append(append(append([]string{g.Name}, g.Aliases...), g.Keywords...), personality.Default().Terms(g.Name)...)
+	if base := seriesBase(cat, g); base != "" {
+		terms = append(terms, base)
+	}
 	other = otherGames(cat, g, terms)
 	for _, s := range g.Siblings {
 		other = append(other, SiblingMark+s)

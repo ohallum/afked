@@ -259,6 +259,9 @@
     {
       "id": "steam-1172470",
       "name": "Apex Legends",
+      "aliases": [
+        "Apex"
+      ],
       "steamAppID": 1172470,
       "developer": "Respawn",
       "exe": [

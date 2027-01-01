@@ -2691,9 +2691,9 @@ func (o *Overlay) paint() {
 // "a slight quick fade in, not a flash"). Eased, and the window keeps its
 // size until the fade ends so nothing jumps.
 const (
-	fadeDur   = 450 * time.Millisecond
-	slowCheck = 12.0 // s: reveal saved intelligence if the check is slow
-	minOrbit  = 1.4  // s: the orbit shows at least this long before completing
+	fadeDur   = 200 * time.Millisecond // QA v0.95.2-RC5: no loading frame lingers over the briefing
+	slowCheck = 12.0                   // s: reveal saved intelligence if the check is slow
+	minOrbit  = 1.4                    // s: the orbit shows at least this long before completing
 )
 
 // animate advances the signature loading animation (orbits while sources

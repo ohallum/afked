@@ -6,7 +6,10 @@ cd "$(dirname "$0")/.."
 VERSION="${VERSION:-$(sed -n 's/.*version *= *"\([0-9.]*\).*/\1/p' cmd/afked/main_windows.go | head -1)}"
 ./scripts/build.sh >/dev/null
 COMMIT="$(git rev-parse HEAD)"
-K="dist/AFKed-test-kit-v${VERSION}"
+# KIT_LABEL names a release candidate's kit (QA v0.95.2-RC5: "Name the
+# next kit AFKed-test-kit-v0.95.2-RC6.zip"): KIT_LABEL=RC6.
+LABEL="${KIT_LABEL:+-$KIT_LABEL}"
+K="dist/AFKed-test-kit-v${VERSION}${LABEL}"
 rm -rf "$K" "$K.zip"
 mkdir -p "$K"
 cp dist/AFKed.exe testkit/TEST-CHECKLIST.md testkit/RESULTS-TEMPLATE.md testkit/RUN-SELFTEST.cmd "$K/"
@@ -39,6 +42,11 @@ Watch data: top-videos.json, $(python3 -c "import json,sys;d=json.load(open('$K/
 Reproduce: git checkout ${COMMIT} && VERSION=${VERSION} ./scripts/build.sh
 Signing:   UNSIGNED test build. Windows SmartScreen will warn ("More info" > "Run anyway").
 INFO
-(cd dist && zip -qr "AFKed-test-kit-v${VERSION}.zip" "AFKed-test-kit-v${VERSION}")
+(cd dist && zip -qr "AFKed-test-kit-v${VERSION}${LABEL}.zip" "AFKed-test-kit-v${VERSION}${LABEL}")
+# The zip's own checksum, said as such (QA v0.95.2-RC5: the .sha256 held
+# AFKed.exe's hash, not the zip's). AFKed.exe's is in SHA256SUMS.txt inside.
+Z="AFKed-test-kit-v${VERSION}${LABEL}.zip"
+(cd dist && printf 'SHA-256 of the zip file %s (not AFKed.exe; its hash is in SHA256SUMS.txt inside the zip):\n%s  %s\n' "$Z" "$(sha256sum "$Z" | cut -d' ' -f1)" "$Z" > "$Z.sha256")
 ls -l "$K.zip"
+cat "dist/$Z.sha256"
 cat "$K/BUILD-INFO.txt"

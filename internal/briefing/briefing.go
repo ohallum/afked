@@ -1549,10 +1549,19 @@ var rePressPatch = regexp.MustCompile(`(?i)\b(patch( notes)?|hotfix(es)?|(new|la
 // Live", Dec 17, sat under an empty Latest update card).
 var rePressLive = regexp.MustCompile(`(?i)\b((officially )?(goes|went|is|now) live|is (here|out( now)?|back)|out now|kicks? off|has (begun|started|arrived|landed)|(biggest|major|all the) changes|new season (is|has|brings)|season \d+ (is|has|brings|launch)|launch(es|ed) (today|now|with)|crossover|collab(oration)?|live event|final boss|boss fight)\b`)
 
+// rePressEvent: a press headline about the game's running season or event
+// and what's in it (QA v0.95.2-RC5: Fortnite's card kept Dec 26 while
+// Destructoid's Dec 31 "Fortnite Winterfest Infinite Hours (Jan. 2)
+// timings and perks" sat below it). The newest such article is the card.
+var rePressEvent = regexp.MustCompile(`(?i)\b(season \d+|\w+fest|double xp|(event|update) (timings?|schedule|rewards)|timings and (perks|boosts|rewards))\b`)
+
+// rePressEsports: tournaments are not the game's update.
+var rePressEsports = regexp.MustCompile(`(?i)\b(esports?|tournament|championship|grand finals?|major|league play|qualifiers?)\b`)
+
 // reNotCurrentUpdate: press that is not the game's live update: leaks and
 // rumours, countdowns to something not out, codes, guides, lists, the shop,
 // money and courts.
-var reNotCurrentUpdate = regexp.MustCompile(`(?i)(\b(leaks?|leaked|leakers?|rumou?rs?|insider|according to|countdown|release (date|time)|when (is|does|will)|codes?|tier list|how to|best|guide|refunds?|lawsuit|settle(s|ment)?|skins?|item shop|petition|layoffs?|arrested|banned?|accused)\b|^all\b)`)
+var reNotCurrentUpdate = regexp.MustCompile(`(?i)(\b(leaks?|leaked|leakers?|rumou?rs?|insider|according to|countdown|release (date|time)|when (is|does|will)|codes?|tier list|how to|best|guide|refunds?|lawsuit|settle(s|ment)?|skins?|item shop|petition|layoffs?|arrested|banned?|accused|sales|sold|best-selling|revenue|copies)\b|^all\b)`)
 
 // PressPatchWhy: why a game's latest-update card is empty when the press
 // fallback found nothing, in the card's words. It says only what AFKed
@@ -1578,7 +1587,7 @@ func pressPatch(in Input) *sources.Item {
 		if it.Official || it.Role == "creator" || it.Role == "site" || it.Kind == "video" || it.Kind == "creator" || strings.Contains(it.URL, "youtube.com/") || it.OtherTitle {
 			continue
 		}
-		if !(rePressPatch.MatchString(it.Title) || rePressLive.MatchString(it.Title)) || reFuturePatch.MatchString(it.Title) || reNotAPatch.MatchString(it.Title) || reNotCurrentUpdate.MatchString(it.Title) {
+		if !(rePressPatch.MatchString(it.Title) || rePressLive.MatchString(it.Title) || rePressEvent.MatchString(it.Title)) || reFuturePatch.MatchString(it.Title) || reNotAPatch.MatchString(it.Title) || reNotCurrentUpdate.MatchString(it.Title) || rePressEsports.MatchString(it.Title) {
 			continue
 		}
 		if age := in.Now.Sub(it.Published); age < -24*time.Hour || age > 30*24*time.Hour {
@@ -3390,10 +3399,34 @@ func offVideoOtherGame(it sources.Item, terms []string) bool {
 		return false
 	}
 	ch := it.Channel + " " + it.Source
-	if sources.MentionsAny(ch, terms) {
+	if sources.MentionsAny(ch, terms) || channelNamesGame(ch, terms) {
 		return false
 	}
 	return !sources.MentionsAny(it.Title+" "+it.Summary, terms)
+}
+
+// channelNamesGame: the channel's name holds the game's, spaces and
+// punctuation aside ("PlayOverwatch", "dota2", "HelloGamesTube" doesn't):
+// QA v0.95.2-RC5, Overwatch 2's own "Our Happy Holiday Event is live now!"
+// was dropped as another game's video.
+func channelNamesGame(ch string, terms []string) bool {
+	c := squash(ch)
+	for _, t := range terms {
+		if q := squash(t); len(q) >= 4 && strings.Contains(c, q) {
+			return true
+		}
+	}
+	return false
+}
+
+func squash(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(s) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 // otherEdition: a video about a separate edition of the game (QA v0.95.2-RC3

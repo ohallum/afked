@@ -25,11 +25,13 @@ const (
 	PhraseFade  = 0.45 // s phrase reveal (fade + 5 px rise)
 	// Completion, from readiness: rings accelerate, collapse into the
 	// wordmark, lock + ripple + Update Complete, bar fills, shine.
-	tAccel       = 0.35
-	tCollapse    = 0.55
-	tLock        = tAccel + tCollapse // 0.90
-	CompleteDur  = tLock + 1.10       // 2.0 s, then the briefing fades in
-	CompleteCalm = 0.60               // reduced motion: no movement
+	tAccel    = 0.35
+	tCollapse = 0.55
+	tLock     = tAccel + tCollapse // 0.90
+	// The briefing comes in the moment the bar reads 100% (QA v0.95.2-RC5:
+	// "Update Complete. 100%" held 1.1 s, then faded over the briefing).
+	CompleteDur  = tLock + 0.60 // 1.5 s, then the briefing fades in
+	CompleteCalm = 0.60         // reduced motion: no movement
 )
 
 // LoadingDone reports whether the completion sequence has finished.

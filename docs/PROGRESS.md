@@ -8,6 +8,14 @@
 
 
 
+## 2027-01-01: v0.95.2-RC6 (QA RC5 FAIL follow-up)
+- Loading ends the moment its bar reads 100% and the briefing fades in over 200 ms (QA: Call of Duty held "Update Complete. 100%" and faded it over the briefing).
+- Latest update: the newest article about the running season or event (Fortnite: Destructoid's Dec 31 Winterfest Infinite Hours). Sales articles and tournaments excluded (GTA 6). Overwatch 2's own Dec 22 event video is back: "PlayOverwatch" had been read as another game's channel.
+- Excerpts cut back past dangling words ("December 30…", "Double XP Day goes live…"); "4 p.m" keeps its stop.
+- Watch: Dota 2 and Apex Legends back to 8 (the "Dota" name counts for Dota 2; "Apex" is an Apex alias). Other-edition videos leave the shipped top-videos.json (13 removed).
+- Sweep: all 79 games in QA's cache, RC5 vs RC6: only Fortnite, Overwatch 2 and Diablo III cards changed (all intended); no Watch count fell.
+- Not done: thin Watch pages need the video job's new searches; D4 Patch Notes "Released" date; Marvel Rivals raw version line; Warframe "Rauta Prime Vitrica Prime".
+
 ## 2026-12-31: v0.95.2-RC5 (QA RC4 FAIL follow-up)
 - Watch: Newest strictly by date after backfill and favourites (RC4 fixed only the mixer); Shorts backfills its own shorts; empty filters hidden. Videos about other editions (Mobile, Console Edition, BGMI) dropped, gate R33.other-edition at 0. Publisher-channel videos must name the game (No Man's Sky).
 - Diablo IV: change lines with a value are never capped at 2 lines in any renderer; a clause the source cut is dropped from Before and Now; "+x but −50%" is no longer summed into one number.

@@ -28,6 +28,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"net/url"
@@ -77,6 +78,7 @@ func main() {
 		}
 		dropNotOnPC(cat, f)
 		dropUnsafe(f)
+		dropOtherEditions(cat, f)
 		b, _ = json.Marshal(f)
 		if err := os.WriteFile(*prune, b, 0o644); err != nil {
 			panic(err)
@@ -100,6 +102,7 @@ func main() {
 	}
 	dropNotOnPC(cat, file)
 	dropUnsafe(file)
+	dropOtherEditions(cat, file)
 	chans := map[string]channel{}
 	if b, err := os.ReadFile(*chFile); err == nil {
 		json.Unmarshal(b, &chans)
@@ -305,6 +308,7 @@ func main() {
 			delete(file, k)
 		}
 	}
+	dropOtherEditions(cat, file) // new search results too (R33)
 	os.MkdirAll(filepath.Dir(*out), 0o755)
 	b, _ := json.Marshal(file)
 	if err := os.WriteFile(*out, b, 0o644); err != nil {
@@ -1289,6 +1293,27 @@ func dropNotOnPC(cat *catalog.Catalog, file sources.TopVideoFile) {
 // hacks or cheat devices (R29; QA v0.95.1-RC1: "Black Ops 7 Cheats | ...
 // Full Setup Guide", Rust cheat videos, a Cronus Zen script for Rainbow
 // Six Siege). Old entries go too, not only new searches.
+// dropOtherEditions: the published file keeps no videos about another
+// edition of a game (QA v0.95.2-RC5: the kit still shipped Apex Legends
+// Mobile, Rust Console and BGMI videos that only the app hid; R33).
+func dropOtherEditions(cat *catalog.Catalog, file sources.TopVideoFile) {
+	for k, set := range file {
+		g := cat.LookupKey(k)
+		if g == nil {
+			continue
+		}
+		kept := set.Videos[:0]
+		for _, v := range set.Videos {
+			it := sources.Item{Title: html.UnescapeString(v.Title), Kind: "video", URL: "https://www.youtube.com/watch?v=" + v.ID}
+			if !briefing.OtherEdition(it, g.Name) {
+				kept = append(kept, v)
+			}
+		}
+		set.Videos = kept
+		file[k] = set
+	}
+}
+
 func dropUnsafe(file sources.TopVideoFile) {
 	for k, set := range file {
 		kept := set.Videos[:0]

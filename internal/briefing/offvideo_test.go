@@ -27,4 +27,11 @@ func TestPublisherChannelVideosMustBeAboutTheGame(t *testing.T) {
 	if offVideoOtherGame(v("c", "unwrapping day 2 is here.", "Roblox"), []string{"Roblox"}) {
 		t.Error("the Roblox channel's own video dropped")
 	}
+	// QA v0.95.2-RC5: channels that spell the game without spaces are its own.
+	if offVideoOtherGame(v("d", "Our Happy Holiday Event is live now! ✨", "PlayOverwatch"), []string{"Overwatch 2", "Overwatch"}) {
+		t.Error("PlayOverwatch's own event video dropped from Overwatch 2")
+	}
+	if offVideoOtherGame(v("e", "The Winter Update", "dota2"), []string{"Dota 2", "Dota"}) {
+		t.Error("the dota2 channel's own video dropped")
+	}
 }

@@ -513,17 +513,49 @@ var reHasValueTail = regexp.MustCompile(`\d\s*%?\s*$`)
 // "140 → 120"): never trimmed as a sentence.
 var reChangeLine = regexp.MustCompile(`→|%|^[^.:]{2,60}:\s`)
 
-// EndCleanly: an excerpt that stops mid-sentence ("…while the event runs
-// from December 30 to"; QA v0.95.2-RC4, GTA V) ends at its last full
-// sentence, or, with none, says it was cut ("…"). A change line ending on
-// its value ("Damage 8 → 12") is whole.
+// EndCleanly: an excerpt that stops mid-sentence ends cleanly (QA
+// v0.95.2-RC4/RC5, GTA V: "…while the event runs from December 30 to…"):
+// at its last full sentence when it has one; otherwise cut back past any
+// dangling little word ("to", "the", "and"…) and a trailing comma, then
+// "…". A whole sentence a feed left without its full stop is not cut
+// ("The Infinite Hours event on Jan. 2 will take place across two separate
+// windows" stays as it is). A change line ("Damage 8 → 12") is whole.
 func EndCleanly(h string) string {
 	t := strings.TrimSpace(h)
-	if t == "" || reEndsSentence.MatchString(t) || reHasValueTail.MatchString(t) || len(strings.Fields(t)) < 10 || reChangeLine.MatchString(t) {
+	cut := false
+	for _, e := range []string{"…", "..."} {
+		if strings.HasSuffix(t, e) {
+			t, cut = strings.TrimSpace(strings.TrimSuffix(t, e)), true
+			break
+		}
+	}
+	if t == "" || reChangeLine.MatchString(t) || reHasValueTail.MatchString(t) && !cut {
+		return strings.TrimSpace(h)
+	}
+	if !cut && reEndsSentence.MatchString(t) {
 		return t
+	}
+	if reClockTail.MatchString(t) {
+		return t + "." // "…end January 31 at 4 p.m": the splitter took its full stop (Diablo III)
+	}
+	dangling := reDangling.MatchString(t)
+	if !cut && !dangling {
+		return t // whole, no full stop
 	}
 	if ss := SplitSentences(t); len(ss) > 1 {
 		return strings.TrimSpace(strings.Join(ss[:len(ss)-1], " "))
 	}
-	return t + "…"
+	if len(strings.Fields(t)) < 6 {
+		return strings.TrimSpace(h)
+	}
+	for reDangling.MatchString(t) {
+		t = strings.TrimSpace(reDangling.ReplaceAllString(t, ""))
+	}
+	return strings.TrimRight(t, ",;:—– ") + "…"
 }
+
+// reClockTail: a time of day at the very end ("4 p.m").
+var reClockTail = regexp.MustCompile(`(?i)\b\d{1,2}(:\d\d)?\s*[ap]\.m$`)
+
+// reDangling: a last word that can't end an English sentence.
+var reDangling = regexp.MustCompile(`(?i)[\s,;:—–-]+(to|from|the|a|an|and|or|but|of|in|on|at|for|with|by|as|while|than|that|which|who|its|their|his|her|our|your|this|these|those|into|onto|over|under|between|through|until|is|are|was|were|be|will|can|has|have|had|not|so|if|when|where|also|up|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)$`) // a month alone lost its day ("…goes live on Dec")

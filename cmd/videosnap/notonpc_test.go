@@ -66,3 +66,24 @@ func TestPublishedFileDropsCheatVideos(t *testing.T) {
 		t.Errorf("a new search kept a cheat video: %+v", got)
 	}
 }
+
+// QA v0.95.2-RC5: the shipped file kept Apex Legends Mobile, Rust Console
+// and BGMI videos. They leave the file, not only the app's page.
+func TestPublishedFileDropsOtherEditions(t *testing.T) {
+	cat, err := catalog.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	file := sources.TopVideoFile{
+		"steam-1172470": {Updated: now, Videos: []sources.TopVideo{{ID: "a", Title: "APEX LEGENDS MOBILE IS BACK!?"}, {ID: "b", Title: "The BEST Legends For Season 31 Ranked Tier List.. (Apex Legends)"}}},
+		"steam-252490":  {Updated: now, Videos: []sources.TopVideo{{ID: "c", Title: "Rust Console Edition: Best Base 2026"}, {ID: "d", Title: "Rust: The Best Solo Base"}}},
+		"steam-578080":  {Updated: now, Videos: []sources.TopVideo{{ID: "e", Title: "PUBG Mobile I BGMI Live"}, {ID: "f", Title: "PUBG Update 40.1 Guide"}}},
+	}
+	dropOtherEditions(cat, file)
+	for k, want := range map[string]string{"steam-1172470": "b", "steam-252490": "d", "steam-578080": "f"} {
+		if v := file[k].Videos; len(v) != 1 || v[0].ID != want {
+			t.Errorf("%s: kept %v, want only %s", k, v, want)
+		}
+	}
+}

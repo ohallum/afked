@@ -13,6 +13,18 @@
    },
    {
     "kind": "fix",
+    "text": "The loading screen gives way to your briefing the moment it reaches 100%"
+   },
+   {
+    "kind": "fix",
+    "text": "Latest update shows the newest article about a game's running season or event (Fortnite)"
+   },
+   {
+    "kind": "fix",
+    "text": "Excerpts end on a full sentence or a clean cut, never on a dangling word"
+   },
+   {
+    "kind": "fix",
     "text": "Watch's Newest filter is strictly newest first, and empty filters are hidden"
    },
    {
