@@ -428,7 +428,10 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 func watchWindow(b briefing.Briefing, now time.Time) time.Duration {
 	n, seen := 0, map[string]bool{}
 	for _, v := range b.TopVideos {
-		if curatedVideo(v, now) && !seen[videoKey(v)] {
+		// Shorts don't make a page good (QA v0.95.2-RC7: Rocket League's
+		// seven official Shorts kept Watch at 14 days, hiding ten creators'
+		// videos from the last 30).
+		if curatedVideo(v, now) && !IsShort(v) && !seen[videoKey(v)] {
 			seen[videoKey(v)] = true
 			n++
 		}

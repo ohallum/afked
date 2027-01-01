@@ -84,8 +84,12 @@ func otherLanguage(t string) bool {
 // Case-sensitive on purpose: "los mejores", "LOS MEJORES" still count.
 var reProperName = regexp.MustCompile(`\b(El|Los|Las|Der|Das|Les)\s+\p{Lu}\p{Ll}+`)
 
-// reInformative: a title that says what the video teaches or shows.
-var reInformative = regexp.MustCompile(`(?i)\b(patch|update|hotfix|season|guide|build|builds|tier( list)?|meta|best|how to|tips?|tricks?|new|explained|loadouts?|ranked|class(es)?|heroes?|champions?|agents?|legends?|weapons?|review|trailer|event|first look|changes?|nerfs?|buffs?|reworks?|keystones?|walkthrough|beginners?|settings|combos?|strateg(y|ies)|rotation|farm(ing)?|boss|raid|dungeon|dev(eloper)?s?|overview|showcase|gameplay)\b`)
+// reInformative: a title that says what the video teaches or shows. The
+// competitive words (win rate, pick, counter, rank, items, runes…) were
+// added after QA v0.95.2-RC7: League's Watch fell to 8 while "This is why
+// Zeri has the HIGHEST ADC winrate" and "Yunara is still the most BROKEN
+// adc pick" were hidden as vague hooks.
+var reInformative = regexp.MustCompile(`(?i)\b(patch|update|hotfix|season|guide|build|builds|tier( list)?|meta|best|how to|tips?|tricks?|new|explained|loadouts?|ranked|class(es)?|heroes?|champions?|agents?|legends?|weapons?|review|trailer|event|first look|changes?|nerfs?|buffs?|reworks?|keystones?|walkthrough|beginners?|settings|combos?|strateg(y|ies)|rotation|farm(ing)?|boss|raid|dungeon|dev(eloper)?s?|overview|showcase|gameplay|win ?rates?|picks?|counters?|match ?ups?|rank(s|ing)?|elo|mmr|challenger|grand ?champ(ion)?s?|adc|supports?|jungl(e|er)|solo ?q(ueue)?|items?|runes?|(late|early) game|mechanics|camera|rewards|twitch drops|abilit(y|ies)|team ?comps?|stats)\b`)
 
 // reEsportsVideo: match clips and esports shows (they have their own
 // pages; QA v0.93.9: LoL's "Guides" row was an esports clip).

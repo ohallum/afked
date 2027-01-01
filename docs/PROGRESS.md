@@ -8,6 +8,13 @@
 
 
 
+## 2027-01-01: v0.95.2-RC8 (QA RC7 FAIL follow-up)
+- League 11 to 8 and Rocket League 10 to 9 came from the data (videos aging), not the RC7 code: RC6 and RC7 code give the same pages on QA's RC7-time cache. Two filter fixes raise them: Shorts no longer keep Watch at 14 days (Rocket League 12, TFT 8, Marvel Rivals 9, CoD 12), and competitive titles count as informative (League 10).
+- Delta Force Latest update: Dec 30 "New Year Update | Midnight Fireworks…" (the developer's newer named update).
+- Marvel Rivals: "Dec 31, 2026 Patch Notes".
+- Self-test "loading fade" (real Windows, theme switches, RC6 control) now ships in every build's self-test.
+- 79-game sweep RC7 vs RC8: only Delta Force's and Marvel Rivals' cards changed; every Watch count is equal or higher.
+
 ## 2027-01-01: v0.95.2-RC7 (QA RC6 FAIL follow-up)
 - Loading: the briefing fades in on an empty panel, never over the loading frame's logo, text and bar (RC6 only shortened the hold; the crossfade still started from the loading frame).
 - Delta Force "#deltaforcemobile" dropped from the shipped file (edition hashtags).

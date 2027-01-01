@@ -2132,8 +2132,23 @@ var reUpdateTitle = regexp.MustCompile(`(?i)\b(patch(es)?( notes)?|hotfix(es)?|u
 // updateTitle: the post is about an update of the game: its title says so
 // (reUpdateTitle), or it is the developer's own named content update.
 func updateTitle(s Story, game string) bool {
-	return reUpdateTitle.MatchString(s.Title) || NamedUpdate(s.Item, game)
+	return reUpdateTitle.MatchString(s.Title) || NamedUpdate(s.Item, game) || namedSeasonUpdate(s)
 }
+
+// namedSeasonUpdate: the developer's own update post named like "New Year
+// Update | Midnight Fireworks and the Return of Red MandelBricks" (QA
+// v0.95.2-RC7, Delta Force: Latest update stayed on Nov 12's "November 12
+// Update | Balance Adjustments…" while this Dec 30 update sat below it).
+// Official, filed as an update by its source, and titled "<name> Update"
+// followed by its subtitle; community, dev and roadmap updates aren't.
+func namedSeasonUpdate(s Story) bool {
+	return s.Official && s.Category == sources.CatUpdate && reNamedUpdate.MatchString(s.Title) && !reNotGameUpdate.MatchString(s.Title)
+}
+
+var (
+	reNamedUpdate   = regexp.MustCompile(`(?i)^[^|:]{0,40}\bupdate\s*[|:]\s*\S`)
+	reNotGameUpdate = regexp.MustCompile(`(?i)\b(community|dev(eloper)?|studio|roadmap|development|progress|state of|status|server|account|security|policy|esports|anti-?cheat|enforcement|creation kit|sdk|editor|tools?|launcher|client)\s+update\b`)
+)
 
 // reVersionParen: "COSMOS (7.0)", an update's version in brackets at the end.
 var reVersionParen = regexp.MustCompile(`\(v?\d+\.\d+(\.\d+)*\)\s*$`)
@@ -2215,6 +2230,20 @@ func (b Briefing) TopPatch() *Story {
 	}
 	consider(b.Stories)
 	consider(b.Announced)
+	// The developer's newer named update beats older patch notes (QA
+	// v0.95.2-RC7, Delta Force: Dec 30's "New Year Update | Midnight
+	// Fireworks…" under Nov 12's notes).
+	for _, list := range [][]Story{b.Stories, b.Announced} {
+		for i := range list {
+			s := &list[i]
+			if s.OtherTitle || s.Sponsored || isVideo(*s) || Junk(*s) || !namedSeasonUpdate(*s) {
+				continue
+			}
+			if best == nil || dayOf(s.Published) > dayOf(best.Published) {
+				best = s
+			}
+		}
+	}
 	// A post within two days that names more changes (Marvel Rivals'
 	// balance post over the same update's fixes post, QA v0.93.8).
 	if best != nil {

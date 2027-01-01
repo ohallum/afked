@@ -3,6 +3,7 @@ package briefing
 import (
 	"regexp"
 	"strings"
+	"time"
 
 	"afked/internal/sources"
 )
@@ -61,7 +62,7 @@ var (
 func cleanStories(ss []Story) {
 	for i := range ss {
 		s := &ss[i]
-		s.Title = FixTypos(s.Title)
+		s.Title = DateVersion(FixTypos(s.Title))
 		var hl []string
 		for _, h := range s.Highlights {
 			if t, ok := Sanitize(h); ok {
@@ -130,3 +131,19 @@ func stripClocks(t string) string {
 }
 
 var reZoneNext = regexp.MustCompile(`^\(?(UTC|GMT|PT|PST|PDT|ET|EST|EDT|CET|CEST|BST|JST|KST|AEDT|server time)\b`)
+
+// DateVersion: a version number that is a date reads as the date
+// ("Marvel Rivals Version 20261231 Patch Notes" → "Marvel Rivals Dec 31,
+// 2026 Patch Notes", QA v0.95.2-RC5..RC7). Only real calendar dates.
+func DateVersion(t string) string {
+	return reDateVersion.ReplaceAllStringFunc(t, func(m string) string {
+		p := reDateVersion.FindStringSubmatch(m)
+		d, err := time.Parse("20060102", p[1])
+		if err != nil || d.Year() < 2015 || d.Year() > 2099 {
+			return m
+		}
+		return d.Format("Jan 2, 2006")
+	})
+}
+
+var reDateVersion = regexp.MustCompile(`(?i)\bversion\s+(20\d{6})\b`)

@@ -33,6 +33,14 @@
    },
    {
     "kind": "fix",
+    "text": "Watch reaches back 30 days when a game's recent videos are mostly Shorts, so creators' guides stay on the page"
+   },
+   {
+    "kind": "fix",
+    "text": "Latest update shows a developer's newest named update (Delta Force's New Year Update)"
+   },
+   {
+    "kind": "fix",
     "text": "Watch's Newest filter is strictly newest first, and empty filters are hidden"
    },
    {
