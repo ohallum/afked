@@ -41,6 +41,14 @@
    },
    {
     "kind": "fix",
+    "text": "Game logos that are dark on the dark header get a light plate so they stay readable"
+   },
+   {
+    "kind": "fix",
+    "text": "Watch keeps this fortnight's videos when it reaches back 30 days, and leaves out matches and offers that are over"
+   },
+   {
+    "kind": "fix",
     "text": "Watch's Newest filter is strictly newest first, and empty filters are hidden"
    },
    {

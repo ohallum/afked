@@ -382,19 +382,44 @@ func watchRows(b briefing.Briefing, filter string, now time.Time, favs map[strin
 			}
 		}
 	}
-	if (filter == "" || filter == "latest" || filter == "shorts") && long < watchGood {
+	// The last 14 days are topped up first, counted on their own (QA
+	// v0.95.2-RC8: widening Call of Duty to 30 days filled the page with
+	// older videos, so the top-up of this fortnight's JoeWo video and two
+	// Shorts never ran). Widening only ever adds to what 14 days showed.
+	counts := func(v briefing.Story) bool {
+		return (filter == "shorts") == IsShort(v) || (filter != "shorts" && !IsShort(v))
+	}
+	fresh := 0
+	for _, r := range rows {
+		if counts(r.s) && now.Sub(r.s.Published) <= videoMaxAge {
+			fresh++
+		}
+	}
+	topUp := func(window time.Duration, have *int) {
 		for k, v := range b.TopVideos {
-			if long >= watchGood {
-				break
+			if *have >= watchGood {
+				return
 			}
-			if seenV[videoKey(v)] || !backfillVideo(v, now, maxAge) || (filter == "latest" && IsShort(v)) || (filter == "shorts" && !IsShort(v)) {
+			if seenV[videoKey(v)] || !backfillVideo(v, now, window) || (filter == "latest" && IsShort(v)) || (filter == "shorts" && !IsShort(v)) {
 				continue
 			}
 			seenV[videoKey(v)] = true
 			rows = append(rows, vrow{v, base + k, -1e12 - now.Sub(v.Published).Hours()})
-			if !IsShort(v) || filter == "shorts" {
-				long++
+			if counts(v) {
+				*have++
 			}
+		}
+	}
+	if filter == "" || filter == "latest" || filter == "shorts" {
+		// Two top-ups, each with its own budget: this fortnight's, as a
+		// 14-day page would have had, then the 30-day one, as a 30-day page
+		// would have had. The page holds both, so neither set is lost.
+		wide := long
+		if fresh < watchGood {
+			topUp(videoMaxAge, &fresh)
+		}
+		if wide < watchGood && maxAge > videoMaxAge {
+			topUp(maxAge, &wide)
 		}
 	}
 	// What's new since you last looked comes first (founder, 2026-12-11:

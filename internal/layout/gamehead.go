@@ -109,11 +109,18 @@ func gameHeader(L *Layout, b briefing.Briefing, st UIState, m Measurer, width, p
 			lh = 44
 		}
 		bw := minf(textW, 260)
-		add([]Op{{Kind: OpImage, X: 0, Y: ty - 4, W: bw, H: lh, Text: logo, Contain: true}}, pad, cy)
 		nameHit = [4]float64{0, ty - 4, bw, lh}
-		if fw, fh, ok := logoFit(st, logo, bw, lh); ok { // Contain: left-aligned, centred vertically
+		fw, fh, fitted := logoFit(st, logo, bw, lh)
+		if fitted { // Contain: left-aligned, centred vertically
 			nameHit = [4]float64{0, ty - 4 + (lh-fh)/2, fw, fh}
 		}
+		if fitted && darkLogo(st, logo) {
+			// A dark logo on the dark header gets a light plate behind it,
+			// the logo itself unaltered (brand rules: "unaltered except
+			// size"). QA v0.95.2-RC8: CS2's wordmark read at about 2.9:1.
+			add([]Op{{Kind: OpRoundRect, X: nameHit[0] - 8, Y: nameHit[1] - 5, W: nameHit[2] + 16, H: nameHit[3] + 10, Radius: 8, Fill: T.Text, Alpha: 0.9}}, pad, cy)
+		}
+		add([]Op{{Kind: OpImage, X: 0, Y: ty - 4, W: bw, H: lh, Text: logo, Contain: true}}, pad, cy)
 		ty += lh + 2
 	} else {
 		// One line, ellipsis, full name in the tooltip (v0.71 P0.6: the
@@ -423,3 +430,20 @@ func shortTabLabel(s string) string {
 	}
 	return s
 }
+
+// darkLogo: the logo's visible pixels are too dark to read on the header
+// (under 3:1 against its near-black background).
+func darkLogo(st UIState, url string) bool {
+	if st.ImageLuma == nil {
+		return false
+	}
+	l, ok := st.ImageLuma(url)
+	return ok && LogoContrast(l) < 3
+}
+
+// LogoContrast: WCAG contrast of a logo of luminance l on the dark header.
+func LogoContrast(l float64) float64 { return (l + 0.05) / (headerLuma + 0.05) }
+
+// headerLuma: the header's darkest likely shade under a logo (the banner is
+// dimmed towards the panel colour there).
+const headerLuma = 0.012

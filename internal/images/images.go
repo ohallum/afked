@@ -18,6 +18,7 @@ import (
 	_ "image/jpeg"
 	"image/png"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -91,6 +92,54 @@ func (c *Cache) Size(url string) (w, h int, ok bool) {
 		return 0, 0, false
 	}
 	return img.Bounds().Dx(), img.Bounds().Dy(), true
+}
+
+// Luma: the relative luminance (0 black … 1 white, WCAG) of an image's
+// visible pixels, for logos drawn on the dark header (QA v0.95.2-RC8:
+// Counter-Strike 2's dark gray wordmark read at about 2.9:1).
+func (c *Cache) Luma(url string) (float64, bool) {
+	img, ok := c.Get(url)
+	if !ok || img == nil {
+		return 0, false
+	}
+	return VisibleLuma(img)
+}
+
+// VisibleLuma: mean WCAG relative luminance of the pixels that are mostly
+// opaque; false when almost nothing is visible.
+func VisibleLuma(img *image.RGBA) (float64, bool) {
+	lin := func(v uint8) float64 {
+		c := float64(v) / 255
+		if c <= 0.04045 {
+			return c / 12.92
+		}
+		return math.Pow((c+0.055)/1.055, 2.4)
+	}
+	sum, n := 0.0, 0
+	b := img.Bounds()
+	step := 1
+	if b.Dx()*b.Dy() > 200000 {
+		step = 2
+	}
+	for y := b.Min.Y; y < b.Max.Y; y += step {
+		for x := b.Min.X; x < b.Max.X; x += step {
+			c := img.RGBAAt(x, y)
+			if c.A < 160 {
+				continue
+			}
+			// Un-premultiply (image.RGBA is alpha-premultiplied).
+			r, g, bl := c.R, c.G, c.B
+			if c.A < 255 {
+				r, g, bl = uint8(uint32(r)*255/uint32(c.A)), uint8(uint32(g)*255/uint32(c.A)), uint8(uint32(bl)*255/uint32(c.A))
+			}
+			sum += 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(bl)
+			n++
+		}
+	}
+	if n < 50 {
+		return 0, false
+	}
+	return sum / float64(n), true
 }
 
 // Get returns the cached image (decoding from disk once).

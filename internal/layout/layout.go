@@ -235,6 +235,9 @@ type UIState struct {
 	// ImageSize: a cached image's pixel size, to fit click areas to what
 	// is drawn (nil: unknown).
 	ImageSize func(url string) (w, h int, ok bool)
+	// ImageLuma: a cached image's visible luminance (0–1), so a dark logo
+	// gets a light plate on the dark header (QA v0.95.2-RC8, CS2).
+	ImageLuma func(url string) (float64, bool)
 	// PreviewAdSlot draws the reserved ad slot's outline (design previews
 	// only; the app never sets it).
 	PreviewAdSlot bool

@@ -1,6 +1,7 @@
 package layout
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 	"time"
@@ -59,6 +60,12 @@ func curatedWithin(v briefing.Story, now time.Time, maxAge time.Duration) bool {
 		return true
 	}
 	age := now.Sub(v.Published)
+	if age > videoMaxAge && (reTimeBound.MatchString(v.Title) || datesOver(v.Title, v.Published, now)) {
+		// Past two weeks, a match, a free weekend or a "live now" is over
+		// (QA v0.95.2-RC8: widening Call of Duty to 30 days brought back
+		// "Kickoff Classic | Day 2 Playoffs" and "…for FREE December 18–21").
+		return false
+	}
 	if age <= maxAge {
 		return true
 	}
@@ -83,6 +90,47 @@ func otherLanguage(t string) bool {
 // "GTA 6 - All 24 Los Santos Panic Card Locations" was hidden as Spanish).
 // Case-sensitive on purpose: "los mejores", "LOS MEJORES" still count.
 var reProperName = regexp.MustCompile(`\b(El|Los|Las|Der|Das|Les)\s+\p{Lu}\p{Ll}+`)
+
+// reTimeBound: videos about a moment that passes (matches, free weekends,
+// live events).
+var reTimeBound = regexp.MustCompile(`(?i)\b(playoffs?|grand finals?|championship sunday|kickoff classic|qualifiers?|match day|free weekend|this weekend|today only)\b|` + reEsportsVideo.String())
+
+// datesOver: the title names a date range that has ended ("…for FREE
+// December 18–21." on Jan 1).
+func datesOver(title string, published, now time.Time) bool {
+	m := reDateRange.FindStringSubmatch(title)
+	if m == nil || !reOffer.MatchString(title) {
+		return false
+	}
+	month := m[1]
+	if m[3] != "" {
+		month = m[3]
+	}
+	d, err := time.Parse("January 2 2006", fmt.Sprintf("%s %s %d", fullMonth(month), m[4], published.Year()))
+	if err != nil {
+		return false
+	}
+	if d.Before(published.AddDate(0, 0, -7)) {
+		d = d.AddDate(1, 0, 0) // "Dec 28–Jan 3" posted in December
+	}
+	return now.After(d.Add(24 * time.Hour))
+}
+
+var reDateRange = regexp.MustCompile(`(?i)\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? (\d{1,2})\s*[–—-]\s*(?:(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? )?(\d{1,2})\b`)
+
+// reOffer: a dated offer or event, not a dated recap ("Mods Spotlight,
+// November 30 - December 4" is still worth watching).
+var reOffer = regexp.MustCompile(`(?i)\b(free|sale|discount|event|weekend|live|only|limited|double xp)\b`)
+
+func fullMonth(m string) string {
+	m = strings.ToLower(strings.TrimSuffix(m, "."))
+	for _, f := range []string{"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"} {
+		if strings.HasPrefix(strings.ToLower(f), m[:3]) {
+			return f
+		}
+	}
+	return m
+}
 
 // reInformative: a title that says what the video teaches or shows. The
 // competitive words (win rate, pick, counter, rank, items, runes…) were
@@ -126,6 +174,9 @@ func backfillVideo(v briefing.Story, now time.Time, maxAge time.Duration) bool {
 	}
 	if briefing.Junk(v) || otherLanguage(v.Title) || intel.Unsafe(v.Title, v.Source) != "" || reEsportsVideo.MatchString(v.Title+" "+v.Source) {
 		return false
+	}
+	if !now.IsZero() && now.Sub(v.Published) > videoMaxAge && (reTimeBound.MatchString(v.Title) || datesOver(v.Title, v.Published, now)) {
+		return false // a past match, free weekend or live event
 	}
 	words := 0
 	for _, w := range strings.Fields(v.Title) {

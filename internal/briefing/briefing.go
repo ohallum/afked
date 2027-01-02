@@ -1741,9 +1741,22 @@ func topVideos(in Input, shown []Story) []Story {
 	// Founder (2026-12-10): "we need to see a lot more videos and a lot
 	// more shorts". Creators and the official channel (where most Shorts
 	// come from), the last 30 days, up to MaxVideos.
+	// A Short stays a Short whichever copy is kept (QA v0.95.2-RC8: tarik's
+	// "talking to the guy hacking valorant pros" came from his channel feed
+	// as a Short and from the Watch file as a plain video; the plain copy
+	// was kept, then hidden as a vague long video).
+	shorts := map[string]bool{}
+	for _, it := range in.Items {
+		if id := ytID(it.URL); id != "" && (it.Short || strings.Contains(it.URL, "/shorts/")) {
+			shorts[id] = true
+		}
+	}
 	for _, it := range in.Items {
 		if it.Kind != "video" || (it.Role != "creator" && it.Role != "official") || it.Views <= 0 {
 			continue
+		}
+		if shorts[ytID(it.URL)] {
+			it.Short = true
 		}
 		age := in.Now.Sub(it.Published).Hours() / 24
 		if age > 30 || age < -1 || seen[it.URL] || dup(it) {
@@ -3473,3 +3486,13 @@ var (
 // OtherEdition: the video is about another edition of the game (Apex
 // Legends Mobile, Rust Console Edition, BGMI), for the quality gate (R33).
 func OtherEdition(it sources.Item, name string) bool { return otherEdition(it, name, nil) }
+
+// ytID: a YouTube link's video ID ("" when it isn't one).
+func ytID(u string) string {
+	if m := reYTID.FindStringSubmatch(u); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
+var reYTID = regexp.MustCompile(`(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})`)

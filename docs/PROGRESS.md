@@ -8,6 +8,14 @@
 
 
 
+## 2027-01-02: v0.95.2-RC9 (QA RC8 FAIL follow-up)
+- Call of Duty 15 → 12 was RC8's code: widening to 30 days skipped the fortnight's top-up (JoeWo's Dec 29 video, two Shorts). Both top-ups now keep their own budget.
+- VALORANT 13 → 12 was a lost Short flag: tarik's Dec 28 Short kept as the file's plain copy, then hidden as a vague video. Copies now share the flag.
+- Path of Exile 2 20 → 19 was an age-out: GhazzyTV's Dec 18 22:04 UTC video turned 14 days old during the RC8 pass. Refresh found nothing new; not loosened.
+- Time-bound videos (past matches, expired offers) end after 14 days.
+- Counter-Strike 2's dark logo gets a light plate (logos under 3:1 on the header; logo unaltered).
+- Watch data: RC8's videos plus the Jan 1–2 refreshes. Deadlock and GTA V keep RC8's data. 79-game diff: no game below RC7 or RC8; 17 up.
+
 ## 2027-01-01: v0.95.2-RC8 (QA RC7 FAIL follow-up)
 - League 11 to 8 and Rocket League 10 to 9 came from the data (videos aging), not the RC7 code: RC6 and RC7 code give the same pages on QA's RC7-time cache. Two filter fixes raise them: Shorts no longer keep Watch at 14 days (Rocket League 12, TFT 8, Marvel Rivals 9, CoD 12), and competitive titles count as informative (League 10).
 - Delta Force Latest update: Dec 30 "New Year Update | Midnight Fireworks…" (the developer's newer named update).
